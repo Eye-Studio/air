@@ -1,7 +1,24 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+Latest turn PROGRESS overrides old pending BVH paragraphs: boundary diagnosis
+complete198rays/errors0/overflow0, instrumentedDDA matches untouchedcontrol.
+170differences all BVHwinnercellunvisited byDDA,119equalT/51unequalT; source
+and accepted barycentric records retained. No strict compatibility waiver.
+Cheap alternatingGPU cost gate now CLOSES unchanged localDDA->binaryBVH:
+32768interiorqueries DDA0.094208/BVH0.425984ms perdispatch;12672boundaryqueries
+0.172032/0.434176ms. Fourwarmups/16pairs/eightdispatchbatch, errors0. No
+host integration/default change/deployment.18focusedNode/NagaPASS.
+Current browser3/replayTab /tests/terrain-bvh-cost-gpu.html completed,
+device destroyed/no live scene/compiler. Worker review completed/idle.
+NEXT do not spend another turn repairing this candidate's boundary parity;
+it does NOT address global-relief marching. Consult decision index. A genuine
+planet mesh/LOD authority or measured cost-aware aerial policy is distinct;
+neither is implemented/promoted by these receipts. Keep original full goal.
+
 Latest turn PROGRESS: shared explicit terrain BVH builder + WGSL + GPU gate,
+PUSHED d82dcbc2caf3efc74c65d53bdb7b8c511a6840d7 on long private branch,
+receipt .air-agents/terrain-bvh-private.json; ordinary HEAD/index preserved.
 receipt docs/terrain-triangle-bvh-2026-10-31.md.10focusedNode/NagaPASS. Actual
 4294GPU rays match independent fullscan exactly; underboundcontrol loses3209
 hits. Strict DDAcompatibility FAILS561words at95edge/75grazing, no hit changes.

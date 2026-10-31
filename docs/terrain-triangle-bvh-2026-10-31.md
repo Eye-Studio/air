@@ -2,6 +2,8 @@
 
 ## Status And Material Delta
 Shared-source candidate only, not installed in the active renderer or deployed.
+Local-DDA replacement is now CLOSED at the bounded cost gate below. Do not
+spend more host-integration work on this unchanged one-triangle-leaf traversal.
 This changes explicit triangle traversal representation; it is NOT another
 nearest-body, scalar guard, header cache or deferred-normal retry. It does not
 replace global relief root marching. That would additionally require explicit
@@ -68,6 +70,48 @@ these changes: same561DDA differences, zero brute differences, errors empty.
 Next diagnostic must retain both winning triangle IDs, accepted barycentrics,
 DDA visited cell order and stop crossing for the170 differing cases. Do not
 silently remove tolerances or relabel this incompatibility as harmless.
+
+## Boundary Diagnosis And Cost Closure
+Actual198 boundary rays now record DDA cells/order/stop crossing and both
+winning triangle IDs, plus independently enumerated accepted triangles and
+canonical u/v/guard values. Instrumented DDA matches a separately executed
+uninstrumented DDA bit-for-bit before the completion marker is published.
+All step markers are present, no overflow, errors empty.170 differ: every BVH
+winner belongs to a cell DDA never visited;119 equal-t bits,51 unequal-t bits.
+140 BVH winners are nominal-inside triangles,30 need the barycentric guard;
+154 DDA winners are nominal-inside,16 need the guard. This is not merely an
+exact-t tie, nor proof of Jolt's unknown edge policy. Strict compatibility FAIL
+remains recorded. Exact DDA compatibility is not itself geometric authority.
+
+Before any expensive host integration, actual alternating AB/BA GPU timestamps
+used the same authored32x32 grid, uninstrumented original DDA versus unchanged
+validated BVH, four warmup and16 measured pairs, eight dispatches per batch:
+
+| Workload | Queries/Dispatch | DDA Median ms/Dispatch | BVH Median ms/Dispatch |
+| --- | ---: | ---: | ---: |
+| Interior/general4096 rays repeated8 | 32768 | 0.094208 | 0.425984 |
+| Boundary/grazing198 rays repeated64 | 12672 | 0.172032 | 0.434176 |
+
+BVH is about4.52x and2.52x slower in these isolated workloads. Interior outputs
+matched in the separate numeric GPU gate; boundary outputs are intentionally
+reported as incompatible, NOT equivalent quality. Quantized/unlocked GPU
+timestamps, no hardware clock capture; repeated rays alter cache/coherence.
+These are not actual resident transport, whole-frame timing, native or FPS.
+No missing query samples/errors; device destroyed. General BVHs/planet mesh LOD
+are not disproved, only this replacement of an already regular-grid DDA.
+
+Decision: CLOSED/no renderer integration, no unchanged repeat, no production
+promotion. Further edge migration is not the next performance task for this
+candidate. It replaces only explicit local DDA, NOT expensive global relief
+root marching. A future planetary mesh/LOD authority is a genuinely different
+representation with its own image/physics/secondary-transport contracts.
+
+Current focused suite:18PASS with actual Naga. New sources:
+`tools/terrain-dda-trace.mjs`, `tools/terrain-bvh-boundary-fixture.mjs`,
+`tools/terrain-bvh-boundary-summary.mjs`, `tools/stage-terrain-bvh-boundary.mjs`,
+`tests/terrain-bvh-boundary-gpu.html`, `tests/terrain-bvh-cost-gpu.html`.
+Evidence adds `terrain-bvh-boundary-{report,records,summary}.json`, screenshot,
+`terrain-bvh-cost-report.json` (raw pairs and order) and screenshot/console.
 
 Evidence under `docs/evidence/planet-regression-isolation-2026-10-30/`:
 `terrain-bvh-dda-first-*`, `terrain-bvh-brute-control-*`, console receipt.

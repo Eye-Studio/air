@@ -1,0 +1,256 @@
+{
+  "status": "MEASURED_NOT_INTEGRATED",
+  "errors": [],
+  "cases": [
+    {
+      "name": "interior-general",
+      "uniqueRays": 4096,
+      "repeats": 8,
+      "queriesPerDispatch": 32768,
+      "outputCompatibility": "Matched in separate GPU numeric gate",
+      "timing": {
+        "scope": "Isolated instrumented root-query GPU timestamps; not frame time or FPS",
+        "batch": 8,
+        "samples": 16,
+        "warmup": 4,
+        "rawMs": [
+          [
+            0.786432,
+            0.720896,
+            0.851968,
+            0.720896,
+            2.359296,
+            0.720896,
+            0.851968,
+            0.720896,
+            0.786432,
+            0.720896,
+            2.490368,
+            0.65536,
+            0.786432,
+            0.65536,
+            0.786432,
+            0.65536
+          ],
+          [
+            3.342336,
+            5.046272,
+            3.342336,
+            3.342336,
+            4.980736,
+            5.046272,
+            3.407872,
+            3.407872,
+            3.342336,
+            3.473408,
+            3.407872,
+            3.407872,
+            5.439488,
+            3.211264,
+            3.145728,
+            3.2768
+          ]
+        ],
+        "rawMsUnit": "milliseconds per eight-dispatch batch",
+        "medianPerDispatchMs": [
+          0.094208,
+          0.425984
+        ],
+        "order": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "boundary-grazing",
+      "uniqueRays": 198,
+      "repeats": 64,
+      "queriesPerDispatch": 12672,
+      "outputCompatibility": "DDA/BVH boundary differences remain; not interchangeable",
+      "timing": {
+        "scope": "Isolated instrumented root-query GPU timestamps; not frame time or FPS",
+        "batch": 8,
+        "samples": 16,
+        "warmup": 4,
+        "rawMs": [
+          [
+            1.376256,
+            1.376256,
+            1.376256,
+            1.376256,
+            1.376256,
+            1.376256,
+            2.424832,
+            1.376256,
+            1.376256,
+            1.376256,
+            2.424832,
+            1.441792,
+            1.441792,
+            0.851968,
+            0.786432,
+            0.851968
+          ],
+          [
+            3.473408,
+            3.473408,
+            3.538944,
+            3.407872,
+            3.473408,
+            3.473408,
+            3.60448,
+            4.980736,
+            3.473408,
+            3.473408,
+            3.60448,
+            4.9152,
+            2.883584,
+            2.031616,
+            2.031616,
+            3.080192
+          ]
+        ],
+        "rawMsUnit": "milliseconds per eight-dispatch batch",
+        "medianPerDispatchMs": [
+          0.172032,
+          0.434176
+        ],
+        "order": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "scope": "Synthetic authored grid/rays; canonical DDA versus same explicit triangles in BVH. NOT actual resident terrain, global relief, full-frame cost or FPS.",
+  "hashes": {
+    "reference": "3560c373d67581148de2d036547bde3f918ff6dd11b13aba206a17ae1e664459",
+    "candidate": "afeee8cc060924d91b7c8061021972ba8754fd671a4030e5750234b416518cfc",
+    "brute": "ae82a2260918b5211e03bc43fc181ca96a6fdd5bb826ddb10763257638378307"
+  }
+}

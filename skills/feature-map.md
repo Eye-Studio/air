@@ -983,7 +983,10 @@ in the same milestone; documentation must not claim completion ahead of tests.
 Explicit terrain spatial-index candidate: `docs/terrain-triangle-bvh-2026-10-31.md`.
 Shared owned static BVH + canonical WGSL leaf predicates, not an active binding.
 Actual4294 GPU rays match full triangle scan; strict DDA compatibility FAILS
-at95edge/75grazing queries. No global-root replacement, cost or FPS acceptance.
+at95edge/75grazing queries. CLOSED cost gate: DDA/BVH0.094/0.426ms interior,
+0.172/0.434ms grazing; no host integration/unchanged repeat. No global-root
+replacement or FPS acceptance. Boundary diagnosis records unvisited cells,
+accepted barycentrics and unchanged-DDA controls, not a waived compatibility gate.
 Do not drop boundary cases or substitute character triangle tolerances.
 
 Deferred global-normal ownership: `docs/deferred-global-normal-2026-10-31.md`.

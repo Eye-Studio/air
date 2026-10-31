@@ -1,0 +1,12 @@
+import { mkdir, writeFile, copyFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { buildTerrainBvhBoundaryFixture } from './terrain-bvh-boundary-fixture.mjs';
+const [directory] = process.argv.slice(2);
+if (!directory) throw Error('Expected served tests directory');
+const target = resolve(directory), fixture = buildTerrainBvhBoundaryFixture();
+await mkdir(target, { recursive: true });
+await writeFile(join(target, 'terrain-bvh-boundary-fixture.json'), JSON.stringify(fixture));
+await copyFile(new URL('../tests/terrain-bvh-boundary-gpu.html', import.meta.url), join(target, 'terrain-bvh-boundary-gpu.html'));
+await copyFile(new URL('../tests/terrain-bvh-cost-gpu.html', import.meta.url), join(target, 'terrain-bvh-cost-gpu.html'));
+await copyFile(new URL('./candidates/time-relief-query-pair.mjs', import.meta.url), join(target, 'time-relief-query-pair.mjs'));
+console.log(JSON.stringify({ rayCount: fixture.rayCount, sha256: fixture.sha256, traceLayout: fixture.traceLayout }));

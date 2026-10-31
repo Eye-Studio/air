@@ -9,8 +9,10 @@ Explicit terrain BVH candidate: docs/terrain-triangle-bvh-2026-10-31.md.
 Shared static local-triangle index preserves canonical terrain leaf predicates,
 not character tolerances. Actual4294GPU queries match independent full scan,
 but strict current DDA compatibility FAILS at boundary/grazing ownership. No
-integration/cost/FPS acceptance or global-relief-root replacement. Resolve the
-ownership policy and retain failing witnesses before host work.
+integration/FPS acceptance or global-relief-root replacement. Actual isolated
+DDA/BVH0.094/0.426ms interior and0.172/0.434ms grazing: CLOSED cost gate.
+Do not repeat unchanged or continue edge migration/host work for this candidate.
+General planetary mesh/LOD authority is distinct from replacing regular-grid DDA.
 
 Complete smooth OD candidate: docs/complete-optical-depth-v3-2026-10-30.md.
 Optical metres, not visibility. Keep actual terrain/body query+blocked sentinel;

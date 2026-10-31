@@ -1,0 +1,3247 @@
+{
+  "scope": "Diagnostic synthetic boundary rays, unchanged canonical DDA plus independent BVH and accepted-neighbor enumeration. Not resident terrain, performance or a compatibility fix.",
+  "sourceSHA256": "2c3d3d6f167f5e397a7a249ad334e22805549321ba0f94ea0d9b0eb1a1af692c",
+  "counts": {
+    "records": 198,
+    "changed": 170,
+    "equalT": 119,
+    "unequalT": 51,
+    "bvhCellVisited": 0,
+    "bvhCellNotVisited": 170,
+    "bvhGuardOnly": 30,
+    "ddaGuardOnly": 16
+  },
+  "changed": [
+    {
+      "originalIndex": 4096,
+      "label": "edge",
+      "ddaTriangle": 1024,
+      "bvhTriangle": 960,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        0,
+        16
+      ],
+      "bvhCell": [
+        0,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4098,
+      "label": "edge",
+      "ddaTriangle": 1024,
+      "bvhTriangle": 960,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        0,
+        16
+      ],
+      "bvhCell": [
+        0,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4100,
+      "label": "edge",
+      "ddaTriangle": 1024,
+      "bvhTriangle": 960,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        0,
+        16
+      ],
+      "bvhCell": [
+        0,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4102,
+      "label": "edge",
+      "ddaTriangle": 1026,
+      "bvhTriangle": 1024,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        1,
+        16
+      ],
+      "bvhCell": [
+        0,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4105,
+      "label": "grazing",
+      "ddaTriangle": 110,
+      "bvhTriangle": 47,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        1
+      ],
+      "bvhCell": [
+        23,
+        0
+      ]
+    },
+    {
+      "originalIndex": 4106,
+      "label": "edge",
+      "ddaTriangle": 1026,
+      "bvhTriangle": 961,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        1,
+        16
+      ],
+      "bvhCell": [
+        0,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4107,
+      "label": "grazing",
+      "ddaTriangle": 110,
+      "bvhTriangle": 47,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000030517578125,
+      "ddaCell": [
+        23,
+        1
+      ],
+      "bvhCell": [
+        23,
+        0
+      ]
+    },
+    {
+      "originalIndex": 4108,
+      "label": "edge",
+      "ddaTriangle": 1028,
+      "bvhTriangle": 963,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        2,
+        16
+      ],
+      "bvhCell": [
+        1,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4109,
+      "label": "grazing",
+      "ddaTriangle": 176,
+      "bvhTriangle": 113,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        2
+      ],
+      "bvhCell": [
+        24,
+        1
+      ]
+    },
+    {
+      "originalIndex": 4110,
+      "label": "edge",
+      "ddaTriangle": 1026,
+      "bvhTriangle": 963,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        1,
+        16
+      ],
+      "bvhCell": [
+        1,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4111,
+      "label": "grazing",
+      "ddaTriangle": 176,
+      "bvhTriangle": 113,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000030517578125,
+      "ddaCell": [
+        24,
+        2
+      ],
+      "bvhCell": [
+        24,
+        1
+      ]
+    },
+    {
+      "originalIndex": 4112,
+      "label": "edge",
+      "ddaTriangle": 1028,
+      "bvhTriangle": 963,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        2,
+        16
+      ],
+      "bvhCell": [
+        1,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4114,
+      "label": "edge",
+      "ddaTriangle": 1030,
+      "bvhTriangle": 965,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        3,
+        16
+      ],
+      "bvhCell": [
+        2,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4116,
+      "label": "edge",
+      "ddaTriangle": 1028,
+      "bvhTriangle": 965,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        2,
+        16
+      ],
+      "bvhCell": [
+        2,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4117,
+      "label": "grazing",
+      "ddaTriangle": 242,
+      "bvhTriangle": 179,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        3
+      ],
+      "bvhCell": [
+        25,
+        2
+      ]
+    },
+    {
+      "originalIndex": 4118,
+      "label": "edge",
+      "ddaTriangle": 1030,
+      "bvhTriangle": 965,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        3,
+        16
+      ],
+      "bvhCell": [
+        2,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4120,
+      "label": "edge",
+      "ddaTriangle": 1032,
+      "bvhTriangle": 967,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        4,
+        16
+      ],
+      "bvhCell": [
+        3,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4121,
+      "label": "grazing",
+      "ddaTriangle": 306,
+      "bvhTriangle": 243,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        4
+      ],
+      "bvhCell": [
+        25,
+        3
+      ]
+    },
+    {
+      "originalIndex": 4122,
+      "label": "edge",
+      "ddaTriangle": 1030,
+      "bvhTriangle": 967,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        3,
+        16
+      ],
+      "bvhCell": [
+        3,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4123,
+      "label": "grazing",
+      "ddaTriangle": 306,
+      "bvhTriangle": 243,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000030517578125,
+      "ddaCell": [
+        25,
+        4
+      ],
+      "bvhCell": [
+        25,
+        3
+      ]
+    },
+    {
+      "originalIndex": 4124,
+      "label": "edge",
+      "ddaTriangle": 1032,
+      "bvhTriangle": 967,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        4,
+        16
+      ],
+      "bvhCell": [
+        3,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4125,
+      "label": "grazing",
+      "ddaTriangle": 306,
+      "bvhTriangle": 243,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000030517578125,
+      "ddaCell": [
+        25,
+        4
+      ],
+      "bvhCell": [
+        25,
+        3
+      ]
+    },
+    {
+      "originalIndex": 4126,
+      "label": "edge",
+      "ddaTriangle": 1034,
+      "bvhTriangle": 969,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        5,
+        16
+      ],
+      "bvhCell": [
+        4,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4127,
+      "label": "grazing",
+      "ddaTriangle": 370,
+      "bvhTriangle": 307,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        5
+      ],
+      "bvhCell": [
+        25,
+        4
+      ]
+    },
+    {
+      "originalIndex": 4128,
+      "label": "edge",
+      "ddaTriangle": 1032,
+      "bvhTriangle": 969,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        4,
+        16
+      ],
+      "bvhCell": [
+        4,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4129,
+      "label": "grazing",
+      "ddaTriangle": 370,
+      "bvhTriangle": 307,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        5
+      ],
+      "bvhCell": [
+        25,
+        4
+      ]
+    },
+    {
+      "originalIndex": 4130,
+      "label": "edge",
+      "ddaTriangle": 1034,
+      "bvhTriangle": 969,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        5,
+        16
+      ],
+      "bvhCell": [
+        4,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4131,
+      "label": "grazing",
+      "ddaTriangle": 370,
+      "bvhTriangle": 307,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        5
+      ],
+      "bvhCell": [
+        25,
+        4
+      ]
+    },
+    {
+      "originalIndex": 4132,
+      "label": "edge",
+      "ddaTriangle": 1036,
+      "bvhTriangle": 971,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        6,
+        16
+      ],
+      "bvhCell": [
+        5,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4133,
+      "label": "grazing",
+      "ddaTriangle": 434,
+      "bvhTriangle": 371,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        25,
+        6
+      ],
+      "bvhCell": [
+        25,
+        5
+      ]
+    },
+    {
+      "originalIndex": 4134,
+      "label": "edge",
+      "ddaTriangle": 1035,
+      "bvhTriangle": 971,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        5,
+        16
+      ],
+      "bvhCell": [
+        5,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4135,
+      "label": "grazing",
+      "ddaTriangle": 434,
+      "bvhTriangle": 371,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        6
+      ],
+      "bvhCell": [
+        25,
+        5
+      ]
+    },
+    {
+      "originalIndex": 4136,
+      "label": "edge",
+      "ddaTriangle": 1036,
+      "bvhTriangle": 971,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        6,
+        16
+      ],
+      "bvhCell": [
+        5,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4137,
+      "label": "grazing",
+      "ddaTriangle": 434,
+      "bvhTriangle": 371,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        6
+      ],
+      "bvhCell": [
+        25,
+        5
+      ]
+    },
+    {
+      "originalIndex": 4138,
+      "label": "edge",
+      "ddaTriangle": 1038,
+      "bvhTriangle": 973,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        7,
+        16
+      ],
+      "bvhCell": [
+        6,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4140,
+      "label": "edge",
+      "ddaTriangle": 1036,
+      "bvhTriangle": 973,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        6,
+        16
+      ],
+      "bvhCell": [
+        6,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4142,
+      "label": "edge",
+      "ddaTriangle": 1038,
+      "bvhTriangle": 974,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        7,
+        16
+      ],
+      "bvhCell": [
+        7,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4143,
+      "label": "grazing",
+      "ddaTriangle": 496,
+      "bvhTriangle": 433,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        7
+      ],
+      "bvhCell": [
+        24,
+        6
+      ]
+    },
+    {
+      "originalIndex": 4144,
+      "label": "edge",
+      "ddaTriangle": 1040,
+      "bvhTriangle": 975,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        8,
+        16
+      ],
+      "bvhCell": [
+        7,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4145,
+      "label": "grazing",
+      "ddaTriangle": 558,
+      "bvhTriangle": 495,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        23,
+        8
+      ],
+      "bvhCell": [
+        23,
+        7
+      ]
+    },
+    {
+      "originalIndex": 4146,
+      "label": "edge",
+      "ddaTriangle": 1038,
+      "bvhTriangle": 975,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        7,
+        16
+      ],
+      "bvhCell": [
+        7,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4147,
+      "label": "grazing",
+      "ddaTriangle": 558,
+      "bvhTriangle": 495,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        8
+      ],
+      "bvhCell": [
+        23,
+        7
+      ]
+    },
+    {
+      "originalIndex": 4148,
+      "label": "edge",
+      "ddaTriangle": 1040,
+      "bvhTriangle": 975,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        8,
+        16
+      ],
+      "bvhCell": [
+        7,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4149,
+      "label": "grazing",
+      "ddaTriangle": 558,
+      "bvhTriangle": 495,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        8
+      ],
+      "bvhCell": [
+        23,
+        7
+      ]
+    },
+    {
+      "originalIndex": 4150,
+      "label": "edge",
+      "ddaTriangle": 1042,
+      "bvhTriangle": 977,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        9,
+        16
+      ],
+      "bvhCell": [
+        8,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4151,
+      "label": "grazing",
+      "ddaTriangle": 618,
+      "bvhTriangle": 555,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        21,
+        9
+      ],
+      "bvhCell": [
+        21,
+        8
+      ]
+    },
+    {
+      "originalIndex": 4152,
+      "label": "edge",
+      "ddaTriangle": 1040,
+      "bvhTriangle": 977,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        8,
+        16
+      ],
+      "bvhCell": [
+        8,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4153,
+      "label": "grazing",
+      "ddaTriangle": 618,
+      "bvhTriangle": 555,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        21,
+        9
+      ],
+      "bvhCell": [
+        21,
+        8
+      ]
+    },
+    {
+      "originalIndex": 4154,
+      "label": "edge",
+      "ddaTriangle": 1042,
+      "bvhTriangle": 977,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        9,
+        16
+      ],
+      "bvhCell": [
+        8,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4155,
+      "label": "grazing",
+      "ddaTriangle": 618,
+      "bvhTriangle": 555,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        21,
+        9
+      ],
+      "bvhCell": [
+        21,
+        8
+      ]
+    },
+    {
+      "originalIndex": 4156,
+      "label": "edge",
+      "ddaTriangle": 1044,
+      "bvhTriangle": 979,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        10,
+        16
+      ],
+      "bvhCell": [
+        9,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4157,
+      "label": "grazing",
+      "ddaTriangle": 680,
+      "bvhTriangle": 617,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        20,
+        10
+      ],
+      "bvhCell": [
+        20,
+        9
+      ]
+    },
+    {
+      "originalIndex": 4158,
+      "label": "edge",
+      "ddaTriangle": 1043,
+      "bvhTriangle": 979,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        9,
+        16
+      ],
+      "bvhCell": [
+        9,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4159,
+      "label": "grazing",
+      "ddaTriangle": 680,
+      "bvhTriangle": 617,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        20,
+        10
+      ],
+      "bvhCell": [
+        20,
+        9
+      ]
+    },
+    {
+      "originalIndex": 4160,
+      "label": "edge",
+      "ddaTriangle": 1044,
+      "bvhTriangle": 979,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        10,
+        16
+      ],
+      "bvhCell": [
+        9,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4161,
+      "label": "grazing",
+      "ddaTriangle": 680,
+      "bvhTriangle": 617,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        20,
+        10
+      ],
+      "bvhCell": [
+        20,
+        9
+      ]
+    },
+    {
+      "originalIndex": 4162,
+      "label": "edge",
+      "ddaTriangle": 1046,
+      "bvhTriangle": 981,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        11,
+        16
+      ],
+      "bvhCell": [
+        10,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4163,
+      "label": "grazing",
+      "ddaTriangle": 740,
+      "bvhTriangle": 677,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        18,
+        11
+      ],
+      "bvhCell": [
+        18,
+        10
+      ]
+    },
+    {
+      "originalIndex": 4164,
+      "label": "edge",
+      "ddaTriangle": 1044,
+      "bvhTriangle": 981,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        10,
+        16
+      ],
+      "bvhCell": [
+        10,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4165,
+      "label": "grazing",
+      "ddaTriangle": 740,
+      "bvhTriangle": 677,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        18,
+        11
+      ],
+      "bvhCell": [
+        18,
+        10
+      ]
+    },
+    {
+      "originalIndex": 4166,
+      "label": "edge",
+      "ddaTriangle": 1046,
+      "bvhTriangle": 983,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        11,
+        16
+      ],
+      "bvhCell": [
+        11,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4167,
+      "label": "grazing",
+      "ddaTriangle": 740,
+      "bvhTriangle": 677,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        18,
+        11
+      ],
+      "bvhCell": [
+        18,
+        10
+      ]
+    },
+    {
+      "originalIndex": 4168,
+      "label": "edge",
+      "ddaTriangle": 1048,
+      "bvhTriangle": 983,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        12,
+        16
+      ],
+      "bvhCell": [
+        11,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4169,
+      "label": "grazing",
+      "ddaTriangle": 804,
+      "bvhTriangle": 741,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        18,
+        12
+      ],
+      "bvhCell": [
+        18,
+        11
+      ]
+    },
+    {
+      "originalIndex": 4170,
+      "label": "edge",
+      "ddaTriangle": 1047,
+      "bvhTriangle": 983,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        11,
+        16
+      ],
+      "bvhCell": [
+        11,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4171,
+      "label": "grazing",
+      "ddaTriangle": 804,
+      "bvhTriangle": 741,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        18,
+        12
+      ],
+      "bvhCell": [
+        18,
+        11
+      ]
+    },
+    {
+      "originalIndex": 4172,
+      "label": "edge",
+      "ddaTriangle": 1048,
+      "bvhTriangle": 983,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        12,
+        16
+      ],
+      "bvhCell": [
+        11,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4174,
+      "label": "edge",
+      "ddaTriangle": 1050,
+      "bvhTriangle": 987,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        13,
+        16
+      ],
+      "bvhCell": [
+        13,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4175,
+      "label": "grazing",
+      "ddaTriangle": 866,
+      "bvhTriangle": 803,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        13
+      ],
+      "bvhCell": [
+        17,
+        12
+      ]
+    },
+    {
+      "originalIndex": 4176,
+      "label": "edge",
+      "ddaTriangle": 1049,
+      "bvhTriangle": 985,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        12,
+        16
+      ],
+      "bvhCell": [
+        12,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4178,
+      "label": "edge",
+      "ddaTriangle": 1050,
+      "bvhTriangle": 987,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        13,
+        16
+      ],
+      "bvhCell": [
+        13,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4179,
+      "label": "grazing",
+      "ddaTriangle": 866,
+      "bvhTriangle": 803,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        13
+      ],
+      "bvhCell": [
+        17,
+        12
+      ]
+    },
+    {
+      "originalIndex": 4180,
+      "label": "edge",
+      "ddaTriangle": 1052,
+      "bvhTriangle": 987,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        14,
+        16
+      ],
+      "bvhCell": [
+        13,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4182,
+      "label": "edge",
+      "ddaTriangle": 1050,
+      "bvhTriangle": 987,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        13,
+        16
+      ],
+      "bvhCell": [
+        13,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4184,
+      "label": "edge",
+      "ddaTriangle": 1052,
+      "bvhTriangle": 1050,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        14,
+        16
+      ],
+      "bvhCell": [
+        13,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4185,
+      "label": "grazing",
+      "ddaTriangle": 930,
+      "bvhTriangle": 867,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        14
+      ],
+      "bvhCell": [
+        17,
+        13
+      ]
+    },
+    {
+      "originalIndex": 4186,
+      "label": "edge",
+      "ddaTriangle": 1054,
+      "bvhTriangle": 989,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        15,
+        16
+      ],
+      "bvhCell": [
+        14,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4187,
+      "label": "grazing",
+      "ddaTriangle": 994,
+      "bvhTriangle": 931,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        15
+      ],
+      "bvhCell": [
+        17,
+        14
+      ]
+    },
+    {
+      "originalIndex": 4188,
+      "label": "edge",
+      "ddaTriangle": 1052,
+      "bvhTriangle": 989,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        14,
+        16
+      ],
+      "bvhCell": [
+        14,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4189,
+      "label": "grazing",
+      "ddaTriangle": 994,
+      "bvhTriangle": 931,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        17,
+        15
+      ],
+      "bvhCell": [
+        17,
+        14
+      ]
+    },
+    {
+      "originalIndex": 4190,
+      "label": "edge",
+      "ddaTriangle": 1054,
+      "bvhTriangle": 991,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        15,
+        16
+      ],
+      "bvhCell": [
+        15,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4191,
+      "label": "grazing",
+      "ddaTriangle": 994,
+      "bvhTriangle": 931,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        15
+      ],
+      "bvhCell": [
+        17,
+        14
+      ]
+    },
+    {
+      "originalIndex": 4193,
+      "label": "grazing",
+      "ddaTriangle": 1058,
+      "bvhTriangle": 995,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        16
+      ],
+      "bvhCell": [
+        17,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4194,
+      "label": "edge",
+      "ddaTriangle": 1054,
+      "bvhTriangle": 991,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        15,
+        16
+      ],
+      "bvhCell": [
+        15,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4195,
+      "label": "grazing",
+      "ddaTriangle": 1058,
+      "bvhTriangle": 995,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        17,
+        16
+      ],
+      "bvhCell": [
+        17,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4196,
+      "label": "edge",
+      "ddaTriangle": 1056,
+      "bvhTriangle": 993,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        16,
+        16
+      ],
+      "bvhCell": [
+        16,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4197,
+      "label": "grazing",
+      "ddaTriangle": 1058,
+      "bvhTriangle": 995,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        16
+      ],
+      "bvhCell": [
+        17,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4198,
+      "label": "edge",
+      "ddaTriangle": 1058,
+      "bvhTriangle": 993,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        16
+      ],
+      "bvhCell": [
+        16,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4199,
+      "label": "grazing",
+      "ddaTriangle": 1122,
+      "bvhTriangle": 1059,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        17
+      ],
+      "bvhCell": [
+        17,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4200,
+      "label": "edge",
+      "ddaTriangle": 1056,
+      "bvhTriangle": 993,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        16,
+        16
+      ],
+      "bvhCell": [
+        16,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4201,
+      "label": "grazing",
+      "ddaTriangle": 1122,
+      "bvhTriangle": 1059,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        17,
+        17
+      ],
+      "bvhCell": [
+        17,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4202,
+      "label": "edge",
+      "ddaTriangle": 1058,
+      "bvhTriangle": 995,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        17,
+        16
+      ],
+      "bvhCell": [
+        17,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4203,
+      "label": "grazing",
+      "ddaTriangle": 1122,
+      "bvhTriangle": 1059,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        17
+      ],
+      "bvhCell": [
+        17,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4204,
+      "label": "edge",
+      "ddaTriangle": 1060,
+      "bvhTriangle": 995,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        18,
+        16
+      ],
+      "bvhCell": [
+        17,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4206,
+      "label": "edge",
+      "ddaTriangle": 1058,
+      "bvhTriangle": 995,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        17,
+        16
+      ],
+      "bvhCell": [
+        17,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4208,
+      "label": "edge",
+      "ddaTriangle": 1060,
+      "bvhTriangle": 997,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        18,
+        16
+      ],
+      "bvhCell": [
+        18,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4210,
+      "label": "edge",
+      "ddaTriangle": 1062,
+      "bvhTriangle": 997,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        19,
+        16
+      ],
+      "bvhCell": [
+        18,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4211,
+      "label": "grazing",
+      "ddaTriangle": 1250,
+      "bvhTriangle": 1187,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        19
+      ],
+      "bvhCell": [
+        17,
+        18
+      ]
+    },
+    {
+      "originalIndex": 4212,
+      "label": "edge",
+      "ddaTriangle": 1060,
+      "bvhTriangle": 998,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        18,
+        16
+      ],
+      "bvhCell": [
+        19,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4213,
+      "label": "grazing",
+      "ddaTriangle": 1250,
+      "bvhTriangle": 1187,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        19
+      ],
+      "bvhCell": [
+        17,
+        18
+      ]
+    },
+    {
+      "originalIndex": 4214,
+      "label": "edge",
+      "ddaTriangle": 1062,
+      "bvhTriangle": 997,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        19,
+        16
+      ],
+      "bvhCell": [
+        18,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4215,
+      "label": "grazing",
+      "ddaTriangle": 1250,
+      "bvhTriangle": 1187,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        17,
+        19
+      ],
+      "bvhCell": [
+        17,
+        18
+      ]
+    },
+    {
+      "originalIndex": 4216,
+      "label": "edge",
+      "ddaTriangle": 1064,
+      "bvhTriangle": 999,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        20,
+        16
+      ],
+      "bvhCell": [
+        19,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4217,
+      "label": "grazing",
+      "ddaTriangle": 1316,
+      "bvhTriangle": 1253,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        18,
+        20
+      ],
+      "bvhCell": [
+        18,
+        19
+      ]
+    },
+    {
+      "originalIndex": 4218,
+      "label": "edge",
+      "ddaTriangle": 1063,
+      "bvhTriangle": 999,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        19,
+        16
+      ],
+      "bvhCell": [
+        19,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4220,
+      "label": "edge",
+      "ddaTriangle": 1064,
+      "bvhTriangle": 1001,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        20,
+        16
+      ],
+      "bvhCell": [
+        20,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4222,
+      "label": "edge",
+      "ddaTriangle": 1066,
+      "bvhTriangle": 1001,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        21,
+        16
+      ],
+      "bvhCell": [
+        20,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4223,
+      "label": "grazing",
+      "ddaTriangle": 1380,
+      "bvhTriangle": 1317,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        18,
+        21
+      ],
+      "bvhCell": [
+        18,
+        20
+      ]
+    },
+    {
+      "originalIndex": 4224,
+      "label": "edge",
+      "ddaTriangle": 1065,
+      "bvhTriangle": 1001,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        20,
+        16
+      ],
+      "bvhCell": [
+        20,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4225,
+      "label": "grazing",
+      "ddaTriangle": 1380,
+      "bvhTriangle": 1317,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        18,
+        21
+      ],
+      "bvhCell": [
+        18,
+        20
+      ]
+    },
+    {
+      "originalIndex": 4226,
+      "label": "edge",
+      "ddaTriangle": 1066,
+      "bvhTriangle": 1001,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        21,
+        16
+      ],
+      "bvhCell": [
+        20,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4227,
+      "label": "grazing",
+      "ddaTriangle": 1380,
+      "bvhTriangle": 1317,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        18,
+        21
+      ],
+      "bvhCell": [
+        18,
+        20
+      ]
+    },
+    {
+      "originalIndex": 4228,
+      "label": "edge",
+      "ddaTriangle": 1068,
+      "bvhTriangle": 1003,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        22,
+        16
+      ],
+      "bvhCell": [
+        21,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4230,
+      "label": "edge",
+      "ddaTriangle": 1066,
+      "bvhTriangle": 1003,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        21,
+        16
+      ],
+      "bvhCell": [
+        21,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4231,
+      "label": "grazing",
+      "ddaTriangle": 1448,
+      "bvhTriangle": 1385,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        20,
+        22
+      ],
+      "bvhCell": [
+        20,
+        21
+      ]
+    },
+    {
+      "originalIndex": 4232,
+      "label": "edge",
+      "ddaTriangle": 1068,
+      "bvhTriangle": 1066,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        22,
+        16
+      ],
+      "bvhCell": [
+        21,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4233,
+      "label": "grazing",
+      "ddaTriangle": 1448,
+      "bvhTriangle": 1385,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        20,
+        22
+      ],
+      "bvhCell": [
+        20,
+        21
+      ]
+    },
+    {
+      "originalIndex": 4234,
+      "label": "edge",
+      "ddaTriangle": 1070,
+      "bvhTriangle": 1005,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        16
+      ],
+      "bvhCell": [
+        22,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4235,
+      "label": "grazing",
+      "ddaTriangle": 1514,
+      "bvhTriangle": 1451,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        21,
+        23
+      ],
+      "bvhCell": [
+        21,
+        22
+      ]
+    },
+    {
+      "originalIndex": 4236,
+      "label": "edge",
+      "ddaTriangle": 1069,
+      "bvhTriangle": 1005,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        22,
+        16
+      ],
+      "bvhCell": [
+        22,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4237,
+      "label": "grazing",
+      "ddaTriangle": 1514,
+      "bvhTriangle": 1451,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        21,
+        23
+      ],
+      "bvhCell": [
+        21,
+        22
+      ]
+    },
+    {
+      "originalIndex": 4238,
+      "label": "edge",
+      "ddaTriangle": 1070,
+      "bvhTriangle": 1005,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        16
+      ],
+      "bvhCell": [
+        22,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4239,
+      "label": "grazing",
+      "ddaTriangle": 1514,
+      "bvhTriangle": 1451,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        21,
+        23
+      ],
+      "bvhCell": [
+        21,
+        22
+      ]
+    },
+    {
+      "originalIndex": 4240,
+      "label": "edge",
+      "ddaTriangle": 1072,
+      "bvhTriangle": 1009,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        16
+      ],
+      "bvhCell": [
+        24,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4241,
+      "label": "grazing",
+      "ddaTriangle": 1582,
+      "bvhTriangle": 1519,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000762939453125,
+      "ddaCell": [
+        23,
+        24
+      ],
+      "bvhCell": [
+        23,
+        23
+      ]
+    },
+    {
+      "originalIndex": 4242,
+      "label": "edge",
+      "ddaTriangle": 1070,
+      "bvhTriangle": 1009,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        16
+      ],
+      "bvhCell": [
+        24,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4243,
+      "label": "grazing",
+      "ddaTriangle": 1582,
+      "bvhTriangle": 1519,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        23,
+        24
+      ],
+      "bvhCell": [
+        23,
+        23
+      ]
+    },
+    {
+      "originalIndex": 4244,
+      "label": "edge",
+      "ddaTriangle": 1072,
+      "bvhTriangle": 1009,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        16
+      ],
+      "bvhCell": [
+        24,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4245,
+      "label": "grazing",
+      "ddaTriangle": 1582,
+      "bvhTriangle": 1519,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000030517578125,
+      "ddaCell": [
+        23,
+        24
+      ],
+      "bvhCell": [
+        23,
+        23
+      ]
+    },
+    {
+      "originalIndex": 4246,
+      "label": "edge",
+      "ddaTriangle": 1074,
+      "bvhTriangle": 1072,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        25,
+        16
+      ],
+      "bvhCell": [
+        24,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4247,
+      "label": "grazing",
+      "ddaTriangle": 1648,
+      "bvhTriangle": 1585,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        25
+      ],
+      "bvhCell": [
+        24,
+        24
+      ]
+    },
+    {
+      "originalIndex": 4248,
+      "label": "edge",
+      "ddaTriangle": 1074,
+      "bvhTriangle": 1072,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        25,
+        16
+      ],
+      "bvhCell": [
+        24,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4249,
+      "label": "grazing",
+      "ddaTriangle": 1648,
+      "bvhTriangle": 1585,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        24,
+        25
+      ],
+      "bvhCell": [
+        24,
+        24
+      ]
+    },
+    {
+      "originalIndex": 4250,
+      "label": "edge",
+      "ddaTriangle": 1074,
+      "bvhTriangle": 1009,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        25,
+        16
+      ],
+      "bvhCell": [
+        24,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4251,
+      "label": "grazing",
+      "ddaTriangle": 1648,
+      "bvhTriangle": 1585,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        25
+      ],
+      "bvhCell": [
+        24,
+        24
+      ]
+    },
+    {
+      "originalIndex": 4252,
+      "label": "edge",
+      "ddaTriangle": 1076,
+      "bvhTriangle": 1013,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        26,
+        16
+      ],
+      "bvhCell": [
+        26,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4253,
+      "label": "grazing",
+      "ddaTriangle": 1714,
+      "bvhTriangle": 1651,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        26
+      ],
+      "bvhCell": [
+        25,
+        25
+      ]
+    },
+    {
+      "originalIndex": 4254,
+      "label": "edge",
+      "ddaTriangle": 1076,
+      "bvhTriangle": 1013,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": true,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        26,
+        16
+      ],
+      "bvhCell": [
+        26,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4255,
+      "label": "grazing",
+      "ddaTriangle": 1714,
+      "bvhTriangle": 1651,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        26
+      ],
+      "bvhCell": [
+        25,
+        25
+      ]
+    },
+    {
+      "originalIndex": 4256,
+      "label": "edge",
+      "ddaTriangle": 1076,
+      "bvhTriangle": 1011,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        26,
+        16
+      ],
+      "bvhCell": [
+        25,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4258,
+      "label": "edge",
+      "ddaTriangle": 1078,
+      "bvhTriangle": 1013,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        27,
+        16
+      ],
+      "bvhCell": [
+        26,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4259,
+      "label": "grazing",
+      "ddaTriangle": 1778,
+      "bvhTriangle": 1715,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        27
+      ],
+      "bvhCell": [
+        25,
+        26
+      ]
+    },
+    {
+      "originalIndex": 4260,
+      "label": "edge",
+      "ddaTriangle": 1078,
+      "bvhTriangle": 1013,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        27,
+        16
+      ],
+      "bvhCell": [
+        26,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4261,
+      "label": "grazing",
+      "ddaTriangle": 1778,
+      "bvhTriangle": 1715,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        25,
+        27
+      ],
+      "bvhCell": [
+        25,
+        26
+      ]
+    },
+    {
+      "originalIndex": 4262,
+      "label": "edge",
+      "ddaTriangle": 1078,
+      "bvhTriangle": 1013,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        27,
+        16
+      ],
+      "bvhCell": [
+        26,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4263,
+      "label": "grazing",
+      "ddaTriangle": 1778,
+      "bvhTriangle": 1715,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        27
+      ],
+      "bvhCell": [
+        25,
+        26
+      ]
+    },
+    {
+      "originalIndex": 4264,
+      "label": "edge",
+      "ddaTriangle": 1080,
+      "bvhTriangle": 1015,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        28,
+        16
+      ],
+      "bvhCell": [
+        27,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4265,
+      "label": "grazing",
+      "ddaTriangle": 1842,
+      "bvhTriangle": 1779,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        28
+      ],
+      "bvhCell": [
+        25,
+        27
+      ]
+    },
+    {
+      "originalIndex": 4266,
+      "label": "edge",
+      "ddaTriangle": 1080,
+      "bvhTriangle": 1015,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        28,
+        16
+      ],
+      "bvhCell": [
+        27,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4267,
+      "label": "grazing",
+      "ddaTriangle": 1842,
+      "bvhTriangle": 1779,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        28
+      ],
+      "bvhCell": [
+        25,
+        27
+      ]
+    },
+    {
+      "originalIndex": 4268,
+      "label": "edge",
+      "ddaTriangle": 1080,
+      "bvhTriangle": 1015,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        28,
+        16
+      ],
+      "bvhCell": [
+        27,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4269,
+      "label": "grazing",
+      "ddaTriangle": 1842,
+      "bvhTriangle": 1779,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        28
+      ],
+      "bvhCell": [
+        25,
+        27
+      ]
+    },
+    {
+      "originalIndex": 4270,
+      "label": "edge",
+      "ddaTriangle": 1082,
+      "bvhTriangle": 1019,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        29,
+        16
+      ],
+      "bvhCell": [
+        29,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4272,
+      "label": "edge",
+      "ddaTriangle": 1082,
+      "bvhTriangle": 1019,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        29,
+        16
+      ],
+      "bvhCell": [
+        29,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4273,
+      "label": "grazing",
+      "ddaTriangle": 1906,
+      "bvhTriangle": 1843,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        25,
+        29
+      ],
+      "bvhCell": [
+        25,
+        28
+      ]
+    },
+    {
+      "originalIndex": 4274,
+      "label": "edge",
+      "ddaTriangle": 1082,
+      "bvhTriangle": 1081,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        29,
+        16
+      ],
+      "bvhCell": [
+        28,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4275,
+      "label": "grazing",
+      "ddaTriangle": 1906,
+      "bvhTriangle": 1843,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.0000152587890625,
+      "ddaCell": [
+        25,
+        29
+      ],
+      "bvhCell": [
+        25,
+        28
+      ]
+    },
+    {
+      "originalIndex": 4276,
+      "label": "edge",
+      "ddaTriangle": 1084,
+      "bvhTriangle": 1082,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        30,
+        16
+      ],
+      "bvhCell": [
+        29,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4277,
+      "label": "grazing",
+      "ddaTriangle": 1968,
+      "bvhTriangle": 1905,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        30
+      ],
+      "bvhCell": [
+        24,
+        29
+      ]
+    },
+    {
+      "originalIndex": 4278,
+      "label": "edge",
+      "ddaTriangle": 1084,
+      "bvhTriangle": 1082,
+      "equalTBits": false,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": -0.000003814697265625,
+      "ddaCell": [
+        30,
+        16
+      ],
+      "bvhCell": [
+        29,
+        16
+      ]
+    },
+    {
+      "originalIndex": 4279,
+      "label": "grazing",
+      "ddaTriangle": 1968,
+      "bvhTriangle": 1905,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        30
+      ],
+      "bvhCell": [
+        24,
+        29
+      ]
+    },
+    {
+      "originalIndex": 4280,
+      "label": "edge",
+      "ddaTriangle": 1084,
+      "bvhTriangle": 1019,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        30,
+        16
+      ],
+      "bvhCell": [
+        29,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4281,
+      "label": "grazing",
+      "ddaTriangle": 1968,
+      "bvhTriangle": 1905,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        24,
+        30
+      ],
+      "bvhCell": [
+        24,
+        29
+      ]
+    },
+    {
+      "originalIndex": 4282,
+      "label": "edge",
+      "ddaTriangle": 1086,
+      "bvhTriangle": 1021,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        31,
+        16
+      ],
+      "bvhCell": [
+        30,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4283,
+      "label": "grazing",
+      "ddaTriangle": 2030,
+      "bvhTriangle": 1967,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        31
+      ],
+      "bvhCell": [
+        23,
+        30
+      ]
+    },
+    {
+      "originalIndex": 4284,
+      "label": "edge",
+      "ddaTriangle": 1086,
+      "bvhTriangle": 1021,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        31,
+        16
+      ],
+      "bvhCell": [
+        30,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4285,
+      "label": "grazing",
+      "ddaTriangle": 2030,
+      "bvhTriangle": 1967,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        31
+      ],
+      "bvhCell": [
+        23,
+        30
+      ]
+    },
+    {
+      "originalIndex": 4286,
+      "label": "edge",
+      "ddaTriangle": 1086,
+      "bvhTriangle": 1021,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        31,
+        16
+      ],
+      "bvhCell": [
+        30,
+        15
+      ]
+    },
+    {
+      "originalIndex": 4287,
+      "label": "grazing",
+      "ddaTriangle": 2030,
+      "bvhTriangle": 1967,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": false,
+      "bvhGuardOnly": false,
+      "distanceDifference": 0,
+      "ddaCell": [
+        23,
+        31
+      ],
+      "bvhCell": [
+        23,
+        30
+      ]
+    },
+    {
+      "originalIndex": 4292,
+      "label": "edge",
+      "ddaTriangle": 1086,
+      "bvhTriangle": 1023,
+      "equalTBits": true,
+      "bvhCellVisited": false,
+      "ddaGuardOnly": true,
+      "bvhGuardOnly": true,
+      "distanceDifference": 0,
+      "ddaCell": [
+        31,
+        16
+      ],
+      "bvhCell": [
+        31,
+        15
+      ]
+    }
+  ],
+  "decision": "Diagnostic classification only; strict DDA compatibility remains failed. Does not prove exact mesh/Jolt authority or speedup."
+}

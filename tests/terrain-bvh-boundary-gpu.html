@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>Terrain boundary ownership diagnostic</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Terrain Boundary Ownership</h1><p>Diagnostic only. Existing DDA compatibility remains unaccepted.</p>
+<button id="run">Capture boundary cell ownership</button><pre id="report">Not run</pre>
+<details><summary>Raw per-ray records</summary><pre id="records"></pre></details>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report'),raw=document.querySelector('#records');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const report={status:'RUNNING',errors:[]},buffers=[];let device,scope=false;
+ const show=()=>output.textContent=JSON.stringify(report,null,2);show();raw.textContent='';
+ const bounded=(promise,label,ms=15000)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(Error(label+' timed out')),ms);
+ })]).finally(()=>clearTimeout(timer));};
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const fixture=await(await fetch('./terrain-bvh-boundary-fixture.json')).json();
+  report.scope=fixture.scope;report.rays=fixture.rayCount;report.sha256=fixture.sha256;report.traceLayout=fixture.traceLayout;
+  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fixture.source))),v=>v.toString(16).padStart(2,'0')).join('');
+  if(sha!==fixture.sha256||fixture.rays.length!==fixture.rayCount*8)throw Error('Fixture provenance/extent');
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;
+  const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const storage=values=>{const b=make(values.length*4,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(b,0,new Float32Array(values));return b;};
+  const outputUsage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST;
+  const resultBytes=fixture.rayCount*64,traceBytes=fixture.rayCount*fixture.traceRowsPerRay*16;
+  const acceptedBytes=fixture.rayCount*fixture.acceptedLimit*32;
+  const result=make(resultBytes,outputUsage),trace=make(traceBytes,outputUsage),accepted=make(acceptedBytes,outputUsage);
+  const read=make(resultBytes+traceBytes+acceptedBytes,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+  const bound=[storage(fixture.terrain),storage(fixture.bvh),storage(fixture.rays),make(32,outputUsage),trace,accepted,result];
+  const layout=device.createBindGroupLayout({entries:bound.map((_,binding)=>({binding,visibility:GPUShaderStage.COMPUTE,
+   buffer:{type:binding<3?'read-only-storage':'storage'}}))});
+  const module=device.createShaderModule({code:fixture.source}),info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  const pipeline=await bounded(device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[layout]}),
+   compute:{module,entryPoint:'terrainBoundaryMain'}}),'Boundary pipeline',60000);
+  const group=device.createBindGroup({layout,entries:bound.map((buffer,binding)=>({binding,resource:{buffer}}))});
+  for(const[b,bytes]of[[result,resultBytes],[trace,traceBytes],[accepted,acceptedBytes],[read,resultBytes+traceBytes+acceptedBytes]]){
+   device.queue.writeBuffer(b,0,new Uint32Array(bytes/4).fill(0xa5a5a5a5));
+  }
+  const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+  pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(fixture.rayCount/32));pass.end();
+  encoder.copyBufferToBuffer(result,0,read,0,resultBytes);
+  encoder.copyBufferToBuffer(trace,0,read,resultBytes,traceBytes);
+  encoder.copyBufferToBuffer(accepted,0,read,resultBytes+traceBytes,acceptedBytes);
+  device.queue.submit([encoder.finish()]);await bounded(read.mapAsync(GPUMapMode.READ),'Boundary readback');let bytes;
+  try{bytes=read.getMappedRange().slice(0);}finally{read.unmap();}
+  const words=new Uint32Array(bytes),floats=new Float32Array(bytes),records=[];let changed=0;
+  const decode=word=>new Float32Array(new Uint32Array([word]).buffer)[0];
+  for(let i=0;i<fixture.rayCount;i++){
+   const at=i*16,dda=Array.from(floats.slice(at,at+4)),bvh=Array.from(floats.slice(at+4,at+8));
+   if(words[at+11]!==fixture.completion||words[at+15]!==i||words[at+13]||words[at+14]
+      ||words[at+12]>fixture.maxSteps||words[at+10]>fixture.acceptedLimit)throw Error('Incomplete/overflow trace '+i);
+   if([...dda,...bvh].some(v=>!Number.isFinite(v)))throw Error('Nonfinite hit '+i);
+   const different=[0,1,2,3].some(k=>words[at+k]!==words[at+4+k]);changed+=Number(different);
+   const traceStart=resultBytes/4+i*fixture.traceRowsPerRay*4;
+   const traceRows=Array.from({length:words[at+12]*3},(_,row)=>Array.from(words.slice(traceStart+row*4,traceStart+(row+1)*4)));
+   if(dda[0]>=0&&!traceRows.length)throw Error('Missing DDA trace '+i);
+   for(let row=0;row<traceRows.length;row+=3){
+    if(traceRows[row+2][3]!==fixture.traceLayout.marker||traceRows[row+2][2]!==0
+      ||traceRows[row][2]!==row/3)throw Error('Stale/missing step record '+i);
+   }
+   if(traceRows.length&&traceRows.at(-1)[1]===0)throw Error('Missing stop reason '+i);
+   const acceptedStart=(resultBytes+traceBytes)/4+i*fixture.acceptedLimit*8;
+   const acceptedRows=Array.from({length:words[at+10]},(_,row)=>{
+    const s=acceptedStart+row*8;return{triangle:words[s],cell:[words[s+1],words[s+2]],t:decode(words[s+3]),tBits:words[s+3],
+     bary:[decode(words[s+4]),decode(words[s+5])],guard:decode(words[s+6]),outsideNominal:words[s+7]===1};
+   });
+   if(acceptedRows.some(r=>![r.t,...r.bary,r.guard].every(Number.isFinite)))throw Error('Nonfinite accepted record '+i);
+   records.push({index:i,originalIndex:fixture.originalIndices[i],label:fixture.labels[i],different,dda,bvh,
+    ddaTriangle:words[at+8],bvhTriangle:words[at+9],traceRows,accepted:acceptedRows});
+  }
+  raw.textContent=JSON.stringify({sha256:fixture.sha256,scope:fixture.scope,traceLayout:fixture.traceLayout,records});
+  report.changed=changed;report.records=records.length;report.overflows=0;
+  const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);
+  if(report.errors.length)throw Error('GPU validation errors');report.status='CAPTURED_COMPATIBILITY_NOT_ACCEPTED';
+ }catch(error){report.status='FAIL';report.failure=String(error?.stack??error);}
+ finally{if(device){await bounded(device.queue.onSubmittedWorkDone(),'Queue drain').catch(e=>report.errors.push(String(e)));if(scope){const e=await device.popErrorScope();if(e)report.errors.push(e.message);}for(const b of buffers)b.destroy();device.destroy();}button.disabled=false;show();}
+});
+</script>

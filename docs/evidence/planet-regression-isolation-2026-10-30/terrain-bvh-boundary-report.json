@@ -1,0 +1,31 @@
+{
+  "status": "CAPTURED_COMPATIBILITY_NOT_ACCEPTED",
+  "errors": [],
+  "scope": "Diagnostic synthetic boundary rays, unchanged canonical DDA plus independent BVH and accepted-neighbor enumeration. Not resident terrain, performance or a compatibility fix.",
+  "rays": 198,
+  "sha256": "2c3d3d6f167f5e397a7a249ad334e22805549321ba0f94ea0d9b0eb1a1af692c",
+  "traceLayout": {
+    "rowsPerStep": 3,
+    "countUnit": "steps",
+    "winnerMiss": 4294967295,
+    "marker": 3718255156,
+    "capacitySteps": "floor(TERRAIN_DDA_TRACE_ROWS_PER_RAY / 3)",
+    "rows": [
+      "iBits,jBits,step,winnerOriginalTriangle",
+      "t0Bits,t1Bits,tCrossBits,bestTBits",
+      "found,stopReason,overflow,marker"
+    ],
+    "stopReasons": {
+      "continuing": 0,
+      "foundBeforeCross": 1,
+      "outsideClip": 2,
+      "leftGrid": 3,
+      "loopLimit": 4
+    },
+    "reset": "terrainDdaTraceRayIndex=rayIndex; terrainDdaTraceCount=0u; terrainDdaTraceWinner=0xffffffffu; terrainDdaTraceOverflow=0u;",
+    "note": "Winner is cumulative after both original leaf comparisons; normals remain solely in the unchanged function result. Reject any overflow. No-step returns emit no rows."
+  },
+  "changed": 170,
+  "records": 198,
+  "overflows": 0
+}
