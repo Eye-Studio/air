@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Parent hierarchy suffix-domain diagnostic:
+docs/parent-segment-domain-2026-10-31.md. Float64 curved-domain/point-meridian
+tools, real5052rays,13focusedtests. Not a GPU certificate or performance fix;
+two exhausted tails never reach the admitted suffix. Earlier mixed-field
+intervals/current-source GPU cost remain open; no suffix-only promotion.
+
 Native persistent-cache truth/current gate:
 docs/native-cache-current-audit-2026-10-31.md. Host absent; tools-only own-cache
 probe confirms no added current-NVIDIA warm benefit. Not native startup/FPS

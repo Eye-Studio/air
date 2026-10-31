@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Parent Hierarchy Domain Successor
+
+Read docs/parent-segment-domain-2026-10-31.md. Previous header-hoist source
+audit rejected its per-step-validation premise; no GPU trial. New independent
+review + coordinator f64 domain tools in research workbench:13focusedNodePASS.
+Actual b441tile5/frame22 5052rays/88longMISS, sharper complete-suffix coverage
+88/88, retained-hit contradictions0, but two of four explicit exhausted traces
+never reach the admitted suffix. Logical node visits are not GPU timings.
+No suffix-only integration/FPS claim; earlier intervals/point-blend/f32/current
+production-source numeric and cost gates still required. Do not repeat CPU
+coverage unchanged. The intermediate longitude report without frame.anchor.w
+is INVALID/excluded from checkpoint; final radius-domain report is authoritative.
+No live compiler/test/GPU job, server or browser action this continuation.
+User cannot foreground Chrome now; do not repeat request or bypass URL stop.
+Full goal ACTIVE; no production/default change or new deployment.
+
 ## Native Cache Audit Successor
 
 Read docs/native-cache-current-audit-2026-10-31.md. Current native cache:None/no

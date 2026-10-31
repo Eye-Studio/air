@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Parent hierarchy domain gate: docs/parent-segment-domain-2026-10-31.md. Actual
+5052-ray f64 suffix coverage is NOT GPU acceleration: two explicit exhausted
+tails never reach the admitted start. Do not integrate suffix-only or repeat
+this CPU gate unchanged. Stored point-frame Z includes anchor.w; exclusions
+must enclose the whole segment and numerical uncertainty, not just endpoints.
+
+Header-hoist audit: docs/relief-header-hoist-audit-2026-10-31.md. Current relief
+root validates before its loop; TraceSample/Field do not revalidate per step.
+Do not repeat header-cache experiments based on a per-step guard assumption.
+
 Authentic secondary-sky caller candidate: docs/solar-authentic-callers-2026-10-31.md.
 Use CAMERA+bias with actual leaf.rd for getSkyColorInternal body clipping, not
 reflected origins or surface-Sun callers. Scoped six-helper clone leaves all
