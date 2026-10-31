@@ -980,6 +980,12 @@ in the same milestone; documentation must not claim completion ahead of tests.
 
 # World shader capability
 
+Explicit terrain spatial-index candidate: `docs/terrain-triangle-bvh-2026-10-31.md`.
+Shared owned static BVH + canonical WGSL leaf predicates, not an active binding.
+Actual4294 GPU rays match full triangle scan; strict DDA compatibility FAILS
+at95edge/75grazing queries. No global-root replacement, cost or FPS acceptance.
+Do not drop boundary cases or substitute character triangle tolerances.
+
 Deferred global-normal ownership: `docs/deferred-global-normal-2026-10-31.md`.
 Tools-only exact branch transform passed actual GPU controls but full-scene
 R/C/R47.251/46.989/46.989ms establishes no useful whole-frame improvement.

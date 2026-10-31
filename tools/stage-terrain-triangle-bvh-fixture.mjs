@@ -1,0 +1,10 @@
+import { mkdir, writeFile, copyFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { buildTerrainTriangleBvhFixture } from './terrain-triangle-bvh-fixture.mjs';
+const [directory] = process.argv.slice(2);
+if (!directory) throw Error('Expected served tests directory');
+const target = resolve(directory), fixture = buildTerrainTriangleBvhFixture();
+await mkdir(target, { recursive: true });
+await writeFile(join(target, 'terrain-triangle-bvh-fixture.json'), JSON.stringify(fixture));
+await copyFile(new URL('../tests/terrain-triangle-bvh-gpu.html', import.meta.url), join(target, 'terrain-triangle-bvh-gpu.html'));
+console.log(JSON.stringify({ grid: fixture.grid, rayCount: fixture.rayCount, packet: fixture.packet, hashes: fixture.hashes }));

@@ -5,83 +5,39 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Explicit terrain BVH candidate: docs/terrain-triangle-bvh-2026-10-31.md.
+Shared static local-triangle index preserves canonical terrain leaf predicates,
+not character tolerances. Actual4294GPU queries match independent full scan,
+but strict current DDA compatibility FAILS at boundary/grazing ownership. No
+integration/cost/FPS acceptance or global-relief-root replacement. Resolve the
+ownership policy and retain failing witnesses before host work.
+
 Complete smooth OD candidate: docs/complete-optical-depth-v3-2026-10-30.md.
 Optical metres, not visibility. Keep actual terrain/body query+blocked sentinel;
 never substitute the LUT's ideal-sphere parameterization for geometry. Physical
 continuous integration changes legacy four-point/outside-shell semantics.
 Numerical GPU success is NOT scene HDR or speed acceptance; default remains OFF.
 
-Directional source-funnel candidate: docs/directional-shadow-funnel-2026-10-30.md.
-Hard/sampled blocker evaluation is shared without changing bias/thresholds or
-the analytic tail. Independent old oracle/control tests and24 Naga assemblies
-pass. Actual stub-geometry GPU1584 old/new cases equal, broken control1584diff;
-CLOSED/no win: wholeGPU C/R/C57.606/57.344/57.606ms, solar11.010/10.945/11.076ms;
-compile109824ms candidate vs96809ms reference.629000display ROI pixels exact,
-errors0; not rawHDR/foregroundFPS. Ordinary generator restored, goldens intact.
-Do not rerun/promote unchanged scope. This is separate from the closed glass
-solar pass split; use authenticated actual-ray tails for the next investigation.
+Planet regression isolation2026-10-30:
+docs/planet-regression-isolation-2026-10-30.md. Full-relief GPU cost is measured,
+not cured by disabling point geometry. Pro primary MISS can certify only the
+same unbiased coverage/stereo/lens-zero camera ray; it does NOT certify the
+legacy outward-biased sky query. QA-only candidate corrects that contract,
+with radius<=1 fallback and unchanged secondary/lens/deferred ownership.
+Node/Naga pass is not full-scene image/performance or production acceptance.
 
-Exact summaries/full-scene candidate: docs/specular-point-summary-runtime-2026-10-30.md.
-Existing f32 min/max/difference tables now have a reviewed optional owner and
-SpecularExpand-only QA transform; interpolation/root/normal functions unchanged.
-Actual C/R/C wholeGPU65.831/65.929/65.929ms,Expand18.252/18.743/17.990:
-component gain only, NO useful whole-frame win/default promotion. ROI2,016,000
-RGB exact/errors[]; same device/leases1/2/3. Do not repeat unchanged scope.
-Both arms use the same node/table packet, so compare computation not geometry.
+Exact point-node summaries: docs/point-trace-summary-2026-10-30.md. Tools-only
+candidate removes repeated4x4 reductions, not ray samples/bounds. Actual1568
+GPUqueries roots/steps bitexact incl real513DSM/syntheticparent; omission/stale/
+repair controls pass. Real query1.722->1.669ms is NOTgameFPS. Atomic generation,
+frame rebasing, RHIbudget, v4GPU and whole-scene/native gates remain OPEN.
 
-Queued root candidate: docs/queued-relief-2026-10-30.md. Actual8640GPU comparisons
-match the UNQUEUED CURSOR bitwise, control4756differences/repair0/errors[]. The
-original scalar comparison still has the same1ULP real-ray discrepancy; do not
-erase it or call scalar bit equivalence. CLOSED/REJECTED: queue2.605ms vs ORIGINAL
-scalar1.880ms (~39%slower). Cursor6.607ms is a misleading favorable baseline;
-do not integrate/repeat unchanged. AdapterNVIDIAAmpere, clock limits documented.
-No fulltraceScene/host/default admission or engineFPS improvement.
-
-Resumable traversal precursor: docs/resumable-relief-2026-10-30.md. Exact pinned
-canonical begin/one-step continuation, private state and CPU sample/root oracle
-across yields +Naga; no scheduler/default/runtime acceptance yet. Keep retries,
-all192/1024iterations and complete trace certificates. Eight current storage
-bindings rule out an unbudgeted ninth global queue. Workgroup-local scheduling
-still needs explicit mapping, full traceScene ownership and actual GPU gates.
-
-Private field-cost candidate: docs/point-core-short-circuit-2026-10-30.md.
-Actual same-device candidate/reference/candidate GPU68.682/66.126/68.190ms,
-Expand19.366/18.776/19.202ms: REJECTED/no usefulwin. ROI2,016,000RGB exact,
-errors[]; no ordinary source promotion. Do not repeat unchanged.
-Actual iteration data narrows the next action to per-step work; don't lower the
-1024 cap blindly. Weight-one point-core ancestor elision has CPU/Naga support,
-but signed-zero/modeled f32 endpoint differences and real GPU/image/cost gates
-remain explicit. No ordinary shader/default is changed by the tools candidate.
-
-Nearest-body tools-only candidate: docs/nearest-body-hit-2026-10-30.md.
-Actual full-feature profile isolates SpecularExpand18.678ms of66.322ms total.
-Keep full Result/bodyDistance APIs; do not shorten the canonical solver endpoint
-to the nearer hit. Candidate early rejection runs only after existing root/
-bracket handling. Actual candidate66.093ms/Expand18.743ms gives no useful win;
-NOT ACCEPTED. ROI2,016,000RGB exact/errors[]. Reverse test invalidated by the
-old /tests route; fixed /ground harness still needs actual device/view checks.
-Do not rerun this unchanged candidate as a fresh optimization.
-
-Solar broadphase audit: docs/planet-solar-broadphase-audit-2026-10-30.md.
-The scalar global-relief solver ALREADY rejects outside its composed maximum
-shell before point/fine/global samples. Do not hoist that bound above explicit
-terrain-patch traversal: binding16 patches have an independent enclosure.
-No speedup was established; avoid repeating this unsafe coarse-only proposal.
-
-Delivered f8a842fc: docs/primary-sky-release-f8a842fc-2026-10-30.md. CI and
-actual HTTPS bundle/UI hashes pass; ordinary LOCAL Earth/Lab required-ready,
-images/errors/menu checked; PUBLIC Earth pipelines ready/errors[]/frame saved,
-but terrain visual correspondence FAILED acceptance (inspect primary-hit data).
-Reflections checkbox was OFF during38->26ms QA:
-never infer settings from pipeline-ready labels. Reflections-ON68ms includes
-32ms whole specular group; not a finished FPS fix, native or public GPU proof.
-
-Pro primary sky ownership: docs/pro-primary-sky-miss-2026-10-30.md. Shared
-Direct-only helper consumes the SAME unbiased trace MISS, never a certificate
-for the legacy2m-biased ray. Radius<=1 guards only the original query; no second
-radiance call. Browser/native world profiles share WGSL; Lab/secondary/deferred
-and non-Direct outputs unchanged. Actual fixed-scene GPU38.24->26.02ms/ROI exact;
-ordinary/public/native gameplay and cold compilation remain separate gates.
+Exact Glass visibility split: docs/glass-solar-visibility-2026-10-30.md. Default
+OFF, shared producer returns original directionalShadow value; consumer retains
+cloud/solar-zero/night/city/Beer order. Scalar-only leaf@148 write, initialized
+all statuses, no stride growth. Actual controlled full/dry GPU boundary matches
+2535HDR components exactly and catches poison/omission. Fixture external physics
+are finite stubs; do not claim production transport/compile speed/sceneFPS yet.
 
 Exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md. Canonical
 shadeInternal guards only sunAtmosphereColor + solar addition when visibility

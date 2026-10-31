@@ -1,15 +1,42 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+Latest turn PROGRESS: shared explicit terrain BVH builder + WGSL + GPU gate,
+receipt docs/terrain-triangle-bvh-2026-10-31.md.10focusedNode/NagaPASS. Actual
+4294GPU rays match independent fullscan exactly; underboundcontrol loses3209
+hits. Strict DDAcompatibility FAILS561words at95edge/75grazing, no hit changes.
+Do not declare renderer fixed or waive edge ownership. Current fixture scope
+synthetic/not resident; no DDA/BVH cost measurement, integration or deployment.
+NEXT reduce boundary ownership cases before deciding canonical mesh policy;
+do not retry unchanged fullscene microoptimizations. Default scene untouched.
+Browser3/replayTab is now /tests/terrain-triangle-bvh-gpu.html, completed FAIL
+compatibility result, device destroyed/no live scene/compiler. Single4173server
+22468 unchanged. Worker review DONE/idle: DDA visited-cell/early-stop ownership
+is not globally nearest tolerant triangle, not just exact ties. Review finite
+output/timeout findings fixed;10Node/Naga tests and actualGPU rerun preserve
+same strictFAIL561DDAwords/zeroBruteWords/errors[]. NEXT capture winning IDs,
+accepted barycentrics and DDA cell/stop order for170boundary cases. No speedup.
+
 Latest handoff override: deferred normal actual GPU1344cases PASS, full-scene
 R/C/R47.251456/46.989312/46.989312ms, display ROI exact. CLOSED/no useful
 whole-frame gain, no production release/default change. See current receipt
 docs/deferred-global-normal-2026-10-31.md and decision index before old notes.
 Browser comparison scene is back in MENU, no live compiler/burst. Active code
 cohort c2ce independently verified; destination build-info b441 is not provenance.
-Research stager/fixture tests and evidence need current checkpoint after4fc1.
-Archimedes completed mesh-primary audit, now bounded read-only secondary
-terrain acceleration decomposition. No implementation/renderer speedup claim.
+Research stager/fixture/tests + evidence PUSHED65b1e6483360d4cebc81ede061c53dcbe767e06d
+on codex/specular-field-cost-20261030; ordinary HEAD/index preserved.
+Archimedes completed mesh-primary AND secondary terrain acceleration audits.
+Measured120samples: Solar11.010ms, Atmosphere10.093, Expand8.192, Trace6.881,
+Direct4.981, Glass3.080. Terrain share within these groups remains unattributed.
+Do NOT assume primary raster alone fixes47ms. Existing terrain DDA is not a
+global-root replacement; BVH triangle authority is a geometry-policy change.
+Character BVH topology reusable in principle, leaf predicate NOT equivalent
+(determinant1e-7 vs terrain1e-18, different edge guards/minimum/normal identity).
+No implementation/renderer speedup claim. Worker idle, no paid Cursor retry.
+NEXT materially distinct option: cost-aware aerial-field demand (known ground
+12-13% benefit; universal space admission rejected), with moving camera/Sun
+and HDR/native gates. Consult aerial-field receipt first; no scene-name guard,
+no unchanged A/B repeat/default promotion. Original goal remains active.
 
 Full original goal ACTIVE, not complete/paused/blocked. Preserve
 docs/platform-parity-goal.md acceptance gates (web/native/shared source, world,
