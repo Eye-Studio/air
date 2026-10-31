@@ -120,6 +120,18 @@
         { fn: 'createRayResolveEntryWGSL' },
       ],
     },
+    preview: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Primary albedo preview (not final shading)',
+      entryPoints: { compute: 'previewMain' },
+      chunks: [
+        { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferEffectsWGSL' },
+        { fn: 'createRayPreviewEntryWGSL' },
+      ],
+    },
     glass: {
       status: 'active',
       stage: 'compute',
@@ -326,7 +338,7 @@
   }
 
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
-  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'output', 'outputDof', 'indirect', 'atmosphere']);
+  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'output', 'outputDof', 'indirect', 'atmosphere']);
 
   // Only dry world profiles guarantee a terminal atmosphere pass on both
   // hosts. Lab and water/underwater topologies retain the original sky owner.

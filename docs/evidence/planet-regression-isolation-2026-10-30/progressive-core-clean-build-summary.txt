@@ -1,0 +1,10 @@
+[67%] Copy shaders/compute
+[75%] Copy pkg
+[83%] Copy dzin.mp3
+[92%] Copy vendor/jolt-physics
+[100%] Clean pkg extras
+[100%] Build complete → dist (113.5s)
+  app.559bfc1daf.js
+  character.a40691dcfa.js
+  styles.be87a848e6.css
+  revision eb40ec36bbd4abc025a18e2ef5bb8d8ac47df47e

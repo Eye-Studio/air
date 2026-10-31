@@ -72,12 +72,13 @@ test('constructor failure drains background compiler before destroying its devic
 
 test('core compiler rejection waits for siblings, including falsey failures', async () => {
   const code = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-  const start = code.indexOf("    await reportStage('Pro Render · core passes'");
-  const end = code.indexOf('    async function compileReflectionPasses(', start);
+  const start = code.indexOf('    const prepareCanonicalCore =');
+  const end = code.indexOf('    const corePreparation =', start);
+  assert.ok(start > 0 && end > start);
   const slow = deferred();
   const context = { corePassOrder: ['fail', 'slow'],
     reportStage: (_, work) => work(), compilePass: id => id === 'fail' ? Promise.reject(null) : slow.promise };
-  const creation = vm.runInNewContext(`(async () => { ${code.slice(start, end)} })()`, context);
+  const creation = vm.runInNewContext(`(async () => { ${code.slice(start, end)} await prepareCanonicalCore(); })()`, context);
   let settled = false;
   const observed = creation.then(() => assert.fail('failure was lost'), error => { settled = true; assert.equal(error, null); });
   await tick();

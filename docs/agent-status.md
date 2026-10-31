@@ -5,9 +5,9 @@ Full original goal ACTIVE, not complete/paused/blocked. Preserve
 docs/platform-parity-goal.md acceptance gates (web/native/shared source, world,
 terrain/photos, water, game, VR, input/audio/physics). Priority remains real Earth
 performance/startup and stable delivery, not another passing synthetic fixture.
-Previous user-facing turn NO PROGRESS (status only). Current turn PROGRESS:
-actual active-ring GPU gate rejects universal admission, actual SpecularOFF
-transition passes, reviewed/tested two host-transition regressions, Git evidence.
+Previous turn PROGRESS: actual Orbit gate rejected universal Glass admission.
+Current turn PROGRESS: new preview-first core source/owner/shared WGSL,
+independent review fixes, clean tests/build and actual ordinary GPU transition.
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md; closed trials
 must not be rediscovered. Older chronological handoff is preserved in
 docs/agent-status-history-2026-10-31.md. Cursor model-executor breaker stays;
@@ -16,14 +16,18 @@ no paid retry. One reused Codex worker Archimedes is idle.
 ## Source And Public State
 - ROOT HEAD02d196fb9 dirty unrelated WIP; preserve normal HEAD/index. No reset.
 - Public runtime3ff2ca6d; main dfde135d (docs-only child). No new deployment.
-- Candidate branch codex/glass-demand-candidate-20261031 PUSHED current
+- New candidate codex/progressive-core-candidate-20261031 PUSHED
+  eb40ec36bbd4abc025a18e2ef5bb8d8ac47df47e, child4bd6. Source
+  .air-agents/release-validation/progressive-core-main;2166blobs verified.
+  Receipt .air-agents/progressive-core-main.json; defaultOFF/NOTDEPLOYED.
+- Previous candidate codex/glass-demand-candidate-20261031 PUSHED
   4bd6bb394d23ada615887564b8f903f4826d612a, parent unit-only7542.
 - Clean source .air-agents/release-validation/primary-glass-demand-main.
   2160non-asset blobs verified (WindowsEOL normalized), no unrelated research
   QA cleanup imported. Receipt .air-agents/primary-glass-demand-main.json.
 - Research .air-agents/release-validation/menu-route-96812632 has additional
   prototypes/tests; inherited GitHEAD NOT provenance. Long research head is in
-  .air-agents/glass-orbit-private.json (latest checkpoint receipt), NOT4bd6.
+  .air-agents/progressive-core-private.json (latest checkpoint receipt), NOT4bd6.
   Predecessors6f4b90f7 and6a39aabb preserve RHI and measured Earth evidence.
 - One HTTPS4173 listener PID22468 serves ROOT dist. Exact candidate HTML/bundles
   at /ground/glass-demand-runtime.html; root build-info/assets NOT replaced.
@@ -39,8 +43,25 @@ no paid retry. One reused Codex worker Archimedes is idle.
   blocked, no alternate deletion attempted. Outside tracked source/build output.
 
 ## Runtime Gate / Next Action
-- Browser3/replayTab1570325110, MENU / DELIVERABLE MARKED, exact URL:
-  https://localhost:4173/ground/glass-demand-runtime.html?qa=orbit-inside&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&primaryGlassDemand=1
+- Browser3/replayTab1570325110, MENU / DELIVERABLE MARKED, current path
+  https://localhost:4173/ground/progressive-core-runtime.html?framePerf=1&gpuPassPerf=1&progressiveCore=1
+  Menu owns scene query updates; inspect actual URL before navigation.
+- New receipt docs/progressive-core-preview-2026-10-31.md. Actual ordinary
+  Earth preview before Direct (GPU trace/preview/output only); same-document
+  canonical core publication after DirectCompose. Captures progressive-core-*.
+  Source gates:2517total/2516PASS/0fail/1skip52.817s with Naga; build113.5s,
+  app559bfc1daf/character a40691dcfa dirtyfalse. Shell jobs1606/1057 terminal0.
+- Initial ordinary camera is obstructed; canonical-core image night/dark and
+  reflections pending, NOT final Earth image/FPS acceptance. First preview
+  was observed by34.439s, not precise first-present/cold benchmark. New preview
+  pipeline50ms is NOT total startup. No canonical compilation-time improvement.
+- Exited during GlassExpand compilation: menu responsive/statusremoved/errors[].
+  Driver retirement completion NOT exposed by current captures. Do NOT infer
+  live/terminal from a quiet log or restart a compiler to test it. No shell,
+  sampler/native job left; existing server22468 unchanged. Archimedes idle.
+- Next: source-grounded first camera/ordinary full-ready quality and continued
+  compulsory transport performance/startup work. Preview default/public/native
+  gates remain OPEN. Do not call preview or canonical-core full-feature ready.
 - Earth same-document OFF/ON/OFF COMPLETED: wholeGPU medians
   46.989312/44.957696/47.251456ms; Glass3.080192/.589824/3.080192ms.
   240submitted/120complete samples each, errors[], no skips/truncation.
@@ -58,8 +79,8 @@ no paid retry. One reused Codex worker Archimedes is idle.
 - Real SpecularOFF transition:240frames each admissionOFF/ON, no Specular OR
   demand passes, fullGlass retained, sameROI exact. Restored reflectionsON,
   admissionOFF, returned to MENU; both diagnostic controls removed.
-- No live compiler/shell/test/native/sampler job. Clock sessions21377/86437/
-  23993 TERMINAL0. One server22468 unchanged; Archimedes idle after review
+- Prior Glass gate clock sessions21377/86437/23993 TERMINAL0.
+  One server22468 unchanged; Archimedes reviewed
   and two disjoint host-transition tests, coordinator reran19hosttestsPASS.
 - Do NOT repeat Earth/Orbit pairs or recompile unchanged candidate. Startup
   remains unacceptable (actual GlassPrepare70s/GlassSolar102s/SpecularSolar97s).

@@ -5,6 +5,20 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Opt-in preview-first core candidate: docs/progressive-core-preview-2026-10-31.md.
+Shared tiny GBuffer visualization is explicitly NOT final shading. Canonical
+publication must happen before all eyes at a real-frame boundary, not from a
+compiler callback. Host must force upstream real packet/views (RHI cannot undo
+presenter's earlier skip snapshot), reset temporal/motion history, and exclude
+preview radiance from exposure. DOF/cloud/reflection admission must share the
+first-submission fence. Source/Node/Naga gates are not first-frame/GPU acceptance.
+Actual clean eb40 ordinary Earth now presents a labelled preview before Direct
+compilation, then canonical core in the same document.2516NodePASS/1skip with
+Naga; preview pipeline50ms, not total cold startup. Current initial camera/night
+image is NOT final quality accepted, full reflections were pending on menu exit.
+Driver retirement completion is not proven by quiet logs. Default/public/native
+scheduling remain unaccepted; preserve explicit preview-vs-canonical status.
+
 Ordinary public Earth startup audit: docs/public-earth-startup-2026-10-31.md.
 Actual3ff all-requested compilation497.211s, not acceptable startup. Public
 gpuBurst URL does not enable the loopback-only bounded scheduler. New OPEN

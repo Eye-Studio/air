@@ -272,7 +272,8 @@
     createGpuFrameTimer,
   };
 
-async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+    if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
@@ -437,6 +438,7 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
       primaryTransmission,
       primaryWater,
       primaryGlassDemand,
+      progressiveCore,
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,
@@ -464,11 +466,12 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
     let reflectionFailure = null;
     const reportedReflectionFailures = new WeakSet();
     let disposePromise = null;
+    let coreKickoffRequested = false;
     let cloudAtmospherePromise = null;
 
     function ensureCloudAtmosphere() {
       if (!cooperativeAtmosphere || cloudAtmospherePromise) return;
-      cloudAtmospherePromise = proPipelines.compilePass('atmosphereClouds').catch(error => {
+      cloudAtmospherePromise = proPipelines.whenCorePrepared().then(() => proPipelines.compilePass('atmosphereClouds')).catch(error => {
         if (!disposed) console.error('Cloud atmosphere compile failed:', error);
       });
     }
@@ -645,7 +648,7 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
     }
     return {
       backend: 'webgpu',
-      getSceneLuminance() { return exposureMeter?.getSnapshot() ?? null; },
+      getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
         sceneBuffers.uploadGlobalRelief(packet);
@@ -677,6 +680,7 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
         refitEnabled = enabled;
       },
       ensureReflectionPasses,
+      getCoreCompilationStatus() { return proPipelines.getCoreStatus(); },
       setPrimaryGlassDemandEnabled(enabled) { proPipelines.setPrimaryGlassDemandEnabled(enabled); },
       getReflectionCompilationStatus() {
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
@@ -832,6 +836,17 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (!frame.skipSceneRender && proPipelines.publishCore()) {
+          frame.frameAlpha = 1;
+          frame.resetMotionBlur = true;
+          frame.skipSceneRender = false;
+        }
+        if (!proPipelines.isCoreReady()) {
+          if (frame.skipSceneRender) throw Error('Progressive core requires a real scene packet');
+          // Preview is never an interpolation/history source for canonical output.
+          frame.frameAlpha = 1;
+          frame.resetMotionBlur = true;
+        }
         if (primaryHitDiagnostics) primaryViews = [];
         if (lazyCloudTransport) {
           proPipelines.setCloudTransportDemand(frame.cloudLayer?.enabled === true);
@@ -1055,7 +1070,7 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
       endFrame() {
         if (disposed || !encoder) throw new Error('RHI has no active frame');
         finishPendingView();
-        exposureMeter?.encode(encoder, targets.state.fxColorView, frame.autoExposure === true && !frame.skipSceneRender);
+        exposureMeter?.encode(encoder, targets.state.fxColorView, proPipelines.isCoreReady() && frame.autoExposure === true && !frame.skipSceneRender);
         const tw = targets.state.targetWidth;
         const th = targets.state.targetHeight;
         // Actual drawView rectangles from overlayViews — never guess equal halves.
@@ -1201,6 +1216,12 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
         catch (error) { exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        if (progressiveCore && !coreKickoffRequested) {
+          coreKickoffRequested = true;
+          device.queue.onSubmittedWorkDone().then(() => {
+            if (!disposed) return proPipelines.requestCoreCompilation();
+          }).catch(reportReflectionFailure);
+        }
         if (primaryHitDiagnostics) {
           const view = primaryViews?.length === 1 ? primaryViews[0] : null;
           primaryFrame = view && view.x === 0 && view.y === 0 && view.width === tw && view.height === th

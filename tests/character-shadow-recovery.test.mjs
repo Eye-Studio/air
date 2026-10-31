@@ -118,6 +118,7 @@ function frameHost(partial) {
     gpuTimer: { wrapEncoder: raw => raw, beginEncoder: () => events.push('timer:begin'), cancelActive: () => events.push('timer:cancel') },
     primaryWater: true, primaryTransmission: true, worldGeometry: true, lineLighting: true, cloudTransport: true, lazyCloudTransport: false,
     device: { createCommandEncoder: () => ({}) },
+    proPipelines: { publishCore: () => false, isCoreReady: () => true },
     targets: { beginFrame: () => events.push('targets:begin') },
     characterPass: null, rigidPass: null, rocketPlumePass: null, overlayViews: [],
   };

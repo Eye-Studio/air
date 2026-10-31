@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Preview-first startup candidate: docs/progressive-core-preview-2026-10-31.md.
+Shared explicit preview leaf, rhi/progressive-core.mjs publication owner,
+browser packet/reset/fence/status integration. Opt-in loopback only; clean
+2516NodePASS/1skip/Naga/build and actual ordinary early-preview -> canonical
+core/menu removal observed. Full-ready image/cold-start/FPS/native/default/
+public gates remain open; first camera is obstructed, night image not accepted.
+This does not fix canonical compilation duration or establish native scheduling.
+
 Same-frame primary Glass work admission prototype:
 docs/primary-glass-demand-2026-10-31.md. Shared classifier/finalizer factories
 in shaders/webgpu/primary-glass-demand.mjs;48Bconfig/12B indirect triples.

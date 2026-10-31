@@ -25,6 +25,7 @@
     trace: 'primary',
     direct: 'shade',
     resolve: 'effects',
+    preview: 'effects',
     glass: 'glass',
     specular: 'specular',
     glossy: 'glossy',
@@ -178,6 +179,8 @@
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
+    const { progressiveCore = false } = options;
+    if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof reliefDirectionalBounds !== 'boolean'
       || reliefDirectionalBounds && (!globalRelief || !worldGeometry)) throw TypeError('Directional relief capability');
@@ -382,11 +385,16 @@
       return tracked();
     }
 
-    await reportStage('Pro Render · core passes', async () => {
+    const prepareCanonicalCore = () => reportStage('Pro Render · core passes', async () => {
       const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
       const failure = results.find(result => result.status === 'rejected');
       if (failure) throw failure.reason;
     });
+    const corePreparation = progressiveCore
+      ? window.EngineProgressiveCore.create({ prepare: prepareCanonicalCore, signal }) : null;
+    if (corePreparation) {
+      for (const id of ['trace', 'preview', 'output']) await compilePass(id);
+    } else await prepareCanonicalCore();
 
     let primaryGlassDemandRuntime = null;
     let primaryGlassDemandEnabled = primaryGlassDemand;
@@ -416,6 +424,7 @@
       if (!enabled) { cloudReady = false; return; }
       if (cloudUpgrade || cloudReady || cloudFailure) return;
       cloudUpgrade = (async () => {
+        if (corePreparation) await corePreparation.whenPrepared();
         // Demand can grow while optional clear passes finish. Catch up before
         // publication; never expose a half-prepared cross-variant render graph.
         do {
@@ -443,6 +452,7 @@
     async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false, skipSpecular = false } = {}) {
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
+      if (corePreparation) await corePreparation.whenPrepared();
       const result = [];
       for (const passId of reflectionPassOrder) {
         if (skipSpecular && passId === 'specular') continue;
@@ -482,7 +492,7 @@
 
     function createProBufferBindGroups(proViews) {
       const groups = {};
-      for (const passId of ALL_PASS_IDS) {
+      for (const passId of [...ALL_PASS_IDS, ...(progressiveCore ? ['preview'] : [])]) {
         if (passId === 'glass' && !primaryTransmission) continue;
         const layoutKey = PASS_LAYOUT_KEY[passId];
         const bindings = PRO_BUFFER_BINDINGS[layoutKey];
@@ -528,6 +538,9 @@
       const { skipGlossy = false, skipIndirect = false, skipSpecular = false } = options;
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
+      if (corePreparation && !corePreparation.isReady()) {
+        return { passes: ['trace', 'preview', 'output'], atmosphereInput: null };
+      }
       const outputPassId = options.outputPassId || 'output';
       const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect })
         .map(id => id === 'atmosphere' && cooperativeAtmosphere && options.clouds === true && pipelines.atmosphereClouds
@@ -576,8 +589,14 @@
       },
       stopCompilation() {
         compilationStopped = true;
-        return Promise.allSettled([cloudUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+        corePreparation?.stop();
+        return Promise.allSettled([corePreparation?.whenIdle(), cloudUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
+      publishCore() { return corePreparation?.beginFrame() ?? false; },
+      requestCoreCompilation() { return corePreparation?.start() ?? Promise.resolve(); },
+      getCoreStatus() { return corePreparation?.getStatus() ?? { state: 'ready', error: null }; },
+      isCoreReady() { return !corePreparation || corePreparation.isReady(); },
+      whenCorePrepared() { return corePreparation?.whenPrepared() ?? Promise.resolve(); },
       corePassOrder: corePassOrder.slice(),
       reflectionPassOrder: reflectionPassOrder.slice(),
       getDispatchOrder,
@@ -587,7 +606,8 @@
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),
       hasIndirectPass: () => Boolean(pipelines.indirect),
-      ensureOutputDof() {
+      async ensureOutputDof() {
+        if (corePreparation) await corePreparation.whenPrepared();
         return compilePass('outputDof');
       },
       hasOutputDof() {
