@@ -2165,7 +2165,7 @@ function render(timeMs) {
               return physicsEngine.prepareWorldGeneration(nextArgs);
             },
           }),
-          prepareGpu: packet => rhi.prepareGlobalRelief(packet),
+          prepareGpu: (packet, options) => rhi.prepareGlobalRelief(packet, options),
           validatePatch: (patch, origin) => window.EngineTerrainGpuPacket.packCollection([patch], origin),
           onPublish(snapshot) {
             globalReliefPayload = snapshot.payload; terrainStream = snapshot.stream;
@@ -2273,7 +2273,7 @@ function render(timeMs) {
     planetCameraRelief.request({ primary: globalReliefPayload,
       lat: planetViewInterest.lat, lon: planetViewInterest.lon, distance: planetViewInterest.distance,
       metresPerPixel: planetViewMetresPerPixel });
-    if (planetCameraRelief.publish(packet => rhi.prepareGlobalRelief(packet))) {
+    if (planetCameraRelief.publish((packet, options) => rhi.prepareGlobalRelief(packet, options))) {
       forceResetAccumulation = true;
     }
   }

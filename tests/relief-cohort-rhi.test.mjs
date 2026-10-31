@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } from '../engine/terrain/relief-source-capability.mjs';
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
-const method = source.slice(source.indexOf('      prepareGlobalRelief(packet)'), source.indexOf('      needsReliefRealFrame()'));
+const method = source.slice(source.indexOf('      prepareGlobalRelief('), source.indexOf('      needsReliefRealFrame()'));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 function fixture(capability = 'overview-v1') {
   const events = [], pending = deferred(); let ready = true;
@@ -45,6 +45,22 @@ const singlePointPacket=()=>{
   const p=new Float32Array(73),d=24;p.set([3,1,4,2,-5,10,2,1,2]);p[15]=d;
   p[d]=1;p[d+2]=d+40;p[d+3]=2;p[d+11]=3;p[d+15]=3;p[d+32]=1;p[d+33]=3855;p[d+36]=100;return p;
 };
+
+test('RHI forwards request cancellation and abort rejects a deferred commit before buffer allocation',async()=>{
+  const f=fixture(),abort=new AbortController();let forwarded;
+  f.context.proPipelines.prepareReliefSourceCapability=(_value,options)=>{forwarded=options.signal;return f.pending.promise;};
+  const pending=f.context.prepare(fullPacket(),{signal:abort.signal});
+  assert.equal(forwarded,abort.signal);f.pending.resolve(f.sourceTx);const tx=await pending;
+  abort.abort('stale');assert.throws(()=>tx.commit(),reason=>reason==='stale');
+  assert.ok(!f.events.some(e=>Array.isArray(e)&&e[0]==='allocate'));
+  tx.dispose();assert.ok(f.events.includes('source-dispose'));
+});
+
+test('matching specialized packet abort is enforced even when no source compilation was needed',()=>{
+  const f=fixture(),abort=new AbortController(),tx=f.context.prepare(overviewPacket(),{signal:abort.signal});
+  abort.abort(0);assert.throws(()=>tx.commit(),reason=>reason===0);
+  assert.ok(!f.events.some(e=>Array.isArray(e)&&e[0]==='allocate'));tx.dispose();
+});
 
 test('overview upgrade selects single-point from validated owned bytes and keeps both eyes atomic',async()=>{
   const f=fixture(),p=singlePointPacket(),pending=f.context.prepare(p);

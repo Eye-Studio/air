@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {createTransmissionPreparation} from '../rhi/transmission-preparation.mjs';
+import {createReliefPreparationLease} from '../rhi/relief-preparation-lease.mjs';
 const actual = await loadRayTransport('glass');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
@@ -16,6 +17,7 @@ function fixture() {
   const graph = (name, p) => ({ manifest: { bytesPerPixel: 16 },
     files: Object.fromEntries(stages[name].map(stage => [stage.file, code(p, stage.id)])) });
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineReflectionDemand: { foldColorPasses: ids => ids },
+    EngineReliefPreparationLease: {create:createReliefPreparationLease},
     EngineTransmissionPreparation: {create:createTransmissionPreparation},
     EngineRayPassManifest: { ...actual.manifest,
       buildRayPassWGSL: (_ray, id, p) => code(p, id),
@@ -41,6 +43,64 @@ async function eventually(predicate) {
   for (let i = 0; i < 100; i++) { if (predicate()) return; await flush(); }
   assert.fail('Bounded preparation did not settle');
 }
+
+test('obsolete queued source request cancels before the first GPU leaf without poisoning fallback',async()=>{
+  const f=fixture(),api=await f.create({lazyPrimaryTransmission:true}),abort=new AbortController();
+  const prepared=api.prepareReliefSourceCapability('full',{signal:abort.signal});
+  const rejected=assert.rejects(prepared,e=>e==='obsolete');
+  await flush();abort.abort('obsolete');await rejected;
+  api.observeTransmission(false);await api.stopCompilation();
+  assert.equal(f.calls.some(code=>code.startsWith('full/')),false);
+  assert.equal(api.reliefSourceCapability,'overview-v1');
+  assert.equal(api.getReliefSourceStatus().error,null);
+});
+
+test('one cancelled consumer cannot cancel another consumer of the same source bank',async()=>{
+  const f=fixture(),api=await f.create(),hold=deferred(),abort=new AbortController();
+  f.holds.set('full/clear:trace',hold);
+  const a=api.prepareReliefSourceCapability('full',{signal:abort.signal});
+  const rejected=assert.rejects(a,e=>e===0);
+  const b=api.prepareReliefSourceCapability('full');
+  await eventually(()=>f.calls.includes('full/clear:trace'));
+  abort.abort(0);await rejected;hold.resolve();const tx=await b;tx.commit();
+  assert.equal(api.reliefSourceCapability,'full');
+  assert.equal(f.calls.filter(c=>c==='full/clear:trace').length,1);
+  tx.dispose();await api.stopCompilation();
+});
+
+test('new interest can join after the last old consumer cancelled but before the started compiler drains',async()=>{
+  const f=fixture(),api=await f.create(),hold=deferred(),abort=new AbortController();
+  f.holds.set('full/clear:trace',hold);
+  const old=api.prepareReliefSourceCapability('full',{signal:abort.signal});
+  const rejected=assert.rejects(old,e=>e==='old');
+  await eventually(()=>f.calls.includes('full/clear:trace'));
+  abort.abort('old');await rejected;
+  const next=api.prepareReliefSourceCapability('full');hold.resolve();
+  const tx=await next;tx.commit();assert.equal(api.reliefSourceCapability,'full');
+  assert.equal(f.calls.filter(c=>c==='full/clear:trace').length,1);
+  tx.dispose();await api.stopCompilation();
+});
+
+test('last cancelled consumer drains started leaf but skips remaining families and can resume cached work',async()=>{
+  const f=fixture(),api=await f.create(),hold=deferred(),abort=new AbortController();
+  f.holds.set('full/clear:trace',hold);
+  const prepared=api.prepareReliefSourceCapability('full',{signal:abort.signal});
+  const rejected=assert.rejects(prepared,e=>e==='returned');
+  await eventually(()=>f.calls.includes('full/clear:trace'));
+  abort.abort('returned');await rejected;hold.resolve();
+  for(let i=0;i<10;i++)await flush();
+  assert.equal(f.calls.some(c=>c==='full/clear:directPrepare'),false);
+  assert.equal(api.getReliefSourceStatus().state,'unrequested');assert.equal(api.getReliefSourceStatus().error,null);
+  const tx=await api.prepareReliefSourceCapability('full');
+  assert.equal(f.calls.filter(c=>c==='full/clear:trace').length,1);tx.commit();tx.dispose();await api.stopCompilation();
+});
+
+test('request abort forbids publication but permits atomic rollback after an already committed source',async()=>{
+  const f=fixture(),api=await f.create(),abort=new AbortController();
+  const tx=await api.prepareReliefSourceCapability('full',{signal:abort.signal});tx.commit();
+  abort.abort('obsolete');assert.throws(()=>tx.isReady(),e=>e==='obsolete');
+  tx.rollback();assert.equal(api.reliefSourceCapability,'overview-v1');tx.dispose();await api.stopCompilation();
+});
 
 test('single-point detailed bank publishes explicitly, tracks clouds and falls back for overview incompatibility',async()=>{
   const f=fixture(),api=await f.create();

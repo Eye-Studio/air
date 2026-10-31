@@ -701,8 +701,9 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         sceneBuffers.uploadGlobalRelief(packet);
         proPipelines.markReliefPublication?.();
       },
-      prepareGlobalRelief(packet) {
+      prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {
         mutableRigidResources();
+        preparationSignal?.throwIfAborted();
         const makeTransaction = (owned, sourceTransaction = null, deferred = false) => {
           let transaction = null, previous = null, candidate = null, closed = false, committed = false;
           const check = () => {
@@ -727,6 +728,7 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
             },
             commit() {
               check();
+              preparationSignal?.throwIfAborted();
               if (sourceTransaction && !sourceTransaction.isReady()) throw Error('Global relief shader preparation pending');
               if (!sourceTransaction && proPipelines.reliefSourceCapability !== 'full'
                   && window.EngineReliefSourceCapability.selectReliefSourceCapability(owned) !== proPipelines.reliefSourceCapability) {
@@ -763,7 +765,7 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         if (capability === proPipelines.reliefSourceCapability) {
           return makeTransaction(owned, null, true);
         }
-        return proPipelines.prepareReliefSourceCapability(capability).then(sourceTransaction => {
+        return proPipelines.prepareReliefSourceCapability(capability, { signal: preparationSignal }).then(sourceTransaction => {
           try { checkOpen(); if (disposed) throw Error('Renderer disposed'); }
           catch (error) { sourceTransaction.dispose(); throw error; }
           return makeTransaction(owned, sourceTransaction, true);
