@@ -33,7 +33,8 @@ https://localhost:4173/ground/relief-cohorts-runtime.html?scene=earth&framePerf=
 
 Use the visible east.075/actor.05 controls, same renderer owner. Expected packet
 v3->v4->v3 with current source point-pair-v3-v4 throughout, no source upgrade
-or newly requested compiler families on the transition. This live gate is OPEN.
+or newly requested compiler families on the transition. This live gate now
+passes below; continuous flight and full visual quality remain separate.
 Do not confuse initial source preparation with later packet publication.
 
 ## Verification
@@ -51,3 +52,37 @@ No unchanged full-pipeline compile or prior synthetic numeric gate was repeated.
 Actual live source publication, fine602/detailed packet GPU quality, continuous
 flight, history/HDR, startup/cost, native and public acceptance remain separate.
 No production default or deployment has changed at this source milestone.
+
+## Actual Live Transition
+
+Clean sourcee123e8047138f119939f9094d0376900bf9b9fe2 built121.9s/dirtyfalse.
+Reused the existing HTTPS server and Chrome tab. Source point-pair-v3-v4,
+renderer owner1 throughout. Waited for initially requested families before the
+transition: RHI created74739.6ms, reflections ready291749.5ms. Startup is still
+UNACCEPTABLY SLOW (~4.86min); cache uncontrolled, not a paired startup speedup.
+Actual browser specularSolarLighting compiled55825ms, distinct from the earlier
+headless31s pipeline. Do not infer identical profiles/backends/cache conditions.
+
+Initial v3 fine602+point packet committed75353.6ms. East.075 packetv4 prepared
+362204.0ms, committed362558.3ms:354.3ms, camera tile2881/1072 resident/active,
+generation1. Return.05 v3 prepared444666.6ms, committed444824.2ms:157.6ms,
+camera point inactive/generation2. All three packets retain fine offset2332816
+and primary point descriptor2695220. The entire compiler log stayed byte-equal:
+38messages/19initial compiles before, after east and after return. No new source
+request/compile, current source unchanged, errors[] and real frames continued.
+This removes the previously observed516.9s source upgrade for THIS transition;
+the elapsed data-publication intervals are not tile-download latency or FPS.
+
+Downward Sahara images inspected and retained locally; largely uniform views,
+not a visual-quality or raw-HDR oracle. RAF medians~1s despite focus/visibility
+flags, so no foreground FPS claim. Actual detailed packet publication is NOT
+independent numeric fine602/v4 GPU equivalence. Whole-frame cost, continuous
+flight/history/HDR, unsupported parent2 upgrades, native/public gates stay OPEN.
+
+Retired461437.8ms, disposed461442.4ms (~4.6ms),426real/0generatedframes;
+currentsource cleared, QA panel count0, existing tab left at MENU/no compiler.
+Raw receipts and staged bundle hashes: docs/evidence/point-pair-relief-2026-10-31/
+live-{initial,east,return,retired,stage}.json. Screenshots .air-agents/point-pair-live-*.png.
+This live gate is COMPLETE: do not repeat unchanged. Defaults remain unchanged;
+promotion requires representative image/performance acceptance, not this result
+alone. Full original game/world/native/water/VR goal remains active.

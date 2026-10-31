@@ -6,8 +6,10 @@ both point windows/overlap/root unchanged. Hash-bound synthetic510GPU inputs/
 8160words exact, two camera controls discriminate; fullSolar creation31s but
 cacheuncontrolled/no paired speedup. Host successor:
 docs/point-pair-relief-host-2026-10-31.md. Shared registration and strict CPU
-admission, same-source v3/v4 RHI transaction tests pass; explicit loopback flag,
-defaults unchanged. Live/fine602/full-frame/native/public acceptance separate.
+admission, same-source v3/v4 RHI transaction tests pass; actual one-owner live
+v3->v4->v3 uses354/158ms data publication and NO new compiler messages. Startup
+still291.75s, no FPS/quality claim. Explicit loopback flag/defaults unchanged.
+Fine602 numeric/full-frame/native/public acceptance separate; no unchanged retry.
 
 Shared directional relief bound: docs/relief-directional-runtime-2026-10-30.md.
 SpecularExpand-only; explicit dry world-relief capability; scalar fallbacks and
