@@ -23,6 +23,7 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+let updateCorePreparation = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
@@ -1617,8 +1618,12 @@ function setBootLoaderVisible(visible) {
 
 async function initRHI() {
   if (sceneClosed) return;
+  const progressiveCore = !precisionQA && new URLSearchParams(location.search).get('framePerf') === '1'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    && new URLSearchParams(location.search).get('progressiveCore') === '1';
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
+    progressiveCore,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1675,6 +1680,7 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal });
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
     signal: sceneLifetime.signal, getContext: () => {
       const local = terrainPatch?.worldToLocal(viewCamPos);
@@ -1893,6 +1899,7 @@ function syncFreeCameraAngles() {
 function render(timeMs) {
   if (sceneClosed) return;
   updateCloudTransportStatus();
+  updateCorePreparation?.();
   let gpuBurstSubmitted = false;
   if (gpuBurstQA && !gpuBurstStopped) {
     // Run only one submitted frame at a time. The microtask waits until this
@@ -2985,6 +2992,8 @@ function render(timeMs) {
       forceResetAccumulation = true;
     }
   }
+  const corePreparationState = rhi.getCoreCompilationStatus?.().state;
+  if (corePreparationState && corePreparationState !== 'ready') forceResetAccumulation = true;
   const resetAccumulation = forceResetAccumulation;
   if (!pathTracingActive || resetAccumulation) {
     pathSampleCount = 0;

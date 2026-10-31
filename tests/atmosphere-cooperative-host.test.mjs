@@ -20,7 +20,7 @@ test('actual planner preserves color ownership and switches clouds only after re
   vm.runInNewContext(read('engine/render/reflection-demand.js'),{window});
   const source = read('rhi/webgpu-pro-pipelines.js');
   const start=source.indexOf('    function getDispatchPlan('),end=source.indexOf('    function getDispatchOrder(',start);
-  const context={window,cooperativeAtmosphere:true,primaryTransmission:true,primaryWater:false,worldGeometry:true,
+  const context={window,corePreparation:null,cooperativeAtmosphere:true,primaryTransmission:true,primaryWater:false,worldGeometry:true,
     pipelines:{atmosphere:{}},transportGraphs:{direct:{manifest:{primarySkyDeferred:true}}},
     hasReflectionPasses:()=>false,reflectionPassOrder:['atmosphere']};
   const validator=source.slice(source.indexOf('    function validateSpecularBypass('),source.indexOf('    function hasReflectionPasses('));

@@ -12,6 +12,7 @@ function host({ lazy = true } = {}) {
     primaryWater: true, primaryTransmission: true, worldGeometry: true,
     cloudTransport: false, lazyCloudTransport: lazy,
     proPipelines: { cloudTransport: false,
+      publishCore: () => false, isCoreReady: () => true,
       setCloudTransportDemand(value) { events.push(['demand', value]); },
       publishCloudTransport() { events.push('publish'); this.cloudTransport = state.ready; return state.ready; } },
     ensureCloudAtmosphere() { events.push('cloudAtmosphere'); },
@@ -23,6 +24,17 @@ function host({ lazy = true } = {}) {
   vm.runInNewContext(`this.begin = ({${method}}).beginFrame;`, context);
   return { context, events, state };
 }
+
+test('core publication never accepts an upstream generated-frame packet',()=>{
+  const {context,events}=host({lazy:false});let ready=false,publishes=0;
+  context.proPipelines.isCoreReady=()=>ready;
+  context.proPipelines.publishCore=()=>{publishes++;ready=true;return true;};
+  assert.throws(()=>context.begin({skipSceneRender:true,gravityBodyRadius:6371000}),/real scene packet/);
+  assert.equal(publishes,0);assert.equal(events.includes('encoder'),false);
+  const packet={skipSceneRender:false,gravityBodyRadius:6371000};context.begin(packet);
+  assert.equal(publishes,1);assert.equal(packet.frameAlpha,1);assert.equal(packet.resetMotionBlur,true);
+  assert.ok(events.includes('encoder'));
+});
 
 test('pending cloud demand renders the existing graph without mutating the game cloud object', () => {
   const { context, events } = host(), desired = { enabled: true, density: .7 };
