@@ -11,6 +11,20 @@ waterbranch NOT provenstallcause.67tests/NagaPASS, explicitrangefocused6PASS.
 single-point cohort livecamera v3->v4/back/publicacceptance, notnewSolarrewrites.
 Previous fixedcohort and skyclone cost gates COMPLETE; don'trerununchanged.
 
+Live transition handoff (PLAN, not executed): clean single-point-cohorts-main
+env/browser/geographic-view.mjs supplies DOWNWARD eye/basis from geographic
+coords, but only boot application exists in app.js; no live position UI. Need
+loopback/cohort-only visible east/actor waypoint controls through normal freecam
+controller, zero velocity/history reset/frame scheduling, no RHI rebuild. Keep
+lat23/height1000; proposed lon.075 then.05 (NOT.062 onreturn because hysteresis
+retains2881 until.05625, initial2880 until.06875). Confirm actualeligible surface
+footprint: engine/terrain/relief-camera-residency.mjs pointentry<=30m/px,
+retention<=36. Observe packetv3->v4->v3 in ONE RHI; sourcefull mayabsorb return.
+Root .air-agents/relief-cohorts-observer.js:51-53 currently drops prepare options
+at prepareGlobalRelief(packet); forward options before cancellation-aware QA.
+That is a QA-wrapper gap, not a newly proven engine bug. Expose desired/preparing/
+prepared keys from residency stats if needed; use HUD/cohort panel for evidence.
+
 ## Sky Context Representation: Closed
 
 Read docs/sky-context-representation-2026-10-31.md. NEW shared-single-chain

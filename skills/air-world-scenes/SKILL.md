@@ -3,6 +3,13 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Single-point live camera acceptance plan: docs/agent-status.md and
+docs/single-point-relief-runtime-2026-10-31.md. Fixed C/R/C is DONE, not moving
+proof. Geographic view is boot-only/downward; live waypoint QA must use normal
+freecam/controller without actor teleport or RHI rebuild, respect point-window
+hysteresis and verify packet3->4->3 (source full may remain absorbing). Existing
+ignored cohort observer drops prepare options; repair its forwarding before QA.
+
 # Air World Scenes
 
 Actual initial Earth camera capture: docs/earth-camera-actual-geometry-2026-10-31.md.
