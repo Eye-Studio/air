@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Authentic Solar input tooling: docs/solar-leaf-capture-2026-10-31.md.
+AIRSLF01 post-Lighting same-encoder readback, exact four-source cohort identity,
+owned SHA-256 packet and ABI-aware branch classification. Actual3418gravity
+callers available for scoped root-component replay, not full Solar resources.
+
 Actual Specular attribution03116: docs/specular-stage-cost-2026-10-31.md.
 Existing gpuStagePerf=specular + bounded240frames exposes Expand8.192ms and
 Solar11.010ms versus cheap Prepare/Lighting/Compose. WholeGPU47.120ms, no query

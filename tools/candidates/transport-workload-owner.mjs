@@ -3,9 +3,11 @@ const MAX_CAPTURE_BYTES = 128 * 1024 * 1024;
 /** One QA readback, committed only after its containing frame was submitted.
  * Borrowed source buffers/device are never destroyed by this owner.
  */
-export function createTransportWorkloadOwner({ device, getUniforms, getRelief, onStatus = () => {}, timeoutMs = 15000 }) {
+export function createTransportWorkloadOwner({ device, getUniforms, getRelief, onStatus = () => {}, timeoutMs = 15000,
+  capturePoint = 'after-specularPrepare' }) {
   if (!device || typeof getUniforms !== 'function' || typeof getRelief !== 'function'
-    || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) throw TypeError('Capture owner dependencies');
+      || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000
+      || !['after-specularPrepare', 'after-specularLighting'].includes(capturePoint)) throw TypeError('Capture owner dependencies');
   let closed = false, request = null, mapping = null;
   const status = value => { try { onStatus(value); } catch { /* UI cannot own GPU cleanup. */ } };
   const destroy = pending => { for (const b of pending?.buffers || []) b.destroy(); };
@@ -43,6 +45,8 @@ export function createTransportWorkloadOwner({ device, getUniforms, getRelief, o
       || !Number.isSafeInteger(dynamicOffset) || dynamicOffset < 0 || dynamicOffset + 16 > parameters.size) throw RangeError('Capture byte/offset budget');
     if (graph?.manifest?.recordType !== 'SpecularCompactPixel' || graph.manifest.bytesPerPixel !== 384
       || graph.manifest.primaryWater !== false || !graph.manifest.tileABI) throw Error('Capture requires dry compact Specular ABI');
+    if (capturePoint === 'after-specularLighting' && ['specular-lighting.wgsl', 'specular-solar-lighting.wgsl']
+      .some(name => typeof graph.files?.[name] !== 'string' || !graph.files[name].length)) throw Error('Solar input source graph required');
     try {
       for (const size of sizes) pending.buffers.push(device.createBuffer({ label: 'transport-workload-readback', size,
         usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
@@ -89,12 +93,20 @@ export function createTransportWorkloadOwner({ device, getUniforms, getRelief, o
         if (bad) throw bad.reason;
         if (closed || pending.cancelled || request !== pending) throw Error('Capture retired');
         const [scratch, tile, reliefBytes] = pending.buffers.map(buffer => new Uint8Array(buffer.getMappedRange()).slice());
-        const snapshot = { metadata: { captureSchema: 1, scope: 'Actual Prepare output for one submitted mono tile; not full-frame timing',
+        const snapshot = { metadata: { captureSchema: 1,
+          ...(capturePoint === 'after-specularLighting' ? { capturePoint } : {}),
+          scope: capturePoint === 'after-specularLighting'
+            ? 'Actual post-Lighting input to Solar for one submitted mono tile; not standalone Solar replay or frame timing'
+            : 'Actual Prepare output for one submitted mono tile; not full-frame timing',
           ownerSession: frame.ownerSession, frameSerial: frame.serial, resizeGeneration: frame.resize, viewWidth: frame.width, viewHeight: frame.height,
           tileIndex: pending.tileIndex, uniformVersion: pending.uniformVersion, reliefVersion: pending.relief.version,
           manifest: pending.graph.manifest }, sections: { scratch, tile, uniforms: pending.uniformBytes, relief: reliefBytes,
           prepare: new TextEncoder().encode(pending.graph.files['specular-prepare.wgsl']),
-          expand: new TextEncoder().encode(pending.graph.files['specular-expand.wgsl']) } };
+          expand: new TextEncoder().encode(pending.graph.files['specular-expand.wgsl']),
+          ...(capturePoint === 'after-specularLighting' ? {
+            lighting: new TextEncoder().encode(pending.graph.files['specular-lighting.wgsl']),
+            solar: new TextEncoder().encode(pending.graph.files['specular-solar-lighting.wgsl']),
+          } : {}) } };
         request = null; pending.resolve(snapshot); status({ phase: 'complete', tileIndex: pending.tileIndex });
       } catch (error) { if (request === pending) fail(error); }
       finally {

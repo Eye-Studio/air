@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Authentic Solar inputs: docs/solar-leaf-capture-2026-10-31.md. Old AIRRAY01
+captures Prepare, not valid reflected hits/prior local colors. New tools-only
+AIRSLF01 copies after Lighting/beforeSolar, matches all four actual sources and
+same-frame generations.29focusedPASS; actual03116 frame48/tile5 packetverified
+5052active=913sky/4139surfaces (3418gravity). One tile, not full-frame cost or
+standalone Solar replay. Download wait lost debugger although file succeeded;
+check actual file/codec before retrying. Browser retirement remains unverified.
+
 Transmission preparation observer: docs/transmission-preparation-2026-10-31.md.
 Controlled realGPU12cases pass, including omitted classifier/encoder/copy and
 missing eye. A successful map of zeros is NOT proof a GPU producer executed:

@@ -1,22 +1,30 @@
 import { createTransportWorkloadOwner } from './transport-workload-owner.mjs';
 
-const copySourceGraph = graph => ({ manifest: JSON.parse(JSON.stringify(graph.manifest)), files: {
-  'specular-prepare.wgsl': graph.files['specular-prepare.wgsl'], 'specular-expand.wgsl': graph.files['specular-expand.wgsl'] } });
+const copySourceGraph = (graph, solar) => ({ manifest: JSON.parse(JSON.stringify(graph.manifest)), files: {
+  'specular-prepare.wgsl': graph.files['specular-prepare.wgsl'], 'specular-expand.wgsl': graph.files['specular-expand.wgsl'],
+  ...(solar ? { 'specular-lighting.wgsl': graph.files['specular-lighting.wgsl'],
+    'specular-solar-lighting.wgsl': graph.files['specular-solar-lighting.wgsl'] } : {}) } });
 const methodProxy = (target, methods) => new Proxy(Object.create(null), { get(_object, key) {
   if (Object.hasOwn(methods, key)) return methods[key];
   const value = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value;
 } });
 
 /** Tools-only overlay. Original shaders and bind-group layouts are unchanged. */
-export function installTransportWorkloadHost({ window, document, location, encodeTransportWorkload, extractSpecularTileRays, buildInfo }) {
+export function installTransportWorkloadHost({ window, document, location, encodeTransportWorkload, extractSpecularTileRays, buildInfo,
+  capturePoint = 'after-specularPrepare', summarizeWorkload }) {
   const params = new URLSearchParams(location.search);
   if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || !/^\/ground\//.test(location.pathname)
     || params.get('qa') !== 'planet-shadows' || params.get('gpuStagePerf') !== 'specular'
     || params.get('framePerf') !== '1' || params.get('gpuPassPerf') !== '1') throw Error('Local profiled fixed-scene route required');
   if (typeof encodeTransportWorkload !== 'function' || typeof extractSpecularTileRays !== 'function') throw TypeError('Workload format dependencies');
+  if (!['after-specularPrepare', 'after-specularLighting'].includes(capturePoint)
+    || capturePoint === 'after-specularLighting' && typeof summarizeWorkload !== 'function') throw TypeError('Capture phase/statistics dependencies');
+  const solar = capturePoint === 'after-specularLighting';
+  const phaseName = solar ? 'post-Lighting' : 'Prepare';
+  const pipelineName = solar ? 'specularLighting' : 'specularPrepare';
   const pipelineSources = new WeakMap(), sceneOwners = new WeakMap();
   let current = null, nextSession = 0, ui = null, latest = null;
-  const state = { phase: 'boot', message: 'Waiting for actual SpecularPrepare', tileCount: 0 };
+  const state = { phase: 'boot', message: `Waiting for actual ${phaseName}`, tileCount: 0 };
   const show = patch => {
     Object.assign(state, patch);
     if (!ui) return;
@@ -31,7 +39,7 @@ export function installTransportWorkloadHost({ window, document, location, encod
   }
   hook('EngineRayPassManifest', api => ({ ...api, buildSpecularTransportWGSL(...args) {
     const graph = api.buildSpecularTransportWGSL(...args);
-    if (current) current.graphs.push(copySourceGraph(graph));
+    if (current) current.graphs.push(copySourceGraph(graph, solar));
     return graph;
   } }));
   hook('EngineWebGPUUniforms', api => ({ ...api, writeWebGPUUniforms(options) {
@@ -71,7 +79,7 @@ export function installTransportWorkloadHost({ window, document, location, encod
     if (s) {
       s.device = device;
       s.sceneBuffers = owner;
-      s.owner = createTransportWorkloadOwner({ device, getUniforms: () => s.uniform,
+      s.owner = createTransportWorkloadOwner({ device, getUniforms: () => s.uniform, capturePoint,
         getRelief: () => ({ ...meta, buffer: owner.globalReliefBuffer }), onStatus: patch => { if (current === s) show(patch); } });
     }
     return owner;
@@ -103,13 +111,15 @@ export function installTransportWorkloadHost({ window, document, location, encod
     } });
     const original = api.createWebGPUTransport({ ...options, device: proxy });
     return methodProxy(original, { encode(encoder, pipelines, scene, effects, width, height, slot) {
-      const tag = pipelineSources.get(pipelines.specularPrepare), s = tag?.session;
-      const graph = s?.graphs.find(g => g.files['specular-prepare.wgsl'] === tag.code
-        && g.files['specular-expand.wgsl'] === pipelineSources.get(pipelines.specularExpand)?.code);
+      const tag = pipelineSources.get(pipelines[pipelineName]), s = tag?.session;
+      const graph = s?.graphs.find(g => g.files[`specular-${solar ? 'lighting' : 'prepare'}.wgsl`] === tag.code
+        && g.files['specular-prepare.wgsl'] === pipelineSources.get(pipelines.specularPrepare)?.code
+        && g.files['specular-expand.wgsl'] === pipelineSources.get(pipelines.specularExpand)?.code
+        && (!solar || g.files['specular-solar-lighting.wgsl'] === pipelineSources.get(pipelines.specularSolarLighting)?.code));
       let tileIndex = 0;
       const wrappedEncoder = methodProxy(encoder, { beginComputePass(descriptor) {
         const pass = encoder.beginComputePass(descriptor);
-        if (descriptor?.label !== 'specular-stage-specularPrepare') return pass;
+        if (descriptor?.label !== `specular-stage-${pipelineName}`) return pass;
         let group, offset;
         return methodProxy(pass, { setBindGroup(index, bindGroup, offsets, ...rest) {
           if (index === 2) { group = bindGroup; offset = offsets?.[0] ?? 0; }
@@ -144,7 +154,7 @@ export function installTransportWorkloadHost({ window, document, location, encod
     let renderer;
     try { renderer = await api.createWebGPURHI(...args); }
     catch (error) { await s.owner?.close(); if (current === s) current = null; throw error; }
-    s.ready = true; show({ phase: 'ready', message: 'Waiting for first actual Prepare frame' });
+    s.ready = true; show({ phase: 'ready', message: `Waiting for first actual ${phaseName} frame` });
     return methodProxy(renderer, {
       beginFrame(...frameArgs) {
         const result = renderer.beginFrame(...frameArgs);
@@ -166,31 +176,36 @@ export function installTransportWorkloadHost({ window, document, location, encod
   document.addEventListener('DOMContentLoaded', () => {
     const panel = document.createElement('aside'); panel.id = 'terrainWorkloadCapture';
     panel.style.cssText = 'position:fixed;right:12px;bottom:90px;z-index:90;background:#111e;color:#fff;padding:10px;font:11px monospace;max-width:450px';
-    const label = document.createElement('label'); label.textContent = 'Actual Prepare tile ';
+    const label = document.createElement('label'); label.textContent = `Actual ${phaseName} tile `;
     const tile = document.createElement('input'); tile.type = 'number'; tile.value = '0'; tile.min = '0'; tile.setAttribute('aria-label', 'Capture tile index'); label.append(tile);
-    const capture = document.createElement('button'); capture.textContent = 'Capture actual rays';
-    const download = document.createElement('button'); download.textContent = 'Download ray workload';
+    const capture = document.createElement('button'); capture.textContent = solar ? 'Capture Solar inputs' : 'Capture actual rays';
+    const download = document.createElement('button'); download.textContent = solar ? 'Download Solar inputs' : 'Download ray workload';
     const status = document.createElement('pre'); status.id = 'terrainWorkloadCaptureStatus';
+    status.style.cssText = 'max-height:180px;overflow:auto;white-space:pre-wrap';
     capture.addEventListener('click', async () => {
       const s = current;
       try {
-        if (!s?.owner || !s.seenPrepare) throw Error('No actual Prepare frame yet');
+        if (!s?.owner || !s.seenPrepare) throw Error(`No actual ${phaseName} frame yet`);
         const snapshot = await s.owner.arm(Number(tile.value));
         if (current !== s) throw Error('Capture scene changed');
         show({ phase: 'encoding' });
         snapshot.metadata.buildInfo = buildInfo;
-        const rays = extractSpecularTileRays({ scratch: snapshot.sections.scratch, tile: snapshot.sections.tile, manifest: snapshot.metadata.manifest });
+        const summaryInput = { scratch: snapshot.sections.scratch, tile: snapshot.sections.tile, manifest: snapshot.metadata.manifest };
+        const rays = solar ? null : extractSpecularTileRays(summaryInput);
+        const solarSummary = solar ? summarizeWorkload(summaryInput) : null;
         const encoded = await encodeTransportWorkload(snapshot);
         if (current !== s) return;
         latest = encoded;
-        show({ phase: 'saved', bytes: latest.byteLength, eligibleRays: rays.rays.length / 8, counts: rays.counts,
+        show({ phase: 'saved', bytes: latest.byteLength,
+          ...(solar ? { capturePoint, solarSummary: { counts: solarSummary.counts, scope: solarSummary.scope } }
+            : { eligibleRays: rays.rays.length / 8, counts: rays.counts }),
           frameSerial: snapshot.metadata.frameSerial, tileIndex: snapshot.metadata.tileIndex });
       } catch (error) { if (current === s) show({ phase: 'failed', message: String(error.message || error) }); }
     });
     download.addEventListener('click', () => {
       if (!latest) return;
       const url = window.URL.createObjectURL(new Blob([latest], { type: 'application/octet-stream' }));
-      const link = document.createElement('a'); link.href = url; link.download = 'air-specular-workload.airray'; link.click();
+      const link = document.createElement('a'); link.href = url; link.download = solar ? 'air-solar-leaves.airslf' : 'air-specular-workload.airray'; link.click();
       setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     });
     panel.append(label, capture, download, status); document.body.append(panel); ui = { status, capture, download }; show({});

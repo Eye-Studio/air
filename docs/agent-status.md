@@ -23,8 +23,8 @@ One reusable Codex worker Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af is idle
   Tests2659PASS/1skip; build124.7s/app.81fda58083.js/character.9a8aa5178b.js;
   offline native check7.92sPASS/52warnings, not native execution.
 - Code pushed codex/aerial-cost-policy-candidate-20261031. Latest evidence
-  checkpointcdc9031b53ba8c87ec5315a476d5ef439e560006 pushed to
-  codex/specular-field-cost-20261030, includes closed parent-height trial.
+  checkpointf9ad547b94fb1339989712aa35c6f12eb7577ee5 pushed to
+  codex/specular-field-cost-20261030, includes closed parent-height +stage costs.
 - Public runtime last verified3ff2ca6d, not this candidate; no new production
   deployment. Existing trusted HTTPS4173 serverPID22468 serves ROOT/dist.
   No new servers/native windows/terminal pileups.
@@ -51,6 +51,30 @@ docs/evidence/planet-regression-isolation-2026-10-30. No useful FPS claim.
 
 ## Live Handle And Next Action
 
+LATEST: authentic post-Lighting overlayb16842947db6 actual capture COMPLETE
+current03116 on Chrome3/replayTab1570325110:
+https://localhost:4173/ground/solar-leaf-runtime.html?scene=earth&qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual
+No WGSL/default bundle changes. Research29focusedPASS; worker protocol+readonly
+review complete. Review found missingPreparematch, coordinatorfixed+negativeTest.
+Receipt docs/solar-leaf-capture-2026-10-31.md. Old b441 packet is Prepare only,
+NOT authenticSolar leaves. NewAIRSLF01 sectionsincludeLighting/Solar but stillnot
+full standaloneSolar resources. Actual frame48/tile5 saved37296316B anddownloaded.
+Protocol/hashes independentlydecoded:5052active=913sky+4139surface;3418gravity,
+0character,721other. Evidence solar-leaf-03116-analysis.json andcompressed
+solar-leaf-03116-tile5-frame48.airslf.gz; original Downloads/air-solar-leaves.airslf
+preserved. DO NOT recapture/recompile/re-download unchanged.
+BrowserUse lostattachmentduringdownload (fileSUCCESS); nativefallback safety
+stopped onURLconfidence. Retirement UNVERIFIED, lastscene1Hz/ready/errors0before
+download. No browsersecuritybypass, no broadprocesskill. Source work continues.
+NEW source-only authentic3418gravitySolar root COMPONENT replay is implemented
+in research tools/candidates/solar-surface-relief-replay.mjs, staged ROOT/
+.air-agents/solar-surface-relief-v1/fixture.json;3focused/NagaPASS. Computesactual
+position/bias/guards onGPU, excludesexplicitterrain/sky/finalSolar. Worker owns
+newnative headlessbufferfixture executor, check stillinprogress; pollworker
+notrestart. This can execute ownQA kernels without browserUI/security bypass.
+
+Previous completed profile (not live):
+
 Chrome browser3, existing replayTab1570325110, returned to MENU after03116 run:
 https://localhost:4173/ground/relief-cohorts-runtime.html?scene=earth&qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual&aerialField=1
 
@@ -63,8 +87,9 @@ Next inspect actual SolarLighting/atmospheric ray callers (old Sun-at-reflection
 origins capture was counterfactual), or materially new geometry representation;
 do not spend whole-scene cost on tiny scalar changes/cheap prepare-compose splits.
 
-No shell job/compiler live. Retirement verified331.5ms/362realframes/errors0;
-observer saved as specular-stages-03116-retired.json, tab remains menu.
+Previous profile retirement verified331.5ms/362realframes/errors0;
+observer saved as specular-stages-03116-retired.json. NEW overlay compiler above
+is live; do not treat the previous retiredprofile as current state.
 Checkpoint new profiling evidence via
 alternate index preserving ROOT HEAD/index. Remaining aerial sky-heavy/moving/
 HDR/stereo/native/default/public gates stay open. Full game/world/water/VR/native

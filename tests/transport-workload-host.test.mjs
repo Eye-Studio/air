@@ -23,7 +23,7 @@ function element(tag) {
     click() { return this.listeners.click?.(); } };
 }
 
-async function setup({ encode = encodeTransportWorkload, failSubmit = false } = {}) {
+async function setup({ encode = encodeTransportWorkload, failSubmit = false, solar = false, mismatchPrepare = false } = {}) {
   const body = element('body'), events = {}, made = [], calls = [], copies = [];
   let submitted = false, relief, transport, pipelines, buffers, rendererDisposed = false;
   const document = { body, createElement: element, addEventListener(name, callback) { events[name] = callback; } };
@@ -68,6 +68,12 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false } = 
             [1, -0, 3].forEach((value, i) => view.setFloat32(offsets.reflOrigin + i * 4, value, true));
             [0, 1, 0].forEach((value, i) => view.setFloat32(offsets.reflDir + i * 4, value, true));
           }
+          if (descriptor.label === 'specular-stage-specularLighting') {
+            const data = group.entries.find(e => e.binding === 0).resource.buffer.data;
+            const leaf = graph.manifest.layouts.SpecularCompactPixel.members.find(m => m.name === 'leaf').offset;
+            const color = graph.manifest.layouts.SpecularContinuationLeaf.members.find(m => m.name === 'color').offset;
+            new DataView(data).setFloat32(leaf + color, 123.0, true);
+          }
         },
       });
       return pass;
@@ -105,8 +111,12 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false } = 
   } });
   window.EngineWebGPUProPipelines = Object.freeze({ async createWebGPUProRenderPipelines(gpu, options) {
     const actual = window.EngineRayPassManifest.buildSpecularTransportWGSL();
-    return { specularPrepare: await options.pipelineCache.getCompute(gpu, { code: actual.files['specular-prepare.wgsl'] }),
-      specularExpand: await options.pipelineCache.getCompute(gpu, { code: actual.files['specular-expand.wgsl'] }) };
+    return { specularPrepare: await options.pipelineCache.getCompute(gpu, { code: actual.files['specular-prepare.wgsl'] + (mismatchPrepare ? '\n// unmatched Prepare' : '') }),
+      specularExpand: await options.pipelineCache.getCompute(gpu, { code: actual.files['specular-expand.wgsl'] }),
+      ...(solar ? {
+        specularLighting: await options.pipelineCache.getCompute(gpu, { code: actual.files['specular-lighting.wgsl'] }),
+        specularSolarLighting: await options.pipelineCache.getCompute(gpu, { code: actual.files['specular-solar-lighting.wgsl'] }),
+      } : {}) };
   } });
   window.EngineWebGPURHI = Object.freeze({ async createWebGPURHI() {
     buffers = window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device, { pointTraceSummary: false });
@@ -114,7 +124,8 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false } = 
     pipelines = await window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, { sceneBuffers: buffers, pipelineCache: cache });
     transport = window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: { write: {}, read: {} },
       recordStride: 384, targetWidth: 2, targetHeight: 1, label: 'specular',
-      stages: [{ id: 'specularPrepare' }, { id: 'specularExpand', readonly: true }] });
+      stages: [{ id: 'specularPrepare' }, { id: 'specularExpand', readonly: true },
+        ...(solar ? [{ id: 'specularLighting' }, { id: 'specularSolarLighting' }] : [])] });
     const renderer = Object.freeze({ marker: 17,
       beginFrame() { assert.equal(this, renderer); submitted = false; transport.beginFrame(); },
       endFrame() { assert.equal(this, renderer); if (failSubmit) throw Error('submit failed');
@@ -125,9 +136,10 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false } = 
     return renderer;
   } });
   const host = installTransportWorkloadHost({ window, document, location, encodeTransportWorkload: encode,
-    extractSpecularTileRays, buildInfo: { revision: 'test' } });
+    extractSpecularTileRays, buildInfo: { revision: 'test' },
+    ...(solar ? { capturePoint: 'after-specularLighting', summarizeWorkload: () => ({ counts: { tested: 1 }, scope: 'test' }) } : {}) });
   events.DOMContentLoaded();
-  const capture = body.children[0].children.find(child => child.textContent === 'Capture actual rays');
+  const capture = body.children[0].children.find(child => child.textContent === (solar ? 'Capture Solar inputs' : 'Capture actual rays'));
   const renderer = await window.EngineWebGPURHI.createWebGPURHI();
   const vector = { x: 0, y: 0, z: 0 }, color = { r: 1, g: 1, b: 1 };
   const frame = { lightPos: vector, lightColor: color, playerLightPos: vector, playerLightColor: color,
@@ -174,6 +186,37 @@ test('real transport and uniform APIs capture through frozen facades with the ac
   assert.equal(h.host.getStatus().phase, 'saved', h.host.getStatus().message);
   assert.equal(snapshot.metadata.viewWidth, 2, 'resolutionWidth is the actual uniform-view fallback');
   assert.equal(snapshot.metadata.viewHeight, 1, 'resolutionHeight is the actual uniform-view fallback');
+});
+
+test('Solar input hook copies after actual Lighting end and before Solar with exact four source stages', async t => {
+  let snapshot;
+  const h = await setup({ solar: true, encode: async value => { snapshot = value; return new Uint8Array([1]); } });
+  t.after(() => h.renderer.dispose());
+  h.draw(); const pending = h.capture.click(); h.draw(); await pending;
+  assert.equal(h.host.getStatus().phase, 'saved', h.host.getStatus().message);
+  assert.equal(snapshot.metadata.capturePoint, 'after-specularLighting');
+  assert.match(snapshot.metadata.scope, /post-Lighting.*not standalone Solar replay/);
+  for (const [section, name] of [['lighting', 'specular-lighting.wgsl'], ['solar', 'specular-solar-lighting.wgsl']])
+    assert.equal(new TextDecoder().decode(snapshot.sections[section]), graph.files[name]);
+  const copyIndex = h.calls.findIndex(c => c[0] === 'copy');
+  assert.deepEqual(h.calls[copyIndex - 1], ['end', 'specular-stage-specularLighting']);
+  assert.ok(h.calls.slice(copyIndex + 3).some(c => c[0] === 'end' && c[1] === 'specular-stage-specularSolarLighting'));
+  const leaf = graph.manifest.layouts.SpecularCompactPixel.members.find(m => m.name === 'leaf').offset;
+  const color = graph.manifest.layouts.SpecularContinuationLeaf.members.find(m => m.name === 'color').offset;
+  assert.equal(new DataView(snapshot.sections.scratch.buffer).getFloat32(leaf + color, true), 123.0);
+  assert.deepEqual(h.host.getStatus().solarSummary, { counts: { tested: 1 }, scope: 'test' });
+  assert.ok(h.made.filter(b => b.label === 'transport-workload-readback').every(b => b.destroyed));
+});
+
+test('Solar capture rejects a mismatched Prepare pipeline before publishing any borrowed-source snapshot', async t => {
+  let encoded = false;
+  const h = await setup({ solar: true, mismatchPrepare: true, encode: async () => { encoded = true; return new Uint8Array([1]); } });
+  t.after(() => h.renderer.dispose());
+  h.draw(); const pending = h.capture.click(); h.draw(); await pending;
+  assert.equal(h.host.getStatus().phase, 'failed');
+  assert.match(h.host.getStatus().message, /pipeline\/source owner not matched/);
+  assert.equal(encoded, false);
+  assert.equal(h.calls.some(c => c[0] === 'copy'), false);
 });
 
 test('frozen transaction commit/rollback/dispose are callable without changing their receiver', async t => {

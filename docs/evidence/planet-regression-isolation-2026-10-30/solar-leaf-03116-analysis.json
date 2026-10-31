@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "packetSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+  "bytes": 37296316,
+  "capturePoint": "after-specularLighting",
+  "sourceRevision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+  "frameSerial": 48,
+  "tileIndex": 5,
+  "view": [
+    788,
+    559
+  ],
+  "tile": [
+    256,
+    256,
+    256,
+    256
+  ],
+  "sourceSHA256": {
+    "prepare": "8b1678a710abf8872bed17c81887a941a025733fe1a762a36404c89b8d3a119d",
+    "expand": "a811429961c90dbc48986895b4aa0c4a700f20f1d34e7439324d01d2cba868d9",
+    "lighting": "1cfb672d3ceb2886b9bde8be1db2a0b475283da6d163d92f7ae1bf5324fe96b2",
+    "solar": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631"
+  },
+  "counts": {
+    "records": 65536,
+    "nonSpecular": 0,
+    "passThrough": 0,
+    "disabledReflection": 60484,
+    "sky": 913,
+    "unshaded": 0,
+    "emissive": 0,
+    "shadedSurface": 4139
+  },
+  "surfaceOwners": {
+    "gravity": 3418,
+    "character": 0,
+    "other": 721
+  },
+  "active": 5052,
+  "skyFractionOfActive": 0.18072050673000792,
+  "scope": "Authentic post-Lighting leaf classification only; insufficient resources for standalone Solar replay. No query, GPU timing or FPS inference.",
+  "limitation": "One captured tile, not whole-frame distribution or individual query cost. Other scene resources absent; not standalone Solar replay."
+}
