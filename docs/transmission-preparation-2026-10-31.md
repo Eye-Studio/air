@@ -136,3 +136,39 @@ Separate local QA path `/ground/lazy-transmission-runtime.html`; five hashed
 bundles staged without replacing root build-info/assets. HTML SHA256
 `4f9ad35b5560a4eca06dcd2c99b8a628f231ab33ec49df22a06b5d960ad66850`.
 Existing tab entered ordinary Earth at01:28:26.967UTC; full scene gates pending.
+Same document produced the labelled preview, then canonical core-ready status;
+DirectCompose ready01:30:24.923, Specular started01:30:25.246, no primary Glass
+compile observed through SpecularSolarLighting start01:31:03.559.
+Raw DOM/log/images `lazy-transmission-{preview,core-ready}-*`. This is not a
+cold A/B, first-present timing, final image or foreground-FPS measurement.
+Automated RAF remains ~1Hz even with visible/focused flags; do not call it
+renderer throughput. Candidate and research checkpoint20c073a4 were pushed,
+not merged to main and not production-deployed.
+
+### Ordinary Earth Loading And Menu Witness
+The same canonical document reached requested reflections=ready/idle/idle and
+atmosphere=ready. SpecularSolarLighting took97.321s; SpecularCompose finished
+01:32:40.927UTC. Current-document events contain no primary Glass compile;
+transmission remains explicitly unrequested, not falsely ready. This proves
+the observed compile-set separation, not that future primary Ring/Water
+publication is correct or that the observer produced a current negative.
+No per-sample host observation telemetry was exposed in this candidate.
+Raw Chrome logs retain previous-document history, including older camera-probe
+Glass compilation. The first checkpoint guard correctly rejected counting the
+mixed log as one run. `lazy-transmission-compile-set.json` scopes events to
+start01:28:26.967UTC and the exact candidate bundle; raw history is preserved.
+
+Ready image has a very dark scene and bright arcs; final Earth quality is NOT
+accepted and the cause is not established by this capture. Settings were
+inspected without changing lighting values. No claim of improved FPS: automated
+RAF is still about1Hz and GPU clocks/workload differ from fixed-view evidence.
+Full request-completion timings must not be compared as a cold A/B against the
+older497s public run. Original needed-Glass compiler duration is unchanged.
+
+Exited via the normal menu; new preview/transmission panels removed,
+`lazy-transmission-menu-errors.json` is []. Ready DOM/log/image and menu
+captures have prefixes `lazy-transmission-earth-ready-*` and
+`lazy-transmission-menu-*` in the same evidence directory. No compiler or
+game scene is left running; device retirement timing is not separately exposed.
+Next gates remain daytime/HDR/image diagnosis, visible-first-Ring publication,
+moving/stereo transitions and whole-scene performance before any promotion.

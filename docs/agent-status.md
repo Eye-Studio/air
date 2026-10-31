@@ -26,6 +26,9 @@ source review and five fixture updates; currently idle, no live model job.
   parent eb40;2176 nonasset blobs verified. Source in
   .air-agents/release-validation/lazy-transmission-main. App/modules use ONLY
   scoped hooks, no research camera-probe or unrelated QA cleanup imported.
+  PUSHED codex/lazy-transmission-candidate-20261031. Research/source/evidence
+  checkpoint20c073a4a7b7217ca38fd7951d7edd9c7aa8b84d PUSHED long private
+  branch; receipt .air-agents/transmission-host-private.json. Push41825 TERMINAL0.
 - Clean suite2565total/2564PASS/0FAIL/1skip53.723s with Naga. Same sequential
   session43333 TERMINAL0: build118.6s app997b1f3011/character93538753bb,
   dirtyfalse; stage receipt .air-agents/lazy-transmission-stage.json, fivebundles.
@@ -35,8 +38,16 @@ source review and five fixture updates; currently idle, no live model job.
   compile-set/image/cost and visible-first-Ring publication/menu gates. Do not
   rerun unchanged rejected indirect Earth/Orbit A/B pairs.
 - Browser3/replayTab1570325110 on exact lazy-transmission-runtime ordinary Earth,
-  started01:28:26.967UTC. Boot observed live; follow same document/compiler,
-  do not reload/restart on long stages. First-frame/core/reflection gates pending.
+  started01:28:26.967UTC. Preview then canonical core publication observed in
+  same document; captures lazy-transmission-{preview,core-ready}-*. No new
+  observer errors; no Glass compile yet, transmission unrequested. Live current
+  SpecularSolar97.321s, Compose ready01:32:40.927; requested reflections ready,
+  no Glass compilation. Raw lazy-transmission-earth-ready-* records this compile
+  set, NOT current-negative observer telemetry or visible-Glass publication.
+  Ready image very dark with bright arcs; final quality NOT accepted/cause unknown.
+  Settings inspected, no lighting values changed. RAF~1Hz, no FPS acceptance.
+  EXITED via menu, new panels removed/errors[], tab marked handoff. No live
+  scene/compiler. Visible Ring/stereo/image/performance/native gates OPEN.
   Single HTTPS4173 server22468 unchanged. No new terminal/native window/server.
 
 ## Source And Public State

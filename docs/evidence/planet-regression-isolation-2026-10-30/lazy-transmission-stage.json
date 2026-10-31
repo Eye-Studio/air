@@ -1,0 +1,27 @@
+{
+  "revision": "c2ce0f55462b4a6660dda8a61719f9bf0b27d022",
+  "scope": "Exact clean HTML/bundles at separate QA path; root build-info and assets unchanged",
+  "htmlSHA256": "4f9ad35b5560a4eca06dcd2c99b8a628f231ab33ec49df22a06b5d960ad66850",
+  "files": [
+    {
+      "name": "app.997b1f3011.js",
+      "sha256": "997b1f3011c896d5cc50799ec49c54f907b900e7cf30f2fb55722a73c7fa1d7d"
+    },
+    {
+      "name": "character.93538753bb.js",
+      "sha256": "93538753bb835e639a489f2275df463d1ea0b058993a7413c5e2a00ed234d037"
+    },
+    {
+      "name": "landing.00c6d53919.css",
+      "sha256": "00c6d53919d0ea81426faf1baa587a2de482a0902f29f606f94f61dba54e1c0a"
+    },
+    {
+      "name": "landing.d91d546fd2.js",
+      "sha256": "d91d546fd2449c4fa7171b871c38b31ce317b3e0a6c5c75e043bf5f678f0783a"
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917"
+    }
+  ]
+}
