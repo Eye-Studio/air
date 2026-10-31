@@ -36,5 +36,5 @@ test('other scenes retain explicit loopback diagnostic opt-in only', () => {
     assert.equal(choose({ scene, search: '?framePerf=1&progressiveCore=1' }), false);
   }
   assert.match(app, /const progressiveCore = shouldUseProgressiveCore\(\{ scene: ACTIVE_SCENE, rocketMission,/);
-  assert.match(app, /lazyPrimaryTransmission.*!precisionQA/);
+  assert.match(app, /const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission/);
 });

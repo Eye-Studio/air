@@ -33,6 +33,10 @@ export function createTransmissionDemandObserver({ device, runtime, onObservatio
     throw TypeError('Transmission observer dependencies/timeout');
   const slots = new Map(), usedEncoders = new WeakSet();
   let active = null, closed = false, closing = null, serial = 0;
+  // Exclusive delivered-callback categories; unknown still requests preparation.
+  // Cached snapshots allocate only on delivery, never on status polling. Counts
+  // saturate at u32 max; only the latest bounded, detached details are retained.
+  let status = Object.freeze({ completed: 0, negative: 0, positive: 0, unknown: 0, last: null });
   const destroy = entry => { for (const buffer of entry.buffers) buffer.destroy(); };
   const unknown = (sample, reason) => { sample.unknown = true; sample.reasons.push(String(reason)); };
   const open = () => { if (closed) throw Error('Transmission observer closed'); };
@@ -144,7 +148,17 @@ export function createTransmissionDemandObserver({ device, runtime, onObservatio
           sampleId: sample.id, expectedViews: sample.expectedViews, observedViews: entries.length,
           scope: 'Asynchronous primary-transmission preparation demand only; negative is not a render certificate' });
         if (!closed && !sample.cancelled) {
-          onObservation(positive || sample.unknown, details);
+          const needed = positive || sample.unknown;
+          const classification = sample.unknown ? 'unknown' : needed ? 'positive' : 'negative';
+          const increment = value => Math.min(0xffffffff, value + 1);
+          const last = Object.freeze({ ...details, reason: details.reason.slice(0, 2048), needed, classification });
+          status = Object.freeze({ completed: increment(status.completed),
+            negative: classification === 'negative' ? increment(status.negative) : status.negative,
+            positive: classification === 'positive' ? increment(status.positive) : status.positive,
+            unknown: classification === 'unknown' ? increment(status.unknown) : status.unknown, last });
+          // Count entry to the callback even if it throws or closes the owner.
+          // Its exception and non-awaited return semantics remain unchanged.
+          onObservation(needed, details);
         }
       } finally {
         clearTimeout(timer);
@@ -166,5 +180,6 @@ export function createTransmissionDemandObserver({ device, runtime, onObservatio
     closing = Promise.resolve(drain).finally(() => { for (const entry of slots.values()) destroy(entry); slots.clear(); });
     return closing;
   }
-  return Object.freeze({ beginSample, encodeView, afterSubmit, abort, close, get busy() { return active !== null; } });
+  return Object.freeze({ beginSample, encodeView, afterSubmit, abort, close,
+    getStatus: () => status, get busy() { return active !== null; } });
 }

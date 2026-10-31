@@ -12,6 +12,17 @@ function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname,
     && params.get('progressiveCore') === '1';
 }
 
+function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, hostname, search,
+  capable, water, stereo, compare }) {
+  const params = new URLSearchParams(search);
+  if (!capable || precisionQA || params.getAll('lazyPrimaryTransmission').includes('0')) return false;
+  if (scene === 'earth' && !rocketMission && !water && !stereo && !compare) return true;
+  return params.get('framePerf') === '1'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && params.getAll('lazyPrimaryTransmission').length === 1
+    && params.get('lazyPrimaryTransmission') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -1641,10 +1652,10 @@ async function initRHI() {
   if (sceneClosed) return;
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
-  const lazyPrimaryTransmission = !precisionQA && new URLSearchParams(location.search).get('framePerf') === '1'
-    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-    && new URLSearchParams(location.search).get('lazyPrimaryTransmission') === '1'
-    && (Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission);
+  const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
+    precisionQA, hostname: location.hostname, search: location.search,
+    capable: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
+    water: waterBodies.length > 0, stereo: enableStereo, compare: graphicsCompare.state.enabled });
   const initialReliefSourcePolicy = window.EngineReliefSourcePolicy.choose({
     precisionQA, globalRelief: planetReliefPolicy.global,
     packet: globalReliefPayload?.packet, location,

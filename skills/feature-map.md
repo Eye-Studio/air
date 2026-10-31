@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Earth transmission preparation candidate: docs/earth-transmission-demand-2026-10-31.md.
+Existing lazy Glass scheduling, new ordinary dry initial-mono Earth policy with
+explicit0 opt-out; world/secondary geometry unchanged. Cached frozen observer
+telemetry now distinguishes delivered negative/positive/unknown. Exact-loopback
+coordinate UI enables SAME Earth negative-to-visible-Ring gate without enabling
+relief source variants. Source tests/review only; no new runtime/default/public
+acceptance yet. Do not repeat old12GPU or positive-at-entry Orbit witnesses.
+
 Aerial view-cost admission candidate: docs/aerial-coverage-admission-2026-10-31.md.
 Shared f64 sphere-disc proxy81corners/64cells, >=.5 addition to shell/clear/dry
 gates; optional mono adaptive preparation/real-frame publication/history reset.

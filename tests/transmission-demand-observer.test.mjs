@@ -270,3 +270,73 @@ test('returned compiler promises do not own observer map lifetime', async () => 
   assert.ok(m.readbacks().every(b => b.mapState === 'unmapped'));
   await owner.close(); finishCompiler(); await compiler;
 });
+
+test('telemetry records delivered negative then positive, caching immutable detached snapshots between callbacks', async () => {
+  const m = mock(), initial = m.owner.getStatus(), hit0 = borrowed();
+  assert.deepEqual(initial, { completed: 0, negative: 0, positive: 0, unknown: 0, last: null });
+  assert.ok(Object.isFrozen(initial)); assert.equal(m.owner.getStatus(), initial);
+  const first = m.encoder(); m.owner.beginSample(first, 1); m.owner.encodeView(m.view(0, { hit0 }));
+  assert.equal(m.owner.getStatus(), initial);
+  await m.owner.afterSubmit(first);
+  const negative = m.owner.getStatus();
+  assert.equal(negative.completed, 1); assert.equal(negative.negative, 1);
+  assert.equal(negative.positive, 0); assert.equal(negative.unknown, 0);
+  assert.equal(negative.last.needed, false); assert.equal(negative.last.classification, 'negative');
+  assert.equal(negative.last.sampleId, 1); assert.equal(negative.last.expectedViews, 1);
+  assert.equal(negative.last.observedViews, 1); assert.ok(Object.isFrozen(negative.last));
+  assert.equal(m.owner.getStatus(), negative);
+  assert.throws(() => { negative.completed = 99; }, TypeError);
+  assert.throws(() => { negative.last.needed = true; }, TypeError);
+  hit0.words = [1];
+  const second = m.encoder(); m.owner.beginSample(second, 1); m.owner.encodeView(m.view(0, { hit0 }));
+  await m.owner.afterSubmit(second);
+  const positive = m.owner.getStatus();
+  assert.equal(positive.completed, 2); assert.equal(positive.negative, 1); assert.equal(positive.positive, 1);
+  assert.equal(positive.unknown, 0); assert.equal(positive.last.needed, true);
+  assert.equal(positive.last.classification, 'positive'); assert.equal(positive.last.sampleId, 2);
+  assert.equal(negative.completed, 1); assert.equal(negative.last.needed, false);
+  assert.equal(initial.completed, 0); assert.equal(initial.last, null);
+  await m.owner.close(); assert.equal(m.owner.getStatus(), positive);
+});
+
+test('telemetry excludes encoding/mapping cancellation and close, but counts delivered unknown conservatively', async () => {
+  const m = mock({ behaviors: [{ deferred: true }] }), initial = m.owner.getStatus();
+  let e = m.encoder(); m.owner.beginSample(e, 1); m.owner.encodeView(m.view());
+  await m.owner.abort(e); assert.equal(m.owner.getStatus(), initial);
+  e = m.encoder(); m.owner.beginSample(e, 1); m.owner.encodeView(m.view());
+  const pending = m.owner.afterSubmit(e); await flush();
+  await m.owner.abort(e); await pending; assert.equal(m.owner.getStatus(), initial);
+  e = m.encoder(); m.owner.beginSample(e, 2); m.owner.encodeView(m.view());
+  await m.owner.afterSubmit(e);
+  const unknown = m.owner.getStatus();
+  assert.equal(unknown.completed, 1); assert.equal(unknown.unknown, 1);
+  assert.equal(unknown.positive, 0); assert.equal(unknown.negative, 0);
+  assert.equal(unknown.last.unknown, true); assert.equal(unknown.last.needed, true);
+  assert.equal(unknown.last.classification, 'unknown'); assert.match(unknown.last.reason, /Missing expected primary view/);
+  assert.equal(unknown.last.expectedViews, 2); assert.equal(unknown.last.observedViews, 1);
+  assert.equal(unknown.last.sampleId, 3);
+  e = m.encoder(); m.owner.beginSample(e, 1); await m.owner.close();
+  assert.equal(m.owner.getStatus(), unknown);
+  assert.equal(m.observations.length, 1);
+});
+
+test('telemetry remains unchanged for closed pending maps; delivered callback throws still count and details are bounded', async () => {
+  const m = mock({ behaviors: [{ deferred: true }] }), first = m.encoder(), initial = m.owner.getStatus();
+  m.owner.beginSample(first, 1); m.owner.encodeView(m.view());
+  const pending = m.owner.afterSubmit(first); await flush(); await m.owner.close(); await pending;
+  assert.equal(m.owner.getStatus(), initial);
+  const next = mock({ behaviors: [{ deferred: true }] }); await next.owner.close();
+  let seenStatus, calls = 0;
+  const owner = createTransmissionDemandObserver({ device: next.device, runtime, onObservation(needed, details) {
+    calls++; seenStatus = owner.getStatus();
+    assert.equal(needed, true); assert.ok(details.reason.length > 2048);
+    throw 0;
+  } });
+  const e = next.encoder(); owner.beginSample(e, 1); owner.encodeView(next.view());
+  const done = owner.afterSubmit(e); await flush();
+  next.readbacks()[0].badRange = Error('x'.repeat(4096)); next.readbacks()[0].resolve();
+  await assert.rejects(done, error => error === 0); await owner.close();
+  assert.equal(calls, 1); assert.equal(seenStatus.completed, 1); assert.equal(seenStatus.unknown, 1);
+  assert.equal(seenStatus.last.reason.length, 2048); assert.equal(seenStatus.last.needed, true);
+  assert.ok(next.readbacks().every(buffer => buffer.mapState === 'unmapped'));
+});

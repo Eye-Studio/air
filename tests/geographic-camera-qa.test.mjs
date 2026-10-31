@@ -78,6 +78,34 @@ test('geographic query validation rejects blanks, absent/nonfinite/out-of-domain
   }
 });
 
+test('explicit coordinate controls use the same controller without a new scene or implicit apply',()=>{
+  const h=harness(), controller=h.mount();
+  assert.equal(h.applies.length,0);
+  for(const [key,value]of [['lat','0'],['lon','0'],['height','200000']])h.find('geographicCameraQA-'+key).value=value;
+  h.button('Apply camera coordinates').click();
+  assert.deepEqual(h.applies,[{name:'custom',lat:0,lon:0,height:200000}]);
+  assert.equal(JSON.parse(h.find('geographicCameraQAStatus').textContent).error,null);
+  for(const [key,value]of [['lat','91'],['lat',''],['lon','181'],['height','0'],['height','NaN']]) {
+    const input=h.find('geographicCameraQA-'+key),previous=input.value;input.value=value;
+    h.button('Apply camera coordinates').click();input.value=previous;
+    assert.equal(h.applies.length,1);
+    assert.match(JSON.parse(h.find('geographicCameraQAStatus').textContent).error,/Invalid|requires/);
+  }
+  const late=h.button('Apply camera coordinates').listeners.get('click');
+  controller.dispose();late();assert.equal(h.applies.length,1);
+});
+
+test('transmission camera route does not require or implicitly enable relief source variants',()=>{
+  const search='?scene=earth&transmissionCameraQA=1&geoLat=23&geoHeight=1000';
+  const h=harness({location:{hostname:'localhost',search}}),controller=h.mount();
+  assert.ok(controller);assert.equal(h.applies.length,0);controller.dispose();
+  const withLon=harness({location:{hostname:'localhost',search:search+'&geoLon=0.062'}}),other=withLon.mount();
+  assert.equal(withLon.find('geographicCameraQA-lon').value,'0.062');other.dispose();
+  for(const location of [{hostname:'airengine.tech',search},{hostname:'localhost',search:search+'&qa='},
+    {hostname:'localhost',search:search+'&transmissionCameraQA=1'}])
+    assert.equal(harness({location}).mount(),null);
+});
+
 test('abort/dispose removes DOM, listeners and timer once; queued callbacks and late clicks are inert', () => {
   const abort = new AbortController(), h = harness({ signal: abort.signal });
   let added = 0, removed = 0;

@@ -24,14 +24,17 @@ export function installGeographicCameraQA({ location, document, signal, apply, g
   setIntervalFn = globalThis.setInterval, clearIntervalFn = globalThis.clearInterval } = {}) {
   const params = new URLSearchParams(location?.search ?? '');
   const exact = (name, value) => params.getAll(name).length === 1 && params.get(name) === value;
-  if (!LOOPBACK.includes(location?.hostname) || !exact('reliefSourceCohorts', '1')
-      || !exact('cohortCameraQA', '1') || !exact('scene', 'earth') || params.has('qa')) return null;
+  const cameraRequested = exact('reliefSourceCohorts', '1') && exact('cohortCameraQA', '1')
+    || exact('transmissionCameraQA', '1');
+  if (!LOOPBACK.includes(location?.hostname) || !cameraRequested
+      || !exact('scene', 'earth') || params.has('qa')) return null;
   if (signal !== undefined && (!signal || typeof signal.aborted !== 'boolean'
       || typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) {
     throw TypeError('Geographic camera QA AbortSignal required');
   }
   if (signal?.aborted) return null;
   const lat = parameter(params, 'geoLat', -90, 90), height = parameter(params, 'geoHeight', 1, 1e7);
+  const longitude = params.has('geoLon') ? parameter(params, 'geoLon', -180, 180) : 0.05;
   if (typeof apply !== 'function' || typeof getStats !== 'function' || typeof setIntervalFn !== 'function'
       || typeof clearIntervalFn !== 'function' || typeof document?.createElement !== 'function'
       || typeof document?.body?.append !== 'function') throw TypeError('Geographic camera QA dependencies required');
@@ -64,6 +67,32 @@ export function installGeographicCameraQA({ location, document, signal, apply, g
     };
     button.addEventListener('click', click); bindings.push({ button, click }); panel.append(button);
   }
+  const fields = {};
+  for (const [key, text, initial, min, max] of [
+    ['lat', 'Camera latitude', lat, -90, 90],
+    ['lon', 'Camera longitude', longitude, -180, 180],
+    ['height', 'Camera height metres', height, 1, 1e7],
+  ]) {
+    const label = document.createElement('label'), input = document.createElement('input');
+    label.textContent = text; label.style.display = 'block';
+    input.type = 'number'; input.id = 'geographicCameraQA-' + key;
+    input.min = String(min); input.max = String(max); input.step = 'any'; input.value = String(initial);
+    label.htmlFor = input.id; fields[key] = input;
+    panel.append(label, input);
+  }
+  const custom = document.createElement('button'); custom.type = 'button'; custom.textContent = 'Apply camera coordinates';
+  const customClick = () => {
+    if (closed) return;
+    applyError = null;
+    try {
+      const values = new URLSearchParams({ geoLat: fields.lat.value, geoLon: fields.lon.value, geoHeight: fields.height.value });
+      const waypoint = Object.freeze({ name: 'custom', lat: parameter(values, 'geoLat', -90, 90),
+        lon: parameter(values, 'geoLon', -180, 180), height: parameter(values, 'geoHeight', 1, 1e7) });
+      lastWaypoint = waypoint; synchronous(apply(waypoint), 'apply');
+    } catch (failure) { applyError = message(failure); }
+    refresh();
+  };
+  custom.addEventListener('click', customClick); bindings.push({ button: custom, click: customClick }); panel.append(custom);
   panel.append(status);
   function dispose() {
     if (closed) return;

@@ -11,6 +11,7 @@
     try {
       evidence.current = active?.getReliefSourceStatus?.() ?? null;
       evidence.transmission = active?.getTransmissionCompilationStatus?.() ?? null;
+      evidence.transmissionObservation = active?.getTransmissionObservationStatus?.() ?? null;
       evidence.reflections = active?.getReflectionCompilationStatus?.() ?? null;
       evidence.core = active?.getCoreCompilationStatus?.() ?? null;
       evidence.aerial = active?.getAerialFieldStatus?.() ?? null;

@@ -833,6 +833,7 @@ async function createWebGPURHI(canvas, {
       ensureReflectionPasses,
       getCoreCompilationStatus() { return proPipelines.getCoreStatus(); },
       getTransmissionCompilationStatus() { return proPipelines.getTransmissionStatus(); },
+      getTransmissionObservationStatus() { return transmissionObserver?.getStatus() ?? null; },
       needsTransmissionRealFrame() { return proPipelines.needsTransmissionRealFrame() || Boolean(needsTransmissionObservation()); },
       retryTransmissionPreparation() { return proPipelines.retryTransmission(); },
       setPrimaryGlassDemandEnabled(enabled) { proPipelines.setPrimaryGlassDemandEnabled(enabled); },

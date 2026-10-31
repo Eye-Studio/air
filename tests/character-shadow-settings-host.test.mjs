@@ -18,6 +18,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
     primaryHitDiagnostics: false, precisionQA, framePerfEnabled, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
+    enableStereo:false, graphicsCompare:{state:{enabled:false}},
     adaptiveAtmosphereCheckbox:{checked:adaptive},
     globalReliefPayload: null,
     document: { getElementById: () => diagnosticToggle, documentElement: { lang: 'en' } },
