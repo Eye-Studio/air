@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "arm": "candidate",
+  "scope": "Captured eligible dry SKY initial camera-body query + complete canonical atmosphere integral ONLY; not getSkyColor, complete Solar, frame equivalence, cost or FPS.",
+  "count": 1,
+  "captureSHA256": "860b304c4b7cbe91f35326d9c7383e06fd42a0e094e2a9421b231f2418ca56d6",
+  "fixtureSHA256": "34a0c07cbcf6e4ec41a0610f940bf26ca5b631dc4917db839914158a2eabfff4",
+  "codeSHA256": "ea3ee2b0fca83f26fd5c984e39701e273aec11c8efcc3e4d3dfb52658e0a8ab0",
+  "sourceSHA256": "4861a4bb07359f706e3e592d42bf5919211e3d6d4f7132a9923b975feca34bba",
+  "recordSHA256": "0c39bf352a2841035b7c7c24f28983d880fedf5daf810153bbe1729c31d3b40f",
+  "inputSHA256": {
+    "uniform": "c60540e324afd1fcdfe0c65856afd55a87d429133b425947f65995a1503cb2c2",
+    "terrain": "e9f02943625be56c429642750bdc92a1936eb571954ed0a6f5b7ffd8889a8b2f",
+    "relief": "519d28be7a3c31e33187fc7bc103aa76b52ce3f398157f6a0c8a71ea8189251b",
+    "directions": "3fe79076c769e422d718d69bf20416771df8043fa6a22cc2d21987cef87dfb65"
+  },
+  "pixel": {
+    "x": 346,
+    "y": 202
+  },
+  "armMetadata": {
+    "tile": {
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "dynamicOffset": 256,
+      "tileIndex": 1,
+      "viewWidth": 788,
+      "viewHeight": 559,
+      "viewOffsetX": 0,
+      "recordIndex": 51802,
+      "offsetBytes": 19891968,
+      "recordStride": 384
+    },
+    "tileIndex": 1,
+    "recordStride": 384,
+    "offset": 19891968
+  },
+  "captureMetadata": {
+    "serial": 232,
+    "generation": 1,
+    "viewSlot": 0,
+    "source": "full",
+    "view": {
+      "cameraHeight": 348.30861103720963,
+      "atmosphereThickness": 1,
+      "atmosphereEnabled": true,
+      "cloudsEnabled": false,
+      "waterEnabled": false,
+      "worldRadius": 6371000,
+      "bodyCoverage": 0
+    },
+    "uniforms": null
+  }
+}

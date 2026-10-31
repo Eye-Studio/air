@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "scope": "Captured eligible SKY field endpoint signs + guarded 24-step refinement and independent body/explicit-terrain distances. Existence-bracket diagnostic ONLY, not first/nearest-root proof, continuous GPU-f32 certification, image acceptance, cost or FPS.",
+  "arm": "baseline",
+  "bracket": {
+    "requested": [
+      5228,
+      5300
+    ],
+    "encoded": [
+      5228,
+      5300
+    ]
+  },
+  "count": 1,
+  "storedSHA256": "80a88f841cd5ed1f764ca30f6c1d0997f6ad1708166838269efabbd2864d39b9",
+  "captureSHA256": "860b304c4b7cbe91f35326d9c7383e06fd42a0e094e2a9421b231f2418ca56d6",
+  "fixtureSHA256": "5ab8334821aec1ae0c3dbd73c7b6cca1dd79f4c328b8b8c714e058f92a94463f",
+  "codeSHA256": "41dcca4940866f28a0a3d39c7bb847793ff61e474401dc4502bdbd0e6d32c678",
+  "sourceSHA256": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631",
+  "recordSHA256": "0c39bf352a2841035b7c7c24f28983d880fedf5daf810153bbe1729c31d3b40f",
+  "inputSHA256": {
+    "uniform": "c60540e324afd1fcdfe0c65856afd55a87d429133b425947f65995a1503cb2c2",
+    "terrain": "e9f02943625be56c429642750bdc92a1936eb571954ed0a6f5b7ffd8889a8b2f",
+    "relief": "519d28be7a3c31e33187fc7bc103aa76b52ce3f398157f6a0c8a71ea8189251b",
+    "directions": "3fe79076c769e422d718d69bf20416771df8043fa6a22cc2d21987cef87dfb65"
+  },
+  "pixel": {
+    "x": 346,
+    "y": 202
+  },
+  "captureMetadata": {
+    "serial": 232,
+    "generation": 1,
+    "viewSlot": 0,
+    "source": "full",
+    "view": {
+      "cameraHeight": 348.30861103720963,
+      "atmosphereThickness": 1,
+      "atmosphereEnabled": true,
+      "cloudsEnabled": false,
+      "waterEnabled": false,
+      "worldRadius": 6371000,
+      "bodyCoverage": 0
+    },
+    "uniforms": null
+  },
+  "armMetadata": {
+    "tile": {
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "dynamicOffset": 256,
+      "tileIndex": 1,
+      "viewWidth": 788,
+      "viewHeight": 559,
+      "viewOffsetX": 0,
+      "recordIndex": 51802,
+      "offsetBytes": 19891968,
+      "recordStride": 384
+    },
+    "tileIndex": 1,
+    "recordStride": 384,
+    "offset": 19891968
+  }
+}

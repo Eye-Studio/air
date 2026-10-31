@@ -84,6 +84,15 @@ Lighting/beforeSolar scratch reuse plus exact496Buniform/fullterrain/relief;
 no reservedrecord0. AIRSOL01 owns bytes/metadata before async SHA and retains
 actual selected shader sources. Mono only; not complete surface replay. Tests
 are not GPU evidence, error localization, FPS improvement or candidate admission.
+Actual successor: same old HDR pixel reproduced atserial232; BOTH384B records
+byteidentical/eligibleSKY. RetainedAIR_SOL gzip +exactsource/resource hashes and
+Vulkanbody/integral replay show baselineMISS vs candidate5227.342m. This is not
+yet a proof of correct geometry or direct browser intermediate/fullsky replay.
+Use the retained packet; no unchanged capture/compile retry. Scene retired.
+Independent signedfield: first[5226,5228]REJECT; derived[5228,5300] bracket
+refines5260.230m despitebaselineMISS. Candidate5227 is toleranceband, notzero;
+CPUwholeprefixmonotonicityfails. Preserve negativeprobe, don't claim nearestroot.
+Next trace rawrelief/masking/iteration/retries before mathematical repair.
 
 Public02c4910c exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md.
 ActualGPU360cases/1890HDR components exact; clean2377Node/native-Naga/build,

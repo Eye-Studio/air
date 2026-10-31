@@ -4,8 +4,14 @@ Exact Solar pixel witness: docs/solar-pixel-witness-2026-11-01.md.
 rhi/solar-pixel-witness.mjs + transport afterStage copy same-frame BOTH384B
 records beforeSolar and exact496B/fullterrain/relief; AIRSOL01 stores owned
 bytes/metadata and selected WGSL hashes. Explicit local manual mono diagnostic;
-no ordinary math/default/cost change. New GPU witness remains OPEN, not proof
-of rootcause/performance fix or admission of rejected Solar candidate.
+no ordinary math/default/cost change. Actual GPU witness completed below; it is
+not proof of a performance fix or admission of the rejected Solar candidate.
+Successor capturedserial232 exactoldHDRfailure andidenticaleligibleSKYrecords;
+retainedAIR_SOL gzip +Vulkanreplay isolates bodyMISS vs5227.342m. Correctroot/
+fullsky/browserintermediate/FPS stillOPEN. Independent canonicalfield bracket
+[5228,5300] refines5260.230m despitebaselineMISS; earlier[5226,5228]REJECT.
+No monotoneprefix/nearestroot proof. Next rawrelief/mask and marchterminaltrace,
+not unchangedcapture or padding/tolerance waiver. Full2920tests/2894PASS26skip.
 
 Scoped Solar HDR successor: docs/solar-sky-hdr-2026-11-01.md. Shared six-clone
 builder matches measured archived code; explicit per-bank extra leaf and private
