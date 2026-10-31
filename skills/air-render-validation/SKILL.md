@@ -5,8 +5,9 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 Complete atmosphere resource replay: docs/atmosphere-workload-replay-2026-10-31.md.
 AIRATM01 snapshots full binding16 terrain capacity and generation; old AIRSLF01
-is insufficient for canonical atmosphere body closure. Tools-only32tests/Naga
-PASS, not actual capture/dispatch/cost/FPS. Disabled atmosphere inputs reject.
+is insufficient for canonical atmosphere body closure. Actual03116frame75/tile5
+913SKY replay PASS on Vulkan with fullterrain, report/rawpacket archived;34tests/
+Naga PASS. Not browser-output equality or GPUcost/FPS. Disabled inputs reject.
 Successor CLI controlled four-ray Vulkan semantics PASS; not authentic captured
 terrain or performance evidence. AIR_GPU_BUFFER_FIXTURE is optional in that test;
 its absence checks CLI staging only. See receipt for exact scope/retention limits.

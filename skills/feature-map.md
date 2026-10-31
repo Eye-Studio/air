@@ -2,7 +2,8 @@
 
 Atmosphere complete-resource replay: docs/atmosphere-workload-replay-2026-10-31.md.
 Research AIRATM01/terrain ownership + canonical SKY integral, CLI staging and
-controlled actual Vulkan four-ray semantics pass. Authentic terrain capture,
+controlled actual Vulkan four-ray semantics pass. Authentic terrain capture and
+913SKY Vulkan replay now PASS with archived packet/report; browser equality,
 GPU cost/whole-frame/FPS/public gates remain unproven. Old AIRSLF01 lacks terrain.
 
 Mixed interval root cost CLOSED: docs/mixed-interval-current-cost-2026-10-31.md.

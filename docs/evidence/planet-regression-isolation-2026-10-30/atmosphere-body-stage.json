@@ -1,0 +1,8 @@
+{
+  "revision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+  "baseName": "atmosphere-body-base.833bdfe14928.html",
+  "baseSHA256": "833bdfe14928d26bcfe9c26edde8d4475e9abff6163c3aece40e42b830cc73f8",
+  "moduleName": "atmosphere-body.f44b1e6deb18.mjs",
+  "moduleSHA256": "f44b1e6deb18bec7a4da349410b0c697ecd3051c996aa00303734bd28968706c",
+  "scope": "Diagnostic post-Lighting atmosphere body resources including complete terrain storage; not standalone Solar or frame timing."
+}

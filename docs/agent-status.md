@@ -2,6 +2,15 @@
 
 ## Atmosphere Replay Resource Gap
 
+ACTUAL successor now COMPLETE, not pending: read the final section of
+docs/atmosphere-workload-replay-2026-10-31.md. Extension recovered without focus
+workaround; actual03116 frame75/tile5 captured38449916B incl1153432B terrain.
+913SKY replay on actual3060Ti/Vulkan PASS/allfinite/errors0, rawpacket/report/
+hashes archived. No browser-output equivalence/GPUcost/FPS claim. QA retired
+144.8ms/167frames/errors[]; existing tab atMENU, session34101TERMINAL. Baseline
+startup490.17s unacceptable. New archived-HTML hash-bound staging test,34tests/
+Naga PASS. Do NOT recapture/rerun unchanged; use exact input for material change.
+
 Successor controlled CLI->Vulkan test PASS on3060Ti/617.42: four complete finite
 daylight sphere records, nonzero scattering, down-hit1002m. Exact input bytes
 and invalid-identity/no-publication tested. Not authentic terrain/game/FPS.

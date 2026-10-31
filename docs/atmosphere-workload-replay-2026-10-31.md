@@ -35,9 +35,9 @@ actual native wgsl-validate executable: 32 PASS, zero failures/skips, 495.3ms.
 Canonical replay closure validates in Naga. Browser esbuild overlay: 47930 bytes
 (163840 limit), write:false. Both staging CLIs pass node --check.
 
-No authentic game AIRATM01 capture, captured-workload GPU cost, image or foreground FPS acceptance
-yet. User cannot foreground the existing browser now; no repeat request or
-automation workaround. No new server/window or public deployment.
+At this initial gate there was no authentic game capture. The actual-input
+successor below supersedes that resource limitation; GPU cost, browser-output
+equivalence, full-frame image and foreground FPS acceptance remain OPEN.
 
 ### Controlled End-To-End Successor
 
@@ -75,5 +75,54 @@ direct4.980736, glass3.080192, Expand8.192, Solar10.878976,
 atmosphere10.15808, output1.048576. These are saved whole-pass timestamps,
 not a current foreground FPS measurement. Closed mixed-root trial was slower;
 do not resume parameter churn. Historical sky LUT improved ground but regressed
-space: no universal LUT default or unchanged repeat. Next gate is authentic
-complete-resource atmosphere replay before any proposed numerical change.
+space: no universal LUT default or unchanged repeat. Authentic complete-resource
+replay now passes the successor below; this is not an optimization acceptance.
+
+## Actual Captured Terrain Successor
+
+Chrome extension access recovered on the existing browser3/tab1570325110. No
+native GUI/focus workaround or new tab was used. Prior scene retired in32ms.
+The unmodified03116 QA baseline was staged through its exact archived HTML
+solar-leaf-base.833bdfe14928.html. The currently served cohort page had changed;
+the old stager correctly REJECTED its hash. Optional fifth base-document filename
+now permits explicit archived selection, still checks full HTML/bundle hashes,
+rejects paths, and leaves root runtime/bundles unchanged. New CLI negative test
+covers changed default HTML and traversal. Combined34tests/Naga PASS,0skip/0fail.
+
+Actual baseline core ready118183.3ms/reflections490174.9ms: UNACCEPTABLE startup,
+not an ordinary progressive-source startup or a newly introduced regression.
+Browser runs near1Hz; timestamps/DOM FPS here are NOT a foreground FPS result.
+No extra compilers, native windows or servers were started.
+
+Frame75/tile5 captured38449916B AIRATM01 including1153432B COMPLETE terrain
+capacity; uniformVersion75, reliefVersion76, terrainVersion76, ownerSession1,
+resizeGeneration1. Actual tile has913SKY/4139shaded surface/60484disabled leaves.
+Capture SHA256 e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820.
+The download event timed out but exact file existed; no repeated download.
+
+stage-atmosphere-replay.mjs validated all packet hashes and current source pins,
+then built913 directions with full terrain/global-relief resources. Native
+gpu-buffer-fixture session34101 TERMINAL/PASS on RTX3060Ti/Vulkan617.42:
+913completion records/7304words, errors[], all finite, no negative RGB or invalid
+opacity, no zero scattering, no positive camera body hits in this SKY tile.
+RGBA ranges min[.027645154,.052096989,.100047067,.133342803],
+max[.867076457,.866424978,.847119510,.983127773]. Pipeline creation17144.4298ms,
+cache uncontrolled, NOT execution cost/startup improvement. No browser output
+oracle was captured; do not claim exact cross-backend image/numerical equality.
+Independent bounded Codex review found no blocking capture/replay acceptance
+flaw. No terrain-omission sensitivity result exists for these913directions;
+supplied resources and completion do not prove terrain changes their radiance.
+
+Evidence directory docs/evidence/planet-regression-isolation-2026-10-30/:
+atmosphere-body-frame75.airatm.gz (13398137B, preserves original packet),
+atmosphere-body-stage.json, atmosphere-body-fixture-receipt.json,
+atmosphere-body-gpu-report.json, atmosphere-body-gpu-summary.json and
+atmosphere-body-retired.png. Reproduce by passing the gzip to
+tools/stage-atmosphere-replay.mjs with a NEW directory, then run the existing
+native gpu-buffer-fixture against its fixture.json. Do not rerun unchanged merely
+to reconfirm this completed admission; reuse it for a material optimization.
+
+After capture the scene retired637472.0->637616.8ms (144.8ms),167real frames,
+errors[]. Existing QA tab remains at MENU, no scene/compiler left there. No
+production deployment. Next gate must change measured work, not recapture or
+repeat this diagnostic. Original platform/game/world acceptance remains intact.
