@@ -37,9 +37,29 @@ fn previewMain(@builtin(global_invocation_id) gid: vec3u) {
 `;
   }
 
+  // Temporary opaque primary-transmission state, not Ring/Water equivalence.
+  function createRayTransmissionFallbackEntryWGSL() {
+    const range = window.EngineWgslModuleSelector?.functionRange;
+    if (typeof range !== 'function') throw Error('Shared transmission fallback module selector missing');
+    const hash = range(createRayPreviewEntryWGSL(), 'hash').text;
+    return `
+${hash}
+@compute @workgroup_size(8, 8)
+fn transmissionFallbackMain(@builtin(global_invocation_id) gid: vec3u) {
+  let pixel = proPixelCoord(gid);
+  let dims = textureDimensions(gbufHit0);
+  if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }
+  let lit = textureLoad(litColor, pixel).rgb;
+  let distance = textureLoad(gbufHit0, pixel).w;
+  textureStore(fxScratch, pixel, vec4f(lit, packAtmosphereDistance(distance)));
+}
+`;
+  }
+
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
     createRayResolveEntryWGSL,
     createRayPreviewEntryWGSL,
+    createRayTransmissionFallbackEntryWGSL,
   });
 })();

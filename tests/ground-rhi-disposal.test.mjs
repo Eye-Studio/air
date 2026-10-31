@@ -31,6 +31,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
     primaryReadback: null,
+    lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
+    abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: null,
     characterPass:{abort(){characterAborts++;},dispose(){characterDisposals++;}},
     reflectionCompilePromise: pending,
@@ -91,6 +93,37 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
 });
 }
 
+test('actual disposal aborts observation and drains mapping plus pending preparation before borrowed resources', async () => {
+  let finishMap, finishPreparation;
+  const maps = new Promise(resolve => finishMap = resolve), preparation = new Promise(resolve => finishPreparation = resolve);
+  const events = [], sampled = {};
+  const resource = name => ({ dispose() { events.push(name); }, destroy() { events.push(name); } });
+  const context = {
+    lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
+    transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
+      close() { events.push('observer:close'); return maps; } },
+    primaryReadback:null,lease:null,characterPass:null,reflectionCompilePromise:null,optionalJobs:{},outputDofPromise:null,
+    proPipelines:{stopCompilation(){events.push('compiler:stop');return Promise.resolve();},disposeSkyFrame(){}},
+    postPipelines:{stopUpscaleCompilation(){}},rigidLifetime:{abort(){}},rigidUploads:[],
+    rigidPreparation:null,rocketPlumePreparation:null,rigidPass:null,rocketPlumePass:null,rigidTextures:new Set(),
+    exposureMeter:null,refitPass:null,refitStatusMonitor:null,frameAdmission:null,gpuTimer:null,
+    uniformBuffers:[],postUniformBuffers:[],blitUniformBuffer:resource('blit'),sceneBuffers:resource('scene'),
+    sceneTextures:resource('textures'),targets:resource('targets'),emptyStatus:null,
+    device:{queue:{async onSubmittedWorkDone(){events.push('gpu:drain');}},destroy(){events.push('device');}},
+    context:{unconfigure(){events.push('unconfigure');}},
+  };
+  const a = source.indexOf('    function abortTransmissionSample()'), b = source.indexOf('    if (lazyPrimaryTransmission)', a);
+  vm.runInNewContext(`let disposed=false,disposePromise=null,refitPending=false,encoder=null;
+    ${source.slice(a,b)}this.rhi=({${source.slice(begin,end)}});`, context);
+  const draining = context.rhi.dispose(); assert.equal(context.rhi.dispose(), draining);
+  assert.equal(context.transmissionSampleEncoder, null);
+  await tick(); assert.deepEqual(events, ['observer:abort','observer:close','compiler:stop']);
+  finishMap(); await tick(); assert.deepEqual(events, ['observer:abort','observer:close','compiler:stop']);
+  finishPreparation(); await draining;
+  assert.deepEqual(events, ['observer:abort','observer:close','compiler:stop','gpu:drain','blit','scene','textures','targets','unconfigure','device']);
+  await context.rhi.dispose(); assert.equal(events.filter(e => e === 'device').length, 1);
+});
+
 test('startup reflection compilation is tracked by the same promise used for teardown', () => {
   assert.ok(source.includes('ensureReflectionPasses().catch(reportReflectionFailure)'));
   assert.doesNotMatch(source, /^    proPipelines\.compileReflectionPasses\(\)\.catch/m);
@@ -105,6 +138,8 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const resource = { dispose() {}, destroy() {} };
   const context = {
     primaryReadback: null,
+    lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
+    abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: { onDeviceLost(value) { assert.equal(value, null); }, async release({ discard }) {
       events.push(['release', discard]); } },
     characterPass: null, reflectionCompilePromise: null, optionalJobs: {}, outputDofPromise: null,

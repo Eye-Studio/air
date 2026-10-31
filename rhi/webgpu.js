@@ -272,8 +272,9 @@
     createGpuFrameTimer,
   };
 
-async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, lazyPrimaryTransmission = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
+    if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
@@ -323,6 +324,7 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
     let primaryReadback = null;
+    let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
@@ -439,6 +441,7 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
       primaryWater,
       primaryGlassDemand,
       progressiveCore,
+      lazyPrimaryTransmission,
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,
@@ -468,6 +471,40 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
     let disposePromise = null;
     let coreKickoffRequested = false;
     let cloudAtmospherePromise = null;
+    let nextTransmissionObservationTime = 0;
+
+    function needsTransmissionObservation() {
+      return lazyPrimaryTransmission && transmissionObserver && !transmissionObserver.busy
+        && proPipelines.getTransmissionStatus().state === 'unrequested'
+        && performance.now() >= nextTransmissionObservationTime;
+    }
+
+    function requestTransmission(reason) {
+      if (!disposed) proPipelines.requestTransmission(reason).catch(error => {
+        if (!disposed) console.error('Primary transmission preparation failed:', error);
+      });
+    }
+    function abortTransmissionSample() {
+      if (!transmissionSampleEncoder) return;
+      const sampled = transmissionSampleEncoder;
+      transmissionSampleEncoder = null;
+      transmissionObserver.abort(sampled).catch(error => {
+        if (!disposed) { console.error('Transmission observation retirement failed:', error); requestTransmission('observer-abort'); }
+      });
+    }
+    if (lazyPrimaryTransmission) {
+      transmissionObserverJob = proPipelines.prepareTransmissionObserver().then(runtime => {
+        if (disposed) return;
+        transmissionObserver = window.EngineTransmissionDemandObserver.create({ device, runtime,
+          onObservation(needed) {
+            nextTransmissionObservationTime = performance.now() + 100;
+            if (needed) requestTransmission('primary-view-demand');
+          },
+        });
+      }).catch(error => {
+        if (!disposed) { console.error('Transmission observation unavailable:', error); requestTransmission('observer-error'); }
+      });
+    }
 
     function ensureCloudAtmosphere() {
       if (!cooperativeAtmosphere || cloudAtmospherePromise) return;
@@ -681,6 +718,9 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
       },
       ensureReflectionPasses,
       getCoreCompilationStatus() { return proPipelines.getCoreStatus(); },
+      getTransmissionCompilationStatus() { return proPipelines.getTransmissionStatus(); },
+      needsTransmissionRealFrame() { return proPipelines.needsTransmissionRealFrame() || Boolean(needsTransmissionObservation()); },
+      retryTransmissionPreparation() { return proPipelines.retryTransmission(); },
       setPrimaryGlassDemandEnabled(enabled) { proPipelines.setPrimaryGlassDemandEnabled(enabled); },
       getReflectionCompilationStatus() {
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
@@ -701,6 +741,8 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
         disposed = true;
         lease?.onDeviceLost(null);
         rigidLifetime.abort();
+        abortTransmissionSample();
+        const transmissionStopped = transmissionObserver?.close();
         characterPass?.abort?.(encoder);
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
@@ -712,7 +754,7 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -803,6 +845,7 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
             // and history; the next host packet rebuilds the exact CPU BVH.
             gpuTimer?.cancelActive();
             characterPass?.abort?.(encoder);
+            abortTransmissionSample();
             encoder = null;
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
@@ -836,6 +879,12 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        abortTransmissionSample();
+        if (lazyPrimaryTransmission && proPipelines.publishTransmission(!frame.skipSceneRender)) {
+          frame.frameAlpha = 1;
+          frame.resetMotionBlur = true;
+          exposureMeter?.invalidate();
+        }
         if (!frame.skipSceneRender && proPipelines.publishCore()) {
           frame.frameAlpha = 1;
           frame.resetMotionBlur = true;
@@ -873,6 +922,12 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
         // Bookend begin: timestamps span scene/character/post/blit on this encoder.
         gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);
+        if (!frame.skipSceneRender && needsTransmissionObservation()) {
+          try {
+            transmissionObserver.beginSample(encoder, frame.primaryViewCount);
+            transmissionSampleEncoder = encoder;
+          } catch (error) { console.error('Transmission observation start failed:', error); requestTransmission('observer-start'); }
+        }
         characterPass?.beginFrame?.({mappedUploadAllowed: frame.characterMappedUploadAllowed === true});
         rigidPass?.beginFrame();rocketPlumePass?.beginFrame();
       },
@@ -935,6 +990,10 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
             skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
             skipSpecular: !specularRequested,
+            afterPrimaryTrace: transmissionSampleEncoder === encoder ? dimensions => {
+              try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
+              catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
+            } : undefined,
           };
           targets.dispatchProRender(
             encoder,
@@ -1215,7 +1274,13 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        if (transmissionSampleEncoder === encoder) {
+          transmissionSampleEncoder = null;
+          transmissionObserver.afterSubmit(encoder).catch(error => {
+            if (!disposed) { console.error('Transmission observation failed:', error); requestTransmission('observer-readback'); }
+          });
+        }
         if (progressiveCore && !coreKickoffRequested) {
           coreKickoffRequested = true;
           device.queue.onSubmittedWorkDone().then(() => {
@@ -1245,6 +1310,7 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, pr
       lease?.onDeviceLost(null);
       try {
       await primaryReadback?.close();
+      await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
         await exposureMeter?.dispose();
         await refitPass?.dispose();

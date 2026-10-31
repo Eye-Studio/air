@@ -75,6 +75,28 @@ function encoder(events, fail) {
 }
 const groups = { trace: {}, glass: {}, specular: {}, atmosphere: {}, atmosphereGlass: {}, output: {} };
 
+test('preparation observation sees each current primary view after Trace ends and before transport/raster', () => {
+  const m = setup({enabled:false}), e = encoder(m.events);
+  for (const viewOffsetX of [0,257]) {
+    m.targets.nextViewSlot(2);
+    let observations = 0;
+    m.targets.dispatchProRender(e,m.pipelines,{},groups,{viewWidth:257,viewHeight:129,viewOffsetX,
+      afterPrimaryTrace(value) {
+        observations++;
+        assert.deepEqual(m.events.at(-1),['end','pro-trace']);
+        assert.equal(value.hit0,m.targets.getProBufferViews().gbufHit0View);
+        assert.equal(value.hit2,m.targets.getProBufferViews().gbufHit2View);
+        assert.deepEqual([value.targetWidth,value.targetHeight,value.viewWidth,value.viewHeight,value.viewOffsetX],
+          [514,129,257,129,viewOffsetX]);
+        m.events.push(['observe']);
+      }});
+    assert.equal(observations,1);
+  }
+  assert.ok(m.events.findIndex(x=>x[0]==='observe') < m.events.findIndex(x=>x[0]==='direct'));
+  m.targets.dispatchProRender(e,m.pipelines,{},groups,{outputOnly:true,afterPrimaryTrace(){assert.fail('Output has no new primary geometry');}});
+  m.targets.dispose();
+});
+
 test('disabled runtime does not create a demand owner or indirect work', () => {
   const m = setup({ enabled: false }); m.targets.nextViewSlot(2);
   m.targets.dispatchProRender(encoder(m.events), m.pipelines, {}, groups);
@@ -114,6 +136,84 @@ test('Specular OFF, explicit mid-plans and outputOnly never admit demand classif
     if (!options.outputOnly) assert.ok(m.events.some(e => e[0] === 'direct-dispatch' && e[1] === 'compose'));
     m.targets.dispose();
   }
+});
+
+test('successive ON, Specular OFF, disabled admission and ON frames reset and reuse one owner', () => {
+  const m = setup(), preparedRuntime = m.pipelines.primaryGlassDemandRuntime;
+  const views = m.targets.getProBufferViews();
+  const states = [
+    { specular: true, enabled: true, admitted: true },
+    { specular: false, enabled: true, admitted: false },
+    { specular: true, enabled: false, admitted: false },
+    { specular: true, enabled: true, admitted: true },
+  ];
+  let firstOwner;
+  for (const [index, state] of states.entries()) {
+    m.pipelines.primaryGlassDemandRuntime = state.enabled ? preparedRuntime : null;
+    m.pipelines.getDispatchPlan = () => ({
+      passes: ['trace', 'direct', 'glass', ...(state.specular ? ['specular'] : []), 'atmosphere', 'output'],
+      atmosphereInput: state.specular ? 'fxTemp' : 'fxScratch',
+    });
+    m.targets.beginFrame({ renderWidth: 514, renderHeight: 129 });
+    const slot = m.targets.nextViewSlot(2), before = m.prepared.length, start = m.events.length;
+    assert.equal(slot, 0, 'Each new frame must restart view slots');
+    const e = encoder(m.events);
+    m.targets.dispatchProRender(e, m.pipelines, {}, groups, { viewWidth: 257, viewHeight: 129, viewOffsetX: 0 });
+    assert.equal(m.prepared.length - before, Number(state.admitted));
+    const frameEvents = m.events.slice(start);
+    assert.equal(frameEvents.filter(event => event[0] === 'token').length, state.admitted ? 30 : 0);
+    if (!state.admitted) assert.equal(frameEvents.filter(event => event[0] === 'direct-dispatch' && event[1] === 'compose').length, 6);
+    assert.equal(m.owners.length, 1); firstOwner ??= m.owners[0];
+    assert.equal(m.owners[0], firstOwner); assert.equal(firstOwner.begins, index);
+    assert.equal(firstOwner.disposals, 0); assert.equal(firstOwner.options.runtime, preparedRuntime);
+    assert.equal(views.gbufHit0View.texture.destroys, 0); assert.equal(views.gbufHit2View.texture.destroys, 0);
+    if (state.admitted) {
+      const prepared = m.prepared.at(-1);
+      assert.equal(prepared.slot, slot); assert.equal(prepared.encoder, e);
+      assert.equal(prepared.hit0, views.gbufHit0View); assert.equal(prepared.hit2, views.gbufHit2View);
+    }
+    if (index === states.length - 1) {
+      assert.equal(m.targets.nextViewSlot(2), 1);
+      m.targets.dispatchProRender(e, m.pipelines, {}, groups, { viewWidth: 257, viewHeight: 129, viewOffsetX: 257 });
+      assert.equal(m.prepared.at(-1).slot, 1); assert.equal(m.prepared.at(-1).viewOffsetX, 257);
+      assert.equal(m.owners.length, 1);
+    }
+  }
+  assert.deepEqual(m.prepared.map(p => p.slot), [0, 0, 1]);
+  m.targets.dispose(); m.targets.dispose(); assert.equal(firstOwner.disposals, 1);
+});
+
+test('odd resize retires the owner and binds only replacement targets with exact new dimensions', () => {
+  const m = setup();
+  // Use the real transport with the dimensions passed by actual frame targets,
+  // rather than setup's fixed-size convenience factory.
+  m.pipelines.createGlassTransportResources = (targetWidth, targetHeight) => m.transport({ targetWidth, targetHeight });
+  const submit = (width, height) => {
+    m.targets.beginFrame({ renderWidth: width, renderHeight: height });
+    assert.equal(m.targets.nextViewSlot(2), 0);
+    m.targets.dispatchProRender(encoder(m.events), m.pipelines, {}, groups, { viewWidth: width, viewHeight: height });
+    const p = m.prepared.at(-1), current = m.targets.getProBufferViews();
+    assert.equal(p.slot, 0); assert.equal(p.plan.width, width); assert.equal(p.plan.height, height);
+    assert.equal(p.hit0, current.gbufHit0View); assert.equal(p.hit2, current.gbufHit2View);
+    assert.equal(p.hit0.texture.destroys, 0); assert.equal(p.hit2.texture.destroys, 0);
+    return p;
+  };
+  const old = submit(514, 129), oldOwner = m.owners[0];
+  const next = submit(515, 131), nextOwner = m.owners[1];
+  assert.equal(oldOwner.disposals, 1); assert.equal(nextOwner.disposals, 0);
+  assert.notEqual(oldOwner, nextOwner); assert.equal(m.owners.length, 2);
+  assert.equal(nextOwner.options.targetWidth, 515); assert.equal(nextOwner.options.targetHeight, 131);
+  assert.notEqual(old.hit0, next.hit0); assert.notEqual(old.hit2, next.hit2);
+  assert.equal(old.hit0.texture.destroys, 1); assert.equal(old.hit2.texture.destroys, 1);
+  assert.equal(next.plan.tiles.at(-1).width, 3); assert.equal(next.plan.tiles.at(-1).height, 3);
+  submit(515, 131); assert.equal(m.owners.length, 2); assert.equal(nextOwner.begins, 1);
+  m.targets.dispose();
+  assert.ok(m.textures.every(texture => texture.destroys === 1));
+  // GPUTexture.destroy is itself idempotent; the owner/transport must retire
+  // only once even if frame-target disposal revisits its texture handles.
+  m.targets.dispose();
+  assert.equal(oldOwner.disposals, 1); assert.equal(nextOwner.disposals, 1);
+  assert.ok(m.buffers.every(buffer => buffer.destroys === 1));
 });
 
 test('actual transport prepares before any pass and preserves tile/stage/offset ownership', () => {

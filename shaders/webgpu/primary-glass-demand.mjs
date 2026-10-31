@@ -110,6 +110,15 @@ fn primaryGlassDemandMain(@builtin(global_invocation_id) gid:vec3u) {
 `;
 }
 
+// Observation protocol only: word0=2 proves a valid classifier reached its
+// first invocation. Keep the rendering-admission classifier byte-identical.
+export function createPrimaryTransmissionObservationClassifierWGSL(source, functionRange) {
+  const base = createPrimaryGlassDemandClassifierWGSL(source, functionRange);
+  const marker = ' if(any(gid.xy>=glassDemandConfig.view.zw)){return;}';
+  if (base.split(marker).length !== 2) throw Error('Transmission observation entry changed');
+  return base.replace(marker, marker + '\n if(all(gid==vec3u(0u))){atomicStore(&glassTileDemand[0],2u);}');
+}
+
 export function createPrimaryGlassDemandFinalizerWGSL({ dispatchDepths = [1] } = {}) {
   const depths = ownedDispatchDepths(dispatchDepths);
   const base = COMMON + `

@@ -27,6 +27,7 @@
     resolve: 'effects',
     preview: 'effects',
     glass: 'glass',
+    transmissionFallback: 'glass',
     specular: 'specular',
     glossy: 'glossy',
     indirect: 'indirect',
@@ -180,6 +181,11 @@
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
+    const { lazyPrimaryTransmission = false } = options;
+    if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand))
+      throw TypeError('Lazy primary transmission capability');
+    if (lazyPrimaryTransmission && typeof pipelineCache?.getCompute !== 'function')
+      throw TypeError('Lazy primary transmission requires shared pipeline cache');
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof reliefDirectionalBounds !== 'boolean'
@@ -197,8 +203,9 @@
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     // Match native: a world's base image already contains its atmosphere.
-    const corePassOrder = worldGeometry ? [...PRO_RENDER_CORE_ORDER, 'atmosphere',
+    const canonicalCoreOrder = worldGeometry ? [...PRO_RENDER_CORE_ORDER, 'atmosphere',
       ...(cloudTransport && cooperativeAtmosphere ? ['atmosphereClouds'] : [])] : PRO_RENDER_CORE_ORDER.slice();
+    const corePassOrder = lazyPrimaryTransmission ? [...canonicalCoreOrder, 'transmissionFallback'] : canonicalCoreOrder;
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
@@ -396,6 +403,40 @@
       for (const id of ['trace', 'preview', 'output']) await compilePass(id);
     } else await prepareCanonicalCore();
 
+    function whenCorePrepared() { return corePreparation?.whenPrepared() ?? Promise.resolve(); }
+    const transmissionPreparation = lazyPrimaryTransmission ? window.EngineTransmissionPreparation.create({
+      prepare: async () => { await whenCorePrepared(); await compilePass('glass', { quiet: true }); }, signal,
+    }) : null;
+    let transmissionObserverPromise = null;
+    function prepareTransmissionObserver() {
+      if (!lazyPrimaryTransmission) return Promise.resolve(null);
+      if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
+      if (!transmissionObserverPromise) {
+        transmissionObserverPromise = (async () => {
+          await whenCorePrepared();
+          const assertOpen = () => { signal?.throwIfAborted(); if (compilationStopped) throw Error('Pro renderer disposed'); };
+          assertOpen();
+          const job = compilerTail.then(() => {
+            assertOpen();
+            return window.EngineTransmissionDemandObserver.prepare({ device,
+              source: ray.createRayProGBufferCommonWGSL(), functionRange: window.EngineWgslModuleSelector.functionRange,
+              pipelineCache, assertOpen });
+          });
+          compilerTail = job.catch(() => {});
+          return job;
+        })();
+      }
+      return transmissionObserverPromise;
+    }
+    function isTransmissionReady() {
+      return !transmissionPreparation || transmissionPreparation.isReady() && Boolean(pipelines.glass);
+    }
+    function publishTransmission(realFrame) {
+      if (typeof realFrame !== 'boolean') throw TypeError('Transmission publication requires real-frame status');
+      if (!transmissionPreparation || !pipelines.glass) return false;
+      return transmissionPreparation.publish(realFrame);
+    }
+
     let primaryGlassDemandRuntime = null;
     let primaryGlassDemandEnabled = primaryGlassDemand;
     if (primaryGlassDemand) {
@@ -409,6 +450,7 @@
 
     const requiredCloudPasses = () => [...new Set([...corePassOrder,
       ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
+      ...(transmissionPreparation?.getStatus().requestedBy ? ['glass'] : []),
       ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])];
 
     function setCloudTransportDemand(enabled) {
@@ -455,6 +497,7 @@
       if (corePreparation) await corePreparation.whenPrepared();
       const result = [];
       for (const passId of reflectionPassOrder) {
+        if (lazyPrimaryTransmission && passId === 'glass') continue;
         if (skipSpecular && passId === 'specular') continue;
         if (skipGlossy && passId === 'glossy') continue;
         if (skipIndirect && passId === 'indirect') continue;
@@ -492,7 +535,7 @@
 
     function createProBufferBindGroups(proViews) {
       const groups = {};
-      for (const passId of [...ALL_PASS_IDS, ...(progressiveCore ? ['preview'] : [])]) {
+      for (const passId of [...ALL_PASS_IDS, ...(progressiveCore ? ['preview'] : []), ...(lazyPrimaryTransmission ? ['transmissionFallback'] : [])]) {
         if (passId === 'glass' && !primaryTransmission) continue;
         const layoutKey = PASS_LAYOUT_KEY[passId];
         const bindings = PRO_BUFFER_BINDINGS[layoutKey];
@@ -529,7 +572,8 @@
     function hasReflectionPasses({ skipGlossy = false, skipIndirect = false, skipSpecular = false } = {}) {
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
-      return reflectionPassOrder.every((passId) => (skipGlossy && passId === 'glossy')
+      return reflectionPassOrder.every((passId) => (lazyPrimaryTransmission && passId === 'glass')
+        || (skipGlossy && passId === 'glossy')
         || (skipSpecular && passId === 'specular')
         || (skipIndirect && passId === 'indirect') || Boolean(pipelines[passId]));
     }
@@ -543,6 +587,7 @@
       }
       const outputPassId = options.outputPassId || 'output';
       const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect })
+        .map(id => id === 'glass' && !isTransmissionReady() ? 'transmissionFallback' : id)
         .map(id => id === 'atmosphere' && cooperativeAtmosphere && options.clouds === true && pipelines.atmosphereClouds
           ? 'atmosphereClouds' : id);
       if (options.midPassIds) {
@@ -590,13 +635,29 @@
       stopCompilation() {
         compilationStopped = true;
         corePreparation?.stop();
-        return Promise.allSettled([corePreparation?.whenIdle(), cloudUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+        return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
+          cloudUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
+      requestTransmission(reason) { return transmissionPreparation?.request(reason) ?? Promise.resolve(); },
+      observeTransmission(needed) {
+        if (typeof needed !== 'boolean') throw TypeError('Transmission observation must be boolean');
+        return transmissionPreparation?.observe(needed);
+      },
+      retryTransmission() { return transmissionPreparation?.retry() ?? Promise.resolve(); },
+      publishTransmission,
+      getTransmissionStatus() {
+        const status = transmissionPreparation?.getStatus();
+        return status ? Object.freeze({ ...status, ready: isTransmissionReady(), fallbackRequired: !isTransmissionReady() })
+          : Object.freeze({ state: 'ready', requestedBy: null, error: null, ready: true, fallbackRequired: false });
+      },
+      needsTransmissionRealFrame() { return transmissionPreparation?.needsRealFrame() ?? false; },
+      isTransmissionReady,
+      prepareTransmissionObserver,
       publishCore() { return corePreparation?.beginFrame() ?? false; },
       requestCoreCompilation() { return corePreparation?.start() ?? Promise.resolve(); },
       getCoreStatus() { return corePreparation?.getStatus() ?? { state: 'ready', error: null }; },
       isCoreReady() { return !corePreparation || corePreparation.isReady(); },
-      whenCorePrepared() { return corePreparation?.whenPrepared() ?? Promise.resolve(); },
+      whenCorePrepared,
       corePassOrder: corePassOrder.slice(),
       reflectionPassOrder: reflectionPassOrder.slice(),
       getDispatchOrder,

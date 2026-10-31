@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>Transmission preparation observer GPU checks</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Transmission preparation observer</h1>
+<p>Controlled real-GPU resource and omission checks. Not game FPS, image or startup acceptance.</p>
+<button id="run">Run observer GPU checks</button><pre id="report">Not run</pre>
+<script src="./transmission-observer-selector.js"></script>
+<script type="module">
+import {prepareTransmissionDemandObserver,createTransmissionDemandObserver} from './transmission-observer-rhi.mjs';
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const report={status:'RUNNING',scope:'Actual classifier and production observer; controlled inputs, not full renderer acceptance',cases:[],errors:[]};
+ let device,owner;const textures=[];
+ const show=()=>{output.textContent=JSON.stringify(report,null,2);};show();
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const fixture=await (await fetch('./transmission-observer-fixture.json')).json();
+  const digest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),v=>v.toString(16).padStart(2,'0')).join('');
+  if(await digest(fixture.source)!==fixture.sourceHash)throw Error('Source integrity');
+  report.sourceHash=fixture.sourceHash;
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+  report.adapter=adapter.info;device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',event=>report.errors.push(event.error.message));
+  device.pushErrorScope('validation');
+  const pipelineCache={async getCompute(device,{code,entryPoint,bindGroups,assertOpen}){
+   assertOpen();report.classifierHash=await digest(code);
+   if(report.classifierHash!==fixture.classifierHash)throw Error('Classifier integrity');
+   const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+   if(info.messages.some(v=>v.type==='error'))throw Error(JSON.stringify(info.messages));
+   const layout=device.createPipelineLayout({bindGroupLayouts:bindGroups.map(d=>device.createBindGroupLayout(d))});
+   const pipeline=await device.createComputePipelineAsync({layout,compute:{module,entryPoint}});assertOpen();return pipeline;
+  }};
+  const runtime=await prepareTransmissionDemandObserver({device,source:fixture.source,
+   functionRange:window.EngineWgslModuleSelector.functionRange,pipelineCache});
+  const width=42,height=16;
+  const texture=format=>{const t=device.createTexture({size:[width,height],format,
+   usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST});textures.push(t);return t;};
+  const hit0=texture('rgba32float'),hit2=texture('rgba16float'),view0=hit0.createView(),view2=hit2.createView();
+  let observed;
+  owner=createTransmissionDemandObserver({device,runtime,onObservation:(needed,details)=>{observed={needed,unknown:details.unknown,reason:details.reason};}});
+  const half=v=>v===0?0:((Math.floor(Math.log2(v))+15)<<10)|Math.round((v/2**Math.floor(Math.log2(v))-1)*1024);
+  async function run(name,{flag=0,x=0,water=false,omit='',stereo=false,missing=false,expected=false,unknown=false}={}){
+   const a=new Float32Array(768/4*height),b=new Uint16Array(512/2*height);
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++)a[y*192+x*4+3]=-1;
+   if(flag){a[x*4+3]=0;b[x*4+2]=half(flag);}
+   device.queue.writeTexture({texture:hit0},a,{bytesPerRow:768},[width,height]);
+   device.queue.writeTexture({texture:hit2},b,{bytesPerRow:512},[width,height]);
+   const raw=device.createCommandEncoder(),encoder={
+    clearBuffer:buffer=>{if(omit!=='encoder')raw.clearBuffer(buffer);},
+    beginComputePass:descriptor=>omit==='encoder'||omit==='classifier'
+     ?{setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}}:raw.beginComputePass(descriptor),
+    copyBufferToBuffer(...args){if(omit!=='encoder'&&omit!=='copy')raw.copyBufferToBuffer(...args);},
+   };
+   observed=null;owner.beginSample(encoder,stereo?2:1);
+   for(let slot=0;slot<(stereo&&!missing?2:1);slot++)owner.encodeView({slot,hit0:view0,hit2:view2,
+    targetWidth:width,targetHeight:height,viewWidth:17,viewHeight:9,viewOffsetX:slot*21,waterEnabled:water});
+   device.queue.submit([raw.finish()]);await owner.afterSubmit(encoder);
+   if(!observed||observed.needed!==expected||observed.unknown!==unknown)throw Error(name+': '+JSON.stringify(observed));
+   report.cases.push({name,...observed,pass:true});show();
+  }
+  await run('dry negative');
+  await run('ring demand',{flag:4,expected:true});
+  await run('water disabled',{flag:8});
+  await run('water enabled',{flag:8,water:true,expected:true});
+  await run('unknown flag conservative',{flag:32,expected:true});
+  await run('second eye demand',{flag:4,x:21,stereo:true,expected:true});
+  await run('outside view poison ignored',{flag:4,x:41});
+  await run('omitted classifier',{omit:'classifier',expected:true,unknown:true});
+  await run('omitted sampled encoder',{omit:'encoder',expected:true,unknown:true});
+  await run('fresh negative before stale-copy control');
+  await run('reused negative omitted copy',{omit:'copy',expected:true,unknown:true});
+  await run('missing expected eye',{stereo:true,missing:true,expected:true,unknown:true});
+  await owner.close();owner=null;await device.queue.onSubmittedWorkDone();
+  const validation=await device.popErrorScope();if(validation)report.errors.push(validation.message);
+  if(report.errors.length)throw Error('GPU validation errors');
+  report.status='PASS';
+ }catch(error){report.status='FAIL';report.failure=String(error?.stack??error);}
+ finally{await owner?.close();if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});for(const t of textures)t.destroy();device.destroy();}show();button.disabled=false;}
+});
+</script>

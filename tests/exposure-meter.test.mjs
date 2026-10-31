@@ -65,3 +65,26 @@ test('disposing during compilation does not allocate GPU buffers afterwards', as
     assert.equal(f.buffers.length,0);
   }finally{globalThis.GPUShaderStage=old;}
 });
+
+test('invalidating an encoded or mapping generation rejects stale exposure without waiting on GPU', async () => {
+  const before={GPUShaderStage:globalThis.GPUShaderStage,GPUBufferUsage:globalThis.GPUBufferUsage,GPUMapMode:globalThis.GPUMapMode};
+  Object.assign(globalThis,{GPUShaderStage:{COMPUTE:1},GPUBufferUsage:{STORAGE:1,COPY_SRC:2,COPY_DST:4,MAP_READ:8},GPUMapMode:{READ:1}});
+  try {
+    const f=fakeDevice(),meter=createExposureMeter(f.device,{now:()=>0}),view={};
+    meter.encode(f.encoder(),view,true);f.pipeline();await Promise.resolve();await Promise.resolve();
+    for (const invalidateBeforeSubmit of [true,false]) {
+      const e=f.encoder();assert.equal(meter.encode(e,view,true),true);
+      if(invalidateBeforeSubmit)meter.invalidate();
+      meter.afterSubmit(e);
+      if(!invalidateBeforeSubmit)meter.invalidate();
+      f.mapped();await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(meter.getSnapshot(),null);
+      meter.invalidate();
+    }
+    const e=f.encoder();assert.equal(meter.encode(e,view,true),true);meter.afterSubmit(e);
+    f.mapped();await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(meter.getSnapshot().sequence,1);
+    meter.invalidate();assert.equal(meter.getSnapshot(),null);
+    await meter.dispose();
+  } finally {Object.assign(globalThis,before);}
+});

@@ -20,7 +20,8 @@ test('actual planner preserves color ownership and switches clouds only after re
   vm.runInNewContext(read('engine/render/reflection-demand.js'),{window});
   const source = read('rhi/webgpu-pro-pipelines.js');
   const start=source.indexOf('    function getDispatchPlan('),end=source.indexOf('    function getDispatchOrder(',start);
-  const context={window,corePreparation:null,cooperativeAtmosphere:true,primaryTransmission:true,primaryWater:false,worldGeometry:true,
+  const context={window,corePreparation:null,lazyPrimaryTransmission:false,isTransmissionReady:()=>true,
+    cooperativeAtmosphere:true,primaryTransmission:true,primaryWater:false,worldGeometry:true,
     pipelines:{atmosphere:{}},transportGraphs:{direct:{manifest:{primarySkyDeferred:true}}},
     hasReflectionPasses:()=>false,reflectionPassOrder:['atmosphere']};
   const validator=source.slice(source.indexOf('    function validateSpecularBypass('),source.indexOf('    function hasReflectionPasses('));
@@ -38,6 +39,11 @@ test('actual planner preserves color ownership and switches clouds only after re
   context.cooperativeAtmosphere=true;context.hasReflectionPasses=()=>true;
   const bypass=context.plan({clouds:true,skipSpecular:true,skipGlossy:true,skipIndirect:true});
   assert.equal(bypass.passes[3],'atmosphereClouds');assert.equal(bypass.atmosphereInput,'fxScratch');
+  context.lazyPrimaryTransmission=true;context.isTransmissionReady=()=>false;
+  const pending=context.plan({clouds:true,skipSpecular:true,skipGlossy:true,skipIndirect:true});
+  assert.equal(pending.passes[2],'transmissionFallback');assert.equal(pending.atmosphereInput,'fxScratch');
+  context.isTransmissionReady=()=>true;
+  assert.equal(context.plan({clouds:true,skipSpecular:true,skipGlossy:true,skipIndirect:true}).passes[2],'glass');
 });
 
 test('actual frame encoder uses 2D cooperative dispatch and keeps legacy/cloud 8x8 and stereo inputs', () => {
