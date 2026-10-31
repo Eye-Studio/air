@@ -8,7 +8,18 @@
       node.style.cssText = 'position:fixed;left:12px;top:130px;max-width:390px;max-height:120px;overflow:auto;background:#111d;color:#cfc;font:10px monospace;z-index:9900';
       document.body.append(node);
     }
-    try { evidence.current = active?.getReliefSourceStatus?.() ?? null; }
+    try {
+      evidence.current = active?.getReliefSourceStatus?.() ?? null;
+      evidence.transmission = active?.getTransmissionCompilationStatus?.() ?? null;
+      evidence.reflections = active?.getReflectionCompilationStatus?.() ?? null;
+      evidence.milestones ??= {};
+      if (evidence.transmission?.ready && !evidence.milestones.transmissionReadyAt)
+        evidence.milestones.transmissionReadyAt = performance.now();
+      if (evidence.reflections?.base === 'ready' && !evidence.milestones.reflectionsReadyAt)
+        evidence.milestones.reflectionsReadyAt = performance.now();
+      if (evidence.current?.current === 'full' && !evidence.milestones.fullReadyAt)
+        evidence.milestones.fullReadyAt = performance.now();
+    }
     catch (error) { evidence.current = { error: String(error) }; }
     node.textContent = JSON.stringify(evidence);
   };

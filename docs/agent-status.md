@@ -1,6 +1,40 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+LATEST PROGRESS: compiler admission59f96e95 NOW actualGPU active-image-first and
+menu-duringcompile verified. Receipt docs/foreground-compiler-admission-2026-10-31.md.
+2630cleanPASS/1skip, build124.6s/app.c293f5bede.js, nativeoffline8.06sPASS/52warn.
+VisibleGlassCompose ready04:57:15.747Z BEFORE firstfuturefullTrace begins same
+timestamp; telemetryqueued/active-image earlier, reflectionready54215.7ms/
+Glassready67204.4ms (55.631safterRHIcreate, warm/cacheuncontrolled NOTcoldA/B).
+Finepacketpending/oldoverview preserved. Exitedmenu DURING fullDirectSolar:
+dispose159054.9/disposed161434.6 (~2.380s),153realframes/errors0/nolatepacketcommit,
+sessionreleasepending0/retiredfalse. Sourceprefillcancelledcorrectly; no reason
+to repeat samepositiveOrbit run. Browser3/replayTab nowQA MENU/no live GPUscene/
+compiler, handoffmarked. No shelljobs; server22468unchanged. Code59fPUSHEDsame
+candidatebranch; currentbuildstagedseparateQApath, ordinaryrootbuildinfounchanged.
+Next IMPORTANT: this scheduling fixes priority/retirement, NOT Earth full-source
+frame regression or its long shader compilation. Need genuine per-frame/source
+representation work and/or missing stereo/generated/negative-runtime gates,
+not another unchanged Solar pair/closed header/LUT/localBVH trial. FullgoalACTIVE,
+no productiondeploy. Worker review/test assignments completed/idle.
+
+LATEST PROGRESS: active-image compiler admission IMPLEMENTED in research and
+clean59f96e957f87cb8e5ca473f5e8bfe06dfb757ccf (2192sourceblobsverified).
+Receipt docs/foreground-compiler-admission-2026-10-31.md. Private serialqueue
+prioritizeswholeactivefamilies, fullcohort leavesqueuedoutside compiler slot;
+explicit queued/waitingFor, negativefirstobservationreleasesadmission without
+requestingGlass. Workerreview FOUND missingRHInegativewireup, coordinatorfixed
+with actualcallbacktests; rereviewnofindings.9independentqueuetests included.
+Research2951PASS/1skip beforefinalRHIwire; after23focusedPASS. Cleanfinal2630PASS/
+1skip/0FAIL withNaga55.307s. CLEAN BUILD LIVE session38699, same candidatepath
+relief-cohorts-main advanced fromfccf; oldreceiptmarked supersededBy. Pollsame
+build, do not restart ontimeout. Runtime stillpriorfccf MENU/noGPUcompiler,
+Chrome3/replayTab; source59f NOTstaged/runtimetested yet. Next finishbuild, stage
+via .air-agents/stage-relief-cohorts.mjs compiler-admission-main.json, reloadsame
+QApath/menu then ordinaryOrbit. Observer now records ready milestones. No cold
+cache/A-B/FPS claim from nextwarmrun. No productiondeploy; fullgoalACTIVE.
+
 LATEST PROGRESS: CLEAN fccf ordinaryOrbit overview->fine/full real-frame commit
 AND menu-retirement now COMPLETE, not FPS/startup accepted. Receipt
 docs/relief-cohorts-clean-runtime-2026-10-31.md. Shared source full prep resolved

@@ -1,0 +1,28 @@
+{
+  "revision": "59f96e957f87cb8e5ca473f5e8bfe06dfb757ccf",
+  "scope": "Frozen production bundles plus read-only host observation; assets/root build-info unchanged",
+  "observerSHA256": "078da482bc2ad3f3f92135b5df4094ba784887f0356ec8cb6d979d87ab2a4aa0",
+  "htmlSHA256": "6da015dac1c112c25a5158256a9e7e70dcf422cb16cec8195778797bf1166876",
+  "files": [
+    {
+      "name": "app.c293f5bede.js",
+      "sha256": "c293f5bede6ccfe5eb97fb62eacdd3d385f968ce444159f6ddec2fda2357aa96"
+    },
+    {
+      "name": "character.110394ee07.js",
+      "sha256": "110394ee0796bd640af29266dc35441a80975575c52c2d1be05c2118dad58ea8"
+    },
+    {
+      "name": "landing.00c6d53919.css",
+      "sha256": "00c6d53919d0ea81426faf1baa587a2de482a0902f29f606f94f61dba54e1c0a"
+    },
+    {
+      "name": "landing.d91d546fd2.js",
+      "sha256": "d91d546fd2449c4fa7171b871c38b31ce317b3e0a6c5c75e043bf5f678f0783a"
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917"
+    }
+  ]
+}

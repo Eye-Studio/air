@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Foreground shader scheduling: docs/foreground-compiler-admission-2026-10-31.md.
+Serial priority admission/family retention/first-observation fence; shader math
+unchanged. Negative observation must reach RHI admission. Clean tests and actual
+active-image-first/menu-drain witness pass; cold/FPS/public/native remain open.
+
 Clean relief cohort runtime successor: docs/relief-cohorts-clean-runtime-2026-10-31.md.
 fccf mono source/packet publication and menu retirement observed;546s full upgrade
 STILL unacceptable. Active-image compiler admission is next, not implemented.

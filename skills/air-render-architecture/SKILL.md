@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Foreground compiler admission successor: docs/foreground-compiler-admission-2026-10-31.md.
+Research/clean59f source now prioritizes complete active-image families before
+unstarted full-cohort leaves, outside the serial slot; tracks first observation,
+including the RHI negative callback.2630cleanPASS/1skip; actual visibleGlass
+completed before firstfutureTrace, active-image queuedstatus observed/errors0.
+Menu duringfullcompile retired2.380s/pending0, no latecommit. Warmrun/orderproof,
+NOT coldstartup/FPS/native scheduler acceptance. Stop must drain started work.
+
 Clean cohort runtime: docs/relief-cohorts-clean-runtime-2026-10-31.md.
 fccf ordinary mono overview->full/fine + menu retirement observed/errors0, but
 546s upgrade remains unacceptable. Full-bank heavy leaves interleave ahead of

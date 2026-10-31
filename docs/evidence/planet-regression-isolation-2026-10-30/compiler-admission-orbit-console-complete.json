@@ -1,0 +1,1412 @@
+[
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-10-31T04:53:33.743Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-10-31T04:53:33.747Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-10-31T04:53:33.747Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-10-31T04:53:33.747Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-10-31T04:53:33.747Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-10-31T04:53:33.747Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-10-31T04:53:33.747Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-10-31T04:53:33.747Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "[terrain] activation Object",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=1 device=1",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: fetch",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: fetch",
+    "timestamp": "2026-10-31T04:53:33.748Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: fetch",
+    "timestamp": "2026-10-31T04:53:33.749Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: fetch",
+    "timestamp": "2026-10-31T04:53:33.749Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: fetch",
+    "timestamp": "2026-10-31T04:53:33.749Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: fetch",
+    "timestamp": "2026-10-31T04:53:33.750Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: body",
+    "timestamp": "2026-10-31T04:53:33.750Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: body",
+    "timestamp": "2026-10-31T04:53:33.750Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: body",
+    "timestamp": "2026-10-31T04:53:33.750Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: body",
+    "timestamp": "2026-10-31T04:53:33.750Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: body",
+    "timestamp": "2026-10-31T04:53:33.751Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: body",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: decode",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: decode",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: decode",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: decode",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: decode",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: decode",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: resize",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: ready",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: resize",
+    "timestamp": "2026-10-31T04:53:33.756Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: ready",
+    "timestamp": "2026-10-31T04:53:33.757Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: resize",
+    "timestamp": "2026-10-31T04:53:33.757Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: ready",
+    "timestamp": "2026-10-31T04:53:33.757Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: resize",
+    "timestamp": "2026-10-31T04:53:33.757Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: ready",
+    "timestamp": "2026-10-31T04:53:33.757Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: resize",
+    "timestamp": "2026-10-31T04:53:33.757Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: ready",
+    "timestamp": "2026-10-31T04:53:33.758Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: resize",
+    "timestamp": "2026-10-31T04:53:33.758Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "Ground texture 16384x8192 exceeds GPU limit 8192; downscaling to 8192x4096.",
+    "timestamp": "2026-10-31T04:53:33.758Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: ready",
+    "timestamp": "2026-10-31T04:53:33.758Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (2298 ms)",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (14 ms)",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (122 ms)",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "RHI backend: WebGPU",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-31T04:53:33.759Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Player hitbox applied Object",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics synced Object",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (3616 ms)",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (18 ms)",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (2440 ms)",
+    "timestamp": "2026-10-31T04:53:33.760Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling transmissionFallback",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready transmissionFallback (12 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (3705 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (2366 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (994 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (30 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (35 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (11064 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (2258 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassPrepare",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (8220 ms)",
+    "timestamp": "2026-10-31T04:53:33.763Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (37214 ms)",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (3830 ms)",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassExpand",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (2023 ms)",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (25202 ms)",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (9664 ms)",
+    "timestamp": "2026-10-31T04:53:33.764Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassLighting",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (4083 ms)",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (15672 ms)",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (47 ms)",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassSolarLighting",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (11938 ms)",
+    "timestamp": "2026-10-31T04:53:33.765Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (6689 ms)",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassCompose",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (2746 ms)",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (1 ms)",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (15 ms)",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (16 ms)",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (16925 ms)",
+    "timestamp": "2026-10-31T04:53:33.766Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling transmissionFallback",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready transmissionFallback (6 ms)",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (3 ms)",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (296 ms)",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (12297 ms)",
+    "timestamp": "2026-10-31T04:53:33.767Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (25698 ms)",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (97582 ms)",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (0 ms)",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassPrepare",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (70529 ms)",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassExpand",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (11352 ms)",
+    "timestamp": "2026-10-31T04:53:33.768Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassLighting",
+    "timestamp": "2026-10-31T04:53:33.769Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (27264 ms)",
+    "timestamp": "2026-10-31T04:53:33.769Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassSolarLighting",
+    "timestamp": "2026-10-31T04:53:33.769Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (100906 ms)",
+    "timestamp": "2026-10-31T04:53:33.772Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassCompose",
+    "timestamp": "2026-10-31T04:53:33.772Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (29135 ms)",
+    "timestamp": "2026-10-31T04:53:33.772Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=1 device=1 cache={\"entries\":36,\"hits\":7,\"misses\":36,\"retired\":false,\"layouts\":11,\"pending\":0}",
+    "timestamp": "2026-10-31T04:53:33.772Z",
+    "url": "https://localhost:4173/app.25c6438f9f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-10-31T04:56:10.190Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-10-31T04:56:10.730Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-10-31T04:56:10.743Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-10-31T04:56:11.710Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-10-31T04:56:11.711Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-10-31T04:56:11.740Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-10-31T04:56:11.759Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-10-31T04:56:11.792Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-10-31T04:56:11.813Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-10-31T04:56:11.938Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-10-31T04:56:11.992Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-31T04:56:11.992Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "[terrain] activation Object",
+    "timestamp": "2026-10-31T04:56:21.624Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=1 device=1",
+    "timestamp": "2026-10-31T04:56:21.746Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: fetch",
+    "timestamp": "2026-10-31T04:56:21.753Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: fetch",
+    "timestamp": "2026-10-31T04:56:21.754Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: fetch",
+    "timestamp": "2026-10-31T04:56:21.754Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: fetch",
+    "timestamp": "2026-10-31T04:56:21.754Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: fetch",
+    "timestamp": "2026-10-31T04:56:21.754Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: fetch",
+    "timestamp": "2026-10-31T04:56:21.755Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: body",
+    "timestamp": "2026-10-31T04:56:21.761Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: body",
+    "timestamp": "2026-10-31T04:56:21.762Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: body",
+    "timestamp": "2026-10-31T04:56:21.768Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: body",
+    "timestamp": "2026-10-31T04:56:21.771Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: body",
+    "timestamp": "2026-10-31T04:56:21.771Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: body",
+    "timestamp": "2026-10-31T04:56:21.779Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: decode",
+    "timestamp": "2026-10-31T04:56:21.797Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: decode",
+    "timestamp": "2026-10-31T04:56:21.798Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: decode",
+    "timestamp": "2026-10-31T04:56:21.798Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: decode",
+    "timestamp": "2026-10-31T04:56:21.809Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: decode",
+    "timestamp": "2026-10-31T04:56:21.809Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: decode",
+    "timestamp": "2026-10-31T04:56:21.829Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: resize",
+    "timestamp": "2026-10-31T04:56:21.853Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: ready",
+    "timestamp": "2026-10-31T04:56:21.853Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: resize",
+    "timestamp": "2026-10-31T04:56:21.855Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: ready",
+    "timestamp": "2026-10-31T04:56:21.855Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: resize",
+    "timestamp": "2026-10-31T04:56:21.875Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: ready",
+    "timestamp": "2026-10-31T04:56:21.875Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: resize",
+    "timestamp": "2026-10-31T04:56:21.875Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: ready",
+    "timestamp": "2026-10-31T04:56:21.876Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: resize",
+    "timestamp": "2026-10-31T04:56:21.925Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: ready",
+    "timestamp": "2026-10-31T04:56:21.926Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: resize",
+    "timestamp": "2026-10-31T04:56:22.401Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "Ground texture 16384x8192 exceeds GPU limit 8192; downscaling to 8192x4096.",
+    "timestamp": "2026-10-31T04:56:22.402Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: ready",
+    "timestamp": "2026-10-31T04:56:23.049Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-31T04:56:23.101Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (1727 ms)",
+    "timestamp": "2026-10-31T04:56:24.827Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-10-31T04:56:24.828Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (15 ms)",
+    "timestamp": "2026-10-31T04:56:24.843Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-31T04:56:24.843Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (118 ms)",
+    "timestamp": "2026-10-31T04:56:24.962Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "RHI backend: WebGPU",
+    "timestamp": "2026-10-31T04:56:25.255Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-31T04:56:25.263Z",
+    "url": "https://localhost:4173/character.110394ee07.js"
+  },
+  {
+    "level": "info",
+    "message": "Player hitbox applied Object",
+    "timestamp": "2026-10-31T04:56:25.263Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics synced Object",
+    "timestamp": "2026-10-31T04:56:25.263Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-31T04:56:26.882Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (2829 ms)",
+    "timestamp": "2026-10-31T04:56:29.711Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-31T04:56:29.711Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (18 ms)",
+    "timestamp": "2026-10-31T04:56:29.729Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-31T04:56:29.729Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (2207 ms)",
+    "timestamp": "2026-10-31T04:56:31.936Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling transmissionFallback",
+    "timestamp": "2026-10-31T04:56:31.937Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready transmissionFallback (15 ms)",
+    "timestamp": "2026-10-31T04:56:31.951Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-31T04:56:31.951Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (2973 ms)",
+    "timestamp": "2026-10-31T04:56:34.924Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-31T04:56:34.924Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (1847 ms)",
+    "timestamp": "2026-10-31T04:56:36.772Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-31T04:56:36.773Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (780 ms)",
+    "timestamp": "2026-10-31T04:56:37.551Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-31T04:56:37.551Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (30 ms)",
+    "timestamp": "2026-10-31T04:56:37.582Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-10-31T04:56:37.965Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (32 ms)",
+    "timestamp": "2026-10-31T04:56:37.998Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-10-31T04:56:37.998Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (1514 ms)",
+    "timestamp": "2026-10-31T04:56:39.511Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassPrepare",
+    "timestamp": "2026-10-31T04:56:39.511Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (6277 ms)",
+    "timestamp": "2026-10-31T04:56:45.789Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-10-31T04:56:45.789Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (3153 ms)",
+    "timestamp": "2026-10-31T04:56:48.942Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassExpand",
+    "timestamp": "2026-10-31T04:56:48.942Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (1540 ms)",
+    "timestamp": "2026-10-31T04:56:50.481Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-10-31T04:56:50.482Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (9368 ms)",
+    "timestamp": "2026-10-31T04:56:59.850Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassLighting",
+    "timestamp": "2026-10-31T04:56:59.851Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (3452 ms)",
+    "timestamp": "2026-10-31T04:57:03.303Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-10-31T04:57:03.303Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (51 ms)",
+    "timestamp": "2026-10-31T04:57:03.354Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassSolarLighting",
+    "timestamp": "2026-10-31T04:57:03.354Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (10109 ms)",
+    "timestamp": "2026-10-31T04:57:13.463Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassCompose",
+    "timestamp": "2026-10-31T04:57:13.463Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (2285 ms)",
+    "timestamp": "2026-10-31T04:57:15.747Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-31T04:57:15.747Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (10925 ms)",
+    "timestamp": "2026-10-31T04:57:26.673Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-31T04:57:26.883Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (36849 ms)",
+    "timestamp": "2026-10-31T04:58:03.733Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-31T04:58:03.733Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (24881 ms)",
+    "timestamp": "2026-10-31T04:58:28.614Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-31T04:58:28.614Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (15801 ms)",
+    "timestamp": "2026-10-31T04:58:44.416Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-31T04:58:44.416Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=1 device=1 cache={\"entries\":27,\"hits\":0,\"misses\":27,\"retired\":false,\"layouts\":11,\"pending\":0}",
+    "timestamp": "2026-10-31T04:58:51.488Z",
+    "url": "https://localhost:4173/app.c293f5bede.js"
+  }
+]
