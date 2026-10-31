@@ -3,6 +3,12 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Live cohort camera QA: docs/cohort-live-camera-qa-2026-10-31.md. Explicit loopback
+waypoint controls share normal geographic free-camera application, preserve actor/
+RHI, zero velocity and reset history. Source tests14PASS; live packet3->4->3,
+images/errors/owner acceptance still OPEN. Returnlon.05 crosses hysteresis;
+sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
+
 # Air World Scenes
 
 Follow-camera prop sweep: docs/follow-camera-prop-sweep-2026-10-29.md. Browser

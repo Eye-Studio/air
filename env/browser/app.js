@@ -3712,6 +3712,20 @@ async function createRocketMission(){
   freeCamVel={x:0,y:0,z:0};fov=created.cameraDefaults.fov;syncFreeCameraAngles();updateCameraModeToggle();
   forceResetAccumulation=true;lastRayCamState=null;
 }
+function applyGeographicFreeCamera(view) {
+  cameraMode = 'free'; freeCamPos = { ...view.eye };
+  freeCamForward = { ...view.forward }; freeCamRight = { ...view.right }; freeCamUp = { ...view.up };
+  freeCamVel = { x: 0, y: 0, z: 0 }; yawVel = pitchVel = rollVel = 0;
+  syncFreeCameraAngles(); updateCameraModeToggle(); forceResetAccumulation = true; lastRayCamState = null;
+  if (view.sunDirection) {
+    const light = view.sunDirection;
+    sunElevation = Math.asin(light.y) * 180 / Math.PI;
+    sunAzimuth = ((Math.atan2(light.x, light.z) + skyRotationFromDate(simulationDate)) * 180 / Math.PI + 360) % 360;
+    enableSun = true; enableSunCheckbox.checked = true;
+    sunElevationSlider.value = String(sunElevation); sunAzimuthSlider.value = String(sunAzimuth);
+  }
+}
+
 async function boot() {
   window.EngineBootProgress?.resetBootProgress();
   bootRunStep.reset();
@@ -3816,19 +3830,21 @@ async function boot() {
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
-    if (geographicView) {
-      cameraMode = 'free'; freeCamPos = { ...geographicView.eye };
-      freeCamForward = { ...geographicView.forward }; freeCamRight = { ...geographicView.right }; freeCamUp = { ...geographicView.up };
-      freeCamVel = { x: 0, y: 0, z: 0 }; yawVel = pitchVel = rollVel = 0;
-      syncFreeCameraAngles(); updateCameraModeToggle(); forceResetAccumulation = true; lastRayCamState = null;
-      if (geographicView.sunDirection) {
-        const light = geographicView.sunDirection;
-        sunElevation = Math.asin(light.y) * 180 / Math.PI;
-        sunAzimuth = ((Math.atan2(light.x, light.z) + skyRotationFromDate(simulationDate)) * 180 / Math.PI + 360) % 360;
-        enableSun = true; enableSunCheckbox.checked = true;
-        sunElevationSlider.value = String(sunElevation); sunAzimuthSlider.value = String(sunAzimuth);
-      }
-    }
+    if (geographicView) applyGeographicFreeCamera(geographicView);
+    if (sceneMode === 'earth') window.EngineGeographicCameraQA?.install({
+      location, document, signal: sceneLifetime.signal,
+      apply({ lat, lon, height }) {
+        if (sceneClosed) return;
+        const query = new URLSearchParams({ geoLat: String(lat), geoLon: String(lon), geoHeight: String(height) });
+        applyGeographicFreeCamera(window.EngineGeographicView.create('?' + query, window.EngineWorld, gravityBody));
+        scheduleSceneFrame();
+      },
+      getStats() {
+        return { camera: planetCameraRelief?.stats() ?? null,
+          packetVersion: planetCameraRelief?.viewSurface()?.packet?.[0] ?? null,
+          source: rhi?.getReliefSourceStatus?.() ?? null };
+      },
+    });
     await bootRunStep('Boot · ready');
     if (sceneClosed) return;
     setBootLoaderVisible(false);

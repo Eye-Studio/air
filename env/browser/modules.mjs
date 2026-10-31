@@ -24,6 +24,7 @@ import './rocket-world.mjs';
 import './planet-imagery.mjs';
 import './global-relief.mjs';
 import './geographic-view.mjs';
+import './geographic-camera-qa.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);
