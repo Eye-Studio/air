@@ -1,6 +1,37 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+LATEST PROGRESS: current-view aerial03116 clean BUILD124.7sPASS/app.81fda58083.js/
+character.9a8aa5178b.js; nativeoffline7.92sPASS/52warn,2659cleanNodePASS/1skip.
+7actualGPU newpolicy/spacezeroalloc/stalepoison/reentry PASS/errors0,deviceclosed.
+CodePUSHEDcandidatebranch. NOnewgameFPS/coldstartup/quality/publicacceptance.
+CURRENT Chrome3/replayTab LIVE full ground cost profile:
+https://localhost:4173/ground/relief-cohorts-runtime.html?scene=earth&qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&aerialField=1
+Actualterrainactive/relief35/12|terrain/16/2880/1072; corepassescompiling70.8s,
+RHIcreatefull; frames0/errors0. DO NOT reload/restartsamecompiler ontimeout.
+No shelljobs; server22468unchanged. This precisionprofile doesnotuse ordinary
+preview/lazy startup; doNOT inferordinarytiming. NEXT waitsamecore/reflections
+ready, prepareAerialfield UI onlythen; matchedOFF/eligibleON/OFF240bursts. New
+policy mustnotrepeatunchangedoldtrialasresult. Controls defaultOFF. Renderer
+fieldprepisbackground andexcludesitselffromforegroundretention; root/nooverviews
+cannotpreparefield; cloudcatchupexcludesfieldstages. See
+docs/aerial-field-cost-admission-2026-10-31.md. Workercompleted/idle.
+
+LATEST PROGRESS: aerial current-view COST policy + existingdensefield PORT into
+currentbanks. docs/aerial-field-cost-admission-2026-10-31.md. Source03116ae1a100b1688c6d52103b89e5cb50c8b75e
+PUSHEDcodex/aerial-cost-policy-candidate-20261031;2204sourceblobsverified,clean2659
+PASS/1skip/0FAIL withactualNaga/72fieldprofiles. DefaultOFF/loopbackQA only.
+New7case actualGPU PASS/errors0: spacefirstzeroalloc/zerofieldpasses, shell exit
+ignoresstaleproducerpoison, movedSun/camerareentryrepairsfield;2736component
+poisoncontrol. Syntheticprimary/disabledterrain NOTgameFPS/HDRquality. Browser3/
+replayTab back to prior59f QA MENU/noGPUscene/compiler; server22468unchanged.
+BUILD LIVEsession44450 clean03116 samecandidatefolder; pollsamehandle,notrestart.
+Fieldprepisbackground/notself-retained, cloudcatchupexcludesfieldstages, active
+overviewcannotpreparefield. No detail/atmosphere/photo suppression. Workerpolicy
+implementation+readonlyreview completed/idle. Nextfinishcleanbuild/nativecheck,
+then currentcohortcost ground/skyheavy/shell/space +movingHDR ordinarygate, not
+repeatoldunchangedd214pair orclaimold12%gainasnew. No productiondeploy/FPSfix.
+
 LATEST PROGRESS: compiler admission59f96e95 NOW actualGPU active-image-first and
 menu-duringcompile verified. Receipt docs/foreground-compiler-admission-2026-10-31.md.
 2630cleanPASS/1skip, build124.6s/app.c293f5bede.js, nativeoffline8.06sPASS/52warn.

@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8"><title>Dense aerial field GPU gate</title>
+<style>body{background:#172020;color:#dbe9de;padding:24px;font:14px monospace}pre{white-space:pre-wrap}</style>
+<h1>Dense aerial field</h1><pre id="status">RUNNING</pre>
+<script src="aerial-field-owner.js"></script>
+<script type="module">
+const status=document.querySelector('#status'),errors=[];let device;
+try{
+ const f=await(await fetch('aerial-field-fixture.json')).json(),adapter=await navigator.gpu.requestAdapter();
+ if(!adapter)throw Error('No GPU adapter');const timed=adapter.features.has('timestamp-query');
+ device=await adapter.requestDevice({requiredFeatures:timed?['timestamp-query']:[],requiredLimits:{maxStorageTexturesPerShaderStage:8}});
+ device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
+ const sceneLayout=device.createBindGroupLayout({entries:f.bindings.map(binding=>({binding,visibility:4,buffer:{type:binding===0?'uniform':'read-only-storage'}}))});
+ const st=(binding,format,access)=>({binding,visibility:4,storageTexture:{format,access}});
+ const baseEntries=[st(0,'rgba32float','read-only'),...[1,2,3].map(i=>st(i,'rgba16float','read-only')),
+  st(5,'rgba16float','write-only'),st(9,'rgba16float','read-only')];
+ const baseLayout=device.createBindGroupLayout({entries:baseEntries});
+ const producerLayout=device.createBindGroupLayout({entries:[st(0,'rgba32float','read-only'),st(2,'rgba16float','read-only'),st(10,'rgba32float','write-only')]});
+ const resolveLayout=device.createBindGroupLayout({entries:[...baseEntries,st(10,'rgba32float','read-only')]});
+ const pipeline=async(code,entryPoint,layout='auto')=>{
+  const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  return device.createComputePipelineAsync({layout,compute:{module,entryPoint}});
+ };
+ const compile=(code,entry,layout)=>pipeline(code,entry,device.createPipelineLayout({bindGroupLayouts:[sceneLayout,layout]}));
+ status.textContent='Compiling canonical baseline';const baseline=await compile(f.baseline,'atmosphereMain',baseLayout);
+ status.textContent='Compiling dense producer';const producer=await compile(f.producer,'aerialFieldMain',producerLayout);
+ status.textContent='Compiling full-resolution resolve';const resolve=await compile(f.resolve,'atmosphereMain',resolveLayout);
+ const marker='textureStore(aerialField, coord, atmosphereLayer);';if(f.producer.split(marker).length!==2)throw Error('Poison anchor drift');
+ const poison=await compile(f.producer.replace(marker,'textureStore(aerialField, coord, vec4f(3.0,0.0,0.0,0.5));'),'aerialFieldMain',producerLayout);
+ const runtime={producer,resolve,producerLayout,resolveLayout},poisonRuntime={...runtime,producer:poison};
+ const W=257,H=193,X=3,TW=W+X,buffer=(size,usage)=>device.createBuffer({size,usage});
+ const u=new Float32Array(124),ub=buffer(496,64|8),terrain=buffer(128,128),water=buffer(256,128);
+ const scene=device.createBindGroup({layout:sceneLayout,entries:f.bindings.map(binding=>({binding,resource:{buffer:binding===0?ub:binding===16?terrain:water}}))});
+ const tex=format=>device.createTexture({size:[TW,H],format,usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+ const inputs=[tex('rgba32float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float')],outputs=[tex('rgba16float'),tex('rgba16float')];
+ const iv=inputs.map(t=>t.createView()),ov=outputs.map(t=>t.createView());
+ const target=device.createBindGroup({layout:baseLayout,entries:[...[0,1,2,3].map(binding=>({binding,resource:iv[binding]})),{binding:5,resource:ov[0]},{binding:9,resource:iv[4]}]});
+ const views={gbufHit0View:iv[0],gbufHit1View:iv[1],gbufHit2View:iv[2],gbufHit3View:iv[3],fxColorView:ov[1],fxTempView:iv[4]};
+ const owner=window.EngineWebGPUAerialField.create({device});
+ const encodeField=(encoder,state=runtime)=>owner.encode({encoder,runtime:state,sceneBindGroup:scene,views,input:'fxTemp',
+  targetWidth:TW,targetHeight:H,viewWidth:W,viewHeight:H,viewOffsetX:X});
+ const encodeBase=(encoder,timestampWrites)=>{const p=encoder.beginComputePass(timestampWrites?{timestampWrites}:{});p.setPipeline(baseline);p.setBindGroup(0,scene);p.setBindGroup(1,target);p.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));p.end();};
+ const reader=await pipeline(`@group(0) @binding(0) var a:texture_2d<f32>;@group(0) @binding(1) var b:texture_2d<f32>;
+ @group(0) @binding(2) var<storage,read_write> out:array<vec4f>;
+ @compute @workgroup_size(8,8) fn readMain(@builtin(global_invocation_id) p:vec3u){let d=textureDimensions(a);if(any(p.xy>=d)){return;}
+ let i=p.y*d.x+p.x;out[i*2u]=textureLoad(a,vec2i(p.xy),0);out[i*2u+1u]=textureLoad(b,vec2i(p.xy),0);}`,'readMain');
+ const size=TW*H*32,result=buffer(size,128|4),read=buffer(size,1|8);
+ const rg=device.createBindGroup({layout:reader.getBindGroupLayout(0),entries:[{binding:0,resource:ov[0]},{binding:1,resource:ov[1]},{binding:2,resource:{buffer:result}}]});
+ const readPair=async encoder=>{
+  const p=encoder.beginComputePass();p.setPipeline(reader);p.setBindGroup(0,rg);p.dispatchWorkgroups(Math.ceil(TW/8),Math.ceil(H/8));p.end();
+  encoder.copyBufferToBuffer(result,0,read,0,size);device.queue.submit([encoder.finish()]);await read.mapAsync(1);
+  const copy=new Float32Array(read.getMappedRange()).slice();read.unmap();return copy;
+ };
+ const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},forward=n([0,-.35,1]),right=[1,0,0],up=n([0,1,.35]);
+ const h0=new Float32Array(TW*H*4),h1=new Uint16Array(TW*H*4),h2=h1.slice(),h3=h1.slice(),lit=h1.slice();
+ for(let i=0;i<TW*H;i++){h1.set([0x3400,0x3800,0x3a00,0x3000],i*4);h2.set([0,0,0,0xbc00],i*4);lit.set([0x3400,0x3800,0x3a00,0x3c00],i*4);}
+ const upload=(texture,data,bytes)=>device.queue.writeTexture({texture},data,{bytesPerRow:TW*bytes},{width:TW,height:H});
+ for(const [i,data]of [[1,h1],[2,h2],[3,h3],[4,lit]])upload(inputs[i],data,8);
+ u[0]=W;u[1]=H;u[2]=X;u[7]=70;u[43]=36;u[46]=1;u[47]=1;u[48]=1;u[57]=-6371000;u[89]=6371000;u[119]=-1;
+ u.set(forward,72);u.set(right,76);u.set(up,80);
+ const geometry=(height,edges)=>{
+  for(let y=0;y<H;y++)for(let x=0;x<TW;x++){
+   const px=(x-X+.5-W*.5)/H*Math.tan(70*Math.PI/360),py=-(y+.5-H*.5)/H*Math.tan(70*Math.PI/360);
+   const d=n(forward.map((v,i)=>v+right[i]*px+up[i]*py));let t=d[1]<0?-height/d[1]:-1;
+   if(edges)t=((x-X+y)&1)?5:500;h0.set([0,1,0,t],(y*TW+x)*4);
+  }upload(inputs[0],h0,16);
+ };
+ const stats=data=>{let max=0,sum=0,count=0,baselineChange=0,poisonPixels=0;
+  for(let y=0;y<H;y++)for(let x=X;x<TW;x++){const j=(y*TW+x)*8;if(Math.abs(data[j]-data[j+4])>.1)poisonPixels++;
+   for(let c=0;c<4;c++){const i=j+c,d=Math.abs(data[i]-data[i+4]);if(!Number.isFinite(d))throw Error('Nonfinite output');max=Math.max(max,d);sum+=d;count++;
+    baselineChange=Math.max(baselineChange,Math.abs(data[i]-[.25,.5,.75,1][c]));}}
+  return{max,mean:sum/count,components:count,baselineChange,poisonPixels};};
+ const reports=[];let components=0,poisonPixels=0,omittedProducerPixels=0,repairedMax=null;
+ for(const[name,height,elevation,edges]of[['plane-day',7,60,false],['plane-sunset',350,0,false],['plane-night',7,-15,false],['depth-edges',7,20,true],['air-off',7,60,true]]){
+  status.textContent='Measuring '+name;u[5]=height;u[59]=height;u[46]=name==='air-off'?0:1;
+  u.set([0,Math.sin(elevation*Math.PI/180),Math.cos(elevation*Math.PI/180)],40);geometry(height,edges);device.queue.writeBuffer(ub,0,u);
+  const e=device.createCommandEncoder();encodeBase(e);encodeField(e);const s=stats(await readPair(e));reports.push({name,...s});components+=s.components;
+  if(edges&&s.max!==0)throw Error('Exact fallback mismatch '+name+': '+s.max);
+  if(name==='plane-sunset'&&s.baselineChange<.01)throw Error('Inactive atmosphere witness');
+  if(name==='air-off'&&s.baselineChange!==0)throw Error('Disabled atmosphere changed input');
+  if(name==='plane-day'){
+   const e=device.createCommandEncoder();encodeField(e,poisonRuntime);poisonPixels=stats(await readPair(e)).poisonPixels;
+   if(poisonPixels<100)throw Error('Producer poison control ineffective');
+   const stale=device.createCommandEncoder();
+   const skipped={setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}};
+   encodeField({beginComputePass(desc){return desc.label==='aerial-field-produce'?skipped:stale.beginComputePass(desc);}});
+   omittedProducerPixels=stats(await readPair(stale)).poisonPixels;
+   if(omittedProducerPixels<100)throw Error('Missing producer control ineffective');
+   const repair=device.createCommandEncoder();encodeField(repair);repairedMax=stats(await readPair(repair)).max;
+   if(repairedMax>s.max)throw Error('Full producer failed to replace stale field');
+  }
+ }
+ let timing=null;
+ if(timed){const qs=device.createQuerySet({type:'timestamp',count:6}),resolveBuffer=buffer(48,512|4),tr=buffer(48,1|8);timing=[];
+  u[46]=1;u[5]=7;u[59]=7;device.queue.writeBuffer(ub,0,u);
+  for(const name of['checker-fallback','smooth-plane']){
+   geometry(7,name==='checker-fallback');const samples=[[],[]];
+   for(let i=0;i<40;i++){
+    const e=device.createCommandEncoder(),writes=index=>({querySet:qs,beginningOfPassWriteIndex:index*2,endOfPassWriteIndex:index*2+1});
+    const wrapped={beginComputePass(desc){const index=desc.label==='aerial-field-produce'?1:2;return e.beginComputePass({...desc,...(i>=16?{timestampWrites:writes(index)}:{})});}};
+    if(i%2){encodeField(wrapped);encodeBase(e,i>=16?writes(0):undefined);}else{encodeBase(e,i>=16?writes(0):undefined);encodeField(wrapped);}
+    if(i>=16){e.resolveQuerySet(qs,0,6,resolveBuffer,0);e.copyBufferToBuffer(resolveBuffer,0,tr,0,48);}device.queue.submit([e.finish()]);
+    if(i<16){await device.queue.onSubmittedWorkDone();continue;}await tr.mapAsync(1);const ts=new BigUint64Array(tr.getMappedRange());samples[0].push(Number(ts[1]-ts[0])/1e6);samples[1].push(Number(ts[5]-ts[2])/1e6);tr.unmap();
+   }const median=v=>{v.sort((a,b)=>a-b);return(v[11]+v[12])*.5;};timing.push({geometry:name,baseline:median(samples[0]),fieldTotal:median(samples[1]),scope:'GPU pass ms including producer and resolve; not game FPS'});
+  }
+ }
+ await device.queue.onSubmittedWorkDone();owner.dispose();if(errors.length)throw Error(JSON.stringify(errors));
+ status.textContent=(reports.every(r=>r.max<=.005)?'PASS':'REJECT')+' preliminary smooth-field budget .005; NOT full-game quality\n'+JSON.stringify({reports,components,poisonPixels,omittedProducerPixels,repairedMax,timing,errors,scope:f.scope},null,2);
+}catch(error){status.textContent='FAIL '+error.message;console.error(error);}finally{device?.destroy();}
+</script>

@@ -1,0 +1,71 @@
+{
+  "status": "PASS current-view dispatch/poison/reentry gate",
+  "reports": [
+    {
+      "name": "space-first",
+      "admitted": false,
+      "fieldPasses": 0,
+      "selectedCanonical": 1,
+      "fieldAllocations": 0,
+      "maxDifference": 0,
+      "changedComponents": 0
+    },
+    {
+      "name": "ground",
+      "admitted": true,
+      "fieldPasses": 2,
+      "selectedCanonical": 0,
+      "fieldAllocations": 1,
+      "maxDifference": 0,
+      "changedComponents": 0
+    },
+    {
+      "name": "poison-inside",
+      "admitted": true,
+      "fieldPasses": 2,
+      "selectedCanonical": 0,
+      "fieldAllocations": 1,
+      "maxDifference": 2.8790283203125,
+      "changedComponents": 2736
+    },
+    {
+      "name": "shell-exit-stale",
+      "admitted": false,
+      "fieldPasses": 0,
+      "selectedCanonical": 1,
+      "fieldAllocations": 1,
+      "maxDifference": 0,
+      "changedComponents": 0
+    },
+    {
+      "name": "sun-camera-reentry",
+      "admitted": true,
+      "fieldPasses": 2,
+      "selectedCanonical": 0,
+      "fieldAllocations": 1,
+      "maxDifference": 0,
+      "changedComponents": 0
+    },
+    {
+      "name": "thin-shell-exit",
+      "admitted": false,
+      "fieldPasses": 0,
+      "selectedCanonical": 1,
+      "fieldAllocations": 1,
+      "maxDifference": 0,
+      "changedComponents": 0
+    },
+    {
+      "name": "below-datum",
+      "admitted": false,
+      "fieldPasses": 0,
+      "selectedCanonical": 1,
+      "fieldAllocations": 1,
+      "maxDifference": 0,
+      "changedComponents": 0
+    }
+  ],
+  "errors": [],
+  "scope": "Actual production modules and resource owner; disabled terrain/water packets, synthetic primary geometry. Not full-game quality or FPS.",
+  "limits": "Synthetic primary geometry/disabled terrain packets. Not full-game HDR, moving quality, performance or native acceptance."
+}

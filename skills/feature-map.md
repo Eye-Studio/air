@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Current-view atmosphere cost admission: docs/aerial-field-cost-admission-2026-10-31.md.
+Shared pure policy + current RHI full-clear port, new actual shell/stale-field GPU
+gate; old ground gain is not a new measurement. Default OFF; real cost/HDR pending.
+
 Foreground shader scheduling: docs/foreground-compiler-admission-2026-10-31.md.
 Serial priority admission/family retention/first-observation fence; shader math
 unchanged. Negative observation must reach RHI admission. Clean tests and actual

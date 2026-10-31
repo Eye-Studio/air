@@ -1,0 +1,22 @@
+{
+  "scope": "Current shared policy + production field modules/owner; synthetic primary geometry, disabled terrain/water packets; NOT full-game quality or FPS",
+  "target": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\dist\\tests\\aerial-policy-v1",
+  "files": [
+    {
+      "name": "index.html",
+      "sha256": "d7d4b9f0f90fbbb25e2c90d32d053a1e06f807ec86d37dcbb43cd7034841ece6"
+    },
+    {
+      "name": "aerial-field-owner.js",
+      "sha256": "95dd9d772954edccee852d152ae73c7ba220a8c3de3461925e57a9f3806616e8"
+    },
+    {
+      "name": "aerial-field-policy.mjs",
+      "sha256": "6bdcfc5ac2f70143d4340fe5e6ee030728fe2d224c0210c8347be21a791b8a7f"
+    },
+    {
+      "name": "aerial-field-fixture.json",
+      "sha256": "a708f8852a1d6b732cf769c742fe7015ee9249d43645f651b3f13375b758cb64"
+    }
+  ]
+}
