@@ -242,8 +242,8 @@
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { reliefSourceCapability = 'full' } = options;
-    if (!['full', 'overview-v1'].includes(reliefSourceCapability)
-        || reliefSourceCapability === 'overview-v1' && (!globalRelief || !worldGeometry)) {
+    if (!['full', 'overview-v1', 'single-point-v3'].includes(reliefSourceCapability)
+        || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) {
       throw TypeError('Relief source capability requires a compatible world');
     }
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand))
@@ -321,7 +321,8 @@
       finally { foregroundPreparations.delete(token); compilerAdmission.notify(); }
     }
     let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
-    let reliefUpgrade = null, reliefFailure = null, reliefPublication = 0, reliefRequested = false;
+    const reliefUpgrades = new Map(), reliefFailures = new Map();
+    let reliefPublication = 0, reliefRequested = null;
     let reliefHistoryPending = false;
     let aerialFieldEnabled = false;
     const aerialFieldLayouts = {};
@@ -499,8 +500,7 @@
         pipelines[passId] = pipeline;
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
-      }, { isBackground: () => Boolean(AERIAL_FIELD_ENTRIES[passId]) || (bank.reliefSourceCapability === 'full'
-        && activeBank.reliefSourceCapability !== 'full') });
+      }, { isBackground: () => Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability });
       // Failed optional stages remain explicitly retryable without poisoning
       // admission for other requested features.
       return tracked();
@@ -604,40 +604,44 @@
       return true;
     }
 
-    const fullReliefTarget = () => bankFor('full', cloudDemand || activeBank.cloudTransport);
+    // Full is absorbing; an incompatible specialized packet needs full source.
+    const reliefCapabilityTarget = capability => activeBank.reliefSourceCapability === 'full' ? 'full'
+      : capability === 'overview-v1' && activeBank.reliefSourceCapability !== 'overview-v1' ? 'full' : capability;
+    const reliefTarget = capability => bankFor(reliefCapabilityTarget(capability), cloudDemand || activeBank.cloudTransport);
     const reliefBankReady = bank => requiredCloudPasses().every(id => Boolean(bank.pipelines[id]));
-    function ensureFullReliefBank() {
+    function ensureReliefBank(capability) {
       signal?.throwIfAborted();
       if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
-      if (activeBank.reliefSourceCapability === 'full') return Promise.resolve(activeBank);
-      if (reliefFailure) return Promise.reject(reliefFailure.error);
-      if (reliefUpgrade) return reliefUpgrade;
-      reliefRequested = true;
+      capability = reliefCapabilityTarget(capability);
+      if (reliefTarget(capability) === activeBank) return Promise.resolve(activeBank);
+      if (reliefFailures.has(capability)) return Promise.reject(reliefFailures.get(capability).error);
+      if (reliefUpgrades.has(capability)) return reliefUpgrades.get(capability);
+      reliefRequested = capability;
       const job = (async () => {
         if (corePreparation) await corePreparation.whenPrepared();
         let target;
         do {
-          target = fullReliefTarget();
+          target = reliefTarget(capability);
           target.paused = false;
           for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true }, target);
           requireBankOpen(target);
-        } while (target !== fullReliefTarget() || !reliefBankReady(target));
+        } while (target !== reliefTarget(capability) || !reliefBankReady(target));
         return target;
       })();
       const attempt = job.catch(error => {
-        if (!compilationStopped && !signal?.aborted) reliefFailure = { error };
+        if (!compilationStopped && !signal?.aborted) reliefFailures.set(capability, { error });
         throw error;
       });
-      reliefUpgrade = attempt;
-      attempt.finally(() => { if (reliefUpgrade === attempt) reliefUpgrade = null; }).catch(() => {});
+      reliefUpgrades.set(capability, attempt);
+      attempt.finally(() => { if (reliefUpgrades.get(capability) === attempt) reliefUpgrades.delete(capability); }).catch(() => {});
       return attempt;
     }
 
     async function prepareReliefSourceCapability(capability) {
-      if (!['full', 'overview-v1'].includes(capability)) throw TypeError('Relief source capability');
+      if (!['full', 'overview-v1', 'single-point-v3'].includes(capability)) throw TypeError('Relief source capability');
       signal?.throwIfAborted();
       if (compilationStopped) throw Error('Pro renderer disposed');
-      if (capability === 'full') await ensureFullReliefBank();
+      await ensureReliefBank(capability);
       let closed = false, committed = false, previous = null, published = null, generation = 0;
       const check = () => {
         signal?.throwIfAborted();
@@ -645,11 +649,12 @@
       };
       const isReady = () => {
         check();
-        if (capability === 'overview-v1' || activeBank.reliefSourceCapability === 'full') return true;
-        if (reliefFailure) throw reliefFailure.error;
-        const target = fullReliefTarget();
+        const target = reliefTarget(capability);
+        if (target === activeBank) return true;
+        const failure = reliefFailures.get(target.reliefSourceCapability);
+        if (failure) throw failure.error;
         if (reliefBankReady(target)) return true;
-        ensureFullReliefBank().catch(() => {});
+        ensureReliefBank(capability).catch(() => {});
         return false;
       };
       return Object.freeze({
@@ -657,7 +662,7 @@
         isReady,
         async whenReady() {
           check();
-          if (capability === 'full') await ensureFullReliefBank();
+          await ensureReliefBank(capability);
           check();
         },
         commit() {
@@ -665,8 +670,9 @@
           if (committed) throw Error('Relief source transaction already committed');
           if (!isReady()) throw Error('Relief source preparation pending');
           committed = true;
-          if (capability === 'overview-v1' || activeBank.reliefSourceCapability === 'full') return false;
-          previous = activeBank; published = fullReliefTarget();
+          const target = reliefTarget(capability);
+          if (target === activeBank) return false;
+          previous = activeBank; published = target;
           activeBank = published;
           ({ pipelines, transportGraphs } = activeBank);
           generation = ++reliefPublication;
@@ -860,14 +866,16 @@
       },
       prepareReliefSourceCapability,
       getReliefSourceStatus() {
-        const ready = activeBank.reliefSourceCapability === 'full';
+        const target = reliefRequested ? reliefTarget(reliefRequested) : activeBank;
+        const failure = reliefFailures.get(target.reliefSourceCapability);
+        const ready = activeBank === target && (reliefRequested !== null || activeBank.reliefSourceCapability === 'full');
         return Object.freeze({ current: activeBank.reliefSourceCapability,
-          requested: reliefRequested ? 'full' : null,
-          state: ready ? 'ready' : reliefFailure ? 'error' : !reliefRequested ? 'unrequested'
-            : reliefBankReady(fullReliefTarget()) ? 'prepared' : foregroundBlocked() ? 'queued' : 'compiling',
+          requested: reliefRequested,
+          state: ready ? 'ready' : failure ? 'error' : !reliefRequested ? 'unrequested'
+            : reliefBankReady(target) ? 'prepared' : foregroundBlocked() ? 'queued' : 'compiling',
           waitingFor: ready || !reliefRequested ? null : !transmissionObserved ? 'first-transmission-observation'
             : foregroundPreparations.size ? 'active-image' : null,
-          error: reliefFailure ? String(reliefFailure.error?.message ?? reliefFailure.error) : null });
+          error: failure ? String(failure.error?.message ?? failure.error) : null });
       },
       setCloudTransportDemand,
       publishCloudTransport,
@@ -883,7 +891,7 @@
         compilerAdmission.stop();
         corePreparation?.stop();
         return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
-          cloudUpgrade, reliefUpgrade, compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+          cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) {
         const result = transmissionPreparation?.request(reason) ?? Promise.resolve();

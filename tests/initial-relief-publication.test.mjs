@@ -2,14 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createInitialReliefPublication} from '../engine/terrain/initial-relief-publication.mjs';
+import {selectReliefSourceCapability} from '../engine/terrain/relief-source-capability.mjs';
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return {promise,resolve,reject}; };
 test('ordinary loopback opt-in never compiles overview first for already loaded detailed packets',()=>{
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
   const expression=app.match(/reliefSourceCapability: ([\s\S]*?),\s*proPrimarySkyMiss:/)[1];
-  const select=new Function('precisionQA','planetReliefPolicy','globalReliefPayload','location',`return (${expression});`);
+  const evaluate=new Function('precisionQA','planetReliefPolicy','globalReliefPayload','location','window',`return (${expression});`);
+  const select=(...args)=>evaluate(...args,{EngineReliefSourceCapability:{selectReliefSourceCapability}});
   const location={hostname:'localhost',search:'?framePerf=1&reliefSourceCohorts=1'};
-  const packet=new Float32Array(16);packet[0]=1;
+  const packet=new Float32Array(24);packet.set([1,1,4,2,-5,10,1,0,0]);
   assert.equal(select(false,{global:true},null,location),'overview-v1');
   assert.equal(select(false,{global:true},{packet},location),'overview-v1');
   for(const field of [9,15]) {
@@ -19,6 +21,10 @@ test('ordinary loopback opt-in never compiles overview first for already loaded 
   assert.equal(select(false,{global:true},null,{...location,search:'?reliefSourceCohorts=1'}),'full');
   assert.equal(select(true,{global:true},null,location),'full');
   assert.equal(select(false,{global:false},null,location),'full');
+  const detailed=new Float32Array(73),d=24;detailed.set([3,1,4,2,-5,10,2,1,2]);detailed[15]=d;
+  detailed[d]=1;detailed[d+2]=d+40;detailed[d+3]=2;detailed[d+11]=3;detailed[d+15]=3;detailed[d+32]=1;detailed[d+33]=3855;detailed[d+36]=100;
+  assert.equal(select(false,{global:true},{packet:detailed},location),'single-point-v3');
+  detailed[d]=2;assert.equal(select(false,{global:true},{packet:detailed},location),'full');
 });
 function harness(prepare) {
   const events=[], errors=[];

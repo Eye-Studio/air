@@ -9,6 +9,8 @@ export async function loadRayTransport(kind) {
   const context = { window: {} };
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/overview-relief-registration.mjs'))))
     .registerOverviewReliefSource(context.window);
+  (await import(pathToFileURL(resolve(root, 'shaders/webgpu/single-point-relief-registration.mjs'))))
+    .registerSinglePointReliefSource(context.window);
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/water-secondary-registration.mjs'))))
     .registerWaterSecondaryGeometry(context.window);
   const wet = resolve(root, 'shaders/webgpu/surface-wetness-registration.mjs');

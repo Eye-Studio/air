@@ -42,6 +42,43 @@ async function eventually(predicate) {
   assert.fail('Bounded preparation did not settle');
 }
 
+test('single-point detailed bank publishes explicitly, tracks clouds and falls back for overview incompatibility',async()=>{
+  const f=fixture(),api=await f.create();
+  const detailed=await api.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(api.reliefSourceCapability,'overview-v1');
+  assert.equal(api.getReliefSourceStatus().requested,'single-point-v3');
+  detailed.commit();assert.equal(api.reliefSourceCapability,'single-point-v3');
+  assert.match(api.pipelines.trace.code,/^single-point-v3\/clear:/);
+  api.setCloudTransportDemand(true);
+  const same=await api.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(same.isReady(),true);same.commit();assert.equal(api.cloudTransport,true);
+  const overview=await api.prepareReliefSourceCapability('overview-v1');
+  overview.commit();assert.equal(api.reliefSourceCapability,'full');
+  assert.equal(detailed.isReady(),true);assert.throws(()=>detailed.commit(),/already committed/);
+  for(const tx of [detailed,same,overview])tx.dispose();await api.stopCompilation();
+});
+
+test('stale detailed preparation cannot downgrade a later full publication; failures stay capability-local',async()=>{
+  const f=fixture(),api=await f.create();
+  f.failures.set('single-point-v3/clear:trace',0);
+  await assert.rejects(api.prepareReliefSourceCapability('single-point-v3'),e=>e===0);
+  const full=await api.prepareReliefSourceCapability('full');full.commit();
+  const detailed=await api.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(detailed.commit(),false);assert.equal(api.reliefSourceCapability,'full');
+  detailed.dispose();full.dispose();await api.stopCompilation();
+});
+
+test('prepared detailed token catches growing reflected/DOF/cloud demand before commit',async()=>{
+  const f=fixture(),api=await f.create();
+  const detailed=await api.prepareReliefSourceCapability('single-point-v3');
+  api.setCloudTransportDemand(true);
+  await api.compileReflectionPasses({skipGlossy:false,skipIndirect:false});await api.ensureOutputDof();
+  assert.equal(detailed.isReady(),false);await detailed.whenReady();
+  assert.equal(detailed.isReady(),true);detailed.commit();
+  for(const id of ['trace','glass','specular','glossy','indirect','outputDof'])assert.match(api.pipelines[id].code,/^single-point-v3\/clouds:/);
+  detailed.dispose();await api.stopCompilation();
+});
+
 test('prepared full bank never publishes from compiler callback; explicit commit/rollback preserves old graph', async () => {
   const f = fixture(), api = await f.create();
   const old = api.pipelines.trace;
