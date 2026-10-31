@@ -1,0 +1,33 @@
+{
+  "status": "OBSERVED",
+  "results": [
+    {
+      "name": "near",
+      "rays": 48,
+      "candidateCount": 48,
+      "signFailures": 0,
+      "canonicalMisses": 0,
+      "maxCoordinateError": 0.000024563795022913837,
+      "maxCpuGpuRefinementDifference": 0.0014211684465408325,
+      "maxGpuRefinedFieldResidual": 0.0009765625,
+      "maxCanonicalRefinementDifference": 0.053900957107543945,
+      "maxMeshCanonicalDifference": 0.05402994155883789
+    },
+    {
+      "name": "far",
+      "rays": 41,
+      "candidateCount": 41,
+      "signFailures": 0,
+      "canonicalMisses": 0,
+      "maxCoordinateError": 0.000024264944329388527,
+      "maxCpuGpuRefinementDifference": 0.002505183219909668,
+      "maxGpuRefinedFieldResidual": 0.001953125,
+      "maxCanonicalRefinementDifference": 0.0914306640625,
+      "maxMeshCanonicalDifference": 0.090576171875
+    }
+  ],
+  "pipelineCreationMs": 8271.899999976158,
+  "shaderSha256": "c048be2798f9ee4c3fc040e3bced17d4ee25333d5f33d7839fe039477405ad40",
+  "rasterReportSha256": "e6e9b93af0c651ebb2a194571e0f05c70e054884856f8361274982ff909dcc68",
+  "scope": "Finite marked canonical GPU diagnostics and continuous-model metrics only. No continuous GPU-f32 monotonicity certificate, tolerance-band equivalence, image, cost or primary admission."
+}

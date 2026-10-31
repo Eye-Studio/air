@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Stored-frame first-root diagnostic: docs/point-root-qualification-2026-11-01.md.
+point-frame-segment +point-root-qualification bound whole-prefix coordinates/
+signed derivatives over pure point cells (outward algebra, heuristic libm).
+Actual canonical GPU89rays: brackets/misses0, CPU/GPU refined distance within
+1.42/2.51mm; old tolerance return5.39/9.14cm earlier than refined zero. Not
+continuous GPU-f32 certification or primary/FPS admission. Do not insert CPU
+cell scans per render pixel or repeat unchanged89ray gate. Next real guarded
+primary/HDR/whole-frame quality+cost, with v4/grazing/boundary fallback.
+
 Async adaptive geometry ownership: docs/planet-mesh-worker-2026-11-01.md.
 Shared planet-mesh-residency keeps one running/one latest pending source snapshot,
 exact byte+domain identities, stale rejection/explicitretry. request() copies/scans

@@ -1,0 +1,4 @@
+served/*.bin -text -diff
+served/fixture.json -text
+served/root.wgsl -text
+report.json -text

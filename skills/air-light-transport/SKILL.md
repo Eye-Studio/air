@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Stored-frame monotonic root study: docs/point-root-qualification-2026-11-01.md.
+Whole-prefix pure-point ownership +signed field-derivative enclosures and real
+sign bracket are implemented as CPU diagnostics, not shader admission. Actual
+canonical89GPUrays have no observed miss/signfailure, refine field residual<=2mm;
+canonical tolerance-band returns are up to5.4/9.1cm BEFORE refined zero, so root
+bit equality is not geometric equivalence. GPUnormalize/libm/f32 differences,
+normals/nearestobjects/v4/whole-frame/HDR remain unaccepted. No unchanged rerun.
+
 Nearest-body tools-only candidate: docs/nearest-body-hit-2026-10-30.md.
 Actual full-feature profile isolates SpecularExpand18.678ms of66.322ms total.
 Keep full Result/bodyDistance APIs; do not shorten the canonical solver endpoint

@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Stored-frame point-root study: docs/point-root-qualification-2026-11-01.md.
+engine/terrain/{point-frame-segment,point-root-qualification}.mjs encloses source
+projection and signed field rates across the WHOLE prefix; point blends/v4,
+uncertain rates/brackets/work exhaustion fall back. Actual89GPUcanonical rays
+all have valid brackets/no misses, 1.4/2.5mm CPU/GPU refinement discrepancy;
+old tolerance first-return is5.4/9.1cm early. Twelve focused and full2870tests
+(2844PASS0fail26skip) pass. Diagnostic only: no ordinary/GPU-f32 certificate,
+normals/primary/default/FPS acceptance. Next guarded primary frame quality/cost,
+not repeat this completed standalone observation.
+
 Adaptive mesh async host: docs/planet-mesh-worker-2026-11-01.md.
 engine/terrain/planet-mesh-residency.mjs owns latest-demand snapshots/identity;
 env/browser/planet-mesh-worker{,-port}.mjs executes one lazy reusable worker.
