@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Earth preview-first3745: docs/earth-progressive-startup-2026-10-31.md.
+Actual ordinary default/fullsource/eagerGlass: preview16s/core122s/reflections497s,
+UI light/exposure response/errors0/menu retirement41ms checked. Main promoted;
+public delivery must be separately verified. Not final compile/FPS acceptance.
+
 Pair-v4 cost EARLY REJECTED: docs/point-pair-v4-rejection-2026-10-31.md.
 Actual16.450 vs full15.466ms (+6.356%); exact JPEG ROI, reverse deliberately
 not run. Adaptive live source/cache gate passes, first pair still212.5s.

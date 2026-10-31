@@ -35,3 +35,28 @@ required on the new clean artifact. Only then promote and verify CI/public bytes
 
 Full engine/game/native/water/terrain/performance goal remains open. This patch
 removes an avoidable blank-screen wait; it does not solve heavy final compilation.
+
+## Exact Artifact Acceptance And Promotion
+
+Clean build3745cf2d91d2005350c18a59e2f0e9dfc2909c4c completed123.8s,
+dirty=false, app.e23944c453.js/character.4dc746b027.js/styles.be87a848e6.css.
+Same existing Chrome tab, ordinary `?scene=earth`, NO framePerf, no progressive
+flag, no geographic override. Actual RHI receives progressiveCore=true,
+lazyPrimaryTransmission=false, relief source full. RHI returned15980.4ms;
+v3 fine/point committed16417.8ms. Observed real preview, core-ready121987.2ms,
+requested base reflections-ready496982.4ms. Other optional families idle.
+Full preparation still UNACCEPTABLY long, not a cold-cache benchmark or FPS gain.
+
+Image inspected after publication: ordinary initial Sun28 produced a night view;
+real UI Sun-altitude85 edit restored visible house, ground, spheres, shadows,
+opaque astronaut and reflective visor, with exposure adapting. Original Sun28
+restored via UI. No additional source cohort or shader request was needed.
+Compiler/error/state/preview/daylight captures are under
+`docs/evidence/earth-progressive-3745-2026-10-31/`. No console errors,935 real
+frames/0 generated. Menu dispose828494.1 -> disposed828535.3ms (41.2ms),
+current owner/source/core cleared. This is not all-platform image quality,
+foreground throughput or continuous camera-motion acceptance.
+
+Independent Codex read-only review found no actionable change bug. Exact tested
+revision non-force promoted to main; deployment/public bytes still require their
+own receipt. Do not claim site updated from a successful push alone.
