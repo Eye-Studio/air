@@ -5,7 +5,10 @@ builder matches measured archived code; explicit per-bank extra leaf and private
 full Specular pair compare identical GBuffer/direct/Glass inputs in one view.
 NaN/marker-independent readback, submit/map lifetime, source/pose metadata;
 loopback manual UI/staging only. No ordinary pipeline selection/default/FPS
-change. Source/Naga/mock host checks pass; current HDR/live runtime OPEN.
+change. Actual clean2090 firstHDR1321476RGBexact; changedFOV25 FAIL3components/
+onepixel41%relative. REJECT default/prod despite historical5%cost. No unchanged
+retry/tolerance waiver; need SAME-frame failing384B pre-Solar record +complete
+bound inputs for branch-correct replay. Rootcause unassigned. Retired/errors0.
 
 Stored-frame point-root study: docs/point-root-qualification-2026-11-01.md.
 engine/terrain/{point-frame-segment,point-root-qualification}.mjs encloses source

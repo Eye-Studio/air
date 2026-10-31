@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GROUND | Air Engine</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.be87a848e6.css" />
+</head>
+<body>
+  <canvas id="glcanvas" width="900" height="500"></canvas>
+  <div id="sceneMenu" class="hidden" role="dialog" aria-modal="true" aria-label="Выбор сцены">
+    <div class="sceneMenu__panel">
+      <h1 class="sceneMenu__heading">GROUND</h1>
+      <p class="sceneMenu__sub">Выберите место, с которого начнётся ваша история</p>
+      <div class="sceneMenu__grid">
+        <button type="button" class="sceneMenu__card" data-scene-id="earth">
+          <span class="sceneMenu__title">Земля</span>
+          <span class="sceneMenu__desc">Домик, шарики и локальный рельеф; снимки планеты NASA 500 м</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="rocket">
+          <span class="sceneMenu__title">Ракета (экспериментальный запуск)</span>
+          <span class="sceneMenu__desc">Запуск с Земли; разделение ступеней ещё в разработке</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="orbit">
+          <span class="sceneMenu__title">Орбита</span>
+          <span class="sceneMenu__desc">Старт внутри стеклянного тора на высоте 200 км</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="lake">
+          <span class="sceneMenu__title">Озеро (в разработке)</span>
+          <span class="sceneMenu__desc">Остров, волны и преломление; каустика и шторм ещё в работе</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="lab-room">
+          <span class="sceneMenu__title">Лабораторный зал</span>
+          <span class="sceneMenu__desc">Помещение с паркетом, штукатуркой и потолочными лампами</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="glass-liquid">
+          <span class="sceneMenu__title">Стакан (GPU-прототип)</span>
+          <span class="sceneMenu__desc">Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе</span>
+        </button>
+      </div>
+      <nav class="sceneMenu__actions" aria-label="Меню игры">
+        <button type="button" class="sceneMenu__card" id="menuSettingsBtn">Настройки</button>
+        <a class="sceneMenu__card" id="leaveGroundBtn" href="/">Выйти в Air Engine</a>
+        <p id="sceneExitStatus" class="sceneMenu__desc" role="status" aria-live="polite"></p>
+      </nav>
+    </div>
+    <span class="sceneMenu__edition" aria-hidden="true">GROUND / AIR ENGINE</span>
+    <p class="sceneMenu__tagline">Держись за поверхность.</p>
+  </div>
+  <div id="bootLoader" class="hidden" aria-live="polite">
+    <div
+      id="bootLoaderPie"
+      class="bootLoader__pie"
+      role="progressbar"
+      aria-label="Loading"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-progress="0"
+      style="--progress: 0"
+    ></div>
+    <p class="bootLoader__text" id="bootLoaderText">0%</p>
+    <p class="bootLoader__stage" id="bootLoaderStage">Boot</p>
+    <p class="bootLoader__process" id="bootLoaderProcess"></p>
+  </div>
+  <div id="hudTop">
+    <button id="backToMenuBtn" class="hidden" type="button">← Меню</button>
+    <button id="fovMinusBtn">-</button>
+    <button id="fovPlusBtn">+</button>
+    <button id="cameraModeToggle">Шар</button>
+    <button id="settingsBtn">Settings</button>
+    <button id="terrainRetryBtn" class="hidden" type="button">Повторить загрузку геоданных</button>
+  </div>
+  <div id="cameraHud" aria-live="off"></div>
+  <div id="fpsHud" aria-live="off"></div>
+  <div id="terrainDebugHud" aria-live="off" style="position:fixed;right:12px;bottom:58px;color:white;background:#222b;padding:6px;pointer-events:none"></div>
+  <div id="clockHud" aria-live="off"></div>
+  <div id="compareLabels" class="hidden" aria-live="off">
+    <span>Left</span>
+    <span>Right</span>
+  </div>
+  <div id="settingsOverlay" class="hidden"></div>
+
+  <div id="controls" class="hidden" role="dialog" aria-modal="true" aria-label="Engine settings">
+    <div class="settingsHeader">
+      <div>
+        <h2>Settings</h2>
+        <p>RHI, camera, lighting and render quality</p>
+      </div>
+      <button id="closeSettingsBtn">Close</button>
+    </div>
+
+    <div class="settingsTabs" role="tablist" aria-label="Settings sections">
+      <button type="button" class="active" data-settings-tab="system">System</button>
+      <button type="button" data-settings-tab="world">World</button>
+      <button type="button" data-settings-tab="camera">Camera</button>
+      <button type="button" data-settings-tab="environment">Sun / Atmosphere</button>
+      <button type="button" data-settings-tab="render">Render</button>
+      <button type="button" data-settings-tab="effects">FX / Motion</button>
+      <button type="button" data-settings-tab="compare">Compare</button>
+    </div>
+
+    <div class="settingsGrid">
+      <fieldset data-tab="system">
+        <legend>Backend</legend>
+        <p class="hint">RHI: WebGPU · Pro Render multi-pass pipeline</p>
+        <p id="rhiBackendStatus">WebGPU</p>
+        <label class="inline">
+          Target FPS
+          <select id="targetFps">
+            <option value="0">Unlimited</option>
+            <option value="30">30</option>
+            <option value="40">40</option>
+            <option value="60" selected>60</option>
+            <option value="90">90</option>
+            <option value="120">120</option>
+            <option value="144">144</option>
+          </select>
+        </label>
+        <p class="hint">Target FPS: лимит частоты кадров симуляции и отрисовки. Unlimited = максимум браузера.</p>
+        <label class="inline">
+          WebGPU Post
+          <select id="computePost">
+            <option value="off">Off</option>
+            <option value="sharpen" selected>Compute sharpen</option>
+          </select>
+        </label>
+        <p class="hint">WebGPU Post: постобработка после основного рендера через compute shader.</p>
+        <label>
+          Sharpness
+          <input type="range" id="computeSharpness" min="0" max="100" value="35" />
+        </label>
+        <p class="hint">Compute shader: GPU-программа для общих вычислений, не привязанная к vertex/fragment pipeline.</p>
+      </fieldset>
+
+      <fieldset data-tab="camera">
+        <legend>Camera</legend>
+        <label>
+          Фокусное расстояние (FOV)
+          <input type="range" id="fov" min="25" max="150" value="120" />
+        </label>
+        <label>
+          Размер диафрагмы (апертура)
+          <input type="range" id="aperture" min="0" max="100" value="15" />
+        </label>
+        <label>
+          Дистанция фокуса
+          <input type="range" id="manualFocusDist" min="1" max="30" value="6" />
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="autoFocus" checked />
+          Auto Focus
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="thirdPerson" checked />
+          Камера от 3 лица
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="handheldCam" checked />
+          Дрожание камеры
+        </label>
+        <label id="characterAnimWrap" class="hidden">
+          Анимация героя (просмотр)
+          <select id="characterAnimSelect">
+            <option value="">Авто (игра)</option>
+            <option value="idle">Idle / breathing</option>
+            <option value="running">Running</option>
+            <option value="running2">Running sprint</option>
+            <option value="jumping">Jumping</option>
+            <option value="runningJump">Running jump</option>
+            <option value="falling">Falling</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="world">
+        <legend>Physics</legend>
+        <label class="inline">
+          Physics backend
+          <select id="physicsBackend">
+            <option value="jolt" selected>Jolt (default)</option>
+            <option value="wasm">WASM</option>
+            <option value="js">JS</option>
+          </select>
+          <span id="physicsBackendStatus">starting...</span>
+        </label>
+        <p class="hint">Fallback: Jolt → WASM → JS. World positions in double; WASM uses surface-relative local step.</p>
+        <label>
+          Гравитация (k · g)
+          <input type="range" id="gravity" min="0" max="200" value="80" />
+        </label>
+        <label>
+          Упругость пола
+          <input type="range" id="floorBounce" min="0" max="100" value="60" />
+        </label>
+        <label>
+          Упругость объектов
+          <input type="range" id="objBounce" min="0" max="100" value="80" />
+        </label>
+      </fieldset>
+
+      <fieldset id="waterWeatherControls" data-tab="world">
+        <legend>Water waves (Lake)</legend>
+        <p class="hint">Experimental linear waves. Breaking crests, foam and spray are not implemented yet.</p>
+      </fieldset>
+      <fieldset data-tab="world">
+        <legend>Map provider</legend>
+        <label class="inline">
+          <input type="checkbox" id="enableGoogleTerrainProvider" />
+          Nextzen / Terrain Tiles layer
+        </label>
+        <label>
+          API key
+          <input type="text" id="googleMapsApiKey" autocomplete="off" spellcheck="false" placeholder="not required for AWS terrain tiles" disabled />
+        </label>
+        <label>
+          Terrain tile zoom
+          <input type="range" id="googleMapZoom" min="2" max="15" value="10" />
+        </label>
+        <label class="inline">
+          Provider status
+          <span id="terrainProviderStatus">off</span>
+        </label>
+        <img id="terrainProviderPreview" class="terrainPreview hidden" alt="Loaded map tile preview" />
+        <p class="hint">Диагностика загрузки Nextzen/AWS normal + terrarium tiles: превью и локальный overlay. Это не фототайлы и не глобальный LOD-рельеф. Локальная DEM-геометрия в сцене «Земля» загружается отдельно и не зависит от этого переключателя.</p>
+      </fieldset>
+
+      <fieldset data-tab="world">
+        <legend>World objects</legend>
+        <p class="hint">Сцена собирается как коллекция объектов: spheres, gravity body, sun, atmosphere addon, cloud layer, star background и boxes/house. Следующий шаг — редактировать свойства каждого объекта прямо отсюда.</p>
+        <label class="inline">
+          Spheres
+          <span>color, mass, radius, bounce, friction, reflectivity, roughness</span>
+        </label>
+        <label class="inline">
+          Gravity body
+          <span>mass, radius, day texture, night texture, atmosphere addon</span>
+        </label>
+        <label class="inline">
+          Boxes / house
+          <span>size, color, collision, roughness, reflectivity</span>
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="environment">
+        <legend>Sun</legend>
+        <label class="inline">
+          <input type="checkbox" id="enableSun" checked />
+          Sun light
+        </label>
+        <label>
+          Sun elevation
+          <input type="range" id="sunElevation" min="-8" max="85" value="28" step="1" />
+        </label>
+        <label>
+          Sun azimuth
+          <input type="range" id="sunAzimuth" min="0" max="360" value="135" step="1" />
+        </label>
+        <label>
+          Sun intensity
+          <input type="range" id="sunIntensity" min="0" max="120" value="36" step="0.5" />
+        </label>
+        <p class="hint">Sun light: directional light, как солнце на бесконечном расстоянии. Azimuth: поворот по горизонту, elevation: высота над горизонтом.</p>
+      </fieldset>
+
+      <fieldset data-tab="environment">
+        <legend>Atmosphere</legend>
+        <label class="inline">
+          <input type="checkbox" id="enableAtmosphere" checked />
+          Atmosphere
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="adaptiveAtmosphere" checked />
+          Adaptive atmosphere
+        </label>
+        <p class="hint">Prepare atmospheric reuse only for useful clear ground views; other views keep standard atmosphere.</p>
+        <label>
+          Atmosphere density
+          <input type="range" id="atmosphereDensity" min="0" max="200" value="100" />
+        </label>
+        <label>
+          Atmosphere thickness
+          <input type="range" id="atmosphereThickness" min="10" max="200" value="100" />
+        </label>
+        <label>
+          Atmosphere color R
+          <input type="range" id="atmosphereR" min="0" max="100" value="38" />
+        </label>
+        <label>
+          Atmosphere color G
+          <input type="range" id="atmosphereG" min="0" max="100" value="62" />
+        </label>
+        <label>
+          Atmosphere color B
+          <input type="range" id="atmosphereB" min="0" max="100" value="100" />
+        </label>
+        <p class="hint">Atmosphere: слой рассеяния света. Density: множитель физической плотности, thickness: множитель верхней границы около 100 км. Цвет неба получается из Rayleigh/Mie scattering.</p>
+      </fieldset>
+
+      <fieldset data-tab="environment">
+        <legend>Cloud layer</legend>
+        <label class="inline">
+          <input type="checkbox" id="enableCloudLayer" />
+          Cloud layer
+        </label>
+        <p class="hint" id="cloudTransportStatus" role="status" aria-live="polite">Clouds: off.</p>
+        <label>
+          Cloud bottom, m
+          <input type="range" id="cloudLayerBottom" min="200" max="6000" value="1800" step="100" />
+        </label>
+        <label>
+          Cloud top, m
+          <input type="range" id="cloudLayerTop" min="2000" max="18000" value="12000" step="250" />
+        </label>
+        <label>
+          Cloud density
+          <input type="range" id="cloudLayerDensity" min="0" max="200" value="100" />
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="environment">
+        <legend>Local light</legend>
+        <label>
+          Яркость света
+          <input type="range" id="lightIntensity" min="0" max="20" value="0" step="0.1" />
+        </label>
+        <label>
+          Цвет света R
+          <input type="range" id="lightR" min="0" max="100" value="100" />
+        </label>
+        <label>
+          Цвет света G
+          <input type="range" id="lightG" min="0" max="100" value="96" />
+        </label>
+        <label>
+          Цвет света B
+          <input type="range" id="lightB" min="0" max="100" value="84" />
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="environment">
+        <legend>Ambient</legend>
+        <label class="inline">
+          Ambient Method
+          <select id="ambientMethod">
+            <option value="off" selected>Off</option>
+            <option value="flat">Flat</option>
+            <option value="hemi">Hemi</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="render">
+        <legend>Shadows</legend>
+        <label class="inline">
+          <input type="checkbox" id="enableShadows" checked />
+          Тени
+        </label>
+        <label class="inline">
+          Shadow Method
+          <select id="shadowMethod">
+            <option value="hard">Hard</option>
+            <option value="poisson">Multipoint</option>
+            <option value="analytic" selected>Analytic</option>
+          </select>
+        </label>
+        <label class="inline">
+          Character shadow updates
+          <select id="characterShadowBackend">
+            <option value="cpu" selected>CPU</option>
+            <option value="gpu">GPU (experimental)</option>
+          </select>
+        </label>
+        <p class="hint">Same full mesh on CPU or GPU. Applies on next scene entry.</p>
+        <p id="characterShadowBackendStatus" role="status" aria-live="polite">Character shadows start with the scene. Selection applies on scene entry.</p>
+      </fieldset>
+
+      <fieldset data-tab="compare">
+        <legend>Graphics Compare</legend>
+        <label class="inline">
+          <input type="checkbox" id="compareMode" />
+          Split compare
+        </label>
+        <p class="hint">Split compare draws the same camera twice: left and right use separate render overrides. Post effects that operate on the full final frame stay global.</p>
+      </fieldset>
+
+      <fieldset data-tab="compare">
+        <legend>Left View</legend>
+        <label class="inline">
+          Shadow
+          <select id="compareLeftShadow">
+            <option value="hard">Hard</option>
+            <option value="poisson">Multipoint</option>
+            <option value="analytic" selected>Analytic</option>
+          </select>
+        </label>
+        <label class="inline">
+          Solver
+          <select id="compareLeftSolver">
+            <option value="inherit" selected>Current</option>
+            <option value="ray">Ray tracing</option>
+            <option value="path">Path tracing</option>
+          </select>
+        </label>
+        <label class="inline">
+          DOF
+          <select id="compareLeftDof">
+            <option value="inherit" selected>Current</option>
+            <option value="off">Off</option>
+            <option value="multiply">Multiply</option>
+            <option value="noise">Noise</option>
+            <option value="smoothGpu">Smooth GPU</option>
+          </select>
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="compareLeftReflections" checked />
+          Reflections
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="compareLeftSun" checked />
+          Sun
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="compareLeftAtmosphere" checked />
+          Atmosphere
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="compare">
+        <legend>Right View</legend>
+        <label class="inline">
+          Shadow
+          <select id="compareRightShadow">
+            <option value="hard">Hard</option>
+            <option value="poisson">Multipoint</option>
+            <option value="analytic" selected>Analytic</option>
+          </select>
+        </label>
+        <label class="inline">
+          Solver
+          <select id="compareRightSolver">
+            <option value="inherit" selected>Current</option>
+            <option value="ray">Ray tracing</option>
+            <option value="path">Path tracing</option>
+          </select>
+        </label>
+        <label class="inline">
+          DOF
+          <select id="compareRightDof">
+            <option value="inherit" selected>Current</option>
+            <option value="off">Off</option>
+            <option value="multiply">Multiply</option>
+            <option value="noise">Noise</option>
+            <option value="smoothGpu">Smooth GPU</option>
+          </select>
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="compareRightReflections" checked />
+          Reflections
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="compareRightSun" checked />
+          Sun
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="compareRightAtmosphere" checked />
+          Atmosphere
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="render">
+        <legend>Pro Render</legend>
+        <p class="hint">Pro Render: trace → direct → glass → specular → glossy → indirect → atmosphere → output. Core passes compile at boot; reflection passes compile in the background.</p>
+      </fieldset>
+
+      <fieldset data-tab="render">
+        <legend>Render Solver</legend>
+        <label class="inline">
+          Solver
+          <select id="renderSolver">
+            <option value="ray" selected>Ray tracing</option>
+            <option value="path">Path tracing</option>
+          </select>
+        </label>
+        <p class="hint">Ray tracing: первичные лучи, прямой свет, тени и отражения. Path tracing: прогрессивная трассировка путей для рассеянного света от атмосферы, дверей, окон и будущего color bleeding.</p>
+      </fieldset>
+
+      <fieldset data-tab="render">
+        <legend>Reflections</legend>
+        <label class="inline">
+          <input type="checkbox" id="enableReflections" checked />
+          Отражения
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="enableSmartReflections" checked />
+          Умные отражения
+        </label>
+        <label class="inline">
+          Reflection Blur
+          <select id="reflectionBlurMethod">
+            <option value="off" selected>Off</option>
+            <option value="noise">Noise</option>
+            <option value="poisson">Poisson</option>
+          </select>
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="enableReflectionShadows" checked />
+          Отражать тени
+        </label>
+        <label>
+          Дистанция отражений
+          <input type="range" id="reflectionMaxDist" min="30" max="400" value="140" />
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="effects">
+        <legend>Motion / Post FX</legend>
+        <label>
+          Размер пикселя (1-4)
+          <input type="range" id="pixelScale" min="1" max="4" value="2" step="1" />
+        </label>
+        <p class="hint">Размер пикселя снижает внутреннее разрешение рендера. 1 = native, 2 = в 2 раза меньше по ширине и высоте.</p>
+        <label class="inline">
+          <input type="checkbox" id="proceduralMipFiltering" checked />
+          Procedural mip filtering
+        </label>
+        <p class="hint">Procedural mip filtering: антиалиасинг процедурных шахмат. Mip filtering усредняет дальние клетки, чтобы убрать муар и шум на горизонте.</p>
+        <label class="inline">
+          <input type="checkbox" id="webgpuUpscaler" checked />
+          WebGPU Upscaler
+        </label>
+        <p class="hint">Upscaler: сцена считается в пониженном разрешении; отдельный проход восстанавливает полный кадр кубическим фильтром. Без временного накопления.</p>
+        <label class="inline">
+          <input type="checkbox" id="webgpuFrameGen" />
+          FG Lite
+        </label>
+        <label class="inline">
+          FG Mode
+          <select id="webgpuFrameGenMode">
+            <option value="hold">Hold</option>
+            <option value="reproject" selected>Reproject</option>
+          </select>
+        </label>
+        <label class="inline">
+          Render FPS
+          <select id="webgpuRenderFps">
+            <option value="15">15</option>
+            <option value="24">24</option>
+            <option value="30" selected>30</option>
+            <option value="40">40</option>
+            <option value="60">60</option>
+            <option value="120">120</option>
+          </select>
+        </label>
+        <p class="hint">Render FPS: частота полного ray-pass (WebGPU). Между проходами — frame generation.</p>
+        <p class="hint">FG: Frame Generation, дорисовка промежуточных кадров. Reproject сдвигает прошлый кадр по screen-space motion estimate; полный per-pixel motion vector pass будет следующим уровнем.</p>
+        <label>
+          Temporal blend
+          <input type="range" id="temporalBlend" min="0" max="90" value="50" />
+        </label>
+        <p class="hint">Temporal blend: смешивание кадра с history buffer (EMA). Для path tracing — накопление сэмплов.</p>
+        <label>
+          Motion blur
+          <input type="range" id="motionBlur" min="0" max="100" value="35" />
+        </label>
+        <p class="hint">Motion blur: размытие по экранному смещению камеры, объектов и анимации за выдержку. 100% = затвор 180°, 35% = 63°. Почти неподвижная проекция остаётся резкой независимо от мировой скорости и расстояния.</p>
+        <label>
+          Glow
+          <input type="range" id="glowStrength" min="0" max="100" value="20" />
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="lensGhosts" checked />
+          Lens ghosts
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="lensStreak" checked />
+          Lens streak
+        </label>
+        <label class="inline">
+          Режим боке (DOF)
+          <select id="dofMode">
+            <option value="off" selected>Off</option>
+            <option value="multiply">Multiply</option>
+            <option value="noise">Noise</option>
+            <option value="smoothGpu">Smooth GPU</option>
+          </select>
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="dofNoiseResample" checked />
+          Animate noise samples
+        </label>
+        <p class="hint">Animate noise samples: пересэмпливает шумное боке каждый кадр, чтобы motion/temporal accumulation усреднял шум в гладкое размытие.</p>
+        <p class="hint">DOF: Depth of Field, размытие вне плоскости фокуса. AA: Anti-Aliasing, сглаживание краев. ISO: автоэкспозиция.</p>
+        <label class="inline">
+          <input type="checkbox" id="autoISO" checked />
+          Auto ISO
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="enableAA" checked />
+          Post AA
+        </label>
+        <p class="hint">Post AA сглаживает контрастные края пространственным фильтром. Работает и при апскейле; не восстанавливает потерянные субпиксельные детали.</p>
+        <label class="inline">
+          <input type="checkbox" id="crosshair" checked />
+          Прицел
+        </label>
+      </fieldset>
+
+      <fieldset data-tab="camera">
+        <legend>Stereo</legend>
+        <label class="inline">
+          <input type="checkbox" id="stereo3d" />
+          3D
+        </label>
+        <label>
+          Дистанция глаз
+          <input type="range" id="stereoSep" min="0" max="100" value="20" />
+        </label>
+      </fieldset>
+    </div>
+  </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <script src="app.7b20dda07e.js" defer></script>
+  <script type="module" src="character.afaa801e63.js"></script>
+</body>
+
+</html>

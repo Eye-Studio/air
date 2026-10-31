@@ -1,0 +1,4 @@
+served/* -text -diff
+view*.json -text
+stage.json -text
+view*.jpg -text -diff

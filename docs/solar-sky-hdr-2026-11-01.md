@@ -68,8 +68,48 @@ Full Node run2883tests:2857PASS/0fail/26skip83.740s. Three subsequent tests
 which includes actual Naga for both line-light profiles. Mock-resource tests are
 not GPU execution; no current application HDR result yet.
 
-Next gate: use the existing Chrome tab/local HTTPS, wait for full real renderer
-readiness, explicitly prepare once, capture current same-frame stored HDR under
-changed camera/FOV/Sun poses, inspect image/errors and retire to menu. A quality
-failure stays rejected; do not weaken HDR thresholds. Only then consider current
-whole-frame cost and a separately guarded/default rollout.
+## Actual2090 Runtime: Quality Rejection
+
+Clean2090b8533d683f0449c06589263686288380262f build completed115.7s:
+app7b20dda07e /characterafaa801e63 /stylesbe87a848e6. Exact bundles, private
+document, stage receipt, raw HDR result JSON and screenshots are in
+`docs/evidence/solar-sky-hdr-2026-11-01/`. Existing Chrome3/tab1570325110 ran
+the private planet-shadows route on trusted localhost4173, with actor GLO30/
+ETOPO field35/12|terrain/16/2880/1072, photos, ready atmosphere and Specular.
+Warmup still took minutes; canonical specularSolarLighting took96261ms. This
+is NOT startup improvement. Extra leaf prepared once; exact extra wall not saved.
+
+Each private pair reads the SAME live primary/direct/Glass inputs in one real
+view:788x559/440492pixels/1321476RGB components. Serial258/FOV70 PASS: every RGB
+component exact. Serial443/FOV25 FAIL:3components at one pixel x346/y202,
+maxabsolute.1295166015625 and maxrelative.4099690881. Worst green is canonical
+.31591796875 versus candidate.1864013671875. Policy remains absolute.0001
++relative.01 with darkfloor.01; do NOT average away a41% local error.
+Between captures uniforms7(current FOV),111(previous FOV),69/70(terrainTile.y/z)
+changed. Do not call FOV the only changed input. This is not temporal equivalence.
+
+DECISION: REJECT candidate for default/production. Earlier fixed JPEG/cost
+results do not override this counterexample. No further cost or unchanged
+acceptance run was started. HDR alone does NOT establish which body/root/
+integral result is physically correct; root cause remains unassigned. Full raw
+HDR planes and bound terrain/relief/scratch buffers were not retained. Summary
+checks report/bundle hashes and witness arithmetic, not unretained pixel planes.
+Presentation remained canonical. FOV restored70 through normal controls; scene
+exited to menu, Solar panel removed, errors0, then same tab returned to public
+menu. Precise retirement wall not measured. No extra server/window or deploy;
+ordinary local/public documents, build-info, assets and defaults unchanged.
+
+## Next Material Diagnostic
+
+Do NOT rerun the same view or blindly tweak empirical margins. Capture ONE
+SAME-frame failing pixel after SpecularLighting and before Solar/tile reuse:
+both arms' complete384B SpecularCompactPixel. Record index is localY*tileWidth
++localX with actual tile/eye offset and no reserved zero. Leaf ro/rd offsets
+208/224, hit.t240, prior local color368, weight380. Preserve raw source bits,
+tile parameters, exact496B FrameUniforms, binding18 relief, binding16 terrain
+capacity/content, source/generation and both Solar hashes. A next frame need
+not repeat the ray. Classify production branch ordering first. For SKY replay
+complete getSkyColor plus separate camera-body outputs; for surface do NOT
+substitute a SKY kernel or claim buffer-only parity without needed geometry/
+textures. AIRSLF01 lacks full resources; AIRATM includes terrain but is not an
+arbitrary full-Solar snapshot. This bounded witness determines the next fix.

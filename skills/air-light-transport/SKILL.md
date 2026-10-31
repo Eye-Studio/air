@@ -11,7 +11,11 @@ shared ray-relief-directional.js; only camera-origin bodyBlockRay redirects.
 RHI explicit full/clear/dry per-bank preparation +private same-frame Specular
 pair replay/poisoned HDR readback do NOT select it for presentation. Ordinary
 default unchanged. Loopback solarSkyCompare UI only; capture frames not cost
-samples. Current HDR/motion/runtime/rollout acceptance still OPEN at checkpoint.
+samples. Actual clean2090 HDR: FOV70 exact1321476RGB; FOV25 FAIL3components/
+onepixel x346y202/maxrelative41%. REJECT default/rollout; no tolerance waiver
+or unchanged cost/HDR retry. Rootcause unassigned; raw fullplanes/inputs absent.
+Next SAME-frame384B pre-Solar record +496B uniforms/full terrain+relief, then
+branch-correct SKY/surface replay, not assumed old/new root attribution.
 
 Stored-frame monotonic root study: docs/point-root-qualification-2026-11-01.md.
 Whole-prefix pure-point ownership +signed field-derivative enclosures and real

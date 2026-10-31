@@ -1,0 +1,107 @@
+{
+  "status": "REJECT_CANDIDATE",
+  "revision": "2090b8533d683f0449c06589263686288380262f",
+  "views": [
+    {
+      "name": "view1",
+      "sha256": "b6fc43470f32d7a812f1f06eaaf4ad142fd785bb216767ab52f7a0336ea402f9",
+      "imageSha256": "f00fb35535bb48d1d99a63ec8876466db99df4074a0fa939470ee4fec87c256f",
+      "serial": 258,
+      "fov": 70,
+      "source": "full",
+      "analysis": {
+        "status": "PASS",
+        "width": 788,
+        "height": 559,
+        "pixels": 440492,
+        "components": 1321476,
+        "failedComponents": 0,
+        "absolute": {
+          "max": 0,
+          "p99": 0,
+          "mean": 0
+        },
+        "relative": {
+          "max": 0,
+          "p99": 0,
+          "mean": 0
+        },
+        "worstPixel": {
+          "x": 0,
+          "y": 0,
+          "channel": 0,
+          "baseline": 0.1982421875,
+          "candidate": 0.1982421875,
+          "absolute": 0,
+          "relative": 0
+        },
+        "worstRelativePixel": {
+          "x": 0,
+          "y": 0,
+          "channel": 0,
+          "baseline": 0.1982421875,
+          "candidate": 0.1982421875,
+          "absolute": 0,
+          "relative": 0
+        },
+        "policy": {
+          "absolute": 0.0001,
+          "relative": 0.01,
+          "darkFloor": 0.01
+        },
+        "scope": "Provisional per-RGB-component stored-HDR gate only; finite RGBA required. Not a continuous radiance/temporal quality certificate, GPU execution proof, FPS or default admission."
+      }
+    },
+    {
+      "name": "view2",
+      "sha256": "74c32d021654b2456b9c64560f1366565147985866e6950560e14843e7f0c474",
+      "imageSha256": "e3436c54adb1dfd1bac77967e9b84ce1915b83feddc038b32eedb341e20a8b9d",
+      "serial": 443,
+      "fov": 25,
+      "source": "full",
+      "analysis": {
+        "status": "FAIL",
+        "width": 788,
+        "height": 559,
+        "pixels": 440492,
+        "components": 1321476,
+        "failedComponents": 3,
+        "absolute": {
+          "max": 0.1295166015625,
+          "p99": 0,
+          "mean": 2.737971830362413e-7
+        },
+        "relative": {
+          "max": 0.4099690880989181,
+          "p99": 0,
+          "mean": 8.014916021780262e-7
+        },
+        "worstPixel": {
+          "x": 346,
+          "y": 202,
+          "channel": 1,
+          "baseline": 0.31591796875,
+          "candidate": 0.1864013671875,
+          "absolute": 0.1295166015625,
+          "relative": 0.4099690880989181
+        },
+        "worstRelativePixel": {
+          "x": 346,
+          "y": 202,
+          "channel": 1,
+          "baseline": 0.31591796875,
+          "candidate": 0.1864013671875,
+          "absolute": 0.1295166015625,
+          "relative": 0.4099690880989181
+        },
+        "policy": {
+          "absolute": 0.0001,
+          "relative": 0.01,
+          "darkFloor": 0.01
+        },
+        "scope": "Provisional per-RGB-component stored-HDR gate only; finite RGBA required. Not a continuous radiance/temporal quality certificate, GPU execution proof, FPS or default admission."
+      }
+    }
+  ],
+  "scope": "Saved actual HDR reports and bundle/witness hashes only; full raw HDR planes and bound terrain buffers were not retained. Not a root-cause, FPS or default acceptance."
+}
