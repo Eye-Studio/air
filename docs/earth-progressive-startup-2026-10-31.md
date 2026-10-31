@@ -60,3 +60,20 @@ foreground throughput or continuous camera-motion acceptance.
 Independent Codex read-only review found no actionable change bug. Exact tested
 revision non-force promoted to main; deployment/public bytes still require their
 own receipt. Do not claim site updated from a successful push alone.
+
+## Public Delivery
+
+Deploy41225969061 SUCCESS, build-push124610067598 completed17:48:09UTC,
+deploy124610976152 completed2026-10-31T17:48:52UTC on fsaint-vps-2. World-data
+check intentionally skipped for unchanged data, not a new geographic-data gate.
+Independent `node tools/verify-web-release.mjs https://airengine.tech/
+3745cf2d91d2005350c18a59e2f0e9dfc2909c4c` passed trusted HTTPS revision,
+landing/game HTML references, bundle content hashes and all four declared UI
+assets. Public build17:47:25.720UTC; app.300d28164f.js1794209B,
+character.4dc746b027.js1001098B/styles.be87a848e6.css10239B. Server app bundle
+differs from local obfuscation output; source revision is identical, not an
+assertion of cross-build app byte identity. Public menu visually inspected in
+the existing tab, console errors[]. No new public GPU scene/FPS benchmark run.
+
+Workflow: https://github.com/Eye-Studio/air/actions/runs/41225969061
+No workflow rerun or extra Telegram diagnostic messages sent.
