@@ -8,13 +8,16 @@ coordinate UI enables SAME Earth negative-to-visible-Ring gate without enabling
 relief source variants. Actual f5c14 SAME Earth negative->Ring->Glass ready->actor
 and menu54ms PASS,327negative/1positive/0unknown/errors0. No initial five Glass
 compiles, reflectionsready253.9s (not matched cold speedup). Full2810/2785PASS/
-0fail25skip. Main promoted; CI/public delivery pending. No foreground FPS/native
+0fail25skip. f5c14 PUBLISHED/CI41239292301 SUCCESS2026-10-31T20:35:32UTC;
+trusted public HTTPS revision/bundle/UI hashes + actual menu/errors0 verified.
+Local HTTPS verifier uses Node --use-system-ca/Windows trust, no TLS bypass.
+No foreground FPS/native
 or optical/HDR equivalence claim. Do not repeat completed transition or old12GPU.
 
 Aerial view-cost admission candidate: docs/aerial-coverage-admission-2026-10-31.md.
 Shared f64 sphere-disc proxy81corners/64cells, >=.5 addition to shell/clear/dry
 gates; optional mono adaptive preparation/real-frame publication/history reset.
-No WGSL change/default promotion or new FPS claim; actual4d44 inside-shell sky
+No WGSL change or new FPS claim; actual4d44 inside-shell sky
 OFF/ON/OFF exclusion PASS, exact ROI and no field dispatch. Original.75 missed
 actual actor fraction.5; corrected with AA-phase-independent envelope. Ordinary
 8cd90 ordinary activation PASS: real produce/resolve, UI OFF canonical/ON cached,

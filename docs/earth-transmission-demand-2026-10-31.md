@@ -104,3 +104,18 @@ ready publication/request reason, no errors/generated frames and actual disposal
 Completed NEW transition gate; do not repeat unchanged or reinterpret HUD/idle
 rolling timestamps as foreground FPS, paired quality or whole-scene cost gain.
 Nonforce main promotionf5c14; CI/public delivery still pending below.
+
+## Publishedf5c14
+
+CI41239292301 SUCCESS, runnerfsaint-vps-2, build20:31:27..20:34:49UTC,
+deploy20:34:52..20:35:32UTC on2026-10-31. Independent trusted public HTTPS
+verifier PASS exact f5c14d8ac7da3efebd5596a14896d10f6150b477 revision,
+landing/game references, bundle hashes and all four declared UI assets.
+Public app.0d26582a4b/character.1b9d9fe04d/styles.be87a848e6. Actual public
+menu opens, console errors0. This is delivery/menu evidence, not a new public
+GPU-scene or FPS test. Local ordinary entrypoints/build-info/hashed bundles
+coherently updated; `node --use-system-ca tools/verify-web-release.mjs https://localhost:4173/ f5c14d8ac7da3efebd5596a14896d10f6150b477`
+PASS exact revision/bundle+UI hashes using Windows trust. Never disable TLS.
+Scoped preparation milestone closed; no unchanged runtime/compile repetition.
+General FPS, needed-Glass compiler duration, optical accuracy, native/stereo/
+water and the full original project goal remain OPEN.
