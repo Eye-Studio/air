@@ -36,6 +36,7 @@ test('closing shader admission prevents pipeline submission after shader validat
   const validationEntered = new Promise(resolve => { enterValidation = resolve; });
   const context = {
     compilePromises: {}, pipelines: {}, transports: {},
+    AERIAL_FIELD_ENTRIES: {},
     createCompilerAdmission, retainForeground: promise => promise,
     pipelineCache: null, proPrimarySkyMiss: false,
     signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, spatialAtmosphere: false, cloudTransport: true, skyFrame: false, skyViewLut: false, reliefFrame: false,

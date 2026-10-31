@@ -1,0 +1,96 @@
+<!doctype html><meta charset="utf-8"><title>Aerial field current-view admission</title>
+<style>body{background:#172020;color:#dbe9de;padding:24px;font:14px monospace}pre{white-space:pre-wrap}</style>
+<h1>Current-view aerial admission</h1><pre id="status">RUNNING</pre>
+<script src="aerial-field-owner.js"></script>
+<script type="module">
+import {chooseAerialField} from './aerial-field-policy.mjs';
+const status=document.querySelector('#status'),errors=[],reports=[];let device,owner;
+try{
+ const f=await(await fetch('aerial-field-fixture.json')).json(),adapter=await navigator.gpu.requestAdapter();
+ if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:8}});
+ device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+ device.pushErrorScope('validation');device.pushErrorScope('internal');device.pushErrorScope('out-of-memory');
+ const st=(binding,format,access)=>({binding,visibility:4,storageTexture:{format,access}});
+ const sceneLayout=device.createBindGroupLayout({entries:f.bindings.map(binding=>({binding,visibility:4,buffer:{type:binding===0?'uniform':'read-only-storage'}}))});
+ const entries=[st(0,'rgba32float','read-only'),...[1,2,3].map(i=>st(i,'rgba16float','read-only')),st(5,'rgba16float','write-only'),st(9,'rgba16float','read-only')];
+ const baseLayout=device.createBindGroupLayout({entries});
+ const producerLayout=device.createBindGroupLayout({entries:[st(0,'rgba32float','read-only'),st(2,'rgba16float','read-only'),st(10,'rgba32float','write-only')]});
+ const resolveLayout=device.createBindGroupLayout({entries:[...entries,st(10,'rgba32float','read-only')]});
+ const compile=async(code,entryPoint,layout)=>{
+  const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  return device.createComputePipelineAsync({layout:layout?device.createPipelineLayout({bindGroupLayouts:[sceneLayout,layout]}):'auto',compute:{module,entryPoint}});
+ };
+ status.textContent='Compiling production atmosphere and dense field';
+ const baseline=await compile(f.baseline,'atmosphereMain',baseLayout);
+ const producer=await compile(f.producer,'aerialFieldMain',producerLayout),resolve=await compile(f.resolve,'atmosphereMain',resolveLayout);
+ const marker='textureStore(aerialField, coord, atmosphereLayer);';
+ if(f.producer.split(marker).length!==2)throw Error('Poison anchor changed');
+ const poison=await compile(f.producer.replace(marker,'textureStore(aerialField, coord, vec4f(3.0,0.0,0.0,0.5));'),'aerialFieldMain',producerLayout);
+ const runtime={producer,resolve,producerLayout,resolveLayout};
+ const W=129,H=97,X=3,TW=W+X,u=new Float32Array(124);
+ const buffer=(size,usage)=>device.createBuffer({size,usage});
+ const ub=buffer(u.byteLength,64|8),terrain=buffer(128,128),water=buffer(256,128);
+ const scene=device.createBindGroup({layout:sceneLayout,entries:f.bindings.map(binding=>({binding,resource:{buffer:binding===0?ub:binding===16?terrain:water}}))});
+ const tex=format=>device.createTexture({size:[TW,H],format,usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+ const inputs=[tex('rgba32float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float')],outputs=[tex('rgba16float'),tex('rgba16float')];
+ const iv=inputs.map(t=>t.createView()),ov=outputs.map(t=>t.createView());
+ const baseGroups=ov.map(out=>device.createBindGroup({layout:baseLayout,entries:[...[0,1,2,3].map(binding=>({binding,resource:iv[binding]})),{binding:5,resource:out},{binding:9,resource:iv[4]}]}));
+ const views={gbufHit0View:iv[0],gbufHit1View:iv[1],gbufHit2View:iv[2],gbufHit3View:iv[3],fxColorView:ov[1],fxTempView:iv[4]};
+ let fieldAllocations=0;
+ owner=window.EngineWebGPUAerialField.create({device:{createTexture(desc){fieldAllocations++;return device.createTexture(desc);},createBindGroup:desc=>device.createBindGroup(desc)}});
+ const reader=await compile(`@group(0) @binding(0) var a:texture_2d<f32>;@group(0) @binding(1) var b:texture_2d<f32>;
+ @group(0) @binding(2) var<storage,read_write> out:array<vec4f>;
+ @compute @workgroup_size(8,8) fn readMain(@builtin(global_invocation_id) p:vec3u){let d=textureDimensions(a);if(any(p.xy>=d)){return;}
+ let i=p.y*d.x+p.x;out[i*2u]=textureLoad(a,vec2i(p.xy),0);out[i*2u+1u]=textureLoad(b,vec2i(p.xy),0);}`,'readMain');
+ const size=TW*H*32,result=buffer(size,128|4),read=buffer(size,1|8);
+ const rg=device.createBindGroup({layout:reader.getBindGroupLayout(0),entries:[{binding:0,resource:ov[0]},{binding:1,resource:ov[1]},{binding:2,resource:{buffer:result}}]});
+ const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},forward=n([0,-.35,1]),right=[1,0,0],up=n([0,1,.35]);
+ const h0=new Float32Array(TW*H*4),h1=new Uint16Array(TW*H*4),h2=h1.slice(),h3=h1.slice(),lit=h1.slice();
+ for(let i=0;i<TW*H;i++){h1.set([0x3400,0x3800,0x3a00,0x3000],i*4);h2.set([0,0,0,0xbc00],i*4);lit.set([0x3400,0x3800,0x3a00,0x3c00],i*4);}
+ const upload=(texture,data,bytes)=>device.queue.writeTexture({texture},data,{bytesPerRow:TW*bytes},{width:TW,height:H});
+ for(const[i,data]of[[1,h1],[2,h2],[3,h3],[4,lit]])upload(inputs[i],data,8);
+ u[0]=W;u[1]=H;u[2]=X;u[7]=70;u[43]=36;u[46]=1;u[47]=1;u[48]=1;u[57]=-6371000;u[89]=6371000;u[119]=-1;
+ u.set(forward,72);u.set(right,76);u.set(up,80);
+ const cases=[['space-first',5998000,60,false,1],['ground',7,60,true,1],['poison-inside',7,60,true,1],
+  ['shell-exit-stale',100000,60,false,1],['sun-camera-reentry',350,0,true,1],['thin-shell-exit',1,60,false,.00001],['below-datum',-1,60,false,1]];
+ for(const[name,height,elevation,expected,thickness]of cases){
+  status.textContent='Checking '+name;u[5]=height;u[59]=height;u[48]=thickness;
+  u.set([0,Math.sin(elevation*Math.PI/180),Math.cos(elevation*Math.PI/180)],40);
+  for(let y=0;y<H;y++)for(let x=0;x<TW;x++){
+   const px=(x-X+.5-W*.5)/H*Math.tan(70*Math.PI/360),py=-(y+.5-H*.5)/H*Math.tan(70*Math.PI/360);
+   const d=n(forward.map((v,i)=>v+right[i]*px+up[i]*py));h0.set([0,1,0,d[1]<0?-Math.max(height,.5)/d[1]:-1],(y*TW+x)*4);
+  }
+  upload(inputs[0],h0,16);device.queue.writeBuffer(ub,0,u);
+  // An omitted selected pass must expose independent poison, not a prior result.
+  const sentinel=new Uint16Array(TW*H*4);for(let i=0;i<TW*H;i++)sentinel.set([0x4000,0,0x4000,0x3c00],i*4);
+  upload(outputs[1],sentinel,8);
+  const admitted=chooseAerialField({enabled:true,prepared:true,cameraHeight:height,atmosphereThickness:thickness,
+   atmosphereEnabled:true,cloudsEnabled:false,waterEnabled:false,worldRadius:6371000});
+  if(admitted!==expected)throw Error('Policy mismatch '+name);
+  const e=device.createCommandEncoder();
+  const base=group=>{const p=e.beginComputePass();p.setPipeline(baseline);p.setBindGroup(0,scene);p.setBindGroup(1,group);p.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));p.end();};
+  base(baseGroups[0]);let fieldPasses=0,selectedCanonical=0;
+  if(admitted)owner.encode({encoder:{beginComputePass(desc){fieldPasses++;return e.beginComputePass(desc);}},
+   runtime:name==='poison-inside'?{...runtime,producer:poison}:runtime,sceneBindGroup:scene,views,input:'fxTemp',targetWidth:TW,targetHeight:H,viewWidth:W,viewHeight:H,viewOffsetX:X});
+  else{base(baseGroups[1]);selectedCanonical++;}
+  const p=e.beginComputePass();p.setPipeline(reader);p.setBindGroup(0,rg);p.dispatchWorkgroups(Math.ceil(TW/8),Math.ceil(H/8));p.end();
+  e.copyBufferToBuffer(result,0,read,0,size);device.queue.submit([e.finish()]);await read.mapAsync(1);
+  const data=new Float32Array(read.getMappedRange()).slice();read.unmap();let max=0,changed=0;
+  for(let y=0;y<H;y++)for(let x=X;x<TW;x++)for(let c=0;c<4;c++){
+   const i=(y*TW+x)*8+c,d=Math.abs(data[i]-data[i+4]);if(!Number.isFinite(d))throw Error('Nonfinite '+name);max=Math.max(max,d);if(d>.1)changed++;
+  }
+  reports.push({name,admitted,fieldPasses,selectedCanonical,fieldAllocations,maxDifference:max,changedComponents:changed});
+  if(!admitted&&(fieldPasses!==0||selectedCanonical!==1||max!==0))throw Error('Rejected view changed canonical '+name);
+  if(name==='space-first'&&fieldAllocations!==0)throw Error('Exterior view allocated field');
+  if(name==='poison-inside'){if(changed<100)throw Error('Poison control inactive');}
+  else if(admitted&&max>.005)throw Error('Preliminary synthetic error budget exceeded '+name+': '+max);
+ }
+ await device.queue.onSubmittedWorkDone();owner.dispose();owner=null;
+ for(let i=0;i<3;i++){const e=await device.popErrorScope();if(e)errors.push(e.message);}
+ if(errors.length)throw Error(JSON.stringify(errors));
+ status.textContent='PASS current-view dispatch/poison/reentry gate\n'+JSON.stringify({reports,errors,scope:f.scope,
+  limits:'Synthetic primary geometry/disabled terrain packets. Not full-game HDR, moving quality, performance or native acceptance.'},null,2);
+}catch(error){status.textContent='FAIL '+String(error?.stack??error);console.error(error);}finally{owner?.dispose();device?.destroy();}
+</script>

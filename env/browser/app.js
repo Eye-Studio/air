@@ -3808,6 +3808,12 @@ async function boot() {
         }
       }
     }
+    if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
+      window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
+        prepare: () => rhi.prepareAerialField(),
+        setEnabled(enabled) { rhi.setAerialFieldEnabled(enabled); forceResetAccumulation = true; },
+      });
+    }
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;

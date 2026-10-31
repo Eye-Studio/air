@@ -766,6 +766,11 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
+      prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
+      setAerialFieldEnabled(enabled) {
+        mutableRigidResources();
+        if (proPipelines.setAerialFieldEnabled(enabled)) exposureMeter?.invalidate();
+      },
       waitForGpu() { return device.queue.onSubmittedWorkDone(); },
       get characterGpuRefitFailure() { return refitFailure; },
       getCharacterShadowStatus() { return refitStatusMonitor?.getSnapshot() ?? null; },
@@ -1041,6 +1046,9 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
           }
           const proDispatch = {
             clouds: frame.cloudLayer?.enabled === true,
+            aerialFieldView: { cameraHeight: view.cameraHeight, atmosphereThickness: frame.atmosphereThickness,
+              atmosphereEnabled: frame.enableAtmosphere >= 0.5, cloudsEnabled: frame.cloudLayer?.enabled === true,
+              waterEnabled: primaryWater, worldRadius: frame.gravityBodyRadius ?? 6371000 },
             // A rigid-only late layer does not need the actor's SSR snapshot.
             deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,
             // The preliminary image supplies reflections/depth; optics run after the mesh.
