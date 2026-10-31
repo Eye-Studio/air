@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual detailed source browser integration/cost:
+docs/single-point-relief-runtime-2026-10-31.md. f869 C/R/C totalGPU6% lower and
+JPEG ROI exact; startup sequence118..133vs490s. Solar slower; fullFPS, actual
+camera v3->v4, HDR/stereo/native/public gates still open. Do not rerun unchanged.
+
 Shared detailed source cohort implementation:
 docs/single-point-relief-cohorts-2026-10-31.md. Canonical shaders transform + CPU
 schema selector + capability/cloud bank transactions + all-eye publication.

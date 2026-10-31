@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Actual detailed-cohort runtime: docs/single-point-relief-runtime-2026-10-31.md.
+f869 fixed C/R/C wholeGPU44.30/47.12/44.17ms, displayROI exact, total6% benefit;
+Solar itself slower,100FPS not fixed. Observed startup118..133vs490s, uncontrolled
+cache. Ordinary lifecycle passed; actual v3->v4 camera crossing still needed.
+Do not repeat completed fixed pair or infer native/default/public acceptance.
+
 Detailed cohort integration: docs/single-point-relief-cohorts-2026-10-31.md.
 Shared single-point-v3 source now registered in browser/native assembly; RHI
 banks and owned packet/two-eye publication integrated in research/clean candidate.

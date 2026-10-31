@@ -5,7 +5,7 @@ import {createInitialReliefPublication} from '../engine/terrain/initial-relief-p
 import {selectReliefSourceCapability} from '../engine/terrain/relief-source-capability.mjs';
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return {promise,resolve,reject}; };
-test('ordinary loopback opt-in never compiles overview first for already loaded detailed packets',()=>{
+test('ordinary and fixed planet-shadows loopback opt-ins select the validated initial packet schema',()=>{
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
   const expression=app.match(/reliefSourceCapability: ([\s\S]*?),\s*proPrimarySkyMiss:/)[1];
   const evaluate=new Function('precisionQA','planetReliefPolicy','globalReliefPayload','location','window',`return (${expression});`);
@@ -24,7 +24,26 @@ test('ordinary loopback opt-in never compiles overview first for already loaded 
   const detailed=new Float32Array(73),d=24;detailed.set([3,1,4,2,-5,10,2,1,2]);detailed[15]=d;
   detailed[d]=1;detailed[d+2]=d+40;detailed[d+3]=2;detailed[d+11]=3;detailed[d+15]=3;detailed[d+32]=1;detailed[d+33]=3855;detailed[d+36]=100;
   assert.equal(select(false,{global:true},{packet:detailed},location),'single-point-v3');
+  const fixed={...location,search:location.search+'&qa=planet-shadows'};
+  for(const hostname of ['localhost','127.0.0.1','[::1]']) {
+    const local={...fixed,hostname};
+    assert.equal(select(true,{global:true},{packet:detailed},local),'single-point-v3');
+    assert.equal(select(true,{global:true},{packet},local),'overview-v1');
+  }
+  for(const qa of ['planet-space','orbit-near','lab-front','planet-shadows-other','']) {
+    assert.equal(select(true,{global:true},{packet:detailed},{...location,search:location.search+'&qa='+qa}),'full');
+  }
+  for(const excluded of [
+    {...fixed,hostname:'airengine.tech'},
+    {...fixed,search:'?qa=planet-shadows&reliefSourceCohorts=1'},
+    {...fixed,search:'?qa=planet-shadows&framePerf=1'},
+    {...fixed,search:'?qa=planet-shadows&framePerf=0&reliefSourceCohorts=1'},
+    {...fixed,search:'?qa=planet-shadows&framePerf=1&reliefSourceCohorts=0'},
+  ]) assert.equal(select(true,{global:true},{packet:detailed},excluded),'full');
+  assert.equal(select(true,{global:false},{packet:detailed},fixed),'full');
+  assert.equal(select(false,{global:true},{packet:detailed},{...location,search:''}),'full');
   detailed[d]=2;assert.equal(select(false,{global:true},{packet:detailed},location),'full');
+  assert.equal(select(true,{global:true},{packet:detailed},fixed),'full');
 });
 function harness(prepare) {
   const events=[], errors=[];

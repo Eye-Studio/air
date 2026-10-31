@@ -108,6 +108,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Detailed source actual runtime: docs/single-point-relief-runtime-2026-10-31.md.
+Existing Chrome QA control recovered; retire prior owned captures before bursts.
+Fixed C/R/C6% totalGPU saving does not make Solar faster (it regresses) or prove
+100FPS. Preserve120timestamps/240submissions, source/current/required-pass checks,
+rawJPEG ROI limits and separately sampled unlocked clocks. No unchanged repeat.
+
 Detailed cohort successor: docs/single-point-relief-cohorts-2026-10-31.md.
 Keep generated logs OUTSIDE clean candidate roots: untracked logs mark build-info
 dirty even when tracked source is unchanged. Stage dependencies and permanent

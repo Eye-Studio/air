@@ -1,5 +1,45 @@
 # Current Agent Handoff
 
+## Latest Actual Browser Cost
+
+docs/single-point-relief-runtime-2026-10-31.md now records COMPLETE ordinary
+19ce scene lifecycle and matched f869 fixed C/R/C. GPU44.302336/47.120384/
+44.171264ms,5.98..6.26% total reduction,120timestamps/240frames each, no skips/
+truncation/errors. DisplayJPEG ROI1974357RGB components EXACT across3images.
+Solar itselfREGRESSES10.879->11.99..12.06ms; overall100FPS NOT fixed. Unlocked
+clocks P0/P3/P5 sampled separately. Do NOT repeat completed C/R/C unchanged.
+Reflection-ready133.319/489.830/117.621s observed, not cache-controlled cold pair.
+Allscenesretired/Menu; cleanup32.2/131.5/135.4ms, errors0; clockjobs terminal.
+Browser3 tab1570325110 at local relief-cohorts QA MENU, controllable. Otherowned
+Prepare tab1570324723 and publicGround1570324725 alreadyMENU. No unrelatedtabs
+closed, no server/newnativewindow. Current codef869cbbad37244847e1adba049afa1010bbe2c6e
+clean/pushed candidatebranch, builddirty:false/app.91669405af.js/character.4cd84a7506.js.
+No live compiler/build/test/clock handles; ROOT ordinarydist/assets/build-info
+unchanged (only hashed QA bundles + separatehtml staged). No production release.
+NEXT actual ordinary camera crossing actor point-region boundary v3->v4 with
+actor stationary, preserve oldgeometry while preparing full and atomic latest
+camera/world-Jolt publication. Then HDR/moving/stereo/native/public gates; full
+originalgoal stillactive. Ordinary19ce idleautomation1Hz is NOT foregroundFPS.
+Latest prior private checkpointa32ca259c93363c7bf2289ba72a61f0d2625a2af.
+
+## Browser Runtime Successor
+
+Read docs/single-point-relief-runtime-2026-10-31.md. Chrome3 existing tab1570325110
+control recovered; oldSolar and otherownedPrepare scenes retired viaMenu, public
+Ground alreadyMenu/unrelatedtabs untouched. Ordinary19ce single-point-v3 initial
+packet committed9.637s/corecreate6.405s/specular+atmosphere ready85.252s;237real
+frames/errors0/menuRHIretire6.2ms. OriginalJPEG/log/DOM/retired evidence saved.
+Automationidle1Hz, transientHUD49fps NOT sustainedFPS, no matched GPU cost yet.
+Shared source no GPU changes this continuation; explicit loopback fixed
+planet-shadows cohort admission added for existing burst harness,11testsPASS,
+sourcef869cbbad37244847e1adba049afa1010bbe2c6e. Build45485 LIVE (last50%/PID15184);
+poll it, don't restart. All browser scenes currentlyretired/menu.
+Next stage exact f869artifact with existing stage-relief-cohorts helper and
+matched wholeGPU full/specialized/follow-up, same fixed Earth/source/settings.
+Need actual v3->v4 camera-region transition and HDR/stereo/native/public gates.
+Private integration checkpointa32ca259c93363c7bf2289ba72a61f0d2625a2af. Cursor
+breaker active; Archimedes completed QA gate patch/no GPU/build/commit and idle.
+
 ## New Integration Handoff
 
 Read docs/single-point-relief-cohorts-2026-10-31.md. Third detailed source is now
