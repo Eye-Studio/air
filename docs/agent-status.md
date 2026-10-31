@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Short Mixed Segment Successor
+
+Read docs/mixed-relief-segments-2026-10-31.md. Added research f64 point-domain
+enclosure, shared validated query.ancestor(bounds), CPU mixed-field diagnostics,
+small empirical WGSL point-domain constructor, staging/verification/integrity
+tests. 51combinedPASS +5receiptnegativePASS +1realDSM PASS; independent Codex
+tests/review. No ordinary renderer/default/nativehost/public change.
+CPU204proposals/model on four historical traced rays: exact/ancestor useful
+95/91at2m,145/141at0.05m; logical nodes4061/294and4067/294. NotGPUtime.
+Actual NVIDIA Vulkan field6936 and GPU-built point-domain6936 checks PASS,
+errors0/markerscomplete. Shared positions, empirical allowances, not continuous
+f32 certificate/root equivalence/cost/FPS. At2m worst ray280stillNOusefulprobe.
+Important baseline correction: existing published composed ERP already reports
+293/267/270/296queries for these rays, NOTold1025. Never useoldtracecounts as
+current baseline or add overlapping proposal counts as savedqueries.
+Next GPU one-ancestor lookup + full mixed interval math must targetCURRENT
+composed source/allactual5052roots and realcost before host/ABI work. Completed
+CPU/field/point-domain gates are not to be rerun unchanged. Final receipts mark
+legacy lack of submit-time fixturehash; descriptorchecked/hashesrecordedlater.
+No live jobs/newserver/browser/nativewindow. Usercannotforeground Chrome now;
+no repeated request or URL-confidence workaround. FullgoalACTIVE/no deploy.
+
 ## Parent Hierarchy Domain Successor
 
 Read docs/parent-segment-domain-2026-10-31.md. Previous header-hoist source

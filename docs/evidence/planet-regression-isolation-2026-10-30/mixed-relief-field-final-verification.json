@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Actual captured WGSL field at CPU-bounded segment witnesses. Not GPU interval construction, root traversal, current frame cost or portable f32 certification.",
+  "adapter": {
+    "backend": "Vulkan",
+    "device": 9353,
+    "deviceType": "DiscreteGpu",
+    "driver": "NVIDIA",
+    "driverInfo": "617.42",
+    "name": "NVIDIA GeForce RTX 3060 Ti",
+    "vendor": 4318
+  },
+  "compileMillis": 123.94869999999999,
+  "compileScope": "One headless Vulkan buffer fixture dispatch. compileMillis is host pipeline-creation wall time, NOT GPU execution timing, FPS, scene or native-renderer acceptance.",
+  "gpuReportSHA256": "b2979e7691ac1a9a8122b944f4256c2f1f422bf1a82dfab284d0985e1d9fa4b6",
+  "fixtureSHA256AtVerification": "6d3d9caad40a58b2ee89ab69b2bc26dc823516d7d23c495d79c1be4d6847e5f1",
+  "legacyReceiptWithoutFixtureHash": true,
+  "originalRangesSHA256": "93a454d340fdd984aa1db49a0d4fd3666947d4ad595d4631bf539168912b230e",
+  "reviewedRangesSHA256": "c61909b22510313a97027c5e92f0fae46bb7c614fb6d8b6da263c23441d7316e",
+  "unchangedMeasuredCasesAndSummaries": true,
+  "codeSHA256": "97ae78be787047431d2d7a6860a73fa2ae99e40722de785eaad6e15f53eccd21",
+  "completionRecords": 6936,
+  "errors": [],
+  "negativeControl": "GPU radial-only field, omitting both height layers",
+  "controlDiscriminatingCases": 408,
+  "models": [
+    {
+      "positionErrorMetres": 2,
+      "witnesses": 3468,
+      "violations": 0,
+      "controlViolations": 3468,
+      "flagMismatches": 0
+    },
+    {
+      "positionErrorMetres": 0.05,
+      "witnesses": 3468,
+      "violations": 0,
+      "controlViolations": 3468,
+      "flagMismatches": 0
+    }
+  ]
+}

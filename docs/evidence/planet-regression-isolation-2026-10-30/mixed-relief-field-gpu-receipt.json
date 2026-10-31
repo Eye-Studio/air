@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "scope": "Actual captured WGSL field at CPU-bounded segment witnesses. Not GPU interval construction, root traversal, current frame cost or portable f32 certification.",
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "rangesSHA256": "93a454d340fdd984aa1db49a0d4fd3666947d4ad595d4631bf539168912b230e",
+  "codeSHA256": "97ae78be787047431d2d7a6860a73fa2ae99e40722de785eaad6e15f53eccd21",
+  "inputSHA256": {
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "cases": "b56a0ac237cd0d742d6d9435200397614d6374882007870e31e64e8f9cd9f016"
+  },
+  "cases": 408,
+  "samplesPerCase": 17,
+  "outputs": 6936,
+  "byteCount": 110976
+}

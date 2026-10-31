@@ -1,0 +1,8618 @@
+{
+  "schema": 1,
+  "scope": "Float64 short mixed-field segment admission at four recorded exhausted rays; sampled enclosure controls only, not WGSL/f32 certification, GPU traversal, saved-query total or FPS.",
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "captureRevision": "b4413a603940b3c2a869906aec587b16239b9312",
+  "models": "2m and exploratory 0.05m positional uncertainty; neither establishes a portable GPU error bound",
+  "stepStride": 64,
+  "includesStep1023": true,
+  "reachesMetres": [
+    16,
+    64,
+    256
+  ],
+  "sourceSHA256": {
+    "analyzer": "9ecff232de2baa11181e121a3807886296bbb1a42b2f7f1a893f6d23800310a1",
+    "pointDomain": "bcdba71783e125df0de533244acf8d2b4f406bfb95d72cbfcf039b4b20a0c092"
+  },
+  "summaries": [
+    {
+      "positionErrorMetres": 2,
+      "cases": 204,
+      "domainUnknown": 0,
+      "enclosures": 204,
+      "positive": 144,
+      "usefulPositive": 95,
+      "mixedWeight": 90,
+      "witnessChecks": 3468,
+      "witnessViolations": 0,
+      "omittedHeightsControlViolations": 3468,
+      "parentNodes": 2268,
+      "pointNodes": 1793
+    },
+    {
+      "positionErrorMetres": 0.05,
+      "cases": 204,
+      "domainUnknown": 0,
+      "enclosures": 204,
+      "positive": 204,
+      "usefulPositive": 145,
+      "mixedWeight": 90,
+      "witnessChecks": 3468,
+      "witnessViolations": 0,
+      "omittedHeightsControlViolations": 3468,
+      "parentNodes": 2267,
+      "pointNodes": 1800
+    }
+  ],
+  "cases": [
+    {
+      "error": 2,
+      "index": 280,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        -0.8167114853858948,
+        3.558807611465454
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 9
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        -0.8487549424171448,
+        3.720306634902954
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 17
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        -0.9933777451515198,
+        3.956848382949829
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 27
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 64,
+      "reach": 16,
+      "lo": 2051.70751953125,
+      "hi": 2067.70751953125,
+      "field": [
+        -1.4510804414749146,
+        3.080871820449829
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 64,
+      "reach": 64,
+      "lo": 2051.70751953125,
+      "hi": 2115.70751953125,
+      "field": [
+        -1.4676820039749146,
+        3.089050531387329
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 64,
+      "reach": 256,
+      "lo": 2051.70751953125,
+      "hi": 2307.70751953125,
+      "field": [
+        -1.5303956270217896,
+        3.539001703262329
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 15
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 128,
+      "reach": 16,
+      "lo": 4068.34765625,
+      "hi": 4084.34765625,
+      "field": [
+        -0.7617493271827698,
+        3.729858636856079
+      ],
+      "weight": [
+        0.99998539686203,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 18
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 128,
+      "reach": 64,
+      "lo": 4068.34765625,
+      "hi": 4132.34765625,
+      "field": [
+        -0.7650452256202698,
+        3.729858636856079
+      ],
+      "weight": [
+        0.9946648478507996,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 42,
+      "parentNodes": 11,
+      "pointNodes": 16
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 128,
+      "reach": 256,
+      "lo": 4068.34765625,
+      "hi": 4324.34765625,
+      "field": [
+        -1.1060181856155396,
+        3.739624261856079
+      ],
+      "weight": [
+        0.8901768326759338,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 172,
+      "parentNodes": 11,
+      "pointNodes": 46
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 192,
+      "reach": 16,
+      "lo": 4166.2744140625,
+      "hi": 4182.2744140625,
+      "field": [
+        -0.7709961533546448,
+        3.679962396621704
+      ],
+      "weight": [
+        0.9794580936431885,
+        0.9869344234466553
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 192,
+      "reach": 64,
+      "lo": 4166.2744140625,
+      "hi": 4230.2744140625,
+      "field": [
+        -0.7800293564796448,
+        3.726318597793579
+      ],
+      "weight": [
+        0.9563678503036499,
+        0.9869380593299866
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 43,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 192,
+      "reach": 256,
+      "lo": 4166.2744140625,
+      "hi": 4422.2744140625,
+      "field": [
+        -1.1020509004592896,
+        3.956115961074829
+      ],
+      "weight": [
+        0.797431230545044,
+        0.9869528412818909
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 172,
+      "parentNodes": 11,
+      "pointNodes": 22
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 256,
+      "reach": 16,
+      "lo": 4261.08642578125,
+      "hi": 4277.08642578125,
+      "field": [
+        -0.8978272080421448,
+        3.557220697402954
+      ],
+      "weight": [
+        0.9266606569290161,
+        0.9406824707984924
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 256,
+      "reach": 64,
+      "lo": 4261.08642578125,
+      "hi": 4325.08642578125,
+      "field": [
+        -1.0989686250686646,
+        3.667236566543579
+      ],
+      "weight": [
+        0.8895977735519409,
+        0.9406898617744446
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 44,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 256,
+      "reach": 256,
+      "lo": 4261.08642578125,
+      "hi": 4517.08642578125,
+      "field": [
+        -1.1056214570999146,
+        4.251373767852783
+      ],
+      "weight": [
+        0.690872073173523,
+        0.940719723701477
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 178,
+      "parentNodes": 11,
+      "pointNodes": 16
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 320,
+      "reach": 16,
+      "lo": 4354.7861328125,
+      "hi": 4370.7861328125,
+      "field": [
+        -0.5462647080421448,
+        3.653747797012329
+      ],
+      "weight": [
+        0.8488720655441284,
+        0.8680108785629272
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 320,
+      "reach": 64,
+      "lo": 4354.7861328125,
+      "hi": 4418.7861328125,
+      "field": [
+        -0.7799683213233948,
+        3.654510736465454
+      ],
+      "weight": [
+        0.8011244535446167,
+        0.8680212497711182
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 41,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 320,
+      "reach": 256,
+      "lo": 4354.7861328125,
+      "hi": 4610.7861328125,
+      "field": [
+        -1.1581422090530396,
+        3.973053216934204
+      ],
+      "weight": [
+        0.57557213306427,
+        0.8680632710456848
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 187,
+      "parentNodes": 11,
+      "pointNodes": 39
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 384,
+      "reach": 16,
+      "lo": 4450.6181640625,
+      "hi": 4466.6181640625,
+      "field": [
+        -0.8528137803077698,
+        3.630859613418579
+      ],
+      "weight": [
+        0.7493197917938232,
+        0.7723020315170288
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 16
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 384,
+      "reach": 64,
+      "lo": 4450.6181640625,
+      "hi": 4514.6181640625,
+      "field": [
+        -0.9593506455421448,
+        3.632324457168579
+      ],
+      "weight": [
+        0.6938565969467163,
+        0.7723147869110107
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 48,
+      "parentNodes": 11,
+      "pointNodes": 17
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 384,
+      "reach": 256,
+      "lo": 4450.6181640625,
+      "hi": 4706.6181640625,
+      "field": [
+        -1.1531983613967896,
+        3.727142572402954
+      ],
+      "weight": [
+        0.45371633768081665,
+        0.7723662853240967
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 199,
+      "parentNodes": 11,
+      "pointNodes": 61
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 448,
+      "reach": 16,
+      "lo": 4533.84814453125,
+      "hi": 4549.84814453125,
+      "field": [
+        -0.9776611924171448,
+        3.414825677871704
+      ],
+      "weight": [
+        0.651445209980011,
+        0.6766248941421509
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 448,
+      "reach": 64,
+      "lo": 4533.84814453125,
+      "hi": 4597.84814453125,
+      "field": [
+        -1.1473084688186646,
+        3.424041986465454
+      ],
+      "weight": [
+        0.5919167399406433,
+        0.6766390204429626
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 49,
+      "parentNodes": 11,
+      "pointNodes": 20
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 448,
+      "reach": 256,
+      "lo": 4533.84814453125,
+      "hi": 4789.84814453125,
+      "field": [
+        -1.1473389863967896,
+        4.044708728790283
+      ],
+      "weight": [
+        0.3496498167514801,
+        0.676696240901947
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 194,
+      "parentNodes": 12,
+      "pointNodes": 41
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 512,
+      "reach": 16,
+      "lo": 4617.32861328125,
+      "hi": 4633.32861328125,
+      "field": [
+        -1.1023560762405396,
+        3.415313959121704
+      ],
+      "weight": [
+        0.5471041202545166,
+        0.5734227895736694
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 512,
+      "reach": 64,
+      "lo": 4617.32861328125,
+      "hi": 4681.32861328125,
+      "field": [
+        -1.1044007539749146,
+        3.531036615371704
+      ],
+      "weight": [
+        0.485959529876709,
+        0.5734378099441528
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 51,
+      "parentNodes": 11,
+      "pointNodes": 21
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 512,
+      "reach": 256,
+      "lo": 4617.32861328125,
+      "hi": 4873.32861328125,
+      "field": [
+        -1.1121827363967896,
+        4.246002674102783
+      ],
+      "weight": [
+        0.251404732465744,
+        0.5734984278678894
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 181,
+      "parentNodes": 12,
+      "pointNodes": 47
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 576,
+      "reach": 16,
+      "lo": 4696.91015625,
+      "hi": 4712.91015625,
+      "field": [
+        -1.0408631563186646,
+        3.835785150527954
+      ],
+      "weight": [
+        0.44580575823783875,
+        0.4722170829772949
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 12,
+      "pointNodes": 9
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 576,
+      "reach": 64,
+      "lo": 4696.91015625,
+      "hi": 4760.91015625,
+      "field": [
+        -1.0510560274124146,
+        3.929107904434204
+      ],
+      "weight": [
+        0.3854154646396637,
+        0.47223231196403503
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 46,
+      "parentNodes": 12,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 576,
+      "reach": 256,
+      "lo": 4696.91015625,
+      "hi": 4952.91015625,
+      "field": [
+        -1.0877686738967896,
+        4.221619129180908
+      ],
+      "weight": [
+        0.16739250719547272,
+        0.4722939133644104
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 169,
+      "parentNodes": 12,
+      "pointNodes": 15
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 640,
+      "reach": 16,
+      "lo": 4786.5791015625,
+      "hi": 4802.5791015625,
+      "field": [
+        -0.6384888291358948,
+        4.046265125274658
+      ],
+      "weight": [
+        0.33423593640327454,
+        0.35959017276763916
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 640,
+      "reach": 64,
+      "lo": 4786.5791015625,
+      "hi": 4850.5791015625,
+      "field": [
+        -0.6836548447608948,
+        4.176117420196533
+      ],
+      "weight": [
+        0.27737957239151,
+        0.35960498452186584
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 39,
+      "parentNodes": 11,
+      "pointNodes": 15
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 640,
+      "reach": 256,
+      "lo": 4786.5791015625,
+      "hi": 5042.5791015625,
+      "field": [
+        -0.8432007431983948,
+        4.195831775665283
+      ],
+      "weight": [
+        0.08871997147798538,
+        0.3596649765968323
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 165,
+      "parentNodes": 11,
+      "pointNodes": 40
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 704,
+      "reach": 16,
+      "lo": 4890.31982421875,
+      "hi": 4906.31982421875,
+      "field": [
+        -0.7565613389015198,
+        4.142639636993408
+      ],
+      "weight": [
+        0.21527869999408722,
+        0.23787438869476318
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 704,
+      "reach": 64,
+      "lo": 4890.31982421875,
+      "hi": 4954.31982421875,
+      "field": [
+        -0.7677002549171448,
+        4.147461414337158
+      ],
+      "weight": [
+        0.16605927050113678,
+        0.23788784444332123
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 42,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 704,
+      "reach": 256,
+      "lo": 4890.31982421875,
+      "hi": 5146.31982421875,
+      "field": [
+        -0.8444519639015198,
+        4.170288562774658
+      ],
+      "weight": [
+        0.02556476555764675,
+        0.23794223368167877
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 170,
+      "parentNodes": 11,
+      "pointNodes": 40
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 768,
+      "reach": 16,
+      "lo": 4986.0810546875,
+      "hi": 5002.0810546875,
+      "field": [
+        -0.7852478623390198,
+        4.034363269805908
+      ],
+      "weight": [
+        0.12189151346683502,
+        0.1404787003993988
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 768,
+      "reach": 64,
+      "lo": 4986.0810546875,
+      "hi": 5050.0810546875,
+      "field": [
+        -0.8069153428077698,
+        4.053497791290283
+      ],
+      "weight": [
+        0.08310025930404663,
+        0.14048998057842255
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 42,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 768,
+      "reach": 256,
+      "lo": 4986.0810546875,
+      "hi": 5242.0810546875,
+      "field": [
+        -0.8187256455421448,
+        4.108246326446533
+      ],
+      "weight": [
+        0.0005806654808111489,
+        0.1405356377363205
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 167,
+      "parentNodes": 11,
+      "pointNodes": 15
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 832,
+      "reach": 16,
+      "lo": 5081.943359375,
+      "hi": 5097.943359375,
+      "field": [
+        -0.7814636826515198,
+        4.071838855743408
+      ],
+      "weight": [
+        0.050855737179517746,
+        0.06402429193258286
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 832,
+      "reach": 64,
+      "lo": 5081.943359375,
+      "hi": 5145.943359375,
+      "field": [
+        -0.7949524521827698,
+        4.086304187774658
+      ],
+      "weight": [
+        0.025752296671271324,
+        0.06403253972530365
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 41,
+      "parentNodes": 11,
+      "pointNodes": 19
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 832,
+      "reach": 256,
+      "lo": 5081.943359375,
+      "hi": 5337.943359375,
+      "field": [
+        -0.7949524521827698,
+        25.852693557739258
+      ],
+      "weight": [
+        0,
+        0.06406588107347488
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 159,
+      "parentNodes": 11,
+      "pointNodes": 37
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 896,
+      "reach": 16,
+      "lo": 5180.416015625,
+      "hi": 5196.416015625,
+      "field": [
+        -0.7737732529640198,
+        4.097046375274658
+      ],
+      "weight": [
+        0.008089253678917885,
+        0.014227012172341347
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 17
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 896,
+      "reach": 64,
+      "lo": 5180.416015625,
+      "hi": 5244.416015625,
+      "field": [
+        -0.7738037705421448,
+        4.108520984649658
+      ],
+      "weight": [
+        0.00043063852353952825,
+        0.01423119381070137
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 40,
+      "parentNodes": 11,
+      "pointNodes": 18
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 896,
+      "reach": 256,
+      "lo": 5180.416015625,
+      "hi": 5436.416015625,
+      "field": [
+        -0.7738037705421448,
+        8.972870826721191
+      ],
+      "weight": [
+        0,
+        0.014248105697333813
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 127,
+      "parentNodes": 11,
+      "pointNodes": 29
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 960,
+      "reach": 16,
+      "lo": 5283.26953125,
+      "hi": 5299.26953125,
+      "field": [
+        -0.7561035752296448,
+        4.117004871368408
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "uncertain",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 960,
+      "reach": 64,
+      "lo": 5283.26953125,
+      "hi": 5347.26953125,
+      "field": [
+        -0.7561035752296448,
+        4.124756336212158
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "uncertain",
+      "mixed": false,
+      "recordedProbesWithinSegment": 36,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 960,
+      "reach": 256,
+      "lo": 5283.26953125,
+      "hi": 5539.26953125,
+      "field": [
+        -0.7561035752296448,
+        4.241943836212158
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "uncertain",
+      "mixed": false,
+      "recordedProbesWithinSegment": 63,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 1023,
+      "reach": 16,
+      "lo": 5394.669921875,
+      "hi": 5410.669921875,
+      "field": [
+        -0.7377930283546448,
+        4.135559558868408
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "uncertain",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 1023,
+      "reach": 64,
+      "lo": 5394.669921875,
+      "hi": 5458.669921875,
+      "field": [
+        -0.7377930283546448,
+        4.144165515899658
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "uncertain",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 280,
+      "step": 1023,
+      "reach": 256,
+      "lo": 5394.669921875,
+      "hi": 5650.669921875,
+      "field": [
+        -0.7377930283546448,
+        4.264709949493408
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "uncertain",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        -0.8193665146827698,
+        3.562256097793579
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 9
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        -0.8193665146827698,
+        3.668640375137329
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        -0.8193665146827698,
+        4.145203113555908
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 17
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 64,
+      "reach": 16,
+      "lo": 2053.411865234375,
+      "hi": 2069.411865234375,
+      "field": [
+        2.118987798690796,
+        6.663696765899658
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 64,
+      "reach": 64,
+      "lo": 2053.411865234375,
+      "hi": 2117.411865234375,
+      "field": [
+        2.118987798690796,
+        6.729980945587158
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 64,
+      "reach": 256,
+      "lo": 2053.411865234375,
+      "hi": 2309.411865234375,
+      "field": [
+        1.9505003690719604,
+        7.244141101837158
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 128,
+      "reach": 16,
+      "lo": 3697.248046875,
+      "hi": 3713.248046875,
+      "field": [
+        5.056396007537842,
+        9.746888160705566
+      ],
+      "weight": [
+        0.9479076862335205,
+        0.9610800743103027
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 128,
+      "reach": 64,
+      "lo": 3697.248046875,
+      "hi": 3761.248046875,
+      "field": [
+        5.056396007537842,
+        10.000519752502441
+      ],
+      "weight": [
+        0.910039484500885,
+        0.9610824584960938
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 128,
+      "reach": 256,
+      "lo": 3697.248046875,
+      "hi": 3953.248046875,
+      "field": [
+        5.026122570037842,
+        10.556305885314941
+      ],
+      "weight": [
+        0.6884960532188416,
+        0.9610922336578369
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 33,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 192,
+      "reach": 16,
+      "lo": 4196.396484375,
+      "hi": 4212.396484375,
+      "field": [
+        6.125243663787842,
+        10.696656227111816
+      ],
+      "weight": [
+        0.3188280165195465,
+        0.3467174768447876
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 192,
+      "reach": 64,
+      "lo": 4196.396484375,
+      "hi": 4260.396484375,
+      "field": [
+        6.120910167694092,
+        10.831269264221191
+      ],
+      "weight": [
+        0.2549310326576233,
+        0.34672319889068604
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 192,
+      "reach": 256,
+      "lo": 4196.396484375,
+      "hi": 4452.396484375,
+      "field": [
+        6.082183361053467,
+        11.246949195861816
+      ],
+      "weight": [
+        0.05587581545114517,
+        0.3467462956905365
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 29,
+      "parentNodes": 11,
+      "pointNodes": 35
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 256,
+      "reach": 16,
+      "lo": 4771.70703125,
+      "hi": 4787.70703125,
+      "field": [
+        7.114348888397217,
+        11.758973121643066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 256,
+      "reach": 64,
+      "lo": 4771.70703125,
+      "hi": 4835.70703125,
+      "field": [
+        7.114348888397217,
+        12.066529273986816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 256,
+      "reach": 256,
+      "lo": 4771.70703125,
+      "hi": 5027.70703125,
+      "field": [
+        7.114348888397217,
+        12.417267799377441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 24,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 320,
+      "reach": 16,
+      "lo": 5465.43896484375,
+      "hi": 5481.43896484375,
+      "field": [
+        8.596159934997559,
+        13.269135475158691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 320,
+      "reach": 64,
+      "lo": 5465.43896484375,
+      "hi": 5529.43896484375,
+      "field": [
+        8.596159934997559,
+        13.361115455627441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 5,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 320,
+      "reach": 256,
+      "lo": 5465.43896484375,
+      "hi": 5721.43896484375,
+      "field": [
+        8.596159934997559,
+        13.732789039611816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 21,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 384,
+      "reach": 16,
+      "lo": 6268.7431640625,
+      "hi": 6284.7431640625,
+      "field": [
+        10.181548118591309,
+        14.856537818908691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 384,
+      "reach": 64,
+      "lo": 6268.7431640625,
+      "hi": 6332.7431640625,
+      "field": [
+        10.181548118591309,
+        14.954590797424316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 384,
+      "reach": 256,
+      "lo": 6268.7431640625,
+      "hi": 6524.7431640625,
+      "field": [
+        10.181548118591309,
+        15.350434303283691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 18,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 448,
+      "reach": 16,
+      "lo": 7205.88037109375,
+      "hi": 7221.88037109375,
+      "field": [
+        12.551634788513184,
+        17.186861038208008
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 448,
+      "reach": 64,
+      "lo": 7205.88037109375,
+      "hi": 7269.88037109375,
+      "field": [
+        12.551634788513184,
+        17.291963577270508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 448,
+      "reach": 256,
+      "lo": 7205.88037109375,
+      "hi": 7461.88037109375,
+      "field": [
+        12.551634788513184,
+        17.716066360473633
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 15,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 512,
+      "reach": 16,
+      "lo": 8311.5615234375,
+      "hi": 8327.5615234375,
+      "field": [
+        15.062041282653809,
+        19.700044631958008
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 512,
+      "reach": 64,
+      "lo": 8311.5615234375,
+      "hi": 8375.5615234375,
+      "field": [
+        15.062041282653809,
+        19.813508987426758
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 512,
+      "reach": 256,
+      "lo": 8311.5615234375,
+      "hi": 8567.5615234375,
+      "field": [
+        15.062041282653809,
+        20.270906448364258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 13,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 576,
+      "reach": 16,
+      "lo": 9627.8427734375,
+      "hi": 9643.8427734375,
+      "field": [
+        18.899076461791992,
+        23.309938430786133
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 576,
+      "reach": 64,
+      "lo": 9627.8427734375,
+      "hi": 9691.8427734375,
+      "field": [
+        18.899076461791992,
+        23.433320999145508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 576,
+      "reach": 256,
+      "lo": 9627.8427734375,
+      "hi": 9883.8427734375,
+      "field": [
+        18.899076461791992,
+        23.930391311645508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 640,
+      "reach": 16,
+      "lo": 11207.3447265625,
+      "hi": 11223.3447265625,
+      "field": [
+        23.225400924682617,
+        27.559267044067383
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 640,
+      "reach": 64,
+      "lo": 11207.3447265625,
+      "hi": 11271.3447265625,
+      "field": [
+        23.225400924682617,
+        27.694551467895508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 640,
+      "reach": 256,
+      "lo": 11207.3447265625,
+      "hi": 11463.3447265625,
+      "field": [
+        23.225400924682617,
+        28.239229202270508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 704,
+      "reach": 16,
+      "lo": 13135.427734375,
+      "hi": 13151.427734375,
+      "field": [
+        29.118162155151367,
+        33.387699127197266
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 704,
+      "reach": 64,
+      "lo": 13135.427734375,
+      "hi": 13199.427734375,
+      "field": [
+        29.118162155151367,
+        33.537479400634766
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 704,
+      "reach": 256,
+      "lo": 13135.427734375,
+      "hi": 13391.427734375,
+      "field": [
+        29.118162155151367,
+        34.140262603759766
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 768,
+      "reach": 16,
+      "lo": 15537.9169921875,
+      "hi": 15553.9169921875,
+      "field": [
+        37.20071029663086,
+        42.35184097290039
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 768,
+      "reach": 64,
+      "lo": 15537.9169921875,
+      "hi": 15601.9169921875,
+      "field": [
+        37.20071029663086,
+        42.519718170166016
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 768,
+      "reach": 256,
+      "lo": 15537.9169921875,
+      "hi": 15793.9169921875,
+      "field": [
+        37.20071029663086,
+        43.194889068603516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 5,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 832,
+      "reach": 16,
+      "lo": 18660.224609375,
+      "hi": 18676.224609375,
+      "field": [
+        50.15108871459961,
+        54.758182525634766
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 832,
+      "reach": 64,
+      "lo": 18660.224609375,
+      "hi": 18724.224609375,
+      "field": [
+        50.15108871459961,
+        54.949588775634766
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 832,
+      "reach": 256,
+      "lo": 18660.224609375,
+      "hi": 18916.224609375,
+      "field": [
+        50.15108871459961,
+        55.71884536743164
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 896,
+      "reach": 16,
+      "lo": 22792.388671875,
+      "hi": 22808.388671875,
+      "field": [
+        68.78569793701172,
+        73.64453887939453
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 896,
+      "reach": 64,
+      "lo": 22792.388671875,
+      "hi": 22856.388671875,
+      "field": [
+        68.78569793701172,
+        73.86707305908203
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 896,
+      "reach": 256,
+      "lo": 22792.388671875,
+      "hi": 23048.388671875,
+      "field": [
+        68.78569793701172,
+        74.7608413696289
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 960,
+      "reach": 16,
+      "lo": 28638.201171875,
+      "hi": 28654.201171875,
+      "field": [
+        100.4277572631836,
+        112.44007110595703
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 960,
+      "reach": 64,
+      "lo": 28638.201171875,
+      "hi": 28702.201171875,
+      "field": [
+        100.4277572631836,
+        112.70667266845703
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 960,
+      "reach": 256,
+      "lo": 28638.201171875,
+      "hi": 28894.201171875,
+      "field": [
+        100.4277572631836,
+        113.77661895751953
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 1023,
+      "reach": 16,
+      "lo": 37363.18359375,
+      "hi": 37379.18359375,
+      "field": [
+        156.05809020996094,
+        161.9970245361328
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 1023,
+      "reach": 64,
+      "lo": 37363.18359375,
+      "hi": 37427.18359375,
+      "field": [
+        156.05809020996094,
+        162.32933044433594
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 423,
+      "step": 1023,
+      "reach": 256,
+      "lo": 37363.18359375,
+      "hi": 37619.18359375,
+      "field": [
+        156.05809020996094,
+        163.6621856689453
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        -0.8342285752296448,
+        3.532409906387329
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 9
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        -0.8342285752296448,
+        3.593780755996704
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        -0.9485169053077698,
+        4.101379871368408
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 27
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 64,
+      "reach": 16,
+      "lo": 2033.0921630859375,
+      "hi": 2049.0921630859375,
+      "field": [
+        0.5127868056297302,
+        4.874298572540283
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 64,
+      "reach": 64,
+      "lo": 2033.0921630859375,
+      "hi": 2097.0921630859375,
+      "field": [
+        0.5127868056297302,
+        4.934540271759033
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 64,
+      "reach": 256,
+      "lo": 2033.0921630859375,
+      "hi": 2289.0921630859375,
+      "field": [
+        0.4175109565258026,
+        5.151184558868408
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 128,
+      "reach": 16,
+      "lo": 3589.2646484375,
+      "hi": 3605.2646484375,
+      "field": [
+        1.1679991483688354,
+        5.690186023712158
+      ],
+      "weight": [
+        0.9857962727546692,
+        0.9925481677055359
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 128,
+      "reach": 64,
+      "lo": 3589.2646484375,
+      "hi": 3653.2646484375,
+      "field": [
+        1.1513975858688354,
+        5.725037097930908
+      ],
+      "weight": [
+        0.9617546796798706,
+        0.9925481677055359
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 18,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 128,
+      "reach": 256,
+      "lo": 3589.2646484375,
+      "hi": 3845.2646484375,
+      "field": [
+        1.0230711698532104,
+        6.222900867462158
+      ],
+      "weight": [
+        0.7762150764465332,
+        0.9925482273101807
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 70,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 192,
+      "reach": 16,
+      "lo": 3821.431884765625,
+      "hi": 3837.431884765625,
+      "field": [
+        1.1964110136032104,
+        6.165161609649658
+      ],
+      "weight": [
+        0.7859479188919067,
+        0.8102935552597046
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 192,
+      "reach": 64,
+      "lo": 3821.431884765625,
+      "hi": 3885.431884765625,
+      "field": [
+        1.1533507108688354,
+        6.199799060821533
+      ],
+      "weight": [
+        0.7242596745491028,
+        0.8102935552597046
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 16,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 192,
+      "reach": 256,
+      "lo": 3821.431884765625,
+      "hi": 4077.431884765625,
+      "field": [
+        0.9612426161766052,
+        6.632996082305908
+      ],
+      "weight": [
+        0.44890666007995605,
+        0.8102935552597046
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 65,
+      "parentNodes": 11,
+      "pointNodes": 39
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 256,
+      "reach": 16,
+      "lo": 4070.873046875,
+      "hi": 4086.873046875,
+      "field": [
+        1.2148436307907104,
+        6.168610095977783
+      ],
+      "weight": [
+        0.4350847005844116,
+        0.4645982086658478
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 256,
+      "reach": 64,
+      "lo": 4070.873046875,
+      "hi": 4134.873046875,
+      "field": [
+        1.1536864042282104,
+        6.205109119415283
+      ],
+      "weight": [
+        0.3657055199146271,
+        0.4645982086658478
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 16,
+      "parentNodes": 11,
+      "pointNodes": 18
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 256,
+      "reach": 256,
+      "lo": 4070.873046875,
+      "hi": 4326.873046875,
+      "field": [
+        0.9327086806297302,
+        6.354767322540283
+      ],
+      "weight": [
+        0.12488339096307755,
+        0.4645982086658478
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 64,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 320,
+      "reach": 16,
+      "lo": 4326.57470703125,
+      "hi": 4342.57470703125,
+      "field": [
+        1.1318053007125854,
+        6.317596912384033
+      ],
+      "weight": [
+        0.10936513543128967,
+        0.12940849363803864
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 320,
+      "reach": 64,
+      "lo": 4326.57470703125,
+      "hi": 4390.57470703125,
+      "field": [
+        1.0887449979782104,
+        6.356018543243408
+      ],
+      "weight": [
+        0.06732162088155746,
+        0.12940849363803864
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 15,
+      "parentNodes": 11,
+      "pointNodes": 19
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 320,
+      "reach": 256,
+      "lo": 4326.57470703125,
+      "hi": 4582.57470703125,
+      "field": [
+        1.0293577909469604,
+        50.54861831665039
+      ],
+      "weight": [
+        0,
+        0.12940849363803864
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 61,
+      "parentNodes": 11,
+      "pointNodes": 27
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 384,
+      "reach": 16,
+      "lo": 4595.16357421875,
+      "hi": 4611.16357421875,
+      "field": [
+        1.2485960721969604,
+        6.535706043243408
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 384,
+      "reach": 64,
+      "lo": 4595.16357421875,
+      "hi": 4659.16357421875,
+      "field": [
+        1.2485960721969604,
+        6.576172351837158
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 13,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 384,
+      "reach": 256,
+      "lo": 4595.16357421875,
+      "hi": 4851.16357421875,
+      "field": [
+        1.2485960721969604,
+        7.258331775665283
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 53,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 448,
+      "reach": 16,
+      "lo": 4904.1943359375,
+      "hi": 4920.1943359375,
+      "field": [
+        1.9529112577438354,
+        7.319244861602783
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 448,
+      "reach": 64,
+      "lo": 4904.1943359375,
+      "hi": 4968.1943359375,
+      "field": [
+        1.9529112577438354,
+        7.362030506134033
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 448,
+      "reach": 256,
+      "lo": 4904.1943359375,
+      "hi": 5160.1943359375,
+      "field": [
+        1.9529112577438354,
+        7.536804676055908
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 49,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 512,
+      "reach": 16,
+      "lo": 5234.79736328125,
+      "hi": 5250.79736328125,
+      "field": [
+        2.254150152206421,
+        7.621277332305908
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 512,
+      "reach": 64,
+      "lo": 5234.79736328125,
+      "hi": 5298.79736328125,
+      "field": [
+        2.254150152206421,
+        7.666565418243408
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 512,
+      "reach": 256,
+      "lo": 5234.79736328125,
+      "hi": 5490.79736328125,
+      "field": [
+        2.254150152206421,
+        7.851288318634033
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 46,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 576,
+      "reach": 16,
+      "lo": 5589.40283203125,
+      "hi": 5605.40283203125,
+      "field": [
+        2.596313238143921,
+        7.964325428009033
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 576,
+      "reach": 64,
+      "lo": 5589.40283203125,
+      "hi": 5653.40283203125,
+      "field": [
+        2.596313238143921,
+        8.012269020080566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 576,
+      "reach": 256,
+      "lo": 5589.40283203125,
+      "hi": 5845.40283203125,
+      "field": [
+        2.596313238143921,
+        8.207703590393066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 43,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 640,
+      "reach": 16,
+      "lo": 5970.61962890625,
+      "hi": 5986.61962890625,
+      "field": [
+        2.986144781112671,
+        8.355134010314941
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 640,
+      "reach": 64,
+      "lo": 5970.61962890625,
+      "hi": 6034.61962890625,
+      "field": [
+        2.986144781112671,
+        8.405945777893066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 640,
+      "reach": 256,
+      "lo": 5970.61962890625,
+      "hi": 6226.61962890625,
+      "field": [
+        2.986144781112671,
+        8.612854957580566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 40,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 704,
+      "reach": 16,
+      "lo": 6381.45068359375,
+      "hi": 6397.45068359375,
+      "field": [
+        3.431823492050171,
+        8.801819801330566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 704,
+      "reach": 64,
+      "lo": 6381.45068359375,
+      "hi": 6445.45068359375,
+      "field": [
+        3.431823492050171,
+        8.855744361877441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 704,
+      "reach": 256,
+      "lo": 6381.45068359375,
+      "hi": 6637.45068359375,
+      "field": [
+        3.431823492050171,
+        9.075043678283691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 37,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 768,
+      "reach": 16,
+      "lo": 6825.40087890625,
+      "hi": 6841.40087890625,
+      "field": [
+        4.029571056365967,
+        9.566163063049316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 768,
+      "reach": 64,
+      "lo": 6825.40087890625,
+      "hi": 6889.40087890625,
+      "field": [
+        4.029571056365967,
+        9.623414039611816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 768,
+      "reach": 256,
+      "lo": 6825.40087890625,
+      "hi": 7081.40087890625,
+      "field": [
+        4.029571056365967,
+        9.856080055236816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 34,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 832,
+      "reach": 16,
+      "lo": 7307.91259765625,
+      "hi": 7323.91259765625,
+      "field": [
+        4.620452404022217,
+        10.158234596252441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 832,
+      "reach": 64,
+      "lo": 7307.91259765625,
+      "hi": 7371.91259765625,
+      "field": [
+        4.620452404022217,
+        10.219147682189941
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 832,
+      "reach": 256,
+      "lo": 7307.91259765625,
+      "hi": 7563.91259765625,
+      "field": [
+        4.620452404022217,
+        10.466340065002441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 31,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 896,
+      "reach": 16,
+      "lo": 7836.08642578125,
+      "hi": 7852.08642578125,
+      "field": [
+        5.309142589569092,
+        10.848237037658691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 896,
+      "reach": 64,
+      "lo": 7836.08642578125,
+      "hi": 7900.08642578125,
+      "field": [
+        5.309142589569092,
+        10.913117408752441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 896,
+      "reach": 256,
+      "lo": 7836.08642578125,
+      "hi": 8092.08642578125,
+      "field": [
+        5.309142589569092,
+        11.176239967346191
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 28,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 960,
+      "reach": 16,
+      "lo": 8418.5244140625,
+      "hi": 8434.5244140625,
+      "field": [
+        6.119353771209717,
+        11.659913063049316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 960,
+      "reach": 64,
+      "lo": 8418.5244140625,
+      "hi": 8482.5244140625,
+      "field": [
+        6.119353771209717,
+        11.729187965393066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 960,
+      "reach": 256,
+      "lo": 8418.5244140625,
+      "hi": 8674.5244140625,
+      "field": [
+        6.119353771209717,
+        12.537964820861816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 26,
+      "parentNodes": 17,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 1023,
+      "reach": 16,
+      "lo": 9055.6611328125,
+      "hi": 9071.6611328125,
+      "field": [
+        7.633086681365967,
+        13.136872291564941
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 1023,
+      "reach": 64,
+      "lo": 9055.6611328125,
+      "hi": 9119.6611328125,
+      "field": [
+        7.633086681365967,
+        13.210938453674316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 571,
+      "step": 1023,
+      "reach": 256,
+      "lo": 9055.6611328125,
+      "hi": 9311.6611328125,
+      "field": [
+        7.633086681365967,
+        13.510834693908691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        -0.8370056748390198,
+        3.541198968887329
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 9
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        -0.8370056748390198,
+        3.675476312637329
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 20
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        -1.3182984590530396,
+        4.073303699493408
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "uncertain",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 31
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 64,
+      "reach": 16,
+      "lo": 2064.616943359375,
+      "hi": 2080.616943359375,
+      "field": [
+        1.5874327421188354,
+        6.072662830352783
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 64,
+      "reach": 64,
+      "lo": 2064.616943359375,
+      "hi": 2128.616943359375,
+      "field": [
+        1.4027403593063354,
+        6.128876209259033
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 18
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 64,
+      "reach": 256,
+      "lo": 2064.616943359375,
+      "hi": 2320.616943359375,
+      "field": [
+        1.3182982206344604,
+        6.530212879180908
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 42
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 128,
+      "reach": 16,
+      "lo": 4118.26318359375,
+      "hi": 4134.26318359375,
+      "field": [
+        3.547820806503296,
+        7.874969959259033
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 128,
+      "reach": 64,
+      "lo": 4118.26318359375,
+      "hi": 4182.26318359375,
+      "field": [
+        3.498321294784546,
+        8.099244117736816
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 22
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 128,
+      "reach": 256,
+      "lo": 4118.26318359375,
+      "hi": 4374.26318359375,
+      "field": [
+        3.391235113143921,
+        8.659455299377441
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 56
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 192,
+      "reach": 16,
+      "lo": 4799.2265625,
+      "hi": 4815.2265625,
+      "field": [
+        4.592162609100342,
+        9.382111549377441
+      ],
+      "weight": [
+        0.8014383912086487,
+        0.8213359713554382
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 192,
+      "reach": 64,
+      "lo": 4799.2265625,
+      "hi": 4863.2265625,
+      "field": [
+        4.551787853240967,
+        9.458924293518066
+      ],
+      "weight": [
+        0.7538794279098511,
+        0.821336030960083
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 192,
+      "reach": 256,
+      "lo": 4799.2265625,
+      "hi": 5055.2265625,
+      "field": [
+        4.229522228240967,
+        9.769806861877441
+      ],
+      "weight": [
+        0.540241003036499,
+        0.8213362097740173
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 36,
+      "parentNodes": 11,
+      "pointNodes": 35
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 256,
+      "reach": 16,
+      "lo": 5257.37060546875,
+      "hi": 5273.37060546875,
+      "field": [
+        4.849425792694092,
+        10.003907203674316
+      ],
+      "weight": [
+        0.2909645140171051,
+        0.313955694437027
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 256,
+      "reach": 64,
+      "lo": 5257.37060546875,
+      "hi": 5321.37060546875,
+      "field": [
+        4.752227306365967,
+        10.103363990783691
+      ],
+      "weight": [
+        0.24073158204555511,
+        0.31395623087882996
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 256,
+      "reach": 256,
+      "lo": 5257.37060546875,
+      "hi": 5513.37060546875,
+      "field": [
+        4.688506603240967,
+        10.493073463439941
+      ],
+      "weight": [
+        0.07648617774248123,
+        0.3139592409133911
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 33,
+      "parentNodes": 11,
+      "pointNodes": 39
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 320,
+      "reach": 16,
+      "lo": 5748.60302734375,
+      "hi": 5764.60302734375,
+      "field": [
+        5.496306896209717,
+        10.953400611877441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 320,
+      "reach": 64,
+      "lo": 5748.60302734375,
+      "hi": 5812.60302734375,
+      "field": [
+        5.496306896209717,
+        11.037384986877441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 320,
+      "reach": 256,
+      "lo": 5748.60302734375,
+      "hi": 6004.60302734375,
+      "field": [
+        5.496306896209717,
+        11.376862525939941
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 28,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 384,
+      "reach": 16,
+      "lo": 6344.98828125,
+      "hi": 6360.98828125,
+      "field": [
+        6.992675304412842,
+        12.108765602111816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 384,
+      "reach": 64,
+      "lo": 6344.98828125,
+      "hi": 6408.98828125,
+      "field": [
+        6.992675304412842,
+        12.197236061096191
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 384,
+      "reach": 256,
+      "lo": 6344.98828125,
+      "hi": 6600.98828125,
+      "field": [
+        6.992675304412842,
+        12.554688453674316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 25,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 448,
+      "reach": 16,
+      "lo": 7018.595703125,
+      "hi": 7034.595703125,
+      "field": [
+        8.126372337341309,
+        12.985901832580566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 448,
+      "reach": 64,
+      "lo": 7018.595703125,
+      "hi": 7082.595703125,
+      "field": [
+        8.126372337341309,
+        13.079438209533691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 5,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 448,
+      "reach": 256,
+      "lo": 7018.595703125,
+      "hi": 7274.595703125,
+      "field": [
+        8.126372337341309,
+        13.457215309143066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 22,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 512,
+      "reach": 16,
+      "lo": 7798.8173828125,
+      "hi": 7814.8173828125,
+      "field": [
+        9.689665794372559,
+        14.551148414611816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 512,
+      "reach": 64,
+      "lo": 7798.8173828125,
+      "hi": 7862.8173828125,
+      "field": [
+        9.689665794372559,
+        14.650574684143066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 512,
+      "reach": 256,
+      "lo": 7798.8173828125,
+      "hi": 8054.8173828125,
+      "field": [
+        9.689665794372559,
+        15.051850318908691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 18,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 576,
+      "reach": 16,
+      "lo": 8712.69140625,
+      "hi": 8728.69140625,
+      "field": [
+        12.358275413513184,
+        17.018465042114258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 576,
+      "reach": 64,
+      "lo": 8712.69140625,
+      "hi": 8776.69140625,
+      "field": [
+        12.358275413513184,
+        17.124757766723633
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 576,
+      "reach": 256,
+      "lo": 8712.69140625,
+      "hi": 8968.69140625,
+      "field": [
+        12.358275413513184,
+        17.553590774536133
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 16,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 640,
+      "reach": 16,
+      "lo": 9784.6279296875,
+      "hi": 9800.6279296875,
+      "field": [
+        14.481474876403809,
+        19.130067825317383
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 640,
+      "reach": 64,
+      "lo": 9784.6279296875,
+      "hi": 9848.6279296875,
+      "field": [
+        14.481474876403809,
+        19.244447708129883
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 640,
+      "reach": 256,
+      "lo": 9784.6279296875,
+      "hi": 10040.6279296875,
+      "field": [
+        14.481474876403809,
+        19.705568313598633
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 13,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 704,
+      "reach": 16,
+      "lo": 11053.990234375,
+      "hi": 11069.990234375,
+      "field": [
+        18.201566696166992,
+        22.926424026489258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 704,
+      "reach": 64,
+      "lo": 11053.990234375,
+      "hi": 11117.990234375,
+      "field": [
+        18.201566696166992,
+        23.050355911254883
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 704,
+      "reach": 256,
+      "lo": 11053.990234375,
+      "hi": 11309.990234375,
+      "field": [
+        18.201566696166992,
+        23.549715042114258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 768,
+      "reach": 16,
+      "lo": 12578.9306640625,
+      "hi": 12594.9306640625,
+      "field": [
+        22.100828170776367,
+        29.655031204223633
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 768,
+      "reach": 64,
+      "lo": 12578.9306640625,
+      "hi": 12642.9306640625,
+      "field": [
+        22.100828170776367,
+        29.790468215942383
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 768,
+      "reach": 256,
+      "lo": 12578.9306640625,
+      "hi": 12834.9306640625,
+      "field": [
+        22.100828170776367,
+        30.335786819458008
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 832,
+      "reach": 16,
+      "lo": 14602.123046875,
+      "hi": 14618.123046875,
+      "field": [
+        28.328733444213867,
+        40.798404693603516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 832,
+      "reach": 64,
+      "lo": 14602.123046875,
+      "hi": 14666.123046875,
+      "field": [
+        28.328733444213867,
+        40.94906997680664
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 832,
+      "reach": 256,
+      "lo": 14602.123046875,
+      "hi": 14858.123046875,
+      "field": [
+        28.328733444213867,
+        49.231571197509766
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 896,
+      "reach": 16,
+      "lo": 17798.833984375,
+      "hi": 17814.833984375,
+      "field": [
+        41.52822494506836,
+        59.29880142211914
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 896,
+      "reach": 64,
+      "lo": 17798.833984375,
+      "hi": 17862.833984375,
+      "field": [
+        41.52822494506836,
+        59.473575592041016
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 896,
+      "reach": 256,
+      "lo": 17798.833984375,
+      "hi": 18054.833984375,
+      "field": [
+        38.343013763427734,
+        60.17618179321289
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 12,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 960,
+      "reach": 16,
+      "lo": 21344.95703125,
+      "hi": 21360.95703125,
+      "field": [
+        51.79366683959961,
+        59.742984771728516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 960,
+      "reach": 64,
+      "lo": 21344.95703125,
+      "hi": 21408.95703125,
+      "field": [
+        51.79366683959961,
+        59.94443130493164
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 960,
+      "reach": 256,
+      "lo": 21344.95703125,
+      "hi": 21600.95703125,
+      "field": [
+        51.79366683959961,
+        60.753910064697266
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 1023,
+      "reach": 16,
+      "lo": 25551.255859375,
+      "hi": 25567.255859375,
+      "field": [
+        71.8564682006836,
+        78.76728057861328
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 1023,
+      "reach": 64,
+      "lo": 25551.255859375,
+      "hi": 25615.255859375,
+      "field": [
+        71.8564682006836,
+        79.00043487548828
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 2,
+      "index": 580,
+      "step": 1023,
+      "reach": 256,
+      "lo": 25551.255859375,
+      "hi": 25807.255859375,
+      "field": [
+        71.8564682006836,
+        79.93668365478516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        1.1332701444625854,
+        1.5316468477249146
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        1.1012572050094604,
+        1.7702943086624146
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 18
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        0.9566344618797302,
+        1.9684144258499146
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 31
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 64,
+      "reach": 16,
+      "lo": 2051.70751953125,
+      "hi": 2067.70751953125,
+      "field": [
+        0.4989013373851776,
+        1.1308594942092896
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 64,
+      "reach": 64,
+      "lo": 2051.70751953125,
+      "hi": 2115.70751953125,
+      "field": [
+        0.4823302924633026,
+        1.1390382051467896
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 64,
+      "reach": 256,
+      "lo": 2051.70751953125,
+      "hi": 2307.70751953125,
+      "field": [
+        0.4196166694164276,
+        1.5889893770217896
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 15
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 128,
+      "reach": 16,
+      "lo": 4068.34765625,
+      "hi": 4084.34765625,
+      "field": [
+        1.1882628202438354,
+        1.5539246797561646
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 128,
+      "reach": 64,
+      "lo": 4068.34765625,
+      "hi": 4132.34765625,
+      "field": [
+        1.1850889921188354,
+        1.7798463106155396
+      ],
+      "weight": [
+        0.995139479637146,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 42,
+      "parentNodes": 11,
+      "pointNodes": 16
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 128,
+      "reach": 256,
+      "lo": 4068.34765625,
+      "hi": 4324.34765625,
+      "field": [
+        0.8440245985984802,
+        1.7896119356155396
+      ],
+      "weight": [
+        0.8921088576316833,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 172,
+      "parentNodes": 11,
+      "pointNodes": 46
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 192,
+      "reach": 16,
+      "lo": 4166.2744140625,
+      "hi": 4182.2744140625,
+      "field": [
+        1.1793516874313354,
+        1.7298280000686646
+      ],
+      "weight": [
+        0.9803722500801086,
+        0.9861777424812317
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 192,
+      "reach": 64,
+      "lo": 4166.2744140625,
+      "hi": 4230.2744140625,
+      "field": [
+        1.1704100370407104,
+        1.7761536836624146
+      ],
+      "weight": [
+        0.9576644897460938,
+        0.9861814975738525
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 43,
+      "parentNodes": 11,
+      "pointNodes": 9
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 192,
+      "reach": 256,
+      "lo": 4166.2744140625,
+      "hi": 4422.2744140625,
+      "field": [
+        0.8480224013328552,
+        2.005737543106079
+      ],
+      "weight": [
+        0.7998632192611694,
+        0.9861966371536255
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 172,
+      "parentNodes": 11,
+      "pointNodes": 22
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 256,
+      "reach": 16,
+      "lo": 4261.08642578125,
+      "hi": 4277.08642578125,
+      "field": [
+        1.0526121854782104,
+        1.6070863008499146
+      ],
+      "weight": [
+        0.9282922148704529,
+        0.939178466796875
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 256,
+      "reach": 64,
+      "lo": 4261.08642578125,
+      "hi": 4325.08642578125,
+      "field": [
+        0.8510741591453552,
+        1.7169495820999146
+      ],
+      "weight": [
+        0.8915339112281799,
+        0.9391859173774719
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 44,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 256,
+      "reach": 256,
+      "lo": 4261.08642578125,
+      "hi": 4517.08642578125,
+      "field": [
+        0.8444518446922302,
+        2.300171136856079
+      ],
+      "weight": [
+        0.6936317086219788,
+        0.939216136932373
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 178,
+      "parentNodes": 11,
+      "pointNodes": 16
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 320,
+      "reach": 16,
+      "lo": 4354.7861328125,
+      "hi": 4370.7861328125,
+      "field": [
+        1.4052428007125854,
+        1.7033387422561646
+      ],
+      "weight": [
+        0.8510613441467285,
+        0.8659195303916931
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 320,
+      "reach": 64,
+      "lo": 4354.7861328125,
+      "hi": 4418.7861328125,
+      "field": [
+        1.1711119413375854,
+        1.7041016817092896
+      ],
+      "weight": [
+        0.8035413026809692,
+        0.8659299612045288
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 41,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 320,
+      "reach": 256,
+      "lo": 4354.7861328125,
+      "hi": 4610.7861328125,
+      "field": [
+        0.7919310927391052,
+        2.021911859512329
+      ],
+      "weight": [
+        0.5785043239593506,
+        0.8659722208976746
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 187,
+      "parentNodes": 11,
+      "pointNodes": 39
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 384,
+      "reach": 16,
+      "lo": 4450.6181640625,
+      "hi": 4466.6181640625,
+      "field": [
+        1.0981138944625854,
+        1.6803590059280396
+      ],
+      "weight": [
+        0.7519240379333496,
+        0.7697654962539673
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 16
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 384,
+      "reach": 64,
+      "lo": 4450.6181640625,
+      "hi": 4514.6181640625,
+      "field": [
+        0.9913024306297302,
+        1.6818848848342896
+      ],
+      "weight": [
+        0.6966095566749573,
+        0.7697782516479492
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 48,
+      "parentNodes": 11,
+      "pointNodes": 17
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 384,
+      "reach": 256,
+      "lo": 4450.6181640625,
+      "hi": 4706.6181640625,
+      "field": [
+        0.7968749403953552,
+        1.7764283418655396
+      ],
+      "weight": [
+        0.45666947960853577,
+        0.7698298692703247
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 199,
+      "parentNodes": 11,
+      "pointNodes": 61
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 448,
+      "reach": 16,
+      "lo": 4533.84814453125,
+      "hi": 4549.84814453125,
+      "field": [
+        0.9729613661766052,
+        1.4644776582717896
+      ],
+      "weight": [
+        0.6542821526527405,
+        0.6738292574882507
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 448,
+      "reach": 64,
+      "lo": 4533.84814453125,
+      "hi": 4597.84814453125,
+      "field": [
+        0.8027953505516052,
+        1.4737244844436646
+      ],
+      "weight": [
+        0.59483402967453,
+        0.6738434433937073
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 49,
+      "parentNodes": 11,
+      "pointNodes": 16
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 448,
+      "reach": 256,
+      "lo": 4533.84814453125,
+      "hi": 4789.84814453125,
+      "field": [
+        0.8027953505516052,
+        2.094604730606079
+      ],
+      "weight": [
+        0.3524935245513916,
+        0.6739007830619812
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 194,
+      "parentNodes": 12,
+      "pointNodes": 41
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 512,
+      "reach": 16,
+      "lo": 4617.32861328125,
+      "hi": 4633.32861328125,
+      "field": [
+        0.8477477431297302,
+        1.4648438692092896
+      ],
+      "weight": [
+        0.5500553846359253,
+        0.5704865455627441
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 512,
+      "reach": 64,
+      "lo": 4617.32861328125,
+      "hi": 4681.32861328125,
+      "field": [
+        0.8457030653953552,
+        1.5808717012405396
+      ],
+      "weight": [
+        0.48892244696617126,
+        0.5705015063285828
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 51,
+      "parentNodes": 11,
+      "pointNodes": 21
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 512,
+      "reach": 256,
+      "lo": 4617.32861328125,
+      "hi": 4873.32861328125,
+      "field": [
+        0.8379210829734802,
+        2.295044183731079
+      ],
+      "weight": [
+        0.25401946902275085,
+        0.5705621838569641
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 181,
+      "parentNodes": 12,
+      "pointNodes": 47
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 576,
+      "reach": 16,
+      "lo": 4696.91015625,
+      "hi": 4712.91015625,
+      "field": [
+        0.9096373915672302,
+        1.5028992891311646
+      ],
+      "weight": [
+        0.44875484704971313,
+        0.4692578613758087
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 576,
+      "reach": 64,
+      "lo": 4696.91015625,
+      "hi": 4760.91015625,
+      "field": [
+        0.8994445204734802,
+        1.9781800508499146
+      ],
+      "weight": [
+        0.3883107602596283,
+        0.46927306056022644
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 46,
+      "parentNodes": 12,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 576,
+      "reach": 256,
+      "lo": 4696.91015625,
+      "hi": 4952.91015625,
+      "field": [
+        0.8626403212547302,
+        2.270691156387329
+      ],
+      "weight": [
+        0.16967786848545074,
+        0.4693346321582794
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 169,
+      "parentNodes": 12,
+      "pointNodes": 15
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 640,
+      "reach": 16,
+      "lo": 4786.5791015625,
+      "hi": 4802.5791015625,
+      "field": [
+        1.3129576444625854,
+        2.096161127090454
+      ],
+      "weight": [
+        0.337052583694458,
+        0.3567350208759308
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 640,
+      "reach": 64,
+      "lo": 4786.5791015625,
+      "hi": 4850.5791015625,
+      "field": [
+        1.2676085233688354,
+        2.225219964981079
+      ],
+      "weight": [
+        0.28006869554519653,
+        0.3567498028278351
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 39,
+      "parentNodes": 11,
+      "pointNodes": 15
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 640,
+      "reach": 256,
+      "lo": 4786.5791015625,
+      "hi": 5042.5791015625,
+      "field": [
+        1.1069945096969604,
+        2.244934320449829
+      ],
+      "weight": [
+        0.09050419926643372,
+        0.35680967569351196
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 165,
+      "parentNodes": 11,
+      "pointNodes": 40
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 704,
+      "reach": 16,
+      "lo": 4890.31982421875,
+      "hi": 4906.31982421875,
+      "field": [
+        1.1939696073532104,
+        2.191833734512329
+      ],
+      "weight": [
+        0.21777032315731049,
+        0.23531147837638855
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 704,
+      "reach": 64,
+      "lo": 4890.31982421875,
+      "hi": 4954.31982421875,
+      "field": [
+        1.1828001737594604,
+        2.196655511856079
+      ],
+      "weight": [
+        0.16833806037902832,
+        0.23532487452030182
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 42,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 704,
+      "reach": 256,
+      "lo": 4890.31982421875,
+      "hi": 5146.31982421875,
+      "field": [
+        1.1059569120407104,
+        2.219482660293579
+      ],
+      "weight": [
+        0.026597388088703156,
+        0.23537907004356384
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 170,
+      "parentNodes": 11,
+      "pointNodes": 40
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 768,
+      "reach": 16,
+      "lo": 4986.0810546875,
+      "hi": 5002.0810546875,
+      "field": [
+        1.1649473905563354,
+        2.070495843887329
+      ],
+      "weight": [
+        0.12391948699951172,
+        0.13834916055202484
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 768,
+      "reach": 64,
+      "lo": 4986.0810546875,
+      "hi": 5050.0810546875,
+      "field": [
+        1.1432493925094604,
+        2.102874994277954
+      ],
+      "weight": [
+        0.08483664691448212,
+        0.1383603811264038
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 42,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 768,
+      "reach": 256,
+      "lo": 4986.0810546875,
+      "hi": 5242.0810546875,
+      "field": [
+        1.1316527128219604,
+        2.158203363418579
+      ],
+      "weight": [
+        0.0007558563956990838,
+        0.13840575516223907
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 167,
+      "parentNodes": 11,
+      "pointNodes": 15
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 832,
+      "reach": 16,
+      "lo": 5081.943359375,
+      "hi": 5097.943359375,
+      "field": [
+        1.1686094999313354,
+        2.112823724746704
+      ],
+      "weight": [
+        0.05226224660873413,
+        0.062485918402671814
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 832,
+      "reach": 64,
+      "lo": 5081.943359375,
+      "hi": 5145.943359375,
+      "field": [
+        1.1553038358688354,
+        2.131622552871704
+      ],
+      "weight": [
+        0.026788383722305298,
+        0.062494076788425446
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 41,
+      "parentNodes": 11,
+      "pointNodes": 15
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 832,
+      "reach": 256,
+      "lo": 5081.943359375,
+      "hi": 5337.943359375,
+      "field": [
+        1.1553038358688354,
+        23.380769729614258
+      ],
+      "weight": [
+        0,
+        0.06252706050872803
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 159,
+      "parentNodes": 11,
+      "pointNodes": 29
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 896,
+      "reach": 16,
+      "lo": 5180.416015625,
+      "hi": 5196.416015625,
+      "field": [
+        1.1763609647750854,
+        2.146667718887329
+      ],
+      "weight": [
+        0.008693475276231766,
+        0.01345980353653431
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 17
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 896,
+      "reach": 64,
+      "lo": 5180.416015625,
+      "hi": 5244.416015625,
+      "field": [
+        1.1763609647750854,
+        2.158447504043579
+      ],
+      "weight": [
+        0.0005834464682266116,
+        0.013463875278830528
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 40,
+      "parentNodes": 11,
+      "pointNodes": 18
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 896,
+      "reach": 256,
+      "lo": 5180.416015625,
+      "hi": 5436.416015625,
+      "field": [
+        1.1763609647750854,
+        6.762451648712158
+      ],
+      "weight": [
+        0,
+        0.01348034292459488
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 127,
+      "parentNodes": 11,
+      "pointNodes": 29
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 960,
+      "reach": 16,
+      "lo": 5283.26953125,
+      "hi": 5299.26953125,
+      "field": [
+        1.1939085721969604,
+        2.166992425918579
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 960,
+      "reach": 64,
+      "lo": 5283.26953125,
+      "hi": 5347.26953125,
+      "field": [
+        1.1939085721969604,
+        2.174743890762329
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 36,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 960,
+      "reach": 256,
+      "lo": 5283.26953125,
+      "hi": 5539.26953125,
+      "field": [
+        1.1939085721969604,
+        2.291931390762329
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 63,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 1023,
+      "reach": 16,
+      "lo": 5394.669921875,
+      "hi": 5410.669921875,
+      "field": [
+        1.2121886014938354,
+        2.185577630996704
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 1023,
+      "reach": 64,
+      "lo": 5394.669921875,
+      "hi": 5458.669921875,
+      "field": [
+        1.2121886014938354,
+        2.194153070449829
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 280,
+      "step": 1023,
+      "reach": 256,
+      "lo": 5394.669921875,
+      "hi": 5650.669921875,
+      "field": [
+        1.2121886014938354,
+        2.314697504043579
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        1.1306456327438354,
+        1.5351258516311646
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        1.1306456327438354,
+        1.5859376192092896
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        1.1306456327438354,
+        2.195221185684204
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 64,
+      "reach": 16,
+      "lo": 2053.411865234375,
+      "hi": 2069.411865234375,
+      "field": [
+        4.068969249725342,
+        4.713684558868408
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 64,
+      "reach": 64,
+      "lo": 2053.411865234375,
+      "hi": 2117.411865234375,
+      "field": [
+        4.068969249725342,
+        4.779999256134033
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 64,
+      "reach": 256,
+      "lo": 2053.411865234375,
+      "hi": 2309.411865234375,
+      "field": [
+        3.900481939315796,
+        5.294128894805908
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 128,
+      "reach": 16,
+      "lo": 3697.248046875,
+      "hi": 3713.248046875,
+      "field": [
+        7.006652355194092,
+        7.796631336212158
+      ],
+      "weight": [
+        0.9493117928504944,
+        0.959831178188324
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 128,
+      "reach": 64,
+      "lo": 3697.248046875,
+      "hi": 3761.248046875,
+      "field": [
+        7.006652355194092,
+        8.050507545471191
+      ],
+      "weight": [
+        0.91181880235672,
+        0.9598336815834045
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 128,
+      "reach": 256,
+      "lo": 3697.248046875,
+      "hi": 3953.248046875,
+      "field": [
+        6.976439952850342,
+        8.605957984924316
+      ],
+      "weight": [
+        0.6912607550621033,
+        0.9598435759544373
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 33,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 192,
+      "reach": 16,
+      "lo": 4196.396484375,
+      "hi": 4212.396484375,
+      "field": [
+        8.075438499450684,
+        8.746186256408691
+      ],
+      "weight": [
+        0.32161426544189453,
+        0.34388381242752075
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 192,
+      "reach": 64,
+      "lo": 4196.396484375,
+      "hi": 4260.396484375,
+      "field": [
+        8.071105003356934,
+        8.881287574768066
+      ],
+      "weight": [
+        0.257556289434433,
+        0.3438895344734192
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 192,
+      "reach": 256,
+      "lo": 4196.396484375,
+      "hi": 4452.396484375,
+      "field": [
+        8.032378196716309,
+        9.296265602111816
+      ],
+      "weight": [
+        0.057341303676366806,
+        0.3439125716686249
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 29,
+      "parentNodes": 11,
+      "pointNodes": 35
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 256,
+      "reach": 16,
+      "lo": 4771.70703125,
+      "hi": 4787.70703125,
+      "field": [
+        9.064330101013184,
+        9.808991432189941
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 256,
+      "reach": 64,
+      "lo": 4771.70703125,
+      "hi": 4835.70703125,
+      "field": [
+        9.064330101013184,
+        10.116517066955566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 256,
+      "reach": 256,
+      "lo": 4771.70703125,
+      "hi": 5027.70703125,
+      "field": [
+        9.064330101013184,
+        10.467255592346191
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 24,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 320,
+      "reach": 16,
+      "lo": 5465.43896484375,
+      "hi": 5481.43896484375,
+      "field": [
+        10.546141624450684,
+        11.319123268127441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 320,
+      "reach": 64,
+      "lo": 5465.43896484375,
+      "hi": 5529.43896484375,
+      "field": [
+        10.546141624450684,
+        11.411133766174316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 5,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 320,
+      "reach": 256,
+      "lo": 5465.43896484375,
+      "hi": 5721.43896484375,
+      "field": [
+        10.546141624450684,
+        11.782776832580566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 21,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 384,
+      "reach": 16,
+      "lo": 6268.7431640625,
+      "hi": 6284.7431640625,
+      "field": [
+        12.131529808044434,
+        12.906525611877441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 384,
+      "reach": 64,
+      "lo": 6268.7431640625,
+      "hi": 6332.7431640625,
+      "field": [
+        12.131529808044434,
+        13.004578590393066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 384,
+      "reach": 256,
+      "lo": 6268.7431640625,
+      "hi": 6524.7431640625,
+      "field": [
+        12.131529808044434,
+        13.400422096252441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 18,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 448,
+      "reach": 16,
+      "lo": 7205.88037109375,
+      "hi": 7221.88037109375,
+      "field": [
+        14.501616477966309,
+        15.236847877502441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 448,
+      "reach": 64,
+      "lo": 7205.88037109375,
+      "hi": 7269.88037109375,
+      "field": [
+        14.501616477966309,
+        15.341980934143066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 448,
+      "reach": 256,
+      "lo": 7205.88037109375,
+      "hi": 7461.88037109375,
+      "field": [
+        14.501616477966309,
+        15.766053199768066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 15,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 512,
+      "reach": 16,
+      "lo": 8311.5615234375,
+      "hi": 8327.5615234375,
+      "field": [
+        17.012052536010742,
+        17.750062942504883
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 512,
+      "reach": 64,
+      "lo": 8311.5615234375,
+      "hi": 8375.5615234375,
+      "field": [
+        17.012052536010742,
+        17.863496780395508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 512,
+      "reach": 256,
+      "lo": 8311.5615234375,
+      "hi": 8567.5615234375,
+      "field": [
+        17.012052536010742,
+        18.320924758911133
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 13,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 576,
+      "reach": 16,
+      "lo": 9627.8427734375,
+      "hi": 9643.8427734375,
+      "field": [
+        20.849058151245117,
+        21.359956741333008
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 576,
+      "reach": 64,
+      "lo": 9627.8427734375,
+      "hi": 9691.8427734375,
+      "field": [
+        20.849058151245117,
+        21.483308792114258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 576,
+      "reach": 256,
+      "lo": 9627.8427734375,
+      "hi": 9883.8427734375,
+      "field": [
+        20.849058151245117,
+        21.980379104614258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 640,
+      "reach": 16,
+      "lo": 11207.3447265625,
+      "hi": 11223.3447265625,
+      "field": [
+        25.175413131713867,
+        25.609285354614258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 640,
+      "reach": 64,
+      "lo": 11207.3447265625,
+      "hi": 11271.3447265625,
+      "field": [
+        25.175413131713867,
+        25.744539260864258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 640,
+      "reach": 256,
+      "lo": 11207.3447265625,
+      "hi": 11463.3447265625,
+      "field": [
+        25.175413131713867,
+        26.289216995239258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 704,
+      "reach": 16,
+      "lo": 13135.427734375,
+      "hi": 13151.427734375,
+      "field": [
+        31.068143844604492,
+        31.437685012817383
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 704,
+      "reach": 64,
+      "lo": 13135.427734375,
+      "hi": 13199.427734375,
+      "field": [
+        31.068143844604492,
+        31.587495803833008
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 704,
+      "reach": 256,
+      "lo": 13135.427734375,
+      "hi": 13391.427734375,
+      "field": [
+        31.068143844604492,
+        32.190250396728516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 768,
+      "reach": 16,
+      "lo": 15537.9169921875,
+      "hi": 15553.9169921875,
+      "field": [
+        39.150691986083984,
+        40.40182876586914
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 768,
+      "reach": 64,
+      "lo": 15537.9169921875,
+      "hi": 15601.9169921875,
+      "field": [
+        39.150691986083984,
+        40.56973648071289
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 768,
+      "reach": 256,
+      "lo": 15537.9169921875,
+      "hi": 15793.9169921875,
+      "field": [
+        39.150691986083984,
+        41.24490737915039
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 5,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 832,
+      "reach": 16,
+      "lo": 18660.224609375,
+      "hi": 18676.224609375,
+      "field": [
+        52.10110092163086,
+        52.808170318603516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 832,
+      "reach": 64,
+      "lo": 18660.224609375,
+      "hi": 18724.224609375,
+      "field": [
+        52.10110092163086,
+        52.999576568603516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 832,
+      "reach": 256,
+      "lo": 18660.224609375,
+      "hi": 18916.224609375,
+      "field": [
+        52.10110092163086,
+        53.76883316040039
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 896,
+      "reach": 16,
+      "lo": 22792.388671875,
+      "hi": 22808.388671875,
+      "field": [
+        70.73571014404297,
+        71.69452667236328
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 896,
+      "reach": 64,
+      "lo": 22792.388671875,
+      "hi": 22856.388671875,
+      "field": [
+        70.73571014404297,
+        71.91706085205078
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 896,
+      "reach": 256,
+      "lo": 22792.388671875,
+      "hi": 23048.388671875,
+      "field": [
+        70.73571014404297,
+        72.81085968017578
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 960,
+      "reach": 16,
+      "lo": 28638.201171875,
+      "hi": 28654.201171875,
+      "field": [
+        102.37776947021484,
+        110.4900894165039
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 960,
+      "reach": 64,
+      "lo": 28638.201171875,
+      "hi": 28702.201171875,
+      "field": [
+        102.37776947021484,
+        110.75666046142578
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 960,
+      "reach": 256,
+      "lo": 28638.201171875,
+      "hi": 28894.201171875,
+      "field": [
+        102.37776947021484,
+        111.82660675048828
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 1023,
+      "reach": 16,
+      "lo": 37363.18359375,
+      "hi": 37379.18359375,
+      "field": [
+        158.00807189941406,
+        160.0470428466797
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 1023,
+      "reach": 64,
+      "lo": 37363.18359375,
+      "hi": 37427.18359375,
+      "field": [
+        158.00807189941406,
+        160.3793487548828
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 423,
+      "step": 1023,
+      "reach": 256,
+      "lo": 37363.18359375,
+      "hi": 37619.18359375,
+      "field": [
+        158.00807189941406,
+        161.7122039794922
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        1.1157835721969604,
+        1.5823975801467896
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 9
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        1.1157835721969604,
+        1.6437989473342896
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        1.0014952421188354,
+        1.9403992891311646
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 31
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 64,
+      "reach": 16,
+      "lo": 2033.0921630859375,
+      "hi": 2049.0921630859375,
+      "field": [
+        2.462768316268921,
+        2.924316644668579
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 64,
+      "reach": 64,
+      "lo": 2033.0921630859375,
+      "hi": 2097.0921630859375,
+      "field": [
+        2.462768316268921,
+        2.984527826309204
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 64,
+      "reach": 256,
+      "lo": 2033.0921630859375,
+      "hi": 2289.0921630859375,
+      "field": [
+        2.367492437362671,
+        3.201172113418579
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 128,
+      "reach": 16,
+      "lo": 3589.2646484375,
+      "hi": 3605.2646484375,
+      "field": [
+        3.118530035018921,
+        3.740112543106079
+      ],
+      "weight": [
+        0.9865626096725464,
+        0.9919671416282654
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 128,
+      "reach": 64,
+      "lo": 3589.2646484375,
+      "hi": 3653.2646484375,
+      "field": [
+        3.102203130722046,
+        3.774902582168579
+      ],
+      "weight": [
+        0.9629756212234497,
+        0.9919671416282654
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 18,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 128,
+      "reach": 256,
+      "lo": 3589.2646484375,
+      "hi": 3845.2646484375,
+      "field": [
+        2.974792242050171,
+        4.272705554962158
+      ],
+      "weight": [
+        0.7787280678749084,
+        0.9919671416282654
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 70,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 192,
+      "reach": 16,
+      "lo": 3821.431884765625,
+      "hi": 3837.431884765625,
+      "field": [
+        3.148132085800171,
+        4.214508533477783
+      ],
+      "weight": [
+        0.7884247303009033,
+        0.807905912399292
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 192,
+      "reach": 64,
+      "lo": 3821.431884765625,
+      "hi": 3885.431884765625,
+      "field": [
+        3.105254888534546,
+        4.249145984649658
+      ],
+      "weight": [
+        0.726936399936676,
+        0.807905912399292
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 16,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 192,
+      "reach": 256,
+      "lo": 3821.431884765625,
+      "hi": 4077.431884765625,
+      "field": [
+        2.913329839706421,
+        4.681457996368408
+      ],
+      "weight": [
+        0.45185670256614685,
+        0.807905912399292
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 65,
+      "parentNodes": 11,
+      "pointNodes": 39
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 256,
+      "reach": 16,
+      "lo": 4070.873046875,
+      "hi": 4086.873046875,
+      "field": [
+        3.167449712753296,
+        4.218262195587158
+      ],
+      "weight": [
+        0.43802645802497864,
+        0.461642324924469
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 256,
+      "reach": 64,
+      "lo": 4070.873046875,
+      "hi": 4134.873046875,
+      "field": [
+        3.106231451034546,
+        4.254791736602783
+      ],
+      "weight": [
+        0.3685736060142517,
+        0.461642324924469
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 16,
+      "parentNodes": 11,
+      "pointNodes": 13
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 256,
+      "reach": 256,
+      "lo": 4070.873046875,
+      "hi": 4326.873046875,
+      "field": [
+        2.884368658065796,
+        4.404449939727783
+      ],
+      "weight": [
+        0.1269301474094391,
+        0.461642324924469
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 64,
+      "parentNodes": 11,
+      "pointNodes": 32
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 320,
+      "reach": 16,
+      "lo": 4326.57470703125,
+      "hi": 4342.57470703125,
+      "field": [
+        3.083648443222046,
+        4.367584705352783
+      ],
+      "weight": [
+        0.11130744963884354,
+        0.1273461878299713
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 320,
+      "reach": 64,
+      "lo": 4326.57470703125,
+      "hi": 4390.57470703125,
+      "field": [
+        3.040160894393921,
+        4.406036853790283
+      ],
+      "weight": [
+        0.06890971213579178,
+        0.1273461878299713
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 15,
+      "parentNodes": 11,
+      "pointNodes": 19
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 320,
+      "reach": 256,
+      "lo": 4326.57470703125,
+      "hi": 4582.57470703125,
+      "field": [
+        2.979369878768921,
+        47.896854400634766
+      ],
+      "weight": [
+        0,
+        0.1273461878299713
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 61,
+      "parentNodes": 11,
+      "pointNodes": 27
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 384,
+      "reach": 16,
+      "lo": 4595.16357421875,
+      "hi": 4611.16357421875,
+      "field": [
+        3.198608160018921,
+        4.585724353790283
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 384,
+      "reach": 64,
+      "lo": 4595.16357421875,
+      "hi": 4659.16357421875,
+      "field": [
+        3.198608160018921,
+        4.626160144805908
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 13,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 384,
+      "reach": 256,
+      "lo": 4595.16357421875,
+      "hi": 4851.16357421875,
+      "field": [
+        3.198608160018921,
+        5.308319568634033
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 53,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 448,
+      "reach": 16,
+      "lo": 4904.1943359375,
+      "hi": 4920.1943359375,
+      "field": [
+        3.902923345565796,
+        5.369232654571533
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 448,
+      "reach": 64,
+      "lo": 4904.1943359375,
+      "hi": 4968.1943359375,
+      "field": [
+        3.902923345565796,
+        5.412018299102783
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 12,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 448,
+      "reach": 256,
+      "lo": 4904.1943359375,
+      "hi": 5160.1943359375,
+      "field": [
+        3.902923345565796,
+        5.586792469024658
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 49,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 512,
+      "reach": 16,
+      "lo": 5234.79736328125,
+      "hi": 5250.79736328125,
+      "field": [
+        4.204131603240967,
+        5.671295642852783
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 512,
+      "reach": 64,
+      "lo": 5234.79736328125,
+      "hi": 5298.79736328125,
+      "field": [
+        4.204131603240967,
+        5.716553211212158
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 512,
+      "reach": 256,
+      "lo": 5234.79736328125,
+      "hi": 5490.79736328125,
+      "field": [
+        4.204131603240967,
+        5.901306629180908
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 46,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 576,
+      "reach": 16,
+      "lo": 5589.40283203125,
+      "hi": 5605.40283203125,
+      "field": [
+        4.546294689178467,
+        6.014313220977783
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 576,
+      "reach": 64,
+      "lo": 5589.40283203125,
+      "hi": 5653.40283203125,
+      "field": [
+        4.546294689178467,
+        6.062286853790283
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 576,
+      "reach": 256,
+      "lo": 5589.40283203125,
+      "hi": 5845.40283203125,
+      "field": [
+        4.546294689178467,
+        6.257690906524658
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 43,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 640,
+      "reach": 16,
+      "lo": 5970.61962890625,
+      "hi": 5986.61962890625,
+      "field": [
+        4.936156749725342,
+        6.405121326446533
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 640,
+      "reach": 64,
+      "lo": 5970.61962890625,
+      "hi": 6034.61962890625,
+      "field": [
+        4.936156749725342,
+        6.455963611602783
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 10,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 640,
+      "reach": 256,
+      "lo": 5970.61962890625,
+      "hi": 6226.61962890625,
+      "field": [
+        4.936156749725342,
+        6.662872791290283
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 40,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 704,
+      "reach": 16,
+      "lo": 6381.45068359375,
+      "hi": 6397.45068359375,
+      "field": [
+        5.381804943084717,
+        6.851837635040283
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 704,
+      "reach": 64,
+      "lo": 6381.45068359375,
+      "hi": 6445.45068359375,
+      "field": [
+        5.381804943084717,
+        6.905762195587158
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 704,
+      "reach": 256,
+      "lo": 6381.45068359375,
+      "hi": 6637.45068359375,
+      "field": [
+        5.381804943084717,
+        7.125030994415283
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 37,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 768,
+      "reach": 16,
+      "lo": 6825.40087890625,
+      "hi": 6841.40087890625,
+      "field": [
+        5.979583263397217,
+        7.616150379180908
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 768,
+      "reach": 64,
+      "lo": 6825.40087890625,
+      "hi": 6889.40087890625,
+      "field": [
+        5.979583263397217,
+        7.673401355743408
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 768,
+      "reach": 256,
+      "lo": 6825.40087890625,
+      "hi": 7081.40087890625,
+      "field": [
+        5.979583263397217,
+        7.906097888946533
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 34,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 832,
+      "reach": 16,
+      "lo": 7307.91259765625,
+      "hi": 7323.91259765625,
+      "field": [
+        6.570464611053467,
+        8.208252906799316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 832,
+      "reach": 64,
+      "lo": 7307.91259765625,
+      "hi": 7371.91259765625,
+      "field": [
+        6.570464611053467,
+        8.269135475158691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 832,
+      "reach": 256,
+      "lo": 7307.91259765625,
+      "hi": 7563.91259765625,
+      "field": [
+        6.570464611053467,
+        8.516358375549316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 31,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 896,
+      "reach": 16,
+      "lo": 7836.08642578125,
+      "hi": 7852.08642578125,
+      "field": [
+        7.259124279022217,
+        8.898255348205566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 896,
+      "reach": 64,
+      "lo": 7836.08642578125,
+      "hi": 7900.08642578125,
+      "field": [
+        7.259124279022217,
+        8.963135719299316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 896,
+      "reach": 256,
+      "lo": 7836.08642578125,
+      "hi": 8092.08642578125,
+      "field": [
+        7.259124279022217,
+        9.226258277893066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 28,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 960,
+      "reach": 16,
+      "lo": 8418.5244140625,
+      "hi": 8434.5244140625,
+      "field": [
+        8.069334983825684,
+        9.709900856018066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 960,
+      "reach": 64,
+      "lo": 8418.5244140625,
+      "hi": 8482.5244140625,
+      "field": [
+        8.069334983825684,
+        9.779175758361816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 960,
+      "reach": 256,
+      "lo": 8418.5244140625,
+      "hi": 8674.5244140625,
+      "field": [
+        8.069334983825684,
+        10.587952613830566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 26,
+      "parentNodes": 17,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 1023,
+      "reach": 16,
+      "lo": 9055.6611328125,
+      "hi": 9071.6611328125,
+      "field": [
+        9.583067893981934,
+        11.186890602111816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 1023,
+      "reach": 64,
+      "lo": 9055.6611328125,
+      "hi": 9119.6611328125,
+      "field": [
+        9.583067893981934,
+        11.260956764221191
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 571,
+      "step": 1023,
+      "reach": 256,
+      "lo": 9055.6611328125,
+      "hi": 9311.6611328125,
+      "field": [
+        9.583067893981934,
+        11.560822486877441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 0,
+      "reach": 16,
+      "lo": 0.009999999776482582,
+      "hi": 16.009999999776483,
+      "field": [
+        1.1129759550094604,
+        1.5912171602249146
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 9
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 0,
+      "reach": 64,
+      "lo": 0.009999999776482582,
+      "hi": 64.00999999977648,
+      "field": [
+        1.1129759550094604,
+        1.7254639863967896
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 20
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 0,
+      "reach": 256,
+      "lo": 0.009999999776482582,
+      "hi": 256.0099999997765,
+      "field": [
+        0.6316832900047302,
+        2.123291254043579
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 31
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 64,
+      "reach": 16,
+      "lo": 2064.616943359375,
+      "hi": 2080.616943359375,
+      "field": [
+        3.537444829940796,
+        4.122650623321533
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 10
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 64,
+      "reach": 64,
+      "lo": 2064.616943359375,
+      "hi": 2128.616943359375,
+      "field": [
+        3.352752447128296,
+        4.178864002227783
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 18
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 64,
+      "reach": 256,
+      "lo": 2064.616943359375,
+      "hi": 2320.616943359375,
+      "field": [
+        3.272247076034546,
+        4.579803943634033
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 51
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 128,
+      "reach": 16,
+      "lo": 4118.26318359375,
+      "hi": 4134.26318359375,
+      "field": [
+        5.497832775115967,
+        5.924957752227783
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 14
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 128,
+      "reach": 64,
+      "lo": 4118.26318359375,
+      "hi": 4182.26318359375,
+      "field": [
+        5.448333263397217,
+        6.149231433868408
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 22
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 128,
+      "reach": 256,
+      "lo": 4118.26318359375,
+      "hi": 4374.26318359375,
+      "field": [
+        5.350005626678467,
+        6.709442615509033
+      ],
+      "weight": [
+        0.9999970197677612,
+        1
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 60
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 192,
+      "reach": 16,
+      "lo": 4799.2265625,
+      "hi": 4815.2265625,
+      "field": [
+        6.544188976287842,
+        7.432068347930908
+      ],
+      "weight": [
+        0.8038530349731445,
+        0.8189980387687683
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 192,
+      "reach": 64,
+      "lo": 4799.2265625,
+      "hi": 4863.2265625,
+      "field": [
+        6.503966808319092,
+        7.508881092071533
+      ],
+      "weight": [
+        0.7564682364463806,
+        0.8189980387687683
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 192,
+      "reach": 256,
+      "lo": 4799.2265625,
+      "hi": 5055.2265625,
+      "field": [
+        6.181243419647217,
+        7.819763660430908
+      ],
+      "weight": [
+        0.5431944131851196,
+        0.8189982771873474
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 36,
+      "parentNodes": 11,
+      "pointNodes": 35
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 256,
+      "reach": 16,
+      "lo": 5257.37060546875,
+      "hi": 5273.37060546875,
+      "field": [
+        6.801208019256592,
+        8.052887916564941
+      ],
+      "weight": [
+        0.29368728399276733,
+        0.31118637323379517
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 11
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 256,
+      "reach": 64,
+      "lo": 5257.37060546875,
+      "hi": 5321.37060546875,
+      "field": [
+        6.703216075897217,
+        8.152375221252441
+      ],
+      "weight": [
+        0.24331149458885193,
+        0.31118687987327576
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 8,
+      "parentNodes": 11,
+      "pointNodes": 12
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 256,
+      "reach": 256,
+      "lo": 5257.37060546875,
+      "hi": 5513.37060546875,
+      "field": [
+        6.639129161834717,
+        8.542481422424316
+      ],
+      "weight": [
+        0.0781625285744667,
+        0.3111898601055145
+      ],
+      "classification": "positive-outside-band",
+      "mixed": true,
+      "recordedProbesWithinSegment": 33,
+      "parentNodes": 11,
+      "pointNodes": 39
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 320,
+      "reach": 16,
+      "lo": 5748.60302734375,
+      "hi": 5764.60302734375,
+      "field": [
+        7.446319103240967,
+        9.003418922424316
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 320,
+      "reach": 64,
+      "lo": 5748.60302734375,
+      "hi": 5812.60302734375,
+      "field": [
+        7.446319103240967,
+        9.087372779846191
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 7,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 320,
+      "reach": 256,
+      "lo": 5748.60302734375,
+      "hi": 6004.60302734375,
+      "field": [
+        7.446319103240967,
+        9.426880836486816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 28,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 384,
+      "reach": 16,
+      "lo": 6344.98828125,
+      "hi": 6360.98828125,
+      "field": [
+        8.942656517028809,
+        10.158753395080566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 384,
+      "reach": 64,
+      "lo": 6344.98828125,
+      "hi": 6408.98828125,
+      "field": [
+        8.942656517028809,
+        10.247223854064941
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 384,
+      "reach": 256,
+      "lo": 6344.98828125,
+      "hi": 6600.98828125,
+      "field": [
+        8.942656517028809,
+        10.604706764221191
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 25,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 448,
+      "reach": 16,
+      "lo": 7018.595703125,
+      "hi": 7034.595703125,
+      "field": [
+        10.076354026794434,
+        11.035920143127441
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 448,
+      "reach": 64,
+      "lo": 7018.595703125,
+      "hi": 7082.595703125,
+      "field": [
+        10.076354026794434,
+        11.129456520080566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 5,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 448,
+      "reach": 256,
+      "lo": 7018.595703125,
+      "hi": 7274.595703125,
+      "field": [
+        10.076354026794434,
+        11.507203102111816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 22,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 512,
+      "reach": 16,
+      "lo": 7798.8173828125,
+      "hi": 7814.8173828125,
+      "field": [
+        11.639647483825684,
+        12.601166725158691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 512,
+      "reach": 64,
+      "lo": 7798.8173828125,
+      "hi": 7862.8173828125,
+      "field": [
+        11.639647483825684,
+        12.700562477111816
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 512,
+      "reach": 256,
+      "lo": 7798.8173828125,
+      "hi": 8054.8173828125,
+      "field": [
+        11.639647483825684,
+        13.101868629455566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 18,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 576,
+      "reach": 16,
+      "lo": 8712.69140625,
+      "hi": 8728.69140625,
+      "field": [
+        14.308257102966309,
+        15.068451881408691
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 576,
+      "reach": 64,
+      "lo": 8712.69140625,
+      "hi": 8776.69140625,
+      "field": [
+        14.308257102966309,
+        15.174744606018066
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 576,
+      "reach": 256,
+      "lo": 8712.69140625,
+      "hi": 8968.69140625,
+      "field": [
+        14.308257102966309,
+        15.603577613830566
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 16,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 640,
+      "reach": 16,
+      "lo": 9784.6279296875,
+      "hi": 9800.6279296875,
+      "field": [
+        16.431486129760742,
+        17.180086135864258
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 640,
+      "reach": 64,
+      "lo": 9784.6279296875,
+      "hi": 9848.6279296875,
+      "field": [
+        16.431486129760742,
+        17.294466018676758
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 3,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 640,
+      "reach": 256,
+      "lo": 9784.6279296875,
+      "hi": 10040.6279296875,
+      "field": [
+        16.431486129760742,
+        17.755586624145508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 13,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 704,
+      "reach": 16,
+      "lo": 11053.990234375,
+      "hi": 11069.990234375,
+      "field": [
+        20.151578903198242,
+        20.976411819458008
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 704,
+      "reach": 64,
+      "lo": 11053.990234375,
+      "hi": 11117.990234375,
+      "field": [
+        20.151578903198242,
+        21.100343704223633
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 704,
+      "reach": 256,
+      "lo": 11053.990234375,
+      "hi": 11309.990234375,
+      "field": [
+        20.151578903198242,
+        21.599733352661133
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 11,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 768,
+      "reach": 16,
+      "lo": 12578.9306640625,
+      "hi": 12594.9306640625,
+      "field": [
+        24.050809860229492,
+        27.705049514770508
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 768,
+      "reach": 64,
+      "lo": 12578.9306640625,
+      "hi": 12642.9306640625,
+      "field": [
+        24.050809860229492,
+        27.840456008911133
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 2,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 768,
+      "reach": 256,
+      "lo": 12578.9306640625,
+      "hi": 12834.9306640625,
+      "field": [
+        24.050809860229492,
+        28.385805130004883
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 9,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 832,
+      "reach": 16,
+      "lo": 14602.123046875,
+      "hi": 14618.123046875,
+      "field": [
+        30.278745651245117,
+        38.84842300415039
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 832,
+      "reach": 64,
+      "lo": 14602.123046875,
+      "hi": 14666.123046875,
+      "field": [
+        30.278745651245117,
+        38.999088287353516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 832,
+      "reach": 256,
+      "lo": 14602.123046875,
+      "hi": 14858.123046875,
+      "field": [
+        30.278745651245117,
+        47.28158950805664
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 6,
+      "parentNodes": 13,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 896,
+      "reach": 16,
+      "lo": 17798.833984375,
+      "hi": 17814.833984375,
+      "field": [
+        43.47823715209961,
+        57.348819732666016
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 896,
+      "reach": 64,
+      "lo": 17798.833984375,
+      "hi": 17862.833984375,
+      "field": [
+        43.47823715209961,
+        57.523563385009766
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 896,
+      "reach": 256,
+      "lo": 17798.833984375,
+      "hi": 18054.833984375,
+      "field": [
+        40.293025970458984,
+        58.226200103759766
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 12,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 960,
+      "reach": 16,
+      "lo": 21344.95703125,
+      "hi": 21360.95703125,
+      "field": [
+        53.74367904663086,
+        57.792972564697266
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 960,
+      "reach": 64,
+      "lo": 21344.95703125,
+      "hi": 21408.95703125,
+      "field": [
+        53.74367904663086,
+        57.994449615478516
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 1,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 960,
+      "reach": 256,
+      "lo": 21344.95703125,
+      "hi": 21600.95703125,
+      "field": [
+        53.74367904663086,
+        58.80392837524414
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 4,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 1023,
+      "reach": 16,
+      "lo": 25551.255859375,
+      "hi": 25567.255859375,
+      "field": [
+        73.80648040771484,
+        76.81726837158203
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 1023,
+      "reach": 64,
+      "lo": 25551.255859375,
+      "hi": 25615.255859375,
+      "field": [
+        73.80648040771484,
+        77.05042266845703
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    },
+    {
+      "error": 0.05,
+      "index": 580,
+      "step": 1023,
+      "reach": 256,
+      "lo": 25551.255859375,
+      "hi": 25807.255859375,
+      "field": [
+        73.80648040771484,
+        77.9866714477539
+      ],
+      "weight": [
+        0,
+        0
+      ],
+      "classification": "positive-outside-band",
+      "mixed": false,
+      "recordedProbesWithinSegment": 0,
+      "parentNodes": 11,
+      "pointNodes": 0
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "mode": "point-domain",
+  "scope": "GPU point-coordinate interval construction against actual stored WGSL projection witnesses. Empirical allowances, not continuous f32 certification, complete field skipping or FPS.",
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "rangesSHA256": "f1ceac589f0cefb69e11ada4e363856606b588aea53bffc38c581781ae5d0a45",
+  "codeSHA256": "19b419a3fe191a11ff010bfda9b5b6eb586a154d6d648d8020f5870cc380a5b5",
+  "inputSHA256": {
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "cases": "b56a0ac237cd0d742d6d9435200397614d6374882007870e31e64e8f9cd9f016"
+  },
+  "cases": 408,
+  "samplesPerCase": 17,
+  "outputs": 6936,
+  "byteCount": 221952
+}

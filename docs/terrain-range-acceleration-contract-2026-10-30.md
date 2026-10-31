@@ -1,5 +1,13 @@
 # Hierarchical Height-Range Acceleration Contract
 
+Short-segment successor: docs/mixed-relief-segments-2026-10-31.md. Prepared CPU
+query now exposes query.ancestor(bounds), sharing validated private storage and
+half-open rectangle validation with exact DFS. A common-prefix node lookup
+returns a wider min/max range and clipped coveredCells, without a traversal
+stack. This is not geometry simplification or GPU traversal. Mixed-field CPU
+coverage and two actual GPU component gates passed; full current-source root
+equivalence, numeric safety, total cost and host/public acceptance remain open.
+
 This is the next implementation contract, NOT an implemented GPU traversal,
 performance result or scene/native admission. Small arithmetic/queue trials are
 closed; see small-angle-projection and queued-relief2026-10-30 receipts.

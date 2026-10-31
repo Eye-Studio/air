@@ -60,12 +60,16 @@ export function prepareHeightRangeQuery(pyramid, nodeWidth, nodeHeight) {
     }
   }
   Object.freeze(levels);
-  return Object.freeze(function query(bounds) {
+  function rectangle(bounds) {
     const minX = ownData(bounds, 'minX'), minY = ownData(bounds, 'minY');
     const maxX = ownData(bounds, 'maxX'), maxY = ownData(bounds, 'maxY');
     if (![minX, minY, maxX, maxY].every(Number.isInteger)
       || minX < 0 || minY < 0 || maxX > nodeWidth - 1 || maxY > nodeHeight - 1
       || minX >= maxX || minY >= maxY) throw RangeError('Invalid nonempty cell rectangle');
+    return { minX, minY, maxX, maxY };
+  }
+  function query(bounds) {
+    const { minX, minY, maxX, maxY } = rectangle(bounds);
     let minimum = Infinity, maximum = -Infinity, visitedNodes = 0;
     const stack = [[levels.length - 1, 0, 0]];
     while (stack.length) {
@@ -86,7 +90,21 @@ export function prepareHeightRangeQuery(pyramid, nodeWidth, nodeHeight) {
       }
     }
     return Object.freeze({ min: minimum, max: maximum, visitedNodes });
-  });
+  }
+  // A wider bound from one aligned ancestor avoids a traversal stack. Consumers
+  // choose the accuracy/cost tradeoff; neither query changes the height field.
+  Object.defineProperty(query, 'ancestor', { value(bounds) {
+    const { minX, minY, maxX, maxY } = rectangle(bounds);
+    const index = 32 - Math.clz32((minX ^ (maxX - 1)) | (minY ^ (maxY - 1)));
+    const level = levels[index];
+    const x = Math.floor(minX / level.cellSpan), y = Math.floor(minY / level.cellSpan);
+    const at = level.offsetFloats + (y * level.width + x) * 2;
+    return Object.freeze({ min: values[at], max: values[at + 1], visitedNodes: 1, level: index,
+      coveredCells: Object.freeze({ minX: x * level.cellSpan, minY: y * level.cellSpan,
+        maxX: Math.min(nodeWidth - 1, (x + 1) * level.cellSpan),
+        maxY: Math.min(nodeHeight - 1, (y + 1) * level.cellSpan) }) });
+  } });
+  return Object.freeze(query);
 }
 
 /** One-off convenience query; repeated queries should share a prepared closure. */

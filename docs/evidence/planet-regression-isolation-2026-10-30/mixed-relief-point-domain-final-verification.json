@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "GPU point-coordinate interval construction against actual stored WGSL projection witnesses. Empirical allowances, not continuous f32 certification, complete field skipping or FPS.",
+  "adapter": {
+    "backend": "Vulkan",
+    "device": 9353,
+    "deviceType": "DiscreteGpu",
+    "driver": "NVIDIA",
+    "driverInfo": "617.42",
+    "name": "NVIDIA GeForce RTX 3060 Ti",
+    "vendor": 4318
+  },
+  "compileMillis": 51.657599999999995,
+  "compileScope": "One headless Vulkan buffer fixture dispatch. compileMillis is host pipeline-creation wall time, NOT GPU execution timing, FPS, scene or native-renderer acceptance.",
+  "gpuReportSHA256": "a1d6b59a14c231f28062c3ede3a7c7c8748f7147c6256796c5b502ea85665d5a",
+  "fixtureSHA256AtVerification": "c0b5bf58b633ceed2796a3a5f75e69ac095626cfebf7cb7b7de3d689fe681423",
+  "legacyReceiptWithoutFixtureHash": true,
+  "originalRangesSHA256": "f1ceac589f0cefb69e11ada4e363856606b588aea53bffc38c581781ae5d0a45",
+  "reviewedRangesSHA256": "c61909b22510313a97027c5e92f0fae46bb7c614fb6d8b6da263c23441d7316e",
+  "unchangedMeasuredCasesAndSummaries": true,
+  "codeSHA256": "19b419a3fe191a11ff010bfda9b5b6eb586a154d6d648d8020f5870cc380a5b5",
+  "completionRecords": 6936,
+  "errors": [],
+  "negativeControl": "Post-read collapse of each live GPU interval to its zero-width midpoint",
+  "controlDiscriminatingCases": 408,
+  "models": [
+    {
+      "positionErrorMetres": 2,
+      "witnesses": 3468,
+      "violations": 0,
+      "controlViolations": 3468,
+      "flagMismatches": 0,
+      "maximumCoordinateSpan": [
+        5.9259033203125,
+        8.207000732421875
+      ]
+    },
+    {
+      "positionErrorMetres": 0.05,
+      "witnesses": 3468,
+      "violations": 0,
+      "controlViolations": 3460,
+      "flagMismatches": 0,
+      "maximumCoordinateSpan": [
+        5.78814697265625,
+        8.08050537109375
+      ]
+    }
+  ]
+}

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Short mixed hierarchy successor: docs/mixed-relief-segments-2026-10-31.md.
+Shared query.ancestor reads one wider range; GPU field/point-projection witness
+gates pass, but full interval/root/cost admission remains open. Historical four
+1025-query traces are NOT current baseline: published composed ERP already uses
+293/267/270/296queries. Do not claim saved-query/FPS gains from overlapping CPU
+proposals or empirical projection margins; target current composed callers next.
+
 Parent hierarchy domain gate: docs/parent-segment-domain-2026-10-31.md. Actual
 5052-ray f64 suffix coverage is NOT GPU acceleration: two explicit exhausted
 tails never reach the admitted start. Do not integrate suffix-only or repeat
