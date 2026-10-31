@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native persistence audit: docs/native-cache-current-audit-2026-10-31.md.
+Historical goal prose is NOT current code: native uses cache:None/no cachefeature.
+Current Solar Vulkan load148ms vs uncached-warm134ms shows no extra benefit;
+tools-only gate CLOSED/no unchanged retry or NVIDIA cold-start fix claim.
+wgpu24 application cache is Vulkan-only, not DX12/Metal/browser or MetalFX.
+
 Obsolete source demand: docs/relief-preparation-cancellation-2026-10-31.md.
 Preserve residency prepareGpu(packet,{signal}) through app/RHI. Source consumers
 need independent lifetime leases; guard UNSTARTED families/queued leaves, not

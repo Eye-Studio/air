@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native persistent-cache truth/current gate:
+docs/native-cache-current-audit-2026-10-31.md. Host absent; tools-only own-cache
+probe confirms no added current-NVIDIA warm benefit. Not native startup/FPS
+acceptance; do not confuse browser session reuse with persistent driver binaries.
+
 Relief preparation demand cancellation:
 docs/relief-preparation-cancellation-2026-10-31.md. Signal propagation + shared
 per-capability leases skip obsolete unstarted work, retain real failures/cache.

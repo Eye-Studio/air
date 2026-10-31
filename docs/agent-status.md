@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Native Cache Audit Successor
+
+Read docs/native-cache-current-audit-2026-10-31.md. Current native cache:None/no
+PIPELINE_CACHE contradicts historical Sept30 goal prose; correction added without
+rewriting old evidence. Independent targeted source/history audit found no old
+native module to restore. Do NOT implement another unchanged cache experiment.
+Tools-only own-local Vulkan probe measured atf48c378d; currentclean/pushed4e208b89
+only clarifies trusted-input precondition after independent source-only review.
+Exact current Solar81117B: empty cache combined17589.829ms/save457636bytes;
+new-process loaded148.253ms vs application-cacheOFF/warm-driver133.615ms. All
+PASS/errors0, module~50ms, same source/adapter/entry. NO extra benefit over warm
+driver demonstrated; CLOSED/no host integration/repeat. Native persistence stays
+unimplemented; DX12/Metal unsupported by this wgpu24API. Auto-layout/no dispatch,
+not actual game startup/FPS. FourunitPASS/buildPASS; no live GPU/CLI jobs.
+Opaque cache only ignored .air-agents/native-cache-current-v1, never commit it.
+Browser foreground still unavailable (user cannot do it now); don't ask again or
+bypass prior URL-confidence stop. Last seen QA scene running, retirement unknown.
+Full goal active; primary browser44ms/new-shader compilation and camera v3->v4
+remain open. Latest prior checkpoint8d291844e69201ec346677f0cf50897b50e146de.
+
 ## Cancellation Successor
 
 Read docs/relief-preparation-cancellation-2026-10-31.md. Previous camera gate did

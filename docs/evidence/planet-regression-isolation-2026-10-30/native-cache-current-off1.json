@@ -1,0 +1,16 @@
+{
+  "adapter": "AdapterInfo { name: \"NVIDIA GeForce RTX 3060 Ti\", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: \"NVIDIA\", driver_info: \"617.42\", backend: Vulkan }",
+  "cacheBytesAfter": 0,
+  "cacheBytesProvided": 0,
+  "entryPoint": "specularMain",
+  "errors": [],
+  "mode": "off",
+  "moduleCreationMillis": 51.4716,
+  "pipelineCreationMillis": 82.1433,
+  "schema": 1,
+  "scope": "Own exact Solar auto-layout pipeline creation only; provided cache bytes do not prove a driver cache hit. No dispatch/FPS/native-host integration.",
+  "sourceBytes": 81117,
+  "sourceChecksum": "74c2d9f4aae74b8f",
+  "status": "PASS",
+  "totalCreationMillis": 133.6152
+}
