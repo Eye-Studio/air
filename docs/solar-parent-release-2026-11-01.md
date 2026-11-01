@@ -44,3 +44,29 @@ Clean release build, ordinary browser runtime and public deployment must be
 recorded separately. Research ordinary startup remains slow: core133s and
 reflection warmup still pending at295s. Do not claim compilation improved or
 repeat already accepted numeric/cost gates under a new branch name.
+
+## Clean Release Execution
+
+cb2686db clean npm buildPASS121.9s, app.70c1f69fb0.js,
+character.1b9d9fe04d.js/styles.be87a848e6.css. Eight complete optimized Solar
+modules (full/single/pair/overview x lineOFF/ON) actual Naga PASS. Native offline
+checkPASS25.54s/52warnings. Independent minimized-release review found no
+concrete regression or missing registration; review is not GPU execution.
+
+Same existing Chrome3/tab1570325110, private document with exact built release
+bundles and no Solar comparison flags. Fixed QA waits for all passes: core
+120.287s, reflections497.822s, actual full terrain packet7cf7e0d0/11833716B
+published; image inspected and console/GPU errors empty. One240-submission
+GPU burst,120timestamps, median44.957696ms/p95 46.143898ms, no truncation.
+This is not paired FPS gain; no aerial field in that fixed QA view. Research
+ordinary-source counterpart44.761088ms uses the same no-aerial setup, not the
+earlier aerial-enabled R/C/R pair. Actual exitMenu/dispose/disposed/currentnull
+errors[] verified before navigation; no extra browser/servers/native windows.
+
+Then actual ordinary menu Earth selection (NOqa parameter): progressiveCore
+true/lazyPrimaryTransmission true, owner created24.723s, terrain publication
+25.949s, preview renders while core/reflections compile. No comparison source
+or forced QA warmup. Automatic aerial preparation pending; error log empty.
+This is first-image acceptance only, NOT fully ready ordinary startup/FPS.
+Raw observer/burst/retirement/error JSON and fixed QA image retained under
+docs/evidence/solar-parent-release-2026-11-01. Public delivery is a separate gate.
