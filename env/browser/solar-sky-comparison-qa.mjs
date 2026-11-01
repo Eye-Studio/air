@@ -6,7 +6,7 @@ export function attachSolarSkyComparisonQA({location,signal,rhi,document:doc=doc
   if(signal.aborted||params.get('framePerf')!=='1'||params.get('solarSkyCompare')!=='1'
     ||!['localhost','127.0.0.1','[::1]'].includes(location.hostname))return null;
   const variant=params.get('solarSkyVariant')??'scoped-sky';
-  if(!['scoped-sky','parent-grazing'].includes(variant))throw RangeError('Unknown Solar comparison variant');
+  if(!['scoped-sky','parent-grazing','outward-components'].includes(variant))throw RangeError('Unknown Solar comparison variant');
   const coords=params.get('solarSkyWitness');
   if(params.get('solarSkyCost')==='1'&&coords!==null&&!/^(0|[1-9]\d{0,4}),(0|[1-9]\d{0,4})$/.test(coords))throw RangeError('Witness x,y coordinates');
   const panel=doc.createElement('fieldset');panel.id='solarSkyComparisonQA';

@@ -67,7 +67,7 @@ test('Solar comparison UI is strictly explicit loopback; no preparation on attac
   abort.abort();assert.equal(nodes.length,0);
 });
 test('private QA selects and labels the exact requested comparison variant',async()=>{
-  for(const variant of ['scoped-sky','parent-grazing']){
+  for(const variant of ['scoped-sky','parent-grazing','outward-components']){
     const abort=new AbortController(),nodes=[],prepared=[];
     const doc={body:{append:n=>nodes.push(n)},createElement:()=>({style:{},children:[],listeners:{},append(...n){this.children.push(...n);},
       addEventListener(k,fn){this.listeners[k]=fn;},remove(){}})};

@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Qualified private Solar host: docs/outward-solar-host-2026-11-01.md. Prepare-time
+owned-packet verification shares producer bound math; exact full/single source
+pins include scalar field/trace. Existing comparison owner adds outward-components
+only for qualified clear dry full/single banks. Permission follows atomic data/
+source/both-eye publication and rollback; revocation during compile stays canonical.
+Four complete Solar variants pass Naga. No ordinary/native/default admission;
+whole-scene HDR/cost must be measured separately, not inferred from microkernel.
+
 Outward component guard: docs/outward-components-2026-11-01.md. New tools-only
 v3/parent1 parent+point positivity/clearance bootstrap, NOT the closed local
 one-sided step. Actual3418Sun roots exact, traceentries48378->0;3418positive

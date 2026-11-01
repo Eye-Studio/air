@@ -13,6 +13,7 @@ fn reliefOutwardComponentsMiss(ro:vec3f,rd:vec3f,minT:f32)->bool {
   if(!(outward>0. && outward<1.)){return false;}
   let tangent=sqrt(max(0.,1.-outward*outward));
   let d=u32(globalRelief[15]);let frame=globalReliefPointFrame();
+  if(frame.anchor.w!=R || length(frame.anchor.xyz-uBodyCenter()-frame.up.xyz*R)>2.){return false;}
   let parentBound=globalRelief[d+3u];
   if(!(parentBound>=1. && parentBound<10000.)){return false;}
   let parentSlope=sqrt(max(0.,parentBound*parentBound-1.))*1.001;
@@ -46,9 +47,16 @@ fn reliefOutwardComponentsMiss(ro:vec3f,rd:vec3f,minT:f32)->bool {
 }
 `;
 
-export function applyReliefOutwardComponents(source, functionRange) {
+export function applyReliefOutwardComponents(source, functionRange, { capability = 'full' } = {}) {
   if (typeof source !== 'string' || typeof functionRange !== 'function' || source.includes('reliefOutwardComponentsMiss')) {
     throw TypeError('Unmodified global relief source required');
+  }
+  if (!['full', 'single-point-v3'].includes(capability)) throw TypeError('Outward component source capability');
+  if (capability === 'single-point-v3' && !source.includes('fn globalReliefParentVersion(')) {
+    source = 'fn globalReliefParentVersion() -> f32 {\n  return 1.0;\n}\n' + source;
+  }
+  if (capability === 'single-point-v3' && !source.includes('fn globalReliefPointFrame(')) {
+    source = 'fn globalReliefPointFrame() -> PointHeightFrame {\n  return globalReliefPointFrameAt(u32(globalRelief[15]));\n}\n' + source;
   }
   const range = functionRange(source, 'intersectGlobalReliefDistance');
   const dependencies = { globalReliefHeaderOk: 0xf61438b1, globalReliefParentVersion: 0x053830b7,
@@ -56,7 +64,12 @@ export function applyReliefOutwardComponents(source, functionRange) {
     globalReliefPointSample: 0xb2fe1cc2, globalReliefPointSampleAt: 0xde81704b,
     pointHeightCoordinate: 0x9f3f7bda, pointHeightSample: 0x20504069,
     globalReliefRadialAltitude: 0x162c8fef, globalReliefDirection: 0xb05833af,
-    globalReliefSampleHeight: 0x11ae358e, globalReliefLatLon: 0xd27bec75 };
+    globalReliefSampleHeight: 0x11ae358e, globalReliefLatLon: 0xd27bec75,
+    globalReliefField: 0x59e9b086, globalReliefTraceSample: 0xca82fedf };
+  if (capability === 'single-point-v3') Object.assign(dependencies, {
+    globalReliefHeaderOk: 0x5246ba15, globalReliefParentVersion: 0x078c893a, globalReliefSampleHeight: 0x4abc1896,
+    globalReliefField: 0xd78aa646, globalReliefTraceSample: 0xf515408f,
+  });
   for (const [name, expected] of Object.entries(dependencies)) {
     const dependency = functionRange(source, name);
     if (source.slice(dependency.start, dependency.end) !== dependency.text) throw Error('Relief component range drift');
@@ -66,9 +79,25 @@ export function applyReliefOutwardComponents(source, functionRange) {
   }
   let hash = 2166136261;
   for (const c of range.text) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
-  if (hash !== 0xb3525c92 || source.slice(range.start, range.end) !== range.text) throw Error('Canonical relief root drift');
+  const rootPin = capability === 'single-point-v3' ? 0xc33cc4b1 : 0xb3525c92;
+  if (hash !== rootPin || source.slice(range.start, range.end) !== range.text) throw Error('Canonical relief root drift');
   const anchor = '  let maxH = globalRelief[5];';
   if (range.text.split(anchor).length !== 2) throw Error('Canonical relief root guard seam');
   const changed = range.text.replace(anchor, '  if (reliefOutwardComponentsMiss(ro, rd, minT)) { return miss; }\n' + anchor);
   return source.slice(0, range.start) + RELIEF_OUTWARD_COMPONENTS_WGSL + changed + source.slice(range.end);
+}
+
+export function applySolarOutwardComponentsGraph(graph, functionRange, options) {
+  const file = 'specular-solar-lighting.wgsl';
+  if (!graph?.manifest || graph.manifest.entryPoint !== 'specularMain' || typeof graph.files?.[file] !== 'string') {
+    throw TypeError('Prepared Specular Solar graph required');
+  }
+  return { ...graph, files: { ...graph.files, [file]: applyReliefOutwardComponents(graph.files[file], functionRange, options) } };
+}
+
+export function registerReliefOutwardComponents(target) {
+  if (!target || typeof target !== 'object') throw TypeError('Outward registration target');
+  const previous = target.EngineReliefOutwardComponents;
+  if (previous && previous.applySolarGraph !== applySolarOutwardComponentsGraph) throw Error('Conflicting outward component registration');
+  return target.EngineReliefOutwardComponents = Object.freeze({ applySolarGraph: applySolarOutwardComponentsGraph });
 }

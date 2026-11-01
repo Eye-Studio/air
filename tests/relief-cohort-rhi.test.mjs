@@ -5,11 +5,13 @@ import { readFileSync } from 'node:fs';
 import { assertOverviewReliefPacket, assertParentFineReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } from '../engine/terrain/relief-source-capability.mjs';
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const method = source.slice(source.indexOf('      prepareGlobalRelief('), source.indexOf('      needsReliefRealFrame()'));
+const qualificationOwner=source.slice(source.indexOf('    const outwardParams ='),source.indexOf('    let gpuTimer =',source.indexOf('    const outwardParams =')));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
-function fixture(capability = 'overview-v1') {
+function fixture(capability = 'overview-v1', { outward=false } = {}) {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
-  const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
+  const context = { Float32Array, Object, Error, AggregateError, URLSearchParams,
+    location:{hostname:'localhost',search:outward?'?framePerf=1&solarSkyCompare=1&solarSkyVariant=outward-components':''},disposed: false, encoder: null,
     reliefSourcePolicy: capability === 'point-pair-v3-v4' ? 'point-pair' : capability === 'parent-fine-v1' ? 'parent-fine' : 'legacy',
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },
@@ -30,13 +32,15 @@ function fixture(capability = 'overview-v1') {
       prepareReliefSourceCapability(value) { events.push(['prepare-source', value]); return pending.promise; },
       createSceneBindGroup(uniform, buffer) { return { uniform, buffer }; },
       markReliefPublication() { events.push('history'); },
+      setSolarOutwardPacketQualified(value){events.push(['qualified',value]);context.publishedQualification=value;},
     },
   };
   const sourceTx = { isReady: () => ready, whenReady: async () => {},
     commit() { events.push('source-commit'); context.proPipelines.reliefSourceCapability = 'full'; },
     rollback() { events.push('source-rollback'); context.proPipelines.reliefSourceCapability = capability; },
     dispose() { events.push('source-dispose'); } };
-  vm.runInNewContext(`this.prepare=({${method}}).prepareGlobalRelief;`, context);
+  context.window.EngineOutwardComponentsPacket={qualify(packet){events.push('qualify');return Object.freeze({qualified:packet[14]===1,reason:'unit producer gate'});}};
+  vm.runInNewContext(`${qualificationOwner}\nthis.getQualification=()=>outwardPacketQualification;this.prepare=({${method}}).prepareGlobalRelief;`, context);
   return { context, events, pending, sourceTx, oldGroups, oldBuffer, nextBuffer,
     setReady: value => { ready = value; } };
 }
@@ -54,6 +58,22 @@ const pointPairPacket=()=>{
 const parentFinePacket=()=>{
   const p=new Float32Array(24+602*602);p.set([1,1,4,2,-5,10,2,0,0,24,602,35,12,.5,10800,0]);return p;
 };
+
+test('outward QA qualification follows uploaded snapshot commit/rollback, never preparation alone',()=>{
+  const f=fixture('full',{outward:true}),packet=fullPacket();packet[14]=1;
+  const tx=f.context.prepare(packet);assert.equal(f.context.getQualification().qualified,false);
+  packet[14]=0;tx.commit();assert.equal(f.context.publishedQualification,true);
+  assert.equal(f.events.find(e=>Array.isArray(e)&&e[0]==='allocate')[1][14],1,'qualification describes already uploaded bytes, not later caller mutation');
+  tx.rollback();assert.equal(f.context.getQualification().qualified,false);assert.equal(f.context.publishedQualification,false);tx.dispose();
+});
+
+test('unqualified publication revokes old outward permission and rollback restores exactly the previous permission',()=>{
+  const f=fixture('full',{outward:true}),qualified=fullPacket();qualified[14]=1;
+  const first=f.context.prepare(qualified);first.commit();first.dispose();
+  assert.equal(f.context.publishedQualification,true);
+  const second=f.context.prepare(fullPacket());second.commit();assert.equal(f.context.publishedQualification,false);
+  second.rollback();assert.equal(f.context.publishedQualification,true);second.dispose();
+});
 
 test('parent-fine policy publishes owned fine bytes and both eyes only after the new bank is ready',async()=>{
   const f=fixture();f.context.reliefSourcePolicy='parent-fine';const packet=parentFinePacket();

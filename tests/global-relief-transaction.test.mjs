@@ -196,7 +196,8 @@ test('actual RHI transaction switches all view bind groups and restores them on 
       if (failBindings) throw Error('invalid bindings');
       return { buffer, reliefBuffer };
     } } };
-  vm.runInNewContext(`let proSceneBindGroups = previousGroups;
+  const qualificationOwner=source.slice(source.indexOf('    const outwardParams ='),source.indexOf('    let gpuTimer =',source.indexOf('    const outwardParams =')));
+  vm.runInNewContext(`${qualificationOwner}\nlet proSceneBindGroups = previousGroups;
     this.rhi = ({${source.slice(begin, end)}});
     this.groups = () => proSceneBindGroups;`, scope);
   const transaction = scope.rhi.prepareGlobalRelief(new Float32Array());

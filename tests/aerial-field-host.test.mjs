@@ -16,6 +16,8 @@ async function fixture(extra = {}, hooks = {}) {
     build(source) { events.push(['field', source]); return { producer: 'produce', resolve: 'resolve' }; },
   }, EngineWgslModuleSelector: hooks.selector ?? { selectStageModuleSource: (source, entry) => source + ':' + entry, functionRange() {} },
   EngineReliefPreparationLease:{create:createReliefPreparationLease},
+  EngineReliefOutwardComponents:hooks.outward ?? {
+    applySolarGraph:graph=>({...graph,files:{...graph.files,'specular-solar-lighting.wgsl':'solar-outward'}})},
   EngineReliefDirectionalBuilder:hooks.builder ?? {
     applySolarSkyBodyDirectionalGraph:graph=>({...graph,files:{...graph.files,'specular-solar-lighting.wgsl':'solar-optimized'}}),
     applySolarParentERPDirectionalGraph:graph=>({...graph,files:{...graph.files,'specular-solar-lighting.wgsl':'solar-parent'}})},
@@ -42,6 +44,49 @@ async function fixture(extra = {}, hooks = {}) {
   });
   return { pro, events, layouts, device, window };
 }
+
+test('private outward Solar supports only qualified full/single sources and qualification revocation is absorbing for selection',async()=>{
+  for(const reliefSourceCapability of ['full','single-point-v3']){
+    const f=await fixture({globalRelief:true,reliefSourceCapability}),{pro}=f;
+    await pro.compilePass('specular');
+    await assert.rejects(pro.prepareSolarSkyComparison({variant:'outward-components'}),/fully prepared/);
+    pro.setSolarOutwardPacketQualified(true);
+    await pro.prepareSolarSkyComparison({variant:'outward-components'});
+    const runtime=pro.getSolarSkyComparisonRuntime(),canonical=pro.pipelines;
+    assert.equal(runtime.variant,'outward-components');
+    assert.equal(pro.setSolarSkyTimingMode('candidate').actual,'candidate');
+    const candidate=pro.getSolarSkyTimingPipelines();
+    assert.notEqual(candidate.specularSolarLighting,canonical.specularSolarLighting);
+    assert.equal(candidate.specularCompose,canonical.specularCompose);
+    pro.setSolarOutwardPacketQualified(false);
+    assert.equal(pro.getSolarSkyComparisonRuntime(),null);
+    assert.equal(pro.getSolarSkyTimingStatus().actual,'canonical');
+    assert.equal(pro.getSolarSkyTimingPipelines(),canonical);
+    assert.throws(()=>pro.setSolarSkyTimingMode('candidate'),/Prepare/);
+    pro.setSolarOutwardPacketQualified(true);
+    assert.equal(pro.getSolarSkyTimingPipelines(),candidate,'validated publication may reuse the same bank pipeline');
+    for(const value of [null,0,1,'true',undefined])assert.throws(()=>pro.setSolarOutwardPacketQualified(value),/boolean/);
+    await pro.stopCompilation();
+  }
+  const f=await fixture({globalRelief:true,reliefSourceCapability:'point-pair-v3-v4'});
+  await f.pro.compilePass('specular');f.pro.setSolarOutwardPacketQualified(true);
+  await assert.rejects(f.pro.prepareSolarSkyComparison({variant:'outward-components'}),/fully prepared/);
+  await f.pro.stopCompilation();
+});
+
+test('revoked packet during outward compilation cannot publish an eligible comparison runtime',async()=>{
+  const f=await fixture({globalRelief:true});await f.pro.compilePass('specular');
+  f.pro.setSolarOutwardPacketQualified(true);
+  const create=f.device.createComputePipelineAsync;let finish,started;
+  const entered=new Promise(resolve=>{started=resolve;});
+  f.device.createComputePipelineAsync=async descriptor=>{started();await new Promise(resolve=>{finish=resolve;});return create(descriptor);};
+  const pending=f.pro.prepareSolarSkyComparison({variant:'outward-components'});await entered;
+  f.pro.setSolarOutwardPacketQualified(false);finish();await pending;
+  assert.equal(f.pro.getSolarSkyComparisonRuntime(),null);
+  assert.equal(f.pro.getSolarSkyTimingStatus().actual,'canonical');
+  f.pro.setSolarOutwardPacketQualified(true);
+  assert.ok(f.pro.getSolarSkyComparisonRuntime());await f.pro.stopCompilation();
+});
 
 test('Solar comparison explicitly prepares one separate leaf and never selects it for presentation',async()=>{
   const f=await fixture({globalRelief:true}),{pro}=f;

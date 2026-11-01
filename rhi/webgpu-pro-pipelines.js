@@ -299,6 +299,7 @@
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
     let solarTimingMode = 'canonical';
+    let solarOutwardPacketQualified = false;
     const foregroundPreparations = new Set();
     let transmissionObserved = !lazyPrimaryTransmission;
     const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
@@ -509,15 +510,20 @@
       return tracked();
     }
 
+    function solarComparisonSourceEligible(bank, variant) {
+      return !bank.cloudTransport && (variant === 'outward-components'
+        ? solarOutwardPacketQualified && ['full', 'single-point-v3'].includes(bank.reliefSourceCapability)
+        : bank.reliefSourceCapability === 'full');
+    }
     function prepareSolarSkyComparison({ retry = false, variant = 'scoped-sky' } = {}) {
-      if (!['scoped-sky', 'parent-grazing'].includes(variant)) return Promise.reject(TypeError('Unsupported Solar comparison variant'));
+      if (!['scoped-sky', 'parent-grazing', 'outward-components'].includes(variant)) return Promise.reject(TypeError('Unsupported Solar comparison variant'));
       if (typeof retry !== 'boolean') return Promise.reject(TypeError('Solar comparison retry must be boolean'));
       requireBankOpen(activeBank);
       const bank = activeBank;
       if (bank.solarSkyComparison && bank.solarSkyComparison.variant !== variant) {
         return Promise.reject(Error('Solar comparison variant is locked for this source bank'));
       }
-      if (!globalRelief || !worldGeometry || primaryWater || bank.cloudTransport || bank.reliefSourceCapability !== 'full'
+      if (!globalRelief || !worldGeometry || primaryWater || !solarComparisonSourceEligible(bank, variant)
           || !bank.pipelines.specular || !bank.pipelines.specularSolarLighting) {
         return Promise.reject(Error('Solar comparison requires fully prepared clear dry full-source world'));
       }
@@ -528,7 +534,10 @@
       record.promise = compilerAdmission.enqueue(async () => {
         requireBankOpen(bank);
         const graph = transportGraph('specular', bank);
-        const changed = variant === 'parent-grazing'
+        const changed = variant === 'outward-components'
+          ? window.EngineReliefOutwardComponents.applySolarGraph(graph, window.EngineWgslModuleSelector.functionRange,
+            { capability: bank.reliefSourceCapability })
+          : variant === 'parent-grazing'
           ? window.EngineReliefDirectionalBuilder.applySolarParentERPDirectionalGraph(graph, window.EngineWgslModuleSelector.functionRange)
           : window.EngineReliefDirectionalBuilder.applySolarSkyBodyDirectionalGraph(graph, window.EngineWgslModuleSelector.functionRange);
         if (changed.manifest !== graph.manifest || Object.keys(changed.files).join() !== Object.keys(graph.files).join()
@@ -557,7 +566,7 @@
     }
     function getSolarSkyComparisonRuntime() {
       const bank = activeBank, pipeline = bank.solarSkyComparison?.pipeline, graph = bank.transportGraphs.specular;
-      if (compilationStopped || bank.cloudTransport || bank.reliefSourceCapability !== 'full' || !pipeline || !graph) return null;
+      if (compilationStopped || !solarComparisonSourceEligible(bank, bank.solarSkyComparison?.variant) || !pipeline || !graph) return null;
       const baseline = Object.freeze({ ...bank.pipelines });
       return Object.freeze({ baseline, candidate: Object.freeze({ ...baseline, specularSolarLighting: pipeline }),
         variant:bank.solarSkyComparison.variant,
@@ -569,7 +578,7 @@
 
     function getSolarSkyTimingStatus() {
       const record=activeBank.solarSkyComparison;
-      const ready=!compilationStopped&&!activeBank.cloudTransport&&activeBank.reliefSourceCapability==='full'&&Boolean(record?.pipeline);
+      const ready=!compilationStopped&&solarComparisonSourceEligible(activeBank,record?.variant)&&Boolean(record?.pipeline);
       return Object.freeze({requested:solarTimingMode,actual:solarTimingMode==='candidate'&&ready?'candidate':'canonical',
         source:activeBank.reliefSourceCapability,bank:bankKey(activeBank.reliefSourceCapability,activeBank.cloudTransport),
         variant:record?.variant??null,reason:solarTimingMode==='candidate'&&!ready?'candidate-unavailable':null});
@@ -577,9 +586,13 @@
     function setSolarSkyTimingMode(mode) {
       if(!['canonical','candidate'].includes(mode))throw TypeError('Solar timing mode');
       requireBankOpen(activeBank);
-      if(mode==='candidate'&&(!activeBank.solarSkyComparison?.pipeline||activeBank.cloudTransport||activeBank.reliefSourceCapability!=='full'))
+      if(mode==='candidate'&&(!activeBank.solarSkyComparison?.pipeline||!solarComparisonSourceEligible(activeBank,activeBank.solarSkyComparison?.variant)))
         throw Error('Prepare the active Solar comparison bank before selecting it');
       solarTimingMode=mode;return getSolarSkyTimingStatus();
+    }
+    function setSolarOutwardPacketQualified(value) {
+      if (typeof value !== 'boolean') throw TypeError('Solar outward packet qualification must be boolean');
+      requireBankOpen(activeBank); solarOutwardPacketQualified = value;
     }
     function getSolarSkyTimingPipelines() {
       if(getSolarSkyTimingStatus().actual!=='candidate')return activeBank.pipelines;
@@ -1062,6 +1075,7 @@
           error: record?.failed ? String(record.error?.message ?? record.error) : null });
       },
       getSolarSkyTimingStatus, setSolarSkyTimingMode, getSolarSkyTimingPipelines,
+      setSolarOutwardPacketQualified,
       compileReflectionPasses,
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),

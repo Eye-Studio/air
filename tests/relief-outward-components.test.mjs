@@ -30,7 +30,8 @@ test('outward guard changes only the pinned root entry; field, normal and steppi
 
 test('outward guard rejects field/projection/root drift and duplicate application', async () => {
   const { original, range } = await sources();
-  for (const name of ['pointHeightCoordinate', 'globalReliefRadialAltitude', 'globalReliefPointSample', 'intersectGlobalReliefDistance']) {
+  for (const name of ['pointHeightCoordinate', 'globalReliefRadialAltitude', 'globalReliefPointSample',
+    'globalReliefField', 'globalReliefTraceSample', 'intersectGlobalReliefDistance']) {
     const target = range(original, name);
     const mutated = original.slice(0, target.start) + target.text.replace('{', '{ /* drift */') + original.slice(target.end);
     assert.throws(() => applyReliefOutwardComponents(mutated, range), /drift/);
@@ -63,7 +64,7 @@ test('actual captured guard fixture retains both outward Sun and positive-root E
     assert.match(built.code, /let original=outwardReferenceRoot/);
     assert.match(built.code, /let candidate=intersectGlobalReliefDistance/);
     assert.equal((built.code.match(/@compute/g) || []).length, 1);
-    assert.equal(built.fixture.shaderSha256, 'abf62fe2dfc115d97e4c57f442628e0479cf94df9fa4d45db03b45d318b28b08');
+    assert.equal(built.fixture.shaderSha256, '551d7696deb10610f618330acce0d66ef84b3d7bf5889e88643b0f9ca6ea5713');
   });
 
 test('cost analyzer binds both uninstrumented arms and recomputes all bounded samples', () => {

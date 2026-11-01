@@ -1,4 +1,5 @@
 import { decodeReliefTile, TILE_SIZE, TILE_CELLS } from './relief-tile.mjs';
+import { fineReliefBoundContract } from './relief-bound-contract.mjs';
 
 export const FINE_SIZE = TILE_CELLS * 2 + 2;
 const BLEND = .5;
@@ -35,30 +36,18 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
     for (const pair of [[0, 2], [1, 3]]) if (at(pair[0], row, TILE_CELLS + h) !== at(pair[1], row, h)) throw Error('fine relief south halo');
   }
   const values = new Float32Array(FINE_SIZE * FINE_SIZE);
-  let minimum = Infinity, maximum = -Infinity, dx = 0, dy = 0;
   for (let j = 0; j < FINE_SIZE; j++) for (let i = 0; i < FINE_SIZE; i++) {
     const right = i > TILE_CELLS, bottom = j > TILE_CELLS;
     const v = at(Number(right) + 2 * Number(bottom), i - Number(right) * TILE_CELLS, j - Number(bottom) * TILE_CELLS);
     const n = j * FINE_SIZE + i;
-    values[n] = v; minimum = Math.min(minimum, v); maximum = Math.max(maximum, v);
-    if (i) dx = Math.max(dx, Math.abs(v - values[n - 1]));
-    if (j) dy = Math.max(dy, Math.abs(v - values[n - FINE_SIZE]));
+    values[n] = v;
   }
   const parent = base.gpuPacket(radius), offset = parent.length;
   const packet = new Float32Array(offset + values.length);
   packet.set(parent); packet.set(values, offset);
-  packet[4] = Math.min(parent[4], minimum); packet[5] = Math.max(parent[5], maximum);
-  const radians = Math.PI / 180;
-  const maxLat = Math.max(Math.abs(90 - y * 5), Math.abs(90 - (y + 2) * 5));
-  const cosine = Math.cos(maxLat * radians), inner = radius + packet[4];
-  const cell = radians / 60;
-  const fineSlope = Math.hypot(dx / cosine, dy) / (cell * inner);
-  const parentSlope = Math.sqrt(Math.max(0, parent[6] ** 2 - 1));
-  const difference = Math.max(Math.abs(maximum - parent[4]), Math.abs(minimum - parent[5]));
-  // Smoothstep derivative <=1.5; product of latitude/longitude edge weights.
-  const blendSlope = 1.5 * Math.hypot(1 / cosine, 1) * difference / (BLEND * radians * inner);
-  const slope = Math.max(fineSlope, parentSlope) + blendSlope;
-  packet[6] = Math.fround(Math.sqrt(1 + slope * slope) * 1.0002);
+  const bounds = fineReliefBoundContract(values,
+    { minimum: parent[4], maximum: parent[5], bound: parent[6] }, radius, y);
+  packet[4] = bounds.minimum; packet[5] = bounds.maximum; packet[6] = bounds.bound;
   if (!(packet[6] >= 1 && packet[6] <= 10000)) throw RangeError('fine relief trace bound');
   packet.set([offset, FINE_SIZE, x, y, BLEND, 10800, 0], 9);
   function sampleHeight(lat, lon) {

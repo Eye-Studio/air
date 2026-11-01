@@ -343,6 +343,23 @@ async function createWebGPURHI(canvas, {
       });
     }
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
+    const outwardParams = typeof URLSearchParams === 'function'
+      ? new URLSearchParams(typeof location === 'undefined' ? '' : location.search) : null;
+    const outwardQualificationRequested = typeof location !== 'undefined'
+      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && outwardParams?.get('framePerf') === '1' && outwardParams.get('solarSkyCompare') === '1'
+      && outwardParams.get('solarSkyVariant') === 'outward-components';
+    let outwardPacketQualification = Object.freeze({ qualified: false, reason: 'no-qualified-publication' });
+    const qualifyOutwardPacket = packet => {
+      if (!outwardQualificationRequested) return Object.freeze({ qualified: false, reason: 'not-requested' });
+      const qualify = window.EngineOutwardComponentsPacket?.qualify;
+      if (typeof qualify !== 'function') throw Error('Shared outward packet qualifier missing');
+      return qualify(packet);
+    };
+    const publishOutwardQualification = qualification => {
+      if (outwardQualificationRequested) proPipelines.setSolarOutwardPacketQualified(qualification.qualified);
+      outwardPacketQualification = qualification;
+    };
     let gpuTimer = null;
     let primaryReadback = null;
     let adaptiveAerialOwner = null;
@@ -725,6 +742,7 @@ async function createWebGPURHI(canvas, {
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
+        if (outwardQualificationRequested) packet = new Float32Array(packet);
         if (proPipelines.reliefSourceCapability === 'overview-v1') {
           window.EngineReliefSourceCapability.assertOverviewReliefPacket(packet);
         } else if (proPipelines.reliefSourceCapability === 'parent-fine-v1') {
@@ -734,7 +752,9 @@ async function createWebGPURHI(canvas, {
         } else if (proPipelines.reliefSourceCapability === 'point-pair-v3-v4') {
           window.EngineReliefSourceCapability.assertPointPairReliefPacket(packet);
         }
+        const qualification = qualifyOutwardPacket(packet);
         sceneBuffers.uploadGlobalRelief(packet);
+        publishOutwardQualification(qualification);
         proPipelines.markReliefPublication?.();
       },
       prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {
@@ -742,12 +762,15 @@ async function createWebGPURHI(canvas, {
         preparationSignal?.throwIfAborted();
         const makeTransaction = (owned, sourceTransaction = null, deferred = false) => {
           let transaction = null, previous = null, candidate = null, closed = false, committed = false;
+          const qualification = qualifyOutwardPacket(owned);
+          let previousQualification = null;
           const check = () => {
             mutableRigidResources();
             if (disposed || closed) throw Error('Global relief transaction closed');
           };
           const allocate = () => {
             transaction = sceneBuffers.prepareGlobalRelief(owned); previous = proSceneBindGroups;
+            previousQualification = outwardPacketQualification;
             try { candidate = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer, transaction.buffer)); }
             catch (error) { transaction.dispose(); transaction = null; throw error; }
           };
@@ -773,18 +796,19 @@ async function createWebGPURHI(canvas, {
               if (!transaction) allocate();
               try {
                 sourceTransaction?.commit(); transaction.commit(); proSceneBindGroups = candidate; committed = true;
+                publishOutwardQualification(qualification);
                 proPipelines.markReliefPublication?.();
               } catch (error) {
                 const errors = [error];
                 try { sourceTransaction?.rollback(); } catch (failure) { errors.push(failure); }
-                try { transaction.rollback(); proSceneBindGroups = previous; } catch (failure) { errors.push(failure); }
+                try { transaction.rollback(); proSceneBindGroups = previous; publishOutwardQualification(previousQualification); } catch (failure) { errors.push(failure); }
                 if (errors.length > 1) throw new AggregateError(errors, 'Global relief cohort commit rollback failed');
                 throw error;
               }
             },
             rollback() {
               check(); sourceTransaction?.rollback(); transaction?.rollback();
-              if (transaction) proSceneBindGroups = previous;
+              if (transaction) { proSceneBindGroups = previous; publishOutwardQualification(previousQualification); }
               if (committed) proPipelines.markReliefPublication?.(); committed = false;
             },
             dispose() {
@@ -793,9 +817,11 @@ async function createWebGPURHI(canvas, {
             },
           });
         };
-        if (proPipelines.reliefSourceCapability === 'full') return makeTransaction(packet);
+        if (proPipelines.reliefSourceCapability === 'full') {
+          return makeTransaction(outwardQualificationRequested ? new Float32Array(packet) : packet);
+        }
         if (!(packet instanceof Float32Array)) throw TypeError('Global relief packet');
-        const owned = packet.slice();
+        const owned = outwardQualificationRequested ? new Float32Array(packet) : packet.slice();
         sceneBuffers.validateGlobalReliefPacket(owned);
         const capability = window.EngineReliefSourceCapability.selectReliefSourceCapability(owned, {pointPair: reliefSourcePolicy === 'point-pair', adaptive: reliefSourcePolicy === 'adaptive', parentFine: reliefSourcePolicy === 'parent-fine'});
         if (capability === proPipelines.reliefSourceCapability) {
@@ -826,6 +852,7 @@ async function createWebGPURHI(canvas, {
       getAerialFieldComparisonStatus() { return targets.getAerialComparisonStatus(); },
       prepareSolarSkyComparison(options) { mutableRigidResources(); return proPipelines.prepareSolarSkyComparison(options); },
       getSolarSkyTimingStatus() { return Object.freeze({...proPipelines.getSolarSkyTimingStatus(),
+        ...(outwardQualificationRequested ? { outwardPacketQualification } : {}),
         geometryRevision:sceneBuffers.getDiagnosticGeometryRevision?.()??null,targetGeneration:targets.state.generation,
         width:targets.state.targetWidth,height:targets.state.targetHeight,uniformContract:solarTimingUniformContract,
         trackedInputs:'mono current uniforms except temporal weights; terrain and relief publications',

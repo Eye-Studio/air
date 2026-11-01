@@ -1,3 +1,5 @@
+import { globalReliefBoundContract } from './relief-bound-contract.mjs';
+
 const magic = 'AIRDEM01';
 const headerBytes = 32;
 
@@ -40,30 +42,9 @@ export function decodeGlobalRelief(bytes) {
   }
   function gpuPacket(radius) {
     if (!Number.isFinite(radius) || radius < 100000) throw new RangeError('global relief body radius');
-    let minimum = Infinity, maximum = -Infinity, northDerivative = 0, eastDerivative = 0;
-    const dAngle = Math.PI / height;
-    for (let y = 0; y < height; y++) {
-      let rowEast = 0, rowNorth = 0;
-      for (let x = 0; x < width; x++) {
-        const value = elevations[y * width + x];
-        minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);
-        rowEast = Math.max(rowEast, Math.abs(value - elevations[y * width + (x + 1) % width]));
-        if (y + 1 < height) rowNorth = Math.max(rowNorth, Math.abs(value - elevations[(y + 1) * width + x]));
-        if (y === 0) northDerivative = Math.max(northDerivative, 2 * Math.abs(value - northPole) / dAngle);
-        if (y === height - 1) northDerivative = Math.max(northDerivative, 2 * Math.abs(value - southPole) / dAngle);
-      }
-      northDerivative = Math.max(northDerivative, rowNorth / dAngle);
-      // A row contributes to the intervals on either side of its pixel center.
-      // Polar caps fade to one value; their finite limiting east slope is the
-      // same conservative ratio as at the nearest pixel-center latitude.
-      const edge = Math.max(0.5, Math.min(y - 0.5, height - y - 1.5));
-      eastDerivative = Math.max(eastDerivative, rowEast / (dAngle * Math.sin(edge * dAngle)));
-    }
-    const innerRadius = radius + minimum;
-    if (innerRadius <= radius * 0.5) throw new RangeError('global relief radial domain');
-    const lipschitz = Math.sqrt(1 + (northDerivative ** 2 + eastDerivative ** 2) / innerRadius ** 2) * 1.0001;
+    const { minimum, maximum, bound } = globalReliefBoundContract(elevations, width, height, radius);
     const packet = new Float32Array(16 + elevations.length);
-    packet.set([1, 1, width, height, minimum, maximum, lipschitz, northPole, southPole]);
+    packet.set([1, 1, width, height, minimum, maximum, bound, northPole, southPole]);
     packet.set(elevations, 16);
     return packet;
   }
