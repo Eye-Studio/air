@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } from '../engine/terrain/relief-source-capability.mjs';
+import { assertOverviewReliefPacket, assertParentFineReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } from '../engine/terrain/relief-source-capability.mjs';
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const method = source.slice(source.indexOf('      prepareGlobalRelief('), source.indexOf('      needsReliefRealFrame()'));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
@@ -10,10 +10,10 @@ function fixture(capability = 'overview-v1') {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
   const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
-    reliefSourcePolicy: capability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
+    reliefSourcePolicy: capability === 'point-pair-v3-v4' ? 'point-pair' : capability === 'parent-fine-v1' ? 'parent-fine' : 'legacy',
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },
-    window: { EngineReliefSourceCapability: { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } },
+    window: { EngineReliefSourceCapability: { assertOverviewReliefPacket, assertParentFineReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } },
     uniformBuffers: [{ eye: 0 }, { eye: 1 }], proSceneBindGroups: oldGroups,
     sceneBuffers: {
       globalReliefBuffer: oldBuffer,
@@ -51,6 +51,48 @@ const pointPairPacket=()=>{
   p.set(actor);p.set(actor.subarray(d),c);p[0]=4;p[c+2]=c+40;
   p[d+37]=c;p[d+38]=1;p[d+39]=p[d+3];return p;
 };
+const parentFinePacket=()=>{
+  const p=new Float32Array(24+602*602);p.set([1,1,4,2,-5,10,2,0,0,24,602,35,12,.5,10800,0]);return p;
+};
+
+test('parent-fine policy publishes owned fine bytes and both eyes only after the new bank is ready',async()=>{
+  const f=fixture();f.context.reliefSourcePolicy='parent-fine';const packet=parentFinePacket();
+  const pending=f.context.prepare(packet);packet[0]=99;
+  assert.deepEqual(f.events,['validate',['prepare-source','parent-fine-v1']]);
+  f.sourceTx.commit=()=>{f.events.push('source-commit');f.context.proPipelines.reliefSourceCapability='parent-fine-v1';};
+  f.pending.resolve(f.sourceTx);const tx=await pending;
+  f.setReady(false);assert.throws(()=>tx.commit(),/pending/);
+  assert.equal(f.events.some(e=>Array.isArray(e)&&e[0]==='allocate'),false);
+  f.setReady(true);tx.commit();
+  assert.equal(f.events.find(e=>Array.isArray(e)&&e[0]==='allocate')[1][0],1);
+  assert.ok(f.context.proSceneBindGroups.every(g=>g.buffer===f.nextBuffer));
+  assert.ok(f.events.indexOf('source-commit')<f.events.indexOf('data-commit'));
+  tx.rollback();assert.equal(f.context.proSceneBindGroups,f.oldGroups);assert.equal(f.context.sceneBuffers.globalReliefBuffer,f.oldBuffer);
+  tx.dispose();
+});
+
+test('active fine-parent keeps compatible revisions but requests full for point and second-window data',async()=>{
+  const f=fixture('parent-fine-v1'),fine=parentFinePacket(),tx=f.context.prepare(fine);
+  assert.equal(typeof tx.then,'undefined');tx.commit();tx.dispose();
+  assert.equal(f.events.some(e=>Array.isArray(e)&&e[0]==='prepare-source'),false);
+  for(const p of [singlePointPacket(),pointPairPacket(),(()=>{const p=parentFinePacket();p[0]=2;return p;})()]){
+    const g=fixture('parent-fine-v1'),pending=g.context.prepare(p);
+    assert.deepEqual(g.events,['validate',['prepare-source','full']]);g.pending.resolve(g.sourceTx);
+    const full=await pending;full.commit();assert.equal(g.context.proPipelines.reliefSourceCapability,'full');
+    assert.ok(g.context.proSceneBindGroups.every(b=>b.buffer===g.nextBuffer));full.dispose();
+  }
+});
+
+test('direct fine-parent upload rejects incompatible data before GPU write or history publication',()=>{
+  const f=fixture('parent-fine-v1');let writes=0;
+  f.context.sceneBuffers.uploadGlobalRelief=()=>writes++;
+  const start=source.indexOf('      uploadGlobalRelief(packet) {'),end=source.indexOf('      prepareGlobalRelief(',start);
+  vm.runInNewContext(`this.upload=({${source.slice(start,end)}}).uploadGlobalRelief;`,f.context);
+  f.context.upload(parentFinePacket());assert.equal(writes,1);
+  const history=f.events.filter(e=>e==='history').length;
+  for(const packet of [overviewPacket(),singlePointPacket(),pointPairPacket()])assert.throws(()=>f.context.upload(packet));
+  assert.equal(writes,1);assert.equal(f.events.filter(e=>e==='history').length,history);
+});
 
 test('point-pair v3/v4/v3 owns both-eye data without requesting another shader bank',()=>{
   const f=fixture('point-pair-v3-v4');

@@ -1,3 +1,6 @@
+import {assertParentFineReliefPacket} from './parent-fine-capability.mjs';
+export {assertParentFineReliefPacket};
+
 /** Packet schema admission, not a renderer generation/publication owner.
  * Call against owned bytes; this descriptor does not make a mutable array safe
  * for a later upload. Bounds/Lipschitz certification still belongs to the
@@ -130,12 +133,18 @@ export function assertPointPairReliefPacket(p) {
     descriptorOffset: d, cameraDescriptorOffset: c, floatCount: p.length });
 }
 
-export function selectReliefSourceCapability(packet, { pointPair = false, adaptive = false } = {}) {
-  if (typeof pointPair !== 'boolean' || typeof adaptive !== 'boolean' || pointPair && adaptive) {
+export function selectReliefSourceCapability(packet, { pointPair = false, adaptive = false, parentFine = false } = {}) {
+  if (typeof pointPair !== 'boolean' || typeof adaptive !== 'boolean' || typeof parentFine !== 'boolean'
+      || Number(pointPair) + Number(adaptive) + Number(parentFine) > 1) {
     throw TypeError('Boolean, nonconflicting relief source capability options required');
   }
   try {
-    if(packet?.[0]===1){assertOverviewReliefPacket(packet);return 'overview-v1';}
+    if(packet?.[0]===1){
+      if(parentFine && packet[9]!==0){assertParentFineReliefPacket(packet);return 'parent-fine-v1';}
+      assertOverviewReliefPacket(packet);return 'overview-v1';
+    }
+    // Parent-only mode never silently adopts an unaccepted point specialization.
+    if(parentFine)return 'full';
     if(pointPair && (packet?.[0]===3 || packet?.[0]===4)) {
       assertPointPairReliefPacket(packet);return 'point-pair-v3-v4';
     }

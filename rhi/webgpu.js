@@ -275,7 +275,8 @@
 async function createWebGPURHI(canvas, {
     maxSpheres, maxBoxes = 32, maxLineLights = 8,
     reliefSourceCapability = 'full',
-    reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
+    reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair'
+      : reliefSourceCapability === 'parent-fine-v1' ? 'parent-fine' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
@@ -289,9 +290,9 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
-    if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
+    if (!['full', 'overview-v1', 'parent-fine-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
-    if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
+    if (!['legacy', 'point-pair', 'adaptive', 'parent-fine'].includes(reliefSourcePolicy)
         || reliefSourcePolicy !== 'legacy' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source policy');
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
@@ -726,6 +727,8 @@ async function createWebGPURHI(canvas, {
         mutableRigidResources();
         if (proPipelines.reliefSourceCapability === 'overview-v1') {
           window.EngineReliefSourceCapability.assertOverviewReliefPacket(packet);
+        } else if (proPipelines.reliefSourceCapability === 'parent-fine-v1') {
+          window.EngineReliefSourceCapability.assertParentFineReliefPacket(packet);
         } else if (proPipelines.reliefSourceCapability === 'single-point-v3') {
           window.EngineReliefSourceCapability.assertSinglePointReliefPacket(packet);
         } else if (proPipelines.reliefSourceCapability === 'point-pair-v3-v4') {
@@ -764,7 +767,7 @@ async function createWebGPURHI(canvas, {
               preparationSignal?.throwIfAborted();
               if (sourceTransaction && !sourceTransaction.isReady()) throw Error('Global relief shader preparation pending');
               if (!sourceTransaction && proPipelines.reliefSourceCapability !== 'full'
-                  && window.EngineReliefSourceCapability.selectReliefSourceCapability(owned, {pointPair: reliefSourcePolicy === 'point-pair', adaptive: reliefSourcePolicy === 'adaptive'}) !== proPipelines.reliefSourceCapability) {
+                  && window.EngineReliefSourceCapability.selectReliefSourceCapability(owned, {pointPair: reliefSourcePolicy === 'point-pair', adaptive: reliefSourcePolicy === 'adaptive', parentFine: reliefSourcePolicy === 'parent-fine'}) !== proPipelines.reliefSourceCapability) {
                 throw Error('Stale global relief source capability');
               }
               if (!transaction) allocate();
@@ -794,7 +797,7 @@ async function createWebGPURHI(canvas, {
         if (!(packet instanceof Float32Array)) throw TypeError('Global relief packet');
         const owned = packet.slice();
         sceneBuffers.validateGlobalReliefPacket(owned);
-        const capability = window.EngineReliefSourceCapability.selectReliefSourceCapability(owned, {pointPair: reliefSourcePolicy === 'point-pair', adaptive: reliefSourcePolicy === 'adaptive'});
+        const capability = window.EngineReliefSourceCapability.selectReliefSourceCapability(owned, {pointPair: reliefSourcePolicy === 'point-pair', adaptive: reliefSourcePolicy === 'adaptive', parentFine: reliefSourcePolicy === 'parent-fine'});
         if (capability === proPipelines.reliefSourceCapability) {
           return makeTransaction(owned, null, true);
         }

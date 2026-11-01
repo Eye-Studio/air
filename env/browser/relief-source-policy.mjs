@@ -21,12 +21,16 @@ export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, lo
       || parsed.hostname.toLowerCase() !== location.hostname.toLowerCase()) throw TypeError('Valid location hostname required');
   const params = new URLSearchParams(location.search);
   if (!globalRelief) return FULL;
-  if ((!precisionQA || params.get('qa') === 'planet-shadows')
+  const parentOrbitQA=params.get('reliefParentFine')==='1'
+    && ['orbit-inside','orbit-near','orbit-far'].includes(params.get('qa'));
+  if ((!precisionQA || params.get('qa') === 'planet-shadows' || parentOrbitQA)
       && params.get('framePerf') === '1' && LOOPBACK.includes(location.hostname)
       && params.get('reliefSourceCohorts') === '1') {
     const value = params.get('reliefPointPair');
-    const mode = value === '1' ? 'point-pair' : value === 'adaptive' ? 'adaptive' : 'legacy';
-    const options = { pointPair: mode === 'point-pair', adaptive: mode === 'adaptive' };
+    const mode = params.get('reliefParentFine') === '1' ? 'parent-fine'
+      : value === '1' ? 'point-pair' : value === 'adaptive' ? 'adaptive' : 'legacy';
+    if(mode==='parent-fine'&&(value==='1'||value==='adaptive'))throw TypeError('Conflicting relief QA policies');
+    const options = { pointPair: mode === 'point-pair', adaptive: mode === 'adaptive', parentFine: mode === 'parent-fine' };
     return Object.freeze({ capability: packet ? selectReliefSourceCapability(packet, options) : 'overview-v1', mode });
   }
   return FULL;

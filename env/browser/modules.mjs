@@ -6,7 +6,7 @@ import {registerOverviewReliefSource} from '../../shaders/webgpu/overview-relief
 import {registerSinglePointReliefSource} from '../../shaders/webgpu/single-point-relief-registration.mjs';
 import {registerPointPairReliefSource} from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import {createReliefPreparationLease} from '../../rhi/relief-preparation-lease.mjs';
-import {assertOverviewReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability} from '../../engine/terrain/relief-source-capability.mjs';
+import {assertOverviewReliefPacket,assertParentFineReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability} from '../../engine/terrain/relief-source-capability.mjs';
 import {createInitialReliefPublication} from '../../engine/terrain/initial-relief-publication.mjs';
 import {chooseReliefSourcePolicy} from './relief-source-policy.mjs';
 import {chooseAerialField} from '../../engine/render/aerial-field-policy.mjs';
@@ -39,7 +39,7 @@ registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);
 registerPointPairReliefSource(window);
 window.EngineReliefPreparationLease=Object.freeze({create:createReliefPreparationLease});
-window.EngineReliefSourceCapability=Object.freeze({assertOverviewReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability});
+window.EngineReliefSourceCapability=Object.freeze({assertOverviewReliefPacket,assertParentFineReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability});
 window.EngineInitialReliefPublication=Object.freeze({create:createInitialReliefPublication});
 window.EngineReliefSourcePolicy=Object.freeze({choose:chooseReliefSourcePolicy});
 window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField,estimateBodyCoverage:estimateAerialBodyCoverage});

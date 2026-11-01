@@ -20,6 +20,21 @@ const ordinary = (packet = v3, hostname = 'air.example', search = '') =>
   ({ precisionQA: false, globalRelief: true, packet, location: { hostname, search } });
 const explicit = '?framePerf=1&reliefSourceCohorts=1';
 
+test('parent-fine QA is explicit local-only, retains overview startup and falls back for point data',()=>{
+  const fine=new Float32Array(16+128+602*602);fine.set([1,1,16,8,0,100,2,0,0,144,602,35,12,.5,10800,0]);
+  const search=explicit+'&reliefParentFine=1';
+  assert.deepEqual(choose(ordinary(fine,'localhost',search)),{capability:'parent-fine-v1',mode:'parent-fine'});
+  assert.deepEqual(choose(ordinary(null,'localhost',search)),{capability:'overview-v1',mode:'parent-fine'});
+  for(const p of [v3,v4])assert.deepEqual(choose(ordinary(p,'localhost',search)),{capability:'full',mode:'parent-fine'});
+  for(const hostname of ['airengine.tech','localhost.evil'])assert.deepEqual(choose(ordinary(fine,hostname,search)),full);
+  assert.deepEqual(choose(ordinary(fine,'localhost','?reliefParentFine=1')),full);
+  for(const qa of ['orbit-inside','orbit-near','orbit-far']){
+    assert.deepEqual(choose({...ordinary(fine,'localhost',search+'&qa='+qa),precisionQA:true}),{capability:'parent-fine-v1',mode:'parent-fine'});
+    assert.deepEqual(choose({...ordinary(fine,'localhost',explicit+'&qa='+qa),precisionQA:true}),full);
+  }
+  for(const mode of ['1','adaptive'])assert.throws(()=>choose(ordinary(fine,'localhost',search+'&reliefPointPair='+mode)),/Conflicting/);
+});
+
 test('ordinary local/remote stays full after failed default gate; frozen descriptors and inputs unchanged', () => {
   for (const packet of [v3, v4]) for (const hostname of ['air.example', 'localhost', '127.0.0.1', '[::1]']) {
     const before = packet.slice(), result = choose(ordinary(packet, hostname, '?scene=earth'));

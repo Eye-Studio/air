@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Parent-fine cohort host: docs/parent-fine-banks-2026-11-01.md. Shared manifest,
+CPU selection and RHI source/cloud bank publication reuse atomic owned packet/
+all-eye/history path. New explicit loopback parent-fine mode only; unsupported
+point/second window falls back full without dropping terrain. Runtime gate OPEN.
+
 Fine-parent production creation: docs/parent-fine-production-compile-2026-11-01.md.
 Stage tool freezes81verified source files; full Solar/real8buffer7texture layouts
 observed12.18s candidate vs95.75s reference. No dispatch/FPS/default. Next atomic

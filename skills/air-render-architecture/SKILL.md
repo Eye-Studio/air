@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Parent-fine bank integration: docs/parent-fine-banks-2026-11-01.md. Shared manifest
+and source/cloud banks recognize parent-fine-v1; exclusive parent-fine policy
+falls back to full for point/second-window data. Explicit loopback QA only,
+ordinary defaults unchanged. Host tests cover ownership/two-eye rollback/clouds;
+actual runtime image/cost and native selector parity remain separate gates.
+
 Fine-parent full Solar creation: docs/parent-fine-production-compile-2026-11-01.md.
 Complete real-layout module observed12.18s versus95.75s on one WebGPU device;
 cache/order uncontrolled, not cold startup/FPS. Positive integration gate only,

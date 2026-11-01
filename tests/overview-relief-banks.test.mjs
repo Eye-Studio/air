@@ -44,6 +44,21 @@ async function eventually(predicate) {
   assert.fail('Bounded preparation did not settle');
 }
 
+test('fine-parent clear/cloud banks preserve explicit publication, rollback and full absorbing fallback',async()=>{
+  const f=fixture(),api=await f.create();
+  const fine=await api.prepareReliefSourceCapability('parent-fine-v1');
+  assert.equal(api.reliefSourceCapability,'overview-v1');assert.ok(f.calls.some(c=>c.startsWith('parent-fine-v1/clear:')));
+  fine.commit();assert.equal(api.reliefSourceCapability,'parent-fine-v1');fine.rollback();
+  assert.equal(api.reliefSourceCapability,'overview-v1');fine.dispose();
+  const again=await api.prepareReliefSourceCapability('parent-fine-v1');again.commit();again.dispose();
+  api.setCloudTransportDemand(true);await eventually(()=>api.getCloudTransportStatus().state==='prepared');
+  assert.equal(api.publishCloudTransport(),true);assert.equal(api.reliefSourceCapability,'parent-fine-v1');
+  assert.ok(f.calls.some(c=>c.startsWith('parent-fine-v1/clouds:')));
+  const fallback=await api.prepareReliefSourceCapability('full');fallback.commit();fallback.dispose();
+  const stay=await api.prepareReliefSourceCapability('parent-fine-v1');stay.commit();stay.dispose();
+  assert.equal(api.reliefSourceCapability,'full');await api.stopCompilation();
+});
+
 test('obsolete queued source request cancels before the first GPU leaf without poisoning fallback',async()=>{
   const f=fixture(),api=await f.create({lazyPrimaryTransmission:true}),abort=new AbortController();
   const prepared=api.prepareReliefSourceCapability('full',{signal:abort.signal});
