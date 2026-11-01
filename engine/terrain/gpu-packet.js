@@ -518,22 +518,29 @@
         bytes += data.byteLength;
         return;
       }
+      if (!patch) return;
+      const renderOrigin = vec3(origin, 'renderOrigin');
+      const x = Math.fround(frameOrigin.x - renderOrigin.x);
+      const y = Math.fround(frameOrigin.y - renderOrigin.y);
+      const z = Math.fround(frameOrigin.z - renderOrigin.z);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new RangeError('terrain header float32 overflow');
+      // Compare the GPU representation, not f64 world motion below its ULP.
+      if (Object.is(x, header[HDR_ORIGIN_X]) && Object.is(y, header[HDR_ORIGIN_Y])
+          && Object.is(z, header[HDR_ORIGIN_Z])) return;
       const data = header.slice();
-      if (patch) {
-        const renderOrigin = vec3(origin, 'renderOrigin');
-        data[HDR_ORIGIN_X] = frameOrigin.x - renderOrigin.x;
-        data[HDR_ORIGIN_Y] = frameOrigin.y - renderOrigin.y;
-        data[HDR_ORIGIN_Z] = frameOrigin.z - renderOrigin.z;
-        if (!data.every(Number.isFinite)) throw new RangeError('terrain header float32 overflow');
-      }
+      data[HDR_ORIGIN_X] = x;
+      data[HDR_ORIGIN_Y] = y;
+      data[HDR_ORIGIN_Z] = z;
+      const nextHeader = data.slice();
       write(data);
+      header = nextHeader;
       headerUploads++;
       bytes += data.byteLength;
     }
     return { update, stats: () => ({ fullUploads, headerUploads, bytes }) };
   }
 
-  /** Immutable atlas membership is cached; camera rebases upload only N headers. */
+  /** Immutable atlas membership is cached; only changed rebases upload headers. */
   function createCollectionUploadState() {
     let current = null;
     let currentRevision = null;
