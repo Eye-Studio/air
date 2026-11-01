@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exclusive body candidate: docs/planet-mesh-exclusive-2026-11-01.md. Applybody10mm
+and footprint mask BEFORE leafnearest/anyhit, never mask onlyreturnednearest.
+Pass originalworldorigin explicitly; subtractcamera/addcamera loses.25m in a
+retained f32 case. Localtail/material/winding normal unchanged. Naga11production
+modules !=GPU/sourcequality. Source-only, no ordinary/hostbank admission.
+
 Opt-in aggregate body adapter: docs/planet-mesh-body-adapter-2026-11-01.md.
 Keep canonical fallback when header invalid, firsthit<=10mm or firsthit masked;
 maskednearest is not globalMISS. Shared hit/distance wrappers retain exactlocal

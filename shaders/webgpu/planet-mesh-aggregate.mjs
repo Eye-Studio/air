@@ -9,7 +9,8 @@ function once(source, before, after) {
  * Header is an explicit per-view argument, never invocation-private global
  * mutable state. The ordinary terrain prefix remains separately bounded.
  */
-export function createPlanetMeshAggregateWGSL(characterWGSL, { terrainFloats } = {}) {
+export function createPlanetMeshAggregateWGSL(characterWGSL, { terrainFloats, maskBody = false } = {}) {
+  if(typeof maskBody!=='boolean')throw TypeError('Planet aggregate body mask capability');
   if (!Number.isSafeInteger(terrainFloats) || terrainFloats < 1 || terrainFloats >= 2 ** 24) throw RangeError('Planet aggregate terrain prefix');
   let source = createPlanetMeshRaySceneWGSL(characterWGSL);
   const wrapper = source.indexOf('fn planetMeshSceneQuery(');
@@ -28,7 +29,7 @@ export function createPlanetMeshAggregateWGSL(characterWGSL, { terrainFloats } =
     source = source.replace(new RegExp('\\b' + name + '\\[([^\\[\\]\\n]+)\\]', 'g'), (_, index) => { count++; return 'terrainPatch[' + base + ' + (' + index + ')]'; });
     if (!count || source.includes(name)) throw Error('Planet aggregate buffer projection: ' + name);
   }
-  return source + `
+  let result = source + `
 fn planetAggregateInteger(value: f32, low: i32, high: i32) -> bool {
   return value >= f32(low) && value <= f32(high) && floor(value) == value;
 }
@@ -63,4 +64,21 @@ fn planetMeshAggregateQuery(ro: vec3f, rd: vec3f, maxDist: f32, header: i32, sto
   return planetMeshTopQuery(ro,rd,maxDist,nodes,nodes*8,header,stopOnHit);
 }
 `;
+  if(maskBody){
+    const top=result.indexOf('fn planetMeshTopQuery(');
+    let leaf=result.slice(0,top);
+    leaf=once(leaf,'geometryBase: i32, stopOnHit: bool) -> vec4f',
+      'geometryBase: i32, maskOrigin: vec3f, maskShift: f32, stopOnHit: bool) -> vec4f');
+    leaf=once(leaf,'if (hit.x > 0.0 && hit.x < best) {',
+      'if (hit.x > 0.0 && hit.x < best && hit.x + maskShift > 0.01\n          && !gravityBodySphereRootMasked(maskOrigin, rd, hit.x + maskShift)) {');
+    let masked=once(result.slice(top),'geometryBase, stopOnHit);','geometryBase, maskOrigin, shift, stopOnHit);');
+    masked=once(masked,'triBase: i32, header: i32, stopOnHit: bool) -> PlanetMeshSceneHit',
+      'triBase: i32, header: i32, maskOrigin: vec3f, stopOnHit: bool) -> PlanetMeshSceneHit');
+    masked=once(masked,'maxDist: f32, header: i32, stopOnHit: bool) -> PlanetMeshSceneHit',
+      'maxDist: f32, header: i32, maskOrigin: vec3f, stopOnHit: bool) -> PlanetMeshSceneHit');
+    masked=once(masked,'planetMeshTopQuery(ro,rd,maxDist,nodes,nodes*8,header,stopOnHit)',
+      'planetMeshTopQuery(ro,rd,maxDist,nodes,nodes*8,header,maskOrigin,stopOnHit)');
+    result=leaf+masked;
+  }
+  return result;
 }

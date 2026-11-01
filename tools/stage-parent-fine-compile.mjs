@@ -7,7 +7,8 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
-export async function buildParentFineCompileFixture(sourcePath,revision){
+export async function buildParentFineCompileFixture(sourcePath,revision,{assemble=assembleFrozenParentFine}={}){
+  if(typeof assemble!=='function')throw TypeError('Frozen production shader assembler required');
   const root=resolve(sourcePath);
   if(!/^[0-9a-f]{40}$/.test(revision))throw TypeError('Exact source commit required');
   const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:8*1024*1024});
@@ -37,7 +38,7 @@ export async function buildParentFineCompileFixture(sourcePath,revision){
       const destination=join(frozen,path);await mkdir(dirname(destination),{recursive:true});
       await writeFile(destination,bytes,{flag:'wx'});
     }
-    return await assembleFrozenParentFine(frozen,revision,sourceHashes);
+    return await assemble(frozen,revision,sourceHashes);
   }finally{
     const target=resolve(frozen),parent=resolve(tmpdir());
     if(!target.startsWith(parent+sep)||!basename(target).startsWith('air-parent-fine-compile-'))throw Error('Unsafe snapshot cleanup path');

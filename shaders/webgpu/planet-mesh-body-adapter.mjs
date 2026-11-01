@@ -25,11 +25,12 @@ function once(source, before, after) {
  * self-hit gates and masked nearest hits; a masked hit is not a global miss.
  * This certifies neither mesh/source error nor the generation being displayed.
  */
-export function createPlanetMeshBodyAdapterWGSL(source, characterWGSL) {
+export function createPlanetMeshBodyAdapterWGSL(source, characterWGSL, { exclusive = false } = {}) {
+  if(typeof exclusive!=='boolean')throw TypeError('Planet body exclusive capability');
   if (typeof source !== 'string') throw TypeError('Planet body adapter source');
   const capacity = [...source.matchAll(/const TERRAIN_STORAGE_FLOATS: u32 = (\d+)u;/g)];
   if (capacity.length !== 1) throw Error('Planet body adapter terrain capacity');
-  const aggregate = createPlanetMeshAggregateWGSL(characterWGSL, { terrainFloats: Number(capacity[0][1]) });
+  const aggregate = createPlanetMeshAggregateWGSL(characterWGSL, { terrainFloats: Number(capacity[0][1]), maskBody:exclusive });
   const query = definition(aggregate, 'planetMeshAggregateQuery');
   const endValidation = query.indexOf('  return planetMeshTopQuery(');
   if (endValidation < 0) throw Error('Planet body adapter admission anchor');
@@ -68,7 +69,7 @@ fn planetMeshBodyNormal(header: i32, hit: PlanetMeshSceneHit) -> vec3f {
     const isGlobal = tail.includes('var isTerrain = select(0.0, 1.0, usesGlobalRelief);');
     tail = once(tail, isGlobal ? 'var isTerrain = select(0.0, 1.0, usesGlobalRelief);' : 'var isTerrain = 0.0;', 'var isTerrain = 1.0;');
     tail = once(tail, isGlobal ? 'var n = globalNormal;' : 'var n = vec3f(0.0);', 'var n = meshNormal;');
-    const wrapper = original.slice(0, guardEnd) + `
+    let wrapper = original.slice(0, guardEnd) + `
   let header = i32(u.prevCamUp.w);
   if (!planetMeshBodyHeaderValid(header)) { return ${canonicalName}(ro, rd); }
   let mesh = planetMeshAggregateQuery(ro-uCamPos(), rd, 1.0e12, header, false);
@@ -82,7 +83,17 @@ fn planetMeshBodyNormal(header: i32, hit: PlanetMeshSceneHit) -> vec3f {
   var meshNormal = vec3f(0.0);
 ${name === 'intersectGravityBodyHit' ? '  if (sphereT > 0.01) { meshNormal = planetMeshBodyNormal(header, mesh); }' : ''}
 ` + tail;
-    result = once(result, original, canonical + '\n\n' + wrapper);
+    if(exclusive){
+      wrapper=once(wrapper,'planetMeshAggregateQuery(ro-uCamPos(), rd, 1.0e12, header, false)',
+        'planetMeshAggregateQuery(ro-uCamPos(), rd, 1.0e12, header, ro, false)');
+      wrapper=once(wrapper,`if (!planetMeshBodyHeaderValid(header)) { return ${canonicalName}(ro, rd); }`,
+        'if (!planetMeshBodyHeaderValid(header)) { return out; }');
+      const fallbackStart=wrapper.indexOf('  // Preserve the body\'s 10 mm admission');
+      const fallbackEnd=wrapper.indexOf('  let sphereT = mesh.surface.x;',fallbackStart);
+      if(fallbackStart<0||fallbackEnd<fallbackStart)throw Error('Planet body exclusive fallback anchor');
+      wrapper=wrapper.slice(0,fallbackStart)+wrapper.slice(fallbackEnd);
+    }
+    result = once(result, original, exclusive ? wrapper : canonical + '\n\n' + wrapper);
   }
   return aggregate + '\n' + admission + normal + '\n' + result;
 }

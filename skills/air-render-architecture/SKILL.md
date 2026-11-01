@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exclusive source candidate: docs/planet-mesh-exclusive-2026-11-01.md. Actual old
+livefallback Solar525.163s failsstartup. New source-only option removes canonical
+heightintersection from reachable meshsource; per-leaf mask preserves laterhits.
+Originalworldro explicit (f32quartermetre roundtrip counterexample), TLASshift
+passed to mask. NOT RHI admitted: invalidheaderMISS requires atomic ready-data/
+pipeline-bank owner before use. Full productioncompile gate, not tinyquery/FPS.
+
 Live-source owner successor: docs/planet-mesh-live-source-2026-11-01.md.
 One lazy CPUworker owns restored field+cover/BLAS; transfer retains f64 anchors,
 host rehydrates TLAS ownership. Source publication retires pending geometry

@@ -38,13 +38,14 @@ test('omitted/false opt-in is byte-identical to the pre-option intersection fact
   const adapterBlock = `    if(planetMeshAggregate){
       const build=window.EnginePlanetMeshBodyAdapter?.createPlanetMeshBodyAdapterWGSL;
       if(typeof build!=='function')throw Error('Shared planet mesh body adapter missing');
-      source=build(source,window.EngineShaderChunks.webgpuRay.createRayCharacterWGSL());
+      source=build(source,window.EngineShaderChunks.webgpuRay.createRayCharacterWGSL(),{exclusive:planetMeshExclusive});
     }
 `;
   let legacy = source;
   for (const [before, after] of [
-    ['{worldGeometry=true,globalRelief=false,planetMeshAggregate=false}', '{worldGeometry=true,globalRelief=false}'],
+    ['{worldGeometry=true,globalRelief=false,planetMeshAggregate=false,planetMeshExclusive=false}', '{worldGeometry=true,globalRelief=false}'],
     ["    if(typeof planetMeshAggregate!=='boolean'||planetMeshAggregate&&!worldGeometry)throw TypeError('intersection planetMeshAggregate capability');\n", ''],
+    ["    if(typeof planetMeshExclusive!=='boolean'||planetMeshExclusive&&!planetMeshAggregate)throw TypeError('intersection exclusive mesh capability');\n", ''],
     [adapterBlock, ''],
   ]) {
     assert.equal(legacy.split(before).length, 2); legacy = legacy.replace(before, after);

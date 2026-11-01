@@ -1,8 +1,9 @@
 (function () {
-  function createRayIntersectionsWGSL({worldGeometry=true,globalRelief=false,planetMeshAggregate=false}={}) {
+  function createRayIntersectionsWGSL({worldGeometry=true,globalRelief=false,planetMeshAggregate=false,planetMeshExclusive=false}={}) {
     if(typeof worldGeometry!=='boolean')throw TypeError('intersection worldGeometry must be boolean');
     if(typeof globalRelief!=='boolean')throw TypeError('intersection globalRelief must be boolean');
     if(typeof planetMeshAggregate!=='boolean'||planetMeshAggregate&&!worldGeometry)throw TypeError('intersection planetMeshAggregate capability');
+    if(typeof planetMeshExclusive!=='boolean'||planetMeshExclusive&&!planetMeshAggregate)throw TypeError('intersection exclusive mesh capability');
     let source=`
 fn intersectSphere(ro: vec3f, rd: vec3f, center: vec3f, radius: f32) -> f32 {
   let oc = ro - center;
@@ -1231,7 +1232,7 @@ ${sphere}
     if(planetMeshAggregate){
       const build=window.EnginePlanetMeshBodyAdapter?.createPlanetMeshBodyAdapterWGSL;
       if(typeof build!=='function')throw Error('Shared planet mesh body adapter missing');
-      source=build(source,window.EngineShaderChunks.webgpuRay.createRayCharacterWGSL());
+      source=build(source,window.EngineShaderChunks.webgpuRay.createRayCharacterWGSL(),{exclusive:planetMeshExclusive});
     }
     if(worldGeometry)return source;
     // Mirror existing constant-radius early returns before dependency pruning.
