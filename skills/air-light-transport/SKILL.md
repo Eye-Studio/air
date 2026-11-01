@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Proposed hybrid geometry contract (NOT implemented):
+docs/specular-screen-geometry-contract-2026-11-02.md. Existing character SSR
+math is reusable, but its late scene/focus snapshot creates a Specular cycle.
+Use current primary G-buffer radial meters, real eye/jitter/origin projection,
+secondary distance and conservative fallback. A screen crossing is approximate,
+not proof of nearest world hit. Do NOT reuse primary litColor as generic
+secondary radiance: shadow/cloud/water policies differ. Cover compact Expand
+as well as generic; no default/FPS claim without real image/full-frame gates.
+
 Clear dry Solar parent bounds: docs/solar-parent-release-2026-11-01.md.
 Shared original guarded parent trace, no extra passes/resources/clones. The
 ordinary owner snapshots eligibility; cloud/wet banks stay unchanged. Explicit
