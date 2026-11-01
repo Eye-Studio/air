@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Composed reference (diagnostic only): docs/composed-root-reference-2026-11-01.md.
+engine/terrain/interval-root-reference.mjs front-to-back callback traversal;
+tools/candidates/witness-composed-field-reference.mjs exactsource fineERP/point
+blend/radial enclosures; tools/solar-witness-point-reference.mjs capture adapter.
+Actual failedray firstcrossing conditionally[5260.346862,5260.356862], positive
+wholeprefix, not just endpoint bisection.14focused/full3076PASS except30skips;
+GPUf32/othercallers/movingHDR/cost/default/public remainOPEN.
+
 Secondary cooperative source/Naga is not GPU admission. Superseding status in
 `docs/specular-cooperative-sky-2026-10-28.md`: historical four-ray OOM/NVVM;
 existing one-ray16lane split also VulkanNVVM3/device lost2026-11-01. Exact

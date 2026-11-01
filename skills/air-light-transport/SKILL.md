@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Composed first-crossing reference: docs/composed-root-reference-2026-11-01.md.
+CPU front-to-back interval search includes actual fineERP +point edge/outside
+parent +stable radial field, not a purecore/globalmonotone shortcut. Actual
+failed232ray positiveprefix to5260.346862 and conditional.01wide crossing;
+14focusedPASS/full3076. AllocatedGPUtail is NOT logicalv3packet: preserve whole
+hash but qualify exact logical extent. Heuristiclibm/CPUorigins are notGPUf32
+certificate or HDR/FPS/default admission. Do not repeat oldmarch/witness probes.
+
 Qualified private Solar host: docs/outward-solar-host-2026-11-01.md. Prepare-time
 owned-packet verification shares producer bound math; exact full/single source
 pins include scalar field/trace. Existing comparison owner adds outward-components

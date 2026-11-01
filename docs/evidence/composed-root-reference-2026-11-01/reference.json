@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "runtimeAdmission": false,
+  "scope": "Independent front-to-back interval search of continuous stored-f32 point blend and parent fine ERP (fine weight1 only). Not exact GPU-f32, general coarse/fine seams, explicit mesh/mask, image, performance or ordinary renderer acceptance.",
+  "pixel": {
+    "x": 346,
+    "y": 202
+  },
+  "captureMetadata": {
+    "serial": 232,
+    "generation": 1,
+    "viewSlot": 0,
+    "source": "full",
+    "view": {
+      "cameraHeight": 348.30861103720963,
+      "atmosphereThickness": 1,
+      "atmosphereEnabled": true,
+      "cloudsEnabled": false,
+      "waterEnabled": false,
+      "worldRadius": 6371000,
+      "bodyCoverage": 0
+    },
+    "uniforms": null
+  },
+  "inputSha256": {
+    "uniform": "c60540e324afd1fcdfe0c65856afd55a87d429133b425947f65995a1503cb2c2",
+    "relief": "519d28be7a3c31e33187fc7bc103aa76b52ce3f398157f6a0c8a71ea8189251b",
+    "directions": "3fe79076c769e422d718d69bf20416771df8043fa6a22cc2d21987cef87dfb65"
+  },
+  "point": {
+    "descriptor": 2695220,
+    "width": 513,
+    "height": 513,
+    "radius": 6371000,
+    "logicalFloats": 2958429,
+    "storageFloats": 5158961,
+    "logicalSha256": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64"
+  },
+  "direction": [
+    -0.022392630577087402,
+    0.9193476438522339,
+    -0.3928089439868927
+  ],
+  "directionLength": 1.0000001933184381,
+  "tRange": [
+    0.01,
+    5400
+  ],
+  "toleranceMeters": 0.01,
+  "toleranceUnits": "Ray parameter; physical bracket width is width * directionLength",
+  "maxIntervals": 131072,
+  "maxSourceCells": 1048576,
+  "originPolicy": "Two CPU approximations, not an observed GPU origin or a portable f32 error enclosure",
+  "results": {
+    "cpu-f64-normalize": {
+      "origin": [
+        0.000004080768982189569,
+        0.7814666322786898,
+        1.8410078496894982
+      ],
+      "traversal": {
+        "status": "unresolved",
+        "interval": [
+          5260.346862010954,
+          5260.352011842726
+        ],
+        "prefixEnd": 5260.346862010954,
+        "visitedIntervals": 67,
+        "sampleCalls": 3,
+        "positiveIntervals": 28,
+        "runtimeAdmission": false,
+        "reason": "no-strict-sign-bracket"
+      },
+      "crossing": {
+        "status": "first-crossing-enclosure",
+        "interval": [
+          5260.346862010954,
+          5260.3568620109545
+        ],
+        "bracketFields": [
+          0.000008396313774028386,
+          -0.0000045466542246686
+        ],
+        "prefixEnd": 5260.346862010954,
+        "width": 0.010000000000218279,
+        "visitedIntervals": 67,
+        "positiveIntervals": 28,
+        "suffixProbes": 1,
+        "runtimeAdmission": false,
+        "requestedTolerance": 0.01,
+        "withinRequestedTolerance": true,
+        "scope": "First crossing enclosed conditionally on supplied continuous-field bounds, not a unique root or GPU-f32 certificate"
+      },
+      "counters": {
+        "sourceCells": 1459,
+        "sourceBudgetExhausted": false
+      },
+      "probes": [
+        {
+          "t": 5228,
+          "field": 0.04195605332330388,
+          "altitude": 340.10255359929437,
+          "height": 340.06059754597106,
+          "parentHeight": 340.06059754597106,
+          "pointHeight": null,
+          "pointWeight": 0,
+          "pointUV": [
+            139.3386580015902,
+            -26.693230923787553
+          ],
+          "parentUV": [
+            300.43897766129066,
+            417.671703018794
+          ]
+        },
+        {
+          "t": 5228.134765625,
+          "field": 0.04178095137905302,
+          "altitude": 340.1023458028083,
+          "height": 340.06056485142926,
+          "parentHeight": 340.06056485142926,
+          "pointHeight": null,
+          "pointWeight": 0,
+          "pointUV": [
+            139.33855179791425,
+            -26.69759270705515
+          ],
+          "parentUV": [
+            300.43897589123094,
+            417.6716303224092
+          ]
+        },
+        {
+          "t": 5260.230469,
+          "field": 0.00015904455869986123,
+          "altitude": 340.052938292293,
+          "height": 340.0527792477343,
+          "parentHeight": 340.0527792477343,
+          "pointHeight": null,
+          "pointWeight": 0,
+          "pointUV": [
+            139.313258337202,
+            -27.73639249710436
+          ],
+          "parentUV": [
+            300.43855433354383,
+            417.65431699334715
+          ]
+        }
+      ],
+      "domain": "v3 point blend plus parent fine ERP with weight1; continuous stored coefficients, heuristic libm widening, not GPU-f32 or physical first-hit proof"
+    },
+    "cpu-rounded-normalize": {
+      "origin": [
+        0.000004080769031133968,
+        0.7814666032791138,
+        1.8410078287124634
+      ],
+      "traversal": {
+        "status": "unresolved",
+        "interval": [
+          5260.346862010954,
+          5260.352011842726
+        ],
+        "prefixEnd": 5260.346862010954,
+        "visitedIntervals": 67,
+        "sampleCalls": 3,
+        "positiveIntervals": 28,
+        "runtimeAdmission": false,
+        "reason": "no-strict-sign-bracket"
+      },
+      "crossing": {
+        "status": "first-crossing-enclosure",
+        "interval": [
+          5260.346862010954,
+          5260.3568620109545
+        ],
+        "bracketFields": [
+          0.000008365653513919824,
+          -0.000004577314257403486
+        ],
+        "prefixEnd": 5260.346862010954,
+        "width": 0.010000000000218279,
+        "visitedIntervals": 67,
+        "positiveIntervals": 28,
+        "suffixProbes": 1,
+        "runtimeAdmission": false,
+        "requestedTolerance": 0.01,
+        "withinRequestedTolerance": true,
+        "scope": "First crossing enclosed conditionally on supplied continuous-field bounds, not a unique root or GPU-f32 certificate"
+      },
+      "counters": {
+        "sourceCells": 1459,
+        "sourceBudgetExhausted": false
+      },
+      "probes": [
+        {
+          "t": 5228,
+          "field": 0.04195602266338483,
+          "altitude": 340.1025535686388,
+          "height": 340.06059754597544,
+          "parentHeight": 340.06059754597544,
+          "pointHeight": null,
+          "pointWeight": 0,
+          "pointUV": [
+            139.3386580015902,
+            -26.69323092318956
+          ],
+          "parentUV": [
+            300.43897766129066,
+            417.6717030188038
+          ]
+        },
+        {
+          "t": 5228.134765625,
+          "field": 0.0417809207189066,
+          "altitude": 340.10234577215266,
+          "height": 340.06056485143375,
+          "parentHeight": 340.06056485143375,
+          "pointHeight": null,
+          "pointWeight": 0,
+          "pointUV": [
+            139.33855179791425,
+            -26.6975927064571
+          ],
+          "parentUV": [
+            300.43897589123094,
+            417.6716303224192
+          ]
+        },
+        {
+          "t": 5260.230469,
+          "field": 0.00015901389872396976,
+          "altitude": 340.05293826163734,
+          "height": 340.0527792477386,
+          "parentHeight": 340.0527792477386,
+          "pointHeight": null,
+          "pointWeight": 0,
+          "pointUV": [
+            139.313258337202,
+            -27.73639249650637
+          ],
+          "parentUV": [
+            300.43855433354383,
+            417.65431699335693
+          ]
+        }
+      ],
+      "domain": "v3 point blend plus parent fine ERP with weight1; continuous stored coefficients, heuristic libm widening, not GPU-f32 or physical first-hit proof"
+    }
+  },
+  "captureSha256": "860b304c4b7cbe91f35326d9c7383e06fd42a0e094e2a9421b231f2418ca56d6",
+  "storedSha256": "80a88f841cd5ed1f764ca30f6c1d0997f6ad1708166838269efabbd2864d39b9"
+}
