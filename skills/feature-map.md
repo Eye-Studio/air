@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Masked-prefix full body/cost closure: docs/terrain-mask-body-2026-11-02.md.
+3971 actual Vulkan rays exact,3840skip witnesses; omitted control rejected.
+Uninstrumented isolated gain0.7414% insufficient: CLOSED/no integration/deploy.
+Do not pursue the older predicate receipt's NEXT certificate/whole-frame work.
+
 Public Earth stage attribution: docs/earth-production-profile-2026-11-01.md;
 not controlledFPS. Distinct masked-prefix source candidate +actualpredicateGPU
 gate: docs/terrain-mask-prefix-2026-11-01.md.112rows98admit14reject/forcedcontrol

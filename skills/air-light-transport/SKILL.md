@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Masked-prefix body candidate CLOSED for cost: docs/terrain-mask-body-2026-11-02.md.
+3971actual rays/fullt-normal-ownership anddistance exact;3840skip/131fallback.
+Uninstrumented AB/BA1.687050->1.674542ms only0.7414%, not useful frame solution.
+Omitted control rejected27182words. No renderer integration, portable proof,
+HDR/FPS/default claim. Do not continue old predicate NEXT or unchanged retiming.
+
 Masked WINNING-PREFIX candidate: docs/terrain-mask-prefix-2026-11-01.md. One
 resident patch must own ENTIRE[.01,known local hit], incl tie endpoint and positive
 hemisphere. Move same local query, never cap canonical solver. Distinct from

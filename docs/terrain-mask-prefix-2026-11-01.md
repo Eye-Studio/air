@@ -1,5 +1,9 @@
 # Whole Winning Prefix Mask Candidate
 
+Superseded decision: `docs/terrain-mask-body-2026-11-02.md`. Full actual body
+outputs match, but uninstrumented cost gain is only 0.7414%; candidate CLOSED
+without integration. Do not continue the old NEXT proof/integration work below.
+
 ## Delta And Invariants
 
 RESEARCH ONLY: shaders/webgpu/terrain-mask-prefix.mjs, no manifest/RHI/default

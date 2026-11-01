@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Masked-Prefix Full Body Cost Closed
+
+Full goal ACTIVE, public dc851dcf unchanged. Candidate branch only. New receipt
+docs/terrain-mask-body-2026-11-02.md: actual Vulkan3971 rays, both full body and
+distance outputs exact;3840 skip witnesses/131fallback,3848hits/123misses.
+Omitted control27182 word differences/rejected. Uninstrumented AB/BA cost
+1.687050->1.674542ms (0.7414%): NO useful gain, CLOSED/no integration/deploy,
+no proof/packing/unchanged retiming pursuit. Four complete wrappers NagaPASS.
+Initial two exact-grid canonical misses incorrectly required skip; fixed test
+expectation without relaxing geometry. Tool+focused verifier tests added;
+independent Hilbert tests, no paid Cursor retry. See receipt/evidence for limits.
+Next work must target real production workload cost, not this certificate.
+
 ## Latest: Public Attribution + New Masked-Prefix Predicate
 
 PROGRESS/fullgoalACTIVE. Branchcodex/earth-production-profile-20261101 based4ed,
