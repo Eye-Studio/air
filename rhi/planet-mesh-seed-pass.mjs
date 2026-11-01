@@ -1,4 +1,4 @@
-import { PLANET_MESH_SEED_WGSL } from '../shaders/webgpu/planet-mesh-seed.mjs';
+import { createPlanetMeshSeedWGSL } from '../shaders/webgpu/planet-mesh-seed.mjs';
 
 const vector = (value, name) => {
   if (!value || !['x','y','z'].every(key => typeof value[key] === 'number' && Number.isFinite(value[key])))
@@ -7,7 +7,7 @@ const vector = (value, name) => {
 };
 const dot = (a,b) => a.x*b.x+a.y*b.y+a.z*b.z;
 
-export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffset={x:0,y:0}}) {
+export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffset={x:0,y:0},bodySplit=false,bodyCenter={x:0,y:0,z:0}}) {
   vector(anchor,'anchor');vector(camera?.position,'camera');
   const {right,up,forward,fov}=camera;
   for(const [name,v]of Object.entries({right,up,forward})) {
@@ -25,8 +25,16 @@ export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffse
     ||viewport.width>16777216||viewport.height>16777216)throw RangeError('Planet seed viewport');
   if(!sampleOffset||!['x','y'].every(key=>typeof sampleOffset[key]==='number'
     &&Number.isFinite(sampleOffset[key])&&Math.abs(sampleOffset[key])<=.25))throw RangeError('Planet seed sample offset');
-  const data=new Float32Array(20);
+  if(typeof bodySplit!=='boolean')throw TypeError('Planet seed bodySplit flag');
+  const data=new Float32Array(bodySplit?24:20);
   data.set([anchor.x-camera.position.x,anchor.y-camera.position.y,anchor.z-camera.position.z,0]);
+  if(bodySplit){
+    vector(bodyCenter,'body center');
+    for(const [k,axis]of ['x','y','z'].entries()){
+      const value=camera.position[axis]-bodyCenter[axis],high=Math.fround(value);
+      data[k]=high;data[20+k]=value-high;
+    }
+  }
   data.set([right.x,right.y,right.z,sampleOffset.x],4);
   data.set([up.x,up.y,up.z,sampleOffset.y],8);
   data.set([forward.x,forward.y,forward.z,Math.tan(fov*Math.PI/360)],12);
@@ -41,16 +49,19 @@ export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffse
  * discarded); borrowed targets are never destroyed. Handles cannot outlive the
  * owner. maxMeshes bounds uploaded generations, not per-frame draw slots.
  */
-export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=128}={}) {
+export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=128,bodySplit=false}={}) {
   if(!Number.isSafeInteger(maxDraws)||maxDraws<1||maxDraws>2048)throw RangeError('Planet seed draw budget');
   if(!Number.isSafeInteger(maxMeshes)||maxMeshes<1||maxMeshes>2048)throw RangeError('Planet seed residency budget');
-  const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:80}}]});
-  const module=device.createShaderModule({label:'planet-mesh-seed',code:PLANET_MESH_SEED_WGSL});
+  if(typeof bodySplit!=='boolean')throw TypeError('Planet seed bodySplit flag');
+  const frameBytes=bodySplit?96:80;
+  const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:frameBytes}}]});
+  const module=device.createShaderModule({label:'planet-mesh-seed',code:createPlanetMeshSeedWGSL({bodySplit})});
   const errors=(await module.getCompilationInfo()).messages.filter(message=>message.type==='error');
   if(errors.length)throw Error(errors.map(message=>message.message).join('\n'));
   const pipeline=await device.createRenderPipelineAsync({label:'planet-mesh-seed',
     layout:device.createPipelineLayout({bindGroupLayouts:[layout]}),
-    vertex:{module,entryPoint:'vsMain',buffers:[{arrayStride:12,attributes:[{shaderLocation:0,offset:0,format:'float32x3'}]}]},
+    vertex:{module,entryPoint:'vsMain',buffers:Array.from({length:bodySplit?2:1},(_,shaderLocation)=>
+      ({arrayStride:12,attributes:[{shaderLocation,offset:0,format:'float32x3'}]}))},
     fragment:{module,entryPoint:'fsMain',targets:[{format:'rgba32float'}]},
     primitive:{topology:'triangle-list',cullMode:'back',frontFace:'ccw'},
     depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'greater'}});
@@ -68,6 +79,9 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
         throw RangeError('Planet seed mesh payload');
       const anchor=vector(mesh.anchor,'mesh anchor');
       if(typeof mesh.generation!=='string'||!mesh.generation.trim())throw TypeError('Planet seed mesh generation');
+      if(bodySplit&&[mesh.bodyHigh,mesh.bodyLow].some(array=>!(array instanceof Float32Array)
+        ||!(array.buffer instanceof ArrayBuffer)||array.length!==mesh.positions.length||!array.every(Number.isFinite)))
+        throw TypeError('Planet seed body split payload');
       for(let i=0;i<mesh.indices.length;i+=3){
         const p=mesh.positions,a=mesh.indices[i]*3,b=mesh.indices[i+1]*3,c=mesh.indices[i+2]*3;
         const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2];
@@ -77,7 +91,8 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
       }
       const buffers=[];
       try {
-        for(const [array,usage]of [[mesh.positions,32],[mesh.indices,16]]) {
+        const arrays=bodySplit?[[mesh.bodyHigh,32],[mesh.bodyLow,32],[mesh.indices,16]]:[[mesh.positions,32],[mesh.indices,16]];
+        for(const [array,usage]of arrays) {
           if(array.byteLength>(device.limits?.maxBufferSize??268435456))throw RangeError('Planet seed device buffer budget');
           const buffer=device.createBuffer({label:'planet-seed-mesh',size:array.byteLength,usage:usage|8});
           buffers.push(buffer);device.queue.writeBuffer(buffer,0,array);
@@ -90,15 +105,15 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
       alive();const mesh=meshes.get(handle);if(!mesh)return false;
       meshes.delete(handle);for(const buffer of mesh.buffers)buffer.destroy();return true;
     },
-    encode(encoder,handle,{camera,viewport,hitView,depthView,clear=false,near=.01,sampleOffset, timestampWrites}={}) {
+    encode(encoder,handle,{camera,viewport,hitView,depthView,clear=false,near=.01,sampleOffset,bodyCenter, timestampWrites}={}) {
       alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Planet seed unknown mesh');
       if(!started||next>=maxDraws)throw Error('Planet seed beginFrame/draw budget');
       if(!hitView||!depthView||typeof clear!=='boolean')throw TypeError('Planet seed targets/clear');
-      const data=packPlanetSeedFrame({anchor:mesh.anchor,camera,viewport,near,sampleOffset});
+      const data=packPlanetSeedFrame({anchor:mesh.anchor,camera,viewport,near,sampleOffset,bodySplit,bodyCenter});
       const dimension=device.limits?.maxTextureDimension2D??16384;
       if(viewport.x>dimension-viewport.width||viewport.y>dimension-viewport.height)throw RangeError('Planet seed device viewport budget');
       let slot=slots[next];
-      if(!slot){slot={buffer:device.createBuffer({label:'planet-seed-frame',size:80,usage:64|8})};slots.push(slot);}
+      if(!slot){slot={buffer:device.createBuffer({label:'planet-seed-frame',size:frameBytes,usage:64|8})};slots.push(slot);}
       next++;device.queue.writeBuffer(slot.buffer,0,data);
       const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:slot.buffer}}]});
       const pass=encoder.beginRenderPass({label:'planet-mesh-seed',timestampWrites,
@@ -108,7 +123,8 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
         pass.setPipeline(pipeline);pass.setBindGroup(0,group);
         pass.setViewport(viewport.x,viewport.y,viewport.width,viewport.height,0,1);
         pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);
-        pass.setVertexBuffer(0,mesh.buffers[0]);pass.setIndexBuffer(mesh.buffers[1],'uint32');pass.drawIndexed(mesh.count);
+        pass.setVertexBuffer(0,mesh.buffers[0]);if(bodySplit)pass.setVertexBuffer(1,mesh.buffers[1]);
+        pass.setIndexBuffer(mesh.buffers[bodySplit?2:1],'uint32');pass.drawIndexed(mesh.count);
       }finally{pass.end();}
     },
     dispose(){if(closed)return;closed=true;for(const mesh of meshes.values())for(const buffer of mesh.buffers)buffer.destroy();

@@ -1,0 +1,114 @@
+{
+  "status": "FAIL",
+  "errors": [
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal",
+    "whole-globe depth/normal"
+  ],
+  "rows": [
+    {
+      "name": "whole-globe",
+      "sampledHits": 32,
+      "totalHits": 15979,
+      "maxDistanceError": 633.1003280095756,
+      "maxRasterModelError": 3.6078621931374073,
+      "minimumNormalDot": 0.9999999256687451,
+      "worst": [
+        {
+          "x": 156,
+          "y": 108,
+          "depth": 23804010,
+          "expected": 23803376.89967199,
+          "difference": 633.1003280095756,
+          "rasterModel": 23804010.560024858,
+          "rasterModelDifference": -0.5600248575210571,
+          "normalLength": 0.9999999802363997
+        },
+        {
+          "x": 60,
+          "y": 132,
+          "depth": 23569606,
+          "expected": 23569218.27469162,
+          "difference": 387.725308381021,
+          "rasterModel": 23569607.760208,
+          "rasterModelDifference": -1.760207999497652,
+          "normalLength": 0.99999996957651
+        },
+        {
+          "x": 36,
+          "y": 36,
+          "depth": 23227340,
+          "expected": 23227621.11483786,
+          "difference": -281.1148378588259,
+          "rasterModel": 23227340.94306537,
+          "rasterModelDifference": -0.9430653713643551,
+          "normalLength": 1.000000005964047
+        }
+      ]
+    },
+    {
+      "name": "point-detail",
+      "sampledHits": 48,
+      "totalHits": 27648,
+      "maxDistanceError": 0.00002101415188349165,
+      "maxRasterModelError": 0.000001977734758185079,
+      "minimumNormalDot": 0.9999999268300644,
+      "worst": [
+        {
+          "x": 180,
+          "y": 12,
+          "depth": 10.543641090393066,
+          "expected": 10.543620076241183,
+          "difference": 0.00002101415188349165,
+          "rasterModel": 10.543641187233082,
+          "rasterModelDifference": -9.684001511800489e-8,
+          "normalLength": 0.9999999343519722
+        },
+        {
+          "x": 180,
+          "y": 36,
+          "depth": 10.744466781616211,
+          "expected": 10.744446598147377,
+          "difference": 0.000020183468834034102,
+          "rasterModel": 10.744467036446494,
+          "rasterModelDifference": -2.5483028309736255e-7,
+          "normalLength": 0.9999999776768379
+        },
+        {
+          "x": 180,
+          "y": 60,
+          "depth": 11.032946586608887,
+          "expected": 11.032926638447748,
+          "difference": 0.00001994816113892739,
+          "rasterModel": 11.032946449459033,
+          "rasterModelDifference": 1.371498541402616e-7,
+          "normalLength": 0.9999999312148783
+        }
+      ]
+    }
+  ],
+  "meshes": 267,
+  "triangles": 144230,
+  "payloadBytes": 5347120,
+  "cookMs": 70.73669999999998,
+  "limits": "Complete mesh topology and split-coordinate raster only. Not terrain approximation, primary admission, shader frame cost or game FPS."
+}

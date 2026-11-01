@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Complete globe mesh topology: docs/planet-mesh-cover-2026-11-01.md. Six-root
+dyadic cover,2:1 edge balance across face joins, stitched fans without skirts,
+one radial generation and pre-sampling payload budget. Canonical body high/low
+vertices avoid cross-anchor split drift. Actual267chunk GPU raster coverage
+passes, exact orbit ray-depth gate FAILS (633m;8bit raster model explains most).
+Do not promote raster depth as exact root or waive20m. Near21microm; source
+approximation, async ownership, physics/native/frame performance remain open.
+
 GPU triangle query component: docs/planet-mesh-ray-2026-11-01.md. Same shared
 packet plus canonical projected traversal returns nearest triangle attributes.
 Actual source-aligned terrain132rays pass CPU all-triangle reference; max

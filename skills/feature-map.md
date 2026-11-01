@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Complete globe topology candidate: docs/planet-mesh-cover-2026-11-01.md.
+Balanced six-face cover/stitched fans/canonical body high-low + optional96B
+two-stream raster. Actual authenticated267chunks/144230triangles/5.35MB,
+coverage/resources pass, but orbit exact-ray20m gate FAIL633m. Explicit8bit
+raster model residual3.61m explains quantization; NOT threshold waiver. Near
+depth21microm. Next complete-cover TLAS/BLAS exact query, not local-hit caps.
+No ordinary/default/physics/native/FPS/public admission. Do not repeat unchanged.
+
 Shared terrain GPU query candidate: docs/planet-mesh-ray-2026-11-01.md.
 triangle-bvh-query.mjs projects canonical character traversal/predicate to
 distance+barycentrics+triangle id; actual132authored rays/1056words pass

@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>Complete globe geometry</title>
+<style>body{background:#202321;color:#e8e9e1;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Complete Globe Geometry</h1><p>Shared whole-globe cover, point detail and split-coordinate raster. Not a game FPS result.</p>
+<button id="run">Run globe GPU checks</button><pre id="report">Not run</pre><details><summary>Raw GPU readback</summary><pre id="payload"></pre></details>
+<script type="module">
+import {createPlanetMeshSeedPass} from './planet-mesh-seed-pass.mjs';
+import {createPlanetMeshSeedWGSL} from './planet-mesh-seed.mjs';
+const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+const button=document.querySelector('#run'),output=document.querySelector('#report'),payload=document.querySelector('#payload');
+button.addEventListener('click',async()=>{
+  if(button.disabled)return;button.disabled=true;
+  const report={schema:1,status:'RUNNING',phase:'inputs',errors:[],cases:[]};let device,owner,scope=false;const resources=[];
+  const show=()=>{payload.textContent=JSON.stringify(report);output.textContent=JSON.stringify({...report,cases:report.cases.map(({samples,...row})=>({...row,sampledPixels:samples.length}))},null,2);};show();
+  try{
+    if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+    const raw=await(await fetch('./fixture.json')).arrayBuffer(),fixture=JSON.parse(new TextDecoder().decode(raw));report.fixtureSha256=await hash(raw);
+    report.shaderSha256=await hash(new TextEncoder().encode(createPlanetMeshSeedWGSL({bodySplit:true})));
+    if(report.shaderSha256!==fixture.shaderSha256)throw Error('Shader integrity');
+    const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+    device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;
+    const start=performance.now();owner=await createPlanetMeshSeedPass(device,{bodySplit:true,maxMeshes:fixture.meshes.length,maxDraws:fixture.meshes.length});
+    report.pipelineCreationMs=performance.now()-start;report.phase='uploading';show();
+    const load=async descriptor=>{const bytes=await(await fetch('./'+descriptor.file)).arrayBuffer();
+      if(bytes.byteLength!==descriptor.bytes||await hash(bytes)!==descriptor.sha256)throw Error('Mesh input integrity');return bytes;};
+    const handles=[];
+    for(const mesh of fixture.meshes){
+      handles.push(owner.upload({...mesh,positions:new Float32Array(await load(mesh.positions)),indices:new Uint32Array(await load(mesh.indices)),
+        bodyHigh:new Float32Array(await load(mesh.bodyHigh)),bodyLow:new Float32Array(await load(mesh.bodyLow))}));
+    }
+    report.uploadedMeshes=handles.length;
+    const {width,height}=fixture,bytesPerRow=width*16,viewport={x:0,y:0,width,height};
+    const hit=device.createTexture({size:[width,height],format:'rgba32float',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST});
+    const depth=device.createTexture({size:[width,height],format:'depth32float',usage:GPUTextureUsage.RENDER_ATTACHMENT});resources.push(hit,depth);
+    const readback=device.createBuffer({size:width*height*16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});resources.push(readback);
+    const hitView=hit.createView(),depthView=depth.createView(),poison=new Float32Array(width*height*4).fill(NaN);
+    async function capture(camera,omit=''){
+      device.queue.writeTexture({texture:hit},poison,{bytesPerRow},[width,height]);const encoder=device.createCommandEncoder();owner.beginFrame();
+      if(omit==='draw'){const p=encoder.beginRenderPass({colorAttachments:[{view:hitView,loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:-1}}]});p.end();}
+      else if(omit!=='encoder')for(let i=0;i<handles.length;i++)owner.encode(encoder,handles[i],{camera,viewport,hitView,depthView,clear:i===0});
+      encoder.copyTextureToBuffer({texture:hit},{buffer:readback,bytesPerRow},[width,height]);device.queue.submit([encoder.finish()]);
+      await readback.mapAsync(GPUMapMode.READ);let values;try{values=new Float32Array(readback.getMappedRange().slice(0));}finally{readback.unmap();}
+      let totalHits=0,nonfinite=0;for(let i=0;i<values.length;i+=4){if(!values.subarray(i,i+4).every(Number.isFinite))nonfinite++;else if(values[i+3]>0)totalHits++;}
+      const samples=[];for(let y=12;y<height;y+=24)for(let x=12;x<width;x+=24){const at=(y*width+x)*4;samples.push([x,y,...values.subarray(at,at+4)]);}
+      return{totalHits,nonfinite,samples,fullReadbackSha256:await hash(values.buffer)};
+    }
+    for(const spec of fixture.cases){
+      report.phase='draw '+spec.name;show();
+      const omittedDraw=await capture(spec.camera,'draw'),omittedEncoder=await capture(spec.camera,'encoder'),row=await capture(spec.camera);
+      report.cases.push({name:spec.name,...row,omittedDrawHits:omittedDraw.totalHits,omittedEncoderNonfinite:omittedEncoder.nonfinite});show();
+    }
+    await device.queue.onSubmittedWorkDone();const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);
+    report.status=report.errors.length?'ERROR':'GPU_COMPLETE';
+  }catch(error){report.status='ERROR';report.error=String(error?.stack??error);}
+  finally{
+    if(device){try{await device.queue.onSubmittedWorkDone();}catch(e){report.errors.push(String(e));}
+      if(scope){const e=await device.popErrorScope();if(e)report.errors.push(e.message);}owner?.dispose();for(const resource of resources)resource.destroy();device.destroy();}
+    if(report.errors.length)report.status='ERROR';report.phase='disposed';show();
+  }
+});
+</script>

@@ -125,7 +125,8 @@ test('strict invalid shapes, callback values/radial domains and allocation limit
   assert.throws(() => create(options({ relief: { verticalCrs: 3855, sampleHeight: async () => 0 } })), /synchronous/);
   assert.throws(() => create(options({ radius: 1e40, relief: sample, cell: { face: 'pz', level: 0, x: 0, y: 0 } })), /packing overflow/);
   const text = readFileSync(new URL('../engine/terrain/planet-surface-mesh.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(text, /\b(?:window|document|fetch|process|require)\b|\bimport\s/);
+  assert.doesNotMatch(text, /\b(?:window|document|fetch|process|require)\b/);
+  assert.deepEqual([...text.matchAll(/from '([^']+)'/g)].map(match => match[1]), ['../geometry/cube-sphere.mjs']);
 });
 test('maximum cells budget is bounded and authored heights are not silently clamped/resampled', () => {
   let calls = 0;
