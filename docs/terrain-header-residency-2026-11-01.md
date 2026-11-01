@@ -58,8 +58,14 @@ separate Git index produced the release tree; the candidate normal index SHA256
 stayed77c26dd07a0d2ab73f070ff95ced7723e797f46bd9b9e6cc277dd5398ff9f598.
 Dirty main/root worktrees were not reset or committed.
 
-Deploy41263264312 is confirmed in_progress at Build frontend image; no manual
-rerun or extra Telegram message. Public HTTPS still serves f5c14 while that job
-runs. Poll this same run before declaring delivery; do not start another deploy
-because publication is asynchronous. Actual GPU result retained in
+Deploy41263264312 completed SUCCESS. Independent trusted HTTPS verification
+confirms revision1b5f3774, builtAt2026-11-01T02:01:41.637Z, app37cfed12c7,
+character1b9d9fe04d/stylesbe87, matching content hashes and declared UI assets.
+Same Chrome3/tab1570325110 opened the actual public GROUND scene menu with no
+console errors and no game/GPU scene started. This verifies delivery/menu only,
+not a public scene's GPU output or FPS. No manual rerun or extra Telegram test.
+The packer is bundled/minified/obfuscated: its standalone engine URL404 and
+literal source substring absence do not establish missing code or exact source
+byte equality. The release verifier proves the stated build/bundle scope only.
+Actual GPU result retained in
 `docs/evidence/terrain-header-residency-2026-11-01/gpu.json`.
