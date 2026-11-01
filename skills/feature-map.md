@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Budgeted imagery IO hint: docs/imagery-view-sampler-2026-11-02.md,
+engine/world.js::createSurfaceViewDetailSampler + browser app callsite.
+100ms15-ray planning cadence, immediate revision/projection/large-motion
+invalidation; no physics/GPU geometry changes. Runtime/FPS gates separate.
+
 Masked-prefix full body/cost closure: docs/terrain-mask-body-2026-11-02.md.
 3971 actual Vulkan rays exact,3840skip witnesses; omitted control rejected.
 Uninstrumented isolated gain0.7414% insufficient: CLOSED/no integration/deploy.

@@ -953,6 +953,7 @@ let planetReliefStream = null;
 let planetCameraRelief = null;
 let planetViewSurface = null;
 let planetViewRayQuery;
+const planetImageryViewSampler = window.EngineWorld.createSurfaceViewDetailSampler();
 let terrainHudNextTime = 0;
 let waterBodies = [];
 let authoredWaterBodies = [];
@@ -2584,9 +2585,9 @@ function render(timeMs) {
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
   }
   if (planetImagery) {
-    const detailView = window.EngineWorld.surfaceViewDetailInterest(viewCamPos, renderBasis, gravityBody,
+    const detailView = planetImageryViewSampler.sample(viewCamPos, renderBasis, gravityBody,
       { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height),
-        surfaceRayQuery: planetViewRayQuery });
+        surfaceRayQuery: planetViewRayQuery, timeMs });
     const imageryInterest = detailView?.interest ?? planetViewInterest;
     const footprintBounds = detailView?.bounds ?? null;
     planetImagery.update({ latitude: imageryInterest.lat, longitude: imageryInterest.lon,

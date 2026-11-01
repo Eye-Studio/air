@@ -292,6 +292,48 @@
     return surfaceViewDetailInterest(position, basis, body, options)?.bounds ?? null;
   }
 
+  // Image residency is IO planning, not a render/physics query. Bound its CPU
+  // ray work independently of display FPS; large changes never wait for a tick.
+  function createSurfaceViewDetailSampler({ intervalMs = 100 } = {}) {
+    if (!Number.isFinite(intervalMs) || intervalMs <= 0 || intervalMs > 1000) throw new RangeError('view sampling interval');
+    let previous = null, requests = 0, queries = 0;
+    return {
+      sample(position, basis, body, options) {
+        const { timeMs, fovDegrees, aspect, surfaceRayQuery } = options;
+        if (!Number.isFinite(timeMs) || !Number.isFinite(fovDegrees) || fovDegrees <= 0 || fovDegrees >= 179
+          || !Number.isFinite(aspect) || aspect <= 0) throw new RangeError('view sampling projection/time');
+        if (surfaceRayQuery !== undefined && typeof surfaceRayQuery !== 'function') throw new TypeError('surface ray query must be a function');
+        const vectors = [position, basis.forward, basis.right, basis.up, body.center];
+        if (vectors.some(v => !v || !['x', 'y', 'z'].every(axis => Number.isFinite(v[axis])))) throw new RangeError('view sampling vectors');
+        const lengths = [];
+        const directions = [basis.forward, basis.right, basis.up].map(v => {
+          const length = Math.hypot(v.x, v.y, v.z);
+          if (!(length > 0) || !Number.isFinite(length)) throw new RangeError('view footprint basis');
+          lengths.push(length);
+          return { x: v.x / length, y: v.y / length, z: v.z / length };
+        });
+        if (Math.abs(dot3(directions[0], cross3(directions[1], directions[2]))) < 1e-10) throw new RangeError('view footprint basis');
+        const { a, b } = geodeticReference(body);
+        const identity = [body.center.x, body.center.y, body.center.z, a, b, fovDegrees, aspect, ...lengths];
+        requests++;
+        const jump = previous && Math.hypot(position.x - previous.position.x, position.y - previous.position.y,
+          position.z - previous.position.z) > Math.max(1, (previous.value?.interest.distance ?? 0) * .1);
+        const turn = previous && directions.some((v, i) => dot3(v, previous.directions[i]) < .99);
+        const invalid = !previous || previous.query !== surfaceRayQuery || identity.some((value, i) => value !== previous.identity[i])
+          || timeMs < previous.timeMs || timeMs - previous.timeMs >= intervalMs || jump || turn;
+        if (invalid) {
+          queries++;
+          const result = surfaceViewDetailInterest(position, basis, body, { fovDegrees, aspect, surfaceRayQuery });
+          const value = result === null ? null : Object.freeze({ bounds: Object.freeze({ ...result.bounds }), interest: Object.freeze({ ...result.interest }) });
+          previous = { position: { ...position }, directions, identity, query: surfaceRayQuery, timeMs, value };
+        }
+        return previous.value;
+      },
+      reset() { previous = null; },
+      stats() { return { requests, queries, reused: requests - queries, intervalMs }; },
+    };
+  }
+
   function geographicFrame(coordinates, body) {
     const geo = validateGeodetic(coordinates);
     const lat = geo.lat * Math.PI / 180;
@@ -355,6 +397,7 @@
     worldToGeodetic,
     surfaceViewInterest,
     surfaceViewDetailInterest,
+    createSurfaceViewDetailSampler,
     surfaceViewFootprint,
     gpsCoordinatesToGeodetic,
     geographicFrame,
