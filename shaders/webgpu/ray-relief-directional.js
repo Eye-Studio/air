@@ -341,9 +341,25 @@ function applySolarSkyBodyDirectionalGraph(graph, functionRange) {
   return { ...graph, files: { ...graph.files, [file]: changed } };
 }
 
+/** Narrow original positive-grazing-v3 parent-only Solar diagnostic. One shared
+ * root chain, no blend insertion, expanded envelopes, clones or context flags.
+ * All Solar callers see the original guarded helper; this is NOT admission or
+ * a guarantee of first-root/tolerance equivalence. No host/default wiring here.
+ */
+function applySolarParentERPDirectionalGraph(graph, functionRange) {
+  const file = 'specular-solar-lighting.wgsl';
+  if (graph?.manifest?.entryPoint !== 'specularMain' || graph.manifest.primaryWater !== false
+    || graph.manifest.recordType !== 'SpecularCompactPixel' || typeof graph?.files?.[file] !== 'string') {
+    throw TypeError('Dry SpecularSolarLighting graph required');
+  }
+  if (graph.files[file].length > 2 * 1024 * 1024) throw RangeError('Solar parent source budget');
+  return { ...graph, files: { ...graph.files, [file]: applyParentERPDirectionalSource(graph.files[file], functionRange) } };
+}
+
   window.EngineReliefDirectionalBuilder = Object.freeze({
     applySpecularReliefDirectionalGraph,
     applySolarSkyBodyDirectionalGraph,
+    applySolarParentERPDirectionalGraph,
     revision: PARENT_ERP_CANDIDATE_REVISION + "+" + BLEND_ERP_CANDIDATE_REVISION,
     revisions: Object.freeze({ parent: PARENT_ERP_CANDIDATE_REVISION, blend: BLEND_ERP_CANDIDATE_REVISION }),
   });

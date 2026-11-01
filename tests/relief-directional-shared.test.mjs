@@ -41,7 +41,7 @@ test('standalone IIFE registers only the frozen VM builder API/revision metadata
   vm.runInNewContext(shared, isolated);
   const builder = isolated.window.EngineReliefDirectionalBuilder;
   assert.deepEqual(Object.keys(isolated.window), ['EngineReliefDirectionalBuilder']);
-  assert.deepEqual(Object.keys(builder), ['applySpecularReliefDirectionalGraph', 'applySolarSkyBodyDirectionalGraph', 'revision', 'revisions']);
+  assert.deepEqual(Object.keys(builder), ['applySpecularReliefDirectionalGraph', 'applySolarSkyBodyDirectionalGraph', 'applySolarParentERPDirectionalGraph', 'revision', 'revisions']);
   assert.equal(typeof builder.applySpecularReliefDirectionalGraph, 'function');
   assert.equal(builder.revision, 'positive-grazing-v3+composition-v1');
   assert.equal(builder.revisions.parent, 'positive-grazing-v3'); assert.equal(builder.revisions.blend, 'composition-v1');

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Solar budget-exhaustion cause: docs/solar-march-exhaustion-2026-11-01.md.
+Matched80B traces isolate canonical1024cap at4718m, not retry/stagnation/mask.
+Shared applySolarParentERPDirectionalGraph reuses narrow original parent helper,
+no6clones/expandedpadding/solverchange; actual failedray body5228.135m. APIonly,
+not selected by ordinary hosts. Full2934/2908PASS26skip; wholeframe/othercaller/
+independentgeometry/default/public/native acceptance remain open.
+
 Exact Solar pixel witness: docs/solar-pixel-witness-2026-11-01.md.
 rhi/solar-pixel-witness.mjs + transport afterStage copy same-frame BOTH384B
 records beforeSolar and exact496B/fullterrain/relief; AIRSOL01 stores owned

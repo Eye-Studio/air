@@ -78,6 +78,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Matched march trace: docs/solar-march-exhaustion-2026-11-01.md. Interpret private
+instrumentation only when finalbody word matches retained uninstrumented output.
+ActualcanonicalCAP1024, no retries/stagnation/mask. Narrow parent-only sameinput
+query hits without larger limits; retain failed adapter missingentry annotation.
+Naga of a source graph is not Naga/GPU validation of a newly derived entry.
+
 Solar pixel witness: docs/solar-pixel-witness-2026-11-01.md. Explicit loopback
 query adds COPY_SRC only to diagnostic resources. Copy BOTH384B records after
 Lighting/beforeSolar scratch reuse plus exact496Buniform/fullterrain/relief;

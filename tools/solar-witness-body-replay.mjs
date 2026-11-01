@@ -134,6 +134,24 @@ fn ${ENTRY}(@builtin(global_invocation_id) id:vec3u){
 export async function stageSolarWitnessBodyReplay(input,destination,arm='baseline'){
   const stored=await readFile(resolve(input));if(stored.length>LIMIT+256*1024+12)throw RangeError('AIRSOL input budget');
   const replay=await buildSolarWitnessBodyReplay(await unpackSolarWitness(new Uint8Array(stored)),arm);
+  return stageSolarWitnessReplay(replay,stored,destination);
+}
+
+export async function stageSolarWitnessReplay(replay,stored,destination){
+  // Both replay builders return validated data. Own it before asynchronous I/O
+  // so later caller mutation cannot publish bytes with a different receipt.
+  replay={...replay,header:JSON.parse(JSON.stringify(replay.header)),
+    ...Object.fromEntries(['uniforms','terrain','relief','directions','record'].map(name=>[name,replay[name].slice()]))};
+  stored=new Uint8Array(stored);
+  const packet=await unpackSolarWitness(stored);
+  const same=(a,b)=>a instanceof Uint8Array&&b instanceof Uint8Array&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+  if(!['baseline','candidate'].includes(replay.arm)
+    ||JSON.stringify(replay.header)!==JSON.stringify(packet.header)
+    ||replay.source!==new TextDecoder('utf-8',{fatal:true}).decode(packet.sections[replay.arm+'-wgsl'])
+    ||!same(replay.uniforms,packet.sections.uniform)||!same(replay.terrain,packet.sections.terrain)
+    ||!same(replay.relief,packet.sections.relief)||!same(replay.record,packet.sections[replay.arm+'-record'])
+    ||replay.directions.length!==16||!same(replay.directions.subarray(0,12),replay.record.subarray(224,236))
+    ||replay.directions.subarray(12).some(v=>v!==0))throw Error('Replay/capture provenance mismatch');
   const out=resolve(destination);await mkdir(out); // Existing destination is always rejected.
   const inputs={uniform:replay.uniforms,terrain:replay.terrain,relief:replay.relief,directions:replay.directions};
   const fixture={schema:1,entryPoint:replay.entryPoint,code:replay.code,
@@ -147,10 +165,15 @@ export async function stageSolarWitnessBodyReplay(input,destination,arm='baselin
   await writeFile(join(out,'captured-solar.wgsl'),replay.source,{flag:'wx'});
   await writeFile(join(out,'record.bin'),replay.record,{flag:'wx'});
   await writeFile(join(out,'fixture.json'),fixtureBytes,{flag:'wx'});
-  const receipt={schema:1,arm,scope:replay.scope,count:1,captureSHA256:sha(stored),fixtureSHA256:sha(fixtureBytes),
+  const receipt={schema:1,arm:replay.arm,scope:replay.scope,count:1,captureSHA256:sha(stored),fixtureSHA256:sha(fixtureBytes),
     codeSHA256:sha(replay.code),sourceSHA256:sha(replay.source),recordSHA256:sha(replay.record),
     inputSHA256:Object.fromEntries(Object.entries(inputs).map(([name,bytes])=>[name,sha(bytes)])),
-    pixel:replay.header.pixel,armMetadata:replay.header.arms[arm],captureMetadata:replay.header.metadata};
+    pixel:replay.header.pixel,armMetadata:replay.header.arms[replay.arm],captureMetadata:replay.header.metadata};
+  if(replay.derivedSource){
+    await writeFile(join(out,'derived-solar.wgsl'),replay.derivedSource,{flag:'wx'});
+    receipt.derivedSourceSHA256=sha(replay.derivedSource);
+    receipt.variant=replay.variant;
+  }
   await writeFile(join(out,'receipt.json'),JSON.stringify(receipt,null,2),{flag:'wx'});return receipt;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

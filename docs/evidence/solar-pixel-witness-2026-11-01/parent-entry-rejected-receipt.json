@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "arm": "baseline",
+  "scope": "Tools-only narrow shared parent directional bound at retained failed SKY ray: body + atmosphere integral only. Not full sky, cost/FPS, geometry certificate or default admission.",
+  "count": 1,
+  "captureSHA256": "860b304c4b7cbe91f35326d9c7383e06fd42a0e094e2a9421b231f2418ca56d6",
+  "fixtureSHA256": "66736a706c46a3aa53118f21bf5b553c8b4c1206b6ff74e3a4eef4036e442bd1",
+  "codeSHA256": "b200343b4cb222de6eaf5e07b84accb4b92424974cb23714b837e2c7c0e8f4f6",
+  "sourceSHA256": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631",
+  "recordSHA256": "0c39bf352a2841035b7c7c24f28983d880fedf5daf810153bbe1729c31d3b40f",
+  "inputSHA256": {
+    "uniform": "c60540e324afd1fcdfe0c65856afd55a87d429133b425947f65995a1503cb2c2",
+    "terrain": "e9f02943625be56c429642750bdc92a1936eb571954ed0a6f5b7ffd8889a8b2f",
+    "relief": "519d28be7a3c31e33187fc7bc103aa76b52ce3f398157f6a0c8a71ea8189251b",
+    "directions": "3fe79076c769e422d718d69bf20416771df8043fa6a22cc2d21987cef87dfb65"
+  },
+  "pixel": {
+    "x": 346,
+    "y": 202
+  },
+  "armMetadata": {
+    "tile": {
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "dynamicOffset": 256,
+      "tileIndex": 1,
+      "viewWidth": 788,
+      "viewHeight": 559,
+      "viewOffsetX": 0,
+      "recordIndex": 51802,
+      "offsetBytes": 19891968,
+      "recordStride": 384
+    },
+    "tileIndex": 1,
+    "recordStride": 384,
+    "offset": 19891968
+  },
+  "captureMetadata": {
+    "serial": 232,
+    "generation": 1,
+    "viewSlot": 0,
+    "source": "full",
+    "view": {
+      "cameraHeight": 348.30861103720963,
+      "atmosphereThickness": 1,
+      "atmosphereEnabled": true,
+      "cloudsEnabled": false,
+      "waterEnabled": false,
+      "worldRadius": 6371000,
+      "bodyCoverage": 0
+    },
+    "uniforms": null
+  },
+  "derivedSourceSHA256": "51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b",
+  "variant": "positive-grazing-v3-parent-only"
+}

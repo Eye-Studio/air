@@ -5,6 +5,21 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Confirmed march cause: docs/solar-march-exhaustion-2026-11-01.md. Retainedray
+matched instrumented/uninstrumented Vulkan: canonicalCAP1024/t4718/field.7247,
+no retries/stagnation/mask; scopedhit170attempts. Narrow shared parent-only API
+keeps original helper20b975e0/guards/envelopes, no clones/blend/cap/tolerance
+change; actual sameinput body5228.135m. NOT host/default/wholeframe admission.
+Next independentgeometry/otherSolarcaller/movingHDR and fullcost gates.
+
+Failed Solar ray successor: docs/solar-pixel-witness-2026-11-01.md. Retained
+serial232 AIRSOL01 exactly reproduces old41%pixel; preSolarrecords byteidentical
+andeligibleSKY. Authentic Vulkan replay baselineMISS vs candidate5227.342m;
+canonical signedfield bracket refines5260.230m. This is not nearestroot proof
+or candidateadmission. CPUwholeprefix qualifier fails. Diagnose rawrelief/mask
+and marchtermination/retries onretainedpacket before repair; no unchanged
+capture/margin/cost retry. Source599 browser retired/errors0/FOV70.
+
 Shared scoped Solar sky HDR host: docs/solar-sky-hdr-2026-11-01.md.
 Exact measured six-clone transform is now applySolarSkyBodyDirectionalGraph in
 shared ray-relief-directional.js; only camera-origin bodyBlockRay redirects.

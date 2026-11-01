@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "instrumented": true,
+  "arm": "candidate",
+  "scope": "INSTRUMENTED single captured SKY initial relief march + original mask/explicit terrain selection. NOT cost/FPS. Instrumentation may change compilation: final body word MUST match the retained uninstrumented replay before assigning a mechanism. Not nearest-root or quality acceptance.",
+  "layout": [
+    "rawRelief",
+    "masked",
+    "reason",
+    "iteration",
+    "attempts",
+    "retries",
+    "stagnations",
+    "committedT",
+    "committedF",
+    "rate",
+    "reach",
+    "traceW",
+    "tEnter",
+    "tExit",
+    "probeT",
+    "probeF",
+    "rdLen",
+    "terrain",
+    "body",
+    "marker"
+  ],
+  "reasons": {
+    "disabled": 1,
+    "radius": 2,
+    "shell": 3,
+    "direction": 4,
+    "initialTolerance": 5,
+    "endpointTolerance": 6,
+    "bracket": 7,
+    "exit": 8,
+    "cap": 9
+  },
+  "stepLimit": 1024,
+  "storedSHA256": "80a88f841cd5ed1f764ca30f6c1d0997f6ad1708166838269efabbd2864d39b9",
+  "captureSHA256": "860b304c4b7cbe91f35326d9c7383e06fd42a0e094e2a9421b231f2418ca56d6",
+  "fixtureSHA256": "1120ecf8c2c803b505cb4efe694fa9537113b6dc8b6fcbd604bd9b4cfc9b8552",
+  "codeSHA256": "884cbde54cfbd63d19366fe9acf08160533cf41d29cb60c349e7fef3ff4c59d6",
+  "capturedSourceSHA256": "4861a4bb07359f706e3e592d42bf5919211e3d6d4f7132a9923b975feca34bba",
+  "originalFunctionSHA256": "5bd452e2fc7abc4971d972dc8d0f7b719d49a1093f17bbc49f285597bdcbb7d2",
+  "inputSHA256": {
+    "uniform": "c60540e324afd1fcdfe0c65856afd55a87d429133b425947f65995a1503cb2c2",
+    "terrain": "e9f02943625be56c429642750bdc92a1936eb571954ed0a6f5b7ffd8889a8b2f",
+    "relief": "519d28be7a3c31e33187fc7bc103aa76b52ce3f398157f6a0c8a71ea8189251b",
+    "directions": "3fe79076c769e422d718d69bf20416771df8043fa6a22cc2d21987cef87dfb65"
+  },
+  "pixel": {
+    "x": 346,
+    "y": 202
+  },
+  "captureMetadata": {
+    "serial": 232,
+    "generation": 1,
+    "viewSlot": 0,
+    "source": "full",
+    "view": {
+      "cameraHeight": 348.30861103720963,
+      "atmosphereThickness": 1,
+      "atmosphereEnabled": true,
+      "cloudsEnabled": false,
+      "waterEnabled": false,
+      "worldRadius": 6371000,
+      "bodyCoverage": 0
+    },
+    "uniforms": null
+  },
+  "armMetadata": {
+    "tile": {
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "dynamicOffset": 256,
+      "tileIndex": 1,
+      "viewWidth": 788,
+      "viewHeight": 559,
+      "viewOffsetX": 0,
+      "recordIndex": 51802,
+      "offsetBytes": 19891968,
+      "recordStride": 384
+    },
+    "tileIndex": 1,
+    "recordStride": 384,
+    "offset": 19891968
+  }
+}
