@@ -47,3 +47,31 @@ Actual browser menu and ordinary Earth selection work; final readiness, report,
 image, menu retirement and full release packaging remain separate pending gates.
 
 No FPS fix, production deployment or full-goal completion is claimed here.
+
+## Executed Ordinary Observer
+
+Candidate911ca00f source, exact staged bundle above, same existing tab. Ordinary
+menu Earth selected; NOprecision/geo/cohort/aerial overrides. Manual button and
+240frame completion exercised. Both endpoint profiles: precisionQA=false,
+core/base reflectionsREADY, current single-point-v3, cloudsOFF, automaticaerial
+ACTIVE/coverage.5. Transmission remains unrequested with explicit fallback;
+do not claim complete glass-image acceptance. Physics settles camera height
+342.899->342.720m; natural date/exposure are not frozen. NOT causal before/after,
+fixed daylight QA pose or a comparison with its40.632ms GPU result.
+
+120 retained GPU samples, no truncation/skips/upload-busy. Whole GPU median/p95
+37.978112/49.440358ms; Trace5.701632, Direct4.456448, SpecularExpand10.813440,
+SpecularSolarLighting11.075584, aerial1.507328/.851968. CPU10.600/p9514.705ms,
+packet4.3/character3.55/BVH3.8. Never add medians as paired frame totals or call
+serialized bounded submissions/idle1Hz foreground FPS. No claimed improvement.
+
+ordinary-report/settings/console/clocks/JPEG/retirement files retained.100NVIDIA
+samples include idle/ramp/burst, not locked clocks (1665MHz near tail). Errors[];
+historical FBX warnings persist. Image inspected: night scene/bright actor/trails;
+NOT geography/material/temporal-quality acceptance. Ready does not mean finished.
+
+Menu exit retired lease1/device1,19cache entries/0pending at23:18:11.345Z.
+Same tab public cleanmenu; clock1227 terminal0. No live GPU/compiler/build/worker.
+Observer runtime exercised, full release packaging still blocked as above.
+Next performance target is actual default reflection geometry/sky, not inactive
+actor scans or cloudsOFF. All original goal gates remain open.

@@ -1,0 +1,32 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldProduce",
+    "timestamp": "2026-11-01T23:15:10.360Z",
+    "url": "https://localhost:4173/app.b77f629898.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldProduce (10688 ms)",
+    "timestamp": "2026-11-01T23:15:21.049Z",
+    "url": "https://localhost:4173/app.b77f629898.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldResolve",
+    "timestamp": "2026-11-01T23:15:21.049Z",
+    "url": "https://localhost:4173/app.b77f629898.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldResolve (12896 ms)",
+    "timestamp": "2026-11-01T23:15:33.945Z",
+    "url": "https://localhost:4173/app.b77f629898.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=1 device=1 cache={\"entries\":19,\"hits\":0,\"misses\":19,\"retired\":false,\"layouts\":13,\"pending\":0}",
+    "timestamp": "2026-11-01T23:18:11.345Z",
+    "url": "https://localhost:4173/app.b77f629898.js"
+  }
+]

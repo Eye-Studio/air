@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Latest: Ordinary Workload Observer Executed (2026-11-02)
+
+Candidate911ca00f PUSHED codex/ordinary-frame-profile-20261102, currentworktree
+imagery-view-release-20261102. Onlyapp observer/test changes versus main9f0846b3;
+NO character-ray candidate included. Manual loopback burst without precisionQA
+boot/camera/source changes, detached start/end RHI status. Full2857/2806PASS/
+51skip0fail, syntaxPASS. Prepared prebuildPASS but fullpackaging EPERM onlocal
+junctions, NOTreleaseaccepted. No retry of denied junction replacement/removal.
+Private generatedappb77f629898+character3a4ffd4548 staged only; server/rootHTML
+unchanged. Duplicate downloader33640 stopped; generatedpart remains in own
+candidate globaldir, not user source. No active builds.
+
+ActualordinaryEarth240frames/120timestamps: precisionQAfalse/single-point-v3,
+core/reflectionsready/cloudsOFF/aerialactive/Glassunrequested-fallback.
+GPU37.978/p9549.440ms; Expand10.813/Solar11.076/Trace5.702/Direct4.456/
+aerial1.507+.852. CPU10.6/p9514.705, packet4.3/BVH3.8. NOTFPS/gain/oldQA
+comparison. Naturalnightdate/actor settling notfixedpose. Brightnightactor/
+trails image NOTqualityaccepted. Receipt ordinary-profile-observer-2026-11-02
+and raw evidence retain limits. Real target remains reflectiongeometry/sky;
+do not revisit inactiveactor/header/cooperative unchanged or defaultOFFclouds.
+
+Separate research25feca3a+97ca1b4c PUSHED/CLOSED: no meaningful compiler gain,
+Solar identical; fullsourceQA40.632ms NOTordinarycomparison. Aquinas/Planck
+CLOSED; failed send to closedAquinas did not dispatch review. No paidCursorretry
+after provider breaker. Clock1227/build62255/tests9678 TERMINAL. SameChrome3tab
+1570325110 PUBLICcleanmenu, lease1 released19entries/0pending. No extra servers/
+nativewindows. ROOTdirty nevercommit/reset. Publicedc4e078/main9f0846b3 unchanged,
+fullgoalACTIVE. Next edit must affect measured actualworkload; observer is NOTfix.
+
 ## Latest: Imagery CPU Scheduler Delivered (2026-11-02)
 
 Publicruntimeedc4e078f8a1314246f7af6c71ac0213d90d4b80. CI41353721447SUCCESS,
