@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Clear dry Solar parent bounds: docs/solar-parent-release-2026-11-01.md.
+Shared original guarded parent trace, no extra passes/resources/clones. The
+ordinary owner snapshots eligibility; cloud/wet banks stay unchanged. Explicit
+false retains baseline. Release tests pin measured Solar bytes for both line
+settings and all non-Solar stages. Bounded GPU gain ~4..5%, NOT foreground FPS
+or a startup fix; ordinary/public/native gameplay gates are separate.
+
 Nearest-body tools-only candidate: docs/nearest-body-hit-2026-10-30.md.
 Actual full-feature profile isolates SpecularExpand18.678ms of66.322ms total.
 Keep full Result/bodyDistance APIs; do not shorten the canonical solver endpoint

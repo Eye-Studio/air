@@ -1,0 +1,46 @@
+# Shared Parent Solar Release Candidate
+
+## Scope
+
+Narrow patch on public1b5f3774. Reuses the existing guarded positive-grazing-v3
+parent ERP trace in clear, dry world-relief Solar transport. No new resources,
+dispatches, cloned root chains, expanded envelopes or QA comparison machinery.
+Cloud and water banks retain their prior shaders. Native exporter uses the
+same generator; native global-relief gameplay parity remains open.
+
+Sources: shaders/webgpu/ray-relief-directional.js,
+shaders/webgpu/ray-pass-manifest.js, rhi/webgpu-pro-pipelines.js,
+native/tools/assemble-shaders.mjs. Explicit solarParentDirectionalBounds=false
+retains the prior path. Invalid enabled topology rejects rather than dropping
+features. The ordinary default snapshots dry world-relief eligibility and
+only forwards it to clear banks.
+
+## Evidence
+
+Research checkpoint40840029 retains raw data and detailed receipt at
+docs/solar-parent-admission-2026-11-01.md on branch
+codex/cohort-live-camera-20261031. All18706actual complete BODY caller queries
+(including12Sun samples per sky ray and camera doublebias),149648words exact.
+Two changed-pose HDR comparisons RGB exact. Stable240-submission full-GPU
+R/C/R medians42.598400/40.828928/42.795008ms, p95
+44.308890/42.277274/44.043469ms. First unstable candidate burst rejected.
+One isolated skySun kernel was slower; component timings are not summed into
+a claimed frame gain. These are bounded GPU observations, NOT browser FPS,
+100FPS, whole-planet quality or a fix for slow compilation.
+
+Release Solar source exactly matches that measured source on both line-light
+settings. Generated pruned SHA256 with line lighting disabled:
+51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b;
+enabled: eb35bd5a32fdc8a0417296fcb0bace1962891526902ea7b02ce2555dd9bebbdc.
+tests/solar-parent-release.test.mjs pins both, all non-Solar stages unchanged,
+strict eligibility and explicit disable. Full release Node suite2819total,
+2794PASS/25skip/0fail90.017s after local dependency/data preparation and
+updating the exact exported API contract. Assembly passes; native offline
+cargo check passes. These are not actual native image or GPU acceptance.
+
+## Open Gates
+
+Clean release build, ordinary browser runtime and public deployment must be
+recorded separately. Research ordinary startup remains slow: core133s and
+reflection warmup still pending at295s. Do not claim compilation improved or
+repeat already accepted numeric/cost gates under a new branch name.

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared Solar parent candidate: docs/solar-parent-release-2026-11-01.md.
+Original parent ERP guard reused by clear dry Solar; shared manifest/RHI/native
+exporter, no extra passes. Measured-source hashes pinned in
+tests/solar-parent-release.test.mjs. Full2819/2794PASS25skip0fail. Bounded
+GPU ~4..5% gain is not FPS/startup/public/native gameplay acceptance.
+
 Earth transmission preparation candidate: docs/earth-transmission-demand-2026-10-31.md.
 Existing lazy Glass scheduling, new ordinary dry initial-mono Earth policy with
 explicit0 opt-out; world/secondary geometry unchanged. Cached frozen observer

@@ -250,8 +250,21 @@ function applySpecularReliefDirectionalGraph(graph, functionRange) {
   return { ...graph, files: { ...graph.files, [file]: applyBlendERPDirectionalSource(graph.files[file], functionRange) } };
 }
 
+// Reuse the original guarded parent trace for clear, dry Solar transport.
+// No cloned root chains or expanded radius envelopes are introduced.
+function applySolarParentERPDirectionalGraph(graph, functionRange) {
+  const file = 'specular-solar-lighting.wgsl';
+  if (graph?.manifest?.entryPoint !== 'specularMain' || graph.manifest.primaryWater !== false
+    || graph.manifest.recordType !== 'SpecularCompactPixel' || typeof graph?.files?.[file] !== 'string') {
+    throw TypeError('Dry SpecularSolarLighting graph required');
+  }
+  if (graph.files[file].length > 2 * 1024 * 1024) throw RangeError('Solar parent source budget');
+  return { ...graph, files: { ...graph.files, [file]: applyParentERPDirectionalSource(graph.files[file], functionRange) } };
+}
+
   window.EngineReliefDirectionalBuilder = Object.freeze({
     applySpecularReliefDirectionalGraph,
+    applySolarParentERPDirectionalGraph,
     revision: PARENT_ERP_CANDIDATE_REVISION + "+" + BLEND_ERP_CANDIDATE_REVISION,
     revisions: Object.freeze({ parent: PARENT_ERP_CANDIDATE_REVISION, blend: BLEND_ERP_CANDIDATE_REVISION }),
   });

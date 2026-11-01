@@ -477,6 +477,14 @@
       if (!directional?.applySpecularReliefDirectionalGraph) throw new Error('Shared relief bound builder missing');
       selected = directional.applySpecularReliefDirectionalGraph(selected, builder.functionRange);
     }
+    if (params?.solarParentDirectionalBounds === true) {
+      if (params.reliefDirectionalBounds !== true || params.primaryWater !== false || params.cloudTransport !== false) {
+        throw new TypeError('Solar parent bounds require clear dry directional relief geometry');
+      }
+      const directional = window.EngineReliefDirectionalBuilder;
+      if (!directional?.applySolarParentERPDirectionalGraph) throw new Error('Shared Solar parent bound builder missing');
+      selected = directional.applySolarParentERPDirectionalGraph(selected, builder.functionRange);
+    }
     return finalizeStageGraph(selected, params);
   }
 
