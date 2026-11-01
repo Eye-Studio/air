@@ -17,8 +17,12 @@ Real Copernicus404 is explicit region no-coverage, not HTTP502; no fabricated
 height/asset, exact parent retained, per-region bounded negative cache, typed
 required-migration rejection, other regions still work, abort/retry preserved.
 61focusedPASS; actual provider/worker/HTTP/loader PASS322.53ms. Clean release
-full2834/2808PASS26skip0fail90.08s. Build session11861 was running at handoff
-edit; poll same handle, then verify clean revision and push main only if accepted.
+full2834/2808PASS26skip0fail90.08s; build117.6s clean PASS. Runtime dc851dcf is
+PUBLIC, deploy41333570664 SUCCESS2026-11-01T17:55:47UTC, exact HTTPS/bundles/UI
+and actual point5040/1072 no-coverage200 verified. Same-tab public menu errors0,
+existing FBX warnings retained. Docs/skills follow-up4ed35cc7 pushed main; receipt
+in clean release docs/point-relief-coverage-release-2026-11-01.md. All handles
+terminal, no live worker/build/test/deploy. Normal local server not restarted.
 Full scope/FPS/native/public acceptance still open. ROOT dirty never commit/reset.
 
 ## Latest: Exclusive Host And Bounded Real Earth Cost
