@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {packSolarWitness,unpackSolarWitness} from '../rhi/solar-witness-packet.mjs';
-import {buildSolarWitnessBodyReplay as build,stageSolarWitnessBodyReplay as stage} from '../tools/solar-witness-body-replay.mjs';
+import {buildSolarWitnessBodyReplay as build,stageSolarWitnessBodyReplay as stage,stageSolarWitnessReplay} from '../tools/solar-witness-body-replay.mjs';
 
 const h=await loadRayTransport('specular'),file='specular-solar-lighting.wgsl';
 const graph=h.manifest.buildSpecularTransportWGSL(h.ray,{maxSpheres:32,worldGeometry:true,globalRelief:true,primaryWater:false,
@@ -124,6 +124,18 @@ test('actual Naga body/integral closures for both captured arms, not GPU executi
 });
 
 const actualCapture=process.env.AIR_SOLAR_PIXEL_WITNESS||fileURLToPath(new URL('../docs/evidence/solar-pixel-witness-2026-11-01/capture.airsolar.gz',import.meta.url));
+
+test('shared staging rejects replay/capture provenance mismatch before creating outputs',async()=>{
+  const stored=await packSolarWitness(capture()),dir=await mkdtemp(join(tmpdir(),'air-solar-provenance-'));
+  try{
+    for(const key of ['uniforms','record','directions','source']){
+      const replay=await build(await unpackSolarWitness(stored),'baseline');
+      if(key==='source')replay.source+='\n';else replay[key][0]^=1;
+      const out=join(dir,key);await assert.rejects(stageSolarWitnessReplay(replay,stored,out),/provenance mismatch/);
+      assert.equal(existsSync(out),false);
+    }
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
 test('optional serial232 HDR-failure artifact: exact eligible SKY record and captured-source closure',{
   skip:!existsSync(actualCapture),
 },async()=>{
