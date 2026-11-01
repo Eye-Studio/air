@@ -1,0 +1,44 @@
+framePerf visibility=visible focus=true
+RAF interval ms  med=1007.55 p95=1009.50 n=120
+CPU total ms  med=22.85 p95=36.40 n=120
+CPU sim/player/char ms  med=10.45 p95=20.78 n=120
+CPU character subset ms  med=7.25 p95=17.31 n=120
+CPU packet ms  med=8.15 p95=14.71 n=120
+CPU present encode-submit ms  med=3.20 p95=5.73 n=120
+GPU frame ms  med=101.06 p95=147.55 n=120
+Scene present interval ms  med=1005.45 p95=1021.33 n=120
+counts raf=764 cpuFrames=763 scene=763 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=763 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=7.00 p95=13.22 n=120
+CPU ray mesh subset ms  med=0.20 p95=0.50 n=120
+CPU present begin ms  med=0.10 p95=0.30 n=120
+CPU present scene-upload ms  med=1.60 p95=3.31 n=120
+CPU present views ms  med=1.20 p95=2.70 n=120
+CPU present finish-submit ms  med=0.20 p95=0.30 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=0.90 p95=1.90 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=0.90 p95=1.90 n=120
+CPU character present upload subset ms  med=0.80 p95=1.61 n=120
+CPU character present upload-write subset ms  med=0.80 p95=1.61 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=10.91 p95=19.35 n=120
+GPU pro-output ms  med=2.79 p95=5.91 n=120
+GPU beginRenderPass ms  med=0.85 p95=1.71 n=120
+GPU post-pass-0 ms  med=0.75 p95=2.10 n=120
+GPU direct-tiled-light-transport ms  med=18.09 p95=31.65 n=120
+GPU transmission-demand-observe ms  med=0.33 p95=0.72 n=120
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.00 n=120
+GPU pro-transmissionFallback ms  med=0.39 p95=0.46 n=120
+GPU specular-stage-specularPrepare ms  med=4.46 p95=8.73 n=120
+GPU specular-stage-specularExpand ms  med=14.81 p95=22.49 n=120
+GPU specular-stage-specularLighting ms  med=1.31 p95=2.49 n=120
+GPU specular-stage-specularSolarLighting ms  med=15.07 p95=24.07 n=120
+GPU specular-stage-specularCompose ms  med=2.75 p95=4.79 n=120
+GPU aerial-field-produce ms  med=8.81 p95=14.95 n=120
+GPU aerial-field-resolve ms  med=10.26 p95=18.16 n=120
+GPU post-tile-max-0 ms  med=0.33 p95=0.79 n=120
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.13 n=120

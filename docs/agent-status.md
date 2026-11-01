@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Public Attribution + New Masked-Prefix Predicate
+
+PROGRESS/fullgoalACTIVE. Branchcodex/earth-production-profile-20261101 based4ed,
+worktree solar-parent-release-20261101. Publicdc851dcf verifiedHTTPS. SameChrome3/
+tab1570325110 actualstage120samples: Expand15.17/Solar15.11ms dominant; live
+autooptics/clocks/1Hz scheduling NOTcontrolledFPS/C/R/C. AerialON/OFF/ON raw
+79.63/107.58/90.96ms NOTcausalacceptance. OriginaladaptiveONrestored; nowmenu.
+Receipt docs/earth-production-profile-2026-11-01.md. No source redundancy found
+inSolar; DCE-only cleanup notmisrepresented asperformancework.
+
+NEWdistinctshadercandidate shaders/webgpu/terrain-mask-prefix.mjs moves SAME
+localterrainquery first. Earlyreturn onlyif ONE residentpatch masks ENTIRE
+winningprefix inclendpoint+positivehemisphere. NOTmaxTcap/oldpruning or32range
+consumer. No default/RHI/manifest installation. Four tests incl actualNaga4full
+dry/wetExpand/Solar modulesPASS; finalfull2838:2812PASS26skip0fail80.96s.
+ActualcontrolledVulkan112predicatecases98admit14reject/129samples each/errors0;
+forcedadmitcontrol112markers/errors0 but898maskviolations/8rays, verifierFAIL.
+FreshUUID/input/exe/reporthash receipts. Sourceboundedoperands/margins afterWGSL
+specaccuracy review; portablecontinuousf32proof STILL OPEN. IndependentHume
+confirmedexactarithmetictheorem/delta, retainsnumericalblocker. Workerclosed.
+
+NEXT derive/narrowf32errorcertificate (inclinteriornorm/reassociation/threshold
+rounding); fullCURRENTbody t/normal/ownership vs canonical with actualcomplete
+terrain+relief, ties/seams/farroots/invalid data, skipwitness, then UNINSTRUMENTED
+cost/fullframeHDR/motion. Do notdeploypredicateonly. No newtabs/server/nativeGUI,
+paidCursorretry orlivejobs. ROOTdirtynevercommit/reset. Receipt docs/terrain-mask-
+prefix-2026-11-01.md. ExistingROOT/native binary executed boundedownbufferonly.
+
 ## Latest: Point Source Coverage Fix Published
 
 PROGRESS/full goal ACTIVE. Runtime dc851dcf254cb289871063094b80ccc0f994603d,

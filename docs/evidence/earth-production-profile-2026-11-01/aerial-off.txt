@@ -1,0 +1,39 @@
+framePerf visibility=visible focus=true
+RAF interval ms  med=1007.90 p95=1008.60 n=120
+CPU total ms  med=12.25 p95=17.02 n=120
+CPU sim/player/char ms  med=6.35 p95=10.51 n=120
+CPU character subset ms  med=4.20 p95=6.80 n=120
+CPU packet ms  med=4.30 p95=5.30 n=120
+CPU present encode-submit ms  med=1.60 p95=1.80 n=120
+GPU frame ms  med=107.58 p95=154.12 n=120
+Scene present interval ms  med=1006.15 p95=1012.22 n=120
+counts raf=676 cpuFrames=675 scene=675 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=675 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=3.80 p95=4.71 n=120
+CPU ray mesh subset ms  med=0.10 p95=0.30 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=0.70 p95=0.90 n=120
+CPU present views ms  med=0.70 p95=0.90 n=120
+CPU present finish-submit ms  med=0.10 p95=0.20 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=0.60 p95=0.71 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=0.60 p95=0.71 n=120
+CPU character present upload subset ms  med=0.50 p95=0.60 n=120
+CPU character present upload-write subset ms  med=0.50 p95=0.60 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.00 n=120
+GPU pro-trace ms  med=9.18 p95=14.49 n=120
+GPU pro-output ms  med=2.10 p95=3.80 n=120
+GPU beginRenderPass ms  med=0.62 p95=1.18 n=120
+GPU post-pass-0 ms  med=0.36 p95=1.64 n=120
+GPU direct-tiled-light-transport ms  med=14.25 p95=21.24 n=120
+GPU pro-transmissionFallback ms  med=0.33 p95=0.59 n=120
+GPU specular-tiled-light-transport ms  med=53.02 p95=77.07 n=120
+GPU pro-atmosphere ms  med=24.31 p95=36.06 n=120
+GPU post-tile-max-0 ms  med=0.20 p95=0.39 n=120
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.07 n=120
+GPU transmission-demand-observe ms  med=0.26 p95=0.33 n=120
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.00 n=120

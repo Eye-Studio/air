@@ -1,0 +1,1798 @@
+{
+  "cases": [
+    {
+      "name": "interior",
+      "origin": [
+        -0.75,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.75,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.75,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.75,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.75,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.75,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.75,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.75,
+        2,
+        0
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.75,
+        2,
+        0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.75,
+        2,
+        0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.75,
+        2,
+        0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.75,
+        2,
+        0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.75,
+        2,
+        0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.75,
+        2,
+        0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.5,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.5,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.5,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.5,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.5,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.5,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.5,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.5,
+        2,
+        0
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.5,
+        2,
+        0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.5,
+        2,
+        0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.5,
+        2,
+        0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.5,
+        2,
+        0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.5,
+        2,
+        0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.5,
+        2,
+        0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.25,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.25,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.25,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.25,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.25,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.25,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.25,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.25,
+        2,
+        0
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.25,
+        2,
+        0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.25,
+        2,
+        0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.25,
+        2,
+        0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.25,
+        2,
+        0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        -0.25,
+        2,
+        0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        -0.25,
+        2,
+        0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0,
+        2,
+        0
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0,
+        2,
+        0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0,
+        2,
+        0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0,
+        2,
+        0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0,
+        2,
+        0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0,
+        2,
+        0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0,
+        2,
+        0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.25,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.25,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.25,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.25,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.25,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.25,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.25,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.25,
+        2,
+        0
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.25,
+        2,
+        0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.25,
+        2,
+        0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.25,
+        2,
+        0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.25,
+        2,
+        0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.25,
+        2,
+        0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.25,
+        2,
+        0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.5,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.5,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.5,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.5,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.5,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.5,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.5,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.5,
+        2,
+        0
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.5,
+        2,
+        0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.5,
+        2,
+        0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.5,
+        2,
+        0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.5,
+        2,
+        0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.5,
+        2,
+        0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.5,
+        2,
+        0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.75,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.75,
+        2,
+        -0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.75,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.75,
+        2,
+        -0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.75,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.75,
+        2,
+        -0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.75,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.75,
+        2,
+        0
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.75,
+        2,
+        0.25
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.75,
+        2,
+        0.25
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.75,
+        2,
+        0.5
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.75,
+        2,
+        0.5
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "interior",
+      "origin": [
+        0.75,
+        2,
+        0.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "moving-interior",
+      "origin": [
+        0.75,
+        2,
+        0.75
+      ],
+      "direction": [
+        0.01,
+        -2,
+        -0.01
+      ],
+      "end": 1,
+      "mustAdmit": true,
+      "mustReject": false
+    },
+    {
+      "name": "boundary/outside",
+      "origin": [
+        1,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "boundary/outside",
+      "origin": [
+        -1,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "boundary/outside",
+      "origin": [
+        1.001,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "boundary/outside",
+      "origin": [
+        -1.001,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "boundary/outside",
+      "origin": [
+        2,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "boundary/outside",
+      "origin": [
+        -2,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "leaves-footprint",
+      "origin": [
+        0,
+        2,
+        0
+      ],
+      "direction": [
+        1,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "opposite-hemisphere-root",
+      "origin": [
+        0,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 12742004,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "unordered-prefix",
+      "origin": [
+        0,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 0.005,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "large-coordinate-cancellation",
+      "origin": [
+        1000000,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "large-coordinate-cancellation",
+      "origin": [
+        16777216,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "large-coordinate-cancellation",
+      "origin": [
+        999999995904,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "outside-origin-domain",
+      "origin": [
+        10000000000000000,
+        2,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "end": 2,
+      "mustAdmit": false,
+      "mustReject": true
+    },
+    {
+      "name": "outside-direction-domain",
+      "origin": [
+        0,
+        2,
+        0
+      ],
+      "direction": [
+        10000000000000000,
+        0,
+        0
+      ],
+      "end": 1,
+      "mustAdmit": false,
+      "mustReject": true
+    }
+  ],
+  "forceAdmit": false,
+  "scope": "Controlled f32 GPU falsification against unchanged canonical mask at129points/ray. Not a continuous portable proof, body-root equivalence, live terrain, frame cost or FPS."
+}

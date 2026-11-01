@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Masked WINNING-PREFIX candidate: docs/terrain-mask-prefix-2026-11-01.md. One
+resident patch must own ENTIRE[.01,known local hit], incl tie endpoint and positive
+hemisphere. Move same local query, never cap canonical solver. Distinct from
+closed nearest-OPAQUE/range consumers. Actual112controlledGPU predicates pass,
+forced-admit control rejects; portable continuousf32/body-equivalence/cost remain
+OPEN. Research only, no default. Do not infer speedup from predicate tests.
+
 Clear dry Solar parent bounds: docs/solar-parent-release-2026-11-01.md.
 Shared original guarded parent trace, no extra passes/resources/clones. The
 ordinary owner snapshots eligibility; cloud/wet banks stay unchanged. Explicit

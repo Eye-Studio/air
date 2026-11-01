@@ -1,0 +1,11 @@
+file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/solar-parent-release-20261101/tools/terrain-mask-prefix-gpu-fixture.mjs:71
+    if(violations||row.mustAdmit&&yes!==1||row.mustReject&&yes!==0)throw Error('Prefix mask certificate failed: '+row.name);
+                                                                         ^
+
+Error: Prefix mask certificate failed: boundary/outside
+    at file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/solar-parent-release-20261101/tools/terrain-mask-prefix-gpu-fixture.mjs:71:74
+    at Array.forEach (<anonymous>)
+    at verifyTerrainPrefixReport (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/solar-parent-release-20261101/tools/terrain-mask-prefix-gpu-fixture.mjs:68:19)
+    at file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/solar-parent-release-20261101/tools/terrain-mask-prefix-gpu-fixture.mjs:83:35
+
+Node.js v24.14.1

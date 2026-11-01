@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Public Earth stage attribution: docs/earth-production-profile-2026-11-01.md;
+not controlledFPS. Distinct masked-prefix source candidate +actualpredicateGPU
+gate: docs/terrain-mask-prefix-2026-11-01.md.112rows98admit14reject/forcedcontrol
+FAIL; no continuousf32/body query/cost/RHI/default acceptance.
+
 Point source coverage: docs/point-relief-coverage-2026-11-01.md. Shared loader
 and tools provider/worker/store/HTTP distinguish source404 from real failures,
 retain exact ETOPO parent/no fabricated assets, scoped negative cache and typed
