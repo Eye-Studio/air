@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Ordinary local observer candidate: docs/ordinary-profile-observer-2026-11-02.md.
+Manual loopback framePerf/gpuBurst path no longer requires precisionQA (which
+changes boot/source policy). Keep240frame fence/abort bounds; start/end detached
+RHI status snapshots expose, but do not certify, stable readiness. Public/LAN
+and automatic ordinary bursts stay off. Full2806PASS51skip; private runtime
+is not complete release packaging. No renderer/FPS/default promotion claim.
+
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
 predeclared GPU encoder median guard; do not add CPU/GPU medians or call

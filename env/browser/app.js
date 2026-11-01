@@ -45,10 +45,23 @@ let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 let updateCorePreparation = null;
 let updateTransmissionPreparation = null;
-const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
+const gpuBurstQA = framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1'
+  && (precisionQA || (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual'));
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
+let gpuBurstStartProfile = null;
 const GPU_BURST_FRAME_LIMIT = 240;
+function captureGpuBurstProfile() {
+  return JSON.parse(JSON.stringify({
+    scene: sceneMode, precisionQA,
+    core: rhi.getCoreCompilationStatus?.() ?? null,
+    reflections: rhi.getReflectionCompilationStatus?.() ?? null,
+    transmission: rhi.getTransmissionCompilationStatus?.() ?? null,
+    relief: rhi.getReliefSourceStatus?.() ?? null,
+    aerial: rhi.getAerialFieldStatus?.() ?? null,
+  }));
+}
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
@@ -1969,7 +1982,8 @@ function render(timeMs) {
         if (framePerf) {
           const report = document.createElement('pre'); report.id = 'gpuBurstReport';
           report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
-          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
+          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames,
+            profile: { start: gpuBurstStartProfile, end: captureGpuBurstProfile() }, snapshot: framePerf.snapshot(document) });
           document.body.append(report);
         }
         const run = document.getElementById('gpuBurstRun');
@@ -3836,7 +3850,10 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
-      if (gpuBurstQA) {
+    }
+    // The observer must not opt an ordinary scene into precision boot/source policy.
+    if (gpuBurstQA) {
+        gpuBurstStartProfile = captureGpuBurstProfile();
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
         sceneLifetime.signal.addEventListener('abort', () => {
@@ -3849,13 +3866,13 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            gpuBurstStartProfile = captureGpuBurstProfile();
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
             document.getElementById('gpuBurstReport')?.remove();
             status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
           });
           document.body.append(run);
         }
-      }
     }
     if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',

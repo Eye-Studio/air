@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Ordinary local frame observer: docs/ordinary-profile-observer-2026-11-02.md.
+Browser app explicit manual loopback profiling without precision camera/boot/
+source changes; detached start/end capability snapshots and existing240frame
+fence/abort bounds. tests/gpu-burst-qa.test.mjs. Not an FPS fix or complete
+release build; no new shaders/native behavior. Current evidence/gates in receipt.
+
 Budgeted imagery IO hint: docs/imagery-view-sampler-2026-11-02.md,
 engine/world.js::createSurfaceViewDetailSampler + browser app callsite.
 100ms15-ray planning cadence, immediate revision/projection/large-motion
