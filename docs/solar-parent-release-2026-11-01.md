@@ -70,3 +70,21 @@ or forced QA warmup. Automatic aerial preparation pending; error log empty.
 This is first-image acceptance only, NOT fully ready ordinary startup/FPS.
 Raw observer/burst/retirement/error JSON and fixed QA image retained under
 docs/evidence/solar-parent-release-2026-11-01. Public delivery is a separate gate.
+
+## Public Delivery
+
+77a41f30e7da2a8dee3b0bcb8d8d069187c14851 pushed main. Deploy41290686910
+SUCCESS2026-11-01T09:57:54Z. Actual trusted HTTPS verifier confirms exact
+revision, HTML references, bundle content hashes and declared UI assets.
+Public app.3ad7b201c9.js/character.1b9d9fe04d.js/styles.be87a848e6.css;
+landing and actual GROUND menu opened in the same Chrome tab, errors[].
+Public scene GPU/FPS was NOT remeasured; local execution used the clean
+cb2686db source (77a41f30 adds only evidence/docs). Do not equate delivery
+with all-scene quality, native gameplay parity or the complete goal.
+
+Ordinary local Earth subsequently reached canonical core129.732s,
+reflections269.738s and automatic aerial active, errors[]. Deliberately unused
+Glass stayed unrequested with308negative/0positive/0unknown demand samples.
+The ordinary screenshot is night/autoexposure, not matched daylight visual
+acceptance. No new foreground FPS claim. Menu retirement dispose/disposed,
+currentnull/errors[] completed107.5ms. No local compiler/build/test jobs remain.

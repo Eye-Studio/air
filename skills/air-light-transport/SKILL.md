@@ -11,6 +11,8 @@ ordinary owner snapshots eligibility; cloud/wet banks stay unchanged. Explicit
 false retains baseline. Release tests pin measured Solar bytes for both line
 settings and all non-Solar stages. Bounded GPU gain ~4..5%, NOT foreground FPS
 or a startup fix; ordinary/public/native gameplay gates are separate.
+Published77a41f30/deploy41290686910SUCCESS, exactHTTPS/menu verified. Local
+ordinary core129.7s/reflections269.7s/aerialactive/errors0; not publicsceneFPS.
 
 Nearest-body tools-only candidate: docs/nearest-body-hit-2026-10-30.md.
 Actual full-feature profile isolates SpecularExpand18.678ms of66.322ms total.

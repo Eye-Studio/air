@@ -5,6 +5,8 @@ Original parent ERP guard reused by clear dry Solar; shared manifest/RHI/native
 exporter, no extra passes. Measured-source hashes pinned in
 tests/solar-parent-release.test.mjs. Full2819/2794PASS25skip0fail. Bounded
 GPU ~4..5% gain is not FPS/startup/public/native gameplay acceptance.
+Delivery77a41f30/deploy41290686910SUCCESS/exactHTTPS/menu verified; local
+ordinary core/reflections/aerial ready/errors0. PublicsceneFPS/fullgoal OPEN.
 
 Earth transmission preparation candidate: docs/earth-transmission-demand-2026-10-31.md.
 Existing lazy Glass scheduling, new ordinary dry initial-mono Earth policy with
