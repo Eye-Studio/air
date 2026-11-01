@@ -8,7 +8,7 @@ import {buildSourceAlignedMeshCases} from './source-aligned-mesh-fixture.mjs';
 import {createPointRootQualifier} from '../engine/terrain/point-root-qualification.mjs';
 import {pointFieldFrameCoordinate} from '../engine/terrain/point-height-field.mjs';
 const ROOT=resolve(import.meta.dirname,'..'),RAD=Math.PI/180;
-async function shader(){
+export async function createPointRootQualificationShader({origins=false}={}){
   const context={window:{}};
   for(const file of ['global-relief.js','ray-intersections.js'])vm.runInNewContext(await readFile(join(ROOT,'shaders/webgpu',file),'utf8'),context);
   const chunks=context.window.EngineShaderChunks.webgpuRay,intersections=chunks.createRayIntersectionsWGSL();
@@ -19,20 +19,20 @@ fn uGravityBodyRadius()->f32{return 6371000.;}fn uCameraHeight()->f32{return set
 fn uCamPos()->vec3f{return vec3f(0.);}fn uBodyCenter()->vec3f{return settings.xyz;}
 ${intersections.slice(start,end)}
 ${chunks.createGlobalReliefWGSL()}
-struct Query{direction:vec4f,interval:vec4f}
+struct Query{${origins?'origin:vec4f,':''}direction:vec4f,interval:vec4f}
 @group(0) @binding(0) var<storage,read> queries:array<Query>;
 @group(0) @binding(1) var<storage,read_write> results:array<vec4f>;
 @compute @workgroup_size(32) fn main(@builtin(global_invocation_id) id:vec3u){
 if(id.x>=arrayLength(&queries)){return;}
 let q=queries[id.x];let rd=q.direction.xyz;
-let canonical=intersectGlobalReliefDistance(vec3f(0.),rd,.01,q.interval.w);
-let uv=pointHeightCoordinate(globalReliefPointFrame(),rd*q.interval.x);
-let left=globalReliefField(rd*q.interval.y);let right=globalReliefField(rd*q.interval.z);
+let canonical=intersectGlobalReliefDistance(${origins?'q.origin.xyz':'vec3f(0.)'},rd,.01,q.interval.w);
+let uv=pointHeightCoordinate(globalReliefPointFrame(),${origins?'q.origin.xyz+':''}rd*q.interval.x);
+let left=globalReliefField(${origins?'q.origin.xyz+':''}rd*q.interval.y);let right=globalReliefField(${origins?'q.origin.xyz+':''}rd*q.interval.z);
 var a=q.interval.y;var b=q.interval.z;
-for(var i=0;i<24;i++){let m=(a+b)*.5;if(globalReliefField(rd*m)>0.){a=m;}else{b=m;}}
+for(var i=0;i<24;i++){let m=(a+b)*.5;if(globalReliefField(${origins?'q.origin.xyz+':''}rd*m)>0.){a=m;}else{b=m;}}
 let t=(a+b)*.5;
-results[id.x*3u]=vec4f(canonical,globalReliefField(rd*q.interval.x),uv);
-results[id.x*3u+1u]=vec4f(left,right,t,globalReliefField(rd*t));
+results[id.x*3u]=vec4f(canonical,globalReliefField(${origins?'q.origin.xyz+':''}rd*q.interval.x),uv);
+results[id.x*3u+1u]=vec4f(left,right,t,globalReliefField(${origins?'q.origin.xyz+':''}rd*t));
 results[id.x*3u+2u]=vec4f(1234567.,f32(id.x),q.interval.x,length(rd));
 }`;
 }
@@ -41,7 +41,7 @@ export async function buildPointRootQualificationFixture(){
   const oldBytes=await readFile(join(ROOT,'docs/evidence/source-aligned-mesh-2026-11-01/gpu-report.json'));
   const old=JSON.parse(oldBytes.toString('utf8'));
   if(analyzePlanetMeshSeedReport(old,expected).status!=='PASS')throw Error('Measured mesh provenance failed');
-  const code=await shader(),cases=[],buffers=[];
+  const code=await createPointRootQualificationShader(),cases=[],buffers=[];
   for(let i=0;i<2;i++){
     const spec=expected.fixture.cases[i],position=['x','y','z'].map(k=>spec.camera.position[k]);
     const settings=new Float32Array([...position.map(v=>-v),Math.hypot(...position)-input.source.radius]);

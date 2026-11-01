@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "captureSha256": "e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820",
+  "frameSerial": 75,
+  "sectionSha256": {
+    "relief": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "scratch": "01a1b17d1c5c1faa28a24388116dd08dd184dc44d62e3010e1e886d24037302e",
+    "solar": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631"
+  },
+  "scope": "Authentic captured Expand ray origins/directions and hit distances; reconstructed ideal source from stored f32 frame, NOT actual GPU field mapping, composed geometry, nearest-hit equivalence or speed acceptance",
+  "runtimeAdmission": false,
+  "prospectivePolicy": {
+    "tMin": 0.01,
+    "tMax": "captured hit.t + 4",
+    "positionErrorMeters": 0.1
+  },
+  "gravityLeaves": 3418,
+  "reasons": {
+    "no-decreasing-margin": 551,
+    "ideal-monotone-bracket": 2771,
+    "no-strict-sign-bracket": 96
+  },
+  "idealQualified": 2771,
+  "minimumDecreasingMargin": 0.0010266254590012847,
+  "maximumConditionalRootDistanceBoundMeters": 141.40275278053406,
+  "conditionalRootBoundCounts": {
+    "1": 2350,
+    "0.02": 0,
+    "0.1": 0,
+    "0.5": 1832
+  },
+  "bounds": {
+    "latitudeRadians": [
+      0.39979674817330235,
+      0.40195901712550186
+    ],
+    "longitudeRadians": [
+      -0.00053329498788377,
+      0.0016289739643157233
+    ],
+    "maxAbsLatitudeDerivative": 1463474.2752857208,
+    "maxAbsLongitudeDerivative": 1301574.526216507,
+    "minimumHeight": 339.091796875,
+    "maximumHeight": 355.7723083496094,
+    "cells": 198916
+  },
+  "storedFrame": {
+    "reasons": {
+      "continuous-model-candidate": 3405,
+      "prefix-not-strictly-decreasing": 13
+    },
+    "count": 3405,
+    "maximumAbsoluteDistanceDeltaMeters": 0.35196471214294434,
+    "minimumDistanceDeltaMeters": -0.06463980674743652,
+    "maximumDistanceDeltaMeters": 0.35196471214294434,
+    "maximumCells": 15,
+    "limitation": "Continuous stored-coefficient model, not GPU f32; captured hit may belong to local triangles, NOT the global field. Delta is descriptive, not an equivalence gate."
+  },
+  "nextGate": "Prove stored-frame/composed-field correspondence, uncovered-prefix exclusion and GPU canonical-return compatibility before geometry acceleration; fallback for every unqualified ray."
+}

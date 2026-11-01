@@ -1,0 +1,48 @@
+{
+  "status": "OBSERVED",
+  "rays": 3418,
+  "qualified": 3405,
+  "signFailures": 0,
+  "canonicalMisses": 0,
+  "maximumCpuGpuDistanceDifferenceMeters": 0.00713038444519043,
+  "maximumCanonicalToRefinedDifferenceMeters": 4.766899108886719,
+  "worstCanonicalDifferences": [
+    {
+      "index": 9084,
+      "canonicalDistance": 65.61100006103516,
+      "refinedDistance": 70.37789916992188,
+      "capturedHitDistance": 70.31663513183594,
+      "deltaMeters": -4.766899108886719
+    },
+    {
+      "index": 9344,
+      "canonicalDistance": 38.85333251953125,
+      "refinedDistance": 41.89482879638672,
+      "capturedHitDistance": 41.90728759765625,
+      "deltaMeters": -3.0414962768554688
+    },
+    {
+      "index": 773,
+      "canonicalDistance": 99.06719970703125,
+      "refinedDistance": 101.91299438476562,
+      "capturedHitDistance": 101.96485900878906,
+      "deltaMeters": -2.845794677734375
+    },
+    {
+      "index": 807,
+      "canonicalDistance": 102.50349426269531,
+      "refinedDistance": 105.20751953125,
+      "capturedHitDistance": 105.2109146118164,
+      "deltaMeters": -2.7040252685546875
+    },
+    {
+      "index": 1036,
+      "canonicalDistance": 89.0465087890625,
+      "refinedDistance": 91.62850952148438,
+      "capturedHitDistance": 91.62767028808594,
+      "deltaMeters": -2.582000732421875
+    }
+  ],
+  "runtimeAdmission": false,
+  "limitation": "Global field component diagnostics, NOT whole-body equivalence, normal/image acceptance or GPU speedup"
+}

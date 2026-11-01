@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Actual captured secondary geometry qualification:
+`docs/captured-point-root-2026-11-01.md`. Shared spherical source-gradient/prefix
+diagnostics plus existing stored-frame qualifier; fixed-SHA tools replay all3418
+real Expand rays,34canonical function bodies pinned. Browser GPU41016finite
+words/omissionNaN/errors0;3405continuous candidates/13fallback, signs/misses0.
+Legacy tolerance-return differs up to4.767m from refined zero on grazing rays.
+No ordinary admission/FPS/native/public claim. Next guarded mesh/seed coverage
+must include explicit masks/nearest/normal/material and total fallback cost.
+
 Canonical aerial owner with strict point transport cohorts:
 docs/point-pair-aerial-ownership-2026-11-01.md. Pro-pipeline source predicate and
 drawView admission borrow unchanged full-clear aerial pair for single-v3/pair-v3-v4,

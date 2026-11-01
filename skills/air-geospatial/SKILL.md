@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual secondary-ray successor: docs/captured-point-root-2026-11-01.md.
+3418 captured Expand origins/directions, not authored Everest cameras;34exact
+canonical function bodies. Stored-frame3405continuous candidates/13fallback;
+realGPU signs/misses0, CPU/GPU refinement max7.13mm, legacy-to-zero gap4.767m
+at grazing. Not whole-body masking/normal/image/FPS/native admission. Preserve
+canonical fallback and tolerance-vs-geometric-zero distinction. No unchanged
+3418-ray repeat; next guarded secondary geometry coverage +whole-frame gate.
+Ideal spherical-prefix diagnostics are conditional groundwork, not GPU proof.
+
 Stored-frame first-root diagnostic: docs/point-root-qualification-2026-11-01.md.
 point-frame-segment +point-root-qualification bound whole-prefix coordinates/
 signed derivatives over pure point cells (outward algebra, heuristic libm).
