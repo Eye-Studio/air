@@ -5,6 +5,16 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Missing point coverage: docs/point-relief-coverage-2026-11-01.md and release
+receipt docs/point-relief-coverage-release-2026-11-01.md. Only fixed-provider
+authenticated404 is region source-coverage, not generic502, host failure or zero
+sea level. Worker/store preserve typed status; shared loader retains exact
+parent, bounds per-region negative cache and does not disable another region.
+Required migration rejects; abort before cache/publication and retry preserve
+verified fields. Actual provider/worker/HTTP/loader PASS; not GPU/FPS evidence.
+Runtime dc851dcf/deploy41333570664 SUCCESS + exact public HTTPS files and actual
+point5040/1072 no-coverage200 verified. Menu errors0, existing FBX warnings retained.
+
 Shared SpecularExpand relief bounds: docs/relief-directional-runtime-2026-10-30.md.
 Actual same-view C/R/C saves15..17% whole GPU with exact629000pixel displayROI.
 One captured workload is not all-view/cross-adapter/native parity. Keep original

@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Point Source Coverage Fix Published
+
+PROGRESS/full goal ACTIVE. Runtime dc851dcf254cb289871063094b80ccc0f994603d,
+deploy41333570664 SUCCESS2026-11-01T17:55:47UTC. Exact HTTPS manifest/HTML/
+bundle/UI hashes PASS; actual public point5040/1072 first202 then200 explicit
+source-coverage, not502 or fabricated elevation. Same-tab public menu errors0,
+existing FBX warnings retained. Receipt docs/point-relief-coverage-release-2026-11-01.md.
+Clean full2808PASS26skip/build117.6s. No renderer/shader selection changes;
+not the full planetary FPS/native goal. Documentation-only follow-up no deploy.
+
+Research exclusive-mesh path is NOT promoted. Independent review/coordinator
+flat-field witness shows21.86km coarse planar deficit; research56717441 records
+the rejection and necessary gate.10.289ms experimental cost is NOT equal-quality
+speedup. Continue canonical-field accuracy/performance work with this blocker,
+not unchanged bad-authority timing. Main stays on existing renderer policy.
+
 ## Completed Bottleneck Gate
 
 Earth CPU/GPU/CPU character refit default admission REJECTED: CPU49..55%lower,

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Point source coverage: docs/point-relief-coverage-2026-11-01.md. Shared loader
+and tools provider/worker/store/HTTP distinguish source404 from real failures,
+retain exact ETOPO parent/no fabricated assets, scoped negative cache and typed
+required-migration rejection. Actual network pipeline PASS; clean release
+2808PASS26skip/build117.6s. Delivery in point-relief-coverage-release receipt;
+not a planetary FPS fix or native parity claim.
+
 Adaptive dry-Earth default candidate8ccceae2:
 docs/adaptive-relief-default-2026-11-01.md. Existing strictschema specializers,
 minimalapp permission, missing/unknown keepsfull, canonical aerialpair reused.
