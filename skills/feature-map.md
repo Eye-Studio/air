@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Curved source enclosure/hierarchy: docs/planet-sector-source-2026-11-01.md.
+Shared CPU bounded source-node index + cube-cell geography + complete curved
+cover.21focused tests, historical3523GPU heights/17615cell checks and full
+CPU hierarchy witnesses PASS; NOT fresh GPU, source/report linkage proof,
+RHI integration or FPS. gpuAdmitted:false; v2/parent2 reject to canonical.
+
 GPU sector broadphase: shared shaders/webgpu/cube-sphere-sector.mjs plus owned
 packCubeSphereSectorView, recipe/evidence docs/cube-sphere-sector-gpu-2026-11-01.md.
 Actual Vulkan74rows/71interval containment + omitted-control rejection, Naga,

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "inputSHA256": {
+    "receipt.json": "7dfb2a902ad64a80ceb30b488cb30a7c84255fbee4be7e102462009c27cf9c69",
+    "original.json": "905ba27160b811e619b47dff56c96f2b4e6e4f6cdf114945b943088cc7aeec2c",
+    "original-report.json": "015e120dfcd735974094582c661ff9e58374c54b6c1fe5ad06af8b19b483f95a",
+    "relief.bin": "13691c932b8f4b8846a9dcc481e84d13737f4647918d53488b89388cad878bbe"
+  },
+  "historicalSourceRevision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+  "upstreamRecordingSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+  "sourceVersion": 3,
+  "logicalFloats": 2958429,
+  "bindingPaddingBytes": 64,
+  "historicalGpuRows": 3523,
+  "checkedCells": 17615,
+  "indexBytes": 1800504,
+  "boundsMillis": 50.671400000000006,
+  "coverMillis": 72.8948,
+  "leaves": 264,
+  "nodes": 351,
+  "meanVisitedNodes": 67.96508657394266,
+  "maximumVisitedNodes": 71,
+  "gpuAdmitted": false,
+  "scope": "CPU source enclosure and curved hierarchy against historical GPU height/lat/lon witnesses. Independent input hashes; upstream hash is NOT relief.bin hash. No fresh GPU dispatch, immutable source/report linkage proof, full shader correspondence, scene image, startup or FPS acceptance."
+}

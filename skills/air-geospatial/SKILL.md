@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Curved search source owner: docs/planet-sector-source-2026-11-01.md. Full-node
+blocked min/max index (not corners), ERP pole/seam and fine602 halo, all active
+point nodes conservatively unioned until local projection support is certified.
+v1/v3/v4 parent1 only; unsupported remains canonical. Shared CPU complete cover
+and stackless hierarchy are search candidates, not terrain hits/normal authority.
+Historical GPU height witnesses pass, but gpuAdmitted:false: do not infer fresh
+dispatch, f32 correspondence, RHI installation or performance acceptance.
+
 Point coverage: docs/point-relief-coverage-2026-11-01.md. Only fixed-provider
 authenticated404 means source-coverage, not generic502, zero sea level or absent
 host. Worker/store preserve typed distinction; shared loader retains exact

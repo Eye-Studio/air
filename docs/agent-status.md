@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Curved Source Bounds And Complete CPU Hierarchy
+
+PROGRESS/full goal ACTIVE. Research single-point-cohorts-main owns new shared
+cube-cell geographic bounds, blocked full-node height index, v1/v3/v4 parent1
+source enclosures and complete curved stackless cover.21focused/full3436:
+3403PASS33skip0fail92.10s. Independent McClintock found point ERP dimension
+admission gap; fixed at NEW boundary with v3/v4 regressions; worker closed.
+Saved actual v3 historical3523GPU heights/17615cell checks and all hierarchy
+surface witnesses PASS;264leaves351nodes/index1800504B. This is NOT fresh GPU,
+source/report linkage proof or FPS. Record upstream packet hash separately from
+actual relief.bin hash; zero64byte binding padding trimmed before validation.
+Receipt docs/planet-sector-source-2026-11-01.md. No renderer/native/default
+integration; gpuAdmitted:false. Publicdc851dcf unchanged. No live jobs remain.
+
+NEXT pack immutable whole hierarchy +192B sector views for actual GPU candidate
+traversal, original field/root/mask/normal authority preserved. Unsupportedv2/
+parent2 or unknown stays canonical. Do NOT repeat rejected planar or per-step
+mixed minmax methods. ROOT dirty never normal commit/reset. Cursor paid breaker
+unchanged; no paid retry. No new browser/server/native window this turn.
+
 ## Latest: Sector GPU Broadphase Numeric Gate
 
 PROGRESS/full goal ACTIVE. Shared shaders/webgpu/cube-sphere-sector.mjs +
