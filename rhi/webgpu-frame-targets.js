@@ -467,7 +467,7 @@
           }
           if (passId === 'specular') {
             specularTransport ||= proPipelines.createSpecularTransportResources(targetWidth, targetHeight);
-            specularTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
+            specularTransport.encode(encoder, proPassOptions.solarTimingPipelines ?? proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
               viewWidth, viewHeight, currentViewSlot);
             if (solarSkyComparison?.getStatus().state === 'requested') {
               try {

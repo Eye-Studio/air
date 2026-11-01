@@ -4,16 +4,18 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import {chooseAerialField} from '../engine/render/aerial-field-policy.mjs';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
+import {createReliefPreparationLease} from '../rhi/relief-preparation-lease.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const groundView = Object.freeze({ cameraHeight: 2, atmosphereThickness: 1,
   atmosphereEnabled: true, cloudsEnabled: false, waterEnabled: false, worldRadius: 6371000, bodyCoverage: 1 });
 
 async function fixture(extra = {}, hooks = {}) {
   const events = [], layouts = [], stages = [{ id: 'directLeaf', file: 'direct.wgsl' }];
-  const passes = ['trace', 'resolve', 'output', 'atmosphere'];
+  const passes = ['trace', 'resolve', 'output', 'atmosphere', 'outputDof'];
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineAerialFieldPolicy: {chooseAerialField}, EngineAerialField: {
     build(source) { events.push(['field', source]); return { producer: 'produce', resolve: 'resolve' }; },
   }, EngineWgslModuleSelector: hooks.selector ?? { selectStageModuleSource: (source, entry) => source + ':' + entry, functionRange() {} },
+  EngineReliefPreparationLease:{create:createReliefPreparationLease},
   EngineReliefDirectionalBuilder:hooks.builder ?? {
     applySolarSkyBodyDirectionalGraph:graph=>({...graph,files:{...graph.files,'specular-solar-lighting.wgsl':'solar-optimized'}}),
     applySolarParentERPDirectionalGraph:graph=>({...graph,files:{...graph.files,'specular-solar-lighting.wgsl':'solar-parent'}})},
@@ -168,6 +170,90 @@ test('parent variant retirement blocks late publication and transform contract d
     bad.window.EngineReliefDirectionalBuilder.applySolarParentERPDirectionalGraph=mutate;
     await assert.rejects(bad.pro.prepareSolarSkyComparison({variant:'parent-grazing'}),/transport contract/);
     assert.equal(bad.events.filter(e=>e[0]==='pipeline').length,n);await bad.pro.stopCompilation();
+  }
+});
+
+test('private Solar timing defaults to canonical map without allocation; not-ready/invalid selection cannot mutate',async()=>{
+  const f=await fixture({globalRelief:true}),{pro}=f,canonical=pro.pipelines;
+  const before={events:f.events.length,layouts:f.layouts.length};
+  for(let i=0;i<3;i++)assert.equal(pro.getSolarSkyTimingPipelines(),canonical);
+  assert.equal(pro.getSolarSkyTimingStatus().requested,'canonical');assert.equal(pro.getSolarSkyTimingStatus().actual,'canonical');
+  assert.ok(Object.isFrozen(pro.getSolarSkyTimingStatus()));
+  assert.throws(()=>pro.setSolarSkyTimingMode('candidate'),/Prepare/);
+  for(const mode of ['parent-grazing','',true,null,0,undefined])assert.throws(()=>pro.setSolarSkyTimingMode(mode),/mode/);
+  assert.equal(pro.getSolarSkyTimingPipelines(),canonical);assert.equal(pro.getSolarSkyTimingStatus().requested,'canonical');
+  assert.equal(f.events.length,before.events);assert.equal(f.layouts.length,before.layouts);
+  await pro.stopCompilation();
+});
+
+test('ready parent timing proxy overrides only Solar, stays cached/live and leaves private comparison baseline canonical',async()=>{
+  const f=await fixture({globalRelief:true}),{pro}=f;await pro.compilePass('specular');
+  const canonical=pro.pipelines,original=canonical.specularSolarLighting;
+  await pro.prepareSolarSkyComparison({variant:'parent-grazing'});const candidate=pro.getSolarSkyComparisonRuntime().candidate.specularSolarLighting;
+  const events=f.events.length,layouts=f.layouts.length;
+  assert.equal(pro.setSolarSkyTimingMode('candidate').actual,'candidate');
+  const proxy=pro.getSolarSkyTimingPipelines();assert.notEqual(proxy,canonical);assert.equal(pro.getSolarSkyTimingPipelines(),proxy);
+  assert.equal(proxy.specularSolarLighting,candidate);assert.equal(canonical.specularSolarLighting,original);
+  assert.deepEqual(Object.keys(proxy),Object.keys(canonical));
+  for(const key of Object.keys(canonical))if(key!=='specularSolarLighting')assert.equal(proxy[key],canonical[key]);
+  assert.equal(f.events.length,events);assert.equal(f.layouts.length,layouts,'selection creates no GPU layouts or pipelines');
+  assert.equal(pro.getSolarSkyComparisonRuntime().baseline.specularSolarLighting,original);
+  assert.equal(pro.getSolarSkyComparisonRuntime().candidate.specularSolarLighting,candidate);
+  assert.equal(proxy.outputDof,undefined);await pro.ensureOutputDof();
+  assert.equal(pro.getSolarSkyTimingPipelines(),proxy);assert.equal(proxy.outputDof,pro.pipelines.outputDof);
+  assert.ok(proxy.outputDof,'later unrelated publication is visible through cached proxy');
+  assert.equal(pro.setSolarSkyTimingMode('canonical').actual,'canonical');assert.equal(pro.getSolarSkyTimingPipelines(),canonical);
+  pro.setSolarSkyTimingMode('candidate');assert.equal(pro.getSolarSkyTimingPipelines(),proxy);
+  await pro.stopCompilation();assert.throws(()=>pro.setSolarSkyTimingMode('canonical'),/disposed/);
+  assert.equal(pro.getSolarSkyTimingStatus().requested,'candidate');assert.equal(pro.getSolarSkyTimingStatus().actual,'canonical');
+  assert.equal(pro.getSolarSkyTimingPipelines(),canonical);
+});
+
+test('cloud bank loses candidate availability honestly without compiling QA comparison as an ordinary pass',async()=>{
+  const f=await fixture({globalRelief:true}),{pro}=f;await pro.compilePass('specular');
+  await pro.prepareSolarSkyComparison({variant:'parent-grazing'});pro.setSolarSkyTimingMode('candidate');
+  pro.setCloudTransportDemand(true);
+  for(let i=0;i<100&&pro.getCloudTransportStatus().state==='compiling';i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(pro.getCloudTransportStatus().state,'prepared','comparison promise bookkeeping must not become a cloud render pass');
+  assert.equal(pro.publishCloudTransport(),true);
+  const status=pro.getSolarSkyTimingStatus();assert.equal(status.requested,'candidate');assert.equal(status.actual,'canonical');
+  assert.equal(status.reason,'candidate-unavailable');assert.equal(pro.getSolarSkyTimingPipelines(),pro.pipelines);
+  assert.equal(pro.getSolarSkyComparisonRuntime(),null);
+  assert.ok(!f.events.some(e=>e[0]==='source'&&e[1]==='solarSkyComparison'));
+  await pro.stopCompilation();
+});
+
+test('source rollback preserves requested mode but returns exact canonical old-bank map, cached candidate restores on commit',async()=>{
+  const f=await fixture({globalRelief:true,reliefSourceCapability:'overview-v1'}),{pro}=f;
+  await pro.compilePass('specular');const overview=pro.pipelines;
+  const transaction=await pro.prepareReliefSourceCapability('full');transaction.commit();
+  await pro.prepareSolarSkyComparison({variant:'parent-grazing'});pro.setSolarSkyTimingMode('candidate');
+  const full=pro.pipelines,proxy=pro.getSolarSkyTimingPipelines(),events=f.events.length;
+  transaction.rollback();assert.equal(pro.reliefSourceCapability,'overview-v1');
+  assert.equal(pro.getSolarSkyTimingStatus().requested,'candidate');assert.equal(pro.getSolarSkyTimingStatus().actual,'canonical');
+  assert.equal(pro.getSolarSkyTimingStatus().reason,'candidate-unavailable');assert.equal(pro.getSolarSkyTimingPipelines(),overview);
+  assert.equal(pro.getSolarSkyComparisonRuntime(),null);
+  transaction.commit();assert.equal(pro.pipelines,full);assert.equal(pro.getSolarSkyTimingPipelines(),proxy);assert.equal(f.events.length,events);
+  transaction.dispose();await pro.stopCompilation();
+});
+
+test('actual FrameTargets uses timing override only for Specular, preserving ordinary binding/view arguments',()=>{
+  const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
+  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  const canonical={},override={},scene={},directGroup={},glassGroup={},specularGroup={},calls=[];
+  const context={targetWidth:257,targetHeight:129,aerialField:null,aerialComparison:null,solarSkyComparison:null,
+    device:{},currentViewSlot:1,directTransport:null,glassTransport:null,specularTransport:null};
+  const api=vm.runInNewContext('({'+method+'})',context);
+  const make=name=>({encode(...args){calls.push({name,args});}});
+  const pro={pipelines:canonical,getDispatchPlan:()=>({passes:['direct','glass','specular']}),
+    createDirectTransportResources:()=>make('direct'),createGlassTransportResources:()=>make('glass'),createSpecularTransportResources:()=>make('specular')};
+  const encoder={},groups={direct:directGroup,glass:glassGroup,specular:specularGroup};
+  api.dispatchProRender(encoder,pro,scene,groups,{viewWidth:129,viewHeight:127,viewOffsetX:128,solarTimingPipelines:override});
+  api.dispatchProRender(encoder,pro,scene,groups,{viewWidth:129,viewHeight:127,viewOffsetX:128});
+  assert.deepEqual(calls.map(c=>c.name),['direct','glass','specular','direct','glass','specular']);
+  for(let i=0;i<calls.length;i++){
+    const {name,args}=calls[i];assert.equal(args[0],encoder);assert.equal(args[1],i===2?override:canonical);
+    assert.equal(args[2],scene);assert.equal(args[3],groups[name]);assert.deepEqual(args.slice(4,7),[129,127,1]);
   }
 });
 

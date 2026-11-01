@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Bundled Solar controls: docs/solar-bundled-qa-2026-11-01.md. Failure counts are
+components AND unique pixels, with bounded coordinates. Manual burst selection
+stability is not full resource immutability or FPS; untracked buffers/textures
+remain explicit and workloadCertified is false. Cost QA is mono-only. Do not
+waive the existing FOV25 HDR rejection or repeat an unchanged capture.
+
 Same-frame aerial HDR candidate: docs/aerial-same-frame-hdr-2026-10-31.md.
 Private canonical/field outputs share real view inputs, with independent NaN
 poison and paired padded F16 readbacks. Manual exact-loopback/profile opt-in;

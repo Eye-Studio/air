@@ -44,10 +44,12 @@ let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 let updateCorePreparation = null;
+let solarComparisonQA = null;
 let updateTransmissionPreparation = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
+let gpuBurstSolarSelection=null,gpuBurstSolarStable=true;
 const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -1953,6 +1955,9 @@ function render(timeMs) {
   updateTransmissionPreparation?.();
   let gpuBurstSubmitted = false;
   if (gpuBurstQA && !gpuBurstStopped) {
+    const selection=rhi?.getSolarSkyTimingStatus?.()??null;
+    if(gpuBurstFrames===0&&gpuBurstSolarSelection===null)gpuBurstSolarSelection=selection;
+    if(JSON.stringify(selection)!==JSON.stringify(gpuBurstSolarSelection))gpuBurstSolarStable=false;
     // Run only one submitted frame at a time. The microtask waits until this
     // synchronous render has submitted, not merely until the preceding frame.
     Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => {
@@ -1963,11 +1968,15 @@ function render(timeMs) {
       if (status) status.textContent = `GPU burst ${gpuBurstFrames}/${GPU_BURST_FRAME_LIMIT}; diagnostic, not browser FPS`;
       if (gpuBurstFrames >= GPU_BURST_FRAME_LIMIT) {
         gpuBurstStopped = true;
+        solarComparisonQA?.refresh();
         if (status) status.textContent = 'GPU burst COMPLETE: 240 bounded GPU frames; not foreground/browser FPS';
         if (framePerf) {
           const report = document.createElement('pre'); report.id = 'gpuBurstReport';
           report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
-          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
+          const selectionEnd=rhi?.getSolarSkyTimingStatus?.()??null;
+          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames,
+            solarSelection:gpuBurstSolarSelection,solarSelectionEnd:selectionEnd,
+            selectionStable:gpuBurstSolarStable&&JSON.stringify(selectionEnd)===JSON.stringify(gpuBurstSolarSelection),snapshot: framePerf.snapshot(document) });
           document.body.append(report);
         }
         const run = document.getElementById('gpuBurstRun');
@@ -1977,6 +1986,7 @@ function render(timeMs) {
     }).catch(error => {
       if (sceneClosed) return;
       gpuBurstStopped = true;
+      solarComparisonQA?.refresh();
       const status = document.getElementById('gpuBurstStatus');
       if (status) status.textContent = `GPU burst FAILED: ${error.message}`;
       if (!sceneClosed) console.error(error);
@@ -3848,7 +3858,15 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            const comparison=rhi.getSolarSkyComparisonStatus?.();
+            if(['requested','encoded','mapping'].includes(comparison?.capture?.state)||comparison?.preparation?.state==='preparing'){
+              status.textContent='Wait for shader preparation/HDR capture before timing';return;
+            }
+            gpuBurstSolarSelection=rhi.getSolarSkyTimingStatus?.()??null;gpuBurstSolarStable=true;
+            if(gpuBurstSolarSelection&&gpuBurstSolarSelection.actual!==gpuBurstSolarSelection.requested){status.textContent='Requested Solar mode is unavailable in this bank';return;}
+            framePerf?.resetPresentationSamples();
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
+            solarComparisonQA?.refresh();
             document.getElementById('gpuBurstReport')?.remove();
             status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
           });
@@ -3863,11 +3881,34 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
-    window.EngineSolarSkyComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
+    const solarQaPose={eye:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp}};
+    const requireSolarQaIdle=()=>{if(gpuBurstQA&&!gpuBurstStopped)throw Error('GPU timing burst is running');};
+    solarComparisonQA=window.EngineSolarSkyComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi,
+      isBusy:()=>gpuBurstQA&&!gpuBurstStopped,
+      setTimingMode(mode){requireSolarQaIdle();const result=rhi.setSolarSkyTimingMode(mode);forceResetAccumulation=true;return result;},
+      moveCamera(command){
+        requireSolarQaIdle();if(!precisionQA)throw Error('Camera poses require a local precision scene');
+        if(command==='reset'){
+          freeCamPos={...solarQaPose.eye};freeCamForward={...solarQaPose.forward};freeCamRight={...solarQaPose.right};freeCamUp={...solarQaPose.up};
+        }else if(command==='right'||command==='left'||command==='up'){
+          const axis=command==='up'?freeCamUp:freeCamRight,scale=command==='left'?-5:5;
+          freeCamPos={x:freeCamPos.x+axis.x*scale,y:freeCamPos.y+axis.y*scale,z:freeCamPos.z+axis.z*scale};
+        }else if(command==='yaw-left'||command==='yaw-right'){
+          const angle=(command==='yaw-right'?1:-1)*Math.PI/12,c=Math.cos(angle),s=Math.sin(angle);
+          freeCamForward=normalize3({x:freeCamForward.x*c+freeCamRight.x*s,y:freeCamForward.y*c+freeCamRight.y*s,z:freeCamForward.z*c+freeCamRight.z*s});
+          freeCamRight=normalize3(cross3(freeCamUp,freeCamForward));freeCamUp=normalize3(cross3(freeCamForward,freeCamRight));
+        }else throw Error('Unknown QA camera command');
+        cameraMode='free';freeCamVel={x:0,y:0,z:0};syncFreeCameraAngles();updateCameraModeToggle();
+        forceResetAccumulation=true;lastRayCamState=null;return {eye:{...freeCamPos},forward:{...freeCamForward}};
+      },
+    });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
-    if (geographicView) applyGeographicFreeCamera(geographicView);
+    if (geographicView) {
+      applyGeographicFreeCamera(geographicView);
+      Object.assign(solarQaPose,{eye:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp}});
+    }
     if (sceneMode === 'earth') window.EngineGeographicCameraQA?.install({
       location, document, signal: sceneLifetime.signal,
       apply({ lat, lon, height }) {

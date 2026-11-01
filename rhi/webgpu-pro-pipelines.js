@@ -298,6 +298,7 @@
     let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
+    let solarTimingMode = 'canonical';
     const foregroundPreparations = new Set();
     let transmissionObserved = !lazyPrimaryTransmission;
     const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
@@ -566,6 +567,30 @@
           recordStride: graph.manifest.bytesPerPixel, targetWidth: width, targetHeight: height, diagnosticCopySource }) });
     }
 
+    function getSolarSkyTimingStatus() {
+      const record=activeBank.solarSkyComparison;
+      const ready=!compilationStopped&&!activeBank.cloudTransport&&activeBank.reliefSourceCapability==='full'&&Boolean(record?.pipeline);
+      return Object.freeze({requested:solarTimingMode,actual:solarTimingMode==='candidate'&&ready?'candidate':'canonical',
+        source:activeBank.reliefSourceCapability,bank:bankKey(activeBank.reliefSourceCapability,activeBank.cloudTransport),
+        variant:record?.variant??null,reason:solarTimingMode==='candidate'&&!ready?'candidate-unavailable':null});
+    }
+    function setSolarSkyTimingMode(mode) {
+      if(!['canonical','candidate'].includes(mode))throw TypeError('Solar timing mode');
+      requireBankOpen(activeBank);
+      if(mode==='candidate'&&(!activeBank.solarSkyComparison?.pipeline||activeBank.cloudTransport||activeBank.reliefSourceCapability!=='full'))
+        throw Error('Prepare the active Solar comparison bank before selecting it');
+      solarTimingMode=mode;return getSolarSkyTimingStatus();
+    }
+    function getSolarSkyTimingPipelines() {
+      if(getSolarSkyTimingStatus().actual!=='candidate')return activeBank.pipelines;
+      const record=activeBank.solarSkyComparison;
+      // Only private QA requests this map. Other stages keep the live bank map;
+      // later optional pipeline publications must not be lost in a copied map.
+      return record.timingPipelines??=new Proxy(activeBank.pipelines,{get(target,key){
+        return key==='specularSolarLighting'?record.pipeline:Reflect.get(target,key);
+      }});
+    }
+
     const prepareCanonicalCore = () => reportStage('Pro Render · core passes', async () => {
       const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
       const failure = results.find(result => result.status === 'rejected');
@@ -624,7 +649,8 @@
       ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
       ...(transmissionPreparation?.getStatus().requestedBy ? ['glass'] : []),
       ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])]
-      .filter(id => !AERIAL_FIELD_ENTRIES[id]);
+      // Comparison preparation is owner bookkeeping, not a transferable pass.
+      .filter(id => !AERIAL_FIELD_ENTRIES[id] && id !== 'solarSkyComparison');
 
     function setCloudTransportDemand(enabled) {
       if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
@@ -1025,6 +1051,7 @@
           source: activeBank.reliefSourceCapability, variant:record?.variant ?? null,
           error: record?.failed ? String(record.error?.message ?? record.error) : null });
       },
+      getSolarSkyTimingStatus, setSolarSkyTimingMode, getSolarSkyTimingPipelines,
       compileReflectionPasses,
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),

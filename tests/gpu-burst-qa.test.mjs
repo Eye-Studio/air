@@ -24,6 +24,8 @@ test('manual burst arms the existing render chain without scheduling a second ch
   const text = source.slice(start, source.indexOf(marker, start) + marker.length);
   let click, button, removed = 0;
   const context = { gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
+    rhi: {}, framePerf: null, solarComparisonQA: null,
+    gpuBurstSolarSelection: null, gpuBurstSolarStable: true,
     listenScene: (target, ...args) => target.addEventListener(...args),
     document: { createElement: () => ({ style: {}, addEventListener: (_, fn) => { click = fn; } }),
       body: { append: value => { button = value; } }, getElementById: () => ({ remove: () => removed++ }) },
@@ -35,6 +37,12 @@ test('manual burst arms the existing render chain without scheduling a second ch
   assert.equal(context.gpuBurstFrames, 0);
   assert.equal(button.disabled, true);
   assert.equal(removed, 1);
+  context.gpuBurstStopped = true;
+  context.rhi.getSolarSkyComparisonStatus = () => ({capture:{state:'mapping'}});
+  click(); assert.equal(context.gpuBurstStopped, true);
+  context.rhi.getSolarSkyComparisonStatus = () => ({});
+  context.rhi.getSolarSkyTimingStatus = () => ({requested:'candidate',actual:'canonical'});
+  click(); assert.equal(context.gpuBurstStopped, true);
   context.sceneClosed = true; context.gpuBurstStopped = true; context.gpuBurstFrames = 123;
   click(); assert.equal(context.gpuBurstFrames, 123);
 });
@@ -46,6 +54,7 @@ test('burst scheduler fences after submission, bounds work, and stops on scene c
   let retire, rejectFence;
   const errors = [];
   const context = { gpuBurstQA: true, gpuBurstStopped: false, gpuBurstFrames: 0, GPU_BURST_FRAME_LIMIT: 2,
+    gpuBurstSolarSelection: null, gpuBurstSolarStable: true, solarComparisonQA: null,
     sceneClosed: false, gpuBurstSubmitted: true, framePerf: null, document: { getElementById: () => status }, performance: { now: () => 1 },
     rhi: { waitForGpu: () => { events.push('fence'); return new Promise((resolve, reject) => { retire = resolve; rejectFence = reject; }); } },
     scheduleSceneFrame: () => events.push('raf'), scheduleSceneRenderTimer: () => events.push('timer'), render() {},
@@ -89,4 +98,19 @@ test('scene abort removes all burst controls including a later-created report', 
   });
   signal.abort();
   assert.deepEqual(removed, ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport']);
+});
+
+test('final-frame input changes invalidate burst selection stability', async () => {
+  const start=source.indexOf('  if (gpuBurstQA && !gpuBurstStopped)'),end=source.indexOf('  const rafNow',start);
+  let selection={actual:'canonical',geometryRevision:1},retire,report;
+  const context={gpuBurstQA:true,gpuBurstStopped:false,gpuBurstFrames:0,GPU_BURST_FRAME_LIMIT:1,
+    gpuBurstSolarSelection:selection,gpuBurstSolarStable:true,solarComparisonQA:null,sceneClosed:false,gpuBurstSubmitted:true,
+    rhi:{getSolarSkyTimingStatus:()=>selection,waitForGpu:()=>new Promise(resolve=>{retire=resolve;})},
+    framePerf:{snapshot:()=>({})},document:{getElementById:()=>null,createElement:()=>({style:{}}),body:{append:n=>{report=n;}}},
+    performance:{now:()=>1},scheduleSceneFrame(){},render(){},console:{error:assert.fail}};
+  vm.runInNewContext(source.slice(start,end),context);
+  await new Promise(resolve=>setImmediate(resolve));
+  selection={actual:'canonical',geometryRevision:2};retire();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(JSON.parse(report.textContent).selectionStable,false);
 });

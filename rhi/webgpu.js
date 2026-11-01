@@ -410,6 +410,10 @@ async function createWebGPURHI(canvas, {
 
     const uniformBufferSize = 31 * 16;
     const solarSkyWitnessRequest=window.EngineSolarSkyPairOwner?.readRequest?.(typeof location==='undefined'?null:location)??null;
+    const solarTimingAllowed=typeof location!=='undefined'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+      &&new URLSearchParams(location.search).get('framePerf')==='1'&&new URLSearchParams(location.search).get('solarSkyCost')==='1';
+    const solarTimingSelections=[];
+    let solarTimingUniformContract=null;
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,
@@ -432,7 +436,7 @@ async function createWebGPURHI(canvas, {
     });
     let overlayViews = [];
     sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief,
-      diagnosticCopySource:solarSkyWitnessRequest!==null });
+      diagnosticCopySource:solarSkyWitnessRequest!==null||solarTimingAllowed });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
@@ -818,13 +822,25 @@ async function createWebGPURHI(canvas, {
       },
       getAerialFieldComparisonStatus() { return targets.getAerialComparisonStatus(); },
       prepareSolarSkyComparison(options) { mutableRigidResources(); return proPipelines.prepareSolarSkyComparison(options); },
+      getSolarSkyTimingStatus() { return Object.freeze({...proPipelines.getSolarSkyTimingStatus(),
+        geometryRevision:sceneBuffers.getDiagnosticGeometryRevision?.()??null,targetGeneration:targets.state.generation,
+        width:targets.state.targetWidth,height:targets.state.targetHeight,uniformContract:solarTimingUniformContract,
+        trackedInputs:'mono current uniforms except temporal weights; terrain and relief publications',
+        untrackedInputs:'rigid/character/light buffers, texture publications, GPU refits',
+        workloadCertified:false}); },
+      setSolarSkyTimingMode(mode) {
+        mutableRigidResources();if(!solarTimingAllowed)throw Error('Solar timing selection requires explicit loopback QA');
+        return proPipelines.setSolarSkyTimingMode(mode);
+      },
       getSolarSkyComparisonStatus() { return Object.freeze({preparation:proPipelines.getSolarSkyComparisonStatus(),capture:targets.getSolarSkyComparisonStatus()}); },
       needsComparisonRealFrame() { return targets.getSolarSkyComparisonStatus().state === 'requested'
         || targets.getAerialComparisonStatus().state === 'requested'; },
-      requestSolarSkyComparison() {
+      requestSolarSkyComparison({witnessPoint} = {}) {
         if (disposed || encoder || !proPipelines.isCoreReady() || !proPipelines.getSolarSkyComparisonRuntime()
             || frame?.cloudLayer?.enabled || !(frame?.enableAtmosphere >= 0.5)) return Promise.reject(Error('Solar comparison requires an idle prepared clear dry world'));
-        return targets.requestSolarSkyComparison(solarSkyWitnessRequest);
+        if(witnessPoint!==undefined&&(!solarSkyWitnessRequest||!Number.isSafeInteger(witnessPoint?.x)||witnessPoint.x<0
+          ||!Number.isSafeInteger(witnessPoint?.y)||witnessPoint.y<0))return Promise.reject(TypeError('Witness point requires explicit diagnostic buffers and integer coordinates'));
+        return targets.requestSolarSkyComparison(witnessPoint??solarSkyWitnessRequest);
       },
       setAerialFieldEnabled(enabled) {
         mutableRigidResources();
@@ -1142,7 +1158,7 @@ async function createWebGPURHI(canvas, {
           const proDispatch = {
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
-            solarSkyUniforms: !solarSkyWitnessRequest && targets.isSolarSkyComparisonRequested() ? Array.from(uniformData) : null,
+            solarSkyUniforms: null,
             solarSkyWitnessResources: solarSkyWitnessRequest && targets.isSolarSkyComparisonRequested()
               ? {uniform:uniformBuffers[viewSlot],terrain:sceneBuffers.terrainBuffer,relief:sceneBuffers.globalReliefBuffer} : null,
             // A rigid-only late layer does not need the actor's SSR snapshot.
@@ -1172,6 +1188,20 @@ async function createWebGPURHI(canvas, {
             lastAerialSelection = Object.freeze({ requested: proPipelines.aerialFieldEnabled,
               active, coverage, viewSlot, cameraHeight: view.cameraHeight });
           }
+          if(solarTimingAllowed){
+            if(frame.primaryViewCount!==1)throw Error('Solar cost QA requires exactly one primary view');
+            proDispatch.solarTimingPipelines=proPipelines.getSolarSkyTimingPipelines();
+            const selected=proDispatch.solarTimingPipelines.specularSolarLighting;
+            if(solarTimingSelections[viewSlot]!==undefined&&solarTimingSelections[viewSlot]!==selected){
+              frame.frameAlpha=1;frame.resetMotionBlur=true;uniformData[23]=1;
+              device.queue.writeBuffer(uniformBuffers[viewSlot],0,uniformData);exposureMeter?.invalidate();
+            }
+            solarTimingSelections[viewSlot]=selected;
+            // Previous-view fields and the deliberate AA coverage cycle are
+            // not a fixed-view workload change. Other current uniforms are.
+            solarTimingUniformContract=Object.freeze(Array.from(uniformData.subarray(0,108)).filter((_,i)=>i!==23&&i!==107));
+          }
+          if(!solarSkyWitnessRequest&&targets.isSolarSkyComparisonRequested())proDispatch.solarSkyUniforms=Array.from(uniformData);
           targets.dispatchProRender(
             encoder,
             proPipelines,

@@ -105,6 +105,27 @@ test('diagnostic COPY_SRC follows exact terrain/relief handles across atomic swa
   }
 });
 
+test('diagnostic geometry revision tracks published writes, not staging or rejected operations', () => {
+  for (const enabled of [false, true]) {
+    const { owner, packet, failWrites } = setup(enabled);
+    const revision = n => assert.equal(owner.getDiagnosticGeometryRevision(), enabled ? n : 0);
+    revision(0);
+    owner.uploadGlobalRelief(packet); revision(1);
+    const transaction = owner.prepareGlobalRelief(packet); revision(1);
+    transaction.commit(); revision(2);
+    transaction.rollback(); revision(3);
+    transaction.dispose(); revision(3);
+    const { relief } = pointRelief(packet);
+    owner.uploadGlobalRelief(relief.gpuPacket(6371000)); revision(4);
+    const frame = relief.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: [1000, 2000, 3000] });
+    assert.equal(owner.updateGlobalReliefPointFrame(frame), true); revision(5);
+    assert.equal(owner.updateGlobalReliefPointFrame(frame), false); revision(5);
+    failWrites();
+    assert.throws(() => owner.uploadGlobalRelief(packet), /write failure/); revision(5);
+    owner.dispose();
+  }
+});
+
 test('prepared relief does not change live storage; commit and rollback preserve both generations', () => {
   const { owner, packet, writes } = setup();
   const previous = owner.globalReliefBuffer;

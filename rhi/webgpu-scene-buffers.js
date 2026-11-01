@@ -26,6 +26,8 @@
   function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, diagnosticCopySource = false }) {
     if(typeof diagnosticCopySource!=='boolean')throw TypeError('Scene diagnosticCopySource must be boolean');
     const diagnosticUsage=diagnosticCopySource?GPUBufferUsage.COPY_SRC:0;
+    let diagnosticGeometryRevision=0;
+    const noteGeometry=()=>{if(diagnosticCopySource)diagnosticGeometryRevision++;};
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -160,6 +162,7 @@
       validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
       pointFrames = packetPointFrames(packet);
+      noteGeometry();
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
@@ -177,8 +180,8 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; },
+        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; noteGeometry(); },
+        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; noteGeometry(); },
         dispose() {
           if (closed) return;
           closed = true;
@@ -204,7 +207,7 @@
         const entry = pointFrames[i], part = frame.subarray(i * 32, i * 32 + 32);
         if (part[0] === entry.template[0] && part[1] === entry.template[1] && part[2] === entry.template[2]) continue;
         device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, part);
-        entry.template = part.slice(); changed = true;
+        entry.template = part.slice(); changed = true; noteGeometry();
       }
       return changed;
     }
@@ -343,13 +346,13 @@
         if (!atlasUploads) throw new Error('terrain atlas producer unavailable');
         if (terrainUploadMode !== 'atlas') atlasUploads = terrainApi.createCollectionUploadState();
         atlasUploads.update(scene.terrainPatches, scene.renderOrigin, scene.terrainRevision ?? 0,
-          (data, offset) => device.queue.writeBuffer(terrainBuffer, offset, data));
+          (data, offset) => {device.queue.writeBuffer(terrainBuffer, offset, data);noteGeometry();});
         terrainUploadMode = 'atlas';
       } else {
         if (terrainUploadMode !== 'single') terrainUploads = terrainApi.createUploadState();
         terrainUploads.update(scene.terrainPatch ?? null, scene.renderOrigin,
           scene.terrainRevision ?? 0,
-          (data) => device.queue.writeBuffer(terrainBuffer, 0, data));
+          (data) => {device.queue.writeBuffer(terrainBuffer, 0, data);noteGeometry();});
         terrainUploadMode = 'single';
       }
       const waterPacket = waterApi.pack(scene.waterBodies ?? [], scene.renderOrigin);
@@ -367,6 +370,7 @@
       },
       get terrainBuffer() { return terrainBuffer; },
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
+      getDiagnosticGeometryRevision: () => diagnosticGeometryRevision,
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
       uploadGlobalRelief,
