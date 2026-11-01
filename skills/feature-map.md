@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared terrain GPU query candidate: docs/planet-mesh-ray-2026-11-01.md.
+triangle-bvh-query.mjs projects canonical character traversal/predicate to
+distance+barycentrics+triangle id; actual132authored rays/1056words pass
+independent packed-triangle CPU scans, errors0/resourcesdisposed. No ordinary
+shader/default/global-cover/canonical-field/FPS/public admission. Do not rerun
+this completed component gate unchanged.
+
 Shared indexed geometry candidate: docs/shared-terrain-bvh-2026-11-01.md.
 engine/geometry/triangle-bvh.mjs owns the previous character builder unchanged;
 character API is an identity re-export, terrain adapter retains f64 anchor and

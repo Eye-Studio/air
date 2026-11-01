@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "cases": [
+    {
+      "name": "near",
+      "hits": 64,
+      "misses": 2,
+      "maxDistanceError": 3.1387493670820277e-7,
+      "triangles": 6504,
+      "cookMs": 14.092699999999923
+    },
+    {
+      "name": "far",
+      "hits": 59,
+      "misses": 7,
+      "maxDistanceError": 0.0006554978617714369,
+      "triangles": 78609,
+      "cookMs": 81.00400000000002
+    }
+  ],
+  "limits": "Packed-triangle nearest-hit component only, not canonical field/global coverage/game FPS or ordinary admission."
+}

@@ -1,5 +1,10 @@
 # Shared Triangle Search Foundation
 
+Successor: docs/planet-mesh-ray-2026-11-01.md adds the projected shared WGSL
+query and actual GPU nearest-triangle/attribute evidence. Do not interpret
+the earlier no-new-query statement below as its current implementation state.
+Ordinary/canonical/global-cover/FPS admission is STILL OPEN.
+
 ## Why This Delta
 
 Current production Earth attribution (main receipt

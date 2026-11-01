@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+GPU triangle query component: docs/planet-mesh-ray-2026-11-01.md. Same shared
+packet plus canonical projected traversal returns nearest triangle attributes.
+Actual source-aligned terrain132rays pass CPU all-triangle reference; max
+distance difference.0006555m. Not canonical field/global cover or a game FPS
+fix. Preserve unqualified whole-prefix fallback before any scene integration.
+
 Shared ray geometry candidate: docs/shared-terrain-bvh-2026-11-01.md.
 planet-mesh-ray-packet.mjs reuses engine/geometry/triangle-bvh.mjs, not a
 terrain-specific copy of the character builder. Keep f64 anchors outside local

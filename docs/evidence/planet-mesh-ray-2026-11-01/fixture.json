@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance",
+    "geometryMethod": "source-aligned-error-fan-v1"
+  },
+  "shaderSha256": "e35fc2f93a6f8cffe869c65d15116f452419a24c7c275520b61eecc21102d5ec",
+  "cases": [
+    {
+      "name": "near",
+      "count": 66,
+      "anchor": {
+        "x": 5625465.672100597,
+        "y": 2993954.787706401,
+        "z": 302202.6164605279
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "triangles": 6504,
+      "nodeCount": 13007,
+      "positionSha256": "44d4a18c1a31ba41f0f58598c33a7308579d220e80b2a4987149c48d2a69555e",
+      "indexSha256": "f5b0a36ba8d1b7d6e52e2bf5376e859c200f5f7d77db07a100a89f0d5a8c4e6e",
+      "rays": {
+        "file": "near-rays.bin",
+        "bytes": 2112,
+        "sha256": "cc1c0a4972cd1cee6df4b68d03e712b46931df4946f2dac6f652ab2383c55c94"
+      },
+      "packet": {
+        "file": "near-bvh.bin",
+        "bytes": 832480,
+        "sha256": "14745d84940a7ffc26949e069af5459201a09a5fbfdb5ddbd9d89c86839bb629"
+      },
+      "settings": {
+        "file": "near-settings.bin",
+        "bytes": 16,
+        "sha256": "456f0caf9b6f9ac01d60be7eafbe4a7448a1ab028128063c8aebe3dd634c2300"
+      }
+    },
+    {
+      "name": "far",
+      "count": 66,
+      "anchor": {
+        "x": 5625465.672100597,
+        "y": 2993954.787706401,
+        "z": 302202.6164605279
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "triangles": 78609,
+      "nodeCount": 157217,
+      "positionSha256": "56ba6ec089862e10f47c9692fcc689f16bdf25861a1bbfc9b334ff6d1647b427",
+      "indexSha256": "bc7968515ccccc34780fb8a5ebac8c6faf6e3c6e1c7360bbe577b47a7ac4fc72",
+      "rays": {
+        "file": "far-rays.bin",
+        "bytes": 2112,
+        "sha256": "43fd2aa3d8d7d2ee8280a6e555496db42f974bac13f42c79ff58978a50c06865"
+      },
+      "packet": {
+        "file": "far-bvh.bin",
+        "bytes": 10061920,
+        "sha256": "452cb9548a64960f3388f5ecbebabfb12be40a11be586be3e863b5b9e5b41604"
+      },
+      "settings": {
+        "file": "far-settings.bin",
+        "bytes": 16,
+        "sha256": "1d7ed4ea8412f6539fa3f7bfe07b82ef23b3787d4eb6757be172b263cd7e951a"
+      }
+    }
+  ],
+  "gates": {
+    "distanceAbsoluteMeters": 0.005,
+    "distanceRelative": 0.000003,
+    "barycentricTolerance": 0.0001
+  },
+  "limits": "Packed-triangle nearest-hit component only, not canonical field/global coverage/game FPS or ordinary admission."
+}
