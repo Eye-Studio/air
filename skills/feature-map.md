@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Whole curved GPU candidate cover: docs/planet-sector-cover-gpu-2026-11-01.md.
+packPlanetSectorCoverView + shared planet-sector-cover WGSL iterator. Actual
+Vulkan18rows/36CPUintervals/errors0 plus discriminating actual omitted-query
+control. No original field/root consumption, immutable RHI/public/FPS admission.
+
 Curved source enclosure/hierarchy: docs/planet-sector-source-2026-11-01.md.
 Shared CPU bounded source-node index + cube-cell geography + complete curved
 cover.21focused tests, historical3523GPU heights/17615cell checks and full

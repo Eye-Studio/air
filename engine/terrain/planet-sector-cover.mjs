@@ -1,5 +1,5 @@
 import { createPlanetMeshCoverPlan } from './planet-mesh-cover-plan.mjs';
-import { createCubeSphereSector, intersectCubeSphereSector } from '../geometry/cube-sphere-sector.mjs';
+import { createCubeSphereSector, intersectCubeSphereSector, packCubeSphereSectorView } from '../geometry/cube-sphere-sector.mjs';
 import { preparePlanetSectorHeightBounds } from './planet-sector-height-bounds.mjs';
 
 const owned = new WeakSet();
@@ -51,6 +51,48 @@ export function createPlanetSectorCover({ packet, radius, generation, refine = [
     sourceVersion: heightSource.version, indexBytes: heightSource.indexBytes, pointCount: heightSource.pointCount,
     gpuAdmitted: false });
   owned.add(cover); return cover;
+}
+
+/** One owned view bank, vec4-addressed little-endian wire layout. Header2vec4,
+ * nodes3vec4 (bounds, bounds, sector/escape/tag/reserved), sectors12vec4.
+ * Parent bounds union OUTWARD-ROUNDED child bounds, never inward f32 casts.
+ * RHI publication/source identity is intentionally not implied by these bytes.
+ */
+export function packPlanetSectorCoverView(cover, view) {
+  if (!owned.has(cover)) throw TypeError('Owned curved sector cover required');
+  const count = cover.nodes.length, sectorCount = cover.sectors.length;
+  if (count > 2048 || sectorCount > 512) throw RangeError('GPU curved cover budget');
+  const sectorOffset = 2 + count * 3, length = sectorOffset + sectorCount * 12;
+  const bytes = new ArrayBuffer(length * 16), data = new DataView(bytes);
+  const packed = cover.sectors.map(sector => packCubeSphereSectorView(sector, view));
+  const bounds = new Array(count);
+  for (let i = count - 1; i >= 0; i--) {
+    const node = cover.nodes[i];
+    if (node.sectorIndex >= 0) {
+      const source = packed[node.sectorIndex]; bounds[i] = [source.slice(0, 3), source.slice(4, 7)];
+    } else {
+      const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+      for (let child = i + 1; child < node.escape; child = cover.nodes[child].escape) {
+        for (let axis = 0; axis < 3; axis++) {
+          low[axis] = Math.min(low[axis], bounds[child][0][axis]); high[axis] = Math.max(high[axis], bounds[child][1][axis]);
+        }
+      }
+      bounds[i] = [low, high];
+    }
+    const at = (2 + i * 3) * 16;
+    for (let axis = 0; axis < 3; axis++) {
+      data.setFloat32(at + axis * 4, bounds[i][0][axis], true);
+      data.setFloat32(at + 16 + axis * 4, bounds[i][1][axis], true);
+    }
+    data.setFloat32(at + 12, 1, true); data.setFloat32(at + 28, 1, true);
+    data.setUint32(at + 32, node.sectorIndex < 0 ? 0xffffffff : node.sectorIndex, true);
+    data.setUint32(at + 36, node.escape, true); data.setUint32(at + 40, 1, true);
+  }
+  packed.forEach((sector, index) => sector.forEach((value, component) => data.setFloat32(
+    sectorOffset * 16 + index * 192 + component * 4, value, true)));
+  [0x43534331, 1, count, sectorCount, 2, sectorOffset, length, 0].forEach((value, i) => data.setUint32(i * 4, value, true));
+  return Object.freeze({ bytes: new Uint8Array(bytes), generation: cover.generation,
+    nodeCount: count, sectorCount, vec4Count: length, gpuAdmitted: false });
 }
 
 /** CPU candidate oracle; not closest terrain hits. Keep every surviving shell

@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Curved candidate bank: docs/planet-sector-cover-gpu-2026-11-01.md. Owned CPU
+cover packs explicitLE2vec4header/3vec4nodes/12vec4sectors, camera-relative with
+outward child unions. Shared WGSL iterator retains ALL unsorted leaf candidates;
+no nearest-hit authority or extra pass. Actual Vulkan18rows/36CPUintervals and
+omitted-query rejection PASS, not source-field correspondence/RHI/public/FPS.
+Binding16/source-cohort atomic ownership still open; gpuAdmitted:false.
+
 Sector GPU broadphase: docs/cube-sphere-sector-gpu-2026-11-01.md. Shared WGSL,
 192B camera-relative descriptor with coefficient error bounds/outward AABB;
 INTERVAL is NOT a hit, UNKNOWN retains caller range. Actual Vulkan74rows/

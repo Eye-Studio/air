@@ -1,0 +1,560 @@
+{
+  "expected": [
+    {
+      "name": "px-0-0",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 0,
+          "intervals": [
+            [
+              279.9995422363281,
+              515.0107238767669
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 1,
+          "intervals": [
+            [
+              279.9995422363281,
+              455.5638732910156
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 2,
+          "intervals": [
+            [
+              296.736883551348,
+              519.9987609800883
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 3,
+          "intervals": [
+            [
+              280.06046776194125,
+              518.5642514764331
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "px-0.43--0.27",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 1,
+          "intervals": [
+            [
+              279.9995529022999,
+              455.5638906448148
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nx-0-0",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 4,
+          "intervals": [
+            [
+              283.1864441060461,
+              519.9966369485483
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 5,
+          "intervals": [
+            [
+              338.3221252555959,
+              519.9974426152185
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 6,
+          "intervals": [
+            [
+              279.99996948381886,
+              499.5186462388374
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 7,
+          "intervals": [
+            [
+              280.55740357609466,
+              519.9974426152185
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nx-0.43--0.27",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 5,
+          "intervals": [
+            [
+              338.3221381432377,
+              519.9974624235183
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "py-0-0",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 8,
+          "intervals": [
+            [
+              279.99996948381886,
+              519.9992858869955
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 9,
+          "intervals": [
+            [
+              279.99996948381886,
+              519.9992858869955
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 10,
+          "intervals": [
+            [
+              279.99996948381886,
+              519.9992858869955
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 11,
+          "intervals": [
+            [
+              279.99996948381886,
+              519.9992858869955
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "py-0.43--0.27",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 9,
+          "intervals": [
+            [
+              279.9999801502563,
+              519.9993056952953
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ny-0-0",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 12,
+          "intervals": [
+            [
+              279.9995422363281,
+              519.9966613771394
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 13,
+          "intervals": [
+            [
+              279.9995422363281,
+              519.9966613771394
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 14,
+          "intervals": [
+            [
+              279.9995422363281,
+              519.9966613771394
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 15,
+          "intervals": [
+            [
+              279.9995422363281,
+              519.9966613771394
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ny-0.43--0.27",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 13,
+          "intervals": [
+            [
+              279.9995529022999,
+              519.9966811849736
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pz-0-0",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 165,
+          "intervals": [
+            [
+              464.11825562408194,
+              519.9981506257318
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 175,
+          "intervals": [
+            [
+              464.11825562408194,
+              519.9981506257318
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 178,
+          "intervals": [
+            [
+              464.11825562408194,
+              519.9981506257318
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 184,
+          "intervals": [
+            [
+              464.11825562408194,
+              519.9981506257318
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pz-0.43--0.27",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 31,
+          "intervals": [
+            [
+              364.1301116463728,
+              512.4492155690677
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nz-0-0",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 188,
+          "intervals": [
+            [
+              279.9995910646394,
+              507.6122741699219
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nz-0.43--0.27",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 188,
+          "intervals": [
+            [
+              279.99960173107684,
+              507.6122935069725
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "far-two-shell-sides",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 12744000,
+      "intervals": [
+        {
+          "sectorIndex": 165,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 175,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 178,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 184,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 188,
+          "intervals": [
+            [
+              12742730.969314575,
+              12743300.001022339
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "translated-1e12",
+      "malformed": false,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 2000,
+      "intervals": [
+        {
+          "sectorIndex": 165,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 175,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 178,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 184,
+          "intervals": [
+            [
+              1160.2956390604377,
+              1299.9953765645623
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "outward-miss",
+      "malformed": false,
+      "mustMiss": true,
+      "minT": 0,
+      "maxT": 2000,
+      "intervals": []
+    },
+    {
+      "name": "header",
+      "malformed": true,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 0,
+          "intervals": [
+            [
+              279.9995422363281,
+              515.0107238767669
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 1,
+          "intervals": [
+            [
+              279.9995422363281,
+              455.5638732910156
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 2,
+          "intervals": [
+            [
+              296.736883551348,
+              519.9987609800883
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 3,
+          "intervals": [
+            [
+              280.06046776194125,
+              518.5642514764331
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "root-escape",
+      "malformed": true,
+      "mustMiss": false,
+      "minT": 0,
+      "maxT": 800,
+      "intervals": [
+        {
+          "sectorIndex": 0,
+          "intervals": [
+            [
+              279.9995422363281,
+              515.0107238767669
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 1,
+          "intervals": [
+            [
+              279.9995422363281,
+              455.5638732910156
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 2,
+          "intervals": [
+            [
+              296.736883551348,
+              519.9987609800883
+            ]
+          ]
+        },
+        {
+          "sectorIndex": 3,
+          "intervals": [
+            [
+              280.06046776194125,
+              518.5642514764331
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "nodeCount": 251,
+  "sectorCount": 189,
+  "sha256": {
+    "bank": "12a48811002fcbd2687672e0451f36148c63f549a6aa488e051b25b62e8aa2d2",
+    "rays": "a909c6cb25069e81306197e841cb3fb1770a1df9f35933bb0d6e808c8241cda1",
+    "code": "4f19040d53bc316772603a5de970da0f975af401c00d700629fa0e937eb4440d"
+  },
+  "tolerance": "min(1e-5,64*EPS*max(1,abs(endpoint))) parameter units; unchanged before GPU run"
+}

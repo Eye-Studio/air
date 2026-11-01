@@ -1,0 +1,11 @@
+file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tools/planet-sector-cover-gpu-fixture.mjs:110
+      if (!range || range[0] > lo + tolerance(lo) || range[1] < hi - tolerance(hi)) throw Error(`GPU lost canonical interval ${row.name}/${item.sectorIndex}`);
+                                                                                          ^
+
+Error: GPU lost canonical interval px-0-0/0
+    at file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tools/planet-sector-cover-gpu-fixture.mjs:110:91
+    at Array.forEach (<anonymous>)
+    at verifyPlanetSectorCoverGpuReport (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tools/planet-sector-cover-gpu-fixture.mjs:92:12)
+    at file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tools/planet-sector-cover-gpu-fixture.mjs:133:32
+
+Node.js v24.14.1

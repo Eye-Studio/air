@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Whole Curved GPU Iterator Executed
+
+PROGRESS/full goal ACTIVE. Research source now has packPlanetSectorCoverView
+LEheader/nodes/sectors in one bank +shared WGSL stackless leaf candidate iterator.
+Actual finalv2 Vulkan RTX3060Ti18rows/36CPUintervals contained/errors0, miss1/
+UNKNOWN3 incl malformedinternal subtree. Actual omitted-query control completes
+but numericverifier FAILS as required. Full3439:3406PASS33skip0fail92.15s.
+Finaltiny pipeline69.8084ms NOTfullshaderstartup/FPS. Jason independentreview
+found empty-subtreeguard and report-provenance gaps; fixed, actualchangedsource
+rerun once perarm; UUIDfreshrun and input/code/executor/reporthash receipts.
+Receipt docs/planet-sector-cover-gpu-2026-11-01.md. Existingold17rowevidence
+historicalonly. No default/RHI/native/publicselection; publicdc851dcf unchanged.
+
+NEXT source-fieldGPUcorrespondence (actual fine/point/projection/edges), then
+source-owned binding16suffix/cohort publication and ORIGINALroot/mask/normal
+consumer, allrayHDR/moving/wholeGPU/startup/native/public gates. Iterator yields
+UNSORTED separateleaf ranges, not nearesthits. Unknown keeps FULL originalrange.
+No rejectedplanarchord/perstepminmax retry. ROOTdirty never normalcommit/reset.
+
 ## Latest: Curved Source Bounds And Complete CPU Hierarchy
 
 PROGRESS/full goal ACTIVE. Research single-point-cohorts-main owns new shared
