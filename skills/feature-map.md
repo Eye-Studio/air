@@ -6,7 +6,8 @@ drawView admission borrow unchanged full-clear aerial pair for single-v3/pair-v3
 preserving current scene bindings/cloud-OFF recovery. Actual pair-only363e Earth
 same-frame aerial HDR PASS; expandedc3d single GPU same-frame field comparison
 alsoPASS. 3012host tests/2985PASS/27skip/nativecheckPASS. Single40.862ms observed,
-currentfull+aerialcontrol pending; cost/default/native/public remain OPEN.
+fullcontrol42.435/reverse41.091ms complete scopedC/R/C PASS (~3..4% observed),
+not mainEarthFPSfix. Moving/v4/default/native/public remain OPEN.
 
 Submitted HDR capture: docs/scene-hdr-capture-2026-11-01.md. Opt-in RHI mono
 scene readback retains padded rgba16float, actual source bank and full uniforms.

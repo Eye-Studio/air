@@ -15,7 +15,10 @@ public acceptance. Do not repeat old pair-only cost test without aerial retained
 Actual363e pair and expandedc3d single Earth field ON +same-frame atmosphere HDR
 440492pixel pairs each PASS/maxrelative.000923/errors0. Adaptive cache/rollback
 tests pass, full3012/2985PASS27skip/nativecheckPASS. Single+aerial40.862ms observed;
-matchedfull+aerial control pending, no gain/FPS/default/public claim.
+Completed same-c3d C/R/C Single+aerial40.862/full+aerial42.435/reverse41.091ms,
+allfieldpasses/source/revision/uniformContract stable: scoped~3..4% observed gain.
+Not EarthFPSsolution/default/public/native. No unchanged gate repeat; Specular21ms
+remains dominant. See final-cost-result.json and remaining motion/v4 limits.
 
 Parent-fine bank integration: docs/parent-fine-banks-2026-11-01.md. Shared manifest
 and source/cloud banks recognize parent-fine-v1; exclusive parent-fine policy

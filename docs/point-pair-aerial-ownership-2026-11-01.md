@@ -181,3 +181,14 @@ partial-cost-result.json. This is not a completed C/R/C or an Earth FPS fix.
 Full owner retirement verified before starting reverse Single in the SAME tab,
 same c3d artifact/flags except cohorts=1. Reverse still pending; do not publish
 as default or omit it because the first difference is small and favorable.
+
+Reverse Single+aerial completed: median41.091072ms/p9542.142925, ratios.968340/
+.949502 versus current full. Both candidates pass the unchanged2%/5% limits;
+observed median improvement3.17..3.71%. All three have identical uniformContract,
+stable source/tracked revision3 and120samples for EACH canonical aerial pass.
+Reverse errors0. Final result and reverse raw records are tracked beside the
+partial result (which remains as the earlier checkpoint, not the final status).
+This closes the fixed one-view combined-cost gate POSITIVELY. Do NOT repeat the
+unchanged C/R/C or market3..4% as the requested Earth performance solution.
+Specular remains about21ms; primary scene/world scalability still needs work.
+Moving v4/stereo/native/public admission and complete goal remain OPEN.
