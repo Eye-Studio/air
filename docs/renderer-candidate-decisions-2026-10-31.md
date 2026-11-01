@@ -16,6 +16,8 @@ data stays full. No new passes solely to make source files shorter.
 
 | Method | Actual Result / Constraint |
 | --- | --- |
+| Earth character GPU-refit default | CPU49..55%lower but encoder median3.51..3.88%worse; fixed2%guard FAILED. Optional mode retained; no unchanged rerun. Receipt earth-character-refit-cost-2026-11-01.md. |
+| Current-source Specular attribution | Completed240frames: Expand7.80/Solar8.39ms of37.42ms instrumented encoder. Attribution only; no new pass optimization/FPS claim. |
 | Narrow parent Solar | Published; new callers, moved HDR and wholeGPU gate retained. No unchanged rerun. |
 | Adaptive single-v3/pair-v4 + full-clear aerial | Fixed combined cost gate and new mono/stereo transitions complete. First uncached pair137s remains slow. |
 | Forced point-pair on every v3 without matched aerial | Rejected cost gate. Adaptive is not permission to force pair everywhere. |

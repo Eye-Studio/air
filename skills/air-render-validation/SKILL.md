@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Completed Earth refit default gate and Specular attribution:
+docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
+predeclared GPU encoder median guard; do not add CPU/GPU medians or call
+bounded submissions foreground FPS. Existing stage instrumentation splits
+passes, so retained stage costs are attribution, not unmodified speedup.
+All QA owners retired; do not repeat these gates unchanged.
+
 Same-frame aerial HDR candidate: docs/aerial-same-frame-hdr-2026-10-31.md.
 Private canonical/field outputs share real view inputs, with independent NaN
 poison and paired padded F16 readbacks. Manual exact-loopback/profile opt-in;

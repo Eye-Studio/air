@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Completed Bottleneck Gate
+
+Earth CPU/GPU/CPU character refit default admission REJECTED: CPU49..55%lower,
+GPU encoder median3.51..3.88%higher, beyond the fixed2%guard. No defaults changed.
+Existing stage profiler then completed: SpecularExpand7.798784ms and
+SpecularSolarLighting8.388608ms of37.421056ms instrumented GPU encoder.
+Receipt/raw inputs/retirement: docs/earth-character-refit-cost-2026-11-01.md.
+These completed gates must not be repeated unchanged. All owners retired,
+current=null/errors[]. No foreground FPS or whole-input HDR certification.
+Next source work is the shared geometry search, not another character/cache
+or compiler-loop experiment. Research shared-terrain-bvh branch is isolated;
+no geometry primary authority/default/publication is accepted by this receipt.
+
 ## Published Checkpoint
 
 - Full original goal remains ACTIVE: docs/platform-parity-goal.md. Rendering,
