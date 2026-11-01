@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Submitted scene HDR QA: docs/scene-hdr-capture-2026-11-01.md. Existing loopback
+primaryHitProbe gate exposes padded rgba16float scene bytes, owned full uniforms
+and actual relief bank. Optional private stager --relief-observer adds packet SHA
+and manual downloads with submitted-publication association. Scene target includes
+linear optics/exposure, before temporal/display; not transport-only, same-frame
+pair, ordinary frame cost or native parity. Require matching inputs/AA phase.
+
 Terrain uploader residency: docs/terrain-header-residency-2026-11-01.md. Compare
 validated GPU-f32 offsets against a private last-successful header; unchanged
 headers need no queue write. Revisions/identity, clearing and failed-write retry

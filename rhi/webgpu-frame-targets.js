@@ -324,6 +324,10 @@
         if (!primaryReadback || !gbufHit0 || !gbufHit2) throw Error('Primary hit readback is not enabled/ready');
         return { hit0: gbufHit0, hit1: gbufHit1, hit2: gbufHit2, width: targetWidth, height: targetHeight, generation };
       },
+      getSceneReadbackTexture() {
+        if (!primaryReadback || !sceneTexture) throw Error('Scene HDR readback is not enabled/ready');
+        return { texture: sceneTexture, width: targetWidth, height: targetHeight, generation, format: sceneFormat };
+      },
       copyMetricDepthForCharacter(encoder) {
         if(!rigidSceneHit0)rigidSceneHit0=device.createTexture({label:'rigid-scene-hit0',
           size:[targetWidth,targetHeight],format:'rgba32float',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});

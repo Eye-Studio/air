@@ -956,6 +956,11 @@ async function createWebGPURHI(canvas, {
         if (!primaryReadback) return Promise.reject(Error('Primary hit diagnostics are disabled'));
         return primaryReadback.request();
       },
+      getSceneHdrSnapshot() {
+        if(disposed||encoder)return Promise.reject(Error('Scene HDR snapshot requires an open idle renderer'));
+        if(!primaryReadback)return Promise.reject(Error('Scene HDR diagnostics are disabled'));
+        return primaryReadback.requestHdr();
+      },
       resize(canvasWidth, canvasHeight, renderWidth, renderHeight) {
         context.configure({ device, format, alphaMode: 'opaque' });
         targets.ensurePostTextures(renderWidth || canvasWidth || canvas.width, renderHeight || canvasHeight || canvas.height);
@@ -1212,7 +1217,11 @@ async function createWebGPURHI(canvas, {
             proBufferBindGroups,
             proDispatch,
           );
-          if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight });
+          if (primaryHitDiagnostics) primaryViews.push({
+            x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight,
+            source: proPipelines.reliefSourceCapability,
+            uniforms: Array.from(uniformData),
+          });
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
             ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
           targets.markViewDrawn();
