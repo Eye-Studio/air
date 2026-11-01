@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared indexed geometry candidate: docs/shared-terrain-bvh-2026-11-01.md.
+engine/geometry/triangle-bvh.mjs owns the previous character builder unchanged;
+character API is an identity re-export, terrain adapter retains f64 anchor and
+local f32 geometry. No canonical primary admission, global cover, GPU speedup,
+main promotion or public fix is implied by this component refactor.
+
 Solar parent host route: docs/solar-parent-admission-2026-11-01.md. Common
 manifest applies original helper20b975e0 under explicitclear/dryworldcapability;
 browser ordinary default +privatecanonicalQA opt-out; native exporter sameAPI.

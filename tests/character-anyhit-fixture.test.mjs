@@ -104,6 +104,7 @@ test('fixture exports identical GPU shader from a source archive without Git', a
       'shaders/webgpu/wgsl-module-selector.js',
       'shaders/webgpu/ray-glass-transport-builder.js',
       'engine/character/shadow-bvh.mjs',
+      'engine/geometry/triangle-bvh.mjs',
       'tools/fixtures/character-bvh-original-dc33e7f.wgsl',
     ]) {
       await mkdir(dirname(join(archive,path)),{recursive:true});

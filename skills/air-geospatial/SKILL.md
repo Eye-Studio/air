@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Shared ray geometry candidate: docs/shared-terrain-bvh-2026-11-01.md.
+planet-mesh-ray-packet.mjs reuses engine/geometry/triangle-bvh.mjs, not a
+terrain-specific copy of the character builder. Keep f64 anchors outside local
+f32 packets. A source mesh BVH is not a canonical field first-hit certificate
+or complete globe coverage; no ordinary renderer/default is changed here.
+
 Actual secondary-ray successor: docs/captured-point-root-2026-11-01.md.
 3418 captured Expand origins/directions, not authored Everest cameras;34exact
 canonical function bodies. Stored-frame3405continuous candidates/13fallback;
