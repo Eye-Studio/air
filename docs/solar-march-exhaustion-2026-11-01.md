@@ -73,6 +73,12 @@ source, resource, record and direction identity before creating output files.
 Twelve focused body/parent tests pass after this hardening, including mismatched
 provenance rejection. Shader math and executed fixture bytes did not change.
 
+`npm run build` passes116.5s: app377b5fe958 / charactercc4e5f08b1 / stylesbe87.
+Build metadata correctly records source8356286c with local changes: the new
+provenance test was not yet committed when the build started. It is committed
+separately as0574ebd5. This distribution was NOT staged as clean runtime QA or
+published. Existing private browser QA remains the previously tested599 source.
+
 The old scoped HDR candidate remains rejected for default/public use. Do not
 waive the HDR threshold or call the narrow replay a whole-frame performance fix.
 Next: adjudicate the intentional correction of the canonical false MISS against
