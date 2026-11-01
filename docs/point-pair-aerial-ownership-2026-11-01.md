@@ -167,3 +167,17 @@ Any new cheap gate must use authentic retained Expand/Solar rays/current data an
 current canonical body results, include grazing/blend edges/nearer uncovered
 terrain/normals/material ownership and outside-domain fallback, and time fallback
 too. CPU vertex error bounds alone do not certify grazing intersection distance.
+
+## Current Control (Partial C/R/C)
+
+Current c3d full+aerial control completed with the same authentic v3 input SHA,
+shape, QA pose and uniformContract. Both field passes have120timing samples;
+source/full and tracked revision3 remain stable. Median42.434560ms/p9544.384256,
+versus first Single+aerial40.861696/42.146202: ratios.962934/.949575 (~3.71% lower
+median observed). First arm passes the predeclared2%/5% no-regression limits.
+Same-frame full field comparison serial136 passes with the same extrema as
+Single/Pair; no console errors. See full-{hdr,observer,burst}.json and
+partial-cost-result.json. This is not a completed C/R/C or an Earth FPS fix.
+Full owner retirement verified before starting reverse Single in the SAME tab,
+same c3d artifact/flags except cohorts=1. Reverse still pending; do not publish
+as default or omit it because the first difference is small and favorable.
