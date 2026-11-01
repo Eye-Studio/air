@@ -146,3 +146,24 @@ the old forced-pair-only rejected data to this combined method.
 
 Offline native cargo check passes18.32s/52 existing warnings. It validates shared
 generated shaders through Naga, not native host point-cohort/aerial scheduling.
+
+## Next Architecture Audit (Not Implemented)
+
+Bounded independent read-only audit found overlapping height inputs but different
+surface authorities: `ray-intersections.js::intersectGravityBodyHit` marches global
+relief, masks it inside resident patch footprints, then queries explicit tangent
+grid triangles. Specular Expand uses traceScene; Solar SKY and Sun visibility use
+the distance-only body wrapper and retain both global marching and patch DDA.
+The local piecewise-triangle surface shared with physics is not the same as
+bilinear/composed radial global geometry. Finding a local hit does not justify
+skipping global traversal: nearer uncovered terrain and masked-hit semantics matter.
+
+If the combined cost gate is insufficient, first read existing
+docs/source-aligned-mesh-2026-11-01.md and docs/planet-mesh-worker-2026-11-01.md.
+Their `engine/terrain/source-aligned-planet-mesh.mjs` cooker and
+`planet-mesh-residency.mjs` offer a representation path for a bounded secondary
+mesh domain, not the already rejected local DDA-to-one-triangle-leaf-BVH swap.
+Any new cheap gate must use authentic retained Expand/Solar rays/current data and
+current canonical body results, include grazing/blend edges/nearer uncovered
+terrain/normals/material ownership and outside-domain fallback, and time fallback
+too. CPU vertex error bounds alone do not certify grazing intersection distance.

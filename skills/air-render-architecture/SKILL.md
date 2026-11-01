@@ -12,9 +12,10 @@ into specialized transport maps. drawView shares predicate; current per-eye grou
 is bound on both passes. Cloud-capable banks survive OFF; actual view cloud demand
 still excludes field use. Host tests/review are not combined Earth GPU/FPS/native/
 public acceptance. Do not repeat old pair-only cost test without aerial retained.
-Actual pair-only363e Earth field ON +same-frame atmosphere HDR440492pixel pairs
-PASS/maxrelative.000923/errors0. Expandedc3d single admission and adaptive cache/
-rollback tests pass, full3012/2985PASS27skip. Runtime363e does NOT verify single.
+Actual363e pair and expandedc3d single Earth field ON +same-frame atmosphere HDR
+440492pixel pairs each PASS/maxrelative.000923/errors0. Adaptive cache/rollback
+tests pass, full3012/2985PASS27skip/nativecheckPASS. Single+aerial40.862ms observed;
+matchedfull+aerial control pending, no gain/FPS/default/public claim.
 
 Parent-fine bank integration: docs/parent-fine-banks-2026-11-01.md. Shared manifest
 and source/cloud banks recognize parent-fine-v1; exclusive parent-fine policy
