@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Adaptive dry-Earth default candidate8ccceae2:
+docs/adaptive-relief-default-2026-11-01.md. Existing strictschema specializers,
+minimalapp permission, missing/unknown keepsfull, canonical aerialpair reused.
+Actualnew mono/stereo v3-v4-v3 andcleanordinarydefault single/aerial ready;
+no extra shader/pass/ABI. Full2828/2803PASS25skip0fail; firstpair137s remains
+slow. Public/native/headset/FPS/fullgoal separate, no additive ~3%+~4%claim.
+
 Shared Solar parent candidate: docs/solar-parent-release-2026-11-01.md.
 Original parent ERP guard reused by clear dry Solar; shared manifest/RHI/native
 exporter, no extra passes. Measured-source hashes pinned in

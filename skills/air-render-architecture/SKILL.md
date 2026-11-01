@@ -10,7 +10,9 @@ Strict complete v3/single-v4/pair startup only; absent/unknown keeps full, never
 auto-overview. Preserve canonical full-clear aerial pair across source swaps,
 current group0 per view, cloud OFF recovery and cancellation/rollback. New
 parentSolarON live mono+stereo transitions pass basic execution; first uncached
-pair preparation still137s. Not headset/HDR/public/default acceptance yet.
+pair preparation still137s. Clean8cc ordinarydefault nowactualsingle/aerial
+ready80.37s/errors0, compare2views/fallback andrestore pass. Not pairedcold
+startup/FPS/headset/HDR/native/public acceptance. Avoid repeating oldfixedCRC.
 
 Earth preview-first browser candidate: docs/earth-progressive-startup-2026-10-31.md.
 Ordinary Earth only, explicit0 opt-out, precision controls and other scene

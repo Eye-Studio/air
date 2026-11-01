@@ -59,3 +59,22 @@ reuse/cloud/rollback/shutdown cases. Full2828/2803PASS25skip0fail80.159s.
 Assembly PASS; nativeoffline checkPASS8.15s/52warnings (not runtime parity).
 Independent minimal-delta review found no concrete regression. Clean ordinary
 default build/runtime/public delivery are separate remaining gates.
+
+## Clean Ordinary Default Execution
+
+8ccceae2f9e214a5169909e861ee18ccba1f6999 clean npm buildPASS126.9s;
+app04a834f73b/charc96f3a861f/stylesbe87. Same tab, private staged HTML with
+exact release bundles, NOqa/NOcohort/NOgeographic camera flags. Ordinary menu
+Earth selected. Actual owner initial source single-point-v3, same7cf7 packet,
+firstowner19.364s/data20.008s, core46.365s/reflections80.370s, automatic aerial
+active/errors[]. This is an observed default path, not a controlled cold-cache
+speedup versus the earlier full-source269.738s observation. No FPS claim.
+
+Actual graphics comparison toggled ON in that same owner: both views observed
+(expected2/observed2), current single-point source unchanged, no GPU errors.
+Aerial dispatch correctly falls back for split views. Two images inspected;
+night/close-up view is not a matched daylight quality oracle. Comparison OFF
+and stereo OFF restored; canonical mono aerial resumed. Previous research
+owner retirement107.2ms/errors[] retained. Actual default exitMenu checked;
+retain its final retirement separately before navigating. Public delivery,
+headset quality/native host parity/full goal remain separate gates.
