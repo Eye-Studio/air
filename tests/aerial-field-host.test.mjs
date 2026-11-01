@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import {chooseAerialField} from '../engine/render/aerial-field-policy.mjs';
+import {createReliefPreparationLease} from '../rhi/relief-preparation-lease.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const groundView = Object.freeze({ cameraHeight: 2, atmosphereThickness: 1,
   atmosphereEnabled: true, cloudsEnabled: false, waterEnabled: false, worldRadius: 6371000, bodyCoverage: 1 });
@@ -13,6 +14,7 @@ async function fixture(extra = {}) {
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineAerialFieldPolicy: {chooseAerialField}, EngineAerialField: {
     build(source) { events.push(['field', source]); return { producer: 'produce', resolve: 'resolve' }; },
   }, EngineWgslModuleSelector: { selectStageModuleSource: (source, entry) => source + ':' + entry },
+  EngineReliefPreparationLease: { create: createReliefPreparationLease },
   EngineRayPassManifest: {
     buildRayPassWGSL: (_, id, params) => { events.push(['source', id, params]); return id; },
     buildDirectTransportWGSL: () => ({ files: { 'direct.wgsl': 'direct' }, manifest: { bytesPerPixel: 16 } }),
@@ -140,10 +142,104 @@ test('current-view gate excludes space and shell boundary but retains canonical 
 
 test('overview source cannot prepare or admit a full-relief field; detail upgrade remains required', async()=>{
   const f=await fixture({globalRelief:true,reliefSourceCapability:'overview-v1'});
+  assert.equal(f.pro.canUseAerialFieldSource(),false);
   await assert.rejects(f.pro.prepareAerialField(),/full source/);
   assert.throws(()=>f.pro.setAerialFieldEnabled(true),/not ready/);
   assert.equal(f.events.filter(row=>row[0]==='field').length,0);
   await f.pro.stopCompilation();
+});
+
+test('single and pair transport reuse one full-clear aerial pair without mixing source banks', async()=>{
+  for(const reliefSourceCapability of ['single-point-v3','point-pair-v3-v4']){
+    const f=await fixture({globalRelief:true,reliefSourceCapability}),{pro}=f;
+    const transport=pro.pipelines,original={...transport};
+    assert.equal(pro.canUseAerialFieldSource(),true);
+    assert.throws(()=>pro.setAerialFieldEnabled(true),/not ready/);
+    await pro.prepareAerialField();
+    assert.equal(pro.pipelines,transport);assert.deepEqual({...transport},original);
+    assert.equal(transport.aerialFieldProduce,undefined);assert.equal(transport.aerialFieldResolve,undefined);
+    const sources=f.events.filter(e=>e[0]==='source'&&e[2].pruneStageFunctions===false);
+    assert.equal(sources.length,1);assert.equal(sources[0][1],'atmosphere');
+    assert.equal(sources[0][2].worldGeometry,true);assert.equal(sources[0][2].primaryWater,false);
+    assert.equal(sources[0][2].cloudTransport,false);
+    assert.ok(sources[0][2].reliefSourceCapability===undefined||sources[0][2].reliefSourceCapability==='full');
+    pro.setAerialFieldEnabled(true);const canonical=pro.getAerialFieldRuntime(groundView);assert.ok(canonical);
+    assert.equal(canonical.producer.desc.compute.module.desc.code,'produce:aerialFieldMain');
+    assert.equal(canonical.resolve.desc.compute.module.desc.code,'resolve:main');
+    assert.deepEqual(Array.from(canonical.producerLayout.desc.entries,e=>e.binding),[0,2,10]);
+    assert.deepEqual(Array.from(canonical.resolveLayout.desc.entries,e=>e.binding),[0,1,2,3,5,9,10]);
+    assert.equal(pro.getAerialFieldRuntime({...groundView,bodyCoverage:0}),null);
+    const full=await pro.prepareReliefSourceCapability('full');full.commit();
+    assert.equal(pro.reliefSourceCapability,'full');
+    await pro.prepareAerialField();const after=pro.getAerialFieldRuntime(groundView);
+    for(const key of ['producer','resolve','producerLayout','resolveLayout'])assert.equal(after[key],canonical[key]);
+    assert.equal(f.events.filter(e=>e[0]==='field').length,1);
+    full.dispose();await pro.stopCompilation();
+  }
+});
+
+test('specialized cloud demand excludes cloudy views and OFF recovers the same canonical clear pair',async()=>{
+  for(const reliefSourceCapability of ['single-point-v3','point-pair-v3-v4']){
+    const f=await fixture({globalRelief:true,reliefSourceCapability}),{pro}=f;
+    await pro.prepareAerialField();pro.setAerialFieldEnabled(true);
+    const canonical=pro.getAerialFieldRuntime(groundView);
+    pro.setCloudTransportDemand(true);
+    for(let i=0;i<100&&pro.getCloudTransportStatus().state==='compiling';i++)await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(pro.getCloudTransportStatus().state,'prepared');assert.equal(pro.publishCloudTransport(),true);
+    assert.equal(pro.cloudTransport,true);assert.equal(pro.reliefSourceCapability,reliefSourceCapability);
+    assert.equal(pro.getAerialFieldRuntime({...groundView,cloudsEnabled:true}),null);
+    await pro.prepareAerialField();
+    assert.equal(pro.pipelines.aerialFieldProduce,undefined);assert.equal(pro.pipelines.aerialFieldResolve,undefined);
+    const cloudBank=pro.pipelines;pro.setCloudTransportDemand(false);
+    assert.equal(pro.publishCloudTransport(),false);assert.equal(pro.cloudTransport,true);
+    assert.equal(pro.pipelines,cloudBank);assert.equal(pro.getCloudTransportStatus().requested,false);
+    const recovered=pro.getAerialFieldRuntime(groundView);assert.ok(recovered);
+    for(const key of ['producer','resolve','producerLayout','resolveLayout'])assert.equal(recovered[key],canonical[key]);
+    assert.equal(f.events.filter(e=>e[0]==='field').length,1);await pro.stopCompilation();
+  }
+});
+
+test('single to pair to single source publication and rollback reuse canonical aerial without recompilation',async()=>{
+  const f=await fixture({globalRelief:true,reliefSourceCapability:'single-point-v3'}),{pro}=f;
+  const singleBank=pro.pipelines;
+  await pro.prepareAerialField();pro.setAerialFieldEnabled(true);
+  const canonical=pro.getAerialFieldRuntime(groundView);
+  const reused=async capability=>{
+    assert.equal(pro.reliefSourceCapability,capability);await pro.prepareAerialField();
+    const runtime=pro.getAerialFieldRuntime(groundView);assert.ok(runtime);
+    for(const key of ['producer','resolve','producerLayout','resolveLayout'])assert.equal(runtime[key],canonical[key]);
+    assert.equal(pro.pipelines.aerialFieldProduce,undefined);assert.equal(pro.pipelines.aerialFieldResolve,undefined);
+    assert.equal(f.events.filter(e=>e[0]==='field').length,1);
+    assert.equal(f.events.filter(e=>e[0]==='pipeline'&&['produce:aerialFieldMain','resolve:main'].includes(e[1].compute.module.desc.code)).length,2);
+  };
+  const pair=await pro.prepareReliefSourceCapability('point-pair-v3-v4');pair.commit();
+  const pairBank=pro.pipelines;assert.notEqual(pairBank,singleBank);await reused('point-pair-v3-v4');
+  const single=await pro.prepareReliefSourceCapability('single-point-v3');single.commit();
+  assert.equal(pro.pipelines,singleBank);await reused('single-point-v3');
+  const compiled=f.events.filter(e=>e[0]==='pipeline').length;
+  single.rollback();assert.equal(pro.pipelines,pairBank);await reused('point-pair-v3-v4');
+  single.commit();assert.equal(pro.pipelines,singleBank);await reused('single-point-v3');
+  assert.equal(f.events.filter(e=>e[0]==='pipeline').length,compiled);
+  single.dispose();pair.dispose();await pro.stopCompilation();
+});
+
+test('late specialized aerial preparation drains on stop without runtime publication or resolve compilation',async()=>{
+  const f=await fixture({globalRelief:true,reliefSourceCapability:'point-pair-v3-v4'}),{pro}=f;
+  let release,started=false;const gate=new Promise(resolve=>{release=resolve;}),create=f.device.createComputePipelineAsync;
+  f.device.createComputePipelineAsync=async descriptor=>{
+    if(descriptor.compute.entryPoint==='aerialFieldMain'){started=true;await gate;}
+    return create(descriptor);
+  };
+  const preparing=pro.prepareAerialField(),rejected=assert.rejects(preparing,/disposed/);
+  for(let i=0;i<100&&!started;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(started,true);
+  let stopped=false;const stopping=pro.stopCompilation().then(()=>{stopped=true;});
+  await new Promise(resolve=>setImmediate(resolve));assert.equal(stopped,false);
+  release();await rejected;await stopping;
+  assert.equal(pro.getAerialFieldRuntime(groundView),null);assert.equal(pro.canUseAerialFieldSource(),false);
+  assert.equal(pro.pipelines.aerialFieldProduce,undefined);assert.equal(pro.pipelines.aerialFieldResolve,undefined);
+  assert.equal(f.events.filter(e=>e[0]==='pipeline'&&e[1].compute.module.desc.code==='resolve:main').length,0);
+  await assert.rejects(pro.prepareAerialField(),/disposed/);
 });
 
 test('rejected views dispatch one canonical pass and never construct field owner or encode its passes',()=>{

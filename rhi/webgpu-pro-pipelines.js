@@ -848,11 +848,20 @@
 
     function getDispatchOrder(options = {}) { return getDispatchPlan(options).passes; }
 
+    // Point cohorts keep the full scene ABI and borrow the canonical clear pair.
+    function canUseAerialFieldSource() {
+      return !compilationStopped && (activeBank.reliefSourceCapability === 'full'
+        || activeBank.reliefSourceCapability === 'single-point-v3'
+        || activeBank.reliefSourceCapability === 'point-pair-v3-v4');
+    }
+
     return {
       get pipelines() { return pipelines; },
+      canUseAerialFieldSource,
       async prepareAerialField() {
-        if (!worldGeometry || primaryWater || cooperativeAtmosphere || activeBank.reliefSourceCapability !== 'full')
-          throw Error('Aerial field requires ordinary clear dry-world full source');
+        requireBankOpen(activeBank);
+        if (!worldGeometry || primaryWater || cooperativeAtmosphere || !canUseAerialFieldSource())
+          throw Error('Aerial field requires ordinary clear dry-world full source or admitted point source');
         if (!(device.limits?.maxStorageTexturesPerShaderStage >= 7)) throw Error('Aerial field requires seven storage textures');
         const bank = bankFor('full', false);
         await whenCorePrepared();
@@ -864,14 +873,14 @@
         if (typeof enabled !== 'boolean') throw TypeError('Aerial field enabled must be boolean');
         requireBankOpen(activeBank);
         const clear = bankFor('full', false).pipelines;
-        if (enabled && (!clear.aerialFieldProduce || !clear.aerialFieldResolve || activeBank.reliefSourceCapability !== 'full'))
+        if (enabled && (!clear.aerialFieldProduce || !clear.aerialFieldResolve || !canUseAerialFieldSource()))
           throw Error('Aerial field is not ready for active source');
         const changed = aerialFieldEnabled !== enabled;
         aerialFieldEnabled = enabled; return changed;
       },
       get aerialFieldEnabled() { return aerialFieldEnabled; },
       getAerialFieldRuntime(view) {
-        if (!aerialFieldEnabled || !view || activeBank.reliefSourceCapability !== 'full') return null;
+        if (!aerialFieldEnabled || !view || !canUseAerialFieldSource()) return null;
         const clear = bankFor('full', false).pipelines;
         if (!window.EngineAerialFieldPolicy.chooseAerialField({ ...view, enabled: aerialFieldEnabled,
           prepared: Boolean(clear.aerialFieldProduce && clear.aerialFieldResolve) })) return null;
@@ -879,9 +888,9 @@
           producerLayout: aerialFieldLayout('aerialFieldProduce'), resolveLayout: aerialFieldLayout('aerialFieldResolve') };
       },
       getAerialFieldComparisonRuntime() {
-        if (compilationStopped || activeBank.reliefSourceCapability !== 'full' || activeBank.cloudTransport
+        if (!canUseAerialFieldSource() || activeBank.cloudTransport
             || !worldGeometry || primaryWater || cooperativeAtmosphere) return null;
-        const clear = activeBank.pipelines;
+        const clear = bankFor('full', false).pipelines;
         if (!clear.aerialFieldProduce || !clear.aerialFieldResolve) return null;
         return { producer: clear.aerialFieldProduce, resolve: clear.aerialFieldResolve,
           producerLayout: aerialFieldLayout('aerialFieldProduce'), resolveLayout: aerialFieldLayout('aerialFieldResolve') };

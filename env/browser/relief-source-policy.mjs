@@ -3,12 +3,13 @@ import { selectReliefSourceCapability } from '../../engine/terrain/relief-source
 const FULL = Object.freeze({ capability: 'full', mode: 'legacy' });
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'];
 
-/** Explicit loopback QA policy ONLY: the point-pair public-default cost gate
- * failed. Caller must retain mode and atomically publish owned packet/source
- * cohorts. Adaptive changes schema selection, not shader math or quality.
+/** The caller admits ordinary adaptive use separately from local QA overrides.
+ * Missing/unsupported startup data stays full, never an automatic overview.
+ * The RHI owns atomic packet/source publication after schema selection.
  */
-export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, location } = {}) {
+export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, location, ordinaryAdaptive = false } = {}) {
   if (typeof precisionQA !== 'boolean' || typeof globalRelief !== 'boolean'
+      || typeof ordinaryAdaptive !== 'boolean'
       || !location || typeof location !== 'object' || typeof location.hostname !== 'string'
       || !location.hostname || /[\s/?#]/.test(location.hostname)
       || typeof location.search !== 'string' || location.search !== '' && !location.search.startsWith('?')) {
@@ -28,6 +29,12 @@ export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, lo
     const mode = value === '1' ? 'point-pair' : value === 'adaptive' ? 'adaptive' : 'legacy';
     const options = { pointPair: mode === 'point-pair', adaptive: mode === 'adaptive' };
     return Object.freeze({ capability: packet ? selectReliefSourceCapability(packet, options) : 'overview-v1', mode });
+  }
+  if (!precisionQA && ordinaryAdaptive && !params.getAll('reliefSourceCohorts').includes('0') && packet) {
+    const capability = selectReliefSourceCapability(packet, { adaptive: true });
+    if (capability === 'single-point-v3' || capability === 'point-pair-v3-v4') {
+      return Object.freeze({ capability, mode: 'adaptive' });
+    }
   }
   return FULL;
 }

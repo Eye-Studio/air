@@ -1125,7 +1125,7 @@ async function createWebGPURHI(canvas, {
             bodyCoverage = coverage.fraction;
           }
           adaptiveAerialOwner.observeEligibleView(wantsAerial && monoAerial && worldGeometry && !cooperativeAtmosphere
-            && proPipelines.reliefSourceCapability === 'full'
+            && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
             clouds: frame.cloudLayer?.enabled === true,

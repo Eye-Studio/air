@@ -1,0 +1,38 @@
+{
+  "lastWaypoint": {
+    "name": "east",
+    "lat": 23,
+    "lon": 0.075,
+    "height": 1000
+  },
+  "stats": {
+    "camera": {
+      "residentKey": "actor|terrain/16/2881/1072",
+      "desiredKey": "actor|terrain/16/2881/1072",
+      "loadingKey": null,
+      "readyKey": null,
+      "generation": 1,
+      "error": null,
+      "disposed": false,
+      "preparingKey": null,
+      "preparedKey": null,
+      "preparationStage": "idle",
+      "cleanupError": null,
+      "primaryPointActive": true,
+      "cameraPointActive": true,
+      "cameraPointCenter": [
+        0.09388888888884139,
+        22.968611111111112
+      ]
+    },
+    "packetVersion": 4,
+    "source": {
+      "current": "point-pair-v3-v4",
+      "requested": "point-pair-v3-v4",
+      "state": "ready",
+      "waitingFor": null,
+      "error": null
+    }
+  },
+  "error": null
+}

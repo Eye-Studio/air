@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Adaptive dry-Earth candidate: docs/adaptive-relief-default-2026-11-01.md.
+Strict complete v3/single-v4/pair startup only; absent/unknown keeps full, never
+auto-overview. Preserve canonical full-clear aerial pair across source swaps,
+current group0 per view, cloud OFF recovery and cancellation/rollback. New
+parentSolarON live mono+stereo transitions pass basic execution; first uncached
+pair preparation still137s. Not headset/HDR/public/default acceptance yet.
+
 Earth preview-first browser candidate: docs/earth-progressive-startup-2026-10-31.md.
 Ordinary Earth only, explicit0 opt-out, precision controls and other scene
 defaults retained. RHI/native defaults unchanged; final-ready/image/menu/public
