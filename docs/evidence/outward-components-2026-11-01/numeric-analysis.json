@@ -1,0 +1,25 @@
+{
+  "status": "OBSERVED_EQUAL",
+  "cases": [
+    {
+      "name": "sun",
+      "rays": 3418,
+      "changedRoots": 0,
+      "hits": 0,
+      "shortcuts": 3418,
+      "originalQueries": 48378,
+      "candidateQueries": 0
+    },
+    {
+      "name": "expand",
+      "rays": 3418,
+      "changedRoots": 0,
+      "hits": 3418,
+      "shortcuts": 0,
+      "originalQueries": 11452,
+      "candidateQueries": 11452
+    }
+  ],
+  "runtimeAdmission": false,
+  "limitation": "Fixed captured global-root equality/counts only; no geometric domain certificate, timed gain, whole-scene/native/default acceptance"
+}

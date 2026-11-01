@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Outward global-component MISS prototype: docs/outward-components-2026-11-01.md.
+Pure shared shader transform, no ordinary discovery/default. Authentic captured
+Sun/Expand roots6836exact, guardedSun traceentries48378->0; uninstrumentedSun
+ABBA .516->.070ms/component, not frame FPS. Twelve field pins plus captured
+34-function identity, source-owned maxima and empirical pure-core assumptions
+documented. Next trusted numeric-domain/adversarial +explicit QA Solar-only
+source composition/HDR/whole-frame cost; no unchanged count/ABBA rerun.
+
 Actual captured secondary geometry qualification:
 `docs/captured-point-root-2026-11-01.md`. Shared spherical source-gradient/prefix
 diagnostics plus existing stored-frame qualifier; fixed-SHA tools replay all3418

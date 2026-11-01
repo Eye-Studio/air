@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Outward component guard: docs/outward-components-2026-11-01.md. New tools-only
+v3/parent1 parent+point positivity/clearance bootstrap, NOT the closed local
+one-sided step. Actual3418Sun roots exact, traceentries48378->0;3418positive
+Expand roots exact/fallback unchanged. Uninstrumented ABBA Sun .516096->.069632ms
+positive COMPONENT cost, NOT Solar/frame FPS. Metadata and stored-frame core/
+radial numeric-domain prerequisites remain open; no default/native/public.
+Current attribution Solar11.928ms >Expand7.864ms. No unchanged microkernel retry.
+Before QA host integration compose source pins explicitly; current cohort and
+directional builders require canonical root, so naive ordering must fail closed.
+
 Confirmed march cause: docs/solar-march-exhaustion-2026-11-01.md. Retainedray
 matched instrumented/uninstrumented Vulkan: canonicalCAP1024/t4718/field.7247,
 no retries/stagnation/mask; scopedhit170attempts. Narrow shared parent-only API

@@ -1,0 +1,94 @@
+<!doctype html><meta charset="utf-8"><title>Outward relief component cost</title>
+<style>body{background:#202321;color:#e8e9e1;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Outward relief component cost</h1>
+<p>Uninstrumented ABBA GPU dispatches. Not game FPS or whole-scene acceptance.</p>
+<button id="run">Run bounded GPU cost</button><pre id="report">Not run</pre>
+<details><summary>Raw report</summary><pre id="payload"></pre></details>
+<script type="module">
+const output=document.querySelector('#report'),payload=document.querySelector('#payload'),button=document.querySelector('#run');
+const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+const percentile=(values,p)=>{const sorted=[...values].sort((a,b)=>a-b),n=(sorted.length-1)*p,k=Math.floor(n);return sorted[k]+(sorted[Math.ceil(n)]-sorted[k])*(n-k);};
+button.addEventListener('click',async()=>{
+ button.disabled=true;let device,scope=false,deviceLost;const resources=[];
+ const report={schema:1,status:'RUNNING',phase:'inputs',errors:[],cases:[]};
+ const show=()=>{payload.textContent=JSON.stringify(report);output.textContent=JSON.stringify(report,null,2);};show();
+ const bounded=async(promise,label)=>{
+  let timer;
+  try{return await Promise.race([Promise.resolve(promise),...(deviceLost?[deviceLost]:[]),new Promise((_,reject)=>{
+   timer=setTimeout(()=>{try{device?.destroy();}catch{}reject(Error(label+' timed out'));},15000);
+  })]);}finally{clearTimeout(timer);}
+ };
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const raw=await(await fetch('./cost-fixture.json')).arrayBuffer(),fixture=JSON.parse(new TextDecoder().decode(raw));
+  report.fixtureSha256=await hash(raw);report.source=fixture.source;report.arms=fixture.timing.arms;
+  if(fixture.timing.rounds!==8||fixture.timing.dispatchesPerSample!==16)throw Error('Bounded timing policy');
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter?.features.has('timestamp-query'))throw Error('GPU timestamps unavailable');
+  device=await adapter.requestDevice({requiredFeatures:['timestamp-query']});
+  deviceLost=device.lost.then(info=>{device.destroy();throw Error('Device lost: '+info.message);});
+  deviceLost.catch(()=>{});
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));
+  device.pushErrorScope('validation');scope=true;
+  const pipelines={},creationMs={};
+  for(const arm of ['baseline','candidate']){
+   report.phase='compile '+arm;show();const code=await(await fetch('./'+fixture.timing.arms[arm].file)).text();
+   if(await hash(new TextEncoder().encode(code))!==fixture.timing.arms[arm].sha256)throw Error('Timing shader hash');
+   const start=performance.now(),module=device.createShaderModule({code});
+   const errors=(await bounded(module.getCompilationInfo(),'Shader diagnostics')).messages.filter(m=>m.type==='error');if(errors.length)throw Error(errors.map(e=>e.message).join('\n'));
+   pipelines[arm]=await bounded(device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}}),'Pipeline creation');creationMs[arm]=performance.now()-start;
+  }
+  report.pipelineCreationMs=creationMs;
+  const make=(size,usage,data)=>{const b=device.createBuffer({size,usage});resources.push(b);if(data)device.queue.writeBuffer(b,0,data);return b;};
+  const load=async d=>{const bytes=await(await fetch('./'+d.file)).arrayBuffer();if(bytes.byteLength!==d.bytes||await hash(bytes)!==d.sha256)throw Error('Timing input hash');return bytes;};
+  const query=device.createQuerySet({type:'timestamp',count:2});resources.push(query);
+  const resolved=make(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),clock=make(16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  for(const spec of fixture.cases){
+   const rays=await load(spec.rays),settings=await load(spec.settings),packet=await load(spec.packet),size=spec.count*48;
+   const input=make(rays.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,rays);
+   const camera=make(settings.byteLength,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,settings);
+   const terrain=make(packet.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,packet);
+   const result=make(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+   const readback=make(size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+   const groups=Object.fromEntries(['baseline','candidate'].map(arm=>[arm,device.createBindGroup({layout:pipelines[arm].getBindGroupLayout(0),
+    entries:[[0,input],[1,result],[2,camera],[18,terrain]].map(([binding,buffer])=>({binding,resource:{buffer}}))})]));
+   const capture=async(arm,omit)=>{
+    device.queue.writeBuffer(result,0,new Float32Array(spec.count*12).fill(NaN));
+    const encoder=device.createCommandEncoder();
+    if(!omit){const pass=encoder.beginComputePass();pass.setPipeline(pipelines[arm]);pass.setBindGroup(0,groups[arm]);pass.dispatchWorkgroups(Math.ceil(spec.count/32));pass.end();}
+    encoder.copyBufferToBuffer(result,0,readback,0,size);device.queue.submit([encoder.finish()]);
+    await bounded(readback.mapAsync(GPUMapMode.READ),'Output mapping');let bytes;try{bytes=readback.getMappedRange().slice(0);}finally{readback.unmap();}
+    const values=new Float32Array(bytes);
+    if(omit){if(!values.every(Number.isNaN))throw Error('Timing omission poison');return null;}
+    if(!values.every(Number.isFinite))throw Error('Timing invalid output');
+    for(let i=0;i<spec.count;i++)if(values[i*12+8]!==1234567||values[i*12+9]!==i||values[i*12+10]!==spec.seeds[i])throw Error('Timing marker/seed');
+    return hash(bytes);
+   };
+   await capture('baseline',true);const baselineHash=await capture('baseline',false),candidateHash=await capture('candidate',false);
+   if(baselineHash!==candidateHash)throw Error('Uninstrumented root bytes differ');
+   const samples={baseline:[],candidate:[]};
+   const time=async arm=>{
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass({timestampWrites:{querySet:query,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});
+    pass.setPipeline(pipelines[arm]);pass.setBindGroup(0,groups[arm]);for(let i=0;i<16;i++)pass.dispatchWorkgroups(Math.ceil(spec.count/32));pass.end();
+    encoder.resolveQuerySet(query,0,2,resolved,0);encoder.copyBufferToBuffer(resolved,0,clock,0,16);device.queue.submit([encoder.finish()]);
+    await bounded(clock.mapAsync(GPUMapMode.READ),'Timestamp mapping');let times;try{times=new BigUint64Array(clock.getMappedRange().slice(0));}finally{clock.unmap();}
+    const ms=Number(times[1]-times[0])/1e6/16;if(!Number.isFinite(ms)||ms<=0)throw Error('Invalid GPU interval');return ms;
+   };
+   report.phase='ABBA '+spec.name;show();await time('baseline');await time('candidate');
+   for(let round=0;round<8;round++)for(const arm of ['baseline','candidate','candidate','baseline'])samples[arm].push(await time(arm));
+   report.cases.push({name:spec.name,count:spec.count,outputSha256:baselineHash,omittedWords:spec.count*12,samples,
+    statistics:Object.fromEntries(Object.entries(samples).map(([arm,values])=>[arm,{median:percentile(values,.5),p95:percentile(values,.95)}]))});show();
+  }
+  await bounded(device.queue.onSubmittedWorkDone(),'Queue drain');scope=false;const error=await bounded(device.popErrorScope(),'Validation scope');if(error)report.errors.push(error.message);
+  report.status=report.errors.length?'ERROR':'GPU_COMPLETE';report.phase='complete';
+ }catch(error){report.status='ERROR';report.error=String(error?.stack??error);}
+ finally{
+  try{if(scope){scope=false;const error=await bounded(device.popErrorScope(),'Validation cleanup');if(error)report.errors.push(error.message);}}
+  catch(error){report.errors.push('Scope cleanup: '+String(error?.message??error));}
+  finally{
+   for(const r of resources){try{r.destroy();}catch(error){report.errors.push('Resource cleanup: '+String(error?.message??error));}}
+   try{device?.destroy();}catch(error){report.errors.push('Device cleanup: '+String(error?.message??error));}
+   if(report.errors.length)report.status='ERROR';show();
+  }
+ }
+});
+</script>

@@ -1,0 +1,33 @@
+{
+  "status": "OBSERVED",
+  "cases": [
+    {
+      "name": "sun",
+      "baseline": {
+        "median": 0.516096,
+        "p95": 0.638976
+      },
+      "candidate": {
+        "median": 0.069632,
+        "p95": 0.073728
+      },
+      "medianRatio": 0.1349206349206349,
+      "p95Ratio": 0.11538461538461539
+    },
+    {
+      "name": "expand",
+      "baseline": {
+        "median": 0.555008,
+        "p95": 0.80896
+      },
+      "candidate": {
+        "median": 0.512,
+        "p95": 0.836608
+      },
+      "medianRatio": 0.9225092250922511,
+      "p95Ratio": 1.0341772151898734
+    }
+  ],
+  "runtimeAdmission": false,
+  "limitation": "Uninstrumented same-device ABBA global-component timings, not whole Solar/frame/FPS, locked clocks, portability or numeric-domain acceptance"
+}

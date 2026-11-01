@@ -1,0 +1,15 @@
+{
+  "status": "OBSERVED",
+  "rays": 3418,
+  "active": 3418,
+  "misses": 3418,
+  "pointCore": 3418,
+  "positiveComponents": 3418,
+  "positiveMargins": 3418,
+  "minimumParentMargin": 0.004702627658843994,
+  "minimumPointMargin": 0.4417222508458864,
+  "minimumParentField": 1.597198486328125,
+  "minimumPointField": 1.997406005859375,
+  "runtimeAdmission": false,
+  "limitation": "Initial component margins only, not whole weighted-domain/GPU-rounding/growing-tolerance proof or query elision"
+}

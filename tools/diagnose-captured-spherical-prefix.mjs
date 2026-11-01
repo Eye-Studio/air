@@ -110,7 +110,7 @@ export function inspectCapturedSphericalPrefix(bytes, { collectQueries = false }
     storedFrame: { reasons: storedReasons, ...storedMetrics,
       limitation: 'Continuous stored-coefficient model, not GPU f32; captured hit may belong to local triangles, NOT the global field. Delta is descriptive, not an equivalence gate.' },
     nextGate: 'Prove stored-frame/composed-field correspondence, uncovered-prefix exclusion and GPU canonical-return compatibility before geometry acceleration; fallback for every unqualified ray.' };
-  return { report, queries: new Float32Array(queries), witnesses, sections };
+  return { report, queries: new Float32Array(queries), witnesses, sections, manifest: envelope.metadata.manifest };
 }
 
 export const diagnoseCapturedSphericalPrefix = bytes => inspectCapturedSphericalPrefix(bytes).report;
