@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Current canonical field / curved bank: docs/planet-sector-field-gpu-2026-11-01.md.
+Fresh3475GPUroots/11pointblend retained, omitted control rejects. OverallFAIL
+27geographic canonical residuals/max1.452m; no tolerance waiver or default/FPS.
+Archived exact source +fresh execution receipts; whole CURRENTfield module.
+
 Whole curved GPU candidate cover: docs/planet-sector-cover-gpu-2026-11-01.md.
 packPlanetSectorCoverView + shared planet-sector-cover WGSL iterator. Actual
 Vulkan18rows/36CPUintervals/errors0 plus discriminating actual omitted-query

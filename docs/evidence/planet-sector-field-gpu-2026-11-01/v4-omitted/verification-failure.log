@@ -1,0 +1,9 @@
+file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tools/planet-sector-field-gpu-fixture.mjs:153
+      || visited < 1 || visited > reference.nodes) throw Error(`Curved hierarchy excluded canonical field root at row ${i}`);
+                                                         ^
+
+Error: Curved hierarchy excluded canonical field root at row 0
+    at verifyPlanetSectorFieldReport (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tools/planet-sector-field-gpu-fixture.mjs:153:58)
+    at file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tools/planet-sector-field-gpu-fixture.mjs:180:20
+
+Node.js v24.14.1

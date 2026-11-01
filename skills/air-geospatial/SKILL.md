@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual complete field gate: docs/planet-sector-field-gpu-2026-11-01.md. Current
+whole field module (incl NEW helpers/types/constants) replaces historical source,
+not only matching functions.3475actualGPU roots retained/11pointblend cases, but
+overallFAIL27geographic residuals/max1.452m at frozen max(.15,root*3e-6) gate.
+Body-fixed bank is NOTcamera-relative RHI admission or FPS. Historical3523height
+probe sampled parent/fine, NOTfull point blend; don't overstate that evidence.
+
 Curved search source owner: docs/planet-sector-source-2026-11-01.md. Full-node
 blocked min/max index (not corners), ERP pole/seam and fine602 halo, all active
 point nodes conservatively unioned until local projection support is certified.

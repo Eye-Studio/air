@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Actual Current Field Containment PASS / Residual FAIL
+
+PROGRESS/fullgoalACTIVE. Shared tools/planet-sector-field-gpu-fixture.mjs and
+gpu-fixture-execution.mjs added. FinalactualRTX3060TiVulkan3475CURRENTfieldroots
+allretained by curvedbodyfixedbank,11blend/3421pointinterior/43outside/errors0.
+OverallgateFAIL27geographiccanonicalresiduals/max1.4521484375m; frozenformula
+max(.15,root*3e-6) NOTwaived. Captured3418+pointboundary22 meetresidualgate.
+Actualfinalomittedcontrol3475markers/errors0 numericFAILrow0 asrequired.
+Finalfull3442:3409PASS33skip0fail96.50s. No RHI/default/native/public/FPSclaim.
+
+Independent Kierkegaard review found name-intersection moduleclosure and duplicate
+geoseeds; repaired by WHOLEcurrentmodule(types/constants/newhelpers too),35unique
+geoseeds; followupconfirmedsource. Workerclosed/alljobsfinished. Actual final
+field-probe creation5238.1594ms NOTfullSolar/coldpaired/FPS. Failedfirstseed and
+prunedbankcontrol reports retained, no automaticretry. Receipt IN RESEARCH
+docs/planet-sector-field-gpu-2026-11-01.md; exactactualsource archivedcaptured-input.
+Previous3523heightwitness sampledparent/fine, NOTfullpointblend: clarification
+added topredecessorreceipt. No newbrowser/server/nativewindow orpaidCursorretry.
+
+NEXT original-root RANGEconsumer comparedagainstunalteredbaseline incl retained
+residualfailures/masks/normals; don'tre-dispatchunchangedfieldgate. Investigate
+farinputcoordinate precision without claimingcause orwaivingbaselinequality.
+Source-ownedbinding16/cohort/v4transitions/camera-relative/fullHDR/moving/fullGPU/
+startup/native/public remainopen. ROOTdirtynevernormalcommit/reset. Publicdc851dcf.
+
 ## Latest: Whole Curved GPU Iterator Executed
 
 PROGRESS/full goal ACTIVE. Research source now has packPlanetSectorCoverView

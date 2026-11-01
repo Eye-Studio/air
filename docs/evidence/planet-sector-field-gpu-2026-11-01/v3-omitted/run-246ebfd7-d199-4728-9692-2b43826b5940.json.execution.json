@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "nonce": "246ebfd7-d199-4728-9692-2b43826b5940",
+  "report": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\single-point-cohorts-main\\docs\\evidence\\planet-sector-field-gpu-2026-11-01\\v3-omitted\\run-246ebfd7-d199-4728-9692-2b43826b5940.json",
+  "started": "2026-11-01T19:35:05.272Z",
+  "finished": "2026-11-01T19:35:09.394Z",
+  "executor": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+  "executorSHA256": "4944ce59dc24777524b02197dab56d5d006c02df24571e562095b0770cba0e83",
+  "inputSHA256": {
+    "relief.bin": "13691c932b8f4b8846a9dcc481e84d13737f4647918d53488b89388cad878bbe",
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "leaves.bin": "fa07b767b95b7c905ebd7d8e230d0aaae73c431b5f939c7ce742d7015e614501",
+    "bank.bin": "62c7a0f5545d8e55fdca77c864721c27609b0e9a442a7d9cae0a43142f018838",
+    "fixture.json": "a5b674d204c8379d3a3686720e872552c5f60b0efb5f08ca1d2e18218b6cf5c2",
+    "reference.json": "54bf17402a8e6a9fb4fe71be71163cbdbe556287cc5fb6a8cf8139a6c21d3146"
+  },
+  "reportSHA256": "fc362a249e0c531a0041e27ecbef6da9a9b7c7b22d32da1b7224ccdeff3034d9"
+}

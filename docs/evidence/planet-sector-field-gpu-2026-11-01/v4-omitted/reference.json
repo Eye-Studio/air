@@ -1,0 +1,26 @@
+{
+  "count": 3475,
+  "capturedRows": 3418,
+  "geographicRows": 35,
+  "pointBoundaryRows": 22,
+  "sourceVersion": 3,
+  "radius": 6371000,
+  "nodes": 375,
+  "sectors": 282,
+  "replacedCurrentFunctions": [
+    "globalReliefPointLocalTrace",
+    "globalReliefTraceSample"
+  ],
+  "originalInputSHA256": {
+    "receipt.json": "7dfb2a902ad64a80ceb30b488cb30a7c84255fbee4be7e102462009c27cf9c69",
+    "original.json": "905ba27160b811e619b47dff56c96f2b4e6e4f6cdf114945b943088cc7aeec2c",
+    "relief.bin": "13691c932b8f4b8846a9dcc481e84d13737f4647918d53488b89388cad878bbe",
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "leaves.bin": "fa07b767b95b7c905ebd7d8e230d0aaae73c431b5f939c7ce742d7015e614501"
+  },
+  "shaderSHA256": "80c80851650f74e29c18aceb3acb48139cea8c5a04ed48a0571ef74c23b2abec",
+  "currentCanonicalSourceSHA256": "9017bf42768730f0c9e5da4605a9645fb0365b4915dc4017394b4291fe45b97a",
+  "omitted": true,
+  "bodyFixedBank": true,
+  "gpuAdmitted": false
+}

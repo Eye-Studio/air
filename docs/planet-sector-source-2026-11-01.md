@@ -61,6 +61,12 @@ node tools/planet-sector-source-probe.mjs <ROOT>/.air-agents/single-point-relief
 
 ## Open Acceptance
 
+Clarification from actual field successor: historical values.x in that3523row
+probe is `globalReliefSampleHeight`, i.e. parent/fine sampling, NOT the complete
+locally blended point field. Do not cite it as full point-surface validation.
+`docs/planet-sector-field-gpu-2026-11-01.md` executes complete CURRENT field
+roots: containment passes but the overall canonical residual gate FAILS.
+
 Historical saved report/source consistency is useful but NOT a fresh dispatch
 or cryptographic proof of source/report linkage. No whole-field GPU numerical
 correspondence, source-certified portable f32 enclosure, RHI buffer/cohort
