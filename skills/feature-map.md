@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Submitted HDR capture: docs/scene-hdr-capture-2026-11-01.md. Opt-in RHI mono
+scene readback retains padded rgba16float, actual source bank and full uniforms.
+Private QA observer provides committed preparation-input SHA and manual exports;
+direct uploads invalidate attribution, point/rebased packets reject HDR pairing.
+Host lifecycle tests pass; actual paired GPU quality/cost remains OPEN.
+
 Parent-fine cohort host: docs/parent-fine-banks-2026-11-01.md. Shared manifest,
 CPU selection and RHI source/cloud bank publication reuse atomic owned packet/
 all-eye/history path. New explicit loopback parent-fine mode only; unsupported

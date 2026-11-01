@@ -48,3 +48,36 @@ This checkpoint is host/lifecycle evidence, not GPU capture, image equivalence,
 frame cost, default activation or public release acceptance. The next gate is an
 actual matched full-source/parent-fine scene capture, not another compile-pair run.
 Post-review observer/stager checks: 10 pass (includes point/direct-upload controls).
+
+## Actual Browser Capture
+
+Clean runtime `2eec00a90b1c7268d71e7b3574e37247a6709b96`, build 116.2 s,
+app `834e0a8bca`, character `7a568b26bd`, styles `be87a848e6`.
+Post-review observer `1452668b11` is separately hashed by the private stager;
+private HTML SHA `4e272e7d34568c431f9a8418388953900e47031af2c4fd3801fde19a3d5fc54b`.
+Same Chrome 3/tab 1570325110, orbit-inside + framePerf/gpuPassPerf/solarSkyCost/
+primaryHitProbe. Actual publication timeline: overview commit 55.608 s,
+parent-fine prepare 56.562 s, prepared 111.598 s, commit 111.972 s.
+These include all-bank preparation/host delays, NOT isolated shader compile times.
+
+Manual GPU readback succeeded for submitted serial 57, source parent-fine-v1,
+788x559, padded bytesPerRow 6400, total 3,577,600 bytes. All RGBA values finite;
+1,631,385 nonzero components, alpha uniformly 1. Uniform snapshot contains 124
+values. Raw plane SHA-256:
+`9203ae3b1b6b65b7acbeb482610e48cd895cf9a790352d881c714fa8869c2875`.
+Committed preparation input SHA:
+`2225f050cfb15456caffb5ea1a0e9c16a2d71fb724c89ba047aea2d3f9db8ba5`.
+
+Metadata/observer/stager records are in `docs/evidence/scene-hdr-capture-2026-11-01/`.
+Raw frame and screenshot retained in coordinator ROOT `outputs/solar-witness-2026-11-01/`
+as `parent-fine-scene-hdr.bin` and `parent-fine-hdr-runtime.png`. No console errors;
+FBX SpecularFactor/additional skin weights warnings remain. Blob downloadMedia
+is unsupported and download-event observation timed out, but normal link clicks
+saved both files in Downloads; actual files/length/raw values verified before reuse.
+Do not repeat the downloads solely because the observation API timed out.
+
+Candidate scene retired through Menu; observer confirmed dispose/disposed and
+current=null/errors=[] before navigation. Same tab now runs the FULL-source arm
+with the same parameters except reliefSourceCohorts=0/reliefParentFine=0.
+Full arm still compiling at this checkpoint. No matched HDR/error/cost/FPS claim,
+no public/default release, and no native runtime acceptance from this capture.

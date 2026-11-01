@@ -1,0 +1,29 @@
+{
+  "revision": "2eec00a90b1c7268d71e7b3574e37247a6709b96",
+  "dirty": false,
+  "route": "ground/solar-sky-runtime.html",
+  "htmlSha256": "4e272e7d34568c431f9a8418388953900e47031af2c4fd3801fde19a3d5fc54b",
+  "files": [
+    {
+      "name": "styles.be87a848e6.css",
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "bytes": 10239
+    },
+    {
+      "name": "app.834e0a8bca.js",
+      "sha256": "834e0a8bcab0ce3e9213b541fa73717a4d112fb72647a20ddb01f6666f6a9ab1",
+      "bytes": 1829453
+    },
+    {
+      "name": "character.7a568b26bd.js",
+      "sha256": "7a568b26bd6b37eff89313f2009f8690568ca2580ad0d0353641923fb548a56b",
+      "bytes": 1033893
+    }
+  ],
+  "observer": {
+    "name": "relief-cohorts-observer.1452668b11.js",
+    "sha256": "1452668b11e6b5005cac41b0ff1c718134032a1fcd3d5affd29ad414a24f0b33",
+    "bytes": 10910
+  },
+  "scope": "Private loopback QA document and unique bundles only. Ordinary root/ground documents, build-info and assets unchanged."
+}
