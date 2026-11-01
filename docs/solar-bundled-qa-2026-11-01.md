@@ -58,3 +58,41 @@ Final full suite passed: 2956 tests, 2930 passed, 26 skipped, zero failures,
 the existing independently extracted beginFrame topology/lifecycle tests.
 Build/runtime evidence remains separate; no browser or public acceptance is
 claimed by this source checkpoint.
+
+## Actual Browser Observation
+
+Clean source a3ef3a2fee3582a3f3bb3289fc35744007f27b61 built in 117.9s;
+app4f11a226a0/charactere488d4166d/stylesbe87. Private staged HTML SHA256
+8d07bdf19c7dd792cc5ca5873de412c3e6ff6c5b30c76f2d7d1786d763dc7132.
+Ordinary/public documents remain unchanged. Same Chrome3/tab1570325110,
+788x559, full/clear source35/12, actual parent-grazing variant. QA intentionally
+awaits complete reflections; Glass Solar took 99.672s, not a quick-start claim.
+
+FOV25 serial239: FAIL exactly three components at ONE unique pixel346,202,
+samplesTruncated=false. RGB baseline [.3642578125,.31591796875,.3505859375],
+candidate [.2388916015625,.1864013671875,.24365234375]. This establishes that
+all enumerated errors in this capture coincide with the previously retained
+problem ray; the raw HDR status remains FAIL. After actual QA move right5m,
+serial293 FOV25: all1321476 RGB components bit-exact (zero error). Discrete
+poses are not continuous motion acceptance. JSON evidence retained alongside
+this receipt; new witness packets were not downloaded or geometry-replayed.
+
+One canonical240-frame burst completed: medianGPU23.200ms, but selectionStable
+FALSE, geometry revision325->565, current uniform contract identical. No paired
+candidate burst was run: this control is not an accepted fixed-workload timing
+baseline. Revision currently conservatively counts terrain writes, so unchanged
+bytes may cause false invalidation; next inspect the actual per-frame uploader
+and track meaningful content rather than disabling the guard. Missing buffer/
+texture generations remain a separate limit. Do not claim FPS or speedup.
+
+Actual page exposed a fieldset min-content sizing defect: long timing JSON
+expanded the panel and obscured its buttons. Keyboard activation worked. A
+follow-up adds min-inline-size:0 plus wrapped timing status, with three focused
+tests passing. This CSS follow-up is NOT included in the a3ef browser bundle;
+it needs the next built runtime, not an immediate expensive reload.
+
+Retired through Menu after resetting camera/FOV70; Solar panel removed and
+console errors empty. No compiler/build/test/worker remains live. Default/public
+quality, cost and startup gates are still open. Next adjudicate the enumerated
+pixel against retained independent geometry and cover additional moving views;
+do not repeat old whole-FOV captures or the rejected cost control unchanged.

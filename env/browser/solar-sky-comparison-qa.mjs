@@ -10,7 +10,7 @@ export function attachSolarSkyComparisonQA({location,signal,rhi,document:doc=doc
   const coords=params.get('solarSkyWitness');
   if(params.get('solarSkyCost')==='1'&&coords!==null&&!/^(0|[1-9]\d{0,4}),(0|[1-9]\d{0,4})$/.test(coords))throw RangeError('Witness x,y coordinates');
   const panel=doc.createElement('fieldset');panel.id='solarSkyComparisonQA';
-  panel.style.cssText='position:fixed;right:12px;top:180px;z-index:8;width:min(420px,calc(100vw - 24px));box-sizing:border-box;max-height:380px;overflow:auto;background:#142020ee;color:#fff;font:12px monospace';
+  panel.style.cssText='position:fixed;right:12px;top:180px;z-index:8;min-inline-size:0;width:min(420px,calc(100vw - 24px));box-sizing:border-box;max-height:380px;overflow:auto;background:#142020ee;color:#fff;font:12px monospace';
   const legend=doc.createElement('legend'),prepare=doc.createElement('button'),capture=doc.createElement('button'),status=doc.createElement('pre');
   legend.textContent='Solar sky: same-frame HDR (not FPS)';prepare.textContent='Prepare Solar sky comparison';
   capture.textContent='Compare Solar sky next view';capture.disabled=true;status.id='solarSkyComparisonStatus';
@@ -32,6 +32,7 @@ export function attachSolarSkyComparisonQA({location,signal,rhi,document:doc=doc
   }
   if(params.get('solarSkyCost')==='1'){
     timingStatus=doc.createElement('pre');timingStatus.id='solarSkyTimingStatus';
+    timingStatus.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
     for(const mode of ['canonical','candidate']){
       const button=doc.createElement('button');button.textContent='Use '+mode+' Solar';modeButtons.push([button,mode]);
       button.addEventListener('click',()=>{if(closed||pending)return;try{requireIdle();setTimingMode(mode);refreshTiming();}catch(error){show(String(error?.message??error));}},{signal});

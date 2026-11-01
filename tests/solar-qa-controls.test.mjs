@@ -21,6 +21,8 @@ function fixture(){
 
 test('cost controls report actual mode, disable during burst and recover on explicit refresh',async()=>{
   const f=fixture(),candidate=f.button('Use candidate Solar'),canonical=f.button('Use canonical Solar');
+  assert.match(f.owner.panel.style.cssText,/min-inline-size:0/);
+  assert.match(f.all().find(n=>n.id==='solarSkyTimingStatus').style.cssText,/white-space:pre-wrap/);
   assert.equal(candidate.disabled,true);assert.equal(canonical.attributes['aria-pressed'],'true');
   await f.button('Prepare Solar sky comparison').listeners.click();assert.equal(candidate.disabled,false);
   await candidate.listeners.click();assert.equal(candidate.attributes['aria-pressed'],'true');
