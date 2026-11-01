@@ -47,3 +47,19 @@ planetary Solar/atmosphere shaders. Do not infer any FPS gain. The old rejected
 cost control is not retroactively valid. A new scene-level cost run must verify
 meaningful generations and other still-untracked resources separately.
 Publication CI and exact HTTPS source checks must identify their own revision.
+
+## Scoped Publication
+
+Research source9778c6ee was pushed to its branch. Production commit
+1b5f3774e96860e41e5faf027ad251c98a6a1412 is a direct child of remote main
+d91e1584 and changes exactly four paths: the uploader, its two tests and this
+receipt. No unrelated renderer or diagnostic-host changes were promoted. A
+separate Git index produced the release tree; the candidate normal index SHA256
+stayed77c26dd07a0d2ab73f070ff95ced7723e797f46bd9b9e6cc277dd5398ff9f598.
+Dirty main/root worktrees were not reset or committed.
+
+Deploy41263264312 is confirmed in_progress at Build frontend image; no manual
+rerun or extra Telegram message. Public HTTPS still serves f5c14 while that job
+runs. Poll this same run before declaring delivery; do not start another deploy
+because publication is asynchronous. Actual GPU result retained in
+`docs/evidence/terrain-header-residency-2026-11-01/gpu.json`.

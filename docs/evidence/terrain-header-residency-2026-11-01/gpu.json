@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "staticFrames": 240,
+  "staticWrites": 1,
+  "movedFrames": 240,
+  "movedWrites": 2,
+  "totalWrites": 3,
+  "bytes": 400,
+  "readbackWords": 36,
+  "exact": true,
+  "stats": {
+    "fullUploads": 1,
+    "headerUploads": 2,
+    "bytes": 400
+  },
+  "validationErrors": 0,
+  "scope": "Shared uploader and actual WebGPU queue/readback only; not whole-scene FPS or native runtime."
+}
