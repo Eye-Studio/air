@@ -9,6 +9,7 @@ import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secon
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
 import { registerSinglePointReliefSource } from '../../shaders/webgpu/single-point-relief-registration.mjs';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
+import { registerPlanetMeshBodyAdapter } from '../../shaders/webgpu/planet-mesh-body-adapter.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..', '..');
@@ -18,6 +19,7 @@ registerWaterSecondaryGeometry(ctx.window);
 registerOverviewReliefSource(ctx.window);
 registerSinglePointReliefSource(ctx.window);
 registerPointPairReliefSource(ctx.window);
+registerPlanetMeshBodyAdapter(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {

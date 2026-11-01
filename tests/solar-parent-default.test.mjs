@@ -81,21 +81,21 @@ test('missing shared parent generator fails closed only when requested', () => {
 
 test('RHI and native forwarding source contracts preserve QA baseline and clear-bank restriction (not host execution)', () => {
   const pro = read('rhi/webgpu-pro-pipelines.js'), rhi = read('rhi/webgpu.js');
-  assert.match(pro, /reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater/);
+  assert.match(pro, /reliefDirectionalBounds = !planetMeshAggregate && globalRelief && worldGeometry && !primaryWater/);
   assert.match(pro, /solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater/);
   assert.match(pro, /typeof solarParentDirectionalBounds !== 'boolean'/);
   assert.match(pro, /solarParentDirectionalBounds && \(!reliefDirectionalBounds \|\| primaryWater\)/);
   assert.match(pro, /solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false/);
   assert.match(rhi, /\['localhost', '127\.0\.0\.1', '\[::1\]'\]\.includes\(location\.hostname\)/);
   assert.match(rhi, /outwardParams\?\.get\('framePerf'\) === '1' && outwardParams\.get\('solarSkyCompare'\) === '1'/);
-  assert.match(rhi, /solarParentDirectionalBounds: globalRelief && worldGeometry && !primaryWater && !privateSolarComparisonRequested/);
+  assert.match(rhi, /solarParentDirectionalBounds: !planetMeshAggregate && globalRelief && worldGeometry && !primaryWater && !privateSolarComparisonRequested/);
   const native = read('native/tools/assemble-shaders.mjs');
   assert.match(native, /solarParentDirectionalBounds: params\.globalRelief === true && params\.worldGeometry === true\s*&& params\.primaryWater === false && params\.cloudTransport === false/);
 });
 
 test('actual host option declarations snapshot defaults, reject invalid flags and restrict clear banks', () => {
   const pro = read('rhi/webgpu-pro-pipelines.js');
-  const start = pro.indexOf('    const { reliefDirectionalBounds ='), end = pro.indexOf('    if (typeof proPrimarySkyMiss', start);
+  const start = pro.indexOf('    const { planetMeshAggregate ='), end = pro.indexOf('    if (typeof proPrimarySkyMiss', start);
   const capture = new Function('options', 'globalRelief', 'worldGeometry', 'primaryWater',
     pro.slice(start, end) + '\nreturn () => solarParentDirectionalBounds;');
   for (const globalRelief of [false, true]) for (const worldGeometry of [false, true]) for (const primaryWater of [false, true]) {

@@ -372,6 +372,10 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if(params?.planetMeshAggregate!==undefined&&typeof params.planetMeshAggregate!=='boolean')throw TypeError('Planet aggregate source capability');
+    if(params?.planetMeshAggregate===true&&(params.worldGeometry!==true
+      || params.reliefDirectionalBounds===true || params.solarParentDirectionalBounds===true
+      || (params.reliefSourceCapability??'full')!=='full'))throw TypeError('Planet aggregate requires canonical full-world source');
     const pass = PASSES[passId];
     if (!pass) {
       throw new Error(`Unknown ray pass: ${passId}`);
@@ -380,7 +384,7 @@
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
-    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
+    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief,planetMeshAggregate:params?.planetMeshAggregate}};
     const assembled = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
     const source = assembled;
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {

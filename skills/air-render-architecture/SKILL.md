@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared body adapter successor: docs/planet-mesh-body-adapter-2026-11-01.md.
+Explicit full/legacy aggregate option reaches ordinary/continuation source
+builders, defaultOFF; native registers same generator but has no dataowner.
+Invalid/nearself/maskednearest fall backcanonical; localtail/material unchanged.
+Aerial/Solar diagnostic eligibility rejects aggregate banks. Successful relief
+source publication invalidates mesh header; rollback restores priorvalidity.
+Productiontrace Naga/controlflow tests are NOT gameGPU/HDR/FPS acceptance.
+Initialsource/radius/LOD agreement, async livecover and image/cost remainOPEN.
+
 Binding16 aggregate owner candidate: docs/planet-mesh-aggregate-2026-11-01.md.
 Real terrain owner commit/rollback/cancel and two-view packed queries PASS;
 three scene groups publish at idle encoder boundary, one geometry upload,

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared aggregate body source: docs/planet-mesh-body-adapter-2026-11-01.md.
+Manifest/RHI opt-in reaches primary/secondary source beforepruning; defaultOFF.
+Canonicalfallback forinvalid/nearself/maskednearest, exactlocaltail/material,
+triangle normal +distance-only path. Reliefpublication invalidatesheader;
+rollbackrestores. Liveacceptedsource/radius/LOD ownership and gameGPU/HDR/FPS
+remainOPEN; prior standalone102ray evidence is not this adapter's runtime gate.
+
 Binding16 aggregate integration: docs/planet-mesh-aggregate-2026-11-01.md.
 Owned aligned terrain prefix/three view regions/one geometry suffix; optional
 uniform123 pointer and real scene-buffer transactions. Actual GPU owner controls

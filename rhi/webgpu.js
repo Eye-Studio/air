@@ -291,7 +291,8 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
-    if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && !worldGeometry) throw TypeError('Planet mesh aggregate capability');
+    if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && (!worldGeometry
+        || reliefSourceCapability !== 'full' || reliefSourcePolicy !== 'legacy' || adaptiveAerialField)) throw TypeError('Planet mesh aggregate capability');
     if (!['full', 'overview-v1', 'parent-fine-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive', 'parent-fine'].includes(reliefSourcePolicy)
@@ -495,10 +496,11 @@ async function createWebGPURHI(canvas, {
       proPrimarySkyMiss,
       worldGeometry,
       globalRelief,
+      planetMeshAggregate,
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
-      solarParentDirectionalBounds: globalRelief && worldGeometry && !primaryWater && !privateSolarComparisonRequested,
+      solarParentDirectionalBounds: !planetMeshAggregate && globalRelief && worldGeometry && !primaryWater && !privateSolarComparisonRequested,
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
@@ -862,7 +864,9 @@ async function createWebGPURHI(canvas, {
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
       getAerialFieldStatus() { return Object.freeze({ selection: lastAerialSelection, automatic: adaptiveAerialOwner.getStatus() }); },
-      setAdaptiveAerialFieldEnabled(enabled) { mutableRigidResources(); adaptiveAerialOwner.setRequested(enabled); },
+      setAdaptiveAerialFieldEnabled(enabled) { mutableRigidResources();
+        if(planetMeshAggregate&&enabled)throw Error('Aggregate geometry cannot use canonical aerial field');
+        adaptiveAerialOwner.setRequested(enabled); },
       retryAdaptiveAerialField() { mutableRigidResources(); return adaptiveAerialOwner.retry(); },
       needsAerialRealFrame() { return adaptiveAerialOwner.needsRealFrame(); },
       requestAerialFieldComparison() {

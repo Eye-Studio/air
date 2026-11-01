@@ -197,3 +197,88 @@ test('transaction fence rejection preserves old handle and lock until an explici
   assert.equal(initial.destroyed, 1); assert.equal(tx.buffer.destroyed, 0);
   await close(g);
 });
+
+function reliefPacket() {
+  const packet = new Float32Array(16 + 2160 * 1080);
+  packet.set([1, 1, 2160, 1080, 0, 0, 1]);
+  return packet;
+}
+async function activate(g) {
+  const tx = g.owner.preparePlanetMeshScene(scene()); tx.commit();
+  const done = tx.dispose(); await fences(g); await done;
+  return tx;
+}
+
+test('successful source upload disables active mesh headers; rejected/failed uploads preserve validity', async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), active = await activate(g);
+  const header = active.layout.viewOffsets[0];
+  assert.equal(g.owner.writePlanetMeshView(0, camera), header);
+  assert.throws(() => g.owner.uploadGlobalRelief(null), /packet/);
+  assert.equal(g.owner.writePlanetMeshView(0, camera), header);
+  const originalWrite = g.device.queue.writeBuffer;
+  g.device.queue.writeBuffer = () => { throw Error('injected relief upload failure'); };
+  assert.throws(() => g.owner.uploadGlobalRelief(reliefPacket()), /injected relief upload failure/);
+  g.device.queue.writeBuffer = originalWrite;
+  assert.equal(g.owner.writePlanetMeshView(0, camera), header);
+  g.owner.uploadGlobalRelief(reliefPacket());
+  const writes = g.writes.length;
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0);
+  assert.equal(g.owner.writePlanetMeshView(2, camera), 0);
+  assert.equal(g.writes.length, writes, 'invalid mesh emits no per-view GPU write');
+  assert.equal(g.owner.terrainBuffer, active.buffer);
+  assert.equal(active.buffer.destroyed, 0, 'invalidation is not premature resource destruction');
+  await close(g);
+});
+
+test('source preparation alone preserves headers; commit invalidates and rollback restores prior valid mesh', async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), active = await activate(g);
+  const previousRelief = g.owner.globalReliefBuffer, header = active.layout.viewOffsets[1];
+  const tx = g.owner.prepareGlobalRelief(reliefPacket());
+  assert.equal(g.owner.globalReliefBuffer, previousRelief);
+  assert.equal(g.owner.writePlanetMeshView(1, camera), header);
+  tx.commit();
+  assert.equal(g.owner.globalReliefBuffer, tx.buffer);
+  const count = g.writes.length;
+  assert.equal(g.owner.writePlanetMeshView(1, camera), 0); assert.equal(g.writes.length, count);
+  tx.rollback();
+  assert.equal(g.owner.globalReliefBuffer, previousRelief);
+  assert.equal(g.owner.writePlanetMeshView(1, camera), header);
+  tx.commit(); assert.equal(g.owner.writePlanetMeshView(1, camera), 0);
+  tx.rollback(); assert.equal(g.owner.writePlanetMeshView(1, camera), header);
+  tx.dispose();
+  assert.equal(tx.buffer.destroyed, 1); assert.equal(active.buffer.destroyed, 0);
+  await close(g);
+});
+
+test('relief and planet rollback restore previously invalid state rather than resurrecting a stale mesh', async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+  g.owner.uploadGlobalRelief(reliefPacket());
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0);
+  const relief = g.owner.prepareGlobalRelief(reliefPacket());
+  relief.commit(); relief.rollback(); relief.dispose();
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0);
+  const replacement = g.owner.preparePlanetMeshScene(scene());
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0, 'prepare cannot restore validity');
+  replacement.commit();
+  assert.equal(g.owner.writePlanetMeshView(0, camera), replacement.layout.viewOffsets[0]);
+  replacement.rollback();
+  assert.equal(g.owner.terrainBuffer, old.buffer);
+  const count = g.writes.length;
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0); assert.equal(g.writes.length, count);
+  const done = replacement.dispose(); await fences(g); await done;
+  assert.equal(replacement.buffer.destroyed, 1); assert.equal(old.buffer.destroyed, 0);
+  await close(g);
+});
+
+test('finalized relief publication leaves retained aggregate invalid until an explicit planet commit', async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+  const relief = g.owner.prepareGlobalRelief(reliefPacket()); relief.commit(); relief.dispose();
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0);
+  assert.equal(old.buffer.destroyed, 0);
+  const replacement = g.owner.preparePlanetMeshScene(scene()); replacement.commit();
+  assert.equal(g.owner.writePlanetMeshView(0, camera), replacement.layout.viewOffsets[0]);
+  const done = replacement.dispose();
+  assert.equal(old.buffer.destroyed, 0);
+  await fences(g); await done; assert.equal(old.buffer.destroyed, 1);
+  await close(g);
+});

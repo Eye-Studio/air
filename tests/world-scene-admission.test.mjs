@@ -42,16 +42,16 @@ test('RHI and all Pro shader families receive the same world capability', () => 
   assert.match(rhi, /typeof worldGeometry !== 'boolean'/);
   assert.match(pipelines, /typeof worldGeometry !== 'boolean'/);
   assert.match(rhi, /createWebGPUProRenderPipelines\(device, \{[\s\S]*?worldGeometry,/);
-  assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability \}\)/);
+  assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, planetMeshAggregate, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability \}\)/);
   assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{\s*maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief,/);
 });
 
 test('directional relief capability snapshots the dry world-relief default and strictly validates explicit booleans', () => {
-  const start = pipelines.indexOf('    const { reliefDirectionalBounds =');
+  const start = pipelines.indexOf('    const { planetMeshAggregate =');
   const end = pipelines.indexOf('    if (typeof proPrimarySkyMiss', start);
   assert.ok(start >= 0 && end > start);
   const declarationAndGuard = pipelines.slice(start, end);
-  assert.match(declarationAndGuard, /^    const \{ reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater \} = options;/);
+  assert.match(declarationAndGuard, /^    const \{ planetMeshAggregate = false \} = options;\s*const \{ reliefDirectionalBounds = !planetMeshAggregate && globalRelief && worldGeometry && !primaryWater \} = options;/);
   const snapshot = new Function('options', 'globalRelief', 'worldGeometry', 'primaryWater',
     declarationAndGuard + '\nreturn () => reliefDirectionalBounds;');
   for (const globalRelief of [false, true]) for (const worldGeometry of [false, true]) for (const primaryWater of [false, true]) {

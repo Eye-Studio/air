@@ -71,6 +71,7 @@
     const disabledTerrain = terrainApi.packDisabled();
     device.queue.writeBuffer(terrainBuffer, 0, disabledTerrain);
     let planetTransaction = null, planetDisposed = false, planetTicket = 0, activePlanet = null;
+    let activePlanetValid = false;
     let initialRetirement = null, initialDestroyed = false;
     const initialTerrain = terrainBuffer;
     const initialOwner = { buffer: initialTerrain, dispose() {
@@ -95,13 +96,13 @@
       if(typeof create!=='function')throw Error('Shared planet mesh aggregate module required');
       const candidate=create(device,scene,{terrainFloats:terrainApi.CAPACITY_FLOATS,viewSlots,generation:++planetTicket});
       terrainOwners.add(candidate);
-      const previous=terrainBuffer,previousPlanet=activePlanet;
+      const previous=terrainBuffer,previousPlanet=activePlanet,previousPlanetValid=activePlanetValid;
       const previousOwner=previousPlanet??initialOwner;
       let committed=false,closed=false,retirement=null;
       const check=()=>{if(closed||planetDisposed||planetTransaction!==transaction)throw Error('Planet mesh transaction closed');};
       const transaction=Object.freeze({buffer:candidate.buffer,layout:candidate.layout,
-        commit(){check();if(committed)return;candidate.copyTerrainPrefix(previous);terrainBuffer=candidate.buffer;activePlanet=candidate;committed=true;noteGeometry();},
-        rollback(){check();if(!committed)return;copyTerrainPrefix(candidate.buffer,previous);terrainBuffer=previous;activePlanet=previousPlanet;committed=false;noteGeometry();},
+        commit(){check();if(committed)return;candidate.copyTerrainPrefix(previous);terrainBuffer=candidate.buffer;activePlanet=candidate;activePlanetValid=true;committed=true;noteGeometry();},
+        rollback(){check();if(!committed)return;copyTerrainPrefix(candidate.buffer,previous);terrainBuffer=previous;activePlanet=previousPlanet;activePlanetValid=previousPlanetValid;committed=false;noteGeometry();},
         dispose(){
           if(retirement)return retirement;closed=true;
           retirement=retireTerrain(committed?previousOwner:candidate).then(()=>{
@@ -113,7 +114,7 @@
     }
     function writePlanetMeshView(slot,camera,bodyCenter) {
       if(planetDisposed)throw Error('Planet mesh resource owner closed');
-      return activePlanet?.writeView(slot,camera,bodyCenter)??0;
+      return activePlanetValid ? activePlanet.writeView(slot,camera,bodyCenter) : 0;
     }
     // Separate water-surface packet (128 bytes / binding 17). Not terrain slots.
     let waterBuffer = device.createBuffer({
@@ -208,12 +209,14 @@
       validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
       pointFrames = packetPointFrames(packet);
+      activePlanetValid = false;
       noteGeometry();
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction || planetTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
+      const previousPlanetValid = activePlanetValid;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
@@ -226,8 +229,8 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; noteGeometry(); },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; noteGeometry(); },
+        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; activePlanetValid = false; committed = true; noteGeometry(); },
+        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; activePlanetValid = previousPlanetValid; committed = false; noteGeometry(); },
         dispose() {
           if (closed) return;
           closed = true;

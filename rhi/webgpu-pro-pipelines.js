@@ -237,12 +237,15 @@
     const pipelineCache = options.pipelineCache ?? null;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
-    const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
+    const { planetMeshAggregate = false } = options;
+    const { reliefDirectionalBounds = !planetMeshAggregate && globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { reliefSourceCapability = 'full' } = options;
+    if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && (!worldGeometry
+      || reliefSourceCapability !== 'full' || reliefDirectionalBounds || solarParentDirectionalBounds)) throw TypeError('Planet aggregate source capability');
     if (!['full', 'overview-v1', 'parent-fine-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) {
       throw TypeError('Relief source capability requires a compatible world');
@@ -349,7 +352,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, planetMeshAggregate, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
@@ -459,7 +462,7 @@
         if (fieldStage && !bank.aerialFieldGraph) {
           if (bank.cloudTransport || bank.reliefSourceCapability !== 'full') throw Error('Aerial field source requires full clear bank');
           const source = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry: true,
-            primaryWater: false, lineLighting, globalRelief, cloudTransport: false,
+            primaryWater: false, lineLighting, globalRelief, planetMeshAggregate, cloudTransport: false,
             primarySkyDeferred: false, pruneStageFunctions: false });
           const graph = window.EngineAerialField.build(source);
           const select = window.EngineWgslModuleSelector.selectStageModuleSource;
@@ -467,7 +470,7 @@
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
         const code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
-          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, planetMeshAggregate, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
@@ -515,7 +518,7 @@
     }
 
     function solarComparisonSourceEligible(bank, variant) {
-      return !bank.cloudTransport && (variant === 'outward-components'
+      return !planetMeshAggregate && !bank.cloudTransport && (variant === 'outward-components'
         ? solarOutwardPacketQualified && ['full', 'single-point-v3'].includes(bank.reliefSourceCapability)
         : bank.reliefSourceCapability === 'full');
     }
@@ -949,7 +952,7 @@
     // The canonical aerial pair stays in the full-clear bank. Strict point
     // cohorts use the same scene ABI and complete published relief resources.
     function canUseAerialFieldSource() {
-      return !compilationStopped && (activeBank.reliefSourceCapability === 'full'
+      return !planetMeshAggregate && !compilationStopped && (activeBank.reliefSourceCapability === 'full'
         || activeBank.reliefSourceCapability === 'single-point-v3'
         || activeBank.reliefSourceCapability === 'point-pair-v3-v4');
     }

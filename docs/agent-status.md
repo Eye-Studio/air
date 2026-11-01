@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest Successor: Shared Body Source Hook
+
+Research docs/planet-mesh-body-adapter-2026-11-01.md supersedes the NEXT-adapter
+notes below. Actual manifest/RHI opt-in now wraps primary/secondary hit/distance
+with validheader/10mm/maskednearest canonicalfallback and unchanged localtail/
+material. Packedfacenormal only on hit path. Native/browser register same source.
+DefaultOFF. Aerial/Solar comparisons and directional/cohort mixing reject this
+mode. Relief upload/commit invalidates active mesh; rollback restores validity.
+
+Resource milestone c9ca7d4b PUSHED. New source integration is a separate successor,
+not another102ray GPU rerun and NOT publicFPS. Build142.3s/assembly/nativePASS;
+productiontrace Naga and controlflow tests PASS. Ptolemy completed independent
+tests/review, CLOSED. No live compiler/test/worker after final checks.
+
+NEXT: liveacceptedsource/radius/LOD ownership and boundedasync cover/BLAS cooker,
+atomic framepublication, then real primary/secondary/movingHDR/fullGPU A/B.
+Initial mesh/source match is NOT certified by the current resource API. The
+source hook preserves canonical fallback; normal ordinary app still does not
+enable it or prepare meshes. Public runtime844e8348 remains unchanged. Fullgoal
+ACTIVE; no successful completion/FPS/deployment claim.
+
 ## Latest Successor: Aggregate Resource Integration
 
 See docs/planet-mesh-aggregate-2026-11-01.md; this supersedes the proposed-only

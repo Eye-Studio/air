@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Opt-in aggregate body adapter: docs/planet-mesh-body-adapter-2026-11-01.md.
+Keep canonical fallback when header invalid, firsthit<=10mm or firsthit masked;
+maskednearest is not globalMISS. Shared hit/distance wrappers retain exactlocal
+terrain nearest/tie/min/materialtail; distance skips packedfacenormal. Default
+bytes unchanged. Naga/controlflow !=GPU/image/sourceapproximation/FPS. Live
+source/radius/LOD admission required before ordinary selection.
+
 Solar parent ordinary integration: docs/solar-parent-admission-2026-11-01.md.
 18706actual fullBODY queries (including all12sky-integral Sun samples and
 camera doublebias) all149648words exact, fullterrain/masks. New two movedpose
