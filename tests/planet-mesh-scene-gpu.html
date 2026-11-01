@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>Whole-cover TLAS and BLAS query</title>
+<style>body{background:#202321;color:#e8e9e1;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Whole-cover TLAS / BLAS</h1><p>True ray/triangle query, no raster-depth root. Not game FPS or source-field admission.</p>
+<button id="run">Run full-cover ray checks</button><pre id="report">Not run</pre><details><summary>Raw GPU readback</summary><pre id="payload"></pre></details>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report'),payload=document.querySelector('#payload');
+const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+button.addEventListener('click',async()=>{
+  if(button.disabled)return;button.disabled=true;let device,scope=false;const resources=[];
+  const report={schema:1,status:'RUNNING',phase:'inputs',errors:[],cases:[]};
+  const show=()=>{payload.textContent=JSON.stringify(report);output.textContent=JSON.stringify({...report,cases:report.cases.map(({values,...row})=>({...row,finiteWords:values.length}))},null,2);};show();
+  try{
+    if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+    const raw=await(await fetch('./fixture.json')).arrayBuffer(),fixture=JSON.parse(new TextDecoder().decode(raw));report.fixtureSha256=await hash(raw);
+    const code=await(await fetch('./query.wgsl')).text();report.shaderSha256=await hash(new TextEncoder().encode(code));if(report.shaderSha256!==fixture.shaderSha256)throw Error('Shader integrity');
+    const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();
+    device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;report.phase='compiling';show();
+    const start=performance.now(),module=device.createShaderModule({code});const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
+    if(errors.length)throw Error(errors.map(e=>e.message).join('\n'));
+    const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});report.pipelineCreationMs=performance.now()-start;
+    const load=async descriptor=>{const bytes=await(await fetch('./'+descriptor.file)).arrayBuffer();if(bytes.byteLength!==descriptor.bytes||await hash(bytes)!==descriptor.sha256)throw Error('Input integrity');return bytes;};
+    const buffer=(size,usage,data)=>{const value=device.createBuffer({size,usage});resources.push(value);if(data)device.queue.writeBuffer(value,0,data);return value;};
+    const geometry=await load(fixture.geometry);report.geometrySha256=await hash(geometry);
+    const scene=buffer(geometry.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,geometry);
+    for(const spec of fixture.cases){
+      report.phase='query '+spec.name;show();const data={};for(const key of ['rays','settings','nodes','descriptors'])data[key]=await load(spec[key]);
+      const input=buffer(data.rays.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,data.rays);
+      const params=buffer(data.settings.byteLength,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,data.settings);
+      const nodes=buffer(data.nodes.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,data.nodes);
+      const descriptors=buffer(data.descriptors.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,data.descriptors);
+      const size=spec.count*32,result=buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC),readback=buffer(size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+      const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[[0,input],[1,result],[2,params],[3,nodes],[4,descriptors],[5,scene]].map(([binding,buffer])=>({binding,resource:{buffer}}))});
+      async function capture(omit){
+        device.queue.writeBuffer(result,0,new Float32Array(spec.count*8).fill(NaN));const encoder=device.createCommandEncoder();
+        if(!omit){const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(spec.count/32));pass.end();}
+        encoder.copyBufferToBuffer(result,0,readback,0,size);device.queue.submit([encoder.finish()]);await readback.mapAsync(GPUMapMode.READ);
+        try{return Array.from(new Float32Array(readback.getMappedRange().slice(0)));}finally{readback.unmap();}
+      }
+      const omitted=await capture(true);if(!omitted.every(Number.isNaN))throw Error('Omitted dispatch poison');
+      const values=await capture(false);if(!values.every(Number.isFinite))throw Error('Incomplete GPU values');
+      const row={name:spec.name,count:spec.count,omittedNonfinite:omitted.length,values};for(const key of ['rays','settings','nodes','descriptors'])row[key+'Sha256']=await hash(data[key]);report.cases.push(row);show();
+    }
+    await device.queue.onSubmittedWorkDone();const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);report.status=report.errors.length?'ERROR':'GPU_COMPLETE';
+  }catch(error){report.status='ERROR';report.error=String(error?.stack??error);}
+  finally{
+    if(device){try{await device.queue.onSubmittedWorkDone();}catch(e){report.errors.push(String(e));}if(scope){const e=await device.popErrorScope();if(e)report.errors.push(e.message);}for(const resource of resources)resource.destroy();device.destroy();}
+    if(report.errors.length)report.status='ERROR';report.phase='disposed';show();
+  }
+});
+</script>

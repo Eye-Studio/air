@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Complete-cover ray scene candidate: docs/planet-mesh-scene-2026-11-01.md.
+Shared perchunkBLAS+TLAS,18.45MB geometry/267chunks; exact102ray GPU gate
+PASS after FMA entry rebasing fixed a far center-ray wrong-triangle case.
+Maxdistance1.22m orbit/2.24microm near, unchanged20m/.02m/.001bary limits.
+Same canonical slabs/predicate; no ordinarybindings/ABI/default changes or
+source-approximation/FPS/native/cross-adapter certificate. Prior raster633m
+gate remainsFAILED. Do not repeat these102rays unchanged.
+
 Complete globe topology candidate: docs/planet-mesh-cover-2026-11-01.md.
 Balanced six-face cover/stitched fans/canonical body high-low + optional96B
 two-stream raster. Actual authenticated267chunks/144230triangles/5.35MB,

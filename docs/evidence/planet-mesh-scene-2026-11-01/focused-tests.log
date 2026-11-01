@@ -1,0 +1,30 @@
+✔ camera translations refit a stable topology and keep old frame arrays detached (5.3797ms)
+✔ actual synthetic cover concatenates exact BLAS bytes and uses global triangle bases (1.6ms)
+✔ f64 camera minus body center precedes offset rounding, including translated 1e12 coordinates (1.1948ms)
+✔ outward float32 steps enclose extrema where constant 1e-4 padding or nearest rounding disappears (0.2625ms)
+✔ private snapshots survive cover mutations, public packet mutations and old frame mutations (1.5785ms)
+✔ packet and f32 index budgets fail closed, keeping the existing per-mesh triangle limit (1.5734ms)
+✔ generation, radius, chunk schema, finite geometry and indices reject malformed scenes (0.502ms)
+✔ invalid cameras and finite-to-f32 overflow fail atomically without poisoning later frames (0.2642ms)
+✔ non-BVH scene scanner matches hand-authored nearest, miss, clipped and reversed answers (2.3866ms)
+✔ authentic report shape with independently authored two-chunk answers passes (0.8422ms)
+✔ forged provenance, schema, incomplete/disposal and GPU error evidence reject (2.1894ms)
+✔ omission controls, count, payload shape and poison values reject (0.5746ms)
+✔ marker, index and any-hit agreement are required on both hit and miss rays (0.7008ms)
+✔ wrong chunk, triangle id, farther hit and barycentric attributes reject (1.5132ms)
+✔ false miss, false hit and malformed miss sentinel reject (0.5517ms)
+✔ BLAS predicate and traversal are exactly the shared canonical generator output (1.1288ms)
+✔ TLAS traversal differs only in explicit rebased chunk primitive and structured result bookkeeping (0.3302ms)
+✔ rebase retains finite endpoint, strict nearest comparison, leaf self-hit gate and miss sentinel (0.2712ms)
+✔ both levels preserve canonical slab changes without adding unrelated character dependencies (0.6868ms)
+✔ missing or duplicate canonical functions and changed projection anchors reject (1.375ms)
+✔ minimal complete TLAS/BLAS storage wrapper passes Naga, not GPU execution (84.4829ms)
+✔ documents guard limit: an extra primitive line outside the complete anchor is retained (0.2147ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.725

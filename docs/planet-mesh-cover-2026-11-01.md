@@ -1,5 +1,9 @@
 # Complete Planet Mesh Cover Candidate
 
+Successor: docs/planet-mesh-scene-2026-11-01.md adds the true complete-cover
+TLAS/BLAS query. Its102ray numeric gate passes; the raster-depth gate below
+remains FAILED. Neither is ordinary renderer/source-approximation/FPS admission.
+
 ## Material Delta
 
 This replaces neither ordinary terrain nor its first-root authority yet.

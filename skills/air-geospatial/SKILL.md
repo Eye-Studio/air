@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Whole-cover TLAS/BLAS candidate: docs/planet-mesh-scene-2026-11-01.md.
+Static BLAS packets stay perchunk under existing budgets; camera-relative TLAS
+reads private roots/anchors, not vertices each frame. Actual102rays pass after
+entry-rebased FMA fixed large-origin barycentrics; ro-offset rounding/FMA on
+other adapters remain unverified. No source-error/physics/default/FPS admission.
+Generic chunk scene does not itself certify whole-globe coverage: caller must
+supply the complete same-generation cover. Preserve canonical fallback.
+
 Complete globe mesh topology: docs/planet-mesh-cover-2026-11-01.md. Six-root
 dyadic cover,2:1 edge balance across face joins, stitched fans without skirts,
 one radial generation and pre-sampling payload budget. Canonical body high/low
