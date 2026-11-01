@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Runtime Scheduler In Main, CI In Progress
+
+Researchb84c664dPUSHED; isolatedreleaseimagery-view-release-20261102 nowmain
+edc4e078PUSHED. CI41353721447 actualin_progress/buildfrontend job124989190437.
+No duplicate deploy/testTelegram. Publiclastdc851dcf untildeliverycheck.
+ActualETOPOCPUcomponent67.667->9.83925ms/9000->900raycalls, freshticksexact;
+notFPS. Cleanrelease2856checks2805PASS51skip0fail; knownlocalNaga/assets skip.
+SameChrome3tab1570325110 currentlylocalprivateQAfullreflectionwarmup, coredone,
+last362.7s. Preserve livecompiler; image/camera/ordinary/publicFPSunaccepted.
+Read RELEASEdocs/imagery-view-sampler-release-2026-11-02.md. FullgoalACTIVE.
+
+## Latest: Imagery IO Sampler Candidate (be2cdf66)
+
+Publicdc851dcf unchanged/fullgoalACTIVE. Research7231d2ee: local-query omission
+only0.69%mixed gain; captured-only prefix2.99%/3418exact, stillclosed; actual
+root-loop fixedSteps0, no invented loop cure. Complete receipt
+docs/terrain-body-attribution-2026-11-02.md. Independent Fermat tests repaired
+reference/count/finite holes. No paid Cursor retry. Workerclosed.
+
+Runtimebe2cdf66PUSHED: world.createSurfaceViewDetailSampler limits ONLY15-ray
+imagery IO hint to100ms; immediatequery/projection/body/jump/turn invalidation.
+Centre-demand/physics/rendergeometry unchanged.22focused +full2992checks:
+2966PASS26skip0fail81.398s. Mainnotpromoted; ordinarycandidatebuild/browser/
+publicdelivery/performance stillopen. Receipt docs/imagery-view-sampler-2026-11-02.md.
+Onlybuild50407wasliveatlastpoll50%; verifyitsownhandle/state, do not duplicate.
+SameChrome3tab1570325110 publicMENU/scene retired/errors0 before localtest.
+
 ## Latest: Masked-Prefix Full Body Cost Closed
 
 Full goal ACTIVE, public dc851dcf unchanged. Candidate branch only. New receipt
