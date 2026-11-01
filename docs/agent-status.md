@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Coarse Mesh Quality REJECTED; Separate Coverage Release
+
+PROGRESS/full goal ACTIVE. DO NOT promote ffd4bc77 exclusive geometry. Arendt
+review + coordinator CPU diagnostic show actual default flat cover has21,860.9m
+radial error on nz level0 triangle328, vs0.244m packing error. Tool:
+`node tools/check-planet-mesh-flat-error.mjs` intentionally FAILs. Receipt:
+docs/planet-mesh-flat-field-rejection-2026-11-01.md. No repeated GPU timing of
+unchanged inaccurate authority. Need bounded canonical-field geometry for all
+queries, not screen-space primary LOD alone or unbounded global tessellation.
+Arendt closed; Cursor breaker unchanged.
+
+Separate research7f61d0f4 coverage fix cherry-picked as dc851dcf into clean
+solar-parent-release-20261101 (branch codex/earth-character-cost-20261101).
+Real Copernicus404 is explicit region no-coverage, not HTTP502; no fabricated
+height/asset, exact parent retained, per-region bounded negative cache, typed
+required-migration rejection, other regions still work, abort/retry preserved.
+61focusedPASS; actual provider/worker/HTTP/loader PASS322.53ms. Clean release
+full2834/2808PASS26skip0fail90.08s. Build session11861 was running at handoff
+edit; poll same handle, then verify clean revision and push main only if accepted.
+Full scope/FPS/native/public acceptance still open. ROOT dirty never commit/reset.
+
 ## Latest: Exclusive Host And Bounded Real Earth Cost
 
 PROGRESS/full goal ACTIVE. Exclusive source-only transport now selected in the

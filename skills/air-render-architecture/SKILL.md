@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+STOP exclusive-cover promotion: docs/planet-mesh-flat-field-rejection-2026-11-01.md.
+Actual default cover has21.86km planar radial error even on a flat sphere;
+packing0.244m and valid TLAS/header do not certify geometry. Necessary gate
+tools/check-planet-mesh-flat-error.mjs intentionally FAILs. No repeat timing of
+unchanged coarse authority. Need bounded source/curvature error without global
+memory explosion, including shadow/reflection queries, before ordinary release.
+
 Exclusive mesh host: docs/planet-mesh-exclusive-host-2026-11-01.md. Immutable
 source-only pipeline selection plus whole-frame/all-view generation+buffer
 preflight before encoder; deferred frames discard staging/history, interpolation

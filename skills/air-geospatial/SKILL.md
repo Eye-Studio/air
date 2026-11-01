@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Point coverage: docs/point-relief-coverage-2026-11-01.md. Only fixed-provider
+authenticated404 means source-coverage, not generic502, zero sea level or absent
+host. Worker/store preserve typed distinction; shared loader retains exact
+parent and bounded per-region negative cache without disabling other regions.
+Required migration still rejects; abort before cache/publication and explicit
+retry preserve live field. Actual provider/worker/HTTP/loader passes; not GPU/FPS.
+
 Live accepted-source mesh candidate: docs/planet-mesh-live-source-2026-11-01.md.
 Canonical v1-v4 field snapshot/restore preserves f64 point origins, seams/poles,
 fine blends and actor/camera moat; use existing constructors, not GPU-f32 inverse
