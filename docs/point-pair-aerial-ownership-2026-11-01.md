@@ -119,3 +119,30 @@ Pair-only owner retirement confirmed dispose/disposed/current=null/errors=[].
 Same tab now starts planet-shadows with reliefPointPair=adaptive (other flags
 unchanged). It is the pending expanded-runtime gate, not a completed FPS/default
 acceptance. No scene/compiler restart on an observation timeout.
+
+Expanded c3d actual adaptive runtime selected single-point-v3 for the authentic
+v3 packet (same11,833,716B preparation SHA7cf7e0d0ed6c9b82ef73c77ff1d88b7a1076e7a178b519aae9c96d5fb8921084).
+Reflection readiness117.437s/core32.679s. Manual aerial ON remains active and
+same-frame comparison serial151 passes all440492pixel pairs/1,321,476 components,
+with the same maxabsolute.000244140625/maxrelative.0009225092251 as the pair run.
+Console errors0. Evidence single-{hdr,observer,stage}.json is tracked alongside
+pair evidence. This closes one-view SINGLE aerial execution, not v4 movement.
+
+One separate240-submission Single+aerial observation (last120timestamps) is
+40.861696ms median/p9542.146202. Source/revision3 stable, actual aerial produce
+and resolve each have120samples; ordinary atmosphere is not stacked on top.
+Specular21.037056ms dominates, trace5.931008/direct4.390912/Glass2.162688,
+field produce1.966080+resolve3.473408ms. WorkloadCertifiedfalse: untracked actor/
+rigid/light/texture/refit inputs. NOT a gain versus an old or missing baseline,
+not foreground FPS or an Earth performance fix. Retained single-burst.json.
+
+Current full+aerial control starts in the same tab/build/QA pose, cohorts=0;
+Single owner retirement verified before navigation. Before obtaining its cost
+result, retain the existing C/R/C admission limits: both candidate medians at most
+full*1.02 and p95 at most full*1.05, matched shape/input/view and image quality.
+Both arms MUST have active aerial produce/resolve, not field OFF in the control.
+Do not claim a useful speedup from barely passing no-regression limits or compare
+the old forced-pair-only rejected data to this combined method.
+
+Offline native cargo check passes18.32s/52 existing warnings. It validates shared
+generated shaders through Naga, not native host point-cohort/aerial scheduling.
