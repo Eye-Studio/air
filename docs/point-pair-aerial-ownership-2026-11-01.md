@@ -111,3 +111,11 @@ forced-pair-v3 OFF cost tests: their rejection still stands. Next actual runtime
 must use adaptive/single for v3 with aerial kept, then v4/pair transitions and a
 matched current full+aerial cost control. Expanded single admission needs its own
 clean build/runtime verification before default/public promotion.
+
+Expanded clean runtime c3d894d9b6cea6a6264ecc0517400d322614722d builds114.3s;
+appbeb6e994db/character7a568b26bd/stylesbe87. Staged only private route/unique
+bundles; HTML SHAa7c01ca4b5a14d6079550bcca741109126ff52fc3808802ae168527b0967cc2c.
+Pair-only owner retirement confirmed dispose/disposed/current=null/errors=[].
+Same tab now starts planet-shadows with reliefPointPair=adaptive (other flags
+unchanged). It is the pending expanded-runtime gate, not a completed FPS/default
+acceptance. No scene/compiler restart on an observation timeout.
