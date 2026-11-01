@@ -1,6 +1,6 @@
 # Current Agent Handoff
 
-## Latest: Portable Asset Packaging Release Gate (2026-11-02)
+## Latest: Portable Asset Packaging Delivered (2026-11-02)
 
 Currentisolatedtree imagery-view-release-20261102, branch
 codex/web-runtime-copy-release-20261102. Main-derived5f269ce9 includes ONLY
@@ -12,8 +12,12 @@ with actualnegative tests.17focusedPASS; releasefull2834PASS31skip0FAIL/2865,
 npm buildPASS126.6s (5f provenance/dirtydocs honest), assemblyPASS.
 Actual release dist pinnedSHA2592ETOPO+43688BMNG,79959files/2789119662B,
 ZEROlinks. Receipt docs/web-runtime-copy-2026-11-02.md + raw evidence. No source
-junction removal/replacement, approval bypass or security changes. CI/public
-delivery not yet proven here; no FPS/visual/native/goalcompletion claim.
+junction removal/replacement, approval bypass or security changes.
+PUBLIC runtime1982796f7c1c444c80958cb46604ea0e144bf712/Deploy41363507195SUCCESS
+23:48:13Z; trustedHTTPS exactrevision/HTML/bundles/UIassets verified. App4e3ba0b1af/
+character3a4ffd4548/stylesbe87. ExistingChrome3tab1570325110 actualpublicmenu
+reloaded/DOMmatches/errors0; noGPUscene started. No FPS/visual/native/fullgoal
+claim. No duplicate deploy/Telegramtests. Docs-onlyfollowup needsno seconddeploy.
 
 Prior ordinary actualGPU37.978ms, Expand10.813/Solar11.076 remain mainpriority.
 Optional SSR geometry proposal mapped by completed/CLOSEDGibbs:

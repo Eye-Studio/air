@@ -1,0 +1,50 @@
+{
+  "address": "https://airengine.tech/",
+  "revision": "1982796f7c1c444c80958cb46604ea0e144bf712",
+  "builtAt": "2026-11-01T23:46:43.963Z",
+  "bundles": [
+    {
+      "name": "landing.d91d546fd2.js",
+      "bytes": 14603
+    },
+    {
+      "name": "landing.00c6d53919.css",
+      "bytes": 11554
+    },
+    {
+      "name": "app.4e3ba0b1af.js",
+      "bytes": 1807875
+    },
+    {
+      "name": "character.3a4ffd4548.js",
+      "bytes": 1017900
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "bytes": 10239
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/ui/ground/optics-study.png",
+      "bytes": 1962188,
+      "sha256": "276ca7fde8e93c3bedfb8ae20d46078cc89f679440a70dbaa62c0f6c3d98e22c"
+    },
+    {
+      "path": "assets/ui/ground/ground-background.jpg",
+      "bytes": 244261,
+      "sha256": "05de0256f67c7b7b42614457404fc01eb35311de7fc739b2ac1c08d2fb2f3b89"
+    },
+    {
+      "path": "assets/ui/ground/inter.ttf",
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "path": "assets/ui/ground/oswald.ttf",
+      "bytes": 172088,
+      "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817"
+    }
+  ],
+  "scope": "HTTPS revision, HTML references, bundle contents and declared UI assets; not GPU or visual acceptance"
+}

@@ -1,0 +1,33 @@
+{
+  "id": 41363507195,
+  "status": "in_progress",
+  "conclusion": null,
+  "head": "1982796f7c1c444c80958cb46604ea0e144bf712",
+  "url": "https://github.com/Eye-Studio/air/actions/runs/41363507195",
+  "updated": "2026-11-01T23:47:30Z",
+  "jobs": [
+    {
+      "id": 125018722703,
+      "name": "build-push",
+      "status": "completed",
+      "conclusion": "success",
+      "active": []
+    },
+    {
+      "id": 125018723605,
+      "name": "world-data-check",
+      "status": "completed",
+      "conclusion": "skipped",
+      "active": []
+    },
+    {
+      "id": 125019615467,
+      "name": "deploy",
+      "status": "in_progress",
+      "conclusion": null,
+      "active": [
+        "Post Run actions/checkout@v4"
+      ]
+    }
+  ]
+}

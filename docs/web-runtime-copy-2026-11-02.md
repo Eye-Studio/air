@@ -70,3 +70,19 @@ check. Assembly check passes; not an additional GPU/native runtime measurement.
 No deleted/replaced source junction or security adjustment was required.
 Production CI delivery must still be observed separately; this releases a
 packaging correction, not a new renderer performance/visual improvement.
+
+## Public Delivery
+
+Main1982796f7c1c444c80958cb46604ea0e144bf712 delivered. Deploy41363507195
+SUCCESS, completed2026-11-01T23:48:13Z; public built23:46:43.963Z. Independent
+trusted HTTPS verifier passed exact revision, HTML references, bundle content
+hashes and declared UI assets. Public app4e3ba0b1af/character3a4ffd4548/stylesbe87;
+landing JSd91d546fd2/CSS00c6d53919. Raw CI progress/final and HTTPS JSON retained.
+
+Existing Chrome3/tab1570325110 public menu observed, then explicitly reloaded.
+Current DOM script URLs match delivered bundles; actual menu visible, console
+errors[]. Screenshot and DOM saved. No scene/GPU started for this copy-only
+release: no rendering quality/FPS/native runtime claim. No game/RHI/shader/data
+source changed; ordinary observer research was not promoted. No duplicate
+deployment or Telegram network-test messages sent. Full original goal ACTIVE.
+Docs-only follow-up needs no second deploy; runtime remains1982796f.

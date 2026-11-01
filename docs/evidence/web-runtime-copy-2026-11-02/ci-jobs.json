@@ -1,0 +1,84 @@
+[
+  {
+    "id": 125018722703,
+    "name": "build-push",
+    "status": "in_progress",
+    "conclusion": null,
+    "runner": "fsaint-vps-2",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Notify Telegram (build started card)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run echo \"tag=${GITHUB_SHA}\" >> \"$GITHUB_OUTPUT\"",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Login GHCR",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Build frontend image",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Push frontend image",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Build world data image",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Push world data image",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Notify Telegram (build failed)",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Notify Telegram (build cancelled)",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Post Login GHCR",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "pending",
+        "conclusion": null
+      }
+    ]
+  },
+  {
+    "id": 125018723605,
+    "name": "world-data-check",
+    "status": "completed",
+    "conclusion": "skipped",
+    "runner": null,
+    "steps": []
+  }
+]
