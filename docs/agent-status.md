@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Sector GPU Broadphase Numeric Gate
+
+PROGRESS/full goal ACTIVE. Shared shaders/webgpu/cube-sphere-sector.mjs +
+packCubeSphereSectorView192B descriptor (f64 camera/body subtraction beforef32,
+outward curved AABB, translated planes and coefficient-error bounds). Candidate
+INTERVAL not hit; UNKNOWN full caller range. No ordinary pipeline/RHI selection.
+
+Actual Vulkan RTX3060Ti74rows:66INTERVAL/2MISS/6UNKNOWN, all71CPU intervals
+contained/errors0/74markers. Includes exact nz chord witness, off-axislevel30,
+1e12body/sub-mm offsets/two segments. Frozen <=1e-5 CPU tolerance. Actual complete
+omitted-query control FAILS numerical verifier; synthetic allUNKNOWN rejected.
+First v1 wrapper failed reserved meta field, retained; corrected address/full
+wrapper Naga checked beforev2. Small186.1622ms pipeline creation is NOT fullSolar
+startup or FPS; no unchanged warm rerun. Native executor SHA in receipt.
+
+33focusedPASS/full3415:3382PASS33skip0fail96.30s. Descartes closed, no live
+process/build/worker. No production build/browser/native game/Metal/full-frame
+cost. Receipt docs/cube-sphere-sector-gpu-2026-11-01.md + exact raw fixtures/
+reports/failure/fulltest evidence. Public staysdc851dcf; planar cover rejected.
+NEXT immutable source-certified per-cell height bounds/hierarchy, binding16
+cohort ownership, ordered candidate intervals -> original root/mask/normal,
+then matched ground/character/moving/HDR/fullGPU/startup/native/public gates.
+Do not replace hits with boxes, use vertex heights as complete bounds, or repeat
+per-step mixed-interval/nearest-opaque trials. ROOT dirty never commit/reset.
+
 ## Latest: Curved Sector CPU Foundation
 
 PROGRESS/full goal ACTIVE. New shared engine/geometry/cube-sphere-sector.mjs

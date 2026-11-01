@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Curved broadphase: docs/cube-sphere-sector-gpu-2026-11-01.md. Actual Vulkan74
+rows/71CPU intervals contained/errors0, full-wrapper Naga required (initial
+reserved meta field failed despite standalone helper validity). Regenerate
+descriptor/source/reference/input bytes before report acceptance. Markers alone
+cannot pass: actual complete omitted-query and synthetic allUNKNOWN reject.
+Small186ms pipeline creation is NOT production startup or FPS. No warm rerun.
+
 Exclusive game host: docs/planet-mesh-exclusive-host-2026-11-01.md. Actual240
 submitted fenced frames at788x559: GPU10.289ms median/10.879p95, no character,
 Sun85, requested specular only. Not foreground FPS or matched speedup. Preserve

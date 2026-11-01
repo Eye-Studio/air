@@ -116,3 +116,42 @@ export function intersectCubeSphereSector(sector, { origin, direction,
   if (result.length === 2 && result[0][1] === result[1][0]) return [[result[0][0], result[1][1]]];
   return result;
 }
+
+const rounded = new Float32Array(1), bits = new Uint32Array(rounded.buffer);
+function outward32(value, upper) {
+  rounded[0] = value;
+  if (!Number.isFinite(rounded[0])) throw RangeError('Sector view f32 overflow');
+  if (rounded[0] === 0) bits[0] = upper ? 1 : 0x80000001;
+  else bits[0] += (rounded[0] > 0) === upper ? 1 : -1;
+  if (!Number.isFinite(rounded[0])) throw RangeError('Sector view outward f32 overflow');
+  return rounded[0];
+}
+
+/** Candidate-volume GPU descriptor. Subtract/translate in f64 before f32.
+ * 48 floats: two tagged bounds, five planes, five coefficient-error vectors.
+ * This owns no RHI resources and authenticates no world-source generation.
+ */
+export function packCubeSphereSectorView(sector, { camera, bodyCenter = { x: 0, y: 0, z: 0 } } = {}) {
+  if (!owned.has(sector)) throw TypeError('Owned cube sphere sector required');
+  const center = vector(bodyCenter, 'body center');
+  const origin = vector(camera, 'camera').map((value, axis) => value - center[axis]);
+  if (!origin.every(Number.isFinite)) throw RangeError('Sector view subtraction overflow');
+  const result = new Float32Array(48);
+  for (let axis = 0; axis < 3; axis++) {
+    result[axis] = outward32(sector.bounds.min[axes[axis]] - origin[axis], false);
+    result[4 + axis] = outward32(sector.bounds.max[axes[axis]] - origin[axis], true);
+  }
+  result[3] = result[7] = 1;
+  sector.planes.forEach((plane, index) => {
+    const offset = dot(plane, origin), start = 8 + index * 4, error = 28 + index * 4;
+    for (let axis = 0; axis < 3; axis++) {
+      result[start + axis] = plane[axis];
+      result[error + axis] = outward32(Math.abs(plane[axis] - result[start + axis]), true);
+    }
+    result[start + 3] = offset;
+    const dotError = 32 * Number.EPSILON * plane.reduce((sum, value, axis) => sum + Math.abs(value * origin[axis]), 0);
+    result[error + 3] = outward32(Math.abs(offset - result[start + 3]) + dotError, true);
+  });
+  if (!result.every(Number.isFinite)) throw RangeError('Sector view descriptor overflow');
+  return result;
+}

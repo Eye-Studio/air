@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sector GPU broadphase: docs/cube-sphere-sector-gpu-2026-11-01.md. Shared WGSL,
+192B camera-relative descriptor with coefficient error bounds/outward AABB;
+INTERVAL is NOT a hit, UNKNOWN retains caller range. Actual Vulkan74rows/
+71CPU intervals contained; omitted query control rejected despite completion.
+Source-height certification/hierarchy/cohort binding and ordinary root/mask/
+normal integration still OPEN. No full-pipeline startup/FPS/default claim.
+
 Curved search foundation: docs/cube-sphere-sector-2026-11-01.md. Pure shared
 CPU cube halfspaces + radial shell, up to2 closed candidate intervals and AABB
 including curved face/edge extrema.15focused/3364fullPASS, not source bounds,

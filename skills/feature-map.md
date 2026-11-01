@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+GPU sector broadphase: shared shaders/webgpu/cube-sphere-sector.mjs plus owned
+packCubeSphereSectorView, recipe/evidence docs/cube-sphere-sector-gpu-2026-11-01.md.
+Actual Vulkan74rows/71interval containment + omitted-control rejection, Naga,
+3382fullPASS. Candidate ranges only, not authenticated terrain heights/hits,
+RHI integration, full-frame performance, native-game or public acceptance.
+
 Curved search volumes: engine/geometry/cube-sphere-sector.mjs, receipt
 docs/cube-sphere-sector-2026-11-01.md. Cube angular planes/radial shell/curved
 AABB; candidates not terrain hits.15focused/3364fullPASS incl flat-body witness,

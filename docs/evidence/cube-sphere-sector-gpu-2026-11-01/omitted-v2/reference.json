@@ -1,0 +1,1765 @@
+{
+  "schema": 1,
+  "cpuTolerance": "min(1e-5, 64 * Number.EPSILON * max(1, abs(endpoint))) ray-parameter units; fixed before GPU execution",
+  "rows": [
+    {
+      "name": "px-root-0-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-root--1-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0.7071067690849304,
+        0,
+        0.7071067690849304
+      ],
+      "intervals": [
+        [
+          6370990.109034851,
+          6371010.109035194
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-root-1-1",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0.5773502588272095,
+        0.5773502588272095,
+        -0.5773502588272095
+      ],
+      "intervals": [
+        [
+          6370990.1143480055,
+          6371010.114348365
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-deep-edge-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        6371000,
+        0,
+        0
+      ],
+      "direction": [
+        -2,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-deep-interior-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        6370902.788479872,
+        24886.3390174995,
+        -24886.3390174995
+      ],
+      "direction": [
+        -0.9999847412109375,
+        -0.0039061903953552246,
+        0.0039061903953552246
+      ],
+      "intervals": [
+        [
+          0,
+          10.00000000372529
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-deep-edge-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        6371000,
+        0,
+        0
+      ],
+      "direction": [
+        -2,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-deep-interior-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        6370999.9996291585,
+        48.606872555764454,
+        -48.606872555764454
+      ],
+      "direction": [
+        -1,
+        -0.00000762939453125,
+        0.00000762939453125
+      ],
+      "intervals": [
+        [
+          0,
+          9.999999998137355
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-deep-edge-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        6371000,
+        0,
+        0
+      ],
+      "direction": [
+        -2,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-deep-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        6371000,
+        0.005933456122875214,
+        -0.005933456122875214
+      ],
+      "direction": [
+        -1,
+        -9.313225746154785e-10,
+        9.313225746154785e-10
+      ],
+      "intervals": [
+        [
+          0,
+          10
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "px-off-axis-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        6002390.32949246,
+        843832.2852557553,
+        -1961864.6083577487
+      ],
+      "direction": [
+        -2.355355978012085,
+        -0.33112233877182007,
+        0.7698415517807007
+      ],
+      "intervals": [
+        [
+          0,
+          4.450000070035458
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-root-0-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-root--1-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        -0.7071067690849304,
+        0,
+        -0.7071067690849304
+      ],
+      "intervals": [
+        [
+          6370990.109034851,
+          6371010.109035194
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-root-1-1",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        -0.5773502588272095,
+        0.5773502588272095,
+        0.5773502588272095
+      ],
+      "intervals": [
+        [
+          6370990.1143480055,
+          6371010.114348365
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-deep-edge-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -6371000,
+        0,
+        0
+      ],
+      "direction": [
+        2,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-deep-interior-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -6370902.788479872,
+        24886.3390174995,
+        24886.3390174995
+      ],
+      "direction": [
+        0.9999847412109375,
+        -0.0039061903953552246,
+        -0.0039061903953552246
+      ],
+      "intervals": [
+        [
+          0,
+          10.00000000372529
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-deep-edge-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -6371000,
+        0,
+        0
+      ],
+      "direction": [
+        2,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-deep-interior-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -6370999.9996291585,
+        48.606872555764454,
+        48.606872555764454
+      ],
+      "direction": [
+        1,
+        -0.00000762939453125,
+        -0.00000762939453125
+      ],
+      "intervals": [
+        [
+          0,
+          9.999999998137355
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-deep-edge-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -6371000,
+        0,
+        0
+      ],
+      "direction": [
+        2,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-deep-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -6371000,
+        0.005933456122875214,
+        0.005933456122875214
+      ],
+      "direction": [
+        1,
+        -9.313225746154785e-10,
+        -9.313225746154785e-10
+      ],
+      "intervals": [
+        [
+          0,
+          10
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nx-off-axis-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -6002390.32949246,
+        843832.2852557553,
+        1961864.6083577487
+      ],
+      "direction": [
+        2.355355978012085,
+        -0.33112233877182007,
+        -0.7698415517807007
+      ],
+      "intervals": [
+        [
+          0,
+          4.450000070035458
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-root-0-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-root--1-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0
+      ],
+      "intervals": [
+        [
+          6370990.109034851,
+          6371010.109035194
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-root-1-1",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0.5773502588272095,
+        0.5773502588272095,
+        -0.5773502588272095
+      ],
+      "intervals": [
+        [
+          6370990.1143480055,
+          6371010.114348365
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-deep-edge-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        6371000,
+        0
+      ],
+      "direction": [
+        0,
+        -2,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-deep-interior-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        24886.3390174995,
+        6370902.788479872,
+        -24886.3390174995
+      ],
+      "direction": [
+        -0.0039061903953552246,
+        -0.9999847412109375,
+        0.0039061903953552246
+      ],
+      "intervals": [
+        [
+          0,
+          10.00000000372529
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-deep-edge-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        6371000,
+        0
+      ],
+      "direction": [
+        0,
+        -2,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-deep-interior-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        48.606872555764454,
+        6370999.9996291585,
+        -48.606872555764454
+      ],
+      "direction": [
+        -0.00000762939453125,
+        -1,
+        0.00000762939453125
+      ],
+      "intervals": [
+        [
+          0,
+          9.999999998137355
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-deep-edge-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        6371000,
+        0
+      ],
+      "direction": [
+        0,
+        -2,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-deep-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0.005933456122875214,
+        6371000,
+        -0.005933456122875214
+      ],
+      "direction": [
+        -9.313225746154785e-10,
+        -1,
+        9.313225746154785e-10
+      ],
+      "intervals": [
+        [
+          0,
+          10
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "py-off-axis-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        1961864.6083577487,
+        6002390.32949246,
+        -843832.2852557553
+      ],
+      "direction": [
+        -0.7698415517807007,
+        -2.355355978012085,
+        0.33112233877182007
+      ],
+      "intervals": [
+        [
+          0,
+          4.450000070035458
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-root-0-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-root--1-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0
+      ],
+      "intervals": [
+        [
+          6370990.109034851,
+          6371010.109035194
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-root-1-1",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0.5773502588272095,
+        -0.5773502588272095,
+        0.5773502588272095
+      ],
+      "intervals": [
+        [
+          6370990.1143480055,
+          6371010.114348365
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-deep-edge-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        -6371000,
+        0
+      ],
+      "direction": [
+        0,
+        2,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-deep-interior-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        24886.3390174995,
+        -6370902.788479872,
+        24886.3390174995
+      ],
+      "direction": [
+        -0.0039061903953552246,
+        0.9999847412109375,
+        -0.0039061903953552246
+      ],
+      "intervals": [
+        [
+          0,
+          10.00000000372529
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-deep-edge-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        -6371000,
+        0
+      ],
+      "direction": [
+        0,
+        2,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-deep-interior-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        48.606872555764454,
+        -6370999.9996291585,
+        48.606872555764454
+      ],
+      "direction": [
+        -0.00000762939453125,
+        1,
+        -0.00000762939453125
+      ],
+      "intervals": [
+        [
+          0,
+          9.999999998137355
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-deep-edge-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        -6371000,
+        0
+      ],
+      "direction": [
+        0,
+        2,
+        0
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-deep-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0.005933456122875214,
+        -6371000,
+        0.005933456122875214
+      ],
+      "direction": [
+        -9.313225746154785e-10,
+        1,
+        -9.313225746154785e-10
+      ],
+      "intervals": [
+        [
+          0,
+          10
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "ny-off-axis-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        1961864.6083577487,
+        -6002390.32949246,
+        843832.2852557553
+      ],
+      "direction": [
+        -0.7698415517807007,
+        2.355355978012085,
+        -0.33112233877182007
+      ],
+      "intervals": [
+        [
+          0,
+          4.450000070035458
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-root-0-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-root--1-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        -0.7071067690849304,
+        0,
+        0.7071067690849304
+      ],
+      "intervals": [
+        [
+          6370990.109034851,
+          6371010.109035194
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-root-1-1",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0.5773502588272095,
+        0.5773502588272095,
+        0.5773502588272095
+      ],
+      "intervals": [
+        [
+          6370990.1143480055,
+          6371010.114348365
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-deep-edge-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        0,
+        6371000
+      ],
+      "direction": [
+        0,
+        0,
+        -2
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-deep-interior-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        24886.3390174995,
+        24886.3390174995,
+        6370902.788479872
+      ],
+      "direction": [
+        -0.0039061903953552246,
+        -0.0039061903953552246,
+        -0.9999847412109375
+      ],
+      "intervals": [
+        [
+          0,
+          10.00000000372529
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-deep-edge-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        0,
+        6371000
+      ],
+      "direction": [
+        0,
+        0,
+        -2
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-deep-interior-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        48.606872555764454,
+        48.606872555764454,
+        6370999.9996291585
+      ],
+      "direction": [
+        -0.00000762939453125,
+        -0.00000762939453125,
+        -1
+      ],
+      "intervals": [
+        [
+          0,
+          9.999999999068677
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-deep-edge-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        0,
+        6371000
+      ],
+      "direction": [
+        0,
+        0,
+        -2
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-deep-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0.005933456122875214,
+        0.005933456122875214,
+        6371000
+      ],
+      "direction": [
+        -9.313225746154785e-10,
+        -9.313225746154785e-10,
+        -1
+      ],
+      "intervals": [
+        [
+          0,
+          10
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "pz-off-axis-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        1961864.6083577487,
+        843832.2852557553,
+        6002390.32949246
+      ],
+      "direction": [
+        -0.7698415517807007,
+        -0.33112233877182007,
+        -2.355355978012085
+      ],
+      "intervals": [
+        [
+          0,
+          4.450000070035458
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-root-0-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-root--1-0",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0.7071067690849304,
+        0,
+        -0.7071067690849304
+      ],
+      "intervals": [
+        [
+          6370990.109034851,
+          6371010.109035194
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-root-1-1",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        -0.5773502588272095,
+        0.5773502588272095,
+        -0.5773502588272095
+      ],
+      "intervals": [
+        [
+          6370990.1143480055,
+          6371010.114348365
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-deep-edge-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        0,
+        -6371000
+      ],
+      "direction": [
+        0,
+        0,
+        2
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-deep-interior-8",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -24886.3390174995,
+        24886.3390174995,
+        -6370902.788479872
+      ],
+      "direction": [
+        0.0039061903953552246,
+        -0.0039061903953552246,
+        0.9999847412109375
+      ],
+      "intervals": [
+        [
+          0,
+          10.00000000372529
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-deep-edge-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        0,
+        -6371000
+      ],
+      "direction": [
+        0,
+        0,
+        2
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-deep-interior-17",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -48.606872555764454,
+        48.606872555764454,
+        -6370999.9996291585
+      ],
+      "direction": [
+        0.00000762939453125,
+        -0.00000762939453125,
+        1
+      ],
+      "intervals": [
+        [
+          0,
+          9.999999999068677
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-deep-edge-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        0,
+        0,
+        -6371000
+      ],
+      "direction": [
+        0,
+        0,
+        2
+      ],
+      "intervals": [
+        [
+          0,
+          5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-deep-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -0.005933456122875214,
+        0.005933456122875214,
+        -6371000
+      ],
+      "direction": [
+        9.313225746154785e-10,
+        -9.313225746154785e-10,
+        1
+      ],
+      "intervals": [
+        [
+          0,
+          10
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "nz-off-axis-interior-30",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        -1961864.6083577487,
+        843832.2852557553,
+        -6002390.32949246
+      ],
+      "direction": [
+        0.7698415517807007,
+        -0.33112233877182007,
+        2.355355978012085
+      ],
+      "intervals": [
+        [
+          0,
+          4.450000070035458
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "near-Earth-camera",
+      "minT": 0,
+      "maxT": 2000,
+      "bodyOrigin": [
+        0,
+        0,
+        6372000
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "intervals": [
+        [
+          990,
+          1010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "translated-1e12-camera-subtraction",
+      "minT": 0,
+      "maxT": 2000,
+      "bodyOrigin": [
+        0,
+        0,
+        6372000
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "intervals": [
+        [
+          990,
+          1010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "translated-1e12-sub-mm-ray-offsets",
+      "minT": 0,
+      "maxT": 1000,
+      "bodyOrigin": [
+        0.000009999999747378752,
+        -0.000019999999494757503,
+        6372000.00003
+      ],
+      "direction": [
+        0,
+        0,
+        -2.5
+      ],
+      "intervals": [
+        [
+          396.0000120000914,
+          404.0000120000914
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": true,
+      "mustUnknown": false
+    },
+    {
+      "name": "planar-21km-witness",
+      "minT": 0,
+      "maxT": 30000,
+      "bodyOrigin": [
+        264356.87441014673,
+        -264356.87441014755,
+        -6361023.100563635
+      ],
+      "direction": [
+        -0.04148726910352707,
+        0.04148726910352707,
+        0.9982773065567017
+      ],
+      "intervals": [
+        [
+          1000.0000161100179,
+          1000.0000161100179
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "two-shell-intervals-nonunit",
+      "minT": 0,
+      "maxT": 6,
+      "bodyOrigin": [
+        -6,
+        0,
+        4
+      ],
+      "direction": [
+        2,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          1.5,
+          1.9692235935955849
+        ],
+        [
+          4.030776406404415,
+          4.5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "two-shell-intervals-clipped",
+      "minT": 3.25,
+      "maxT": 8.5,
+      "bodyOrigin": [
+        -6,
+        0,
+        4
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "intervals": [
+        [
+          3.25,
+          3.9384471871911697
+        ],
+        [
+          8.06155281280883,
+          8.5
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "far-outward-mustMiss",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        100,
+        100,
+        100
+      ],
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "intervals": [],
+      "mustMiss": true,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "angular-miss-inside-curved-AABB",
+      "minT": 0,
+      "maxT": 0.009999999776482582,
+      "bodyOrigin": [
+        6,
+        0,
+        5.900000095367432
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "intervals": [],
+      "mustMiss": true,
+      "mustInterval": false,
+      "mustUnknown": false
+    },
+    {
+      "name": "malformed-tag-hit",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": true
+    },
+    {
+      "name": "malformed-tag-far",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        100,
+        100,
+        100
+      ],
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "intervals": [],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": true
+    },
+    {
+      "name": "malformed-nan-hit",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": true
+    },
+    {
+      "name": "malformed-nan-far",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        100,
+        100,
+        100
+      ],
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "intervals": [],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": true
+    },
+    {
+      "name": "malformed-negative-error-hit",
+      "minT": 0,
+      "maxT": 20000000,
+      "bodyOrigin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "intervals": [
+        [
+          6370990,
+          6371010
+        ]
+      ],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": true
+    },
+    {
+      "name": "malformed-negative-error-far",
+      "minT": 0,
+      "maxT": 100,
+      "bodyOrigin": [
+        100,
+        100,
+        100
+      ],
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "intervals": [],
+      "mustMiss": false,
+      "mustInterval": false,
+      "mustUnknown": true
+    }
+  ]
+}
