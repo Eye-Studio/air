@@ -3,14 +3,29 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+const meshPolicyStart = source.indexOf('function shouldUseMeshGpuBurst(');
+const meshPolicy = new Function('return '+source.slice(meshPolicyStart, source.indexOf('function createSceneScope()',meshPolicyStart)))();
 
-test('GPU burst is explicit loopback precision QA only, never ordinary scene admission', () => {
+test('GPU burst remains explicit precision QA or strictly gated manual loopback mesh-world QA', () => {
   const expression = source.match(/const gpuBurstQA = ([^;]+);/)[1];
-  const decide = new Function('precisionQA', 'framePerfEnabled', 'location', `return ${expression}`);
+  const evaluate = new Function('precisionQA', 'framePerfEnabled', 'location', 'ACTIVE_SCENE', 'shouldUseMeshGpuBurst', `return ${expression}`);
+  const decide = (precision,perf,location) => evaluate(precision,perf,location,'earth',meshPolicy);
   for (const precision of [false, true]) for (const perf of [false, true])
     assert.equal(decide(precision, perf, { search: '?gpuBurst=1' }), precision && perf);
   assert.equal(decide(true, true, { search: '' }), false);
   assert.match(source, /if \(typeof rhi.waitForGpu !== 'function'\) throw Error/);
+});
+
+test('ordinary Earth burst requires all explicit mesh flags and never runs on public hosts or other scenes',()=>{
+  const search='?framePerf=1&planetMesh=1&planetMeshExclusive=1&gpuBurst=1&gpuBurstStart=manual';
+  assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search}),true);
+  for(const scene of ['lab-room','orbit','rocket','lake'])assert.equal(meshPolicy({scene,hostname:'localhost',search}),false);
+  for(const hostname of ['airengine.tech','192.168.2.80','example.com'])assert.equal(meshPolicy({scene:'earth',hostname,search}),false);
+  for(const key of ['framePerf','planetMesh','planetMeshExclusive','gpuBurst','gpuBurstStart']){
+    const p=new URLSearchParams(search);p.delete(key);assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search:'?'+p}),false);
+    const q=new URLSearchParams(search);q.append(key,q.get(key));assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search:'?'+q}),false);
+  }
+  assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search:search+'&qa=planet-shadows'}),false);
 });
 
 test('manual burst arms the existing render chain without scheduling a second chain', () => {
@@ -113,4 +128,67 @@ test('final-frame input changes invalidate burst selection stability', async () 
   selection={actual:'canonical',geometryRevision:2};retire();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(JSON.parse(report.textContent).selectionStable,false);
+});
+
+test('manual burst admits only rendered mesh generations with selected reflection passes ready', () => {
+  const start = source.indexOf("          const run = document.createElement('button');", source.indexOf('async function boot()'));
+  const marker = '          document.body.append(run);';
+  const end = source.indexOf(marker, start);
+  assert.ok(start >= 0 && end > start, 'actual manual burst button block exists');
+  const handlerSource = source.slice(start, end + marker.length);
+  const cases = [
+    { name: 'unrendered mesh', mesh: { rendered: false, generation: 7 }, reject: true },
+    { name: 'null generation', mesh: { rendered: true, generation: null }, reject: true },
+    ...['compiling', 'error', 'uninitialized'].map(base => ({ name: `base ${base}`, reflection: { base }, reject: true })),
+    { name: 'missing reflection readiness', reflection: null, reject: true },
+    ...['glossy', 'indirect'].flatMap(pass => ['compiling', 'error'].map(state => ({
+      name: `${pass} ${state}`, reflection: { [pass]: state }, reject: true,
+    }))),
+    { name: 'all selected passes ready' },
+    { name: 'generation zero is valid', mesh: { rendered: true, generation: 0 } },
+    { name: 'base-only selected configuration', reflection: { glossy: 'uninitialized', indirect: 'uninitialized' } },
+    { name: 'precision QA without mesh getter', noMeshGetter: true, reflection: null },
+  ];
+  for (const entry of cases) {
+    let click, button, resets = 0, refreshes = 0, removals = 0;
+    const selection = { requested: 'canonical', actual: 'canonical' };
+    const previousSelection = { actual: 'previous' };
+    const reflection = entry.reflection === null ? null
+      : { base: 'ready', glossy: 'ready', indirect: 'ready', ...entry.reflection };
+    const context = {
+      gpuBurstStopped: true, gpuBurstFrames: 123, sceneClosed: false, status: {},
+      gpuBurstSolarSelection: previousSelection, gpuBurstSolarStable: false,
+      rhi: {
+        ...(!entry.noMeshGetter && { getPlanetMeshFrameStatus: () => entry.mesh ?? { rendered: true, generation: 7 } }),
+        getReflectionCompilationStatus: () => reflection,
+        getSolarSkyTimingStatus: () => selection,
+      },
+      framePerf: { resetPresentationSamples: () => resets++ },
+      solarComparisonQA: { refresh: () => refreshes++ },
+      listenScene: (target, event, fn) => { assert.equal(event, 'click'); click = fn; },
+      document: {
+        createElement: () => ({ style: {} }), body: { append: value => { button = value; } },
+        getElementById: id => { assert.equal(id, 'gpuBurstReport'); return { remove: () => removals++ }; },
+      },
+    };
+    vm.runInNewContext(handlerSource, context);
+    click();
+    if (entry.reject) {
+      assert.equal(context.gpuBurstStopped, true, entry.name);
+      assert.equal(context.gpuBurstFrames, 123, entry.name);
+      assert.notEqual(button.disabled, true, entry.name);
+      assert.equal(context.gpuBurstSolarSelection, previousSelection, entry.name);
+      assert.equal(context.gpuBurstSolarStable, false, entry.name);
+      assert.deepEqual([resets, refreshes, removals], [0, 0, 0], entry.name);
+      assert.match(context.status.textContent, /Wait for mesh source and requested reflection passes/, entry.name);
+    } else {
+      assert.equal(context.gpuBurstStopped, false, entry.name);
+      assert.equal(context.gpuBurstFrames, 0, entry.name);
+      assert.equal(button.disabled, true, entry.name);
+      assert.equal(context.gpuBurstSolarSelection, selection, entry.name);
+      assert.equal(context.gpuBurstSolarStable, true, entry.name);
+      assert.deepEqual([resets, refreshes, removals], [1, 1, 1], entry.name);
+      assert.match(context.status.textContent, /GPU burst armed/, entry.name);
+    }
+  }
 });

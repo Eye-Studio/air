@@ -238,7 +238,7 @@ test('actual pipeline option prelude disables old transforms and rejects incompa
 test('extracted actual transport, aerial and atomic builder arguments propagate aggregate source capability', () => {
   const source = read('rhi/webgpu-pro-pipelines.js');
   const scope = { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: true,
-    glassSkyStage: false, globalRelief: true, planetMeshAggregate: true, cooperativeAtmosphere: false,
+    glassSkyStage: false, globalRelief: true, planetMeshAggregate: true, planetMeshExclusive: false, cooperativeAtmosphere: false,
     proPrimarySkyMiss: true, reliefDirectionalBounds: false, solarParentDirectionalBounds: false,
     bank: { cloudTransport: false, reliefSourceCapability: 'full' }, passId: 'trace' };
   for (const marker of [
@@ -249,6 +249,7 @@ test('extracted actual transport, aerial and atomic builder arguments propagate 
     const expression = objectAt(source, marker);
     const options = vm.runInNewContext('(' + expression + ')', scope);
     assert.equal(options.planetMeshAggregate, true, marker);
+    assert.equal(options.planetMeshExclusive, false, marker);
     assert.equal(options.worldGeometry, true);
     assert.equal(options.globalRelief, true);
     if ('reliefDirectionalBounds' in options) assert.equal(options.reliefDirectionalBounds, false);

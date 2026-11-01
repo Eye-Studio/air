@@ -149,7 +149,8 @@ test('extracted wrapper cleans failed rebinding and rejects disabled capability'
 test('full renderer source contract only: default header zero, per-view pointer and three uniform slots', () => {
   assert.match(rhiSource, /planetMeshAggregate = false/);
   assert.match(rhiSource, /uniformBuffers = Array\.from\(\{ length: 3 \}/);
-  assert.ok(rhiSource.includes('planetMeshHeader: planetMeshAggregate ? sceneBuffers.writePlanetMeshView(viewSlot, view.camPos, view.bodyCenter) : 0'));
+  assert.ok(rhiSource.includes('planetMeshHeader: planetFrameAdmission ? planetFrameAdmission.header(viewSlot, view)'));
+  assert.ok(rhiSource.includes(': planetMeshAggregate ? sceneBuffers.writePlanetMeshView(viewSlot, view.camPos, view.bodyCenter) : 0'));
   assert.match(read('shaders/webgpu/ray-header.js'), /prevCamUp: vec4f/);
   assert.match(read('shaders/webgpu/ray-motion.js'), /normalize\(u\.prevCamUp\.xyz\)/);
 });

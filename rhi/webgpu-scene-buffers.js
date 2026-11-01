@@ -470,6 +470,7 @@
       prepareGlobalRelief,
       preparePlanetMeshScene,
       writePlanetMeshView,
+      getPlanetMeshSceneGeneration: () => !planetDisposed && activePlanetValid ? activePlanet.generation : null,
       invalidatePlanetMeshScene,
       updateGlobalReliefPointFrame,
       setScene,

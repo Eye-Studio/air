@@ -1,0 +1,28 @@
+✔ optional GPU startup rejection retains full-mesh CPU mode and retires partial owners (2.6622ms)
+✔ GPU startup success and CPU default preserve their resource selection (1.2779ms)
+✔ GPU status rejection latches exact CPU mode once and ignores late disposal callbacks (1.4097ms)
+✔ cancellation and failed resource retirement cannot become successful CPU construction (1.2425ms)
+✔ preflight and partial encode failure discard the encoder and permit a full CPU next frame (1.8204ms)
+✔ lazy observation is aborted with the discarded refit encoder, not left for a later submission (1.2596ms)
+✔ host recovery discards rigid packet and does not commit motion or swallow unrelated errors (1.1661ms)
+✔ exclusive option validates boolean and the complete immutable capability (2.7206ms)
+✔ every ordinary pass and transport emits exclusive sources without a canonical bank (532.7871ms)
+✔ omitted and false options preserve actual default WGSL byte for byte (2055.7132ms)
+✔ all builder call sites retain exclusive flag, including forbidden aerial source (0.7376ms)
+✔ missing geometry defers every view, cannot begin or fabricate interpolation history (1.4426ms)
+✔ all stereo/compare headers are prepared before begin and then reused without another write (0.2351ms)
+✔ a missing later eye or concurrent generation change rejects the entire plan (0.1688ms)
+✔ buffer replacement, stale plan, wrong view identity and mid-encoding invalidation fail closed (0.1635ms)
+✔ waiting invalidates interpolation until a real frame is rendered and resets its history (0.1141ms)
+✔ invalid ports, view counts and coordinates reject before any GPU-header writes (0.182ms)
+✔ unaligned or aliased headers cannot admit an exclusive stereo frame (0.1212ms)
+✔ discarded refit encoder aborts admission and permits a reset full CPU recovery frame (0.135ms)
+✔ actual RHI refit failure resets active exclusive admission when discarding its encoder (1.2973ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2750.0649

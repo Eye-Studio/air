@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Exclusive Earth host: docs/planet-mesh-exclusive-host-2026-11-01.md. Immutable
+source-only bank selection, before-encoder all-view readiness/generation/header
+preflight, deferred-frame history/staging reset and refit abort recovery. Actual
+game240-frame GPU10.289ms median at788x559 without character/Sun85/specular;
+NOT foreground FPS/matched speedup/public acceptance. Camera detail HTTP502
+remains open. Full3344PASS32skip with concurrency4; default unchanged.
+
 Game publication joins mesh: docs/planet-relief-game-join-2026-11-01.md. App
 initial/actor/camera hooks use stable source metadata and common cohort controller
 under planetMesh opt-in. Source lease drains one worker, retains old cover and

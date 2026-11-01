@@ -1,0 +1,18 @@
+✔ rejected final validation scope still destroys every resource/device and publishes ERROR (5.3961ms)
+✔ negative control: rejected cleanup scope and a failing destroy cannot bypass sibling cleanup or report (1.408ms)
+✔ stalled output map times out, destroys owned device and releases all owned resources (1.8831ms)
+✔ stalled submitted-work wait is bounded and cannot leave a timer or device live (1.1837ms)
+✔ device loss rejects a pending compilation and rejected loss-aware cleanup still destroys device (1.0108ms)
+✔ normal bounded completion clears all deadline timers and retains existing report status (0.9383ms)
+{"initialPoint":true,"pointSwaps":3,"contactSteps":360,"maxGap":0.008801388729929416,"maxRadialDifference":0.006206745946684578,"activationMs":[],"translation":1000000000000}
+✔ actual point windows initialize authored terrain and switch real Jolt inside the same ETOPO parent (20023.9171ms)
+{"initialPoint":false,"pointSwaps":3,"contactSteps":360,"maxGap":0.007818061278199728,"maxRadialDifference":0.006172432949369977,"activationMs":[244.9326000000001,235.5783999999985],"translation":1000000000000}
+✔ ETOPO fallback upgrades live actor, static box and actual Jolt atomically after service restoration (18749.3976ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38884.2861

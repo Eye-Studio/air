@@ -1,0 +1,1124 @@
+[
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-11-01T16:44:27.442Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-11-01T16:44:28.004Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-11-01T16:44:28.011Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-11-01T16:44:28.958Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-11-01T16:44:28.959Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-11-01T16:44:28.972Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-11-01T16:44:28.998Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-11-01T16:44:29.024Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-11-01T16:44:29.043Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-11-01T16:44:29.163Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-11-01T16:44:29.220Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-11-01T16:44:29.220Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-11-01T16:44:42.043Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-11-01T16:44:42.526Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-11-01T16:44:42.530Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-11-01T16:44:43.523Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-11-01T16:44:43.524Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-11-01T16:44:43.544Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-11-01T16:44:43.604Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-11-01T16:44:44.434Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-11-01T16:44:44.454Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-11-01T16:44:44.608Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-11-01T16:44:44.659Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-11-01T16:44:44.659Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "[terrain] activation Object",
+    "timestamp": "2026-11-01T16:44:44.680Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=1 device=1",
+    "timestamp": "2026-11-01T16:44:44.744Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: fetch",
+    "timestamp": "2026-11-01T16:44:44.761Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: fetch",
+    "timestamp": "2026-11-01T16:44:44.764Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: fetch",
+    "timestamp": "2026-11-01T16:44:44.764Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: fetch",
+    "timestamp": "2026-11-01T16:44:44.764Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: fetch",
+    "timestamp": "2026-11-01T16:44:44.765Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: fetch",
+    "timestamp": "2026-11-01T16:44:44.765Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: body",
+    "timestamp": "2026-11-01T16:44:44.771Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: body",
+    "timestamp": "2026-11-01T16:44:44.773Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: body",
+    "timestamp": "2026-11-01T16:44:44.775Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: body",
+    "timestamp": "2026-11-01T16:44:44.786Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: body",
+    "timestamp": "2026-11-01T16:44:44.786Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: body",
+    "timestamp": "2026-11-01T16:44:44.792Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: decode",
+    "timestamp": "2026-11-01T16:44:44.797Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: decode",
+    "timestamp": "2026-11-01T16:44:44.798Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: decode",
+    "timestamp": "2026-11-01T16:44:44.798Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: decode",
+    "timestamp": "2026-11-01T16:44:44.798Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: decode",
+    "timestamp": "2026-11-01T16:44:44.801Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: decode",
+    "timestamp": "2026-11-01T16:44:44.811Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: resize",
+    "timestamp": "2026-11-01T16:44:44.854Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: ready",
+    "timestamp": "2026-11-01T16:44:44.854Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: resize",
+    "timestamp": "2026-11-01T16:44:44.854Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: ready",
+    "timestamp": "2026-11-01T16:44:44.854Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: resize",
+    "timestamp": "2026-11-01T16:44:44.867Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: ready",
+    "timestamp": "2026-11-01T16:44:44.867Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: resize",
+    "timestamp": "2026-11-01T16:44:44.868Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: ready",
+    "timestamp": "2026-11-01T16:44:44.868Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: resize",
+    "timestamp": "2026-11-01T16:44:44.929Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: ready",
+    "timestamp": "2026-11-01T16:44:44.930Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: resize",
+    "timestamp": "2026-11-01T16:44:45.346Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "Ground texture 16384x8192 exceeds GPU limit 8192; downscaling to 8192x4096.",
+    "timestamp": "2026-11-01T16:44:45.346Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: ready",
+    "timestamp": "2026-11-01T16:44:46.072Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-11-01T16:44:46.127Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (1438 ms)",
+    "timestamp": "2026-11-01T16:44:47.564Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-11-01T16:44:47.564Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (15 ms)",
+    "timestamp": "2026-11-01T16:44:47.579Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-11-01T16:44:47.579Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (124 ms)",
+    "timestamp": "2026-11-01T16:44:47.704Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "RHI backend: WebGPU",
+    "timestamp": "2026-11-01T16:44:47.998Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-11-01T16:44:48.008Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Player hitbox applied Object",
+    "timestamp": "2026-11-01T16:44:48.008Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics synced Object",
+    "timestamp": "2026-11-01T16:44:48.008Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-11-01T16:44:52.295Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (1993 ms)",
+    "timestamp": "2026-11-01T16:44:54.287Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-11-01T16:44:54.287Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (26 ms)",
+    "timestamp": "2026-11-01T16:44:54.313Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-11-01T16:44:54.313Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (1299 ms)",
+    "timestamp": "2026-11-01T16:44:55.612Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling transmissionFallback",
+    "timestamp": "2026-11-01T16:44:55.612Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready transmissionFallback (14 ms)",
+    "timestamp": "2026-11-01T16:44:55.625Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-11-01T16:44:55.625Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (2036 ms)",
+    "timestamp": "2026-11-01T16:44:57.662Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-11-01T16:44:57.662Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (1457 ms)",
+    "timestamp": "2026-11-01T16:44:59.119Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-11-01T16:44:59.119Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (583 ms)",
+    "timestamp": "2026-11-01T16:44:59.702Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-11-01T16:44:59.702Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (31 ms)",
+    "timestamp": "2026-11-01T16:44:59.733Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-11-01T16:44:59.991Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (33 ms)",
+    "timestamp": "2026-11-01T16:45:00.024Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-11-01T16:45:00.024Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (1159 ms)",
+    "timestamp": "2026-11-01T16:45:01.183Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-11-01T16:45:01.183Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (2145 ms)",
+    "timestamp": "2026-11-01T16:45:03.329Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-11-01T16:45:03.329Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (4442 ms)",
+    "timestamp": "2026-11-01T16:45:07.771Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-11-01T16:45:07.771Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (45 ms)",
+    "timestamp": "2026-11-01T16:45:07.815Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=1 device=1 cache={\"entries\":17,\"hits\":0,\"misses\":17,\"retired\":false,\"layouts\":11,\"pending\":0}",
+    "timestamp": "2026-11-01T16:50:55.675Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-11-01T16:52:02.814Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-11-01T16:52:03.324Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-11-01T16:52:03.332Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-11-01T16:52:04.236Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-11-01T16:52:04.237Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-11-01T16:52:04.277Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-11-01T16:52:04.302Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-11-01T16:52:04.343Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-11-01T16:52:04.361Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-11-01T16:52:04.506Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-11-01T16:52:04.565Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-11-01T16:52:04.565Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-11-01T16:52:15.190Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-11-01T16:52:15.660Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-11-01T16:52:15.666Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-11-01T16:52:16.628Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-11-01T16:52:16.628Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-11-01T16:52:16.650Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-11-01T16:52:16.667Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-11-01T16:52:16.744Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-11-01T16:52:17.581Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-11-01T16:52:17.702Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-11-01T16:52:17.760Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-11-01T16:52:17.760Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "[terrain] activation Object",
+    "timestamp": "2026-11-01T16:52:17.803Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=1 device=1",
+    "timestamp": "2026-11-01T16:52:17.860Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: fetch",
+    "timestamp": "2026-11-01T16:52:17.862Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: fetch",
+    "timestamp": "2026-11-01T16:52:17.862Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: fetch",
+    "timestamp": "2026-11-01T16:52:17.863Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: fetch",
+    "timestamp": "2026-11-01T16:52:17.863Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: fetch",
+    "timestamp": "2026-11-01T16:52:17.864Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: fetch",
+    "timestamp": "2026-11-01T16:52:17.864Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: body",
+    "timestamp": "2026-11-01T16:52:17.871Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: body",
+    "timestamp": "2026-11-01T16:52:17.871Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: body",
+    "timestamp": "2026-11-01T16:52:17.871Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: body",
+    "timestamp": "2026-11-01T16:52:17.872Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: body",
+    "timestamp": "2026-11-01T16:52:17.873Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: body",
+    "timestamp": "2026-11-01T16:52:17.876Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: decode",
+    "timestamp": "2026-11-01T16:52:17.889Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: decode",
+    "timestamp": "2026-11-01T16:52:17.890Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: decode",
+    "timestamp": "2026-11-01T16:52:17.891Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: decode",
+    "timestamp": "2026-11-01T16:52:17.898Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: decode",
+    "timestamp": "2026-11-01T16:52:17.898Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: decode",
+    "timestamp": "2026-11-01T16:52:17.920Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: resize",
+    "timestamp": "2026-11-01T16:52:17.945Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: ready",
+    "timestamp": "2026-11-01T16:52:17.945Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: resize",
+    "timestamp": "2026-11-01T16:52:17.947Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: ready",
+    "timestamp": "2026-11-01T16:52:17.947Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: resize",
+    "timestamp": "2026-11-01T16:52:17.959Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: ready",
+    "timestamp": "2026-11-01T16:52:17.960Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: resize",
+    "timestamp": "2026-11-01T16:52:17.962Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: ready",
+    "timestamp": "2026-11-01T16:52:17.962Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: resize",
+    "timestamp": "2026-11-01T16:52:18.022Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: ready",
+    "timestamp": "2026-11-01T16:52:18.022Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: resize",
+    "timestamp": "2026-11-01T16:52:18.485Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "Ground texture 16384x8192 exceeds GPU limit 8192; downscaling to 8192x4096.",
+    "timestamp": "2026-11-01T16:52:18.485Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: ready",
+    "timestamp": "2026-11-01T16:52:19.177Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-11-01T16:52:19.223Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (213 ms)",
+    "timestamp": "2026-11-01T16:52:19.436Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-11-01T16:52:19.436Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (9 ms)",
+    "timestamp": "2026-11-01T16:52:19.446Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-11-01T16:52:19.446Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (21 ms)",
+    "timestamp": "2026-11-01T16:52:19.467Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "RHI backend: WebGPU",
+    "timestamp": "2026-11-01T16:52:19.482Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-11-01T16:52:19.487Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/character.e3ed2c1cc3.js"
+  },
+  {
+    "level": "info",
+    "message": "Player hitbox applied Object",
+    "timestamp": "2026-11-01T16:52:19.487Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics synced Object",
+    "timestamp": "2026-11-01T16:52:19.487Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-11-01T16:52:23.110Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (13 ms)",
+    "timestamp": "2026-11-01T16:52:23.122Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-11-01T16:52:23.123Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (10 ms)",
+    "timestamp": "2026-11-01T16:52:23.132Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-11-01T16:52:23.132Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (11 ms)",
+    "timestamp": "2026-11-01T16:52:23.143Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling transmissionFallback",
+    "timestamp": "2026-11-01T16:52:23.145Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready transmissionFallback (4 ms)",
+    "timestamp": "2026-11-01T16:52:23.147Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-11-01T16:52:23.148Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (9 ms)",
+    "timestamp": "2026-11-01T16:52:23.156Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-11-01T16:52:23.156Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (7 ms)",
+    "timestamp": "2026-11-01T16:52:23.163Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-11-01T16:52:23.164Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (4 ms)",
+    "timestamp": "2026-11-01T16:52:23.167Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-11-01T16:52:23.167Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (3 ms)",
+    "timestamp": "2026-11-01T16:52:23.170Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-11-01T16:52:23.464Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (2 ms)",
+    "timestamp": "2026-11-01T16:52:23.465Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-11-01T16:52:23.466Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (7 ms)",
+    "timestamp": "2026-11-01T16:52:23.472Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-11-01T16:52:23.472Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (8 ms)",
+    "timestamp": "2026-11-01T16:52:23.481Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-11-01T16:52:23.481Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (14 ms)",
+    "timestamp": "2026-11-01T16:52:23.494Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-11-01T16:52:23.494Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (2 ms)",
+    "timestamp": "2026-11-01T16:52:23.497Z",
+    "url": "https://localhost:4173/tests/planet-mesh-exclusive-live-20261101/app.4d6b6dc81f.js"
+  }
+]

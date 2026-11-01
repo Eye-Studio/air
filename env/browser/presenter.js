@@ -533,6 +533,10 @@
         : [{ view: baseView, side: 'base' }]
       : [];
     baseFrame.primaryViewCount = skipSceneRender || !scene ? 0 : enableStereo ? views.length : compareItems.length;
+    const sceneViews = skipSceneRender || !scene ? [] : enableStereo ? views : compareItems.map(item => item.view);
+    if (rhi.prepareSceneViews?.(sceneViews, { skipSceneRender: !!skipSceneRender }) === false) {
+      return { submitted: false, reason: 'scene-data-not-ready' };
+    }
 
     baseFrame.rasterCharacterPending = rasterCharacter;
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;

@@ -282,7 +282,7 @@ async function createWebGPURHI(canvas, {
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
-    planetMeshAggregate = false,
+    planetMeshAggregate = false, planetMeshExclusive = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -293,6 +293,9 @@ async function createWebGPURHI(canvas, {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && (!worldGeometry
         || reliefSourceCapability !== 'full' || reliefSourcePolicy !== 'legacy' || adaptiveAerialField)) throw TypeError('Planet mesh aggregate capability');
+    if (typeof planetMeshExclusive !== 'boolean' || planetMeshExclusive && (!planetMeshAggregate || !globalRelief)) {
+      throw TypeError('Exclusive planet mesh capability');
+    }
     if (!['full', 'overview-v1', 'parent-fine-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive', 'parent-fine'].includes(reliefSourcePolicy)
@@ -459,6 +462,8 @@ async function createWebGPURHI(canvas, {
     let overlayViews = [];
     sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief, planetMeshAggregate,
       diagnosticCopySource:solarSkyWitnessRequest!==null||solarTimingAllowed });
+    const planetFrameAdmission = planetMeshExclusive
+      ? window.EnginePlanetMeshFrameAdmission.create(sceneBuffers, { maxViews: uniformBuffers.length }) : null;
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
@@ -496,7 +501,7 @@ async function createWebGPURHI(canvas, {
       proPrimarySkyMiss,
       worldGeometry,
       globalRelief,
-      planetMeshAggregate,
+      planetMeshAggregate, planetMeshExclusive,
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
@@ -746,6 +751,8 @@ async function createWebGPURHI(canvas, {
     }
     return {
       backend: 'webgpu',
+      prepareSceneViews(views, options) { mutableRigidResources(); return planetFrameAdmission?.prepare(views, options) ?? true; },
+      getPlanetMeshFrameStatus() { return planetFrameAdmission?.status() ?? null; },
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
@@ -1140,6 +1147,7 @@ async function createWebGPURHI(canvas, {
             gpuTimer?.cancelActive();
             characterPass?.abort?.(encoder);
             abortTransmissionSample();
+            planetFrameAdmission?.abort();
             encoder = null;
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
@@ -1171,6 +1179,9 @@ async function createWebGPURHI(canvas, {
         }
         if (!worldGeometry && nextFrame.gravityBodyRadius !== 0) {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
+        }
+        if (planetFrameAdmission?.begin(nextFrame.primaryViewCount ?? 0, nextFrame.skipSceneRender === true)) {
+          nextFrame.frameAlpha = 1; nextFrame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
         frame = nextFrame;
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
@@ -1256,7 +1267,8 @@ async function createWebGPURHI(canvas, {
           view,
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
-          planetMeshHeader: planetMeshAggregate ? sceneBuffers.writePlanetMeshView(viewSlot, view.camPos, view.bodyCenter) : 0,
+          planetMeshHeader: planetFrameAdmission ? planetFrameAdmission.header(viewSlot, view)
+            : planetMeshAggregate ? sceneBuffers.writePlanetMeshView(viewSlot, view.camPos, view.bodyCenter) : 0,
         });
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
@@ -1634,8 +1646,10 @@ async function createWebGPURHI(canvas, {
         targets.copyPostToHistory(encoder, !!admittedViews);
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
+        planetFrameAdmission?.validate();
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); targets.abortSolarSkyComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { planetFrameAdmission?.abort(); targets.abortAerialComparison?.(error); targets.abortSolarSkyComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        planetFrameAdmission?.finish({ rendered: proPipelines.isCoreReady() && !frame.skipSceneRender });
         targets.afterAerialComparisonSubmit?.();
         targets.afterSolarSkyComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {

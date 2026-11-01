@@ -106,7 +106,7 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
   const methods = source.slice(source.indexOf('      setScene(scene) {'), source.indexOf('      drawView(view) {'));
   const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
   const context = {
-    disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
+    disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false, planetFrameAdmission: null,
     adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),refitPass: {
       encode() { events.push(partial ? 'encode:partial' : 'encode:preflight'); throw Error('refit rejected'); },
       abort() { events.push('abort'); if (!partial) throw Error('not in flight'); },

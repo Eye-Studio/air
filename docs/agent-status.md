@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Latest: Exclusive Host And Bounded Real Earth Cost
+
+PROGRESS/full goal ACTIVE. Exclusive source-only transport now selected in the
+existing loopback Earth opt-in (`planetMesh=1&planetMeshExclusive=1&framePerf=1`).
+All-view source/generation/header preflight before encoder, deferred-frame
+staging/history reset, refit discard recovery. Default/native/public unchanged.
+Receipt: docs/planet-mesh-exclusive-host-2026-11-01.md; exact fixtures/evidence
+under docs/evidence/planet-mesh-exclusive-host-2026-11-01/.
+
+Actual ordinary Earth240 submitted-frame diagnostic at788x559: GPU10.289ms
+median/10.879p95, CPU2.5ms, atmosphere4.653ms. Free camera10km, Sun85, no
+character, specular ready/glossy+indirect idle. NOT foregroundFPS/matched gain/
+quality/default acceptance. Prior5613.7ms compile still FAIL5000ms; cache14ms
+and observed4442ms are uncontrolled, not speedup. Source1/cook1 stable during
+burst. Point camera region lat23/lon135 returned HTTP502, parent kept rendering;
+NOT successful source-switch proof. Sun28/third-person restored; menu release
+lease1/device1/pending0 verified. Same Chrome3/tab1570325110, no new server/tab.
+
+Final full3376/3344PASS/32skip/0fail with concurrency4,96.74s; unrestricted run
+had2 wait failures, unchanged isolated8PASS. Build116.2s/assemblyPASS. No native
+run. Banach/Lagrange/Mencius closed; Cursor breaker still active. ROOT dirty,
+never reset or normally commit it. Research worktree only for implementation.
+
+NEXT matched old/new geometry/HDR + actual ground character/moving/stereo cost,
+successful camera point publication/cancellation and coarse-cover CPU/quality,
+then clean release/native/public. Do not repeat old525s fallback compilation,
+completed microkernels or warm-cache runs as proof. User's last status-only
+turn was NO PROGRESS; this continuation adds actual GPU evidence and host work.
+
 ## Latest: Game Publishers Join Source And Geometry
 
 PROGRESS/fullgoalACTIVE. Initial/actor/camera apphooks NOW call common

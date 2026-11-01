@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "scope": "Private built ordinary game with explicit live-mesh opt-in; not runtime acceptance",
+  "assets": [
+    {
+      "name": "app.a82e1601d4.js",
+      "sha256": "a82e1601d475f01d4346cb8e06db1f286f958a1967a4d81a7f4a00c0f919b909",
+      "bytes": 1846633
+    },
+    {
+      "name": "character.3c4a8ef71b.js",
+      "sha256": "3c4a8ef71b211483fb96029461e95f925df376925d1d418f31211f165fba33a5",
+      "bytes": 1079693
+    },
+    {
+      "name": "planet-mesh-worker.53b5187329.mjs",
+      "sha256": "53b5187329f8a566e4d7ba41225fbfd5d368fefe9564b12d8a7ae3fbbc1231e2",
+      "bytes": 44219
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "bytes": 10239
+    }
+  ]
+}

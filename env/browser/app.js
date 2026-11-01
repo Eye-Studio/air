@@ -23,6 +23,14 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
     && params.get('lazyPrimaryTransmission') === '1';
 }
 
+function shouldUseMeshGpuBurst({ scene, hostname, search }) {
+  const params = new URLSearchParams(search);
+  const exact = key => params.getAll(key).length === 1 && params.get(key) === '1';
+  return scene === 'earth' && ['localhost','127.0.0.1','[::1]'].includes(hostname) && !params.has('qa')
+    && exact('framePerf') && exact('planetMesh') && exact('planetMeshExclusive') && exact('gpuBurst')
+    && params.getAll('gpuBurstStart').length === 1 && params.get('gpuBurstStart') === 'manual';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -46,11 +54,6 @@ const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') =
 let updateCorePreparation = null;
 let solarComparisonQA = null;
 let updateTransmissionPreparation = null;
-const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
-const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
-let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
-let gpuBurstSolarSelection=null,gpuBurstSolarStable=true;
-const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
@@ -80,6 +83,11 @@ if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
 }
 
 const ACTIVE_SCENE = selectedScene;
+const gpuBurstQA = (precisionQA || shouldUseMeshGpuBurst({ scene: ACTIVE_SCENE, hostname: location.hostname, search: location.search })) && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
+const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
+let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
+let gpuBurstSolarSelection=null,gpuBurstSolarStable=true;
+const GPU_BURST_FRAME_LIMIT = 240;
 const scope = { mode: ACTIVE_SCENE, closed: false, ready: null };
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
   ? window.EngineFramePerf.createFramePerfSession()
@@ -1665,6 +1673,7 @@ async function initRHI() {
   const planetMeshRequested=ACTIVE_SCENE==='earth'&&!rocketMission&&framePerfEnabled
     && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
     && new URLSearchParams(location.search).get('planetMesh')==='1';
+  const planetMeshExclusive = planetMeshRequested && new URLSearchParams(location.search).get('planetMeshExclusive') === '1';
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
@@ -1686,6 +1695,7 @@ async function initRHI() {
     reliefSourcePolicy: planetMeshRequested ? 'legacy' : initialReliefSourcePolicy.mode,
     reliefSourceCapability: planetMeshRequested ? 'full' : initialReliefSourcePolicy.capability,
     planetMeshAggregate: planetMeshRequested,
+    planetMeshExclusive,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1995,6 +2005,8 @@ function render(timeMs) {
           report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
           const selectionEnd=rhi?.getSolarSkyTimingStatus?.()??null;
           report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames,
+            renderSize:{width:typeof renderWidth==='number'?renderWidth:null,height:typeof renderHeight==='number'?renderHeight:null},
+            meshAdmission:rhi?.getPlanetMeshFrameStatus?.()??null,reflectionReadiness:rhi?.getReflectionCompilationStatus?.()??null,
             solarSelection:gpuBurstSolarSelection,solarSelectionEnd:selectionEnd,
             selectionStable:gpuBurstSolarStable&&JSON.stringify(selectionEnd)===JSON.stringify(gpuBurstSolarSelection),snapshot: framePerf.snapshot(document) });
           document.body.append(report);
@@ -3477,7 +3489,15 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
+  });
+    if (presentTiming?.submitted === false) {
+      framePacket.render.rigidDraw?.discard();
+      forceResetAccumulation = true; sphereMotionValid = false; postPrevCamera = null;
+      lastRayCamState = null; lastRayFrameTimeMs = 0; lastRayFramePresentMs = 0;
+      lastPresentTimeMs = 0; displayedFps = smoothedRayFps = 0; pathSampleCount = 0;
+      motionHistory?.resetAll(); return;
+    }
+    lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
@@ -3885,7 +3905,8 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
-      if (gpuBurstQA) {
+    }
+    if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
         sceneLifetime.signal.addEventListener('abort', () => {
@@ -3898,6 +3919,11 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            const meshAdmission=rhi.getPlanetMeshFrameStatus?.(),reflectionReadiness=rhi.getReflectionCompilationStatus?.();
+            if(meshAdmission&&(!meshAdmission.rendered||meshAdmission.generation===null||reflectionReadiness?.base!=='ready'
+              ||['compiling','error'].includes(reflectionReadiness?.glossy)||['compiling','error'].includes(reflectionReadiness?.indirect))){
+              status.textContent='Wait for mesh source and requested reflection passes before timing';return;
+            }
             const comparison=rhi.getSolarSkyComparisonStatus?.();
             if(['requested','encoded','mapping'].includes(comparison?.capture?.state)||comparison?.preparation?.state==='preparing'){
               status.textContent='Wait for shader preparation/HDR capture before timing';return;
@@ -3912,7 +3938,6 @@ async function boot() {
           });
           document.body.append(run);
         }
-      }
     }
     if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',

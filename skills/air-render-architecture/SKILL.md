@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exclusive mesh host: docs/planet-mesh-exclusive-host-2026-11-01.md. Immutable
+source-only pipeline selection plus whole-frame/all-view generation+buffer
+preflight before encoder; deferred frames discard staging/history, interpolation
+requires prior real frame, refit/submission failure aborts admission. Explicit
+loopback Earth opt-in only. Actual game render and bounded240-frame GPU cost
+observed; not matched HDR/ordinary gameplay/native/default/public acceptance.
+
 Game source join: docs/planet-relief-game-join-2026-11-01.md. Initial/actor/camera
 metadata -> shared source lease/one worker -> idle GPU prep -> compound commit
 and exact residency adoption. Rollback recaptures evicted transferred snapshots.

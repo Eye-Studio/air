@@ -244,6 +244,9 @@
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { reliefSourceCapability = 'full' } = options;
+    const { planetMeshExclusive = false } = options;
+    if (typeof planetMeshExclusive !== 'boolean' || planetMeshExclusive && (!planetMeshAggregate
+      || !globalRelief || !worldGeometry || reliefSourceCapability !== 'full')) throw TypeError('Planet exclusive source capability');
     if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && (!worldGeometry
       || reliefSourceCapability !== 'full' || reliefDirectionalBounds || solarParentDirectionalBounds)) throw TypeError('Planet aggregate source capability');
     if (!['full', 'overview-v1', 'parent-fine-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
@@ -353,6 +356,7 @@
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
       const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, planetMeshAggregate, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+        planetMeshExclusive,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
@@ -462,7 +466,7 @@
         if (fieldStage && !bank.aerialFieldGraph) {
           if (bank.cloudTransport || bank.reliefSourceCapability !== 'full') throw Error('Aerial field source requires full clear bank');
           const source = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry: true,
-            primaryWater: false, lineLighting, globalRelief, planetMeshAggregate, cloudTransport: false,
+            primaryWater: false, lineLighting, globalRelief, planetMeshAggregate, planetMeshExclusive, cloudTransport: false,
             primarySkyDeferred: false, pruneStageFunctions: false });
           const graph = window.EngineAerialField.build(source);
           const select = window.EngineWgslModuleSelector.selectStageModuleSource;
@@ -470,7 +474,7 @@
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
         const code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
-          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, planetMeshAggregate, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, planetMeshAggregate, planetMeshExclusive, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,

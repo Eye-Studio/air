@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Exclusive game host: docs/planet-mesh-exclusive-host-2026-11-01.md. Actual240
+submitted fenced frames at788x559: GPU10.289ms median/10.879p95, no character,
+Sun85, requested specular only. Not foreground FPS or matched speedup. Preserve
+workloadCertified:false and fixed configuration.1Hz/P8 rolling metrics and
+cached14ms pipeline creation are not comparable performance evidence. Another
+camera region returned point HTTP502; no successful point publication claim.
+
 Joined game-source gate: docs/planet-relief-game-join-2026-11-01.md. Actual
 initial/camera publishers+moduleWorker+GPU buffers PASS: one worker/four cooks,
 identity/no-invalidation, rollback+LOD recovery, three-view headers, disposed.
