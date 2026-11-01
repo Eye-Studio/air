@@ -77,7 +77,48 @@ saved both files in Downloads; actual files/length/raw values verified before re
 Do not repeat the downloads solely because the observation API timed out.
 
 Candidate scene retired through Menu; observer confirmed dispose/disposed and
-current=null/errors=[] before navigation. Same tab now runs the FULL-source arm
-with the same parameters except reliefSourceCohorts=0/reliefParentFine=0.
-Full arm still compiling at this checkpoint. No matched HDR/error/cost/FPS claim,
-no public/default release, and no native runtime acceptance from this capture.
+current=null/errors=[] before navigation. FULL-source arm used the same parameters
+except reliefSourceCohorts=0/reliefParentFine=0. It reached core ready at118.150s,
+reflections at493.864s and fine commit494.916s. Full glassSolarLighting took
+102607ms and specularSolarLighting95757ms in the retained compiler log. This is
+actual whole-scene preparation, not an unchanged isolated compile-pair rerun.
+
+Initial full serial48 versus fine serial57 pairing was rejected because uniform
+115 (prevMotion.valid) differed1/0; no metadata field was waived. Recaptured a
+steady parent-fine frame serial96 after publication settled. ALL124 uniforms,
+shape and committed-input SHA match full serial48. Existing analyzeHdrPair passed
+all1,321,476 RGB components with ZERO error; actual raw RGBA+padding SHA is also
+identical for both3,577,600B planes. See steady-pair-result.json. Raw full and
+steady planes retained in ROOT outputs alongside the initial capture.
+
+Separate240-submission observations (last120 samples) show full33.030144ms/
+p9533.964032 versus parent-fine28.180480ms/p9529.039002 (~14.68% lower median).
+Glass28.835840->25.100288ms remains dominant. Both source selections and tracked
+terrain/relief generation3 remain stable; uploadBusy0 and character culled240/240.
+WorkloadCertified remains FALSE: textures/lights/rigid/refits not fully tracked,
+and this was sequential rather than alternating/crossover sampling. Therefore
+this is scoped observed GPU cost, NOT foreground FPS, a whole-Earth regression
+fix, a100FPS claim or universal moving-camera quality certificate. Aerial field
+automatic request stayed inactive in both arms; do not generalize to an active
+full-bank aerial-field workload or silently remove that existing optimization.
+
+The matched static scene gate is now POSITIVE; do not repeat these unchanged
+captures or the old isolated compile pair. Growing-data fallback, moving views,
+native/default/public admission remain open. Full and steady browser runs each
+had no console errors. Both owners retired through Menu; final observer confirms
+dispose/disposed/current=null/errors=[] (tracked parent-fine-steady-retired.json).
+
+## Next Earth Contract
+
+Independent read-only Codex audit plus coordinator source check found that the
+exact point-pair specialization already handles complete v3/v4 actor/camera and
+fine602 data, but `rhi/webgpu-pro-pipelines.js` aerial prepare/enable/runtime gates
+and `rhi/webgpu.js::adaptiveAerialOwner.observeEligibleView` remain full-only.
+Thus old point-pair-only cost trials forfeited the currently deployed aerial
+optimization. Do not rerun them unchanged or default-enable a reduced workload.
+Next material action: keep the unchanged canonical aerial producer/resolve in
+their full-clear owner, but allow strictly admitted point-pair transport banks to
+use them against the same published resources. Preserve view eligibility/cloud
+fallback/layout/history/atomic packet transitions, and test v3-to-v4 publication
+before measuring combined point-pair+aerial versus current full+aerial on Earth.
+This ownership change is not implemented or accepted by this receipt.

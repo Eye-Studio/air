@@ -9,6 +9,10 @@ and actual relief bank. Optional private stager --relief-observer adds packet SH
 and manual downloads with submitted-publication association. Scene target includes
 linear optics/exposure, before temporal/display; not transport-only, same-frame
 pair, ordinary frame cost or native parity. Require matching inputs/AA phase.
+Actual full48 vs steadyfine96 matches all124 uniforms/inputSHA and allRGBA bytes
+(440492pixels); initial fine57 mismatch115 rejected, not waived. Observed full
+33.03ms vsfine28.18ms GPU, sequential/workloadCertifiedfalse, not Earth/FPS/default.
+Completed static pair gate; no unchanged repeat. Growing-data/moving/native OPEN.
 
 Terrain uploader residency: docs/terrain-header-residency-2026-11-01.md. Compare
 validated GPU-f32 offsets against a private last-successful header; unchanged

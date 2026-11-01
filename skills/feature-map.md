@@ -4,7 +4,9 @@ Submitted HDR capture: docs/scene-hdr-capture-2026-11-01.md. Opt-in RHI mono
 scene readback retains padded rgba16float, actual source bank and full uniforms.
 Private QA observer provides committed preparation-input SHA and manual exports;
 direct uploads invalidate attribution, point/rebased packets reject HDR pairing.
-Host lifecycle tests pass; actual paired GPU quality/cost remains OPEN.
+Host tests and actual one-view pair PASS: full48/steadyfine96 all124uniforms/input
+SHA match/allRGBAbytes exact. SequentialGPU33.03->28.18ms observation, not Earth
+fix/default/native/FPS. Growing-data and moving-view acceptance remains OPEN.
 
 Parent-fine cohort host: docs/parent-fine-banks-2026-11-01.md. Shared manifest,
 CPU selection and RHI source/cloud bank publication reuse atomic owned packet/

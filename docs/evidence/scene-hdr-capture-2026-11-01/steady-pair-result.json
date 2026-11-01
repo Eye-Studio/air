@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "One fixed Orbit-inside mono frame, full serial48 versus parent-fine serial96. Not general moving-view/default/native/public acceptance.",
+  "width": 788,
+  "height": 559,
+  "bytesPerRow": 6400,
+  "bytes": 3577600,
+  "all124UniformsEqual": true,
+  "preparationInputShaEqual": true,
+  "preparationInputSha256": "2225f050cfb15456caffb5ea1a0e9c16a2d71fb724c89ba047aea2d3f9db8ba5",
+  "rawRgbaAndPaddingByteExact": true,
+  "rawSha256Both": "9203ae3b1b6b65b7acbeb482610e48cd895cf9a790352d881c714fa8869c2875",
+  "finiteRgba": true,
+  "rgbComponents": 1321476,
+  "failedComponents": 0,
+  "maxAbsoluteError": 0,
+  "gpuObservation": {
+    "submittedFramesEach": 240,
+    "samplesEach": 120,
+    "sourceSelectionStableEach": true,
+    "terrainReliefRevisionEach": [3, 3],
+    "fullMedianMs": 33.030144,
+    "fullP95Ms": 33.964032,
+    "parentFineMedianMs": 28.18048,
+    "parentFineP95Ms": 29.0390016,
+    "fullGlassMedianMs": 28.83584,
+    "parentFineGlassMedianMs": 25.100288,
+    "workloadCertified": false,
+    "limits": "Sequential runs, not alternating crossover; textures/lights/rigid/refits not fully tracked. Fixed QA, character culled all240 views. Not foreground FPS or Earth performance."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": "INVALID_INPUT",
+  "scope": "Full serial48 versus initial parent-fine serial57. Raw HDR error not accepted for mismatched inputs.",
+  "dimensionsEqual": true,
+  "preparationInputShaEqual": true,
+  "uniformCount": 124,
+  "differences": [{"index": 115, "full": 1, "parentFine": 0}],
+  "cause": "prevMotion.valid / u.prevCamForward.w; first parent-fine frame resets motion correspondence after bank publication",
+  "next": "Capture steady parent-fine state, require all124 uniforms equal before analyzing HDR"
+}
