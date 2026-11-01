@@ -40,6 +40,19 @@ the UNCHANGED dc851dcf public scene, NOT a candidate image. Public errors absent
 existing FBX warnings retained. Its1Hz scheduling/variable clocks are not FPS or
 a controlled A/B measurement. Public scene returned to menu before local work.
 
-Ordinary candidate build/runtime/camera movement/imagery refresh and public
-delivery still require verification. No claim that this cures dominant GPU
-Expand/Solar cost or proves whole-game FPS. Continue the full performance goal.
+## Actual CPU Component Cost
+
+tools/benchmark-imagery-view-sampler.mjs verifies the pinned ETOPO overview SHA
+and executes the real f64 view-ray query plus world-detail planner.600moving
+100Hz requests over six simulated seconds, two warmup arms and six alternating
+AB/BA pairs. Canonical9000ray calls versus sampled900,60planner queries. Every
+fresh sampled result is exactly the corresponding canonical JSON result.
+Median total CPU work67.667ms versus9.83925ms (-85.46%). Raw pairs and query/
+field/memo counts retained in etopo-moving-cpu.json. This is the ETOPO parent,
+NOT the complete resident Copernicus field, an application frame or game FPS.
+
+Production bundle build completed117.7s; exact hashed module/app staged on the
+existing local server. Scene initialized the sampler/terrain, but fixed QA's
+full reflection warmup remains pending. There is no candidate full scene/camera/
+imagery-image acceptance yet. Public delivery still needs its own evidence.
+No claim that this cures GPU Expand/Solar cost or shader startup. Continue goal.

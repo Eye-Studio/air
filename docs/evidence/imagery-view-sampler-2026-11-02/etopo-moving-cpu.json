@@ -1,0 +1,208 @@
+{
+  "scope": "Node CPU world-layer IO hint workload: 600 moving 100Hz requests over six simulated seconds, pinned ETOPO parent only (not the resident Copernicus composition). Fresh queries exact; no scene, GPU, startup or FPS claim.",
+  "inputSHA256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+  "pairs": [
+    {
+      "order": [
+        false,
+        true
+      ],
+      "canonical": {
+        "cpuMs": 78.64690000000002,
+        "query": {
+          "calls": 9000,
+          "samples": 73800,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": null
+      },
+      "sampled": {
+        "cpuMs": 9.998699999999985,
+        "query": {
+          "calls": 900,
+          "samples": 7380,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": {
+          "requests": 600,
+          "queries": 60,
+          "reused": 540,
+          "intervalMs": 100
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "sampled": {
+        "cpuMs": 9.947299999999984,
+        "query": {
+          "calls": 900,
+          "samples": 7380,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": {
+          "requests": 600,
+          "queries": 60,
+          "reused": 540,
+          "intervalMs": 100
+        }
+      },
+      "canonical": {
+        "cpuMs": 69.50319999999999,
+        "query": {
+          "calls": 9000,
+          "samples": 73800,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": null
+      }
+    },
+    {
+      "order": [
+        false,
+        true
+      ],
+      "canonical": {
+        "cpuMs": 67.98719999999997,
+        "query": {
+          "calls": 9000,
+          "samples": 73800,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": null
+      },
+      "sampled": {
+        "cpuMs": 8.637800000000027,
+        "query": {
+          "calls": 900,
+          "samples": 7380,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": {
+          "requests": 600,
+          "queries": 60,
+          "reused": 540,
+          "intervalMs": 100
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "sampled": {
+        "cpuMs": 8.576000000000022,
+        "query": {
+          "calls": 900,
+          "samples": 7380,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": {
+          "requests": 600,
+          "queries": 60,
+          "reused": 540,
+          "intervalMs": 100
+        }
+      },
+      "canonical": {
+        "cpuMs": 67.34679999999997,
+        "query": {
+          "calls": 9000,
+          "samples": 73800,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": null
+      }
+    },
+    {
+      "order": [
+        false,
+        true
+      ],
+      "canonical": {
+        "cpuMs": 64.91120000000001,
+        "query": {
+          "calls": 9000,
+          "samples": 73800,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": null
+      },
+      "sampled": {
+        "cpuMs": 10.062799999999925,
+        "query": {
+          "calls": 900,
+          "samples": 7380,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": {
+          "requests": 600,
+          "queries": 60,
+          "reused": 540,
+          "intervalMs": 100
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "sampled": {
+        "cpuMs": 9.731199999999944,
+        "query": {
+          "calls": 900,
+          "samples": 7380,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": {
+          "requests": 600,
+          "queries": 60,
+          "reused": 540,
+          "intervalMs": 100
+        }
+      },
+      "canonical": {
+        "cpuMs": 64.24760000000003,
+        "query": {
+          "calls": 9000,
+          "samples": 73800,
+          "memoHits": 0,
+          "unresolved": 0,
+          "resident": 16
+        },
+        "sampler": null
+      }
+    }
+  ],
+  "medianCpuMs": {
+    "canonical": 67.66699999999997,
+    "sampled": 9.839249999999964
+  }
+}
