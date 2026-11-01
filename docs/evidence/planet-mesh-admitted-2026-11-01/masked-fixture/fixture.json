@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "kind": "planet-mesh-masked-rays",
+  "generation": "authored-masked-planes-v1",
+  "shaderSha256": "0dc729d6f959fff9fccb7c92d5edf110eefc4eeaac734cc0d89bb35de0ed3880",
+  "count": 10,
+  "terrainFloats": 16,
+  "viewSlots": 3,
+  "distanceTolerance": 0.00001,
+  "barycentricTolerance": 0.001,
+  "cases": [
+    {
+      "name": "same-blas",
+      "count": 5,
+      "chunkCount": 1,
+      "viewOffsets": [
+        64,
+        128,
+        192
+      ],
+      "geometryBase": 256,
+      "rayNames": [
+        "self-skip",
+        "masked-next-same-blas",
+        "all-masked",
+        "clip-masked",
+        "any-hit-present"
+      ],
+      "terrain": {
+        "file": "same-blas-terrain.bin",
+        "bytes": 1504,
+        "sha256": "f0afda5d6d049b30d47a6489462e9371f37d4c0b5b526ab75e00f5dc32dc0c8a"
+      },
+      "queries": {
+        "file": "same-blas-queries.bin",
+        "bytes": 240,
+        "sha256": "d3103c67b81c2fc8160af3b2dd0ad083cade19ea464333d7544793ad985a6719"
+      }
+    },
+    {
+      "name": "split-blas",
+      "count": 5,
+      "chunkCount": 2,
+      "viewOffsets": [
+        64,
+        128,
+        192
+      ],
+      "geometryBase": 256,
+      "rayNames": [
+        "original-origin-counterexample",
+        "far-camera-unmasked",
+        "far-camera-all-masked",
+        "strict-max-distance",
+        "backward-miss"
+      ],
+      "terrain": {
+        "file": "split-blas-terrain.bin",
+        "bytes": 1472,
+        "sha256": "9c7545174bd243ab6a12d06c770373a338b5bd037885c8ec44d040693bbb7581"
+      },
+      "queries": {
+        "file": "split-blas-queries.bin",
+        "bytes": 240,
+        "sha256": "f7e6d82a561b4abea962de6e94aedff30be09a171bad646a94141c94f8aa9dd0"
+      }
+    }
+  ],
+  "limits": "Ten authored plane rays and controlled footprint callback only; not the real terrain mask sampler, source quality, full scene, FPS or host admission."
+}

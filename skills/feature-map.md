@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Single admitted header and executed masked rays:
+docs/planet-mesh-admitted-2026-11-01.md. Source640b8212 retains full guard then
+direct TLAS/original world origin; default unchanged. Full Solar68850B actual
+Ampere5613.7ms/errors0: <=5000ms gate STILL FAILS. Ten actual masked GPU rays
+pass independent plane reference and poisoned/invalid-header/disposal controls.
+Not real terrain mask/source quality, host-bank, FPS, native or public acceptance.
+No unchanged retry of either completed gate.
+
 Exclusive body source: docs/planet-mesh-exclusive-2026-11-01.md. Per-leaf10mm/
 footprint filtering preserves laterhits; originalworldro explicit avoids .25m
 f32 reconstruction error. Complete11moduleNaga +realfullSolar70760B compilation

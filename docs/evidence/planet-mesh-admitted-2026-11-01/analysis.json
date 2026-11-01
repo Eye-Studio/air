@@ -1,0 +1,18 @@
+{
+  "status": "REJECTED_COST",
+  "pipelineValidation": "PASS",
+  "compileCost": "FAIL",
+  "limitMs": 5000,
+  "totalMs": 5613.699999928474,
+  "semanticMs": 16.399999976158142,
+  "fixtureSHA256": "2de50cd29b2615e2b30edfcd48c975719e7bea0b99ce5cc8f6534ca771fa779c",
+  "shaderSHA256": "a86bd6eace34baf6ad744f1f91f35dd98181217cffd1b9bc1edbc9e930aeb678",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "errors": [],
+  "scope": "One full production pipeline creation; cache uncontrolled. No dispatch, controlled historical comparison, image, FPS or host-bank admission."
+}

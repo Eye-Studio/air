@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Admitted-header successor: docs/planet-mesh-admitted-2026-11-01.md. Actual full
+Solar68850B/NVIDIA5613.7ms validates but FAILS fixed5000ms cost gate. Durable
+compile analyzer authenticates exact fixture/report and never rounds success.
+Ten actual masked rays pass independent planes, poison, invalid-header and
+disposal controls; controlled callback is NOT real terrain/source/FPS acceptance.
+
 Submitted scene HDR QA: docs/scene-hdr-capture-2026-11-01.md. Existing loopback
 primaryHitProbe gate exposes padded rgba16float scene bytes, owned full uniforms
 and actual relief bank. Optional private stager --relief-observer adds packet SHA

@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "exclusive-mesh",
+      "sha256": "a86bd6eace34baf6ad744f1f91f35dd98181217cffd1b9bc1edbc9e930aeb678",
+      "bytes": 68850,
+      "semanticMs": 16.399999976158142,
+      "totalMs": 5613.699999928474
+    }
+  ],
+  "errors": [],
+  "fixtureSHA256": "2de50cd29b2615e2b30edfcd48c975719e7bea0b99ce5cc8f6534ca771fa779c",
+  "scope": "Changed complete production SpecularSolarLighting: mesh-only body query, body masks applied before leaf nearest/any-hit. Real RHI layouts. One pipeline, no repeated525s baseline, no dispatch. Cache uncontrolled; not source quality, game startup/FPS or renderer-bank admission.",
+  "revision": "640b8212d596dafa4f8707788d831222d6a6c58c",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "globalRelief": true,
+    "cloudTransport": false,
+    "pruneStageFunctions": true,
+    "reliefDirectionalBounds": false,
+    "planetMeshAggregate": true,
+    "planetMeshExclusive": true
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  }
+}

@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Single Header And Executed Mask Gate
+
+PROGRESS, full goal ACTIVE. Source640b8212 removes duplicate exclusive-header
+validation, retaining full guard/original world origin/direct TLAS. Actual ONE
+changed full Solar68850B/Ampere5613.7ms/errors0: validationPASS but fixed5000ms
+costgate STILL FAILS. No unchanged retry. Raw fixture/report/analysis/screenshots:
+docs/planet-mesh-admitted-2026-11-01.md and evidence directory of same name.
+
+Actual ten authored masked GPU rays PASS: same/split BLAS later visible hits,
+allmasked/10mm/maxdist/anyhit, original0.25m atcamera2^24, poison/invalidheader/
+resource disposal. Controlled callback, NOT real terrain mask/source-quality/FPS.
+New harness/analyzer11PASS; full3316/3284PASS32skip0fail95.49s; assemblyPASS.
+No new productionbundle/nativegame run. Source-only; public844e8348 unchanged.
+
+Faraday Codex read-only host audit complete/CLOSED. Simple dual-bank plan is
+NOT startup accepted: mandatory canonical escape retains expensive compilation.
+Next resolve coherent retained source+mesh lifetime / bounded fallback, then
+atomic host admission including all views/optional demand/rollback/invalidation.
+Do not just forward exclusiveflag or compileold525s again. No partial hostbank.
+MovingHDR/sourceapproximation/fullGPU/FPS/native/public and fullgoal remainOPEN.
+
+Existing Chrome3/tab1570325110 terminal, all8buffers/device DESTROYED, at
+https://localhost:4173/tests/planet-mesh-masked-20261101/planet-mesh-masked-rays.html
+No live GPU/host jobs. Aftercompaction rewriteDocumentation before CUA. Same
+HTTPS4173 server; no newtab/server/native instance. Cursorbreaker unchanged.
+
 ## Latest Successor: Exclusive Source Cost Gate
 
 PROGRESS: source-only exclusive mesh body specialization5cb375b2. Actual old

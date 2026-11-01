@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Masked mesh GPU gate: docs/planet-mesh-admitted-2026-11-01.md. Ten actual rays
+with controlled callback retain farther visible hits in same/split BLAS and
+original0.25m world origin at camera2^24. Independent plane oracle, negative
+controls/disposal pass. Not real terrain mask/canonical field/HDR/FPS. Single
+header fullSolar5613.7ms still fails5000ms budget; no unchanged warm retry.
+
 Exclusive body candidate: docs/planet-mesh-exclusive-2026-11-01.md. Applybody10mm
 and footprint mask BEFORE leafnearest/anyhit, never mask onlyreturnednearest.
 Pass originalworldorigin explicitly; subtractcamera/addcamera loses.25m in a

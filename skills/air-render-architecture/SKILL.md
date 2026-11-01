@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Single-header successor: docs/planet-mesh-admitted-2026-11-01.md. Full admission
+then direct TLAS avoids duplicate validation, preserving original world origin.
+Actual full Solar5613.7ms/errors0 still FAILS unchanged5000ms cost gate. Actual
+ten masked GPU rays PASS, not host-bank/source-quality/FPS. No unchanged retry.
+Exclusive invalid-headerMISS still requires atomic bank/data publication.
+
 Exclusive source candidate: docs/planet-mesh-exclusive-2026-11-01.md. Actual old
 livefallback Solar525.163s failsstartup. New source-only option removes canonical
 heightintersection from reachable meshsource; per-leaf mask preserves laterhits.

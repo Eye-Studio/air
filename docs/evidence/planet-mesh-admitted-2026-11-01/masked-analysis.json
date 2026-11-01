@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "count": 10,
+  "limits": "Ten authored plane rays and controlled footprint callback only; not the real terrain mask sampler, source quality, full scene, FPS or host admission."
+}

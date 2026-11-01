@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>Authored masked mesh rays</title>
+<style>body{background:#202820;color:#f1f0df;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:12px}</style>
+<h1>Ten Authored Masked Rays</h1><p>Controlled callback, not the real terrain mask sampler or full-scene acceptance.</p>
+<button id="run">Run once</button><pre id="report">Not run</pre>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ let device,scope=false;const resources=[];
+ const report={schema:1,status:'RUNNING',phase:'inputs',errors:[],cases:[],pipelineCount:0,allocatedBuffers:0,destroyedBuffers:0,deviceDestroyed:false};
+ const show=()=>output.textContent=JSON.stringify(report,null,2);show();
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const fetchBytes=async path=>{const r=await fetch(path);if(!r.ok)throw Error('Fetch '+path);return r.arrayBuffer();};
+  const raw=await fetchBytes('./fixture.json');report.fixtureSha256=await hash(raw);
+  if(report.fixtureSha256!=='__FIXTURE_SHA256__')throw Error('Fixture provenance');
+  const fixture=JSON.parse(new TextDecoder().decode(raw)),shaderBytes=await fetchBytes('./query.wgsl');
+  report.shaderSha256=await hash(shaderBytes);if(report.shaderSha256!==fixture.shaderSha256)throw Error('Shader provenance');
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+  device=await adapter.requestDevice();
+  device.lost.then(info=>{if(report.phase!=='disposed'){report.errors.push('Device lost: '+info.message);show();}});
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;
+  report.phase='compiling';show();
+  const module=device.createShaderModule({code:new TextDecoder().decode(shaderBytes)});
+  const info=await module.getCompilationInfo();if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});report.pipelineCount++;
+  const load=async descriptor=>{const bytes=await fetchBytes('./'+descriptor.file);if(bytes.byteLength!==descriptor.bytes||await hash(bytes)!==descriptor.sha256)throw Error('Input provenance');return bytes;};
+  const buffer=(size,usage,data)=>{const b=device.createBuffer({size,usage});resources.push(b);report.allocatedBuffers++;if(data)device.queue.writeBuffer(b,0,data);return b;};
+  for(const spec of fixture.cases){
+   report.phase=spec.name;show();const terrain=await load(spec.terrain),queries=await load(spec.queries);
+   const scene=buffer(terrain.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,terrain);
+   const input=buffer(queries.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,queries);
+   const size=spec.count*32,result=buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
+   const readback=buffer(size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+   const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[[0,input],[1,result],[16,scene]].map(([binding,buffer])=>({binding,resource:{buffer}}))});
+   const capture=async omit=>{
+    device.queue.writeBuffer(result,0,new Float32Array(spec.count*8).fill(NaN));const encoder=device.createCommandEncoder();
+    if(!omit){const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(spec.count/16));pass.end();}
+    encoder.copyBufferToBuffer(result,0,readback,0,size);device.queue.submit([encoder.finish()]);await readback.mapAsync(GPUMapMode.READ);
+    try{return Array.from(new Float32Array(readback.getMappedRange().slice(0)));}finally{readback.unmap();}
+   };
+   const omitted=await capture(true);if(!omitted.every(Number.isNaN))throw Error('Omitted-dispatch poison');
+   const invalid=new Float32Array(queries.slice(0));for(let i=0;i<spec.count;i++)invalid[i*12+7]=0;
+   device.queue.writeBuffer(input,0,invalid);const invalidHeaderValues=await capture(false);
+   device.queue.writeBuffer(input,0,queries);const values=await capture(false);
+   if(!values.every(Number.isFinite)||!invalidHeaderValues.every(Number.isFinite))throw Error('Incomplete output');
+   report.cases.push({name:spec.name,count:spec.count,terrainSha256:await hash(terrain),queriesSha256:await hash(queries),
+    omittedNonfinite:omitted.length,invalidHeaderValues,values});show();
+  }
+  await device.queue.onSubmittedWorkDone();const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);
+  report.status=report.errors.length?'ERROR':'GPU_COMPLETE';
+ }catch(error){report.status='ERROR';report.failure=String(error?.stack??error);}
+ finally{
+  if(device){
+   try{await device.queue.onSubmittedWorkDone();}catch(error){report.errors.push('Fence: '+String(error));}
+   try{if(scope){const error=await device.popErrorScope();if(error)report.errors.push(error.message);}}catch(error){report.errors.push('Scope: '+String(error));}
+   for(const resource of resources){try{resource.destroy();report.destroyedBuffers++;}catch(error){report.errors.push('Buffer disposal: '+String(error));}}
+   try{device.destroy();report.deviceDestroyed=true;}catch(error){report.errors.push('Device disposal: '+String(error));}
+  }
+  if(report.errors.length)report.status='ERROR';report.phase='disposed';show();
+ }
+});
+</script>
