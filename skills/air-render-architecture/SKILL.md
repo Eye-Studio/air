@@ -10,6 +10,9 @@ and source/cloud banks recognize parent-fine-v1; exclusive parent-fine policy
 falls back to full for point/second-window data. Explicit loopback QA only,
 ordinary defaults unchanged. Host tests cover ownership/two-eye rollback/clouds;
 actual runtime image/cost and native selector parity remain separate gates.
+Actual35fb Orbit burst installed parent-fine-v1/clear for240submissions, GPU28.38ms
+withGlass25.30ms/errors0. Not a paired FPS/image gate; initial publication timeline
+was not observed. Read receipt before repeating that completed installation test.
 
 Fine-parent full Solar creation: docs/parent-fine-production-compile-2026-11-01.md.
 Complete real-layout module observed12.18s versus95.75s on one WebGPU device;

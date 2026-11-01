@@ -56,3 +56,42 @@ Observe actual overview->fine source publication, complete required passes,
 image/console and frame cost. Check growing detail fallback independently.
 The original full image/HDR/ordinary/native/public gates remain open; do not
 publish a new default merely from passing host tests. Public remains1b5f3774.
+
+## Actual Orbit Runtime
+
+Clean35fb8cbab5c928646dcaedeb9b5be7f962343b26 build passed113.3s;
+app6811f71121/character7a568b26bd/stylesbe87. Private staged HTML SHA256
+03e3d4050627b694cf71e08f0d50fd93bb5b9ce422c5b15a490a9a348f639306.
+Only private document/unique bundles were staged; ordinary local/public unchanged.
+
+Same Chrome3/tab1570325110, `qa=orbit-inside` explicit parent-fine route above
+plus `gpuBurst=1&gpuBurstStart=manual`. Height200km,788x559 internal target.
+Actual240-submission report confirms `parent-fine-v1/clear` at both endpoints,
+selectionStable:true. This proves the new bank is installed and used, not just
+that the source can compile. The initial overview->fine event timeline was not
+instrumented in this page and is NOT claimed from those endpoint observations.
+
+Last120 timestamp samples: whole GPU median28.377088ms/p9529.301146ms;
+Glass transport25.296896ms, Specular1.245184ms, Direct.524288ms, Trace.786432ms,
+Atmosphere.065536ms. No query truncation, foreground/background skips or upload
+waits. Renderer reports all240 character views culled for this inward tunnel
+camera. This is one controlled GPU workload, NOT foreground FPS or a paired
+full-source comparison. Timing metadata explicitly workloadCertified:false:
+uniformContract:null, ordinary diagnostic revisions off, other buffers/textures
+untracked. Stable source selection alone cannot certify all inputs immutable.
+
+The observed image contains orbital ribs/tube and Earth/space, with empty GPU
+console errors. No matching full-source image/HDR baseline was captured, so
+visual equivalence/quality is still OPEN. Current image aliasing is not called
+fixed. Logs retain the actual source bundle; final logged Solar creation10.33s
+is not separately bank-labelled and cannot be assigned a new speed ratio.
+
+Saved stage, burst and compiler records under
+`docs/evidence/parent-fine-banks-2026-11-01/`. Screenshot is local evidence at
+ROOT outputs/solar-witness-2026-11-01/parent-fine-banks-runtime.png. Retired via
+Menu after the test; console errors empty, no live compiler/GPU scene. No new
+servers/tabs/native windows. Public/default activation and native runtime cohort
+selection remain unaccepted. Next a matched ordinary/full-source quality/cost
+gate and growing-data publication observation; do not repeat this same inward
+source-installation burst unchanged. Glass dominates this view and remains a
+separate significant performance problem.
