@@ -1,0 +1,24 @@
+{
+  "revision": "ba0926396cd67c091a129538848f6c5944658d59",
+  "dirty": false,
+  "route": "ground/solar-sky-runtime.html",
+  "htmlSha256": "b7430696c94ff20a8cead611fe0911f31009f70f3f85739b3b3a9aab5f6045a3",
+  "files": [
+    {
+      "name": "styles.be87a848e6.css",
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "bytes": 10239
+    },
+    {
+      "name": "app.86230e6fdb.js",
+      "sha256": "86230e6fdbf7a15d1ed825598114a7b1cd181bd5f40c65bb3d7b54c8789e1c94",
+      "bytes": 1818384
+    },
+    {
+      "name": "character.3a092c9e0b.js",
+      "sha256": "3a092c9e0b0520f0639dfde562554eeea9e9b4001245d9d4f615f02f2a191cdf",
+      "bytes": 1029131
+    }
+  ],
+  "scope": "Private loopback QA document and unique bundles only. Ordinary root/ground documents, build-info and assets unchanged."
+}

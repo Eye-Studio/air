@@ -83,6 +83,10 @@ solarSkyVariant=parent-grazing, perbank variant lock, actualruntime metadata.
 Replay pins narrow parent AND unchangedpointlocal to reject mislabeledblend;
 resolvebodyFunction, don't infer namespaces fromcandidate alone. Synthetic
 packets/Naga/hosttests are not actual wholeframe/HDR/FPS acceptance.
+Actualba092 source: FOV70/100 fullHDRexact; FOV25 rawFAIL3components/worst346,202,
+retainedparentpacket. Same oldgeometry/records; onlyunusedprevCamForward.w
+differs, verifiedmaskedABI. Summary lacks ALLfailurecoordinates: no wholeimage
+waiver/"onepixel only" certificate. FOVchanges static, notmotion/FPS. Retired.
 
 Matched march trace: docs/solar-march-exhaustion-2026-11-01.md. Interpret private
 instrumentation only when finalbody word matches retained uninstrumented output.

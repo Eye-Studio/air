@@ -5,6 +5,9 @@ RHI prepares perbank lockedparent-grazing vsoldscoped-sky, privateUI explicitly
 choosesvariant and snapshotsactualruntime variant. Strictbody/pointlocal pins
 prevent mislabeled blend/namespace replay. No ordinary/native/default selection;
 whole-scenequality/cost/public acceptance remain OPEN.
+Actualba092 HDR FOV70/100 exact, FOV25 FAIL3/worst346,202. Retainednewpacket
+matchesoldgeometry/records; onlyunusedprevCamForward.w differs. No fullfailed
+pixelmap/continuousmotion/FPS/defaultacceptance. Read receipt before repeating.
 
 Solar budget-exhaustion cause: docs/solar-march-exhaustion-2026-11-01.md.
 Matched80B traces isolate canonical1024cap at4718m, not retry/stagnation/mask.
