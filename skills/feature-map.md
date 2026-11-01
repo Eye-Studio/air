@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Retained LOD lifetime: docs/planet-mesh-lod-retention-2026-11-01.md. Shared
+residency retains same-source/radius complete cover until new ready commit,
+waits stale GPU preparation/disposal, forwards cancellation and invalidates
+on failed rollback/disposal. Actual GPU buffer/header lifecycle PASS; not
+source-change cohort retention, exclusive host admission, image/FPS or public.
+
 Single admitted header and executed masked rays:
 docs/planet-mesh-admitted-2026-11-01.md. Source640b8212 retains full guard then
 direct TLAS/original world origin; default unchanged. Full Solar68850B actual

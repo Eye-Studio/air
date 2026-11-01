@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><title>Mesh LOD retention</title>
+<style>body{background:#202820;color:#f1f0df;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:12px}</style>
+<h1>Mesh LOD Retention</h1><p>Actual shared residency and scene-buffer transactions. GPU readback, no shader compilation or FPS claim.</p>
+<button id="run">Run once</button><pre id="report">Not run</pre>
+<script src="./terrain-packet.js"></script><script src="./water-packet.js"></script><script src="./scene-buffers.js"></script>
+<script type="module">
+import {createPlanetMeshSceneResidency,createPlanetMeshRayScene,createPlanetMeshAggregateResource} from './retention.mjs';
+window.EnginePlanetMeshAggregate={createResource:createPlanetMeshAggregateResource};
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ let device,buffers,owner,scope=false,cookRelease;
+ const resources=[],report={schema:1,status:'RUNNING',errors:[],controls:{},captures:[],deviceDestroyed:false};
+ const show=()=>output.textContent=JSON.stringify(report,null,2);
+ const check=(name,condition)=>{report.controls[name]=Boolean(condition);if(!condition)throw Error(name);};
+ show();
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  report.sources=await(await fetch('./sources.json')).json();
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+  device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));
+  device.pushErrorScope('validation');scope=true;
+  buffers=window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,{maxSpheres:1,maxBoxes:1,maxLineLights:1,planetMeshAggregate:true});
+  let allow=true,failCommit=false,preparations=0;
+  const scene=input=>createPlanetMeshRayScene({generation:input.generation,radius:input.radius,meshes:[{
+   generation:input.generation,anchor:{x:0,y:0,z:0},positions:new Float32Array([-2,-2,1,2,-2,1,0,2,1]),indices:new Uint32Array([0,1,2])}]});
+  owner=createPlanetMeshSceneResidency({snapshot:source=>source,cook(input){
+   if(input.cells===4)return new Promise(resolve=>{cookRelease=()=>resolve(scene(input));});return scene(input);
+  },invalidate:()=>buffers.invalidatePlanetMeshScene(),prepareGpu(cooked){
+   preparations++;const tx=buffers.preparePlanetMeshScene(cooked);
+   return {isReady:()=>allow,commit(){tx.commit();if(failCommit)throw Error('injected commit failure');},rollback:()=>tx.rollback(),dispose:()=>tx.dispose()};
+  }});
+  const source={},request=(cells,s=source)=>owner.request({source:s,radius:6371000,cells,maxLeaves:32});
+  const capture=async name=>{
+   const header=buffers.writePlanetMeshView(0,{x:0,y:0,z:0});
+   const row={name,header,activeGeneration:owner.getStatus().activeGeneration,serving:owner.getStatus().serving};
+   if(header){
+    const readback=device.createBuffer({size:64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});resources.push(readback);
+    const encoder=device.createCommandEncoder();encoder.copyBufferToBuffer(buffers.terrainBuffer,header*4,readback,0,64);
+    device.queue.submit([encoder.finish()]);await readback.mapAsync(GPUMapMode.READ);
+    try{row.words=Array.from(new Float32Array(readback.getMappedRange().slice(0)));}finally{readback.unmap();}
+    check(name+'-gpu-header',row.words[0]===638217&&row.words[1]===1&&row.words[2]>0);
+   }
+   report.captures.push(row);show();return row;
+  };
+  const prepare=async()=>{check('prepare-boundary-'+preparations,owner.publish()===false);await owner.whenIdle();};
+  request(2);await owner.whenIdle();await prepare();check('initial-commit',owner.publish());await owner.whenIdle();
+  const firstBuffer=buffers.terrainBuffer,first=await capture('initial');
+  request(4);await Promise.resolve();await Promise.resolve();
+  const pending=await capture('pending-lod');check('pending-retains-buffer',buffers.terrainBuffer===firstBuffer&&pending.header===first.header&&pending.activeGeneration===first.activeGeneration);
+  request(8);cookRelease();await owner.whenIdle();allow=false;await prepare();
+  check('not-ready-no-commit',owner.publish()===false);
+  const waiting=await capture('waiting-gpu');check('waiting-retains-buffer',buffers.terrainBuffer===firstBuffer&&waiting.words[2]===first.words[2]);
+  allow=true;check('replacement-commit',owner.publish());await owner.whenIdle();
+  const replacementBuffer=buffers.terrainBuffer,replacement=await capture('replacement');
+  check('replacement-new-generation',replacementBuffer!==firstBuffer&&replacement.words[2]>first.words[2]&&replacement.activeGeneration!==first.activeGeneration);
+  request(16);await owner.whenIdle();await prepare();failCommit=true;
+  check('failed-commit-not-published',owner.publish()===false);await owner.whenIdle();
+  const restored=await capture('rollback');check('rollback-retains-generation',buffers.terrainBuffer===replacementBuffer&&restored.words[2]===replacement.words[2]&&restored.activeGeneration===replacement.activeGeneration);
+  failCommit=false;request(2,{});const invalid=await capture('changed-source');check('changed-source-not-served',invalid.header===0&&!invalid.serving);
+  await owner.whenIdle();await prepare();check('changed-source-commit',owner.publish());await owner.whenIdle();await capture('changed-source-ready');
+  await owner.dispose();const disposed=await capture('disposed');check('disposed-not-served',disposed.header===0&&!disposed.serving);
+  await device.queue.onSubmittedWorkDone();const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);
+  report.status=report.errors.length?'ERROR':'PASS';
+ }catch(error){report.status='ERROR';report.failure=String(error?.stack??error);}
+ finally{
+  try{cookRelease?.();await owner?.dispose();await buffers?.dispose();await device?.queue.onSubmittedWorkDone();}catch(error){report.errors.push('Retirement: '+String(error));}
+  if(scope){try{const error=await device.popErrorScope();if(error)report.errors.push(error.message);}catch(error){report.errors.push(String(error));}}
+  for(const resource of resources)resource.destroy();report.readbacksDestroyed=resources.length;
+  if(device){device.destroy();report.deviceDestroyed=true;}
+  if(report.errors.length)report.status='ERROR';show();
+ }
+});
+</script>

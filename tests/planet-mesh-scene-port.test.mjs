@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { createPlanetMeshScenePort as create } from '../env/browser/planet-mesh-scene-port.mjs';
+import { createPlanetMeshScenePort as create, createBrowserPlanetMeshScene } from '../env/browser/planet-mesh-scene-port.mjs';
 import { snapshotMeshReliefSource, restoreMeshReliefSource } from '../engine/terrain/relief-mesh-source.mjs';
 import { encodeGlobalRelief, decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { createPlanetMeshCover } from '../engine/terrain/planet-mesh-cover.mjs';
@@ -132,4 +132,24 @@ test('dispose terminates worker, rejects in-flight demand, ignores late completi
   worker.emit('message', { data: { id: worker.posts[0].received.id, error: 'late' } });
   await assert.rejects(port.cook(request()), /unavailable/);
   assert.throws(() => create({ createWorker: 1 }), /factory/);
+});
+
+test('browser residency forwards its preparation cancellation signal to the actual RHI port', async () => {
+  const t = transport(), calls = [];
+  const owner = createBrowserPlanetMeshScene({ createWorker: t.createWorker, rhi: {
+    invalidatePlanetMeshScene() {},
+    preparePlanetMeshScene(scene, options) {
+      calls.push({ scene, options });
+      return { commit() {}, rollback() {}, dispose() {} };
+    },
+  } });
+  const accepted = { relief: decodeGlobalRelief(encodeGlobalRelief(4, 2, new Float32Array(8).fill(100))) };
+  owner.request({ source: accepted, radius, cells: 2, maxLeaves: 32 });
+  await flush(); t.workers[0].run(); await owner.whenIdle();
+  assert.equal(owner.publish(), false); await owner.whenIdle();
+  assert.equal(calls.length, 1);
+  const signal = calls[0].options.signal;
+  assert.ok(signal instanceof AbortSignal); assert.equal(signal.aborted, false);
+  await owner.dispose();
+  assert.equal(signal.aborted, true);
 });

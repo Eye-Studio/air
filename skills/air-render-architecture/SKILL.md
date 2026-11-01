@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+LOD ownership successor: docs/planet-mesh-lod-retention-2026-11-01.md. Same
+accepted source object/radius keeps active complete cover while replacement
+cooks/prepares; changed source/radius still invalidates. Optional readiness,
+stale-preparation/retirement barriers, cancellation and failed-rollback admission
+are explicit. Actual GPU buffer/header retention/replacement/rollback PASS;
+not shader dispatch/FPS/exclusive-host admission. Do not rerun unchanged gate.
+
 Single-header successor: docs/planet-mesh-admitted-2026-11-01.md. Full admission
 then direct TLAS avoids duplicate validation, preserving original world origin.
 Actual full Solar5613.7ms/errors0 still FAILS unchanged5000ms cost gate. Actual

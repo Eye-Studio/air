@@ -2352,7 +2352,7 @@ function render(timeMs) {
       if(planetMeshScene.publish()){forceResetAccumulation=true;motionHistory?.resetAll();}
     }
     const state=planetMeshScene.getStatus();
-    const message=`Planet mesh: ${state.state} / ${state.generation??'-'} / source ${state.sourceRevision} / cook ${state.cookCount} / ${state.lodKey}${state.error?' / '+String(state.error.message??state.error):''}`;
+    const message=`Planet mesh: ${state.state} / ${state.generation??'-'} / serving ${state.activeGeneration??'-'} / source ${state.sourceRevision} / cook ${state.cookCount} / ${state.lodKey}${state.error?' / '+String(state.error.message??state.error):''}`;
     const status=document.getElementById('planetMeshSceneStatus');if(status&&status.textContent!==message)status.textContent=message;
   }
 

@@ -1,5 +1,37 @@
 # Current Agent Handoff
 
+## Latest: Retained LOD And GPU Resource Lifetime
+
+PROGRESS/fullgoalACTIVE. Shared residency now keeps the active complete cover
+for SAMEaccepted source object/radius while new LOD cooks/prepares, including
+errors/successfulrollback. Source/radius changes still invalidate. Optional
+isReady/whenReady, staleGPUprep/retirement barrier, abort forwarding and failed
+rollback admission implemented. CPU-only RHI invalidation works after menuabort.
+Status distinguishes activeGeneration/serving from desiredgeneration.
+
+Actual GPU scene-buffer lifecycle PASS/errors0: generation1 retained during
+delayedLOD/notready, explicit replacement2, injectedcommit+rollback restores2,
+sourcechange clears, newsource4, dispose clears. Sixreadbacks+device destroyed.
+No shaderdispatch or FPS claim. Receipt/evidence:
+docs/planet-mesh-lod-retention-2026-11-01.md. CodexAnscombe14tests reviewed plus
+coordinator rollbackfailure/readiness/port/RHI tests; workerCLOSED. Full3335/
+3303PASS32skip0fail88.29s; build120.9s/assemblyPASS. Bundle isea521cdc+localchanges,
+not a clean release/ordinary game acceptance. No nativegame run.
+
+SameChrome3/tab1570325110 terminal/deviceDESTROYED on
+https://localhost:4173/tests/planet-mesh-retention-20261101/index.html
+SameHTTPS4173/no newtab/server/nativeinstance. Alljobs terminal/Cursorbreaker
+unchanged. ROOTdirty nevernormalcommit/reset. No default/public promotion.
+
+NEXT full source+mesh cohort publication, not another LOD-only or oldcompile
+gate. Camera residency holds candidate.field/packet until prepareGpu commits;
+currently callback passes onlypacket+signal, actor/Jolt publication precedes it.
+RHI relief and mesh owners mutuallyexclude. Need prepare both before oneidle
+commit without early sourceinvalidation, then exclusive-only startup/admission
+withallviews/optionalpipeline demand. Mandatoryoldcanonicalbank retains525s
+startup and is NOT the accepted solution. Prior5613.7ms gate stillFAIL5000ms.
+Sourceapproximation/movingHDR/wholeGPU/FPS/native/public/fullgoal remainOPEN.
+
 ## Latest: Single Header And Executed Mask Gate
 
 PROGRESS, full goal ACTIVE. Source640b8212 removes duplicate exclusive-header

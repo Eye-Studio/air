@@ -68,40 +68,63 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     const key = JSON.stringify([radius, cells, maxLeaves, addresses]);
     if (desired?.source === source && desired.key === key) return false;
     if (sequence >= Number.MAX_SAFE_INTEGER) throw RangeError('Planet mesh scene demand exhausted');
-    invalidate();
+    const sourceChanged = desired?.source !== source || desired.radius !== radius;
+    // An LOD cook still describes the same accepted surface. Keep its previous
+    // complete cover live until replacement, rather than dropping to raymarch.
+    if (sourceChanged) { invalidate(); active = null; }
     const demand = Object.freeze({ source, radius, refine: Object.freeze(addresses), cells, maxLeaves, key,
       generation: 'planet-mesh-' + (++sequence) });
-    if(desired?.source!==source||desired.radius!==radius){sourceSnapshot=null;sourceRevision++;}
-    desired = demand; pending = demand; ready = active = null; failed = false; error = null;
+    if(sourceChanged){sourceSnapshot=null;sourceRevision++;}
+    desired = demand; pending = demand; ready = null; failed = false; error = null;
     running?.controller.abort(); retirePreparation(); start(); return true;
   }
   function publish() {
     if (closed || failed || !ready || !current(ready.demand)) return false;
     if (preparing) {
       const job = preparing;
-      if (!job.transaction) return false;
+      if (!job.transaction || !job.ready) return false;
       try {
+        if (job.transaction.isReady) {
+          const available = job.transaction.isReady();
+          if (typeof available !== 'boolean') throw TypeError('Planet mesh GPU readiness');
+          if (!available) return false;
+        }
         job.transaction.commit(); active = job.demand; ready = null; preparing = null;
         release(job); return true;
       } catch (failure) {
-        try { job.transaction.rollback(); } catch (rollback) { failure=new AggregateError([failure,rollback],'Planet mesh publication rollback'); }
+        try { job.transaction.rollback(); } catch (rollback) {
+          const failures = [failure, rollback]; active = null;
+          try { invalidate(); } catch (invalidation) { failures.push(invalidation); }
+          failure = new AggregateError(failures, 'Planet mesh publication rollback');
+        }
         fail(job.demand, failure); preparing = null; release(job); return false;
       }
     }
-    const job = { demand: ready.demand, transaction: null, controller: new AbortController() };
+    // A stale asynchronous preparation can still own the RHI mutex, and a
+    // retired resource can still be referenced by submitted GPU work.
+    if (jobs.size) return false;
+    const job = { demand: ready.demand, transaction: null, ready: false, controller: new AbortController() };
     preparing = job;
     // Invoke synchronously while the host's encoder is idle, not in a microtask
     // that could run after the caller has begun encoding its next frame.
     try {
       const result = prepareGpu(ready.scene, { signal: job.controller.signal });
-      track(Promise.resolve(result).then(transaction => {
-        if (!transaction || !['commit', 'rollback', 'dispose'].every(key => typeof transaction[key] === 'function')) {
+      track(Promise.resolve(result).then(async transaction => {
+        if (!transaction || !['commit', 'rollback', 'dispose'].every(key => typeof transaction[key] === 'function')
+          || !['isReady', 'whenReady'].every(key => transaction[key] === undefined || typeof transaction[key] === 'function')) {
           if(typeof transaction?.dispose==='function'){job.transaction=transaction;release(job);}
           throw TypeError('Planet mesh GPU transaction');
         }
         job.transaction = transaction;
-        if (!current(job.demand) || preparing !== job || job.controller.signal.aborted) release(job);
-      }).catch(failure => { if (!job.controller.signal.aborted) fail(job.demand, failure); if (preparing === job) preparing = null; }));
+        if (!current(job.demand) || preparing !== job || job.controller.signal.aborted) { release(job); return; }
+        await transaction.whenReady?.();
+        if (!current(job.demand) || preparing !== job || job.controller.signal.aborted) { release(job); return; }
+        job.ready = true;
+      }).catch(failure => {
+        if (!job.controller.signal.aborted) fail(job.demand, failure);
+        if (preparing === job) preparing = null;
+        release(job);
+      }));
     } catch (failure) { fail(job.demand, failure); preparing = null; }
     return false;
   }
@@ -115,9 +138,11 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     },
     getStatus: () => Object.freeze({ state: closed ? 'closed' : failed ? 'error' : active === desired && active ? 'active'
       : ready && !preparing ? 'ready' : running || pending || preparing ? 'preparing' : 'idle',
-      generation: desired?.generation ?? null, sourceRevision,lodKey:desired?.key??null,snapshotCount,cookCount,error }),
+      generation: desired?.generation ?? null, activeGeneration: active?.generation ?? null, serving: active !== null,
+      sourceRevision,lodKey:desired?.key??null,snapshotCount,cookCount,error }),
     dispose() {
       if (disposal) return disposal;
+      if (active) { try { invalidate(); } catch (failure) { cleanupErrors.push(failure); } }
       closed = true; desired = pending = ready = active = sourceSnapshot = null;
       running?.controller.abort(); retirePreparation();
       disposal = whenIdle().then(() => { if (cleanupErrors.length) throw new AggregateError(cleanupErrors, 'Planet mesh scene retirement'); });

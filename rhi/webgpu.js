@@ -764,8 +764,9 @@ async function createWebGPURHI(canvas, {
         publishOutwardQualification(qualification);
         proPipelines.markReliefPublication?.();
       },
-      async preparePlanetMeshScene(scene) {
+      async preparePlanetMeshScene(scene, { signal: preparationSignal } = {}) {
         mutableRigidResources();
+        preparationSignal?.throwIfAborted();
         if(!planetMeshAggregate)throw Error('Planet mesh aggregate capability disabled');
         const transaction=sceneBuffers.preparePlanetMeshScene(scene,{viewSlots:uniformBuffers.length});
         const previous=proSceneBindGroups;
@@ -775,7 +776,7 @@ async function createWebGPURHI(canvas, {
         let closed=false,committed=false,retirement=null;
         const check=()=>{mutableRigidResources();if(disposed||closed)throw Error('Planet mesh binding transaction closed');};
         const bindingTransaction=Object.freeze({
-          commit(){check();if(committed)return;if(proSceneBindGroups!==previous)throw Error('Stale planet mesh binding transaction');
+          commit(){check();preparationSignal?.throwIfAborted();if(committed)return;if(proSceneBindGroups!==previous)throw Error('Stale planet mesh binding transaction');
             transaction.commit();proSceneBindGroups=candidate;committed=true;},
           rollback(){check();if(!committed)return;if(proSceneBindGroups!==candidate)throw Error('Stale planet mesh binding rollback');
             transaction.rollback();proSceneBindGroups=previous;committed=false;},
@@ -785,7 +786,13 @@ async function createWebGPURHI(canvas, {
         });
         planetBindingTransaction=bindingTransaction;return bindingTransaction;
       },
-      invalidatePlanetMeshScene() { mutableRigidResources(); return sceneBuffers.invalidatePlanetMeshScene(); },
+      invalidatePlanetMeshScene() {
+        // Invalidation also retires a residency after the scene signal aborts.
+        // It clears CPU admission only; it must not allocate or submit work.
+        if (disposed) return false;
+        if (encoder) throw Error('Planet mesh invalidation requires idle renderer');
+        return sceneBuffers.invalidatePlanetMeshScene();
+      },
       prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {
         const prepare = () => {
         mutableRigidResources();

@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+LOD retention: docs/planet-mesh-lod-retention-2026-11-01.md. Actual shared
+residency+scene-buffer GPU headers retain generation1 through pending LOD,
+advance only at explicit ready commit, and restore generation2 on rollback.
+Sourcechange/disposal clears admission; six readbacks/device destroyed/errors0.
+This is a lifetime gate with authored plane geometry, NOT dispatch/image/FPS.
+
 Admitted-header successor: docs/planet-mesh-admitted-2026-11-01.md. Actual full
 Solar68850B/NVIDIA5613.7ms validates but FAILS fixed5000ms cost gate. Durable
 compile analyzer authenticates exact fixture/report and never rounds success.

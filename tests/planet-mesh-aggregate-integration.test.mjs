@@ -8,7 +8,7 @@ const uniformsSource = read('rhi/webgpu-uniforms.js');
 const pipelinesSource = read('rhi/webgpu-pro-pipelines.js');
 const rhiSource = read('rhi/webgpu.js');
 function balanced(source, marker) {
-  const start = source.indexOf(marker), open = source.indexOf('{', start);
+  const start = source.indexOf(marker), open = marker.endsWith('{') ? start + marker.length - 1 : source.indexOf('{', start);
   assert.ok(start >= 0 && open > start);
   let depth = 1, end = open + 1;
   while (depth && end < source.length) {
@@ -103,7 +103,7 @@ function wrapperFixture() {
       preparePlanetMeshScene(scene, options) { context.prepared = { scene, options }; return transaction; } },
     proPipelines: { createSceneBindGroup(uniform, relief, terrain) { const group = { uniform, relief, terrain }; groups.push(group); return group; } } };
   vm.runInNewContext(balanced(rhiSource, 'function mutableRigidResources(') + '\nthis.mutableRigidResources=mutableRigidResources;', context);
-  vm.runInNewContext('this.api=({' + balanced(rhiSource, 'async preparePlanetMeshScene(scene)') + '});', context);
+  vm.runInNewContext('this.api=({' + balanced(rhiSource, 'async preparePlanetMeshScene(scene, { signal: preparationSignal } = {}) {') + '});', context);
   return { context, transaction, commits, rollbacks, disposedTransactions, groups };
 }
 
@@ -152,4 +152,42 @@ test('full renderer source contract only: default header zero, per-view pointer 
   assert.ok(rhiSource.includes('planetMeshHeader: planetMeshAggregate ? sceneBuffers.writePlanetMeshView(viewSlot, view.camPos, view.bodyCenter) : 0'));
   assert.match(read('shaders/webgpu/ray-header.js'), /prevCamUp: vec4f/);
   assert.match(read('shaders/webgpu/ray-motion.js'), /normalize\(u\.prevCamUp\.xyz\)/);
+});
+
+test('real mesh wrapper rejects pre-abort before allocation and late-abort before commit; rollback/disposal remain available', async () => {
+  const g = wrapperFixture(), c = g.context, controller = new AbortController();
+  controller.abort();
+  await assert.rejects(c.api.preparePlanetMeshScene({}, { signal: controller.signal }), error => error.name === 'AbortError');
+  assert.equal(c.prepared, undefined);
+  const late = new AbortController(), original = c.proSceneBindGroups;
+  const tx = await c.api.preparePlanetMeshScene({}, { signal: late.signal });
+  late.abort();
+  assert.throws(() => tx.commit(), error => error.name === 'AbortError');
+  assert.equal(c.proSceneBindGroups, original);
+  assert.equal(g.commits.length, 0);
+  tx.rollback(); await tx.dispose();
+  assert.equal(g.disposedTransactions.length, 1);
+  const afterCommit = new AbortController();
+  const committed = await c.api.preparePlanetMeshScene({}, { signal: afterCommit.signal });
+  committed.commit(); afterCommit.abort(); committed.rollback();
+  assert.equal(c.proSceneBindGroups, original);
+  assert.equal(g.rollbacks.length, 1);
+  await committed.dispose();
+});
+
+test('real CPU-only mesh invalidation remains available after scene abort but rejects an open encoder', () => {
+  const controller = new AbortController(); controller.abort();
+  let invalidations = 0;
+  const context = { disposed: false, encoder: null,
+    mutableRigidResources() { controller.signal.throwIfAborted(); },
+    sceneBuffers: { invalidatePlanetMeshScene() { invalidations++; return true; } },
+  };
+  vm.runInNewContext('this.api=({' + balanced(rhiSource, 'invalidatePlanetMeshScene() {') + '});', context);
+  assert.equal(context.api.invalidatePlanetMeshScene(), true);
+  context.encoder = {};
+  assert.throws(() => context.api.invalidatePlanetMeshScene(), /idle renderer/);
+  assert.equal(invalidations, 1);
+  context.disposed = true;
+  assert.equal(context.api.invalidatePlanetMeshScene(), false);
+  assert.equal(invalidations, 1);
 });

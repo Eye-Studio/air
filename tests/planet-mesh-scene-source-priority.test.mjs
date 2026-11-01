@@ -42,7 +42,7 @@ function setup() {
       createSceneBindGroup(uniform, relief, terrain) { calls.push('bind'); return { uniform, relief, terrain }; },
       markReliefPublication() { calls.push('mark-source'); } },
   };
-  vm.runInNewContext('this.api=({' + method('async preparePlanetMeshScene(scene) {') + ','
+  vm.runInNewContext('this.api=({' + method('async preparePlanetMeshScene(scene, { signal: preparationSignal } = {}) {') + ','
     + method('prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {') + '});', scope);
   return { scope, calls, retirements, lowSource, lowPlanet, lock: () => lock };
 }
