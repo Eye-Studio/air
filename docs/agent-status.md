@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest Successor: Aggregate Resource Integration
+
+See docs/planet-mesh-aggregate-2026-11-01.md; this supersedes the proposed-only
+resource work below. Implemented opt-in binding16 terrain-prefix/three-view/
+one-geometry owner, uniform123 header, all-eye binding transactions and fenced
+retirement. Actual GPU owner commit/rollback/cancel/prefix/poison controls and
+two-view102ray packed-geometry gate PASS/errors0. No ordinary primary switch.
+Full3210tests3178PASS32skip0fail; focused15PASS/Naga; assembly/build/nativePASS.
+Initial obsolete binding-regex failure retained, then corrected and rerun.
+Current changes are in researchsingle-point-cohorts-main only; public unchanged.
+
+Next actual integration: shared manifest opt-in hit/distance adapter. Preserve
+local patch min/mask/nearest/material; aggregate rays use ro-uCamPos(). Separate
+valid-header admission from geometricMISS and reconstruct packedtriangle normal.
+Invalid/unready OR maskednearest requires canonicalfallback, not a fake global
+MISS. Body10mm gate !=leaf1mm. Sourceapproximation/movingHDR/wholeGPU/native
+remain OPEN. Do not repeat102ray gate unchanged. Ptolemy completed read-only
+decomposition, no live worker/test/build process. Cursor breaker unchanged.
+
 Final ordinary integration Node3100/3068PASS32skip0fail88.599s; fixture33PASS
 after explicit canonical-QA option fixes comparison wait. Nativeofflineexit0
 8.86s/52warnings; independent four-file review no concrete bug. Clean webbuild

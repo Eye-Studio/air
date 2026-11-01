@@ -9,6 +9,10 @@
 
   function writeWebGPUUniforms(options) {
     const { device, viewCameraBasis, uniformData, frame, view, buffer, terrainTileUniform } = options;
+    const planetMeshHeader = options.planetMeshHeader ?? 0;
+    if (!Number.isInteger(planetMeshHeader) || planetMeshHeader < 0 || planetMeshHeader >= 2 ** 24) {
+      throw RangeError('Planet mesh header must be a f32-exact nonnegative index');
+    }
     packCoverageSampleIndex(view.coverageSampleIndex);
     uniformData.fill(0);
     uniformData[0] = view.resolutionWidth;
@@ -151,6 +155,8 @@
       uniformData[121] = prevMotion.up?.y ?? 1;
       uniformData[122] = prevMotion.up?.z ?? 0;
     }
+    // Optional binding-16 suffix pointer; zero preserves the existing path.
+    uniformData[123] = planetMeshHeader;
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 

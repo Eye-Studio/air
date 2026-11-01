@@ -839,7 +839,7 @@
       });
     }
 
-    function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
+    function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer, terrainBuffer = sceneBuffers.terrainBuffer) {
       return device.createBindGroup({
         layout: sceneBindGroupLayout,
         entries: [
@@ -859,7 +859,7 @@
           { binding: 13, resource: sceneTextures.labFloorView },
           { binding: 14, resource: sceneTextures.labWallView },
           { binding: 15, resource: sceneTextures.labCeilingView },
-          { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
+          { binding: 16, resource: { buffer: terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
           { binding: 18, resource: { buffer: reliefBuffer } },
         ],

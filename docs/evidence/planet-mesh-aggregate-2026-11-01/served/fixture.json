@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance"
+  },
+  "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+  "chunkCount": 267,
+  "shaderSha256": "7826d07cc9d7c5fe828b6a06248f86a22c4a74ef4b425cf14c4787e1376bbcfe",
+  "geometry": {
+    "file": "geometry.bin",
+    "bytes": 18452896,
+    "sha256": "312ca8867b1d655592f724b87194bec607b46d0cb9ea8de7d9240186a0974fef"
+  },
+  "cases": [
+    {
+      "name": "whole-globe",
+      "count": 51,
+      "distanceTolerance": 20,
+      "rays": {
+        "file": "whole-globe-rays.bin",
+        "bytes": 1632,
+        "sha256": "47b332f6889706fbd942c18f776930da4ef5f4334c2e18a31cbd6a1e7ba448f9"
+      },
+      "settings": {
+        "file": "whole-globe-settings.bin",
+        "bytes": 16,
+        "sha256": "fe35325f3d0633a9d17cf130cedc2e4ec492b55d8f8523642cdfed39895db6d3"
+      },
+      "nodes": {
+        "file": "whole-globe-nodes.bin",
+        "bytes": 17056,
+        "sha256": "a7aaf0a33cb9173ec28c7253ee8fb016763807dcc7f42d27b6e14b6d33249151"
+      },
+      "descriptors": {
+        "file": "whole-globe-descriptors.bin",
+        "bytes": 8544,
+        "sha256": "a22e4860591a947db10a19c3bf08f75dab0d18c2dcd9cc566a0cec2d0b1be3ec"
+      }
+    },
+    {
+      "name": "point-detail",
+      "count": 51,
+      "distanceTolerance": 0.02,
+      "rays": {
+        "file": "point-detail-rays.bin",
+        "bytes": 1632,
+        "sha256": "3d4292c29e00afb9a1bc64393b74e4ac16a8a6f0bc99465a877a4323b377407a"
+      },
+      "settings": {
+        "file": "point-detail-settings.bin",
+        "bytes": 16,
+        "sha256": "fe35325f3d0633a9d17cf130cedc2e4ec492b55d8f8523642cdfed39895db6d3"
+      },
+      "nodes": {
+        "file": "point-detail-nodes.bin",
+        "bytes": 17056,
+        "sha256": "4b5f39186dbeec68f53e4c3be58115341c87980f3ed36ed2a21b86a914cadd70"
+      },
+      "descriptors": {
+        "file": "point-detail-descriptors.bin",
+        "bytes": 8544,
+        "sha256": "8ac309e42581af58247cc7afa7684fe0517f5fd4d85cb3952f6e832a180e5b31"
+      }
+    }
+  ],
+  "barycentricTolerance": 0.001,
+  "limits": "Complete packed-geometry TLAS/BLAS queries only. Not canonical source approximation, game FPS or ordinary renderer admission.",
+  "aggregate": {
+    "terrainFloats": 288358,
+    "totalBytes": 19684000,
+    "viewOffsets": [
+      288384,
+      294848
+    ],
+    "uniformBytes": 496,
+    "headerLane": 123,
+    "prefix": {
+      "file": "terrain-prefix.bin",
+      "bytes": 1153432,
+      "sha256": "3aa0d86d1ded54129a08ed47e6d4a5d4d025d62010e805610ea688b1b319ed46"
+    },
+    "rollbackPrefixSha256": "c0177d36325b6e56c12ae7a2aadf536e2e9e1375aa8e732246e441fe4f76d362"
+  }
+}

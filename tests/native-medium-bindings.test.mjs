@@ -29,7 +29,8 @@ test('shared WGSL and browser host declare terrain/water storage at bindings 16/
   assert.match(rayHeader, /const TERRAIN_HEADER_FLOATS: i32 = 32;/);
   assert.match(browserPipelines, /binding:\s*16[\s\S]*?read-only-storage/);
   assert.match(browserPipelines, /binding:\s*17[\s\S]*?read-only-storage/);
-  assert.match(browserPipelines, /binding:\s*16,\s*resource:\s*\{\s*buffer:\s*sceneBuffers\.terrainBuffer\s*\}/);
+  assert.match(browserPipelines, /function createSceneBindGroup\(buffer,\s*reliefBuffer = sceneBuffers\.globalReliefBuffer,\s*terrainBuffer = sceneBuffers\.terrainBuffer\)/);
+  assert.match(browserPipelines, /binding:\s*16,\s*resource:\s*\{\s*buffer:\s*terrainBuffer\s*\}/);
   assert.match(browserPipelines, /binding:\s*17,\s*resource:\s*\{\s*buffer:\s*sceneBuffers\.waterBuffer\s*\}/);
 });
 

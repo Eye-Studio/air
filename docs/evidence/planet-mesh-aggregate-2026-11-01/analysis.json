@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "rows": [
+    {
+      "name": "whole-globe",
+      "hits": 33,
+      "misses": 18,
+      "maxDistanceError": 1.2202321477234364
+    },
+    {
+      "name": "point-detail",
+      "hits": 49,
+      "misses": 2,
+      "maxDistanceError": 0.0000022330634941170047
+    }
+  ],
+  "chunkCount": 267,
+  "geometryBytes": 18452896,
+  "cookMs": 119.71100000000001,
+  "limits": "Complete packed-geometry TLAS/BLAS queries only. Not canonical source approximation, game FPS or ordinary renderer admission.",
+  "scope": "Actual scene-buffer owner / binding16 suffix / uniform123; not primary renderer or FPS admission"
+}

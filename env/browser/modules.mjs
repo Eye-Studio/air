@@ -28,6 +28,7 @@ import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi
 import {attachPrimaryGlassDemandQA} from './primary-glass-demand-qa.mjs';
 import {createProgressiveCore} from '../../rhi/progressive-core.mjs';
 import {createTransmissionPreparation} from '../../rhi/transmission-preparation.mjs';
+import {createPlanetMeshAggregateResource} from '../../rhi/planet-mesh-aggregate-resource.mjs';
 import {prepareTransmissionDemandObserver,createTransmissionDemandObserver} from '../../rhi/transmission-demand-observer.mjs';
 import {attachProgressiveCoreStatus} from './progressive-core-status.mjs';
 import {attachTransmissionStatus} from './transmission-status.mjs';
@@ -37,6 +38,7 @@ import './global-relief.mjs';
 import './geographic-view.mjs';
 import './geographic-camera-qa.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
+window.EnginePlanetMeshAggregate=Object.freeze({createResource:createPlanetMeshAggregateResource});
 registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);
 registerPointPairReliefSource(window);

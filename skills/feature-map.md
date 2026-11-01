@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Binding16 aggregate integration: docs/planet-mesh-aggregate-2026-11-01.md.
+Owned aligned terrain prefix/three view regions/one geometry suffix; optional
+uniform123 pointer and real scene-buffer transactions. Actual GPU owner controls
+and packed-geometry queries pass. Default OFF; ordinary primary geometry,
+canonical source error, integrated FPS and native ownership remain OPEN.
+
 Complete-cover ray scene candidate: docs/planet-mesh-scene-2026-11-01.md.
 Shared perchunkBLAS+TLAS,18.45MB geometry/267chunks; exact102ray GPU gate
 PASS after FMA entry rebasing fixed a far center-ray wrong-triangle case.

@@ -23,8 +23,9 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, diagnosticCopySource = false }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, diagnosticCopySource = false, planetMeshAggregate = false }) {
     if(typeof diagnosticCopySource!=='boolean')throw TypeError('Scene diagnosticCopySource must be boolean');
+    if(typeof planetMeshAggregate!=='boolean')throw TypeError('Scene planetMeshAggregate must be boolean');
     const diagnosticUsage=diagnosticCopySource?GPUBufferUsage.COPY_SRC:0;
     let diagnosticGeometryRevision=0;
     const noteGeometry=()=>{if(diagnosticCopySource)diagnosticGeometryRevision++;};
@@ -64,11 +65,56 @@
     // Fixed bounded terrain capacity (~1.1 MiB). Bind-group owns this buffer handle.
     let terrainBuffer = device.createBuffer({
       size: terrainApi.CAPACITY_BYTES,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage | (planetMeshAggregate ? GPUBufferUsage.COPY_SRC : 0),
       label: 'terrain-patch',
     });
     const disabledTerrain = terrainApi.packDisabled();
     device.queue.writeBuffer(terrainBuffer, 0, disabledTerrain);
+    let planetTransaction = null, planetDisposed = false, planetTicket = 0, activePlanet = null;
+    let initialRetirement = null, initialDestroyed = false;
+    const initialTerrain = terrainBuffer;
+    const initialOwner = { buffer: initialTerrain, dispose() {
+      if(initialDestroyed)return Promise.resolve();
+      if(!initialRetirement)initialRetirement=Promise.resolve().then(()=>device.queue.onSubmittedWorkDone()).then(()=>{
+        initialTerrain.destroy();initialDestroyed=true;
+      },error=>{initialRetirement=null;throw error;});
+      return initialRetirement;
+    } };
+    const terrainOwners = new Set([initialOwner]);
+    const retireTerrain = async owner => { await owner.dispose(); terrainOwners.delete(owner); };
+    function copyTerrainPrefix(source, target) {
+      const encoder=device.createCommandEncoder({label:'planet-terrain-prefix-rollback'});
+      encoder.copyBufferToBuffer(source,0,target,0,terrainApi.CAPACITY_BYTES);
+      device.queue.submit([encoder.finish()]);
+    }
+    function preparePlanetMeshScene(scene, { viewSlots = 3 } = {}) {
+      if(!planetMeshAggregate)throw Error('Planet mesh aggregate capability disabled');
+      if(planetDisposed||planetTransaction||reliefTransaction)throw Error('Planet mesh resource owner unavailable');
+      if(planetTicket>=2**24-1)throw RangeError('Planet mesh ticket exhausted');
+      const create=window.EnginePlanetMeshAggregate?.createResource;
+      if(typeof create!=='function')throw Error('Shared planet mesh aggregate module required');
+      const candidate=create(device,scene,{terrainFloats:terrainApi.CAPACITY_FLOATS,viewSlots,generation:++planetTicket});
+      terrainOwners.add(candidate);
+      const previous=terrainBuffer,previousPlanet=activePlanet;
+      const previousOwner=previousPlanet??initialOwner;
+      let committed=false,closed=false,retirement=null;
+      const check=()=>{if(closed||planetDisposed||planetTransaction!==transaction)throw Error('Planet mesh transaction closed');};
+      const transaction=Object.freeze({buffer:candidate.buffer,layout:candidate.layout,
+        commit(){check();if(committed)return;candidate.copyTerrainPrefix(previous);terrainBuffer=candidate.buffer;activePlanet=candidate;committed=true;noteGeometry();},
+        rollback(){check();if(!committed)return;copyTerrainPrefix(candidate.buffer,previous);terrainBuffer=previous;activePlanet=previousPlanet;committed=false;noteGeometry();},
+        dispose(){
+          if(retirement)return retirement;closed=true;
+          retirement=retireTerrain(committed?previousOwner:candidate).then(()=>{
+            if(planetTransaction===transaction)planetTransaction=null;
+          },error=>{retirement=null;throw error;});return retirement;
+        },
+      });
+      planetTransaction=transaction;return transaction;
+    }
+    function writePlanetMeshView(slot,camera,bodyCenter) {
+      if(planetDisposed)throw Error('Planet mesh resource owner closed');
+      return activePlanet?.writeView(slot,camera,bodyCenter)??0;
+    }
     // Separate water-surface packet (128 bytes / binding 17). Not terrain slots.
     let waterBuffer = device.createBuffer({
       size: waterApi.CAPACITY_BYTES,
@@ -158,14 +204,14 @@
     }
     function validateGlobalReliefPacket(packet) { validateGlobalRelief(packet); }
     function uploadGlobalRelief(packet) {
-      if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      if (reliefDisposed || reliefTransaction || planetTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
       pointFrames = packetPointFrames(packet);
       noteGeometry();
     }
     function prepareGlobalRelief(packet) {
-      if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      if (reliefDisposed || reliefTransaction || planetTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
@@ -376,18 +422,24 @@
       uploadGlobalRelief,
       validateGlobalReliefPacket,
       prepareGlobalRelief,
+      preparePlanetMeshScene,
+      writePlanetMeshView,
       updateGlobalReliefPointFrame,
       setScene,
       dispose() {
+        planetDisposed = true;
         reliefTransaction?.dispose();
         reliefDisposed = true;
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();
         characterBuffer.destroy();
-        terrainBuffer.destroy();
+        const terrainRetirement=planetMeshAggregate
+          ? Promise.all([...terrainOwners].map(retireTerrain)) : null;
+        if(!planetMeshAggregate)terrainBuffer.destroy();
         waterBuffer.destroy();
         globalReliefBuffer.destroy();
+        return terrainRetirement;
       },
     };
   }

@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><title>Binding16 geometry owner</title>
+<style>body{background:#202321;color:#e8e9e1;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Binding16 Geometry Owner</h1><p>Actual terrain-buffer transaction, two view slots and 496-byte uniforms. Not game FPS.</p>
+<button id="run">Run aggregate owner GPU checks</button><pre id="report">Not run</pre><details><summary>Raw readback</summary><pre id="payload"></pre></details>
+<script src="./terrain-packet.js"></script><script src="./water-packet.js"></script><script src="./scene-buffers.js"></script>
+<script type="module">
+import{createPlanetMeshAggregateResource}from'./planet-mesh-aggregate-resource.mjs';
+window.EnginePlanetMeshAggregate={createResource:createPlanetMeshAggregateResource};
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
+const output=document.querySelector('#report'),payload=document.querySelector('#payload'),button=document.querySelector('#run');
+button.addEventListener('click',async()=>{
+  if(button.disabled)return;button.disabled=true;let device,owner,scope=false;const resources=[];
+  const report={schema:1,status:'RUNNING',phase:'inputs',errors:[],cases:[],controls:{}};
+  const show=()=>{payload.textContent=JSON.stringify(report);output.textContent=JSON.stringify({...report,cases:report.cases.map(({values,...r})=>({...r,finiteWords:values.length}))},null,2);};show();
+  try{
+    if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+    const raw=await(await fetch('./fixture.json')).arrayBuffer(),f=JSON.parse(new TextDecoder().decode(raw));report.fixtureSha256=await hash(raw);
+    const load=async d=>{const b=await(await fetch('./'+d.file)).arrayBuffer();if(b.byteLength!==d.bytes||await hash(b)!==d.sha256)throw Error('Payload integrity');return b;};
+    const code=await(await fetch('./query.wgsl')).text();report.shaderSha256=await hash(new TextEncoder().encode(code));if(report.shaderSha256!==f.shaderSha256)throw Error('Shader integrity');
+    const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();
+    device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;
+    const geometry=await load(f.geometry);report.geometrySha256=await hash(geometry);
+    const frames=[],inputs=[];for(const spec of f.cases){const d={};for(const key of['rays','settings','nodes','descriptors'])d[key]=await load(spec[key]);
+      frames.push({generation:f.generation,nodeCount:new Uint32Array(d.settings)[0],tlas:new Float32Array(d.nodes),descriptors:new Float32Array(d.descriptors)});inputs.push(d);}
+    const scene={generation:f.generation,chunkCount:f.chunkCount,data:new Float32Array(geometry),frame:camera=>frames[camera.index]};
+    owner=window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,{maxSpheres:1,maxBoxes:1,maxLineLights:1,planetMeshAggregate:true});
+    const prefix=await load(f.aggregate.prefix);device.queue.writeBuffer(owner.terrainBuffer,0,prefix);const initial=owner.terrainBuffer;
+    const tx=owner.preparePlanetMeshScene(scene);report.controls.preparedKeepsActive=owner.terrainBuffer===initial;tx.commit();const active=owner.terrainBuffer;await tx.dispose();
+    report.bufferBytes=active.size;report.uniformBytes=496;report.headerLane=123;
+    const make=(size,usage,data)=>{const b=device.createBuffer({size,usage});resources.push(b);if(data)device.queue.writeBuffer(b,0,data);return b;};
+    const readPrefix=async()=>{const rb=make(prefix.byteLength,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST),e=device.createCommandEncoder();e.copyBufferToBuffer(owner.terrainBuffer,0,rb,0,prefix.byteLength);device.queue.submit([e.finish()]);await rb.mapAsync(GPUMapMode.READ);let b;try{b=rb.getMappedRange().slice(0);}finally{rb.unmap();}return hash(b);};
+    report.controls.prefixAfterCommit=await readPrefix();
+    report.headerOffsets=frames.map((_,index)=>owner.writePlanetMeshView(index,{index}));
+    report.phase='compiling';show();const started=performance.now(),module=device.createShaderModule({code});
+    const messages=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');if(messages.length)throw Error(messages.map(e=>e.message).join('\n'));
+    const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});report.pipelineCreationMs=performance.now()-started;
+    const views=f.cases.map((spec,i)=>{const params=new Float32Array(124);params[123]=report.headerOffsets[i];const size=spec.count*32;
+      return{spec,params,uniform:make(496,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,params),
+        input:make(inputs[i].rays.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,inputs[i].rays),
+        result:make(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC),readback:make(size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST),size};});
+    async function capture(omit=false,disabled=false){const e=device.createCommandEncoder();
+      for(const v of views){device.queue.writeBuffer(v.result,0,new Float32Array(v.size/4).fill(NaN));const params=v.params.slice();if(disabled)params[123]=0;device.queue.writeBuffer(v.uniform,0,params);
+        if(!omit){const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[[0,v.uniform],[1,v.input],[2,v.result],[16,owner.terrainBuffer]].map(([binding,buffer])=>({binding,resource:{buffer}}))});
+          const p=e.beginComputePass();p.setPipeline(pipeline);p.setBindGroup(0,group);p.dispatchWorkgroups(Math.ceil(v.spec.count/32));p.end();}
+        e.copyBufferToBuffer(v.result,0,v.readback,0,v.size);}
+      device.queue.submit([e.finish()]);const all=[];for(const v of views){await v.readback.mapAsync(GPUMapMode.READ);try{all.push(Array.from(new Float32Array(v.readback.getMappedRange().slice(0))));}finally{v.readback.unmap();}}return all;}
+    const omitted=await capture(true);if(!omitted.every(a=>a.every(Number.isNaN)))throw Error('Omission poison');
+    const values=await capture();for(let i=0;i<views.length;i++){const row={name:f.cases[i].name,count:f.cases[i].count,omittedNonfinite:omitted[i].length,values:values[i]};
+      for(const key of['rays','settings','nodes','descriptors'])row[key+'Sha256']=await hash(inputs[i][key]);report.cases.push(row);}
+    const misses=arrays=>arrays.reduce((sum,a)=>{for(let i=0;i<a.length;i+=8){if(a[i]!==-1||a[i+3]!==-1||a[i+4]!==-1||a[i+7]!==0)throw Error('Disabled/poison header read geometry');sum++;}return sum;},0);
+    report.controls.disabledMisses=misses(await capture(false,true));
+    for(const index of report.headerOffsets)device.queue.writeBuffer(owner.terrainBuffer,(index+12)*4,new Float32Array([1]));
+    report.controls.poisonMisses=misses(await capture());frames.forEach((_,index)=>owner.writePlanetMeshView(index,{index}));
+    const replacement=owner.preparePlanetMeshScene(scene);replacement.commit();device.queue.writeBuffer(owner.terrainBuffer,9*4,new Float32Array([7.75]));replacement.rollback();
+    report.controls.rollbackRestoresActive=owner.terrainBuffer===active;await replacement.dispose();report.controls.prefixAfterRollback=await readPrefix();
+    const restored=await capture();report.controls.rollbackResponsesExact=restored.every((a,i)=>a.every((v,k)=>Object.is(v,values[i][k])));
+    const cancelled=owner.preparePlanetMeshScene(scene);await cancelled.dispose();report.controls.cancelKeepsActive=owner.terrainBuffer===active;
+    await device.queue.onSubmittedWorkDone();const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);report.status=report.errors.length?'ERROR':'GPU_COMPLETE';
+  }catch(error){report.status='ERROR';report.error=String(error?.stack??error);}
+  finally{if(device){try{await device.queue.onSubmittedWorkDone();await owner?.dispose();}catch(e){report.errors.push(String(e));}if(scope){const e=await device.popErrorScope();if(e)report.errors.push(e.message);}for(const r of resources)r.destroy();device.destroy();}
+    if(report.errors.length)report.status='ERROR';report.phase='disposed';show();}
+});
+</script>

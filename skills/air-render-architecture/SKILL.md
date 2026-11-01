@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Binding16 aggregate owner candidate: docs/planet-mesh-aggregate-2026-11-01.md.
+Real terrain owner commit/rollback/cancel and two-view packed queries PASS;
+three scene groups publish at idle encoder boundary, one geometry upload,
+496B uniform word123 optional header. Default OFF/native header0. No extra
+storage binding. Canonical primary/local masks/material/normal, source quality,
+whole-frame FPS and native parity remain OPEN. Masked nearest mesh candidate
+is NOT a certified global miss; retain canonical fallback. No unchanged102ray
+rerun as performance evidence. This supersedes the proposed-only ABI note below.
+
 Canonical aerial/point-pair ownership candidate:
 docs/point-pair-aerial-ownership-2026-11-01.md. Strict full/single/point-pair admission
 borrows unchanged producer/resolve from full-clear bank; no pipeline insertion

@@ -433,6 +433,8 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
         ),
         (
             abi::PREV_CAM_UP,
+            // .w is the optional binding-16 geometry header. Native has no
+            // aggregate owner yet, so it must stay disabled rather than alias motion.
             frame
                 .previous_camera
                 .as_ref()

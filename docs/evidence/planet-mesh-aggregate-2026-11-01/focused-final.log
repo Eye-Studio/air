@@ -1,0 +1,23 @@
+✔ shared WGSL and browser host declare terrain/water storage at bindings 16/17 (0.7112ms)
+✔ CPU packets expose 32-float disabled headers matching shader ABI (0.1553ms)
+✔ native SceneBuffers starts disabled and admits validated surface packet storage (3.1689ms)
+✔ native scene layout and bind group include storage entries 16/17 with header min sizes (0.3633ms)
+✔ actual uniform writer defaults to zero and changes only word123 without affecting motion XYZ (1.8872ms)
+✔ invalid header pointers reject before modifying uniform data or writing GPU queue (2.7599ms)
+✔ actual bind-group third argument overrides only binding16, retaining seven scene storage bindings (1.8772ms)
+✔ extracted real RHI wrapper enforces idle guard, rebinds all three uniforms and checks stale commit/rollback (0.9876ms)
+✔ extracted wrapper cleans failed rebinding and rejects disabled capability (0.5426ms)
+✔ full renderer source contract only: default header zero, per-view pointer and three uniform slots (1.5528ms)
+✔ restoring only explicit aggregate addresses recovers canonical leaf and rebased top traversal (1.5916ms)
+✔ one-buffer projection has explicit per-call header and no extra storage declarations/private globals (0.3184ms)
+✔ source guard pins prefix, header schema, integer domains, reserved fields and view-region arithmetic (0.7023ms)
+✔ invalid prefix and broken canonical/projection anchors fail closed (0.6847ms)
+✔ real binding16/496-byte uniform wrapper with header word123 validates through Naga (32.0782ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.7812

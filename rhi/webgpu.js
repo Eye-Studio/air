@@ -282,6 +282,7 @@ async function createWebGPURHI(canvas, {
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
+    planetMeshAggregate = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -290,6 +291,7 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && !worldGeometry) throw TypeError('Planet mesh aggregate capability');
     if (!['full', 'overview-v1', 'parent-fine-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive', 'parent-fine'].includes(reliefSourcePolicy)
@@ -454,7 +456,7 @@ async function createWebGPURHI(canvas, {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     let overlayViews = [];
-    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief,
+    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief, planetMeshAggregate,
       diagnosticCopySource:solarSkyWitnessRequest!==null||solarTimingAllowed });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
@@ -759,6 +761,24 @@ async function createWebGPURHI(canvas, {
         publishOutwardQualification(qualification);
         proPipelines.markReliefPublication?.();
       },
+      async preparePlanetMeshScene(scene) {
+        mutableRigidResources();
+        if(!planetMeshAggregate)throw Error('Planet mesh aggregate capability disabled');
+        const transaction=sceneBuffers.preparePlanetMeshScene(scene,{viewSlots:uniformBuffers.length});
+        const previous=proSceneBindGroups;
+        let candidate;
+        try { candidate=uniformBuffers.map(buffer=>proPipelines.createSceneBindGroup(buffer,sceneBuffers.globalReliefBuffer,transaction.buffer)); }
+        catch(error){await transaction.dispose();throw error;}
+        let closed=false,committed=false,retirement=null;
+        const check=()=>{mutableRigidResources();if(disposed||closed)throw Error('Planet mesh binding transaction closed');};
+        return Object.freeze({
+          commit(){check();if(committed)return;if(proSceneBindGroups!==previous)throw Error('Stale planet mesh binding transaction');
+            transaction.commit();proSceneBindGroups=candidate;committed=true;},
+          rollback(){check();if(!committed)return;if(proSceneBindGroups!==candidate)throw Error('Stale planet mesh binding rollback');
+            transaction.rollback();proSceneBindGroups=previous;committed=false;},
+          dispose(){if(retirement)return retirement;closed=true;retirement=transaction.dispose().catch(error=>{retirement=null;throw error;});return retirement;},
+        });
+      },
       prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {
         mutableRigidResources();
         preparationSignal?.throwIfAborted();
@@ -796,6 +816,8 @@ async function createWebGPURHI(canvas, {
                 throw Error('Stale global relief source capability');
               }
               if (!transaction) allocate();
+              if (committed && proSceneBindGroups === candidate) return;
+              if (proSceneBindGroups !== previous) throw Error('Stale global relief binding transaction');
               try {
                 sourceTransaction?.commit(); transaction.commit(); proSceneBindGroups = candidate; committed = true;
                 publishOutwardQualification(qualification);
@@ -1144,6 +1166,7 @@ async function createWebGPURHI(canvas, {
           view,
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
+          planetMeshHeader: planetMeshAggregate ? sceneBuffers.writePlanetMeshView(viewSlot, view.camPos, view.bodyCenter) : 0,
         });
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
