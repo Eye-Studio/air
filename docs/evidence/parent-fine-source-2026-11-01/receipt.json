@@ -1,0 +1,19 @@
+{
+  "scope": "Derived authentic parent ERP resources, controlled directions; body plus atmosphere integral only. Not complete Solar, image, cost, startup or FPS.",
+  "originalReliefSHA256": "519d28be7a3c31e33187fc7bc103aa76b52ce3f398157f6a0c8a71ea8189251b",
+  "parentReliefSHA256": "86d41af47591976349946dc8e795b8fbec34e3c503c93fd00a56c7c66386ce4e",
+  "parentDescriptorOffset": 2695220,
+  "recordSHA256": "0c39bf352a2841035b7c7c24f28983d880fedf5daf810153bbe1729c31d3b40f",
+  "sourceSHA256": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631",
+  "count": 83,
+  "captureSHA256": "860b304c4b7cbe91f35326d9c7383e06fd42a0e094e2a9421b231f2418ca56d6",
+  "referenceSHA256": "815677fcd3f88380b4a89a5b443a22208115be0217b911202dd95ec19f3ef656",
+  "candidateSHA256": "a08bc64365a5a075fc09a8fd3a32927504566348c8dc517498ab6baef150cd1a",
+  "inputs": {
+    "uniform": "c60540e324afd1fcdfe0c65856afd55a87d429133b425947f65995a1503cb2c2",
+    "terrain": "e9f02943625be56c429642750bdc92a1936eb571954ed0a6f5b7ffd8889a8b2f",
+    "relief": "86d41af47591976349946dc8e795b8fbec34e3c503c93fd00a56c7c66386ce4e",
+    "directions": "f850707bf735860730f218722f6babcb8175450af199c20c6a099b72d1792c8b"
+  },
+  "omissionSHA256": "208d5c515b158d1b4ab1f160a3138e5f139660d6278ba547ed45b26d4f023ade"
+}

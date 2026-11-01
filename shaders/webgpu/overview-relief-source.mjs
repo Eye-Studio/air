@@ -1,6 +1,7 @@
 // Shared source capability. Host must reject incompatible publications;
 // returning false from HeaderOk is NOT a streaming downgrade policy.
 const MARKER = '// overviewReliefSource:overview-v1-no-fine-no-point\n';
+const FINE_MARKER = '// parentFineReliefSource:parent-v1-one-fine-no-point\n';
 const PINS = Object.freeze({
   globalReliefHeaderOk: 0xf61438b1,
   globalReliefSampleHeight: 0x11ae358e,
@@ -25,14 +26,15 @@ function between(text, first, last, replacement) {
   return text.slice(0, start) + replacement + text.slice(end);
 }
 
-/** Canonical packet version1, fineOffset[9]=0, cameraPointer[15]=0 ONLY.
+/** Shared version1 parent specialization; wrappers select no-fine or one-fine.
  * Existing bindings/coarse wrap/poles/radial precision and v1 solver policy stay.
  * Does not prune newly unreachable functions: caller may reselect its entry
  * closure after this transform. Optional functions may already be stage-pruned.
  */
-export function specializeOverviewReliefSource(source, functionRange) {
+function specializeParentReliefSource(source, functionRange, fine) {
   if (typeof source !== 'string' || source.length > 4 * 1024 * 1024
-      || typeof functionRange !== 'function' || source.includes('overviewReliefSource:')) {
+      || typeof functionRange !== 'function' || source.includes('overviewReliefSource:')
+      || source.includes('parentFineReliefSource:')) {
     throw TypeError('Unmodified canonical overview relief source required');
   }
   if (!source.includes('fn globalReliefHeaderOk(')) throw Error('Canonical globalReliefHeaderOk required');
@@ -60,10 +62,14 @@ export function specializeOverviewReliefSource(source, functionRange) {
     if (name === 'globalReliefHeaderOk') {
       text = once(text,
         '(version != 1.0 && version != 2.0 && version != 3.0 && version != 4.0)', 'version != 1.0');
-      text = text.slice(0, text.indexOf('  var parentVersion = version;'))
-        + '  return globalRelief[9] == 0.0 && globalRelief[15] == 0.0;\n}';
+      const prefix = text.slice(0, text.indexOf('  var parentVersion = version;'));
+      text = fine ? prefix + '  let fineOffset = globalRelief[9];\n'
+        + text.slice(text.indexOf('  let primaryOk ='), text.indexOf('  if (!primaryOk)'))
+        + '  return primaryOk && globalRelief[15] == 0.0;\n}'
+        : prefix + '  return globalRelief[9] == 0.0 && globalRelief[15] == 0.0;\n}';
     } else if (name === 'globalReliefSampleHeight') {
-      text = 'fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {\n  return globalReliefCoarseHeight(lat, lon);\n}';
+      text = 'fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {\n  return '
+        + (fine ? 'globalReliefPrimaryHeight' : 'globalReliefCoarseHeight') + '(lat, lon);\n}';
     } else if (name === 'globalReliefField') {
       text = between(text, '  if (globalRelief[0] >= 3.0) {',
         '  return globalReliefRadialAltitude(pos) - height;', '');
@@ -71,7 +77,10 @@ export function specializeOverviewReliefSource(source, functionRange) {
       text = 'fn globalReliefTraceSample(pos: vec3f, rd: vec3f, tangentSpeed: f32) -> vec4f {\n'
         + '  return vec4f(globalReliefField(pos), globalRelief[6], 1e30, 0.0);\n}';
     } else if (name === 'globalReliefNormal') {
-      text = between(text, '  let ll = globalReliefLatLon(dir);', '  var east = cross(',
+      if (fine) {
+        text = between(text, '  if (globalReliefParentVersion() == 2.0', '  let gridHeight = select(', '');
+        text = between(text, '  if (globalRelief[0] >= 3.0 && globalReliefPointDistance(pos)', '  var east = cross(', '');
+      } else text = between(text, '  let ll = globalReliefLatLon(dir);', '  var east = cross(',
         '  let gridHeight = globalRelief[3];\n'
         + '  let cellAng = 3.14159265 / max(gridHeight, 2.0);\n'
         + '  var eps = max(R * cellAng, 1.0);\n');
@@ -87,5 +96,18 @@ export function specializeOverviewReliefSource(source, functionRange) {
   for (const r of changes.sort((a, b) => b.start - a.start)) {
     result = result.slice(0, r.start) + r.text + result.slice(r.end);
   }
-  return MARKER + result;
+  return (fine ? FINE_MARKER : MARKER) + result;
+}
+
+export function specializeOverviewReliefSource(source, functionRange) {
+  return specializeParentReliefSource(source, functionRange, false);
+}
+
+/** Exact version1 parent plus one canonical602-square fine window, no camera
+ * descriptor or point insertions. Keeps fine sampling/blending/normal stencil,
+ * original192-step solver and all bindings. Requires owned host admission;
+ * this transform alone must never select a renderer bank or drop new detail.
+ */
+export function specializeParentFineReliefSource(source, functionRange) {
+  return specializeParentReliefSource(source, functionRange, true);
 }

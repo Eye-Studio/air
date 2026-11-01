@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Fine-parent capability candidate: docs/parent-fine-source-2026-11-01.md.
+engine/terrain/parent-fine-capability.mjs plus shared overview-relief-source.mjs
+specialize version1+one602 fine window without point/camera helpers. No host
+registration/default.208Naga modules checked;83 derived Vulkan queries match
+body words, RGB max2ULP, valid-height omission discriminates actual fine use.
+Production Solar creation/atomic bank publication/ordinary image-cost remain open.
+
 Explicit narrow renderer host: docs/solar-parent-runtime-2026-11-01.md.
 RHI prepares perbank lockedparent-grazing vsoldscoped-sky, privateUI explicitly
 choosesvariant and snapshotsactualruntime variant. Strictbody/pointlocal pins

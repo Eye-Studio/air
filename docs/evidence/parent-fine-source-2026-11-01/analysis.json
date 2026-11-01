@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "83 derived-parent controlled queries; body distances plus atmosphere RGB only, not full-renderer/default/cost acceptance",
+  "rays": 83,
+  "bodyWordDifferences": 0,
+  "RGBWordDifferences": 22,
+  "maxAbsoluteRGB": 5.960464477539063e-8,
+  "maxPositiveRGBULP": 2,
+  "failedRGBUnderExistingBudget": 0,
+  "referenceHits": 31,
+  "omissionWordDifferencesAgainstCandidate": 3,
+  "omissionMaxAbsolute": 0.32659981586039066,
+  "allFinite": true,
+  "markers": true,
+  "errors": [
+    [],
+    [],
+    []
+  ],
+  "compileMillis": [
+    81.3396,
+    1216.6858,
+    42.041000000000004
+  ]
+}

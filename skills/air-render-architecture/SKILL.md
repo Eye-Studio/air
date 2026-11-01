@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Fine-parent source candidate: docs/parent-fine-source-2026-11-01.md. Actual
+primary ERP retains packet version1; do not invent a v2 format. Shared pinned
+transform keeps fine sampling/normal stencil and192-step solver, no host/default
+registration.83 derived queries match body words, RGB within2ULP; not a full
+Solar compile/FPS/image gate. Next measure exact production module before banks.
+
 Adaptive mesh host lifetime: docs/planet-mesh-worker-2026-11-01.md.
 Shared latest-demand CPU owner + lazy browser module-worker port have an actual
 three-job stale/current generation gate with byte-exact measured meshes. Browser
