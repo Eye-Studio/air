@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "candidate",
+      "sha256": "d08069ed46651fe4a31e10c72e73d2288090cffeb2addd6db74f585181d1e13a",
+      "bytes": 70415,
+      "semanticMs": 13.800000071525574,
+      "totalMs": 12180.400000095367
+    },
+    {
+      "id": "reference",
+      "sha256": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631",
+      "bytes": 87474,
+      "semanticMs": 17.700000047683716,
+      "totalMs": 95751.70000004768
+    }
+  ],
+  "errors": [],
+  "scope": "Complete production SpecularSolarLighting with actual explicit RHI layouts; exact parent-v1 plus one fine window specialization. Pipeline creation only, no dispatch. Cache/order uncontrolled; not cold startup, image, FPS, native/default/public admission.",
+  "revision": "fe0dfd48d91fe9965fb42ebd2311b641301a7361",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "globalRelief": true,
+    "cloudTransport": false,
+    "pruneStageFunctions": true,
+    "reliefDirectionalBounds": true
+  }
+}

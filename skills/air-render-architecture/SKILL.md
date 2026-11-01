@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Fine-parent full Solar creation: docs/parent-fine-production-compile-2026-11-01.md.
+Complete real-layout module observed12.18s versus95.75s on one WebGPU device;
+cache/order uncontrolled, not cold startup/FPS. Positive integration gate only,
+no default. Next schema/cloud bank + atomic growing-detail fallback, not another
+unchanged compile pair. Harness hardening source-tested after original GPU run.
+
 Fine-parent source candidate: docs/parent-fine-source-2026-11-01.md. Actual
 primary ERP retains packet version1; do not invent a v2 format. Shared pinned
 transform keeps fine sampling/normal stencil and192-step solver, no host/default

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Fine-parent production creation: docs/parent-fine-production-compile-2026-11-01.md.
+Stage tool freezes81verified source files; full Solar/real8buffer7texture layouts
+observed12.18s candidate vs95.75s reference. No dispatch/FPS/default. Next atomic
+schema/cloud bank integration; don't repeat unchanged pair. Current public1b5f.
+
 Fine-parent capability candidate: docs/parent-fine-source-2026-11-01.md.
 engine/terrain/parent-fine-capability.mjs plus shared overview-relief-source.mjs
 specialize version1+one602 fine window without point/camera helpers. No host
