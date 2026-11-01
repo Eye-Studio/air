@@ -1,0 +1,25 @@
+✔ build manifest distinguishes dirty local builds and immutable bundle identities (0.8802ms)
+✔ legacy schema1 stays unchanged; dual-entrypoint build info requires the complete UI manifest (0.8232ms)
+✔ packaged UI manifest hashes actual bytes and rejects missing, empty and oversized files (16.6984ms)
+✔ Docker provenance works without a Git checkout (0.2041ms)
+✔ deployment passes and checks the exact build revision before success notification (0.3932ms)
+✔ only content-hashed bundles have immutable caching (0.7182ms)
+✔ public HTTPS bundle verification gates the successful deployment notification (0.3443ms)
+✔ automatic deployment covers production Docker inputs and build-tool closure, not probe/agent tools (18.8249ms)
+✔ missing optional input does not create output; required input fails closed (4.0559ms)
+✔ ordinary binary input is copied byte-for-byte as an independent file (7.7195ms)
+✔ actual directory junction/symlink is materialized and filtering retains logical source paths (16.7851ms)
+✔ undeclared external junctions cannot pull private donor files into the release (7.6877ms)
+✔ real release filter excludes raw/unlisted files inside an explicitly declared pack junction (18.2931ms)
+✔ filter errors propagate instead of publishing a silently incomplete pack (1.9063ms)
+✔ nested junction cycles are rejected even under a declared pack root (4.099ms)
+✔ copy failures and required dangling roots are not treated as optional absence (2.6108ms)
+✔ the production packager uses the tested copy helper without replacing release filters (1.0611ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.915

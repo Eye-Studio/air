@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Portable runtime packaging: tools/copy-web-runtime-input.mjs + build.mjs;
+docs/web-runtime-copy-2026-11-02.md. Explicit directory-link declarations,
+unchanged logical asset filters, default-deny unexpected/nested links and
+required/error propagation; actual complete copied packs SHA/no-link audited.
+tests/copy-web-runtime-input.test.mjs and production deploy import-closure gate.
+No renderer FPS or native feature parity follows from successful packaging.
+
 Budgeted imagery IO hint: docs/imagery-view-sampler-2026-11-02.md,
 engine/world.js::createSurfaceViewDetailSampler + browser app callsite.
 100ms15-ray planning cadence, immediate revision/projection/large-motion
