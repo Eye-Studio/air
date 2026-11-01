@@ -1,5 +1,16 @@
 # Cooperative Secondary Sky
 
+## Superseding Runtime Status (2026-11-01)
+
+Original Gates below are historical. ROOT historical handoff records four-ray
+combined/split D3D12 E_OUTOFMEMORY and split Vulkan NVVM/device loss. Existing
+dirty ROOT one-ray16lane split was frozen and actually tested separately on
+RTX3060Ti/617.42/Vulkan: segment11223B ALSO fails NVVM3/parent device lost;
+resolve not reached, no dispatch/numeric/cost acceptance. Both four-ray and
+one-ray compile routes CLOSED; do not duplicate/retry packing parameters.
+Exact fixture/log copied to docs/evidence/secondary-sky-one-ray-2026-11-01/.
+Source status is not default/native/public admission. Full goal ACTIVE.
+
 ## Current API And Invariants
 
 `ray.createSpecularCooperativeSkyPassWGSL(baseSource, capabilities)` is a shared

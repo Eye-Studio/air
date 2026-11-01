@@ -102,6 +102,10 @@ Scene exited through Menu. Observer recorded dispose/disposed,current=null,
 publication disposed=true,errors[]. Evidence is under
 `docs/evidence/outward-solar-host-2026-11-01/`: raw three HDR comparisons, three
 bursts, active/retired observers and retirement screenshot. Public1b5f unchanged.
-Next materially different target is cooperative secondary-sky quadrature using
-the existing canonical12-lane/ordered-reduction equations, not another scalar
-stage split or unchanged outward-guard microbenchmark.
+Correction after independent history review: cooperative secondary-sky already
+exists. Its four-ray combined/split designs failed D3D12 E_OUTOFMEMORY and split
+Vulkan NVVM/device loss in ROOT docs/agent-status-history-2026-10-28.md. The old
+split receipt's proposed NEXT action was stale; do NOT reimplement/retry it.
+The existing dirty ROOT one-ray16lane segment+resolve successor was then frozen
+and tested: its segment ALSO fails Vulkan NVVM3/parent device lost. That route
+is now CLOSED too; see the superseding secondary-sky receipt, no packing retry.

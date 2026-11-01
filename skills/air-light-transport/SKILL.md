@@ -13,8 +13,12 @@ source/both-eye publication and rollback; revocation during compile stays canoni
 Four complete Solar variants pass Naga. No ordinary/native/default admission;
 Actual three-pose wholeSpecularHDR exact; wholeGPU C/R/C40.960/40.632/40.829ms
 shows NO useful gain. Cost gate REJECTED; no unchanged rerun or microkernel-to-
-FPS claim. Scene retired/errors0/public unchanged. Next cooperative secondary-
-sky callbacks must preserve canonical camera clipping/ordered integral/Beer.
+FPS claim. Scene retired/errors0/public unchanged. Cooperative secondary-sky
+callbacks ALREADY exist; ROOT historical four-ray combined/split GPU failures
+supersede stale next-action text. Do not duplicate or retry four-ray sources.
+Existing one-ray16lane split now ALSO FAILS actual Vulkan NVVM3/device loss;
+no dispatch/cost. Both1/4ray routes CLOSED; see superseding section of
+docs/specular-cooperative-sky-2026-10-28.md. No packing-parameter retry.
 
 Outward component guard: docs/outward-components-2026-11-01.md. New tools-only
 v3/parent1 parent+point positivity/clearance bootstrap, NOT the closed local

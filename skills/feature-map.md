@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Secondary cooperative source/Naga is not GPU admission. Superseding status in
+`docs/specular-cooperative-sky-2026-10-28.md`: historical four-ray OOM/NVVM;
+existing one-ray16lane split also VulkanNVVM3/device lost2026-11-01. Exact
+controlled fixture/source/log retained. Both compile routes CLOSED; no duplicate
+implementation or packing retry. No numeric/cost/frame/public acceptance.
+
 Qualified outward Solar host: `docs/outward-solar-host-2026-11-01.md`.
 Shared owned-packet/source transaction and fail-closed full/single-v3 QA pipeline;
 three actual fullSpecularHDR views bit-exact. WholeGPU C/R/C40.960/40.632/40.829ms

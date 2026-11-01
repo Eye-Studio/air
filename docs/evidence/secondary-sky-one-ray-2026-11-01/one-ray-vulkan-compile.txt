@@ -1,0 +1,4 @@
+adapter=AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "NVIDIA", driver_info: "617.42", backend: Vulkan }
+COMPILING one-ray-segment bytes=11223
+NVVM compilation failed: 3
+Error: "one-ray-segment: Validation Error\n\nCaused by:\n  In Device::create_compute_pipeline, label = 'one-ray-segment'\n    Parent device is lost\n"
