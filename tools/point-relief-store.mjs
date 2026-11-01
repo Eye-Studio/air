@@ -30,7 +30,11 @@ export function preparePointReliefInWorker(plan, root, signal) {
       void worker.terminate().then(() => error ? reject(error) : resolveJob(), reject);
     };
     const abort = () => finish(signal.reason || Error('Point relief preparation aborted'));
-    worker.once('message', result => finish(result?.ok ? null : Error(result?.error || 'Point relief preparation failed')));
+    worker.once('message', result => {
+      const error = result?.ok ? null : Error(result?.error || 'Point relief preparation failed');
+      if (error && result?.code === 'AIR_POINT_SOURCE_ABSENT') error.code = result.code;
+      finish(error);
+    });
     worker.once('error', finish);
     worker.once('exit', code => { if (!settled) finish(Error(`Point relief worker exited ${code}`)); });
     signal.addEventListener('abort', abort, { once: true });
@@ -62,10 +66,24 @@ export function createPointReliefStore({ root, prepare = preparePointReliefInWor
       || field.maximumNeighborDelta.some((v, i) => v !== entry.maximumNeighborDelta?.[i])) throw Error('Point relief bounds mismatch');
     return entry;
   }
+  const absent = new Set();
   const jobs = createJobs({ readPrepared, refreshFailed: readPrepared,
-    prepare: (key, signal) => prepare(fromKey(key), root, signal), admission, maxJobs, deadlineMs });
+    async prepare(key, signal) {
+      try { await prepare(fromKey(key), root, signal); absent.delete(key); }
+      catch (error) {
+        if (!signal.aborted && error.code === 'AIR_POINT_SOURCE_ABSENT') {
+          absent.add(key);
+          while (absent.size > maxJobs) absent.delete(absent.values().next().value);
+        }
+        throw error;
+      }
+    }, admission, maxJobs, deadlineMs });
   return {
-    request(x, y) { return jobs.request(pointReliefRegion(x, y).key); },
+    async request(x, y) {
+      const key = pointReliefRegion(x, y).key, state = await jobs.request(key);
+      return state.status === 'failed' && absent.has(key)
+        ? { status: 'unavailable', key, reason: 'source-coverage' } : state;
+    },
     async asset(x, y) {
       const entry = await jobs.asset(pointReliefRegion(x, y).key);
       return entry ? { entry, path: join(root, entry.file) } : null;

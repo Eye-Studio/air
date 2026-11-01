@@ -30,6 +30,17 @@ async function fixture(t) {
   return directory;
 }
 
+test('metadata rejection retains HTTP status without classifying network failures as missing coverage', async t => {
+  const directory = await fixture(t);
+  for (const status of [403, 404, 429, 500]) {
+    await assert.rejects(openVerifiedCogSource({ url, directory,
+      fetch: async () => new Response(null, { status }) }), error => error.status === status);
+  }
+  const failure = Error('network unreachable');
+  await assert.rejects(openVerifiedCogSource({ url, directory,
+    fetch: async () => { throw failure; } }), error => error === failure && error.status === undefined);
+});
+
 test('opt-in block reads coalesce tiny TIFF metadata, preserve exact bytes and resume from disk', async t => {
   const directory = await fixture(t), block = 4096, size = block * 3 + 17;
   const bytes = Uint8Array.from({ length: size }, (_, i) => (i ^ (i >>> 8)) & 255), ranges = [];
