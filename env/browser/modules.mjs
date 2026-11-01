@@ -1,5 +1,6 @@
 import './game-audio.mjs';
 import './character-shadow-gpu.mjs';
+import { createCharacterRayBoundsPacker } from '../../rhi/character-ray-bounds.mjs';
 import './lake-qa.mjs';
 import './water-secondary.mjs';
 import {registerOverviewReliefSource} from '../../shaders/webgpu/overview-relief-registration.mjs';
@@ -53,4 +54,5 @@ window.EngineTransmissionPreparation=Object.freeze({create:createTransmissionPre
 window.EngineTransmissionDemandObserver=Object.freeze({prepare:prepareTransmissionDemandObserver,create:createTransmissionDemandObserver});
 window.EngineProgressiveCoreStatus=Object.freeze({attach:attachProgressiveCoreStatus});
 window.EngineTransmissionStatus=Object.freeze({attach:attachTransmissionStatus});
+window.EngineCharacterRayBounds = Object.freeze({ pack: createCharacterRayBoundsPacker(window.EngineShaderChunks.webgpuRay.characterRayBoundsLayout) });
 window.EngineBrowserModules.ready();

@@ -1,4 +1,5 @@
 (function () {
+  const characterRayBoundsLayout = Object.freeze({ marker: 1234567, stride: 16, padding: 15, minimumTriangles: 8 });
   function createRayCharacterWGSL() {
     return `
 fn charTriPos(tri: i32, slot: i32) -> vec3f {
@@ -388,12 +389,43 @@ fn applyCharacterNormal(n: vec3f, uv: vec2f, p0: vec3f, p1: vec3f, p2: vec3f,
   return normalize(t * mapN.x + b * mapN.y + n * mapN.z);
 }
 
+// Bounds are computed from the exact packed subset, not an independent pose or
+// shadow BVH. Legacy/unmarked packets keep the original triangle scan.
+fn characterRayBoundsMayHit(ro: vec3f, rd: vec3f) -> bool {
+  let count = characterTriCount();
+  if (count < ${characterRayBoundsLayout.minimumTriangles} || u32(count) > arrayLength(&characterTris) / ${characterRayBoundsLayout.stride}u
+    || characterTris[${6 * characterRayBoundsLayout.stride + characterRayBoundsLayout.padding}] != ${characterRayBoundsLayout.marker}.0
+    || characterTris[${7 * characterRayBoundsLayout.stride + characterRayBoundsLayout.padding}] != f32(count)) { return true; }
+  let lo = vec3f(characterTris[${characterRayBoundsLayout.padding}], characterTris[${characterRayBoundsLayout.stride + characterRayBoundsLayout.padding}], characterTris[${2 * characterRayBoundsLayout.stride + characterRayBoundsLayout.padding}]);
+  let hi = vec3f(characterTris[${3 * characterRayBoundsLayout.stride + characterRayBoundsLayout.padding}], characterTris[${4 * characterRayBoundsLayout.stride + characterRayBoundsLayout.padding}], characterTris[${5 * characterRayBoundsLayout.stride + characterRayBoundsLayout.padding}]);
+  let magnitude = max(max(abs(ro), abs(lo)), abs(hi));
+  if (any((bitcast<vec3u>(ro) & vec3u(0x7f800000u)) == vec3u(0x7f800000u))
+    || any((bitcast<vec3u>(rd) & vec3u(0x7f800000u)) == vec3u(0x7f800000u))
+    || any((bitcast<vec3u>(lo) & vec3u(0x7f800000u)) == vec3u(0x7f800000u))
+    || any((bitcast<vec3u>(hi) & vec3u(0x7f800000u)) == vec3u(0x7f800000u))
+    || any(magnitude > vec3f(10000.0)) || any(abs(rd) > vec3f(10000.0)) || any(hi <= lo)) { return true; }
+  let pad = vec3f(0.001) + magnitude * 0.0000019073486328125;
+  let parallel = rd == vec3f(0.0);
+  let denominator = select(rd, vec3f(1.0), parallel);
+  let t0 = (lo - pad - ro) / denominator;
+  let t1 = (hi + pad - ro) / denominator;
+  if (any((bitcast<vec3u>(t0) & vec3u(0x7f800000u)) == vec3u(0x7f800000u))
+    || any((bitcast<vec3u>(t1) & vec3u(0x7f800000u)) == vec3u(0x7f800000u))) { return true; }
+  let intervalPad = (max(abs(t0), abs(t1)) + vec3f(1.0)) * 0.000003814697265625;
+  let lower = select(min(t0, t1) - intervalPad, vec3f(-3.0e38), parallel);
+  let upper = select(max(t0, t1) + intervalPad, vec3f(3.0e38), parallel);
+  let near = max(0.0, max(lower.x, max(lower.y, lower.z)));
+  let far = min(upper.x, min(upper.y, upper.z));
+  return !any(parallel & ((ro < lo - pad) | (ro > hi + pad))) && near <= far;
+}
+
 fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
   var hit = makeHit();
   let count = characterTriCount();
   if (count <= 0) {
     return hit;
   }
+  if (!characterRayBoundsMayHit(ro, rd)) { return hit; }
   for (var i = 0; i < count; i = i + 1) {
     let v0 = charTriPos(i, 0);
     let v1 = charTriPos(i, 1);
@@ -442,5 +474,5 @@ fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};
-  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRayCharacterWGSL });
+  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRayCharacterWGSL, characterRayBoundsLayout });
 })();

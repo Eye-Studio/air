@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "nonce": "e00c1856-b5c4-4f85-b813-2be9c32e4b83",
+  "report": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\imagery-view-release-20261102\\docs\\evidence\\character-ray-bounds-2026-11-02\\cost\\run-e00c1856-b5c4-4f85-b813-2be9c32e4b83.json",
+  "started": "2026-11-01T22:19:01.739Z",
+  "finished": "2026-11-01T22:19:02.598Z",
+  "executor": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+  "executorSHA256": "4944ce59dc24777524b02197dab56d5d006c02df24571e562095b0770cba0e83",
+  "inputSHA256": {
+    "uniform.bin": "44f9d92a27a84a99874f39f6c60e746f358e4915b31407c2601fdaf0bb2771d9",
+    "character.bin": "f9cc3b97c84b43cc44a0f4ee40f493fdb415e02c34c568044af9314c5282ed88",
+    "rays.bin": "fc1e2cc4372188b789e6e2ac0e7d5e1f60065d376beecbd69a0b61921355930a",
+    "fixture.json": "386f7edca28551ae69dbec54fc8e4bc2356495e91a2d2c5131efad0354f256e1",
+    "reference.json": "b9f027ff5e7eb9a070b8d288f4ef3247e0a004d29b051ccfa91e4ab4b2e9652d"
+  },
+  "reportSHA256": "297c6bac8762f49e23f1d9ae672bb21d94b969154a3ff6fa44d7c7506e16383f"
+}

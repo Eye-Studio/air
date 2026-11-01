@@ -319,6 +319,8 @@
           frame.characterTriCount * rayLod.FLOATS_PER_TRI
         );
         characterData.set(scene.characterTris.data.subarray(0, floatCount), 0);
+        // Bounds must describe these exact packed vertices, not another pose's BVH.
+        window.EngineCharacterRayBounds?.pack(characterData, frame.characterTriCount);
       }
       if (scene.characterShadowCapsules?.data && frame.characterCapsuleCount > 0) {
         const capsuleFloatCount = Math.min(
