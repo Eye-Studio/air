@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Terrain Upload GPU Contract</title>
+<style>body{background:#172521;color:#e3efdc;font:16px monospace;margin:32px}pre{white-space:pre-wrap}button{padding:12px}</style>
+<h1>Terrain Upload GPU Contract</h1>
+<p>Actual queue writes and readback. Not a frame-rate or scene quality benchmark.</p>
+<button id="run">Run terrain upload check</button><pre id="result">Idle</pre>
+<script src="../engine/terrain/gpu-packet.js"></script>
+<script>
+document.querySelector('#run').addEventListener('click',async()=>{
+  const button=document.querySelector('#run'),result=document.querySelector('#result');button.disabled=true;
+  let device,storage,readback;
+  try{
+    const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+    device=await adapter.requestDevice();device.pushErrorScope('validation');
+    const api=window.EngineTerrainGpuPacket,origin={x:1e12,y:2,z:3};
+    const p={grid:{cells:1,spacing:1,halfExtent:.5},mesh:{positions:new Float64Array(12)},
+      frame:{origin:{...origin},east:{x:1,y:0,z:0},up:{x:0,y:1,z:0},south:{x:0,y:0,z:1}},
+      body:{radius:6371000,center:{x:0,y:0,z:0}},verticalDatum:{input:'EGM2008',application:'radial'}};
+    const a=api.pack(p,origin),size=a.byteLength;
+    storage=device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+    readback=device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const state=api.createUploadState();let writes=0,bytes=0;
+    const write=data=>{device.queue.writeBuffer(storage,0,data);writes++;bytes+=data.byteLength;};
+    state.update(p,origin,0,write);
+    for(let i=0;i<240;i++)state.update(p,origin,0,write);
+    const staticWrites=writes;
+    const moved={...origin,x:origin.x+5};state.update(p,moved,0,write);
+    for(let i=0;i<240;i++)state.update(p,moved,0,write);
+    const movedWrites=writes;
+    state.update(p,origin,0,write);
+    const encoder=device.createCommandEncoder();encoder.copyBufferToBuffer(storage,0,readback,0,size);
+    device.queue.submit([encoder.finish()]);await readback.mapAsync(GPUMapMode.READ);
+    const expected=new Uint32Array(a.buffer),actual=new Uint32Array(readback.getMappedRange());
+    const exact=expected.every((word,i)=>word===actual[i]);readback.unmap();
+    const validation=await device.popErrorScope();if(validation)throw Error(validation.message);
+    if(staticWrites!==1||movedWrites!==2||writes!==3||!exact)throw Error('Upload count or GPU byte mismatch');
+    result.textContent=JSON.stringify({status:'PASS',staticFrames:240,staticWrites,movedFrames:240,movedWrites,
+      totalWrites:writes,bytes,readbackWords:expected.length,exact,stats:state.stats(),validationErrors:0,
+      scope:'Shared uploader and actual WebGPU queue/readback only; not whole-scene FPS or native runtime.'},null,2);
+  }catch(error){result.textContent=JSON.stringify({status:'FAIL',error:String(error?.message??error)});}
+  finally{readback?.destroy();storage?.destroy();device?.destroy();}
+});
+</script></html>

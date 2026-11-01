@@ -1,0 +1,49 @@
+# Terrain Header Residency
+
+## Fix
+
+`engine/terrain/gpu-packet.js::createUploadState` previously uploaded the same
+128-byte header every frame, including a disabled patch. Atlas members repeated
+this independently. The actual prior static Solar control's +240 revision over
+240 submissions therefore did not establish changed terrain content.
+
+The uploader now validates and subtracts f64 origins before rounding offsets to
+f32, compares those values including signed zero against its private last
+successful header, and skips identical writes. Changed offsets still upload the
+full header; new patch identity/revision still uploads the full packet. The
+cached header advances only after callback success and cannot alias callback
+arrays. No sampling, shader, collision, visibility or terrain resolution change.
+The atlas inherits the same policy while preserving per-member offsets/retries.
+
+This shared JavaScript packer is available to browser and native authoring;
+it does not claim that the Rust per-frame uploader uses this JavaScript owner.
+
+## Evidence
+
+Baseline file blob a703d18c75924a4351e3083f53b99589aff724cb is identical in
+candidate HEAD before the fix and origin/main at d91e1584. A scoped release can
+therefore publish this fix without unrelated experimental renderer changes.
+
+Full candidate suite before the final private-cache review hardening:
+2960 tests /2934 passed /26 skipped /0 failed,57.651s. Final six focused tests
+pass, including 240 static frames, moved/returned rebases, f32 ULP equivalence,
+signed zero, enabled/disabled/revision/identity transitions, full/header failed
+write retries, callback alias isolation and atlas0/1/2/1/0 membership.
+Seventeen targeted geometry/native-binding/publication tests also passed before
+the added alias/transition cases. Independent Codex review found the callback
+alias gap; the final implementation fixes it with a private pre-write snapshot.
+
+Actual Chrome3 existing tab, isolated HTTPS `tests/terrain-upload-gpu.html`
+with current source staged in a private namespace, no scene shader compilation:
+PASS,240 fixed +240 moved updates,3 total queue writes/400bytes,36 readback words
+exact,0 WebGPU validation errors and console errors empty. GPU resources are
+destroyed after the check. This proves upload behavior/bytes, not whole-scene
+performance, image quality, native runtime parity or production delivery.
+
+## Open Gates
+
+This is a small CPU/queue traffic correction, not the fix for the expensive
+planetary Solar/atmosphere shaders. Do not infer any FPS gain. The old rejected
+cost control is not retroactively valid. A new scene-level cost run must verify
+meaningful generations and other still-untracked resources separately.
+Publication CI and exact HTTPS source checks must identify their own revision.

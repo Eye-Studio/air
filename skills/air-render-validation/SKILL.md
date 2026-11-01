@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Terrain uploader residency: docs/terrain-header-residency-2026-11-01.md. Compare
+validated GPU-f32 offsets against a private last-successful header; unchanged
+headers need no queue write. Revisions/identity, clearing and failed-write retry
+remain mandatory. Actual queue/readback proof is not a whole-frame speedup.
+
 Bundled Solar controls: docs/solar-bundled-qa-2026-11-01.md. Failure counts are
 components AND unique pixels, with bounded coordinates. Manual burst selection
 stability is not full resource immutability or FPS; untracked buffers/textures
