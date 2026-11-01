@@ -21,6 +21,7 @@ function run(basis, height = 1000, enabled = true) {
   vm.runInNewContext(block, {
     window: { EngineWorld: world }, viewCamPos: position, renderBasis: basis,
     gravityBody: body, planetViewRayQuery: undefined, planetViewInterest: interest,
+    planetImageryViewSampler: world.createSurfaceViewDetailSampler(), timeMs: 0,
     fov: 80, canvas: { width: 1200, height: 800 }, renderHeight: 400,
     planetImagery: enabled ? { update: value => { view = value; } } : null,
   });

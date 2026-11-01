@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Imagery footprint IO budget: docs/imagery-view-sampler-2026-11-02.md.
+world.createSurfaceViewDetailSampler bounds ONLY15-ray imagery residency hints
+to100ms; query/projection/body/large-motion invalidation immediate. Never reuse
+this timed hint for contacts, GPU intersections or centre camera-relief demand.
+22focused tests/100Hz100->10queries; candidate2966PASS26skip. Runtime/public/FPS
+acceptance separate; shared JS API is not Rust data-owner parity.
+
 Missing point coverage: docs/point-relief-coverage-2026-11-01.md and release
 receipt docs/point-relief-coverage-release-2026-11-01.md. Only fixed-provider
 authenticated404 is region source-coverage, not generic502, host failure or zero

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Budgeted imagery IO hint: docs/imagery-view-sampler-2026-11-02.md,
+engine/world.js::createSurfaceViewDetailSampler + browser app callsite.
+100ms15-ray planning cadence, immediate revision/projection/large-motion
+invalidation; no physics/GPU geometry changes. Runtime/FPS gates separate.
+
 Point source coverage: docs/point-relief-coverage-2026-11-01.md. Shared loader
 and tools provider/worker/store/HTTP distinguish source404 from real failures,
 retain exact ETOPO parent/no fabricated assets, scoped negative cache and typed
