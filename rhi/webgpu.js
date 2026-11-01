@@ -345,9 +345,10 @@ async function createWebGPURHI(canvas, {
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     const outwardParams = typeof URLSearchParams === 'function'
       ? new URLSearchParams(typeof location === 'undefined' ? '' : location.search) : null;
-    const outwardQualificationRequested = typeof location !== 'undefined'
+    const privateSolarComparisonRequested = typeof location !== 'undefined'
       && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-      && outwardParams?.get('framePerf') === '1' && outwardParams.get('solarSkyCompare') === '1'
+      && outwardParams?.get('framePerf') === '1' && outwardParams.get('solarSkyCompare') === '1';
+    const outwardQualificationRequested = privateSolarComparisonRequested
       && outwardParams.get('solarSkyVariant') === 'outward-components';
     let outwardPacketQualification = Object.freeze({ qualified: false, reason: 'no-qualified-publication' });
     const qualifyOutwardPacket = packet => {
@@ -495,6 +496,7 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
+      solarParentDirectionalBounds: globalRelief && worldGeometry && !primaryWater && !privateSolarComparisonRequested,
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));

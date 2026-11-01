@@ -238,6 +238,7 @@
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
+    const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
@@ -254,6 +255,8 @@
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof reliefDirectionalBounds !== 'boolean'
       || reliefDirectionalBounds && (!globalRelief || !worldGeometry)) throw TypeError('Directional relief capability');
+    if (typeof solarParentDirectionalBounds !== 'boolean'
+      || solarParentDirectionalBounds && (!reliefDirectionalBounds || primaryWater)) throw TypeError('Solar parent relief capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
@@ -347,6 +350,7 @@
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
       const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+        solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
@@ -518,6 +522,7 @@
     function prepareSolarSkyComparison({ retry = false, variant = 'scoped-sky' } = {}) {
       if (!['scoped-sky', 'parent-grazing', 'outward-components'].includes(variant)) return Promise.reject(TypeError('Unsupported Solar comparison variant'));
       if (typeof retry !== 'boolean') return Promise.reject(TypeError('Solar comparison retry must be boolean'));
+      if (solarParentDirectionalBounds) return Promise.reject(Error('Solar comparison requires an explicit canonical QA source owner'));
       requireBankOpen(activeBank);
       const bank = activeBank;
       if (bank.solarSkyComparison && bank.solarSkyComparison.variant !== variant) {

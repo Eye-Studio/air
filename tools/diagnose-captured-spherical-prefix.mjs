@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { createSphericalPrefixDiagnostic } from '../engine/terrain/spherical-prefix-diagnostic.mjs';
 import { createPointRootQualifier } from '../engine/terrain/point-root-qualification.mjs';
+import { readFrame75AtmosphereCapture, FRAME75_ATMOSPHERE_SHA256 as PIN } from './authenticated-atmosphere-capture.mjs';
 
-const PIN = 'e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const RAD = Math.PI / 180;
 
@@ -14,16 +14,8 @@ const RAD = Math.PI / 180;
  * whole-file pin precedes every offset read; no external worktree dependency.
  */
 export function inspectCapturedSphericalPrefix(bytes, { collectQueries = false } = {}) {
-  if (!(bytes instanceof Uint8Array) || hash(bytes) !== PIN) throw Error('Authenticated frame75 capture required');
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const envelope = JSON.parse(new TextDecoder().decode(bytes.subarray(112, 112 + view.getUint32(104, true))));
-  const section = name => {
-    const item = envelope.sections.find(s => s.name === name);
-    const data = bytes.slice(96 + item.offset, 96 + item.offset + item.length);
-    if (hash(data) !== item.sha256) throw Error('Section integrity: ' + name);
-    return data;
-  };
-  const sections = Object.fromEntries(['relief', 'uniforms', 'scratch', 'solar'].map(name => [name, section(name)]));
+  const captured = readFrame75AtmosphereCapture(bytes), envelope = { metadata: captured.metadata };
+  const sections = Object.fromEntries(['relief', 'uniforms', 'scratch', 'solar'].map(name => [name, captured.sections[name]]));
   const floats = data => new Float32Array(data.buffer, data.byteOffset, data.byteLength / 4);
   const relief = floats(sections.relief), uniforms = floats(sections.uniforms);
   const descriptor = relief[15], d = relief.subarray(descriptor, descriptor + 40);

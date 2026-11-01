@@ -40,6 +40,7 @@ async function fixture(extra = {}, hooks = {}) {
   vm.runInNewContext(read('rhi/webgpu-pro-pipelines.js'), { window, GPUShaderStage: { COMPUTE: 4 }, performance: { now: () => 0 }, console: { info() {} } });
   const pro = await window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
     maxSpheres: 1, worldGeometry: true, primaryWater: false, primaryTransmission: false, cloudTransport: false,
+    solarParentDirectionalBounds: false,
     sceneBuffers: {}, sceneTextures: {}, ...extra,
   });
   return { pro, events, layouts, device, window };

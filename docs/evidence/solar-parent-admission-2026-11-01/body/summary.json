@@ -1,0 +1,45 @@
+{
+  "status": "EXACT",
+  "runtimeAdmission": false,
+  "count": 7749,
+  "byCaller": [
+    {
+      "caller": 0,
+      "name": "SKY",
+      "count": 913,
+      "exactBodyWords": 913,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    },
+    {
+      "caller": 1,
+      "name": "surfaceSun",
+      "count": 3418,
+      "exactBodyWords": 3418,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    },
+    {
+      "caller": 2,
+      "name": "Expand",
+      "count": 3418,
+      "exactBodyWords": 3418,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    }
+  ],
+  "maximumDistanceDelta": 0,
+  "changedQueries": [],
+  "scope": "Paired caller numeric observation only; changed outputs are not accepted geometry, timing, or FPS.",
+  "receiptScope": "Actual frame75 SKY camera-body, front-facing gravity-surface Sun body and Expand body queries with full terrain/masking. Not full sky radiance, scene/FPS or automatic acceptance of changed distances.",
+  "fixtureSHA256": "cf7c09c53c817a620107390c7a66c2bea03160a36bd323c3eb0e4ce8f63c25c0"
+}

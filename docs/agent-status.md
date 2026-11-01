@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+Final ordinary integration Node3100/3068PASS32skip0fail88.599s; fixture33PASS
+after explicit canonical-QA option fixes comparison wait. Nativeofflineexit0
+8.86s/52warnings; independent four-file review no concrete bug. Clean webbuild
+and actualordinaryruntime/public OPEN. No more completed numeric/cost reruns.
+
+## Current Solar Parent Default Candidate
+
+See ROOT handoff for current command handles/HEAD; do not use lower historical
+NEXT actions as current state. Candidate now has original narrowSolarparent
+ordinaryclear/dry capability wiring in sharedmanifest/WebGPU/nativeexport.
+18706actualcaller records(all12skySun+camera doublebias included) all149648words
+exact; newyaw15/up5 sameframeHDR allRGBexact. Stable fullGPU R/C/R
+42.5984/40.828928/42.795008ms (~4..5%gain), NOTforegroundFPS; firstunstable
+candidate40.763 REJECTED/no causeassigned. OldFOV25 rawFAIL retained, knownray
+conditionalgeometryoracle in docs/composed-root-reference-2026-11-01.md.
+QAowner retired/menu/currentnull/errors0. Source runtime wiring not yet new
+ordinarybuild/public accepted; fullgoal/nativegameparity/startup/100FPS OPEN.
+Newreceipt docs/solar-parent-admission-2026-11-01.md. No repeatoldclosedtrials.
+
 ## Scope And Safety
 
 - Full original goal ACTIVE: docs/platform-parity-goal.md. Do not narrow to

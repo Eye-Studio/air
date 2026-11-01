@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Solar parent host route: docs/solar-parent-admission-2026-11-01.md. Common
+manifest applies original helper20b975e0 under explicitclear/dryworldcapability;
+browser ordinary default +privatecanonicalQA opt-out; native exporter sameAPI.
+Actual18706bodycallers bitexact/new2poseHDR exact/fullGPU~4..5%lower fixedcase.
+No new resourceABI/cloud/water code loss. Ordinarycleanbuild/runtime/public and
+nativegameparity remainOPEN; not100FPS or shaderstartupfix.
+
 Composed reference (diagnostic only): docs/composed-root-reference-2026-11-01.md.
 engine/terrain/interval-root-reference.mjs front-to-back callback traversal;
 tools/candidates/witness-composed-field-reference.mjs exactsource fineERP/point

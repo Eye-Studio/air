@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Solar parent ordinary integration: docs/solar-parent-admission-2026-11-01.md.
+18706actual fullBODY queries (including all12sky-integral Sun samples and
+camera doublebias) all149648words exact, fullterrain/masks. New two movedpose
+HDRallRGBexact. Stable fullGPU R/C/R42.5984/40.8289/42.7950ms ~4..5%lower,
+NOTforegroundFPS. Firstcandidate burstunstable/rejected; no unchanged retry.
+Shared explicit solarParentDirectionalBounds wires ordinaryclear/dry only;
+QAloopback retains legacycontrol/cloud/wet unchanged. Nativeexportcapability
+is not nativegameplay parity. New ordinarybuild/public gate stillOPEN.
+
 Composed first-crossing reference: docs/composed-root-reference-2026-11-01.md.
 CPU front-to-back interval search includes actual fineERP +point edge/outside
 parent +stable radial field, not a purecore/globalmonotone shortcut. Actual

@@ -1,0 +1,67 @@
+{
+  "status": "EXACT",
+  "runtimeAdmission": false,
+  "count": 10957,
+  "byCaller": [
+    {
+      "caller": 0,
+      "name": "SKY",
+      "count": 0,
+      "exactBodyWords": 0,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    },
+    {
+      "caller": 1,
+      "name": "surfaceSun",
+      "count": 0,
+      "exactBodyWords": 0,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    },
+    {
+      "caller": 2,
+      "name": "Expand",
+      "count": 0,
+      "exactBodyWords": 0,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    },
+    {
+      "caller": 3,
+      "name": "atmosphereSun",
+      "count": 10956,
+      "exactBodyWords": 10956,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    },
+    {
+      "caller": 4,
+      "name": "cameraSun",
+      "count": 1,
+      "exactBodyWords": 1,
+      "changedBody": 0,
+      "gainedHit": 0,
+      "lostHit": 0,
+      "shiftedHit": 0,
+      "maximumDistanceDelta": 0
+    }
+  ],
+  "maximumDistanceDelta": 0,
+  "changedQueries": [],
+  "scope": "Paired caller numeric observation only; changed outputs are not accepted geometry, timing, or FPS.",
+  "receiptScope": "Actual frame75 SKY atmosphere12-sample solar-body queries plus camera-Sun double bias, using prior exact GPU body clip distances. Not full integral/radiance, frame timing, FPS or runtime admission.",
+  "fixtureSHA256": "99b7c35c9406253b7f9c28aee5ed3f65726f453643ec3fadf5ffa94b9b131f0e"
+}
