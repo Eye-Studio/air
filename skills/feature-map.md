@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Closed inactive actor compile specialization and bounded current-build profile:
+docs/character-ray-capability-2026-11-02.md and
+docs/earth-current-profile-2026-11-02.md (isolated research25feca3a/followup).
+No main/default promotion or FPS fix. Real BVH shadows unchanged; native future
+admission metadata incomplete. Precision QA bypasses ordinary adaptive/boot
+policies:40.632ms GPU is not a matched ordinary baseline. Raw evidence retained.
+
 Budgeted imagery IO hint: docs/imagery-view-sampler-2026-11-02.md,
 engine/world.js::createSurfaceViewDetailSampler + browser app callsite.
 100ms15-ray planning cadence, immediate revision/projection/large-motion

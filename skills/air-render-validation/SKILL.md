@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Current sampler full-source QA: docs/earth-current-profile-2026-11-02.md.
+240frames/120timestamps,40.632ms GPU; Expand8.258/Solar8.847, CPU25.1ms with
+large jitter. NOT ordinary adaptive-v3 or causal optimization/FPS evidence:
+precisionQA changes boot/source policy. No unchanged full-source repeat.
+Clock samples cover only entry/ramp, not all frames. Raw errors/settings kept.
+
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
 predeclared GPU encoder median guard; do not add CPU/GPU medians or call

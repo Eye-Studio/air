@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Inactive Actor Closed; Profile Scope Corrected (2026-11-02)
+
+Research25feca3a PUSHED/codex/character-ray-capability-20261102. Actual Vulkan
+and Chrome complete pipeline creation: no meaningful gain; Solar identical.
+Linear actor scan already OFF in browser/native; bounds58af1073 also CLOSED.
+Five focused/Naga tests pass, independent review complete; native future
+admission metadata/full RHI guard test remain open. No main promotion.
+New240frame profile GPU40.632ms/p9550.351, Expand8.258/Solar8.847/aerial5.44;
+CPU25.1ms with jitter. FULL-source precisionQA, NOT ordinary adaptive-v3.
+Receipt docs/earth-current-profile-2026-11-02.md records settings/limits/next.
+Next: ordinary local MANUAL bounded profiling without precisionQA boot/source
+changes, then actual geometry/sky bottleneck. Cloud lead cannot fix cloudsOFF.
+Workers Aquinas/Planck CLOSED; clock16856 TERMINAL. SameChrome3tab1570325110
+PUBLIC cleanmenu, lease1 released/pending0. No servers/native windows added.
+ROOTdirty/user-owned; publicedc4e078/main9f0846b3/fullgoalACTIVE unchanged.
+
 ## Latest: Imagery CPU Scheduler Delivered (2026-11-02)
 
 Publicruntimeedc4e078f8a1314246f7af6c71ac0213d90d4b80. CI41353721447SUCCESS,

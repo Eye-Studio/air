@@ -1,0 +1,90 @@
+{
+  "canvas": [
+    {
+      "height": 1119,
+      "width": 1577
+    }
+  ],
+  "settings": [
+    {
+      "checked": false,
+      "id": "enableCloudLayer",
+      "value": "on"
+    },
+    {
+      "id": "cloudLayerBottom",
+      "value": "1800"
+    },
+    {
+      "id": "cloudLayerTop",
+      "value": "12000"
+    },
+    {
+      "id": "cloudLayerDensity",
+      "value": "100"
+    },
+    {
+      "id": "compareLeftSolver",
+      "value": "inherit"
+    },
+    {
+      "checked": true,
+      "id": "compareLeftReflections",
+      "value": "on"
+    },
+    {
+      "id": "compareRightSolver",
+      "value": "inherit"
+    },
+    {
+      "checked": true,
+      "id": "compareRightReflections",
+      "value": "on"
+    },
+    {
+      "id": "renderSolver",
+      "value": "ray"
+    },
+    {
+      "checked": true,
+      "id": "enableReflections",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "enableSmartReflections",
+      "value": "on"
+    },
+    {
+      "id": "reflectionBlurMethod",
+      "value": "off"
+    },
+    {
+      "checked": true,
+      "id": "enableReflectionShadows",
+      "value": "on"
+    },
+    {
+      "id": "reflectionMaxDist",
+      "value": "140"
+    },
+    {
+      "id": "pixelScale",
+      "value": "2"
+    },
+    {
+      "checked": true,
+      "id": "webgpuUpscaler",
+      "value": "on"
+    },
+    {
+      "id": "temporalBlend",
+      "value": "50"
+    },
+    {
+      "id": "motionBlur",
+      "value": "35"
+    }
+  ],
+  "url": "https://localhost:4173/ground/imagery-view-sampler-be2cdf66.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual&aerialField=1"
+}
