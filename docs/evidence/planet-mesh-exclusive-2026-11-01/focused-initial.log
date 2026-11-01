@@ -1,0 +1,67 @@
+✔ omitted/false opt-in is byte-identical to the pre-option intersection factory (5.0299ms)
+✔ canonical fallbacks are unchanged and wrapper tail preserves local nearest selection exactly (3.392ms)
+✔ actual wrapper control flow preserves radius, header, 10mm and mask fallback gates (11.6517ms)
+✔ local nearest tail owns material-normal marker, retains ties/minimum and distance path skips normal work (20.1644ms)
+✔ normal reconstruction indexes the winning packed triangle and keeps authored winding (1.5398ms)
+✔ registration and malformed source/capabilities reject without silent fallback (2.4877ms)
+✔ manifest rejects incompatible source cohorts and forwards the explicit body opt-in to production trace (58.5222ms)
+✔ actual shared native-compatible production trace with aggregate body hook validates through Naga (136.3438ms)
+✔ actual pipeline option prelude disables old transforms and rejects incompatible aggregate modes before resources (1.1826ms)
+✔ extracted actual transport, aerial and atomic builder arguments propagate aggregate source capability (2.7953ms)
+✔ extracted Solar eligibility rejects aggregate mode for every comparison variant (0.9013ms)
+✔ extracted aerial source gate excludes aggregate mode without weakening ordinary source admission (0.8038ms)
+✔ extracted adaptive setter rejects aggregate enable before owner mutation but permits disabling (0.8612ms)
+✔ shared freeze awaits custom assembly with verified owned LF bytes before cleanup (3.7486ms)
+✔ shared default and empty options retain the original assembler; throw still cleans owned copy (2.2449ms)
+✔ bad callback/revision, source drift and unpinned discovery fail before frozen allocation (1.3708ms)
+✖ exclusive builder delegates only to shared freeze; assembler loads both modules and real RHI from frozen root (3.161ms)
+✔ exclusive assembler rejects missing mesh query and retained canonical definitions (1.4731ms)
+✔ stager publishes one authenticated candidate with exclusive names and refuses foreign root (1.9375ms)
+✔ staged harness mocks compile exactly one pipeline once, then retire device without dispatch (7.9736ms)
+✔ staged harness rejects fixture mutation before device allocation and retires compiler failures (2.9385ms)
+✔ exclusive omission and explicit false preserve pre-exclusive factory and adapter bytes (5.0973ms)
+✔ 10mm and footprint filter precede any-hit return and best update inside every leaf (0.9237ms)
+✔ mask distance is original-ray t plus TLAS shift, never BLAS-local t (0.3194ms)
+✔ masked leaf preserves canonical slab and triangle predicates except explicit admission (0.2645ms)
+✔ mask origin must preserve original world f32 rather than subtract/add camera reconstruction (0.2477ms)
+✔ exclusive header/radius misses fail closed; exact local nearest tail and normals remain (6.1043ms)
+✔ exclusive capability rejects unsupported cohorts and mutated canonical anchors (0.8681ms)
+✔ all five production Specular files, Direct graph and full trace contain no canonical fallback (466.593ms)
+✔ Naga validates complete exclusive production specular-prepare.wgsl (33.06ms)
+✔ Naga validates complete exclusive production specular-expand.wgsl (72.9481ms)
+✔ Naga validates complete exclusive production specular-lighting.wgsl (132.0564ms)
+✔ Naga validates complete exclusive production specular-solar-lighting.wgsl (66.9964ms)
+✔ Naga validates complete exclusive production specular-compose.wgsl (31.1314ms)
+✔ Naga validates complete exclusive production direct-prepare.wgsl (56.7009ms)
+✔ Naga validates complete exclusive production direct-lighting.wgsl (63.882ms)
+✔ Naga validates complete exclusive production direct-solar-visibility.wgsl (56.8575ms)
+✔ Naga validates complete exclusive production direct-solar-lighting.wgsl (49.7774ms)
+✔ Naga validates complete exclusive production direct-compose.wgsl (96.874ms)
+✔ Naga validates complete exclusive production trace.wgsl (71.385ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 39
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1706.9423
+
+✖ failing tests:
+
+test at tests\planet-mesh-exclusive-compile.test.mjs:137:1
+✖ exclusive builder delegates only to shared freeze; assembler loads both modules and real RHI from frozen root (3.161ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/planet-mesh-exclusive-compile.test.mjs:149:43)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

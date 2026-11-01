@@ -59,3 +59,35 @@ Cache/order remain uncontrolled; fail the route if it is still slow. No default
 or public promotion before numerical masks/source quality, atomic host bank,
 moving HDR and whole-frame GPU evidence. No extra browser/server/native game
 instance is needed; reuse the existing QA tab after normal retirement.
+
+## Actual Full Pipeline Gate
+
+Committed source5cb375b2, 86 frozen source files. Single complete clear/dry
+SpecularSolarLighting70760bytes, SHA256
+`8e41cff67fec6f7b1393ed097ecb4ddfc963755b932b9b35bd43934d7c1fcc6e`.
+Fixture SHA256 `2fa978c87bda2655b25b2e77fc53f6451e24f483737f7e7c5ca1c3285c6b9e41`.
+Real binding layout requests8 storage buffers/7 storage textures. Existing
+Chrome3/tab1570325110, NVIDIA/Ampere: semantic16.5ms, complete5903.3ms,
+validationPASS/errors[]. Harness retires/destroys the device in finally.
+
+**Cost gate FAIL**, because5903.3ms exceeds the predeclared5000ms limit. Keep
+this negative result; do not round it into a pass or rerun unchanged to find a
+warmer result. `analysis.json` records REJECTED_COST independently of the
+harness's compilation-success PASS. Matching-parameter fallback source97758bytes
+is authenticated by hash but NOT GPU-compiled in this test. The historical525s
+module/profile is not a controlled paired baseline; no89x speedup claim.
+
+All3304Node tests:3272PASS/32skip/0fail,108.425s; focused40PASS; build149.0s;
+assembly and nativeofflinePASS/52existingwarnings. Initial compilefixture test
+expected one CPUassembly before reference-metadata was added; updated test pins
+two CPUassemblies but ONE actual GPU pipeline. Failed log retained. Initial
+mask-origin precision test failed before the explicit originalro fix; its
+counterexample remains in the passing regression test, not removed.
+
+The source-only option remains NOT wired into RHI banks or ordinary rendering.
+Next material source change can remove duplicated full header validation (body
+admission then aggregate wrapper) by passing the admitted header directly to
+the TLAS, with identical invalid-header behavior and explicit originalro. Prove
+that contract before another compile attempt. Atomic ready geometry/canonical
+bank fallback, real masked-ray execution, source approximation and movingHDR/
+wholeGPU remain open; compilation alone does not prove these requirements.

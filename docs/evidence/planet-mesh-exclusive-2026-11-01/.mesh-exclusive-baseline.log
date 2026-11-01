@@ -1,0 +1,47 @@
+✔ restoring only explicit aggregate addresses recovers canonical leaf and rebased top traversal (1.5939ms)
+✔ one-buffer projection has explicit per-call header and no extra storage declarations/private globals (0.3165ms)
+✔ source guard pins prefix, header schema, integer domains, reserved fields and view-region arithmetic (0.7002ms)
+✔ invalid prefix and broken canonical/projection anchors fail closed (0.6456ms)
+✔ real binding16/496-byte uniform wrapper with header word123 validates through Naga (33.8518ms)
+✖ omitted/false opt-in is byte-identical to the pre-option intersection factory (1.7185ms)
+✔ canonical fallbacks are unchanged and wrapper tail preserves local nearest selection exactly (4.1255ms)
+✔ actual wrapper control flow preserves radius, header, 10mm and mask fallback gates (11.9307ms)
+✔ local nearest tail owns material-normal marker, retains ties/minimum and distance path skips normal work (17.1926ms)
+✔ normal reconstruction indexes the winning packed triangle and keeps authored winding (1.0254ms)
+✔ registration and malformed source/capabilities reject without silent fallback (2.4107ms)
+✔ manifest rejects incompatible source cohorts and forwards the explicit body opt-in to production trace (51.1638ms)
+✔ actual shared native-compatible production trace with aggregate body hook validates through Naga (123.1913ms)
+✔ actual pipeline option prelude disables old transforms and rejects incompatible aggregate modes before resources (1.2651ms)
+✔ extracted actual transport, aerial and atomic builder arguments propagate aggregate source capability (2.6812ms)
+✔ extracted Solar eligibility rejects aggregate mode for every comparison variant (0.7111ms)
+✔ extracted aerial source gate excludes aggregate mode without weakening ordinary source admission (0.6512ms)
+✔ extracted adaptive setter rejects aggregate enable before owner mutation but permits disabling (0.6948ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.0754
+
+✖ failing tests:
+
+test at tests\planet-mesh-body-adapter.test.mjs:36:1
+✖ omitted/false opt-in is byte-identical to the pre-option intersection factory (1.7185ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/planet-mesh-body-adapter.test.mjs:50:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

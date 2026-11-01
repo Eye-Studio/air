@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Exclusive body source: docs/planet-mesh-exclusive-2026-11-01.md. Per-leaf10mm/
+footprint filtering preserves laterhits; originalworldro explicit avoids .25m
+f32 reconstruction error. Complete11moduleNaga +realfullSolar70760B compilation
+5903.3ms/errors0. <=5000ms costgate FAILED; no unchangedwarmretry or controlled
+525s comparison/FPS claim. Source-only, no RHI/default/public admission.
+
 Actual live-source mesh candidate: docs/planet-mesh-live-source-2026-11-01.md.
 Shared snapshots/async latest-demand owner/worker cover+BLAS/validated transfer,
 RHI source-priority retirement and ordinary app opt-in joined. First live aimLOD

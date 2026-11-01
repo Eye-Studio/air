@@ -11,6 +11,10 @@ heightintersection from reachable meshsource; per-leaf mask preserves laterhits.
 Originalworldro explicit (f32quartermetre roundtrip counterexample), TLASshift
 passed to mask. NOT RHI admitted: invalidheaderMISS requires atomic ready-data/
 pipeline-bank owner before use. Full productioncompile gate, not tinyquery/FPS.
+Actual single fullSolar70760B on Ampere5903.3ms/errors0; predeclared<=5000ms gate
+FAIL/REJECTED_COST, not roundedPASS. Historical525s not controlledpairedbaseline.
+No unchangedwarmretry. Originalbodyheader+query doublevalidation is a possible
+material nextdelta; prove sameguards/worldro before measuring. Hostadmission OPEN.
 
 Live-source owner successor: docs/planet-mesh-live-source-2026-11-01.md.
 One lazy CPUworker owns restored field+cover/BLAS; transfer retains f64 anchors,

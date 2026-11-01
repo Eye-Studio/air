@@ -1,0 +1,48 @@
+✔ omitted/false opt-in is byte-identical to the pre-option intersection factory (4.877ms)
+✔ canonical fallbacks are unchanged and wrapper tail preserves local nearest selection exactly (3.1848ms)
+✔ actual wrapper control flow preserves radius, header, 10mm and mask fallback gates (11.5755ms)
+✔ local nearest tail owns material-normal marker, retains ties/minimum and distance path skips normal work (17.8517ms)
+✔ normal reconstruction indexes the winning packed triangle and keeps authored winding (1.2632ms)
+✔ registration and malformed source/capabilities reject without silent fallback (2.3388ms)
+✔ manifest rejects incompatible source cohorts and forwards the explicit body opt-in to production trace (51.7803ms)
+✔ actual shared native-compatible production trace with aggregate body hook validates through Naga (121.231ms)
+✔ actual pipeline option prelude disables old transforms and rejects incompatible aggregate modes before resources (1.1794ms)
+✔ extracted actual transport, aerial and atomic builder arguments propagate aggregate source capability (2.6122ms)
+✔ extracted Solar eligibility rejects aggregate mode for every comparison variant (0.722ms)
+✔ extracted aerial source gate excludes aggregate mode without weakening ordinary source admission (0.7973ms)
+✔ extracted adaptive setter rejects aggregate enable before owner mutation but permits disabling (0.7891ms)
+✔ shared freeze awaits custom assembly with verified owned LF bytes before cleanup (3.4793ms)
+✔ shared default and empty options retain the original assembler; throw still cleans owned copy (2.0738ms)
+✔ bad callback/revision, source drift and unpinned discovery fail before frozen allocation (1.1661ms)
+✔ exclusive builder delegates only to shared freeze; assembler loads both modules and real RHI from frozen root (2.9722ms)
+✔ exclusive assembler rejects missing mesh query and retained canonical definitions (1.1327ms)
+✔ stager publishes one authenticated candidate with exclusive names and refuses foreign root (1.4174ms)
+✔ staged harness mocks compile exactly one pipeline once, then retire device without dispatch (7.3775ms)
+✔ staged harness rejects fixture mutation before device allocation and retires compiler failures (2.5962ms)
+✔ exclusive omission and explicit false preserve pre-exclusive factory and adapter bytes (5.1984ms)
+✔ 10mm and footprint filter precede any-hit return and best update inside every leaf (0.851ms)
+✔ mask distance is original-ray t plus TLAS shift, never BLAS-local t (0.2893ms)
+✔ masked leaf preserves canonical slab and triangle predicates except explicit admission (0.2463ms)
+✔ mask origin must preserve original world f32 rather than subtract/add camera reconstruction (0.2095ms)
+✔ exclusive header/radius misses fail closed; exact local nearest tail and normals remain (5.5269ms)
+✔ exclusive capability rejects unsupported cohorts and mutated canonical anchors (0.8479ms)
+✔ all five production Specular files, Direct graph and full trace contain no canonical fallback (433.0025ms)
+✔ Naga validates complete exclusive production specular-prepare.wgsl (29.9053ms)
+✔ Naga validates complete exclusive production specular-expand.wgsl (68.9941ms)
+✔ Naga validates complete exclusive production specular-lighting.wgsl (62.1095ms)
+✔ Naga validates complete exclusive production specular-solar-lighting.wgsl (64.4162ms)
+✔ Naga validates complete exclusive production specular-compose.wgsl (87.7072ms)
+✔ Naga validates complete exclusive production direct-prepare.wgsl (51.9052ms)
+✔ Naga validates complete exclusive production direct-lighting.wgsl (60.2092ms)
+✔ Naga validates complete exclusive production direct-solar-visibility.wgsl (54.9679ms)
+✔ Naga validates complete exclusive production direct-solar-lighting.wgsl (47.596ms)
+✔ Naga validates complete exclusive production direct-compose.wgsl (77.1552ms)
+✔ Naga validates complete exclusive production trace.wgsl (69.1527ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1575.3305

@@ -1,0 +1,26 @@
+✔ restoring only explicit aggregate addresses recovers canonical leaf and rebased top traversal (1.5914ms)
+✔ one-buffer projection has explicit per-call header and no extra storage declarations/private globals (0.3165ms)
+✔ source guard pins prefix, header schema, integer domains, reserved fields and view-region arithmetic (0.7546ms)
+✔ invalid prefix and broken canonical/projection anchors fail closed (0.6454ms)
+✔ real binding16/496-byte uniform wrapper with header word123 validates through Naga (32.1005ms)
+✔ omitted/false opt-in is byte-identical to the pre-option intersection factory (4.9093ms)
+✔ canonical fallbacks are unchanged and wrapper tail preserves local nearest selection exactly (3.2743ms)
+✔ actual wrapper control flow preserves radius, header, 10mm and mask fallback gates (11.3029ms)
+✔ local nearest tail owns material-normal marker, retains ties/minimum and distance path skips normal work (18.0554ms)
+✔ normal reconstruction indexes the winning packed triangle and keeps authored winding (0.9731ms)
+✔ registration and malformed source/capabilities reject without silent fallback (2.3929ms)
+✔ manifest rejects incompatible source cohorts and forwards the explicit body opt-in to production trace (55.1422ms)
+✔ actual shared native-compatible production trace with aggregate body hook validates through Naga (131.8728ms)
+✔ actual pipeline option prelude disables old transforms and rejects incompatible aggregate modes before resources (1.3619ms)
+✔ extracted actual transport, aerial and atomic builder arguments propagate aggregate source capability (3.0665ms)
+✔ extracted Solar eligibility rejects aggregate mode for every comparison variant (0.8181ms)
+✔ extracted aerial source gate excludes aggregate mode without weakening ordinary source admission (0.773ms)
+✔ extracted adaptive setter rejects aggregate enable before owner mutation but permits disabling (0.8871ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 321.349

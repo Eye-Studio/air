@@ -1,0 +1,17 @@
+{
+  "status": "REJECTED_COST",
+  "pipelineValidation": "PASS",
+  "compileCost": "FAIL",
+  "limitMs": 5000,
+  "totalMs": 5903.299999952316,
+  "semanticMs": 16.5,
+  "fixtureSHA256": "2fa978c87bda2655b25b2e77fc53f6451e24f483737f7e7c5ca1c3285c6b9e41",
+  "shaderSHA256": "8e41cff67fec6f7b1393ed097ecb4ddfc963755b932b9b35bd43934d7c1fcc6e",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "scope": "Full production pipeline creation only; no dispatch, no controlled525s comparison, no image/FPS/host-bank/public acceptance"
+}

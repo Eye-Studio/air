@@ -1,0 +1,1 @@
+{"revision":"5cb375b2f97f9f2e8923c825d20e7bb05f6390e0","fixtureSHA256":"2fa978c87bda2655b25b2e77fc53f6451e24f483737f7e7c5ca1c3285c6b9e41","requiredLimits":{"maxStorageBuffersPerShaderStage":8,"maxStorageTexturesPerShaderStage":7},"passes":[{"id":"exclusive-mesh","bytes":70760,"sha256":"8e41cff67fec6f7b1393ed097ecb4ddfc963755b932b9b35bd43934d7c1fcc6e"}]}

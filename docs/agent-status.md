@@ -1,5 +1,36 @@
 # Current Agent Handoff
 
+## Latest Successor: Exclusive Source Cost Gate
+
+PROGRESS: source-only exclusive mesh body specialization5cb375b2. Actual old
+livefallback Solar completed525163ms; preserved full log+lease retirement, no
+unchanged525s rerun. Existingtab3/1570325110 now on
+https://localhost:4173/tests/planet-mesh-exclusive-20261101/exclusive-mesh-compile.html
+Terminal compilevalidationPASS/errors0/NVIDIAAmpere, full70760B Solar5903.3ms
+semantic16.5ms, device destroyed. Predeclared<=5000ms gate FAILED/REJECTED_COST.
+Not89xcontrolledspeedup (historicalruntimeparams/module notauthenticatedpair).
+
+Receipt docs/planet-mesh-exclusive-2026-11-01.md. Per-leaf body10mm/maskfilter
+beforebest/anyhit keepslateruncoveredtriangles searchable. Explicitoriginalro
+fixes retained.25m f32subtract/add counterexample. Defaultbytes unchanged;
+exclusive removes canonicalfieldintersection fromreachableproduction source.
+InvalidheaderMISS means READY geometry +canonical/mesh bank atomicownership
+required before selection; this hostbank is NOT implemented/RHI stilloldfallback.
+
+All11productionNaga modulesPASS; focused40PASS; full3304tests3272PASS32skip0fail
+108.425s; build149s/assembly/nativeofflinePASS. Sourcecommit5cb requires frozen
+86file inventory; newfixture imports loader+registration inside ownedsnapshot,
+real8storage/7storagetexturelayouts. OnlyONEGPUcandidatepipeline; matchedfallback
+97758B metadata CPUassembled/notGPUcompiled. Exactfixture/report/image retained.
+Allworkers CLOSED and Node/build/cargo/GPUtest jobs terminal. Browserbinding
+qaBrowser3/qaTab retained; no newtab/server/nativeinstance. ROOTdirty untouched.
+
+NEXT materialsource delta: bodyadmission andaggregatequery currently repeatfull
+header validation. Can route admittedheader directlytoTLAS, preserveallinvalid
+guards andoriginalro, testthenmeasureONCE changedsource (notunchangedwarmretry).
+Costgate notwaived; noRHI/default/publicpromotion. MaskedrayGPU/sourceerror,
+atomicbank,movingHDR/fullGPU/FPS/native/fulloriginalgoal OPEN. FullgoalACTIVE.
+
 ## Latest Successor: Live Source Joined, Cost Not Accepted
 
 This continuation PROGRESS: canonical v1-v4 field snapshots/roundtrip, one lazy

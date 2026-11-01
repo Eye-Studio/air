@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Exclusive Mesh Production Compile</title>
+<style>body{background:#18251e;color:#edf0e4;font:15px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Exclusive Mesh Production Compile</h1><p>Complete Solar source and real layouts. No scene dispatch or FPS claim.</p>
+<button id="run">Compile exclusive mesh once</button><pre id="report">Not run</pre>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const report={status:'RUNNING',results:[],errors:[]};let device,scope=false;
+ const show=()=>output.textContent=JSON.stringify(report,null,2);show();
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const response=await fetch('./exclusive-mesh-compile.json');if(!response.ok)throw Error('Compile fixture unavailable');
+  const bytes=await response.arrayBuffer();
+  const fixtureSHA256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+  if(fixtureSHA256!=='2fa978c87bda2655b25b2e77fc53f6451e24f483737f7e7c5ca1c3285c6b9e41')throw Error('Fixture contract provenance');
+  const f=JSON.parse(new TextDecoder().decode(bytes)),adapter=await navigator.gpu?.requestAdapter();report.fixtureSHA256=fixtureSHA256;
+  if(!adapter)throw Error('WebGPU unavailable');report.scope=f.scope;report.revision=f.revision;report.params=f.params;
+  report.adapter={vendor:adapter.info?.vendor??null,architecture:adapter.info?.architecture??null,
+    device:adapter.info?.device??null,description:adapter.info?.description??null};
+  for(const[key,value]of Object.entries(f.requiredLimits))if(value>adapter.limits[key])throw Error('Insufficient limit '+key);
+  device=await adapter.requestDevice({requiredLimits:f.requiredLimits});
+  device.lost.then(info=>{if(report.status==='RUNNING'){report.status='FAIL';report.errors.push('Device lost: '+info.message);show();}});
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;
+  const layout=device.createPipelineLayout({bindGroupLayouts:f.layouts.map(entries=>device.createBindGroupLayout({entries}))});
+  for(const p of f.passes){
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.code))),v=>v.toString(16).padStart(2,'0')).join('');
+   if(sha!==p.sha256)throw Error('Shader provenance');report.current=p.id;report.currentStart=new Date().toISOString();show();
+   const start=performance.now(),module=device.createShaderModule({code:p.code}),info=await module.getCompilationInfo();
+   if(info.messages.some(x=>x.type==='error'))throw Error(JSON.stringify(info.messages));const semanticMs=performance.now()-start;
+   await device.createComputePipelineAsync({layout,compute:{module,entryPoint:p.entryPoint}});
+   if(report.status!=='RUNNING')throw Error('Device lost during compilation');
+   report.results.push({id:p.id,sha256:p.sha256,bytes:p.code.length,semanticMs,totalMs:performance.now()-start});show();
+  }
+  const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);
+  if(report.errors.length||report.status!=='RUNNING')throw Error('GPU validation or device loss');delete report.current;delete report.currentStart;report.status='PASS';
+ }catch(error){report.status='FAIL';report.failure=String(error?.stack??error);}
+ finally{
+  if(device){
+   try{if(scope){const e=await device.popErrorScope();if(e)report.errors.push(e.message);}}
+   catch(error){report.errors.push('Scope cleanup: '+String(error?.message??error));}
+   finally{device.destroy();}
+  }
+  if(report.errors.length)report.status='FAIL';show();
+ }
+});
+</script>
