@@ -26,7 +26,7 @@ Pro-pass assembly succeeded; this is not shader compilation or GPU execution.
 Candidate focused22sampler tests and full2966PASS26skip are separately documented
 in imagery-view-sampler-2026-11-02.md. Do not sum these counts or claim an FPS win.
 
-## Browser Gate In Progress
+## Actual Browser And Delivery
 
 Same Chrome3/tab1570325110; previous public Earth retired to menu before testing.
 Existing trusted HTTPS4173 server, no new server/window/tab. A private HTML route
@@ -35,12 +35,31 @@ root/ground HTML and existing hashed bundles are unchanged. First staging load
 failed because the module bundle had not been copied; copied the missing exact
 hashed file before reloading that failed operation. This was not a sampler bug.
 
-Local fixed planet-shadows QA requests full pipeline warmup (unlike ordinary
-progressive boot). Core passes finished; reflection warmup is still pending at
-the last observation. No complete scene/camera/imagery or public performance
-acceptance yet. Preserve the same live operation rather than restarting it.
-Current public runtime remains dc851dcf before publication. This release accepts
-only the bounded CPU IO scheduler: actual ETOPO component work67.667->9.83925ms
-and9000->900query calls with all fresh outputs exact. A full renderer/FPS fix is
-NOT claimed, and the existing unrelated slow full-QA compiler is not bypassed.
-Public CI/build identity and menu delivery must be verified after publication.
+Local fixed planet-shadows QA requested full warmup (unlike ordinary progressive
+boot). It eventually completed after the recorded reflection stage exceeded
+362.7s; screenshots retain ready atmospheric/reflection transport, real Jolt
+contact and four prepared photo layers. Then retired to menu. Ordinary candidate
+also reached full ready/three photo layers; real Free-view toggle exercised.
+FOV buttons were exercised, but a click alone is not proof of projection change
+for hold controls; precise invalidation remains separately covered by unit tests.
+
+CI41353721447 SUCCESS, completed2026-11-01T21:51:13Z. Exact HTTPS runtime
+edc4e078f8a1314246f7af6c71ac0213d90d4b80 verified, built21:49:37.372Z:
+app.1ebff72930.js, character.3a4ffd4548.js, styles.be87a848e6.css; landing and
+declared UI asset hashes checked. Public revision/HTML/bundle proof is not GPU
+proof. Same-tab public Earth then executed: Jolt terrain/point field, atmosphere,
+reflections ready, three prepared photo layers. No new console errors after
+public load, two existing FBX warnings. Returned public menu; no live GPU scene.
+
+Readiness is NOT final image-quality acceptance: public-ready.png still shows
+temporal ghosting. Delayed glass remains explicitly pending visible-surface
+demand.1Hz scheduling/unlocked clocks and different poses/modes are NOT a causal
+FPS or whole-frame gain. A sanctioned browser-target native click briefly
+produced~17.65ms RAF in local Free mode; character was absent there, so do not
+compare it with actor mode or claim this fixed throttling/performance universally.
+
+This release accepts ONLY the bounded CPU IO scheduler: ETOPO component work
+67.667->9.83925ms and9000->900query calls, fresh outputs exact. Full renderer/FPS,
+long shader compilation, temporal artifacts and native parity remain open.
+Raw CI, HTTPS, DOM, console and images live beside the test logs. Docs-only
+follow-up does not request another deployment; runtime remains edc4e078.

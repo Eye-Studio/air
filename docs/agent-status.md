@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Imagery CPU Scheduler Delivered (2026-11-02)
+
+Publicruntimeedc4e078f8a1314246f7af6c71ac0213d90d4b80. CI41353721447SUCCESS,
+exactHTTPS/build/bundles/UIassets verified; publicEarthactualJolt+pointfield+
+atmosphere/reflectionsready/3photos/errors0(twoFBXwarnings), thenMENU.
+Onlyruntimefiles engine/world.js+env/browser/app.js changed:15-ray imagery IO
+hint100mscadence, immediate source/projection/body/jump/turn invalidation.
+Centre-demand/physics/GPUunchanged.22focused; cleanrelease2805PASS51skip0fail
+(localNaga/assetsgatesnotpasses), candidate2966PASS26skip. RealpinnedETOPO
+moving600requests9000->900rays, freshticksexact; componentCPU67.667->9.83925ms,
+NOTframe/FPS/currentCopernicuscomposition. Receipt docs/imagery-view-sampler-
+release-2026-11-02.md. FullgoalACTIVE. Slowcompile/Expand+Solar/ghosting remain.
+SameChrome3tab1570325110 nowpublicMENU/noGPUowner. LocalQAfullwarmupcompleted
+after>362.7s, ordinarycandidateready/freeTogglechecked. ImageghostingNOTaccepted.
+Browser-target nativeclickbrieflyproduced17.65msRAF inlocalFree; differentpose/
+noactor/unlockedclocks meansNOFPSclaim. No nativegetApp/safetybypass used.
+No liveworkers/serversadded/paidCursorretry. ROOTdirtynevercommit/reset.
+Docs-only followup mustNOTtriggeranotherdeploy; keep runtimeedc4e078 identity.
+
 ## Latest: Point Source Coverage Fix Published
 
 PROGRESS/full goal ACTIVE. Runtime dc851dcf254cb289871063094b80ccc0f994603d,

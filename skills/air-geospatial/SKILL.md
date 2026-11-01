@@ -9,8 +9,10 @@ Imagery footprint IO budget: docs/imagery-view-sampler-2026-11-02.md.
 world.createSurfaceViewDetailSampler bounds ONLY15-ray imagery residency hints
 to100ms; query/projection/body/large-motion invalidation immediate. Never reuse
 this timed hint for contacts, GPU intersections or centre camera-relief demand.
-22focused tests/100Hz100->10queries; candidate2966PASS26skip. Runtime/public/FPS
-acceptance separate; shared JS API is not Rust data-owner parity.
+22focused tests/100Hz100->10queries; candidate2966PASS26skip. Deliverededc4e078/
+CI41353721447SUCCESS, exactHTTPS +publicEarth3photos/Jolt/transportready/errors0
+(existingFBXwarns). Receipt imagery-view-sampler-release-2026-11-02.md. ETOPO
+componentCPU67.667->9.83925ms is NOTFPS. Publicimage stillghosts; nativeparityopen.
 
 Missing point coverage: docs/point-relief-coverage-2026-11-01.md and release
 receipt docs/point-relief-coverage-release-2026-11-01.md. Only fixed-provider
