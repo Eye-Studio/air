@@ -110,22 +110,24 @@
         if (publication.disposed) throw Error('HDR owner disposed');
         const snapshot = submittedPublication;
         if (!snapshot || snapshot.packetHash?.state !== 'ready') throw Error('Submitted packet hash is not ready');
+        if (snapshot.version !== 1) throw Error('HDR packet attribution requires immutable version-1 relief; point rebasing is not captured');
         const packet = JSON.parse(JSON.stringify(snapshot));
         const result = await original.getSceneHdrSnapshot();
         if (publication.disposed) throw Error('HDR owner disposed');
-        return { ...result, publication: packet, owner };
+        return { ...result, publication: packet, owner,
+          publicationScope: 'Committed version-1 preparation input SHA, not a GPU-buffer readback SHA. Direct uploads invalidate attribution; point-frame packets are rejected.' };
       };
       evidence.publications.push(publication);
       if (evidence.publications.length > 16) evidence.publications.shift();
       let nextTransaction = 0;
-      const wrap = (tx, transaction, packetHash) => {
+      const wrap = (tx, transaction, packetHash, version) => {
         let previous = null, committed = null;
         const value = Object.fromEntries(Object.entries(tx).map(([key, member]) =>
           [key, typeof member === 'function' ? member.bind(tx) : member]));
         value.commit = (...values) => {
           const result = tx.commit(...values);
           previous = publication.current;
-          committed = { transaction, packetHash };
+          committed = { transaction, packetHash, version };
           publication.current = committed;
           note('packet-commit', { owner, transaction, packetHash,
             previousTransaction: previous?.transaction ?? null, source: original.getReliefSourceStatus?.() });
@@ -145,11 +147,18 @@
       return new Proxy(Object.create(null), { get(_facade, key) {
         if (key === 'prepareGlobalRelief') return (...values) => {
           const packet = values[0];
+          const version = packet[0];
           const transaction = ++nextTransaction, packetHash = hashPacket(packet);
           note('packet-prepare', { owner, transaction, packetHash, version: packet[0], fine: packet[9], point: packet[15] });
           const result = original.prepareGlobalRelief(...values);
           return result && typeof result.then === 'function'
-            ? result.then(tx => { note('packet-prepared', { owner, transaction, packetHash }); return wrap(tx, transaction, packetHash); }) : wrap(result, transaction, packetHash);
+            ? result.then(tx => { note('packet-prepared', { owner, transaction, packetHash }); return wrap(tx, transaction, packetHash, version); }) : wrap(result, transaction, packetHash, version);
+        };
+        if (key === 'uploadGlobalRelief') return (...values) => {
+          const result = original.uploadGlobalRelief(...values);
+          publication.current = null;
+          note('packet-direct-upload', { owner, attribution: 'invalidated' });
+          return result;
         };
         if (key === 'beginFrame') return (...values) => {
           generated = !!values[0]?.skipSceneRender;

@@ -32,6 +32,11 @@ Compare matching packet SHA, uniforms, camera, light, dimensions and AA phase;
 do not waive mismatches by discarding changed metadata. Raw alpha is history
 eligibility, not opacity. Hashing occurs on QA publication, never each game frame.
 There is no new timeout/device-loss recovery policy and no native readback API.
+The packet SHA identifies committed preparation input, not a GPU buffer readback.
+Independent review found that direct uploads and point-frame rebasing invalidate
+a broader claim. The observer now invalidates direct-upload attribution and
+rejects HDR attribution for non-version-1 packets (including rebased v3/v4).
+The intended parent-fine comparison uses immutable version-1 ERP input only.
 
 ## Evidence
 
@@ -42,3 +47,4 @@ worker implemented the 11 HDR lifecycle tests; coordinator reviewed and reran.
 This checkpoint is host/lifecycle evidence, not GPU capture, image equivalence,
 frame cost, default activation or public release acceptance. The next gate is an
 actual matched full-source/parent-fine scene capture, not another compile-pair run.
+Post-review observer/stager checks: 10 pass (includes point/direct-upload controls).
