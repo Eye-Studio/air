@@ -928,10 +928,11 @@
 
     function getDispatchOrder(options = {}) { return getDispatchPlan(options).passes; }
 
-    // The canonical aerial pair stays in the full-clear bank. Strict point-pair
-    // transport uses the same scene ABI and complete published relief resources.
+    // The canonical aerial pair stays in the full-clear bank. Strict point
+    // cohorts use the same scene ABI and complete published relief resources.
     function canUseAerialFieldSource() {
       return !compilationStopped && (activeBank.reliefSourceCapability === 'full'
+        || activeBank.reliefSourceCapability === 'single-point-v3'
         || activeBank.reliefSourceCapability === 'point-pair-v3-v4');
     }
 
@@ -941,7 +942,7 @@
       async prepareAerialField() {
         requireBankOpen(activeBank);
         if (!worldGeometry || primaryWater || cooperativeAtmosphere || !canUseAerialFieldSource())
-          throw Error('Aerial field requires ordinary clear dry-world full source or admitted point-pair source');
+          throw Error('Aerial field requires ordinary clear dry-world full source or admitted point source');
         if (!(device.limits?.maxStorageTexturesPerShaderStage >= 7)) throw Error('Aerial field requires seven storage textures');
         const bank = bankFor('full', false);
         await whenCorePrepared();

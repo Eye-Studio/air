@@ -6,7 +6,7 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 # Air Render Architecture
 
 Canonical aerial/point-pair ownership candidate:
-docs/point-pair-aerial-ownership-2026-11-01.md. Strict full/point-pair admission
+docs/point-pair-aerial-ownership-2026-11-01.md. Strict full/single/point-pair admission
 borrows unchanged producer/resolve from full-clear bank; no pipeline insertion
 into specialized transport maps. drawView shares predicate; current per-eye group0
 is bound on both passes. Cloud-capable banks survive OFF; actual view cloud demand

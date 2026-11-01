@@ -427,8 +427,38 @@ test('point-pair cloud-capable bank excludes cloudy views but preserves clear-vi
   assert.equal(f.events.filter(e=>e[0]==='field').length,1);await pro.stopCompilation();
 });
 
-test('overview, single-point and parent-fine cohorts remain ineligible for canonical aerial preparation',async()=>{
-  for(const reliefSourceCapability of ['overview-v1','single-point-v3','parent-fine-v1']){
+test('adaptive single-point to point-pair to single-point retains one canonical aerial pair through rollback',async()=>{
+  const f=await fixture({globalRelief:true,reliefSourceCapability:'single-point-v3'}),{pro}=f;
+  assert.equal(pro.canUseAerialFieldSource(),true);
+  const singleBank=pro.pipelines;
+  await pro.prepareAerialField();pro.setAerialFieldEnabled(true);
+  const canonical=pro.getAerialFieldRuntime(groundView);assert.ok(canonical);
+  const assertReused=async capability=>{
+    assert.equal(pro.reliefSourceCapability,capability);assert.equal(pro.canUseAerialFieldSource(),true);
+    await pro.prepareAerialField();
+    const runtime=pro.getAerialFieldRuntime(groundView),comparison=pro.getAerialFieldComparisonRuntime();
+    for(const key of ['producer','resolve','producerLayout','resolveLayout']){
+      assert.equal(runtime[key],canonical[key],capability+'/'+key);
+      assert.equal(comparison[key],canonical[key]);
+    }
+    assert.equal(pro.pipelines.aerialFieldProduce,undefined);assert.equal(pro.pipelines.aerialFieldResolve,undefined);
+    assert.equal(f.events.filter(e=>e[0]==='field').length,1);
+    assert.equal(f.events.filter(e=>e[0]==='pipeline'&&['produce:aerialFieldMain','resolve:main'].includes(e[1].compute.module.desc.code)).length,2);
+  };
+  await assertReused('single-point-v3');
+  const pair=await pro.prepareReliefSourceCapability('point-pair-v3-v4');pair.commit();
+  const pairBank=pro.pipelines;assert.notEqual(pairBank,singleBank);await assertReused('point-pair-v3-v4');
+  const single=await pro.prepareReliefSourceCapability('single-point-v3');single.commit();
+  assert.equal(pro.pipelines,singleBank);await assertReused('single-point-v3');
+  const compiled=f.events.filter(e=>e[0]==='pipeline').length;
+  single.rollback();assert.equal(pro.pipelines,pairBank);await assertReused('point-pair-v3-v4');
+  single.commit();assert.equal(pro.pipelines,singleBank);await assertReused('single-point-v3');
+  assert.equal(f.events.filter(e=>e[0]==='pipeline').length,compiled,'cached source returns and aerial reuse must not compile again');
+  single.dispose();pair.dispose();await pro.stopCompilation();
+});
+
+test('overview and parent-fine cohorts remain ineligible for canonical aerial preparation',async()=>{
+  for(const reliefSourceCapability of ['overview-v1','parent-fine-v1']){
     const f=await fixture({globalRelief:true,reliefSourceCapability}),{pro}=f;
     assert.equal(pro.canUseAerialFieldSource(),false,reliefSourceCapability);
     await assert.rejects(pro.prepareAerialField(),/source/);
