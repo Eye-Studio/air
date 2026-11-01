@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Qualified outward Solar host: `docs/outward-solar-host-2026-11-01.md`.
+Shared owned-packet/source transaction and fail-closed full/single-v3 QA pipeline;
+three actual fullSpecularHDR views bit-exact. WholeGPU C/R/C40.960/40.632/40.829ms
+NO useful gain, cost gate rejected/no promotion/no unchanged retry. Private
+owner retired/errors0. Isolated7.41x Sun gain is NOT a frame/FPS gain.
+
 Outward global-component MISS prototype: docs/outward-components-2026-11-01.md.
 Pure shared shader transform, no ordinary discovery/default. Authentic captured
 Sun/Expand roots6836exact, guardedSun traceentries48378->0; uninstrumentedSun

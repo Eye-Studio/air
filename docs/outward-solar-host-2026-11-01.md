@@ -64,3 +64,44 @@ Build/native/runtime observations remain separate below.
 Do not infer full-scene HDR/performance, moving/stereo acceptance, native host
 parity or production delivery from those source checks. Public remains1b5f3774
 until an accepted release is explicitly promoted. Original full goal ACTIVE.
+
+## Actual Whole-Scene Gate: No Useful Speedup
+
+Clean revision861f44b3 built in118.7s; offline native check passed in7.89s
+(52 existing warnings). Native gameplay was not executed. Existing Chrome3
+tab1570325110 used trusted localhost4173, single-point-v3/clear,788x559,FOV70,
+actual point/fine input SHA7cf7e0d0ed6c9b82ef73c77ff1d88b7a1076e7a178b519aae9c96d5fb8921084.
+The extra complete Solar pipeline compiled successfully. Required initial scene
+startup117.897s/core32.883s; candidate creation has no separately retained timer.
+These uncontrolled-cache observations do not establish a startup improvement.
+
+Same-frame complete Specular HDR comparisons were bit-exact in all1,321,476 RGB
+components at default pose(serial167), yaw+15deg(serial320), and yaw+15deg plus
+5m up(serial393). All440492pixels had finiteRGBA. These three discrete views
+are not continuous movement/stereo/global quality acceptance.
+
+After resetting the camera, canonical aerial field was enabled in every arm
+(coverage.8125). Each arm submitted240frames/retained120GPU timestamp samples.
+
+| Selection | Whole GPU Median ms | p95 ms | Specular Group Median ms |
+| --- | --- | --- | --- |
+| Candidate |40.960000|42.342810|20.905984|
+| Canonical |40.632320|42.083942|21.037056|
+| Candidate reverse |40.828928|42.860544|20.840448|
+
+All selectionStable=true, actual bank/source and tracked uniforms/revision7
+stable, no truncated timestamps. WorkloadCertified=false: textures/light/rigid/
+character refits were not fully fingerprinted. This is bounded GPU-submission
+cost, NOT foreground/browser FPS. The candidate does not improve whole-frame
+cost; **cost gate rejected, no ordinary/default/native/public promotion**.
+Do not repeat this unchanged C/R/C or cite the isolated7.41x Sun gain as a game
+speedup. No source evidence establishes that the new body-link guard never
+admits; origin-space mismatch is unproven, not the assigned failure cause.
+
+Scene exited through Menu. Observer recorded dispose/disposed,current=null,
+publication disposed=true,errors[]. Evidence is under
+`docs/evidence/outward-solar-host-2026-11-01/`: raw three HDR comparisons, three
+bursts, active/retired observers and retirement screenshot. Public1b5f unchanged.
+Next materially different target is cooperative secondary-sky quadrature using
+the existing canonical12-lane/ordered-reduction equations, not another scalar
+stage split or unchanged outward-guard microbenchmark.

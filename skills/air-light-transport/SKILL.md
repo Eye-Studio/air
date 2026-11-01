@@ -11,7 +11,10 @@ pins include scalar field/trace. Existing comparison owner adds outward-componen
 only for qualified clear dry full/single banks. Permission follows atomic data/
 source/both-eye publication and rollback; revocation during compile stays canonical.
 Four complete Solar variants pass Naga. No ordinary/native/default admission;
-whole-scene HDR/cost must be measured separately, not inferred from microkernel.
+Actual three-pose wholeSpecularHDR exact; wholeGPU C/R/C40.960/40.632/40.829ms
+shows NO useful gain. Cost gate REJECTED; no unchanged rerun or microkernel-to-
+FPS claim. Scene retired/errors0/public unchanged. Next cooperative secondary-
+sky callbacks must preserve canonical camera clipping/ordered integral/Beer.
 
 Outward component guard: docs/outward-components-2026-11-01.md. New tools-only
 v3/parent1 parent+point positivity/clearance bootstrap, NOT the closed local
