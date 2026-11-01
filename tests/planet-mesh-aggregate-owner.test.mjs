@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createPlanetMeshAggregateResource } from '../rhi/planet-mesh-aggregate-resource.mjs';
 import { createPlanetMeshRayScene } from '../engine/terrain/planet-mesh-ray-scene.mjs';
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
+import { createPointRelief } from '../engine/terrain/point-relief.mjs';
 
 function gpu() {
   const buffers = [], writes = [], copies = [], fences = [];
@@ -281,4 +283,184 @@ test('finalized relief publication leaves retained aggregate invalid until an ex
   assert.equal(old.buffer.destroyed, 0);
   await fences(g); await done; assert.equal(old.buffer.destroyed, 1);
   await close(g);
+});
+
+test('compound relief preparation publishes both candidates and rollback restores exact live references', { timeout: 5000 }, async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+  const oldRelief = g.owner.globalReliefBuffer, copies = g.copies.length;
+  prefix(g, 10);
+  const tx = g.owner.prepareGlobalRelief(reliefPacket(), { planetMeshScene: scene(), viewSlots: 3 });
+  assert.notEqual(tx.buffer, oldRelief); assert.notEqual(tx.terrainBuffer, old.buffer);
+  assert.equal(tx.layout.viewOffsets.length, 3);
+  assert.equal(g.owner.globalReliefBuffer, oldRelief); assert.equal(g.owner.terrainBuffer, old.buffer);
+  assert.equal(g.owner.writePlanetMeshView(2, camera), old.layout.viewOffsets[2]);
+  assert.equal(g.copies.length, copies, 'preparation must not copy or publish');
+  tx.rollback();
+  assert.equal(g.copies.length, copies, 'uncommitted rollback must not copy candidate terrain');
+  const latest = prefix(g, 11); tx.commit();
+  assert.equal(g.owner.globalReliefBuffer, tx.buffer); assert.equal(g.owner.terrainBuffer, tx.terrainBuffer);
+  assert.deepEqual(tx.terrainBuffer.memory.slice(0, 64), latest);
+  assert.deepEqual(g.copies.at(-1), [old.buffer, 0, tx.terrainBuffer, 0, 64]);
+  assert.equal(g.owner.writePlanetMeshView(2, camera), tx.layout.viewOffsets[2]);
+  const committedCopies = g.copies.length; tx.commit();
+  assert.equal(g.copies.length, committedCopies, 'commit is idempotent');
+  const newer = prefix(g, 12); tx.rollback();
+  assert.equal(g.owner.globalReliefBuffer, oldRelief); assert.equal(g.owner.terrainBuffer, old.buffer);
+  assert.deepEqual(old.buffer.memory.slice(0, 64), newer);
+  assert.deepEqual(g.copies.at(-1), [tx.terrainBuffer, 0, old.buffer, 0, 64]);
+  assert.equal(g.owner.writePlanetMeshView(2, camera), old.layout.viewOffsets[2]);
+  const done = tx.dispose();
+  assert.equal(typeof done?.then, 'function');
+  assert.equal(tx.buffer.destroyed, 0); assert.equal(tx.terrainBuffer.destroyed, 0);
+  await fences(g); await done;
+  assert.equal(tx.buffer.destroyed, 1); assert.equal(tx.terrainBuffer.destroyed, 1);
+  assert.equal(oldRelief.destroyed, 0); assert.equal(old.buffer.destroyed, 0);
+  await close(g);
+});
+
+test('compound rollback preserves previously invalid aggregate and latest candidate terrain prefix', { timeout: 5000 }, async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+  g.owner.uploadGlobalRelief(reliefPacket());
+  const oldRelief = g.owner.globalReliefBuffer;
+  const tx = g.owner.prepareGlobalRelief(reliefPacket(), { planetMeshScene: scene() });
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0);
+  tx.commit(); assert.equal(g.owner.writePlanetMeshView(0, camera), tx.layout.viewOffsets[0]);
+  const latest = prefix(g, 21); tx.rollback();
+  assert.equal(g.owner.terrainBuffer, old.buffer); assert.equal(g.owner.globalReliefBuffer, oldRelief);
+  assert.deepEqual(old.buffer.memory.slice(0, 64), latest);
+  const writes = g.writes.length;
+  assert.equal(g.owner.writePlanetMeshView(0, camera), 0); assert.equal(g.writes.length, writes);
+  const done = tx.dispose(); await fences(g); await done; await close(g);
+});
+
+test('compound retirement fences both old resources and retains the mutex through rejection and retry', { timeout: 5000 }, async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+  const oldRelief = g.owner.globalReliefBuffer;
+  const tx = g.owner.prepareGlobalRelief(reliefPacket(), { planetMeshScene: scene() }); tx.commit();
+  const pending = tx.dispose(), rejected = assert.rejects(pending, /compound fence failure/);
+  assert.equal(tx.dispose(), pending);
+  assert.throws(() => tx.rollback(), /closed/);
+  await Promise.resolve(); await Promise.resolve();
+  assert.equal(g.fences.length, 1, 'retirement must request an actual submitted-work fence');
+  assert.equal(old.buffer.destroyed, 0); assert.equal(oldRelief.destroyed, 0);
+  g.fences.shift().reject(Error('compound fence failure')); await rejected;
+  assert.equal(old.buffer.destroyed, 0); assert.equal(oldRelief.destroyed, 0);
+  assert.throws(() => g.owner.prepareGlobalRelief(reliefPacket()), /unavailable/);
+  assert.throws(() => g.owner.preparePlanetMeshScene(scene()), /unavailable/);
+  assert.throws(() => g.owner.uploadGlobalRelief(reliefPacket()), /unavailable/);
+  const retry = tx.dispose(); assert.notEqual(retry, pending);
+  assert.equal(old.buffer.destroyed, 0); assert.equal(oldRelief.destroyed, 0);
+  await fences(g); await retry;
+  assert.equal(old.buffer.destroyed, 1); assert.equal(oldRelief.destroyed, 1);
+  assert.equal(tx.buffer.destroyed, 0); assert.equal(tx.terrainBuffer.destroyed, 0);
+  const next = g.owner.prepareGlobalRelief(reliefPacket(), { planetMeshScene: scene() });
+  const cancelled = next.dispose();
+  assert.equal(next.buffer.destroyed, 0); assert.equal(next.terrainBuffer.destroyed, 0);
+  assert.throws(() => next.commit(), /closed/);
+  assert.throws(() => g.owner.preparePlanetMeshScene(scene()), /unavailable/);
+  await fences(g); await cancelled;
+  assert.equal(next.buffer.destroyed, 1); assert.equal(next.terrainBuffer.destroyed, 1);
+  assert.equal(g.owner.globalReliefBuffer, tx.buffer); assert.equal(g.owner.terrainBuffer, tx.terrainBuffer);
+  await close(g);
+});
+
+test('owner disposal drains outstanding compound retirement for cancelled and committed transactions', { timeout: 5000 }, async () => {
+  for (const commit of [false, true]) {
+    const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+    const oldRelief = g.owner.globalReliefBuffer;
+    const tx = g.owner.prepareGlobalRelief(reliefPacket(), { planetMeshScene: scene() });
+    if (commit) tx.commit();
+    const retiringRelief = commit ? oldRelief : tx.buffer;
+    const retiringTerrain = commit ? old.buffer : tx.terrainBuffer;
+    const pending = tx.dispose();
+    let settled = false;
+    const closed = g.owner.dispose().then(() => { settled = true; });
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(settled, false);
+    assert.equal(retiringRelief.destroyed, 0); assert.equal(retiringTerrain.destroyed, 0);
+    assert.throws(() => tx.commit(), /closed/);
+    await fences(g); await pending; await closed;
+    for (const buffer of [oldRelief, old.buffer, tx.buffer, tx.terrainBuffer]) assert.equal(buffer.destroyed, 1);
+  }
+});
+
+test('compound validation and scene allocation/upload failures preserve live resources and clean candidates', { timeout: 5000 }, async () => {
+  const disabled = setup({ globalRelief: true }), count = disabled.buffers.length;
+  assert.throws(() => disabled.owner.prepareGlobalRelief(reliefPacket(), { planetMeshScene: scene() }), /disabled/);
+  assert.equal(disabled.buffers.length, count); disabled.owner.dispose();
+  const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+  const oldRelief = g.owner.globalReliefBuffer, before = g.buffers.length;
+  assert.throws(() => g.owner.prepareGlobalRelief(null, { planetMeshScene: scene() }), /packet/);
+  assert.equal(g.buffers.length, before);
+  for (const failure of ['scene', 'allocation', 'write']) {
+    const start = g.buffers.length, create = g.device.createBuffer, write = g.device.queue.writeBuffer;
+    g.device.createBuffer = descriptor => {
+      if (failure === 'allocation' && descriptor.label === 'terrain-planet-aggregate') throw Error('injected scene allocation');
+      return create(descriptor);
+    };
+    g.device.queue.writeBuffer = (buffer, ...args) => {
+      if (failure === 'write' && buffer.label === 'terrain-planet-aggregate') throw Error('injected scene write');
+      return write(buffer, ...args);
+    };
+    try {
+      assert.throws(() => g.owner.prepareGlobalRelief(reliefPacket(), {
+        planetMeshScene: failure === 'scene' ? {} : scene(),
+      }), /scene payload|injected scene/);
+    } finally { g.device.createBuffer = create; g.device.queue.writeBuffer = write; }
+    const candidates = g.buffers.slice(start);
+    assert.equal(candidates.length, failure === 'write' ? 2 : 1);
+    assert.equal(candidates[0].label, 'global-relief-candidate');
+    for (const candidate of candidates) assert.equal(candidate.destroyed, 1);
+    assert.equal(g.owner.globalReliefBuffer, oldRelief); assert.equal(g.owner.terrainBuffer, old.buffer);
+    assert.equal(g.owner.writePlanetMeshView(0, camera), old.layout.viewOffsets[0]);
+  }
+  const tx = g.owner.prepareGlobalRelief(reliefPacket(), { planetMeshScene: scene() });
+  const done = tx.dispose(); await fences(g); await done; await close(g);
+});
+
+test('relief-only preparation retains synchronous disposal and exposes no compound handles', { timeout: 5000 }, async () => {
+  for (const commit of [false, true]) {
+    const g = setup({ planetMeshAggregate: true, globalRelief: true }), old = await activate(g);
+    const oldRelief = g.owner.globalReliefBuffer, count = g.buffers.length;
+    const tx = g.owner.prepareGlobalRelief(reliefPacket());
+    assert.equal(g.buffers.length, count + 1);
+    assert.equal('terrainBuffer' in tx, false); assert.equal('layout' in tx, false);
+    if (commit) tx.commit();
+    assert.equal(g.owner.terrainBuffer, old.buffer);
+    assert.equal(tx.dispose(), undefined); assert.equal(tx.dispose(), undefined);
+    assert.equal((commit ? oldRelief : tx.buffer).destroyed, 1);
+    assert.equal((commit ? tx.buffer : oldRelief).destroyed, 0);
+    assert.equal(g.fences.length, 0, 'legacy relief retirement remains synchronous');
+    const next = g.owner.prepareGlobalRelief(reliefPacket()); next.dispose();
+    await close(g);
+  }
+});
+
+test('compound preparation permits active point-frame rebasing and rollback restores its latest templates', { timeout: 5000 }, async () => {
+  const g = setup({ planetMeshAggregate: true, globalRelief: true });
+  const parent = { coverage: 'global', verticalCrs: 3855, sampleHeight: () => 100, gpuPacket: reliefPacket };
+  function field(origin) {
+    const bytes = new Float32Array(25).fill(100);
+    const point = createPointHeightField(new Uint8Array(bytes.buffer), { width: 5, height: 5, origin,
+      step: [1 / 2400, -1 / 3600], grid: 'PixelIsPoint', dataType: 'float32-le',
+      horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 1 });
+    return createPointRelief(parent, point, { radius: 6371000 });
+  }
+  const a = field([37.5, 55.8]), b = field([9.5, 46.5]);
+  g.owner.uploadGlobalRelief(a.gpuPacket(6371000)); await activate(g);
+  const old = g.owner.globalReliefBuffer;
+  const tx = g.owner.prepareGlobalRelief(b.gpuPacket(6371000), { planetMeshScene: scene() });
+  const frame = relief => relief.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: [1000, 2000, 3000] });
+  const oldFrame = frame(a);
+  assert.equal(g.owner.updateGlobalReliefPointFrame(oldFrame), true);
+  assert.equal(g.writes.at(-1).buffer, old, 'preparation must not redirect old-source frame writes');
+  tx.commit(); assert.equal(g.owner.updateGlobalReliefPointFrame(frame(b)), true);
+  assert.equal(g.writes.at(-1).buffer, tx.buffer);
+  tx.rollback(); assert.equal(g.owner.updateGlobalReliefPointFrame(oldFrame), false, 'rollback keeps the latest old-source templates');
+  const moved = oldFrame.slice(); moved[0] += 10;
+  assert.equal(g.owner.updateGlobalReliefPointFrame(moved), true); assert.equal(g.writes.at(-1).buffer, old);
+  const done = tx.dispose(); await fences(g); await done;
+  const legacy = g.owner.prepareGlobalRelief(reliefPacket());
+  assert.throws(() => g.owner.updateGlobalReliefPointFrame(moved), /unavailable/, 'ordinary transaction contract remains unchanged');
+  legacy.dispose(); await close(g);
 });

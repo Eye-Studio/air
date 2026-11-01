@@ -1,0 +1,41 @@
+✔ dual-point RHI validates both descriptors, rebases256B and atomically restores frame ownership (322.939ms)
+✔ point relief validates before allocation, rebases only128B, and preserves owner through rollback (232.1759ms)
+✔ diagnostic COPY_SRC follows exact terrain/relief handles across atomic swaps; default unchanged (81.2455ms)
+✔ diagnostic geometry revision tracks published writes, not staging or rejected operations (251.5647ms)
+✔ prepared relief does not change live storage; commit and rollback preserve both generations (113.1243ms)
+✔ accepted generation retires only old storage; owner teardown settles pending transactions (55.3432ms)
+✔ validation precedes allocation and staging write failure leaves live generation untouched (37.1013ms)
+✔ actual RHI transaction switches all view bind groups and restores them on rollback (1.4955ms)
+✔ default-off owner keeps ordinary terrain usage and rejects preparation without allocating candidate (2.8817ms)
+✔ prepare stays inactive; commit copies latest prefix; rollback returns latest candidate prefix (2.8328ms)
+✔ committed disposal fences old handle and transaction lock, while active candidate survives (1.0464ms)
+✔ cancelled uncommitted candidate alone retires, with second transaction blocked until fence (0.9257ms)
+✔ planet and relief preparations are mutually exclusive in both directions (16.9589ms)
+✔ renderer close retires pending and active terrain resources and blocks stale publication (4.1207ms)
+✔ failed candidate upload cleans allocation, leaves terrain active and does not wedge owner (1.1146ms)
+✔ replacement rollback restores a live prior aggregate with the latest terrain prefix (1.0441ms)
+✔ transaction fence rejection preserves old handle and lock until an explicit successful retry (1.0591ms)
+✔ successful source upload disables active mesh headers; rejected/failed uploads preserve validity (30.3325ms)
+✔ source preparation alone preserves headers; commit invalidates and rollback restores prior valid mesh (17.3509ms)
+✔ relief and planet rollback restore previously invalid state rather than resurrecting a stale mesh (31.2229ms)
+✔ finalized relief publication leaves retained aggregate invalid until an explicit planet commit (17.4993ms)
+✔ compound relief preparation publishes both candidates and rollback restores exact live references (19.563ms)
+✔ compound rollback preserves previously invalid aggregate and latest candidate terrain prefix (38.0726ms)
+✔ compound retirement fences both old resources and retains the mutex through rejection and retry (39.0886ms)
+✔ owner disposal drains outstanding compound retirement for cancelled and committed transactions (34.1847ms)
+✔ compound validation and scene allocation/upload failures preserve live resources and clean candidates (84.3576ms)
+✔ relief-only preparation retains synchronous disposal and exposes no compound handles (66.4283ms)
+✔ compound preparation permits active point-frame rebasing and rollback restores its latest templates (120.398ms)
+✔ real cohort RHI publishes all three relief/terrain groups together and restores exact prior cohort (1.9408ms)
+✔ capability, idle and pre-abort reject before allocation; late abort prevents publication but not cleanup (0.7693ms)
+✔ post-commit publication failure rolls back both resources, groups and qualification (0.9039ms)
+✔ prior retirement is drained before allocation and asynchronous boundaries recheck abort/idle (1.4254ms)
+✔ failed binding cleanup stays reachable across a rejected fence and the next cohort retries it (0.6412ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1168.7443

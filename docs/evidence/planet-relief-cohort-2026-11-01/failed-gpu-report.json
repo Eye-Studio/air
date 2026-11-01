@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "ERROR",
+  "errors": [
+    "[Buffer \"global-relief\"] usage (BufferUsage::(CopyDst|Storage)) doesn't include BufferUsage::CopySrc.\n - While validating source [Buffer \"global-relief\"] usage.\n - While encoding [CommandEncoder (unlabeled)].CopyBufferToBuffer([Buffer \"global-relief\"], 0, [Buffer (unlabeled)], 0, 64).\n - While finishing [CommandEncoder (unlabeled)].\n"
+  ],
+  "controls": {
+    "initial-all-views": true,
+    "initial-source": false
+  },
+  "captures": [],
+  "deviceDestroyed": true,
+  "sources": {
+    "sources": [
+      {
+        "path": "engine/geometry/cube-sphere.mjs",
+        "sha256": "b79a82e683e817fb38f8ff31948e106295137c9d5d5e7d2fc4a3ec071d3cfdbe"
+      },
+      {
+        "path": "engine/terrain/planet-mesh-scene-residency.mjs",
+        "sha256": "bc2bb0247a0b3f91a483df974cc8949cd708d85c281895df0efae472bb017131"
+      },
+      {
+        "path": "engine/geometry/triangle-bvh.mjs",
+        "sha256": "071e51d9822c5321d55b677e84c315ca5e544400f6fd2fff0d9347ae5adf1009"
+      },
+      {
+        "path": "engine/terrain/planet-mesh-ray-packet.mjs",
+        "sha256": "1e9d05d88e5148686a9f933e5c0bff1f0a495a6c5fd1efa0e84d35f8c6d7fbe9"
+      },
+      {
+        "path": "engine/terrain/planet-mesh-ray-scene.mjs",
+        "sha256": "46349523f2d6af102c3041aa6999e4aadf1ccb7761d4624cf15ae8371f8f51d2"
+      },
+      {
+        "path": "rhi/planet-mesh-aggregate-layout.mjs",
+        "sha256": "934179512acf4dcc04b8b4bb52c9c1cfc3f7d6720f6f135122032ffb831d8b5e"
+      },
+      {
+        "path": "rhi/planet-mesh-aggregate-resource.mjs",
+        "sha256": "b6e2e74c385b5950b4bcdca55bb528fab4ded90824102837c1c9cde28ab62ee3"
+      },
+      {
+        "path": "engine/terrain/gpu-packet.js",
+        "sha256": "c2628caa95f8f58eecdf185bce427e7e1ff07a5407c66dd596615a81de3eba55"
+      },
+      {
+        "path": "engine/water/gpu-packet.js",
+        "sha256": "e37d596159bfd45e7d6e058d2da41663c6df0e5b7a8f663bbd7132b242291161"
+      },
+      {
+        "path": "rhi/webgpu-scene-buffers.js",
+        "sha256": "96244320c91a60785f7649c5fbbf6bcf2837e39e79d855d9938607f347ba6efa"
+      },
+      {
+        "path": "tests/planet-relief-cohort-gpu.html",
+        "sha256": "5bd41670b47d2c667690a3564f0eafd1e0d162781c6be75823f7099798526e28"
+      }
+    ],
+    "bundleSHA256": "27747c9dc2b626a40f6360498f3f223a4e91945ff1a93afb309f699b2c505aca",
+    "scope": "Compound source/geometry ownership and three-view GPU-buffer readback; no shaders, image or FPS"
+  },
+  "failure": "Error: initial-source\n    at check (https://localhost:4173/tests/planet-relief-cohort-20261101/index.html:15:82)\n    at capture (https://localhost:4173/tests/planet-relief-cohort-20261101/index.html:31:4)\n    at async HTMLButtonElement.<anonymous> (https://localhost:4173/tests/planet-relief-cohort-20261101/index.html:38:93)",
+  "readbacksDestroyed": 1
+}

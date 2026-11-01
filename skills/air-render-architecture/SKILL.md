@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Compound source/mesh resources: docs/planet-relief-cohort-2026-11-01.md. Low
+prepareGlobalRelief optionalplanetMeshScene and RHI preparePlanetReliefScene
+publish both buffers/allview groups, roll back exact state, and fence retirement
+with retryable mutex ownership. Actual GPU three-view/eightcapture gate PASS;
+final active point-frame rebase follow-up is host-tested33PASS, NOT in saved
+GPUfixture/build. No game caller/exclusivebank/default/native/FPS admission yet.
+
 LOD ownership successor: docs/planet-mesh-lod-retention-2026-11-01.md. Same
 accepted source object/radius keeps active complete cover while replacement
 cooks/prepares; changed source/radius still invalidates. Optional readiness,

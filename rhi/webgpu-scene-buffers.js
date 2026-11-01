@@ -88,14 +88,19 @@
       encoder.copyBufferToBuffer(source,0,target,0,terrainApi.CAPACITY_BYTES);
       device.queue.submit([encoder.finish()]);
     }
-    function preparePlanetMeshScene(scene, { viewSlots = 3 } = {}) {
+    function allocatePlanetMesh(scene, viewSlots) {
       if(!planetMeshAggregate)throw Error('Planet mesh aggregate capability disabled');
-      if(planetDisposed||planetTransaction||reliefTransaction)throw Error('Planet mesh resource owner unavailable');
       if(planetTicket>=2**24-1)throw RangeError('Planet mesh ticket exhausted');
       const create=window.EnginePlanetMeshAggregate?.createResource;
       if(typeof create!=='function')throw Error('Shared planet mesh aggregate module required');
       const candidate=create(device,scene,{terrainFloats:terrainApi.CAPACITY_FLOATS,viewSlots,generation:++planetTicket});
       terrainOwners.add(candidate);
+      return candidate;
+    }
+    function preparePlanetMeshScene(scene, { viewSlots = 3 } = {}) {
+      if(!planetMeshAggregate)throw Error('Planet mesh aggregate capability disabled');
+      if(planetDisposed||planetTransaction||reliefTransaction)throw Error('Planet mesh resource owner unavailable');
+      const candidate=allocatePlanetMesh(scene,viewSlots);
       const previous=terrainBuffer,previousPlanet=activePlanet,previousPlanetValid=activePlanetValid;
       const previousOwner=previousPlanet??initialOwner;
       let committed=false,closed=false,retirement=null;
@@ -217,28 +222,58 @@
       activePlanetValid = false;
       noteGeometry();
     }
-    function prepareGlobalRelief(packet) {
+    function prepareGlobalRelief(packet, { planetMeshScene = null, viewSlots = 3 } = {}) {
       if (reliefDisposed || reliefTransaction || planetTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
+      if (planetMeshScene !== null && !planetMeshAggregate) throw Error('Planet mesh aggregate capability disabled');
       const previous = globalReliefBuffer;
+      const previousTerrain = terrainBuffer, previousPlanet = activePlanet;
+      const previousTerrainOwner = previousPlanet ?? initialOwner;
       const previousPlanetValid = activePlanetValid;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
         label: 'global-relief-candidate' });
-      try { device.queue.writeBuffer(candidate, 0, packet); }
+      let candidatePlanet = null;
+      try {
+        device.queue.writeBuffer(candidate, 0, packet);
+        if (planetMeshScene !== null) candidatePlanet = allocatePlanetMesh(planetMeshScene, viewSlots);
+      }
       catch (error) { candidate.destroy(); throw error; }
-      let committed = false, closed = false;
+      let committed = false, closed = false, retirement = null;
       function check() {
         if (closed || reliefDisposed || reliefTransaction !== transaction) throw Error('Global relief transaction closed');
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; activePlanetValid = false; committed = true; noteGeometry(); },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; activePlanetValid = previousPlanetValid; committed = false; noteGeometry(); },
+        ...(candidatePlanet ? { terrainBuffer: candidatePlanet.buffer, layout: candidatePlanet.layout } : {}),
+        commit() {
+          check(); if (committed) return;
+          // Prepare the copy before changing either live pointer. Queue order
+          // makes the latest local terrain prefix visible with the new cover.
+          candidatePlanet?.copyTerrainPrefix(previousTerrain);
+          globalReliefBuffer = candidate; pointFrames = candidateFrames;
+          if (candidatePlanet) { terrainBuffer = candidatePlanet.buffer; activePlanet = candidatePlanet; }
+          activePlanetValid = candidatePlanet !== null; committed = true; noteGeometry();
+        },
+        rollback() {
+          check();
+          if (candidatePlanet && committed) copyTerrainPrefix(candidatePlanet.buffer, previousTerrain);
+          globalReliefBuffer = previous; pointFrames = previousFrames;
+          if (candidatePlanet) { terrainBuffer = previousTerrain; activePlanet = previousPlanet; }
+          activePlanetValid = previousPlanetValid; committed = false; noteGeometry();
+        },
         dispose() {
-          if (closed) return;
+          if (retirement) return retirement;
+          if (closed && !candidatePlanet) return;
           closed = true;
+          if (candidatePlanet) {
+            retirement = retireTerrain(committed ? previousTerrainOwner : candidatePlanet).then(() => {
+              (committed ? previous : candidate).destroy();
+              if (reliefTransaction === transaction) reliefTransaction = null;
+            }, error => { retirement = null; throw error; });
+            return retirement;
+          }
           (committed ? previous : candidate).destroy();
           if (reliefTransaction === transaction) reliefTransaction = null;
         },
@@ -248,8 +283,11 @@
     }
 
     function updateGlobalReliefPointFrame(frame) {
-      if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      if (reliefDisposed || reliefTransaction && !reliefTransaction.terrainBuffer) throw Error('Global relief owner unavailable');
       if (!pointFrames.length) return false;
+      // A compound candidate has independent frames and buffers. Rebase only
+      // the currently published source while its replacement is preparing;
+      // rollback retains these latest old-source templates by reference.
       // Validate EVERY frame before writing either one: malformed camera state
       // cannot leave the actor frame partially rebased.
       if (!(frame instanceof Float32Array) || frame.length !== pointFrames.length * 32 || !frame.every(Number.isFinite)
@@ -437,14 +475,14 @@
       setScene,
       dispose() {
         planetDisposed = true;
-        reliefTransaction?.dispose();
+        const reliefRetirement = reliefTransaction?.dispose();
         reliefDisposed = true;
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();
         characterBuffer.destroy();
         const terrainRetirement=planetMeshAggregate
-          ? Promise.all([...terrainOwners].map(retireTerrain)) : null;
+          ? Promise.all([...terrainOwners].map(retireTerrain).concat(reliefRetirement ?? [])) : null;
         if(!planetMeshAggregate)terrainBuffer.destroy();
         waterBuffer.destroy();
         globalReliefBuffer.destroy();

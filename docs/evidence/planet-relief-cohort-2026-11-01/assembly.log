@@ -1,0 +1,12 @@
+monolithic: 196213 chars, entry={"vertex":"vsMain","fragment":"fsMain"}
+trace: 65827 chars, entry={"compute":"traceMain"}
+direct: 183699 chars, entry={"compute":"directMain"}
+resolve: 8049 chars, entry={"compute":"resolveMain"}
+output: 31527 chars, entry={"compute":"outputMain"}
+glass: 183740 chars, entry={"compute":"glassMain"}
+specular: 186138 chars, entry={"compute":"specularMain"}
+glossy: 185863 chars, entry={"compute":"glossyMain"}
+indirect: 81969 chars, entry={"compute":"indirectMain"}
+atmosphere: 42686 chars, entry={"compute":"atmosphereMain"}
+outputDof: 35485 chars, entry={"compute":"outputDofMain"}
+OK — all passes assembled

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Atomic source/mesh buffers: docs/planet-relief-cohort-2026-11-01.md. Shared
+low owner compound preparation + RHI three-view binding transaction, commit/
+rollback/fenced disposal/retry. Actual GPU eightcaptures PASS; final active
+point-frame branch has33affectedtests, not saved GPU/build validation. API has
+NO game caller yet; CPU source scheduling/exclusivebank/native/FPS/public OPEN.
+
 Retained LOD lifetime: docs/planet-mesh-lod-retention-2026-11-01.md. Shared
 residency retains same-source/radius complete cover until new ready commit,
 waits stale GPU preparation/disposal, forwards cancellation and invalidates

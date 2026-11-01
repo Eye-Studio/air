@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Planet source and mesh cohort</title>
+<style>body{background:#202820;color:#f1f0df;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:12px}</style>
+<h1>Planet Source And Mesh Cohort</h1><p>Actual two-buffer source/geometry publication, three views, rollback and retirement. Not a frame/FPS test.</p>
+<button id="run">Run once</button><pre id="report">Not run</pre>
+<script src="./terrain-packet.js"></script><script src="./water-packet.js"></script><script src="./scene-buffers.js"></script>
+<script type="module">
+import {createPlanetMeshRayScene,createPlanetMeshAggregateResource} from './retention.mjs';
+window.EnginePlanetMeshAggregate={createResource:createPlanetMeshAggregateResource};
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ let device,owner,pending,scope=false;const readbacks=[];
+ const report={schema:1,status:'RUNNING',errors:[],controls:{},captures:[],deviceDestroyed:false};
+ const show=()=>output.textContent=JSON.stringify(report,null,2);
+ const check=(name,value)=>{report.controls[name]=Boolean(value);if(!value)throw Error(name);};show();
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  report.sources=await(await fetch('./sources.json')).json();
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;
+  owner=window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,{maxSpheres:1,maxBoxes:1,maxLineLights:1,globalRelief:true,planetMeshAggregate:true});
+  const packet=height=>{const data=new Float32Array(16+2160*1080);data.fill(height,16);data.set([1,1,2160,1080,height,height,1]);return data;};
+  const scene=generation=>createPlanetMeshRayScene({generation,radius:6371000,meshes:[{generation,anchor:{x:0,y:0,z:0},positions:new Float32Array([-2,-2,1,2,-2,1,0,2,1]),indices:new Uint32Array([0,1,2])}]});
+  const capture=async(name,height,generation,prefix)=>{
+   const headers=[0,1,2].map(slot=>owner.writePlanetMeshView(slot,{x:0,y:0,z:10}));check(name+'-all-views',headers.every(value=>value>0)&&new Set(headers).size===3);
+   const rb=device.createBuffer({size:320,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});readbacks.push(rb);
+   const encoder=device.createCommandEncoder();encoder.copyBufferToBuffer(owner.globalReliefBuffer,0,rb,0,64);encoder.copyBufferToBuffer(owner.terrainBuffer,0,rb,64,64);
+   headers.forEach((header,slot)=>encoder.copyBufferToBuffer(owner.terrainBuffer,header*4,rb,128+slot*64,64));
+   device.queue.submit([encoder.finish()]);await rb.mapAsync(GPUMapMode.READ);let values;
+   try{values=Array.from(new Float32Array(rb.getMappedRange().slice(0)));}finally{rb.unmap();}
+   check(name+'-source',values[0]===1&&values[2]===2160&&values[3]===1080&&values[4]===height&&values[5]===height);
+   check(name+'-prefix',values[16+9]===prefix);
+   check(name+'-mesh',headers.every((_,slot)=>values[32+slot*16]===638217&&values[34+slot*16]===generation&&values[41+slot*16]===slot));
+   report.captures.push({name,headers,values});show();
+  };
+  const writePrefix=value=>device.queue.writeBuffer(owner.terrainBuffer,36,new Float32Array([value]));
+  owner.uploadGlobalRelief(packet(0));pending=owner.preparePlanetMeshScene(scene('first'));pending.commit();await pending.dispose();pending=null;
+  writePrefix(11.5);const oldTerrain=owner.terrainBuffer,oldRelief=owner.globalReliefBuffer;await capture('initial',0,1,11.5);
+  pending=owner.prepareGlobalRelief(packet(10),{planetMeshScene:scene('second')});
+  check('prepare-keeps-pointers',owner.terrainBuffer===oldTerrain&&owner.globalReliefBuffer===oldRelief);await capture('prepared',0,1,11.5);
+  pending.commit();check('commit-publishes-both',owner.terrainBuffer===pending.terrainBuffer&&owner.globalReliefBuffer===pending.buffer);await capture('committed',10,2,11.5);
+  writePrefix(23.25);pending.rollback();check('rollback-restores-both',owner.terrainBuffer===oldTerrain&&owner.globalReliefBuffer===oldRelief);await capture('rollback',0,1,23.25);
+  await pending.dispose();pending=null;await capture('rollback-retired',0,1,23.25);
+  pending=owner.prepareGlobalRelief(packet(30),{planetMeshScene:scene('third')});pending.commit();await capture('final',30,3,23.25);
+  await pending.dispose();pending=null;await capture('final-retired',30,3,23.25);
+  pending=owner.prepareGlobalRelief(packet(50),{planetMeshScene:scene('cancelled')});await pending.dispose();pending=null;await capture('cancel-retired',30,3,23.25);
+  await device.queue.onSubmittedWorkDone();const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);report.status=report.errors.length?'ERROR':'PASS';
+ }catch(error){report.status='ERROR';report.failure=String(error?.stack??error);}
+ finally{
+  try{await pending?.dispose();await owner?.dispose();await device?.queue.onSubmittedWorkDone();}catch(error){report.errors.push('Retirement: '+String(error));}
+  if(scope){try{const error=await device.popErrorScope();if(error)report.errors.push(error.message);}catch(error){report.errors.push(String(error));}}
+  readbacks.forEach(buffer=>buffer.destroy());report.readbacksDestroyed=readbacks.length;
+  if(device){device.destroy();report.deviceDestroyed=true;}if(report.errors.length)report.status='ERROR';show();
+ }
+});
+</script>

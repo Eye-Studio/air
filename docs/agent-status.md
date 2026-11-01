@@ -1,5 +1,37 @@
 # Current Agent Handoff
 
+## Latest: Compound Source And Mesh Resource Transaction
+
+PROGRESS/fullgoalACTIVE. New lowprepareGlobalRelief(packet,{planetMeshScene})
+and RHIpreparePlanetReliefScene publish relief+mesh+all3bindinggroups together,
+rollback exact references/validity/latestprefix, fence both retiredresources,
+holdmutex untilsuccess/retry. Failedbinding cleanup stays reachable forretry.
+Common aggregateallocation reused, ordinaryAPI/default/WGSL unchanged.
+
+Actual GPU8captures/3views sourceheader+meshheader+prefix PASS/errors0,
+8readbacks/device destroyed. First missingQA diagnosticCopySource failure
+retained, successorPASS. Receipt docs/planet-relief-cohort-2026-11-01.md.
+Final point-frame followup permits ACTIVEsource rebasing duringcompoundprep,
+commit/rollback switches independentframes. Affected33PASS, but savedGPUfixture/
+build PRECEDES this finalbranch. Earlierfull3346/3314PASS32skip0fail89.05s;
+build120.3s/assemblyPASS. No native/ordinarygame/FPS acceptance. MaxwellCLOSED.
+
+NO GAME CALLER fornewAPI yet. NEXT connect candidate.field+packet BEFORECPU
+sourcepublication to worker meshcook, then compound RHI transaction; preserve
+oldaccepted source whilecooking. Need explicit residency adoption using SAME
+sourceobject laterreturned by camera.viewSurface(), otherwise request() will
+invalidate newlycommitted mesh. Camera currently onlypasses packet+signal to
+prepareGpu and constructsviewSurface AFTERcommit. Actor/Jolt primarypublication
+also matters; do not solveonlycamera and declareall-source admission.
+ExistingCPUworker/LOD jobs must suspend/drain (not spawnunboundedworkers) while
+sourcecohort cooks. Then exclusive-only startup/allviews/optionaldemand/HDR/GPU
+cost. Mandatoryoldcanonicalbank stillretains525s startup. Prior5613.7msgate FAIL.
+
+SameChrome3/tab1570325110 terminal/deviceDESTROYED at
+https://localhost:4173/tests/planet-relief-cohort-readback-20261101/index.html
+Alljobs terminal/sameHTTPS4173/no newtab/server/nativeinstance. Cursorbreaker
+unchanged. ROOTdirty neverreset/normalcommit. No default/public promotion.
+
 ## Latest: Retained LOD And GPU Resource Lifetime
 
 PROGRESS/fullgoalACTIVE. Shared residency now keeps the active complete cover

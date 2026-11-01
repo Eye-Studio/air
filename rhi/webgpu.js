@@ -786,6 +786,73 @@ async function createWebGPURHI(canvas, {
         });
         planetBindingTransaction=bindingTransaction;return bindingTransaction;
       },
+      async preparePlanetReliefScene(packet, scene, { signal: preparationSignal } = {}) {
+        mutableRigidResources(); preparationSignal?.throwIfAborted();
+        if (!planetMeshAggregate || proPipelines.reliefSourceCapability !== 'full') {
+          throw Error('Planet relief cohort requires the full aggregate source capability');
+        }
+        if (planetBindingTransaction) await planetBindingTransaction.dispose();
+        mutableRigidResources(); preparationSignal?.throwIfAborted();
+        const qualification = qualifyOutwardPacket(packet), previousQualification = outwardPacketQualification;
+        const transaction = sceneBuffers.prepareGlobalRelief(packet, { planetMeshScene: scene, viewSlots: uniformBuffers.length });
+        const previous = proSceneBindGroups;
+        let candidate;
+        try { candidate = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer, transaction.buffer, transaction.terrainBuffer)); }
+        catch (error) {
+          // Keep the failed candidate reachable if its retirement fence fails;
+          // the next source preparation can retry cleanup instead of wedging
+          // the low-level relief/geometry mutex permanently.
+          let pending = null;
+          const cleanup = { dispose() {
+            if (pending) return pending;
+            pending = Promise.resolve(transaction.dispose()).then(() => {
+              if (planetBindingTransaction === cleanup) planetBindingTransaction = null;
+            }, failure => { pending = null; throw failure; });
+            return pending;
+          } };
+          planetBindingTransaction = cleanup;
+          try { await cleanup.dispose(); }
+          catch (retirement) { throw new AggregateError([error, retirement], 'Planet relief binding cleanup failed'); }
+          throw error;
+        }
+        let closed = false, committed = false, retirement = null;
+        const check = () => {
+          mutableRigidResources();
+          if (disposed || closed) throw Error('Planet relief binding transaction closed');
+        };
+        const bindingTransaction = Object.freeze({
+          commit() {
+            check(); preparationSignal?.throwIfAborted();
+            if (committed) return;
+            if (proSceneBindGroups !== previous) throw Error('Stale planet relief binding transaction');
+            try {
+              transaction.commit(); proSceneBindGroups = candidate; committed = true;
+              publishOutwardQualification(qualification); proPipelines.markReliefPublication?.();
+            } catch (error) {
+              try {
+                transaction.rollback(); proSceneBindGroups = previous; committed = false;
+                publishOutwardQualification(previousQualification);
+              } catch (rollback) { throw new AggregateError([error, rollback], 'Planet relief cohort rollback failed'); }
+              throw error;
+            }
+          },
+          rollback() {
+            check(); if (!committed) return;
+            if (proSceneBindGroups !== candidate) throw Error('Stale planet relief binding rollback');
+            transaction.rollback(); proSceneBindGroups = previous; committed = false;
+            publishOutwardQualification(previousQualification); proPipelines.markReliefPublication?.();
+          },
+          dispose() {
+            if (retirement) return retirement; closed = true;
+            retirement = Promise.resolve(transaction.dispose()).then(() => {
+              if (planetBindingTransaction === bindingTransaction) planetBindingTransaction = null;
+            }, error => { retirement = null; throw error; });
+            return retirement;
+          },
+        });
+        planetBindingTransaction = bindingTransaction;
+        return bindingTransaction;
+      },
       invalidatePlanetMeshScene() {
         // Invalidation also retires a residency after the scene signal aborts.
         // It clears CPU admission only; it must not allocate or submit work.

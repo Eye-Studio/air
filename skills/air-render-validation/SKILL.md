@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Source/mesh cohort gate: docs/planet-relief-cohort-2026-11-01.md. Actual GPU
+sourceheader+terrainprefix+three meshheaders/eightcaptures PASS/errors0/disposed.
+Initial missing COPY_SRC diagnostic failure retained; production flags unchanged.
+Final active-point-rebase follow-up was NOT in saved GPU fixture/build; affected
+33testsPASS. Keep this scope distinction; not game dispatch/image/startup/FPS.
+
 LOD retention: docs/planet-mesh-lod-retention-2026-11-01.md. Actual shared
 residency+scene-buffer GPU headers retain generation1 through pending LOD,
 advance only at explicit ready commit, and restore generation2 on rollback.
