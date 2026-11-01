@@ -1,0 +1,78 @@
+[
+  {
+    "id": "reference-specular-expand.wgsl",
+    "params": {
+      "maxSpheres": 32,
+      "worldGeometry": true,
+      "globalRelief": true,
+      "primaryWater": false,
+      "lineLighting": false,
+      "cloudTransport": false,
+      "reliefDirectionalBounds": true,
+      "solarParentDirectionalBounds": true,
+      "reliefSourceCapability": "single-point-v3",
+      "characterRayGeometry": true
+    },
+    "bytes": 98444,
+    "hasLinearCharacter": true,
+    "hasRealShadowBvh": false,
+    "sha256": "5c06346fa8de0ca2ddc2d1dd1d2d53faa0362d6a80e232091181bba57676c8b6"
+  },
+  {
+    "id": "reference-specular-solar-lighting.wgsl",
+    "params": {
+      "maxSpheres": 32,
+      "worldGeometry": true,
+      "globalRelief": true,
+      "primaryWater": false,
+      "lineLighting": false,
+      "cloudTransport": false,
+      "reliefDirectionalBounds": true,
+      "solarParentDirectionalBounds": true,
+      "reliefSourceCapability": "single-point-v3",
+      "characterRayGeometry": true
+    },
+    "bytes": 85799,
+    "hasLinearCharacter": false,
+    "hasRealShadowBvh": true,
+    "sha256": "1ff94e0b2f638f4ad201bdab818a4369a922ab3d3f3485ace0dcff55e988683f"
+  },
+  {
+    "id": "no-ray-character-specular-expand.wgsl",
+    "params": {
+      "maxSpheres": 32,
+      "worldGeometry": true,
+      "globalRelief": true,
+      "primaryWater": false,
+      "lineLighting": false,
+      "cloudTransport": false,
+      "reliefDirectionalBounds": true,
+      "solarParentDirectionalBounds": true,
+      "reliefSourceCapability": "single-point-v3",
+      "characterRayGeometry": false
+    },
+    "bytes": 93857,
+    "hasLinearCharacter": false,
+    "hasRealShadowBvh": false,
+    "sha256": "384e2c4284347b6179fcb6eaf9e555c59dc456dc093b9a35865afb6564ba14a6"
+  },
+  {
+    "id": "no-ray-character-specular-solar-lighting.wgsl",
+    "params": {
+      "maxSpheres": 32,
+      "worldGeometry": true,
+      "globalRelief": true,
+      "primaryWater": false,
+      "lineLighting": false,
+      "cloudTransport": false,
+      "reliefDirectionalBounds": true,
+      "solarParentDirectionalBounds": true,
+      "reliefSourceCapability": "single-point-v3",
+      "characterRayGeometry": false
+    },
+    "bytes": 85799,
+    "hasLinearCharacter": false,
+    "hasRealShadowBvh": true,
+    "sha256": "1ff94e0b2f638f4ad201bdab818a4369a922ab3d3f3485ace0dcff55e988683f"
+  }
+]

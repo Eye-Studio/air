@@ -283,7 +283,7 @@ async function createWebGPURHI(canvas, {
     lineLighting = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
-    characterGpuRefit = false, onCharacterShadowFallback = null,
+    characterGpuRefit = false, onCharacterShadowFallback = null, characterRayGeometry = true,
     initialSpecular = true, initialGlossy = true, forceGlossy = false,
     initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
@@ -311,6 +311,7 @@ async function createWebGPURHI(canvas, {
     if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     if (typeof characterGpuRefit !== 'boolean') throw new TypeError('Character GPU refit capability must be boolean');
+    if (typeof characterRayGeometry !== 'boolean') throw new TypeError('characterRayGeometry must be boolean');
     if (typeof characterMappedUploads !== 'boolean' || typeof characterUploadAdmission !== 'boolean') throw new TypeError('Character upload capabilities must be boolean');
     if (characterUploadAdmission && !characterMappedUploads) throw new Error('Upload admission requires mapped character uploads');
     let uploadAdmissionEnabled = characterUploadAdmission;
@@ -471,6 +472,7 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
+      characterRayGeometry,
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
@@ -983,6 +985,7 @@ async function createWebGPURHI(canvas, {
       },
       beginFrame(nextFrame) {
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
+        if (nextFrame.characterInRayScene && !characterRayGeometry) throw Error('Scene requires ray character geometry; recreate the renderer with that capability');
         if (!primaryWater && nextFrame.waterBodies?.length) {
           throw new Error('Scene topology requires primary water; recreate the renderer with that capability');
         }

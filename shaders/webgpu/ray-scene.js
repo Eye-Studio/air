@@ -1,5 +1,6 @@
 (function () {
-  function createRaySceneWGSL() {
+  function createRaySceneWGSL({ characterRayGeometry = true } = {}) {
+    if (typeof characterRayGeometry !== 'boolean') throw TypeError('characterRayGeometry must be boolean');
     return `
 fn sampleGroundTexture(normal: vec3f, footprint: f32) -> vec3f {
   // Body-fixed Air coordinates: +Z Greenwich, +X 90E, +Y north.
@@ -150,12 +151,12 @@ fn traceOpaqueSceneResult(ro: vec3f, rd: vec3f, skipRing: f32) -> SceneTraceResu
     }
   }
 
-  if (uCharacterPrimaryVisible() > 0.5) {
+${characterRayGeometry ? `  if (uCharacterPrimaryVisible() > 0.5) {
     let charHit = traceCharacter(ro, rd);
     if (charHit.t > 0.0 && (hit.t < 0.0 || charHit.t < hit.t)) {
       hit = charHit;
     }
-  }
+  }` : ''}
 
   if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {
     let tHoop = intersectOrbitalHoops(ro, rd);

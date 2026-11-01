@@ -1,0 +1,13 @@
+✔ unspecified and explicit enabled ray geometry retain byte-identical canonical scene source (0.8ms)
+✔ disabled capability removes only the guarded ray actor call, never body/props/water (0.3383ms)
+✔ all complete transport stages remove inactive linear geometry but retain real BVH lighting (977.1058ms)
+✔ browser explicitly requests raster-only source and disabled RHI rejects a conflicting frame before mutation (1.8603ms)
+✔ actual Naga validates complete disabled transport stages and native profile choices (4511.0043ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5573.3351

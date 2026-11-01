@@ -1,0 +1,47 @@
+{
+  "scope": "Exact complete production modules; WebGPU pipeline creation only. No dispatch, image, FPS or cold-cache claim. Identical modules compile only once.",
+  "started": "2026-11-01T22:40:38.800Z",
+  "records": [
+    {
+      "id": "reference-specular-expand.wgsl",
+      "bytes": 98444,
+      "sha256": "5c06346fa8de0ca2ddc2d1dd1d2d53faa0362d6a80e232091181bba57676c8b6",
+      "entryPoint": "specularMain",
+      "hostMillis": 4967.199999928474,
+      "status": "PASS"
+    },
+    {
+      "id": "reference-specular-solar-lighting.wgsl",
+      "bytes": 85799,
+      "sha256": "1ff94e0b2f638f4ad201bdab818a4369a922ab3d3f3485ace0dcff55e988683f",
+      "entryPoint": "specularMain",
+      "hostMillis": 32574.100000023842,
+      "status": "PASS"
+    },
+    {
+      "id": "no-ray-character-specular-expand.wgsl",
+      "bytes": 93857,
+      "sha256": "384e2c4284347b6179fcb6eaf9e555c59dc456dc093b9a35865afb6564ba14a6",
+      "entryPoint": "specularMain",
+      "hostMillis": 4716.399999976158,
+      "status": "PASS"
+    },
+    {
+      "id": "no-ray-character-specular-solar-lighting.wgsl",
+      "bytes": 85799,
+      "sha256": "1ff94e0b2f638f4ad201bdab818a4369a922ab3d3f3485ace0dcff55e988683f",
+      "entryPoint": "specularMain",
+      "status": "IDENTICAL_SOURCE_SKIPPED",
+      "sameAs": "reference-specular-solar-lighting.wgsl"
+    }
+  ],
+  "errors": [],
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "status": "PASS",
+  "finished": "2026-11-01T22:41:21.149Z"
+}

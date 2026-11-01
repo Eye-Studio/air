@@ -1708,6 +1708,8 @@ async function initRHI() {
       override: new URLSearchParams(location.search).get('characterGpuRefit') === '1' ? true
         : new URLSearchParams(location.search).get('characterGpuRefit') === '0' ? false : null,
     }),
+    // This host composes the raster actor and keeps cameraUp.w=0 for scene rays.
+    characterRayGeometry: false,
     onCharacterShadowFallback() {
       forceResetAccumulation = true;
       updateCharacterShadowBackendStatus();

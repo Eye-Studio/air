@@ -14,6 +14,13 @@ data stays full. No new passes solely to make source files shorter.
 
 ## Do Not Repeat
 
+2026-11-02 research character-ray capability CLOSED as performance fix:
+docs/character-ray-capability-2026-11-02.md. Actual browser Expand4.967/4.716s
+and Vulkan1.803/1.826s do not establish a meaningful gain; longest Solar source
+is identical (Chrome32.574s). The linear actor trace is already runtime-disabled
+in ordinary browser/native. Bounds research58af1073 also closed: no active
+bottleneck and small-kernel regression. Neither method is promoted to main.
+
 | Method | Actual Result / Constraint |
 | --- | --- |
 | Earth character GPU-refit default | CPU49..55%lower but encoder median3.51..3.88%worse; fixed2%guard FAILED. Optional mode retained; no unchanged rerun. Receipt earth-character-refit-cost-2026-11-01.md. |

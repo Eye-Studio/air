@@ -26,7 +26,7 @@
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
-    { fn: 'createRaySceneWGSL' },
+    { fn: 'createRaySceneWGSL', args: ['raySceneOptions'] },
     { fn: 'createRayShadowSamplingWGSL' },
     { fn: 'createRayShadowLocalWGSL' },
     { fn: 'createRayLineLightShadingWGSL', args: ['lineLighting'] },
@@ -55,7 +55,7 @@
 
   const TRACE_SCENE = [
     { fn: 'createRayCharacterWGSL' },
-    { fn: 'createRaySceneWGSL' },
+    { fn: 'createRaySceneWGSL', args: ['raySceneOptions'] },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
   ];
@@ -82,7 +82,7 @@
         { fn: 'createRayCharacterWGSL' },
         { fn: 'createRayLineLightsWGSL' },
         { fn: 'createRayBoxMaterialsWGSL' },
-        { fn: 'createRaySceneWGSL' },
+        { fn: 'createRaySceneWGSL', args: ['raySceneOptions'] },
         { fn: 'createRayPrimaryEntryWGSL' },
       ],
     },
@@ -100,7 +100,7 @@
         ...SKY_STACK,
         { fn: 'createRayLineLightsWGSL' },
         { fn: 'createRayBoxMaterialsWGSL' },
-        { fn: 'createRaySceneWGSL' },
+        { fn: 'createRaySceneWGSL', args: ['raySceneOptions'] },
         { fn: 'createRayAmbientWGSL' },
         ...SHADING,
         ...SHADOWS,
@@ -371,6 +371,7 @@
   }
 
   function buildRayPassWGSL(ray, passId, params) {
+    if (params?.characterRayGeometry !== undefined && typeof params.characterRayGeometry !== 'boolean') throw TypeError('characterRayGeometry must be boolean');
     validateReliefSourceCapability(params);
     const pass = PASSES[passId];
     if (!pass) {
@@ -380,7 +381,7 @@
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
-    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
+    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief},raySceneOptions:{characterRayGeometry:params?.characterRayGeometry ?? true}};
     const assembled = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
     const source = assembled;
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {

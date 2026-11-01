@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Inactive character-ray specialization CLOSED as a performance fix:
+docs/character-ray-capability-2026-11-02.md (isolated research branch only).
+Ordinary browser/native ray visibility is already zero; source removal cannot
+speed an unexecuted scan. Actual complete Vulkan/WebGPU compilation gave no
+material win; Solar source is identical. Do not repeat the bounds/capability
+method unchanged or promote it as an Earth FPS fix. Native future admission
+metadata and full RHI integration tests remain open on that research branch.
+
 Adaptive dry-Earth candidate: docs/adaptive-relief-default-2026-11-01.md.
 Strict complete v3/single-v4/pair startup only; absent/unknown keeps full, never
 auto-overview. Preserve canonical full-clear aerial pair across source swaps,

@@ -40,6 +40,7 @@ const NATIVE_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
       worldGeometry: false,
+      characterRayGeometry: false,
       primaryWater: false,
       lineLighting: true,
     }),
@@ -49,6 +50,7 @@ const NATIVE_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
       worldGeometry: true,
+      characterRayGeometry: false,
       primaryWater: false,
       lineLighting: false,
     }),
@@ -58,6 +60,7 @@ const NATIVE_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
       worldGeometry: true,
+      characterRayGeometry: false,
       primaryWater: true,
       lineLighting: false,
     }),

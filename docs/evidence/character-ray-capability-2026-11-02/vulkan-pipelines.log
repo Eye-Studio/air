@@ -1,0 +1,10 @@
+adapter=AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "NVIDIA", driver_info: "617.42", backend: Vulkan }
+COMPILING reference-specular-expand.wgsl bytes=98444
+PASS reference-specular-expand.wgsl ms=1802.845
+COMPILING reference-specular-solar-lighting.wgsl bytes=85799
+PASS reference-specular-solar-lighting.wgsl ms=18870.848
+COMPILING no-ray-character-specular-expand.wgsl bytes=93857
+PASS no-ray-character-specular-expand.wgsl ms=1825.959
+COMPILING no-ray-character-specular-solar-lighting.wgsl bytes=85799
+PASS no-ray-character-specular-solar-lighting.wgsl ms=19070.569
+PASS exact Vulkan pipeline creation; auto layout, no dispatch/image/FPS claim
