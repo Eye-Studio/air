@@ -1,0 +1,45 @@
+✔ actual uniform writer defaults to zero and changes only word123 without affecting motion XYZ (1.7338ms)
+✔ invalid header pointers reject before modifying uniform data or writing GPU queue (2.8496ms)
+✔ actual bind-group third argument overrides only binding16, retaining seven scene storage bindings (1.875ms)
+✔ extracted real RHI wrapper enforces idle guard, rebinds all three uniforms and checks stale commit/rollback (1.0134ms)
+✔ extracted wrapper cleans failed rebinding and rejects disabled capability (0.5417ms)
+✔ full renderer source contract only: default header zero, per-view pointer and three uniform slots (1.4978ms)
+✔ default-off owner keeps ordinary terrain usage and rejects preparation without allocating candidate (2.7343ms)
+✔ prepare stays inactive; commit copies latest prefix; rollback returns latest candidate prefix (2.7515ms)
+✔ committed disposal fences old handle and transaction lock, while active candidate survives (1.2101ms)
+✔ cancelled uncommitted candidate alone retires, with second transaction blocked until fence (0.8925ms)
+✔ planet and relief preparations are mutually exclusive in both directions (17.2812ms)
+✔ renderer close retires pending and active terrain resources and blocks stale publication (1.8216ms)
+✔ failed candidate upload cleans allocation, leaves terrain active and does not wedge owner (2.7969ms)
+✔ replacement rollback restores a live prior aggregate with the latest terrain prefix (0.9865ms)
+✔ transaction fence rejection preserves old handle and lock until an explicit successful retry (0.994ms)
+✔ successful source upload disables active mesh headers; rejected/failed uploads preserve validity (30.6625ms)
+✔ source preparation alone preserves headers; commit invalidates and rollback restores prior valid mesh (16.6308ms)
+✔ relief and planet rollback restore previously invalid state rather than resurrecting a stale mesh (34.4256ms)
+✔ finalized relief publication leaves retained aggregate invalid until an explicit planet commit (17.4066ms)
+✔ camera translations refit a stable topology and keep old frame arrays detached (5.1543ms)
+✔ actual synthetic cover concatenates exact BLAS bytes and uses global triangle bases (1.4871ms)
+✔ f64 camera minus body center precedes offset rounding, including translated 1e12 coordinates (1.1276ms)
+✔ outward float32 steps enclose extrema where constant 1e-4 padding or nearest rounding disappears (0.2747ms)
+✔ private snapshots survive cover mutations, public packet mutations and old frame mutations (1.8385ms)
+✔ packet and f32 index budgets fail closed, keeping the existing per-mesh triangle limit (1.5392ms)
+✔ generation, radius, chunk schema, finite geometry and indices reject malformed scenes (0.4868ms)
+✔ invalid cameras and finite-to-f32 overflow fail atomically without poisoning later frames (0.2821ms)
+✔ global v1 retains encoded f32 bytes and exact f64 polar/seam sampling (2.0128ms)
+✔ fine v1 snapshots own all four original tiles, base and exact blend metadata (29.7746ms)
+✔ dual fine v2 restores actor/camera windows, seam overlap and parent blend with canonical composer (109.7287ms)
+✔ point v3 preserves original f64 origin/step and owned sample bytes, never derives center from GPU frame (27.4191ms)
+✔ point camera v4 stores one composed parent plus exact actor/camera fields and moat (96.9246ms)
+✔ recursive point/fine interest composition retains exact samples and packets (83.6965ms)
+✔ snapshot and restore isolate every mutable byte/metadata branch from caller changes (35.7564ms)
+✔ Node Buffer inputs cannot alias retained fine tiles or point source bytes through slice (27.9298ms)
+✔ radius identity, source types, malformed schemas and damaged payloads reject (21.8561ms)
+✔ shared storage, accessors, cyclic/deep/oversized trees fail before publication (1.0561ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 537.4558

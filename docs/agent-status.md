@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Latest Successor: Live Source Joined, Cost Not Accepted
+
+This continuation PROGRESS: canonical v1-v4 field snapshots/roundtrip, one lazy
+worker field cache+cover/BLAS, validated f64-anchor transfer, latest-demand owner,
+source-priority GPU retirement and actual ordinary app opt-in now joined. See
+docs/planet-mesh-live-source-2026-11-01.md. Initial real aim-hit LOD storm196
+generations/251frames rejected. Camera-clearance focus+footprint successor
+active source1/cook2 atframe40, source1/cook8 stillstable atframe879/coreReady.
+No GPU errors; wholeGPU85.62ms loaded/RAF1Hz is NOT a speedup/FPS acceptance.
+
+Actual CUA qaBrowser3/qaTab1570325110 remains on
+https://localhost:4173/tests/planet-mesh-live-view-20261101/index.html?scene=earth&planetMesh=1&framePerf=1&gpuPassPerf=1
+Current source-minified app58099859ae/character13a0905650; native/ordinary/public
+stillOFF. Reflections pending: specularLighting91.996s completed, last actual
+log specularSolarLightingcompiling14:16:39UTC. Keep SAME live handle; no restart
+on observationtimeout. Need rewriteDocumentation after compaction before CUA.
+
+3277tests3245PASS32skip0fail101.436s; finalsource productionbuild151.3s
+appaded85bbf9/character13a0905650, assembly/nativeofflinePASS. Mockport !=real
+Worker timing, packettests !=canonicalerror, active !=fullHDR/FPS. Source-only
+stager is NOT obfuscatedbuild/publicbaseline. Negative check/runtime logs kept.
+All Node/build/cargo jobs terminal; Ptolemy CLOSED; Cursor breaker unchanged.
+
+NEXT add a visible loopback QA toggle for header0 vsactive geometry in ONE
+compiledscene, reset history and measure wholeGPU with identical inputs after
+ready. Avoid another full uncached launch or injectedhiddenRHI access. Long
+fullSolar/sourcefallback compile remains rejected; no publish as FPS fix. Moving
+LOD/sourceerror/normal/HDR/native ownership/public/full originalgoal remainOPEN.
+
 ## Latest Successor: Shared Body Source Hook
 
 Research docs/planet-mesh-body-adapter-2026-11-01.md supersedes the NEXT-adapter

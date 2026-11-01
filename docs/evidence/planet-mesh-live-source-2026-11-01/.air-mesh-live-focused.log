@@ -1,0 +1,45 @@
+✔ actual uniform writer defaults to zero and changes only word123 without affecting motion XYZ (1.8535ms)
+✔ invalid header pointers reject before modifying uniform data or writing GPU queue (2.7712ms)
+✔ actual bind-group third argument overrides only binding16, retaining seven scene storage bindings (1.8616ms)
+✔ extracted real RHI wrapper enforces idle guard, rebinds all three uniforms and checks stale commit/rollback (1.0318ms)
+✔ extracted wrapper cleans failed rebinding and rejects disabled capability (0.5383ms)
+✔ full renderer source contract only: default header zero, per-view pointer and three uniform slots (1.3737ms)
+✔ one running cook and only latest pending demand; unchanged frame requests never snapshot/cook again (1.76ms)
+✔ prepare runs synchronously only at publish boundary; asynchronous completion never commits (0.3573ms)
+✔ superseded late preparation is aborted and disposed, never published (0.2452ms)
+✔ superseding an already-prepared transaction disposes it and keeps latest cook publication explicit (0.2494ms)
+✔ falsy current errors are real failures and explicit retry recooks the same generation (1.0492ms)
+✔ late stale errors cannot poison a newer accepted demand (0.2566ms)
+✔ cooked identity, prepare errors and malformed transactions fail without async publication (0.4814ms)
+✔ commit error releases transaction and requires explicit retry (0.2186ms)
+✔ dispose drains noncooperative running cook and never starts pending demand (0.3994ms)
+✔ dispose drains late preparation and its asynchronous cleanup, surfacing falsy retirement errors (0.2918ms)
+✔ invalid ports and demand metadata reject before snapshot or invalidation (0.2156ms)
+✔ canonical six face strings are accepted and LOD-only cooks reuse the identical source snapshot (0.2034ms)
+✔ source and radius changes clear cached identity even when returning to an earlier source/radius (0.182ms)
+✔ late snapshot completion can serve latest LOD demand for the same source without another copy (0.149ms)
+✔ late snapshot for superseded source cannot populate the new source cache (0.1334ms)
+✔ malformed disposable prepared resource must be retired when transaction validation fails (0.1306ms)
+✔ real export/structured transfer/restore preserves exact geometry, f64 anchors and frame bytes (3.098ms)
+✔ export owns geometry/metadata copies and restore owns private anchor/root metadata (0.3824ms)
+✔ transfer rejects corrupt escape topology, duplicate leaves, nonenclosing bounds and displaced triangles (0.8865ms)
+✔ budget, generation, chunk schema, nonfinite payload and shared storage fail closed (1.136ms)
+✔ documents transfer ownership: restored public data adopts packet storage rather than copying it (0.6252ms)
+✔ global v1 retains encoded f32 bytes and exact f64 polar/seam sampling (1.9393ms)
+✔ fine v1 snapshots own all four original tiles, base and exact blend metadata (33.3718ms)
+✔ dual fine v2 restores actor/camera windows, seam overlap and parent blend with canonical composer (126.0958ms)
+✔ point v3 preserves original f64 origin/step and owned sample bytes, never derives center from GPU frame (44.2231ms)
+✔ point camera v4 stores one composed parent plus exact actor/camera fields and moat (107.8767ms)
+✔ recursive point/fine interest composition retains exact samples and packets (89.3162ms)
+✔ snapshot and restore isolate every mutable byte/metadata branch from caller changes (39.1994ms)
+✔ Node Buffer inputs cannot alias retained fine tiles or point source bytes through slice (55.6517ms)
+✔ radius identity, source types, malformed schemas and damaged payloads reject (26.2426ms)
+✔ shared storage, accessors, cyclic/deep/oversized trees fail before publication (3.6634ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 624.9235

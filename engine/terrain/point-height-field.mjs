@@ -13,7 +13,7 @@ export function createPointHeightField(bytes, metadata, { blendCells = 32 } = {}
     || metadata.horizontalCrs !== 4326 || metadata.verticalCrs !== 3855
     || metadata.units !== 'metres') throw TypeError('Point height field CRS/format');
   if (![width, height].every(n => Number.isInteger(n) && n >= 3 && n <= 1025)
-    || !(bytes instanceof Uint8Array) || bytes.byteLength !== width * height * 4
+    || !(bytes instanceof Uint8Array) || !(bytes.buffer instanceof ArrayBuffer) || bytes.byteLength !== width * height * 4
     || !Array.isArray(origin) || origin.length !== 2 || !origin.every(Number.isFinite)
     || origin[0] < -180 || origin[0] > 180
     || !Array.isArray(step) || step.length !== 2 || !step.every(Number.isFinite)
@@ -27,6 +27,8 @@ export function createPointHeightField(bytes, metadata, { blendCells = 32 } = {}
     throw RangeError('Point height field local nonpolar domain');
   }
   const center = Object.freeze([wrap(origin[0] + spanX / 2), origin[1] + spanY / 2]);
+  const meshMetadata = { width, height, grid: metadata.grid, dataType: metadata.dataType,
+    horizontalCrs: metadata.horizontalCrs, verticalCrs: metadata.verticalCrs, units: metadata.units };
   const data = new Float32Array(width * height);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let minimum = Infinity, maximum = -Infinity, maximumDx = 0, maximumDy = 0;
@@ -61,6 +63,12 @@ export function createPointHeightField(bytes, metadata, { blendCells = 32 } = {}
     horizontalCrs: 4326, verticalCrs: 3855,
     coordinate, sample(latitude, longitude) { return sampleGrid(...coordinate(latitude, longitude)); },
     copySamples: () => data.slice(),
+    snapshotMeshSource() {
+      const bytes=new Uint8Array(data.byteLength),view=new DataView(bytes.buffer);
+      for(let i=0;i<data.length;i++)view.setFloat32(i*4,data[i],true);
+      return { kind: 'point-field', bytes,
+        metadata: { ...meshMetadata, origin: [...origin], step: [...step] }, blendCells };
+    },
     /** Frame is per render origin, not a static absolute-ECEF GPU packet. */
     frame({ radius, bodyCenter, renderOrigin }) {
       if (!(Number.isFinite(radius) && radius > 12000) || !vector(bodyCenter) || !vector(renderOrigin)) {

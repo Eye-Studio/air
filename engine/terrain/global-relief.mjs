@@ -5,7 +5,7 @@ const headerBytes = 32;
 
 /** Geographic pixel-area grid. EGM2008 orthometric heights, not GPS ellipsoid altitude. */
 export function decodeGlobalRelief(bytes) {
-  if (!(bytes instanceof Uint8Array) || bytes.byteLength < headerBytes) throw new RangeError('global relief bytes');
+  if (!(bytes instanceof Uint8Array) || !(bytes.buffer instanceof ArrayBuffer) || bytes.byteLength < headerBytes) throw new RangeError('global relief bytes/shared storage');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (String.fromCharCode(...bytes.subarray(0, 8)) !== magic || view.getUint32(8, true) !== 1
     || view.getUint32(20, true) !== 3855 || view.getUint32(24, true) !== 0
@@ -49,7 +49,8 @@ export function decodeGlobalRelief(bytes) {
     return packet;
   }
   return Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: 3855,
-    coverage: 'global', sampleHeight, gpuPacket });
+    coverage: 'global', sampleHeight, gpuPacket,
+    snapshotMeshSource: () => ({ kind: 'global', bytes: encodeGlobalRelief(width, height, elevations) }) });
 }
 
 export function encodeGlobalRelief(width, height, elevations) {

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual live-source mesh candidate: docs/planet-mesh-live-source-2026-11-01.md.
+Shared snapshots/async latest-demand owner/worker cover+BLAS/validated transfer,
+RHI source-priority retirement and ordinary app opt-in joined. First live aimLOD
+thrash generation196 REJECTED; camera-clearance successor active source1/cook2.
+Preview only; full readyHDR/sourceapproximation/FPS/native/public remainOPEN.
+
 Shared aggregate body source: docs/planet-mesh-body-adapter-2026-11-01.md.
 Manifest/RHI opt-in reaches primary/secondary source beforepruning; defaultOFF.
 Canonicalfallback forinvalid/nearself/maskednearest, exactlocaltail/material,

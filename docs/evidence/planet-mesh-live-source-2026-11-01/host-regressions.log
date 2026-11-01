@@ -1,0 +1,42 @@
+✔ view admission delegates source compatibility without weakening ordinary scene gates (19.5504ms)
+✔ browser adaptive preference starts on while backend stays opt-in and scene-scoped (1.7529ms)
+✔ coverage admission uses the same conservative envelope for all AA phases (2.4103ms)
+✔ manual selection cannot overtake pending automatic OFF publication (0.9842ms)
+✔ view selection changes reset accumulation/motion and rewrite the same slot before dispatch (2.2808ms)
+✔ dual-point RHI validates both descriptors, rebases256B and atomically restores frame ownership (319.7576ms)
+✔ point relief validates before allocation, rebases only128B, and preserves owner through rollback (227.7524ms)
+✔ diagnostic COPY_SRC follows exact terrain/relief handles across atomic swaps; default unchanged (88.6029ms)
+✔ diagnostic geometry revision tracks published writes, not staging or rejected operations (237.1999ms)
+✔ prepared relief does not change live storage; commit and rollback preserve both generations (70.6076ms)
+✔ accepted generation retires only old storage; owner teardown settles pending transactions (58.2817ms)
+✔ validation precedes allocation and staging write failure leaves live generation untouched (37.6684ms)
+✔ actual RHI transaction switches all view bind groups and restores them on rollback (1.6978ms)
+✔ scene abort removes real input and settings listeners and rejects late registration (2.3671ms)
+✔ all scene-owned listeners use abort lifetime, except the menu-only bootstrap (0.7702ms)
+✔ menu exit cancels pending frame and timer including zero-valued handles (1.8871ms)
+✔ live scene callbacks release scheduling ownership before rendering (1.8112ms)
+✔ all ordinary and diagnostic render scheduling uses scene-owned handles (0.4511ms)
+✔ a closed scene cannot start RHI creation after a delayed boot step (1.8484ms)
+✔ return during pending RHI creation never publishes a renderer or resumes scene boot (4.505ms)
+✔ return with a live renderer detaches it immediately and disposes exactly once (2.137ms)
+✔ menu exit disposes the planetary residency owner once, not its child stream twice (1.7412ms)
+✔ menu exit detaches physics immediately and includes its single retirement in the close barrier (1.4626ms)
+✔ late Jolt readiness cannot read or publish closed scene status (0.54ms)
+✔ late regional stream is disposed instead of installed into a closed scene (0.4955ms)
+✔ ordinary and fixed planet-shadows loopback opt-ins select the validated initial packet schema (2.2879ms)
+✔ loader stages only; sync preparation and publication happen at the frame boundary once (0.7278ms)
+✔ compiler completion does not publish, and growing demand waits for another ready frame (0.165ms)
+✔ menu closure drains a late transaction without committing or notifying (0.1738ms)
+✔ prepared menu closure retires exactly once (0.1397ms)
+✔ reentrant closure during readiness cannot commit a retired transaction (0.1209ms)
+✔ falsey compilation failure is explicit and never automatically retried (0.1748ms)
+✔ failed commit rolls back and disposes before reporting; bad cleanup is observable (1.0117ms)
+✔ post-publication notification failure never rolls back a committed GPU cohort (0.2231ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1121.7901

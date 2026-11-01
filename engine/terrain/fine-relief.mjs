@@ -1,4 +1,4 @@
-import { decodeReliefTile, TILE_SIZE, TILE_CELLS } from './relief-tile.mjs';
+import { decodeReliefTile, encodeReliefTile, TILE_SIZE, TILE_CELLS } from './relief-tile.mjs';
 import { fineReliefBoundContract } from './relief-bound-contract.mjs';
 
 export const FINE_SIZE = TILE_CELLS * 2 + 2;
@@ -25,10 +25,12 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
   if (!Number.isInteger(x) || x < 0 || x >= 72 || !Number.isInteger(y) || y < 1 || y > 33
     || !Array.isArray(bytes) || bytes.length !== 4) throw RangeError('fine relief window');
   const sources = bytes.map((data, i) => {
+    if (!(data instanceof Uint8Array) || !(data.buffer instanceof ArrayBuffer)) throw TypeError('fine relief owned tile storage');
     const tile = decodeReliefTile(data);
     if (tile.x !== (x + i % 2) % 72 || tile.y !== y + Math.floor(i / 2)) throw RangeError('fine relief tile address');
     return new DataView(data.buffer, data.byteOffset, data.byteLength);
   });
+  const meshPoles = sources.map(view => [view.getFloat32(20,true),view.getFloat32(24,true)]);
   const at = (tile, cx, cy) => sources[tile].getFloat32(32 + (cy * TILE_SIZE + cx) * 4, true);
   // Reject mismatched generations at their shared two-pixel halos.
   for (let row = 0; row < TILE_SIZE; row++) for (let h = 0; h < 2; h++) {
@@ -63,6 +65,15 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
     return coarse + (fine - coarse) * weight;
   }
   return Object.freeze({ ...base, sampleHeight, detail: Object.freeze({ x, y, size: FINE_SIZE, blendDegrees: BLEND }),
+    snapshotMeshSource() {
+      if (typeof base.snapshotMeshSource !== 'function') throw TypeError('fine relief mesh source parent');
+      const tiles=meshPoles.map(([northPole,southPole],tile)=>{
+        const right=tile%2,bottom=Math.floor(tile/2),samples=new Float32Array(TILE_SIZE*TILE_SIZE);
+        for(let j=0;j<TILE_SIZE;j++)for(let i=0;i<TILE_SIZE;i++)samples[j*TILE_SIZE+i]=values[(j+bottom*TILE_CELLS)*FINE_SIZE+i+right*TILE_CELLS];
+        return encodeReliefTile({x:(x+right)%72,y:y+bottom,values:samples,northPole,southPole});
+      });
+      return { kind: 'fine', base: base.snapshotMeshSource(), tiles, x, y, radius };
+    },
     gpuPacket(bodyRadius) {
       if (bodyRadius !== radius) throw RangeError('fine relief radius changed');
       return packet.slice();

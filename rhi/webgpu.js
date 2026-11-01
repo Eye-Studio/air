@@ -504,6 +504,7 @@ async function createWebGPURHI(canvas, {
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
+    let planetBindingTransaction = null;
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
       prepare: () => proPipelines.prepareAerialField(),
       publish: enabled => proPipelines.setAerialFieldEnabled(enabled),
@@ -773,15 +774,20 @@ async function createWebGPURHI(canvas, {
         catch(error){await transaction.dispose();throw error;}
         let closed=false,committed=false,retirement=null;
         const check=()=>{mutableRigidResources();if(disposed||closed)throw Error('Planet mesh binding transaction closed');};
-        return Object.freeze({
+        const bindingTransaction=Object.freeze({
           commit(){check();if(committed)return;if(proSceneBindGroups!==previous)throw Error('Stale planet mesh binding transaction');
             transaction.commit();proSceneBindGroups=candidate;committed=true;},
           rollback(){check();if(!committed)return;if(proSceneBindGroups!==candidate)throw Error('Stale planet mesh binding rollback');
             transaction.rollback();proSceneBindGroups=previous;committed=false;},
-          dispose(){if(retirement)return retirement;closed=true;retirement=transaction.dispose().catch(error=>{retirement=null;throw error;});return retirement;},
+          dispose(){if(retirement)return retirement;closed=true;retirement=transaction.dispose().then(()=>{
+            if(planetBindingTransaction===bindingTransaction)planetBindingTransaction=null;
+          }).catch(error=>{retirement=null;throw error;});return retirement;},
         });
+        planetBindingTransaction=bindingTransaction;return bindingTransaction;
       },
+      invalidatePlanetMeshScene() { mutableRigidResources(); return sceneBuffers.invalidatePlanetMeshScene(); },
       prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {
+        const prepare = () => {
         mutableRigidResources();
         preparationSignal?.throwIfAborted();
         const makeTransaction = (owned, sourceTransaction = null, deferred = false) => {
@@ -858,6 +864,12 @@ async function createWebGPURHI(canvas, {
           catch (error) { sourceTransaction.dispose(); throw error; }
           return makeTransaction(owned, sourceTransaction, true);
         });
+        };
+        mutableRigidResources();preparationSignal?.throwIfAborted();
+        // Source publication has priority over an uncommitted geometry cook.
+        // Drain its real buffer retirement before acquiring the relief owner.
+        return planetMeshAggregate&&planetBindingTransaction
+          ? Promise.resolve(planetBindingTransaction.dispose()).then(prepare) : prepare();
       },
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },

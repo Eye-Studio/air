@@ -1,0 +1,25 @@
+✔ outward QA qualification follows uploaded snapshot commit/rollback, never preparation alone (1.9098ms)
+✔ unqualified publication revokes old outward permission and rollback restores exactly the previous permission (0.6396ms)
+✔ parent-fine policy publishes owned fine bytes and both eyes only after the new bank is ready (13.0158ms)
+✔ active fine-parent keeps compatible revisions but requests full for point and second-window data (21.4551ms)
+✔ direct fine-parent upload rejects incompatible data before GPU write or history publication (2.0709ms)
+✔ point-pair v3/v4/v3 owns both-eye data without requesting another shader bank (1.3142ms)
+✔ point-pair policy survives overview startup and unsupported schemas still request full (1.1016ms)
+✔ adaptive policy chooses the single-point source again after leaving a camera point window (0.687ms)
+✔ RHI forwards request cancellation and abort rejects a deferred commit before buffer allocation (0.6493ms)
+✔ matching specialized packet abort is enforced even when no source compilation was needed (0.692ms)
+✔ overview upgrade selects single-point from validated owned bytes and keeps both eyes atomic (0.6149ms)
+✔ single-point active format falls back to full for parent2/v4 and never publishes incompatible bytes directly (1.3944ms)
+✔ full default keeps synchronous buffer transaction and marks histories on commit and rollback (0.5464ms)
+✔ async source preparation owns packet bytes and never locks GPU data buffers before publication (0.6793ms)
+✔ matching overview prepares synchronously but allocates only at idle commit (0.577ms)
+✔ allocation/bind failure cannot publish a new shader cohort or leak its transaction (0.5529ms)
+✔ scene closure after source preparation disposes token without allocating GPU data (0.5046ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.7226

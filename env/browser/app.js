@@ -130,6 +130,7 @@ const getBodyUp = (pos) => gravityBody.getUp(pos);
 let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
+let planetMeshScene = null;
 let rocketWorld = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
@@ -202,9 +203,12 @@ listenScene(window, 'air:return-to-menu', () => {
   framePerf?.dispose?.();
   updateRHIStatus('Inactive: scene closed');
   const previousRhi = rhi;
+  const meshRetirement=planetMeshScene?.dispose();planetMeshScene=null;
+  document.getElementById('planetMeshSceneStatus')?.remove();
   rhi = null;
   updateCharacterShadowBackendStatus();
-  window.EngineSceneMenu?.trackTeardown(disposeSceneRhi(previousRhi));
+  window.EngineSceneMenu?.trackTeardown(meshRetirement
+    ? Promise.resolve(meshRetirement).finally(()=>disposeSceneRhi(previousRhi)) : disposeSceneRhi(previousRhi));
   if (rhiCreationPromise) {
     window.EngineSceneMenu?.trackTeardown(rhiCreationPromise.then(disposeSceneRhi, error => {
       if (error?.name !== 'AbortError') throw error;
@@ -1045,7 +1049,7 @@ function updateTerrainRetryButton() {
   const imagery = planetImagery?.stats();
   const failed = terrainStream?.stats().error || planetReliefStream?.stats().error
     || planetCameraRelief?.stats().error || terrainActivation.error
-    || imagery?.failedWindows || imagery?.sourceUnavailable;
+    || imagery?.failedWindows || imagery?.sourceUnavailable || planetMeshScene?.getStatus().state==='error';
   button.classList.toggle('hidden', ACTIVE_SCENE === 'lab-room' || !failed);
   button.disabled = terrainRetryInProgress || !!imagery?.pending;
   const locale = window.EngineSettingsLocale;
@@ -1110,6 +1114,7 @@ listenScene(document.getElementById('terrainRetryBtn'), 'click', async event => 
     planetImagery?.retry();
     planetReliefStream?.retry();
     planetCameraRelief?.retry();
+    planetMeshScene?.retry();
     ensurePlanetReliefStreams();
     if (terrainStream) terrainStream.retryFailed();
     else if (ACTIVE_SCENE === 'earth' && terrainPatch) {
@@ -1652,6 +1657,9 @@ function setBootLoaderVisible(visible) {
 
 async function initRHI() {
   if (sceneClosed) return;
+  const planetMeshRequested=ACTIVE_SCENE==='earth'&&!rocketMission&&framePerfEnabled
+    && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+    && new URLSearchParams(location.search).get('planetMesh')==='1';
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
@@ -1665,13 +1673,14 @@ async function initRHI() {
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
-    adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
+    adaptiveAerialField: !planetMeshRequested && ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
       && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
         && new URLSearchParams(location.search).get('aerialAuto') === '1'),
     lazyPrimaryTransmission,
-    reliefSourcePolicy: initialReliefSourcePolicy.mode,
-    reliefSourceCapability: initialReliefSourcePolicy.capability,
+    reliefSourcePolicy: planetMeshRequested ? 'legacy' : initialReliefSourcePolicy.mode,
+    reliefSourceCapability: planetMeshRequested ? 'full' : initialReliefSourcePolicy.capability,
+    planetMeshAggregate: planetMeshRequested,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1728,6 +1737,12 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  if(planetMeshRequested){
+    planetMeshScene=window.EnginePlanetMeshScene.create({rhi});
+    const status=document.createElement('div');status.id='planetMeshSceneStatus';
+    status.style.cssText='position:fixed;right:8px;top:90px;z-index:20;background:#111c;color:#fff;padding:6px;font:11px monospace;max-width:300px;pointer-events:none';
+    status.textContent='Planet mesh: preparing live source';document.body.appendChild(status);
+  }
   if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
     compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
@@ -2319,6 +2334,26 @@ function render(timeMs) {
     if (planetCameraRelief.publish((packet, options) => rhi.prepareGlobalRelief(packet, options))) {
       forceResetAccumulation = true;
     }
+  }
+
+  if(planetMeshScene){
+    // Consume the accepted surface AFTER publication, never a pending loader result.
+    const accepted=planetCameraRelief?.viewSurface()??globalReliefPayload;
+    if(accepted){
+      const cameraGeo=window.EngineWorld.worldToGeodetic(viewCamPos,gravityBody);
+      const clearance=Math.abs(cameraGeo.height-accepted.relief.sampleHeight(cameraGeo.lat,cameraGeo.lon));
+      // Near a surface, camera proximity owns geometry LOD. Idle head/aim
+      // changes must not recook the planet around a moving centre-ray hit.
+      const focus=clearance<10000?cameraGeo:(planetViewInterest??cameraGeo);
+      const footprint=clearance<10000?Math.max(2,clearance)*Math.tan(fov*Math.PI/360)/Math.max(1,renderHeight):planetViewMetresPerPixel;
+      const level=Math.max(4,Math.min(23,Math.ceil(Math.log2(2*gravityBody.radius/(16*Math.max(.01,footprint??1))))));
+      const cell=window.EngineTerrainCell.at(focus.lat,focus.lon,{radius:gravityBody.radius,cellMeters:2*gravityBody.radius/2**level});
+      planetMeshScene.request({source:accepted,radius:gravityBody.radius,refine:[cell]});
+      if(planetMeshScene.publish()){forceResetAccumulation=true;motionHistory?.resetAll();}
+    }
+    const state=planetMeshScene.getStatus();
+    const message=`Planet mesh: ${state.state} / ${state.generation??'-'} / source ${state.sourceRevision} / cook ${state.cookCount} / ${state.lodKey}${state.error?' / '+String(state.error.message??state.error):''}`;
+    const status=document.getElementById('planetMeshSceneStatus');if(status&&status.textContent!==message)status.textContent=message;
   }
 
   const framePacket = window.EngineFramePacket.createFramePacket();

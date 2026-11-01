@@ -1,0 +1,17 @@
+✔ geographic retry is available for Orbit imagery failures, localized and disabled during IO (1.1455ms)
+✔ geographic retry reconstructs missing camera and actor streams after regional recovery (1.9514ms)
+✔ near actual-field clearance makes camera focus and demand invariant to changing aim hits/footprints (2.2629ms)
+✔ clearance floor is symmetric above/below source and does not use mutable centre-ray distance (1.2212ms)
+✔ far view and exact 10km boundary honor interest/footprint, with camera fallback when interest is absent (1.3538ms)
+✔ near clearance samples the currently accepted camera surface rather than an older global payload (0.7391ms)
+✔ actual app demand plus residency status stays one generation/snapshot/cook across static-camera aim changes (2.7398ms)
+✔ actual opt-in expression requires loopback Earth, diagnostic frame flag and exact planetMesh=1 (3.5017ms)
+✔ actual retry-handler prefix forwards mesh retry and remains safe when mesh mode is absent (0.6499ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.982

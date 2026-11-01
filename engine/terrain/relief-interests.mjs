@@ -44,6 +44,17 @@ function requireField(field, label) {
   }
 }
 
+function withMeshInterestSource(result, overview, primary, camera, radius) {
+  if (result === primary) return result;
+  return Object.freeze({ ...result, snapshotMeshSource() {
+    if ([overview, primary, camera].some(source => typeof source?.snapshotMeshSource !== 'function')) {
+      throw TypeError('Relief interests mesh source fields');
+    }
+    return { kind: 'interests', overview: overview.snapshotMeshSource(), primary: primary.snapshotMeshSource(),
+      camera: camera.snapshotMeshSource(), radius };
+  } });
+}
+
 function requireDetail(detail, label) {
   if (!detail || !Number.isInteger(detail.x) || detail.x < 0 || detail.x >= 72
     || !Number.isInteger(detail.y) || detail.y < 1 || detail.y > 33
@@ -77,7 +88,7 @@ export function composeReliefInterests(overview, primary, camera, { radius } = {
     const parent = composeReliefInterests(overview, primary.parentRelief, camera?.parentRelief ?? camera, { radius });
     const actor = parent === primary.parentRelief ? primary : createPointRelief(parent, primary.pointField, { radius });
     const result = camera?.pointField ? composePointReliefCamera(actor, camera, { radius }) : actor;
-    return withCameraTraceField(result, primary, camera, radius);
+    return withMeshInterestSource(withCameraTraceField(result, primary, camera, radius), overview, primary, camera, radius);
   }
   if (camera?.pointField) {
     const parent = composeReliefInterests(overview, primary, camera.parentRelief, { radius });
@@ -173,6 +184,13 @@ export function composeReliefInterests(overview, primary, camera, { radius } = {
 
   const result = Object.freeze({
     ...primary,
+    snapshotMeshSource() {
+      if ([overview, primary, camera].some(source => typeof source.snapshotMeshSource !== 'function')) {
+        throw TypeError('Relief interests mesh source fields');
+      }
+      return { kind: 'interests', overview: overview.snapshotMeshSource(), primary: primary.snapshotMeshSource(),
+        camera: camera.snapshotMeshSource(), radius };
+    },
     cameraDetail: Object.freeze({ ...cameraDetail }),
     sampleHeight,
     gpuPacket(bodyRadius) {

@@ -73,13 +73,22 @@ export function createPlanetMeshRayScene(cover, { maxPacketBytes = 64 * 1024 * 1
       triangleBase: offset + packet.triangleOffset });
     offset += packet.data.length;
   }
+  return createFrameOwner(data, chunks, sceneGeneration, cover.radius);
+}
+
+function createFrameOwner(data, chunks, sceneGeneration, radius) {
   // Frame work reads only private anchors/root bounds, never caller vertices
   // or the publicly uploadable (and intentionally mutable) concatenated data.
   const proxyIndices = Uint32Array.from({ length: chunks.length * 3 }, (_, i) => i);
   const uv = new Float32Array(chunks.length * 6);
   const positions = new Float32Array(chunks.length * 9);
   let tree = null;
-  return Object.freeze({ generation: sceneGeneration, chunkCount: chunks.length, data,
+  return Object.freeze({ generation: sceneGeneration, radius, chunkCount: chunks.length, data,
+    exportPacket() {
+      return { generation: sceneGeneration, radius, data: data.slice(), chunks: chunks.map(chunk => ({
+        anchor: { ...chunk.anchor }, nodeCount: chunk.nodeCount, triangleBase: chunk.triangleBase,
+      })) };
+    },
     frame(camera, bodyCenter = { x: 0, y: 0, z: 0 }) {
       vector(camera, 'camera'); vector(bodyCenter, 'body center');
       const cameraBody = axes.map(axis => camera[axis] - bodyCenter[axis]);
@@ -107,4 +116,54 @@ export function createPlanetMeshRayScene(cover, { maxPacketBytes = 64 * 1024 * 1
       return Object.freeze({ generation: sceneGeneration, tlas, descriptors, nodeCount: tree.nodeCount });
     },
   });
+}
+
+/** Worker transfer boundary. Rehydrate frame ownership without rebuilding BLAS.
+ * Validate the packed hierarchy and preserve f64 anchors (never infer them from
+ * a camera-relative f32 descriptor). This is not a canonical-source error bound.
+ */
+export function restorePlanetMeshRayScene(packet, { maxPacketBytes = 64 * 1024 * 1024 } = {}) {
+  generation(packet?.generation);
+  if (!Number.isFinite(packet.radius) || packet.radius <= 0 || !Number.isSafeInteger(maxPacketBytes)
+    || maxPacketBytes < 1 || !(packet.data instanceof Float32Array) || !(packet.data.buffer instanceof ArrayBuffer)
+    || !packet.data.length || packet.data.length >= FLOAT_INDEX_LIMIT || packet.data.byteLength > maxPacketBytes
+    || !packet.data.every(Number.isFinite) || !Array.isArray(packet.chunks)
+    || packet.chunks.length < 1 || packet.chunks.length > 4096) throw TypeError('Planet ray scene transfer packet');
+  const data = packet.data, chunks = [];
+  let base = 0;
+  for (const chunk of packet.chunks) {
+    vector(chunk?.anchor, 'transfer anchor');
+    const nodes = chunk.nodeCount, tris = (nodes + 1) / 2, triBase = chunk.triangleBase;
+    if (!Number.isInteger(nodes) || nodes < 1 || !Number.isInteger(tris) || tris > MAX_TRIANGLE_BVH_TRIS
+      || triBase !== base + nodes * 8 || triBase + tris * 16 > data.length) throw RangeError('Planet ray scene transfer range');
+    const seen = new Set(), stack = [[0, nodes]];
+    let visited = 0;
+    while (stack.length) {
+      const [node, end] = stack.pop(), at = base + node * 8;
+      const escape = data[at + 3], tri = data[at + 7]; visited++;
+      if (escape !== end || !Number.isInteger(end) || end <= node || end > nodes
+        || ![0, 1, 2].every(k => data[at + k] <= data[at + 4 + k])) throw RangeError('Planet ray scene transfer node');
+      if (tri === -1) {
+        const left = node + 1, right = data[base + left * 8 + 3];
+        if (left >= end || !Number.isInteger(right) || right <= left || right >= end) throw RangeError('Planet ray scene transfer topology');
+        for (const child of [left, right]) for (let k = 0; k < 3; k++) {
+          const c = base + child * 8;
+          if (data[c + k] < data[at + k] || data[c + 4 + k] > data[at + 4 + k]) throw RangeError('Planet ray scene transfer enclosure');
+        }
+        stack.push([right, end], [left, right]);
+      } else {
+        if (!Number.isInteger(tri) || tri < 0 || tri >= tris || end !== node + 1 || seen.has(tri)) throw RangeError('Planet ray scene transfer leaf');
+        seen.add(tri);
+        for (let vertex = 0; vertex < 3; vertex++) for (let k = 0; k < 3; k++) {
+          const value = data[triBase + tri * 16 + vertex * 3 + k];
+          if (value < data[at + k] || value > data[at + 4 + k]) throw RangeError('Planet ray scene transfer triangle bound');
+        }
+      }
+    }
+    if (visited !== nodes || seen.size !== tris) throw RangeError('Planet ray scene transfer coverage');
+    chunks.push({ anchor: Object.freeze({ ...chunk.anchor }), root: data.slice(base, base + 8), nodeCount: nodes, triangleBase: triBase });
+    base = triBase + tris * 16;
+  }
+  if (base !== data.length) throw RangeError('Planet ray scene transfer trailing payload');
+  return createFrameOwner(data, chunks, packet.generation, packet.radius);
 }

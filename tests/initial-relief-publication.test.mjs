@@ -8,8 +8,8 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a,b) 
 test('ordinary and fixed planet-shadows loopback opt-ins select the validated initial packet schema',()=>{
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
   assert.match(app,/window\.EngineReliefSourcePolicy\.choose\(/);
-  assert.match(app,/reliefSourceCapability: initialReliefSourcePolicy\.capability/);
-  assert.match(app,/reliefSourcePolicy: initialReliefSourcePolicy\.mode/);
+  assert.match(app,/reliefSourceCapability: planetMeshRequested \? 'full' : initialReliefSourcePolicy\.capability/);
+  assert.match(app,/reliefSourcePolicy: planetMeshRequested \? 'legacy' : initialReliefSourcePolicy\.mode/);
   const select=(precisionQA,policy,payload,location)=>chooseReliefSourcePolicy({
     precisionQA,globalRelief:policy.global,packet:payload?.packet,location}).capability;
   const location={hostname:'localhost',search:'?framePerf=1&reliefSourceCohorts=1'};

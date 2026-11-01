@@ -116,6 +116,11 @@
       if(planetDisposed)throw Error('Planet mesh resource owner closed');
       return activePlanetValid ? activePlanet.writeView(slot,camera,bodyCenter) : 0;
     }
+    function invalidatePlanetMeshScene() {
+      if(planetDisposed)throw Error('Planet mesh resource owner closed');
+      const changed=activePlanetValid;activePlanetValid=false;
+      if(changed)noteGeometry();return changed;
+    }
     // Separate water-surface packet (128 bytes / binding 17). Not terrain slots.
     let waterBuffer = device.createBuffer({
       size: waterApi.CAPACITY_BYTES,
@@ -427,6 +432,7 @@
       prepareGlobalRelief,
       preparePlanetMeshScene,
       writePlanetMeshView,
+      invalidatePlanetMeshScene,
       updateGlobalReliefPointFrame,
       setScene,
       dispose() {

@@ -14,7 +14,7 @@ test('geographic retry is available for Orbit imagery failures, localized and di
   const scope = vm.createContext({
     document: { getElementById: () => button }, ACTIVE_SCENE: 'orbit',
     planetImagery: { stats: () => ({ failedWindows: 1, pending: false }) },
-    terrainStream: null, planetReliefStream: null, planetCameraRelief: null, terrainActivation: {},
+    terrainStream: null, planetReliefStream: null, planetCameraRelief: null,planetMeshScene:null, terrainActivation: {},
     window: { EngineSettingsLocale: { getLanguage: () => 'ru', translate: key => `localized:${key}` } },
   });
   vm.runInContext(source.slice(begin, end), scope);
@@ -28,6 +28,8 @@ test('geographic retry is available for Orbit imagery failures, localized and di
   vm.runInContext('updateTerrainRetryButton()', scope); assert.equal(hidden, true);
   scope.planetCameraRelief = { stats: () => ({ error: 'point source unavailable' }) };
   vm.runInContext('updateTerrainRetryButton()', scope); assert.equal(hidden, false);
+  scope.planetCameraRelief=null;scope.planetMeshScene={getStatus:()=>({state:'error',error:null})};
+  vm.runInContext('updateTerrainRetryButton()', scope);assert.equal(hidden,false,'mesh failures expose retry even for a falsy thrown value');
   scope.ACTIVE_SCENE = 'lab-room';
   vm.runInContext('updateTerrainRetryButton()', scope); assert.equal(hidden, true);
 });
@@ -45,7 +47,7 @@ test('geographic retry reconstructs missing camera and actor streams after regio
     listenScene: (target, ...args) => target.addEventListener(...args),
     globalReliefPayload: { overview: {}, relief: {} }, planetReliefPolicy: { fine: true, point: true },
     gravityBody: { center: {}, radius: 6371000 }, terrainPatch: {}, terrainStream: null,
-    planetCameraRelief: null, planetReliefStream: null, planetImagery: null,
+    planetCameraRelief: null, planetReliefStream: null, planetImagery: null,planetMeshScene:null,
     terrainRetryInProgress: false, terrainActivation: {}, updateTerrainDebugHud() {},
     updateTerrainRetryButton() {},
     document: { getElementById() { return { addEventListener(event, callback) { listener = callback; } }; } },

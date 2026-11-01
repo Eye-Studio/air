@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Live accepted-source mesh candidate: docs/planet-mesh-live-source-2026-11-01.md.
+Canonical v1-v4 field snapshot/restore preserves f64 point origins, seams/poles,
+fine blends and actor/camera moat; use existing constructors, not GPU-f32 inverse
+coordinates/new sampler. On-demand snapshots, <64MiB/depth16/node128 budget;
+source/LOD worker cache avoids repeated source copies. Accepted surface is read
+AFTER publication. Near mesh LOD uses camera clearance, not moving aim-hit.
+Actual Earth reached active source1/cook2; fullHDR/sourceerror/FPS/native OPEN.
+
 Whole-cover TLAS/BLAS candidate: docs/planet-mesh-scene-2026-11-01.md.
 Static BLAS packets stay perchunk under existing budgets; camera-relative TLAS
 reads private roots/anchors, not vertices each frame. Actual102rays pass after

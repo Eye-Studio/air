@@ -1,0 +1,225 @@
+✔ fresh menu exits app bootstrap without allocating a renderer (1.543ms)
+✔ closing shader admission prevents pipeline submission after shader validation (1.7893ms)
+✔ Rocket keeps the mission primary immutable while Earth retains transactional actor migration (2.0339ms)
+✔ ordinary Orbit adopts the planetary payload and starts unprotected camera demand after upload (3.02ms)
+✔ Earth/Rocket retain the existing protected camera owner and detailed photo pack (1.4747ms)
+✔ closed scenes and failed planetary loads do not publish packets or create camera owners (1.3664ms)
+✔ camera owner survives unavailable regional chunks and actor ownership is recovered later (0.6416ms)
+✔ a failed camera constructor is recoverable without discarding the resident surface (0.865ms)
+✖ outward QA qualification follows uploaded snapshot commit/rollback, never preparation alone (1.308ms)
+✖ unqualified publication revokes old outward permission and rollback restores exactly the previous permission (0.4956ms)
+✖ parent-fine policy publishes owned fine bytes and both eyes only after the new bank is ready (0.5643ms)
+✖ active fine-parent keeps compatible revisions but requests full for point and second-window data (0.5622ms)
+✔ direct fine-parent upload rejects incompatible data before GPU write or history publication (3.5375ms)
+✖ point-pair v3/v4/v3 owns both-eye data without requesting another shader bank (0.4788ms)
+✖ point-pair policy survives overview startup and unsupported schemas still request full (0.4931ms)
+✖ adaptive policy chooses the single-point source again after leaving a camera point window (0.5067ms)
+✖ RHI forwards request cancellation and abort rejects a deferred commit before buffer allocation (0.5689ms)
+✖ matching specialized packet abort is enforced even when no source compilation was needed (0.4916ms)
+✖ overview upgrade selects single-point from validated owned bytes and keeps both eyes atomic (0.6225ms)
+✖ single-point active format falls back to full for parent2/v4 and never publishes incompatible bytes directly (0.5141ms)
+✖ full default keeps synchronous buffer transaction and marks histories on commit and rollback (0.4279ms)
+✖ async source preparation owns packet bytes and never locks GPU data buffers before publication (0.5095ms)
+✖ matching overview prepares synchronously but allocates only at idle commit (0.4275ms)
+✖ allocation/bind failure cannot publish a new shader cohort or leak its transaction (0.4757ms)
+✖ scene closure after source preparation disposes token without allocating GPU data (0.4528ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 9
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.6292
+
+✖ failing tests:
+
+test at tests\relief-cohort-rhi.test.mjs:62:1
+✖ outward QA qualification follows uploaded snapshot commit/rollback, never preparation alone (1.308ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:64:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at tests\relief-cohort-rhi.test.mjs:70:1
+✖ unqualified publication revokes old outward permission and rollback restores exactly the previous permission (0.4956ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:72:25)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at tests\relief-cohort-rhi.test.mjs:78:1
+✖ parent-fine policy publishes owned fine bytes and both eyes only after the new bank is ready (0.5643ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:80:27)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:94:1
+✖ active fine-parent keeps compatible revisions but requests full for point and second-window data (0.5622ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:95:74)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:117:1
+✖ point-pair v3/v4/v3 owns both-eye data without requesting another shader bank (0.4788ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:121:37)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:129:1
+✖ point-pair policy survives overview startup and unsupported schemas still request full (0.4931ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:131:27)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:140:1
+✖ adaptive policy chooses the single-point source again after leaving a camera point window (0.5067ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:142:27)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:154:1
+✖ RHI forwards request cancellation and abort rejects a deferred commit before buffer allocation (0.5689ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:157:27)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:164:1
+✖ matching specialized packet abort is enforced even when no source compilation was needed (0.4916ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:165:62)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:170:1
+✖ overview upgrade selects single-point from validated owned bytes and keeps both eyes atomic (0.6225ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:171:61)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:180:1
+✖ single-point active format falls back to full for parent2/v4 and never publishes incompatible bytes directly (0.5141ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:183:29)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:191:1
+✖ full default keeps synchronous buffer transaction and marks histories on commit and rollback (0.4279ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:192:45)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:203:1
+✖ async source preparation owns packet bytes and never locks GPU data buffers before publication (0.5095ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:204:63)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:218:1
+✖ matching overview prepares synchronously but allocates only at idle commit (0.4275ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:219:39)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:224:1
+✖ allocation/bind failure cannot publish a new shader cohort or leak its transaction (0.4757ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:225:45)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\relief-cohort-rhi.test.mjs:234:1
+✖ scene closure after source preparation disposes token without allocating GPU data (0.4528ms)
+  ReferenceError: planetMeshAggregate is not defined
+      at Object.prepareGlobalRelief [as prepare] (evalmachine.<anonymous>:102:9)
+      at TestContext.<anonymous> (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/release-validation/single-point-cohorts-main/tests/relief-cohort-rhi.test.mjs:235:45)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

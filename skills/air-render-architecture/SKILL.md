@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Live-source owner successor: docs/planet-mesh-live-source-2026-11-01.md.
+One lazy CPUworker owns restored field+cover/BLAS; transfer retains f64 anchors,
+host rehydrates TLAS ownership. Source publication retires pending geometry
+transaction before relief acquisition, preserves mutex/fence and idle guard.
+Frame publication explicit, stale jobs never commit, defaultOFF. Content-hashed
+worker URL emitted by build. Actual ordinary-Earth opt-in reached active mesh,
+but final render/quality/cost unaccepted; full Solar compile still80s observed.
+
 Shared body adapter successor: docs/planet-mesh-body-adapter-2026-11-01.md.
 Explicit full/legacy aggregate option reaches ordinary/continuation source
 builders, defaultOFF; native registers same generator but has no dataowner.

@@ -10,7 +10,7 @@ const deferred = () => { let resolve; const promise = new Promise(r => { resolve
 function fixture(capability = 'overview-v1', { outward=false } = {}) {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
-  const context = { Float32Array, Object, Error, AggregateError, URLSearchParams,
+  const context = { Float32Array, Object, Error, AggregateError, URLSearchParams, planetMeshAggregate:false,planetBindingTransaction:null,
     location:{hostname:'localhost',search:outward?'?framePerf=1&solarSkyCompare=1&solarSkyVariant=outward-components':''},disposed: false, encoder: null,
     reliefSourcePolicy: capability === 'point-pair-v3-v4' ? 'point-pair' : capability === 'parent-fine-v1' ? 'parent-fine' : 'legacy',
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },

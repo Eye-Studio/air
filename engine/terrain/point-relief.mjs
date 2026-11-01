@@ -49,6 +49,12 @@ export function createPointRelief(parent, field, { radius } = {}) {
   packet[descriptor + 36] = supportRadius;
   packet.set(samples, dataOffset);
   return Object.freeze({ ...parent, parentRelief: parent, pointField: field,
+    snapshotMeshSource() {
+      if (typeof parent.snapshotMeshSource !== 'function' || typeof field.snapshotMeshSource !== 'function') {
+        throw TypeError('Point relief mesh source parent/field');
+      }
+      return { kind: 'point', parent: parent.snapshotMeshSource(), field: field.snapshotMeshSource(), radius };
+    },
     traceFieldForBall: undefined,
     traceStepBound(lat, lon, distance) {
       const [x, y] = field.coordinate(lat, lon);
@@ -121,6 +127,13 @@ export function composePointReliefCamera(primary, camera, { radius, moatCells = 
     return result;
   }
   return Object.freeze({ ...primary, cameraPointField: field, pointFrames,
+    snapshotMeshSource() {
+      if ([parent, actor, field].some(source => typeof source.snapshotMeshSource !== 'function')) {
+        throw TypeError('Point camera mesh source parent/fields');
+      }
+      return { kind: 'point-camera', parent: parent.snapshotMeshSource(), actor: actor.snapshotMeshSource(),
+        camera: field.snapshotMeshSource(), moatCells, radius };
+    },
     traceFieldForBall: undefined,
     traceStepBound: undefined,
     sampleHeight(lat, lon) {

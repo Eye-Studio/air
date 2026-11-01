@@ -104,10 +104,11 @@ function obfuscate(code, { sourceType = 'script' } = {}) {
   }).getObfuscatedCode();
 }
 
-async function bundleCharacter(entry) {
+async function bundleCharacter(entry, define = {}) {
   const result = await esbuild.build({
     absWorkingDir: root,
     entryPoints: [entry],
+    define,
     bundle: true,
     write: false,
     format: 'esm',
@@ -214,7 +215,10 @@ async function main() {
   await writeFile(join(dist, appName), classicOut);
 
   report(`Bundle module ${modules[0]}`);
-  const characterMin = await bundleCharacter(modules[0]);
+  const meshWorker = await bundleCharacter('env/browser/planet-mesh-scene-worker.mjs');
+  const meshWorkerName = `planet-mesh-worker.${contentHash(meshWorker)}.mjs`;
+  await writeFile(join(dist, meshWorkerName), meshWorker);
+  const characterMin = await bundleCharacter(modules[0], { AIR_PLANET_SCENE_WORKER_URL: JSON.stringify('./' + meshWorkerName) });
   const characterName = `character.${contentHash(characterMin)}.js`;
   await writeFile(join(dist, characterName), characterMin);
 

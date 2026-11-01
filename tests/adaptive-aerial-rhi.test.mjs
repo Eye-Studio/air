@@ -27,7 +27,7 @@ test('browser adaptive preference starts on while backend stays opt-in and scene
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
   assert.match(html,/<input type="checkbox" id="adaptiveAtmosphere" checked\s*\/>/);
   assert.match(source,/adaptiveAerialField = false/);
-  assert.match(app,/adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA/);
+  assert.match(app,/adaptiveAerialField: !planetMeshRequested && ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA/);
 });
 
 test('coverage admission uses the same conservative envelope for all AA phases',()=>{
