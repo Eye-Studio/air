@@ -9,14 +9,19 @@ import {buildParentFineCompileFixture} from '../tools/stage-parent-fine-compile.
 const revision='fe0dfd48d91fe9965fb42ebd2311b641301a7361';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const sha=s=>createHash('sha256').update(s).digest('hex');
-test('frozen checkpoint produces full Solar pair and real eight-buffer seven-texture layout',async()=>{
-  const data=await buildParentFineCompileFixture(root,revision);
+test('retained full Solar pair preserves exact module hashes and real resource layout without Git history',async()=>{
+  const data=JSON.parse(readFileSync(new URL('../docs/evidence/parent-fine-production-compile-2026-11-01/fixture.json',import.meta.url),'utf8'));
   assert.equal(data.revision,revision);assert.equal(data.sourceHashes.length,81);
   assert.deepEqual(data.requiredLimits,{maxStorageBuffersPerShaderStage:8,maxStorageTexturesPerShaderStage:7});
   assert.equal(data.passes[0].sha256,'d08069ed46651fe4a31e10c72e73d2288090cffeb2addd6db74f585181d1e13a');
   assert.equal(data.passes[1].sha256,'758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631');
   assert.equal(data.passes[0].code.length,70415);assert.equal(data.passes[1].code.length,87474);
   await assert.rejects(buildParentFineCompileFixture(root,'HEAD'),/Exact source commit/);
+});
+if(process.env.AIR_PARENT_FINE_FROZEN_ROOT)test('explicit frozen checkout reproduces the recorded production module hashes',async()=>{
+  const data=await buildParentFineCompileFixture(process.env.AIR_PARENT_FINE_FROZEN_ROOT,revision);
+  assert.deepEqual(data.passes.map(p=>p.sha256),['d08069ed46651fe4a31e10c72e73d2288090cffeb2addd6db74f585181d1e13a',
+    '758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631']);
 });
 
 function host({mutateFixture=false,pipelineFailure=false,cleanupFailure=false,deviceLoss=false}={}){

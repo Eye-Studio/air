@@ -58,6 +58,11 @@ five focused tests pass afterward. No shader or production runtime source
 changed in these harness fixes. Actual GPU results above came from the
 PRE-hardening page, not a runtime test of the hardened failure paths. No GPU
 rerun was performed merely for harness cleanup.
+The initial frozen-source reconstruction test actually executed and reproduced
+the observed hashes. Routine CI now checks the retained exact fixture instead
+of requiring old Git history or an unchanged current checkout. Reconstructing
+from source is explicit via AIR_PARENT_FINE_FROZEN_ROOT; this avoids breaking
+ordinary shallow-clone tests when future RHI source intentionally changes.
 
 ## Decision
 
