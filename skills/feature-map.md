@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Portable runtime packaging: tools/copy-web-runtime-input.mjs + build.mjs;
+docs/web-runtime-copy-2026-11-02.md. Explicit directory-link declarations,
+unchanged logical asset filters, default-deny unexpected/nested links and
+required/error propagation; actual complete copied packs SHA/no-link audited.
+tests/copy-web-runtime-input.test.mjs and production deploy import-closure gate.
+No renderer FPS or native feature parity follows from successful packaging.
+
 Ordinary local frame observer: docs/ordinary-profile-observer-2026-11-02.md.
 Browser app explicit manual loopback profiling without precision camera/boot/
 source changes; detached start/end capability snapshots and existing240frame

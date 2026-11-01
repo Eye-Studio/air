@@ -11,6 +11,7 @@ import { assertTerrainReleaseAssets, includeReleaseAsset } from './terrain-relea
 import { verifyBmngReleasePack } from './bmng-release-pack.mjs';
 import { prepareBmngPyramidRelease } from './prepare-bmng-pyramid-release.mjs';
 import { createBmngCompatibility } from './bmng-compatibility.mjs';
+import { copyWebRuntimeInput } from './copy-web-runtime-input.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -148,15 +149,13 @@ function buildHtml(html, { cssHref, appSrc, characterSrc }) {
 }
 
 async function copyIfExists(from, to, required = false) {
-  if (!(await exists(from))) {
-    if (required) throw new Error(`Required runtime input disappeared during build: ${from}`);
-    return false;
-  }
-  await mkdir(dirname(to), { recursive: true });
-  await cp(from, to, { recursive: true,
+  return copyWebRuntimeInput(from, to, { required,
     filter: source => includeReleaseAsset(relative(root, source)),
+    allowedLinkedDirectories: [
+      join(root, 'assets/world/terrain/global/tiles-60s'),
+      join(root, 'assets/world/imagery/nasa-bmng-august/tiles-lod'),
+    ],
   });
-  return true;
 }
 
 async function main() {

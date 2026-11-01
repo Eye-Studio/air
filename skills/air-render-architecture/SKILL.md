@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Portable packaging: docs/web-runtime-copy-2026-11-02.md. Build's tested copy
+helper preserves logical release filtering and materializes ONLY two declared,
+SHA-verified geodata directory links; other included/nested/file links reject.
+Do not blanket-dereference arbitrary asset links or delete developer junctions.
+Keep helper in explicit deployment import closure. Actual complete output SHA/
+no-link audit is separate from donors/tests, renderer FPS and native acceptance.
+
 Adaptive dry-Earth candidate: docs/adaptive-relief-default-2026-11-01.md.
 Strict complete v3/single-v4/pair startup only; absent/unknown keeps full, never
 auto-overview. Preserve canonical full-clear aerial pair across source swaps,

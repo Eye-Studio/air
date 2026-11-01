@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "scope": "actual complete output: pinned terrain and imagery SHA plus no-link traversal",
+  "terrain": {
+    "tiles": 2592,
+    "bytes": 945686016,
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"
+  },
+  "imagery": {
+    "files": 43688,
+    "totalBytes": 967641715,
+    "bytes": 1735,
+    "sha256": "6c8df0166ea5bebd64af74e35a1b99fec591f4af9ce2b5f81563a8a8eccb07e7"
+  },
+  "files": 79959,
+  "bytes": 2789120438,
+  "directories": 914,
+  "links": 0
+}
