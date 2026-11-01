@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Canonical aerial owner with point-pair transport:
+docs/point-pair-aerial-ownership-2026-11-01.md. Pro-pipeline source predicate and
+drawView admission borrow unchanged full-clear aerial pair, preserving current
+scene bindings/cloud-OFF recovery. Host contracts checked; combined Earth GPU
+quality/cost and default/native/public remain OPEN.
+
 Submitted HDR capture: docs/scene-hdr-capture-2026-11-01.md. Opt-in RHI mono
 scene readback retains padded rgba16float, actual source bank and full uniforms.
 Private QA observer provides committed preparation-input SHA and manual exports;

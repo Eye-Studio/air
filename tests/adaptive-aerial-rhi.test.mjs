@@ -5,6 +5,23 @@ import {readFileSync} from 'node:fs';
 import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
 const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
 
+test('view admission delegates source compatibility without weakening ordinary scene gates',()=>{
+  const start=source.indexOf('          adaptiveAerialOwner.observeEligibleView(');
+  const end=source.indexOf(';',start)+1;
+  assert.ok(start>0&&end>start);
+  for(const compatible of [false,true])for(const wantsAerial of [false,true])
+    for(const monoAerial of [false,true])for(const worldGeometry of [false,true])
+      for(const cooperativeAtmosphere of [false,true])for(const policy of [false,true]){
+        let observed;
+        vm.runInNewContext(source.slice(start,end),{wantsAerial,monoAerial,worldGeometry,cooperativeAtmosphere,
+          aerialView:{cameraHeight:2},bodyCoverage:1,
+          proPipelines:{canUseAerialFieldSource:()=>compatible},
+          adaptiveAerialOwner:{observeEligibleView:value=>{observed=value;}},
+          window:{EngineAerialFieldPolicy:{chooseAerialField:()=>policy}}});
+        assert.equal(observed,wantsAerial&&monoAerial&&worldGeometry&&!cooperativeAtmosphere&&compatible&&policy);
+      }
+});
+
 test('browser adaptive preference starts on while backend stays opt-in and scene-scoped',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');

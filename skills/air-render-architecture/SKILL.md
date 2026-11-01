@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Canonical aerial/point-pair ownership candidate:
+docs/point-pair-aerial-ownership-2026-11-01.md. Strict full/point-pair admission
+borrows unchanged producer/resolve from full-clear bank; no pipeline insertion
+into specialized transport maps. drawView shares predicate; current per-eye group0
+is bound on both passes. Cloud-capable banks survive OFF; actual view cloud demand
+still excludes field use. Host tests/review are not combined Earth GPU/FPS/native/
+public acceptance. Do not repeat old pair-only cost test without aerial retained.
+
 Parent-fine bank integration: docs/parent-fine-banks-2026-11-01.md. Shared manifest
 and source/cloud banks recognize parent-fine-v1; exclusive parent-fine policy
 falls back to full for point/second-window data. Explicit loopback QA only,
