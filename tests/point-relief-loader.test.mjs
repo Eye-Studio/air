@@ -43,6 +43,63 @@ test('absent service retains the genuine parent and disables request storms for 
   assert.equal(calls, 1); assert.equal(loader.stats().unavailable, true); loader.dispose();
 });
 
+test('confirmed absent coverage is scoped to one region, retains parent identity and never disables another region', async () => {
+  const missing = pointReliefPlan(23, 135), calls = [], states = [];
+  let restored = false;
+  const loader = createPointReliefLoader({ crypto: webcrypto,
+    onStatus: value => states.push(value), fetch: async url => {
+      calls.push(url);
+      if (url.includes(missing.file.replace('.bin', '.json'))) return new Response(JSON.stringify({
+        root: ROOT, key: missing.key, status: 'unavailable', reason: 'source-coverage',
+      }), { headers });
+      return url.endsWith('.bin') ? asset() : ready();
+    } });
+  try {
+    assert.equal(await loader.load(parent, { plan: missing, radius }), parent);
+    assert.equal(loader.stats().unavailable, false); assert.equal(loader.stats().error, null);
+    assert.equal(loader.stats().status, 'parent');
+    assert.deepEqual(states.at(-1), { status: 'parent', key: missing.key, reason: 'source-coverage' });
+    await assert.rejects(loader.load(parent, { plan: missing, radius, required: true }),
+      error => error.code === 'AIR_POINT_SOURCE_ABSENT');
+    assert.equal(calls.length, 1, 'negative coverage cache prevents repeated requests');
+    restored = await loader.load(parent, { plan, radius, required: true });
+    assert.equal(restored.sampleHeight(plan.latitude, plan.longitude), 200);
+    assert.equal(calls.length, 3);
+    loader.retry();
+    assert.equal(await loader.load(parent, { plan: missing, radius }), parent);
+    assert.equal(calls.length, 4, 'explicit retry can recheck provider coverage');
+    assert.equal((await loader.load(parent, { plan, radius })).pointField, restored.pointField);
+  } finally { loader.dispose(); }
+});
+
+test('untrusted, mismatched or unsupported no-coverage responses fail closed', async () => {
+  for (const change of [{ key: 'foreign' }, { root: '/foreign' }, { reason: 'unknown' }]) {
+    const loader = createPointReliefLoader({ crypto: webcrypto, fetch: async () => new Response(JSON.stringify({
+      root: ROOT, key: plan.key, status: 'unavailable', reason: 'source-coverage', ...change,
+    }), { headers }) });
+    try {
+      await assert.rejects(loader.load(parent, { plan, radius, required: true }),
+        error => error.code !== 'AIR_POINT_SOURCE_ABSENT');
+    } finally { loader.dispose(); }
+  }
+});
+
+test('cancelled coverage metadata cannot publish or populate a negative cache', async () => {
+  const stop = new AbortController(); let calls = 0;
+  const loader = createPointReliefLoader({ crypto: webcrypto, fetch: async url => {
+    if (calls++ === 0) {
+      stop.abort(Error('camera superseded'));
+      return new Response(JSON.stringify({ root: ROOT, key: plan.key, status: 'unavailable', reason: 'source-coverage' }), { headers });
+    }
+    return url.endsWith('.bin') ? asset() : ready();
+  } });
+  try {
+    await assert.rejects(loader.load(parent, { plan, radius, signal: stop.signal }), /camera superseded/);
+    assert.equal((await loader.load(parent, { plan, radius, required: true })).sampleHeight(plan.latitude, plan.longitude), 200);
+    assert.equal(calls, 3);
+  } finally { loader.dispose(); }
+});
+
 test('proxy HTML rate limits retry metadata and binary within the existing job deadline', async () => {
   const attempts = new Map(); let cancelled = 0;
   const loader = createPointReliefLoader({ crypto: webcrypto, pollMs: 1,

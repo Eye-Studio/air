@@ -84,6 +84,32 @@ test('point preparation failures are retained and HTTP diagnostics never expose 
   assert.equal((await store.request(plan.x, plan.y)).status, 'failed');
 });
 
+test('confirmed missing source coverage is not HTTP502 or invented elevation, and verified assets can supersede it', async t => {
+  let claims = 0, preparations = 0;
+  const { root, origin, store } = await setup(t, {
+    admission: { async claim() { claims++; return { allowed: true }; } },
+    prepare: async () => {
+      preparations++;
+      throw Object.assign(Error('C:/private/provider-path'), { code: 'AIR_POINT_SOURCE_ABSENT' });
+    },
+  });
+  const url = origin + ROOT + '/' + plan.file.replace(/\.bin$/, '.json');
+  await fetch(url);
+  for (let i = 0; i < 100 && store.stats().running; i++) await new Promise(r => setTimeout(r, 1));
+  const response = await fetch(url), state = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(state.status, 'unavailable'); assert.equal(state.reason, 'source-coverage');
+  assert.equal(state.key, plan.key); assert.equal(state.root, ROOT);
+  assert.equal(response.headers.get('x-air-world-data'), '1');
+  assert.equal(state.entry, undefined); assert.equal(state.error, undefined);
+  assert.doesNotMatch(JSON.stringify(state), /private|provider-path/);
+  assert.equal(await store.asset(plan.x, plan.y), null);
+  await fetch(url); assert.equal(claims, 1); assert.equal(preparations, 1);
+  await fixture(root);
+  assert.equal((await (await fetch(url)).json()).status, 'ready');
+  assert.equal(claims, 1); assert.equal(preparations, 1);
+});
+
 test('failed point metadata reconciles later verified permanent data without another preparation', async t => {
   let claims = 0, preparations = 0;
   const { root, store, origin } = await setup(t, {

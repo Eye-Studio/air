@@ -13,7 +13,12 @@ const MAX_BYTES = 16 * 1024 * 1024, MAX_REQUESTS = 64;
 
 async function openDefaultSource(address, { root, signal }) {
   const source = await openVerifiedCogSource({ url: address.url, signal,
-    directory: join(root, 'source', address.shortId), maxBytes: MAX_BYTES, maxRequests: MAX_REQUESTS });
+    directory: join(root, 'source', address.shortId), maxBytes: MAX_BYTES, maxRequests: MAX_REQUESTS }).catch(error => {
+      // Only an authenticated response from the fixed provider object marks
+      // missing coverage. Network failures and denied/rate-limited requests do not.
+      if (error.status === 404) error.code = 'AIR_POINT_SOURCE_ABSENT';
+      throw error;
+    });
   try {
     const tiff = await GeoTIFF.fromSource(source, { cache: true }, signal);
     const image = await tiff.getImage();

@@ -36,8 +36,17 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
   if (typeof fetchPort !== 'function' || typeof crypto?.subtle?.digest !== 'function'
     || typeof onStatus !== 'function' || !Number.isInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 240000
     || !Number.isInteger(pollMs) || pollMs < 1 || pollMs > 3000) throw TypeError('Point relief loader ports/budget');
-  const lifetime = new AbortController(), cache = new Map();
+  const lifetime = new AbortController(), cache = new Map(), absent = new Set();
   let unavailable = false, error = null, status = 'idle';
+  function noCoverage(plan, parent, required) {
+    status = 'parent'; error = null;
+    onStatus({ status, key: plan.key, reason: 'source-coverage' });
+    if (required) {
+      const failure = Error('Point relief has no source coverage here; retain planetary parent');
+      failure.code = 'AIR_POINT_SOURCE_ABSENT'; throw failure;
+    }
+    return parent;
+  }
   async function fetchResponse(url, signal, cachePolicy) {
     for (;;) {
       signal.throwIfAborted();
@@ -57,6 +66,7 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
         if (required) throw Error('Point relief support unavailable; retain the live surface generation');
         return parent;
       }
+      if (absent.has(plan.key)) return noCoverage(plan, parent, required);
       const job = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(deadlineMs)].filter(Boolean));
       try {
         let field = cache.get(plan.key);
@@ -74,7 +84,13 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
             }
             const state = JSON.parse(new TextDecoder().decode(await readPointReliefResponse(response, 16384)));
             if (state.root !== ROOT || state.key !== plan.key) throw Error('Point relief service address mismatch');
+            job.throwIfAborted();
             if (response.status === 200) {
+              if (state.status === 'unavailable' && state.reason === 'source-coverage') {
+                absent.add(plan.key);
+                while (absent.size > 16) absent.delete(absent.values().next().value);
+                return noCoverage(plan, parent, required);
+              }
               if (state.status !== 'ready') throw Error('Point relief readiness mismatch');
               entry = state.entry; break;
             }
@@ -108,6 +124,7 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
         return result;
       } catch (failure) {
         if (signal?.aborted || lifetime.signal.aborted) throw failure;
+        if (failure.code === 'AIR_POINT_SOURCE_ABSENT') throw failure;
         status = 'unavailable'; error = String(failure.message || failure); onStatus({ status, key: plan.key, error });
         if (required) throw failure;
         return parent;
@@ -115,9 +132,9 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
     },
     retry() {
       if (lifetime.signal.aborted) throw Error('Point relief loader disposed');
-      unavailable = false; error = null; status = 'idle';
+      unavailable = false; error = null; status = 'idle'; absent.clear();
     },
     stats: () => ({ status, error, unavailable, resident: cache.size }),
-    dispose() { lifetime.abort(Error('Point relief loader disposed')); cache.clear(); },
+    dispose() { lifetime.abort(Error('Point relief loader disposed')); cache.clear(); absent.clear(); },
   };
 }

@@ -22,7 +22,7 @@ export function createPointReliefHandler(store) {
       if (match[3] === 'json') {
         const state = req.method === 'HEAD' ? { status: await store.asset(x, y) ? 'ready' : 'absent', key: plan.key }
           : await store.request(x, y);
-        const status = state.status === 'ready' ? 200 : state.status === 'failed' ? 502
+        const status = ['ready', 'unavailable'].includes(state.status) ? 200 : state.status === 'failed' ? 502
           : state.status === 'absent' ? 404 : state.status === 'busy' ? 429 : 202;
         send(status, state.status === 'failed' ? { status: 'failed', key: plan.key, root: ROOT,
           error: 'Point relief source unavailable; retain planetary parent' } : { ...state, root: ROOT,

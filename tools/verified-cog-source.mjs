@@ -27,7 +27,11 @@ export async function openVerifiedCogSource({ url, directory, fetch: fetchPort =
   signal?.throwIfAborted();
   const headSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)].filter(Boolean));
   const head = await fetchPort(url, { method: 'HEAD', redirect: 'error', signal: headSignal });
-  if (!head.ok) throw Error(`COG metadata HTTP ${head.status}`);
+  if (!head.ok) {
+    const error = Error(`COG metadata HTTP ${head.status}`);
+    error.status = head.status;
+    throw error;
+  }
   const size = Number(head.headers.get('content-length')), etag = head.headers.get('etag');
   if (!Number.isSafeInteger(size) || size < 1 || !etag || !/^"[^"\r\n]+"$/.test(etag)
     || head.headers.get('content-encoding') && head.headers.get('content-encoding') !== 'identity')
