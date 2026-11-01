@@ -85,7 +85,9 @@ ${name === 'intersectGravityBodyHit' ? '  if (sphereT > 0.01) { meshNormal = pla
 ` + tail;
     if(exclusive){
       wrapper=once(wrapper,'planetMeshAggregateQuery(ro-uCamPos(), rd, 1.0e12, header, false)',
-        'planetMeshAggregateQuery(ro-uCamPos(), rd, 1.0e12, header, ro, false)');
+        'planetMeshTopQuery(ro-uCamPos(), rd, 1.0e12, i32(terrainPatch[header+3]), i32(terrainPatch[header+3])*8, header, ro, false)');
+      // The exact full guard immediately above has admitted this read-only
+      // header already. Do not inline the same guard again through the wrapper.
       wrapper=once(wrapper,`if (!planetMeshBodyHeaderValid(header)) { return ${canonicalName}(ro, rd); }`,
         'if (!planetMeshBodyHeaderValid(header)) { return out; }');
       const fallbackStart=wrapper.indexOf('  // Preserve the body\'s 10 mm admission');

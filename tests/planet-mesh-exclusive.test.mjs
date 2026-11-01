@@ -131,7 +131,14 @@ test('mask origin must preserve original world f32 rather than subtract/add came
   assert.match(query, /planetMeshTopQuery\(ro,rd,maxDist,nodes,nodes\*8,header,maskOrigin,stopOnHit\)/);
   assert.match(top, /header: i32, maskOrigin: vec3f, stopOnHit: bool/);
   for (const name of ['intersectGravityBodyHit', 'intersectGravityBodyDistanceHit']) {
-    assert.match(fn(exclusive, name), /planetMeshAggregateQuery\(ro-uCamPos\(\), rd, 1\.0e12, header, ro, false\)/);
+    const body = fn(exclusive, name);
+    assert.match(body, /planetMeshTopQuery\(ro-uCamPos\(\), rd, 1\.0e12, i32\(terrainPatch\[header\+3\]\), i32\(terrainPatch\[header\+3\]\)\*8, header, ro, false\)/);
+    assert.doesNotMatch(body, /planetMeshAggregateQuery/);
+    const guard = 'if (!planetMeshBodyHeaderValid(header)) { return out; }';
+    assert.equal(body.split(guard).length, 2);
+    assert.ok(body.indexOf(guard) < body.indexOf('let mesh = planetMeshTopQuery('));
+    assert.ok(body.indexOf(guard) < body.indexOf('terrainPatch[header+3]'));
+    assert.ok(body.indexOf('let mesh = planetMeshTopQuery(') < body.indexOf('let terrainMinT ='));
   }
 });
 
@@ -142,16 +149,23 @@ function executeBody({ distanceOnly = false, radius = 6371000, valid = true, dis
   const body = source.slice(source.indexOf('{')).replace('var out: GravityBodyHit;', 'let out = {};')
     .replace(/\bvar\s+/g, 'let ').replace('ro-uCamPos()', 'subtract(ro,uCamPos())');
   const calls = [];
+  const terrainPatch = new Proxy({}, { get(_, index) {
+    assert.ok(calls.includes('header') && valid, 'header storage read before successful validation');
+    assert.equal(index, '67'); return 5;
+  } });
   const scope = { u: { prevCamUp: { w: 64 } }, i32: Math.trunc,
+    terrainPatch,
     vec3f: (...v) => v.length === 1 ? [v[0], v[0], v[0]] : v,
     uGravityBodyRadius: () => radius, uCamPos: () => [1, 2, 3],
     subtract: (a, b) => a.map((v, i) => v - b[i]),
     planetMeshBodyHeaderValid() { calls.push('header'); return valid; },
-    planetMeshAggregateQuery(relative, rd, maxDist, header, maskOrigin, stopOnHit) {
+    planetMeshTopQuery(relative, rd, maxDist, nodes, triBase, header, maskOrigin, stopOnHit) {
+      assert.deepEqual(calls, ['header']);
       assert.deepEqual(Array.from(relative), [10, 20, 30]);
       assert.deepEqual(Array.from(maskOrigin), [11, 22, 33]);
       assert.deepEqual(Array.from(rd), [0, 0, -1]);
       assert.equal(maxDist, 1e12); assert.equal(header, 64); assert.equal(stopOnHit, false);
+      assert.equal(nodes, 5); assert.equal(triBase, 40);
       calls.push('query'); return { surface: { x: distance }, chunk: 0 };
     },
     planetMeshBodyNormal() { calls.push('normal'); return [0, 0, 1]; },
@@ -191,6 +205,30 @@ test('exclusive header/radius misses fail closed; exact local nearest tail and n
   assert.doesNotMatch(exclusive, /planetMeshCanonicalBody/);
 });
 
+test('direct TLAS admission retains the entire aggregate header contract exactly once', () => {
+  const capacity = exclusive.match(/const TERRAIN_STORAGE_FLOATS: u32 = (\d+)u;/);
+  assert.ok(capacity);
+  const query = fn(aggregate(character, { terrainFloats: Number(capacity[1]), maskBody: true }), 'planetMeshAggregateQuery');
+  const end = query.indexOf('  return planetMeshTopQuery(');
+  assert.ok(end > 0);
+  const expected = query.slice(0, end)
+    .replace(/^fn planetMeshAggregateQuery\([^\n]+\{/, 'fn planetMeshBodyHeaderValid(header: i32) -> bool {')
+    .replace('  let miss = PlanetMeshSceneHit(vec4f(-1.0,0.0,0.0,-1.0),-1);\n', '')
+    .replaceAll('return miss;', 'return false;') + '  return true;\n}';
+  const actual = fn(exclusive, 'planetMeshBodyHeaderValid');
+  assert.equal(actual, expected);
+  for (const guard of ['header > size-16', 'header%64 != 0', 'terrainPatch[header] != 638217.0',
+    'terrainPatch[header+1] != 1.0', 'planetAggregateInteger(terrainPatch[header+2],1,16777215)',
+    'planetAggregateInteger(terrainPatch[header+3],1,8191)',
+    'planetAggregateInteger(terrainPatch[header+4],1,4096)',
+    'planetAggregateInteger(terrainPatch[header+9],0,2)',
+    'terrainPatch[header+11] != f32(size)', 'terrainPatch[header+15]',
+    'nodes != chunks*2-1', 'nodeBase != header+16', 'descriptorBase != nodeBase+nodes*8',
+    'header != firstView+viewSlot*stride', 'geometryBase < header+stride',
+    'geometryBase > firstView+3*stride', '(geometryBase-firstView)%stride != 0',
+    'geometryBase+geometryWords != size']) assert.ok(actual.includes(guard), guard);
+});
+
 test('exclusive capability rejects unsupported cohorts and mutated canonical anchors', () => {
   for (const value of [1, null, 'true']) {
     assert.throws(() => aggregate(character, { terrainFloats: 16, maskBody: value }), /capability/);
@@ -218,11 +256,16 @@ test('all five production Specular files, Direct graph and full trace contain no
   for (const [name, source] of modules) {
     assert.doesNotMatch(source, /\bplanetMeshCanonicalBody\w*\s*\(/, name);
     assert.doesNotMatch(source, /\bintersectGlobalRelief\s*\(/, name);
+    assert.doesNotMatch(source, /\bplanetMeshAggregateQuery\s*\(/, name);
+    if (source.includes('fn planetMeshBodyHeaderValid(')) {
+      assert.equal(fn(source, 'planetMeshBodyHeaderValid'), fn(exclusive, 'planetMeshBodyHeaderValid'), name);
+    }
     if (source.includes('fn intersectGravityBodyHit(')) {
       assert.match(fn(source, 'intersectGravityBodyHit'), /if \(!planetMeshBodyHeaderValid\(header\)\) \{ return out; \}/, name);
     }
   }
   assert.match(specular.files['specular-solar-lighting.wgsl'], /fn planetMeshLeafQuery\(/);
+  assert.match(specular.files['specular-solar-lighting.wgsl'], /fn planetMeshBodyHeaderValid\(/);
   assert.match(specular.files['specular-solar-lighting.wgsl'], /gravityBodySphereRootMasked\(maskOrigin, rd, hit.x \+ maskShift\)/);
   for (const build of ['buildSpecularTransportWGSL', 'buildDirectTransportWGSL']) {
     const ordinary = { ...params, planetMeshAggregate: false };
