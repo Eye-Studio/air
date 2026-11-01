@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Ordered Curved Consumer COST REJECTED
+
+PROGRESS/fullgoalACTIVE. New shared research32range merge/sort+ORIGINALroot
+consumer implemented and actualpairedGPU tested.6950down/Sunrays3494hit3456miss,
+all111200wordsexact BUT GPU.389508ms vsbaseline.195696ms (1.99037x/COSTFAIL).
+Baselinecompile4658.99ms/candidate39008.78ms, notcontrolledcoldclaim. No unchanged
+retry/capacitypackingrename cure; thisconsumer CLOSED/notpromoted. Actualomitted
+control6950markers/errors0 numericFAIL20910words. Initialmissing@compute failure
+retained; fixedfullwrappersNagaPASS beforeactualdispatch. Full3445:3412PASS33skip
+0fail91.37s. Source/receipt docs/planet-sector-range-gpu-2026-11-01.md.
+
+IndependentPascalreview found timing/statusholes; fixed+regressions/followup,
+workerclosed. Output hasNOmerge/fallbackwitness; do notclaimpathacceptance. Fresh
+UUID/exe/input/reporthashes. SameChrome3tab1570325110 publicEarthloaded/photos/
+Joltcollider/atmosphere+reflectionsready/errors0/existingFBXwarns. Occludedcamera,
+HUD1FPS/noframePerf, NOTcontrolledFPS. Savedpublic-earth.png; returnedSAMEtabto
+publicmenu beforecontrol. No newtabs/server/nativewindow/paidCursorretry. All
+jobsfinished, publicdc851dcfunchanged, ROOTdirtynevernormalcommit/reset.
+
+NEXT returnto ACTUALordinary productionEarth passcost evidence, notmorehierarchy
+experiments. Existingtabmenu permits deliberate same-tab diagnostic URL with
+framePerf=1&gpuPassPerf=1 (flags verified inappsource); preservefullfeature-ready
+gate andseparate schedulerthrottling/GPUclocks fromrendercost. Do notresurrect
+rejectedperstepmixedtree/nearestopaque/rangeconsumer oroldunmatchedtimings.
+
 ## Latest: Actual Current Field Containment PASS / Residual FAIL
 
 PROGRESS/fullgoalACTIVE. Shared tools/planet-sector-field-gpu-fixture.mjs and

@@ -1,0 +1,15 @@
+{
+  "count": 6950,
+  "seedCount": 3475,
+  "capturedSeeds": 3418,
+  "raysPerSeed": [
+    "outward-normal-20m/down",
+    "original-surface-sun-bias2m"
+  ],
+  "fieldSourceSHA256": "9017bf42768730f0c9e5da4605a9645fb0365b4915dc4017394b4291fe45b97a",
+  "baselineSHA256": "f4a59dbcbd156cb81f30c31e4fdadca3f6cc7cf8cb7703f7ddd12e7a5f320e4b",
+  "candidateSHA256": "f0427f8ed94efccf5cf972c820fa2bab342fc728eec2012be0fffe0451f59406",
+  "omitConsumer": true,
+  "numericGate": "Exact all words: distance, residual, point sample/weight, normal, seed normal, completion. Baseline residual gate is separately FAIL and not waived.",
+  "scope": "Isolated current canonical root range consumer, not terrain masks, ordinary frame/HDR/startup/native/FPS."
+}

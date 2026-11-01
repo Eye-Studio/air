@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Curved32range consumer REJECTED: docs/planet-sector-range-gpu-2026-11-01.md.
+Actual6950down/Sunrays111200words exact, but1.990x isolatedGPUcost; actual omitted
+control numericrejects.39scandidatecompile, no unchangedretry/default/RHI/public.
+
 Current canonical field / curved bank: docs/planet-sector-field-gpu-2026-11-01.md.
 Fresh3475GPUroots/11pointblend retained, omitted control rejects. OverallFAIL
 27geographic canonical residuals/max1.452m; no tolerance waiver or default/FPS.

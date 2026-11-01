@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Curved range ROOT consumer CLOSED/COSTFAIL: docs/planet-sector-range-gpu-
+2026-11-01.md. Whole-ray32range merge/sort +original root is exact111200words
+on6950actual down/Sun rays, but1.990xGPUcost (.390vs.196ms) and39s candidate
+pipeline creation. No default/RHI/FPS or merge-path witness acceptance. Do NOT
+retry unchanged or recast capacity/packing tweaks as a new method. Foundation
+volumes/source ownership do not prove a fast consumer; return to actual passes.
+
 Masked mesh GPU gate: docs/planet-mesh-admitted-2026-11-01.md. Ten actual rays
 with controlled callback retain farther visible hits in same/split BLAS and
 original0.25m world origin at camera2^24. Independent plane oracle, negative
