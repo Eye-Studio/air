@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Curved Sector CPU Foundation
+
+PROGRESS/full goal ACTIVE. New shared engine/geometry/cube-sphere-sector.mjs
+constructs owned angular cube halfspaces/radial shell + curved AABB and returns
+up to2 closed ray intervals. NOT triangle chords or terrain hits. Source-wide
+height bounds must come from the immutable world generation; no sampler/cook/
+RHI selection yet.15focused/3397full3364PASS33skip0fail92.61s. Hypatia independent
+tests found tangent/clipped-range failures, repaired; coordinator deep-edge
+negative witness found false cull, repaired with finite-reach dot enclosure.
+4500AABB samples/1080deep-edge rays are not all-input/GPU proof. Worker closed.
+Receipt docs/cube-sphere-sector-2026-11-01.md. No build/compiler/GPU rerun of this
+unreferenced module. Existing failed planar cover remains rejected.
+
+Revalidated nearest-OPAQUE solver cap already CLOSED/no gain in clean-main
+docs/nearest-body-hit-2026-10-30.md; no reimplementation/retiming. Next shared
+WGSL sector + conservative f32 camera-relative packing/numeric controls, then
+immutable source-height enclosure/hierarchy and exact root/mask/normal ownership,
+matched whole-frame/HDR/gameplay cost. Not per-step mixed-interval retry. Public
+stilldc851dcf, not a new FPS release. ROOT dirty never normal commit/reset.
+
 ## Latest: Coarse Mesh Quality REJECTED; Separate Coverage Release
 
 PROGRESS/full goal ACTIVE. DO NOT promote ffd4bc77 exclusive geometry. Arendt

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Curved search volumes: engine/geometry/cube-sphere-sector.mjs, receipt
+docs/cube-sphere-sector-2026-11-01.md. Cube angular planes/radial shell/curved
+AABB; candidates not terrain hits.15focused/3364fullPASS incl flat-body witness,
+two intervals, deep edges and1e12 body translation. Unreferenced CPU foundation,
+not GPU/performance/default/native acceptance; source bound certification open.
+
 Exclusive Earth host: docs/planet-mesh-exclusive-host-2026-11-01.md. Immutable
 source-only bank selection, before-encoder all-view readiness/generation/header
 preflight, deferred-frame history/staging reset and refit abort recovery. Actual

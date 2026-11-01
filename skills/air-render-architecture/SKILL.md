@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Curved search foundation: docs/cube-sphere-sector-2026-11-01.md. Pure shared
+CPU cube halfspaces + radial shell, up to2 closed candidate intervals and AABB
+including curved face/edge extrema.15focused/3364fullPASS, not source bounds,
+GPU/f32 proof or surface authority. Canonical height enclosure/ownership and
+WGSL relative packing remain required; no renderer selection/FPS claim. Do not
+repeat the already rejected nearest-OPAQUE cap as a new material delta.
+
 STOP exclusive-cover promotion: docs/planet-mesh-flat-field-rejection-2026-11-01.md.
 Actual default cover has21.86km planar radial error even on a flat sphere;
 packing0.244m and valid TLAS/header do not certify geometry. Necessary gate
