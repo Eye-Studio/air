@@ -6,6 +6,9 @@ minimalapp permission, missing/unknown keepsfull, canonical aerialpair reused.
 Actualnew mono/stereo v3-v4-v3 andcleanordinarydefault single/aerial ready;
 no extra shader/pass/ABI. Full2828/2803PASS25skip0fail; firstpair137s remains
 slow. Public/native/headset/FPS/fullgoal separate, no additive ~3%+~4%claim.
+Publicdelivery844e8348/deploy41293352587SUCCESS, exactHTTPS +actualEarthimage/
+errors0. Currenthandoff is compact; old statuses/decisionledger retained under
+docs/history. Do not treat old NEXT notes as current tasks without source audit.
 
 Shared Solar parent candidate: docs/solar-parent-release-2026-11-01.md.
 Original parent ERP guard reused by clear dry Solar; shared manifest/RHI/native

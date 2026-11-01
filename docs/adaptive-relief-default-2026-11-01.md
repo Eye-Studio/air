@@ -78,3 +78,24 @@ and stereo OFF restored; canonical mono aerial resumed. Previous research
 owner retirement107.2ms/errors[] retained. Actual default exitMenu checked;
 retain its final retirement separately before navigating. Public delivery,
 headset quality/native host parity/full goal remain separate gates.
+
+## Published Checkpoint
+
+Runtime844e834840995e82b51c274bc01f975c9c50a428 main;
+deploy41293352587 SUCCESS. Trusted HTTPS verifier PASS exact revision, HTML
+references, content-addressed bundles and declared UI assets. Publicapp
+b88509fbbb/charc96f3a861f/stylesbe87. Ordinary published Earth actually opened
+in the same existing Chrome tab, no source/QA flags: DEM/Jolt terrain, imagery,
+atmosphere and reflections ready; console errors[]. Actual public-only compiler
+logs show Solar30.486s/aerialProduce13.880s/aerialResolve13.769s. These are
+observations, NOT controlled cold-cache comparisons or proof of foreground FPS.
+RAF stayed around1Hz in automation; the public frame-time sample must NOT be
+marketed as game FPS. Image inspected; no whole-world/HDR/native quality claim.
+
+Ordinary local owner retirement167.8ms/currentnull/errors[] verified. Normal
+local HTTPS4173 activated clean8ccceae2 with exact trusted HTTPS verifier PASS.
+Published scene returned to Menu after inspection. No active workers, local
+build/test/compiler jobs or additional browser/server instances remain.
+Documentation handoff and renderer-decision entrypoints are now concise, with
+the complete prior text preserved under docs/history. Read the current source
+and later evidence before following historical NEXT notes. Full goal ACTIVE.

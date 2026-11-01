@@ -1,114 +1,40 @@
 # Current Agent Handoff
 
-## Scope And Safety
+## Published Checkpoint
 
-- Full original goal ACTIVE: docs/platform-parity-goal.md. Do not narrow to
-  geography; native/render/physics/water/game/VR/rocket/performance remain OPEN.
-- Immediate user priority: real terrain and photographs ON the whole planet,
-  not floating rectangles, fixed regional demos or another surface.
-- Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl, branch
-  codex/rocket-world-release-20261025. Primary C:/Users/f-sai/dev/gl is dirty
-  READ ONLY. Preserve permanent ignored geographic assets on archival.
-- Previous continuation PROGRESS: actual public8dplanetary image/full-ready
-  verified, not just HTTPS files. Current PROGRESS: shared terrain data host
-  boundary implemented/tested, build and normal local data/image gate pass.
+- Full original goal remains ACTIVE: docs/platform-parity-goal.md. Rendering,
+  native parity, world detail, water, physics, audio, game, VR and rocket are not
+  complete. Immediate priority remains measured planet performance/startup.
+- Public runtime844e834840995e82b51c274bc01f975c9c50a428,
+  deploy41293352587 SUCCESS. Trusted HTTPS revision/bundles/UI assets verified;
+  actual published Earth terrain/atmosphere/reflections render, errors[].
+  Public Solar pipeline creation30.486s observed, not a cold-cache/FPS claim.
+- Minimal adaptive source changes are on main. Dry ordinary Earth with prepared
+  strict v3/v4 starts single/pair; missing/unsupported stays full. Canonical
+  full-clear aerial pair is reused. No new shader formula/pass/resource ABI.
+- Local clean8ccceae2 ordinary menu default: firstowner19.364s, core46.365s,
+  reflections80.370s, aerial active/errors0. Compare/stereo controls restored.
+  Native offline check passes but native data-owner/default parity remains OPEN.
+- Full2828 tests:2803PASS25skip0fail. Actual parentSolarON mono and flat stereo
+  v3->v4->v3 transitions pass basic execution; first pair preparation137s is
+  still too slow, cached returns168..450ms. No new fixed C/R/C trial needed.
+- Receipt: docs/adaptive-relief-default-2026-11-01.md, tracked raw evidence.
+  Prior parent-Solar release: docs/solar-parent-release-2026-11-01.md.
+- Newer documentation-only commits do not change the last runtime revision.
+  Current local normal HTTPS4173 serves tested clean8ccceae2; one server only.
 
-## Shared Host-Port Candidate
+## Continuation Rules
 
-- Accepted source/tests98eb5578dbaa497a8b0a5c30118003aa03056436 promoted to
-  main after fresh fetch/ancestor/path review; parked WIP excluded. Normal
-  Deploy40686494013 TERMINATED SUCCESS, build122810062817/deploy122811685876.
-  Exact public HTTPS revision98/bundles/UI PASS (saved public-web.json), all FOUR
-  data preparation RUN stages actually CACHED. Latest delivery is98, not8d.
-  New public GPU/FPS acceptance remains separate; do not redeploy/reverify8d.
+- Read skills/air-agent-workflow/SKILL.md and the original acceptance gates.
+  Inspect current source before trusting any old NEXT note. The compact
+  docs/renderer-candidate-decisions-2026-10-31.md routes closed experiments.
+- Cursor paid-executor breaker remains; no automatic paid retries. No workers,
+  CLI builds/tests or local shader compilers remain active at this handoff.
+- Work in a clean bounded candidate; the original rocket-world-release root
+  and primary developer checkout may be dirty. Never reset/revert user changes.
+- Do not repeat the completed fixed cost/compile/numeric gates or claim100FPS.
+  Next progress must address a distinct measured bottleneck or unverified
+  requirement, not repackage a closed experiment.
 
-- Sourceb4e420f3 moves loaders/residency into engine/terrain, with explicit
-  createTerrainStream port and browser-only compatibility/registration facade.
-  Standalone tools use the engine directly; formats/math/budgets unchanged.
-  docs/planet-relief-host-ports-2026-10-28.md.22focused dots exit0, full Node dot
-  suite exit0, independent Codex Faraday six contract tests PASS/closed.
-- New normal local build dirtyb4e420f3,90.9s/appc6794efc1e/module56ab3e202e.
-  Same tab now on LOCALHOST:4173, actor Jolt/waits0, camera GLO30 active,
-  atmosphere ready, four installed WorldCover layers/LOD10/38.18m/photos idle.
-  Actual AX/JPEG/errors[] saved/inspected. Reflections subsequently REALLY reached
-  ready/idle/idle in this SAME page; final AX/JPEG/errors[] saved/inspected.
-  Current local page is FULL-READY, not compiling. No viewport override or new
-  server/native app. Do not repeat this accepted point as broader coverage proof.
-- This extracts shared ES modules, NOT a Rust executable bridge, binding18,
-  native photo atlas or dynamic native owner. Those requirements remain open.
-  No fixed snapshot substitution or native-parity claim. Next: actual native
-  data-consumer integration/coverage/startup work; release98checks are complete.
-
-## Delivered Release And Next Step
-
-- CURRENT continuation: ordinary public image gate now EXECUTED in SAME Chrome
-  tab1570324445 on airengine.tech (not localhost). FOV55 SIX WorldCover layers
-  at9.54m/LOD12; actual settings change toFOV120 loaded then settled FOUR layers
-  at38.18m/LOD10. Camera GLO30 active, actor Jolt/waits0, atmosphere ready.
-  Actual AX/image/logs: docs/planet-public-8d41296d-2026-10-28.md. No error-level
-  captured logs; existing FBX warnings remain. Public reflections subsequently
-  REALLY reached ready/idle/idle, final AX/JPEG/empty error log saved/inspected.
-  No viewport override. Roughly1Hz automation is NOT foreground FPS. Current tab
-  is full-ready, not a live compiler. Next: native consumer/coverage/startup work;
-  do not rerun this accepted point or treat it as whole-planet quality/FPS proof.
-
-- Previous verified public release is8d41296dcb8798155a13f2a1f08e14d4684529fa.
-  Deploy40681566277 completed SUCCESS at2026-10-28T11:42:56Z; exact HTTPS
-  revision/bundles/UI verifier passed. This supersedes the03delivery and NEXT
-  promotion instructions below. All four geographic preparation RUN stages
-  were actually CACHED in build122793289244, not inferred from duration.
-  Step-domain runtime is now delivered; public ordinary GPU/image/FPS and
-  native parity remain separate OPEN gates. Do not deploy again for this note.
-
-- Historical cold87minute03build came from changed floating Node/Rust base
-  tags: docs/planet-release-03e76fd3-2026-10-28.md. Pinned executed indexes and
-  four explicit build/push steps shipped in8d; all data RUN stages then CACHED.
-  Never restart a live CI/compiler because an observation/log API times out.
-
-## Accepted Workbranch Successor
-
-- Runtime38528832, ordinary evidence4651d2aa: certified per-step point-interior/
-  parent-only balls recover16/9 demand at SAME256cap/30km/5cm tolerance.
-  See docs/planet-step-domains-2026-10-28.md. Full Node/Naga dot exit0; final
-  focused14PASS includes nonconstant/polar/submeter/first-root cases.
-- Actual composed Moscow actor+Himalayas camera source:4/3 784samples and16/9
- 634samples, no unresolved rays; real photographic plans. Isolated moving Node
-  queries are NOT browser FPS. Do not repeat expensive source preparation.
-- Normal local build dirty38528832,87.5s/app0a6a08f2dc/module6a4f7cda7a.
-  Same ordinary tab with DOM-confirmed canvas1280x720, FOV120/focal7mm/datum12km
-  installed EIGHT photos/LOD10/38.18m, camera GLO30 active, actor Jolt/waits0,
-  atmosphere ready, phaseidle/errors[]. Evidence ordinary-16x9 AX/image.
-- Historical temporary viewport RESET; that page later reached full-ready before
-  normal menu exit. Current candidate compiler is described above, not this one.
-  FPS/final photographic quality/whole-planet coverage remain OPEN.
-- Codex Arendt independent geometry/probes PASS, closed/no edits. No live agents.
-  Cursor paid-model breaker persists: repeated EMPTY timeouts despite non-model
-  health; no blind paid retry. User prefers ~one third Codex worker assignments.
-
-## Runtime And Earlier Findings
-
-- Chrome3 existing qaPlanet/tab1570324445, no new tabs/windows/native restarts:
-  https://localhost:4173/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth
-- One trusted HTTPS server Node7624/hidden launcher22500,0.0.0.0:4173, existing
-  LAN PFX. Earlier server33588 truly absent before replacement; no cert bypass.
-- docs/planet-local-query-field-2026-10-28.md: budget-only bcac/989 FAILED full
-  actor+camera ordinary field. Never substitute a camera-only probe for that
-  composition. Certified local selector successor passed ordinary4/3, then the
-  new step-domain source above passed16/9. Status cancellation now restores the
-  actually installed parent label without additional fetch/upload.
-- Publicb701 partial1/6 ->6/6 photos at FOV55 and renderer eventually ready
-  were ACTUALLY observed. Old322 indefinite loading did not reproduce there.
-- Native still lacks production relief18/photo atlas/actor-view owner; static
-  Terrarium/NASA are not parity: docs/native-planet-data-gap-2026-10-28.md.
-- Preserve WorldCover on-demand-v2/annual-v2, Swiss v1 and ETOPO/BMNG permanent
-  assets. Broader findings live in routed skills and dated evidence documents.
-
-## Parked Work: Preserve
-
-- Unrelated dirty native/build.rs, native/tools/assemble-shaders.mjs,
-  shaders/webgpu/ray-atmosphere-cooperative.js, ray-specular-cooperative.js,
-  tests/production-compile-gpu.html, specular-cooperative-sky tests/fixtures/
-  tools/native probe/evidence are NOT accepted or included in scoped commits.
-- Diagnostic API17118e45 tracked; later four-ray D3D12 E_OUTOFMEMORY/Vulkan
-  NVVM/device-lost candidates rejected; one-ray unverified. Six/seven-stage
- 149.74/141.72s vs133.60s compile trials rejected. Do not restart them.
+Older handoff (historical, NOT live instructions):
+docs/history/agent-status-before-adaptive-2026-11-01.md.

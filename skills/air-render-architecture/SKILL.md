@@ -13,6 +13,9 @@ parentSolarON live mono+stereo transitions pass basic execution; first uncached
 pair preparation still137s. Clean8cc ordinarydefault nowactualsingle/aerial
 ready80.37s/errors0, compare2views/fallback andrestore pass. Not pairedcold
 startup/FPS/headset/HDR/native/public acceptance. Avoid repeating oldfixedCRC.
+Published844e8348/deploy41293352587SUCCESS; exactHTTPS and actual publicEarth
+image/errors0 verified. Solar30.486s observedpublic, NOTpairedcold/FPS. Current
+decisions: docs/renderer-candidate-decisions-2026-10-31.md; oldledger archived.
 
 Earth preview-first browser candidate: docs/earth-progressive-startup-2026-10-31.md.
 Ordinary Earth only, explicit0 opt-out, precision controls and other scene
