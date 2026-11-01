@@ -27,22 +27,70 @@ test('view query snapshot follows GPU publication, never a merely loaded or reje
   const owner = createReliefCameraResidency({ initial, radius, protectPrimary: false,
     pointDetail: false, load: async () => distant.relief });
   const before = owner.viewSurface();
+  assert.equal(before, initial, 'initial source is the exact actor payload');
   assert.equal(before.relief, initial.relief); assert.equal(before.packet, initial.packet);
   assert.equal(owner.viewSurface(), before, 'stable identity enables exact-ray reuse');
   request(owner); await tick();
   assert.equal(owner.viewSurface(), before, 'ready is not published');
-  assert.equal(owner.publish(() => ({ commit() { throw Error('GPU rejected'); }, rollback() {}, dispose() {} })), false);
+  let rejectedSource;
+  assert.equal(owner.publish((packet, { source }) => {
+    rejectedSource = source;
+    assert.equal(source.packet, packet); assert.equal(source.relief, distant.relief);
+    assert.ok(Object.isFrozen(source)); assert.equal(owner.viewSurface(), before);
+    return { commit() { throw Error('GPU rejected'); }, rollback() {
+      assert.equal(owner.viewSurface(), before);
+    }, dispose() {} };
+  }), false);
   assert.equal(owner.viewSurface(), before, 'GPU rollback preserves CPU IO generation');
   owner.retry(); request(owner); await tick();
-  let packet;
-  assert.equal(owner.publish(value => ({ commit() { packet = value; }, dispose() {} })), true);
+  let packet, preparedSource;
+  assert.equal(owner.publish((value, { source }) => {
+    preparedSource = source;
+    assert.notEqual(source, rejectedSource, 'retry has its own candidate identity');
+    assert.equal(owner.viewSurface(), before);
+    return { commit() { packet = value; }, dispose() {} };
+  }), true);
   const accepted = owner.viewSurface();
+  assert.equal(accepted, preparedSource, 'commit adopts the pre-existing preparation source');
   assert.equal(accepted.relief, distant.relief); assert.equal(accepted.packet, packet);
   assert.notEqual(accepted, before); assert.ok(Object.isFrozen(accepted));
   owner.request({ primary: next, lat: 46.5, lon: 14.5 });
+  assert.equal(owner.viewSurface(), next, 'primary change adopts the exact actor payload');
   assert.equal(owner.viewSurface().relief, next.relief, 'actor already installed its own primary packet');
   assert.equal(owner.viewSurface().packet, next.packet);
   owner.dispose();
+});
+
+test('camera source identity survives async preparation and readiness before publication', async () => {
+  const owner = createReliefCameraResidency({ initial, radius, protectPrimary: false,
+    pointDetail: false, load: async () => distant.relief });
+  request(owner); await tick();
+  const pending = deferred(); let source, ready = false, prepares = 0;
+  const prepare = (packet, options) => {
+    prepares++; source = options.source;
+    assert.equal(source.packet, packet); assert.equal(source.relief, distant.relief);
+    assert.ok(Object.isFrozen(source)); assert.equal(owner.viewSurface(), initial);
+    return pending.promise;
+  };
+  assert.equal(owner.publish(prepare), false);
+  assert.equal(owner.publish(prepare), false);
+  pending.resolve({ isReady() { assert.equal(owner.viewSurface(), initial); return ready; },
+    commit() { assert.equal(owner.viewSurface(), initial); }, dispose() {} });
+  await owner.whenIdle();
+  for (let i = 0; i < 3; i++) {
+    assert.equal(owner.publish(prepare), false);
+    assert.equal(owner.viewSurface(), initial);
+  }
+  ready = true; assert.equal(owner.publish(prepare), true);
+  assert.equal(prepares, 1); assert.equal(owner.viewSurface(), source);
+  assert.equal(request(owner, initial, 46.5, 9.5), 'ready');
+  assert.equal(owner.publish((packet, options) => {
+    assert.equal(options.source, initial); assert.equal(packet, initial.packet);
+    assert.equal(owner.viewSurface(), source);
+    return { commit() {}, dispose() {} };
+  }), true);
+  assert.equal(owner.viewSurface(), initial);
+  owner.dispose(); await owner.whenIdle();
 });
 
 test('actorless Orbit upgrades an overview to real fine relief and restores the parent at a pole', async () => {

@@ -1,5 +1,40 @@
 # Current Agent Handoff
 
+## Latest: Game Publishers Join Source And Geometry
+
+PROGRESS/fullgoalACTIVE. Initial/actor/camera apphooks NOW call common
+preparePlanetReliefGpu -> mesh.prepareRelief in EXISTINGloopbackplanetMesh=1;
+defaultstillcanonical. Stable options.source supplied BEFOREpreparation by all
+threepublishers; camera caches thatidentity andreturns itaftercommit. Jolt
+stillprepares at livepublication, rollback/orderunchanged.
+
+Newsharedengine/terrain/planet-relief-cohorts.mjs uses sourcelease onexisting
+meshresidency, suspends/drains oneCPUworker, retainsoldcover, cooksnewsource,
+onlyallocatesGPU onidleisReadypoll, andcouples GPUcommit+exactsourceadoption.
+NextLODsameobject doesNOTinvalidate newlypublishedmesh. Rollback/failedcook
+clears evicted detachedsnapshotcache; nextoldsourceLODrecaptures it. No extra
+workerpool. GPUretirement failurekeepslease andtxdisposal canretry.
+
+Actual browserinitial+camera+REALmoduleWorker+actualGPUlowowner gatePASS/errors0:
+oneworker/fourcooks, four3viewcaptures, rollback200->300->200 andnextLODrecover;
+workerterminated/readbacks/device destroyed. Not fullRHI transport/Jolt/image/FPS.
+Receipt docs/planet-relief-game-join-2026-11-01.md. Firstfullsuite2extractedhost
+fixturefailures retained; repaired3357/3325PASS32skip0fail95.47s; build120.3s/
+assemblyPASS. Buildd6013f81+localchanges notcleanrelease. Gauss/NoetherCLOSED.
+
+NEXT exclusive RHI/startup/frameadmission. Source-onlyflag STILLnotselected.
+Do notrerun old525sfullfallback or completedcomponentgates. Sourcepreparedfirst
+CPU source publication isnowjoined, but explicitinvalidation/directupload paths
+remain; readinessmustcheckactualGPUowner/allviews beforeANYexclusivecommands.
+No mandatoryslowcanonicalescapebank. Optionaldemand/history/sourceapproximation/
+coarseinitialcover/mainthreadsnapshot+restorecost/movingHDR/wholeGPU/FPS/native/
+public/fullgoal remainOPEN. Prior5613.7ms stillFAIL5000ms costgate.
+
+SameChrome3/tab1570325110 terminal/deviceDESTROYED at
+https://localhost:4173/tests/planet-relief-joined-20261101/index.html
+SameHTTPS4173/no newtab/server/nativeinstance; alljobs terminal/Cursorbreaker
+unchanged. ROOTdirty neverreset/normalcommit. No default/public promotion.
+
 ## Latest: Compound Source And Mesh Resource Transaction
 
 PROGRESS/fullgoalACTIVE. New lowprepareGlobalRelief(packet,{planetMeshScene})

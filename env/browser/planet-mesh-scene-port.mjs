@@ -1,6 +1,7 @@
 import { snapshotMeshReliefSource } from '../../engine/terrain/relief-mesh-source.mjs';
 import { restorePlanetMeshRayScene } from '../../engine/terrain/planet-mesh-ray-scene.mjs';
 import { createPlanetMeshSceneResidency } from '../../engine/terrain/planet-mesh-scene-residency.mjs';
+import { createPlanetReliefCohorts } from '../../engine/terrain/planet-relief-cohorts.mjs';
 
 const cancelled=()=>new DOMException('Planet scene demand retired','AbortError');
 function transfers(value, buffers=new Set()){
@@ -68,5 +69,14 @@ export function createBrowserPlanetMeshScene({rhi,createWorker}={}){
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),
     cook:port.cook,prepareGpu:(scene,options)=>rhi.preparePlanetMeshScene(scene,options),invalidate:()=>rhi.invalidatePlanetMeshScene(),
   });
-  return Object.freeze({...owner,dispose(){port.dispose();return owner.dispose();}});
+  const cohorts=createPlanetReliefCohorts({residency:owner,
+    snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),cook:port.cook,
+    prepareGpu:(packet,scene,options)=>rhi.preparePlanetReliefScene(packet,scene,options),
+  });
+  let latestDemand=null;
+  return Object.freeze({...owner,
+    request(input){latestDemand={...input,refine:input.refine?.map(cell=>({...cell}))};return owner.request(input);},
+    prepareRelief(packet,options){return cohorts.prepare(packet,{...options,refine:options.refine??latestDemand?.refine??[]});},
+    dispose(){port.dispose();const cleanup=cohorts.dispose();return Promise.all([cleanup,owner.dispose()]);},
+  });
 }

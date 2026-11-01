@@ -14,6 +14,17 @@ const actorStart = source.indexOf('function ensurePlanetReliefStreams() {');
 const actorEnd = source.indexOf('let terrainRetryInProgress = false;', actorStart);
 assert.ok(actorStart >= 0 && actorEnd > actorStart);
 const actorInitialization = source.slice(actorStart, actorEnd);
+const prepareSignature = 'function preparePlanetReliefGpu(packet, options = {}) {';
+const prepareStart = source.indexOf(prepareSignature);
+assert.ok(prepareStart >= 0);
+let prepareDepth = 1, prepareEnd = prepareStart + prepareSignature.length;
+while (prepareDepth && prepareEnd < source.length) {
+  if (source[prepareEnd] === '{') prepareDepth++;
+  if (source[prepareEnd] === '}') prepareDepth--;
+  prepareEnd++;
+}
+assert.equal(prepareDepth, 0);
+const joinedPreparation = source.slice(prepareStart, prepareEnd);
 
 test('Rocket keeps the mission primary immutable while Earth retains transactional actor migration', () => {
   for (const rocketMission of [false, true]) {
@@ -37,7 +48,7 @@ test('Rocket keeps the mission primary immutable while Earth retains transaction
   }
 });
 
-async function host({ sceneMode = 'orbit', existing = null, closed = false, rejected = false } = {}) {
+async function host({ sceneMode = 'orbit', existing = null, closed = false, rejected = false, mesh = null } = {}) {
   const payload = { packet: new Float32Array([1]), source: 'verified fixture', overview: {}, relief: {} };
   const calls = [], elements = [];
   const camera = {};
@@ -45,7 +56,7 @@ async function host({ sceneMode = 'orbit', existing = null, closed = false, reje
     planetReliefPolicy: { global: true, fine: true, point: true },
     sceneMode, ACTIVE_SCENE: sceneMode, rocketMission: false, terrainStream: null,
     planetReliefStream: null, globalReliefPayload: sceneMode === 'earth' ? payload : null,
-    planetCameraRelief: existing, initialReliefPublication: null, sceneClosed: closed, forceResetAccumulation: false,
+    planetCameraRelief: existing, planetMeshScene: mesh, initialReliefPublication: null, sceneClosed: closed, forceResetAccumulation: false,
     sceneLifetime: new AbortController(), gravityBody: { radius: 6371000 },
     document: { createElement() { return { style: {} }; }, body: { append(value) { elements.push(value); } } },
     rhi: { prepareGlobalRelief(packet) { return {
@@ -64,7 +75,7 @@ async function host({ sceneMode = 'orbit', existing = null, closed = false, reje
       },
     },
   });
-  vm.runInContext(actorInitialization + '\n' + initialization, scope);
+  vm.runInContext(joinedPreparation + '\n' + actorInitialization + '\n' + initialization, scope);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(calls.some(call => call[0] === 'upload'), false, 'load completion cannot publish GPU data');
   scope.initialReliefPublication.publish();
@@ -90,6 +101,17 @@ test('Earth/Rocket retain the existing protected camera owner and detailed photo
   assert.equal(scope.planetCameraRelief, existing);
   assert.deepEqual(calls.map(call => call[0]), ['imagery', 'upload']);
   assert.equal(calls[0][1].detailPack, 'detail pack');
+});
+
+test('actual ordinary host routes opt-in source metadata and scene lifetime through joined preparation', async () => {
+  const preparations = []; let commits = 0;
+  const mesh = { prepareRelief(packet, options) { preparations.push({ packet, options }); return { commit() { commits++; }, dispose() {} }; } };
+  const { scope, calls, payload } = await host({ mesh });
+  assert.equal(preparations.length, 1); assert.equal(commits, 1);
+  assert.equal(preparations[0].packet, payload.packet); assert.equal(preparations[0].options.source, payload);
+  assert.equal(preparations[0].options.radius, 6371000); assert.equal(preparations[0].options.signal, scope.sceneLifetime.signal);
+  assert.equal(calls.some(call => call[0] === 'upload'), false, 'canonical source upload is not used in joined mode');
+  assert.equal(scope.globalReliefPayload, payload);
 });
 
 test('closed scenes and failed planetary loads do not publish packets or create camera owners', async () => {

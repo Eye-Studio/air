@@ -39,8 +39,13 @@ async function acquire(owner, lon = 1) {
 
 test('pending GPU never prepares world; later publish uses latest live arguments and preserves joint order', async () => {
   const x = setup(), pending = deferred(); await acquire(x.owner);
-  const early = x.args(1); let signal;
-  early.prepareGpu = (packet, options) => { signal = options.signal; return pending.promise; };
+  const early = x.args(1); let signal, source;
+  early.prepareGpu = (packet, options) => {
+    signal = options.signal; source = options.source;
+    assert.equal(source, x.built[0].payload); assert.equal(source.packet, packet);
+    assert.equal(x.state.visible, x.initial);
+    return pending.promise;
+  };
   assert.equal(x.owner.publish(early), false);
   assert.equal(x.owner.stats().preparingKey, '1');
   assert.equal(x.state.visible, x.initial); assert.equal(x.state.physics, x.initial.patch);
@@ -54,6 +59,7 @@ test('pending GPU never prepares world; later publish uses latest live arguments
   assert.deepEqual(x.calls.slice(-7), [['validate', 9], ['world.prepare', 9], 'world.commit', 'gpu.commit', 'host', 'world.dispose', 'gpu.dispose']);
   assert.equal(x.initial.stream.disposed, 1);
   assert.equal(x.state.visible.payload, x.built[0].payload); assert.equal(x.state.visible.patch, x.built[0].patch);
+  assert.equal(x.state.visible.payload, source, 'actor publication adopts exact preparation metadata');
   assert.equal(x.state.visible.generation, 1); x.owner.dispose();
 });
 

@@ -153,3 +153,32 @@ test('browser residency forwards its preparation cancellation signal to the actu
   await owner.dispose();
   assert.equal(signal.aborted, true);
 });
+
+test('joined source rollback recaptures an evicted transferred field and keeps a single real worker', async () => {
+  const t = transport();
+  const owner = createBrowserPlanetMeshScene({ createWorker: t.createWorker, rhi: {
+    invalidatePlanetMeshScene() {},
+    preparePlanetMeshScene() { return { commit() {}, rollback() {}, dispose() {} }; },
+    preparePlanetReliefScene() { return { commit() {}, rollback() {}, dispose() {} }; },
+  } });
+  const accepted = height => {
+    const relief = decodeGlobalRelief(encodeGlobalRelief(4, 2, new Float32Array(8).fill(height)));
+    return { relief, packet: relief.gpuPacket(radius) };
+  };
+  const a = accepted(100), b = accepted(200), demand = source => ({ source, radius, cells: 2, maxLeaves: 32 });
+  owner.request(demand(a)); await flush(); t.workers[0].run(); await owner.whenIdle();
+  owner.publish(); await owner.whenIdle(); assert.equal(owner.publish(), true); await owner.whenIdle();
+  const initial = owner.getStatus().activeGeneration;
+  const tx = owner.prepareRelief(b.packet, demand(b)); assert.equal(tx.isReady(), false);
+  await flush(); t.workers[0].run(); await flush();
+  assert.equal(tx.isReady(), false); await flush(); assert.equal(tx.isReady(), true);
+  tx.commit(); tx.rollback(); await tx.dispose();
+  assert.equal(owner.getStatus().activeGeneration, initial);
+  owner.request({ ...demand(a), cells: 4 }); await flush();
+  assert.equal(t.workers.length, 1, 'source and LOD share one worker');
+  assert.equal(t.workers[0].posts.length, 3);
+  assert.ok(t.workers[0].posts[2].lengths.every(length => length > 0), 'old field was captured afresh, not detached bytes');
+  t.workers[0].run(); await owner.whenIdle();
+  assert.equal(t.workers[0].stats.restores, 3);
+  assert.equal(owner.getStatus().state, 'ready'); await owner.dispose();
+});

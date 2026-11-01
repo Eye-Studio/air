@@ -5,7 +5,7 @@ import { pointReliefPlan } from './point-relief-demand.mjs';
 const keyOf = detail => detail ? `${detail.x}/${detail.y}` : null;
 
 /** GPU-only camera interest. The host must install each new actor packet first.
- * publish's prepareGpu(packet, {signal}) may return a transaction or a Promise.
+ * publish's prepareGpu(packet, {signal, source}) may return a transaction or a Promise.
  * Preparation MUST NOT publish; only a later publish() commits an async result.
  * Abort cancels stale preparation; ignored aborts still dispose late results.
  * Optional transaction.isReady() may initiate catch-up, but must not publish.
@@ -20,7 +20,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
   let loading = null, pending = null, ready = null;
   let generation = 0, disposed = false, error = null, failedKey;
   let residentField = initial.relief, previousPoint = null;
-  let viewSurface = Object.freeze({ relief: initial.relief, packet: initial.packet });
+  let viewSurface = initial;
   let preparing = null;
   const preparationJobs = new Set(), cleanupFailures = [];
   const current = candidate => !disposed && ready === candidate && candidate.primary === primary
@@ -83,7 +83,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       if (next !== primary) {
         // Actor/Jolt publication has already installed this primary GPU packet.
         invalidate(); primary = next; residentField = next.relief;
-        viewSurface = Object.freeze({ relief: next.relief, packet: next.packet });
+        viewSurface = next;
         previousPoint = null; residentKey = null; desiredKey = null;
       }
       const plan = fineReliefPlan(lat, lon);
@@ -106,7 +106,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       if (failedKey === key) return 'failed';
       invalidate();
       if (key === null) {
-        ready = { key, primary, generation, field: primary.relief, packet: primary.packet };
+        ready = { key, primary, generation, field: primary.relief, packet: primary.packet, source: primary };
         return 'ready';
       }
       pending = { key, primary, geo: { lat, lon, point: pointKey ? point : null }, generation, controller: new AbortController() };
@@ -125,7 +125,8 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
           transaction = job.transaction; job.transaction = null; preparing = null;
         } else {
           preparing = job;
-          transaction = prepareGpu(candidate.packet, { signal: job.controller.signal });
+          candidate.source ??= Object.freeze({ relief: candidate.field, packet: candidate.packet });
+          transaction = prepareGpu(candidate.packet, { signal: job.controller.signal, source: candidate.source });
           if (transaction && typeof transaction.then === 'function') {
             track(Promise.resolve(transaction).then(value => {
               job.transaction = value;
@@ -153,7 +154,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
           }
         }
         transaction.commit(); residentKey = candidate.key; residentField = candidate.field; ready = null; error = null;
-        viewSurface = Object.freeze({ relief: candidate.field, packet: candidate.packet });
+        viewSurface = candidate.source;
         return true;
       } catch (failure) {
         if (preparing === job) preparing = null;

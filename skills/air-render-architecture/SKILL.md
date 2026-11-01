@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Game source join: docs/planet-relief-game-join-2026-11-01.md. Initial/actor/camera
+metadata -> shared source lease/one worker -> idle GPU prep -> compound commit
+and exact residency adoption. Rollback recaptures evicted transferred snapshots.
+Actual initial/camera/Worker/GPU-header gate PASS, not full RHI/Jolt/image/FPS.
+RHI exclusive selection/invalidation/frame-readiness remains OPEN; no default.
+
 Compound source/mesh resources: docs/planet-relief-cohort-2026-11-01.md. Low
 prepareGlobalRelief optionalplanetMeshScene and RHI preparePlanetReliefScene
 publish both buffers/allview groups, roll back exact state, and fence retirement

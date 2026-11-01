@@ -131,6 +131,11 @@ let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
 let planetMeshScene = null;
+function preparePlanetReliefGpu(packet, options = {}) {
+  return planetMeshScene
+    ? planetMeshScene.prepareRelief(packet, { ...options, radius: gravityBody.radius })
+    : rhi.prepareGlobalRelief(packet, options);
+}
 let rocketWorld = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
@@ -2223,7 +2228,7 @@ function render(timeMs) {
               return physicsEngine.prepareWorldGeneration(nextArgs);
             },
           }),
-          prepareGpu: (packet, options) => rhi.prepareGlobalRelief(packet, options),
+          prepareGpu: (packet, options) => preparePlanetReliefGpu(packet, options),
           validatePatch: (patch, origin) => window.EngineTerrainGpuPacket.packCollection([patch], origin),
           onPublish(snapshot) {
             globalReliefPayload = snapshot.payload; terrainStream = snapshot.stream;
@@ -2331,7 +2336,7 @@ function render(timeMs) {
     planetCameraRelief.request({ primary: globalReliefPayload,
       lat: planetViewInterest.lat, lon: planetViewInterest.lon, distance: planetViewInterest.distance,
       metresPerPixel: planetViewMetresPerPixel });
-    if (planetCameraRelief.publish((packet, options) => rhi.prepareGlobalRelief(packet, options))) {
+    if (planetCameraRelief.publish((packet, options) => preparePlanetReliefGpu(packet, options))) {
       forceResetAccumulation = true;
     }
   }
@@ -3825,7 +3830,7 @@ async function boot() {
       status.style.cssText = 'position:fixed;right:12px;bottom:115px;max-width:min(700px,calc(100vw - 24px));padding:6px;background:#111b;color:#ddd;font:11px/1.35 monospace;pointer-events:none;z-index:20';
       status.textContent = 'ETOPO global relief: loading verified overview'; document.body.append(status);
       initialReliefPublication = window.EngineInitialReliefPublication.create({
-        prepare: packet => rhi.prepareGlobalRelief(packet),
+        prepare: (packet, options) => preparePlanetReliefGpu(packet, { ...options, signal: sceneLifetime.signal }),
         onPublished(result) {
           forceResetAccumulation = true;
           globalReliefPayload = result;

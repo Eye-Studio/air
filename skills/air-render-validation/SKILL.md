@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Joined game-source gate: docs/planet-relief-game-join-2026-11-01.md. Actual
+initial/camera publishers+moduleWorker+GPU buffers PASS: one worker/four cooks,
+identity/no-invalidation, rollback+LOD recovery, three-view headers, disposed.
+Controlled global fields/coarse cells2, not full RHI/transport/Jolt/gameFPS.
+Failed extracted-host fixture and repaired3357suite retained; no oldcompile retry.
+
 Source/mesh cohort gate: docs/planet-relief-cohort-2026-11-01.md. Actual GPU
 sourceheader+terrainprefix+three meshheaders/eightcaptures PASS/errors0/disposed.
 Initial missing COPY_SRC diagnostic failure retained; production flags unchanged.

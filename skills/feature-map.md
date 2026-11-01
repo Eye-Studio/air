@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Game publication joins mesh: docs/planet-relief-game-join-2026-11-01.md. App
+initial/actor/camera hooks use stable source metadata and common cohort controller
+under planetMesh opt-in. Source lease drains one worker, retains old cover and
+adopts exact source on commit; detached snapshot eviction is rollback-safe.
+Actual initial/camera/Worker/GPU-header gate PASS; not full RHI/Jolt/image/FPS.
+Exclusive startup/readiness/source-quality/native/public remain OPEN.
+
 Atomic source/mesh buffers: docs/planet-relief-cohort-2026-11-01.md. Shared
 low owner compound preparation + RHI three-view binding transaction, commit/
 rollback/fenced disposal/retry. Actual GPU eightcaptures PASS; final active

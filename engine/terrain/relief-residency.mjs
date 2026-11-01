@@ -3,7 +3,7 @@ import { fineReliefPlan } from './fine-relief.mjs';
 const defaultKeyOf = plan => plan ? `${plan.x}/${plan.y}` : 'overview';
 
 /** Stages source generations; the host supplies IO, mesh and GPU adapters.
- * prepareGpu(packet, {signal}) may return a transaction or Promise<transaction>.
+ * prepareGpu(packet, {signal, source}) may return a transaction or Promise<transaction>.
  * It must not publish. Async results commit only from a later publish() call;
  * physics/activation preparation uses that call's live poses and arguments.
  * Optional transaction.isReady() may request catch-up but must not commit.
@@ -120,7 +120,7 @@ export function createReliefResidency({ initial, load, build, disposeLoader, ret
           gpu = job.transaction; job.transaction = null; preparing = null;
         } else {
           preparing = job;
-          gpu = prepareGpu(candidate.payload.packet, { signal: job.controller.signal });
+          gpu = prepareGpu(candidate.payload.packet, { signal: job.controller.signal, source: candidate.payload });
           if (gpu && typeof gpu.then === 'function') {
             job.async = true;
             track(Promise.resolve(gpu).then(transaction => {

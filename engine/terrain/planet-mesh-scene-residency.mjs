@@ -8,7 +8,7 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
   if (![snapshot, cook, prepareGpu, invalidate].every(fn => typeof fn === 'function')) throw TypeError('Planet mesh scene ports');
   let closed = false, desired = null, pending = null, running = null, ready = null, preparing = null;
   let active = null, sequence = 0, failed = false, error = null, disposal = null;
-  let sourceSnapshot = null;
+  let sourceSnapshot = null, sourceLease = null;
   let sourceRevision=0,snapshotCount=0,cookCount=0;
   const jobs = new Set(), cleanupErrors = [];
   const current = demand => !closed && desired === demand;
@@ -52,8 +52,7 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     }).catch(failure => { if (!controller.signal.aborted) fail(demand, failure); })
       .finally(() => { if (running === job) running = null; start(); });
   }
-  function request({ source, radius, refine = [], cells = 16, maxLeaves = 512 } = {}) {
-    if (closed) throw Error('Planet mesh scene residency closed');
+  function describe({ source, radius, refine = [], cells = 16, maxLeaves = 512 } = {}) {
     if (!source || typeof source !== 'object' || !Number.isFinite(radius) || radius < 100000
       || !Array.isArray(refine) || refine.length > 4 || !Number.isInteger(cells) || cells < 2 || cells > 128 || (cells & (cells - 1))
       || !Number.isInteger(maxLeaves) || maxLeaves < 6 || maxLeaves > 512) throw TypeError('Planet mesh scene demand');
@@ -66,20 +65,26 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
       return Object.freeze(result);
     });
     const key = JSON.stringify([radius, cells, maxLeaves, addresses]);
+    return { source, radius, refine: Object.freeze(addresses), cells, maxLeaves, key };
+  }
+  function request(input) {
+    if (closed) throw Error('Planet mesh scene residency closed');
+    const description = describe(input), { source, radius, key } = description;
+    if (sourceLease) return false;
     if (desired?.source === source && desired.key === key) return false;
     if (sequence >= Number.MAX_SAFE_INTEGER) throw RangeError('Planet mesh scene demand exhausted');
     const sourceChanged = desired?.source !== source || desired.radius !== radius;
     // An LOD cook still describes the same accepted surface. Keep its previous
     // complete cover live until replacement, rather than dropping to raymarch.
     if (sourceChanged) { invalidate(); active = null; }
-    const demand = Object.freeze({ source, radius, refine: Object.freeze(addresses), cells, maxLeaves, key,
+    const demand = Object.freeze({ ...description,
       generation: 'planet-mesh-' + (++sequence) });
     if(sourceChanged){sourceSnapshot=null;sourceRevision++;}
     desired = demand; pending = demand; ready = null; failed = false; error = null;
     running?.controller.abort(); retirePreparation(); start(); return true;
   }
   function publish() {
-    if (closed || failed || !ready || !current(ready.demand)) return false;
+    if (closed || sourceLease || failed || !ready || !current(ready.demand)) return false;
     if (preparing) {
       const job = preparing;
       if (!job.transaction || !job.ready) return false;
@@ -131,18 +136,75 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
   async function whenIdle() {
     while (running || jobs.size) await Promise.all([...(running ? [running.promise] : []), ...jobs]);
   }
-  return Object.freeze({ request, publish, whenIdle,
+  function acquireSource() {
+    if (closed) throw Error('Planet mesh scene residency closed');
+    if (sourceLease) return null;
+    const controller = new AbortController();
+    let retired = false, drain = null;
+    const check = () => {
+      if (closed || retired || sourceLease !== lease) throw Error('Planet mesh source lease retired');
+    };
+    const lease = Object.freeze({ signal: controller.signal,
+      whenIdle() {
+        return drain ??= whenIdle().then(() => {
+          // Worker input buffers were transferred. A different source cook
+          // evicts the old resident field, so its detached snapshot cannot be
+          // reused after cancellation/rollback; capture it afresh if needed.
+          sourceSnapshot = null;
+        });
+      },
+      prepareAdoption(input, scene, snapshotValue) {
+        check();
+        if (running || jobs.size || preparing) throw Error('Planet mesh source lease must drain before adoption');
+        const description = describe(input);
+        if (!scene || scene.radius !== description.radius || typeof scene.frame !== 'function'
+          || typeof scene.generation !== 'string' || !scene.generation || !snapshotValue) throw TypeError('Planet mesh source adoption');
+        const next = Object.freeze({ ...description, generation: scene.generation });
+        const previous = { active, desired, sourceSnapshot, sourceRevision };
+        let committed = false;
+        return Object.freeze({
+          commit() {
+            check(); if (committed) return;
+            if (active !== previous.active || desired !== previous.desired) throw Error('Stale planet mesh source adoption');
+            if (active?.source !== next.source || active.radius !== next.radius) sourceRevision++;
+            active = desired = next;
+            sourceSnapshot = { source: next.source, radius: next.radius, value: snapshotValue };
+            failed = false; error = null; committed = true;
+          },
+          rollback() {
+            check(); if (!committed) return;
+            if (active !== next || desired !== next) throw Error('Stale planet mesh source adoption rollback');
+            ({ active, desired, sourceSnapshot, sourceRevision } = previous); committed = false;
+          },
+        });
+      },
+      invalidate() { check(); active = desired = null; sourceSnapshot = null; invalidate(); },
+      dispose() {
+        if (retired) return;
+        retired = true; controller.abort();
+        if (sourceLease === lease) sourceLease = null;
+      },
+    });
+    sourceLease = lease;
+    // Drain the one existing worker and any prepared GPU transaction, but do
+    // not invalidate the complete cover currently being rendered.
+    pending = ready = null; desired = active; failed = false; error = null;
+    running?.controller.abort(); retirePreparation();
+    return lease;
+  }
+  return Object.freeze({ request, publish, whenIdle, acquireSource,
     retry() {
-      if (closed || !failed || !desired || running || preparing) return false;
+      if (closed || sourceLease || !failed || !desired || running || preparing) return false;
       failed = false; error = null; sourceSnapshot=null;pending = desired; start(); return true;
     },
-    getStatus: () => Object.freeze({ state: closed ? 'closed' : failed ? 'error' : active === desired && active ? 'active'
+    getStatus: () => Object.freeze({ state: closed ? 'closed' : sourceLease ? 'source-preparing' : failed ? 'error' : active === desired && active ? 'active'
       : ready && !preparing ? 'ready' : running || pending || preparing ? 'preparing' : 'idle',
       generation: desired?.generation ?? null, activeGeneration: active?.generation ?? null, serving: active !== null,
       sourceRevision,lodKey:desired?.key??null,snapshotCount,cookCount,error }),
     dispose() {
       if (disposal) return disposal;
       if (active) { try { invalidate(); } catch (failure) { cleanupErrors.push(failure); } }
+      sourceLease?.dispose();
       closed = true; desired = pending = ready = active = sourceSnapshot = null;
       running?.controller.abort(); retirePreparation();
       disposal = whenIdle().then(() => { if (cleanupErrors.length) throw new AggregateError(cleanupErrors, 'Planet mesh scene retirement'); });

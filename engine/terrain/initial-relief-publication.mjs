@@ -28,7 +28,7 @@ export function createInitialReliefPublication({ prepare, onPublished, onError }
       if (state === 'queued') {
         state = 'preparing';
         try {
-          const result = prepare(payload.packet);
+          const result = prepare(payload.packet, { source: payload });
           if (result && typeof result.then === 'function') {
             track(Promise.resolve(result).then(accept, error => { if (!closed) fail(error); }));
             return false;

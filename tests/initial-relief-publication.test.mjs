@@ -66,11 +66,26 @@ test('loader stages only; sync preparation and publication happen at the frame b
   assert.equal(h.owner.publish(),false); await h.owner.whenIdle();
 });
 test('compiler completion does not publish, and growing demand waits for another ready frame', async()=>{
-  const job=deferred(); const h=harness(()=>job.promise); let ready=false;
+  const job=deferred(); let source, prepares=0;
+  const h=harness((packet,options)=>{
+    prepares++; source=options.source;
+    assert.equal(source,h.payload); assert.equal(packet,h.payload.packet);
+    assert.deepEqual(h.events,[]); return job.promise;
+  }); let ready=false;
   h.tx.isReady=()=>ready; h.owner.stage(h.payload);
   assert.equal(h.owner.publish(),false); job.resolve(h.tx); await h.owner.whenIdle();
   assert.deepEqual(h.events,[]); assert.equal(h.owner.publish(),false);
   ready=true; assert.equal(h.owner.publish(),true); assert.equal(h.owner.status(),'published');
+  assert.equal(prepares,1); assert.equal(h.events.at(-1),source);
+});
+
+test('sync initial preparation receives the exact staged payload before publication', async()=>{
+  const h=harness((packet,{source})=>{
+    assert.equal(source,h.payload); assert.equal(packet,h.payload.packet);
+    assert.deepEqual(h.events,[]); return h.tx;
+  });
+  h.owner.stage(h.payload); assert.equal(h.owner.publish(),true);
+  assert.equal(h.events.at(-1),h.payload); await h.owner.whenIdle();
 });
 test('menu closure drains a late transaction without committing or notifying',async()=>{
   const job=deferred(); const h=harness(()=>job.promise); h.owner.stage(h.payload); h.owner.publish();
