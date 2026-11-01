@@ -13,3 +13,6 @@ docs/evidence/transmission-earth-f5c14-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/earth-production-profile-2026-11-01/** -text whitespace=-blank-at-eol,cr-at-eol
 docs/evidence/terrain-mask-prefix-2026-11-01/** -text whitespace=-blank-at-eol,cr-at-eol
 docs/evidence/terrain-mask-body-2026-11-01/** -text whitespace=-blank-at-eol,cr-at-eol
+docs/evidence/terrain-local-cost-2026-11-02/** -text whitespace=-blank-at-eol,cr-at-eol
+docs/evidence/terrain-captured-body-cost-2026-11-02/** -text whitespace=-blank-at-eol,cr-at-eol
+docs/evidence/terrain-body-loops-2026-11-02/** -text whitespace=-blank-at-eol,cr-at-eol

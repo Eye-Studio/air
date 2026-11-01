@@ -96,7 +96,7 @@ fn prefixBodyMain(@builtin(global_invocation_id) id:vec3u){
   if(cost){reference.cost=true;reference.scope='Full current body queries, identical corpus and resources; uninstrumented isolated AB/BA query-kernel cost, NOT frame time or FPS.';}
   return{files:{'uniforms.bin':uniforms,'terrain.bin':terrain,'relief.bin':inputs['relief.bin'],'rays.bin':rays,'fixture.json':Buffer.from(JSON.stringify(fixture)),'reference.json':Buffer.from(JSON.stringify(reference,null,2))},reference};
 }
-export function verifyTerrainMaskBodyReport(report,reference,{resourceStamp}={}){
+export function verifyTerrainMaskBodyReport(report,reference,{resourceStamp,requireMiss=true}={}){
   if(!Number.isSafeInteger(reference.count)||reference.count<1||reference.rows?.length!==reference.count
     ||!Number.isInteger(resourceStamp)||resourceStamp<0||resourceStamp>0xffffffff
     ||report.status!=='PASS'||report.errors?.length!==0||report.completionRecords!==reference.count||report.words?.length!==reference.count*12||report.comparisonWords?.length!==reference.count*12
@@ -116,7 +116,7 @@ export function verifyTerrainMaskBodyReport(report,reference,{resourceStamp}={})
     if(f(report.words[at])>=0)hits++;else misses++;
     for(let j=0;j<12;j++)if(j!==7&&report.words[at+j]!==report.comparisonWords[at+j]){differences++;firstDifference??={row:i,kind:row.name,column:j,baseline:f(report.words[at+j]),candidate:f(report.comparisonWords[at+j])};}
   });
-  if(!hits||!misses||!reference.cost&&!skippedRows||!fallbackRows)throw Error('Nondiscriminating body corpus');
+  if(typeof requireMiss!=='boolean'||!hits||requireMiss&&!misses||!reference.cost&&!skippedRows||!fallbackRows)throw Error('Nondiscriminating body corpus');
   return{status:differences?'FAIL':'PASS',differences,firstDifference,skippedRows,fallbackRows,hits,misses,scope:reference.scope,
     timingAccepted:false,portableCertificateAccepted:false};
 }
