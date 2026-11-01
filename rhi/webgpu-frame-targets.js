@@ -473,11 +473,12 @@
               try {
                 const view = proPassOptions.aerialFieldView;
                 if (!view?.atmosphereEnabled || view.cloudsEnabled || view.waterEnabled) throw Error('Solar comparison frame requires clear dry atmosphere');
-                solarSkyComparison.encode({ encoder, runtime: proPipelines.getSolarSkyComparisonRuntime(), sceneBindGroup,
+                const runtime=proPipelines.getSolarSkyComparisonRuntime();
+                solarSkyComparison.encode({ encoder, runtime, sceneBindGroup,
                   witnessResources:proPassOptions.solarSkyWitnessResources,
                   views: this.getProBufferViews(), input: 'fxScratch', targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
                   metadata: { serial: comparisonFrameSerial, generation, viewSlot: currentViewSlot,
-                    source: proPipelines.reliefSourceCapability, view, uniforms: proPassOptions.solarSkyUniforms ?? null } });
+                    source: proPipelines.reliefSourceCapability, variant:runtime?.variant??'unknown', view, uniforms: proPassOptions.solarSkyUniforms ?? null } });
               } catch (error) { solarSkyComparison.abortUnsubmitted(error); }
             }
             continue;

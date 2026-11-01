@@ -78,6 +78,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Narrow live-comparison host: docs/solar-parent-runtime-2026-11-01.md. Explicit
+solarSkyVariant=parent-grazing, perbank variant lock, actualruntime metadata.
+Replay pins narrow parent AND unchangedpointlocal to reject mislabeledblend;
+resolvebodyFunction, don't infer namespaces fromcandidate alone. Synthetic
+packets/Naga/hosttests are not actual wholeframe/HDR/FPS acceptance.
+
 Matched march trace: docs/solar-march-exhaustion-2026-11-01.md. Interpret private
 instrumentation only when finalbody word matches retained uninstrumented output.
 ActualcanonicalCAP1024, no retries/stagnation/mask. Narrow parent-only sameinput

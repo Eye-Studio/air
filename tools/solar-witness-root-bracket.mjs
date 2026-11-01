@@ -42,7 +42,7 @@ export async function buildSolarWitnessRootBracket(decoded,{arm='baseline',lo,hi
   const selector=context.window.EngineWgslModuleSelector,source=replay.source;
   if(new RegExp('\\b'+ENTRY+'\\b').test(selector.maskStageComments(source)))throw Error('Bracket entry collision');
   for(const name of ['globalReliefField','globalReliefEnabled','intersectTerrainPatch','terrainExplicitRayMinT'])selector.functionRange(source,name);
-  const body=arm==='candidate'?'solarSkyBody_intersectGravityBody':'intersectGravityBody';
+  const body=replay.bodyFunction;
   const entry=`
 @group(3) @binding(0) var<storage,read> solarBracketDirections:array<vec4f>;
 @group(3) @binding(1) var<storage,read_write> solarBracketOutput:array<vec4f>;

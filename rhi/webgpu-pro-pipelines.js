@@ -508,23 +508,28 @@
       return tracked();
     }
 
-    function prepareSolarSkyComparison({ retry = false } = {}) {
+    function prepareSolarSkyComparison({ retry = false, variant = 'scoped-sky' } = {}) {
+      if (!['scoped-sky', 'parent-grazing'].includes(variant)) return Promise.reject(TypeError('Unsupported Solar comparison variant'));
+      if (typeof retry !== 'boolean') return Promise.reject(TypeError('Solar comparison retry must be boolean'));
       requireBankOpen(activeBank);
       const bank = activeBank;
+      if (bank.solarSkyComparison && bank.solarSkyComparison.variant !== variant) {
+        return Promise.reject(Error('Solar comparison variant is locked for this source bank'));
+      }
       if (!globalRelief || !worldGeometry || primaryWater || bank.cloudTransport || bank.reliefSourceCapability !== 'full'
           || !bank.pipelines.specular || !bank.pipelines.specularSolarLighting) {
         return Promise.reject(Error('Solar comparison requires fully prepared clear dry full-source world'));
       }
-      if (typeof retry !== 'boolean') return Promise.reject(TypeError('Solar comparison retry must be boolean'));
       if (bank.solarSkyComparison?.pipeline) return Promise.resolve();
       if (bank.solarSkyComparison?.promise && (!bank.solarSkyComparison.failed || !retry)) return bank.solarSkyComparison.promise;
-      const record = { pipeline: null, error: null, failed: false, promise: null };
+      const record = { pipeline: null, error: null, failed: false, promise: null, variant };
       bank.solarSkyComparison = record;
       record.promise = compilerAdmission.enqueue(async () => {
         requireBankOpen(bank);
         const graph = transportGraph('specular', bank);
-        const changed = window.EngineReliefDirectionalBuilder.applySolarSkyBodyDirectionalGraph(graph,
-          window.EngineWgslModuleSelector.functionRange);
+        const changed = variant === 'parent-grazing'
+          ? window.EngineReliefDirectionalBuilder.applySolarParentERPDirectionalGraph(graph, window.EngineWgslModuleSelector.functionRange)
+          : window.EngineReliefDirectionalBuilder.applySolarSkyBodyDirectionalGraph(graph, window.EngineWgslModuleSelector.functionRange);
         if (changed.manifest !== graph.manifest || Object.keys(changed.files).join() !== Object.keys(graph.files).join()
             || Object.keys(graph.files).some(file => file !== 'specular-solar-lighting.wgsl' && changed.files[file] !== graph.files[file])) {
           throw Error('Solar comparison changed transport contract');
@@ -554,6 +559,7 @@
       if (compilationStopped || bank.cloudTransport || bank.reliefSourceCapability !== 'full' || !pipeline || !graph) return null;
       const baseline = Object.freeze({ ...bank.pipelines });
       return Object.freeze({ baseline, candidate: Object.freeze({ ...baseline, specularSolarLighting: pipeline }),
+        variant:bank.solarSkyComparison.variant,
         sources:bank.solarSkyComparison.sources,
         createTransport: (width, height, { diagnosticCopySource = false } = {}) => window.EngineWebGPUGlassTransport.createWebGPUTransport({ device,
           layouts: transportLayouts, stages: SPECULAR_TRANSPORT_STAGES, label: 'solar-sky-comparison',
@@ -1016,7 +1022,8 @@
       getSolarSkyComparisonStatus() {
         const record = activeBank.solarSkyComparison;
         return Object.freeze({ state: record?.pipeline ? 'ready' : record?.failed ? 'error' : record ? 'preparing' : 'unrequested',
-          source: activeBank.reliefSourceCapability, error: record?.failed ? String(record.error?.message ?? record.error) : null });
+          source: activeBank.reliefSourceCapability, variant:record?.variant ?? null,
+          error: record?.failed ? String(record.error?.message ?? record.error) : null });
       },
       compileReflectionPasses,
       hasReflectionPasses,

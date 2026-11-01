@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Explicit narrow renderer host: docs/solar-parent-runtime-2026-11-01.md.
+RHI prepares perbank lockedparent-grazing vsoldscoped-sky, privateUI explicitly
+choosesvariant and snapshotsactualruntime variant. Strictbody/pointlocal pins
+prevent mislabeled blend/namespace replay. No ordinary/native/default selection;
+whole-scenequality/cost/public acceptance remain OPEN.
+
 Solar budget-exhaustion cause: docs/solar-march-exhaustion-2026-11-01.md.
 Matched80B traces isolate canonical1024cap at4718m, not retry/stagnation/mask.
 Shared applySolarParentERPDirectionalGraph reuses narrow original parent helper,

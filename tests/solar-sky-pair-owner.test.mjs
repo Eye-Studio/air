@@ -66,3 +66,19 @@ test('Solar comparison UI is strictly explicit loopback; no preparation on attac
   await prepare.listeners.click();await capture.listeners.click();assert.equal(prepares,1);assert.equal(captures,1);assert.match(status.textContent,/sameFrame/);
   abort.abort();assert.equal(nodes.length,0);
 });
+test('private QA selects and labels the exact requested comparison variant',async()=>{
+  for(const variant of ['scoped-sky','parent-grazing']){
+    const abort=new AbortController(),nodes=[],prepared=[];
+    const doc={body:{append:n=>nodes.push(n)},createElement:()=>({style:{},children:[],listeners:{},append(...n){this.children.push(...n);},
+      addEventListener(k,fn){this.listeners[k]=fn;},remove(){}})};
+    attachSolarSkyComparisonQA({signal:abort.signal,document:doc,location:{hostname:'localhost',search:'?framePerf=1&solarSkyCompare=1&solarSkyVariant='+variant},
+      rhi:{async prepareSolarSkyComparison(options){prepared.push(options);}}});
+    const [,prepare,,status]=nodes[0].children;
+    assert.match(status.textContent,new RegExp(variant));assert.equal(prepared.length,0);
+    await prepare.listeners.click();assert.deepEqual(prepared,[{retry:false,variant}]);
+    assert.match(status.textContent,new RegExp('Ready \\['+variant+'\\]'));
+    abort.abort();
+  }
+  assert.throws(()=>attachSolarSkyComparisonQA({signal:new AbortController().signal,
+    location:{hostname:'localhost',search:'?framePerf=1&solarSkyCompare=1&solarSkyVariant=typo'},document:{createElement(){assert.fail();}}}),/Unknown Solar/);
+});

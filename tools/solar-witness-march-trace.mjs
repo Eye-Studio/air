@@ -78,8 +78,9 @@ export async function buildSolarWitnessMarchTrace(decoded,arm='baseline'){
   vm.runInContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),context);
   const selector=context.window.EngineWgslModuleSelector,source=replay.source;
   if(/\bsolarMarch/.test(selector.maskStageComments(source)))throw Error('March instrumentation collision');
-  const root=(arm==='candidate'?'solarSkyBody_':'')+'intersectGlobalReliefDistance';
-  const body=(arm==='candidate'?'solarSkyBody_':'')+'intersectGravityBodyDistanceHit';
+  const prefix=replay.bodyFunction.startsWith('solarSkyBody_')?'solarSkyBody_':'';
+  const root=prefix+'intersectGlobalReliefDistance';
+  const body=prefix+'intersectGravityBodyDistanceHit';
   const original=pinned(selector,source,root,0xb3525c92);
   pinned(selector,source,body,0x3e6a122c);
   for(const constant of ['const GLOBAL_RELIEF_MAX_STEPS: i32 = 192;','const GLOBAL_RELIEF_OVERRELAX: f32 = 1.5;']){

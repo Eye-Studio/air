@@ -83,7 +83,18 @@ export async function buildSolarWitnessBodyReplay(decoded,arm='baseline'){
   const main=selector.functionRange(source,'specularMain');
   if(!main.text.includes('specularSolarLight(leaf, false)')||main.text.includes('specularSolarLight(leaf, true)'))throw Error('Captured compact dry Solar call required');
   if(!solar.text.includes('if (leaf.hit.t < 0.0) { return getSkyColor(leaf.rd); }'))throw Error('Captured SKY branch drift');
-  const body=arm==='candidate'?'solarSkyBody_intersectGravityBody':'intersectGravityBody';
+  const variant=Object.hasOwn(header.metadata??{},'variant')?header.metadata.variant:'scoped-sky';
+  if(!['scoped-sky','parent-grazing'].includes(variant))throw Error('Unknown captured Solar variant');
+  const body=arm==='candidate'&&variant==='scoped-sky'?'solarSkyBody_intersectGravityBody':'intersectGravityBody';
+  if(arm==='baseline'){
+    pin(selector,source,'globalReliefTraceSample',0xca82fedf);
+    pin(selector,source,'globalReliefPointLocalTrace',0x4a256062);
+  }
+  if(arm==='candidate'&&variant==='parent-grazing'){
+    pin(selector,source,'parentERPDirectionalTrace',0x20b975e0);
+    pin(selector,source,'globalReliefTraceSample',0xbf21c50d);
+    pin(selector,source,'globalReliefPointLocalTrace',0x4a256062);
+  }
   const call='  let bodyBlockRay = '+body+'(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);';
   const sky=selector.functionRange(source,'getSkyColorInternal').text;
   if(sky.split(call).length!==2)throw Error('Captured camera body caller drift');
@@ -126,7 +137,7 @@ fn ${ENTRY}(@builtin(global_invocation_id) id:vec3u){
   }
   const bindings=[...selector.maskStageComments(code).matchAll(/@group\((\d+)\)\s*@binding\((\d+)\)/g)].map(m=>m[1]+':'+m[2]).sort();
   if(JSON.stringify(bindings)!==JSON.stringify(['0:0','0:16','0:18','3:0','3:1']))throw Error('Replay closure requires unsupported/missing resources');
-  return {code,source,arm,entryPoint:ENTRY,count:1,directions,uniforms:sections.uniform,terrain:sections.terrain,relief:sections.relief,
+  return {code,source,arm,variant,bodyFunction:body,entryPoint:ENTRY,count:1,directions,uniforms:sections.uniform,terrain:sections.terrain,relief:sections.relief,
     record,header,dispatch:[1,1,1],outputBytes:32,completion:{strideWords:8,offsetWords:7,value:1150959616},
     scope:'Captured eligible dry SKY initial camera-body query + complete canonical atmosphere integral ONLY; not getSkyColor, complete Solar, frame equivalence, cost or FPS.'};
 }
