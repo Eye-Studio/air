@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Recorded body qualification: docs/recorded-body-hit-2026-11-02.md.
+tools/recorded-body-hit-fixture.mjs retains captured body helper +0/16/18;
+actual3418GPU rows, positive bit-equality FAIL(max3.54mm), differential omission
+3416changed roots. Historical helper subquery, NOT fulltrace/FPS/newfix. New
+optimization acceptance must include local masks and same-backend references;
+raw native PASS means completion, not recorded-root parity. No tolerance waiver.
+
 Exact point-height texture: docs/terrain-word-texture-2026-11-02.md.
 Shared factory moves only4point payloadtaps; native gpu-texture-fixture and
 signed replay tools prove all-byte upload and exact fields, but captured-root

@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Recorded Body Helper Qualified In Scope, Bit-Parity Still FAIL
+
+2026-11-02 PROGRESS on codex/recorded-body-hit-20261102. Read short receipt
+docs/recorded-body-hit-2026-11-02.md before another experiment. New native replay
+uses ORIGINAL frame75 source/body helper +complete0/16/18,3418actual body ro/rd.
+Positive2288bit differences/max.003540039m, invalid0; no tolerance waiver.
+Omitlocal16 yields3418recorded differences/max46.4166m; DIFFERENTIAL paired
+positive-vs-omit3416changed roots, not merely per-arm disagreement. Both native
+completion3418/errors0; actual sameGPU/executable reports authenticated. Existing
+isTerrain includesglobal too. This is NOTcomplete traceScene replay/current game
+FPS or a new optimization. 24focused testsPASS; no full/build/native rebuild.
+Original exact point texture7af1048c PUSHED/rejected3.05%slower. Historical audit
+again confirms no matched good/bad fastEarth SHA pair; don't repeat history as
+fakebisect. Copernicus reviewed; fixed differential/envelope/oracle validation.
+No Cursor retry, no newserver/tab/window, existingpublic/local unchanged. Actual
+BrowserUse available; existingpublic tab1570325110 MENU, no scene loaded this
+turn. ROOTdirtyNEVERcommit/reset. Full original goal ACTIVE/incomplete.
+
+NEXT full-caller resource/source qualification or materially different measured
+terrain transport work; preserve local mask/root equations. Existing helper
+captures alone aren't fullframe proof. Don't resurrect closed pointtexture,
+smallangle, planar mesh, header caches, deferrednormals or angular sky caches.
+
 ## Latest: Exact Point Texture COST REJECTED / Replay Scope Audit
 
 2026-11-02 PROGRESS. codex/terrain-word-texture-20261102 in this research tree.

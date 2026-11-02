@@ -1,0 +1,70 @@
+{
+  "count": 3418,
+  "invalid": 0,
+  "rootDifferences": 3418,
+  "maxRootError": 46.4166259765625,
+  "terrainHits": 3418,
+  "counterexamples": [
+    {
+      "row": 0,
+      "record": 63,
+      "expected": 5.604772567749023,
+      "actual": 5.592002868652344,
+      "error": 0.012769699096679688
+    },
+    {
+      "row": 1,
+      "record": 65,
+      "expected": 2.467219114303589,
+      "actual": 2.3610074520111084,
+      "error": 0.10621166229248047
+    },
+    {
+      "row": 2,
+      "record": 66,
+      "expected": 2.6094300746917725,
+      "actual": 2.4826419353485107,
+      "error": 0.12678813934326172
+    },
+    {
+      "row": 3,
+      "record": 67,
+      "expected": 2.7611005306243896,
+      "actual": 2.6135799884796143,
+      "error": 0.1475205421447754
+    },
+    {
+      "row": 4,
+      "record": 68,
+      "expected": 2.9200069904327393,
+      "actual": 2.7523443698883057,
+      "error": 0.1676626205444336
+    },
+    {
+      "row": 5,
+      "record": 69,
+      "expected": 3.085188388824463,
+      "actual": 2.8988165855407715,
+      "error": 0.1863718032836914
+    },
+    {
+      "row": 6,
+      "record": 70,
+      "expected": 3.2516908645629883,
+      "actual": 3.0481245517730713,
+      "error": 0.203566312789917
+    },
+    {
+      "row": 7,
+      "record": 77,
+      "expected": 4.179252624511719,
+      "actual": 4.152026176452637,
+      "error": 0.02722644805908203
+    }
+  ],
+  "recordedRootsMatch": false,
+  "status": "FAIL",
+  "omissionDetected": true,
+  "scope": "Historical exact body-hit caller with local terrain masks; excludes other scene objects, full transport and FPS",
+  "report": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\solar-parent-release-20261101\\docs\\evidence\\recorded-body-hit-2026-11-02\\omit-terrain\\run-05df69a0-2dfd-4b71-b279-b2c818f05a49.json"
+}

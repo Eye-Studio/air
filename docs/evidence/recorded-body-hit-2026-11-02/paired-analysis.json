@@ -1,0 +1,8 @@
+{
+  "count": 3418,
+  "changedRoots": 3416,
+  "omissionDetected": true,
+  "positiveRecordedDifferences": 2288,
+  "omittedRecordedDifferences": 3418,
+  "scope": "Same-source body helper, complete versus zero local-terrain resource; no FPS or full-caller parity"
+}

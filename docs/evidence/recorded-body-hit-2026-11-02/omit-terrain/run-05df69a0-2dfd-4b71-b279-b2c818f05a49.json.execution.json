@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "nonce": "05df69a0-2dfd-4b71-b279-b2c818f05a49",
+  "report": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\solar-parent-release-20261101\\docs\\evidence\\recorded-body-hit-2026-11-02\\omit-terrain\\run-05df69a0-2dfd-4b71-b279-b2c818f05a49.json",
+  "started": "2026-11-02T18:44:52.230Z",
+  "finished": "2026-11-02T18:44:52.773Z",
+  "executor": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+  "executorSHA256": "4944ce59dc24777524b02197dab56d5d006c02df24571e562095b0770cba0e83",
+  "inputSHA256": {
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief.bin": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "terrain.bin": "279b0f80f681109082f227a24c1b038e1c743677f95a0499ca1163797343d06c",
+    "rays.bin": "f31d227db0d86798e67b85a4d336d490414a44eea4be04fd3e1f429cce6170dd",
+    "fixture.json": "7d71bb92cc8199f37a68059582a5f15fde88d216d0635edcb5a33b91d5b1c8e0",
+    "reference.json": "c09a1c1da0313761697eeda8f6f7018290c84b73c65883c39077aa98a56990ce"
+  },
+  "reportSHA256": "c68350550dec8fd9e02e5e7ec41576054f31308b05d1cb849b0e7372124cb2b5"
+}
