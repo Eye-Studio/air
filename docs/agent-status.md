@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Point Projection Fusion Exact / Narrow Frame Cost Insufficient
+
+2026-11-02 PROGRESS/fullgoalACTIVE, branch codex/point-sample-fusion-20261102.
+Shared research point-sample-fusion.mjs removes repeated frame/point projection
+within ONE TraceSample, no ray/detail/tolerance reduction.19focused source/Naga/
+host tests. Actual3418captured roots/27344words exact, component0.173898->0.136264ms
+(21.64%lower), valid omitted-producer control fails ONLY marker. Repro zip+exact
+sources/inputSHA/rawreports in docs/evidence/point-sample-fusion-2026-11-02.
+Browser current3Specular stages replaced source-only, no new steady GPU resources
+or dispatches. Same-frame788x559/1761968RGBA16Fhalfwords exact/invalid0/errors0.
+WholeGPU41.123840/40.796160/41.844736ms original/candidate/original: ONLY0.8--2.5%
+gain, FAILS predeclared>=2% against BOTH controls. SPECULAR-ONLY trial CLOSED;
+NO unchanged retry/default/public promotion. Receipt docs/point-sample-fusion-2026-11-02.md.
+Next material scope is PRIMARY/SHADOW/other query callers; not another narrow
+warmup trial. Need atomic source-bank substitution +same-frame full-world HDR/
+depth oracle at FrameTargets.dispatchProRender, NOT double RHI.drawView (slot/
+unfinished-view side effects). Preserve parentERP/blendERP current formulas;
+pins originally caught their real source delta. Full/wet/v4 remain unsupported.
+SameChrome3tab1570325110 READY in ORIGINAL mode, source variants device-cached,
+no pending compiler; URL includes pointFusion=1&reliefSourceCohorts=1&
+reliefPointPair=adaptive&aerialAuto=1 plus prior QA/burst flags. Do NOT restart it.
+Initial wrong full-bank refusal recorded; actual final HDR retained after sticky
+report fix. New preparing text is source-only UI check, no shader change.
+Final2967/2936PASS31skip0fail; assemblyPASS/build137.5s app3baf76afc8 NOTruntime
+tested/deployed; CargoofflinePASS52warnings. All jobs done/Einstein CLOSED;
+no paidCursor retry or newserver/nativeGUI. ROOTdirtynevercommit/reset. No deploy
+this turn; original whole goal/parity/water/geo/VR/rocket gates remain OPEN.
+
 ## Latest: Actual Two-Sweep Specular Budget COST REJECTED
 
 2026-11-02 PROGRESS/full goal ACTIVE. Actual optional quarter-rate anchors,

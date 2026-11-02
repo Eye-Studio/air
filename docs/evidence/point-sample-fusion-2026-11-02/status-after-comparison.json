@@ -1,0 +1,29 @@
+{
+  "pointFusion": true,
+  "mode": "full",
+  "sourceFrames": {
+    "original": 120,
+    "candidate": 0,
+    "fallback": 0,
+    "comparison": 1
+  },
+  "width": 788,
+  "height": 559,
+  "sources": [
+    {
+      "id": "specularExpand",
+      "originalSHA256": "5c06346fa8de0ca2ddc2d1dd1d2d53faa0362d6a80e232091181bba57676c8b6",
+      "candidateSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de"
+    },
+    {
+      "id": "specularLighting",
+      "originalSHA256": "dc2e15581874ab404ccd1ea295cd39accce03859d054bd0d3516fb8c9b0ee4bc",
+      "candidateSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a"
+    },
+    {
+      "id": "specularSolarLighting",
+      "originalSHA256": "1ff94e0b2f638f4ad201bdab818a4369a922ab3d3f3485ace0dcff55e988683f",
+      "candidateSHA256": "adaf602d6f2e73c2b764f4911e0ee0232802789eed8250b33b9a073d9b4d949e"
+    }
+  ]
+}

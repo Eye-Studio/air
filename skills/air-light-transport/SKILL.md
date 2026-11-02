@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Point projection fusion: `docs/point-sample-fusion-2026-11-02.md`. Actual3418
+captured roots/27344words exact, isolated21.64%lower. Same-frame full Specular
+HDR exact, but wholeGPU41.124/40.796/41.845ms only0.8--2.5%gain: Specular-ONLY
+cost gate FAILED/no unchanged retry/default/public. Do not discard published
+parentERP/blendERP bounds: active helpers differ from the canonical component
+fixture and both need explicit pins. Next material scope is primary/shadow/other
+callers, with full-frame oracle and cost, not repeated narrow-bank warmups.
+
 Same-frame quarter-rate Specular + native repair CLOSED for this scene:
 `docs/specular-ray-budget-2026-11-02.md`. Real HDR max0.000244/RMS0.00000326
 passes fixed quality, but410 reused followers do not repay two sweeps. WholeGPU

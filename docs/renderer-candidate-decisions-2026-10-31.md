@@ -14,6 +14,14 @@ data stays full. No new passes solely to make source files shorter.
 
 ## Do Not Repeat
 
+Point projection fusion SPECULAR-ONLY cost trial CLOSED, not the broader method.
+`docs/point-sample-fusion-2026-11-02.md`: canonical3418rays exact/21.64%isolated
+gain; full Specular HDR exact but wholeGPU41.124/40.796/41.845ms yields only
+0.8--2.5%, fails>=2% against BOTH controls. No unchanged warmup/CRC retry or
+default/public promotion. Primary/shadow/other caller coverage is a material
+next scope, requiring exact frame oracle + cost; preserve current parent/blend
+formulas rather than replacing them with an old standalone reference.
+
 Same-frame conservative quarter-rate Specular/repair2026-11-02 COST REJECTED.
 `docs/specular-ray-budget-2026-11-02.md`: actual fixed HDR passes, but only410
 followers reused; wholeGPU45.842/57.147/47.841ms full/budget/full,19--25% slower.

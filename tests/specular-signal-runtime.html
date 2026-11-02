@@ -5,7 +5,7 @@ import {createSpecularSignalCompose,packSpecularSignalCompose} from '/shaders/we
 import {createSpecularReconstructionPass} from '/rhi/specular-reconstruction-pass.mjs';
 import {captureComputeSources} from '/tests/capture-compute-sources.mjs';
 if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback QA only');
-function install(createExport,pack,createCompose,packCompose,nativeBridge,budgetMode){
+function install(createExport,pack,createCompose,packCompose,nativeBridge,budgetMode,pointFusionMode){
   const state={manifest:null,device:null,pipeline:null,layout:null,request:null,run:null,pending:new Set()};
   const fullNames=['nativeSignal','ownBaseWeight','primaryHit','primaryColor','primaryMaterial'];
   async function checkedModule(device,code){
@@ -234,18 +234,20 @@ function install(createExport,pack,createCompose,packCompose,nativeBridge,budget
     panel.innerHTML='<button id="prepareSignal">Prepare signal export</button> <button id="captureSignal">Capture native signal</button> <label><input type="checkbox" id="omitSignal">Omit first tile (control)</label><pre id="signalCaptureStatus">Waiting for actual compact Specular transport.</pre>';
     document.body.append(panel);
     if(budgetMode){
-      document.querySelector('#prepareSignal').textContent='Prepare budget shaders';
-      document.querySelector('#captureSignal').textContent='Compare budget HDR once';
+      document.querySelector('#prepareSignal').textContent=pointFusionMode?'Prepare point fusion':'Prepare budget shaders';
+      document.querySelector('#captureSignal').textContent=pointFusionMode?'Compare fusion HDR once':'Compare budget HDR once';
       document.querySelector('#omitSignal').parentElement.hidden=true;
       const controls=document.createElement('div');
       controls.innerHTML='<button id="budgetFull" aria-pressed="true">Full-rate</button> <button id="budgetOn" aria-pressed="false">Budget (approx.)</button> <button id="budgetControl">Check full-rate equivalence</button>';
       panel.prepend(controls);
+      if(pointFusionMode)document.querySelector('#budgetOn').textContent='Point fusion (exact math)';
       for(const [id,mode] of [['budgetFull','full'],['budgetOn','budget']])document.querySelector('#'+id).onclick=()=>{
         if(!state.ready||!state.budgetOwner){show({pass:false,error:'Prepare budget shaders first'});return;}
-        if(!state.budgetOwner.setMode(mode)){show({mode:'full',disabled:true,error:'Budget disabled after a validation failure; prepare again'});return;}
+        const selected=pointFusionMode&&mode==='budget'?'candidate':mode;
+        if(!state.budgetOwner.setMode(selected)){show({mode:'full',disabled:true,error:'Candidate disabled after a validation failure; prepare again'});return;}
         document.querySelector('#budgetFull').setAttribute('aria-pressed',String(mode==='full'));
         document.querySelector('#budgetOn').setAttribute('aria-pressed',String(mode==='budget'));
-        show({mode,approximate:mode==='budget'});
+        show({mode:selected,approximate:!pointFusionMode&&mode==='budget'});
       };
       document.querySelector('#budgetControl').onclick=()=>{
         if(!state.ready||!state.budgetOwner)return;state.budgetOwner.requestCompare('control');show({requested:'control'});
@@ -255,12 +257,21 @@ function install(createExport,pack,createCompose,packCompose,nativeBridge,budget
       if(state.busy||state.preparing){show({pass:false,error:'Capture or preparation already in progress'});return;}
       state.preparing=true;
       state.ready=false;
+      show({preparing:true,budget:budgetMode,pointFusion:pointFusionMode});
       try{if(!state.device||!state.manifest)throw Error('Scene reflection transport not ready yet');
         if(budgetMode){
           if(!state.budgetContext)throw Error('Current transport context unavailable');
           state.budgetAbort?.abort();await state.budgetOwner?.dispose();state.budgetOwner=null;
           state.budgetAbort=new AbortController();
-          const revision=Date.now(),module=await import('/rhi/specular-budget-owner.mjs?revision='+revision);
+          const revision=Date.now();
+          if(pointFusionMode){
+            const module=await import('/rhi/specular-source-candidate.mjs?revision='+revision);
+            state.budgetOwner=await module.createSpecularSourceCandidate({device:state.device,context:state.budgetContext,
+              sources:window.__airBudgetSources,functionRange:window.EngineWgslModuleSelector.functionRange,
+              signal:state.budgetAbort.signal,onStatus:value=>show({pointFusion:true,...value})});
+            state.ready=true;show({ready:true,pointFusion:true,mode:'full',approximate:false});return;
+          }
+          const module=await import('/rhi/specular-budget-owner.mjs?revision='+revision);
           const rayBudget=await import('/shaders/webgpu/specular-ray-budget.mjs?revision='+revision);
           const admission=await import('/shaders/webgpu/specular-budget-admission.mjs?revision='+revision);
           state.budgetOwner=await module.createSpecularBudgetOwner({device:state.device,context:state.budgetContext,
@@ -313,11 +324,12 @@ function install(createExport,pack,createCompose,packCompose,nativeBridge,budget
 }
 const html=await(await fetch('/ground/specular-signal-base.html')).text();
 const nativeBridge=new URLSearchParams(location.search).get('nativeBridge')==='1';
-const budgetMode=new URLSearchParams(location.search).get('budget')==='1';
+const pointFusionMode=new URLSearchParams(location.search).get('pointFusion')==='1';
+const budgetMode=pointFusionMode||new URLSearchParams(location.search).get('budget')==='1';
 if(budgetMode)window.__airBudgetSources=captureComputeSources(navigator.gpu);
 window.__airNativeBridgeCreatePass=createSpecularReconstructionPass;
 const injected=`<script>const createSpecularSignalExport=${createSpecularSignalExport.toString()};
 (${install.toString()})(${nativeBridge?createSpecularNativeExport.toString():'createSpecularSignalExport'},
-${packSpecularSignalExport.toString()},${createSpecularSignalCompose.toString()},${packSpecularSignalCompose.toString()},${nativeBridge},${budgetMode});<\/script>`;
+${packSpecularSignalExport.toString()},${createSpecularSignalCompose.toString()},${packSpecularSignalCompose.toString()},${nativeBridge},${budgetMode},${pointFusionMode});<\/script>`;
 document.open();document.write(html.replace('<head>',`<head>${injected}`));document.close();
 </script>

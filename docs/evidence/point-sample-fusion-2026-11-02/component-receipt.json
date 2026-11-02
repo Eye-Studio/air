@@ -1,0 +1,17 @@
+{
+  "scope": "Actual captured Expand roots and same-position TraceSample only; not scene, native-game or frame/FPS acceptance.",
+  "captureSHA": "e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820",
+  "baselineSHA256": "132fd1934425932ffa12b6801881106149b726faf73f789bf0e3c2f5c6577656",
+  "candidateSHA256": "513c719779888d37cb9eff76a8baed3088f9cdb77e26e4a103e50fd0305c79d7",
+  "fixtureSHA256": "1279305980eeac13251c1c738b23cfb9e83c5f35a92a2a5af85f8443b881099c",
+  "inputHashes": {
+    "rays": "8311fe9682f6350ffc052895d5df0b7c102b1aa6b50468db07e099a4f4ab3d03",
+    "packet": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "settings": "11933bd1582b065ca5178d6113ecaf0db7954d2c33cfc91988a34b35c94474ff"
+  },
+  "count": 3418,
+  "words": 27344,
+  "numericGate": "Both arms complete, finite words, exact word equality; omitted comparison producer must fail completion.",
+  "omittedFixtureSHA256": "78ef98337a07690b75af481190dc4856b1ef69c9e8f1afa09e00625eea402d8a",
+  "costGate": "At least 10% lower isolated median; whole-frame and startup gates remain separate."
+}

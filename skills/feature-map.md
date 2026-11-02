@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Single-v3 same-position point projection fusion: `shaders/webgpu/point-sample-fusion.mjs`,
+`tools/point-sample-fusion-fixture.mjs`, QA `rhi/specular-source-candidate.mjs`.
+Actual canonical27344words exact/isolated21.64%lower; real Specular1761968HDR
+halfwords exact. Specular-only wholeGPU41.124/40.796/41.845ms FAILS useful gate;
+no default/native/public integration. `docs/point-sample-fusion-2026-11-02.md`
+includes replay archive, strict parent/blend source preservation and next scope.
+
 Opt-in same-frame Specular budget: `shaders/webgpu/specular-ray-budget.mjs`,
 `specular-budget-admission.mjs`, `rhi/specular-budget-owner.mjs` and loopback
 `tests/specular-signal-runtime.html?budget=1`. Actual full-rate control exact;

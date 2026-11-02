@@ -1,0 +1,4 @@
+{
+  "pass": false,
+  "error": "TypeError: Fresh canonical single-point source required\n    at fuseSinglePointTraceSample (https://localhost:4173/shaders/webgpu/point-sample-fusion.mjs:16:11)\n    at Module.createSpecularSourceCandidate (https://localhost:4173/rhi/specular-source-candidate.mjs?revision=1793609549621:29:16)\n    at document.querySelector.onclick (<anonymous>:329:44)"
+}
