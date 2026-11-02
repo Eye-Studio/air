@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Joined Geometry / Actual Canonical GPU Field PASS
+
+2026-11-02 PROGRESS on codex/conforming-terrain-patch-20261102, base5444a1f7.
+Read docs/conforming-relief-field-2026-11-02.md. New sharedglobalReliefField
+closure (byteidentical torelease2fa module) evaluated at4790packedvertices plus
+583centroids, sourceauthored3216/rebasedpointpacket notcapturedgame1369. Actual
+ChromeGPU5373rows errors0/disposed PASSfixed.02m: max.0029301/.0019552m; parent
+onlyomissionfailsALL5373, omitteddispatchpoisonpasses. Probecompile490.8ms ONLY,
+NOT productionstartup/fullscene/FPS. Rawoutputs+servedpackets/source/screenshot
+archived. Eulerfound sparseJS/nonfiniteCPUreference failopen; own-data/dense/
+finitevalidation fixed +14regressions. FinalrawreanalyzedPASS, noGPUrerun.
+Full3527/3469PASS58skip0fail41.174s. AgentCLOSED; noCursorretry. Sameexisting
+Chrome3tab1570324723 returnedtolocalGROUNDmenu/HTTPS4173. No newserver/tab/
+window/native/build/acquisition/default/deploy. Fullglobal512chunk admission,
+GPUrayroots/grazing/normals/moat/poles/native/EarthFPSSTILLOPEN. Next bounded
+visibleworldownership+completefallback THENmatchedwholeframeimage/cost.
+DoNOTpublish isolatedlocalpatchasplanet orclaimuniform5mmGPUcertificate.
+OriginalfullgoalACTIVE/incomplete, ROOTdirtyNEVERcommit/reset.
+
 ## Latest: Joined Terrain Actual WebGPU Component PASS / Not Game Admission
 
 2026-11-02 PROGRESS on codex/conforming-terrain-patch-20261102, base231b0fe.

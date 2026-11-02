@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Joined local canonical GPU field: docs/conforming-relief-field-2026-11-02.md.
+Unchangedproduction globalReliefField closure +rebasedpointdescriptor contract
+evaluated at4790packedvertices/583centroids. Actual5373GPUrows/errors0 agree
+withinfixed.02m (max.0029301m); parentonly controlfails5373. Densefinite/analyzer
+fix+14regressions. NOTuniform5mmGPUcertificate/rayroots/fullworld/FPS/default.
+Next boundedvisibleworldownership +wholeframegates, no isolatedpatchasplanet.
+
 Conforming local GPU gate: docs/conforming-relief-gpu-2026-11-02.md.
 Newfade+interiormeshes across32fragments, actualWebGPU1536sampled rays agree
 with ALL-packedtriangle f64oracle; .02m radial/.001m depth gates fixed. Old

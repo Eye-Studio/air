@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance",
+    "geometryMethod": "conforming-canonical-local-v1"
+  },
+  "shaderSha256": "b637d5cafbd1e720299bbea2c07c6ba9b9e71d199bacfccca6ffdff76b270f99",
+  "canonicalSha256": "9017bf42768730f0c9e5da4605a9645fb0365b4915dc4017394b4291fe45b97a",
+  "cases": [
+    {
+      "name": "near",
+      "count": 3835,
+      "anchor": {
+        "x": 5620225.286572237,
+        "y": 2996752.0381555012,
+        "z": 309873.64863401704
+      },
+      "camera": {
+        "position": {
+          "x": 5620227.049284663,
+          "y": 2996752.978048795,
+          "z": 309873.7458219594
+        },
+        "right": {
+          "x": 0.05505183667420376,
+          "y": 0,
+          "z": -0.998483497749861
+        },
+        "up": {
+          "x": -0.46923397186700194,
+          "y": 0.8826948220986077,
+          "z": -0.02587142605703992
+        },
+        "forward": {
+          "x": -0.8813562134147092,
+          "y": -0.46994664701464495,
+          "z": -0.0485939711793379
+        },
+        "fov": 55
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "positions": {
+        "file": "near-positions.bin",
+        "bytes": 61360,
+        "sha256": "e526cc85d994cd3b9e7b658681a8e79d922df4e4e619def2d138827c7662a8b8"
+      },
+      "frame": {
+        "file": "near-frame.bin",
+        "bytes": 48,
+        "sha256": "5bbffdf5369394479ebc76f56445f322df363faf690d568702fcac7356324748"
+      },
+      "relief": {
+        "file": "near-relief.bin",
+        "bytes": 11833716,
+        "sha256": "1de7977a152b91ad7e8c4ae6ebc2092fbb4ea514766e64fb2a3cedde3fea634b"
+      }
+    },
+    {
+      "name": "far",
+      "count": 1538,
+      "anchor": {
+        "x": 5624633.301443442,
+        "y": 2991042.2964877565,
+        "z": 303962.8795550053
+      },
+      "camera": {
+        "position": {
+          "x": 5624677.397446325,
+          "y": 2991065.7456626026,
+          "z": 303965.2625633358
+        },
+        "right": {
+          "x": 0.05396262760163586,
+          "y": 0,
+          "z": -0.9985429559224416
+        },
+        "up": {
+          "x": -0.46830016729793644,
+          "y": 0.8832069291011992,
+          "z": -0.02530758179585529
+        },
+        "forward": {
+          "x": -0.8819200576758938,
+          "y": -0.46898349692460306,
+          "z": -0.04766016661027242
+        },
+        "fov": 55
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "positions": {
+        "file": "far-positions.bin",
+        "bytes": 24608,
+        "sha256": "7e56a16e082bd4afcf89ffbf4b77af4c2c8886ffe57c0fdde120fcb7158ab0a5"
+      },
+      "frame": {
+        "file": "far-frame.bin",
+        "bytes": 48,
+        "sha256": "c9ca1dbdb0390b62bfe4762686c408368f99b521df42f67a5324923dab57ebe7"
+      },
+      "relief": {
+        "file": "far-relief.bin",
+        "bytes": 11833716,
+        "sha256": "6035c378104953a9ce82137b33890156c2d91257394c5d0503e4075ad15f563d"
+      }
+    }
+  ],
+  "gates": {
+    "maximumFieldDifferenceMeters": 0.02,
+    "minimumOmittedPointFailures": 32
+  },
+  "scope": "Current canonical field evaluated at joined local geometry; not ray roots, global coverage, material or FPS admission"
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "name": "near",
+      "count": 3835,
+      "failures": 0,
+      "omittedPointFailures": 3835,
+      "maximumFieldDifferenceMeters": 0.0029300593823791132,
+      "pass": true
+    },
+    {
+      "name": "far",
+      "count": 1538,
+      "failures": 0,
+      "omittedPointFailures": 1538,
+      "maximumFieldDifferenceMeters": 0.0019551126060832758,
+      "pass": true
+    }
+  ],
+  "limitMeters": 0.02,
+  "scope": "Current canonical field evaluated at joined local geometry; not ray roots, global coverage, material or FPS admission"
+}
