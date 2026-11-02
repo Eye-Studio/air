@@ -62,7 +62,7 @@ comparison pass false. Original dispatch restores actual visible targets after
 the diagnostic copies; subsequent frames latch original-only fallback. Failure
 reports remain sticky. Fresh preparation reuses heavy device-local variants.
 
-Wider field-of-view via actual settings slider End (140 degrees) also PASSED
+Wider field-of-view via actual settings slider End (150 degrees) also PASSED
 seven-field comparison, differences0/invalid0; HDR nonzero1,313,193 versus
 1,258,650 initial. The screenshot confirms changed rays. QA freezes dt=0, so
 keyboard camera motion does not establish moving-view acceptance. Do not claim
@@ -82,3 +82,9 @@ preference outside that function. Twelve actual bank-routing host tests pass.
 Release bounded full2895/2869PASS26skip0fail; assembly/build131.9s/Cargooffline
 PASS. Research focused61PASS/Naga0skip. No paid Cursor retries. Ordinary final
 bundle app6fbe153e23 now loading in the same Chrome tab, not accepted yet.
+
+Successor delivery COMPLETE: runtime4d133dcc MAIN/public, CI41435472192SUCCESS;
+publicapp4e03b5571d exactHTTPS revision/HTML/bundle/UIhash PASS. Same-tab public
+Earth terrain/atmosphere/base reflections ready/errors0/menu returnPASS. No
+foreground publicFPS/globalquality/nativeplay claim. Final receipt and public
+proof live in CLEANrelease docs/point-fusion-release-2026-11-02.md; docseeb17e78.
