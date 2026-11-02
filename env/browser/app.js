@@ -3867,6 +3867,8 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
+    window.EngineAerialSourceQA?.attach({ location, signal: sceneLifetime.signal, rhi,
+      onSelectionChange() { forceResetAccumulation = true; } });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;

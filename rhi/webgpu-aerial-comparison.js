@@ -41,7 +41,8 @@
         if (buffer.mapState === 'mapped' || buffer.mapState === 'pending') buffer.unmap();
         buffer.destroy();
       }
-      record.field?.dispose();
+      record.referenceField?.dispose?.();
+      record.field?.dispose?.();
       for (const texture of record.textures) texture.destroy();
       if (active === record) active = null;
       state = closed ? 'closed' : record.settled && error !== null ? 'error' : 'complete';
@@ -60,8 +61,12 @@
       if (closed || !record || record.encoded || record.submitted) return false;
       let scope = false;
       try {
-        const { encoder, canonicalPipeline, runtime, sceneBindGroup, views, input,
+        const { encoder, canonicalPipeline, runtime, referenceRuntime, sceneBindGroup, views, input,
+          omitCandidateProducer = false,
           targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX = 0 } = args;
+        const completeRuntime = value => value?.producer && value.resolve && value.producerLayout && value.resolveLayout;
+        if (typeof omitCandidateProducer !== 'boolean') throw TypeError('Comparison omission flag must be boolean');
+        if (referenceRuntime !== undefined && !completeRuntime(referenceRuntime)) throw TypeError('Comparison reference runtime incomplete');
         for (const n of [targetWidth, targetHeight, viewWidth, viewHeight]) if (!Number.isSafeInteger(n) || n < 1) throw RangeError('Comparison dimensions');
         const limit = device.limits?.maxTextureDimension2D ?? 8192;
         if (viewWidth * viewHeight > 1000000 || targetWidth * targetHeight > 2000000
@@ -69,7 +74,8 @@
             || viewOffsetX + viewWidth > targetWidth || viewHeight > targetHeight) throw RangeError('Comparison rectangle/budget');
         const source = { litColor: 'litColorView', fxScratch: 'fxScratchView', fxTemp: 'fxTempView' }[input];
         if (!source || !views?.[source] || !sceneBindGroup || !runtime?.producer || !runtime.resolve
-            || !runtime.producerLayout || !runtime.resolveLayout || !canonicalPipeline?.getBindGroupLayout
+            || !runtime.producerLayout || !runtime.resolveLayout
+            || (referenceRuntime === undefined && !canonicalPipeline?.getBindGroupLayout)
             || !encoder?.beginComputePass || !encoder.copyTextureToBuffer
             || [0, 1, 2, 3].some(i => !views[`gbufHit${i}View`])) throw TypeError('Comparison inputs incomplete');
         record.metadata = metadataCopy(args.metadata === undefined ? {} : args.metadata);
@@ -93,19 +99,38 @@
           const poison = new Uint16Array(size / 2); poison.fill(0x7e00); device.queue.writeBuffer(buffer, 0, poison);
         }
         const outputViews = record.textures.map(texture => texture.createView());
-        const group = device.createBindGroup({ layout: canonicalPipeline.getBindGroupLayout(1), entries: [
+        const group = referenceRuntime === undefined ? device.createBindGroup({ layout: canonicalPipeline.getBindGroupLayout(1), entries: [
           ...[0, 1, 2, 3].map(binding => ({ binding, resource: views[`gbufHit${binding}View`] })),
           { binding: 5, resource: outputViews[0] }, { binding: 9, resource: views[source] },
-        ] });
+        ] }) : null;
         record.field = createFieldOwner({ device });
-        if (!record.field?.encode || !record.field.dispose) throw TypeError('Private field owner required');
+        if (typeof record.field?.encode !== 'function' || typeof record.field.dispose !== 'function') throw TypeError('Private field owner required');
+        if (referenceRuntime !== undefined) {
+          record.referenceField = createFieldOwner({ device });
+          if (record.referenceField === record.field) { record.referenceField = null; throw TypeError('Separate reference field owner required'); }
+          if (typeof record.referenceField?.encode !== 'function' || typeof record.referenceField.dispose !== 'function') throw TypeError('Private reference field owner required');
+        }
         record.encoded = true; // From here cleanup must wait for submit or explicit encoder discard.
-        const pass = encoder.beginComputePass({ label: 'aerial-comparison-canonical' });
-        try {
-          pass.setPipeline(canonicalPipeline); pass.setBindGroup(0, sceneBindGroup); pass.setBindGroup(1, group);
-          pass.dispatchWorkgroups(Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
-        } finally { pass.end(); }
-        record.field.encode({ encoder, runtime, sceneBindGroup, views: { ...views, fxColorView: outputViews[1] }, input,
+        if (record.referenceField) {
+          record.referenceField.encode({ encoder, runtime: referenceRuntime, sceneBindGroup,
+            views: { ...views, fxColorView: outputViews[0] }, input,
+            targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
+        } else {
+          const pass = encoder.beginComputePass({ label: 'aerial-comparison-canonical' });
+          try {
+            pass.setPipeline(canonicalPipeline); pass.setBindGroup(0, sceneBindGroup); pass.setBindGroup(1, group);
+            pass.dispatchWorkgroups(Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
+          } finally { pass.end(); }
+        }
+        // QA negative control: resolve still executes against the unproduced private field.
+        const candidateEncoder = omitCandidateProducer ? new Proxy(encoder, { get(target, key) {
+          if (key === 'beginComputePass') return descriptor => descriptor?.label === 'aerial-field-produce'
+            ? { setPipeline() {}, setBindGroup() {}, dispatchWorkgroups() {}, end() {} }
+            : target.beginComputePass(descriptor);
+          const value = Reflect.get(target, key, target);
+          return typeof value === 'function' ? value.bind(target) : value;
+        } }) : encoder;
+        record.field.encode({ encoder: candidateEncoder, runtime, sceneBindGroup, views: { ...views, fxColorView: outputViews[1] }, input,
           targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
         for (let i = 0; i < 2; i++) encoder.copyTextureToBuffer(
           { texture: record.textures[i], origin: [viewOffsetX, 0, 0] },

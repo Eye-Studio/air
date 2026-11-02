@@ -7,9 +7,11 @@ import { analyzeHdrPair } from '../engine/render/hdr-pair-error.mjs';
 
 const source = readFileSync(new URL('../rhi/webgpu-aerial-comparison.js', import.meta.url), 'utf8');
 function deferred() { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; }
-function fixture({ deferredMaps = false, fieldFailure = false, poison = false, omitCompute = false, bindingFailure = false, validation = null } = {}) {
+function fixture({ deferredMaps = false, fieldFailure = false, constructionFailure = 0, deferredDrain = false,
+  poison = false, omitCompute = false, bindingFailure = false, validation = null } = {}) {
   const textures = [], buffers = [], groups = [], events = [], commands = [], fields = [], timers = new Map();
-  let analyzeCalls = 0, borrowedDestroyed = 0;
+  let analyzeCalls = 0, borrowedDestroyed = 0, constructions = 0;
+  const drain = deferred();
   const window = {};
   vm.runInNewContext(source, { window, GPUTextureUsage: { STORAGE_BINDING: 4, COPY_SRC: 8, COPY_DST: 16 },
     GPUBufferUsage: { COPY_DST: 1, MAP_READ: 2 }, GPUMapMode: { READ: 1 },
@@ -19,7 +21,7 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
     pushErrorScope(value) { events.push(['push', value]); }, popErrorScope() { events.push(['pop']); return Promise.resolve(validation); },
     queue: { writeBuffer(buffer, offset, data) { buffer.data.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), offset); events.push(['poison']); },
       writeTexture({ texture }, data) { texture.data.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength)); },
-      onSubmittedWorkDone() { return Promise.resolve(); } },
+      onSubmittedWorkDone() { events.push(['drain']); return deferredDrain ? drain.promise : Promise.resolve(); } },
     createTexture(desc) {
       const texture = { desc, data: new Uint8Array(desc.size[0] * desc.size[1] * 8), destroyed: 0,
         createView() { return { texture }; }, destroy() { this.destroyed++; } };
@@ -49,7 +51,12 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
   const encoder = { beginComputePass({ label }) {
     events.push(['begin', label]); let group;
     return { setPipeline() {}, setBindGroup(index, value) { if (index === 1) group = value; },
-      dispatchWorkgroups(x, y) { events.push(['dispatch', x, y]); commands.push(() => { if (!omitCompute) fill(group.entries.find(e => e.binding === 5).resource.texture); }); },
+      dispatchWorkgroups(x, y) { events.push(['dispatch', x, y]); commands.push(() => {
+        if (!omitCompute) {
+          if (group.produce) group.produce();
+          else fill(group.entries.find(e => e.binding === 5).resource.texture, group.poison?.() ?? false);
+        }
+      }); },
       end() { events.push(['end']); } };
   }, copyTextureToBuffer(src, dest, size) {
     events.push(['copy', src.origin, size, dest.bytesPerRow]);
@@ -61,16 +68,25 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
     });
   } };
   const owner = window.EngineWebGPUAerialComparison.create({ device,
-    createFieldOwner() { const field = { disposed: 0, encode(args) {
+    createFieldOwner() {
+      if (++constructions === constructionFailure) throw Error('field construction failed');
+      const field = { disposed: 0, encode(args) {
       events.push(['field']); field.args = args;
-      if (fieldFailure) throw Error('field encoding failed');
-      commands.push(() => { if (!omitCompute) fill(args.views.fxColorView.texture, poison); });
+      if (fieldFailure === true || fieldFailure === fields.indexOf(field) + 1) throw Error('field encoding failed');
+      let produced = false;
+      for (const label of ['aerial-field-produce', 'aerial-field-resolve']) {
+        const pass = args.encoder.beginComputePass({ label });
+        pass.setPipeline(args.runtime.producer); pass.setBindGroup(0, args.sceneBindGroup);
+        pass.setBindGroup(1, label === 'aerial-field-produce' ? { produce() { produced = true; } }
+          : { entries: [{ binding: 5, resource: args.views.fxColorView }], poison: () => poison || !produced });
+        pass.dispatchWorkgroups(1, 1); pass.end();
+      }
     }, dispose() { this.disposed++; } }; fields.push(field); return field; },
     analyze(input) { analyzeCalls++; return analyzeHdrPair(input); } });
   const args = { encoder, canonicalPipeline: Object.freeze({ getBindGroupLayout(index) { assert.equal(index, 1); return 'canonical-layout'; } }),
     runtime, sceneBindGroup: Object.freeze({ scene: true }), views, input: 'fxTemp',
     targetWidth: 11, targetHeight: 2, viewWidth: 3, viewHeight: 2, viewOffsetX: 4, metadata };
-  return { owner, args, textures, buffers, groups, events, fields, timers,
+  return { owner, args, textures, buffers, groups, events, fields, timers, drain,
     get analyzeCalls() { return analyzeCalls; }, get borrowedDestroyed() { return borrowedDestroyed; },
     submit() { for (const command of commands) command(); owner.submitted(); } };
 }
@@ -145,14 +161,107 @@ test('unsubmitted abort/close frees only owned resources, retains falsey abort r
 test('bad budgets/metadata/dependencies reject request visibly before allocating or encoding', async () => {
   for (const patch of [{ viewWidth: 0 }, { viewWidth: 1000001 }, { targetWidth: 2000001 }, { targetHeight: 2000001 },
     { viewOffsetX: -1 }, { viewOffsetX: 10 }, { input: 'unknown' }, { views: {} }, { runtime: {} },
-    { metadata: { bad: undefined } }, { metadata: { bad: NaN } }]) {
+    { metadata: { bad: undefined } }, { metadata: { bad: NaN } },
+    ...[null, false, {}, { producer: {}, resolve: {}, producerLayout: {} }].map(referenceRuntime => ({ referenceRuntime })),
+    ...['producer', 'resolve', 'producerLayout', 'resolveLayout'].map(missing => ({ referenceRuntime:
+      Object.fromEntries(['producer', 'resolve', 'producerLayout', 'resolveLayout'].filter(key => key !== missing).map(key => [key, {}])) })),
+    ...[null, 0, 1, 'false', {}].map(omitCandidateProducer => ({ omitCandidateProducer }))]) {
     const f = fixture(), pending = f.owner.request();
     assert.equal(f.owner.encode({ ...f.args, ...patch }), false); await assert.rejects(pending);
-    assert.equal(f.textures.length, 0); assert.equal(f.events.length, 0); await f.owner.close();
+    assert.equal(f.textures.length, 0); assert.equal(f.buffers.length, 0); assert.equal(f.fields.length, 0);
+    assert.equal(f.events.length, 0); await f.owner.close();
   }
   const f = fixture(), pending = f.owner.request(); let getters = 0;
   assert.equal(f.owner.encode({ ...f.args, metadata: { get serial() { getters++; return 1; } } }), false);
   await assert.rejects(pending, /accessors/); assert.equal(getters, 0); await f.owner.close();
+});
+
+function referenceArgs(f, patch = {}) {
+  return { ...f.args, canonicalPipeline: undefined, referenceRuntime: { ...f.args.runtime }, ...patch };
+}
+
+test('reference field uses a separate owner and identical scene/view inputs without canonical access', async () => {
+  const f = fixture(), pending = f.owner.request();
+  const args = referenceArgs(f, { canonicalPipeline: { getBindGroupLayout() { throw Error('canonical accessed'); } } });
+  assert.equal(f.owner.encode(args), true);
+  assert.equal(f.groups.length, 0); assert.equal(f.fields.length, 2);
+  const [candidate, reference] = f.fields;
+  assert.notEqual(candidate, reference);
+  for (const key of ['encoder', 'sceneBindGroup', 'input', 'targetWidth', 'targetHeight', 'viewWidth', 'viewHeight', 'viewOffsetX']) {
+    assert.equal(candidate.args[key], args[key]); assert.equal(reference.args[key], args[key]);
+  }
+  for (const key of Object.keys(args.views).filter(key => key !== 'fxColorView')) {
+    assert.equal(candidate.args.views[key], args.views[key]); assert.equal(reference.args.views[key], args.views[key]);
+  }
+  assert.equal(candidate.args.runtime, args.runtime); assert.equal(reference.args.runtime, args.referenceRuntime);
+  assert.equal(reference.args.views.fxColorView.texture, f.textures[0]);
+  assert.equal(candidate.args.views.fxColorView.texture, f.textures[1]);
+  assert.ok(f.textures.every(t => new Uint16Array(t.data.buffer).every(w => w === 0x7e00)));
+  assert.ok(f.buffers.every(b => new Uint16Array(b.data.buffer).every(w => w === 0x7e00)));
+  assert.ok(!f.events.some(e => e[1] === 'aerial-comparison-canonical'));
+  f.submit(); assert.equal((await pending).analysis.status, 'PASS'); await f.owner.close();
+  assert.ok(f.fields.every(field => field.disposed === 1));
+});
+
+test('candidate omission really suppresses only its exact producer pass, preserving reference and resolve', async () => {
+  for (const reference of [false, true]) {
+    const f = fixture(), pending = f.owner.request();
+    const args = reference ? referenceArgs(f) : f.args;
+    assert.equal(f.owner.encode({ ...args, omitCandidateProducer: true }), true);
+    const wrapped = f.fields[0].args.encoder;
+    assert.notEqual(wrapped, f.args.encoder);
+    assert.equal(f.events.filter(e => e[1] === 'aerial-field-produce').length, reference ? 1 : 0);
+    assert.equal(f.events.filter(e => e[1] === 'aerial-field-resolve').length, reference ? 2 : 1);
+    wrapped.beginComputePass({ label: 'aerial-field-produce-extra' }).end();
+    assert.ok(f.events.some(e => e[1] === 'aerial-field-produce-extra'));
+    if (reference) assert.equal(f.fields[1].args.encoder, f.args.encoder);
+    f.submit(); await assert.rejects(pending, /Nonfinite/); await f.owner.close();
+    assert.ok(f.fields.every(field => field.disposed === 1));
+  }
+});
+
+test('reference owners drain and dispose on map errors, timeout, close and discarded encoding', async () => {
+  for (const mode of ['map-error', 'timeout', 'close', 'discard', 'unsubmitted-close']) {
+    const f = fixture({ deferredMaps: true }), pending = f.owner.request();
+    assert.equal(f.owner.encode(referenceArgs(f)), true);
+    if (mode === 'discard' || mode === 'unsubmitted-close') {
+      if (mode === 'discard') f.owner.abortUnsubmitted(); else await f.owner.close();
+      await assert.rejects(pending);
+    } else {
+      f.submit(); await tick();
+      let closing;
+      if (mode === 'close') { closing = f.owner.close(); await assert.rejects(pending, /closed/); }
+      if (mode === 'map-error') f.buffers[0].gate.reject(Error('map failed'));
+      if (mode === 'timeout') [...f.timers.values()][0]();
+      else {
+        await tick(); assert.ok(f.fields.every(field => field.disposed === 0));
+        f.buffers.forEach(buffer => buffer.gate.resolve());
+      }
+      await assert.rejects(pending); if (closing) await closing;
+    }
+    await f.owner.close();
+    assert.equal(f.fields.length, 2); assert.ok(f.fields.every(field => field.disposed === 1));
+    assert.ok(f.buffers.every(buffer => buffer.destroyed === 1));
+    assert.ok(f.textures.every(texture => texture.destroyed === 1));
+  }
+});
+
+test('partial reference construction cleans up; either encoding failure waits for submission drain', async () => {
+  const partial = fixture({ constructionFailure: 2 }), first = partial.owner.request();
+  assert.equal(partial.owner.encode(referenceArgs(partial)), false);
+  await assert.rejects(first, /construction failed/); await partial.owner.close();
+  assert.equal(partial.fields[0].disposed, 1);
+  assert.ok(partial.textures.every(texture => texture.destroyed === 1));
+  for (const fieldFailure of [1, 2]) {
+    const f = fixture({ fieldFailure, deferredDrain: true }), pending = f.owner.request();
+    assert.equal(f.owner.encode(referenceArgs(f)), false); await assert.rejects(pending, /encoding failed/);
+    f.submit(); const closing = f.owner.close(); await tick();
+    assert.ok(f.events.some(event => event[0] === 'drain'));
+    assert.ok(f.fields.every(field => field.disposed === 0));
+    f.drain.resolve(); await closing;
+    assert.ok(f.fields.every(field => field.disposed === 1));
+    assert.ok(f.textures.every(texture => texture.destroyed === 1));
+  }
 });
 test('construction/partial encoding failures are contained; referenced resources wait for encoder discard', async () => {
   const binding = fixture({ bindingFailure: true }), first = binding.owner.request();

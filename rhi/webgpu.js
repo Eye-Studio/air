@@ -346,6 +346,7 @@ async function createWebGPURHI(canvas, {
     let gpuTimer = null;
     let primaryReadback = null;
     let adaptiveAerialOwner = null;
+    let aerialSourceHistoryPending = false;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
@@ -804,10 +805,44 @@ async function createWebGPURHI(canvas, {
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
-      getAerialFieldStatus() { return Object.freeze({ selection: lastAerialSelection, automatic: adaptiveAerialOwner.getStatus() }); },
+      getAerialFieldStatus() { return Object.freeze({ selection: lastAerialSelection,
+        sourceCapability: proPipelines.aerialFieldSourceCapability, automatic: adaptiveAerialOwner.getStatus() }); },
+      async prepareAerialSourceComparison() {
+        mutableRigidResources();
+        if (!aerialSourceSpecialization) throw Error('Aerial source comparison is not enabled');
+        const sourceCapability = proPipelines.reliefSourceCapability;
+        if (!['single-point-v3', 'point-pair-v3-v4'].includes(sourceCapability))
+          throw Error('Aerial source comparison requires an admitted point source');
+        await proPipelines.prepareAerialField({ sourceCapability: 'full' });
+        await proPipelines.prepareAerialField({ sourceCapability });
+        mutableRigidResources();
+        return proPipelines.getAerialFieldSourceDescriptors();
+      },
+      setAerialFieldSourceMode(mode) {
+        mutableRigidResources();
+        const automatic = adaptiveAerialOwner.getStatus();
+        if (automatic.requested || automatic.active || adaptiveAerialOwner.needsRealFrame())
+          throw Error('Disable adaptive atmosphere before source comparison');
+        if (proPipelines.setAerialFieldSourceMode(mode)) aerialSourceHistoryPending = true;
+      },
+      requestAerialSourceComparison({ omitProducer = false, expectedSource } = {}) {
+        if (typeof omitProducer !== 'boolean') return Promise.reject(TypeError('Strict omission flag required'));
+        if (disposed || encoder || !aerialSourceSpecialization)
+          return Promise.reject(Error('Aerial source comparison requires an open idle QA renderer'));
+        let source;
+        try {
+          source = proPipelines.getAerialFieldSourceDescriptors().candidate.capability;
+          if (expectedSource !== undefined && expectedSource !== source)
+            throw Error('Prepared aerial source identity changed; prepare again');
+        }
+        catch (error) { return Promise.reject(error); }
+        if (!proPipelines.isCoreReady() || frame?.cloudLayer?.enabled || !(frame?.enableAtmosphere >= 0.5))
+          return Promise.reject(Error('Aerial source comparison requires clear dry atmosphere'));
+        return targets.requestAerialComparison(omitProducer ? 'source-omit' : 'source', source);
+      },
       setAdaptiveAerialFieldEnabled(enabled) { mutableRigidResources(); adaptiveAerialOwner.setRequested(enabled); },
       retryAdaptiveAerialField() { mutableRigidResources(); return adaptiveAerialOwner.retry(); },
-      needsAerialRealFrame() { return adaptiveAerialOwner.needsRealFrame(); },
+      needsAerialRealFrame() { return aerialSourceHistoryPending || adaptiveAerialOwner.needsRealFrame(); },
       requestAerialFieldComparison() {
         if (disposed || encoder) return Promise.reject(Error('Aerial comparison requires an open idle renderer'));
         if (!proPipelines.isCoreReady() || !proPipelines.getAerialFieldComparisonRuntime()
@@ -998,7 +1033,9 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
-        if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
+        const aerialPublicationChanged = adaptiveAerialOwner.beginFrame(!frame.skipSceneRender);
+        if (aerialPublicationChanged || !frame.skipSceneRender && aerialSourceHistoryPending) {
+          aerialSourceHistoryPending = false;
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
         abortTransmissionSample();

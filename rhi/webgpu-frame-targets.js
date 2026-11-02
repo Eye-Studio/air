@@ -58,7 +58,8 @@
     let directTransport = null;
     let glossyTransport = null;
     let aerialField = null;
-    let aerialComparison = null, comparisonFrameSerial = 0;
+    let aerialComparison = null, comparisonFrameSerial = 0, aerialComparisonMode = 'canonical',
+      aerialComparisonExpectedSource = null;
 
     const state = {
       canvasTextureView: null,
@@ -296,7 +297,16 @@
     }
 
     return {
-      requestAerialComparison() {
+      requestAerialComparison(mode = 'canonical', expectedSource = null) {
+        if (!['canonical', 'source', 'source-omit'].includes(mode))
+          return Promise.reject(TypeError('Invalid aerial comparison mode'));
+        if (mode !== 'canonical' && !['single-point-v3', 'point-pair-v3-v4'].includes(expectedSource))
+          return Promise.reject(TypeError('Point source identity required for field comparison'));
+        if (aerialComparison?.getStatus().pending
+            && (mode !== aerialComparisonMode || expectedSource !== aerialComparisonExpectedSource))
+          return Promise.reject(Error('Another aerial comparison mode is pending'));
+        aerialComparisonMode = mode;
+        aerialComparisonExpectedSource = expectedSource;
         aerialComparison ||= window.EngineWebGPUAerialComparison.create({ device,
           createFieldOwner: () => window.EngineWebGPUAerialField.create({ device }),
           analyze: window.EngineHDRPairStats.analyze });
@@ -479,12 +489,23 @@
               if (!view?.atmosphereEnabled || view.cloudsEnabled || view.waterEnabled) {
                 throw Error('Aerial comparison frame no longer has clear dry atmosphere');
               }
+              if (aerialComparisonMode !== 'canonical'
+                  && (!['single-point-v3', 'point-pair-v3-v4'].includes(aerialComparisonExpectedSource)
+                    || proPipelines.reliefSourceCapability !== aerialComparisonExpectedSource))
+                throw Error('Aerial source changed before comparison encoding');
               aerialComparison.encode({ encoder, canonicalPipeline: proPipelines.pipelines.atmosphere,
-                runtime: proPipelines.getAerialFieldComparisonRuntime(), sceneBindGroup,
+                runtime: proPipelines.getAerialFieldComparisonRuntime(aerialComparisonMode === 'canonical'
+                  ? {} : { sourceCapability: aerialComparisonExpectedSource }),
+                referenceRuntime: aerialComparisonMode === 'canonical' ? undefined
+                  : proPipelines.getAerialFieldComparisonRuntime({ sourceCapability: 'full' }),
+                omitCandidateProducer: aerialComparisonMode === 'source-omit', sceneBindGroup,
                 views: this.getProBufferViews(), input: plan.atmosphereInput,
                 targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
                 metadata: { serial: comparisonFrameSerial, generation, viewSlot: currentViewSlot,
-                  source: proPipelines.reliefSourceCapability, view: proPassOptions.aerialFieldView } });
+                  source: proPipelines.reliefSourceCapability, mode: aerialComparisonMode,
+                  expectedSource: aerialComparisonExpectedSource,
+                  referenceSource: aerialComparisonMode === 'canonical' ? null : 'full',
+                  view: proPassOptions.aerialFieldView } });
             } catch (error) { aerialComparison.abortUnsubmitted(error); }
           }
           const fieldRuntime = passId === 'atmosphere' ? proPipelines.getAerialFieldRuntime?.(proPassOptions.aerialFieldView) : null;

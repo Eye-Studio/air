@@ -333,7 +333,7 @@ test('same-view comparison runs before canonical atmosphere without redirecting 
   const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
   const events=[],scene={},views={},pipeline={},runtime={},bindings={};
   const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:1,
-    generation:7,comparisonFrameSerial:12,
+    generation:7,comparisonFrameSerial:12,aerialComparisonMode:'canonical',aerialComparisonExpectedSource:null,
     aerialComparison:{getStatus:()=>({state:'requested'}),encode(args){events.push('compare');assert.equal(args.canonicalPipeline,pipeline);
       assert.equal(args.runtime,runtime);assert.equal(args.sceneBindGroup,scene);assert.equal(args.views,views);
       assert.equal(args.metadata.serial,12);assert.equal(args.metadata.generation,7);
@@ -346,4 +346,80 @@ test('same-view comparison runs before canonical atmosphere without redirecting 
     getAerialFieldRuntime:()=>null,getAerialFieldComparisonRuntime:()=>runtime};
   api.dispatchProRender(encoder,pro,scene,{atmosphereGlass:bindings},{viewWidth:9,viewHeight:13,viewOffsetX:3,aerialFieldView:groundView});
   assert.deepEqual(events,['compare','canonical']);
+});
+
+test('full/source field comparison selects actual separate banks and source mode rollback is atomic',async()=>{
+  const f=await fixture({globalRelief:true,aerialSourceSpecialization:true,
+    reliefSourceCapability:'single-point-v3'}),{pro}=f;
+  await pro.prepareAerialField();pro.setAerialFieldEnabled(true);
+  const specialized=pro.getAerialFieldRuntime(groundView);
+  assert.throws(()=>pro.setAerialFieldSourceMode('full'),/not ready/);
+  assert.equal(pro.aerialFieldSourceCapability,'single-point-v3');
+  assert.equal(pro.getAerialFieldRuntime(groundView).producer,specialized.producer);
+  assert.throws(()=>pro.getAerialFieldSourceDescriptors(),/not prepared/);
+  await pro.prepareAerialField({sourceCapability:'full'});
+  const descriptors=pro.getAerialFieldSourceDescriptors();
+  assert.equal(descriptors.reference.capability,'full');
+  assert.equal(descriptors.candidate.capability,'single-point-v3');
+  assert.ok(Object.isFrozen(descriptors)&&Object.isFrozen(descriptors.reference));
+  assert.equal(descriptors.candidate.producer,'produce:single-point-v3:aerialFieldMain');
+  assert.equal(pro.setAerialFieldSourceMode('full'),true);
+  assert.equal(pro.aerialFieldSourceCapability,'full');
+  const full=pro.getAerialFieldRuntime(groundView);
+  assert.notEqual(full.producer,specialized.producer);
+  assert.equal(pro.getAerialFieldComparisonRuntime({sourceCapability:'full'}).producer,full.producer);
+  assert.equal(pro.getAerialFieldComparisonRuntime({sourceCapability:'single-point-v3'}).producer,specialized.producer);
+  assert.equal(pro.setAerialFieldSourceMode('full'),false);
+  assert.equal(pro.setAerialFieldSourceMode('specialized'),true);
+  assert.equal(pro.getAerialFieldRuntime(groundView).producer,specialized.producer);
+  assert.throws(()=>pro.setAerialFieldSourceMode('bogus'),/not enabled|invalid/);
+  await pro.stopCompilation();
+  const legacy=await fixture({globalRelief:true});
+  assert.throws(()=>legacy.pro.setAerialFieldSourceMode('full'),/not enabled/);
+  assert.throws(()=>legacy.pro.getAerialFieldSourceDescriptors(),/not enabled/);
+  await legacy.pro.stopCompilation();
+});
+
+test('frame source/omission request modes retain baseline identity and never redirect ordinary presentation',()=>{
+  const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
+  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  for(const mode of ['source','source-omit']) {
+    const reference={},candidate={},events=[];
+    const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:0,
+      generation:7,comparisonFrameSerial:14,aerialComparisonMode:mode,aerialComparisonExpectedSource:'single-point-v3',
+      aerialComparison:{getStatus:()=>({state:'requested'}),encode(args){
+        events.push('compare');assert.equal(args.referenceRuntime,reference);
+        assert.equal(args.runtime,candidate);assert.equal(args.omitCandidateProducer,mode==='source-omit');
+        assert.equal(args.metadata.mode,mode);assert.equal(args.metadata.source,'single-point-v3');
+        assert.equal(args.metadata.referenceSource,'full');
+      }}};
+    const api=vm.runInNewContext(`({${method}})`,context);api.getProBufferViews=()=>({});
+    const pipeline={},encoder={beginComputePass(){events.push('presentation');return {
+      setPipeline(p){assert.equal(p,pipeline);},setBindGroup(){},dispatchWorkgroups(){},end(){}};}};
+    const pro={pipelines:{atmosphere:pipeline},reliefSourceCapability:'single-point-v3',
+      getDispatchPlan:()=>({passes:['atmosphere'],atmosphereInput:'fxTemp'}),
+      getAerialFieldRuntime:()=>null,
+      getAerialFieldComparisonRuntime:({sourceCapability})=>sourceCapability==='full'?reference:candidate};
+    api.dispatchProRender(encoder,pro,{}, {atmosphere:{}},{viewWidth:9,viewHeight:13,aerialFieldView:groundView});
+    assert.deepEqual(events,['compare','presentation']);
+  }
+});
+
+test('source publication after capture request rejects before a full-vs-full false comparison',()=>{
+  const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
+  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  for(const actual of ['full','point-pair-v3-v4']) {
+    let encoded=0,aborted=0;
+    const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:0,
+      generation:7,comparisonFrameSerial:14,aerialComparisonMode:'source',aerialComparisonExpectedSource:'single-point-v3',
+      aerialComparison:{getStatus:()=>({state:'requested'}),encode(){encoded++;},
+        abortUnsubmitted(error){assert.match(error.message,/source changed/);aborted++;}}};
+    const api=vm.runInNewContext(`({${method}})`,context);api.getProBufferViews=()=>({});
+    const encoder={beginComputePass(){return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}};}};
+    const pro={pipelines:{atmosphere:{}},reliefSourceCapability:actual,
+      getDispatchPlan:()=>({passes:['atmosphere'],atmosphereInput:'fxTemp'}),
+      getAerialFieldRuntime:()=>null,getAerialFieldComparisonRuntime(){assert.fail('No stale runtime lookup');}};
+    api.dispatchProRender(encoder,pro,{}, {atmosphere:{}},{viewWidth:9,viewHeight:13,aerialFieldView:groundView});
+    assert.equal(encoded,0);assert.equal(aborted,1);
+  }
 });
