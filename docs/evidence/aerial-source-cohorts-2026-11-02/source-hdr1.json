@@ -1,0 +1,81 @@
+{
+  "state": "captured",
+  "omitProducer": false,
+  "identities": {
+    "reference": {
+      "capability": "full",
+      "producerSHA256": "f8ff5fd794db0f57431f8e0588cea8184945a6934569c697c54771aabcfa1b67",
+      "resolveSHA256": "4df0fc28d62916896dcabfc43d66f8f3c110a08810d4e53eff4f0689b376786b"
+    },
+    "candidate": {
+      "capability": "single-point-v3",
+      "producerSHA256": "c72af92f811addf92cc866b88db7960a5db427f9c87eeb994f4b167b95454310",
+      "resolveSHA256": "126a4c449b9b6df909ff124fa9cc0bdc58df4952f1e8b3d1d69f764b57478689"
+    }
+  },
+  "comparison": {
+    "metadata": {
+      "serial": 83,
+      "generation": 1,
+      "viewSlot": 0,
+      "source": "single-point-v3",
+      "mode": "source",
+      "expectedSource": "single-point-v3",
+      "referenceSource": "full",
+      "view": {
+        "cameraHeight": 348.30861103720963,
+        "atmosphereThickness": 1,
+        "atmosphereEnabled": true,
+        "cloudsEnabled": false,
+        "waterEnabled": false,
+        "worldRadius": 6371000,
+        "bodyCoverage": 0.8125
+      }
+    },
+    "width": 788,
+    "height": 559,
+    "bytesPerRow": 6400,
+    "analysis": {
+      "status": "PASS",
+      "width": 788,
+      "height": 559,
+      "pixels": 440492,
+      "components": 1321476,
+      "failedComponents": 0,
+      "absolute": {
+        "max": 0,
+        "p99": 0,
+        "mean": 0
+      },
+      "relative": {
+        "max": 0,
+        "p99": 0,
+        "mean": 0
+      },
+      "worstPixel": {
+        "x": 0,
+        "y": 0,
+        "channel": 0,
+        "baseline": 0.1982421875,
+        "candidate": 0.1982421875,
+        "absolute": 0,
+        "relative": 0
+      },
+      "worstRelativePixel": {
+        "x": 0,
+        "y": 0,
+        "channel": 0,
+        "baseline": 0.1982421875,
+        "candidate": 0.1982421875,
+        "absolute": 0,
+        "relative": 0
+      },
+      "policy": {
+        "absolute": 0.0001,
+        "relative": 0.01,
+        "darkFloor": 0.01
+      },
+      "scope": "Provisional per-RGB-component stored-HDR gate only; finite RGBA required. Not a continuous radiance/temporal quality certificate, GPU execution proof, FPS or default admission."
+    }
+  }
+}

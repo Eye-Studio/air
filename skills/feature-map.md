@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Aerial source comparison: docs/aerial-source-comparison-2026-11-02.md on
+codex/aerial-source-cohorts-20261102. Source-key RHI/field builder plus
+env/browser/aerial-source-qa.mjs and private two-owner HDR comparison. Actual
+sourceSHA/pinned request+encode and HDR/omission/repair pass; full-field cost
+gain below2% => no default promotion or unchanged retry. Not a production FPS fix.
+
 Browser compiler priority ownership: rhi/webgpu-pro-pipelines.js +
 tests/compiler-admission.test.mjs; docs/compiler-foreground-ownership-2026-11-02.md.
 Shared per-attempt tokens/parent graph prevent a source-bank switch or shared

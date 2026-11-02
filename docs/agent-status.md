@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Full-Field Source Comparison CLOSED
+
+2026-11-02 runtimec14b2965/testcheckpoint7b9ddc81, researchbranch
+codex/aerial-source-cohorts-20261102. Actual missing gate NOWexecuted:
+FULL/SINGLE/FULL37.388288/36.831232/37.421056ms (120timestamps/240frameseach),
+P9546.399/46.154/46.534; actualsourceSHA/beforeafterselectionasserted,
+fieldproduce/resolve120each, nocanonicalatmo/querytruncation/skips.
+Gain1.4899..1.5762% FAILS predeclared2% => no default/public promotion, method
+CLOSED/no unchangedretime. DoNOTreplacewithpriorcanonical-vs-field12%claim.
+HDRframe83/repair1791321476RGBmaxerror0; omittedproducerframe116 rejects51596
+components/max.0322265625. Full-vs-full/staleSHA falsePASS risks found by Singer,
+fixed with requestANDencodepointsourcepin; independentrecheckdone/workerCLOSED.
+Final2895PASS7skip0fail47.665s/build127.5s app7920b54bb9/char219e431a3a.
+Receipt docs/aerial-source-comparison-2026-11-02.md +allrawreports/skills.
+SameChrome3tab1570325110 privateGROUNDmenu afteractualmenu/errors0/noGPUscene.
+No liveworkers/terminaljobs/newservers/nativeGUI. Public8570b3d6 unchanged.
+Next substantial direction reflectionraybudget/reconstruction (NOTimplemented):
+keep fullresprimaryvisibility/materials/character, separate unmixedsecondary
+radiance and edge/disocclusion/source/motion-valid reconstruction/fullreference.
+Read receipt before assigning; doNOTsilentlyremovefeatures or upscale bigger
+finalpixels. FulloriginalgoalACTIVE.
+
 ## Current: Aerial Cohort Runtime Executed, Gain Attribution OPEN
 
 Runtimecheckpointd3955b55 unchanged/branchcodex/aerial-source-cohorts-20261102.

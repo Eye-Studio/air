@@ -1,0 +1,74 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldProduce",
+    "timestamp": "2026-11-02T03:55:52.062Z",
+    "url": "https://localhost:4173/app.7ce3a0ce4c.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldProduce (2846 ms)",
+    "timestamp": "2026-11-02T03:55:52.062Z",
+    "url": "https://localhost:4173/app.7ce3a0ce4c.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldResolve",
+    "timestamp": "2026-11-02T03:55:52.062Z",
+    "url": "https://localhost:4173/app.7ce3a0ce4c.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldResolve (3429 ms)",
+    "timestamp": "2026-11-02T03:55:52.062Z",
+    "url": "https://localhost:4173/app.7ce3a0ce4c.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldProduce",
+    "timestamp": "2026-11-02T03:58:15.584Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldProduce (10577 ms)",
+    "timestamp": "2026-11-02T03:58:26.161Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldResolve",
+    "timestamp": "2026-11-02T03:58:26.161Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldResolve (10689 ms)",
+    "timestamp": "2026-11-02T03:58:36.850Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldProduce",
+    "timestamp": "2026-11-02T03:58:36.850Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldProduce (2806 ms)",
+    "timestamp": "2026-11-02T03:58:39.657Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldResolve",
+    "timestamp": "2026-11-02T03:58:39.657Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldResolve (2830 ms)",
+    "timestamp": "2026-11-02T03:58:42.488Z",
+    "url": "https://localhost:4173/app.7920b54bb9.js"
+  }
+]

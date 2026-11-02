@@ -1,0 +1,16 @@
+{
+  "state": "selected",
+  "selected": "single-point-v3",
+  "identities": {
+    "reference": {
+      "capability": "full",
+      "producerSHA256": "f8ff5fd794db0f57431f8e0588cea8184945a6934569c697c54771aabcfa1b67",
+      "resolveSHA256": "4df0fc28d62916896dcabfc43d66f8f3c110a08810d4e53eff4f0689b376786b"
+    },
+    "candidate": {
+      "capability": "single-point-v3",
+      "producerSHA256": "c72af92f811addf92cc866b88db7960a5db427f9c87eeb994f4b167b95454310",
+      "resolveSHA256": "126a4c449b9b6df909ff124fa9cc0bdc58df4952f1e8b3d1d69f764b57478689"
+    }
+  }
+}

@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Aerial cohort cost CLOSED: docs/aerial-source-comparison-2026-11-02.md.
+FULL/SINGLE/FULL37.388/36.831/37.421ms =>1.49..1.58% below2%gate, not default.
+Same-frame1321476RGB exact, omission rejects51596components, repair exact;
+four actual sourceSHA identities retained. Pin attested cohort at request AND
+encoding, reject changes/full-vs-full, own separate field outputs and poison.
+Do not replay unchanged specialization or call the old12% field-method gain NEW.
+
 Aerial source-cohort candidate2026-11-02:
 docs/aerial-source-cohorts-2026-11-02.md, codex/aerial-source-cohorts-20261102.
 Shared canonical aerial producer/resolve can use admitted single/pair terrain

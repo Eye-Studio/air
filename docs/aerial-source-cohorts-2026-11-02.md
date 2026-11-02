@@ -1,5 +1,10 @@
 # Aerial Field Source Cohorts
 
+Successor comparison COMPLETE: docs/aerial-source-comparison-2026-11-02.md.
+HDR/omission/repair and actual source identity pass; whole gain1.49..1.58%
+FAILS predeclared2% gate. No default promotion/unchanged retry. Pending gates
+below are historical.
+
 ## Material Delta
 
 Research only, based on public compiler-fix runtime8570b3d6/docs78d8f733.
