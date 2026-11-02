@@ -1,0 +1,108 @@
+<!doctype html><meta charset="utf-8"><title>Specular sky demand GPU gate</title>
+<style>body{background:#172024;color:#dbe4df;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:12px}</style>
+<h1>Same-Frame Specular Sky Demand</h1><p>Controlled admission and indirect dispatch, not atmosphere quality or game FPS.</p>
+<button id="run">Run GPU gate</button><p id="status">Ready</p><pre id="report"></pre>
+<script src="./shaders/webgpu/wgsl-module-selector.js"></script>
+<script type="module">
+import { prepareSpecularSkyDemand, createSpecularSkyDemandOwner } from './rhi/specular-sky-demand.mjs';
+const report = { scope:'Controlled admission/ownership, no game FPS or LUT integration', cases:[], errors:[], deviceReleased:false };
+const status=document.querySelector('#status'), output=document.querySelector('#report');
+document.querySelector('#run').onclick=async()=>{
+ document.querySelector('#run').disabled=true; let device, owner, scopeOpen=false;
+ try {
+  const fixture=await(await fetch('./fixture.json')).json();
+  for(const [file,expected] of Object.entries(fixture.hashes)){
+   const data=await(await fetch('./'+file)).arrayBuffer();
+   const actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',data))].map(x=>x.toString(16).padStart(2,'0')).join('');
+   if(actual!==expected)throw Error('Source identity '+file);
+  }
+  report.hashes=fixture.hashes;
+  const adapter=await navigator.gpu.requestAdapter(); if(!adapter)throw Error('No WebGPU adapter');
+  report.adapter={vendor:adapter.info.vendor,architecture:adapter.info.architecture};
+  device=await adapter.requestDevice(); device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));
+  device.pushErrorScope('validation');scopeOpen=true;
+  const runtime=await prepareSpecularSkyDemand({device,header:fixture.header,selectModule:window.EngineWgslModuleSelector.selectStageModuleSource});
+  owner=createSpecularSkyDemandOwner({device,runtime});
+  const probe=await device.createComputePipelineAsync({layout:'auto',compute:{entryPoint:'main',module:device.createShaderModule({code:`
+   @group(0) @binding(0) var<storage,read_write> result:array<u32>;
+   @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) gid:vec3u){if(all(gid==vec3u(0u))){result[0]=0x12345678u;}}
+  `})}});
+  const execute=async(input,omitted,witness,readback)=>{
+   device.queue.writeBuffer(witness,0,new Uint32Array([0]));
+   device.queue.writeBuffer(readback,0,new Uint32Array(9).fill(0xffffffff));
+   const encoder=device.createCommandEncoder();
+   const facade={clearBuffer:(...args)=>encoder.clearBuffer(...args),beginComputePass(descriptor){
+    if(descriptor.label.endsWith(omitted??'!'))return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}};
+    return encoder.beginComputePass(descriptor);
+   }};
+   owner.beginFrame();
+   const lease=owner.encode({...input,encoder:facade});
+   const pass=encoder.beginComputePass();pass.setPipeline(probe);
+   pass.setBindGroup(0,device.createBindGroup({layout:probe.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:witness}}]}));
+   lease.dispatchLut(pass);pass.end();lease.finish();
+   encoder.copyBufferToBuffer(lease.control,0,readback,0,32);encoder.copyBufferToBuffer(witness,0,readback,32,4);
+   device.queue.submit([encoder.finish()]);owner.afterSubmit(facade);
+   await readback.mapAsync(GPUMapMode.READ);const words=[...new Uint32Array(readback.getMappedRange())];readback.unmap();
+   return {words,lease};
+  };
+  const cases=[['eligible',{},153,true],['low-demand',{threshold:200},153,false],['space',{height:200000},153,false],
+   ['atmosphere-off',{atmosphere:0},153,false],['view-mismatch',{width:18},0,false],['right-eye',{offset:17},153,true],
+   ['reflection-off',{reflections:0},0,false],['low-reflectivity',{reflectivity:0x1000},0,false],
+   ['water',{flags:8},0,false],['ring',{flags:4},0,false],['glossy-exclusion',{roughness:0x3400,glossy:1},0,false],
+   ['distance-fade',{depth:1000},0,false],['character-roughness',{flags:2,roughness:0x3400,glossy:1},153,true],
+   ['rigid-override',{flags:64,reflectivity:0,roughness:0x3400},153,true],
+   ['nonfinite-height',{height:NaN},153,false],['negative-height',{height:-1},153,false],
+   ['physical-upper-bound',{height:85000},153,true],['physical-above-bound',{height:85001},153,false],
+   ['omit-classifier',{omit:'classify'},0,false],['omit-finalizer',{omit:'finalize'},0,false]];
+  for(const [name,options,expectedEligible,admitted] of cases){
+   status.textContent='Running '+name;
+   const uniform=new Float32Array(fixture.abi.sizeBytes/4);
+   const field=(name,data)=>uniform.set(data,fixture.abi.members.find(x=>x.name===name).offsetBytes/4);
+   field('resolutionEyeTime',[17,9,options.offset??0,0]); field('bodyCenterRadius',[0,-6371000,0,options.height??100]);
+   field('camPosFov',[0,100,0,60]); field('characterParams',[0,6371000,0,0]);
+   field('atmosphereParams',[1,.004,options.atmosphere??1,1]); field('atmosphereColor',[1,0,0,0]);
+   field('flags0',[0,0,0,options.reflections??1]);field('flags1',[0,options.glossy??0,0,0]);field('params0',[100,0,0,0]);
+   const ub=device.createBuffer({size:uniform.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+   device.queue.writeBuffer(ub,0,uniform);
+   const textures=['rgba32float','rgba16float','rgba16float'].map(format=>device.createTexture({size:[34,9],format,usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST}));
+   const h0=new Float32Array(34*9*4),h1=new Uint16Array(34*9*4),h2=new Uint16Array(34*9*4);
+   for(let y=0;y<9;y++)for(let x=0;x<34;x++){
+    const i=(y*34+x)*4; h0[i+1]=1;h0[i+3]=options.depth??10;
+    if(x>= (options.offset??0)&&x<(options.offset??0)+17)h1[i+3]=options.reflectivity??0x3800;
+    h2[i]=options.roughness??0;
+    h2[i+2]=({2:0x4000,4:0x4400,8:0x4800,64:0x5400})[options.flags]??0;
+   }
+   [h0,h1,h2].forEach((data,i)=>device.queue.writeTexture({texture:textures[i]},data,{bytesPerRow:34*4*(i?2:4)},[34,9]));
+   const witness=device.createBuffer({size:4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+   const readback=device.createBuffer({size:36,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+   const input={slot:0,uniform:ub,...Object.fromEntries(textures.map((t,i)=>['hit'+i,t.createView()])),width:options.width??17,height:9,minEligible:options.threshold??100};
+   const {words,lease}=await execute(input,options.omit,witness,readback);
+   const valid=!options.omit&&!options.width;
+   if(words[0]!==expectedEligible||words[1]!==Number(admitted)||words[2]!== (options.omit==='finalize'?0:lease.generation)||words[3]!== (valid?0x534b5931:0)
+    ||words[4]!== (admitted?32:0)||words[5]!== (admitted?16:0)||words[6]!==Number(admitted)
+    ||words[7]!==0||words[8]!== (admitted?0x12345678:0))throw Error(name+' unexpected output '+words.join(','));
+   report.cases.push({name,status:'PASS',words});
+   if(name==='eligible')for(const omitted of ['classify','finalize']){
+    const warm=await execute(input,null,witness,readback);
+    if(warm.words[1]!==1||warm.words[8]!==0x12345678)throw Error('Reset positive warmup missing');
+    const reset=await execute(input,omitted,witness,readback);
+    if(reset.lease.control!==warm.lease.control)throw Error('Reset control did not reuse allocation');
+    const expected=[0,0,omitted==='finalize'?0:reset.lease.generation,0,0,0,0,0,0];
+    if(reset.words.some((word,i)=>word!==expected[i]))throw Error('Stale reused '+omitted+': '+reset.words);
+    report.cases.push({name:'reuse-omit-'+omitted,status:'PASS',sameAllocation:true,words:reset.words});
+   }
+   await owner.retire(); textures.forEach(t=>t.destroy());ub.destroy();witness.destroy();readback.destroy();
+  }
+  const error=await device.popErrorScope();scopeOpen=false;if(error)report.errors.push(error.message);
+  if(report.errors.length)throw Error('GPU validation errors');
+  report.status='PASS';status.textContent='PASS: all admission and indirect controls';
+ }catch(error){report.status='FAIL';report.error=String(error.stack??error);status.textContent='FAIL: '+error.message;}
+ finally{
+  if(scopeOpen){const error=await device.popErrorScope();if(error)report.errors.push(error.message);}
+  try{if(owner)await owner.dispose();}catch(error){report.errors.push('Cleanup: '+error.message);report.status='FAIL';}
+  if(device){device.destroy();report.deviceReleased=true;}
+  if(report.errors.length){report.status='FAIL';status.textContent='FAIL: GPU/cleanup errors';}
+  output.textContent=JSON.stringify(report,null,2);
+ }
+};
+</script>

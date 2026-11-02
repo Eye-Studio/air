@@ -1,0 +1,349 @@
+{
+  "scope": "Controlled admission/ownership, no game FPS or LUT integration",
+  "cases": [
+    {
+      "name": "eligible",
+      "status": "PASS",
+      "words": [
+        153,
+        1,
+        1,
+        1397446961,
+        32,
+        16,
+        1,
+        0,
+        305419896
+      ]
+    },
+    {
+      "name": "reuse-omit-classify",
+      "status": "PASS",
+      "sameAllocation": true,
+      "words": [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "reuse-omit-finalize",
+      "status": "PASS",
+      "sameAllocation": true,
+      "words": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "low-demand",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        6,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "space",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        7,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "atmosphere-off",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        8,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "view-mismatch",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right-eye",
+      "status": "PASS",
+      "words": [
+        153,
+        1,
+        10,
+        1397446961,
+        32,
+        16,
+        1,
+        0,
+        305419896
+      ]
+    },
+    {
+      "name": "reflection-off",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        11,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "low-reflectivity",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        12,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "water",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        13,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "ring",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        14,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "glossy-exclusion",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        15,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "distance-fade",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        16,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "character-roughness",
+      "status": "PASS",
+      "words": [
+        153,
+        1,
+        17,
+        1397446961,
+        32,
+        16,
+        1,
+        0,
+        305419896
+      ]
+    },
+    {
+      "name": "rigid-override",
+      "status": "PASS",
+      "words": [
+        153,
+        1,
+        18,
+        1397446961,
+        32,
+        16,
+        1,
+        0,
+        305419896
+      ]
+    },
+    {
+      "name": "nonfinite-height",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        19,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "negative-height",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        20,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "physical-upper-bound",
+      "status": "PASS",
+      "words": [
+        153,
+        1,
+        21,
+        1397446961,
+        32,
+        16,
+        1,
+        0,
+        305419896
+      ]
+    },
+    {
+      "name": "physical-above-bound",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        22,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "omit-classifier",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "omit-finalizer",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "errors": [],
+  "deviceReleased": true,
+  "hashes": {
+    "rhi/specular-sky-demand.mjs": "7229fa0b8c110067ca64004501615bd78c59d32a4745c25f3db0832b6068764f",
+    "shaders/webgpu/specular-sky-demand.mjs": "d65e9c65cf466d38a906a12b7d3a107f13ab657675dd35197d1331f1675b345b",
+    "shaders/webgpu/wgsl-module-selector.js": "5a701a9437559feeebcf5e6f7883400fb85045f5207ada2f8bc582d98e326220"
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "status": "PASS"
+}

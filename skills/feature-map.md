@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Specular sky demand research: shaders/webgpu/specular-sky-demand.mjs and
+rhi/specular-sky-demand.mjs; docs/specular-sky-demand-2026-11-02.md. Current
+G-buffer workgroup counts -> validated uniform/indirect output, positive demand
+and physical-domain guard, no readback.22actualGPUcases/14focusedtests incl
+reset-after-positive/omitted stages, material overrides, view mismatch and
+lifetime failures. No LUT producer/game integration/native/FPS gain yet.
+
 Portable runtime packaging: tools/copy-web-runtime-input.mjs + build.mjs;
 docs/web-runtime-copy-2026-11-02.md. Explicit directory-link declarations,
 unchanged logical asset filters, default-deny unexpected/nested links and

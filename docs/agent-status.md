@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Same-Frame Sky Work Admission Component (2026-11-02)
+
+Previous turn PROGRESS: inlined SSR cost-rejected and pusheda680d5aa, NOTmain.
+Current tree .air-agents/release-validation/imagery-view-release-20261102 now
+branch codex/adaptive-sky-view-20261102 BASEb5c791c7 (intentional switch, notlost
+SSRwork). New shared shaders/webgpu/specular-sky-demand.mjs + RHIowner,
+currentGbuffer workgroup counters/finalizer -> uniform32B/indirectoffset16;
+no ninthconsumerSSBO. Actual22ChromeGPUcases/errors0/deviceReleasedtrue incl
+SAMEallocation positive->omittedstage controls, material/height/right-eye guards.
+Focused14PASS incl2actualNaga; full2879/2848PASS31skip0fail71.059s, assemblyPASS.
+Mendel authored shader/tests then reviewed owner/fixture. Disposal-before-submit,
+uniformalias/reset-test gaps fixed before final22case run. WorkerCLOSED.
+No LUT producer/consumer/game/native/default/FPS integration yet. No profitable
+threshold established; potentialpixelcount is NOTactual secondarymiss demand.
+Receipt docs/specular-sky-demand-2026-11-02.md inCURRENTcandidate +rawfixtures.
+Sharedselector now accepts WGSLatomicbuiltins, unknownfunctions stillreject.
+NEXT actualSpecular-only LUT producer/consumer integration afterprimarytrace,
+per-admittedframe freshsource/view, canonical unsupported/unpreparedfallback.
+Do not port oldglobalLUT blindly: oldsurfacewin/spaceregression and movingSun
+exactcachefailure documented. Meshbranch4237 successor2b0fALREADYcontainsfull
+exclusiveintegration andcost/qualityrejections; notanunimplementedstartingpoint.
+No activeworker/build/GPU/testjobs; SAMEChrome3tab1570325110 publicGROUNDmenu,
+noGPUscene. ExistingHTTPS4173unchanged/no newservers/nativeGUI. Publicruntime
+1982796f/mainb5c791c7 unchanged/fulloriginalgoalACTIVE. ROOTdirtynevercommitreset.
+
 ## Latest: Portable Asset Packaging Delivered (2026-11-02)
 
 Currentisolatedtree imagery-view-release-20261102, branch

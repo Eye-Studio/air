@@ -1,0 +1,136 @@
+{
+  "scope": "Controlled admission/ownership, no game FPS or LUT integration",
+  "cases": [
+    {
+      "name": "eligible",
+      "status": "PASS",
+      "words": [
+        153,
+        1,
+        1,
+        1397446961,
+        32,
+        16,
+        1,
+        0,
+        305419896
+      ]
+    },
+    {
+      "name": "low-demand",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        2,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "space",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        3,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "atmosphere-off",
+      "status": "PASS",
+      "words": [
+        153,
+        0,
+        4,
+        1397446961,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "view-mismatch",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right-eye",
+      "status": "PASS",
+      "words": [
+        153,
+        1,
+        6,
+        1397446961,
+        32,
+        16,
+        1,
+        0,
+        305419896
+      ]
+    },
+    {
+      "name": "omit-classifier",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "omit-finalizer",
+      "status": "PASS",
+      "words": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "errors": [],
+  "deviceReleased": true,
+  "hashes": {
+    "rhi/specular-sky-demand.mjs": "997ac9e8612e561e6f58ee5bd648fbe046d14cd9e5acdd3b7bbe52d99f62d60c",
+    "shaders/webgpu/specular-sky-demand.mjs": "d65e9c65cf466d38a906a12b7d3a107f13ab657675dd35197d1331f1675b345b"
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "status": "PASS"
+}

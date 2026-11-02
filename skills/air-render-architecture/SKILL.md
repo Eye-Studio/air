@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Same-frame sky work admission research: docs/specular-sky-demand-2026-11-02.md.
+Shared two-small-module G-buffer classifier/finalizer and bounded per-view RHI
+owner; actual22GPUcases incl reused-allocation omission controls. Output32B can
+be uniform+indirect so continuation consumers do not gain a ninth SSBO. Counts
+potential consumers, NOT secondary misses/profit. Dry/clear is caller policy.
+No LUT/game/native scheduling/default/FPS acceptance yet. Keep canonical fallback
+and current-frame source/view identity; no unchanged unconditional-LUT retry.
+
 Portable packaging: docs/web-runtime-copy-2026-11-02.md. Build's tested copy
 helper preserves logical release filtering and materializes ONLY two declared,
 SHA-verified geodata directory links; other included/nested/file links reject.
