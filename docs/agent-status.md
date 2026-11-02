@@ -1,5 +1,44 @@
 # Current Agent Handoff
 
+## Current: Aerial Cohort Runtime Executed, Gain Attribution OPEN
+
+Runtimecheckpointd3955b55 unchanged/branchcodex/aerial-source-cohorts-20261102.
+Full2884PASS7skip0fail47.385s/build125.7s/assemblyPASS; actual16cohortNaga.
+SameprivateEarth reachedready; explicitfieldproducer2846ms/resolve3429ms/errors0.
+Actual sameowner OFF/ON/OFF240frames120timestamps: wholeGPU
+42.074112/36.962304/41.418752ms; P9552.829/46.206/51.914; ONfieldproducer1.704/
+resolve3.277ms; OFF1canonicalatmosphere9.404ms. Noquerytruncation/skips.
+IMPORTANT controls are canonical atmosphere, NOToldfull-sourcefield. DoNOTcall
+the10.76..12.15% existingfield-method win a new source-specialization gain.
+RuntimeUI lacks percompiledfieldcapability identity; exactactivepointsource
+notretained like standalonepinnedfixture. Actualfullfieldvsspecializedfield
+HDR+poison+sameviewwholeGPU/sourceidentity remainsNEXTacceptance. DoNOTrepeat
+unchangedcanonicalOFF/fieldON gate or promote from pipelinecreation.
+Receipt/rawlogs/images docs/aerial-source-cohorts-2026-11-02.md +evidence.
+Noerrors/menu returnPASS; sameChrome3tab1570325110 privateGROUNDmenu/noGPUscene.
+No liveworker/build/test; existingHTTPS4173 unchanged. Public8570b3d6 unchanged.
+
+## Latest: Aerial Source-Cohort Candidate
+
+2026-11-02 branchcodex/aerial-source-cohorts-20261102/runtimecheckpointd3955b55.
+Previous turn nightguard85922aec CLOSED/no usefulgain. Current delta:
+specialize canonical aerial producer/resolve using SAME admitted single/pair
+relief transforms, no newmath/pass/ABI/resolution/default. OptinloopbackframePerf
+aerialSourceSpecialization=1 only. Source-bank-owned pipelines + explicit
+publishedbank fence, realframe/historyinvalidations; unready usescanonical.
+Independent Averroes lifecycle15PASS; foundP1preparedbankpublicationbypass,
+coordinatorfixed+regressions/reviewaccepted. WorkerCLOSED.
+Finalfull2891total2884PASS7skip0fail47.385s,16specializedactualNaga modules,
+assemblyPASS/build125.7s app7ce3a0ce4c/char135645a70b. Actualproducer pipelines
+full37ms/single3548ms/errors0; cache/orderuncontrolled NOTcompilewin/FPS.
+Rawreceipt docs/aerial-source-cohorts-2026-11-02.md +evidencedir.
+SameChrome3tab1570325110 private runtime /ground/aerial-source-cohorts-runtime.html
+QAplanet-shadows/reliefSourceCohorts1/reliefPointPairadaptive/aerialField1/
+aerialSourceSpecialization1/gpuBurstmanual. Last71percent/reflectionwarmup3.6s/
+errors0. CONTINUEsamepage inspect readiness, explicitlyprepareaerialthen actual
+output+cost; NOnewtab/server/nativeGUI. No terminaljobs remain.
+Publicruntime8570b3d6/main-doc78d8f733 unchanged/fullgoalACTIVE.
+
 ## Latest: Compiler Queue Fix Delivered
 
 2026-11-02 runtime8570b3d675a18041a5f7aa1c0543e6919ea1d9d4 now PUBLIC:

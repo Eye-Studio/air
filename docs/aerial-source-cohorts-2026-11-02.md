@@ -57,3 +57,51 @@ Assembly PASS; no public/default promotion or FPS fix claimed.
 Next: final checks, actual enabled-terrain field output/poison controls and
 ordinary same-owner full-field versus specialized-field image/frame cost.
 Do not infer those gates from pipeline creation or source length reduction.
+
+## Final Build Checkpoint
+
+Runtime checkpointd3955b55810481b7145e9e846387535706d08d4c includes the publication
+fence fix. Coordinator full run2891total/2884PASS/7skip/0fail47.385s; assembly
+PASS; browser buildPASS125.7s. app7ce3a0ce4c/character135645a70b/stylesbe87a848e6.
+Build metadata says dirty=true because of an unrelated pre-existing untracked
+evidence screenshot; tracked runtime source is checkpointd3955b55 unchanged.
+This is a private candidate, not a publishable clean-release receipt.
+Raw final logs are in docs/evidence/aerial-source-cohorts-2026-11-02/.
+
+Staged ONLY unique bundles and private /ground/aerial-source-cohorts-runtime.html
+on the existing HTTPS4173 server. Real Earth with fixed QA, adaptive relief,
+aerialField=1 and aerialSourceSpecialization=1 is now loading in SAME Chrome tab.
+No new server/tab/native application or public deployment. Do not claim its
+pending ordinary/source-field GPU dispatch or frame-time gate from this build.
+
+## Actual Earth Execution
+
+SAME loaded private artifact reached actual Earth terrain/atmosphere/reflections
+readiness, fixed day/camera/seed and four imagery layers. Explicit aerial
+preparation completed producer2846ms/resolve3429ms, errors[]. This is an actual
+startup observation, not a cold-cache comparison. The UI does not retain a
+source-capability identifier per compiled field; exact single-vs-pair attribution
+in this runtime remains weaker than the separately pinned pipeline fixture.
+
+After preparation, one loaded owner ran OFF/ON/OFF, each240submitted frames and
+120GPU timestamp samples, no query truncation or foreground/background/upload
+skips. ON actually dispatched aerial-field-produce/resolve instead of canonical
+pro-atmosphere. Whole encoder medians42.074112/36.962304/41.418752ms, P95
+52.8285696/46.2061568/51.9143424ms. ON producer1.703936ms, resolve3.2768ms.
+Control1 canonical atmosphere9.404416ms. Observed field ON is10.76..12.15% lower
+than these canonical controls, BUT this is NOT the required comparison against
+the OLD full-source aerial field. Do not attribute that existing field-method
+gain to the new source specialization. No aligned clock trace/foreground FPS
+or universal speedup claim. Console errors[].
+
+Original JPEGs before/ON/reverse are retained and visually inspected, without
+editing. No obvious scene disappearance was seen; this is NOT lossless HDR,
+motion, day/night or source-switch image acceptance. No omitted-producer
+negative control or full-field-vs-specialized output capture was run here.
+Those remain OPEN, not inferred from the prior field implementation's tests.
+
+Returned through the actual Menu button after OFF2; scene menu appeared.
+No terminal job or worker remains. Existing HTTPS server unchanged.
+No public deployment/default promotion. Next acceptance MUST compare the same
+full-source field with the specialized field, with retained source identities,
+same data/view and HDR/poison controls before claiming an optimization.

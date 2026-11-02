@@ -5,6 +5,16 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Aerial source-cohort candidate2026-11-02:
+docs/aerial-source-cohorts-2026-11-02.md, codex/aerial-source-cohorts-20261102.
+Shared canonical aerial producer/resolve can use admitted single/pair terrain
+source transforms; full defaults unchanged. Each source bank owns pipelines,
+and explicit published-bank identity gates runtime/history invalidation.
+Preparation readiness alone MUST NOT publish another bank. Adaptive owner keys
+must reject stale success/failure and keep explicit same-key retries.
+Full tests/build + actual pipeline creation pass; actual enabled-terrain output/
+whole-frame gain/default/native integration still require separate acceptance.
+
 Compiler source-bank priority cycles: docs/compiler-foreground-ownership-2026-11-02.md.
 rhi/webgpu-pro-pipelines.js owns shared attempt tokens and parent lineage;
 foreground family promotion must affect ALREADY queued descendants as well as
