@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Primary Trace consumer2026-11-03: docs/primary-planet-seed-consumer-2026-11-03.md.
+Shared generator + explicit manifest primaryPlanetSeed option replaces ONLY the
+primary body candidate; group2 sampled distance, canonical source normals/local
+tail/materials/water/G-buffer and invalid-pixel fallback retained. Ordinary and
+secondary paths unchanged.28tests + full-module Naga, NOTdriver/GPU/FPS. Host
+layout/targets/admission/dispatch and game integration are still the next step.
+
 Primary transfer2026-11-03: docs/primary-cover-transfer-2026-11-03.md. Existing
 worker/owner has preparePrimary / primaryGeometry mode, four transferred streams,
 fixed512/64MiB limits and exact requested-view/source validation. Explicit primary

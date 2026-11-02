@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Primary shader consumer: docs/primary-planet-seed-consumer-2026-11-03.md.
+Explicit Trace-only manifest option consumes sampled metric distance without
+changing canonical source normals/materials/water/local terrain/secondary rays.
+Unknown pixels fall back.28tests and full Trace Naga validated; no RHI host
+targets/layout/dispatch, game default, actual GPU image or FPS acceptance yet.
+
 Primary cover transfer: docs/primary-cover-transfer-2026-11-03.md. Existing
 scene worker/source/CPU slot now returns four owned streams for requested views;
 receiver validates topology, budgets and generation. Actual Node worker/facade

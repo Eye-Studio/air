@@ -372,6 +372,11 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if (params?.primaryPlanetSeed !== undefined && typeof params.primaryPlanetSeed !== 'boolean')
+      throw TypeError('Primary planet seed must be boolean');
+    if (params?.primaryPlanetSeed === true && (passId !== 'trace' || params.worldGeometry !== true
+        || params.globalRelief !== true || params.planetMeshAggregate === true))
+      throw TypeError('Primary planet seed requires canonical world trace');
     if(params?.planetMeshExclusive!==undefined&&(typeof params.planetMeshExclusive!=='boolean'
       || params.planetMeshExclusive&&!params.planetMeshAggregate))throw TypeError('Exclusive mesh source capability');
     if(params?.planetMeshAggregate!==undefined&&typeof params.planetMeshAggregate!=='boolean')throw TypeError('Planet aggregate source capability');
@@ -388,7 +393,12 @@
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
     const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief,planetMeshAggregate:params?.planetMeshAggregate,planetMeshExclusive:params?.planetMeshExclusive}};
     const assembled = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
-    const source = assembled;
+    let source = assembled;
+    if (params?.primaryPlanetSeed === true) {
+      const seed = window.EnginePrimaryPlanetSeed?.createPrimaryPlanetSeedWGSL;
+      if (typeof seed !== 'function') throw Error('Shared primary planet seed generator missing');
+      source = seed(source);
+    }
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });

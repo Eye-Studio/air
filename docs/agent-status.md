@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Shared Primary Seed Trace Consumer / No Host Yet
+
+2026-11-03 PROGRESS base4e0e98fb on codex/conforming-terrain-patch-20261102.
+Read docs/primary-planet-seed-consumer-2026-11-03.md. Shared module transforms
+actual assembled Trace before shared pruning; explicit primaryPlanetSeed boolean
+option permits only world/global Trace, never other passes/universalaggregate.
+Sampledgroup2 distance replacesONLYbodycandidate. Exact clone materials/object/
+character/ring/water competition, localterrain tail, source globalReliefNormal,
+storePrimaryHit retained; unknown/invalid/masked/disabled fallsbackcanonical.
+Raster normals NEVER authority. Defaultfalse exact sourceunchanged. Browser
+modules registers shared factory. Herschel25tests+review found layout/name
+collision defectsFIXED; coordinator adds3tests.28focusedPASS incl complete
+canonical/transformed/prunedTraceNaga. Full3702/3670PASS32skip0fail48.609s with
+AIR_WGSL_VALIDATOR enabled(existing26optionalchecksnowrun). AssemblyPASS.
+No GPU/build/native/default/deploy. Actual host still DOESNOT use source: NEXT
+RHI primary seed resource/layout+dispatch, match source/radius/bodyrelative
+camera/basis/FOV/viewport/jitter/eyes, complete atomic upload and fencedretirement,
+UNKNOWN clear/canonicalfallback/historyreset, THEN actual gameimage/HDR/framecost.
+CandidateoldresearchNOTmain; no wholesale merge. GoalACTIVE/incomplete, Cursor
+breaker unchanged, Herschel CLOSED. Previousturn4e0e98fb wasPROGRESS.
+
 ## Latest: Primary Cover Worker Transfer / Not Game Consumer
 
 2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102, base9321ad28.
