@@ -165,10 +165,23 @@ Complete worker npm build144.3s passed appa41e6acc24/character3a4ffd4548/styles
 be87a848e6; it predates the final indirect-context metadata bit (no scene WGSL
 delta). Live QA uses its canonical non-indirect Specular path only.
 
-Live acceptance is STILL PENDING. Initial actual QA scene reached reflections
+Initial actual QA scene reached reflections
 ready with no reported console errors; SpecularSolar pipeline creation104673ms.
 Raw logs: signal-initial-startup-logs.json in the evidence directory. This is
 uncontrolled cache/order/QA eager warmup, not a cold comparison or startup fix.
-After correcting the capture harness, the SAME tab is loading it again; do not
-restart merely because a progress observation times out. No real exported-signal
-readback or primary-material population result has been accepted yet.
+The corrected harness was then loaded in the SAME tab; both actual initial and
+repeat QA loads remained slow. They were not controlled cold-cache experiments.
+
+Actual bridge GPU acceptance now PASSED, not the full reconstruction feature.
+View788x559/coarse394x280/12tiles: epoch101 and restored103 both110320completed,
+zero missing/invalid/unexpected,5696nonzero, maxHDR1.2452126741409302. Sampled
+primary population5957reflection anchors, ALL5957rough opaque spheres,0sharp/
+other. Thus this specific measured scene DOES contain the target material class;
+this does NOT certify followers or prove expected ray savings/quality/FPS.
+Omitted first tile epoch102: exactly16384missing,93936completed; no unexpected
+missing/completed pixels or invalid data. New full capture restored all tags.
+Actual shader SHAef2283a882e7913a2bd9619d1133e82c0a975c902a84208a0ad1e2f143819580
+matches independently generated/archived signal-export.wgsl. Raw positive,
+omitted/restored reports and screenshots, both startup logs and final Node log
+are retained beside earlier evidence. Console errors0. No native execution,
+mixed final-HDR equality, actual interpolation, frame-cost or default promotion.

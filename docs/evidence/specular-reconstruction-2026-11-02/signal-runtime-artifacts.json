@@ -1,0 +1,21 @@
+{
+  "artifacts": [
+    {
+      "file": "app.a41e6acc24.js",
+      "sha256": "a41e6acc24a6a45fa972ccef14aa3d5d11bcb562439c648c54c19fea1ee8c31c"
+    },
+    {
+      "file": "character.3a4ffd4548.js",
+      "sha256": "3a4ffd4548adbf2c010189f776e440ac41b5f058767c3f232cf410c977b3d9ad"
+    },
+    {
+      "file": "ground/specular-signal-runtime.html",
+      "sha256": "48ff73e96316628565eabd5bdc61a1d2453a3d5bd3ddfe0c5b3135506953ae5d"
+    },
+    {
+      "file": "shaders/webgpu/specular-signal-export.mjs",
+      "sha256": "084def2e523923bafa0bdbf60634445f241d50da6540d9e1fc2f396cad1f8402"
+    }
+  ],
+  "scope": "Actual loopback capture artifacts. App build predates indirect observer metadata bit; actual path has no indirect preparation."
+}

@@ -1,0 +1,52 @@
+{
+  "pass": true,
+  "negativeControl": false,
+  "view": [
+    788,
+    559
+  ],
+  "coarse": [
+    394,
+    280
+  ],
+  "nonce": 103,
+  "tiles": 12,
+  "expectedTiles": 12,
+  "completed": 110320,
+  "missing": 0,
+  "unexpectedMissing": 0,
+  "unexpectedCompletion": 0,
+  "invalid": 0,
+  "nonzero": 5696,
+  "maxHDR": 1.2452126741409302,
+  "shaderSHA256": "ef2283a882e7913a2bd9619d1133e82c0a975c902a84208a0ad1e2f143819580",
+  "abi": {
+    "recordBytes": 384,
+    "uniformBytes": 32,
+    "specularOffset": 0,
+    "applyOffset": 16,
+    "colorOffset": 368,
+    "hitOffsets": {
+      "roughness": 144,
+      "sphereId": 176,
+      "emission": 148,
+      "isCharacter": 156,
+      "isGravityBody": 152,
+      "isRing": 160,
+      "isWater": 164
+    },
+    "entryPoint": "exportSpecularSignal",
+    "workgroupSize": [
+      8,
+      8,
+      1
+    ]
+  },
+  "population": {
+    "reflectionAnchors": 5957,
+    "roughOpaqueSphereAnchors": 5957,
+    "sharpAnchors": 0,
+    "otherAnchors": 0
+  },
+  "scope": "Actual current-frame dry compact Specular leaf before attenuation/mix. Population is sampled anchors, NOT certified followers. No low-rate tracing, final HDR equivalence or FPS claim."
+}
