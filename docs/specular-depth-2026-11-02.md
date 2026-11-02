@@ -89,3 +89,20 @@ fixed daylight was active. Primary transmission remains deferred for missing
 visible dielectric demand. Idle1FPS and night/house image are not final quality,
 foreground FPS or native parity acceptance. Previous local artifact is preserved
 at ROOT/dist-before-depth-9eaeb93f; existing HTTPS server was not restarted.
+
+## Public Delivery
+
+Runtime ba1c76106f219fd14237ea07c3d0ceae0baeb23a is PUBLIC. Deploy41471626722
+completed SUCCESS, including build-push and deploy. Independent trusted HTTPS
+verify-web-release passes exact revision, landing/game HTML references, bundle
+contents and all four declared UI asset hashes. Public app8bfa308da0, character
+ad414e9e11, stylesbe87a848e6; builtAt2026-11-02T15:29:23.309Z. Public obfuscation
+output differs from local as expected; character/style hashes agree.
+
+Same existing browser tab opened the PUBLIC ordinary Earth (no QA or source
+proxy): actual app8bfa308da0 script, Jolt terrain active, atmosphere and base
+reflections ready, errors0, screenshot retained. Normal return to public GROUND
+menu passes. Primary transmission is still deferred for lack of visible demand.
+This is public startup/delivery smoke, not all-effects/native/global quality or
+foreground FPS acceptance. Raw public-verify/ready/errors/scripts/menu evidence
+is adjacent. The larger performance and original full game goal remain OPEN.

@@ -4,6 +4,8 @@ Exact compact Specular dispatch cleanup: docs/specular-depth-2026-11-02.md.
 ray-pass-manifest.js::getSpecularTransportStages selects dryZ1/wetZ4 for both
 browser RHI and native profile export. Same WGSL; real eight-field exact and
 38.863/38.601/39.649ms nonregression gate. Not a major performance/startup fix.
+Runtimeba1c7610 public/Deploy41471626722SUCCESS; trusted HTTPS exactbytes and
+ordinary public Earth/menu/errors checked. No repeated deploy or FPS claim.
 
 SSR geometry scene trial CLOSED/COST REJECTED:
 docs/screen-reflection-scene-2026-11-02.md. Eight real GPU fields/actual rays

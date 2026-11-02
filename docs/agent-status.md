@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Compact Specular Z1 PUBLIC ba1c7610
+
+2026-11-02 PROGRESS/accepted small runtime milestone. Deploy41471626722 SUCCESS
+forba1c76106f219fd14237ea07c3d0ceae0baeb23a. TrustedHTTPS exactrevision/HTML/
+allbundle+4UIasset hashesPASS, publicapp8bfa308da0. SameChrome3/tab1570325110
+PUBLICordinaryEarth terrain/Jolt/atmosphere/basereflectionsready/errors0; actual
+script8bfa308da0 andimage saved; publicmenu returnPASS, tabmarkedhandoff.
+Receipt docs/specular-depth-2026-11-02.md +rawpublicproof. No further deploy/
+Telegram test needed; docs-only updates do not change runtime revision.
+Exact drySpecularonly2lighting stagesZ4->Z1, sharedgetter/browser/nativeexport.
+EightGPUfields exact; costnonregressionPASS38.863/38.601/39.649ms, notmajorFPS.
+Cleanrelease2896/2889PASS7skip/Naga, nativecheck19.49s, build126.1s. Existing
+localHTTPS4173 now9ea/app4666140bcb, oldartifactbackupdist-before-depth-9eaeb93f.
+No newserver/tab/nativeGUI; allownlocaljobsDONE/CarsonCLOSED/Cursorbreakerkept.
+Research2fd13a8a PUSHED codex/view-sky-field-20261102 in solar-parent-release-
+20261101; separateUNREGISTEREDview-sky-field.mjs +9tests/NagaONLY, noRHI/GPU/
+quality/cost. Readthatshortreceipt beforeintegration, do notpromotefromtests.
+No repeatedZ1/SSR/counter/LUTclosedgates. FullEarthFPS/NVIDIAstartup/native/
+water/VR/originalgoalSTILLOPEN. ROOTdirty/userownedNEVERcommit/reset.
+
 ## Latest: Compact Specular Z1 Release Prepared
 
 2026-11-02 PROGRESS: clean9eaeb93f from origin/main, only exact drySpecular
