@@ -68,6 +68,32 @@ test('fusion retains the currently published directional parent branch in real p
 test('component analyzer rejects absent comparison completion rather than accepting prior readback',()=>{
   assert.throws(()=>analyzePointFusionReport({status:'PASS',errors:[],completionRecords:3418,words:[]}),/completion/);
 });
+
+test('shared manifest finalizes fusion after source selection and directional graph rewrites',()=>{
+  const params={maxSpheres:32,worldGeometry:true,primaryWater:false,globalRelief:true,
+    reliefSourceCapability:'single-point-v3',reliefDirectionalBounds:true,
+    solarParentDirectionalBounds:true,lineLighting:false,cloudTransport:false};
+  const exe=process.env.AIR_WGSL_VALIDATE||resolve('native/target/debug/wgsl-validate.exe');
+  for(const role of ['trace','atmosphere','output']){
+    const original=loaded.manifest.buildRayPassWGSL(loaded.ray,role,params);
+    const candidate=loaded.manifest.buildRayPassWGSL(loaded.ray,role,{...params,pointSampleFusion:true});
+    assert.equal(candidate,original.includes('fn globalReliefTraceSample(')?fuseSinglePointTraceSample(original,range):original,role);
+    if(existsSync(exe)){const r=spawnSync(exe,[],{input:candidate,encoding:'utf8',timeout:30000});
+      assert.equal(r.status,0,role+': '+r.stdout+r.stderr);}
+  }
+  for(const role of ['Direct','Glass','Specular']){
+    const original=loaded.manifest['build'+role+'TransportWGSL'](loaded.ray,params);
+    const candidate=loaded.manifest['build'+role+'TransportWGSL'](loaded.ray,{...params,pointSampleFusion:true});
+    assert.deepEqual(candidate.manifest,original.manifest);
+    for(const [file,code] of Object.entries(original.files)){
+      assert.equal(candidate.files[file],code.includes('fn globalReliefTraceSample(')?fuseSinglePointTraceSample(code,range):code,file);
+      if(existsSync(exe)){const r=spawnSync(exe,[],{input:candidate.files[file],encoding:'utf8',timeout:30000});
+        assert.equal(r.status,0,file+': '+r.stdout+r.stderr);}
+    }
+  }
+  for(const patch of [{reliefSourceCapability:'full'},{primaryWater:true},{cloudTransport:true}])
+    assert.throws(()=>loaded.manifest.buildRayPassWGSL(loaded.ray,'trace',{...params,...patch,pointSampleFusion:true}),/clear dry single-point/);
+});
 function report(){
   const words=Array(3418*8).fill(0);
   for(let n=3;n<words.length;n+=8)words[n]=0x12345678;

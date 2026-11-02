@@ -15,6 +15,7 @@ import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
 import { registerSinglePointReliefSource } from '../../shaders/webgpu/single-point-relief-registration.mjs';
+import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
@@ -94,6 +95,7 @@ const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
 registerWaterSecondaryGeometry(ctx.window);
 registerOverviewReliefSource(ctx.window);
 registerSinglePointReliefSource(ctx.window);
+registerPointSampleFusion(ctx.window);
 registerPointPairReliefSource(ctx.window);
 vm.createContext(ctx);
 

@@ -1,0 +1,98 @@
+{
+  "pointFusion": true,
+  "mode": "candidate",
+  "wholeFrame": true,
+  "plan": [
+    "trace",
+    "direct",
+    "glass",
+    "specular",
+    "atmosphere",
+    "output"
+  ],
+  "sourceFrames": {
+    "original": 0,
+    "candidate": 240,
+    "fallback": 0,
+    "comparison": 0
+  },
+  "width": 788,
+  "height": 559,
+  "sources": [
+    {
+      "id": "trace",
+      "originalSHA256": "fa73ee5cff1fd57c71a1a13a50bfe97cce8c29b55c567dde959efd0080ec2587",
+      "candidateSHA256": "ea66509cebf12731ae3153320fbd30628c52104f7ee173cb3a0e1d6531e914b2"
+    },
+    {
+      "id": "directPrepare",
+      "originalSHA256": "84920822bffc041f7696dcf620b7f9405cd6bf9979656e6e2d3a4c1c3228ba74",
+      "candidateSHA256": "2f3ff7e42b9cdd2a94e75692c68b6176ebdf47713b7fc367ff0c544e68e80283"
+    },
+    {
+      "id": "atmosphere",
+      "originalSHA256": "e0ed6f2bb336fa92057c7d36f8756c19d88976ba00604a61c994770eb6f0b816",
+      "candidateSHA256": "5787414b8cd32e4024e0790a93792c8a94030419f2bdffaeb01d3d01b487277d"
+    },
+    {
+      "id": "directLighting",
+      "originalSHA256": "62bc579e64b1ef8aafeff5a9b3682bc59c70034f07bdce688c23b8b286368006",
+      "candidateSHA256": "2f85053f82f24858ad7e0ba00417aa6b813edacfbc59861910270421fa3b5093"
+    },
+    {
+      "id": "directSolarVisibility",
+      "originalSHA256": "6b2c1a88b73fbb5400f5060b3779cf502362404efca6d3fe33f22298a2ebe448",
+      "candidateSHA256": "ee2623804cba8b53899ae19cff6bdb7e1d4e13476a2de3b6dcfe0143e699c74e"
+    },
+    {
+      "id": "directSolarLighting",
+      "originalSHA256": "fd28fe3c359d4a25ca8557b8f9ca7799c3f4ae8de8067d9538b91256919dc78e",
+      "candidateSHA256": "aa4ccc452a5268f1d5e80556e4c574a421ce055b3b02ee970083d0662fd991c0"
+    },
+    {
+      "id": "glassPrepare",
+      "originalSHA256": "a97a904d0bdc3bc57c517c8872485748eaaf4417c542011019d2e02a72d63730",
+      "candidateSHA256": "d8d84e82d0b6af94fe4c246ef2995e966144e69872819329ce685e1b1d775ed5"
+    },
+    {
+      "id": "glassExpand",
+      "originalSHA256": "227eb81ad2db6e829ec211925031852491f3f64beebc4ec7da3a3e65c9307adf",
+      "candidateSHA256": "2762859864550259382f9c540ae770089bca8627cf78a3ce805a97fd96348d23"
+    },
+    {
+      "id": "glassLighting",
+      "originalSHA256": "903b9831a02d355ce806527aec706f7993c2e8618f3c5b81aa7d1f51d2f4d369",
+      "candidateSHA256": "8306cd786c36ee246be98f891f62ebe12ccacdb5fe718251b0c7127227b8474f"
+    },
+    {
+      "id": "glassSolarLighting",
+      "originalSHA256": "75d5634d2120314327b12424ec96675e4a3de702bc64126a32a04e646068b459",
+      "candidateSHA256": "a8b098b28e65e966459dcf1055e464f111df451400626779bb4ce09617bbd3cf"
+    },
+    {
+      "id": "glassCompose",
+      "originalSHA256": "2a3b45122258fedbd3f743b335af9b401784876976f5c6fd7146d9d61269f16f",
+      "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f"
+    },
+    {
+      "id": "glass",
+      "originalSHA256": "2a3b45122258fedbd3f743b335af9b401784876976f5c6fd7146d9d61269f16f",
+      "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f"
+    },
+    {
+      "id": "specularExpand",
+      "originalSHA256": "5c06346fa8de0ca2ddc2d1dd1d2d53faa0362d6a80e232091181bba57676c8b6",
+      "candidateSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de"
+    },
+    {
+      "id": "specularLighting",
+      "originalSHA256": "dc2e15581874ab404ccd1ea295cd39accce03859d054bd0d3516fb8c9b0ee4bc",
+      "candidateSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a"
+    },
+    {
+      "id": "specularSolarLighting",
+      "originalSHA256": "1ff94e0b2f638f4ad201bdab818a4369a922ab3d3f3485ace0dcff55e988683f",
+      "candidateSHA256": "adaf602d6f2e73c2b764f4911e0ee0232802789eed8250b33b9a073d9b4d949e"
+    }
+  ]
+}

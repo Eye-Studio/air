@@ -21,6 +21,11 @@ for(const path of ['rhi/specular-budget-owner.mjs','shaders/webgpu/specular-ray-
   'rhi/specular-source-candidate.mjs','shaders/webgpu/point-sample-fusion.mjs'])
   await copyFile(resolve(root,path),resolve(destination,path));
 await mkdir(resolve(destination,'tests'),{recursive:true});
+await mkdir(resolve(destination,'tests/helpers'),{recursive:true});
+for(const file of ['frame-target-tap.mjs','point-fusion-reentry.mjs'])
+  await copyFile(resolve(root,'tests/helpers',file),resolve(destination,'tests/helpers',file));
+await copyFile(resolve(root,'rhi/webgpu.js'),resolve(destination,'tests/point-fusion-webgpu.js'));
+await copyFile(resolve(root,'rhi.js'),resolve(destination,'tests/point-fusion-rhi.js'));
 await copyFile(resolve(root,'tests/helpers/capture-compute-sources.mjs'),resolve(destination,'tests/capture-compute-sources.mjs'));
 const {manifest,ray}=await loadRayTransport('specular');
 const native=createSpecularNativeExport(manifest.buildSpecularTransportWGSL(ray,{primaryWater:false,maxSpheres:32}).manifest);

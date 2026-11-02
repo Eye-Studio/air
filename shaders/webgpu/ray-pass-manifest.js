@@ -386,14 +386,14 @@
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });
-      return selectReliefSourceCapability(composite, params, pass.entryPoints.compute);
+      return finalizePointSampleFusion(selectReliefSourceCapability(composite, params, pass.entryPoints.compute), params);
     }
     if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
       const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
       if (typeof select !== 'function') throw new Error('Shared primary module selector missing');
-      return selectReliefSourceCapability(select(source, pass.entryPoints.compute), params, pass.entryPoints.compute);
+      return finalizePointSampleFusion(selectReliefSourceCapability(select(source, pass.entryPoints.compute), params, pass.entryPoints.compute), params);
     }
-    return SIMPLE_COMPUTE_PASSES.has(passId) ? applyReliefSourceCapability(source, params) : source;
+    return SIMPLE_COMPUTE_PASSES.has(passId) ? finalizePointSampleFusion(applyReliefSourceCapability(source, params), params) : source;
   }
 
   function listRayPasses() {
@@ -412,11 +412,11 @@
     const specialized = ['overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(params?.reliefSourceCapability);
     if (params?.pruneStageFunctions === false) return specialized ? { ...transport,
       files: Object.fromEntries(Object.entries(transport.files).map(([file, source]) =>
-        [file, applyReliefSourceCapability(source, params)])) } : transport;
+        [file, finalizePointSampleFusion(applyReliefSourceCapability(source, params), params)])) } : transport;
     const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
     if (typeof select !== 'function') throw new Error('Shared stage module selector missing');
     return { ...transport, files: Object.fromEntries(Object.entries(transport.files)
-      .map(([file, source]) => [file, selectReliefSourceCapability(select(source, transport.manifest.entryPoint), params, transport.manifest.entryPoint)])) };
+      .map(([file, source]) => [file, finalizePointSampleFusion(selectReliefSourceCapability(select(source, transport.manifest.entryPoint), params, transport.manifest.entryPoint), params)])) };
   }
 
   function validateReliefSourceCapability(params) {
@@ -425,6 +425,19 @@
         || capability !== 'full' && (params?.globalRelief !== true || params?.worldGeometry !== true)) {
       throw TypeError('Relief source capability requires a compatible world graph');
     }
+    if (params?.pointSampleFusion === true && (capability !== 'single-point-v3'
+        || params.primaryWater !== false || params.cloudTransport !== false)) {
+      throw TypeError('Point sample fusion requires clear dry single-point relief');
+    }
+  }
+
+  function finalizePointSampleFusion(source, params) {
+    if (params?.pointSampleFusion !== true || !source.includes('fn globalReliefTraceSample(')) return source;
+    const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
+    const range = window.EngineWgslModuleSelector?.functionRange;
+    if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
+    // Continuation and directional rewrites must finish before pinned function fusion.
+    return fuse(source, range);
   }
 
   function applyReliefSourceCapability(source, params) {
