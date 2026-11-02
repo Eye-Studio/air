@@ -233,6 +233,18 @@
     });
   }
 
+  function compilerPriorityIsForeground(priority) {
+    const pending = [priority], visited = new Set();
+    while (pending.length) {
+      const current = pending.pop();
+      if (visited.has(current)) continue;
+      visited.add(current);
+      if (current.foreground) return true;
+      for (const parent of current.parents) pending.push(parent);
+    }
+    return false;
+  }
+
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
@@ -291,7 +303,7 @@
 
     const bankKey = (capability, enabled) => `${capability}/${enabled ? 'clouds' : 'clear'}`;
     const makeBank = (enabled, capability = reliefSourceCapability) => ({ reliefSourceCapability: capability,
-      cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, paused: false });
+      cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, compilePriorities: new Map(), paused: false });
     const banks = new Map();
     const bankFor = (capability, enabled) => {
       const key = bankKey(capability, enabled);
@@ -419,19 +431,33 @@
       }
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
-      if (compilePromises[passId]) return compilePromises[passId];
+      let priority = bank.compilePriorities.get(passId);
+      if (!priority) {
+        priority = { foreground: false, parents: new Set() };
+        bank.compilePriorities.set(passId, priority);
+      }
+      if (foregroundOwned) priority.foreground = true;
+      if (!AERIAL_FIELD_ENTRIES[passId] && options.foregroundFamily) priority.parents.add(options.foregroundFamily);
+      compilerAdmission.notify();
       const tracked = () => {
         const attempt = compilePromises[passId];
-        if (foregroundOwned) retainForeground(attempt);
+        if (compilerPriorityIsForeground(priority)) retainForeground(attempt);
+        const releasePriority = () => {
+          if (compilePromises[passId] === attempt && bank.compilePriorities.get(passId) === priority)
+            bank.compilePriorities.delete(passId);
+        };
+        attempt.then(releasePriority, releasePriority);
         attempt.catch(() => {
           if (compilePromises[passId] === attempt) delete compilePromises[passId];
         });
         return attempt;
       };
+      if (compilePromises[passId]) return tracked();
       if (transports[passId]) {
         compilePromises[passId] = (async () => {
           transportGraph(passId, bank);
-          for (const stage of transports[passId].stages) await compilePass(stage.id, { ...options, foregroundOwned }, bank);
+          for (const stage of transports[passId].stages) await compilePass(stage.id,
+            { ...options, foregroundFamily: priority }, bank);
           pipelines[passId] = pipelines[transports[passId].stages.at(-1).id];
           return pipelines[passId];
         })();
@@ -509,7 +535,7 @@
         pipelines[passId] = pipeline;
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
-      }, { isBackground: () => !foregroundOwned && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability) });
+      }, { isBackground: () => !compilerPriorityIsForeground(priority) && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability) });
       // Failed optional stages remain explicitly retryable without poisoning
       // admission for other requested features.
       return tracked();
