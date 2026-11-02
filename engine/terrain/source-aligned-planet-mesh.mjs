@@ -1,24 +1,27 @@
 import { boundSphericalBilinearQuad } from './spherical-bilinear-error.mjs';
+import { createBernsteinPatch, evaluateBernsteinPatch, restrictBernsteinPatch } from './bernstein-patch.mjs';
+import { boundHeightPatchInterpolation } from './blended-height-error.mjs';
 
 const RAD = Math.PI / 180;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const mix = (a, b, t) => a + (b - a) * t;
 const key = (x, y) => x + ':' + y;
 
-/** Pure source-grid geometry cooker. Input is one owned PixelIsPoint bilinear
- * field, NOT a blended/composed world. The positional bound is not a ray-root,
- * normal or GPU-arithmetic certificate. Nothing here changes world authority.
+/** Shared source-parameter geometry cooker. Public entry points establish
+ * either owned bilinear grid or single polynomial-fragment semantics. The
+ * positional bound is not ray-root, normal or GPU/world authority.
  */
-export function createSourceAlignedPlanetMesh({ grid, rectangle, radius, generation,
-  positionErrorMeters, maxLeaves = 8192, maxDepth = 24 } = {}) {
-  if (!grid || grid.horizontalCrs !== 4326 || grid.verticalCrs !== 3855 || grid.grid !== 'PixelIsPoint') {
+function cookPlanetHeightMesh({ grid, rectangle, radius, generation,
+  positionErrorMeters, maxLeaves = 8192, maxDepth = 24, polynomialPatch = null } = {}) {
+  if (!grid || grid.horizontalCrs !== 4326 || grid.verticalCrs !== 3855
+    || grid.grid !== (polynomialPatch ? 'BernsteinPolynomial' : 'PixelIsPoint')) {
     throw TypeError('Source mesh requires EPSG:4326/3855 PixelIsPoint');
   }
   const { width, height } = grid;
   if (![width, height].every(n => Number.isInteger(n) && n >= 3 && n <= 1025)) throw RangeError('Source mesh dimensions');
-  if (!(grid.samples instanceof Float32Array || grid.samples instanceof Float64Array)
-    || grid.samples.length !== width * height) throw TypeError('Source mesh sample shape');
-  if (typeof SharedArrayBuffer !== 'undefined' && grid.samples.buffer instanceof SharedArrayBuffer) {
+  if (!polynomialPatch && (!(grid.samples instanceof Float32Array || grid.samples instanceof Float64Array)
+    || grid.samples.length !== width * height)) throw TypeError('Source mesh sample shape');
+  if (!polynomialPatch && typeof SharedArrayBuffer !== 'undefined' && grid.samples.buffer instanceof SharedArrayBuffer) {
     throw TypeError('Source mesh requires an immutable-generation snapshot, not shared storage');
   }
   if (!Array.isArray(grid.origin) || !Array.isArray(grid.step) || grid.origin.length !== 2 || grid.step.length !== 2
@@ -38,14 +41,15 @@ export function createSourceAlignedPlanetMesh({ grid, rectangle, radius, generat
   if (![x0, y0, x1, y1].every(Number.isInteger) || !(x0 >= 0 && y0 >= 0 && x1 < width && y1 < height && x1 > x0 && y1 > y0)) {
     throw RangeError('Source mesh aligned rectangle');
   }
-  const samples = grid.samples.slice();
+  const samples = polynomialPatch ? null : grid.samples.slice();
   let minimum = Infinity, maximum = -Infinity, sampleCount = 0;
-  for (const value of samples) {
+  for (const value of polynomialPatch ? polynomialPatch.coefficients : samples) {
     if (!finite(value) || !finite(radius + value) || radius + value <= 0) throw RangeError('Source mesh radial samples');
     minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);
   }
   function sample(x, y) {
     sampleCount++;
+    if (polynomialPatch) return evaluateBernsteinPatch(polynomialPatch, x / (width - 1), y / (height - 1));
     const i = Math.min(width - 2, Math.floor(x)), j = Math.min(height - 2, Math.floor(y));
     return mix(mix(samples[j * width + i], samples[j * width + i + 1], x - i),
       mix(samples[(j + 1) * width + i], samples[(j + 1) * width + i + 1], x - i), y - j);
@@ -75,7 +79,12 @@ export function createSourceAlignedPlanetMesh({ grid, rectangle, radius, generat
       latitudeRadians: [(lat0 + dy * c) * RAD, (lat0 + dy * d) * RAD],
       longitudeRadians: [(lon0 + dx * a) * RAD, (lon0 + dx * b) * RAD] });
     let heightError = 0, accepted = base.positionErrorMeters <= geometryBudget;
-    if (accepted) {
+    if (accepted && polynomialPatch) {
+      const fragment = restrictBernsteinPatch(polynomialPatch, { u0: a / (width - 1), u1: b / (width - 1),
+        v0: c / (height - 1), v1: d / (height - 1) });
+      heightError = boundHeightPatchInterpolation(fragment).heightErrorMeters;
+      accepted = heightError <= (geometryBudget - base.positionErrorMeters) / 2;
+    } else if (accepted) {
       const xs = knots(a, b), ys = knots(c, d), allowed = (geometryBudget - base.positionErrorMeters) / 2;
       outer: for (const y of ys) for (const x of xs) {
         const u = (x - a) / (b - a), v = (y - c) / (d - c);
@@ -142,4 +151,33 @@ export function createSourceAlignedPlanetMesh({ grid, rectangle, radius, generat
     rectangle: Object.freeze({ x0, y0, x1, y1 }), positions: new Float32Array(packed), indices: new Uint32Array(triangles),
     sourceCoordinates: new Float64Array(coordinates), leaves: Object.freeze(leaves),
     geometricErrorMeters, maxPackingErrorMeters, packingReserveMeters, boundedPositionErrorMeters, sampleCount });
+}
+
+/** Original owned PixelIsPoint entry point. Polynomial input cannot be injected
+ * through this API; old grid validation and source sampling remain unchanged.
+ */
+export function createSourceAlignedPlanetMesh(options) {
+  return cookPlanetHeightMesh({ ...options, polynomialPatch: null });
+}
+
+/** One polynomial geographic fragment, not a resampled point grid. Logical
+ * source coordinates [0,2]^2 are just the shared cooker's dyadic parameter
+ * domain. Input must already be partitioned at every source/blend breakpoint.
+ */
+export function createPolynomialPlanetMesh({ patch, longitudeDegrees, latitudeDegrees, ...options } = {}) {
+  const pair = (input, name) => {
+    if (!Array.isArray(input) || input.length !== 2) throw TypeError('Polynomial mesh ' + name);
+    return Array.from({ length: 2 }, (_, i) => {
+      const d = Object.getOwnPropertyDescriptor(input, String(i));
+      if (!d || !Object.hasOwn(d, 'value') || !finite(d.value)) throw TypeError('Polynomial mesh coordinate data');
+      return d.value;
+    });
+  };
+  const [west, east] = pair(longitudeDegrees, 'longitude'), [north, south] = pair(latitudeDegrees, 'latitude');
+  const polynomialPatch = createBernsteinPatch(patch);
+  const mesh = cookPlanetHeightMesh({ ...options, polynomialPatch,
+    grid: { grid: 'BernsteinPolynomial', horizontalCrs: 4326, verticalCrs: 3855, width: 3, height: 3,
+      origin: [west, north], step: [(east - west) / 2, (south - north) / 2] }, rectangle: { x0: 0, y0: 0, x1: 2, y1: 2 } });
+  return Object.freeze({ ...mesh, sourceKind: 'BernsteinPolynomial', arithmeticCertified: false, gpuAdmitted: false,
+    scope: 'One ideal geographic polynomial fragment; no whole-world/GPU/normal/ray or physics authority' });
 }

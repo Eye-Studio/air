@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Polynomial fade-band source geometry: docs/composed-height-error-2026-11-02.md.
+engine/terrain/bernstein-patch.mjs +blended-height-error.mjs +shared
+source-aligned-planet-mesh.mjs now cover ONE source-aligned rectangular blend
+fragment. Actual132GLO30fadefragments/38148CPUchecks +fourmesh4790witnesses PASS,
+legacynear/farmeshbytesexact. NOTwholecell/global/GPU/FPS authority; alladmission
+flagsfalse. Need automaticknots/fullsourcejoins/GPUcorrespondence before world
+LOD consumption. Do not feed a singlefragment bound to an entire cube cell.
+
 Primary-view mesh error LOD: docs/planet-screen-error-lod-2026-11-02.md.
 engine/terrain/planet-screen-error.mjs +planet-screen-error-cover.mjs select
 bounded projected positional error and existing stitched topology before cook.

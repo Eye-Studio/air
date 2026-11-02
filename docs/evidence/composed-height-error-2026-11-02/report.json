@@ -1,0 +1,2278 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "legacyMeshRegression": [
+    {
+      "name": "near",
+      "positionsExact": true,
+      "indicesExact": true
+    },
+    {
+      "name": "far",
+      "positionsExact": true,
+      "indicesExact": true
+    }
+  ],
+  "source": {
+    "pointSHA256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSHA256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "radius": 6371000,
+    "profile": "Actual v3 ETOPO/fine parent +point; fragments stay within one fine cell with fine weight=1",
+    "fine": {
+      "x": 52,
+      "y": 11,
+      "size": 602,
+      "blendDegrees": 0.5
+    },
+    "metadata": {
+      "version": 1,
+      "status": "complete-point-region",
+      "recipe": "copernicus-point-region-v1",
+      "key": "terrain/16/4270/992",
+      "file": "regions/16/4270/992.bin",
+      "latitude": 27.96875,
+      "longitude": 86.90625,
+      "resolution": 30,
+      "width": 513,
+      "height": 513,
+      "origin": [
+        86.83527777777778,
+        28.039722222222224
+      ],
+      "step": [
+        0.0002777777777777778,
+        -0.0002777777777777778
+      ],
+      "grid": "PixelIsPoint",
+      "dataType": "float32-le",
+      "horizontalCrs": 4326,
+      "verticalCrs": 3855,
+      "units": "metres",
+      "bytes": 1052676,
+      "sha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+      "verticalDatum": "EGM2008",
+      "minimum": 4388.39306640625,
+      "maximum": 8737.7880859375,
+      "maximumNeighborDelta": [
+        163.0810546875,
+        233.107421875
+      ],
+      "source": {
+        "sources": [
+          {
+            "id": "Copernicus_DSM_COG_10_N28_00_E086_00_DEM",
+            "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E086_00_DEM/Copernicus_DSM_COG_10_N28_00_E086_00_DEM.tif",
+            "etag": "\"6103f546fec418f2377ca1c76ad41346\"",
+            "window": [
+              3007,
+              3457,
+              3520,
+              3600
+            ],
+            "nativeStep": [
+              0.0002777777777777778,
+              -0.0002777777777777778,
+              0
+            ],
+            "sourceWidth": 3600,
+            "sourceHeight": 3600
+          },
+          {
+            "id": "Copernicus_DSM_COG_10_N27_00_E086_00_DEM",
+            "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E086_00_DEM/Copernicus_DSM_COG_10_N27_00_E086_00_DEM.tif",
+            "etag": "\"37c621f4f1b33740ea8f5997922a3f03\"",
+            "window": [
+              3007,
+              0,
+              3520,
+              370
+            ],
+            "nativeStep": [
+              0.0002777777777777778,
+              -0.0002777777777777778,
+              0
+            ],
+            "sourceWidth": 3600,
+            "sourceHeight": 3600
+          }
+        ],
+        "model": "DSM",
+        "resampling": "longitude-linear-native-row-to-global-1arcsecond",
+        "release": "AWS Copernicus DEM2021",
+        "licenseInformation": "https://registry.opendata.aws/copernicus-dem/",
+        "publicationRequiresAttributionReview": true
+      }
+    }
+  },
+  "mode": "mesh",
+  "fragments": [
+    {
+      "x": 0,
+      "y": 0,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 5.341020930375635,
+      "heightErrorMeters": 0.0003042652458336569,
+      "maxSampledResidualMeters": 0.00022820508365839487,
+      "maxModelErrorMeters": 1.609805622138083e-10
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 5.2857485993872615,
+      "heightErrorMeters": 0.001262907546054481,
+      "maxSampledResidualMeters": 0.0009469876686125644,
+      "maxModelErrorMeters": 1.7462298274040222e-10
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.926009983183576,
+      "heightErrorMeters": 0.01625610761356185,
+      "maxSampledResidualMeters": 0.012190905542411201,
+      "maxModelErrorMeters": 1.709850039333105e-10
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.501331291592578,
+      "heightErrorMeters": 0.02236218680288633,
+      "maxSampledResidualMeters": 0.01676215035331552,
+      "maxModelErrorMeters": 1.77351466845721e-10
+    },
+    {
+      "x": 23,
+      "y": 0,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 7.701989900117951,
+      "heightErrorMeters": 0.036284686754407804,
+      "maxSampledResidualMeters": 0.027557696225812833,
+      "maxModelErrorMeters": 7.60337570682168e-10
+    },
+    {
+      "x": 31,
+      "y": 0,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 7.410791958110167,
+      "heightErrorMeters": 0.14523530715473643,
+      "maxSampledResidualMeters": 0.10893626280358149,
+      "maxModelErrorMeters": 7.585185812786222e-10
+    },
+    {
+      "x": 480,
+      "y": 0,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 2.3353676597171216,
+      "heightErrorMeters": 0.3433230426052751,
+      "maxSampledResidualMeters": 0.25736814466563374,
+      "maxModelErrorMeters": 5.638867150992155e-11
+    },
+    {
+      "x": 487,
+      "y": 0,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 3.132928172050015,
+      "heightErrorMeters": 0.26252829707126296,
+      "maxSampledResidualMeters": 0.19678084916176886,
+      "maxModelErrorMeters": 6.912159733474255e-11
+    },
+    {
+      "x": 495,
+      "y": 0,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.206666426945958,
+      "heightErrorMeters": 0.11464000372920366,
+      "maxSampledResidualMeters": 0.08591687675379944,
+      "maxModelErrorMeters": 6.821210263296962e-11
+    },
+    {
+      "x": 503,
+      "y": 0,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.678441593587195,
+      "heightErrorMeters": 0.03190084744682646,
+      "maxSampledResidualMeters": 0.02390308380836359,
+      "maxModelErrorMeters": 1.014996087178588e-9
+    },
+    {
+      "x": 510,
+      "y": 0,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.014665880208668,
+      "heightErrorMeters": 0.0013392257449394804,
+      "maxSampledResidualMeters": 0.001003512285024044,
+      "maxModelErrorMeters": 7.767084753140807e-10
+    },
+    {
+      "x": 511,
+      "y": 0,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.053301877302147,
+      "heightErrorMeters": 0.0003143971124998456,
+      "maxSampledResidualMeters": 0.00023573628095618915,
+      "maxModelErrorMeters": 1.3751559890806675e-9
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.909828396706871,
+      "heightErrorMeters": 0.02135885556969676,
+      "maxSampledResidualMeters": 0.016019792537917965,
+      "maxModelErrorMeters": 9.731593308970332e-11
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.716738194272693,
+      "heightErrorMeters": 0.02018761813022707,
+      "maxSampledResidualMeters": 0.015140558307393803,
+      "maxModelErrorMeters": 1.227817847393453e-10
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 3.332382944258825,
+      "heightErrorMeters": 0.027945326035339897,
+      "maxSampledResidualMeters": 0.02125552573670575,
+      "maxModelErrorMeters": 2.8194335754960775e-10
+    },
+    {
+      "x": 15,
+      "y": 7,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 1.4786631138740631,
+      "heightErrorMeters": 0.1106517070031606,
+      "maxSampledResidualMeters": 0.08296041472931392,
+      "maxModelErrorMeters": 1.0186340659856796e-10
+    },
+    {
+      "x": 23,
+      "y": 7,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.500786468992374,
+      "heightErrorMeters": 0.1463671111091148,
+      "maxSampledResidualMeters": 0.10973217329592444,
+      "maxModelErrorMeters": 5.466063157655299e-10
+    },
+    {
+      "x": 31,
+      "y": 7,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 5.10417965778197,
+      "heightErrorMeters": 0.2511132420877782,
+      "maxSampledResidualMeters": 0.18824694361956062,
+      "maxModelErrorMeters": 9.649738785810769e-10
+    },
+    {
+      "x": 480,
+      "y": 7,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 8.356313478352604,
+      "heightErrorMeters": 0.07118761516098505,
+      "maxSampledResidualMeters": 0.05112623725381127,
+      "maxModelErrorMeters": 4.793037078343332e-10
+    },
+    {
+      "x": 487,
+      "y": 7,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.97321447590366,
+      "heightErrorMeters": 0.19326758701961605,
+      "maxSampledResidualMeters": 0.14494711061888665,
+      "maxModelErrorMeters": 1.5106706996448338e-9
+    },
+    {
+      "x": 495,
+      "y": 7,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 3.5076011893306713,
+      "heightErrorMeters": 0.0303857319363236,
+      "maxSampledResidualMeters": 0.022781535264584818,
+      "maxModelErrorMeters": 1.0331859812140465e-9
+    },
+    {
+      "x": 503,
+      "y": 7,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.813827978025074,
+      "heightErrorMeters": 0.055903713968301606,
+      "maxSampledResidualMeters": 0.04189093462173332,
+      "maxModelErrorMeters": 1.3969838619232178e-9
+    },
+    {
+      "x": 510,
+      "y": 7,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.514208467540811,
+      "heightErrorMeters": 0.04031287230937226,
+      "maxSampledResidualMeters": 0.030230725480578258,
+      "maxModelErrorMeters": 9.140421752817929e-10
+    },
+    {
+      "x": 511,
+      "y": 7,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.404973570290167,
+      "heightErrorMeters": 0.04037177313951126,
+      "maxSampledResidualMeters": 0.03027229400777287,
+      "maxModelErrorMeters": 1.4624674804508686e-9
+    },
+    {
+      "x": 0,
+      "y": 15,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.417590395307343,
+      "heightErrorMeters": 0.08291982607563537,
+      "maxSampledResidualMeters": 0.06219739172775007,
+      "maxModelErrorMeters": 1.5825207810848951e-10
+    },
+    {
+      "x": 1,
+      "y": 15,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.685656225452476,
+      "heightErrorMeters": 0.07604032035324783,
+      "maxSampledResidualMeters": 0.05703310290573427,
+      "maxModelErrorMeters": 3.3014657674357295e-10
+    },
+    {
+      "x": 7,
+      "y": 15,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 5.181657488702513,
+      "heightErrorMeters": 0.049053974391620146,
+      "maxSampledResidualMeters": 0.036952010606910335,
+      "maxModelErrorMeters": 9.704308467917144e-10
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.597233640506602,
+      "heightErrorMeters": 0.03979678917200308,
+      "maxSampledResidualMeters": 0.029838496343472798,
+      "maxModelErrorMeters": 1.7062120605260134e-9
+    },
+    {
+      "x": 23,
+      "y": 15,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.817443823496433,
+      "heightErrorMeters": 0.09076923637301006,
+      "maxSampledResidualMeters": 0.06805565895047039,
+      "maxModelErrorMeters": 4.984030965715647e-10
+    },
+    {
+      "x": 31,
+      "y": 15,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 15.342983414378978,
+      "heightErrorMeters": 0.2249891610438073,
+      "maxSampledResidualMeters": 0.168687732768376,
+      "maxModelErrorMeters": 1.6707417671568692e-9
+    },
+    {
+      "x": 480,
+      "y": 15,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 20.494536192298256,
+      "heightErrorMeters": 0.14144332570345658,
+      "maxSampledResidualMeters": 0.10604340552708891,
+      "maxModelErrorMeters": 3.3805918064899743e-9
+    },
+    {
+      "x": 487,
+      "y": 15,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 28.27970334380734,
+      "heightErrorMeters": 0.5422985752956857,
+      "maxSampledResidualMeters": 0.40658992141288763,
+      "maxModelErrorMeters": 5.974470695946366e-9
+    },
+    {
+      "x": 495,
+      "y": 15,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 15.005060318543656,
+      "heightErrorMeters": 0.24802243719614137,
+      "maxSampledResidualMeters": 0.18595603620178736,
+      "maxModelErrorMeters": 1.8189894035458565e-9
+    },
+    {
+      "x": 503,
+      "y": 15,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 14.02503247549248,
+      "heightErrorMeters": 0.11993840480727533,
+      "maxSampledResidualMeters": 0.09084111783977278,
+      "maxModelErrorMeters": 1.1687006917782128e-9
+    },
+    {
+      "x": 510,
+      "y": 15,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.978196125342947,
+      "heightErrorMeters": 0.03292310021085336,
+      "maxSampledResidualMeters": 0.024700108260731213,
+      "maxModelErrorMeters": 9.313225746154785e-10
+    },
+    {
+      "x": 511,
+      "y": 15,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.748102184893469,
+      "heightErrorMeters": 0.03885509565180235,
+      "maxSampledResidualMeters": 0.029167862775466347,
+      "maxModelErrorMeters": 1.5052137314341962e-9
+    },
+    {
+      "x": 0,
+      "y": 31,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 5.608729679393946,
+      "heightErrorMeters": 0.21185334787166513,
+      "maxSampledResidualMeters": 0.1588912819943289,
+      "maxModelErrorMeters": 3.7471181713044643e-10
+    },
+    {
+      "x": 1,
+      "y": 31,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.746585005290399,
+      "heightErrorMeters": 0.19052949438798772,
+      "maxSampledResidualMeters": 0.14290632445681695,
+      "maxModelErrorMeters": 8.285496733151376e-10
+    },
+    {
+      "x": 7,
+      "y": 31,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.059281116520651,
+      "heightErrorMeters": 0.08467318453159817,
+      "maxSampledResidualMeters": 0.06351230455948098,
+      "maxModelErrorMeters": 2.369233698118478e-9
+    },
+    {
+      "x": 15,
+      "y": 31,
+      "parentCell": [
+        410,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 13.055796433890464,
+      "heightErrorMeters": 0.12403802836365867,
+      "maxSampledResidualMeters": 0.0936492180235291,
+      "maxModelErrorMeters": 3.318746166769415e-9
+    },
+    {
+      "x": 23,
+      "y": 31,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.199124638655121,
+      "heightErrorMeters": 0.19959755852471758,
+      "maxSampledResidualMeters": 0.14965592285170715,
+      "maxModelErrorMeters": 1.7462298274040222e-10
+    },
+    {
+      "x": 31,
+      "y": 31,
+      "parentCell": [
+        411,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.57961461416653,
+      "heightErrorMeters": 0.21650582522128436,
+      "maxSampledResidualMeters": 0.16235789809707057,
+      "maxModelErrorMeters": 5.256879376247525e-10
+    },
+    {
+      "x": 480,
+      "y": 31,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 26.97894539135268,
+      "heightErrorMeters": 0.36513779452835005,
+      "maxSampledResidualMeters": 0.27392414470341464,
+      "maxModelErrorMeters": 1.0113581083714962e-8
+    },
+    {
+      "x": 487,
+      "y": 31,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 32.57838556092338,
+      "heightErrorMeters": 0.2515213429956221,
+      "maxSampledResidualMeters": 0.18853953690995695,
+      "maxModelErrorMeters": 9.984432836063206e-9
+    },
+    {
+      "x": 495,
+      "y": 31,
+      "parentCell": [
+        418,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 13.40086424301171,
+      "heightErrorMeters": 0.2890238859364422,
+      "maxSampledResidualMeters": 0.21669533319618495,
+      "maxModelErrorMeters": 9.89530235528946e-10
+    },
+    {
+      "x": 503,
+      "y": 31,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.173130027634215,
+      "heightErrorMeters": 0.04435234897376466,
+      "maxSampledResidualMeters": 0.033284375608673145,
+      "maxModelErrorMeters": 2.608430804684758e-9
+    },
+    {
+      "x": 510,
+      "y": 31,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.047368173571158,
+      "heightErrorMeters": 0.24749432989830208,
+      "maxSampledResidualMeters": 0.1855893397159889,
+      "maxModelErrorMeters": 9.968061931431293e-10
+    },
+    {
+      "x": 511,
+      "y": 31,
+      "parentCell": [
+        419,
+        418
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.503085044316322,
+      "heightErrorMeters": 0.24201476501905744,
+      "maxSampledResidualMeters": 0.1814788681722348,
+      "maxModelErrorMeters": 1.5816112863831222e-9
+    },
+    {
+      "x": 0,
+      "y": 64,
+      "parentCell": [
+        410,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 5.690955130490693,
+      "heightErrorMeters": 0.04035024320635433,
+      "maxSampledResidualMeters": 0.030268817476098775,
+      "maxModelErrorMeters": 3.537934389896691e-10
+    },
+    {
+      "x": 1,
+      "y": 64,
+      "parentCell": [
+        410,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 5.4619646613437,
+      "heightErrorMeters": 0.04748076006907707,
+      "maxSampledResidualMeters": 0.03559995453997544,
+      "maxModelErrorMeters": 3.9472070056945086e-10
+    },
+    {
+      "x": 7,
+      "y": 64,
+      "parentCell": [
+        410,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 4.9594716538358625,
+      "heightErrorMeters": 0.04614682758322804,
+      "maxSampledResidualMeters": 0.03458889352896222,
+      "maxModelErrorMeters": 3.310560714453459e-10
+    },
+    {
+      "x": 15,
+      "y": 64,
+      "parentCell": [
+        410,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 4.4680314785709925,
+      "heightErrorMeters": 0.10323581223174597,
+      "maxSampledResidualMeters": 0.07740204467154399,
+      "maxModelErrorMeters": 1.7598722479306161e-9
+    },
+    {
+      "x": 23,
+      "y": 64,
+      "parentCell": [
+        411,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 17.042402253529872,
+      "heightErrorMeters": 0.08421256382179568,
+      "maxSampledResidualMeters": 0.06311864234521636,
+      "maxModelErrorMeters": 4.318280844017863e-9
+    },
+    {
+      "x": 31,
+      "y": 64,
+      "parentCell": [
+        411,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 10.418111191665957,
+      "heightErrorMeters": 0.14623652730216463,
+      "maxSampledResidualMeters": 0.10968553354723554,
+      "maxModelErrorMeters": 1.2150849215686321e-9
+    },
+    {
+      "x": 480,
+      "y": 64,
+      "parentCell": [
+        418,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 11.424094964533651,
+      "heightErrorMeters": 0.4032167740010546,
+      "maxSampledResidualMeters": 0.3023439536418664,
+      "maxModelErrorMeters": 3.961758920922875e-9
+    },
+    {
+      "x": 487,
+      "y": 64,
+      "parentCell": [
+        418,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 26.633247112998106,
+      "heightErrorMeters": 0.3297531678574742,
+      "maxSampledResidualMeters": 0.24729263762765186,
+      "maxModelErrorMeters": 8.911229087971151e-9
+    },
+    {
+      "x": 495,
+      "y": 64,
+      "parentCell": [
+        418,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 49.229785205752705,
+      "heightErrorMeters": 0.22985783181398672,
+      "maxSampledResidualMeters": 0.17233382754966442,
+      "maxModelErrorMeters": 1.0418261808808893e-8
+    },
+    {
+      "x": 503,
+      "y": 64,
+      "parentCell": [
+        419,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 28.456095338895466,
+      "heightErrorMeters": 0.33450059452190783,
+      "maxSampledResidualMeters": 0.2508128301196848,
+      "maxModelErrorMeters": 5.361471266951412e-9
+    },
+    {
+      "x": 510,
+      "y": 64,
+      "parentCell": [
+        419,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 16.348505540040605,
+      "heightErrorMeters": 0.20353369703687002,
+      "maxSampledResidualMeters": 0.15261793688296166,
+      "maxModelErrorMeters": 1.4515535440295935e-9
+    },
+    {
+      "x": 511,
+      "y": 64,
+      "parentCell": [
+        419,
+        419
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 15.22272776139107,
+      "heightErrorMeters": 0.19429199318294232,
+      "maxSampledResidualMeters": 0.14567188322689617,
+      "maxModelErrorMeters": 1.7525962903164327e-9
+    },
+    {
+      "x": 0,
+      "y": 128,
+      "parentCell": [
+        410,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 13.47704601607711,
+      "heightErrorMeters": 0.0976980448678969,
+      "maxSampledResidualMeters": 0.07331025455914641,
+      "maxModelErrorMeters": 6.266418495215476e-10
+    },
+    {
+      "x": 1,
+      "y": 128,
+      "parentCell": [
+        410,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 13.915833780194589,
+      "heightErrorMeters": 0.0648977690172201,
+      "maxSampledResidualMeters": 0.04870975460198679,
+      "maxModelErrorMeters": 8.394636097364128e-10
+    },
+    {
+      "x": 7,
+      "y": 128,
+      "parentCell": [
+        410,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 14.972104331146511,
+      "heightErrorMeters": 0.021731334821471163,
+      "maxSampledResidualMeters": 0.016280799196465523,
+      "maxModelErrorMeters": 1.1214069672860205e-9
+    },
+    {
+      "x": 15,
+      "y": 128,
+      "parentCell": [
+        410,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 14.832755706072021,
+      "heightErrorMeters": 0.17160046384189545,
+      "maxSampledResidualMeters": 0.12865797979156923,
+      "maxModelErrorMeters": 5.402398528531194e-10
+    },
+    {
+      "x": 23,
+      "y": 128,
+      "parentCell": [
+        411,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 21.013794692249576,
+      "heightErrorMeters": 0.10513021628299819,
+      "maxSampledResidualMeters": 0.07880573422971793,
+      "maxModelErrorMeters": 4.584762791637331e-9
+    },
+    {
+      "x": 31,
+      "y": 128,
+      "parentCell": [
+        411,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 18.18531843713481,
+      "heightErrorMeters": 0.16798056480849624,
+      "maxSampledResidualMeters": 0.1259969941511372,
+      "maxModelErrorMeters": 1.889020495582372e-9
+    },
+    {
+      "x": 480,
+      "y": 128,
+      "parentCell": [
+        418,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 53.11858730650056,
+      "heightErrorMeters": 0.09885189252889104,
+      "maxSampledResidualMeters": 0.07410275851998449,
+      "maxModelErrorMeters": 1.0137227945961058e-8
+    },
+    {
+      "x": 487,
+      "y": 128,
+      "parentCell": [
+        418,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 17.669523712473165,
+      "heightErrorMeters": 0.1709820681414691,
+      "maxSampledResidualMeters": 0.1281714757269583,
+      "maxModelErrorMeters": 2.3410393623635173e-9
+    },
+    {
+      "x": 495,
+      "y": 128,
+      "parentCell": [
+        418,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 37.99659827264986,
+      "heightErrorMeters": 0.2168146522434531,
+      "maxSampledResidualMeters": 0.16255858607746632,
+      "maxModelErrorMeters": 3.1586750992573798e-9
+    },
+    {
+      "x": 503,
+      "y": 128,
+      "parentCell": [
+        419,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 16.102885308443547,
+      "heightErrorMeters": 0.4701853794682183,
+      "maxSampledResidualMeters": 0.3525092990721532,
+      "maxModelErrorMeters": 3.967215889133513e-9
+    },
+    {
+      "x": 510,
+      "y": 128,
+      "parentCell": [
+        419,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 7.412671025350392,
+      "heightErrorMeters": 0.04546592642750705,
+      "maxSampledResidualMeters": 0.034252345485583646,
+      "maxModelErrorMeters": 6.048139766789973e-10
+    },
+    {
+      "x": 511,
+      "y": 128,
+      "parentCell": [
+        419,
+        420
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 7.277776709565842,
+      "heightErrorMeters": 0.012889680982244436,
+      "maxSampledResidualMeters": 0.00821003603778081,
+      "maxModelErrorMeters": 1.0113581083714962e-9
+    },
+    {
+      "x": 0,
+      "y": 256,
+      "parentCell": [
+        410,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 2.9946264794107265,
+      "heightErrorMeters": 0.053164316078057446,
+      "maxSampledResidualMeters": 0.03988082371415658,
+      "maxModelErrorMeters": 4.083631210960448e-10
+    },
+    {
+      "x": 1,
+      "y": 256,
+      "parentCell": [
+        410,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 2.816306863858699,
+      "heightErrorMeters": 0.050388964391717486,
+      "maxSampledResidualMeters": 0.03779201977431512,
+      "maxModelErrorMeters": 4.5656634029001e-10
+    },
+    {
+      "x": 7,
+      "y": 256,
+      "parentCell": [
+        410,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 1.6073865324369763,
+      "heightErrorMeters": 0.09313218252384951,
+      "maxSampledResidualMeters": 0.06982743516891787,
+      "maxModelErrorMeters": 9.467839845456183e-10
+    },
+    {
+      "x": 15,
+      "y": 256,
+      "parentCell": [
+        410,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 1.0854928296557773,
+      "heightErrorMeters": 0.02239250135229898,
+      "maxSampledResidualMeters": 0.016788388223176298,
+      "maxModelErrorMeters": 7.939888746477664e-10
+    },
+    {
+      "x": 23,
+      "y": 256,
+      "parentCell": [
+        411,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 2.683084751700335,
+      "heightErrorMeters": 0.04628431633655279,
+      "maxSampledResidualMeters": 0.03468745126610884,
+      "maxModelErrorMeters": 9.00399754755199e-10
+    },
+    {
+      "x": 31,
+      "y": 256,
+      "parentCell": [
+        411,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 15.656329415219261,
+      "heightErrorMeters": 0.10544780829587586,
+      "maxSampledResidualMeters": 0.07909465738612198,
+      "maxModelErrorMeters": 2.5447661755606532e-9
+    },
+    {
+      "x": 480,
+      "y": 256,
+      "parentCell": [
+        418,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 2.0566761626441803,
+      "heightErrorMeters": 0.5753734656658932,
+      "maxSampledResidualMeters": 0.4315586169650487,
+      "maxModelErrorMeters": 6.730260793119669e-10
+    },
+    {
+      "x": 487,
+      "y": 256,
+      "parentCell": [
+        418,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 18.334933529729824,
+      "heightErrorMeters": 0.22648747059189073,
+      "maxSampledResidualMeters": 0.16989030391960114,
+      "maxModelErrorMeters": 6.240043148864061e-9
+    },
+    {
+      "x": 495,
+      "y": 256,
+      "parentCell": [
+        418,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 34.24976023355612,
+      "heightErrorMeters": 0.20166376876893632,
+      "maxSampledResidualMeters": 0.15119490104370925,
+      "maxModelErrorMeters": 8.456481737084687e-9
+    },
+    {
+      "x": 503,
+      "y": 256,
+      "parentCell": [
+        419,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 31.29967377221419,
+      "heightErrorMeters": 0.19841464994555186,
+      "maxSampledResidualMeters": 0.14880281517434923,
+      "maxModelErrorMeters": 5.1395545597188175e-9
+    },
+    {
+      "x": 510,
+      "y": 256,
+      "parentCell": [
+        419,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 21.421948875861744,
+      "heightErrorMeters": 0.3491324195593519,
+      "maxSampledResidualMeters": 0.2618478639124078,
+      "maxModelErrorMeters": 1.4379111235029995e-9
+    },
+    {
+      "x": 511,
+      "y": 256,
+      "parentCell": [
+        419,
+        422
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 19.292558852301227,
+      "heightErrorMeters": 0.386222993018973,
+      "maxSampledResidualMeters": 0.2896507019040655,
+      "maxModelErrorMeters": 5.875335773453116e-10
+    },
+    {
+      "x": 0,
+      "y": 384,
+      "parentCell": [
+        410,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 5.114408924036979,
+      "heightErrorMeters": 0.14646548884334287,
+      "maxSampledResidualMeters": 0.10979033443072694,
+      "maxModelErrorMeters": 5.466063157655299e-10
+    },
+    {
+      "x": 1,
+      "y": 384,
+      "parentCell": [
+        410,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 6.224348250020739,
+      "heightErrorMeters": 0.18214231705143413,
+      "maxSampledResidualMeters": 0.13654521859734814,
+      "maxModelErrorMeters": 9.422365110367537e-10
+    },
+    {
+      "x": 7,
+      "y": 384,
+      "parentCell": [
+        410,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 5.668651945743477,
+      "heightErrorMeters": 0.18598666701187844,
+      "maxSampledResidualMeters": 0.1394065684535235,
+      "maxModelErrorMeters": 8.703864295966923e-10
+    },
+    {
+      "x": 15,
+      "y": 384,
+      "parentCell": [
+        410,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 2.9216007654858913,
+      "heightErrorMeters": 0.14905229049720045,
+      "maxSampledResidualMeters": 0.11175250060659891,
+      "maxModelErrorMeters": 5.020410753786564e-10
+    },
+    {
+      "x": 23,
+      "y": 384,
+      "parentCell": [
+        411,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 16.7909861671651,
+      "heightErrorMeters": 0.1779813733476639,
+      "maxSampledResidualMeters": 0.13342658258807205,
+      "maxModelErrorMeters": 4.094545147381723e-9
+    },
+    {
+      "x": 31,
+      "y": 384,
+      "parentCell": [
+        411,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 21.539029138031765,
+      "heightErrorMeters": 0.06298068831812431,
+      "maxSampledResidualMeters": 0.04727066029772686,
+      "maxModelErrorMeters": 2.1345840650610626e-9
+    },
+    {
+      "x": 480,
+      "y": 384,
+      "parentCell": [
+        418,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 9.142692875137072,
+      "heightErrorMeters": 0.4516733248719019,
+      "maxSampledResidualMeters": 0.3387402883899995,
+      "maxModelErrorMeters": 1.8280843505635858e-9
+    },
+    {
+      "x": 487,
+      "y": 384,
+      "parentCell": [
+        418,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 26.968654918222455,
+      "heightErrorMeters": 0.2925884503400364,
+      "maxSampledResidualMeters": 0.21943113613360765,
+      "maxModelErrorMeters": 7.791641110088676e-9
+    },
+    {
+      "x": 495,
+      "y": 384,
+      "parentCell": [
+        418,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 45.53559817720452,
+      "heightErrorMeters": 0.5412230674996661,
+      "maxSampledResidualMeters": 0.40578249750160467,
+      "maxModelErrorMeters": 1.2409145710989833e-8
+    },
+    {
+      "x": 503,
+      "y": 384,
+      "parentCell": [
+        419,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 19.91579354415444,
+      "heightErrorMeters": 0.31924640678937943,
+      "maxSampledResidualMeters": 0.2393602213533086,
+      "maxModelErrorMeters": 3.58431861968711e-9
+    },
+    {
+      "x": 510,
+      "y": 384,
+      "parentCell": [
+        419,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 9.9453470155986,
+      "heightErrorMeters": 0.10393244212620721,
+      "maxSampledResidualMeters": 0.07788474834796943,
+      "maxModelErrorMeters": 3.2378011383116245e-10
+    },
+    {
+      "x": 511,
+      "y": 384,
+      "parentCell": [
+        419,
+        424
+      ],
+      "degree": [
+        4,
+        1
+      ],
+      "heightRangeMeters": 9.392122622674833,
+      "heightErrorMeters": 0.05828182007826993,
+      "maxSampledResidualMeters": 0.04366666176065337,
+      "maxModelErrorMeters": 1.0277290130034089e-10
+    },
+    {
+      "x": 0,
+      "y": 480,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.696882583562001,
+      "heightErrorMeters": 0.1653765247354264,
+      "maxSampledResidualMeters": 0.12398203386146633,
+      "maxModelErrorMeters": 5.011315806768835e-10
+    },
+    {
+      "x": 1,
+      "y": 480,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 12.60704581320806,
+      "heightErrorMeters": 0.19261422693944638,
+      "maxSampledResidualMeters": 0.14440885367366718,
+      "maxModelErrorMeters": 9.358700481243432e-10
+    },
+    {
+      "x": 7,
+      "y": 480,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 21.168580191436376,
+      "heightErrorMeters": 0.28418450945946144,
+      "maxSampledResidualMeters": 0.21308596737162588,
+      "maxModelErrorMeters": 3.979039320256561e-9
+    },
+    {
+      "x": 15,
+      "y": 480,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.041777917381296,
+      "heightErrorMeters": 0.63944617663879,
+      "maxSampledResidualMeters": 0.47933699747500214,
+      "maxModelErrorMeters": 3.145032678730786e-9
+    },
+    {
+      "x": 23,
+      "y": 480,
+      "parentCell": [
+        411,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 14.49476084660455,
+      "heightErrorMeters": 0.1752856124686363,
+      "maxSampledResidualMeters": 0.1319726312676721,
+      "maxModelErrorMeters": 3.7334757507778704e-9
+    },
+    {
+      "x": 31,
+      "y": 480,
+      "parentCell": [
+        411,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 23.1449202567901,
+      "heightErrorMeters": 0.10953687635068424,
+      "maxSampledResidualMeters": 0.08219559777990071,
+      "maxModelErrorMeters": 2.190063241869211e-9
+    },
+    {
+      "x": 480,
+      "y": 480,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 57.16265705668957,
+      "heightErrorMeters": 0.5631116741406279,
+      "maxSampledResidualMeters": 0.4225356641063627,
+      "maxModelErrorMeters": 8.520146366208792e-9
+    },
+    {
+      "x": 487,
+      "y": 480,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.110389679681248,
+      "heightErrorMeters": 0.14621903815104817,
+      "maxSampledResidualMeters": 0.10966782325340318,
+      "maxModelErrorMeters": 2.446540747769177e-9
+    },
+    {
+      "x": 495,
+      "y": 480,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.00579890953486,
+      "heightErrorMeters": 0.2603877374527614,
+      "maxSampledResidualMeters": 0.19522668803165288,
+      "maxModelErrorMeters": 2.2346284822560847e-9
+    },
+    {
+      "x": 503,
+      "y": 480,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 5.378601287503443,
+      "heightErrorMeters": 0.10064330235060005,
+      "maxSampledResidualMeters": 0.0754542130189293,
+      "maxModelErrorMeters": 9.067662176676095e-10
+    },
+    {
+      "x": 510,
+      "y": 480,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.26872228265438,
+      "heightErrorMeters": 0.015435125935668736,
+      "maxSampledResidualMeters": 0.011722592008482025,
+      "maxModelErrorMeters": 7.521521183662117e-10
+    },
+    {
+      "x": 511,
+      "y": 480,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.324800158123253,
+      "heightErrorMeters": 0.03886800317051093,
+      "maxSampledResidualMeters": 0.029152569815778406,
+      "maxModelErrorMeters": 1.4260876923799515e-9
+    },
+    {
+      "x": 0,
+      "y": 495,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.26063995855202,
+      "heightErrorMeters": 0.046732861525700505,
+      "maxSampledResidualMeters": 0.035056878551586124,
+      "maxModelErrorMeters": 5.211404641158879e-10
+    },
+    {
+      "x": 1,
+      "y": 495,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 11.529970296666761,
+      "heightErrorMeters": 0.03085351098961784,
+      "maxSampledResidualMeters": 0.023136799177336798,
+      "maxModelErrorMeters": 5.611582309938967e-10
+    },
+    {
+      "x": 7,
+      "y": 495,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.425063134626726,
+      "heightErrorMeters": 0.10058465682975712,
+      "maxSampledResidualMeters": 0.07540701906873437,
+      "maxModelErrorMeters": 7.912603905424476e-10
+    },
+    {
+      "x": 15,
+      "y": 495,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.431874700610024,
+      "heightErrorMeters": 0.10668260224731581,
+      "maxSampledResidualMeters": 0.07998599623169866,
+      "maxModelErrorMeters": 1.3260432751849294e-9
+    },
+    {
+      "x": 23,
+      "y": 495,
+      "parentCell": [
+        411,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 14.417666607749197,
+      "heightErrorMeters": 0.11151577662021096,
+      "maxSampledResidualMeters": 0.08361017727656872,
+      "maxModelErrorMeters": 4.081812221556902e-9
+    },
+    {
+      "x": 31,
+      "y": 495,
+      "parentCell": [
+        411,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 2.7699987712840084,
+      "heightErrorMeters": 0.15682109365926422,
+      "maxSampledResidualMeters": 0.11780503059526382,
+      "maxModelErrorMeters": 6.957634468562901e-10
+    },
+    {
+      "x": 480,
+      "y": 495,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 27.283037312008673,
+      "heightErrorMeters": 0.3079291521119722,
+      "maxSampledResidualMeters": 0.23097715659514506,
+      "maxModelErrorMeters": 7.467860996257514e-9
+    },
+    {
+      "x": 487,
+      "y": 495,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 9.402019342473977,
+      "heightErrorMeters": 0.04282013229313965,
+      "maxSampledResidualMeters": 0.03186740974797431,
+      "maxModelErrorMeters": 1.4852048479951918e-9
+    },
+    {
+      "x": 495,
+      "y": 495,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 8.899632973277221,
+      "heightErrorMeters": 0.10426456696978062,
+      "maxSampledResidualMeters": 0.07825534889434493,
+      "maxModelErrorMeters": 9.977156878449023e-10
+    },
+    {
+      "x": 503,
+      "y": 495,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 4.8929135461858095,
+      "heightErrorMeters": 0.05637223806468332,
+      "maxSampledResidualMeters": 0.042265600564860506,
+      "maxModelErrorMeters": 9.586074156686664e-10
+    },
+    {
+      "x": 510,
+      "y": 495,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.132765534392092,
+      "heightErrorMeters": 0.018304662313815584,
+      "maxSampledResidualMeters": 0.013719415928790113,
+      "maxModelErrorMeters": 7.457856554538012e-10
+    },
+    {
+      "x": 511,
+      "y": 495,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.215749375469386,
+      "heightErrorMeters": 0.01275782237699758,
+      "maxSampledResidualMeters": 0.009557278865031549,
+      "maxModelErrorMeters": 1.3969838619232178e-9
+    },
+    {
+      "x": 0,
+      "y": 511,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.941706958615214,
+      "heightErrorMeters": 0.00043209054947292586,
+      "maxSampledResidualMeters": 0.00032394354911957635,
+      "maxModelErrorMeters": 4.874891601502895e-10
+    },
+    {
+      "x": 1,
+      "y": 511,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.948588913884123,
+      "heightErrorMeters": 0.0016321728980045291,
+      "maxSampledResidualMeters": 0.0012247816366652842,
+      "maxModelErrorMeters": 5.347828846424818e-10
+    },
+    {
+      "x": 7,
+      "y": 511,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.91999960778412,
+      "heightErrorMeters": 0.03150770795020646,
+      "maxSampledResidualMeters": 0.023638987723643368,
+      "maxModelErrorMeters": 5.347828846424818e-10
+    },
+    {
+      "x": 15,
+      "y": 511,
+      "parentCell": [
+        410,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 10.716326906655013,
+      "heightErrorMeters": 0.12521414082544416,
+      "maxSampledResidualMeters": 0.09393455018289387,
+      "maxModelErrorMeters": 5.811671144329011e-10
+    },
+    {
+      "x": 23,
+      "y": 511,
+      "parentCell": [
+        411,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 7.556275221422766,
+      "heightErrorMeters": 0.24403770996590185,
+      "maxSampledResidualMeters": 0.18304975418959657,
+      "maxModelErrorMeters": 1.446096575818956e-10
+    },
+    {
+      "x": 31,
+      "y": 511,
+      "parentCell": [
+        411,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.828143053301574,
+      "heightErrorMeters": 0.2725958478896997,
+      "maxSampledResidualMeters": 0.20448501810642483,
+      "maxModelErrorMeters": 1.9099388737231493e-10
+    },
+    {
+      "x": 480,
+      "y": 511,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 14.856710408064828,
+      "heightErrorMeters": 0.5086211429557908,
+      "maxSampledResidualMeters": 0.3814488494926991,
+      "maxModelErrorMeters": 1.5415935195051134e-9
+    },
+    {
+      "x": 487,
+      "y": 511,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 14.41011669722593,
+      "heightErrorMeters": 0.4849539308628716,
+      "maxSampledResidualMeters": 0.36373911209375365,
+      "maxModelErrorMeters": 2.014530764427036e-9
+    },
+    {
+      "x": 495,
+      "y": 511,
+      "parentCell": [
+        418,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 13.173354588975599,
+      "heightErrorMeters": 0.20434773219626057,
+      "maxSampledResidualMeters": 0.1533379546726792,
+      "maxModelErrorMeters": 1.8544596969150007e-9
+    },
+    {
+      "x": 503,
+      "y": 511,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.270624746890462,
+      "heightErrorMeters": 0.029890120603273174,
+      "maxSampledResidualMeters": 0.022557528910510882,
+      "maxModelErrorMeters": 9.849827620200813e-10
+    },
+    {
+      "x": 510,
+      "y": 511,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.099296927301111,
+      "heightErrorMeters": 0.0021409098958546776,
+      "maxSampledResidualMeters": 0.0016072109283413738,
+      "maxModelErrorMeters": 7.576090865768492e-10
+    },
+    {
+      "x": 511,
+      "y": 511,
+      "parentCell": [
+        419,
+        426
+      ],
+      "degree": [
+        4,
+        4
+      ],
+      "heightRangeMeters": 6.083583862896376,
+      "heightErrorMeters": 0.0006084546126708611,
+      "maxSampledResidualMeters": 0.0004564836672216188,
+      "maxModelErrorMeters": 1.3606040738523006e-9
+    }
+  ],
+  "meshes": [
+    {
+      "x": 0,
+      "y": 0,
+      "leaves": 4,
+      "triangles": 16,
+      "boundedPositionErrorMeters": 0.003613062138707447,
+      "maxSampledPositionErrorMeters": 0.0002147418968332607,
+      "positionsSHA256": "7529a7359a5322f871ff1c2c6e3f8c12f3e50e213b05c1bbbef45bd4f21a3d4b",
+      "indicesSHA256": "c870396776f819505b295a8a8e61a0e0d2cd55b55d8ba7e8df84ae2eec8847a7"
+    },
+    {
+      "x": 31,
+      "y": 31,
+      "leaves": 256,
+      "triangles": 1024,
+      "boundedPositionErrorMeters": 0.0022860517801006636,
+      "maxSampledPositionErrorMeters": 0.0002893906963765057,
+      "positionsSHA256": "d61b2fb1320f1e466a91badd76560be05ca7757cf7ae80bf1a77ca50445be514",
+      "indicesSHA256": "ae41d791133cf6e5324a8d21e4a5f5bc0fe21a3183d4d1ffd061328a650ab60d"
+    },
+    {
+      "x": 480,
+      "y": 495,
+      "leaves": 334,
+      "triangles": 1351,
+      "boundedPositionErrorMeters": 0.0049933406288053435,
+      "maxSampledPositionErrorMeters": 0.0005241557791741728,
+      "positionsSHA256": "80c89098a880a95ef259944e72f0da21724f346bebf83ffe23c144bdabfc1246",
+      "indicesSHA256": "710c4b2aaa02b95937bf47891e04492c26c2a4059f82cb816024d829090df22b"
+    },
+    {
+      "x": 511,
+      "y": 511,
+      "leaves": 1,
+      "triangles": 4,
+      "boundedPositionErrorMeters": 0.004416635946350298,
+      "maxSampledPositionErrorMeters": 0.0004585843497247695,
+      "positionsSHA256": "02c5501df860854afba2998f9f24a992ed16eec05a1f3865d3090b188acfec47",
+      "indicesSHA256": "23a97be363e58c1b1f95fc86b06e9f34b4f055c0fc8e69c70c2c6ef9f8270475"
+    }
+  ],
+  "meshChecks": 4790,
+  "meshBoundFailures": 0,
+  "skippedParentKnots": 0,
+  "checks": 38148,
+  "modelLimitMeters": 0.00001,
+  "maxModelErrorMeters": 1.2409145710989833e-8,
+  "maxSampledResidualMeters": 0.47933699747500214,
+  "modelFailures": 0,
+  "boundFailures": 0,
+  "pointOnlyFailures": 38008,
+  "cornerOnlyFailures": 35596,
+  "gpuAdmitted": false,
+  "arithmeticCertified": false,
+  "scope": "CPU polynomial blend fragments including point fade bands; not full world/poles/seams/camera moat or GPU/FPS acceptance"
+}

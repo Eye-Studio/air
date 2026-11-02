@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Actual Polynomial Blend Fragment Meshes, Not World Admission
+
+2026-11-02 PROGRESS codex/composed-terrain-error-20261102, same
+planet-error-lod-20261102 tree basede2fd074f. Read
+docs/composed-height-error-2026-11-02.md. New bounded Bernstein core,
+blended-height-error residuals and sharedsourcealignedcooker polynomialAPI.
+ActualauthenticatedEverest ETOPO/fine+513GLO30 pointfade132fragments38148CPU
+checks PASS/maxmodel1.24e-8m/omittedblend+cornerfitcontrolsFAIL. Fourrealblend
+meshes4790barywitnesses/error<=.0005242m vsunchanged.005m. Legacyrealnear/far
+positions+indices EXACT archivedhashes afterrefactor. This is ONEFRAGMENT
+sourceparameter math, NOTwholecell/world/GPUprojection/ray/normal/physics/FPS.
+Actualglobalv3screenplan512budget remainsUNSOLVED. AlladmissionflagsFALSE.
+Need automatic source/blendknots, global/poles/seams/interfragmentjoins/camera
+moat andGPUfield correspondence before feedingworldLOD/realgame. Do notassign
+onefragmenterror towholecube orredo completedstandaloneoldGPUgate.
+30focusedPASS/full3481/3423PASS58skip0fail76.812s. Baconcore+review; fixed finite
+sample+expandedheightoverflow findings. NoGPU/native/game/newserver/tab/window/
+datafetch/recook/deploy. Public/localunchanged; ROOTdirtyNEVERcommit/reset.
+Fulloriginalgame/world/native/water/VR/performancegoalACTIVE/incomplete.
+
 ## Latest: Primary-View Error LOD Prep, Real Terrain Still Fallback
 
 2026-11-02 PROGRESS on codex/planet-screen-error-lod-20261102 in
