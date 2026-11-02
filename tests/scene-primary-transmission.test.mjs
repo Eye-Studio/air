@@ -31,6 +31,7 @@ function host({ failPipelineOnce = null, shaderWork, pipelineWork, deferredSky =
     };
   }
   manifest.getGlassTransportStages = () => manifest.GLASS_TRANSPORT_STAGES;
+  manifest.getSpecularTransportStages = () => manifest.SPECULAR_TRANSPORT_STAGES;
   const device = {
     createBindGroupLayout: descriptor => descriptor,
     createPipelineLayout: descriptor => descriptor,

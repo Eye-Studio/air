@@ -15,7 +15,7 @@ function fixture(allPasses = false) {
     buildRayPassWGSL: (_, id, options) => id + JSON.stringify(options),
     buildDirectTransportWGSL: (_, options) => ({ files: { 'direct.wgsl': JSON.stringify(options) }, manifest: { bytesPerPixel: 16 } }),
     buildGlassTransportWGSL: graph(glass), buildSpecularTransportWGSL: graph(specular), buildGlossyTransportWGSL: graph(glossy),
-    getGlassTransportStages: () => glass, SPECULAR_TRANSPORT_STAGES: specular,
+    getGlassTransportStages: () => glass, getSpecularTransportStages: () => specular, SPECULAR_TRANSPORT_STAGES: specular,
     DIRECT_TRANSPORT_STAGES: stages, GLOSSY_TRANSPORT_STAGES: glossy,
     PRO_RENDER_CORE_ORDER: passes, PRO_RENDER_REFLECTION_ORDER: [], PRO_RENDER_OPTIONAL_ORDER: [],
     PASSES: Object.fromEntries(passes.map(id => [id, { entryPoints: { compute: 'main' } }])) } };

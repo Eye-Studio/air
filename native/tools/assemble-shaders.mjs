@@ -281,7 +281,7 @@ const STAGE_CONTRACTS = [
   },
   {
     id: 'specular',
-    stages: manifest.SPECULAR_TRANSPORT_STAGES,
+    stages: params => manifest.getSpecularTransportStages(params),
     build: (params = DEFAULT_PARAMS) => manifest.buildSpecularTransportWGSL(ray, {
       ...params, reliefDirectionalBounds: params.globalRelief === true && params.worldGeometry === true && params.primaryWater === false,
       solarParentDirectionalBounds: params.globalRelief === true && params.worldGeometry === true
