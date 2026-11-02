@@ -53,3 +53,26 @@ startup, GPU-frame-time or NVIDIA cold-compilation acceptance.
 Source scope against mainb5c791c7: only rhi/webgpu-pro-pipelines.js changes
 runtime behavior. Tests, skills and this receipt accompany it. Publication
 and public HTTPS revision remain separate pending gates.
+
+## Local Ordinary Scene Smoke
+
+Using the SAME Chrome tab and isolated app.195f1fd69c.js, entered Earth through
+the menu. DOM reached atmosphere=ready and reflections=ready/idle/idle with
+active GLO-30/ETOPO terrain and WorldCover imagery. Console errors were empty.
+Returned through the actual Menu button; scene menu appeared and console
+errors remained empty. Screenshot local-earth.jpg records the camera close to
+scene geometry, not a final scene-quality approval. HUD1FPS in this background
+automated view is NOT a useful foreground FPS measurement. No new tab/server.
+Main8570b3d6 triggered deploy41377241734; its frontend build succeeded, delivery
+still pending at this observation. Do not infer delivery from that build alone.
+
+## Public Delivery
+
+Deploy41377241734 build-push and deploy jobs both SUCCESS. Trusted HTTPS
+tools/verify-web-release.mjs accepted exact runtime revision
+8570b3d675a18041a5f7aa1c0543e6919ea1d9d4, its HTML/bundles and declared UI assets.
+Public app.35bceb4baf.js differs from the locally built app because release
+metadata differs; character.3a4ffd4548.js and styles.be87a848e6.css remain unchanged.
+SAME Chrome tab loaded public /ground/ scene menu with these exact DOM script
+references and console errors[]. public-menu.jpg is the delivery screenshot.
+No public scene FPS, universal stall fix or cold-driver compilation claim.

@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Compiler Queue Fix Delivered
+
+2026-11-02 runtime8570b3d675a18041a5f7aa1c0543e6919ea1d9d4 now PUBLIC:
+Deploy41377241734 SUCCESS, trusted HTTPS exact revision/HTML/bundles/UI PASS.
+Public app35bceb4baf/character3a4ffd4548/stylesbe87a848e6; SAME Chrome3tab1570325110
+public GROUND menu/errors0. Local ordinary Earth atmosphere/reflections ready,
+terrain active/errors0 and menu return PASS; camera occluded/background1FPS
+not quality/FPS acceptance. Full2843PASS31skip0fail/build149.9s/assemblyPASS.
+Only runtime change is shared compiler priority lineage, not shader formulas.
+GoalACTIVE: Earth FPS/NVIDIA cold compile/native/water/etc remain OPEN.
+Hegel read-only attribution CLOSED. Initial repeated camera-Sun recommendation
+WITHDRAWN after coordinator found existing f56fd282/1ebcc6be/2a8f09cd cache-only
+implementation and failed cost history. Do NOT replay it. Remaining source lead:
+classify zero-contribution night-texture predicates in saved authentic Solar
+capture; prevalence is NOT cost evidence. No new GPU experiment or paid retry.
+No liveworkers/jobs/scenes; existing HTTPS4173 unchanged; ROOT dirty nevercommit.
+Sections below are chronological history, NOT current live jobs.
+
 ## Current: Compiler Release Ready To Publish
 
 2026-11-02: previous answer-only goal turn NO PROGRESS. Revalidated candidate
