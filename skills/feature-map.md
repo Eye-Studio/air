@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Geographic primary LOD: docs/geographic-screen-plan-2026-11-03.md.
+NewCPU-ownedsourcebounds restrictpointgeographicsupport, boundedpolynomial
+enclosures shrinksubcellranges, ALLmicroquadvariation feeds screenbound without
+shrinkingwholecellpacking/ball. Optionalinscribedopaque-body cull, jointviews.
+Actual0/0orbit489/.749598px fitsfixed512/.75; EverestSTILLfails andCPUprep7-27s.
+33focused/full3485PASS58skip. NOTGPU/default/FPS; oldpacket-onlypolicyunchanged.
+
 Joined local canonical GPU field: docs/conforming-relief-field-2026-11-02.md.
 Unchangedproduction globalReliefField closure +rebasedpointdescriptor contract
 evaluated at4790packedvertices/583centroids. Actual5373GPUrows/errors0 agree

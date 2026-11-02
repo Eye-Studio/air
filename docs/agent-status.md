@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Geographic Source/Microgrid LOD / Everest Still Budget Failure
+
+2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102, base8f103397.
+Read docs/geographic-screen-plan-2026-11-03.md. New ownedCPU source restricts
+pointgeographicsupport, blockedparent/point bounds +64fragment/128knot polynomial
+tightening for smallnonpolarqueries (budgetfallbackwide), numericallowanceonce.
+ALLdyadicmicroquad ranges feed smaller heightvariation; wholechunk bounds still
+own curvature/packing/ball. Optionalinscribedbodyocclusion retains horizon/joint
+views. Old packet-onlybounds/defaultshaderpolicy UNCHANGED/alladmissionFALSE.
+Actualauthored3216source fixed512/.75px/cells16 at200km: oldfallbackBOTHviews,
+new0/0plans489/.749597878px/101occluded; EverestSTILLbudgetfails. Prep7-27sCPU,
+not frame-safe; no universalLOD/FPSclaim. Initial+finalraw archived; finaltimings
+includebaseline notspeedcomparison. Epicurus12tests+readonlyreview/CLOSED; fixed
+nullparentlevelcoercion, Inf-before-minvalidation, duplicateallowance.33focused
+PASS/full3543/3485PASS58skip0fail41.318s. No build/GPU/browser/native/default/
+deploy/newserver/tab/download. NEXT Everestbudget/prepcost/workerownership,
+globalactualcook+GPUvisibility+matchedframegates. OriginalgoalACTIVE/incomplete.
+ROOTdirtyNEVERcommit/reset. PreviousgoalturnPROGRESS(actualGPUfield8f103397).
+
 ## Latest: Joined Geometry / Actual Canonical GPU Field PASS
 
 2026-11-02 PROGRESS on codex/conforming-terrain-patch-20261102, base5444a1f7.

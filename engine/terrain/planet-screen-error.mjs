@@ -26,7 +26,7 @@ function viewInput(input) {
  * normal/shadow certificate. Height bounds must enclose the ENTIRE source cell.
  * The screen bound applies to points projecting into each supplied viewport.
  */
-export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minimumHeight, maximumHeight, views } = {}) {
+export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minimumHeight, maximumHeight, views, innerOpaqueRadius = null, sampleHeightVariationMeters = null } = {}) {
   const face = own(cell, 'face'), level = own(cell, 'level'), x = own(cell, 'x'), y = own(cell, 'y');
   if (!CUBE_FACES.includes(face) || !Number.isInteger(level) || level < 0 || level > 30
     || ![x, y].every(n => Number.isInteger(n) && n >= 0 && n < 2 ** level)) throw RangeError('Screen-error cell');
@@ -36,7 +36,11 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
   if (!Array.isArray(views) || !views.length || views.length > 8) throw RangeError('Screen-error view count');
   const width = 2 / 2 ** level, lo = radius + minimumHeight, hi = radius + maximumHeight;
   if (!finite(lo) || !finite(hi)) throw RangeError('Screen-error radial overflow');
+  if (innerOpaqueRadius !== null && (!finite(innerOpaqueRadius) || innerOpaqueRadius <= 0 || innerOpaqueRadius > lo))
+    throw RangeError('Screen-error inscribed opaque radius');
   const variation = maximumHeight - minimumHeight;
+  if (sampleHeightVariationMeters !== null && (!finite(sampleHeightVariationMeters) || sampleHeightVariationMeters < 0 || sampleHeightVariationMeters > variation))
+    throw RangeError('Screen-error sample height variation');
   const u0 = 2 * x / 2 ** level - 1, v0 = 2 * y / 2 ** level - 1;
   const axisMinimum = a => a <= 0 && a + width >= 0 ? 0 : Math.min(Math.abs(a), Math.abs(a + width));
   const minimumCubeNorm = Math.hypot(1, axisMinimum(u0), axisMinimum(v0));
@@ -48,7 +52,7 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
   const curvature = hi * 2 * Math.sin(triangleAngle / 2) ** 2;
   const localExtent = 2 * hi * Math.sin(cellAngle / 2) + variation;
   const packing = Math.sqrt(3) * localExtent * 2 ** -24 + 1024 * Number.EPSILON * Math.max(1, hi);
-  const positionErrorMeters = variation + curvature + packing;
+  const positionErrorMeters = (sampleHeightVariationMeters ?? variation) + curvature + packing;
   const raw = cubePoint(face, 2 * (x + .5) / 2 ** level - 1, 2 * (y + .5) / 2 ** level - 1);
   const length = norm(raw), center = raw.map(n => n / length * ((lo + hi) / 2));
   const ballRadius = 2 * hi * Math.sin(cellAngle / 2) + variation / 2 + positionErrorMeters;
@@ -56,6 +60,19 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
   const perView = Array.from(views, input => {
     const v = viewInput(input), radial = norm(v.eye);
     const delta = center.map((n, i) => n - v.eye[i]), centerDistance = norm(delta);
+    if (innerOpaqueRadius !== null && radial > innerOpaqueRadius && centerDistance > ballRadius) {
+      const targetAngle = Math.acos(Math.max(-1, Math.min(1,
+        delta.reduce((sum, n, i) => sum - n / centerDistance * v.eye[i] / radial, 0))));
+      const targetRadius = Math.asin(ballRadius / centerDistance);
+      const opaqueAngle = Math.asin(innerOpaqueRadius / radial);
+      // Every point in the ball is inside the body's silhouette AND beyond
+      // its tangent distance. Thus every camera-to-ball segment enters the
+      // inscribed opaque sphere first. Strict margins retain horizon cells.
+      const tangentDistance = Math.sqrt((radial - innerOpaqueRadius) * (radial + innerOpaqueRadius));
+      if (targetAngle + targetRadius + 1e-10 < opaqueAngle
+        && centerDistance - ballRadius > tangentDistance + 1e-6 * Math.max(1, radial))
+        return Object.freeze({ distanceLowerMeters: centerDistance - ballRadius, pixels: 0, occludedByBody: true });
+    }
     if (centerDistance > ballRadius) {
       const angularRadius = Math.asin(ballRadius / centerDistance);
       const separation = Math.acos(Math.max(-1, Math.min(1, delta.reduce((sum, n, i) => sum + n / centerDistance * v.forward[i], 0))));
@@ -81,6 +98,11 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
  */
 export function createPlanetScreenErrorPlan({ source, views, pixelError = .75, cells = 16, maxLeaves = 512, maxLevel = 30 } = {}) {
   const generation = own(source, 'generation'), radius = own(source, 'radius'), query = own(source, 'query');
+  const opaqueDescriptor = Object.getOwnPropertyDescriptor(source, 'innerOpaqueRadius');
+  if (opaqueDescriptor && !Object.hasOwn(opaqueDescriptor, 'value')) throw TypeError('Screen-error opaque radius data property');
+  const innerOpaqueRadius = opaqueDescriptor ? opaqueDescriptor.value : null;
+  const gridDescriptor = Object.getOwnPropertyDescriptor(source, 'queryGridVariation');
+  if (gridDescriptor && (!Object.hasOwn(gridDescriptor, 'value') || typeof gridDescriptor.value !== 'function')) throw TypeError('Screen-error grid query data function');
   if (typeof query !== 'function' || !finite(pixelError) || pixelError <= 0 || pixelError > 32) throw TypeError('Screen-error source/pixel budget');
   if (!Array.isArray(views) || !views.length || views.length > 8) throw RangeError('Screen-error view count');
   const frozenViews = Array.from(views, v => ({ position: Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'position'), k)])),
@@ -95,8 +117,18 @@ export function createPlanetScreenErrorPlan({ source, views, pixelError = .75, c
       if (!cache.has(id)) {
         const bounds = query.call(source, Object.freeze({ face: cell.face, level: cell.level, x: cell.x, y: cell.y }));
         if (own(bounds, 'generation') !== generation) throw Error('Screen-error source generation changed');
-        cache.set(id, boundPlanetMeshCellScreenError({ cell, radius, cells, minimumHeight: own(bounds, 'minimum'),
-          maximumHeight: own(bounds, 'maximum'), views: frozenViews }));
+        const options = { cell, radius, cells, minimumHeight: own(bounds, 'minimum'),
+          maximumHeight: own(bounds, 'maximum'), views: frozenViews, innerOpaqueRadius };
+        let assessment = boundPlanetMeshCellScreenError(options);
+        if (assessment.pixels > pixelError && gridDescriptor && cell.level + Math.log2(cells) <= 30) {
+          const micro = gridDescriptor.value.call(source, Object.freeze({ face: cell.face, level: cell.level, x: cell.x, y: cell.y }), cells);
+          if (own(micro, 'generation') !== generation) throw Error('Screen-error grid source generation changed');
+          const requestedVariation = own(micro, 'maximumVariation');
+          if (!finite(requestedVariation) || requestedVariation < 0) throw RangeError('Screen-error grid variation');
+          const variation = Math.min(requestedVariation, options.maximumHeight - options.minimumHeight);
+          assessment = boundPlanetMeshCellScreenError({ ...options, sampleHeightVariationMeters: variation });
+        }
+        cache.set(id, assessment);
       }
       return cache.get(id);
     });
