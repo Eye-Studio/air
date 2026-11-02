@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Primary-View Error LOD Prep, Real Terrain Still Fallback
+
+2026-11-02 PROGRESS on codex/planet-screen-error-lod-20261102 in
+planet-error-lod-20261102, based2b0ff587d. Read new
+docs/planet-screen-error-lod-2026-11-02.md. Added engine/terrain/planet-screen-
+error.mjs +cover wrapper: primary projected positional bound, 2:1 topology/cook,
+fullsource height enclosure, viewsnapshots/jointviews/atomicbudgetfailure. NOT
+global ray/shadow/normal/physics authority, alladmissionflagsFALSE. No RHI/default.
+Actualflat tangent2m300chunks/.724px,200km396/.726px,10Mm108/.739px; <=512/.75px
+unchanged. Independent straightdown2m failure fixed by proof-tightened normalize
+derivative1/minCubeNorm, notcap/qualitychange.17focused +full3462/3404PASS58skip
+0fail77.299s; assemblyPASS. Initial2dependency/asset-path failures preserved,
+resolved via existinglocaljunctions/no install/recook. Actualv3packet13691c...
+stillbudgetFAIL (wholecellheight ranges/wholepoint inclusion); mustcanonical
+fallback. Need actualcomposed-field interpolationerror/support/CPU-GPU
+correspondence, notlargercaps. Old21.86km universalmesh rejectionNOTwaived.
+Chandrasekharindependentreview/testsPASS; fullgame/world/native/water/VR/FPSgoal
+ACTIVE/incomplete. No browser scene/newtab/server/native/GPU/compiler/deploy.
+ROOTdirtyNEVERcommit/reset. Public/local runtimeunchanged(lastverifiedba/9ea).
+Recent otherresearchrecordedbody58830 +localDDA74db costreject stayclosed;
+they live in solar-parent research tree, not this older meshbase. No repeated
+partialhelper/frame/FPS claims. Allownworkers/testsDONE.
+
 ## Latest: Ordered Curved Consumer COST REJECTED
 
 PROGRESS/fullgoalACTIVE. New shared research32range merge/sort+ORIGINALroot

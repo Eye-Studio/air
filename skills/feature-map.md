@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Primary-view mesh error LOD: docs/planet-screen-error-lod-2026-11-02.md.
+engine/terrain/planet-screen-error.mjs +planet-screen-error-cover.mjs select
+bounded projected positional error and existing stitched topology before cook.
+Flat source casesfit512/.75px; realv3 sourceheight rangesstillbudgetFAIL ->
+canonical fallback. PREP ONLY/allGPU-normal-visibilityflagsfalse, no RHI/native/
+public/FPS claim. Not a waiver of old universal21.86km coarsemesh rejection.
+Next actualcomposed-field interpolationerror/support bounds, not larger caps.
+
 Curved32range consumer REJECTED: docs/planet-sector-range-gpu-2026-11-01.md.
 Actual6950down/Sunrays111200words exact, but1.990x isolatedGPUcost; actual omitted
 control numericrejects.39scandidatecompile, no unchangedretry/default/RHI/public.

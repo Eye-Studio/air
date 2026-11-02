@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "scope": "CPU primary projected positional geometry only; no GPU image, shadow/normal/physics certificate or FPS",
+  "flat": [
+    {
+      "heightMeters": 2,
+      "meshes": 318,
+      "triangles": 169400,
+      "payloadBytes": 6269912,
+      "maxLevel": 14,
+      "maximumPixelError": 0.68458830510208,
+      "sourceQueries": 422,
+      "gpuAdmitted": false
+    },
+    {
+      "heightMeters": 200000,
+      "meshes": 456,
+      "triangles": 234992,
+      "payloadBytes": 8663104,
+      "maxLevel": 5,
+      "maximumPixelError": 0.7248035503431522,
+      "sourceQueries": 606,
+      "gpuAdmitted": false
+    },
+    {
+      "heightMeters": 10000000,
+      "meshes": 192,
+      "triangles": 99072,
+      "payloadBytes": 3652864,
+      "maxLevel": 3,
+      "maximumPixelError": 0.6687092631361999,
+      "sourceQueries": 254,
+      "gpuAdmitted": false
+    }
+  ],
+  "captured": {
+    "inputSHA256": "13691c932b8f4b8846a9dcc481e84d13737f4647918d53488b89388cad878bbe",
+    "logicalFloats": 2958429,
+    "pointCount": 1,
+    "indexBytes": 1800504,
+    "outcome": "canonical-fallback-required",
+    "reason": "Cover plan leaf budget exceeded"
+  },
+  "limits": {
+    "pixelError": 0.75,
+    "cells": 16,
+    "maxLeaves": 512
+  },
+  "runtimeEnabled": false
+}

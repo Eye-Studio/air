@@ -14,7 +14,7 @@ function viewInput(input) {
   const eye = ['x', 'y', 'z'].map(k => own(position, k));
   const forward = ['x', 'y', 'z'].map(k => own(own(input, 'forward'), k));
   const width = own(input, 'width'), height = own(input, 'height'), fov = own(input, 'verticalFovDegrees');
-  if (!eye.every(finite) || !forward.every(finite) || !(norm(forward) > 1e-12)
+  if (!eye.every(finite) || !finite(norm(eye)) || !forward.every(finite) || !finite(norm(forward)) || !(norm(forward) > 1e-12)
     || ![width, height].every(n => Number.isInteger(n) && n > 0 && n <= 32768)
     || !finite(fov) || fov <= 0 || fov >= 170) throw RangeError('Screen-error view domain');
   const tangent = Math.tan(fov * Math.PI / 360);
@@ -37,9 +37,13 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
   const width = 2 / 2 ** level, lo = radius + minimumHeight, hi = radius + maximumHeight;
   if (!finite(lo) || !finite(hi)) throw RangeError('Screen-error radial overflow');
   const variation = maximumHeight - minimumHeight;
-  // normalize(q) on a cube face has differential norm <=1 because |q|>=1.
-  const cellAngle = Math.min(Math.PI, Math.SQRT2 * width / 2);
-  const triangleAngle = Math.SQRT2 * width / cells;
+  const u0 = 2 * x / 2 ** level - 1, v0 = 2 * y / 2 ** level - 1;
+  const axisMinimum = a => a <= 0 && a + width >= 0 ? 0 : Math.min(Math.abs(a), Math.abs(a + width));
+  const minimumCubeNorm = Math.hypot(1, axisMinimum(u0), axisMinimum(v0));
+  // Every segment in this convex cube rectangle has |q|>=minimumCubeNorm;
+  // the differential norm of normalize(q) is therefore <=1/minimumCubeNorm.
+  const cellAngle = Math.min(Math.PI, Math.SQRT2 * width / (2 * minimumCubeNorm));
+  const triangleAngle = Math.SQRT2 * width / (cells * minimumCubeNorm);
   // 2*sin(theta/2)^2 avoids cancellation for deeply refined cells.
   const curvature = hi * 2 * Math.sin(triangleAngle / 2) ** 2;
   const localExtent = 2 * hi * Math.sin(cellAngle / 2) + variation;
@@ -49,7 +53,7 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
   const length = norm(raw), center = raw.map(n => n / length * ((lo + hi) / 2));
   const ballRadius = 2 * hi * Math.sin(cellAngle / 2) + variation / 2 + positionErrorMeters;
   if (![positionErrorMeters, ballRadius, ...center].every(finite)) throw RangeError('Screen-error bound overflow');
-  const perView = views.map(input => {
+  const perView = Array.from(views, input => {
     const v = viewInput(input), radial = norm(v.eye);
     const delta = center.map((n, i) => n - v.eye[i]), centerDistance = norm(delta);
     if (centerDistance > ballRadius) {
@@ -79,7 +83,7 @@ export function createPlanetScreenErrorPlan({ source, views, pixelError = .75, c
   const generation = own(source, 'generation'), radius = own(source, 'radius'), query = own(source, 'query');
   if (typeof query !== 'function' || !finite(pixelError) || pixelError <= 0 || pixelError > 32) throw TypeError('Screen-error source/pixel budget');
   if (!Array.isArray(views) || !views.length || views.length > 8) throw RangeError('Screen-error view count');
-  const frozenViews = views.map(v => ({ position: Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'position'), k)])),
+  const frozenViews = Array.from(views, v => ({ position: Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'position'), k)])),
     forward: Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'forward'), k)])),
     width: own(v, 'width'), height: own(v, 'height'), verticalFovDegrees: own(v, 'verticalFovDegrees') }));
   frozenViews.forEach(viewInput);
