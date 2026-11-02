@@ -63,10 +63,14 @@ export function preparePolynomialReliefParent({ snapshot, generation, radius, ma
       for (let turn = -2; turn <= 2; turn++) {
         const west = origin + 360 * turn;
         for (const edge of [0, .5, 9.5, 10]) add(longitude, west + edge, r.west, r.east);
-        for (let i = 0; i < size; i++) add(longitude, west + (i - .5) / 60, r.west, r.east);
+        const first = Math.max(0, Math.floor((r.west - west) * 60 + .5) - 1);
+        const last = Math.min(size - 1, Math.ceil((r.east - west) * 60 + .5) + 1);
+        for (let i = first; i <= last; i++) add(longitude, west + (i - .5) / 60, r.west, r.east);
       }
       for (const edge of [0, .5, 9.5, 10]) add(latitude, top - edge, r.south, r.north);
-      for (let i = 0; i < size; i++) add(latitude, top - (i - .5) / 60, r.south, r.north);
+      const first = Math.max(0, Math.floor((top - r.north) * 60 + .5) - 1);
+      const last = Math.min(size - 1, Math.ceil((top - r.south) * 60 + .5) + 1);
+      for (let i = first; i <= last; i++) add(latitude, top - (i - .5) / 60, r.south, r.north);
     }
     return Object.freeze({ longitude: Object.freeze([...longitude].sort((a, b) => a - b)),
       latitude: Object.freeze([...latitude].sort((a, b) => a - b)) });

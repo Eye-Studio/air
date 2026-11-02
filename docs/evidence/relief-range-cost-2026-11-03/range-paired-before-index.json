@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance"
+  },
+  "domains": 96,
+  "checks": 2400,
+  "omittedPointFailures": 1600,
+  "widestExtraMeters": 6.107256922405213e-9,
+  "pairs": [
+    {
+      "order": "legacy/range",
+      "oldMs": 21.548000000000002,
+      "rangeMs": 12.844000000000051
+    },
+    {
+      "order": "range/legacy",
+      "oldMs": 20.62480000000005,
+      "rangeMs": 12.964600000000019
+    },
+    {
+      "order": "legacy/range",
+      "oldMs": 19.982200000000034,
+      "rangeMs": 12.802299999999946
+    },
+    {
+      "order": "range/legacy",
+      "oldMs": 18.877700000000004,
+      "rangeMs": 12.371800000000007
+    },
+    {
+      "order": "legacy/range",
+      "oldMs": 19.03550000000007,
+      "rangeMs": 12.218800000000101
+    },
+    {
+      "order": "range/legacy",
+      "oldMs": 19.199100000000044,
+      "rangeMs": 12.23109999999997
+    }
+  ],
+  "oldMedianMs": 19.982200000000034,
+  "rangeMedianMs": 12.802299999999946,
+  "ratio": 0.6406852098367509,
+  "checksum": 11667963.559014577,
+  "scope": "Paired same-process CPU range queries only; not whole LOD preparation, GPU, startup or game FPS"
+}

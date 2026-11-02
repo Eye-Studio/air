@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Range-Only/Indexed Knot Preparation Cost / No Runtime Admission
+
+2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102 basec0f51126.
+Read docs/relief-range-cost-2026-11-03.md. NewqueryHeightRange directBernsteinhull
+sharespartitionpreflight, noresidualmeshproof/fragmentretention; geographicbounds
+consumeit. Fine/pointgetKnots nowdirectindexinterval+1nodehalo+ORIGINALfilter,
+41realbefore/afterknotSHA EXACT;2100independentenumcases. Actual96domains2400
+canonicalchecks/1600omissionwitnesses PASS, strictoldintervalcontainment; first
+1ULPassociationgapfixed(noepsilon), conservativearithreservefloor8192EPS,
+extra6.11e-9m. FinalpairedABBA CPUrange9.7325vsfullpartition15.5645ms ratio.6253.
+Finalfullplan0/0still489/.74959787803px; EverestSTILL512fails. Separateprocess
+durations2.277/11.228s includeoldbaseline, NOTpairedspeedup/gameFPS. Stillprep
+only/allflagsFALSE. Nash9range+2enumtests/reviewCLOSED.17focused+18priorPASS;
+full3554/3496PASS58skip0fail41.254s. NoGPU/browser/native/build/default/deploy/
+newserver/tab/download. NEXT boundedworker/cancellation/ownership, Everestbudget,
+globalcook/joins/GPUvisibility THENmatchedwholeframegates. FullgoalACTIVE/incomplete.
+ROOTdirtyNEVERcommit/reset. PreviousgoalturnPROGRESS c0f51126.
+
 ## Latest: Geographic Source/Microgrid LOD / Everest Still Budget Failure
 
 2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102, base8f103397.

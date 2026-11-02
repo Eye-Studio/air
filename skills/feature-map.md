@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Range-only preparation: docs/relief-range-cost-2026-11-03.md. queryHeightRange
+skips interpolationresidual algebra; geographicprovider consumes it. Fine/point
+knots indexrequestedinterval+1nodehalo withoriginal exactfilter;41realhashesexact
++2100independentenumerationcases. Actual96domains2400samples/oldintervalstrict
+containment. PairedCPUrange/fullpartition ratio.6253; fullplan2.277/11.228s are
+unpaired observations, NOTGPU/FPS.489chunk0/0fit/EverestSTILLfails; allflagsfalse.
+
 Geographic primary LOD: docs/geographic-screen-plan-2026-11-03.md.
 NewCPU-ownedsourcebounds restrictpointgeographicsupport, boundedpolynomial
 enclosures shrinksubcellranges, ALLmicroquadvariation feeds screenbound without

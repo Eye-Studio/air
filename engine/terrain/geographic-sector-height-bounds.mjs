@@ -46,12 +46,8 @@ export function prepareGeographicSectorHeightBounds({ snapshot, generation, maxI
     let interpolationTightened = false;
     if (r.east - r.west <= 5 && r.north - r.south <= 5 && r.south >= -85 && r.north <= 85) {
       try {
-        const partition = polynomial.partition({ west: r.west, east: r.east, south: r.south, north: r.north });
-        let low = Infinity, high = -Infinity;
-        for (const fragment of partition.fragments) {
-          const b = fragment.interpolation;
-          low = Math.min(low, b.minimumHeight); high = Math.max(high, b.maximumHeight);
-        }
+        const range = polynomial.queryHeightRange({ west: r.west, east: r.east, south: r.south, north: r.north });
+        const low = range.minimumHeight, high = range.maximumHeight;
         minimum = Math.max(minimum, low); maximum = Math.min(maximum, high); interpolationTightened = true;
         if (minimum > maximum) throw Error('Geographic source enclosures disagree');
       } catch (error) {

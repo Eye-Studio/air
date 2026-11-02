@@ -2,6 +2,7 @@ import { restoreMeshReliefSource } from './relief-mesh-source.mjs';
 import { preparePolynomialReliefParent } from './polynomial-relief-parent.mjs';
 import { createBilinearHeightPatch, composeSmoothstepHeightPatch, boundHeightPatchInterpolation } from './blended-height-error.mjs';
 import { reliefSourceNumericError } from './relief-source-numeric-error.mjs';
+import { boundBernsteinPatch } from './bernstein-patch.mjs';
 
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const preparedSources = new WeakSet();
@@ -66,10 +67,14 @@ export function preparePolynomialReliefSource({ snapshot, generation, maxFragmen
     };
     if (repeats.length) {
       for (const cycle of repeats) {
-        for (let i = 0; i <= lastX; i++) add(longitude, origin[0] + step[0] * i + cycle * 360, r.west, r.east);
+        const first = Math.max(0, Math.floor((r.west - origin[0] - cycle * 360) / step[0]) - 1);
+        const last = Math.min(lastX, Math.ceil((r.east - origin[0] - cycle * 360) / step[0]) + 1);
+        for (let i = first; i <= last; i++) add(longitude, origin[0] + step[0] * i + cycle * 360, r.west, r.east);
         for (const i of [field.blendCells, lastX - field.blendCells]) add(longitude, origin[0] + step[0] * i + cycle * 360, r.west, r.east);
       }
-      for (let i = 0; i <= lastY; i++) add(latitude, origin[1] + step[1] * i, r.south, r.north);
+      const first = Math.max(0, Math.floor((r.north - origin[1]) / step[1]) - 1);
+      const last = Math.min(lastY, Math.ceil((r.south - origin[1]) / step[1]) + 1);
+      for (let i = first; i <= last; i++) add(latitude, origin[1] + step[1] * i, r.south, r.north);
       for (const i of [field.blendCells, lastY - field.blendCells]) add(latitude, origin[1] + step[1] * i, r.south, r.north);
     }
     return Object.freeze({ longitude: Object.freeze([...longitude].sort((a, b) => a - b)), latitude: Object.freeze([...latitude].sort((a, b) => a - b)) });
@@ -93,10 +98,32 @@ export function preparePolynomialReliefSource({ snapshot, generation, maxFragmen
     return composeSmoothstepHeightPatch({ parent: base, detail: createBilinearHeightPatch(values),
       weightX: weight(a[0], b[0], lastX, field.blendCells), weightY: weight(a[1], b[1], lastY, field.blendCells) });
   }
-  function partition(input) {
+  function partitionFrame(input) {
     const r = rectangle(input), knots = getKnots(r);
     const count = (knots.longitude.length - 1) * (knots.latitude.length - 1);
     if (count > maxFragments) throw RangeError('Polynomial source fragment budget; retain canonical field');
+    return { r, knots, count };
+  }
+  function queryHeightRange(input) {
+    const { r, knots, count } = partitionFrame(input);
+    let minimumHeight = Infinity, maximumHeight = -Infinity;
+    for (let y = 0; y + 1 < knots.latitude.length; y++) for (let x = 0; x + 1 < knots.longitude.length; x++) {
+      const domain = { west: knots.longitude[x], east: knots.longitude[x + 1], south: knots.latitude[y], north: knots.latitude[y + 1] };
+      const polynomial = patch(domain), hull = boundBernsteinPatch(polynomial);
+      // Range-only consumers do not need a corner interpolant, residual algebra
+      // or mesh error proof. Keep a conservative coefficient-operation reserve.
+      const scale = Math.max(1, Math.abs(hull.minimum), Math.abs(hull.maximum));
+      const arithmeticReserve = Math.max(8192, 256 * polynomial.coefficients.length) * Number.EPSILON * scale;
+      const numeric = reliefSourceNumericError({ ...numericPolicy, rectangle: domain }).allowanceMeters;
+      minimumHeight = Math.min(minimumHeight, (hull.minimum - arithmeticReserve) - numeric);
+      maximumHeight = Math.max(maximumHeight, (hull.maximum + arithmeticReserve) + numeric);
+    }
+    if (![minimumHeight, maximumHeight].every(finite)) throw RangeError('Source height range overflow');
+    return Object.freeze({ generation, rectangle: r, minimumHeight, maximumHeight, fragments: count,
+      gpuAdmitted: false, arithmeticCertified: false });
+  }
+  function partition(input) {
+    const { r, knots } = partitionFrame(input);
     const fragments = [];
     for (let y = 0; y + 1 < knots.latitude.length; y++) for (let x = 0; x + 1 < knots.longitude.length; x++) {
       const domain = Object.freeze({ west: knots.longitude[x], east: knots.longitude[x + 1], south: knots.latitude[y], north: knots.latitude[y + 1] });
@@ -112,7 +139,7 @@ export function preparePolynomialReliefSource({ snapshot, generation, maxFragmen
     return Object.freeze({ generation, rectangle: r, fragments: Object.freeze(fragments), knots,
       gpuAdmitted: false, arithmeticCertified: false });
   }
-  const result = Object.freeze({ generation, radius, pointCount: field ? 1 : 0, getKnots, patch, partition,
+  const result = Object.freeze({ generation, radius, pointCount: field ? 1 : 0, getKnots, patch, partition, queryHeightRange,
     numericPolicy: Object.freeze({ ...numericPolicy, point: numericPolicy.point ? Object.freeze({ ...numericPolicy.point }) : null }),
     sampleHeight: relief.sampleHeight, gpuAdmitted: false, arithmeticCertified: false,
     scope: 'Automatic local geographic source fragments only; no inter-fragment joins, GPU/world/normal/ray/physics authority' });
