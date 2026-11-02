@@ -38,3 +38,11 @@ test('polynomial source inputs are owned and budgets/domain errors fail closed',
     assert.throws(() => createPolynomialPlanetMesh({ ...options(), longitudeDegrees: values }));
   assert.throws(() => createPolynomialPlanetMesh({ ...options(), latitudeDegrees: [86, 85] }), /nonpolar/);
 });
+test('source numeric allowance is reserved inside the target, never added outside it', () => {
+  const input = options(), mesh = createPolynomialPlanetMesh({ ...input, sourceHeightAllowanceMeters: .005 });
+  assert.equal(mesh.sourceHeightAllowanceMeters, .005);
+  assert.ok(mesh.boundedPositionErrorMeters <= input.positionErrorMeters);
+  assert.equal(mesh.boundedPositionErrorMeters, mesh.geometricErrorMeters + mesh.maxPackingErrorMeters + .005);
+  for (const value of [input.positionErrorMeters, -1, NaN, Infinity])
+    assert.throws(() => createPolynomialPlanetMesh({ ...input, sourceHeightAllowanceMeters: value }), /allowance/);
+});

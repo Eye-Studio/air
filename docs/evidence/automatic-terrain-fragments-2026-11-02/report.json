@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "modelStatus": "PASS",
+  "identity": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance"
+  },
+  "cases": [
+    {
+      "name": "point-support-edge",
+      "rectangle": {
+        "west": 86.83513888888889,
+        "east": 86.83597222222222,
+        "south": 28.00340277777778,
+        "north": 28.004097222222224
+      },
+      "fragments": 12,
+      "longitudeKnots": 5,
+      "latitudeKnots": 4,
+      "maxModelErrorMeters": 9.722498361952603e-10,
+      "area": 5.787037037036379e-7,
+      "wholePatchRejected": true,
+      "actualBoundFailures": 0
+    },
+    {
+      "name": "point-two-axis-fade",
+      "rectangle": {
+        "west": 86.84368055555555,
+        "east": 86.84465277777778,
+        "south": 28.030347222222225,
+        "north": 28.031319444444446
+      },
+      "fragments": 16,
+      "longitudeKnots": 5,
+      "latitudeKnots": 5,
+      "maxModelErrorMeters": 1.431544660590589e-9,
+      "area": 9.452160493890563e-7,
+      "wholePatchRejected": true,
+      "actualBoundFailures": 0
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.891875,
+        "south": 27.968125,
+        "north": 27.968541666666667
+      },
+      "fragments": 4,
+      "longitudeKnots": 3,
+      "latitudeKnots": 3,
+      "maxModelErrorMeters": 7.757989806123078e-9,
+      "area": 1.736111111107953e-7,
+      "wholePatchRejected": true,
+      "actualBoundFailures": 29
+    },
+    {
+      "name": "fine-parent-fade",
+      "rectangle": {
+        "west": 80.49,
+        "east": 80.51,
+        "south": 27.98,
+        "north": 28
+      },
+      "fragments": 8,
+      "longitudeKnots": 5,
+      "latitudeKnots": 3,
+      "maxModelErrorMeters": 3.069544618483633e-12,
+      "area": 0.0004000000000001961,
+      "wholePatchRejected": true,
+      "actualBoundFailures": 0
+    },
+    {
+      "name": "global-erp-knots",
+      "rectangle": {
+        "west": 10.05,
+        "east": 10.12,
+        "south": 10.05,
+        "north": 10.12
+      },
+      "fragments": 4,
+      "longitudeKnots": 3,
+      "latitudeKnots": 3,
+      "maxModelErrorMeters": 2.864908310584724e-11,
+      "area": 0.004899999999999791,
+      "wholePatchRejected": true,
+      "actualBoundFailures": 0
+    },
+    {
+      "name": "global-longitude-seam",
+      "rectangle": {
+        "west": 179.9,
+        "east": 180.1,
+        "south": -0.1,
+        "north": 0.1
+      },
+      "fragments": 9,
+      "longitudeKnots": 4,
+      "latitudeKnots": 4,
+      "maxModelErrorMeters": 7.09405867382884e-11,
+      "area": 0.039999999999997725,
+      "wholePatchRejected": true,
+      "actualBoundFailures": 0
+    }
+  ],
+  "checks": 4293,
+  "modelLimitMeters": 0.00001,
+  "maxModelErrorMeters": 7.757989806123078e-9,
+  "modelFailures": 0,
+  "idealBoundFailures": 0,
+  "actualBoundFailures": 29,
+  "counterexamples": [
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.875,
+      "v": 0,
+      "actual": 7330.728485100188,
+      "predicted": 7330.728485107531,
+      "coarse": 7330.728485107531,
+      "sampledResidualMeters": 7.343260222114623e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.625,
+      "v": 0.125,
+      "actual": 7337.546903603797,
+      "predicted": 7337.546903610567,
+      "coarse": 7337.546903610567,
+      "sampledResidualMeters": 6.770278559997678e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.875,
+      "v": 0.125,
+      "actual": 7333.029336921969,
+      "predicted": 7333.0293369294395,
+      "coarse": 7333.0293369294395,
+      "sampledResidualMeters": 7.470589480362833e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.875,
+      "v": 0.25,
+      "actual": 7335.330188743983,
+      "predicted": 7335.330188751348,
+      "coarse": 7335.330188751348,
+      "sampledResidualMeters": 7.365088094957173e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.875,
+      "v": 0.375,
+      "actual": 7337.631040565997,
+      "predicted": 7337.631040573256,
+      "coarse": 7337.631040573256,
+      "sampledResidualMeters": 7.25867721484974e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.625,
+      "v": 0.5,
+      "actual": 7344.525779717734,
+      "predicted": 7344.5257797244885,
+      "coarse": 7344.5257797244885,
+      "sampledResidualMeters": 6.754817150067538e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.875,
+      "v": 0.5,
+      "actual": 7339.931892387695,
+      "predicted": 7339.931892395164,
+      "coarse": 7339.931892395164,
+      "sampledResidualMeters": 7.468770490959287e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.625,
+      "v": 0.625,
+      "actual": 7346.8520717555,
+      "predicted": 7346.852071762462,
+      "coarse": 7346.852071762462,
+      "sampledResidualMeters": 6.962181942071766e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.875,
+      "v": 0.625,
+      "actual": 7342.232744209395,
+      "predicted": 7342.232744217073,
+      "coarse": 7342.232744217073,
+      "sampledResidualMeters": 7.67795427236706e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.625,
+      "v": 0.75,
+      "actual": 7349.178363793586,
+      "predicted": 7349.178363800436,
+      "coarse": 7349.178363800436,
+      "sampledResidualMeters": 6.8503140937536955e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.875,
+      "v": 0.75,
+      "actual": 7344.533596031408,
+      "predicted": 7344.53359603898,
+      "coarse": 7344.53359603898,
+      "sampledResidualMeters": 7.5724528869614e-9,
+      "boundMeters": 6.6989469527110065e-9
+    },
+    {
+      "name": "fine-knot-inside-point",
+      "rectangle": {
+        "west": 86.89145833333333,
+        "east": 86.89166666666667,
+        "south": 27.968125,
+        "north": 27.968333333333334
+      },
+      "u": 0.625,
+      "v": 0.875,
+      "actual": 7351.50465583167,
+      "predicted": 7351.50465583841,
+      "coarse": 7351.50465583841,
+      "sampledResidualMeters": 6.740265234839171e-9,
+      "boundMeters": 6.6989469527110065e-9
+    }
+  ],
+  "omittedPointFailures": 2322,
+  "fullPointBudgetRejected": true,
+  "gpuAdmitted": false,
+  "arithmeticCertified": false,
+  "scope": "Automatic local geographic source-knot partition/model; not inter-fragment geometry/GPU/world/FPS acceptance"
+}

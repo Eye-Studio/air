@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Automatic source fragments: docs/automatic-terrain-fragments-2026-11-02.md.
+polynomial-relief-parent/source enumerate source/fade/support knots and own
+global/fine/single-point models; fragment-mesh adapter reserves source numeric
+policy INSIDE target. Actual53fragments4293checks +4mesh1600witnesses; initial
+raw29numericFAIL preserved, finalCPU-policy observedPASS notformal/GPUproof.
+Notjoined/fullworld/default/FPS; unsupported camera/interests roots reject.
+Next interfragmentconformity/GPUfield/ownership, not budget/threshold increases.
+
 Polynomial fade-band source geometry: docs/composed-height-error-2026-11-02.md.
 engine/terrain/bernstein-patch.mjs +blended-height-error.mjs +shared
 source-aligned-planet-mesh.mjs now cover ONE source-aligned rectangular blend

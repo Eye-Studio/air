@@ -12,7 +12,7 @@ const key = (x, y) => x + ':' + y;
  * positional bound is not ray-root, normal or GPU/world authority.
  */
 function cookPlanetHeightMesh({ grid, rectangle, radius, generation,
-  positionErrorMeters, maxLeaves = 8192, maxDepth = 24, polynomialPatch = null } = {}) {
+  positionErrorMeters, maxLeaves = 8192, maxDepth = 24, polynomialPatch = null, sourceHeightAllowanceMeters = 0 } = {}) {
   if (!grid || grid.horizontalCrs !== 4326 || grid.verticalCrs !== 3855
     || grid.grid !== (polynomialPatch ? 'BernsteinPolynomial' : 'PixelIsPoint')) {
     throw TypeError('Source mesh requires EPSG:4326/3855 PixelIsPoint');
@@ -31,6 +31,8 @@ function cookPlanetHeightMesh({ grid, rectangle, radius, generation,
     || Math.abs(lon0) > 360 || Math.abs(lon0 + dx * (width - 1)) > 360
     || lat0 > 85 || lat0 + dy * (height - 1) < -85) throw RangeError('Source mesh nonpolar local domain');
   if (!finite(radius) || radius <= 0 || !finite(positionErrorMeters) || positionErrorMeters <= 0) throw RangeError('Source mesh radius/error');
+  if (!finite(sourceHeightAllowanceMeters) || sourceHeightAllowanceMeters < 0 || sourceHeightAllowanceMeters >= positionErrorMeters)
+    throw RangeError('Source mesh numeric allowance exceeds position budget');
   if (typeof generation !== 'string' || !generation.trim() || generation.length > 1024 || /[\x00-\x1f]/.test(generation)) {
     throw TypeError('Source mesh generation');
   }
@@ -64,7 +66,7 @@ function cookPlanetHeightMesh({ grid, rectangle, radius, generation,
     + Math.max(Math.abs(minimum - anchorHeight), Math.abs(maximum - anchorHeight));
   const packingReserveMeters = Math.sqrt(3) * localExtent * 2 ** -24
     + 1024 * Number.EPSILON * Math.max(radius, Math.abs(minimum), Math.abs(maximum));
-  const geometryBudget = positionErrorMeters - packingReserveMeters;
+  const geometryBudget = positionErrorMeters - packingReserveMeters - sourceHeightAllowanceMeters;
   if (!(geometryBudget > 0) || !finite(localExtent)) throw RangeError('Source mesh packing reserve exceeds error budget');
   const leaves = [], pending = [{ x0, y0, x1, y1, depth: 0 }];
   function knots(a, b) {
@@ -145,19 +147,20 @@ function cookPlanetHeightMesh({ grid, rectangle, radius, generation,
     if (!(area > 0) || !finite(area)) throw RangeError('Source mesh packed triangle degeneracy');
   }
   const geometricErrorMeters = Math.max(...leaves.map(n => n.positionErrorMeters));
-  const boundedPositionErrorMeters = geometricErrorMeters + maxPackingErrorMeters;
+  const boundedPositionErrorMeters = geometricErrorMeters + maxPackingErrorMeters + sourceHeightAllowanceMeters;
   if (boundedPositionErrorMeters > positionErrorMeters) throw RangeError('Source mesh final error budget exceeded');
   return Object.freeze({ generation, radius, anchor: Object.freeze({ x: anchorArray[0], y: anchorArray[1], z: anchorArray[2] }),
     rectangle: Object.freeze({ x0, y0, x1, y1 }), positions: new Float32Array(packed), indices: new Uint32Array(triangles),
     sourceCoordinates: new Float64Array(coordinates), leaves: Object.freeze(leaves),
-    geometricErrorMeters, maxPackingErrorMeters, packingReserveMeters, boundedPositionErrorMeters, sampleCount });
+    geometricErrorMeters, maxPackingErrorMeters, packingReserveMeters, boundedPositionErrorMeters, sampleCount,
+    ...(polynomialPatch ? { sourceHeightAllowanceMeters } : {}) });
 }
 
 /** Original owned PixelIsPoint entry point. Polynomial input cannot be injected
  * through this API; old grid validation and source sampling remain unchanged.
  */
 export function createSourceAlignedPlanetMesh(options) {
-  return cookPlanetHeightMesh({ ...options, polynomialPatch: null });
+  return cookPlanetHeightMesh({ ...options, polynomialPatch: null, sourceHeightAllowanceMeters: 0 });
 }
 
 /** One polynomial geographic fragment, not a resampled point grid. Logical

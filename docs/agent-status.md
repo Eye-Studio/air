@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Automatic Source Knots + Inside-Budget Numeric Policy
+
+2026-11-02 PROGRESS codex/automatic-terrain-fragments-20261102 in
+planet-error-lod-20261102 (baseb04c3a22). Read
+docs/automatic-terrain-fragments-2026-11-02.md. New ownedglobal/fine/point
+polynomial providers enumerate ALLlocal source/blend/supportknots, reject
+unsupportedtrees/moats, preflight4096fragment/8192combinedknotbudgets. North-
+to-southY +stringgenerationcontracts unified; wholeinterval longitude shift
+bridgesprovider+/-540 tooldcookerrange withoutreversingseams. Actual53auto
+fragments/sixdomains4293checks/maxmodel7.76e-9m atfixed1e-5m, omission2322,
+wholepointbudgetreject. Initialraw29numericFAIL JSONpreserved. New separate
+CPUcoordinate/mix/snapheuristicpolicy (~31micrometres) NOTformal/GPUbound, all
+admissionflagsFALSE. Fragmentmesh adapter reservesallowance INSIDEunchanged
+.005m target, rejects allowance>=target; no after-the-fact budgetincrease.
+Fourautomaticmesh1600witnesses/max.0005583m; interfragmentJOINSNOTcertified.
+Legacyrealnear/far+oldblendmeshbytesexact afterfixtureloaderrefactor/budget
+plumbing.18focused/full3497/3439PASS58skip0fail76.657s afterfinalreviewfix.
+Millparent+tests+independentreviews; fixedallowanceconsumption+longitudedomain
+findings. AllownjobsDONE/agentCLOSED, noCursorretry. AssemblyPASS only, no
+GPU/browser/native/build/deploy/newserver/tab/window/download/recook. Root
+dirtyNEVERcommit/reset. Lastverifiedpublicba/main2fa/local9ea app466UNCHANGED.
+NEXT conforminginterfragmentgeometry+actualGPUfield/owneradmission; notsingle
+fragmentaswholeplanet. Fullglobalv3screenplan512budget STILLUNSOLVED, camera
+moat/polar/fullworldcoverage/normals/shadows/native/FPSgatesOPEN. Fulloriginal
+game/world/native/water/VR/performancegoalACTIVE/incomplete.
+
 ## Latest: Actual Polynomial Blend Fragment Meshes, Not World Admission
 
 2026-11-02 PROGRESS codex/composed-terrain-error-20261102, same

@@ -1,27 +1,19 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
+import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { loadGlobalRelief } from '../engine/terrain/planet-relief-stream.mjs';
-import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
-import { createPointRelief } from '../engine/terrain/point-relief.mjs';
 import { createBilinearHeightPatch, composeSmoothstepHeightPatch, boundHeightPatchInterpolation } from '../engine/terrain/blended-height-error.mjs';
 import { evaluateBernsteinPatch } from '../engine/terrain/bernstein-patch.mjs';
 import { createPolynomialPlanetMesh } from '../engine/terrain/source-aligned-planet-mesh.mjs';
 import { buildSourceAlignedMeshCases } from './source-aligned-mesh-fixture.mjs';
+import { loadPlanetMeshFixtureField } from './planet-mesh-seed-fixture.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const [assetDirectory, reportPath, mode = 'height', ...extra] = process.argv.slice(2);
 if (!assetDirectory || !reportPath || extra.length || !['height', 'mesh'].includes(mode)) throw Error('Expected existing workspace asset root and new report.json [height/mesh]');
 const root = resolve(assetDirectory), radius = 6371000;
-const parent = await loadGlobalRelief({ radius, detail: { lat: 27.9881, lon: 86.925 }, fetch: async url => {
-  if (!url.startsWith('/assets/world/terrain/global/') || url.includes('..')) throw Error('Unexpected source request');
-  return new Response(await readFile(resolve(root, '.' + url)));
-} });
-const base = join(root, 'assets/world/terrain/copernicus-dem-30m/regions/16/4270/992');
-const metadata = JSON.parse(await readFile(base + '.json', 'utf8')), bytes = await readFile(base + '.bin');
-if (bytes.length !== metadata.bytes || hash(bytes) !== metadata.sha256
-  || metadata.sha256 !== '3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6') throw Error('Actual point source integrity');
-const field = createPointHeightField(bytes, metadata), relief = createPointRelief(parent.relief, field, { radius });
+const { relief, pointField: field, pointMetadata: metadata } = await loadPlanetMeshFixtureField({ assetRoot: root });
+if (metadata.sha256 !== '3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6') throw Error('Actual point source identity');
+const parent = { relief: relief.parentRelief };
 const packet = relief.gpuPacket(radius), packetHash = hash(new Uint8Array(packet.buffer));
 if (packetHash !== '32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da') throw Error('Actual composed packet identity');
 const fine = parent.relief.detail;

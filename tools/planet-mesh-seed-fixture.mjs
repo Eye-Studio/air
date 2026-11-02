@@ -11,12 +11,14 @@ import {PLANET_MESH_SEED_WGSL} from '../shaders/webgpu/planet-mesh-seed.mjs';
 
 const ROOT=resolve(import.meta.dirname,'..'),RADIUS=6371000,RAD=Math.PI/180;
 export const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-export async function loadPlanetMeshFixtureField(){
+export async function loadPlanetMeshFixtureField({assetRoot=ROOT}={}){
+  if(typeof assetRoot!=='string'||!assetRoot.trim())throw TypeError('Mesh fixture asset root');
+  const assets=resolve(assetRoot);
   const parent=await loadGlobalRelief({radius:RADIUS,detail:{lat:27.9881,lon:86.925},fetch:async url=>{
     if(!url.startsWith('/assets/world/terrain/global/'))throw Error('Unexpected mesh fixture terrain input');
-    return new Response(await readFile(resolve(ROOT,'.'+url)));
+    return new Response(await readFile(resolve(assets,'.'+url)));
   }});
-  const base=join(ROOT,'assets/world/terrain/copernicus-dem-30m/regions/16/4270/992');
+  const base=join(assets,'assets/world/terrain/copernicus-dem-30m/regions/16/4270/992');
   const metadata=JSON.parse(await readFile(base+'.json','utf8')),bytes=await readFile(base+'.bin');
   if(bytes.length!==metadata.bytes||hash(bytes)!==metadata.sha256)throw Error('Mesh fixture actual point integrity');
   const pointField=createPointHeightField(bytes,metadata);
