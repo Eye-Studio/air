@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Research sky demand: docs/sky-consumer-demand-2026-11-02.md. Observe compact
+scratch after Expand BEFORE tile reuse; invalidate all transport binding caches
+after callback. Seal full view, map only after submit, share disposal retirement.
+Counts are workload data, never a certificate to skip rendering. No cache/FPS
+or native scheduling is implemented by this optional graphics-layer component.
+
 Exact point fusion: docs/point-fusion-release-2026-11-02.md. Shared pure generator
 registered by browser/native/test loaders. Apply AFTER continuation/directional/
 parent rewrites and pruning; never early in transport assembly. Capture

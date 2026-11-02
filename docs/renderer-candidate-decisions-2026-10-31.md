@@ -2,6 +2,13 @@
 
 ## Current
 
+Current-frame sky demand measured, not optimized:
+docs/sky-consumer-demand-2026-11-02.md. Actual788x559 primary48188 +Specular14256
+sky calls (62444total), same frame/source, no errors. Shared reduction/owner and
+optional hooks are research-only; no cache/default or cost gain. Fixed counts
+complete; next material candidate must reduce producer coverage/current demand,
+not rerun the old unconditional LUT or exact moving-Sun cache.
+
 Point projection fusion whole-frame scope PASSED fixed numeric/cost gates:
 docs/point-fusion-release-2026-11-02.md. Original41.288/candidate38.535/
 original41.026ms, exact seven fields, omitted-world detected, wide-FOV exact.

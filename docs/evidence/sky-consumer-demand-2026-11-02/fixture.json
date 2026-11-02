@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "entryPoint": "skyDemandMain",
+  "code": "\nstruct Scan { count: u32, }\nstruct Totals {\n  pixels: atomic<u32>, eligible: atomic<u32>, sky: atomic<u32>, invalid: atomic<u32>,\n}\n@group(0) @binding(0) var<uniform> scan: Scan;\n@group(0) @binding(1) var<storage, read> records: array<u32>;\n@group(0) @binding(2) var<storage, read_write> totals: Totals;\nvar<workgroup> partial: array<vec4u, 64>;\nfn finiteDemandValue(v: f32) -> bool { return abs(v) <= 3.402823466e38; }\n@compute @workgroup_size(64)\nfn skyDemandMain(@builtin(global_invocation_id) gid: vec3u,\n    @builtin(local_invocation_index) lane: u32) {\n  var result = vec4u(0u);\n  if (gid.x < scan.count) {\n    result.x = 1u;\n    let offset = gid.x * 96u;\n    if (offset + 96u <= arrayLength(&records)) {\n      let reflectionActive = bitcast<f32>(records[offset + 0u]);\n      if (!finiteDemandValue(reflectionActive)) {\n        result.w = 1u;\n      } else if (!(reflectionActive < 0.5)) {\n        let apply = bitcast<f32>(records[offset + 4u]);\n        if (!finiteDemandValue(apply)) { result.w = 1u; }\n        else if (!(apply < 0.5)) {\n          result.y = 1u;\n          let distance = bitcast<f32>(records[offset + 60u]);\n          if (!finiteDemandValue(distance)) { result.w = 1u; }\n          else { result.z = select(0u, 1u, distance < 0.0); }\n        }\n      }\n    } else { result.w = 1u; }\n  }\n  partial[lane] = result;\n  workgroupBarrier();\n  for (var step = 32u; step > 0u; step = step / 2u) {\n    if (lane < step) { partial[lane] += partial[lane + step]; }\n    workgroupBarrier();\n  }\n  if (lane == 0u) {\n    atomicAdd(&totals.pixels, partial[0].x);\n    atomicAdd(&totals.eligible, partial[0].y);\n    atomicAdd(&totals.sky, partial[0].z);\n    atomicAdd(&totals.invalid, partial[0].w);\n    fixtureOutput[0] = atomicLoad(&totals.pixels);\n    fixtureOutput[1] = atomicLoad(&totals.eligible);\n    fixtureOutput[2] = atomicLoad(&totals.sky);\n    fixtureOutput[3] = atomicLoad(&totals.invalid);\n    fixtureOutput[4] = 0x51c0ffeeu;\n  }\n}\n@group(0) @binding(3) var<storage, read_write> fixtureOutput: array<u32>;\n",
+  "buffers": [
+    {
+      "id": "scan",
+      "path": "scan.bin",
+      "kind": "uniform"
+    },
+    {
+      "id": "records",
+      "path": "records.bin",
+      "kind": "storage"
+    },
+    {
+      "id": "totals",
+      "path": "zero.bin",
+      "kind": "storage"
+    },
+    {
+      "id": "output",
+      "size": 20,
+      "kind": "storage"
+    }
+  ],
+  "groups": [
+    [
+      {
+        "binding": 0,
+        "buffer": "scan"
+      },
+      {
+        "binding": 1,
+        "buffer": "records"
+      },
+      {
+        "binding": 2,
+        "buffer": "totals"
+      },
+      {
+        "binding": 3,
+        "buffer": "output"
+      }
+    ]
+  ],
+  "dispatch": [
+    1,
+    1,
+    1
+  ],
+  "output": "output",
+  "outputBytes": 20,
+  "completion": {
+    "strideWords": 5,
+    "offsetWords": 4,
+    "value": 1371602926
+  }
+}

@@ -69,6 +69,10 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        const observer = options.stageObserver;
+        if (observer !== undefined && (!observer || typeof observer.encode !== 'function'
+            || !schedule.some(stage => stage.id === observer.stageId)))
+          throw TypeError('Transport observer requires one scheduled stage');
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -111,6 +115,14 @@
           }
           if (admission) admission.dispatch(pass, tileIndex, stage.depth);
           else pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
+          if (observer && stage.id === observer.stageId) {
+            // The observer executes before the next tile overwrites bounded scratch.
+            // It may change pipeline/groups, so none of our binding cache survives.
+            observer.encode({ pass, scratch, plan: view.plan, tile, tileIndex, slot });
+            sharedBindingsSet = false;
+            boundGroup2 = undefined;
+            boundOffset = undefined;
+          }
           } finally { if (profileStages) pass.end(); }
         }
         } finally { try { groupedPass?.end(); } finally { admission?.finish(); } }

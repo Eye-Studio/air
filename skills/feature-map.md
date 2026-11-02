@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual sky workload (research branch only): docs/sky-consumer-demand-2026-11-02.md.
+Shared sky-consumer-demand WGSL + RHI asynchronous owner and optional tiled stage
+observer. Same-frame primary48188/specular14256 sky calls at788x559; no radiance
+cache/default/FPS gain. Do not repeat fixed counters or enable the old full LUT.
+
 SSR geometry scene trial CLOSED/COST REJECTED:
 docs/screen-reflection-scene-2026-11-02.md. Eight real GPU fields/actual rays
 checked;0.858%eligible reuse, wholeGPU15.8--16.3%slower. Source/QA0ba6644a is

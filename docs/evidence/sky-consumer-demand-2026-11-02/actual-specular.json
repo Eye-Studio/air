@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "frame": 82,
+  "viewSlot": 0,
+  "viewWidth": 788,
+  "viewHeight": 559,
+  "bankKey": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+  "pixels": 440492,
+  "eligible": 23782,
+  "sky": 14256,
+  "surface": 9526,
+  "scope": "Actual same-frame dry Specular sky demand only; not total sky demand, cache quality or FPS"
+}

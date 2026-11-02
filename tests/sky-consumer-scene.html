@@ -1,0 +1,147 @@
+<!doctype html><meta charset="utf-8"><title>Sky Consumer Scene QA</title>
+<body>Loading existing game...</body><script type="module">
+import {createSpecularSkyDemandRuntime, createPrimarySkyDemandRuntime, createSkyConsumerDemandObserver} from '/rhi/sky-consumer-demand.mjs';
+if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw Error('Loopback only');
+const graph = await (await fetch('/tests/sky-demand-graph.json')).json();
+for (const file of ['sky-demand-transport.js','sky-demand-frame-targets.js']) {
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');
+    script.src='/tests/'+file;script.onload=resolve;script.onerror=reject;document.head.append(script);});
+}
+const transport = window.EngineWebGPUGlassTransport, targets = window.EngineWebGPUFrameTargets;
+const sources = new WeakMap(), pipelines = new WeakMap();
+const state = {frame:0,slot:0,epoch:0,live:false,preparing:false,requested:false,observation:null,observer:null,pending:null};
+const show = value => {const el=document.getElementById('skyDemandReport');if(el)el.textContent=JSON.stringify(value,null,2);};
+const requestAdapter = navigator.gpu.requestAdapter.bind(navigator.gpu);
+navigator.gpu.requestAdapter = async(...args)=>{
+  const adapter=await requestAdapter(...args);if(!adapter)return adapter;
+  const requestDevice=adapter.requestDevice.bind(adapter);
+  adapter.requestDevice=async(...values)=>{
+    const device=await requestDevice(...values), module=device.createShaderModule.bind(device),
+      pipeline=device.createComputePipelineAsync.bind(device);
+    device.createShaderModule=d=>{const result=module(d);sources.set(result,d.code);return result;};
+    device.createComputePipelineAsync=async d=>{const result=await pipeline(d);pipelines.set(result,sources.get(d.compute.module));return result;};
+    return device;
+  };return adapter;
+};
+function intercept(name,wrap){let value=window[name];Object.defineProperty(window,name,{configurable:true,get:()=>value,set:next=>{value=wrap(next);}});}
+function assertAbi(source){
+  if(typeof source!=='string'||!source.includes('array<SpecularCompactPixel>'))throw Error('Compact source unavailable');
+  for(const type of ['Hit','SpecularCompactPixel','SpecularStageBase','SpecularContinuationLeaf']){
+    const pattern=new RegExp('struct '+type+'\\s*\\{[^}]*\\}');
+    if(source.match(pattern)?.[0]!==graph.files['specular-solar-lighting.wgsl'].match(pattern)?.[0])
+      throw Error('Actual source ABI mismatch: '+type);
+  }
+}
+intercept('EngineWebGPUGlassTransport',()=>transport);
+intercept('EngineWebGPUFrameTargets',()=>({...targets,createWebGPUFrameTargets(...args){
+  const owner=targets.createWebGPUFrameTargets(...args);state.device=args[0].device;
+  return Object.create(owner,{
+    nextViewSlot:{value:(...values)=>{state.slot=owner.nextViewSlot(...values);return state.slot;}},
+    dispatchProRender:{value:(...values)=>{
+      const [encoder,bank,,,options={}] = values;
+      if(!options.outputOnly){state.frame++;state.bank=bank;}
+      let observation;
+      if(state.requested&&!options.outputOnly&&bank.pipelines.specularExpand
+          &&bank.getDispatchPlan(options).passes.includes('specular')){
+        state.requested=false;
+        const source=pipelines.get(bank.pipelines.specularExpand);assertAbi(source);
+        if(source!==state.bankSource){show({pass:false,error:'Source bank changed; prepare counter again'});return owner.dispatchProRender(...values);}
+        observation=state.observer.begin({encoder,frame:state.frame,viewSlot:state.slot,
+          viewWidth:options.viewWidth,viewHeight:options.viewHeight,bankKey:state.bankHash});
+        state.observation=observation;
+        state.primaryObservation=state.primaryObserver.begin({encoder,frame:state.frame,viewSlot:state.slot,
+          viewWidth:options.viewWidth,viewHeight:options.viewHeight,viewOffsetX:options.viewOffsetX??0,
+          bankKey:state.bankHash,stageId:'primary'});
+        values[4]={...options,specularStageObserver:observation.stageObserver,
+          afterPrimaryTrace(value){
+            options.afterPrimaryTrace?.(value);
+            const tile={width:options.viewWidth,height:options.viewHeight};
+            const plan={width:tile.width,height:tile.height,tiles:[tile]};
+            const pass=encoder.beginComputePass({label:'primary-sky-demand'});
+            try{state.primaryObservation.stageObserver.encode({pass,scratch:value.hit0,plan,tile,tileIndex:0,slot:state.slot});}
+            finally{pass.end();}
+          }};
+      }
+      try{const result=owner.dispatchProRender(...values);observation?.seal(encoder);
+        if(observation)state.primaryObservation.seal(encoder);return result;}
+      catch(error){state.requested=false;show({pass:false,error:String(error.stack)});throw error;}
+    }},
+  });
+}}));
+intercept('EngineWebGPURHI',api=>({...api,async createWebGPURHI(...args){
+  state.epoch++;state.live=false;
+  const owner=await api.createWebGPURHI(...args);
+  state.live=true;
+  return Object.create(owner,{
+    endFrame:{value:(...values)=>{
+      const result=owner.endFrame(...values), observation=state.observation, primary=state.primaryObservation;
+      state.observation=null;state.primaryObservation=null;
+      if(observation){state.pending=Promise.allSettled([observation.afterSubmit(),primary.afterSubmit()]).then(results=>{
+        const failed=results.find(item=>item.status==='rejected');if(failed)throw failed.reason;
+        const [specular,primary]=results.map(item=>item.value);
+        show({pass:true,primary,specular,unboundedSkyQueries:primary.sky+specular.sky,
+          scope:'Actual same-frame direct-primary and dry Specular sky demand; not cache quality or FPS'});
+      }).catch(error=>show({pass:false,error:String(error.stack)}));}
+      return result;
+    }},
+    dispose:{value:async(...values)=>{
+      state.requested=false;state.live=false;state.epoch++;
+      // Original dispose synchronously discards its unsubmitted encoder first.
+      let retirement;const errors=[];
+      try{retirement=owner.dispose(...values);}catch(error){errors.push(error);}
+      for(const observation of [state.observation,state.primaryObservation]){
+        try{observation?.abortUnsubmitted();}catch(error){errors.push(error);}
+      }
+      state.observation=null;state.primaryObservation=null;
+      const cleanup=Promise.resolve(state.pending).then(async()=>{
+        await state.observer?.dispose();await state.primaryObserver?.dispose();
+        state.observer=null;state.primaryObserver=null;
+      });
+      const results=await Promise.allSettled([retirement,cleanup]);
+      const failed=results.find(item=>item.status==='rejected');if(failed)errors.push(failed.reason);
+      if(errors.length)throw errors[0];
+    }},
+  });
+}}));
+window.__mountSkyDemandPanel=()=>{
+  const panel=document.createElement('aside');panel.style.cssText='position:fixed;right:8px;top:150px;z-index:999999;background:#16242fee;color:white;padding:12px;max-width:430px;font:12px monospace';
+  panel.innerHTML='<button id="prepareSkyDemand">Prepare demand counter</button> <button id="observeSkyDemand">Observe one frame</button><pre id="skyDemandReport">Waiting for full reflections</pre>';
+  document.body.append(panel);
+  document.getElementById('prepareSkyDemand').onclick=async()=>{
+    if(state.preparing)return;state.preparing=true;
+    const epoch=state.epoch,device=state.device;
+    let observer,primaryObserver;
+    try{
+      if(!state.live||!state.bank?.pipelines.specularExpand)throw Error('Wait for Specular Expand');
+      const source=pipelines.get(state.bank.pipelines.specularExpand);assertAbi(source);
+      const bankHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))),v=>v.toString(16).padStart(2,'0')).join('');
+      if(state.observer){
+        if(state.observer.getStatus().state!=='idle'||state.primaryObserver.getStatus().state!=='idle')throw Error('Counter busy');
+        observer=state.observer;primaryObserver=state.primaryObserver;
+      }else{
+        const runtime=await createSpecularSkyDemandRuntime(device,graph);
+        observer=createSkyConsumerDemandObserver({device,runtime});
+        const primaryRuntime=await createPrimarySkyDemandRuntime(device);
+        primaryObserver=createSkyConsumerDemandObserver({device,runtime:primaryRuntime});
+      }
+      if(!state.live||state.epoch!==epoch||state.device!==device||source!==pipelines.get(state.bank?.pipelines.specularExpand))
+        throw Error('Scene changed during counter preparation');
+      state.observer=observer;state.primaryObserver=primaryObserver;state.bankHash=bankHash;state.bankSource=source;
+      show({ready:true,bankKey:state.bankHash});
+    }catch(error){
+      if(observer&&observer!==state.observer)await observer.dispose();
+      if(primaryObserver&&primaryObserver!==state.primaryObserver)await primaryObserver.dispose();
+      if(state.epoch===epoch)show({pass:false,error:String(error.stack)});
+    }finally{state.preparing=false;}
+  };
+  document.getElementById('observeSkyDemand').onclick=()=>{
+    if(!state.observer||!state.primaryObserver||state.observer.getStatus().state!=='idle'
+        ||state.primaryObserver.getStatus().state!=='idle'||state.requested)
+      return show({pass:false,error:'Counter unavailable/busy'});
+    state.requested=true;show({requested:true});
+  };
+};
+const html=await(await fetch('/ground/index.html')).text();document.open();
+document.write(html.replace('<head>','<head><script>document.addEventListener("DOMContentLoaded",window.__mountSkyDemandPanel);<\/script>'));
+document.close();
+</script>

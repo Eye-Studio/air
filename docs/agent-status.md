@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Actual Sky Consumer Demand / No Cache Promotion
+
+2026-11-02 continuation PROGRESS: shared WGSL reduction + asynchronous graphics
+owner + explicit optional tile hook implemented on codex/sky-consumer-demand-
+20261102 in this clean worktree. Actual SAMEframe110 at788x559: primary48188,
+Specular14256 sky,62444total; Speculareligible23782/surface9526. SourceExpand
+20d09b88... same original as SSRtrial. Console0, requestedbase/atmospherereflections
+ready; originalmenu retirementPASS, sameChrome3/tab1570325110 nowpublicGROUNDmenu.
+Receipt docs/sky-consumer-demand-2026-11-02.md +actualpairedJSON/PNG/rawcontrols.
+HeadlessRTX3060Ti/Vulkan63records:41eligible21sky exact; valid-layout omission
+leavespoison/detected; eligibleNaN invalid1/detected. InitialreservedWGSLkeyword
+caught/fixed before positiveGPUexecution. BothsmallkernelsNagaPASS;42affected
+testsPASS; full2917/2890PASS27skip0fail62.98s; assemblyPASS. No nativegameplay/
+cachequality/cost/FPSclaim. Observer never skips transport or reuses radiance.
+CandidatebuildPASS125.8s/app2b8d334916/characterad414e9e11; not staged as game,
+not cleanrelease. Actual QA used acceptedapp6fbe153e23 plus explicitRHIhooks.
+CodexBohrCLOSED:14tests+independentreview. Five lifecycle hazards corrected;
+pairedbusyguard added AFTER actual capture, no kernel/resource mathchanged.
+Cursor executorbreaker kept/no paidretry. No newserver/tab/nativeGUI.
+CurrentactualcountsCOMPLETE: do not rerun samefixed63record/scene counters.
+Next materialcandidate: producer coverage limited to needed/viewsky directions,
+currentphysicalframe +unavailable-sample canonicalfallback, with totalcost/HDR/
+moving/seam/horizon gates. Old unconditional32768texelLUT/exactmovingSun cache
+remainunpromoted. Counts alone NOTa costgate. Geometry/Solar/startup/fullgoalOPEN.
+Main knowledgef3bf4e95 pushed; SSR0ba6644a rejected~16%slower, do notrepeat.
+Publicruntime remains4d133dcc; no newgame deployment. ROOTdirty NEVERcommit/reset.
+
 ## Latest: SSR Scene Cost Rejected / Main Runtime Unchanged
 
 2026-11-02 continuation PROGRESS: actual same-frame scene and matched cost gate

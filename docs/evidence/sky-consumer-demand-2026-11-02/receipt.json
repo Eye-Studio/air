@@ -1,0 +1,18 @@
+{
+  "scope": "Controlled 63-record shared Specular demand kernel; not actual game workload/FPS",
+  "sourceSha256": "294e76323cc3682679e78f87dc08668d6ff9ca9280d44ec9d0c272716594d227",
+  "executedSha256": "cc59f61ec57f13f1de40e5c6be0e32f1c5ae3f3cfb95e2b000b0ece187de1f60",
+  "recordsSha256": "6092110992d1b1bb7d9e8a7bcc3217161288b02b5b9e0813ddf3af717160228c",
+  "expected": {
+    "pixels": 63,
+    "eligible": 41,
+    "sky": 21,
+    "surface": 20
+  },
+  "invalidExpected": [
+    63,
+    41,
+    20,
+    1
+  ]
+}
