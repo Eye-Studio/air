@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Compact Specular Z1 Release Prepared
+
+2026-11-02 PROGRESS: clean9eaeb93f from origin/main, only exact drySpecular
+dispatchZ4->Z1 sharedselector/browser/native; no shaderbytes/quality changes.
+Research62af4201 source; QA/evidence on codex/view-sky-field-20261102. Receipt
+docs/specular-depth-2026-11-02.md. All8GPUfields bitexact/invalid0; omittedworld
+detects14095744invalid; errors0/menuPASS. Cost38.862848/38.600704/39.649280ms,
+all240frames/latest120samples, sourcefallback/comparison0. Declared2%median/
+5%p95 nonregressionPASS; notmajorFPS/100FPS/startup/nativegameplay.
+Cleanfullsuite explicitNaga2896/2889PASS7skip0fail85.35s; assemblyPASS; native
+offlinecheck19.49s/52warnings. Build126.1s/app4666140bcb, trackedsourceclean,
+dirtyflaguntrackedlogs. CachedunchangedphysicsWASM copied after missingpackage
+failure; preparedgeodataverified, only2declaredinputlinks/artifactbytes.
+ExistingHTTPS4173 nowowned9ea artifact (backupdist-before-depth-9eaeb93f),
+ordinaryEarth terrain/Jolt/atmosphere/basereflections ready/errors0/menuPASS,
+actualscriptapp4666140bcb. NoQAproxy; idle1Hz NOTFPS. Transmissiondeferred.
+Publicstill4d133dcc until this release's actual CI/HTTPS/runtime gates pass.
+No newserver/tab/nativewindow; existingChrome3/tab1570325110 localGROUNDmenu.
+ROOTdirtyNEVERcommit/reset. FulloriginalgoalOPEN.
+
 ## Latest: SSR Scene Cost Rejected / Main Runtime Unchanged
 
 2026-11-02 continuation PROGRESS: actual same-frame scene and matched cost gate

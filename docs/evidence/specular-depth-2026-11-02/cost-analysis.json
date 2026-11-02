@@ -1,0 +1,35 @@
+{
+  "scope": "Exact dry Specular Z4-to-Z1 dead-work cleanup, not foreground FPS or major Earth performance fix",
+  "gpu": [
+    {
+      "count": 120,
+      "median": 38.862848,
+      "p95": 50.2038528
+    },
+    {
+      "count": 120,
+      "median": 38.600704,
+      "p95": 49.9417088
+    },
+    {
+      "count": 120,
+      "median": 39.64928,
+      "p95": 51.44576
+    }
+  ],
+  "comparisons": [
+    {
+      "control": 0,
+      "medianChangePercent": -0.6745362563237767,
+      "p95ChangePercent": -0.5221591279942595
+    },
+    {
+      "control": 2,
+      "medianChangePercent": -2.6446280991735516,
+      "p95ChangePercent": -2.9235668789808877
+    }
+  ],
+  "medianRegressionLimitPercent": 2,
+  "p95RegressionLimitPercent": 5,
+  "accepted": true
+}

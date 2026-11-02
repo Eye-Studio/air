@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Compact dry Specular scheduling: docs/specular-depth-2026-11-02.md.
+Use shared getSpecularTransportStages with the SAME primaryWater capability as
+WGSL generation: explicitfalse selects one leaf/Z1, true/omitted retains Z4.
+Browser graph/resource owners and native export must use the getter, not the
+legacy constant. Shader bytes/layout/sampling unchanged; eight-field GPU exact
+and bounded nonregression do not imply major Earth FPS or faster compilation.
+
 Exact point fusion: docs/point-fusion-release-2026-11-02.md. Shared pure generator
 registered by browser/native/test loaders. Apply AFTER continuation/directional/
 parent rewrites and pruning; never early in transport assembly. Capture
