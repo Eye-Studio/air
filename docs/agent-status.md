@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Actual RHI Seed Hook / No Game Scheduling Or GPU Acceptance
+
+2026-11-03 PROGRESS base3d205a5b, codex/conforming-terrain-patch-20261102.
+Read docs/primary-planet-rhi-2026-11-03.md. New primary-planet-seed-resource owns
+genuinely restored cover/atomic uploads/source tokens/rgba32float seed/reverse-Z
+depth/fenced retirement. Actual webgpu RHI option/API/drawView encodes then binds
+group2 ONLYTrace, including pipeline cache descriptor. Uniform-f32camera/basis/
+body/FOV used, exactsource/view/radiusmatch, UNKNOWNfallback/historyrevisionreset.
+Upload/commit/rollback invalidate tokens. Threeviews/perdrawuniforms. Body-split
+metric depth now subtractsviewportX/Y; disjointeyes preservepixels, overlapping
+redraw clear consumed immediately. Galileo22tests found clear bugFIXED, reviewed
+13VMfixturescapabilitydisabled dependencies (no assertionsremoved), CLOSED.
+Finalfull3727/3695PASS32skip0fail51.356s with existingNaga. OrdinaryassemblyPASS,
+browsermodulesbundle1954256B/0warnings/writefalse. NoGPU/build/native/default/
+deploy/newserver/tab/acquisition. Game loop still does NOTrequest/install cover;
+NEXT exact f32view demand+capturedtoken scheduling/install then actualGPU controls/
+image/HDR/wholeframecost. Exactmatch does NOTaccelerate movingcamera yet; perchunk
+rasterpass overhead+Everest512failure remain OPEN. DefaultprimaryPlanetSeedfalse.
+OlderresearchNOTmain; do notwholebranchmerge. FullgoalACTIVE/incomplete; previous
+turn3d205a5b PROGRESS, Cursorbreakerunchanged. ROOTdirtyNEVERcommit/reset.
+
 ## Latest: Shared Primary Seed Trace Consumer / No Host Yet
 
 2026-11-03 PROGRESS base4e0e98fb on codex/conforming-terrain-patch-20261102.

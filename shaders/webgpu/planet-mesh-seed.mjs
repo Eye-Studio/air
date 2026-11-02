@@ -41,7 +41,8 @@ export function createPlanetMeshSeedWGSL({ bodySplit = false } = {}) {
     ['  projection: vec4f,', '  projection: vec4f,\n  cameraLow: vec4f,'],
     ['@vertex fn vsMain(@location(0) local: vec3f)', '@vertex fn vsMain(@location(0) high: vec3f, @location(1) low: vec3f)'],
     ['  let relative = local + frame.offset.xyz;', '  let relative = (high - frame.offset.xyz) + (low - frame.cameraLow.xyz);'],
-    ['  return vec4f(normal, length(input.relative));', `  let uv = (input.clip.xy - frame.projection.xy * 0.5 + vec2f(frame.right.w, frame.up.w)) / frame.projection.y;
+    ['  return vec4f(normal, length(input.relative));', `  let viewportOrigin = vec2f(frame.projection.w, frame.cameraLow.w);
+  let uv = (input.clip.xy - viewportOrigin - frame.projection.xy * 0.5 + vec2f(frame.right.w, frame.up.w)) / frame.projection.y;
   let viewRay = vec3f(uv.x * frame.forward.w, -uv.y * frame.forward.w, 1.0);
   let viewDepth = frame.projection.z / input.clip.z;
   return vec4f(normal, viewDepth * length(viewRay));`],

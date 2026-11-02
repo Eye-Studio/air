@@ -2,14 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createPlanetMeshSeedPass,packPlanetSeedFrame} from '../rhi/planet-mesh-seed-pass.mjs';
-import {PLANET_MESH_SEED_WGSL} from '../shaders/webgpu/planet-mesh-seed.mjs';
+import {PLANET_MESH_SEED_WGSL,createPlanetMeshSeedWGSL} from '../shaders/webgpu/planet-mesh-seed.mjs';
 
 const camera={position:{x:0,y:0,z:10},right:{x:1,y:0,z:0},up:{x:0,y:1,z:0},forward:{x:0,y:0,z:-1},fov:55};
 const viewport={x:0,y:0,width:788,height:559};
 const mesh={anchor:{x:0,y:0,z:0},generation:'test',positions:new Float32Array([-1,-1,0,1,-1,0,0,1,0]),indices:Uint32Array.of(0,1,2)};
+
+test('body-split metric ray reconstruction subtracts the actual stereo viewport origin',()=>{
+  const viewport={x:788,y:37,width:788,height:559};
+  const data=packPlanetSeedFrame({anchor:mesh.anchor,camera,viewport,bodySplit:true});
+  assert.equal(data[19],788);assert.equal(data[23],37);
+  assert.match(createPlanetMeshSeedWGSL({bodySplit:true}),/input\.clip\.xy - viewportOrigin - frame\.projection\.xy/);
+  for(const [x,y]of [[0,0],[400,200],[787,558]]) {
+    const local=[x+.5,y+.5],shared=[viewport.x+x+.5,viewport.y+y+.5];
+    assert.deepEqual(shared.map((n,i)=>(n-data[i===0?19:23]-data[16+i]*.5)/data[17]),
+      local.map((n,i)=>(n-data[16+i]*.5)/data[17]));
+  }
+});
 test('shared seed module validates with Naga, separately from GPU creation', {skip:!process.env.AIR_WGSL_VALIDATOR},()=>{
-  const result=spawnSync(process.env.AIR_WGSL_VALIDATOR,[],{input:PLANET_MESH_SEED_WGSL,encoding:'utf8',windowsHide:true,timeout:30000});
-  assert.ifError(result.error);assert.equal(result.status,0,result.stdout+result.stderr);
+  for(const input of [PLANET_MESH_SEED_WGSL,createPlanetMeshSeedWGSL({bodySplit:true})]) {
+    const result=spawnSync(process.env.AIR_WGSL_VALIDATOR,[],{input,encoding:'utf8',windowsHide:true,timeout:30000});
+    assert.ifError(result.error);assert.equal(result.status,0,result.stdout+result.stderr);
+  }
 });
 function gpu(){
   const buffers=[],writes=[],passes=[],pipelines=[];

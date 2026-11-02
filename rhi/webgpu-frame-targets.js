@@ -523,9 +523,12 @@
               input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
             continue;
           }
+          if (passId === 'trace' && proPipelines.primaryPlanetSeed && !proPassOptions.primaryPlanetSeedBindGroup)
+            throw Error('Primary planet seed binding required');
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);
+          if (passId === 'trace' && proPipelines.primaryPlanetSeed) pass.setBindGroup(2, proPassOptions.primaryPlanetSeedBindGroup);
           const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
           pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'
             ? proBufferBindGroups.atmosphereDirect : atmospherePass && plan.atmosphereInput === 'fxScratch'

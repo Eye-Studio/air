@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Primary RHI host: docs/primary-planet-rhi-2026-11-03.md. Explicit RHI capability
+owns restored cover uploads/source tokens/seed+depth/fenced retirement; drawView
+encodes and binds group2 only for Trace. Invalid state stays canonical. Stereo
+viewport origins fixed; disjoint eyes preserve seed pixels. Host/fake-GPU tests
+are not real GPU/image/FPS/default acceptance. Game scheduling is still next.
+
 Primary shader consumer: docs/primary-planet-seed-consumer-2026-11-03.md.
 Explicit Trace-only manifest option consumes sampled metric distance without
 changing canonical source normals/materials/water/local terrain/secondary rays.

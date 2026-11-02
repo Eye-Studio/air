@@ -27,6 +27,7 @@ function setup() {
   const lowSource = { buffer: {}, commit() { calls.push('source-commit'); }, rollback() { calls.push('source-rollback'); },
     dispose() { calls.push('source-dispose'); lock = null; } };
   const scope = { planetMeshAggregate: true, planetBindingTransaction: null, disposed: false, encoder: null,
+    invalidatePrimarySeedSource() {},
     uniformBuffers: [{ eye: 0 }, { eye: 1 }, { eye: 2 }], proSceneBindGroups: [{ initial: true }],
     reliefSourcePolicy: 'legacy', outwardQualificationRequested: false, outwardPacketQualification: null,
     checkOpen() { if (scope.disposed) throw Error('renderer closed'); },

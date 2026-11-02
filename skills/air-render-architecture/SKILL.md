@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Primary RHI2026-11-03: docs/primary-planet-rhi-2026-11-03.md. Opt-in resource
+owns complete restored cover, source tokens, seed/depth targets and fenced
+retirement. Actual RHI drawView encodes before Trace; sampled group2 exists ONLY
+there, including cache descriptor. Exact f32 source/view/projection admission,
+UNKNOWN/canonical fallback and history revision reset. Stereo viewport origin
+must be subtracted in metric ray reconstruction. No game scheduling/default or
+actual GPU/image/FPS acceptance yet; exact matching does not accelerate motion.
+
 Primary Trace consumer2026-11-03: docs/primary-planet-seed-consumer-2026-11-03.md.
 Shared generator + explicit manifest primaryPlanetSeed option replaces ONLY the
 primary body candidate; group2 sampled distance, canonical source normals/local

@@ -3,6 +3,8 @@ import { snapshotPlanetScreenViews } from './planet-screen-error.mjs';
 import { createPlanetMeshCoverPlan } from './planet-mesh-cover-plan.mjs';
 
 const FIELDS = ['positions', 'bodyHigh', 'bodyLow', 'indices'];
+const restoredCovers = new WeakSet();
+export const isRestoredPrimaryPlanetCover = cover => restoredCovers.has(cover);
 const LIMIT = 64 * 1024 * 1024;
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const generationOk = n => typeof n === 'string' && n.trim() && n.length <= 1024 && !/[\x00-\x1f]/.test(n);
@@ -80,10 +82,11 @@ export function restorePrimaryPlanetCover(packet, expected = {}) {
     positionOffset += m.positionCount; indexOffset += m.indexCount; return Object.freeze(chunk);
   });
   if (positionOffset !== packet.streams.positions.length || indexOffset !== packet.streams.indices.length) throw Error('Primary cover transfer trailing data');
-  return Object.freeze({ kind: packet.kind, generation: packet.generation, radius: packet.radius, cells: packet.cells, views,
+  const restored = Object.freeze({ kind: packet.kind, generation: packet.generation, radius: packet.radius, cells: packet.cells, views,
     pixelError: packet.pixelError, maximumPixelError: packet.maximumPixelError, plan, meshes: Object.freeze(meshes), payloadBytes,
     screenError: Object.freeze({ views, cells: packet.cells, pixelError: packet.pixelError, maximumPixelError: packet.maximumPixelError,
       assessments: Object.freeze(packet.meshes.map(m => Object.freeze({ positionErrorMeters: m.positionErrorMeters }))) }),
     gpuAdmitted: false, visibilityCertified: false, normalsCertified: false,
     scope: 'Primary-view raster geometry only; not ray scene, GPU admission or shading-normal certificate' });
+  restoredCovers.add(restored); return restored;
 }

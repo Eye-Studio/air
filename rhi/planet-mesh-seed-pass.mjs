@@ -39,6 +39,7 @@ export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffse
   data.set([up.x,up.y,up.z,sampleOffset.y],8);
   data.set([forward.x,forward.y,forward.z,Math.tan(fov*Math.PI/360)],12);
   data.set([viewport.width,viewport.height,near,0],16);
+  if(bodySplit){data[19]=viewport.x;data[23]=viewport.y;}
   if(!data.every(Number.isFinite)||data[15]<=0||data[18]<=0)throw RangeError('Planet seed f32 projection overflow');
   return data;
 }

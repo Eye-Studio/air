@@ -240,6 +240,9 @@
     const { planetMeshAggregate = false } = options;
     const { reliefDirectionalBounds = !planetMeshAggregate && globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
+    const { primaryPlanetSeed = false } = options;
+    if (typeof primaryPlanetSeed !== 'boolean' || primaryPlanetSeed && (!worldGeometry || !globalRelief || planetMeshAggregate))
+      throw TypeError('Primary planet seed capability');
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
@@ -375,6 +378,9 @@
     ] }]));
     const transportLayouts = Object.fromEntries(Object.entries(transportLayoutDescriptors)
       .map(([key, descriptor]) => [key, device.createBindGroupLayout(descriptor)]));
+    const primaryPlanetSeedDescriptor = primaryPlanetSeed ? window.EnginePrimaryPlanetSeedResource?.layout : null;
+    if (primaryPlanetSeed && !primaryPlanetSeedDescriptor) throw Error('Primary planet seed resource contract missing');
+    const primaryPlanetSeedLayout = primaryPlanetSeed ? device.createBindGroupLayout(primaryPlanetSeedDescriptor) : null;
 
     const reportStage = (label, work) => {
       if (typeof onStage !== 'function') {
@@ -396,7 +402,7 @@
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
           bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId), ...(
-            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : [])],
+            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : passId === 'trace' && primaryPlanetSeed ? [primaryPlanetSeedLayout] : [])],
         });
       }
       return pipelineLayouts[passId];
@@ -413,7 +419,7 @@
       const stage = owner?.[1].stages.find(stage => stage.id === passId);
       const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
       return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
-        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : [])];
+        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : passId === 'trace' && primaryPlanetSeed ? [primaryPlanetSeedDescriptor] : [])];
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
@@ -478,6 +484,7 @@
           reliefSourceCapability: bank.reliefSourceCapability,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
+          primaryPlanetSeed: passId === 'trace' && primaryPlanetSeed,
         });
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
@@ -1003,6 +1010,8 @@
       },
       cooperativeAtmosphere,
       get primaryGlassDemandRuntime() { return primaryGlassDemandEnabled ? primaryGlassDemandRuntime : null; },
+      primaryPlanetSeed,
+      primaryPlanetSeedLayout,
       setPrimaryGlassDemandEnabled(enabled) {
         if (typeof enabled !== 'boolean' || enabled && !primaryGlassDemandRuntime) throw TypeError('Primary Glass demand is not prepared');
         if (compilationStopped) throw Error('Pro renderer disposed');

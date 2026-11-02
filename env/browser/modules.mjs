@@ -32,6 +32,7 @@ import {createPlanetMeshAggregateResource} from '../../rhi/planet-mesh-aggregate
 import {createPlanetMeshFrameAdmission} from '../../rhi/planet-mesh-frame-admission.mjs';
 import {registerPlanetMeshBodyAdapter} from '../../shaders/webgpu/planet-mesh-body-adapter.mjs';
 import {registerPrimaryPlanetSeed} from '../../shaders/webgpu/primary-planet-seed.mjs';
+import {createPrimaryPlanetSeedResource,PRIMARY_PLANET_SEED_LAYOUT} from '../../rhi/primary-planet-seed-resource.mjs';
 import {createBrowserPlanetMeshScene} from './planet-mesh-scene-port.mjs';
 import {prepareTransmissionDemandObserver,createTransmissionDemandObserver} from '../../rhi/transmission-demand-observer.mjs';
 import {attachProgressiveCoreStatus} from './progressive-core-status.mjs';
@@ -46,6 +47,7 @@ window.EnginePlanetMeshAggregate=Object.freeze({createResource:createPlanetMeshA
 window.EnginePlanetMeshFrameAdmission=Object.freeze({create:createPlanetMeshFrameAdmission});
 registerPlanetMeshBodyAdapter(window);
 registerPrimaryPlanetSeed(window);
+window.EnginePrimaryPlanetSeedResource=Object.freeze({create:createPrimaryPlanetSeedResource,layout:PRIMARY_PLANET_SEED_LAYOUT});
 window.EnginePlanetMeshScene=Object.freeze({create:createBrowserPlanetMeshScene});
 registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);

@@ -333,6 +333,7 @@ test('actual prepared-runtime accessor toggles the same pipelines without recomp
   for (const capability of [false, true]) {
     let prepares = 0;
     const context = { primaryGlassDemand: capability,
+      primaryPlanetSeed: false, primaryPlanetSeedLayout: null,
       compilerAdmission:createCompilerAdmission({canStartBackground:()=>true,assertOpen(){}}), compilationStopped: false,
       device: {}, pipelineCache: {}, ray: { createRayProGBufferCommonWGSL: () => 'canonical' },
       signal: new AbortController().signal, reportStage: (_label, work) => work(),

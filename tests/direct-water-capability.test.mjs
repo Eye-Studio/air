@@ -46,7 +46,8 @@ test('water capability is independent of ring transmission and rejects later wat
   const end = rhi.indexOf('        frame = nextFrame;', start);
   assert.ok(end > start);
   const guard = new Function('nextFrame', 'primaryWater', 'primaryTransmission',
-    `const disposed=false, encoder=null, worldGeometry=true, cloudTransport=true, planetFrameAdmission=null; ${rhi.slice(start, end)}`);
+    `const disposed=false, encoder=null, worldGeometry=true, cloudTransport=true, planetFrameAdmission=null;
+    const finishPrimarySeedFrame=()=>{}; ${rhi.slice(start, end)}`);
   guard({ gravityBodyRadius: 6371000, waterBodies: [] }, false, true);
   assert.throws(() => guard({ gravityBodyRadius: 6371000, waterBodies: [{}] }, false, true), /primary water/);
   guard({ gravityBodyRadius: 6371000, waterBodies: [{}] }, true, true);

@@ -238,6 +238,7 @@ test('actual pipeline option prelude disables old transforms and rejects incompa
 test('extracted actual transport, aerial and atomic builder arguments propagate aggregate source capability', () => {
   const source = read('rhi/webgpu-pro-pipelines.js');
   const scope = { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: true,
+    primaryPlanetSeed: false,
     glassSkyStage: false, globalRelief: true, planetMeshAggregate: true, planetMeshExclusive: false, cooperativeAtmosphere: false,
     proPrimarySkyMiss: true, reliefDirectionalBounds: false, solarParentDirectionalBounds: false,
     bank: { cloudTransport: false, reliefSourceCapability: 'full' }, passId: 'trace' };

@@ -282,7 +282,7 @@ async function createWebGPURHI(canvas, {
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
-    planetMeshAggregate = false, planetMeshExclusive = false,
+    planetMeshAggregate = false, planetMeshExclusive = false, primaryPlanetSeed = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -291,6 +291,8 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof primaryPlanetSeed !== 'boolean' || primaryPlanetSeed && (!worldGeometry || !globalRelief || planetMeshAggregate))
+      throw TypeError('Primary planet seed capability');
     if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && (!worldGeometry
         || reliefSourceCapability !== 'full' || reliefSourcePolicy !== 'legacy' || adaptiveAerialField)) throw TypeError('Planet mesh aggregate capability');
     if (typeof planetMeshExclusive !== 'boolean' || planetMeshExclusive && (!planetMeshAggregate || !globalRelief)) {
@@ -372,6 +374,16 @@ async function createWebGPURHI(canvas, {
     let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
+    let primarySeedResource = null, primarySeedEncoder = null;
+    const primarySeedSelection = [];
+    let primarySeedSourceToken = Object.freeze({});
+    const finishPrimarySeedFrame = () => {
+      if (primarySeedEncoder) { primarySeedResource.finishFrame(primarySeedEncoder); primarySeedEncoder = null; }
+    };
+    const invalidatePrimarySeedSource = () => {
+      primarySeedSourceToken = Object.freeze({});
+      primarySeedResource?.setSource(primarySeedSourceToken);
+    };
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
@@ -501,13 +513,21 @@ async function createWebGPURHI(canvas, {
       proPrimarySkyMiss,
       worldGeometry,
       globalRelief,
-      planetMeshAggregate, planetMeshExclusive,
+      planetMeshAggregate, planetMeshExclusive, primaryPlanetSeed,
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
       solarParentDirectionalBounds: !planetMeshAggregate && globalRelief && worldGeometry && !primaryWater && !privateSolarComparisonRequested,
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
+    if (primaryPlanetSeed) {
+      const createSeed = window.EnginePrimaryPlanetSeedResource?.create;
+      if (typeof createSeed !== 'function') throw Error('Primary planet seed resource missing');
+      await onStage('Pro Render · planet raster seed', async () => {
+        primarySeedResource = await createSeed(device, {layout:proPipelines.primaryPlanetSeedLayout});
+      });
+      primarySeedResource.setSource(primarySeedSourceToken);
+    }
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
     let planetBindingTransaction = null;
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
@@ -753,6 +773,13 @@ async function createWebGPURHI(canvas, {
       backend: 'webgpu',
       prepareSceneViews(views, options) { mutableRigidResources(); return planetFrameAdmission?.prepare(views, options) ?? true; },
       getPlanetMeshFrameStatus() { return planetFrameAdmission?.status() ?? null; },
+      getPrimaryPlanetSourceToken() { mutableRigidResources(); return primarySeedResource ? primarySeedSourceToken : null; },
+      installPrimaryPlanetCover(cover, options) {
+        mutableRigidResources();
+        if (!primarySeedResource) throw Error('Primary planet seed capability disabled');
+        return primarySeedResource.install(cover, options);
+      },
+      getPrimaryPlanetSeedStatus() { return primarySeedResource?.status() ?? null; },
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
@@ -768,6 +795,7 @@ async function createWebGPURHI(canvas, {
         }
         const qualification = qualifyOutwardPacket(packet);
         sceneBuffers.uploadGlobalRelief(packet);
+        invalidatePrimarySeedSource();
         publishOutwardQualification(qualification);
         proPipelines.markReliefPublication?.();
       },
@@ -911,6 +939,7 @@ async function createWebGPURHI(canvas, {
                 sourceTransaction?.commit(); transaction.commit(); proSceneBindGroups = candidate; committed = true;
                 publishOutwardQualification(qualification);
                 proPipelines.markReliefPublication?.();
+                invalidatePrimarySeedSource();
               } catch (error) {
                 const errors = [error];
                 try { sourceTransaction?.rollback(); } catch (failure) { errors.push(failure); }
@@ -923,6 +952,7 @@ async function createWebGPURHI(canvas, {
               check(); sourceTransaction?.rollback(); transaction?.rollback();
               if (transaction) { proSceneBindGroups = previous; publishOutwardQualification(previousQualification); }
               if (committed) proPipelines.markReliefPublication?.(); committed = false;
+              invalidatePrimarySeedSource();
             },
             dispose() {
               if (closed) return; closed = true;
@@ -1037,6 +1067,7 @@ async function createWebGPURHI(canvas, {
         abortTransmissionSample();
         const transmissionStopped = transmissionObserver?.close();
         characterPass?.abort?.(encoder);
+        finishPrimarySeedFrame();
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
@@ -1053,6 +1084,7 @@ async function createWebGPURHI(canvas, {
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, solarComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
+          await primarySeedResource?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
@@ -1168,6 +1200,7 @@ async function createWebGPURHI(canvas, {
       },
       beginFrame(nextFrame) {
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
+        finishPrimarySeedFrame();
         if (!primaryWater && nextFrame.waterBodies?.length) {
           throw new Error('Scene topology requires primary water; recreate the renderer with that capability');
         }
@@ -1321,6 +1354,7 @@ async function createWebGPURHI(canvas, {
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
             solarSkyUniforms: null,
+            primaryPlanetSeedBindGroup: null,
             solarSkyWitnessResources: solarSkyWitnessRequest && targets.isSolarSkyComparisonRequested()
               ? {uniform:uniformBuffers[viewSlot],terrain:sceneBuffers.terrainBuffer,relief:sceneBuffers.globalReliefBuffer} : null,
             // A rigid-only late layer does not need the actor's SSR snapshot.
@@ -1338,6 +1372,24 @@ async function createWebGPURHI(canvas, {
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
             } : undefined,
           };
+          if (primarySeedResource) {
+            if (!primarySeedEncoder) { primarySeedResource.beginFrame(encoder); primarySeedEncoder = encoder; }
+            const xyz = offset => ({x:uniformData[offset],y:uniformData[offset+1],z:uniformData[offset+2]});
+            const seed = primarySeedResource.encodeView({encoder,
+              camera:{position:xyz(4),forward:xyz(72),right:xyz(76),up:xyz(80),fov:uniformData[7]},
+              bodyCenter:xyz(56),radius:uniformData[89],token:primarySeedSourceToken,
+              viewport:{x:proDispatch.viewOffsetX,y:0,width:viewWidth,height:viewHeight},
+              targetWidth:targets.state.targetWidth,targetHeight:targets.state.targetHeight,
+              coverageSampleIndex:uniformData[107]});
+            proDispatch.primaryPlanetSeedBindGroup = seed.bindGroup;
+            // A new geometry authority invalidates accumulated primary history.
+            const key = seed.admitted ? seed.generation + ':' + seed.revision : null;
+            if (primarySeedSelection[viewSlot] !== key) {
+              primarySeedSelection[viewSlot] = key;
+              frame.frameAlpha = 1; frame.resetMotionBlur = true; uniformData[23] = 1;
+              device.queue.writeBuffer(uniformBuffers[viewSlot],0,uniformData);
+            }
+          }
           if (wantsAerial || lastAerialSelection?.requested) {
             const active = Boolean(proPipelines.getAerialFieldRuntime(proDispatch.aerialFieldView));
             const previous = aerialSelectionByView[viewSlot];
@@ -1648,7 +1700,8 @@ async function createWebGPURHI(canvas, {
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         planetFrameAdmission?.validate();
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { planetFrameAdmission?.abort(); targets.abortAerialComparison?.(error); targets.abortSolarSkyComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { finishPrimarySeedFrame(); planetFrameAdmission?.abort(); targets.abortAerialComparison?.(error); targets.abortSolarSkyComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        finishPrimarySeedFrame();
         planetFrameAdmission?.finish({ rendered: proPipelines.isCoreReady() && !frame.skipSceneRender });
         targets.afterAerialComparisonSubmit?.();
         targets.afterSolarSkyComparisonSubmit?.();
@@ -1690,6 +1743,7 @@ async function createWebGPURHI(canvas, {
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
         await exposureMeter?.dispose();
+        finishPrimarySeedFrame(); await primarySeedResource?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();
         await frameAdmission?.dispose();

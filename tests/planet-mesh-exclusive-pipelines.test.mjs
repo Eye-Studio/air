@@ -100,6 +100,7 @@ test('all builder call sites retain exclusive flag, including forbidden aerial s
     "const source = buildRayPassWGSL(ray, 'atmosphere', {",
     ': buildRayPassWGSL(ray, effectivePass, {'];
   const scope = { maxSpheres: 32, worldGeometry: true, primaryWater: false,
+    primaryPlanetSeed: false,
     lineLighting: true, glassSkyStage: false, globalRelief: true, planetMeshAggregate: true,
     planetMeshExclusive: true, cooperativeAtmosphere: false, proPrimarySkyMiss: true,
     reliefDirectionalBounds: false, solarParentDirectionalBounds: false, passId: 'trace',

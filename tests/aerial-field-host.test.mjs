@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {chooseAerialField} from '../engine/render/aerial-field-policy.mjs';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {createReliefPreparationLease} from '../rhi/relief-preparation-lease.mjs';
+import {PRIMARY_PLANET_SEED_LAYOUT} from '../rhi/primary-planet-seed-resource.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const groundView = Object.freeze({ cameraHeight: 2, atmosphereThickness: 1,
   atmosphereEnabled: true, cloudsEnabled: false, waterEnabled: false, worldRadius: 6371000, bodyCoverage: 1 });
@@ -15,6 +16,7 @@ async function fixture(extra = {}, hooks = {}) {
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineAerialFieldPolicy: {chooseAerialField}, EngineAerialField: {
     build(source) { events.push(['field', source]); return { producer: 'produce', resolve: 'resolve' }; },
   }, EngineWgslModuleSelector: hooks.selector ?? { selectStageModuleSource: (source, entry) => source + ':' + entry, functionRange() {} },
+  EnginePrimaryPlanetSeedResource:{layout:PRIMARY_PLANET_SEED_LAYOUT},
   EngineReliefPreparationLease:{create:createReliefPreparationLease},
   EngineReliefOutwardComponents:hooks.outward ?? {
     applySolarGraph:graph=>({...graph,files:{...graph.files,'specular-solar-lighting.wgsl':'solar-outward'}})},
@@ -45,6 +47,35 @@ async function fixture(extra = {}, hooks = {}) {
   });
   return { pro, events, layouts, device, window };
 }
+
+test('primary planet seed uses a third sampled group only on Trace with an explicit source flag', async () => {
+  const f = await fixture({globalRelief:true,primaryPlanetSeed:true});
+  await f.pro.compilePass('trace'); await f.pro.compilePass('resolve');
+  const trace = f.events.find(e=>e[0]==='pipeline' && e[1].label==='pro-trace-pipeline')[1];
+  const resolve = f.events.find(e=>e[0]==='pipeline' && e[1].label==='pro-resolve-pipeline')[1];
+  assert.equal(trace.layout.desc.bindGroupLayouts.length,3);
+  assert.equal(trace.layout.desc.bindGroupLayouts[2],f.pro.primaryPlanetSeedLayout);
+  assert.equal(resolve.layout.desc.bindGroupLayouts.length,2);
+  assert.equal(f.events.find(e=>e[0]==='source' && e[1]==='trace')[2].primaryPlanetSeed,true);
+  assert.equal(f.events.find(e=>e[0]==='source' && e[1]==='resolve')[2].primaryPlanetSeed,false);
+  assert.equal(f.pro.primaryPlanetSeedLayout.desc,PRIMARY_PLANET_SEED_LAYOUT);
+  await f.pro.stopCompilation();
+  for (const patch of [{primaryPlanetSeed:1},{globalRelief:false},{worldGeometry:false},{planetMeshAggregate:true}])
+    await assert.rejects(fixture({globalRelief:true,primaryPlanetSeed:true,...patch}),/Primary planet seed/);
+});
+
+test('actual frame dispatch requires seed binding before opening Trace and never binds it on other passes', () => {
+  const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender('),end=source.indexOf('      dispose:',start);
+  const dispatch=vm.runInNewContext('({'+source.slice(start,end)+'}).dispatchProRender',{
+    window:{},aerialComparison:null,solarSkyComparison:null,targetWidth:16,targetHeight:16});
+  const calls=[],encoder={beginComputePass:()=>{calls.push(['begin']);return{
+    setPipeline:p=>calls.push(['pipeline',p]),setBindGroup:(i,g)=>calls.push(['bind',i,g]),
+    dispatchWorkgroups(){},end(){}};}};
+  const pro={primaryPlanetSeed:true,pipelines:{trace:'trace',resolve:'resolve'},getDispatchPlan:()=>({passes:['trace','resolve']})};
+  assert.throws(()=>dispatch(encoder,pro,{},{}),/seed binding/); assert.equal(calls.length,0);
+  const seed={}; dispatch(encoder,pro,{}, {trace:{},resolve:{}},{primaryPlanetSeedBindGroup:seed});
+  assert.deepEqual(calls.filter(c=>c[0]==='bind'&&c[1]===2),[['bind',2,seed]]);
+});
 
 test('private outward Solar supports only qualified full/single sources and qualification revocation is absorbing for selection',async()=>{
   for(const reliefSourceCapability of ['full','single-point-v3']){
