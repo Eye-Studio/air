@@ -185,3 +185,98 @@ matches independently generated/archived signal-export.wgsl. Raw positive,
 omitted/restored reports and screenshots, both startup logs and final Node log
 are retained beside earlier evidence. Console errors0. No native execution,
 mixed final-HDR equality, actual interpolation, frame-cost or default promotion.
+
+## Full-Quality Native Repair/Composition Bridge
+
+createSpecularNativeExport adds an explicit separate factory; the original
+coarse-only WGSL SHA remains unchanged. It writes eight storage textures: three
+coarse outputs plus five full native fields (unmixed radiance, own base RGB/mix
+weight, normal/metric distance, albedo/reflectivity, material/identity). Offsets
+come from the SAME compact record manifest. Every local pixel is initialized;
+invalid/missing records retain invalid native/base sentinels. Active reflective
+weights must be finite in [0,1]. Nonreflection uses a negative base-weight
+sentinel only after valid record preparation, never an alpha/opacity shortcut.
+
+shaders/webgpu/specular-signal-compose.mjs is a small explicit dry-only source.
+It takes reconstruction/mask, native radiance, own base-weight and canonical
+Specular output. Mask0 selects valid reconstruction/status1; mask1 selects valid
+native repair/status2; invalid data yields status3/canonical fallback. Valid
+nonreflection copies canonical/status0. mix() is unchanged; canonical packed
+atmosphere-distance alpha is copied, not replaced by signal validity. No second
+Fresnel, exposure, tone mapping or water attenuation. Finite/half-range guards
+prevent publishing a successful invalid RGBA16F output. Optional reference output
+exists only for validation; the ordinary source omits that binding entirely.
+
+The loopback harness's nativeBridge=1 path exports the actual current records,
+then synchronously appends reconstruction, composition and readback on a separate
+encoder AFTER the main endFrame submit and BEFORE yielding to another RAF.
+cellAdmission is deliberately zero: only native anchors are reconstructed;
+reflective followers use their existing full-rate result. Canonical fxTemp is
+accepted only for full mono views without later Glossy/Indirect contributions;
+otherwise capture cancels. RHI targets/device remain owned by the scene.
+
+Native-bridge gate requires bit-identical RGBA16F RGB AND packed alpha across the
+whole owned view, nonzero status1 AND status2 populations, and zero invalid data.
+Omission control additionally requires invalid/status3 exactly in the omitted
+FULL tile, not arbitrary missing pixels. This compares pre-atmosphere Specular
+transport, not final character/optics/display output. Final source tests/Naga
+and a real-scene run have distinct acceptance scope.
+
+These five full-resolution export maps/reference/readbacks are DIAGNOSTIC
+resources, not the proposed steady-state performance budget. Production must
+reuse primary G-buffer views and bound transient repair state; do not install
+this debug bandwidth/allocation path as a default optimization. Low-rate work
+scheduling and trustworthy secondary admission remain unimplemented.
+
+Browser compiler discrepancy found and corrected: Naga accepted the initial
+native-export constant bitcast<f32>(0x7fc00000u), but actual Chrome/Tint rejected
+it at creation with 'value nan cannot be represented as f32', line26:41. The
+native base invalid sentinel is now finite (0,0,0,2), outside valid mix [0,1].
+The archived native-export-runtime.wgsl is deliberately that REJECTED revision,
+used only as a negative creation control. Do not mistake it for accepted WGSL.
+The fixed native export, normal/reference compositor and reconstruction all
+created actual browser pipelines (47.1/32.8/32.0/34.8ms, cache uncontrolled).
+native-browser-compile.json/png captures structured errors and scope. No GPU
+dispatch was performed by this compiler-only page; native chain acceptance is
+separate. QA Prepare now hot-imports ONLY small bridge factories so later shader
+fixes do not restart the expensive unchanged scene; compilation messages expose
+their actual non-enumerable message/type/line fields. Capture is disabled until
+ALL bridge pipelines are ready, including after a failed preparation attempt.
+
+### Actual Native Chain Acceptance
+
+Final fixed source, actual same-view current-frame WebGPU chain,788x559:
+native export -> existing reconstruction RHI -> compositor -> independent
+RGBA16F canonical reference. Epoch101 and restored103 BOTH compare all440492
+pixels:1321476RGB half words and440492packed-alpha half words, ZERO differences.
+GPU status counts416710nonreflection/5957native anchors through reconstruction/
+17825native repairs/0invalid. All110320coarse samples current/finite; no stale
+completion. Native shader SHAbcfab1a1a558b239cca97597cd02f50b243afa49ea36e07aab71890c90b9fbc9
+matches independently generated native-export-accepted.wgsl. Exact staged source
+identities (including hot-loaded factories) are in native-runtime-artifacts.json.
+
+Epoch102 omission control finds EXACTLY65536full-pixel status3 values in the
+omitted256x256tile,16384coarse samples missing, no unexpected invalid/missing
+outside it. Reference-color fallback deliberately keeps RGB/alpha identical;
+STATUS, not a screenshot checksum, detects absent work. Restored103 removes all
+invalid status again. No console errors during the successful validation epoch.
+Raw native-chain-positive/omitted/restored JSON and screenshots and scoped console
+log are retained in the evidence directory. ALL final guards were in the loaded
+successful harness/factories; the earlier creation failure is a separate record.
+
+Admission remains ZERO: this proves safe native-rate repair and original mixing,
+NOT interpolated reflective followers, fewer traced rays, display/actor/optical
+equivalence, multiple views, native backend or a frame-time gain. Diagnostic
+allocations/reference passes lie outside production GPU timer bookends and must
+never be timed as a purported optimization. Main/public defaults remain unchanged.
+Final Node2921total/2890PASS31skip0fail45.173s;14focused export/compose tests include
+actual Naga for fixed native/coarse and both compositor variants. Independent
+Dewey compositor implementation/source review found the invalid-weight and later
+optional-stage reference hazards; both fixed before successful live acceptance.
+Final assembly/unresolved-function check passed. Complete npm build131.9s passed
+appe049f48485/character3a4ffd4548/stylesbe87a848e6. Actual live accepted run used
+staged appa41e6acc24 with final hot-loaded helper sources; the rebuilt app is NOT
+claimed runtime-tested or deployed. cargo check --offline --manifest-path
+native/Cargo.toml --bin gl-native passed29.29s (52 warnings, no automatic fixes).
+Cargo validates active native modules, NOT native execution/integration of these
+currently opt-in bridge factories. Build/assembly/Cargo logs are archived.

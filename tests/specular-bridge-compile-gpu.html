@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Specular bridge browser compiler gate</title>
+<style>body{font:14px monospace;background:#15222f;color:#edf0e9;padding:20px}pre{white-space:pre-wrap}</style>
+<h1>Browser WGSL / Pipeline Gate</h1><pre id="status">Loading...</pre>
+<script type="module">
+const status=document.querySelector('#status');let device;const errors=[];
+let result={pass:false};
+try{
+  const response=await fetch('./specular-bridge-compile.json');if(!response.ok)throw Error('Fixture HTTP '+response.status);
+  const fixture=await response.json();
+  if(fixture.cases?.length!==5)throw Error('Exactly five compiler cases required');
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  if(adapter.limits.maxStorageTexturesPerShaderStage<8)throw Error('Eight storage textures unsupported');
+  device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:8}});
+  device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+  const reports=[];
+  for(const c of fixture.cases){
+    status.textContent='Compiling '+c.name;
+    device.pushErrorScope('validation');const module=device.createShaderModule({code:c.code});
+    const scope=device.popErrorScope();
+    const info=await module.getCompilationInfo(),validation=await scope;
+    const messages=info.messages.map(m=>({type:m.type,message:m.message,lineNum:m.lineNum,linePos:m.linePos}));
+    const rejected=!!validation||messages.some(m=>m.type==='error');
+    if(c.expectCreationError){
+      if(!rejected)throw Error('Invalid constant negative control compiled');
+      reports.push({name:c.name,rejected,messages,validation:validation?.message});continue;
+    }
+    if(rejected)throw Error(c.name+': '+JSON.stringify({messages,validation:validation?.message}));
+    const start=performance.now();
+    await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:c.entryPoint}});
+    reports.push({name:c.name,pipelineCreated:true,pipelineMs:performance.now()-start,messages});
+  }
+  if(reports.filter(r=>r.pipelineCreated).length!==4||reports.filter(r=>r.rejected).length!==1||errors.length)
+    throw Error('Incomplete actual compiler/pipeline/negative-control gate');
+  result={pass:true,reports,errors,scope:'Actual browser shader and pipeline creation only, NOT GPU dispatch, scene equality or performance.'};
+}catch(error){result={pass:false,error:String(error.stack),errors};}
+finally{if(device){try{await device.queue.onSubmittedWorkDone();}
+  catch(error){errors.push(String(error));result.pass=false;result.errors=errors;}
+  finally{device.destroy();result.deviceReleased=true;}}
+  status.textContent=JSON.stringify(result,null,2);}
+</script>

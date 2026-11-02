@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Browser creation-time NaN trap: specular native bridge receipt in
+docs/specular-reconstruction-2026-11-02.md. Naga accepted constant
+bitcast<f32>(0x7fc00000u), but actual Chrome/Tint rejected 'value nan cannot be
+represented as f32'. Use finite invalid markers/status masks; runtime-uploaded
+NaN poison is a different test. Browser GPUCompilationMessage fields are not
+enumerable: map message/type/lineNum/linePos explicitly, not JSON.stringify({}).
+Four actual bridge pipelines create; archived invalid source is an EXPECTED
+creation-error control, not production WGSL. Creation is still not dispatch.
+
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
 predeclared GPU encoder median guard; do not add CPU/GPU medians or call

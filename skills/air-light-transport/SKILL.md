@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Full-quality native repair/composition bridge: createSpecularNativeExport in
+specular-signal-export.mjs +specular-signal-compose.mjs; receipt same specular
+reconstruction document. Actual788x559 zero RGB/packed-depth half-word diffs;
+5957ownanchors/17825native repairs; exact65536invalid omission region/restoration.
+Admission ZERO: no reflective follower interpolation/ray reduction/FPS claim.
+Export is dry pre-attenuation; mix once, preserve canonical alpha. Reject later
+Glossy/Indirect and nonmono references. Eight full/debug storage outputs are
+DIAGNOSTIC, not the default bandwidth/resource design. Reuse real G-buffers and
+bound repair state before promoting a lower-rate implementation.
+
 Native-rate signal export bridge: shaders/webgpu/specular-signal-export.mjs and
 docs/specular-reconstruction-2026-11-02.md. Derive leaf/primary fields from real
 384B compact ABI, after Local/Solar but BEFORE both primary attenuation sites

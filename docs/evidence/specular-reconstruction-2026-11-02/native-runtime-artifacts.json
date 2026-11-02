@@ -1,0 +1,38 @@
+{
+  "artifacts": [
+    {
+      "file": "ground/specular-signal-runtime.html",
+      "sha256": "13c3424981122ba5235b8b12612fd8b95ce841dc00797e241b07e87b8b4233bd"
+    },
+    {
+      "file": "shaders/webgpu/specular-signal-export.mjs",
+      "sha256": "464d44b5ec54904a59828ae553e878b05a9b19ba40bfe31337bca0efc7fbcfb1"
+    },
+    {
+      "file": "shaders/webgpu/specular-signal-compose.mjs",
+      "sha256": "89bc1eba3ea13869872e5492ad3eb84121712d9bfbce1e1d964cbd6e340c18b4"
+    },
+    {
+      "file": "rhi/specular-reconstruction-pass.mjs",
+      "sha256": "bf97c85caf53947b7ced7b4cb680ea361186dad8674b1a3b0ac76e34cb3c3036"
+    },
+    {
+      "file": "shaders/webgpu/specular-reconstruction.mjs",
+      "sha256": "780cfdad9286db91c5d2211f832aed8c5525a96907a062b487aa60748637e23d"
+    },
+    {
+      "file": "app.a41e6acc24.js",
+      "sha256": "a41e6acc24a6a45fa972ccef14aa3d5d11bcb562439c648c54c19fea1ee8c31c"
+    },
+    {
+      "file": "character.3a4ffd4548.js",
+      "sha256": "3a4ffd4548adbf2c010189f776e440ac41b5f058767c3f232cf410c977b3d9ad"
+    },
+    {
+      "file": "ground/specular-signal-base.html",
+      "sha256": "dc66bf494361188bfbfb3961548d087abb237e2e5c2844b6acfdcdedbba6d335"
+    }
+  ],
+  "nativeShaderSHA256": "bcfab1a1a558b239cca97597cd02f50b243afa49ea36e07aab71890c90b9fbc9",
+  "scope": "Exact current staged shader/harness identities for actual native chain; not main/public deployment."
+}

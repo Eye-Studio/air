@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Native-rate reconstruction/repair/mix chain: shaders/webgpu/specular-signal-
+export.mjs:createSpecularNativeExport +specular-signal-compose.mjs, existing RHI
+reconstruction adapter and nativeBridge=1 loopback harness. Actual440492pixels,
+1321476RGB/440492packed-alpha halfwords exact;5957anchors/17825native repairs,
+zeroinvalid. Omitted65536full pixels detected exactly thenrestored. Receipt and
+raw native-chain reports in docs/specular-reconstruction-2026-11-02.md. Admission
+zero; no reduced tracing, FPS, default/public/native-host acceptance. Full debug
+maps/reference outside production timer are not a performance optimization.
+
 Actual compact-leaf export bridge: shaders/webgpu/specular-signal-export.mjs +
 rhi/webgpu-glass-transport.js afterTile. tests/specular-signal-runtime.html and
 tools/stage-specular-signal-runtime.mjs provide loopback current-frame capture

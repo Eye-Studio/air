@@ -1,13 +1,27 @@
 <!doctype html><meta charset="utf-8"><title>Actual Specular leaf capture</title>
 <body>Preparing existing renderer...</body><script type="module">
-import {createSpecularSignalExport,packSpecularSignalExport} from '/shaders/webgpu/specular-signal-export.mjs';
+import {createSpecularSignalExport,createSpecularNativeExport,packSpecularSignalExport} from '/shaders/webgpu/specular-signal-export.mjs';
+import {createSpecularSignalCompose,packSpecularSignalCompose} from '/shaders/webgpu/specular-signal-compose.mjs';
+import {createSpecularReconstructionPass} from '/rhi/specular-reconstruction-pass.mjs';
 if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback QA only');
-function install(createExport,pack){
+function install(createExport,pack,createCompose,packCompose,nativeBridge){
   const state={manifest:null,device:null,pipeline:null,layout:null,request:null,run:null,pending:new Set()};
+  const fullNames=['nativeSignal','ownBaseWeight','primaryHit','primaryColor','primaryMaterial'];
+  async function checkedModule(device,code){
+    device.pushErrorScope('validation');let module;
+    try{module=device.createShaderModule({code});}catch(error){await device.popErrorScope();throw error;}
+    // Pop synchronously before awaiting: do not steal another compiler's scope.
+    const validation=device.popErrorScope(),info=await module.getCompilationInfo(),scoped=await validation;
+    const messages=info.messages.map(m=>({type:m.type,message:m.message,lineNum:m.lineNum,linePos:m.linePos}));
+    if(scoped||messages.some(m=>m.type==='error'))throw Error(JSON.stringify({messages,validation:scoped?.message}));
+    return module;
+  }
   const show=value=>{const el=document.querySelector('#signalCaptureStatus');if(el)el.textContent=JSON.stringify(value,null,2);};
   function cleanup(run){
     return run.cleanup??=(async()=>{try{await run.device.queue.onSubmittedWorkDone();}
       finally{for(const buffer of run.buffers)buffer.destroy();run.signal?.destroy();run.tags?.destroy();run.guide?.destroy();
+        for(const texture of Object.values(run.native??{}))texture.destroy();
+        for(const texture of Object.values(run.bridge??{}))texture.destroy();
         state.pending.delete(run);if(state.run===run)state.run=null;state.busy=false;}})();
   }
   function intercept(name,wrap){let implementation;Object.defineProperty(window,name,{configurable:true,
@@ -25,14 +39,33 @@ function install(createExport,pack){
       if(!state.request||slot!==0)return owner.encode(...args);
       if(extra.prepareIndirect||extra.afterTile){state.request=null;state.busy=false;
         show({pass:false,error:'Capture requires canonical full tile work'});return owner.encode(...args);}
+      if(nativeBridge&&(state.targets?.state.targetWidth!==width||state.targets?.state.targetHeight!==height)){
+        state.request=null;state.busy=false;show({pass:false,error:'Native bridge QA requires a full mono view'});
+        return owner.encode(...args);
+      }
+      if(nativeBridge&&(!state.activePlan||state.activePlan.some(id=>['glossy','glossyCopy','indirect','indirectCopy'].includes(id)))){
+        state.request=null;state.busy=false;show({pass:false,error:'Native bridge requires canonical Specular without later optional contributions'});
+        return owner.encode(...args);
+      }
       const device=options.device,coarse=[Math.ceil(width/2),Math.ceil(height/2)],nonce=state.request.nonce;
       const run={device,nonce,width,height,coarse,tiles:0,expectedTiles:0,buffers:[],referenced:false,
-        omit:state.request.omit,manifest:state.manifest,source:state.source};
+        omit:state.request.omit,manifest:state.manifest,source:state.source,nativeBridge};
       state.request=null;state.run=run;state.pending.add(run);
       try{
       run.signal=device.createTexture({size:coarse,format:'rgba32float',usage:8|4|1|2});
       run.tags=device.createTexture({size:coarse,format:'r32uint',usage:8|4|1|2});
       run.guide=device.createTexture({size:coarse,format:'rgba32float',usage:8|4|1|2});
+      if(nativeBridge){
+        run.native={};
+        for(const key of fullNames){
+          run.native[key]=device.createTexture({size:[width,height],format:'rgba32float',usage:15});
+          device.queue.writeTexture({texture:run.native[key]},new Float32Array(width*height*4).fill(NaN),
+            {bytesPerRow:width*16},[width,height]);
+        }
+        run.canonical=state.targets?.getProBufferViews().fxTempView;
+        if(!run.canonical)throw Error('Current canonical Specular view unavailable');
+        run.reconstructor=state.reconstructor;
+      }
       device.queue.writeTexture({texture:run.signal},new Float32Array(coarse[0]*coarse[1]*4).fill(NaN),
         {bytesPerRow:coarse[0]*16},coarse);
       device.queue.writeTexture({texture:run.tags},new Uint32Array(coarse[0]*coarse[1]),{bytesPerRow:coarse[0]*4},coarse);
@@ -49,7 +82,8 @@ function install(createExport,pack){
         const group=device.createBindGroup({layout:state.layout,entries:[
           {binding:0,resource:{buffer:scratch}},{binding:1,resource:{buffer:uniform}},
           {binding:2,resource:run.signal.createView()},{binding:3,resource:run.tags.createView()},
-          {binding:4,resource:run.guide.createView()}]});
+          {binding:4,resource:run.guide.createView()},
+          ...(nativeBridge?fullNames.map((key,i)=>({binding:5+i,resource:run.native[key].createView()})):[])]});
         run.referenced=true;pass.setPipeline(state.pipeline);pass.setBindGroup(0,group);
         pass.dispatchWorkgroups(tile.workgroupsX,tile.workgroupsY);
       }});
@@ -59,6 +93,44 @@ function install(createExport,pack){
         throw error;}
     }};
   }}));
+  intercept('EngineWebGPUFrameTargets',original=>({...original,createWebGPUFrameTargets(...args){
+    const owner=original.createWebGPUFrameTargets(...args);state.targets=owner;
+    return {...owner,dispatchProRender(...values){
+      const pipelines=values[1],options=values[4]??{};
+      state.activePlan=options.outputOnly?[options.outputPassId||'output']:pipelines.getDispatchPlan?.(options)?.passes??null;
+      try{return owner.dispatchProRender(...values);}finally{state.activePlan=null;}
+    }};
+  }}));
+  function encodeBridge(encoder,run){
+    const {device,width,height,coarse}=run;
+    run.bridge={};
+    for(const [key,format,size] of [['admission','r32uint',coarse],['reconstructed','rgba32float',[width,height]],
+      ['repair','r32uint',[width,height]],['composed','rgba16float',[width,height]],
+      ['status','r32uint',[width,height]],['reference','rgba16float',[width,height]]]){
+      const texture=device.createTexture({size,format,usage:15});run.bridge[key]=texture;
+      const channels=format==='r32uint'?1:4,bytes=format==='rgba16float'?2:4;
+      const values=format==='rgba16float'?new Uint16Array(size[0]*size[1]*channels).fill(key==='reference'?0x7e22:0x7e11)
+        :format==='r32uint'?new Uint32Array(size[0]*size[1]).fill(key==='admission'?0:0xffffffff)
+        :new Float32Array(size[0]*size[1]*channels).fill(NaN);
+      device.queue.writeTexture({texture},values,{bytesPerRow:size[0]*channels*bytes},size);
+    }
+    run.reconstructor.encode(encoder,{viewOrigin:[0,0],viewSize:[width,height],nonce:run.nonce,
+      inputs:{coarseRadiance:run.signal,primaryHit:run.native.primaryHit,primaryColor:run.native.primaryColor,
+        primaryMaterial:run.native.primaryMaterial,sampleCompletion:run.tags,cellAdmission:run.bridge.admission},
+      outputs:{reconstructed:run.bridge.reconstructed,repairRequired:run.bridge.repair}});
+    const bytes=packCompose({origin:[0,0],size:[width,height]});
+    const uniform=device.createBuffer({size:16,usage:64|8});run.buffers.push(uniform);
+    device.queue.writeBuffer(uniform,0,bytes);
+    const group=device.createBindGroup({layout:state.composeLayout,entries:[
+      {binding:0,resource:{buffer:uniform}},
+      {binding:1,resource:run.bridge.reconstructed.createView()},{binding:2,resource:run.bridge.repair.createView()},
+      {binding:3,resource:run.native.nativeSignal.createView()},{binding:4,resource:run.native.ownBaseWeight.createView()},
+      {binding:5,resource:run.canonical},{binding:6,resource:run.bridge.composed.createView()},
+      {binding:7,resource:run.bridge.status.createView()},{binding:8,resource:run.bridge.reference.createView()}]});
+    const pass=encoder.beginComputePass({label:'specular-native-bridge-compose'});
+    try{pass.setPipeline(state.composePipeline);pass.setBindGroup(0,group);
+      pass.dispatchWorkgroups(Math.ceil(width/8),Math.ceil(height/8));}finally{pass.end();}
+  }
   async function read(run){
     const device=run.device,[w,h]=run.coarse,rowColor=Math.ceil(w*16/256)*256,rowTags=Math.ceil(w*4/256)*256;
     let color,tags,guide;
@@ -71,14 +143,44 @@ function install(createExport,pack){
     device.queue.writeBuffer(tags,0,new Uint32Array(rowTags*h/4).fill(0xffffffff));
     device.queue.writeBuffer(guide,0,new Uint32Array(rowColor*h/4).fill(0x7fc12345));
     const encoder=device.createCommandEncoder();
+    if(nativeBridge)encodeBridge(encoder,run);
     encoder.copyTextureToBuffer({texture:run.signal},{buffer:color,bytesPerRow:rowColor},run.coarse);
     encoder.copyTextureToBuffer({texture:run.tags},{buffer:tags,bytesPerRow:rowTags},run.coarse);
     encoder.copyTextureToBuffer({texture:run.guide},{buffer:guide,bytesPerRow:rowColor},run.coarse);
+    const bridgeRead={},bridgeRows={};
+    if(nativeBridge)for(const key of ['composed','reference','status']){
+      const row=Math.ceil(run.width*(key==='status'?4:8)/256)*256;
+      const buffer=device.createBuffer({size:row*run.height,usage:1|8});run.buffers.push(buffer);
+      bridgeRead[key]=buffer;bridgeRows[key]=row;
+      device.queue.writeBuffer(buffer,0,new Uint32Array(row*run.height/4).fill(0xffffffff));
+      encoder.copyTextureToBuffer({texture:run.bridge[key]},{buffer,bytesPerRow:row},[run.width,run.height]);
+    }
     device.queue.submit([encoder.finish()]);
+      if(nativeBridge)await run.reconstructor.retireSubmitted();
       await color.mapAsync(1);await tags.mapAsync(1);await guide.mapAsync(1);
       const rgb=new Float32Array(color.getMappedRange()),completion=new Uint32Array(tags.getMappedRange());
       const classification=new Float32Array(guide.getMappedRange());
       const population={reflectionAnchors:0,roughOpaqueSphereAnchors:0,sharpAnchors:0,otherAnchors:0};
+      let bridgeResult=null;
+      if(nativeBridge){
+        for(const buffer of Object.values(bridgeRead))await buffer.mapAsync(1);
+        const a=new Uint16Array(bridgeRead.composed.getMappedRange()),b=new Uint16Array(bridgeRead.reference.getMappedRange());
+        const status=new Uint32Array(bridgeRead.status.getMappedRange());
+        const counts=[0,0,0,0];let colorDiff=0,alphaDiff=0,unexpectedInvalid=0,missingInvalid=0;
+        for(let y=0;y<run.height;y++)for(let x=0;x<run.width;x++){
+          const s=status[y*bridgeRows.status/4+x],t=run.omittedTile;
+          const omitted=!!t&&x>=t.x&&x<t.x+t.width&&y>=t.y&&y<t.y+t.height;
+          if(s>3)throw Error('Unwritten or invalid composition status');counts[s]++;
+          if(s===3&&!omitted)unexpectedInvalid++;if(s!==3&&omitted)missingInvalid++;
+          for(let channel=0;channel<4;channel++)if(a[y*bridgeRows.composed/2+x*4+channel]!==b[y*bridgeRows.reference/2+x*4+channel]){
+            if(channel===3)alphaDiff++;else colorDiff++;
+          }
+        }
+        bridgeResult={pass:colorDiff===0&&alphaDiff===0&&unexpectedInvalid===0&&missingInvalid===0&&counts[1]>0&&counts[2]>0,
+          colorDiff,alphaDiff,unexpectedInvalid,missingInvalid,statusCounts:counts,
+          admission:'all zero: anchors only, native repair for reflective followers'};
+        for(const buffer of Object.values(bridgeRead))buffer.unmap();
+      }
       let completed=0,missing=0,nonzero=0,maxHDR=0,invalid=0,unexpectedMissing=0,unexpectedCompletion=0;
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){
         const rgba=rgb.subarray(y*rowColor/4+x*4,y*rowColor/4+x*4+4),tile=run.omittedTile;
@@ -99,11 +201,11 @@ function install(createExport,pack){
       }
       const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(run.source.code));
       show({pass:run.tiles===run.expectedTiles&&invalid===0&&nonzero>0&&unexpectedMissing===0&&unexpectedCompletion===0
-          &&(run.omit?missing>0:missing===0),
+          &&(run.omit?missing>0:missing===0)&&(!nativeBridge||bridgeResult.pass),
         negativeControl:run.omit,view:[run.width,run.height],coarse:run.coarse,nonce:run.nonce,
         tiles:run.tiles,expectedTiles:run.expectedTiles,completed,missing,unexpectedMissing,unexpectedCompletion,invalid,nonzero,maxHDR,
         shaderSHA256:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),
-        abi:run.source.abi,population,scope:'Actual current-frame dry compact Specular leaf before attenuation/mix. Population is sampled anchors, NOT certified followers. No low-rate tracing, final HDR equivalence or FPS claim.'});
+        abi:run.source.abi,population,bridge:bridgeResult,scope:'Actual current-frame dry compact Specular leaf. Native bridge compares mixed RGBA16F BEFORE atmosphere/character/optics, NOT final display. No low-rate tracing or FPS claim.'});
     }catch(error){show({pass:false,error:String(error.stack)});}
     finally{color?.unmap();tags?.unmap();guide?.unmap();await cleanup(run);}
   }
@@ -113,7 +215,7 @@ function install(createExport,pack){
       if(state.run?.encoded||state.run?.failed){const run=state.run;state.run=null;
         // endFrame returned after the renderer's real queue.submit, not a timer.
         read(run).catch(error=>{state.busy=false;show({pass:false,error:String(error.stack)});});}
-      return result;},async dispose(...values){try{return await owner.dispose(...values);}
+      return result;},async dispose(...values){try{await state.reconstructor?.dispose();return await owner.dispose(...values);}
         finally{await Promise.all([...state.pending].map(cleanup));}}};
   }}));
   document.addEventListener('DOMContentLoaded',()=>{
@@ -123,28 +225,52 @@ function install(createExport,pack){
     document.querySelector('#prepareSignal').onclick=async()=>{
       if(state.busy||state.preparing){show({pass:false,error:'Capture or preparation already in progress'});return;}
       state.preparing=true;
+      state.ready=false;
       try{if(!state.device||!state.manifest)throw Error('Scene reflection transport not ready yet');
+        // Reload only the tiny bridge modules; keep the costly scene/device alive.
+        if(nativeBridge){const revision=Date.now();
+          const fresh=await import('/shaders/webgpu/specular-signal-export.mjs?revision='+revision);
+          createExport=fresh.createSpecularNativeExport;pack=fresh.packSpecularSignalExport;
+          const compose=await import('/shaders/webgpu/specular-signal-compose.mjs?revision='+revision);
+          createCompose=compose.createSpecularSignalCompose;packCompose=compose.packSpecularSignalCompose;
+        }
         state.source=createExport(state.manifest);
         state.layout=state.device.createBindGroupLayout({entries:[
           {binding:0,visibility:4,buffer:{type:'read-only-storage'}},{binding:1,visibility:4,buffer:{type:'uniform',minBindingSize:32}},
           {binding:2,visibility:4,storageTexture:{access:'write-only',format:'rgba32float'}},
           {binding:3,visibility:4,storageTexture:{access:'write-only',format:'r32uint'}},
-          {binding:4,visibility:4,storageTexture:{access:'write-only',format:'rgba32float'}}]});
-        const module=state.device.createShaderModule({code:state.source.code});
-        const info=await module.getCompilationInfo();if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+          {binding:4,visibility:4,storageTexture:{access:'write-only',format:'rgba32float'}},
+          ...(nativeBridge?fullNames.map((_,i)=>({binding:5+i,visibility:4,storageTexture:{access:'write-only',format:'rgba32float'}})):[])]});
+        const module=await checkedModule(state.device,state.source.code);
         state.pipeline=await state.device.createComputePipelineAsync({layout:state.device.createPipelineLayout({bindGroupLayouts:[state.layout]}),
-          compute:{module,entryPoint:state.source.abi.entryPoint}});show({ready:true,abi:state.source.abi});
+          compute:{module,entryPoint:state.source.abi.entryPoint}});
+        if(nativeBridge){
+          await state.reconstructor?.dispose();state.reconstructor=await window.__airNativeBridgeCreatePass({device:state.device});
+          const source=createCompose({primaryWater:false,validationReference:true});state.composeSource=source;
+          state.composeLayout=state.device.createBindGroupLayout({entries:[
+            {binding:0,visibility:4,buffer:{type:'uniform',minBindingSize:16}},
+            ...[1,2,3,4,5].map(binding=>({binding,visibility:4,texture:{sampleType:binding===2?'uint':'unfilterable-float'}})),
+            ...[6,7,8].map(binding=>({binding,visibility:4,storageTexture:{access:'write-only',format:binding===7?'r32uint':'rgba16float'}}))]});
+          const composeModule=await checkedModule(state.device,source.code);
+          state.composePipeline=await state.device.createComputePipelineAsync({layout:state.device.createPipelineLayout({bindGroupLayouts:[state.composeLayout]}),
+            compute:{module:composeModule,entryPoint:source.abi.entryPoint}});
+        }
+        state.ready=true;show({ready:true,nativeBridge,abi:state.source.abi});
       }catch(error){show({pass:false,error:String(error.stack)});}finally{state.preparing=false;}
     };
     let nonce=100;
     document.querySelector('#captureSignal').onclick=()=>{
-      if(!state.pipeline||state.busy||state.preparing){show({pass:false,error:'Prepare export first; do not overlap captures'});return;}
+      if(!state.ready||!state.pipeline||state.busy||state.preparing){show({pass:false,error:'Prepare export first; do not overlap captures'});return;}
       state.busy=true;state.request={nonce:++nonce,omit:document.querySelector('#omitSignal').checked};
       show({requested:true,nonce});
     };
   });
 }
 const html=await(await fetch('/ground/specular-signal-base.html')).text();
-const injected=`<script>(${install.toString()})(${createSpecularSignalExport.toString()},${packSpecularSignalExport.toString()});<\/script>`;
+const nativeBridge=new URLSearchParams(location.search).get('nativeBridge')==='1';
+window.__airNativeBridgeCreatePass=createSpecularReconstructionPass;
+const injected=`<script>const createSpecularSignalExport=${createSpecularSignalExport.toString()};
+(${install.toString()})(${nativeBridge?createSpecularNativeExport.toString():'createSpecularSignalExport'},
+${packSpecularSignalExport.toString()},${createSpecularSignalCompose.toString()},${packSpecularSignalCompose.toString()},${nativeBridge});<\/script>`;
 document.open();document.write(html.replace('<head>',`<head>${injected}`));document.close();
 </script>

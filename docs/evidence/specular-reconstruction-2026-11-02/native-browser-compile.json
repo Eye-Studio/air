@@ -1,0 +1,45 @@
+{
+  "pass": true,
+  "reports": [
+    {
+      "name": "native-export",
+      "pipelineCreated": true,
+      "pipelineMs": 47.09999990463257,
+      "messages": []
+    },
+    {
+      "name": "compose-false",
+      "pipelineCreated": true,
+      "pipelineMs": 32.800000071525574,
+      "messages": []
+    },
+    {
+      "name": "compose-true",
+      "pipelineCreated": true,
+      "pipelineMs": 32,
+      "messages": []
+    },
+    {
+      "name": "reconstruction",
+      "pipelineCreated": true,
+      "pipelineMs": 34.799999952316284,
+      "messages": []
+    },
+    {
+      "name": "invalid-creation-NaN",
+      "rejected": true,
+      "messages": [
+        {
+          "type": "error",
+          "message": "value nan cannot be represented as 'f32'",
+          "lineNum": 26,
+          "linePos": 41
+        }
+      ],
+      "validation": "Error while parsing WGSL: :26:41 error: value nan cannot be represented as 'f32'\n  textureStore(ownBaseWeight,full,vec4f(bitcast<f32>(0x7fc00000u)));\n                                        ^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\n - While calling [Device].CreateShaderModule([ShaderModuleDescriptor]).\n"
+    }
+  ],
+  "errors": [],
+  "scope": "Actual browser shader and pipeline creation only, NOT GPU dispatch, scene equality or performance.",
+  "deviceReleased": true
+}
