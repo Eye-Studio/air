@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Night Texture Lead Closed Without Full-Scene Retry
+
+2026-11-02 researchbranchcodex/earth-night-work-20261102, baseline78d8f733.
+Read docs/night-city-work-2026-11-02.md. Authentic historical Solar capture
+3418gravity leaves ALLzero city emission. Exact-zero city guard tool ONLY,
+no production shader/runtime changed.5NodePASS/6actualNaga modules; actual
+stub+realBlackMarble2880GPUrows/8640RGBwords0nonzeroBitDiff139signedzeroDiff,
+lookups1728->756, omitted/unguarded negative controls rejected/errors0.
+Actual uninstrumented component reference/candidate/reference medians all
+.012288ms; P95.016384/.016384/.012288. Quantized warm authored rows NOTwholeGPU/
+authentic distribution/FPS. NOuseful gain/defaultpromotion; methodCLOSED.
+Do NOT spend full-scene compilation on unchanged nightguard or oldcameraSun/
+LUT/SSR/root-range methods. Dominant surfaceSolar/Expand stillOPEN.
+Halley bounded source/capture/fixture/review complete; closeworker afterreceipt.
+Publishedruntime8570b3d6/main-doc78d8f733 unchanged; fullgoalACTIVE.
+
 ## Latest: Compiler Queue Fix Delivered
 
 2026-11-02 runtime8570b3d675a18041a5f7aa1c0543e6919ea1d9d4 now PUBLIC:

@@ -1,0 +1,199 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Night city exact-zero GPU gate</title>
+<pre id="status">Running...</pre>
+<script type="module">
+const status = document.querySelector('#status');
+let device;
+const errors = [], resources = [];
+try {
+  const response = await fetch('./night-city-guard-fixture.json');
+  if (!response.ok) throw Error('Fixture HTTP ' + response.status);
+  const fixture = await response.json();
+  const realTexture=new URLSearchParams(location.search).get('real')==='1';
+  const measureCost=new URLSearchParams(location.search).get('cost')==='1';
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw Error('WebGPU adapter unavailable');
+  if(measureCost && (!realTexture || !adapter.features.has('timestamp-query')))
+    throw Error('Cost gate requires real texture and GPU timestamps');
+  device = await adapter.requestDevice({requiredFeatures:measureCost?['timestamp-query']:[]});
+  device.addEventListener('uncapturederror', event => errors.push(String(event.error)));
+  device.pushErrorScope('validation');
+  const layout = device.createBindGroupLayout({entries:[
+    {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+    {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+    ...(realTexture?[
+      {binding:2,visibility:GPUShaderStage.COMPUTE,texture:{sampleType:'float'}},
+      {binding:3,visibility:GPUShaderStage.COMPUTE,sampler:{type:'filtering'}},
+    ]:[]),
+  ]});
+  let texture, sampler;
+  if(realTexture) {
+    const imageResponse=await fetch('/assets/earth_black_marble_8192.jpg');
+    if(!imageResponse.ok) throw Error('Night texture HTTP '+imageResponse.status);
+    const bitmap=await createImageBitmap(await imageResponse.blob());
+    texture=device.createTexture({size:[bitmap.width,bitmap.height],format:'rgba8unorm',
+      usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT});
+    resources.push(texture);
+    device.queue.copyExternalImageToTexture({source:bitmap},{texture},[bitmap.width,bitmap.height]);
+    bitmap.close();
+    sampler=device.createSampler({addressModeU:'repeat',addressModeV:'repeat',
+      magFilter:'linear',minFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8});
+  }
+  const pipelineLayout = device.createPipelineLayout({bindGroupLayouts:[layout]});
+  const pipelines = [];
+  for (const code of realTexture?fixture.realTextureShaders:fixture.shaders) {
+    const module = device.createShaderModule({code});
+    const info = await module.getCompilationInfo();
+    if (info.messages.some(item => item.type === 'error')) throw Error(JSON.stringify(info.messages));
+    pipelines.push(await device.createComputePipelineAsync({layout:pipelineLayout,
+      compute:{module,entryPoint:fixture.entry}}));
+  }
+  const input = device.createBuffer({size:fixture.inputs.length*4,
+    usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  resources.push(input);
+  device.queue.writeBuffer(input,0,new Uint32Array(fixture.inputs));
+  const words = fixture.count*fixture.outputWordsPerRow, results = [];
+  for (const arm of [0,1,-1]) {
+    const output = device.createBuffer({size:words*4,
+      usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+    const readback = device.createBuffer({size:words*4,
+      usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    resources.push(output,readback);
+    const poison = new Uint32Array(words).fill(0x7fc12345);
+    for(let row=0;row<fixture.count;row++) poison[row*fixture.outputWordsPerRow+3]=0;
+    device.queue.writeBuffer(output,0,poison);
+    const encoder = device.createCommandEncoder();
+    if(arm>=0) {
+      const group = device.createBindGroup({layout,entries:[
+        {binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:output}},
+        ...(realTexture?[{binding:2,resource:texture.createView()},{binding:3,resource:sampler}]:[]),
+      ]});
+      const pass = encoder.beginComputePass();
+      pass.setPipeline(pipelines[arm]); pass.setBindGroup(0,group);
+      pass.dispatchWorkgroups(Math.ceil(fixture.count/64)); pass.end();
+    }
+    encoder.copyBufferToBuffer(output,0,readback,0,words*4);
+    device.queue.submit([encoder.finish()]);
+    await readback.mapAsync(GPUMapMode.READ);
+    results.push(new Uint32Array(readback.getMappedRange()).slice());
+    readback.unmap();
+  }
+  await device.queue.onSubmittedWorkDone();
+  const validation = await device.popErrorScope();
+  if(validation) errors.push(String(validation));
+  if(errors.length) throw Error(errors.join('\n'));
+  function validate(values, arm) {
+    const floats = new Float32Array(values.buffer);
+    for(let row=0;row<fixture.count;row++) {
+      const at=row*fixture.outputWordsPerRow;
+      if(values[at+4]!==0x43495459) throw Error('Missing completion '+row);
+      for(let c=0;c<3;c++) if(!Number.isFinite(floats[at+c])) throw Error('Nonfinite color '+row);
+      if(values[at+3]!==fixture.expectedLookup[arm][row]) throw Error('Lookup count '+arm+'/'+row);
+      for(let c=5;c<8;c++) if(values[at+c]!==0x7fc12345) throw Error('Unexpected output write '+row);
+    }
+  }
+  validate(results[0],0); validate(results[1],1);
+  let differences=0, signedZeroDifferences=0;
+  const referenceFloats=new Float32Array(results[0].buffer);
+  const candidateFloats=new Float32Array(results[1].buffer);
+  for(let row=0;row<fixture.count;row++) for(let c=0;c<3;c++)
+    if(results[0][row*8+c]!==results[1][row*8+c]) {
+      const at=row*8+c;
+      if(referenceFloats[at]===0 && candidateFloats[at]===0) signedZeroDifferences++;
+      else differences++;
+    }
+  if(differences) throw Error('RGB bit differences '+differences);
+  let omittedRejected=false;
+  try{validate(results[2],1);}catch{omittedRejected=true;}
+  if(!omittedRejected) throw Error('Omitted-dispatch control falsely passed');
+  let unguardedRejected=false;
+  try{validate(results[0],1);}catch{unguardedRejected=true;}
+  if(!unguardedRejected) throw Error('Unguarded lookup control falsely passed');
+  let componentCost=null;
+  if(measureCost) {
+    const costPipelines=[];
+    for(const code of fixture.costShaders) {
+      const module=device.createShaderModule({code});
+      const info=await module.getCompilationInfo();
+      if(info.messages.some(item=>item.type==='error')) throw Error(JSON.stringify(info.messages));
+      costPipelines.push(await device.createComputePipelineAsync({layout:pipelineLayout,
+        compute:{module,entryPoint:fixture.entry}}));
+    }
+    const output=device.createBuffer({size:words*4,
+      usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+    const query=device.createQuerySet({type:'timestamp',count:2});
+    const resolved=device.createBuffer({size:16,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC});
+    const readback=device.createBuffer({size:16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const finalRead=device.createBuffer({size:words*4,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    resources.push(output,query,resolved,readback,finalRead);
+    const group=device.createBindGroup({layout,entries:[
+      {binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:output}},
+      {binding:2,resource:texture.createView()},{binding:3,resource:sampler},
+    ]});
+    const poison=new Uint32Array(words).fill(0x7fc12345);
+    for(let row=0;row<fixture.count;row++) poison[row*8+3]=0;
+    device.queue.writeBuffer(output,0,poison);
+    const summaries=[];
+    for(const arm of [0,1,0]) {
+      device.queue.writeBuffer(output,0,poison);
+      const samples=[];
+      for(let sample=-16;sample<100;sample++) {
+        const encoder=device.createCommandEncoder();
+        const pass=encoder.beginComputePass({timestampWrites:{
+          querySet:query,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});
+        pass.setPipeline(costPipelines[arm]); pass.setBindGroup(0,group);
+        for(let repeat=0;repeat<16;repeat++) pass.dispatchWorkgroups(Math.ceil(fixture.count/64));
+        pass.end(); encoder.resolveQuerySet(query,0,2,resolved,0);
+        encoder.copyBufferToBuffer(resolved,0,readback,0,16);
+        device.queue.submit([encoder.finish()]);
+        await readback.mapAsync(GPUMapMode.READ);
+        const timestamps=new BigUint64Array(readback.getMappedRange());
+        const milliseconds=Number(timestamps[1]-timestamps[0])/1e6/16;
+        readback.unmap();
+        if(!Number.isFinite(milliseconds)||milliseconds<=0) throw Error('Invalid timestamp delta');
+        if(sample>=0) samples.push(milliseconds);
+      }
+      const encoder=device.createCommandEncoder();
+      encoder.copyBufferToBuffer(output,0,finalRead,0,words*4);
+      device.queue.submit([encoder.finish()]); await finalRead.mapAsync(GPUMapMode.READ);
+      const actual=new Uint32Array(finalRead.getMappedRange()).slice();
+      finalRead.unmap();
+      const expected=results[arm];
+      for(let row=0;row<fixture.count;row++) {
+        const at=row*8;
+        for(let c=0;c<3;c++) if(actual[at+c]!==expected[at+c]) throw Error('Cost shader RGB drift '+row);
+        if(actual[at+3]!==0 || actual[at+4]!==0x43495459) throw Error('Cost completion/counter drift');
+        for(let c=5;c<8;c++) if(actual[at+c]!==0x7fc12345) throw Error('Cost poison drift');
+      }
+      const sorted=[...samples].sort((a,b)=>a-b);
+      summaries.push({arm:arm===0?'reference':'candidate',samples,
+        medianMs:sorted[50],p95Ms:sorted[94]});
+    }
+    componentCost={rows:fixture.count,dispatchesPerTimestamp:16,warmupSamples:16,
+      retainedSamples:100,order:summaries,
+      scope:'Small authored-row component, warm repeated dispatches, actual night texture; NOT whole renderer, authentic frame distribution or FPS.'};
+  }
+  await device.queue.onSubmittedWorkDone();
+  if(errors.length) throw Error(errors.join('\n'));
+  status.textContent=JSON.stringify({pass:true,cases:fixture.count,rgbWords:fixture.count*3,
+    nonzeroRgbBitDifferences:differences,signedZeroDifferences,
+    referenceLookups:fixture.expectedLookup[0].reduce((a,b)=>a+b,0),
+    candidateLookups:fixture.expectedLookup[1].reduce((a,b)=>a+b,0),
+    omittedRejected,unguardedRejected,errors,realTexture,componentCost,
+    scope:realTexture?'Canonical shade and actual sampleNightTexture with real Black Marble image; other lighting externals stubbed; not whole scene/FPS.':fixture.scope,
+    deviceReleased:false},null,2);
+} catch(error) {
+  status.textContent=JSON.stringify({pass:false,error:String(error.stack),errors},null,2);
+  console.error(error);
+} finally {
+  if(device) {
+    await device.queue.onSubmittedWorkDone().catch(()=>{});
+    for(const resource of resources) resource.destroy();
+    device.destroy();
+    const result=JSON.parse(status.textContent);
+    result.deviceReleased=true;
+    status.textContent=JSON.stringify(result,null,2);
+  }
+}
+</script>

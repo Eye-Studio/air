@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Night city guard research2026-11-02: docs/night-city-work-2026-11-02.md on
+codex/earth-night-work-20261102. Actual historical3418gravity leaves all have
+zero city emission, but real-texture component medians .012288ms unchanged.
+2880GPU numeric rows match nonzero bits;139signed-zero differences explicit.
+No measured FPS benefit/default promotion. Do not replay this unchanged guard
+or confuse eliminating texture calls with fixing dominant Solar/Expand cost.
+
 Proposed hybrid geometry contract (NOT implemented):
 docs/specular-screen-geometry-contract-2026-11-02.md. Existing character SSR
 math is reusable, but its late scene/focus snapshot creates a Specular cycle.

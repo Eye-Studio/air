@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "cases": 2880,
+  "rgbWords": 8640,
+  "nonzeroRgbBitDifferences": 0,
+  "signedZeroDifferences": 139,
+  "referenceLookups": 1728,
+  "candidateLookups": 756,
+  "omittedRejected": true,
+  "unguardedRejected": true,
+  "errors": [],
+  "scope": "Actual full canonical shadeInternal versus exact city guard, real solar units/night math; deterministic finite external stubs and positive varied texture values. Not actual texture sampling, scene equivalence, timing or FPS.",
+  "deviceReleased": true
+}

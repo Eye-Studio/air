@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "cases": 2880,
+  "rgbWords": 8640,
+  "nonzeroRgbBitDifferences": 0,
+  "signedZeroDifferences": 139,
+  "referenceLookups": 1728,
+  "candidateLookups": 756,
+  "omittedRejected": true,
+  "unguardedRejected": true,
+  "errors": [],
+  "realTexture": true,
+  "scope": "Canonical shade and actual sampleNightTexture with real Black Marble image; other lighting externals stubbed; not whole scene/FPS.",
+  "deviceReleased": true
+}
