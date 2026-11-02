@@ -411,6 +411,9 @@
       options.assertWanted?.();
       requireBankOpen(bank);
       const { pipelines, compilePromises } = bank;
+      // A retained family must not turn its own child into background work when
+      // a cached source bank publishes while it is queued or between stages.
+      const foregroundOwned = !AERIAL_FIELD_ENTRIES[passId] && (options.foregroundOwned === true || bank === activeBank);
       if (!primaryTransmission && (passId === 'glass' || stageOwner(passId)?.[0] === 'glass')) {
         throw new Error('Primary transmission is absent from this scene');
       }
@@ -419,7 +422,7 @@
       if (compilePromises[passId]) return compilePromises[passId];
       const tracked = () => {
         const attempt = compilePromises[passId];
-        if (bank === activeBank && !AERIAL_FIELD_ENTRIES[passId]) retainForeground(attempt);
+        if (foregroundOwned) retainForeground(attempt);
         attempt.catch(() => {
           if (compilePromises[passId] === attempt) delete compilePromises[passId];
         });
@@ -428,7 +431,7 @@
       if (transports[passId]) {
         compilePromises[passId] = (async () => {
           transportGraph(passId, bank);
-          for (const stage of transports[passId].stages) await compilePass(stage.id, options, bank);
+          for (const stage of transports[passId].stages) await compilePass(stage.id, { ...options, foregroundOwned }, bank);
           pipelines[passId] = pipelines[transports[passId].stages.at(-1).id];
           return pipelines[passId];
         })();
@@ -506,7 +509,7 @@
         pipelines[passId] = pipeline;
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
-      }, { isBackground: () => Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability });
+      }, { isBackground: () => !foregroundOwned && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability) });
       // Failed optional stages remain explicitly retryable without poisoning
       // admission for other requested features.
       return tracked();
