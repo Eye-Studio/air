@@ -461,6 +461,11 @@
   }
 
   function buildSpecularTransportWGSL(ray, params) {
+    const screenHit = params?.specularScreenHit === undefined ? false : params.specularScreenHit;
+    if (typeof screenHit !== 'boolean') throw new TypeError('specularScreenHit must be boolean');
+    if (screenHit && (params.worldGeometry !== true || params.primaryWater !== false || params.cloudTransport !== false)) {
+      throw new TypeError('Screen geometry requires explicit clear dry world geometry');
+    }
     const builder = window.EngineSpecularTransportBuilder;
     if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
       throw new Error('Shared specular transport builder missing');
@@ -484,6 +489,11 @@
       const directional = window.EngineReliefDirectionalBuilder;
       if (!directional?.applySolarParentERPDirectionalGraph) throw new Error('Shared Solar parent bound builder missing');
       selected = directional.applySolarParentERPDirectionalGraph(selected, builder.functionRange);
+    }
+    if (screenHit) {
+      const screen = window.EngineSpecularScreenHit;
+      if (!screen?.applySpecularScreenHitGraph) throw new Error('Shared screen geometry builder missing');
+      selected = screen.applySpecularScreenHitGraph(selected);
     }
     return finalizeStageGraph(selected, params);
   }

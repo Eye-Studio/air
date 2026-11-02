@@ -160,6 +160,7 @@ const transportModules = [
   'shaders/webgpu/ray-lighting-stage-builder.js',
   'shaders/webgpu/ray-glass-tile.js',
   'shaders/webgpu/ray-specular-transport-builder.js',
+  'shaders/webgpu/ray-specular-screen-hit.js',
   'shaders/webgpu/ray-direct-transport-builder.js',
   'shaders/webgpu/ray-glossy-transport-builder.js',
   'shaders/webgpu/ray-relief-directional.js',
