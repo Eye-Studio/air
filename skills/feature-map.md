@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Opt-in same-frame Specular budget: `shaders/webgpu/specular-ray-budget.mjs`,
+`specular-budget-admission.mjs`, `rhi/specular-budget-owner.mjs` and loopback
+`tests/specular-signal-runtime.html?budget=1`. Actual full-rate control exact;
+approximate fixed HDR max error0.000244/RMS0.00000326 but only410 followers
+reused. Whole GPU45.842/57.147/47.841ms full/budget/full: COST REJECTED, no
+default/public/native-host integration. Receipt `docs/specular-ray-budget-2026-11-02.md`.
+Do not repeat unchanged or treat its passing image gate as a performance fix.
+
 Native-rate reconstruction/repair/mix chain: shaders/webgpu/specular-signal-
 export.mjs:createSpecularNativeExport +specular-signal-compose.mjs, existing RHI
 reconstruction adapter and nativeBridge=1 loopback harness. Actual440492pixels,

@@ -17,7 +17,10 @@ await copyFile(resolve(root,'tests/specular-signal-runtime.html'),resolve(destin
 await copyFile(resolve(root,'shaders/webgpu/specular-signal-export.mjs'),resolve(destination,'shaders/webgpu/specular-signal-export.mjs'));
 for(const path of ['rhi/specular-reconstruction-pass.mjs','shaders/webgpu/specular-reconstruction.mjs','shaders/webgpu/specular-signal-compose.mjs'])
   await copyFile(resolve(root,path),resolve(destination,path));
+for(const path of ['rhi/specular-budget-owner.mjs','shaders/webgpu/specular-ray-budget.mjs','shaders/webgpu/specular-budget-admission.mjs'])
+  await copyFile(resolve(root,path),resolve(destination,path));
 await mkdir(resolve(destination,'tests'),{recursive:true});
+await copyFile(resolve(root,'tests/helpers/capture-compute-sources.mjs'),resolve(destination,'tests/capture-compute-sources.mjs'));
 const {manifest,ray}=await loadRayTransport('specular');
 const native=createSpecularNativeExport(manifest.buildSpecularTransportWGSL(ray,{primaryWater:false,maxSpheres:32}).manifest);
 const cases=[{name:'native-export',code:native.code,entryPoint:native.abi.entryPoint},

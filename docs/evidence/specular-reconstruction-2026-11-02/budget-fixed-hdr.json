@@ -1,0 +1,55 @@
+{
+  "budget": true,
+  "comparison": true,
+  "kind": "budget",
+  "sources": [
+    {
+      "id": "specularPrepare",
+      "originalSHA256": "8b1678a710abf8872bed17c81887a941a025733fe1a762a36404c89b8d3a119d",
+      "budgetSHA256": "adccea279e45a26a8f0a9e402f3d6697ee8c8c3d5b3868ef71fac4f0ce54e6ab"
+    },
+    {
+      "id": "specularExpand",
+      "originalSHA256": "a811429961c90dbc48986895b4aa0c4a700f20f1d34e7439324d01d2cba868d9",
+      "budgetSHA256": "7d4d609ecc2de959ce04956458d0a77608cc66cb622b24fb9903d4fca83786f3"
+    },
+    {
+      "id": "specularLighting",
+      "originalSHA256": "1cfb672d3ceb2886b9bde8be1db2a0b475283da6d163d92f7ae1bf5324fe96b2",
+      "budgetSHA256": "528cb0ab9b4f0747878ed84a8fb45e7b3cdc97ca92fa21858982800ddd895a02"
+    },
+    {
+      "id": "specularSolarLighting",
+      "originalSHA256": "51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b",
+      "budgetSHA256": "81bd766b813cc474b39c24f75517a7847c280a566b54e3b71ecbb9655f9eab07"
+    },
+    {
+      "id": "specularCompose",
+      "originalSHA256": "d337a1ca19d61f34a7cc6b1c739e8fb093e97031134a72842b1429f335717d57",
+      "budgetSHA256": "a99e367cec957ac97d882e9dd37394718066c6aec1466cc0b2a90cca5d739374"
+    }
+  ],
+  "cachedVariants": 5,
+  "timingExcluded": true,
+  "validationError": null,
+  "qualityGate": {
+    "maxAbs": 0.02,
+    "rms": 0.001
+  },
+  "pass": true,
+  "approximate": true,
+  "width": 788,
+  "height": 559,
+  "maxAbs": 0.000244140625,
+  "rms": 0.000003261755238652031,
+  "colorDiff": 654,
+  "alphaDiff": 0,
+  "invalid": 0,
+  "nonzeroReference": 1258650,
+  "repairPixels": 434125,
+  "eligiblePixels": 23782,
+  "reusedFollowers": 410,
+  "admittedCells": 256,
+  "completedCoarse": 5957,
+  "scope": "Fixed-view HDR before atmosphere/character/optics; not moving-camera/all-scenes quality or GPU-cost acceptance."
+}

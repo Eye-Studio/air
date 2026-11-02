@@ -14,6 +14,13 @@ data stays full. No new passes solely to make source files shorter.
 
 ## Do Not Repeat
 
+Same-frame conservative quarter-rate Specular/repair2026-11-02 COST REJECTED.
+`docs/specular-ray-budget-2026-11-02.md`: actual fixed HDR passes, but only410
+followers reused; wholeGPU45.842/57.147/47.841ms full/budget/full,19--25% slower.
+Original pipeline mode restored. No unchanged rerun, gate loosening or public
+promotion. Two tiled schedules plus guarded variants are not free; image success
+and a device-local pipeline-cache hit do not imply runtime/cold-start gain.
+
 | Method | Actual Result / Constraint |
 | --- | --- |
 | Earth character GPU-refit default | CPU49..55%lower but encoder median3.51..3.88%worse; fixed2%guard FAILED. Optional mode retained; no unchanged rerun. Receipt earth-character-refit-cost-2026-11-01.md. |

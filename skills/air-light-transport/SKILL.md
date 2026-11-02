@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Same-frame quarter-rate Specular + native repair CLOSED for this scene:
+`docs/specular-ray-budget-2026-11-02.md`. Real HDR max0.000244/RMS0.00000326
+passes fixed quality, but410 reused followers do not repay two sweeps. WholeGPU
+45.842/57.147/47.841ms original/budget/original,19--25% slower. No promotion or
+unchanged retry. It is explicitly approximate, not analytic visibility proof.
+Original full mode uses original pipelines; heavy variant cache is device-local
+only, not a persistent shader cache. Moving/native/default acceptance remains open.
+
 Full-quality native repair/composition bridge: createSpecularNativeExport in
 specular-signal-export.mjs +specular-signal-compose.mjs; receipt same specular
 reconstruction document. Actual788x559 zero RGB/packed-depth half-word diffs;

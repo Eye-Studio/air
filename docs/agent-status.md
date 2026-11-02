@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Actual Two-Sweep Specular Budget COST REJECTED
+
+2026-11-02 PROGRESS/full goal ACTIVE. Actual optional quarter-rate anchors,
+secondary-guide admission, reconstruction and native repair now implemented in
+shared WGSL factories/RHI owner. Original full-rate mode keeps ORIGINAL pipelines.
+Real same-view788x559 control exact; budget maxHDR0.000244/RMS0.00000326,
+alpha0diff/invalid0/errors0 but only410followers reused (5957anchors/256cells).
+Fixed quality PASS is NOT performance. Three240submitted-frame bursts, latest
+120GPU samples each: wholeGPU45.842/57.147/47.841ms full/budget/full. Budget
+19--25% SLOWER, predeclared10%gain/2%p95 gate FAILED. CLOSED/no unchanged retry,
+no main/default/public promotion; original full restored. Readback overlap error
+fixed with one mapped range per diagnostic buffer; independent Socrates host
+regression7PASS, worker CLOSED.27focused actualNaga tests PASS. Full2948total/
+2917PASS31skip0fail52.945s; assemblyPASS; build134.9s app1301a9c127 NOTruntime
+tested/deployed; Cargo offlinePASS. Receipt docs/specular-ray-budget-2026-11-02.md
+and raw evidence under specular-reconstruction-2026-11-02/budget-*.
+SameChrome3tab1570325110 now gameMENU/scene retired/errors0; no newservers/native
+windows. ROOTdirtyNEVERcommit/reset. Cursor modelbreaker still applies.
+NEXT: material algorithmic change with useful work reduction, not repeated
+conservative two-sweep/cache warmups or another helper-only success claim.
+Quality, moving/native parity and full original goal remain OPEN.
+
 ## Latest: Compiler Queue Fix Delivered
 
 2026-11-02 runtime8570b3d675a18041a5f7aa1c0543e6919ea1d9d4 now PUBLIC:

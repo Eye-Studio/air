@@ -1,0 +1,117 @@
+
+> prebuild
+> npm run prepare:terrain && npm run prepare:imagery && npm run prepare:imagery-detail
+
+
+> prepare:terrain
+> node tools/prepare-etopo-release.mjs
+
+Reusing complete SHA-verified ETOPO release pack
+{"tiles":2592,"bytes":945686016,"manifestSha256":"d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"}
+
+> prepare:imagery
+> node tools/prepare-bmng-release.mjs
+
+Reusing complete SHA-verified BMNG release pack
+{"files":32768,"totalBytes":677237400,"manifestSha256":"6a3081af4b4dfaac248a42dc119ed5d21fbd15d890da7396309e3a34d393800f"}
+
+> prepare:imagery-detail
+> node tools/prepare-worldcover-detail.mjs
+
+{
+  "status": "partial-source-integration",
+  "tiles": [
+    {
+      "key": "imagery/9/538/123",
+      "bytes": 633685,
+      "rgbaSha256": "c03acd4cf763bcc79a69c9a41edb9a51a3a76de5d47931a02b5e9b834994f035"
+    },
+    {
+      "key": "imagery/9/539/123",
+      "bytes": 640067,
+      "rgbaSha256": "72f89c468c8bde8530f5e445abff4989ea46a7f8ba1a6ee8f0e0fa2c15e0b127"
+    },
+    {
+      "key": "imagery/9/538/124",
+      "bytes": 588270,
+      "rgbaSha256": "a993a4f7c3a42fc9a2df4a5e6cc8f547fe901fc192de40b56c2bbc6d38a9c9c9"
+    },
+    {
+      "key": "imagery/9/539/124",
+      "bytes": 625715,
+      "rgbaSha256": "436241721a343686b1ded492204336c64ca8a9a040a4bd2af50d9a5059a473c9"
+    },
+    {
+      "key": "imagery/10/1078/247",
+      "bytes": 601519,
+      "rgbaSha256": "8301cc093daaf4d55c0146f8c12734bcf1f9fde396e4015ed27aa75f7384f7b1"
+    },
+    {
+      "key": "imagery/11/2156/494",
+      "bytes": 544343,
+      "rgbaSha256": "1a9e14349f66aa0da9819b51b00826d23a5c0ad0cc199bd11ab7fa31924144d5"
+    },
+    {
+      "key": "imagery/12/4312/989",
+      "bytes": 449455,
+      "rgbaSha256": "f311c98bcde6305a7d54ecc59d91fdddc405cf0d3a41e3fbc383927bf545008c"
+    },
+    {
+      "key": "imagery/9/312/348",
+      "bytes": 601276,
+      "rgbaSha256": "7d5308ec1292b96ea566003261470077e1c3673bc32e1c0fa8203abb3628b67d"
+    },
+    {
+      "key": "imagery/9/313/348",
+      "bytes": 590635,
+      "rgbaSha256": "59235d131c43b03851877877bf18b4d827e1219b8a6249bf418b0b876ca4f28b"
+    },
+    {
+      "key": "imagery/9/312/349",
+      "bytes": 603397,
+      "rgbaSha256": "40b49b7503020cc45f5b59b2543cd8d03e44a3058f1d20e8d49dd85f431a5a02"
+    },
+    {
+      "key": "imagery/9/313/349",
+      "bytes": 597410,
+      "rgbaSha256": "9e8030fc58050bb36c2ad32fc3e38ea89d5c3affc87bb8b2988827be0d546a7b"
+    },
+    {
+      "key": "imagery/10/625/697",
+      "bytes": 575844,
+      "rgbaSha256": "2f5097a007322ac7427b7e32554c1d4e22be6ed196d44921bdbf4b173e0e40f9"
+    },
+    {
+      "key": "imagery/11/1251/1394",
+      "bytes": 494492,
+      "rgbaSha256": "91d004685da596c019ca1a652173ee692ad8aa91b794410b246405f8bae5daca"
+    },
+    {
+      "key": "imagery/12/2503/2789",
+      "bytes": 384310,
+      "rgbaSha256": "ff2d00154110a5d01b2d532d807c6ccbaf704c5c8c6ed45724dc806c317d7efa"
+    }
+  ]
+}
+
+> build
+> node tools/build.mjs
+
+[8%] Read index.html
+Reusing complete SHA-verified BMNG level pyramid
+[17%] Bundle 135 classic scripts
+[25%] Obfuscate app bundle
+[33%] Bundle module env/browser/modules.mjs
+[42%] Minify CSS
+[50%] Write production HTML
+[58%] Copy assets
+[67%] Copy shaders/compute
+[75%] Copy pkg
+[83%] Copy dzin.mp3
+[92%] Copy vendor/jolt-physics
+[100%] Clean pkg extras
+[100%] Build complete → dist (134.9s)
+  app.1301a9c127.js
+  character.3a4ffd4548.js
+  styles.be87a848e6.css
+  revision 1cc2c4db34ad2a83085286042baaecf8f80b354d (local changes)

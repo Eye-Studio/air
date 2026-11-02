@@ -3,8 +3,9 @@
 import {createSpecularSignalExport,createSpecularNativeExport,packSpecularSignalExport} from '/shaders/webgpu/specular-signal-export.mjs';
 import {createSpecularSignalCompose,packSpecularSignalCompose} from '/shaders/webgpu/specular-signal-compose.mjs';
 import {createSpecularReconstructionPass} from '/rhi/specular-reconstruction-pass.mjs';
+import {captureComputeSources} from '/tests/capture-compute-sources.mjs';
 if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback QA only');
-function install(createExport,pack,createCompose,packCompose,nativeBridge){
+function install(createExport,pack,createCompose,packCompose,nativeBridge,budgetMode){
   const state={manifest:null,device:null,pipeline:null,layout:null,request:null,run:null,pending:new Set()};
   const fullNames=['nativeSignal','ownBaseWeight','primaryHit','primaryColor','primaryMaterial'];
   async function checkedModule(device,code){
@@ -36,6 +37,13 @@ function install(createExport,pack,createCompose,packCompose,nativeBridge){
     state.device=options.device;
     return {...owner,encode(...args){
       const [encoder,pipelines,scene,effects,width,height,slot,extra={}]=args;
+      state.budgetContext={owner,options,pipelines};
+      if(budgetMode&&state.budgetOwner&&state.ready){
+        if(state.activePlan?.some(id=>['glossy','glossyCopy','indirect','indirectCopy'].includes(id))){
+          show({fallback:true,reason:'Later optional contributions require full reference'});return owner.encode(...args);}
+        return state.budgetOwner.encode(encoder,args,{...state.targets.getProBufferViews(),
+          targetWidth:state.targets.state.targetWidth,targetHeight:state.targets.state.targetHeight});
+      }
       if(!state.request||slot!==0)return owner.encode(...args);
       if(extra.prepareIndirect||extra.afterTile){state.request=null;state.busy=false;
         show({pass:false,error:'Capture requires canonical full tile work'});return owner.encode(...args);}
@@ -211,22 +219,55 @@ function install(createExport,pack,createCompose,packCompose,nativeBridge){
   }
   intercept('EngineWebGPURHI',original=>({...original,async createWebGPURHI(...args){
     const owner=await original.createWebGPURHI(...args);
-    return {...owner,endFrame(...values){const result=owner.endFrame(...values);
+    return {...owner,endFrame(...values){let result;
+      try{result=owner.endFrame(...values);}catch(error){state.budgetOwner?.fail(error);throw error;}
+      state.budgetOwner?.afterSubmit().catch(error=>show({pass:false,error:String(error.stack)}));
       if(state.run?.encoded||state.run?.failed){const run=state.run;state.run=null;
         // endFrame returned after the renderer's real queue.submit, not a timer.
         read(run).catch(error=>{state.busy=false;show({pass:false,error:String(error.stack)});});}
-      return result;},async dispose(...values){try{await state.reconstructor?.dispose();return await owner.dispose(...values);}
+      return result;},async dispose(...values){state.ready=false;state.budgetAbort?.abort();
+        try{await state.budgetOwner?.dispose();await state.reconstructor?.dispose();return await owner.dispose(...values);}
         finally{await Promise.all([...state.pending].map(cleanup));}}};
   }}));
   document.addEventListener('DOMContentLoaded',()=>{
-    const panel=document.createElement('aside');panel.style.cssText='position:fixed;right:8px;top:80px;max-width:440px;max-height:65vh;overflow:auto;background:#15222fee;color:#fff;padding:12px;z-index:999999;font:12px monospace';
+    const panel=document.createElement('aside');panel.style.cssText='position:fixed;right:8px;top:140px;max-width:440px;max-height:65vh;overflow:auto;background:#15222fee;color:#fff;padding:12px;z-index:999999;font:12px monospace';
     panel.innerHTML='<button id="prepareSignal">Prepare signal export</button> <button id="captureSignal">Capture native signal</button> <label><input type="checkbox" id="omitSignal">Omit first tile (control)</label><pre id="signalCaptureStatus">Waiting for actual compact Specular transport.</pre>';
     document.body.append(panel);
+    if(budgetMode){
+      document.querySelector('#prepareSignal').textContent='Prepare budget shaders';
+      document.querySelector('#captureSignal').textContent='Compare budget HDR once';
+      document.querySelector('#omitSignal').parentElement.hidden=true;
+      const controls=document.createElement('div');
+      controls.innerHTML='<button id="budgetFull" aria-pressed="true">Full-rate</button> <button id="budgetOn" aria-pressed="false">Budget (approx.)</button> <button id="budgetControl">Check full-rate equivalence</button>';
+      panel.prepend(controls);
+      for(const [id,mode] of [['budgetFull','full'],['budgetOn','budget']])document.querySelector('#'+id).onclick=()=>{
+        if(!state.ready||!state.budgetOwner){show({pass:false,error:'Prepare budget shaders first'});return;}
+        if(!state.budgetOwner.setMode(mode)){show({mode:'full',disabled:true,error:'Budget disabled after a validation failure; prepare again'});return;}
+        document.querySelector('#budgetFull').setAttribute('aria-pressed',String(mode==='full'));
+        document.querySelector('#budgetOn').setAttribute('aria-pressed',String(mode==='budget'));
+        show({mode,approximate:mode==='budget'});
+      };
+      document.querySelector('#budgetControl').onclick=()=>{
+        if(!state.ready||!state.budgetOwner)return;state.budgetOwner.requestCompare('control');show({requested:'control'});
+      };
+    }
     document.querySelector('#prepareSignal').onclick=async()=>{
       if(state.busy||state.preparing){show({pass:false,error:'Capture or preparation already in progress'});return;}
       state.preparing=true;
       state.ready=false;
       try{if(!state.device||!state.manifest)throw Error('Scene reflection transport not ready yet');
+        if(budgetMode){
+          if(!state.budgetContext)throw Error('Current transport context unavailable');
+          state.budgetAbort?.abort();await state.budgetOwner?.dispose();state.budgetOwner=null;
+          state.budgetAbort=new AbortController();
+          const revision=Date.now(),module=await import('/rhi/specular-budget-owner.mjs?revision='+revision);
+          const rayBudget=await import('/shaders/webgpu/specular-ray-budget.mjs?revision='+revision);
+          const admission=await import('/shaders/webgpu/specular-budget-admission.mjs?revision='+revision);
+          state.budgetOwner=await module.createSpecularBudgetOwner({device:state.device,context:state.budgetContext,
+            sources:window.__airBudgetSources,manifest:state.manifest,signal:state.budgetAbort.signal,factories:{...rayBudget,...admission},
+            onStatus:value=>show({budget:true,...value})});
+          state.ready=true;show({ready:true,budget:true,mode:'full',approximate:false});return;
+        }
         // Reload only the tiny bridge modules; keep the costly scene/device alive.
         if(nativeBridge){const revision=Date.now();
           const fresh=await import('/shaders/webgpu/specular-signal-export.mjs?revision='+revision);
@@ -260,6 +301,10 @@ function install(createExport,pack,createCompose,packCompose,nativeBridge){
     };
     let nonce=100;
     document.querySelector('#captureSignal').onclick=()=>{
+      if(budgetMode){
+        if(!state.ready||state.preparing||!state.budgetOwner){show({pass:false,error:'Prepare budget shaders first'});return;}
+        state.budgetOwner.requestCompare('budget');show({requested:'budget-comparison'});return;
+      }
       if(!state.ready||!state.pipeline||state.busy||state.preparing){show({pass:false,error:'Prepare export first; do not overlap captures'});return;}
       state.busy=true;state.request={nonce:++nonce,omit:document.querySelector('#omitSignal').checked};
       show({requested:true,nonce});
@@ -268,9 +313,11 @@ function install(createExport,pack,createCompose,packCompose,nativeBridge){
 }
 const html=await(await fetch('/ground/specular-signal-base.html')).text();
 const nativeBridge=new URLSearchParams(location.search).get('nativeBridge')==='1';
+const budgetMode=new URLSearchParams(location.search).get('budget')==='1';
+if(budgetMode)window.__airBudgetSources=captureComputeSources(navigator.gpu);
 window.__airNativeBridgeCreatePass=createSpecularReconstructionPass;
 const injected=`<script>const createSpecularSignalExport=${createSpecularSignalExport.toString()};
 (${install.toString()})(${nativeBridge?createSpecularNativeExport.toString():'createSpecularSignalExport'},
-${packSpecularSignalExport.toString()},${createSpecularSignalCompose.toString()},${packSpecularSignalCompose.toString()},${nativeBridge});<\/script>`;
+${packSpecularSignalExport.toString()},${createSpecularSignalCompose.toString()},${packSpecularSignalCompose.toString()},${nativeBridge},${budgetMode});<\/script>`;
 document.open();document.write(html.replace('<head>',`<head>${injected}`));document.close();
 </script>

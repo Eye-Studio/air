@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Specular budget2026-11-02: `docs/specular-ray-budget-2026-11-02.md`.
+Actual fixed HDR passes but wholeGPU45.842/57.147/47.841ms original/budget/original
+fails cost. Do not time reference/comparison/readback frames as an optimization;
+manual240submitted-frame bursts report the latest120 GPU samples, NOT240 timed
+samples or foreground FPS. QA panels may overlap controls: use focused Enter,
+then verify requested mode/status rather than trusting a successful pointer call.
+GPUBuffer getMappedRange overlap is invalid even for read-only diagnostic views;
+cache one mapped range per buffer. Host regression is not a second GPU proof.
+
 Browser creation-time NaN trap: specular native bridge receipt in
 docs/specular-reconstruction-2026-11-02.md. Naga accepted constant
 bitcast<f32>(0x7fc00000u), but actual Chrome/Tint rejected 'value nan cannot be
