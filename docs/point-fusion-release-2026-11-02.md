@@ -61,6 +61,14 @@ are NOT foreground performance evidence. Night/close house view is not final
 global visual quality acceptance. Local build dirty flag reflects untracked
 test logs; tracked source was clean and exact4d133dcc.
 
-Runtime4d133dcc pushed to main; Deploy41435472192 confirmed in_progress at
-Build frontend image. Public delivery remains unverified until terminal CI and
-trusted HTTPS exact-revision probes. Native Naga/build is not gameplay parity.
+Runtime4d133dcc is PUBLIC. Deploy41435472192 completed SUCCESS at11:20:26UTC.
+Independent trusted HTTPS verify-web-release probe PASSED exact revision,
+landing/game HTML references, bundle hashes and all declared UI asset hashes.
+Public bundle app4e03b5571d (local obfuscation output differs as expected).
+Same browser tab public Earth: terrain active, atmosphere and base reflections
+ready, console errors0; return to menu works. Raw public readiness/errors/image
+and exact release/CI reports retained alongside the local evidence. Primary
+transmission still deferred for lack of visible dielectric demand; this is not
+an all-effects-ready or glass acceptance claim. Close-house/night image is not
+global visual quality acceptance. No foreground public FPS claim; idle1FPS is
+not a benchmark. Native Naga/build is not gameplay parity. Full goal remains OPEN.

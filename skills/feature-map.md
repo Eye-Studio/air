@@ -6,6 +6,8 @@ clear/dry/single-v3 guard and constructor opt-out. No new pass/resource/LOD.
 docs/point-fusion-release-2026-11-02.md retains source/numeric/cost/negative
 controls and limitations; tests/point-sample-fusion-{bank,manifest,registration}.
 Six-percent bounded GPU gain is not foreground FPS or full performance closure.
+Runtime4d133dcc public/CI41435472192 SUCCESS; exact HTTPS bytes and public
+Earth readiness/menu/error smoke verified. Native gameplay parity stays open.
 
 Browser compiler priority ownership: rhi/webgpu-pro-pipelines.js +
 tests/compiler-admission.test.mjs; docs/compiler-foreground-ownership-2026-11-02.md.

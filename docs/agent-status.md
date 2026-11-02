@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Latest: Point Fusion Public Delivery Verified
+
+2026-11-02 runtime4d133dcc PUBLIC; Deploy41435472192 SUCCESS at11:20:26UTC.
+Independent trusted HTTPS exactrevision/HTML/bundle/UIhash probe PASS, public
+app4e03b5571d. SameChrome3tab1570325110 publicEarth terrain/atmosphere/base
+reflectionsREADY/errors0; menu returnPASS, nowPUBLICMENU. Primarytransmission
+deferred; night/close-house image is not quality or foregroundFPS acceptance.
+Receipt+rawproof docs/point-fusion-release-2026-11-02.md. Measured fixed gain
+6.07--6.67% wholeGPU with all7fields exact, not100FPS/fullgoal closure.
+No live compiler/server/nativeGUI/worker was started beyond existing HTTPS4173;
+all own build/test jobs complete, Dirac CLOSED. Root remains dirty/userowned.
+Next target still major Earth cost/NVIDIA compilation; do not repeat accepted
+fusion or rejected Specular-only/sparse-repair trials. Original fullscopeOPEN.
+
 ## Latest: Exact Frame-Wide Fusion Accepted / Release In Flight
 
 2026-11-02 runtime4d133dcc pushed MAIN, Deploy41435472192 in_progress at
