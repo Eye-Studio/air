@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import {createCompilerAdmission} from './helpers/compiler-admission.mjs';
+import {createCompilerAdmission,compilerPriorityIsForeground} from './helpers/compiler-admission.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -37,7 +37,7 @@ test('closing shader admission prevents pipeline submission after shader validat
   const context = {
     compilePromises: {}, pipelines: {}, transports: {},
     AERIAL_FIELD_ENTRIES: {},
-    createCompilerAdmission, retainForeground: promise => promise,
+    createCompilerAdmission, compilerPriorityIsForeground, retainForeground: promise => promise,
     pipelineCache: null, proPrimarySkyMiss: false,
     signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, spatialAtmosphere: false, cloudTransport: true, skyFrame: false, skyViewLut: false, reliefFrame: false,
     performance: { now: () => 0 }, console: { info() {} },
@@ -49,7 +49,7 @@ test('closing shader admission prevents pipeline submission after shader validat
     ensurePipelineLayout: () => ({}),
   };
   vm.runInNewContext(`let compilationStopped = false;
-    const activeBank = { pipelines, compilePromises, cloudTransport: true };
+    const activeBank = { pipelines, compilePromises, cloudTransport: true, compilePriorities: new Map() };
     const requireBankOpen = () => { if (compilationStopped) throw Error('Pro renderer disposed'); };
     const compilerAdmission = createCompilerAdmission({ canStartBackground: () => true, assertOpen: requireBankOpen });
     ${source.slice(start, end)}

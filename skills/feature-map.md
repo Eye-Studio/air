@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Browser compiler priority ownership: rhi/webgpu-pro-pipelines.js +
+tests/compiler-admission.test.mjs; docs/compiler-foreground-ownership-2026-11-02.md.
+Shared per-attempt tokens/parent graph prevent a source-bank switch or shared
+family promotion from demoting its own held descendants. Identity-guarded
+settlement; Aerial remains background. Scheduling fix, not a shader/FPS change.
+
 Portable runtime packaging: tools/copy-web-runtime-input.mjs + build.mjs;
 docs/web-runtime-copy-2026-11-02.md. Explicit directory-link declarations,
 unchanged logical asset filters, default-deny unexpected/nested links and

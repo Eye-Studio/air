@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Compiler source-bank priority cycles: docs/compiler-foreground-ownership-2026-11-02.md.
+rhi/webgpu-pro-pipelines.js owns shared attempt tokens and parent lineage;
+foreground family promotion must affect ALREADY queued descendants as well as
+later children. A captured boolean or pass-name Set alone is insufficient.
+Match promise+token identity on cleanup; preserve background Aerial and queued
+stop/lazy admission contracts. Source/real-queue regressions prove scheduling,
+not that all NVIDIA stalls or Earth FPS are fixed; WGSL formulas are unchanged.
+
 Portable packaging: docs/web-runtime-copy-2026-11-02.md. Build's tested copy
 helper preserves logical release filtering and materializes ONLY two declared,
 SHA-verified geodata directory links; other included/nested/file links reject.

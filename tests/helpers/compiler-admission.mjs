@@ -5,5 +5,6 @@ const source=readFileSync(new URL('../../rhi/webgpu-pro-pipelines.js',import.met
 const marker='  function createCompilerAdmission(';
 const start=source.indexOf(marker),end=source.indexOf('  async function createWebGPUProRenderPipelines',start);
 assert.ok(start>=0&&end>start);assert.equal(start,source.lastIndexOf(marker));
-const context={};vm.runInNewContext(source.slice(start,end)+'\nthis.create=createCompilerAdmission;',context);
+const context={};vm.runInNewContext(source.slice(start,end)+'\nthis.create=createCompilerAdmission;this.priority=compilerPriorityIsForeground;',context);
 export const createCompilerAdmission=context.create;
+export const compilerPriorityIsForeground=context.priority;

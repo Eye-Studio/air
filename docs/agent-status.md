@@ -1,5 +1,40 @@
 # Current Agent Handoff
 
+## Current: Compiler Release Ready To Publish
+
+2026-11-02: previous answer-only goal turn NO PROGRESS. Revalidated candidate
+codex/compiler-foreground-release-20261102 runtimeHEAD19a53349 on mainb5c791c7.
+Final fix uses shared priority-token ancestry, including already queued family
+children and identity-safe settlement.18focusedPASS. Full2874total/2843PASS/
+31skip/0fail86.920s; buildPASS149.9s; assemblyPASS. Local HTTPS menu has
+app.195f1fd69c.js and zero console errors; no game/FPS acceptance claimed.
+Raw evidence docs/evidence/compiler-foreground-release-2026-11-02/.
+No live Cursor jobs. Remote mainb5c791c7 confirmed. NEXT publish isolated fix,
+observe exact new CI run and verify actual public revision. Prior section below
+is historical draft state, not current jobs. Full original goal remains ACTIVE;
+Earth FPS and NVIDIA cold compilation speed are NOT fixed by this receipt.
+
+## Latest: Isolated Compiler Foreground Release (2026-11-02)
+
+Currentcandidate .air-agents/release-validation/imagery-view-release-20261102
+branch codex/compiler-foreground-release-20261102 HEAD05db4735, basedmainb5c791c7.
+ONLY runtime change9-line compilepriorityfix; tests+newreceipt. NoLUT/SSR/source/
+assets/native/settings change. ResearchLUTintegration+costreject bbdf1c74 and
+compilerfixe517de54 PUSHED oncodex/adaptive-sky-view-20261102. Newqueuefix captures
+foreground ownership and inherits it across familychildren/sourcebank switches;
+oldcounterfactualselfblocks.14focusedPASS. Do notclaimallhangs/FPSfixed.
+Cleanrelease fullsuite4412/build21754 started; outputs OUTSIDEcandidate under
+ROOT/.air-agents/qa-evidence/compiler-foreground-release-20261102. Re-poll SAME
+handles/actual logs, do not restart on observationtimeout. AssemblyPASS.
+Remote mainb5c791c7 rechecked/no promotion yet; publicruntime1982796f remains.
+ResearchactualsameownerfixedC/R/C41.222/46.334/41.419ms FAIL; producer5.439vsSolar
+saving.393ms. MethodCLOSED/no threshold/name/resolution retry. Spotclocks NOT
+alignedwindowproof. RealGPUerrors0, locallease1/device1 released21entries/0pending.
+SameChrome3tab1570325110 PUBLICGROUNDmenu/noGPUscene. No liveworkers/newservers/
+nativeGUI; HTTPS4173unchanged. ROOTdirtynevercommitreset/fullgoalACTIVE.
+NEXT finishisolatedchecks, publishonlycompilerfixifaccepted and verifySAMECI/
+actualHTTPSrevision. No experimentalrenderercodepromotion/extraTelegramtests.
+
 ## Latest: Portable Asset Packaging Delivered (2026-11-02)
 
 Currentisolatedtree imagery-view-release-20261102, branch

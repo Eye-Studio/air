@@ -12,10 +12,11 @@ function load(inject = true) {
   } } };
   vm.createContext(context);
   vm.runInContext(inject ? source.replace(assignment,
-    'window.EngineWebGPUProPipelines = { createWebGPUProRenderPipelines, getProResourceContracts, createCompilerAdmission };') : source, context);
+    'window.EngineWebGPUProPipelines = { createWebGPUProRenderPipelines, getProResourceContracts, createCompilerAdmission, compilerPriorityIsForeground };') : source, context);
   return context.window.EngineWebGPUProPipelines;
 }
 const create = load().createCompilerAdmission;
+const isForeground = load().compilerPriorityIsForeground;
 const deferred = () => { let resolve; const promise = new Promise(a => { resolve = a; }); return { promise, resolve }; };
 const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 const outcome = promise => promise.then(value => ({ ok: true, value }), reason => ({ ok: false, reason }));
@@ -25,27 +26,154 @@ const background = { isBackground: () => true };
 const ownershipExpression = source.match(/const foregroundOwned = ([^;]+);/g);
 assert.equal(ownershipExpression?.length, 1, 'unique production foreground ownership policy');
 const ownershipPolicy = ownershipExpression[0].slice('const foregroundOwned = '.length, -1);
-const backgroundExpression = source.match(/isBackground: \(\) => !foregroundOwned[^\r\n]+/g);
+const registration = source.match(/let priority = bank\.compilePriorities\.get\(passId\);[\s\S]*?compilerAdmission\.notify\(\);/g);
+assert.equal(registration?.length, 1, 'unique production token registration');
+const backgroundExpression = source.match(/isBackground: \(\) => !compilerPriorityIsForeground\(priority\)[^\r\n]+/g);
 assert.equal(backgroundExpression?.length, 1, 'unique production captured leaf policy');
 const leafPolicy = backgroundExpression[0].slice('isBackground: () => '.length).replace(/ \}\);$/, '');
 function productionPriority(state, bank, passId, inherited = {}, oldPolicy = false) {
+  bank.compilePriorities ||= new Map();
   const context = { bank, passId, options: inherited,
     AERIAL_FIELD_ENTRIES: { aerialFieldProduce: [], aerialFieldResolve: [] },
+    compilerPriorityIsForeground: isForeground, compilerAdmission: state.compilerAdmission ?? { notify() {} },
     get activeBank() { return state.activeBank; },
   };
   vm.createContext(context);
   return vm.runInContext(`(() => {
     const foregroundOwned = ${ownershipPolicy};
-    return { foregroundOwned, isBackground: () => ${oldPolicy
+    ${registration[0]}
+    return { foregroundOwned, priority, isBackground: () => ${oldPolicy
       ? 'Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability'
       : leafPolicy} };
   })()`, context);
 }
 
 test('production families capture foreground ownership, retain it and propagate it to every child', () => {
-  assert.match(source, /if \(foregroundOwned\) retainForeground\(attempt\);/);
-  assert.match(source, /for \(const stage of transports\[passId\]\.stages\) await compilePass\(stage.id, \{ \.\.\.options, foregroundOwned \}, bank\);/);
+  assert.match(source, /if \(compilerPriorityIsForeground\(priority\)\) retainForeground\(attempt\);/);
+  assert.match(source, /for \(const stage of transports\[passId\]\.stages\) await compilePass\(stage.id,\s*\{ \.\.\.options, foregroundFamily: priority \}, bank\);/);
+  assert.match(source, /if \(compilePromises\[passId\]\) return tracked\(\);/);
+  assert.ok(source.indexOf(registration[0]) < source.indexOf('if (compilePromises[passId]) return tracked();'));
   assert.match(ownershipPolicy, /!AERIAL_FIELD_ENTRIES\[passId\]/);
+});
+
+test('a shared queued leaf and a promoted family retain upgraded ownership for existing and later work', async () => {
+  const bank = { reliefSourceCapability: 'full' }, state = { activeBank: { reliefSourceCapability: 'single-point-v3' } };
+  const queue = create(options(() => false)), calls = [];
+  const shared = productionPriority(state, bank, 'specularSolarLighting');
+  const waiting = outcome(queue.enqueue(() => calls.push('shared-leaf'), shared));
+  await settle(); assert.equal(queue.snapshot().queued, 1);
+  productionPriority(state, bank, 'specularSolarLighting', { foregroundOwned: true });
+  assert.equal(shared.isBackground(), false, 'the existing closure sees promotion, not only the new requester');
+  queue.notify(); await settle(); assert.equal((await waiting).ok, true);
+  const family = productionPriority(state, bank, 'specular');
+  assert.equal(family.foregroundOwned, false);
+  productionPriority(state, bank, 'specular', { foregroundOwned: true });
+  const later = productionPriority(state, bank, 'specularCompose', { foregroundFamily: family.priority });
+  await queue.enqueue(() => calls.push('late-child'), later);
+  assert.deepEqual(calls, ['shared-leaf', 'late-child']); queue.stop();
+});
+
+test('already queued shared family promotes its existing shared child across activate/join/switch-away', async () => {
+  const bank = { reliefSourceCapability: 'single-point-v3' };
+  const other = { reliefSourceCapability: 'full' }, state = { activeBank: other };
+  const held = new Set(), calls = [];
+  const queue = create(options(() => held.size === 0));
+  state.compilerAdmission = queue;
+  const trackedSource = source.match(/const tracked = \(\) => \{[\s\S]*?\n      \};/)[0];
+  const track = (passId, priority, compilePromises) => vm.runInNewContext(trackedSource + '; tracked();', {
+    bank, passId, priority, compilePromises, compilerPriorityIsForeground: isForeground,
+    retainForeground(attempt) {
+      held.add(attempt);
+      const release = () => { held.delete(attempt); queue.notify(); };
+      attempt.then(release, release);
+    },
+  });
+  // Hold the gate while the initially background family and shared leaf queue.
+  const blocker = {}; held.add(blocker);
+  const family = productionPriority(state, bank, 'specular');
+  const child = productionPriority(state, bank, 'specularSolarLighting');
+  const childJob = queue.enqueue(() => {
+    assert.ok(held.has(familyJob), 'the promoted family still holds its own gate');
+    calls.push('existing-child');
+  }, child);
+  const compilePromises = { specular: childJob.then(() => 'family-ready') };
+  const familyJob = compilePromises.specular;
+  const childOptions = source.match(/\{ \.\.\.options, foregroundFamily: priority \}/g);
+  assert.equal(childOptions?.length, 1, 'actual production child propagation');
+  const inherited = vm.runInNewContext('(' + childOptions[0] + ')', { options: {}, priority: family.priority });
+  const joinedChild = productionPriority(state, bank, 'specularSolarLighting', inherited);
+  assert.equal(joinedChild.priority, child.priority, 'registration attaches to the already queued token');
+  track('specular', family.priority, compilePromises);
+  await settle(); assert.equal(queue.snapshot().queued, 1); assert.deepEqual(calls, []);
+  state.activeBank = bank;
+  const joinedFamily = productionPriority(state, bank, 'specular');
+  assert.equal(joinedFamily.priority, family.priority, 'foreground join reuses the shared family token');
+  track('specular', joinedFamily.priority, compilePromises);
+  state.activeBank = other;
+  assert.equal(child.isBackground(), false, 'existing child observes promotion through its parent token');
+  try {
+    await settle();
+    assert.deepEqual(calls, ['existing-child']);
+    assert.equal(await familyJob, 'family-ready');
+    assert.equal(held.has(blocker), true, 'progress does not require opening the background gate');
+    assert.equal(held.has(familyJob), false);
+    assert.equal(bank.compilePriorities.has('specular'), false);
+  } finally { queue.stop(); held.clear(); }
+  await queue.whenIdle();
+});
+
+test('actual token helper handles cyclic, shared and deep lineage without recursion', () => {
+  const a = { foreground: false, parents: new Set() };
+  const b = { foreground: false, parents: new Set([a]) };
+  a.parents.add(b); a.parents.add(a);
+  assert.equal(isForeground(a), false);
+  const promoted = { foreground: true, parents: new Set() };
+  b.parents.add(promoted);
+  assert.equal(isForeground(a), true);
+  promoted.foreground = false;
+  let deep = a;
+  for (let i = 0; i < 12000; i++) deep = { foreground: false, parents: new Set([deep, b]) };
+  assert.equal(isForeground(deep), false);
+  promoted.foreground = true;
+  assert.equal(isForeground(deep), true);
+});
+
+test('actual tracked promise releases priority on success/failure without demoting a replacement attempt', async () => {
+  const trackedSource = source.match(/const tracked = \(\) => \{[\s\S]*?\n      \};/)[0];
+  for (const failed of [false, true]) {
+    let resolve, reject;
+    const promise = new Promise((a, b) => { resolve = a; reject = b; });
+    const priority = { foreground: true, parents: new Set() };
+    const bank = { compilePriorities: new Map([['leaf', priority]]) }, compilePromises = { leaf: promise };
+    const retained = [];
+    const ctx = { bank, compilePromises, passId: 'leaf', priority, compilerPriorityIsForeground: isForeground,
+      retainForeground(attempt) { retained.push(attempt); } };
+    const tracked = vm.runInNewContext(trackedSource + '; tracked;', ctx);
+    const result = outcome(tracked());
+    if (failed) reject(Error('failure')); else resolve();
+    await result; await settle(); assert.equal(bank.compilePriorities.size, 0);
+    assert.deepEqual(retained, [promise]);
+    assert.equal(Object.hasOwn(compilePromises, 'leaf'), !failed);
+  }
+  for (const replacePromise of [false, true]) {
+    for (const replaceToken of [false, true]) {
+      if (!replacePromise && !replaceToken) continue;
+      let reject;
+      const old = new Promise((resolve, fail) => { reject = fail; });
+      const priority = { foreground: true, parents: new Set() };
+      const replacement = { foreground: true, parents: new Set() };
+      const bank = { compilePriorities: new Map([['leaf', priority]]) }, compilePromises = { leaf: old };
+      const ctx = { bank, compilePromises, passId: 'leaf', priority,
+        compilerPriorityIsForeground: isForeground, retainForeground() {} };
+      vm.runInNewContext(trackedSource + '; tracked();', ctx);
+      if (replacePromise) compilePromises.leaf = Promise.resolve('replacement');
+      if (replaceToken) bank.compilePriorities.set('leaf', replacement);
+      reject(Error('old attempt failed')); await settle();
+      assert.equal(bank.compilePriorities.get('leaf'), replaceToken ? replacement : priority);
+      if (replacePromise) assert.equal(await compilePromises.leaf, 'replacement');
+      else assert.equal(Object.hasOwn(compilePromises, 'leaf'), false);
+    }
+  }
 });
 
 test('queued foreground and inherited later family child run through their held gate after bank publication', async () => {
@@ -63,8 +191,8 @@ test('queued foreground and inherited later family child run through their held 
     assert.equal((await pending).ok, true);
     // The second child is created AFTER publication, not merely queued before it.
     assert.equal(productionPriority(state, bank, 'specularCompose').foregroundOwned, false);
-    const later = productionPriority(state, bank, 'specularCompose', { foregroundOwned: parent.foregroundOwned });
-    assert.equal(later.foregroundOwned, true); assert.equal(later.isBackground(), false);
+    const later = productionPriority(state, bank, 'specularCompose', { foregroundFamily: parent.priority });
+    assert.equal(isForeground(later.priority), true); assert.equal(later.isBackground(), false);
     const next = outcome(queue.enqueue(() => calls.push('inherited-later-child'), later));
     await settle();
     assert.deepEqual(calls, ['queued-before-publication', 'inherited-later-child']);
@@ -97,8 +225,10 @@ test('Aerial production leaves never inherit foreground ownership, even in the a
   const queue = create(options(() => allowed)), jobs = [];
   try {
     for (const name of ['aerialFieldProduce', 'aerialFieldResolve']) {
-      const priority = productionPriority(state, bank, name, { foregroundOwned: true });
+      const priority = productionPriority(state, bank, name, { foregroundOwned: true,
+        foregroundFamily: { foreground: true, parents: new Set() } });
       assert.equal(priority.foregroundOwned, false); assert.equal(priority.isBackground(), true);
+      assert.equal(priority.priority.parents.size, 0);
       jobs.push(outcome(queue.enqueue(() => calls.push(name), priority)));
     }
     state.activeBank = { reliefSourceCapability: 'full' };
@@ -129,6 +259,7 @@ test('old dynamic bank policy counterfactual stays queued behind its own held ga
 test('VM-only export injection leaves actual production API untouched', () => {
   assert.deepEqual(Object.keys(load(false)).sort(), ['createWebGPUProRenderPipelines', 'getProResourceContracts']);
   assert.equal(typeof create, 'function');
+  assert.equal(typeof isForeground, 'function');
   assert.equal(source.includes('getProResourceContracts, createCompilerAdmission };'), false);
 });
 
