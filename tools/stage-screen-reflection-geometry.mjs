@@ -48,7 +48,32 @@ const productionPair=[false,true].map(enabled=>{
   const code=graph.files['specular-expand.wgsl'];
   return {name:enabled?'candidate':'original',code,sha256:createHash('sha256').update(code).digest('hex')};
 });
+const originalGraph=manifest.buildSpecularTransportWGSL(ray,params);
+const originalStages=Object.fromEntries(Object.entries(originalGraph.files).map(([file,code])=>
+  [file,createHash('sha256').update(code).digest('hex')]));
+const raw=manifest.buildSpecularTransportWGSL(ray,{...params,screenReflectionGeometry:true,pruneStageFunctions:false});
+const rawExpand=raw.files['specular-expand.wgsl'],main=range(rawExpand,'specularMain');
+const present=new Set([...rawExpand.matchAll(/^fn ([A-Za-z_]\w*)\s*\(/gm)].map(m=>m[1]));
+const prepareDependencies=[...raw.files['specular-prepare.wgsl'].matchAll(/^fn ([A-Za-z_]\w*)\s*\(/gm)]
+  .map(m=>m[1]).filter(name=>name!=='specularMain'&&!present.has(name))
+  .map(name=>range(raw.files['specular-prepare.wgsl'],name).text).join('\n');
+const diagnosticMain='fn specularMain(@builtin(global_invocation_id) gid:vec3u){\n'
+  +'let pixel=proPixelCoord(gid);if(any(vec2u(pixel)>=textureDimensions(screenDiagnostics))){return;}\n'
+  +'let hit=loadPrimaryHit(pixel);var value=vec4f(0.0);\n'
+  +'if(hit.t>=0.0&&hit.isRing<0.5&&hit.isWater<0.5){\n'
+  +'let rd=proCameraRay(proScreenUv(pixel,textureDimensions(gbufHit0)),vec2f(0.0),0.0);\n'
+  +'let base=specularStagePrepare(uCamPos(),rd,hit,vec3f(0.0));if(base.applyReflection>0.5){\n'
+  +'let screen=screenReflectionGeometry(base.reflOrigin,base.reflDir);value=vec4f(2.0,screen.t,0.0,0.0);\n'
+  +'if(screen.t>0.0){let world=traceScene(base.reflOrigin,base.reflDir);\n'
+  +'let depth=screenReflectionDepth(base.reflOrigin+base.reflDir*screen.t);\n'
+  +'let footprint=max(0.002,depth.depth*scaleForScreenReflection()/uResolution().y);\n'
+  +'value=vec4f(select(3.0,1.0,world.t>0.0&&world.isGravityBody>0.5),screen.t,world.t,abs(screen.t-world.t)/footprint);\n'
+  +'}}}textureStore(screenDiagnostics,pixel,value);\n}';
+const diagnosticCode=host.EngineWgslModuleSelector.selectStageModuleSource(
+  rawExpand.slice(0,main.start)+diagnosticMain+rawExpand.slice(main.end)+'\n'+prepareDependencies
+  +'\n@group(2) @binding(2) var screenDiagnostics:texture_storage_2d<rgba32float,write>;\n','specularMain');
 await writeFile(resolve(destination,'tests/screen-reflection-fixture.json'),JSON.stringify({code,productionPair,params,
+  originalStages,diagnostic:{code:diagnosticCode,sha256:createHash('sha256').update(diagnosticCode).digest('hex')},
   sha256:createHash('sha256').update(code).digest('hex'),scope:'Controlled real GPU projection/geometry/fallback; not scene HDR or performance'}));
 await copyFile(resolve(root,'tests/screen-reflection-geometry-gpu.html'),resolve(destination,'tests/screen-reflection-geometry-gpu.html'));
 await copyFile(resolve(root,'tests/screen-reflection-pipeline-gpu.html'),resolve(destination,'tests/screen-reflection-pipeline-gpu.html'));

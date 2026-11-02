@@ -20,6 +20,12 @@ data stays full. No new passes solely to make source files shorter.
 
 ## Do Not Repeat
 
+Compact opaque Earth SSR geometry COST REJECTED/CLOSED:
+docs/screen-reflection-scene-2026-11-02.md. Fixed same-frame quality passes,
+204/23782ray reuse only; wholeGPU38.404/44.466/38.240ms,15.8--16.3%slower.
+No unchanged retry/march-count rescue/default/public promotion. Branch-only
+implementation and QA retained for provenance, not shipped engine functionality.
+
 | Method | Actual Result / Constraint |
 | --- | --- |
 | Earth character GPU-refit default | CPU49..55%lower but encoder median3.51..3.88%worse; fixed2%guard FAILED. Optional mode retained; no unchanged rerun. Receipt earth-character-refit-cost-2026-11-01.md. |

@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><title>Screen Reflection Scene QA</title>
+<body>Loading existing game...</body><script type="module">
+import {captureComputeSources} from '/tests/helpers/capture-compute-sources.mjs';
+if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback QA only');
+function install(captureSources){
+  const state={runner:null,device:null,tap:null,busy:false};
+  state.sources=captureSources(navigator.gpu);
+  const show=value=>{const el=document.getElementById('screenStatus');if(el)el.textContent=JSON.stringify(value,null,2);};
+  function intercept(name,wrap){let implementation;Object.defineProperty(window,name,{configurable:true,
+    get:()=>implementation,set:value=>{implementation=wrap(value);}});}
+  intercept('EngineWebGPUFrameTargets',api=>({...api,createWebGPUFrameTargets(...args){
+    const owner=api.createWebGPUFrameTargets(...args);state.device=args[0].device;
+    const tap={owner,invoke:values=>owner.dispatchProRender(...values),handler:null,lastWorldArgs:null};state.tap=tap;
+    return Object.create(owner,{dispatchProRender:{value:(...values)=>{
+      if(!values[4]?.outputOnly)tap.lastWorldArgs=[null,values[1],null,null,{...values[4],afterPrimaryTrace:undefined}];
+      const result=tap.handler?tap.handler(values):tap.invoke(values);
+      state.runner?.afterWorld?.(values);return result;
+    }}});
+  }}));
+  intercept('EngineWebGPURHI',api=>({...api,async createWebGPURHI(...args){
+    const owner=await api.createWebGPURHI(...args);
+    return Object.create(owner,{endFrame:{value:(...values)=>{
+      const result=owner.endFrame(...values);
+      state.runner?.afterSubmit().catch(error=>show({pass:false,error:String(error.stack)}));return result;
+    }},dispose:{value:async(...values)=>{
+      state.ready=false;state.abort?.abort();await state.runner?.dispose();state.runner=null;
+      return owner.dispose(...values);
+    }}});
+  }}));
+  document.addEventListener('DOMContentLoaded',()=>{
+    const panel=document.createElement('aside');
+    panel.style.cssText='position:fixed;right:8px;top:140px;max-width:460px;max-height:65vh;overflow:auto;background:#15222fee;color:white;padding:12px;z-index:999999;font:12px monospace';
+    panel.innerHTML='<button id="prepareScreen">Prepare screen candidate</button> <button id="screenFull" aria-pressed="true">Original</button> <button id="screenOn" aria-pressed="false">Hybrid candidate</button> <button id="screenControl">Compare original/original</button> <button id="screenCompare">Compare original/hybrid</button> <button id="screenOmit">Omit producer control</button><pre id="screenStatus">Waiting for world pipelines</pre>';
+    document.body.append(panel);
+    document.getElementById('prepareScreen').onclick=async()=>{
+      if(state.busy)return;state.busy=true;state.ready=false;show({preparing:true});
+      try{state.abort?.abort();await state.runner?.dispose();state.runner=null;
+        state.abort=new AbortController();
+        const module=await import('/tests/helpers/screen-scene-candidate.mjs?revision='+Date.now());
+        state.runner=await module.prepareScreenSceneCandidate(state,show);state.ready=true;show({ready:true,mode:'full'});
+      }catch(error){show({pass:false,error:String(error.stack)});}finally{state.busy=false;}
+    };
+    for(const [id,mode]of [['screenFull','full'],['screenOn','candidate']]){
+      document.getElementById(id).onclick=()=>{
+        if(!state.ready||!state.runner)return show({pass:false,error:'Prepare candidate first'});
+        if(!state.runner.setMode(mode))return show({pass:false,error:'Latched failure; original remains active'});
+        document.getElementById('screenFull').setAttribute('aria-pressed',String(mode==='full'));
+        document.getElementById('screenOn').setAttribute('aria-pressed',String(mode==='candidate'));show({mode});
+      };
+    }
+    for(const [id,kind]of [['screenControl','control'],['screenCompare','candidate'],['screenOmit','omit']]){
+      document.getElementById(id).onclick=()=>{
+        if(!state.ready||!state.runner)return show({pass:false,error:'Prepare candidate first'});
+        state.runner.requestCompare(kind);show({requested:kind});
+      };
+    }
+  });
+}
+window.__screenReflectionInstall=install;
+window.__screenReflectionCapture=captureComputeSources;
+const html=await(await fetch('/ground/screen-reflection-base.html')).text();
+document.open();document.write(html.replace('<head>','<head><script>window.__screenReflectionInstall(window.__screenReflectionCapture);<\/script>'));document.close();
+</script>

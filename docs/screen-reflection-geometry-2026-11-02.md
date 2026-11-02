@@ -1,5 +1,11 @@
 # Optional Screen Reflection Geometry Candidate
 
+SUCCESSOR COST REJECTED/CLOSED:
+docs/screen-reflection-scene-2026-11-02.md. Fixed quality passes, but actual
+38.404/44.466/38.240ms original/candidate/original;15.8--16.3%slower.
+Only204/23782eligible rays reused. No unchanged retry/default/public promotion.
+The remaining proposed gates below are historical, not a new work queue.
+
 ## Status And Material Delta
 
 BRANCH ONLY, disabled by default. Not published, no FPS/startup claim.

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+SSR geometry scene gate CLOSED/COST REJECTED:
+docs/screen-reflection-scene-2026-11-02.md. Actual same-view quality passes,
+but204/23782reuse yields38.404/44.466/38.240ms original/candidate/original.
+No default/public install, unchanged retry or march/resolution rescue. The
+earlier component/driver gates below are historical evidence, not a TODO list.
+
 Implemented optional SSR geometry candidate, DEFAULT OFF/branch only:
 docs/screen-reflection-geometry-2026-11-02.md. Apply to compact opaque Expand
 after builders BEFORE pruning so primary projection/load dependencies survive.

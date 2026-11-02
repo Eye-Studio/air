@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+SSR geometry Earth trial CLOSED/COST REJECTED:
+docs/screen-reflection-scene-2026-11-02.md. Same-frame8fields/actual rays checked;
+only0.858%eligible reuse, wholeGPU15.8--16.3%slower. Do not repeat the candidate
+or promote helper/pipeline success as FPS. Source/QA branch-only, defaults off.
+
 Optional SSR GEOMETRY candidate (branch only/default OFF):
 docs/screen-reflection-geometry-2026-11-02.md. Shared generator + registration,
 manifest explicit clear/dry/world-relief capability, compact Expand only before
