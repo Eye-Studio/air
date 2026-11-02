@@ -5,6 +5,11 @@ import { createPlanetReliefCohorts } from '../../engine/terrain/planet-relief-co
 import { restorePrimaryPlanetCover } from '../../engine/terrain/primary-planet-cover-packet.mjs';
 
 const cancelled=()=>new DOMException('Planet scene demand retired','AbortError');
+function sourceLost(error){
+  const failure=new Error(error?.message??String(error),{cause:error});
+  failure.name=error?.name??'Error';
+  failure.planetSourceLost=true;return failure;
+}
 function transfers(value, buffers=new Set()){
   if(ArrayBuffer.isView(value))buffers.add(value.buffer);
   else if(value&&typeof value==='object')for(const part of Object.values(value))transfers(part,buffers);
@@ -20,10 +25,10 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
   {type:'module',name:'air-planet-scene'})}={}){
   if(typeof createWorker!=='function')throw TypeError('Planet scene worker factory');
   let worker=null,active=null,closed=false,sequence=0,sourceSequence=0,resident=null;
-  function settle(failure,packet){
+  function settle(failure,packet,lost=false){
     const job=active;active=null;if(!job)return;
-    if(job.signal?.aborted){job.reject(cancelled());return;}
-    if(failure){job.reject(failure);return;}
+    if(job.signal?.aborted){job.reject(lost?sourceLost(cancelled()):cancelled());return;}
+    if(failure){job.reject(lost?sourceLost(failure):failure);return;}
     try{
       if(job.operation==='primary-cover'){
         job.resolve(restorePrimaryPlanetCover(packet,{generation:job.generation,radius:job.radius,views:JSON.parse(job.viewKey),
@@ -54,12 +59,12 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
     const instance=createWorker();worker=instance;
     instance.addEventListener('message',event=>{
       if(worker!==instance||!active||event.data?.id!==active.id)return;
-      if(typeof event.data.error==='string'){resident=null;settle(Error(event.data.error));}
+      if(typeof event.data.error==='string'){resident=null;settle(Error(event.data.error),undefined,true);}
       else if(active.operation!=='cook'&&event.data.viewKey!==active.viewKey)settle(Error('Planet screen plan worker view identity'));
       else settle(null,active.operation==='screen-plan'?event.data.plan:active.operation==='primary-cover'?event.data.primary:event.data.scene);
     });
     for(const type of ['error','messageerror'])instance.addEventListener(type,event=>{
-      if(worker!==instance)return;retire();settle(Error('Planet scene worker failed: '+(event.message??type)));
+      if(worker!==instance)return;retire();settle(Error('Planet scene worker failed: '+(event.message??type)),undefined,true);
     });
   }
   function submit(request,{signal}={},operation='cook'){
@@ -77,7 +82,7 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
             cells:request.cells??16,pixelError:request.pixelError??.75,maxLeaves:request.maxLeaves??512};
           worker.postMessage({id:active.id,request:payload},changed?transfers(request.source):[]);
           resident={source:request.source,id:sourceId};
-        }catch(error){active=null;resident=null;reject(error);}
+        }catch(error){active=null;resident=null;reject(sourceLost(error));}
       });
   }
   return Object.freeze({

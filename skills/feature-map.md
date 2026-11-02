@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Worker physical loss: docs/planet-worker-source-loss-2026-11-03.md. Cancellation
+no longer hides resident loss; stale detached host snapshot invalidates before
+B recaptures.11 true-transfer regressions + live before/after. Stable Free view
+now reports512leaf budget failure; ball handheld sway still supersedes exact
+view work. Neither problem is an admitted terrain/FPS success; no budget waiver.
+
 Primary game scheduling: docs/primary-planet-game-integration-2026-11-03.md.
 requestSource avoids universal cook; same worker prepares exact f32 views and
 current-token installs. Live QA exposed mirrored camera failure, fixed through

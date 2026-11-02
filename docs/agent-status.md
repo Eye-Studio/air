@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Physical Worker Loss Fixed / Stationary512Leaf Failure Confirmed
+
+2026-11-03 PROGRESS basefa032755, codex/conforming-terrain-patch-20261102.
+Read docs/planet-worker-source-loss-2026-11-03.md. Actual HUD stable source1/
+view90 running77 plans9 ->view129/running115/plans13 (ballhandheld nonzero idle
+sway bysource). StaticFree control stoppedview130 but OLDcode failed detached
+postMessage. FIX portphysicalsource loss flagplanetSourceLost survives aborted
+request, preservingAbortErrorname/cause; residencycook+plan invalidate cached
+transferredsnapshot evenstale/aborted. Laplace11realstructuredClone-transfertests
+PASS/CLOSED. Full3752/3720PASS32skip0fail50.881s/Nagaenabled. Afteractualrestage,
+Freeview22/source1/plans3 completes Coverplanleafbudgetexceeded, notdetachederror.
+NO installedgeometry orFPSgain. Before/afterAX/statuscrop/stagehashesarchived.
+NEXT two distinctproblems: handheldexactviewstarvation +stationary512leafbudget.
+Boundedcurrentviewreuse requires actualscreenerrorreassessment, noarbitrary
+tolerances/disablehandheld/budgetincrease. Inspect gridHEIGHTVARIATION versus
+actualinterpolationresidual forconservativeoverrefinement. NonintegerR64/f32
+admissionmismatch separatelyOPEN, notcurrentEarthcause. PositivebasisGPUcover/
+image/HDR/fullframecost stillOPEN. No relief-field/shader/default/native/deploy/new
+server/tab/download. ExistingChrome3tab1570324723 returnedQA menu, sourceapp
+9641ac225e/module21f8105299/worker04ccebf9ab. OldresearchNOTmain, no wholemerge.
+OriginalgoalACTIVE/incomplete, ROOTdirtyNEVERcommit/reset. Previousfa032755PROGRESS.
+
 ## Latest: Game Primary Request Path / Live Handedness Fixed, Cover Not Active
 
 2026-11-03 PROGRESS base61eea81c on codex/conforming-terrain-patch-20261102.

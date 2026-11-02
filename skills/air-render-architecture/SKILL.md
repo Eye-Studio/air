@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Worker ownership2026-11-03: docs/planet-worker-source-loss-2026-11-03.md. Physical
+resident-source loss MUST survive request cancellation via planetSourceLost;
+clear detached host snapshots even for stale/aborted jobs before next capture.
+Do not infer source validity from cancellation alone. Actual Free view now
+reaches512leaf budget failure instead of detached postMessage; not FPS/activation.
+
 User LOD requirement2026-11-03: distance must reduce general model geometry via
 projected screen error, hysteresis and visibility/subpixel policy, not only
 terrain. Keep collision/simulation LOD and secondary-query representations

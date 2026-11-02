@@ -55,7 +55,10 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
       if (!scene || scene.generation !== demand.generation || scene.radius !== demand.radius
         || typeof scene.frame !== 'function') throw TypeError('Planet mesh cooked scene identity');
       ready = { demand, scene };
-    }).catch(failure => { if (!controller.signal.aborted) fail(demand, failure); })
+    }).catch(failure => {
+      if (failure?.planetSourceLost === true) sourceSnapshot = null;
+      if (!controller.signal.aborted) fail(demand, failure);
+    })
       .finally(() => { if (running === job) running = null; start(); });
   }
   function startPlan() {
@@ -83,6 +86,9 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
         throw TypeError('Planet mesh screen plan identity');
       planReady = { demand, value };
     }).catch(failure => {
+      // A cancellation retires the result, not the physical worker failure.
+      // Lost residency makes its transferred host snapshot unusable for B/C.
+      if (failure?.planetSourceLost === true) sourceSnapshot = null;
       if (currentPlan(demand) && !controller.signal.aborted) { planFailed = true; planError = failure; planReady = null; sourceSnapshot = null; }
     }).finally(() => { if (running === job) running = null; start(); });
   }
