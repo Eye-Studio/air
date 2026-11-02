@@ -2,7 +2,10 @@
 
 ## Reason And Status
 
-NOT implemented or enabled. Independent Codex shader reviewer Gibbs mapped the
+Successor implementation (branch only/default OFF):
+docs/screen-reflection-geometry-2026-11-02.md. Controlled helper gates do not
+establish scene quality/cost or default acceptance. The original audit follows.
+Independent Codex shader reviewer Gibbs mapped the
 existing code without edits or GPU execution. Ordinary measured source on
 research e2090337 had Expand10.813ms/Solar11.076ms out of37.978ms GPU. This is
 attribution, not a promise that a screen-space method will be faster.

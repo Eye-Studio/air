@@ -474,6 +474,13 @@
   }
 
   function buildSpecularTransportWGSL(ray, params) {
+    if (params?.screenReflectionGeometry !== undefined && typeof params.screenReflectionGeometry !== 'boolean') {
+      throw TypeError('Screen reflection geometry requires a boolean capability');
+    }
+    if (params?.screenReflectionGeometry === true && (params.worldGeometry !== true
+        || params.globalRelief !== true || params.primaryWater !== false || params.cloudTransport !== false)) {
+      throw TypeError('Screen reflection geometry requires clear dry world relief');
+    }
     const builder = window.EngineSpecularTransportBuilder;
     if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
       throw new Error('Shared specular transport builder missing');
@@ -497,6 +504,13 @@
       const directional = window.EngineReliefDirectionalBuilder;
       if (!directional?.applySolarParentERPDirectionalGraph) throw new Error('Shared Solar parent bound builder missing');
       selected = directional.applySolarParentERPDirectionalGraph(selected, builder.functionRange);
+    }
+    if (params?.screenReflectionGeometry === true) {
+      const apply = window.EngineScreenReflectionGeometry?.applyScreenReflectionGeometry;
+      const range = window.EngineWgslModuleSelector?.functionRange;
+      if (typeof apply !== 'function' || typeof range !== 'function') throw Error('Shared screen reflection geometry generator missing');
+      const file = 'specular-expand.wgsl';
+      selected = { ...selected, files: { ...selected.files, [file]: apply(selected.files[file], range) } };
     }
     return finalizeStageGraph(selected, params);
   }

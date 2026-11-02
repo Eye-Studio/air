@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native generated-output snapshot tests must not overlap normal Cargo/assembly
+writes to the default native shader directory. Isolated export fixtures may run
+normally. Actual mtime guard failure/rerun evidence:
+docs/screen-reflection-geometry-2026-11-02.md. Do not weaken the snapshot guard.
+
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
 predeclared GPU encoder median guard; do not add CPU/GPU medians or call

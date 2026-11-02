@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Optional SSR Geometry Candidate / Default Off
+
+2026-11-02 continuation PROGRESS, NOTproduction/FPS acceptance. Branch
+codex/screen-reflection-geometry-20261102 in this SAME solar-parent-release-
+20261101 worktree, based on public4d/docseeb. Shared helper+registration;
+manifest screenReflectionGeometry:true onlyclear/dry/worldrelief, compact
+Expand afterbuilders BEFOREpruning. No RHI/gameflag/defaultactivation. No
+primary litColor/latecharacter resources/history/newbindings. Other stages/
+defaultfalse/ABI unchanged. Worldfallback; approximation NOTnearest certificate.
+6independent tests/Naga all5stages withfusionOFF/ON/720projectioncasesPASS.
+Actual existingChrome3tab1570325110 controlledGPU30PASS including explicit
+hiddenworld counterexample3m vs0.5m; no exactness/scene/FPSclaim. ActualFULL
+original20d09b88.../candidate8ae6f18e... Expand pipelines CREATED onGPU,
+5347.1/5680.3ms; cache/buildloaduncontrolled, NOTstartupbenchmark. AutoBGL,
+no actualoriginal-BGL/dispatch proof. Exactsourcepair/report archived.
+Fullbounded2901/2875PASS26skip0fail; assembly-default CargoofflinePASS,
+webbuild131.2s dirtyapp46313c1ead NOTstagedgame/deployed. Firsttestfailed
+nativegeneratedmtimebecauseCargooverlap; serial-writers rerunPASS without
+code/test/tolerancechange. Do not overlap these shared-output writers again.
+WorkerHelmholtz CLOSED. All own jobs DONE/no newserver/nativeGUI/Cursorretry.
+Same browser nowPUBLICGROUND MENU markedhandoff; do not create new tabs.
+Receipt/evidence docs/screen-reflection-geometry-2026-11-02.md +evidencefolder.
+NEXT actual same-frame scenequality/cost; do NOTrepeat720/30/pipeline gates.
+Predeclared quality+>=5%wholeGPU vsBOTHcontrols/p95guard inreceipt. Candidate
+is optionalapproxmethod, neverexactmode default. Publicstays4d133dcc verified
+lastturn; main unchanged. Fullscope native/geo/water/VR/rocket STILL OPEN.
+ROOTdirty/userownedNEVERcommit/reset.
+
 ## Latest: Point Fusion Public Delivery Verified
 
 2026-11-02 runtime4d133dcc PUBLIC; Deploy41435472192 SUCCESS at11:20:26UTC.

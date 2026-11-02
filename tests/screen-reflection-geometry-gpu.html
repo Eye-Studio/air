@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><title>Screen Reflection Geometry GPU QA</title>
+<style>body{background:#171b20;color:#e0e8ee;font:14px monospace;margin:24px}button{padding:12px}pre{white-space:pre-wrap}</style>
+<h1>Current-Frame Reflection Geometry</h1>
+<p>Controlled GPU plane/projection tests. Not full-world correctness, image quality or performance.</p>
+<button id="run">Run GPU checks</button><pre id="report">Ready</pre>
+<script type="module">
+const output=document.querySelector('#report'),button=document.querySelector('#run');
+const W=32,H=16;
+const offsets=[[0,0],[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]];
+function camera({eye=0,phase=0,sign=-1,position=[0,0,0],fov=90}={}){
+  return new Float32Array([16,16,eye,0,0,0,1,0,1,0,0,0,0,1,0,0,
+    ...position,fov,0,0,0,10,0,0,0,phase,0,0,0,sign]);
+}
+function ray(x,y,c){const [cx,cy]=offsets[c[27]],s=Math.tan(c[19]*Math.PI/360);
+  const bx=(x+.5-c[2]-8+cx)/16,by=(-(y+.5-8)+cy*c[31])/16;
+  const v=[bx*s,by*s,1],n=Math.hypot(...v);return v.map(x=>x/n);}
+function fields(c,change=()=>{}){
+  const a=new Float32Array(W*H*4),b=new Uint16Array(W*H*4),d=new Uint16Array(W*H*4),e=new Uint16Array(W*H*4);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*4,z=x<16?2:4,r=ray(x,y,c);a.set([0,0,-1,z/r[2]],i);
+    b.set([0x3400,0x3800,0x3a00,0],i);d.set([0,0,0x3c00,0xbc00],i);
+  }
+  change(a,b,d,e);return[a,b,d,e];
+}
+function query(origin,mode=1,direction=[0,0,1]){return[...origin,mode,...direction,0];}
+function near(a,b,t=1e-4){return Number.isFinite(a)&&Math.abs(a-b)<=t;}
+button.onclick=async()=>{
+  button.disabled=true;output.textContent='Running GPU checks';const owned=[];let device;
+  try{
+    const fixture=await(await fetch('./screen-reflection-fixture.json')).json();
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fixture.code))),x=>x.toString(16).padStart(2,'0')).join('');
+    if(hash!==fixture.sha256)throw Error('Fixture SHA mismatch');
+    const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU adapter unavailable');
+    device=await adapter.requestDevice();const errors=[];device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+    device.pushErrorScope('validation');const module=device.createShaderModule({code:fixture.code});
+    const messages=await module.getCompilationInfo();if(messages.messages.some(x=>x.type==='error'))throw Error(JSON.stringify(messages.messages));
+    const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+    const initialError=await device.popErrorScope();if(initialError)throw Error(initialError.message);
+    const rows=[];
+    async function run(name,c,queries,expect,change,omit=false){
+      const resources=[];device.pushErrorScope('validation');
+      try{
+        const uniform=device.createBuffer({size:128,usage:64|8});resources.push(uniform);device.queue.writeBuffer(uniform,0,c);
+        const images=fields(c,change),textures=images.map((data,n)=>{
+          const texture=device.createTexture({size:[W,H],format:n?'rgba16float':'rgba32float',usage:8|2});resources.push(texture);
+          device.queue.writeTexture({texture},data,{bytesPerRow:W*(n?8:16)},[W,H]);return texture;
+        });
+        const q=new Float32Array(queries.flat()),input=device.createBuffer({size:q.byteLength,usage:128|8});resources.push(input);device.queue.writeBuffer(input,0,q);
+        const size=queries.length*32,result=device.createBuffer({size,usage:128|4|8}),readback=device.createBuffer({size,usage:1|8});resources.push(result,readback);
+        const poison=new Uint32Array(size/4).fill(0x7fc01234);device.queue.writeBuffer(result,0,poison);device.queue.writeBuffer(readback,0,poison);
+        const bg0=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniform}}]});
+        const bg1=device.createBindGroup({layout:pipeline.getBindGroupLayout(1),entries:textures.map((texture,binding)=>({binding,resource:texture.createView()}))});
+        const bg2=device.createBindGroup({layout:pipeline.getBindGroupLayout(2),entries:[{binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:result}}]});
+        const encoder=device.createCommandEncoder();if(!omit){const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,bg0);pass.setBindGroup(1,bg1);pass.setBindGroup(2,bg2);pass.dispatchWorkgroups(Math.ceil(queries.length/32));pass.end();}
+        encoder.copyBufferToBuffer(result,0,readback,0,size);device.queue.submit([encoder.finish()]);await readback.mapAsync(1);
+        const copy=readback.getMappedRange().slice(0),floats=new Float32Array(copy),words=new Uint32Array(copy);readback.unmap();
+        const complete=queries.every((_,i)=>words[i*8+4]===0x41495201&&words[i*8+5]===i);
+        const values=queries.map((_,i)=>Array.from(floats.slice(i*8,i*8+4)));
+        const validation=await device.popErrorScope();if(validation)throw Error(validation.message);
+        const pass=omit?!complete:complete&&values.every((v,i)=>v.every(Number.isFinite)&&expect(v,i));
+        rows.push({name,pass,complete,values,negativeControl:omit});if(!pass)throw Error(name+' failed');
+      }finally{for(const r of resources)r.destroy();}
+    }
+    for(const sign of [-1,1])for(let phase=0;phase<=4;phase++)for(const eye of [0,16]){
+      const c=camera({eye,phase,sign,fov:70});const pixels=[[eye+3,4],[eye+8,8],[eye+12,11]];
+      const q=pixels.map(([x,y])=>query(ray(x,y,c).map(v=>v*3),0));
+      await run('projection '+[sign,phase,eye].join('/'),c,q,(v,i)=>v[0]===pixels[i][0]&&v[1]===pixels[i][1]);
+    }
+    const c=camera({eye:16});
+    await run('front-to-back ground crossing',c,[query([0,0,1])],v=>near(v[0],3)&&v[1]===-1&&v[2]===1&&v[3]===.25);
+    await run('hidden blocker approximation counterexample',c,[query([0,0,1],2),query([0,0,1],3)],(v,i)=>near(v[0],i?.5:3));
+    for(const [name,tag]of [['sky',0],['character',0x4200],['ring',0x4500],['water',0x4880]]){
+      await run('reject '+name,c,[query([0,0,1]),query([0,0,1],2)],(v,i)=>near(v[0],i?.5:-1),(a,b,d)=>{for(let i=2;i<d.length;i+=4)d[i]=tag;});
+    }
+    await run('reject missing primary producer',c,[query([0,0,1],2)],v=>near(v[0],.5),a=>{for(let i=3;i<a.length;i+=4)a[i]=NaN;});
+    await run('reject silhouette neighbor',c,[query([0,0,1],2)],v=>near(v[0],.5),(a,b,d)=>{d[((8*W)+23)*4+2]=0;});
+    await run('reject invalid neighbor normal',c,[query([0,0,1],2)],v=>near(v[0],.5),a=>{a[((8*W)+23)*4]=NaN;});
+    await run('producer omission detected',c,[query([0,0,1])],()=>false,undefined,true);
+    if(errors.length)throw Error(errors.join('\n'));
+    output.textContent=JSON.stringify({pass:true,shaderSHA256:hash,checks:rows.length,rows,errors,
+      scope:fixture.scope,knownApproximationCounterexample:'Hybrid reports ground at 3m while controlled hidden-world blocker is at 0.5m',
+      limitations:['Screen geometry is approximate; hidden occluders are not certified','No real-scene HDR, cost, native gameplay or default integration acceptance']},null,2);
+  }catch(error){output.textContent=JSON.stringify({pass:false,error:String(error.stack)},null,2);}
+  finally{await device?.queue.onSubmittedWorkDone().catch(()=>{});for(const r of owned)r.destroy();device?.destroy();button.disabled=false;}
+};
+</script>

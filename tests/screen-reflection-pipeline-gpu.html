@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Reflection Pipeline QA</title>
+<style>body{background:#171b20;color:#e0e8ee;font:14px monospace;margin:24px}button{padding:12px}pre{white-space:pre-wrap}</style>
+<h1>Full Expand Pipeline Creation</h1>
+<p>Original then candidate, serially. Actual driver creation, NOT dispatch, image or FPS.</p>
+<p>Do not reload while a driver compilation is pending. Cached creation times are not cold-start measurements.</p>
+<button id="run">Compile full Expand pair</button><pre id="report">Ready</pre>
+<script type="module">
+const output=document.querySelector('#report'),button=document.querySelector('#run');
+button.onclick=async()=>{
+  button.disabled=true;output.textContent='Requesting GPU';let device;
+  const rows=[],errors=[];
+  try{
+    const fixture=await(await fetch('./screen-reflection-fixture.json')).json();
+    const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU adapter unavailable');
+    device=await adapter.requestDevice({requiredLimits:{
+      maxStorageTexturesPerShaderStage:adapter.limits.maxStorageTexturesPerShaderStage,
+      maxStorageBuffersPerShaderStage:adapter.limits.maxStorageBuffersPerShaderStage}});
+    device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+    for(const stage of fixture.productionPair){
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stage.code))),x=>x.toString(16).padStart(2,'0')).join('');
+      if(hash!==stage.sha256)throw Error('Source hash mismatch');
+      output.textContent=JSON.stringify({pending:stage.name,sourceSHA256:hash,completed:rows},null,2);
+      device.pushErrorScope('validation');const module=device.createShaderModule({label:stage.name,code:stage.code});
+      const info=await module.getCompilationInfo();if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+      const start=performance.now();
+      await device.createComputePipelineAsync({label:stage.name,layout:'auto',compute:{module,entryPoint:'specularMain'}});
+      const validation=await device.popErrorScope();if(validation)throw Error(validation.message);
+      rows.push({name:stage.name,sourceSHA256:hash,creationMs:performance.now()-start,pass:true});
+    }
+    if(errors.length)throw Error(errors.join('\n'));
+    output.textContent=JSON.stringify({pass:true,rows,params:fixture.params,errors,
+      scope:'Actual full original/candidate GPU pipeline creation only; auto layouts, no dispatch or original BGL compatibility proof',
+      timingScope:'Cache state and concurrent build load uncontrolled; NOT a cold/warm comparative startup benchmark'},null,2);
+  }catch(error){output.textContent=JSON.stringify({pass:false,error:String(error.stack),rows,errors},null,2);}
+  finally{await device?.queue.onSubmittedWorkDone().catch(()=>{});device?.destroy();button.disabled=false;}
+};
+</script>

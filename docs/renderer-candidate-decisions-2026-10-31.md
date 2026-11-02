@@ -39,6 +39,12 @@ data stays full. No new passes solely to make source files shorter.
 
 ## Unfinished Work
 
+Optional SSR geometry implementation: docs/screen-reflection-geometry-2026-11-02.md.
+Six host/Naga +30controlledGPU gates complete; material delta from exact query
+fusion and sparse repair. Hidden blocker3m/0.5m counterexample explicitly
+confirms approximation. No application flag/default/public activation or FPS
+claim. Next ACTUAL full shader +scene quality/cost, not repeating projection.
+
 The shared source-aligned geometry/worker prototypes are NOT production primary
 hits. Error bounds alone do not certify grazing first-root/normal/material/mask
 ownership; integrate only with actual nearest-hit and full-frame quality/cost

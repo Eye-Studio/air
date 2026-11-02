@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Optional SSR GEOMETRY candidate (branch only/default OFF):
+docs/screen-reflection-geometry-2026-11-02.md. Shared generator + registration,
+manifest explicit clear/dry/world-relief capability, compact Expand only before
+final pruning. Same primary buffers; secondary t, canonical lighting/fallback.
+Six host/Naga tests +30controlled realGPU checks, including explicit hidden-
+occluder counterexample. NOT exact world geometry, scene quality or FPS proof.
+
 Exact single-position projection fusion: shaders/webgpu/point-sample-fusion.mjs,
 registration + ray-pass-manifest.js finalization, rhi/webgpu-pro-pipelines.js
 clear/dry/single-v3 guard and constructor opt-out. No new pass/resource/LOD.

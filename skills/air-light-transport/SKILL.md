@@ -5,14 +5,20 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Proposed hybrid geometry contract (NOT implemented):
-docs/specular-screen-geometry-contract-2026-11-02.md. Existing character SSR
-math is reusable, but its late scene/focus snapshot creates a Specular cycle.
-Use current primary G-buffer radial meters, real eye/jitter/origin projection,
-secondary distance and conservative fallback. A screen crossing is approximate,
-not proof of nearest world hit. Do NOT reuse primary litColor as generic
-secondary radiance: shadow/cloud/water policies differ. Cover compact Expand
-as well as generic; no default/FPS claim without real image/full-frame gates.
+Implemented optional SSR geometry candidate, DEFAULT OFF/branch only:
+docs/screen-reflection-geometry-2026-11-02.md. Apply to compact opaque Expand
+after builders BEFORE pruning so primary projection/load dependencies survive.
+Shared compute Y flip is identical browser/native; prevCamRight.w is jitter
+sign, not compute projection sign. No primary litColor reuse or late scene/
+focus snapshot. Only gravity tags/coherent neighbors, secondary t; failures
+fall back. Actual controlledGPU30PASS includes hidden blocker counterexample:
+approximation cannot certify nearest world hit. Real scene/cost/default gates
+OPEN; never relabel it exact or repeat completed helper tests as FPS progress.
+
+Original contract and remaining generic/wet coverage:
+docs/specular-screen-geometry-contract-2026-11-02.md. Late character reflection
+resources create a Specular dependency cycle; do not reuse them. The current
+candidate deliberately supports only compact opaque/dry Expand.
 
 Clear dry Solar parent bounds: docs/solar-parent-release-2026-11-01.md.
 Shared original guarded parent trace, no extra passes/resources/clones. The

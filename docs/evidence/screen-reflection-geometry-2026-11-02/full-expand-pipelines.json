@@ -1,0 +1,32 @@
+{
+  "pass": true,
+  "rows": [
+    {
+      "name": "original",
+      "sourceSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+      "creationMs": 5347.100000023842,
+      "pass": true
+    },
+    {
+      "name": "candidate",
+      "sourceSHA256": "8ae6f18e19912bd5c9b05a1b4271d996155eb07bd30b868f997503105c93cf24",
+      "creationMs": 5680.300000071526,
+      "pass": true
+    }
+  ],
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "globalRelief": true,
+    "primaryWater": false,
+    "cloudTransport": false,
+    "lineLighting": false,
+    "reliefSourceCapability": "single-point-v3",
+    "reliefDirectionalBounds": true,
+    "solarParentDirectionalBounds": true,
+    "pointSampleFusion": true
+  },
+  "errors": [],
+  "scope": "Actual full original/candidate GPU pipeline creation only; auto layouts, no dispatch or original BGL compatibility proof",
+  "timingScope": "Cache state and concurrent build load uncontrolled; NOT a cold/warm comparative startup benchmark"
+}
