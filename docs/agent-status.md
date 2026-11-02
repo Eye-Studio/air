@@ -6,6 +6,8 @@ Previous turn PROGRESS: inlined SSR cost-rejected and pusheda680d5aa, NOTmain.
 Current tree .air-agents/release-validation/imagery-view-release-20261102 now
 branch codex/adaptive-sky-view-20261102 BASEb5c791c7 (intentional switch, notlost
 SSRwork). New shared shaders/webgpu/specular-sky-demand.mjs + RHIowner,
+Implementation883f8fe3 PUSHED; followup pins raw evidence line endings and staged
+fixtureSHAmatches actualGPUreport. Notmain/deploy; keepfullgoalACTIVE.
 currentGbuffer workgroup counters/finalizer -> uniform32B/indirectoffset16;
 no ninthconsumerSSBO. Actual22ChromeGPUcases/errors0/deviceReleasedtrue incl
 SAMEallocation positive->omittedstage controls, material/height/right-eye guards.
