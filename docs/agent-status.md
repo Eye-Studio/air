@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Existing Worker Screen Plan / Not Game Cohort Integration
+
+2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102 basefa921d0b.
+Read docs/screen-plan-worker-2026-11-03.md. Existing sceneport.plan +sameworker
+screen-plan operation, singleinflight slot/sourceID/cache withcook; no pool.
+ResponseviewKey/generation/radius/grid/budgets/ALLassessmentmax validated,
+allGPUflagsfalse. Abortdrainsactualcook/discards, disposeterminates. Idle
+unsolicitedreply !activeguard added. James9tests+coordinatoridlecase/CLOSED.
+23focusedporttestsPASS/full3564/3506PASS58skip0fail41.176s. RealNodeworker_threads
+importsACTUALbrowserworkerbody/actual3216source viaactualport: final489/.749598px,
+2637msfirst/2224msabortdrain,333hostpulses/maxgap20.66ms,1worker/1termination,
+6sourcebufferstransferredONCE then2requests0buffers. Initial/finalrawarchived.
+Browserbundle80486B/0warnings. NOTbrowserUI/GPU/native/FPS/startupacceptance.
+Game createBrowserPlanetMeshScene cohortfacade DOESNOTscheduleplan yet; doNOT
+wireprimary-onlycover asuniversalshadow/reflection/physicsBVH. NEXT shared
+moving-view/cohortownership andcompletefallback, Everest512budget, globalcook/
+joins/GPUqualitycost. No build/browser/server/native/default/deploy/download.
+OriginalfullgoalACTIVE/incomplete; ROOTdirtyNEVERcommit/reset.
+
 ## Latest: Range-Only/Indexed Knot Preparation Cost / No Runtime Admission
 
 2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102 basec0f51126.

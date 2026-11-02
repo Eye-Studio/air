@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Existing-worker primary planner: docs/screen-plan-worker-2026-11-03.md.
+Sceneport.plan sharesONEworker/inflightslot/sourceID withcook. Worker caches
+geographicprovider; viewKey+generation/grid/budgets+assessments validated;
+abortdrains/discard, disposeterminates. ActualNodeworker_threads realbrowserbody
+489leafplan, cancel/reuse,6sourcebufferstransferredONCE; hostpulse17.89msmaxgap
+NOTbrowserFPS.23VMports tests. Gamecohort/default/RHIintegrationSTILLOPEN.
+
 Range-only preparation: docs/relief-range-cost-2026-11-03.md. queryHeightRange
 skips interpolationresidual algebra; geographicprovider consumes it. Fine/point
 knots indexrequestedinterval+1nodehalo withoriginal exactfilter;41realhashesexact

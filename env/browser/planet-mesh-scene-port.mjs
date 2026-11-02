@@ -24,6 +24,20 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
     if(job.signal?.aborted){job.reject(cancelled());return;}
     if(failure){job.reject(failure);return;}
     try{
+      if(job.operation==='screen-plan'){
+        if(!packet||packet.generation!==job.generation||packet.radius!==job.radius||packet.cells!==job.cells
+          ||packet.pixelError!==job.pixelError||!Number.isFinite(packet.maximumPixelError)||packet.maximumPixelError<0
+          ||packet.maximumPixelError>job.pixelError||packet.gpuAdmitted!==false||packet.visibilityCertified!==false||packet.normalsCertified!==false
+          ||packet.plan?.generation!==job.generation||!Array.isArray(packet.plan?.cells)||packet.plan.cells.length<6||packet.plan.cells.length>job.maxLeaves
+          ||!Array.isArray(packet.assessments)||packet.assessments.length!==packet.plan.cells.length)
+          throw Error('Planet screen plan worker identity/budget');
+        for(let i=0;i<packet.assessments.length;i++){
+          const a=packet.assessments[i];
+          if(!a||!Number.isFinite(a.pixels)||a.pixels<0||a.pixels>job.pixelError)throw Error('Planet screen plan worker assessment');
+        }
+        if(Math.max(...packet.assessments.map(a=>a.pixels))!==packet.maximumPixelError)throw Error('Planet screen plan worker maximum');
+        job.resolve(Object.freeze(packet));return;
+      }
       const scene=restorePlanetMeshRayScene(packet);
       if(scene.generation!==job.generation||scene.radius!==job.radius)throw Error('Planet scene worker identity');
       job.resolve(scene);
@@ -34,16 +48,16 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
     if(worker)return;
     const instance=createWorker();worker=instance;
     instance.addEventListener('message',event=>{
-      if(worker!==instance||event.data?.id!==active?.id)return;
+      if(worker!==instance||!active||event.data?.id!==active.id)return;
       if(typeof event.data.error==='string'){resident=null;settle(Error(event.data.error));}
-      else settle(null,event.data.scene);
+      else if(active.operation==='screen-plan'&&event.data.viewKey!==active.viewKey)settle(Error('Planet screen plan worker view identity'));
+      else settle(null,active.operation==='screen-plan'?event.data.plan:event.data.scene);
     });
     for(const type of ['error','messageerror'])instance.addEventListener(type,event=>{
       if(worker!==instance)return;retire();settle(Error('Planet scene worker failed: '+(event.message??type)));
     });
   }
-  return Object.freeze({
-    cook(request,{signal}={}){
+  function submit(request,{signal}={},operation='cook'){
       if(closed||active)return Promise.reject(Error('Planet scene port unavailable'));
       if(signal?.aborted)return Promise.reject(cancelled());
       return new Promise((resolve,reject)=>{
@@ -52,13 +66,18 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
           if(sequence>=Number.MAX_SAFE_INTEGER||sourceSequence>=Number.MAX_SAFE_INTEGER)throw RangeError('Planet scene worker identity exhausted');
           const changed=resident?.source!==request.source;
           const sourceId=changed?++sourceSequence:resident.id;
-          const payload={...request,sourceId};if(!changed)delete payload.source;
-          active={id:++sequence,generation:request.generation,radius:request.radius,signal,resolve,reject};
+          const payload={...request,operation,sourceId};if(!changed)delete payload.source;
+          active={id:++sequence,operation,generation:request.generation,radius:request.radius,signal,resolve,reject,
+            viewKey:operation==='screen-plan'?JSON.stringify(request.views):null,
+            cells:request.cells??16,pixelError:request.pixelError??.75,maxLeaves:request.maxLeaves??512};
           worker.postMessage({id:active.id,request:payload},changed?transfers(request.source):[]);
           resident={source:request.source,id:sourceId};
         }catch(error){active=null;resident=null;reject(error);}
       });
-    },
+  }
+  return Object.freeze({
+    cook:(request,options)=>submit(request,options,'cook'),
+    plan:(request,options)=>submit(request,options,'screen-plan'),
     dispose(){if(closed)return;closed=true;retire();const job=active;active=null;job?.reject(Error('Planet scene port disposed'));},
   });
 }
