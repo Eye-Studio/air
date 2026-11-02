@@ -8,7 +8,7 @@ export const SPECULAR_RECONSTRUCTION_ABI = Object.freeze({
 export function packSpecularReconstructionParams({origin=[0,0],size,nonce,
   normalCosine=.999,minimumRoughness=.03,relativeDepth=.02,absoluteDepth=.05,
   reflectivityTolerance=.01,roughnessTolerance=.01}={}) {
-  const pair=(x,min)=>Array.isArray(x)&&x.length===2&&x.every(n=>Number.isSafeInteger(n)&&n>=min&&n<=65535);
+  const pair=(x,min)=>Array.isArray(x)&&x.length===2&&Array.from(x).every(n=>Number.isSafeInteger(n)&&n>=min&&n<=65535);
   if(!pair(origin,0)||!pair(size,1)||origin.some((n,i)=>n+size[i]>65535)
       ||!Number.isSafeInteger(nonce)||nonce<1||nonce>0xffffffff)
     throw RangeError('Bounded view rectangle and nonzero completion nonce required');
@@ -75,6 +75,8 @@ fn reconCompatible(hit: vec4f, mat: vec4f, color: vec4f,
 }
 @compute @workgroup_size(8,8)
 fn reconstructSpecular(@builtin(global_invocation_id) gid: vec3u) {
+  if(any(recon.view.zw == vec2u(0u)) || any(recon.view > vec4u(65535u))
+      || any(recon.view.xy+recon.view.zw > vec2u(65535u))) { return; }
   let local=gid.xy;
   if(any(local >= recon.view.zw)) { return; }
   let coordinate=local+recon.view.xy;
@@ -120,6 +122,9 @@ fn reconstructSpecular(@builtin(global_invocation_id) gid: vec3u) {
       let sampleLocal=sample*2u;
       if(any(sampleLocal >= recon.view.zw) || !reconSignalValid(sample)) { return; }
       let samplePixel=vec2i(sampleLocal+recon.view.xy);
+      if(any(vec2u(samplePixel) >= textureDimensions(primaryHit))
+          || any(vec2u(samplePixel) >= textureDimensions(primaryColor))
+          || any(vec2u(samplePixel) >= textureDimensions(primaryMaterial))) { return; }
       let otherHit=textureLoad(primaryHit,samplePixel,0);
       let otherMat=textureLoad(primaryMaterial,samplePixel,0);
       let otherColor=textureLoad(primaryColor,samplePixel,0);
