@@ -278,6 +278,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
+    specularSkyView = false, specularSkyMinPixels = 65536,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
@@ -289,6 +290,10 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof specularSkyView !== 'boolean' || specularSkyView && (!worldGeometry || primaryWater || cooperativeAtmosphere))
+      throw TypeError('Specular sky view requires a dry scalar world');
+    if (!Number.isSafeInteger(specularSkyMinPixels) || specularSkyMinPixels < 1 || specularSkyMinPixels > 268435456)
+      throw RangeError('Specular sky demand threshold');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -461,6 +466,7 @@ async function createWebGPURHI(canvas, {
       primaryTransmission,
       primaryWater,
       primaryGlassDemand,
+      specularSkyView,
       progressiveCore,
       lazyPrimaryTransmission,
       reliefSourceCapability,
@@ -474,6 +480,7 @@ async function createWebGPURHI(canvas, {
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
+    let specularSkyOwner = null, specularSkyEnabled = false, specularSkyRetirement = null;
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
       prepare: () => proPipelines.prepareAerialField(),
       publish: enabled => proPipelines.setAerialFieldEnabled(enabled),
@@ -832,6 +839,19 @@ async function createWebGPURHI(canvas, {
       },
       ensureReflectionPasses,
       getCoreCompilationStatus() { return proPipelines.getCoreStatus(); },
+      async prepareSpecularSkyView() {
+        const runtime = await proPipelines.prepareSpecularSkyView();
+        if (disposed) throw Error('Specular sky view closed during preparation');
+        specularSkyOwner ||= window.EngineSpecularSkyView.create({ device, demandRuntime: runtime.demand, maxViews: uniformBuffers.length });
+        return runtime;
+      },
+      setSpecularSkyViewEnabled(enabled) {
+        if (typeof enabled !== 'boolean' || disposed || enabled && (!specularSkyOwner || !proPipelines.getSpecularSkyViewRuntime()))
+          throw Error('Specular sky view is not ready');
+        specularSkyEnabled = enabled;
+      },
+      getSpecularSkyViewStatus() { return { ...proPipelines.getSpecularSkyViewStatus(), enabled: specularSkyEnabled,
+        owner: specularSkyOwner?.getStatus() ?? null }; },
       getTransmissionCompilationStatus() { return proPipelines.getTransmissionStatus(); },
       getTransmissionObservationStatus() { return transmissionObserver?.getStatus() ?? null; },
       needsTransmissionRealFrame() { return proPipelines.needsTransmissionRealFrame() || Boolean(needsTransmissionObservation()); },
@@ -859,6 +879,7 @@ async function createWebGPURHI(canvas, {
         abortTransmissionSample();
         const transmissionStopped = transmissionObserver?.close();
         characterPass?.abort?.(encoder);
+        specularSkyOwner?.abort(encoder);
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
@@ -874,6 +895,8 @@ async function createWebGPURHI(canvas, {
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
+          await specularSkyRetirement?.catch(() => {});
+          await specularSkyOwner?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
@@ -996,6 +1019,8 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        specularSkyOwner?.abort(encoder);
+        specularSkyOwner?.beginFrame();
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
@@ -1128,6 +1153,11 @@ async function createWebGPURHI(canvas, {
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
+            prepareSpecularSkyView: specularSkyEnabled && proPipelines.getSpecularSkyViewRuntime() ? dimensions =>
+              specularSkyOwner.encode({ encoder, runtime: proPipelines.getSpecularSkyViewRuntime(),
+                sceneBindGroup: proSceneBindGroups[viewSlot], uniform: uniformBuffers[viewSlot], slot: viewSlot,
+                hit0: dimensions.hit0, hit1: dimensions.hit1, hit2: dimensions.hit2,
+                width: dimensions.viewWidth, height: dimensions.viewHeight, minEligible: specularSkyMinPixels }) : undefined,
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
             // A rigid-only late layer does not need the actor's SSR snapshot.
@@ -1436,7 +1466,13 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { specularSkyOwner?.abort(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        specularSkyOwner?.afterSubmit(encoder);
+        if (specularSkyOwner?.getStatus().retired && !specularSkyRetirement) {
+          specularSkyRetirement = specularSkyOwner.retire().catch(error => {
+            if (!disposed) console.error('Specular sky resource retirement failed:', error);
+          }).finally(() => { specularSkyRetirement = null; });
+        }
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;

@@ -1676,6 +1676,12 @@ async function initRHI() {
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
     primaryGlassDemand: precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1',
+    specularSkyView: framePerfEnabled && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('specularSkyView') === '1'
+      && sceneMode === 'earth' && !rocketMission && waterBodies.length === 0 && !forcePrimaryTransmission,
+    specularSkyMinPixels: framePerfEnabled && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('specularSkyView') === '1'
+      ? Number(new URLSearchParams(location.search).get('specularSkyMinPixels') ?? 65536) : 65536,
     primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
@@ -3864,6 +3870,13 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
+    if (framePerfEnabled && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && new URLSearchParams(location.search).get('specularSkyView') === '1' && rhi.getSpecularSkyViewStatus?.().capable) {
+      window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Specular sky view',
+        prepare: () => rhi.prepareSpecularSkyView(),
+        setEnabled(enabled) { rhi.setSpecularSkyViewEnabled(enabled); forceResetAccumulation = true; },
+      });
+    }
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;

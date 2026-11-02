@@ -55,7 +55,7 @@
           { binding: 1, resource: { buffer: parameters, size: 16 } },
         ] });
       } catch (error) { parameters.destroy(); throw error; }
-      const next = { plan, parameters, groups };
+      const next = { plan, parameters, groups, scratch };
       snapshots.set(slot, next);
       // Retain old descriptors until the currently encoded frame has been submitted.
       if (previous) retired.push(previous.parameters);
@@ -70,6 +70,11 @@
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
         const view = snapshot(slot, width, height);
+        const overrides = options.stageOverrides ?? {};
+        if (typeof overrides !== 'object' || overrides === null || Array.isArray(overrides)
+          || Object.keys(overrides).some(id => !schedule.some(stage => stage.id === id))) throw TypeError('Unknown transport stage override');
+        for (const override of Object.values(overrides)) if (!override?.pipeline || typeof override.group2 !== 'function')
+          throw TypeError('Transport override pipeline/bindings required');
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
         if (options.prepareIndirect) {
@@ -96,13 +101,14 @@
             boundOffset = undefined;
           }
           try {
-          pass.setPipeline(pipelines[stage.id]);
+          const override = overrides[stage.id];
+          pass.setPipeline(override?.pipeline ?? pipelines[stage.id]);
           if (!sharedBindingsSet) {
             pass.setBindGroup(0, scene);
             pass.setBindGroup(1, effects);
             sharedBindingsSet = true;
           }
-          const group2 = view.groups[stage.readonly ? 'read' : 'write'];
+          const group2 = override ? override.group2(view) : view.groups[stage.readonly ? 'read' : 'write'];
           const offset = tile.dynamicOffset;
           if (boundGroup2 !== group2 || boundOffset !== offset) {
             pass.setBindGroup(2, group2, [offset]);

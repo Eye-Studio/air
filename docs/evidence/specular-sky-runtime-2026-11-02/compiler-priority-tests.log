@@ -1,0 +1,22 @@
+✔ production families capture foreground ownership, retain it and propagate it to every child (0.649ms)
+✔ queued foreground and inherited later family child run through their held gate after bank publication (2.8831ms)
+✔ originally inactive production job remains background until the admission gate opens (0.5664ms)
+✔ Aerial production leaves never inherit foreground ownership, even in the active bank (1.1121ms)
+✔ old dynamic bank policy counterfactual stays queued behind its own held gate, then stops cleanly (0.6967ms)
+✔ VM-only export injection leaves actual production API untouched (1.2318ms)
+✔ late foreground overtakes queued background, with no concurrent work (0.4718ms)
+✔ active-family gate holds background outside slot, permits foreground and progresses after notify (0.2647ms)
+✔ classification is reevaluated at selection rather than fixed at enqueue (0.2933ms)
+✔ falsey synchronous and async failures preserve exact reasons and do not poison subsequent work (0.5524ms)
+✔ stop rejects gated queued work, drains waiters, is idempotent and forbids later enqueue (0.4546ms)
+✔ stop rejects queued jobs but drains already-started work without cancelling it (0.1801ms)
+✔ reserved but not executed work cannot start after stop (0.1017ms)
+✔ assertOpen and invalid/throwing callbacks reject safely without executing work or poisoning admission (0.4768ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.9913

@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Specular-only angular table runtime cost CLOSED:
+docs/specular-sky-runtime-2026-11-02.md. Real same-owner fixed C/R/C
+41.222/46.334/41.419ms; producer5.439ms versus Solar saving~.393ms. Do not
+repeat unchanged table/threshold/name/resolution or ship from small-module
+Naga/owner tests. Actual optional clear-bank integration exists, default OFF;
+unsupported banks canonical, no native runtime parity. Separate compiler
+priority-cycle fix must be reviewed/released independently of this candidate.
+
 Same-frame sky work admission research: docs/specular-sky-demand-2026-11-02.md.
 Shared two-small-module G-buffer classifier/finalizer and bounded per-view RHI
 owner; actual22GPUcases incl reused-allocation omission controls. Output32B can

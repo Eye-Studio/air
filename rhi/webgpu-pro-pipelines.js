@@ -240,6 +240,9 @@
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
+    const { specularSkyView = false } = options;
+    if (typeof specularSkyView !== 'boolean' || specularSkyView && (!worldGeometry || primaryWater || cooperativeAtmosphere))
+      throw TypeError('Specular sky view requires a dry scalar world');
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { reliefSourceCapability = 'full' } = options;
@@ -328,6 +331,7 @@
     let reliefPublication = 0, reliefRequested = null;
     let reliefHistoryPending = false;
     let aerialFieldEnabled = false;
+    let skyDemandRuntime = null;
     const aerialFieldLayouts = {};
     const aerialFieldLayout = id => aerialFieldLayouts[id] ||= device.createBindGroupLayout({ entries: AERIAL_FIELD_ENTRIES[id] });
     const requireBankOpen = bank => {
@@ -857,6 +861,39 @@
 
     return {
       get pipelines() { return pipelines; },
+      async prepareSpecularSkyView() {
+        const bank = activeBank;
+        requireBankOpen(bank);
+        if (!specularSkyView || bank.cloudTransport) throw Error('Specular sky view is unsupported for this bank');
+        if (bank.specularSkyRuntime) return bank.specularSkyRuntime;
+        if (bank.specularSkyJob) return bank.specularSkyJob;
+        bank.specularSkyJob = (async () => {
+          await whenCorePrepared();
+          await compilePass('specularSolarLighting', { quiet: true }, bank);
+          return compilerAdmission.enqueue(async () => {
+            requireBankOpen(bank);
+            const producerBase = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry, primaryWater,
+              lineLighting, globalRelief, cloudTransport: false, pruneStageFunctions: false,
+              reliefSourceCapability: bank.reliefSourceCapability });
+            const runtime = await reportStage('Specular sky view', () => window.EngineSpecularSkyView.prepare({
+              device, pipelineCache, ray, selector: window.EngineWgslModuleSelector, producerBase,
+              solarSource: transportGraph('specular', bank).files['specular-solar-lighting.wgsl'],
+              sceneLayout: sceneLayoutDescriptor, effectsLayout: { entries: PRO_BUFFER_LAYOUT_ENTRIES.specular },
+              transportLayout: transportLayoutDescriptors.write, demandRuntime: skyDemandRuntime,
+              assertOpen: () => requireBankOpen(bank),
+            }));
+            requireBankOpen(bank); skyDemandRuntime ||= runtime.demand;
+            bank.specularSkyRuntime = runtime; return runtime;
+          }, { isBackground: () => false });
+        })();
+        const attempt = bank.specularSkyJob;
+        attempt.catch(() => { if (bank.specularSkyJob === attempt) bank.specularSkyJob = null; });
+        return bank.specularSkyJob;
+      },
+      getSpecularSkyViewRuntime() { return specularSkyView && !activeBank.cloudTransport ? activeBank.specularSkyRuntime ?? null : null; },
+      getSpecularSkyViewStatus() { return Object.freeze({ capable: specularSkyView,
+        source: activeBank.reliefSourceCapability, clouds: activeBank.cloudTransport,
+        prepared: Boolean(specularSkyView && !activeBank.cloudTransport && activeBank.specularSkyRuntime) }); },
       canUseAerialFieldSource,
       async prepareAerialField() {
         requireBankOpen(activeBank);
@@ -940,7 +977,7 @@
         compilerAdmission.stop();
         corePreparation?.stop();
         return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
-          cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+          cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => [...Object.values(bank.compilePromises), bank.specularSkyJob])]);
       },
       requestTransmission(reason) {
         const result = transmissionPreparation?.request(reason) ?? Promise.resolve();

@@ -1,0 +1,26 @@
+✔ current demand resets -> classify -> finalize -> indirect producer -> consumer resources (2.9915ms)
+✔ fresh frame generations reset demand and regenerate a reused same-view texture (2.3461ms)
+✔ slots require immutable distinct uniforms, controls and textures; invalid views allocate nothing (300.8554ms)
+✔ submitted/aborted/closed lifecycle enforces encoder identity and stale lease rejection (0.6627ms)
+✔ runtime identity rejects before any work and new compatible runtime gets separate bind groups (0.3401ms)
+✔ failed disposal fence retains buffers/textures and retry destroys each exactly once (0.2977ms)
+✔ changed-view control retirement is fenced, retryable and does not retire the angular texture (0.3957ms)
+✔ prepare compiles actual canonical closures through fake cache and preserves dynamic scratch/tile layout (15.4142ms)
+✔ prepare without cache uses explicit pipeline layouts and can build canonical demand runtime (17.4536ms)
+✔ prepare surfaces compile/cache errors and rejects late closure before publishing runtime (27.1606ms)
+✔ actual single-v3 dry clear graph is opt-in, immutable and preserves stage boundaries (157.314ms)
+✔ only one statement in getSkyColorInternal changes; all other canonical functions and bytes survive (195.13ms)
+✔ exact legacy horizon warp/pole mapping and texel-centre grid are retained (5.5358ms)
+✔ consumer preserves scratch0/tile1 and adds texture2/sampler3/uniform4 with 32-byte demand ABI (0.4892ms)
+✔ only validated admission samples; all denied, incomplete and zero-generation controls integrate (1.1875ms)
+✔ invalid inputs, collisions, missing markers/types and dishonest ranges reject closed (29.2032ms)
+✔ actual shared selector closes both sources and rejects unknown calls (10.339ms)
+✔ actual Naga validates both returned sources, not GPU or visual behavior (206.1501ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1286.814

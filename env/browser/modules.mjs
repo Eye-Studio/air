@@ -24,6 +24,7 @@ import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi
 import {attachPrimaryGlassDemandQA} from './primary-glass-demand-qa.mjs';
 import {createProgressiveCore} from '../../rhi/progressive-core.mjs';
 import {createTransmissionPreparation} from '../../rhi/transmission-preparation.mjs';
+import {prepareSpecularSkyView,createSpecularSkyViewOwner} from '../../rhi/specular-sky-view.mjs';
 import {prepareTransmissionDemandObserver,createTransmissionDemandObserver} from '../../rhi/transmission-demand-observer.mjs';
 import {attachProgressiveCoreStatus} from './progressive-core-status.mjs';
 import {attachTransmissionStatus} from './transmission-status.mjs';
@@ -53,4 +54,5 @@ window.EngineTransmissionPreparation=Object.freeze({create:createTransmissionPre
 window.EngineTransmissionDemandObserver=Object.freeze({prepare:prepareTransmissionDemandObserver,create:createTransmissionDemandObserver});
 window.EngineProgressiveCoreStatus=Object.freeze({attach:attachProgressiveCoreStatus});
 window.EngineTransmissionStatus=Object.freeze({attach:attachTransmissionStatus});
+window.EngineSpecularSkyView=Object.freeze({prepare:prepareSpecularSkyView,create:createSpecularSkyViewOwner});
 window.EngineBrowserModules.ready();

@@ -77,6 +77,37 @@ function groupsFrom(calls) {
   };
 }
 
+test('one stage override preserves tile offsets and restores canonical bindings on every other stage', () => {
+  for (const search of ['', '?framePerf=1&gpuPassPerf=1&gpuStagePerf=specular']) {
+    const stages = [{ id: 'prepare' }, { id: 'specularSolarLighting' }, { id: 'compose', readonly: true }];
+    const api = load(search).window.EngineWebGPUGlassTransport;
+    const transport = api.createWebGPUTransport({ device: device(), layouts: { write: 'write', read: 'read' },
+      recordStride: 816, targetWidth: 257, targetHeight: 129, stages, label: 'specular' });
+    const pipelines = Object.fromEntries(stages.map(stage => [stage.id, stage.id]));
+    const replacement = { layout: 'sky' }; let calls = 0;
+    const override = { pipeline: 'skySolar', group2(view) {
+      assert.ok(view.scratch); assert.ok(view.parameters); calls++; return replacement;
+    } };
+    const encoder = fakeEncoder();
+    transport.encode(encoder, pipelines, 'scene', 'effects', 257, 129, 0,
+      { stageOverrides: { specularSolarLighting: override } });
+    const plan = planFor(257, 129);
+    assert.equal(calls, plan.tiles.length);
+    for (const [i, tile] of plan.tiles.entries()) {
+      const [prepare, solar, compose] = encoder.effective.slice(i * 3, i * 3 + 3);
+      assert.equal(prepare.pipeline, 'prepare'); assert.equal(prepare.g2.layout, 'write');
+      assert.equal(solar.pipeline, 'skySolar'); assert.equal(solar.g2, replacement);
+      assert.equal(compose.pipeline, 'compose'); assert.equal(compose.g2.layout, 'read');
+      for (const record of [prepare, solar, compose]) {
+        assert.equal(record.g0, 'scene'); assert.equal(record.g1, 'effects'); assert.equal(record.offset, tile.dynamicOffset);
+      }
+    }
+    assert.throws(() => transport.encode(fakeEncoder(), pipelines, 's', 'e', 257, 129, 0,
+      { stageOverrides: { unknown: override } }), /Unknown transport/);
+    transport.dispose();
+  }
+});
+
 test('grouped encode: effective bindings match oracle; fewer binds; second encode rebases', () => {
   const stages = [
     { id: 'W1', readonly: false, workgroupsZ: 1 },

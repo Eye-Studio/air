@@ -16,6 +16,7 @@ data stays full. No new passes solely to make source files shorter.
 
 | Method | Actual Result / Constraint |
 | --- | --- |
+| Fresh full angular atmosphere table, demand-gated Specular only | CLOSED current fixed same-owner C/R/C41.222/46.334/41.419ms. Producer5.439ms versus Solar saving~.393ms; no threshold/name/texture-size unchanged retry. Receipt specular-sky-runtime-2026-11-02.md. DefaultOFF/no promotion. |
 | Inlined screen-hit-first Specular geometry | CLOSED researcha680d5aa: fixed C/R/C41.452/47.841/40.960ms, Expand8.159/14.483/7.930ms. No unchanged march/tolerance/name retry. Receipt on that revision: docs/specular-screen-geometry-contract-2026-11-02.md. |
 | Earth character GPU-refit default | CPU49..55%lower but encoder median3.51..3.88%worse; fixed2%guard FAILED. Optional mode retained; no unchanged rerun. Receipt earth-character-refit-cost-2026-11-01.md. |
 | Current-source Specular attribution | Completed240frames: Expand7.80/Solar8.39ms of37.42ms instrumented encoder. Attribution only; no new pass optimization/FPS claim. |

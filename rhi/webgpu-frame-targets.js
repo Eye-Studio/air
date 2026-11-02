@@ -402,6 +402,7 @@
           : proPipelines.getDispatchPlan?.(proPassOptions)
             ?? { passes: proPipelines.getDispatchOrder(proPassOptions), atmosphereInput: 'fxTemp' };
         const passOrder = plan.passes;
+        let skyOverride = null;
         if (!proPassOptions.outputOnly && aerialComparison?.getStatus().state === 'requested'
             && !passOrder.includes('atmosphere')) {
           aerialComparison.abortUnsubmitted(Error('Aerial comparison needs a canonical atmosphere view'));
@@ -455,7 +456,7 @@
           if (passId === 'specular') {
             specularTransport ||= proPipelines.createSpecularTransportResources(targetWidth, targetHeight);
             specularTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
-              viewWidth, viewHeight, currentViewSlot);
+              viewWidth, viewHeight, currentViewSlot, skyOverride ? { stageOverrides: { specularSolarLighting: skyOverride } } : {});
             continue;
           }
           if (passId === 'glossyCopy' || passId === 'indirectCopy') {
@@ -509,10 +510,12 @@
             pass.dispatchWorkgroups(wgX, wgY);
           }
           pass.end();
-          if (passId === 'trace') proPassOptions.afterPrimaryTrace?.({
-            hit0: state.gbufHit0View, hit2: state.gbufHit2View,
-            targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
-          });
+          if (passId === 'trace') {
+            const dimensions = { hit0: state.gbufHit0View, hit1: state.gbufHit1View, hit2: state.gbufHit2View,
+              targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX };
+            proPassOptions.afterPrimaryTrace?.(dimensions);
+            if (passOrder.includes('specular')) skyOverride = proPassOptions.prepareSpecularSkyView?.(dimensions) ?? null;
+          }
         }
       },
       dispose: destroyFrameTextures,

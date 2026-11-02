@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Specular sky table runtime REJECTED for cost:
+docs/specular-sky-runtime-2026-11-02.md. Shader factory+per-view owner,
+after-Trace admission/indirect producer and Solar-only tile override exist in
+research, default OFF. Same-owner C/R/C41.222/46.334/41.419ms; do not promote.
+This is not a successful FPS fix or proof of native ownership/parity.
+
 Specular sky demand research: shaders/webgpu/specular-sky-demand.mjs and
 rhi/specular-sky-demand.mjs; docs/specular-sky-demand-2026-11-02.md. Current
 G-buffer workgroup counts -> validated uniform/indirect output, positive demand
