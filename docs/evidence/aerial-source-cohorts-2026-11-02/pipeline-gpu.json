@@ -1,0 +1,23 @@
+{
+  "state": "pass",
+  "results": [
+    {
+      "id": "full",
+      "sha256": "f8ff5fd794db0f57431f8e0588cea8184945a6934569c697c54771aabcfa1b67",
+      "bytes": 62002,
+      "semanticMs": 5.399999976158142,
+      "pipelineTotalMs": 37
+    },
+    {
+      "id": "single-point-v3",
+      "sha256": "c72af92f811addf92cc866b88db7960a5db427f9c87eeb994f4b167b95454310",
+      "bytes": 55641,
+      "semanticMs": 10.699999928474426,
+      "pipelineTotalMs": 3548
+    }
+  ],
+  "errors": [],
+  "scope": "Exact production aerial producer sources/layouts only; compilation is not dispatch, scene startup, quality or FPS.",
+  "cacheAndClocksControlled": false,
+  "deviceReleased": true
+}

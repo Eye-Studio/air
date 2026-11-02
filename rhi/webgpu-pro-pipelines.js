@@ -247,6 +247,9 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
+    const aerialSourceSpecialization = options.aerialSourceSpecialization ?? false;
+    if (typeof aerialSourceSpecialization !== 'boolean')
+      throw TypeError('Aerial source specialization must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
@@ -340,6 +343,7 @@
     let reliefPublication = 0, reliefRequested = null;
     let reliefHistoryPending = false;
     let aerialFieldEnabled = false;
+    let aerialFieldPublishedBank = null;
     const aerialFieldLayouts = {};
     const aerialFieldLayout = id => aerialFieldLayouts[id] ||= device.createBindGroupLayout({ entries: AERIAL_FIELD_ENTRIES[id] });
     const requireBankOpen = bank => {
@@ -484,11 +488,14 @@
         const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
         const fieldStage = Boolean(AERIAL_FIELD_ENTRIES[passId]);
         if (fieldStage && !bank.aerialFieldGraph) {
-          if (bank.cloudTransport || bank.reliefSourceCapability !== 'full') throw Error('Aerial field source requires full clear bank');
+          if (bank.cloudTransport || !['full', 'single-point-v3', 'point-pair-v3-v4'].includes(bank.reliefSourceCapability)
+              || !aerialSourceSpecialization && bank.reliefSourceCapability !== 'full')
+            throw Error('Aerial field source requires an admitted clear bank');
           const source = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry: true,
             primaryWater: false, lineLighting, globalRelief, cloudTransport: false,
             primarySkyDeferred: false, pruneStageFunctions: false });
-          const graph = window.EngineAerialField.build(source);
+          const graph = window.EngineAerialField.build(source, {
+            reliefSourceCapability: bank.reliefSourceCapability });
           const select = window.EngineWgslModuleSelector.selectStageModuleSource;
           bank.aerialFieldGraph = { aerialFieldProduce: select(graph.producer, 'aerialFieldMain'),
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
@@ -887,12 +894,18 @@
     return {
       get pipelines() { return pipelines; },
       canUseAerialFieldSource,
-      async prepareAerialField() {
+      get aerialFieldSourceCapability() {
+        return aerialSourceSpecialization ? activeBank.reliefSourceCapability : 'full';
+      },
+      async prepareAerialField({ sourceCapability = aerialSourceSpecialization ? activeBank.reliefSourceCapability : 'full' } = {}) {
         requireBankOpen(activeBank);
         if (!worldGeometry || primaryWater || cooperativeAtmosphere || !canUseAerialFieldSource())
           throw Error('Aerial field requires ordinary clear dry-world full source or admitted point source');
         if (!(device.limits?.maxStorageTexturesPerShaderStage >= 7)) throw Error('Aerial field requires seven storage textures');
-        const bank = bankFor('full', false);
+        if (!['full', 'single-point-v3', 'point-pair-v3-v4'].includes(sourceCapability)
+            || !aerialSourceSpecialization && sourceCapability !== 'full')
+          throw TypeError('Aerial preparation source is not admitted');
+        const bank = bankFor(sourceCapability, false);
         await whenCorePrepared();
         await compilePass('aerialFieldProduce', { quiet: true }, bank);
         await compilePass('aerialFieldResolve', { quiet: true }, bank);
@@ -901,16 +914,21 @@
       setAerialFieldEnabled(enabled) {
         if (typeof enabled !== 'boolean') throw TypeError('Aerial field enabled must be boolean');
         requireBankOpen(activeBank);
-        const clear = bankFor('full', false).pipelines;
+        const bank = bankFor(aerialSourceSpecialization ? activeBank.reliefSourceCapability : 'full', false);
+        const clear = bank.pipelines;
         if (enabled && (!clear.aerialFieldProduce || !clear.aerialFieldResolve || !canUseAerialFieldSource()))
           throw Error('Aerial field is not ready for active source');
-        const changed = aerialFieldEnabled !== enabled;
-        aerialFieldEnabled = enabled; return changed;
+        const changed = aerialFieldEnabled !== enabled || enabled && aerialFieldPublishedBank !== bank;
+        aerialFieldEnabled = enabled;
+        aerialFieldPublishedBank = enabled ? bank : null;
+        return changed;
       },
       get aerialFieldEnabled() { return aerialFieldEnabled; },
       getAerialFieldRuntime(view) {
         if (!aerialFieldEnabled || !view || !canUseAerialFieldSource()) return null;
-        const clear = bankFor('full', false).pipelines;
+        const bank = bankFor(aerialSourceSpecialization ? activeBank.reliefSourceCapability : 'full', false);
+        if (aerialFieldPublishedBank !== bank) return null;
+        const clear = bank.pipelines;
         if (!window.EngineAerialFieldPolicy.chooseAerialField({ ...view, enabled: aerialFieldEnabled,
           prepared: Boolean(clear.aerialFieldProduce && clear.aerialFieldResolve) })) return null;
         return { producer: clear.aerialFieldProduce, resolve: clear.aerialFieldResolve,
@@ -919,7 +937,7 @@
       getAerialFieldComparisonRuntime() {
         if (!canUseAerialFieldSource() || activeBank.cloudTransport
             || !worldGeometry || primaryWater || cooperativeAtmosphere) return null;
-        const clear = bankFor('full', false).pipelines;
+        const clear = bankFor(aerialSourceSpecialization ? activeBank.reliefSourceCapability : 'full', false).pipelines;
         if (!clear.aerialFieldProduce || !clear.aerialFieldResolve) return null;
         return { producer: clear.aerialFieldProduce, resolve: clear.aerialFieldResolve,
           producerLayout: aerialFieldLayout('aerialFieldProduce'), resolveLayout: aerialFieldLayout('aerialFieldResolve') };

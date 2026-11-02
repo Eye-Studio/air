@@ -12,7 +12,9 @@ async function fixture(extra = {}) {
   const events = [], layouts = [], stages = [{ id: 'directLeaf', file: 'direct.wgsl' }];
   const passes = ['trace', 'resolve', 'output', 'atmosphere'];
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineAerialFieldPolicy: {chooseAerialField}, EngineAerialField: {
-    build(source) { events.push(['field', source]); return { producer: 'produce', resolve: 'resolve' }; },
+    build(source, options = {}) { events.push(['field', source, options]); return {
+      producer: 'produce' + (options.reliefSourceCapability === 'full' ? '' : ':' + options.reliefSourceCapability),
+      resolve: 'resolve' + (options.reliefSourceCapability === 'full' ? '' : ':' + options.reliefSourceCapability) }; },
   }, EngineWgslModuleSelector: { selectStageModuleSource: (source, entry) => source + ':' + entry },
   EngineReliefPreparationLease: { create: createReliefPreparationLease },
   EngineRayPassManifest: {
@@ -58,6 +60,52 @@ test('field is explicit and fully ready before selection; ordinary graph has no 
   pro.setAerialFieldEnabled(false); assert.equal(pro.getAerialFieldRuntime(), null);
   assert.throws(() => pro.setAerialFieldEnabled(1), /boolean/);
   await pro.stopCompilation(); await assert.rejects(pro.prepareAerialField(), /disposed/);
+});
+
+test('opt-in aerial source banks prepare and select matching cohorts, not a stale full producer',async()=>{
+  const f=await fixture({globalRelief:true,aerialSourceSpecialization:true,
+    reliefSourceCapability:'single-point-v3'}),{pro}=f;
+  assert.equal(pro.aerialFieldSourceCapability,'single-point-v3');
+  await pro.prepareAerialField();
+  pro.setAerialFieldEnabled(true);
+  const single=pro.getAerialFieldRuntime(groundView);
+  assert.ok(single);
+  assert.equal(single.producer.desc.compute.module.desc.code,'produce:single-point-v3:aerialFieldMain');
+  const pairLease=await pro.prepareReliefSourceCapability('point-pair-v3-v4');
+  pairLease.commit();
+  assert.equal(pro.aerialFieldSourceCapability,'point-pair-v3-v4');
+  assert.equal(pro.getAerialFieldRuntime(groundView),null,'Unprepared source uses canonical atmosphere');
+  assert.throws(()=>pro.setAerialFieldEnabled(true),/not ready/);
+  await pro.prepareAerialField();
+  assert.equal(pro.getAerialFieldRuntime(groundView),null,'Preparation alone must not publish a new source');
+  assert.equal(pro.setAerialFieldEnabled(true),true,'Source publication owns history invalidation');
+  const pair=pro.getAerialFieldRuntime(groundView);
+  assert.ok(pair);assert.notEqual(pair.producer,single.producer);
+  pairLease.rollback();
+  assert.equal(pro.getAerialFieldRuntime(groundView),null,'Rollback also needs a real-frame source publication');
+  assert.equal(pro.setAerialFieldEnabled(true),true);
+  const restored=pro.getAerialFieldRuntime(groundView);
+  assert.equal(restored.producer,single.producer);
+  assert.equal(restored.resolve,single.resolve);
+  assert.deepEqual(f.events.filter(e=>e[0]==='field').map(e=>e[2].reliefSourceCapability),
+    ['single-point-v3','point-pair-v3-v4']);
+  pairLease.dispose();await pro.stopCompilation();
+});
+
+test('explicit source preparation does not publish an inactive cohort or silently admit overview',async()=>{
+  const f=await fixture({globalRelief:true,aerialSourceSpecialization:true,
+    reliefSourceCapability:'single-point-v3'}),{pro}=f;
+  await pro.prepareAerialField({sourceCapability:'full'});
+  assert.equal(pro.getAerialFieldRuntime(groundView),null);
+  assert.throws(()=>pro.setAerialFieldEnabled(true),/not ready/);
+  for(const sourceCapability of ['overview-v1','unknown',null])
+    await assert.rejects(pro.prepareAerialField({sourceCapability}),/not admitted/);
+  await pro.prepareAerialField();pro.setAerialFieldEnabled(true);
+  assert.ok(pro.getAerialFieldRuntime(groundView));await pro.stopCompilation();
+  const legacy=await fixture({globalRelief:true,reliefSourceCapability:'single-point-v3'});
+  assert.equal(legacy.pro.aerialFieldSourceCapability,'full');
+  await assert.rejects(legacy.pro.prepareAerialField({sourceCapability:'single-point-v3'}),/not admitted/);
+  await legacy.pro.stopCompilation();
 });
 
 test('unsupported graphs and storage limits fail without field compilation', async () => {

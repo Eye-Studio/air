@@ -1665,6 +1665,9 @@ async function initRHI() {
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
+    aerialSourceSpecialization: framePerfEnabled
+      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('aerialSourceSpecialization') === '1',
     adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
       && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)

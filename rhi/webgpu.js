@@ -277,6 +277,7 @@ async function createWebGPURHI(canvas, {
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
+    aerialSourceSpecialization = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
@@ -463,6 +464,7 @@ async function createWebGPURHI(canvas, {
       primaryGlassDemand,
       progressiveCore,
       lazyPrimaryTransmission,
+      aerialSourceSpecialization,
       reliefSourceCapability,
       glassSkyStage,
       proPrimarySkyMiss,
@@ -475,7 +477,7 @@ async function createWebGPURHI(canvas, {
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
-      prepare: () => proPipelines.prepareAerialField(),
+      prepare: sourceCapability => proPipelines.prepareAerialField({ sourceCapability }),
       publish: enabled => proPipelines.setAerialFieldEnabled(enabled),
       isClosed: () => disposed || !!signal?.aborted });
     exposureMeter = window.EngineExposureMeter?.create(device, {
@@ -1126,7 +1128,8 @@ async function createWebGPURHI(canvas, {
           }
           adaptiveAerialOwner.observeEligibleView(wantsAerial && monoAerial && worldGeometry && !cooperativeAtmosphere
             && proPipelines.canUseAerialFieldSource()
-            && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
+            && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }),
+            proPipelines.aerialFieldSourceCapability);
           const proDispatch = {
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },

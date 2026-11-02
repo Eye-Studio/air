@@ -5,30 +5,39 @@
 export function createAdaptiveAerial({ enabled = false, prepare, publish, isClosed = () => false } = {}) {
   if (typeof enabled !== 'boolean' || typeof prepare !== 'function' || typeof publish !== 'function'
       || typeof isClosed !== 'function') throw TypeError('Adaptive aerial lifecycle dependencies required');
-  let requested = enabled, prepared = false, active = false, eligible = false;
+  let requested = enabled, preparedKey = null, activeKey = null, active = false, eligible = false;
+  let sourceKey = 'default', sourceToken = {};
   let closed = false, pending = null, closeJob = null, hasFailure = false, failure;
   const open = () => !closed && !isClosed();
   function latch(error) { hasFailure = true; failure = error; }
   function start() {
-    if (!open() || !requested || !eligible || prepared || hasFailure || pending) return pending;
+    if (!open() || !requested || !eligible || preparedKey === sourceKey || hasFailure || pending) return pending;
+    const key = sourceKey, token = sourceToken;
     let started = false;
     const job = Promise.resolve().then(() => {
-      if (!open() || !requested || !eligible) return;
+      if (!open() || !requested || !eligible || token !== sourceToken) return;
       started = true;
-      return prepare();
+      return prepare(key);
     }).then(() => {
-      if (started && open()) prepared = true;
+      if (started && open() && token === sourceToken) preparedKey = key;
     }).catch(error => {
-      if (open()) latch(error);
+      if (open() && token === sourceToken) latch(error);
       throw error;
     }).finally(() => { if (pending === job) pending = null; });
     pending = job;
     job.catch(() => {}); // Failure remains observable without requiring a frame-loop await.
     return job;
   }
-  function observeEligibleView(value) {
+  function observeEligibleView(value, key = 'default') {
     if (typeof value !== 'boolean') throw TypeError('Adaptive aerial eligibility must be boolean');
+    if (typeof key !== 'string' || !key.trim().length || key.length > 256) {
+      throw TypeError('Adaptive aerial source key must be a nonempty string of at most 256 characters');
+    }
     if (!open()) return null;
+    if (key !== sourceKey) {
+      sourceKey = key; sourceToken = {};
+      hasFailure = false; failure = undefined;
+    }
     eligible = value;
     return start();
   }
@@ -39,12 +48,13 @@ export function createAdaptiveAerial({ enabled = false, prepare, publish, isClos
     return changed; // No compiler work here; the next eligible view owns admission.
   }
   function needsRealFrame() {
-    return open() && !hasFailure && (requested && prepared) !== active;
+    return open() && !hasFailure && (requested
+      ? preparedKey === sourceKey && (!active || activeKey !== sourceKey) : active);
   }
   function beginFrame(real) {
     if (typeof real !== 'boolean') throw TypeError('Adaptive aerial real-frame status must be boolean');
     if (!real || !needsRealFrame()) return false;
-    const target = requested && prepared;
+    const target = requested && preparedKey === sourceKey;
     try {
       const changed = publish(target);
       if (changed && typeof changed.then === 'function') {
@@ -52,6 +62,7 @@ export function createAdaptiveAerial({ enabled = false, prepare, publish, isClos
         throw TypeError('Adaptive aerial publication must be synchronous');
       }
       active = target;
+      activeKey = target ? sourceKey : null;
       return changed !== false;
     } catch (error) {
       latch(error); // Do not invent an active state or disable a previous valid selection.
@@ -71,6 +82,7 @@ export function createAdaptiveAerial({ enabled = false, prepare, publish, isClos
     return closeJob;
   }
   function getStatus() {
+    const prepared = preparedKey === sourceKey;
     const state = !open() ? 'closed' : hasFailure ? 'error' : pending ? 'preparing'
       : active ? 'active' : !requested ? 'unrequested' : prepared ? 'prepared' : 'waiting';
     return Object.freeze({ requested, state, prepared, active,

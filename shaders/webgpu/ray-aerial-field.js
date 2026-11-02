@@ -14,8 +14,10 @@
     return source.slice(0, at) + replacement + source.slice(at + anchor.length);
   }
 
-  function build(source) {
+  function build(source, { reliefSourceCapability = 'full' } = {}) {
     if (typeof source !== 'string') throw TypeError('Aerial field requires WGSL source');
+    if (!['full', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability))
+      throw TypeError('Unsupported aerial relief source capability');
     if (/aerialField|aerialQuad|applyProEffectsAtmosLayer|[Cc]ooperative|primarySkyDeferred/.test(source)
         || /@group\(1\)\s*@binding\(10\)/.test(source)) {
       throw Error('Aerial field incompatible source or name collision');
@@ -143,7 +145,15 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
   textureStore(fxColor, pixel, vec4f(color, 1.0));
 }
 `);
-    return { producer, resolve };
+    if (reliefSourceCapability === 'full') return { producer, resolve };
+    if (!source.includes('fn globalReliefHeaderOk('))
+      throw Error('Specialized aerial field requires global relief');
+    const specialize = reliefSourceCapability === 'single-point-v3'
+      ? window.EngineSinglePointReliefSource?.specializeSinglePointReliefSource
+      : window.EnginePointPairReliefSource?.specializePointPairReliefSource;
+    if (typeof specialize !== 'function') throw Error('Aerial relief source generator missing');
+    return { producer: specialize(producer, selector.functionRange),
+      resolve: specialize(resolve, selector.functionRange) };
   }
   window.EngineAerialField = Object.freeze({ build });
 })();

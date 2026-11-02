@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8">
+<title>Aerial source-cohort compilation gate</title>
+<pre id="status">Loading exact production sources...</pre>
+<script type="module">
+const status=document.querySelector('#status'),results=[],errors=[];
+let device;
+try{
+  const response=await fetch('./aerial-source-cohorts.json');
+  if(!response.ok)throw Error('Fixture HTTP '+response.status);
+  const fixture=await response.json();
+  const adapter=await navigator.gpu.requestAdapter();
+  if(!adapter)throw Error('WebGPU adapter unavailable');
+  device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',event=>errors.push(String(event.error)));
+  device.pushErrorScope('validation');
+  const scene=device.createBindGroupLayout({entries:fixture.sceneLayout});
+  const target=device.createBindGroupLayout({entries:fixture.targetLayout});
+  const layout=device.createPipelineLayout({bindGroupLayouts:[scene,target]});
+  for(const item of fixture.passes){
+    status.textContent=JSON.stringify({state:'compiling',id:item.id,results},null,2);
+    const start=performance.now(),module=device.createShaderModule({code:item.code});
+    const info=await module.getCompilationInfo();
+    if(info.messages.some(message=>message.type==='error'))throw Error(JSON.stringify(info.messages));
+    const semanticMs=performance.now()-start;
+    await device.createComputePipelineAsync({layout,compute:{module,entryPoint:item.entryPoint}});
+    results.push({id:item.id,sha256:item.sha256,bytes:item.code.length,
+      semanticMs,pipelineTotalMs:performance.now()-start});
+  }
+  const validation=await device.popErrorScope();
+  if(validation)errors.push(String(validation));
+  if(errors.length)throw Error(errors.join('\n'));
+  status.textContent=JSON.stringify({state:'pass',results,errors,scope:fixture.scope,
+    cacheAndClocksControlled:false,deviceReleased:false},null,2);
+}catch(error){status.textContent=JSON.stringify({state:'fail',results,errors,error:String(error.stack)},null,2);}
+finally{
+  if(device){device.destroy();const result=JSON.parse(status.textContent);
+    result.deviceReleased=true;status.textContent=JSON.stringify(result,null,2);}
+}
+</script>
