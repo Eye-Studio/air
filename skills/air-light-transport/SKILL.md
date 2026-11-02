@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Native-rate signal export bridge: shaders/webgpu/specular-signal-export.mjs and
+docs/specular-reconstruction-2026-11-02.md. Derive leaf/primary fields from real
+384B compact ABI, after Local/Solar but BEFORE both primary attenuation sites
+and Fresnel/mix. Publish only even view-local anchors/current nonce; diagnostic
+roughness/ID/classification is NOT a secondary continuity certificate. Wet or
+unknown ABI rejects. Runtime capture/omission/population gate must be inspected
+before asserting relevance to the measured Earth workload or changing ray rate.
+
 Unintegrated shared signal reconstruction: docs/specular-reconstruction-2026-11-02.md.
 shaders/webgpu/specular-reconstruction.mjs emits unmixed same-frame secondary HDR
 and a native-rate repair mask, never final color/actor opacity. Separate sample

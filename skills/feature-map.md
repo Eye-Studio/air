@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Actual compact-leaf export bridge: shaders/webgpu/specular-signal-export.mjs +
+rhi/webgpu-glass-transport.js afterTile. tests/specular-signal-runtime.html and
+tools/stage-specular-signal-runtime.mjs provide loopback current-frame capture
+after actual endFrame submit. Pre-attenuation RGB/current epoch/primary-class
+population only, no cell certificate or reduced-ray/FPS claim. Receipt:
+docs/specular-reconstruction-2026-11-02.md. Live capture acceptance still pending.
+
 Unintegrated specular reconstruction: shaders/webgpu/specular-reconstruction.mjs;
 docs/specular-reconstruction-2026-11-02.md. Same-frame unmixed HDR/repair mask,
 separate completion/admission nonces and view-local taps. 30 authored GPU cases

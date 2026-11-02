@@ -69,6 +69,8 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        const afterTile = options.afterTile;
+        if (afterTile !== undefined && typeof afterTile !== 'function') throw TypeError('Transport tile observer must be a function');
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -87,7 +89,8 @@
         let boundOffset;
         try {
         groupedPass = profileStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
-        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of schedule) {
+        for (const [tileIndex, tile] of view.plan.tiles.entries()) {
+        for (const stage of schedule) {
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           if (!groupedPass) {
@@ -112,6 +115,20 @@
           if (admission) admission.dispatch(pass, tileIndex, stage.depth);
           else pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
           } finally { if (profileStages) pass.end(); }
+        }
+        if (afterTile) {
+          const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-tile-observer` });
+          try {
+            // Encoding order only: indirect/skipped work does not prove producer
+            // completion or fresh scratch. The observer may replace all pass state.
+            afterTile(pass, { scratch, tile, plan: view.plan, slot, label, indirect: !!admission });
+          } finally {
+            sharedBindingsSet = false;
+            boundGroup2 = undefined;
+            boundOffset = undefined;
+            if (profileStages) pass.end();
+          }
+        }
         }
         } finally { try { groupedPass?.end(); } finally { admission?.finish(); } }
       },

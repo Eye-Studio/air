@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Transport afterTile observer: rhi/webgpu-glass-transport.js, tests/transport-tile-
+observer.test.mjs and specular reconstruction receipt. Runs after all tile stages,
+before scratch reuse; reset EVERY pipeline/bindgroup cache after callback. No
+callback preserves baseline schedule/bytes. Profiling owns a separate ended
+observer pass; finally ends grouped pass and admission. Actual indirect context
+may represent skipped work, never a fresh-record certificate. Capture refuses
+indirect work; caller-owned export resources need post-submission retirement.
+
 Opt-in specular reconstruction adapter: rhi/specular-reconstruction-pass.mjs,
 docs/specular-reconstruction-2026-11-02.md. Shared WGSL, explicit async pipeline,
 immutable per-encode64B snapshots, caller-owned textures/device/submission.

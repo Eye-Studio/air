@@ -1,0 +1,150 @@
+<!doctype html><meta charset="utf-8"><title>Actual Specular leaf capture</title>
+<body>Preparing existing renderer...</body><script type="module">
+import {createSpecularSignalExport,packSpecularSignalExport} from '/shaders/webgpu/specular-signal-export.mjs';
+if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback QA only');
+function install(createExport,pack){
+  const state={manifest:null,device:null,pipeline:null,layout:null,request:null,run:null,pending:new Set()};
+  const show=value=>{const el=document.querySelector('#signalCaptureStatus');if(el)el.textContent=JSON.stringify(value,null,2);};
+  function cleanup(run){
+    return run.cleanup??=(async()=>{try{await run.device.queue.onSubmittedWorkDone();}
+      finally{for(const buffer of run.buffers)buffer.destroy();run.signal?.destroy();run.tags?.destroy();run.guide?.destroy();
+        state.pending.delete(run);if(state.run===run)state.run=null;state.busy=false;}})();
+  }
+  function intercept(name,wrap){let implementation;Object.defineProperty(window,name,{configurable:true,
+    get:()=>implementation,set:value=>{implementation=wrap(value);}});}
+  intercept('EngineRayPassManifest',original=>Object.freeze({...original,
+    buildSpecularTransportWGSL(...args){const graph=original.buildSpecularTransportWGSL(...args);
+      if(graph.manifest.primaryWater===false&&graph.manifest.recordType==='SpecularCompactPixel')state.manifest=graph.manifest;
+      return graph;}}));
+  intercept('EngineWebGPUGlassTransport',original=>({...original,createWebGPUTransport(options){
+    const owner=original.createWebGPUTransport(options);
+    if(options.label!=='specular'||options.recordStride!==384)return owner;
+    state.device=options.device;
+    return {...owner,encode(...args){
+      const [encoder,pipelines,scene,effects,width,height,slot,extra={}]=args;
+      if(!state.request||slot!==0)return owner.encode(...args);
+      if(extra.prepareIndirect||extra.afterTile){state.request=null;state.busy=false;
+        show({pass:false,error:'Capture requires canonical full tile work'});return owner.encode(...args);}
+      const device=options.device,coarse=[Math.ceil(width/2),Math.ceil(height/2)],nonce=state.request.nonce;
+      const run={device,nonce,width,height,coarse,tiles:0,expectedTiles:0,buffers:[],referenced:false,
+        omit:state.request.omit,manifest:state.manifest,source:state.source};
+      state.request=null;state.run=run;state.pending.add(run);
+      try{
+      run.signal=device.createTexture({size:coarse,format:'rgba32float',usage:8|4|1|2});
+      run.tags=device.createTexture({size:coarse,format:'r32uint',usage:8|4|1|2});
+      run.guide=device.createTexture({size:coarse,format:'rgba32float',usage:8|4|1|2});
+      device.queue.writeTexture({texture:run.signal},new Float32Array(coarse[0]*coarse[1]*4).fill(NaN),
+        {bytesPerRow:coarse[0]*16},coarse);
+      device.queue.writeTexture({texture:run.tags},new Uint32Array(coarse[0]*coarse[1]),{bytesPerRow:coarse[0]*4},coarse);
+      device.queue.writeTexture({texture:run.guide},new Float32Array(coarse[0]*coarse[1]*4).fill(NaN),
+        {bytesPerRow:coarse[0]*16},coarse);
+      owner.encode(encoder,pipelines,scene,effects,width,height,slot,{...extra,afterTile(pass,context){
+        if(context.indirect)throw Error('Indirect scratch cannot certify completion');
+        const {scratch,tile,plan}=context;run.expectedTiles=plan.tiles.length;
+        const index=run.tiles++;
+        if(run.omit&&index===0){run.omittedTile=tile;return;}
+        const bytes=pack({tile:[tile.x,tile.y,tile.width,tile.height],viewSize:[width,height],nonce});
+        const uniform=device.createBuffer({size:32,usage:64|8});run.buffers.push(uniform);
+        device.queue.writeBuffer(uniform,0,bytes);
+        const group=device.createBindGroup({layout:state.layout,entries:[
+          {binding:0,resource:{buffer:scratch}},{binding:1,resource:{buffer:uniform}},
+          {binding:2,resource:run.signal.createView()},{binding:3,resource:run.tags.createView()},
+          {binding:4,resource:run.guide.createView()}]});
+        run.referenced=true;pass.setPipeline(state.pipeline);pass.setBindGroup(0,group);
+        pass.dispatchWorkgroups(tile.workgroupsX,tile.workgroupsY);
+      }});
+      run.encoded=true;
+      }catch(error){run.failed=String(error.stack);show({pass:false,error:run.failed,quarantined:run.referenced});
+        if(!run.referenced)cleanup(run).catch(e=>show({pass:false,error:String(e.stack)}));
+        throw error;}
+    }};
+  }}));
+  async function read(run){
+    const device=run.device,[w,h]=run.coarse,rowColor=Math.ceil(w*16/256)*256,rowTags=Math.ceil(w*4/256)*256;
+    let color,tags,guide;
+    try{
+    if(run.failed)throw Error(run.failed);
+    color=device.createBuffer({size:rowColor*h,usage:1|8});run.buffers.push(color);
+    tags=device.createBuffer({size:rowTags*h,usage:1|8});run.buffers.push(tags);
+    guide=device.createBuffer({size:rowColor*h,usage:1|8});run.buffers.push(guide);
+    device.queue.writeBuffer(color,0,new Uint32Array(rowColor*h/4).fill(0x7fc12345));
+    device.queue.writeBuffer(tags,0,new Uint32Array(rowTags*h/4).fill(0xffffffff));
+    device.queue.writeBuffer(guide,0,new Uint32Array(rowColor*h/4).fill(0x7fc12345));
+    const encoder=device.createCommandEncoder();
+    encoder.copyTextureToBuffer({texture:run.signal},{buffer:color,bytesPerRow:rowColor},run.coarse);
+    encoder.copyTextureToBuffer({texture:run.tags},{buffer:tags,bytesPerRow:rowTags},run.coarse);
+    encoder.copyTextureToBuffer({texture:run.guide},{buffer:guide,bytesPerRow:rowColor},run.coarse);
+    device.queue.submit([encoder.finish()]);
+      await color.mapAsync(1);await tags.mapAsync(1);await guide.mapAsync(1);
+      const rgb=new Float32Array(color.getMappedRange()),completion=new Uint32Array(tags.getMappedRange());
+      const classification=new Float32Array(guide.getMappedRange());
+      const population={reflectionAnchors:0,roughOpaqueSphereAnchors:0,sharpAnchors:0,otherAnchors:0};
+      let completed=0,missing=0,nonzero=0,maxHDR=0,invalid=0,unexpectedMissing=0,unexpectedCompletion=0;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const rgba=rgb.subarray(y*rowColor/4+x*4,y*rowColor/4+x*4+4),tile=run.omittedTile;
+        const omitted=!!tile&&2*x>=tile.x&&2*x<tile.x+tile.width&&2*y>=tile.y&&2*y<tile.y+tile.height;
+        const tag=completion[y*rowTags/4+x];
+        if(tag!==run.nonce){missing++;if(!omitted)unexpectedMissing++;
+          if(omitted&&(tag!==0||![...rgba].every(Number.isNaN)))invalid++;continue;}
+        completed++;if(omitted)unexpectedCompletion++;
+        const g=classification.subarray(y*rowColor/4+x*4,y*rowColor/4+x*4+4);
+        if(![...g].every(Number.isFinite)){invalid++;continue;}
+        if(g[0]>=0){population.reflectionAnchors++;
+          if(g[0]<.03)population.sharpAnchors++;
+          else if(g[1]>=0&&Number.isInteger(g[1])&&g[2]<=.001&&g[3]===0)population.roughOpaqueSphereAnchors++;
+          else population.otherAnchors++;}
+        if(rgba[3]!==1||![...rgba].every(Number.isFinite)){invalid++;continue;}
+        if(rgba[0]!==0||rgba[1]!==0||rgba[2]!==0)nonzero++;
+        maxHDR=Math.max(maxHDR,...rgba.subarray(0,3));
+      }
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(run.source.code));
+      show({pass:run.tiles===run.expectedTiles&&invalid===0&&nonzero>0&&unexpectedMissing===0&&unexpectedCompletion===0
+          &&(run.omit?missing>0:missing===0),
+        negativeControl:run.omit,view:[run.width,run.height],coarse:run.coarse,nonce:run.nonce,
+        tiles:run.tiles,expectedTiles:run.expectedTiles,completed,missing,unexpectedMissing,unexpectedCompletion,invalid,nonzero,maxHDR,
+        shaderSHA256:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),
+        abi:run.source.abi,population,scope:'Actual current-frame dry compact Specular leaf before attenuation/mix. Population is sampled anchors, NOT certified followers. No low-rate tracing, final HDR equivalence or FPS claim.'});
+    }catch(error){show({pass:false,error:String(error.stack)});}
+    finally{color?.unmap();tags?.unmap();guide?.unmap();await cleanup(run);}
+  }
+  intercept('EngineWebGPURHI',original=>({...original,async createWebGPURHI(...args){
+    const owner=await original.createWebGPURHI(...args);
+    return {...owner,endFrame(...values){const result=owner.endFrame(...values);
+      if(state.run?.encoded||state.run?.failed){const run=state.run;state.run=null;
+        // endFrame returned after the renderer's real queue.submit, not a timer.
+        read(run).catch(error=>{state.busy=false;show({pass:false,error:String(error.stack)});});}
+      return result;},async dispose(...values){try{return await owner.dispose(...values);}
+        finally{await Promise.all([...state.pending].map(cleanup));}}};
+  }}));
+  document.addEventListener('DOMContentLoaded',()=>{
+    const panel=document.createElement('aside');panel.style.cssText='position:fixed;right:8px;top:80px;max-width:440px;max-height:65vh;overflow:auto;background:#15222fee;color:#fff;padding:12px;z-index:999999;font:12px monospace';
+    panel.innerHTML='<button id="prepareSignal">Prepare signal export</button> <button id="captureSignal">Capture native signal</button> <label><input type="checkbox" id="omitSignal">Omit first tile (control)</label><pre id="signalCaptureStatus">Waiting for actual compact Specular transport.</pre>';
+    document.body.append(panel);
+    document.querySelector('#prepareSignal').onclick=async()=>{
+      if(state.busy||state.preparing){show({pass:false,error:'Capture or preparation already in progress'});return;}
+      state.preparing=true;
+      try{if(!state.device||!state.manifest)throw Error('Scene reflection transport not ready yet');
+        state.source=createExport(state.manifest);
+        state.layout=state.device.createBindGroupLayout({entries:[
+          {binding:0,visibility:4,buffer:{type:'read-only-storage'}},{binding:1,visibility:4,buffer:{type:'uniform',minBindingSize:32}},
+          {binding:2,visibility:4,storageTexture:{access:'write-only',format:'rgba32float'}},
+          {binding:3,visibility:4,storageTexture:{access:'write-only',format:'r32uint'}},
+          {binding:4,visibility:4,storageTexture:{access:'write-only',format:'rgba32float'}}]});
+        const module=state.device.createShaderModule({code:state.source.code});
+        const info=await module.getCompilationInfo();if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+        state.pipeline=await state.device.createComputePipelineAsync({layout:state.device.createPipelineLayout({bindGroupLayouts:[state.layout]}),
+          compute:{module,entryPoint:state.source.abi.entryPoint}});show({ready:true,abi:state.source.abi});
+      }catch(error){show({pass:false,error:String(error.stack)});}finally{state.preparing=false;}
+    };
+    let nonce=100;
+    document.querySelector('#captureSignal').onclick=()=>{
+      if(!state.pipeline||state.busy||state.preparing){show({pass:false,error:'Prepare export first; do not overlap captures'});return;}
+      state.busy=true;state.request={nonce:++nonce,omit:document.querySelector('#omitSignal').checked};
+      show({requested:true,nonce});
+    };
+  });
+}
+const html=await(await fetch('/ground/specular-signal-base.html')).text();
+const injected=`<script>(${install.toString()})(${createSpecularSignalExport.toString()},${packSpecularSignalExport.toString()});<\/script>`;
+document.open();document.write(html.replace('<head>',`<head>${injected}`));document.close();
+</script>

@@ -118,3 +118,57 @@ Final host full Node suite: 2894 total, 2863 passed, 31 skipped, zero failed,
 45.835 seconds.20 focused source/packing/Naga/adapter tests passed. Independent
 Cicero implemented the adapter and reviewed the coordinator GPU harness; no
 actionable finding remained in the actual pending-view retirement scenario.
+
+## Actual Transport Signal Export Bridge
+
+shaders/webgpu/specular-signal-export.mjs derives raw field offsets from the
+current generated compact transport manifest (384B records, leaf RGB offset368).
+It reads the actual shaded leaf AFTER Local/Solar, before primary attenuation,
+Fresnel and mixing. Only even VIEW-LOCAL pixels publish coarse HDR and current
+completion nonce; no cell-admission certificate is produced. Diagnostic guide
+stores roughness/sphereID/emission/classification from the same primary Hit.
+This is a sample-population witness, not permission to interpolate followers.
+Wet/noncompact/untiled/drifted ABIs reject. Out-of-range/incomplete/nonfinite
+records do not publish completion. No new world trace or shading closure.
+
+rhi/webgpu-glass-transport.js optionally invokes afterTile after every tile's
+canonical stages and before scratch reuse. Observers may replace pipeline and
+bindings; ALL binding caches are invalidated afterward. Without a callback the
+command schedule and parameter bytes remain unchanged. Profiling gets an ended
+observer pass. Context reports actual indirect admission: skipped work is NOT
+proof of fresh records, and the capture refuses indirect production.
+
+tests/specular-signal-runtime.html installs loopback-only wrappers around the
+real manifest, transport and RHI owner, without changing generated scene shaders.
+Prepare is explicit; one-frame Capture exports actual records, reads full coarse
+signal/tags/primary classification after the renderer's real endFrame submission,
+then drains and destroys ONLY capture resources. A first-tile omission control
+must detect exactly that tile's coarse anchor footprint, not arbitrary missing
+pixels. Input/output/readback poison, epoch and finite/HDR checks remain distinct
+from final rendered image/HDR equivalence or timing. Unsupported work cancels the
+capture but keeps rendering. Partial referenced failures quarantine allocations
+until real frame submission or RHI disposal, never premature destruction.
+
+Stage against an EXISTING HTTPS server:
+node tools/stage-specular-signal-runtime.mjs EXISTING_DIST
+Then /ground/specular-signal-runtime.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1
+uses the candidate build app and existing assets. This QA preset eagerly warms
+reflection pipelines; its loading time is not ordinary progressive startup.
+The bridge does NOT lower ray rate or provide an FPS improvement by itself.
+
+Current bridge verification: four actual-manifest/packing/source/Naga tests and
+13 observer tests pass. Final full suite 2911 total, 2880 passed,31 skipped,
+zero failures,47.550s. Curie implemented/reviewed observer, identified capture
+failure cleanup and overbroad omission acceptance; both fixed. Unsupported
+observer/indirect requests now cancel capture without throwing into rendering.
+Complete worker npm build144.3s passed appa41e6acc24/character3a4ffd4548/styles
+be87a848e6; it predates the final indirect-context metadata bit (no scene WGSL
+delta). Live QA uses its canonical non-indirect Specular path only.
+
+Live acceptance is STILL PENDING. Initial actual QA scene reached reflections
+ready with no reported console errors; SpecularSolar pipeline creation104673ms.
+Raw logs: signal-initial-startup-logs.json in the evidence directory. This is
+uncontrolled cache/order/QA eager warmup, not a cold comparison or startup fix.
+After correcting the capture harness, the SAME tab is loading it again; do not
+restart merely because a progress observation times out. No real exported-signal
+readback or primary-material population result has been accepted yet.
