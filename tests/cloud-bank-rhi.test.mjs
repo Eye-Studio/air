@@ -10,6 +10,7 @@ const method = source.slice(source.indexOf('      beginFrame(nextFrame)'), sourc
 function host({ lazy = true } = {}) {
   const events = [], state = { ready: false };
   const context = { disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
+    aerialSourceHistoryPending:false,
     adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
     needsTransmissionObservation:()=>false,exposureMeter:null,
@@ -29,6 +30,23 @@ function host({ lazy = true } = {}) {
   vm.runInNewContext(`this.begin = ({${method}}).beginFrame;`, context);
   return { context, events, state };
 }
+
+test('aerial source-mode history reset waits for a real frame before encoder creation',()=>{
+  const {context,events}=host({lazy:false});
+  context.aerialSourceHistoryPending=true;
+  context.exposureMeter={invalidate(){events.push('source:exposure');}};
+  const generated={skipSceneRender:true,frameAlpha:.2};
+  context.begin(generated);
+  assert.equal(generated.frameAlpha,.2);
+  assert.equal(context.aerialSourceHistoryPending,true);
+  assert.equal(events.includes('source:exposure'),false);
+  context.encoder=null;events.length=0;
+  const real={skipSceneRender:false,frameAlpha:.2,resetMotionBlur:false};
+  context.begin(real);
+  assert.equal(real.frameAlpha,1);assert.equal(real.resetMotionBlur,true);
+  assert.equal(context.aerialSourceHistoryPending,false);
+  assert.ok(events.indexOf('source:exposure')<events.indexOf('encoder'));
+});
 
 test('core publication never accepts an upstream generated-frame packet',()=>{
   const {context,events}=host({lazy:false});let ready=false,publishes=0;
