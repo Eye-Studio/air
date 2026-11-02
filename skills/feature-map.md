@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Conforming local relief geometry: docs/conforming-relief-mesh-2026-11-02.md.
+Owned source partitions -> adaptive leaves -> exact shared-edge topology -> one
+canonical vertex/common ECEF anchor. Common packing +two source allowances are
+reserved INSIDE unchanged target. Real3patches/21284witnesses/internal edges
+paired PASS; extreme relief rejects fixedcaps. AllGPU/default/FPSflagsfalse.
+Next GPUcorrespondence/visibleworldownership, not disconnectedpatch promotion.
+
 Automatic source fragments: docs/automatic-terrain-fragments-2026-11-02.md.
 polynomial-relief-parent/source enumerate source/fade/support knots and own
 global/fine/single-point models; fragment-mesh adapter reserves source numeric

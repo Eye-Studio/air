@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "identity": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance"
+  },
+  "cases": [
+    {
+      "name": "support-edge",
+      "rectangle": {
+        "west": 86.83513888888889,
+        "east": 86.83597222222222,
+        "south": 28.00340277777778,
+        "north": 28.004097222222224
+      },
+      "fragments": 12,
+      "leaves": 326,
+      "vertices": 690,
+      "triangles": 1314,
+      "insertedEdgeLeaves": 6,
+      "checks": 2628,
+      "maximumErrorMeters": 0.0010185674434524889,
+      "boundedPositionErrorMeters": 0.00448882500512516,
+      "unpairedOuterEdges": 64,
+      "payloadBytes": 41648
+    },
+    {
+      "name": "two-axis-fade",
+      "rectangle": {
+        "west": 86.84368055555555,
+        "east": 86.84465277777778,
+        "south": 28.030347222222225,
+        "north": 28.031319444444446
+      },
+      "fragments": 16,
+      "leaves": 1664,
+      "vertices": 3417,
+      "triangles": 6688,
+      "insertedEdgeLeaves": 31,
+      "checks": 13376,
+      "maximumErrorMeters": 0.0006259339855880237,
+      "boundedPositionErrorMeters": 0.0045192716956338665,
+      "unpairedOuterEdges": 144,
+      "payloadBytes": 209340
+    },
+    {
+      "name": "interior-source-knots",
+      "rectangle": {
+        "west": 86.90618055555555,
+        "east": 86.90715277777778,
+        "south": 27.967847222222225,
+        "north": 27.968819444444446
+      },
+      "fragments": 16,
+      "leaves": 641,
+      "vertices": 1373,
+      "triangles": 2640,
+      "insertedEdgeLeaves": 53,
+      "checks": 5280,
+      "maximumErrorMeters": 0.0008578198938767708,
+      "boundedPositionErrorMeters": 0.004598338066338803,
+      "unpairedOuterEdges": 104,
+      "payloadBytes": 83248
+    }
+  ],
+  "positionErrorMeters": 0.005,
+  "gpuAdmitted": false,
+  "arithmeticCertified": false,
+  "scope": "Real CPU-authored local patches only; no global rendering, GPU correspondence or FPS acceptance"
+}

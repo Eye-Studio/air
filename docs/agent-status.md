@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Conforming Local Terrain Patch / Not Render-Admitted
+
+2026-11-02 PROGRESS on codex/conforming-terrain-patch-20261102, base8719788c
+(older research, NOTmain; do not merge whole branch). Read
+docs/conforming-relief-mesh-2026-11-02.md and raw evidence. Genuine owned source,
+all fragment leaves stitched through exact edge endpoints, one canonical vertex
+and common anchor; two numeric allowances/common packing INSIDE original target.
+Three authentic Everest patches44fragments2631leaves10642triangles21284witnesses,
+max.001018568m fits .005m, every internal edge paired. Initial extreme synthetic
+budgetfailure kept as rejectiontest, no increased caps/target.16focusedPASS,
+full3507/3449PASS58skip0fail43.894s, assemblyPASSonly. Plato topology+readonly
+Build CANCELLED at prebuild missing localtiles-60s/manifest.json; preparation
+attempted acquisition, no completedpack/download, own verifiedPIDs stopped.
+aggregate review; fixed cap assertions and edge/interior witness coverage.
+All admissionflagsFALSE. No browser/GPU/native/default/deploy/newserver/tab.
+Public/local unchanged, notfreshlychecked. NEXT actualGPUfield
+correspondence and visible-world ownership; wholeworld512budget STILLUNSOLVED.
+Original EarthFPS/NVIDIA/game/native/water/VR goalACTIVE/incomplete.
+
 ## Latest: Automatic Source Knots + Inside-Budget Numeric Policy
 
 2026-11-02 PROGRESS codex/automatic-terrain-fragments-20261102 in

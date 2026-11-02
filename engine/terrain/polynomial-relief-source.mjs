@@ -4,6 +4,8 @@ import { createBilinearHeightPatch, composeSmoothstepHeightPatch, boundHeightPat
 import { reliefSourceNumericError } from './relief-source-numeric-error.mjs';
 
 const finite = n => typeof n === 'number' && Number.isFinite(n);
+const preparedSources = new WeakSet();
+export const isPolynomialReliefSource = source => preparedSources.has(source);
 function data(object, name) {
   const d = object && Object.getOwnPropertyDescriptor(object, name);
   if (!d || !Object.hasOwn(d, 'value')) throw TypeError('Polynomial source own data: ' + name);
@@ -110,8 +112,10 @@ export function preparePolynomialReliefSource({ snapshot, generation, maxFragmen
     return Object.freeze({ generation, rectangle: r, fragments: Object.freeze(fragments), knots,
       gpuAdmitted: false, arithmeticCertified: false });
   }
-  return Object.freeze({ generation, radius, pointCount: field ? 1 : 0, getKnots, patch, partition,
+  const result = Object.freeze({ generation, radius, pointCount: field ? 1 : 0, getKnots, patch, partition,
     numericPolicy: Object.freeze({ ...numericPolicy, point: numericPolicy.point ? Object.freeze({ ...numericPolicy.point }) : null }),
     sampleHeight: relief.sampleHeight, gpuAdmitted: false, arithmeticCertified: false,
     scope: 'Automatic local geographic source fragments only; no inter-fragment joins, GPU/world/normal/ray/physics authority' });
+  preparedSources.add(result);
+  return result;
 }

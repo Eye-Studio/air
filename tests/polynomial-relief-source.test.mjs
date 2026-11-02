@@ -1,23 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeGlobalRelief, decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
-import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
-import { createPointRelief } from '../engine/terrain/point-relief.mjs';
-import { snapshotMeshReliefSource } from '../engine/terrain/relief-mesh-source.mjs';
+import { createPointPolynomialFixture } from './helpers/point-polynomial-source.mjs';
 import { preparePolynomialReliefSource } from '../engine/terrain/polynomial-relief-source.mjs';
 import { evaluateBernsteinPatch } from '../engine/terrain/bernstein-patch.mjs';
 import { createPolynomialReliefFragmentMesh } from '../engine/terrain/polynomial-relief-fragment-mesh.mjs';
 
 const radius = 6371000;
-function fixture(blendCells = 2.5) {
-  const global = decodeGlobalRelief(encodeGlobalRelief(12, 6, Float32Array.from({ length: 72 }, (_, i) => i * 2 - 40)));
-  const bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
-  for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 100 + i * 3 + 20 * Math.sin(i), true);
-  const field = createPointHeightField(bytes, { width: 9, height: 9, grid: 'PixelIsPoint', dataType: 'float32-le',
-    horizontalCrs: 4326, verticalCrs: 3855, units: 'metres', origin: [179.9, 40], step: [.02, -.02] }, { blendCells });
-  const relief = createPointRelief(global, field, { radius });
-  return { relief, snapshot: snapshotMeshReliefSource(relief, { radius }) };
-}
+const fixture = (blendCells = 2.5) => createPointPolynomialFixture({ blendCells });
 function verify(source, relief, domain) {
   const result = source.partition(domain);
   let area = 0, checks = 0;
