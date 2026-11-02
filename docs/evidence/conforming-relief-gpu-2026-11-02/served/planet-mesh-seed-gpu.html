@@ -1,0 +1,96 @@
+<!doctype html><meta charset="utf-8"><title>Planet mesh seed component gate</title>
+<style>body{background:#202321;color:#e8e9e1;font:14px monospace;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{padding:10px}</style>
+<h1>Planet Mesh Seed</h1>
+<p>Authentic terrain, authored cameras. A geometry/component cost gate, not a game FPS result.</p>
+<button id="run">Run geometry and raster checks</button><pre id="report">Not run</pre>
+<details><summary>Raw sampled GPU readback</summary><pre id="payload"></pre></details>
+<script type="module">
+import {createPlanetMeshSeedPass} from './planet-mesh-seed-pass.mjs';
+import {PLANET_MESH_SEED_WGSL} from './planet-mesh-seed.mjs';
+const button=document.querySelector('#run'),output=document.querySelector('#report'),payload=document.querySelector('#payload');
+const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+button.addEventListener('click',async()=>{
+  if(button.disabled)return;button.disabled=true;
+  const result={schema:1,status:'RUNNING',errors:[],cases:[],controls:{}};
+  const show=()=>{payload.textContent=JSON.stringify(result);output.textContent=JSON.stringify({...result,
+    cases:result.cases.map(({samples,...row})=>({...row,sampledPixels:samples.length}))},null,2);};
+  show();
+  let device,owner;const resources=[];
+  try{
+    if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+    const fixture=await(await fetch('./planet-mesh-fixture.json')).json();
+    result.source=fixture.source;result.width=fixture.width;result.height=fixture.height;
+    result.shaderSha256=await digest(new TextEncoder().encode(PLANET_MESH_SEED_WGSL));
+    if(result.shaderSha256!==fixture.shaderSha256)throw Error('Mesh shader integrity');
+    const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+    if(!adapter.features.has('timestamp-query'))throw Error('Timestamp feature required for component cost gate');
+    result.adapter=adapter.info;device=await adapter.requestDevice({requiredFeatures:['timestamp-query']});
+    device.addEventListener('uncapturederror',event=>result.errors.push(event.error.message));device.pushErrorScope('validation');
+    const compile=performance.now();owner=await createPlanetMeshSeedPass(device,{maxDraws:fixture.gates.drawsPerBatch});
+    result.pipelineCreationMs=performance.now()-compile;
+    const {width,height}=fixture,viewport={x:0,y:0,width,height},bytesPerRow=width*16;
+    if(bytesPerRow%256)throw Error('Fixture row alignment');
+    const hit=device.createTexture({size:[width,height],format:'rgba32float',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST});
+    const depth=device.createTexture({size:[width,height],format:'depth32float',usage:GPUTextureUsage.RENDER_ATTACHMENT});resources.push(hit,depth);
+    const hitView=hit.createView(),depthView=depth.createView(),poison=new Float32Array(width*height*4).fill(NaN);
+    const buffer=descriptor=>{const value=device.createBuffer(descriptor);resources.push(value);return value;};
+    const readback=buffer({size:bytesPerRow*height,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const query=device.createQuerySet({type:'timestamp',count:2});resources.push(query);
+    const resolve=buffer({size:16,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC});
+    const timingReadback=buffer({size:16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+    async function capture(handle,camera,omit=''){
+      device.queue.writeTexture({texture:hit},poison,{bytesPerRow},[width,height]);
+      owner.beginFrame();const encoder=device.createCommandEncoder();
+      if(omit==='draw'){
+        const pass=encoder.beginRenderPass({colorAttachments:[{view:hitView,loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:-1}}]});pass.end();
+      }else if(omit!=='encoder')owner.encode(encoder,handle,{camera,viewport,hitView,depthView,clear:true});
+      encoder.copyTextureToBuffer({texture:hit},{buffer:readback,bytesPerRow},[width,height]);device.queue.submit([encoder.finish()]);
+      await readback.mapAsync(GPUMapMode.READ);let values;
+      try{values=new Float32Array(readback.getMappedRange().slice(0));}finally{readback.unmap();}
+      let totalHits=0,nonfinite=0;for(let i=0;i<values.length;i+=4){
+        if(!Number.isFinite(values[i])||!Number.isFinite(values[i+1])||!Number.isFinite(values[i+2])||!Number.isFinite(values[i+3]))nonfinite++;
+        else if(values[i+3]>0)totalHits++;
+      }
+      const samples=[];
+      for(let y=8;y<height;y+=16)for(let x=8;x<width;x+=16){const at=(y*width+x)*4;samples.push([x,y,...values.subarray(at,at+4)]);}
+      return {totalHits,nonfinite,samples,fullReadbackSha256:await digest(values.buffer)};
+    }
+    for(const spec of fixture.cases){
+      const load=async descriptor=>{
+        const bytes=await(await fetch('./'+descriptor.file)).arrayBuffer();
+        if(bytes.byteLength!==descriptor.bytes||await digest(bytes)!==descriptor.sha256)throw Error('Mesh buffer integrity');return bytes;
+      };
+      const upload=performance.now(),handle=owner.upload({anchor:spec.anchor,generation:spec.generation,
+        positions:new Float32Array(await load(spec.positions)),indices:new Uint32Array(await load(spec.indices))});
+      const uploadHostMs=performance.now()-upload;
+      if(!result.cases.length){
+        const omittedDraw=await capture(handle,spec.camera,'draw'),omittedEncoder=await capture(handle,spec.camera,'encoder');
+        result.controls={omittedDrawRejected:omittedDraw.totalHits===0&&omittedDraw.nonfinite===0,
+          omittedEncoderRejected:omittedEncoder.nonfinite===width*height,
+          omittedDrawHits:omittedDraw.totalHits,omittedEncoderNonfinite:omittedEncoder.nonfinite};
+        if(!result.controls.omittedDrawRejected||!result.controls.omittedEncoderRejected)throw Error('Mesh negative controls');
+      }
+      const pixels=await capture(handle,spec.camera),timingsMs=[],encodeHostMs=[];
+      for(let batch=0;batch<fixture.gates.warmupBatches+fixture.gates.batches;batch++){
+        const start=performance.now(),encoder=device.createCommandEncoder();owner.beginFrame();
+        for(let draw=0;draw<fixture.gates.drawsPerBatch;draw++){
+          const timestampWrites=draw===0?{querySet:query,beginningOfPassWriteIndex:0}
+            :draw===fixture.gates.drawsPerBatch-1?{querySet:query,endOfPassWriteIndex:1}:undefined;
+          owner.encode(encoder,handle,{camera:spec.camera,viewport,hitView,depthView,clear:true,timestampWrites});
+        }
+        encoder.resolveQuerySet(query,0,2,resolve,0);encoder.copyBufferToBuffer(resolve,0,timingReadback,0,16);
+        device.queue.submit([encoder.finish()]);const encoded=performance.now()-start;
+        await timingReadback.mapAsync(GPUMapMode.READ);let timestamps;
+        try{timestamps=new BigUint64Array(timingReadback.getMappedRange().slice(0));}finally{timingReadback.unmap();}
+        if(timestamps[1]<timestamps[0])throw Error('Invalid raster timestamps');
+        if(batch>=fixture.gates.warmupBatches){timingsMs.push(Number(timestamps[1]-timestamps[0])/1e6/fixture.gates.drawsPerBatch);
+          encodeHostMs.push(encoded/fixture.gates.drawsPerBatch);}
+      }
+      result.cases.push({spec,uploadHostMs,...pixels,timingsMs,encodeHostMs});show();
+    }
+    await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();if(validation)result.errors.push(validation.message);
+    result.status=result.errors.length?'ERROR':'GPU_COMPLETE';show();
+  }catch(error){result.status='ERROR';result.error=String(error?.stack??error);show();}
+  finally{owner?.dispose();for(const resource of resources)resource.destroy();device?.destroy();show();}
+});
+</script>

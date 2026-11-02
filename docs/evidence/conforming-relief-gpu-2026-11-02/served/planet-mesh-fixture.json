@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance",
+    "geometryMethod": "conforming-canonical-local-v1"
+  },
+  "width": 512,
+  "height": 384,
+  "shaderSha256": "dc3a0bba739a19467a69ee4cd33a7f560e723620f96ee7acaca2b5dd99650df3",
+  "cases": [
+    {
+      "name": "near",
+      "clearance": 2,
+      "rectangle": {
+        "west": 86.84368055555555,
+        "east": 86.84465277777778,
+        "south": 28.030347222222225,
+        "north": 28.031319444444446
+      },
+      "generationMs": 169.60989999999998,
+      "anchor": {
+        "x": 5620225.286572237,
+        "y": 2996752.0381555012,
+        "z": 309873.64863401704
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "fragments": 16,
+      "leaves": 1664,
+      "insertedEdgeLeaves": 31,
+      "boundedPositionErrorMeters": 0.0045192716956338665,
+      "maxPackingErrorMeters": 0.0000027666335359954082,
+      "vertices": 3417,
+      "triangles": 6688,
+      "positions": {
+        "file": "near-positions.bin",
+        "bytes": 41004,
+        "sha256": "9d30fedcf9273ae286fdc2e8add56177c4aa20b63768e9a8d2756a333ad26aae"
+      },
+      "indices": {
+        "file": "near-indices.bin",
+        "bytes": 80256,
+        "sha256": "94d381d6dbf6f92a6d8d70e7e7f26ebe5867aff446eaf195e8807b76656e9ae6"
+      },
+      "camera": {
+        "position": {
+          "x": 5620227.049284663,
+          "y": 2996752.978048795,
+          "z": 309873.7458219594
+        },
+        "right": {
+          "x": 0.05505183667420376,
+          "y": 0,
+          "z": -0.998483497749861
+        },
+        "up": {
+          "x": -0.46923397186700194,
+          "y": 0.8826948220986077,
+          "z": -0.02587142605703992
+        },
+        "forward": {
+          "x": -0.8813562134147092,
+          "y": -0.46994664701464495,
+          "z": -0.0485939711793379
+        },
+        "fov": 55
+      }
+    },
+    {
+      "name": "far",
+      "clearance": 50,
+      "rectangle": {
+        "west": 86.90618055555555,
+        "east": 86.90715277777778,
+        "south": 27.967847222222225,
+        "north": 27.968819444444446
+      },
+      "generationMs": 30.307399999999916,
+      "anchor": {
+        "x": 5624633.301443442,
+        "y": 2991042.2964877565,
+        "z": 303962.8795550053
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "fragments": 16,
+      "leaves": 641,
+      "insertedEdgeLeaves": 53,
+      "boundedPositionErrorMeters": 0.004598338066338803,
+      "maxPackingErrorMeters": 0.000002835804145256572,
+      "vertices": 1373,
+      "triangles": 2640,
+      "positions": {
+        "file": "far-positions.bin",
+        "bytes": 16476,
+        "sha256": "cd0b0334409d1266c8b5fd360bb1b77e1b69197005fbe24a561d7922d2b47228"
+      },
+      "indices": {
+        "file": "far-indices.bin",
+        "bytes": 31680,
+        "sha256": "136ae6917258e91b945ff434660251bb0aa040de0c8ccadd1f3da3e071bdac9b"
+      },
+      "camera": {
+        "position": {
+          "x": 5624677.397446325,
+          "y": 2991065.7456626026,
+          "z": 303965.2625633358
+        },
+        "right": {
+          "x": 0.05396262760163586,
+          "y": 0,
+          "z": -0.9985429559224416
+        },
+        "up": {
+          "x": -0.46830016729793644,
+          "y": 0.8832069291011992,
+          "z": -0.02530758179585529
+        },
+        "forward": {
+          "x": -0.8819200576758938,
+          "y": -0.46898349692460306,
+          "z": -0.04766016661027242
+        },
+        "fov": 55
+      }
+    }
+  ],
+  "gates": {
+    "minimumSampledHits": 32,
+    "minimumTotalHits": 1024,
+    "normalUnitTolerance": 0.002,
+    "p95RasterMs": 2,
+    "batches": 32,
+    "drawsPerBatch": 16,
+    "warmupBatches": 4
+  },
+  "limits": "Joined local geometry component only, not GPU canonical field/root/material equivalence or whole-world/game FPS acceptance"
+}

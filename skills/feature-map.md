@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Conforming local GPU gate: docs/conforming-relief-gpu-2026-11-02.md.
+Newfade+interiormeshes across32fragments, actualWebGPU1536sampled rays agree
+with ALL-packedtriangle f64oracle; .02m radial/.001m depth gates fixed. Old
+seedanalyzer accepts dropouts/displacedmesh; new wrapper rejects both, six
+regressions. Rastercomponent.172/.012ms NOTgameFPS orGPUfield/rootauthority.
+Next GPUcanonicalfield +visibleworldownership; no default/native/deploy.
+
 Conforming local relief geometry: docs/conforming-relief-mesh-2026-11-02.md.
 Owned source partitions -> adaptive leaves -> exact shared-edge topology -> one
 canonical vertex/common ECEF anchor. Common packing +two source allowances are

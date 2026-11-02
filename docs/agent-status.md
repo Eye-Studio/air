@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Joined Terrain Actual WebGPU Component PASS / Not Game Admission
+
+2026-11-02 PROGRESS on codex/conforming-terrain-patch-20261102, base231b0fe.
+Read docs/conforming-relief-gpu-2026-11-02.md. NEW realtwoaxisfade+interior across
+32sourcefragments, notoldpurepoint test. ExistingChrome3tab1570324723/existing
+HTTPS4173 only; GPU_COMPLETE/errors0. Regeneratedsource/camera/bufferprovenance;
+all1536sampled rays match ALL-packedtriangle f64oracle, .02radial/.001depthfixed.
+Radialmax.000623/.001101m; rastermedian.172032/.012288ms, seedcompile23.2ms ONLY.
+NotfullGPUfield/root/material/frameFPS/productionstartup. Raw+screenshot+served
+copies archived. ReadbackSHAshapeonly/fullbytesnotretained/adapterinfoempty.
+Lovelace foundold5witness/coverageacceptanceholes; newwrapper checksALLsamples,
+sixregressions proveoldPASS/newREJECT ondisplacedmesh/dropouts. Oldanalyzergates
+unchanged; helperallowMiss optional, existingthrowdefault. AgentCLOSED; noCursor
+retry.11priorfocused+6newPASS/full3513/3455PASS58skip0fail41.341s. No newserver/
+tab/window/native/build/download/production/deploy. SameuserQA tab returnedto
+workinghttps://localhost:4173/ground/ menu (oldQApathnow404). ROOTdirtyNEVERcommit.
+NEXT GPUcanonicalfieldcorrespondence/visibleworldownership thenwholeimage/cost.
+Wholeglobal512budget/EarthFPS/NVIDIA/fulloriginalgoalSTILLINCOMPLETE/ACTIVE.
+
 ## Latest: Conforming Local Terrain Patch / Not Render-Admitted
 
 2026-11-02 PROGRESS on codex/conforming-terrain-patch-20261102, base8719788c

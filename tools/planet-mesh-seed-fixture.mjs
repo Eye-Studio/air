@@ -95,7 +95,7 @@ function radialResidual(p,relief,radius){
   return Math.abs(r-radius-height);
 }
 // Independent f64 Moller-Trumbore scan of every packed triangle, with no cell/DDA lookup.
-function triangleDepth(mesh,camera,d){
+function triangleDepth(mesh,camera,d,{allowMiss=false}={}){
   const p=mesh.positions,ix=mesh.indices;
   const ox=camera.position.x-mesh.anchor.x,oy=camera.position.y-mesh.anchor.y,oz=camera.position.z-mesh.anchor.z;
   let nearest=Infinity,winner=-1;
@@ -112,9 +112,13 @@ function triangleDepth(mesh,camera,d){
     const t=(fx*qx+fy*qy+fz*qz)/det;
     if(t>0&&t<nearest){nearest=t;winner=i/3;}
   }
-  if(!Number.isFinite(nearest))throw Error('GPU sampled hit has no packed-triangle oracle hit');
+  if(!Number.isFinite(nearest)){
+    if(allowMiss)return null;
+    throw Error('GPU sampled hit has no packed-triangle oracle hit');
+  }
   return {distance:nearest,triangle:winner};
 }
+export { rayAt as planetMeshSeedRayAt, triangleDepth as planetMeshPackedTriangleDepth };
 export function analyzePlanetMeshSeedReport(report,{fixture,meshes,relief}){
   const {source,width:w,height:h}=fixture;
   if(report?.schema!==1||report.status!=='GPU_COMPLETE'||!Array.isArray(report.errors)||report.errors.length
