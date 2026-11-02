@@ -5,6 +5,9 @@ docs/specular-reconstruction-2026-11-02.md. Same-frame unmixed HDR/repair mask,
 separate completion/admission nonces and view-local taps. 30 authored GPU cases
 with poison/omitted-dispatch control; 12 Node/Naga tests. NOT low-rate producer,
 secondary certification, scene integration, native parity or an FPS improvement.
+Opt-in RHI encoder: rhi/specular-reconstruction-pass.mjs. External targets and
+submission; immutable uniforms and captured-fence retirement.28actualhostcases
+and different-view pending-snapshot GPU readbacks pass. No game import/default.
 
 Browser compiler priority ownership: rhi/webgpu-pro-pipelines.js +
 tests/compiler-admission.test.mjs; docs/compiler-foreground-ownership-2026-11-02.md.

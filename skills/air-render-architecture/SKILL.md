@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Opt-in specular reconstruction adapter: rhi/specular-reconstruction-pass.mjs,
+docs/specular-reconstruction-2026-11-02.md. Shared WGSL, explicit async pipeline,
+immutable per-encode64B snapshots, caller-owned textures/device/submission.
+retireSubmitted captures ONLY preceding submitted encodes; later unsubmitted
+view snapshots survive. dispose requires submit/discard before queue drain.
+Actual28host GPU cases +two-view pending-snapshot numeric test pass. NO game
+graph/default/native integration, producer/certifier or performance acceptance.
+
 Compiler source-bank priority cycles: docs/compiler-foreground-ownership-2026-11-02.md.
 rhi/webgpu-pro-pipelines.js owns shared attempt tokens and parent lineage;
 foreground family promotion must affect ALREADY queued descendants as well as

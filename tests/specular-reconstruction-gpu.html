@@ -3,8 +3,10 @@
 <h1>Specular reconstruction, not a scene renderer</h1><pre id="status">Loading...</pre>
 <script type="module">
 import {assertSpecularReconstructionCoverage} from './specular-reconstruction-coverage.mjs';
+import {createSpecularReconstructionPass} from '../rhi/specular-reconstruction-pass.mjs';
+import {createSpecularReconstructionWGSL} from '../shaders/webgpu/specular-reconstruction.mjs';
 const status=document.querySelector('#status'),errors=[],resources=[];
-let device,scopeOpen=false,result={pass:false};
+let device,host,scopeOpen=false,result={pass:false};
 try{
   const response=await fetch('./specular-reconstruction-fixture.json');
   if(!response.ok)throw Error('Fixture HTTP '+response.status);
@@ -13,6 +15,7 @@ try{
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(f.code));
   const sourceSHA256=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
   if(sourceSHA256!==f.sourceSHA256)throw Error('Source hash mismatch');
+  if(f.code!==createSpecularReconstructionWGSL())throw Error('RHI source differs from pinned fixture');
   const adapter=await navigator.gpu.requestAdapter();
   if(!adapter)throw Error('WebGPU adapter unavailable');
   device=await adapter.requestDevice();
@@ -30,7 +33,10 @@ try{
   if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
   const pipeline=await device.createComputePipelineAsync({
     layout:device.createPipelineLayout({bindGroupLayouts:[layout]}),compute:{module,entryPoint:f.abi.entryPoint}});
-  const pipelineMs=performance.now()-start,reports=[];
+  const pipelineMs=performance.now()-start,reports=[],lifetimeCases=[];
+  const hostStart=performance.now();
+  host=await createSpecularReconstructionPass({device});
+  const hostPipelineMs=performance.now()-hostStart;
   function texture(size,format,usage,values){
     const value=device.createTexture({size,format,usage});resources.push(value);
     if(values){const channels=format==='rgba32float'?4:1;
@@ -52,26 +58,45 @@ try{
     const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:uniform}},
       ...inputs.map((t,i)=>({binding:i+1,resource:t.createView()})),
       {binding:7,resource:output.createView()},{binding:8,resource:mask.createView()}]});
+    const raw=new DataView(Uint8Array.from(c.params).buffer);
+    const hostUsed=!c.name.startsWith('invalid-zero-')&&!c.name.startsWith('invalid-reserved-');
+    const hostOptions={viewOrigin:c.viewOrigin,viewSize:c.viewSize,nonce:raw.getUint32(48,true),
+      thresholds:Object.fromEntries(['normalCosine','minimumRoughness','relativeDepth','absoluteDepth',
+        'reflectivityTolerance','roughnessTolerance'].map((key,i)=>[key,raw.getFloat32(16+i*4,true)])),
+      inputs:Object.fromEntries(['coarseRadiance','primaryHit','primaryColor','primaryMaterial',
+        'sampleCompletion','cellAdmission'].map((key,i)=>[key,inputs[i]])),
+      outputs:{reconstructed:output,repairRequired:mask}};
     const rowColor=Math.ceil(w*16/256)*256,rowMask=Math.ceil(w*4/256)*256;
     const readColor=device.createBuffer({size:rowColor*h,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
     const readMask=device.createBuffer({size:rowMask*h,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
     resources.push(readColor,readMask);
     const poisonColor=new Float32Array(w*h*4).fill(NaN),poisonMask=new Uint32Array(w*h).fill(0xffffffff);
-    async function execute(omit){
+    function poison(){
       device.queue.writeTexture({texture:output},poisonColor,{bytesPerRow:w*16},c.target);
       device.queue.writeTexture({texture:mask},poisonMask,{bytesPerRow:w*4},c.target);
       // Independent readback poison also catches an invalid or omitted copy.
       device.queue.writeBuffer(readColor,0,new Uint32Array(rowColor*h/4).fill(0x7fc12345));
       device.queue.writeBuffer(readMask,0,new Uint32Array(rowMask*h/4).fill(0xffffffff));
-      const encoder=device.createCommandEncoder();
-      if(!omit){const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);
-        pass.dispatchWorkgroups(Math.ceil(c.viewSize[0]/8),Math.ceil(c.viewSize[1]/8));pass.end();}
+    }
+    function encodeCopy(encoder,omit){
+      if(!omit){
+        if(hostUsed)host.encode(encoder,hostOptions);
+        else{const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);
+          pass.dispatchWorkgroups(Math.ceil(c.viewSize[0]/8),Math.ceil(c.viewSize[1]/8));pass.end();}
+      }
       encoder.copyTextureToBuffer({texture:output},{buffer:readColor,bytesPerRow:rowColor},c.target);
       encoder.copyTextureToBuffer({texture:mask},{buffer:readMask,bytesPerRow:rowMask},c.target);
-      device.queue.submit([encoder.finish()]);
+    }
+    async function read(){
       await readColor.mapAsync(GPUMapMode.READ);await readMask.mapAsync(GPUMapMode.READ);
       const colors=new Float32Array(readColor.getMappedRange()).slice(),masks=new Uint32Array(readMask.getMappedRange()).slice();
       readColor.unmap();readMask.unmap();return{colors,masks};
+    }
+    async function execute(omit){
+      poison();const encoder=device.createCommandEncoder();encodeCopy(encoder,omit);
+      device.queue.submit([encoder.finish()]);
+      if(hostUsed&&!omit)await host.retireSubmitted();
+      return read();
     }
     function check({colors,masks}){
       let repaired=0,reconstructed=0,outside=0;
@@ -92,20 +117,34 @@ try{
     if(reports.length===0){const omitted=await execute(true);
       omittedRejected=false;try{check(omitted);}catch{omittedRejected=true;}
       if(!omittedRejected)throw Error('Omitted-dispatch control falsely passed');}
-    reports.push({name:c.name,...summary,omittedRejected});
+    reports.push({name:c.name,...summary,omittedRejected,hostUsed});
+    if(c.name==='constant-hdr'||c.name==='offset-eye-odd')
+      lifetimeCases.push({name:c.name,poison,encodeCopy,read,check});
   }
+  // A submitted view may retire while a differently shaped next view is only
+  // encoded. Its immutable snapshot must survive the earlier queue fence.
+  if(lifetimeCases.length!==2)throw Error('Missing cross-view retirement cases');
+  const [first,next]=lifetimeCases;
+  first.poison();const firstEncoder=device.createCommandEncoder();first.encodeCopy(firstEncoder,false);
+  device.queue.submit([firstEncoder.finish()]);const firstFence=host.retireSubmitted();
+  next.poison();const nextEncoder=device.createCommandEncoder();next.encodeCopy(nextEncoder,false);
+  await firstFence;first.check(await first.read());
+  device.queue.submit([nextEncoder.finish()]);await host.retireSubmitted();next.check(await next.read());
+  const lifetimeIsolation={pass:true,submitted:first.name,pendingAtFirstFence:next.name};
   await device.queue.onSubmittedWorkDone();
-  if(reports.length!==30||reports.filter(r=>r.omittedRejected===true).length!==1||
+  if(reports.length!==30||reports.filter(r=>r.hostUsed).length!==28||
+    reports.filter(r=>r.omittedRejected===true).length!==1||
     !['repaired','reconstructed','outside'].every(key=>reports.some(r=>r[key]>0)))
     throw Error('Incomplete dispatch, repair, view-boundary or negative-control coverage');
   const validation=await device.popErrorScope();scopeOpen=false;
   if(validation)errors.push(String(validation));
   if(errors.length)throw Error(errors.join('\n'));
-  result={pass:true,sourceSHA256,pipelineMs,reports,errors,
+  result={pass:true,sourceSHA256,pipelineMs,hostPipelineMs,reports,lifetimeIsolation,errors,
     scope:'Authored small GPU signal cases and explicit native-rate repair masks; NOT game integration, reflection quality, temporal reconstruction or FPS.'};
 }catch(error){result={pass:false,error:String(error.stack),errors};}
 finally{
   if(device){
+    if(host)await host.dispose().catch(error=>{errors.push(String(error));result.pass=false;});
     if(scopeOpen){const validation=await device.popErrorScope().catch(error=>error);if(validation)errors.push(String(validation));}
     await device.queue.onSubmittedWorkDone().catch(error=>{errors.push(String(error));result.pass=false;});
     for(const resource of resources)resource.destroy();

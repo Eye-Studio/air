@@ -5,6 +5,11 @@ import {buildSpecularReconstructionFixture} from './specular-reconstruction-fixt
 
 const destination=resolve(process.argv[2]||'dist/tests');
 await mkdir(destination,{recursive:true});
+for(const relative of ['../rhi/specular-reconstruction-pass.mjs','../shaders/webgpu/specular-reconstruction.mjs']){
+  const target=resolve(destination,relative);
+  await mkdir(resolve(target,'..'),{recursive:true});
+  await copyFile(new URL(relative,import.meta.url),target);
+}
 const fixture=await buildSpecularReconstructionFixture();
 fixture.sourceSHA256=createHash('sha256').update(fixture.code).digest('hex');
 await writeFile(resolve(destination,'specular-reconstruction-fixture.json'),JSON.stringify(fixture));

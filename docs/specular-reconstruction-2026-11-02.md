@@ -37,7 +37,7 @@ the current nonce; zero/stale tags reject. Missing/invalid radiance or guides
 emit alpha-1 and repair1, not black-as-complete or a previous-frame substitute.
 No-reflection/miss pixels emit a valid zero contribution, not a scene color.
 
-## Required Producer/Host Work, NOT Implemented
+## Required Producer/Frame Integration, NOT Implemented
 
 The low-rate producer, trustworthy cell-admission algorithm, native-rate repair
 dispatch and full-resolution final compositor are NOT implemented by this module.
@@ -86,3 +86,35 @@ Final full Node suite: 2886 tests, 2855 passed, 31 skipped, zero failed,
 Independent Popper review found and corrected vacuous empty-case acceptance and
 overbroad negative-control exception handling. No production imports/defaults
 changed. Do not publish this component as a scene-performance improvement.
+
+## Opt-In WebGPU Encoder Adapter
+
+rhi/specular-reconstruction-pass.mjs now owns explicit layout/pipeline creation
+from that SAME shared source, immutable 64B per-encode uniforms and bind groups.
+It does not create a device, targets, admission certificates, nonces or scene
+dependencies. Callers supply textures, view rectangles, thresholds and nonce;
+output/input aliases and malformed arguments reject before command encoding.
+No renderer/menu imports it yet, so no automatic compilation or new default.
+
+encode records a compute pass. Callers submit ALL preceding encodes before
+retireSubmitted(); its queue fence only retires snapshots captured at that call.
+Later encodes survive that fence. dispose closes further encoding immediately,
+then drains the submitted queue; callers must first submit or discard pending
+commands and never submit discarded commands afterward. Failed encode commands
+also require caller discard/submission; failed fences do not prematurely free
+possibly live resources. Targets/device always remain caller-owned.
+
+Actual host GPU gate: 28 legal fixtures use this adapter and match independent
+expected outputs/masks. Two deliberately invalid epoch fixtures retain direct
+shader dispatch to test shader-side defensive behavior, not host acceptance.
+The same test creates two different view rectangles: submit first, capture its
+retirement fence, encode second WITHOUT submission, retire/read first, then
+submit/retire/read second. Both numeric checks pass, zero GPU/console errors,
+adapter drained and device destroyed. Evidence: host-gpu-report.json and
+host-gpu-page.png in the existing evidence directory. Eight mock lifecycle tests
+cover overlapping/rejected fences, encode failures, reentry and disposal.
+This is NOT actual game frame-graph integration or native-host execution.
+Final host full Node suite: 2894 total, 2863 passed, 31 skipped, zero failed,
+45.835 seconds.20 focused source/packing/Naga/adapter tests passed. Independent
+Cicero implemented the adapter and reviewed the coordinator GPU harness; no
+actionable finding remained in the actual pending-view retirement scenario.
