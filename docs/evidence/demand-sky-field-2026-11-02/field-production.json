@@ -1,0 +1,11 @@
+{
+  "fieldProbe": true,
+  "pass": true,
+  "requested": 45721,
+  "produced": 45721,
+  "totalCells": 262144,
+  "invalidFlags": 0,
+  "nonfinite": 0,
+  "invalidLayers": 0,
+  "timingExcluded": true
+}

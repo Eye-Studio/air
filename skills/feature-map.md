@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Demand sky field: docs/demand-sky-field-2026-11-02.md, shared six-module factory,
+RHI owner and actual game QA. Sparse field producer PASS, fixed-view quality
+FAIL (p999/max); no cost/default/native/public promotion. Do not tune/resurrect.
+The proposed mesh timing followup below is superseded by the later actual
+coarse-cover21.86km flat-sphere error on shared-terrain-bvh; ownership is not
+approximation acceptance. Preserve source-specific later rejection knowledge.
+
 Fused current-view sky field: docs/fused-view-sky-2026-11-02.md. Shared source
 builder, optional RHI owner/stage bindings and actual game QA exist. Field/
 fixed-view quality PASS; actual36.307/37.093/36.536ms cost FAIL. Research-only,

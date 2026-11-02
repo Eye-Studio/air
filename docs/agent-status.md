@@ -1,5 +1,35 @@
 # Current Agent Handoff
 
+## Latest: Demand Sky QUALITY REJECTED / Mesh Next Advice Corrected
+
+2026-11-02 PROGRESS. codex/demand-sky-field-20261102 in this research worktree.
+Read docs/demand-sky-field-2026-11-02.md +matching raw evidence. New material
+method marks primary/actualSpecular requested directions on fixed512octahedral
+map, integrates only new cells perframe/tile, covers offscreen rays; no history.
+Actualall6pipelines +NaNpoison field/flags PASS45721requested/produced of262144,
+invalid0. Original-control8fields exact; candidate primaryfields exact/finite,
+but exposedscene p999.0458677/max.1838888 exceedfixed.0156863/.0941176 limits.
+QUALITYFAIL/CLOSED; canonicalpath auto-restored, NOcostburst/dimensiontuning/
+default/native/publicpromotion. Don't revive this or priorfusedfield/blanketLUT.
+
+ActualQA acceptedapp4666140bcb+explicitrawRHI on existingHTTPS4173 andsame
+Chrome3/tab1570325110. Errors0/menu return; nowPUBLICGROUNDmenu markedhandoff.
+Full2979/2952PASS27skip0fail85.488s; assemblyPASS; build129s/633a46c125
+NOTexecuted/staged/deployed. Source-bank and externalcompile-device-lifetime
+QA review bugs fixed+4VMbehavioraltests; fixes postdateactualpageimport, not
+pendingcompile/device-loss runtime acceptance. IndependentSagan closed;
+Cursorbreakerkept/no paidretry. Publicruntimeba1c7610/maindocs2fa452b6 unchanged.
+
+CRITICAL: preceding "nextmeshgroundcomparison" advice is STALE. Later source
+audit on shared-terrain-bvh has docs/planet-mesh-flat-field-rejection-2026-11-01.md:
+actual defaultcover21.86km planarerror EVENflat sphere. NO unchanged mesh timing/
+promotion. Prior10km/noactor10.289ms is NOTquality-preserving speedup. Its later
+curved-rangeconsumer1.99xslower is alsoCLOSED. Allwhole-world/game/native/water/
+VR/performancegates stayOPEN. Nextwork must address geometry/transport using a
+materially different bounded representation/dispatch contract, not more cache
+resolution tweaks, repeated counters or recooking already-complete mesh owners.
+ROOTdirty/user-owned NEVERnormalcommit/reset. No own live GPU/node worker job.
+
 ## Latest: Fused Current-View Sky CLOSED / Actual Cost Rejected
 
 2026-11-02 PROGRESS. Research codex/view-sky-field-20261102 now has actual

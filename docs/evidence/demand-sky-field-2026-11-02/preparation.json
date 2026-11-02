@@ -1,0 +1,112 @@
+{
+  "mode": "full",
+  "ready": true,
+  "comparison": null,
+  "sourceFrames": {
+    "original": 76,
+    "candidate": 0,
+    "fallback": 0,
+    "comparison": 0
+  },
+  "sources": [
+    {
+      "id": "trace",
+      "originalSHA256": "ea66509cebf12731ae3153320fbd30628c52104f7ee173cb3a0e1d6531e914b2",
+      "candidateSHA256": "ea66509cebf12731ae3153320fbd30628c52104f7ee173cb3a0e1d6531e914b2",
+      "unchanged": true
+    },
+    {
+      "id": "directPrepare",
+      "originalSHA256": "2f3ff7e42b9cdd2a94e75692c68b6176ebdf47713b7fc367ff0c544e68e80283",
+      "candidateSHA256": "0746c2a58cc41ff277947e86c581db5c762bdba326d5a85b9fea10d544365366"
+    },
+    {
+      "id": "atmosphere",
+      "originalSHA256": "5787414b8cd32e4024e0790a93792c8a94030419f2bdffaeb01d3d01b487277d",
+      "candidateSHA256": "5787414b8cd32e4024e0790a93792c8a94030419f2bdffaeb01d3d01b487277d",
+      "unchanged": true
+    },
+    {
+      "id": "directLighting",
+      "originalSHA256": "2f85053f82f24858ad7e0ba00417aa6b813edacfbc59861910270421fa3b5093",
+      "candidateSHA256": "2f85053f82f24858ad7e0ba00417aa6b813edacfbc59861910270421fa3b5093",
+      "unchanged": true
+    },
+    {
+      "id": "directSolarVisibility",
+      "originalSHA256": "ee2623804cba8b53899ae19cff6bdb7e1d4e13476a2de3b6dcfe0143e699c74e",
+      "candidateSHA256": "ee2623804cba8b53899ae19cff6bdb7e1d4e13476a2de3b6dcfe0143e699c74e",
+      "unchanged": true
+    },
+    {
+      "id": "directSolarLighting",
+      "originalSHA256": "aa4ccc452a5268f1d5e80556e4c574a421ce055b3b02ee970083d0662fd991c0",
+      "candidateSHA256": "aa4ccc452a5268f1d5e80556e4c574a421ce055b3b02ee970083d0662fd991c0",
+      "unchanged": true
+    },
+    {
+      "id": "glassPrepare",
+      "originalSHA256": "d8d84e82d0b6af94fe4c246ef2995e966144e69872819329ce685e1b1d775ed5",
+      "candidateSHA256": "d8d84e82d0b6af94fe4c246ef2995e966144e69872819329ce685e1b1d775ed5",
+      "unchanged": true
+    },
+    {
+      "id": "glassExpand",
+      "originalSHA256": "2762859864550259382f9c540ae770089bca8627cf78a3ce805a97fd96348d23",
+      "candidateSHA256": "2762859864550259382f9c540ae770089bca8627cf78a3ce805a97fd96348d23",
+      "unchanged": true
+    },
+    {
+      "id": "glassLighting",
+      "originalSHA256": "8306cd786c36ee246be98f891f62ebe12ccacdb5fe718251b0c7127227b8474f",
+      "candidateSHA256": "8306cd786c36ee246be98f891f62ebe12ccacdb5fe718251b0c7127227b8474f",
+      "unchanged": true
+    },
+    {
+      "id": "glassSolarLighting",
+      "originalSHA256": "a8b098b28e65e966459dcf1055e464f111df451400626779bb4ce09617bbd3cf",
+      "candidateSHA256": "a8b098b28e65e966459dcf1055e464f111df451400626779bb4ce09617bbd3cf",
+      "unchanged": true
+    },
+    {
+      "id": "glassCompose",
+      "originalSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "unchanged": true
+    },
+    {
+      "id": "glass",
+      "originalSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "unchanged": true
+    },
+    {
+      "id": "specularExpand",
+      "originalSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+      "candidateSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+      "unchanged": true
+    },
+    {
+      "id": "specularLighting",
+      "originalSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a",
+      "candidateSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a",
+      "unchanged": true
+    },
+    {
+      "id": "specularSolarLighting",
+      "originalSHA256": "adaf602d6f2e73c2b764f4911e0ee0232802789eed8250b33b9a073d9b4d949e",
+      "candidateSHA256": "bce96ba916ed41e92a77d343c9c8ba9690b3743160dd203e6bb6f882fe2a598d"
+    }
+  ],
+  "framesProduced": 0,
+  "tileProduces": 0,
+  "probes": 0,
+  "preparationTimings": {
+    "clear": 29.5,
+    "specularMark": 27.399999976158142,
+    "primaryMark": 33.299999952316284,
+    "producer": 3090,
+    "directPrepare": 10299.800000071526,
+    "specularSolar": 36497.39999997616
+  }
+}

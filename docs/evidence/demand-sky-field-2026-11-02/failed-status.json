@@ -1,0 +1,657 @@
+{
+  "mode": "full",
+  "ready": false,
+  "comparison": {
+    "comparison": true,
+    "kind": "candidate",
+    "pass": false,
+    "differences": 269964,
+    "invalid": 0,
+    "nonzero": 1258650,
+    "fields": [
+      {
+        "name": "hdr",
+        "bits": 16,
+        "differences": 67881,
+        "invalid": 0,
+        "nonzero": 1258650,
+        "quality": {
+          "name": "hdr",
+          "kind": "candidate",
+          "bits": 16,
+          "width": 788,
+          "height": 559,
+          "row": 6400,
+          "pass": true,
+          "scope": "finite-hdr-rgba/raw-exact-alpha/no-rgb-quality-threshold",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 67881,
+            "rgbRawDifferences": 67881,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 67881,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 1258650,
+            "candidateRgbNonzero": 1258650,
+            "referenceRgbNegative": 0,
+            "candidateRgbNegative": 0
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": false,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 67881,
+            "mean": 0.00022372053140337774,
+            "mae": 0.00022372053140337774,
+            "rms": 0.00353300141755567,
+            "max": 0.1668701171875,
+            "p999": 0.0623779296875
+          },
+          "displayRgb": null,
+          "thresholds": null,
+          "quality": null,
+          "dark": {
+            "reference": false,
+            "candidate": false
+          },
+          "nonzeroHdrRequiredExternally": true,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      },
+      {
+        "name": "atmosphere",
+        "bits": 16,
+        "differences": 67875,
+        "invalid": 0,
+        "nonzero": 1321476,
+        "quality": {
+          "name": "atmosphere",
+          "kind": "candidate",
+          "bits": 16,
+          "width": 788,
+          "height": 559,
+          "row": 6400,
+          "pass": true,
+          "scope": "finite-hdr-rgba/raw-exact-alpha/no-rgb-quality-threshold",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 67875,
+            "rgbRawDifferences": 67875,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 67875,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 1321476,
+            "candidateRgbNonzero": 1321476,
+            "referenceRgbNegative": 0,
+            "candidateRgbNegative": 0
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": false,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 67875,
+            "mean": 0.00022371851071735247,
+            "mae": 0.00022371851071735247,
+            "rms": 0.003532984798066352,
+            "max": 0.1668701171875,
+            "p999": 0.0623779296875
+          },
+          "displayRgb": null,
+          "thresholds": null,
+          "quality": null,
+          "dark": {
+            "reference": false,
+            "candidate": false
+          },
+          "nonzeroHdrRequiredExternally": false,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      },
+      {
+        "name": "primary",
+        "bits": 32,
+        "differences": 0,
+        "invalid": 0,
+        "nonzero": 1156415,
+        "quality": {
+          "name": "primary",
+          "kind": "candidate",
+          "bits": 32,
+          "width": 788,
+          "height": 559,
+          "row": 12800,
+          "pass": true,
+          "scope": "raw-bit-exact-finite-rgba",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 0,
+            "rgbRawDifferences": 0,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 0,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 1156415,
+            "candidateRgbNonzero": 1156415,
+            "referenceRgbNegative": 132306,
+            "candidateRgbNegative": 132306
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": true,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 0,
+            "mean": 0,
+            "mae": 0,
+            "rms": 0,
+            "max": 0,
+            "p999": 0
+          },
+          "displayRgb": null,
+          "thresholds": null,
+          "quality": null,
+          "dark": {
+            "reference": false,
+            "candidate": false
+          },
+          "nonzeroHdrRequiredExternally": false,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      },
+      {
+        "name": "albedo",
+        "bits": 16,
+        "differences": 0,
+        "invalid": 0,
+        "nonzero": 1176912,
+        "quality": {
+          "name": "albedo",
+          "kind": "candidate",
+          "bits": 16,
+          "width": 788,
+          "height": 559,
+          "row": 6400,
+          "pass": true,
+          "scope": "raw-bit-exact-finite-rgba",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 0,
+            "rgbRawDifferences": 0,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 0,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 1176912,
+            "candidateRgbNonzero": 1176912,
+            "referenceRgbNegative": 0,
+            "candidateRgbNegative": 0
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": true,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 0,
+            "mean": 0,
+            "mae": 0,
+            "rms": 0,
+            "max": 0,
+            "p999": 0
+          },
+          "displayRgb": null,
+          "thresholds": null,
+          "quality": null,
+          "dark": {
+            "reference": false,
+            "candidate": false
+          },
+          "nonzeroHdrRequiredExternally": false,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      },
+      {
+        "name": "material",
+        "bits": 16,
+        "differences": 0,
+        "invalid": 0,
+        "nonzero": 724042,
+        "quality": {
+          "name": "material",
+          "kind": "candidate",
+          "bits": 16,
+          "width": 788,
+          "height": 559,
+          "row": 6400,
+          "pass": true,
+          "scope": "raw-bit-exact-finite-rgba",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 0,
+            "rgbRawDifferences": 0,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 0,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 724042,
+            "candidateRgbNonzero": 724042,
+            "referenceRgbNegative": 0,
+            "candidateRgbNegative": 0
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": true,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 0,
+            "mean": 0,
+            "mae": 0,
+            "rms": 0,
+            "max": 0,
+            "p999": 0
+          },
+          "displayRgb": null,
+          "thresholds": null,
+          "quality": null,
+          "dark": {
+            "reference": false,
+            "candidate": false
+          },
+          "nonzeroHdrRequiredExternally": false,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      },
+      {
+        "name": "auxiliary",
+        "bits": 16,
+        "differences": 0,
+        "invalid": 0,
+        "nonzero": 0,
+        "quality": {
+          "name": "auxiliary",
+          "kind": "candidate",
+          "bits": 16,
+          "width": 788,
+          "height": 559,
+          "row": 6400,
+          "pass": true,
+          "scope": "raw-bit-exact-finite-rgba",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 0,
+            "rgbRawDifferences": 0,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 0,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 0,
+            "candidateRgbNonzero": 0,
+            "referenceRgbNegative": 0,
+            "candidateRgbNegative": 0
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": true,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 0,
+            "mean": 0,
+            "mae": 0,
+            "rms": 0,
+            "max": 0,
+            "p999": 0
+          },
+          "displayRgb": null,
+          "thresholds": null,
+          "quality": null,
+          "dark": {
+            "reference": true,
+            "candidate": true
+          },
+          "nonzeroHdrRequiredExternally": false,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      },
+      {
+        "name": "direct",
+        "bits": 16,
+        "differences": 66333,
+        "invalid": 0,
+        "nonzero": 1243365,
+        "quality": {
+          "name": "direct",
+          "kind": "candidate",
+          "bits": 16,
+          "width": 788,
+          "height": 559,
+          "row": 6400,
+          "pass": true,
+          "scope": "finite-hdr-rgba/raw-exact-alpha/no-rgb-quality-threshold",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 66333,
+            "rgbRawDifferences": 66333,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 66333,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 1243365,
+            "candidateRgbNonzero": 1243365,
+            "referenceRgbNegative": 0,
+            "candidateRgbNegative": 0
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": false,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 66333,
+            "mean": 0.00022264007635905135,
+            "mae": 0.00022264007635905135,
+            "rms": 0.0035298334429339855,
+            "max": 0.1668701171875,
+            "p999": 0.0623779296875
+          },
+          "displayRgb": null,
+          "thresholds": null,
+          "quality": null,
+          "dark": {
+            "reference": false,
+            "candidate": false
+          },
+          "nonzeroHdrRequiredExternally": false,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      },
+      {
+        "name": "scene",
+        "bits": 16,
+        "differences": 67875,
+        "invalid": 0,
+        "nonzero": 1321476,
+        "quality": {
+          "name": "scene",
+          "kind": "candidate",
+          "bits": 16,
+          "width": 788,
+          "height": 559,
+          "row": 6400,
+          "pass": false,
+          "scope": "exposure-scaled-linear-sceneOut-before-late-actor-and-post/displayTransfer-rgb/raw-exact-alpha",
+          "counts": {
+            "pixels": 440492,
+            "components": 1761968,
+            "rgbComponents": 1321476,
+            "rawDifferences": 67875,
+            "rgbRawDifferences": 67875,
+            "alphaRawDifferences": 0,
+            "rgbNumericDifferences": 67875,
+            "referenceNonfinite": 0,
+            "candidateNonfinite": 0,
+            "referenceRgbNonzero": 1321476,
+            "candidateRgbNonzero": 1321476,
+            "referenceRgbNegative": 0,
+            "candidateRgbNegative": 0
+          },
+          "finite": true,
+          "alphaExact": true,
+          "rawExact": false,
+          "rawRgb": {
+            "count": 1321476,
+            "differences": 67875,
+            "mean": 0.00022371851071735247,
+            "mae": 0.00022371851071735247,
+            "rms": 0.003532984798066352,
+            "max": 0.1668701171875,
+            "p999": 0.0623779296875
+          },
+          "displayRgb": {
+            "count": 1321476,
+            "differences": 67875,
+            "mean": 0.00016379799585820786,
+            "mae": 0.00016379799585820786,
+            "rms": 0.002684367817936536,
+            "max": 0.1838887950211424,
+            "p999": 0.04586773151858714
+          },
+          "thresholds": {
+            "mean": 0.00196078431372549,
+            "rms": 0.00784313725490196,
+            "p999": 0.01568627450980392,
+            "max": 0.09411764705882353
+          },
+          "quality": {
+            "mean": true,
+            "rms": true,
+            "p999": false,
+            "max": false
+          },
+          "dark": {
+            "reference": false,
+            "candidate": false
+          },
+          "nonzeroHdrRequiredExternally": false,
+          "metricScope": "active RGB components only; finite pairs only; padding excluded; p999 nearest-rank"
+        }
+      }
+    ],
+    "width": 788,
+    "height": 559,
+    "sources": [
+      {
+        "id": "trace",
+        "originalSHA256": "ea66509cebf12731ae3153320fbd30628c52104f7ee173cb3a0e1d6531e914b2",
+        "candidateSHA256": "ea66509cebf12731ae3153320fbd30628c52104f7ee173cb3a0e1d6531e914b2",
+        "unchanged": true
+      },
+      {
+        "id": "directPrepare",
+        "originalSHA256": "2f3ff7e42b9cdd2a94e75692c68b6176ebdf47713b7fc367ff0c544e68e80283",
+        "candidateSHA256": "0746c2a58cc41ff277947e86c581db5c762bdba326d5a85b9fea10d544365366"
+      },
+      {
+        "id": "atmosphere",
+        "originalSHA256": "5787414b8cd32e4024e0790a93792c8a94030419f2bdffaeb01d3d01b487277d",
+        "candidateSHA256": "5787414b8cd32e4024e0790a93792c8a94030419f2bdffaeb01d3d01b487277d",
+        "unchanged": true
+      },
+      {
+        "id": "directLighting",
+        "originalSHA256": "2f85053f82f24858ad7e0ba00417aa6b813edacfbc59861910270421fa3b5093",
+        "candidateSHA256": "2f85053f82f24858ad7e0ba00417aa6b813edacfbc59861910270421fa3b5093",
+        "unchanged": true
+      },
+      {
+        "id": "directSolarVisibility",
+        "originalSHA256": "ee2623804cba8b53899ae19cff6bdb7e1d4e13476a2de3b6dcfe0143e699c74e",
+        "candidateSHA256": "ee2623804cba8b53899ae19cff6bdb7e1d4e13476a2de3b6dcfe0143e699c74e",
+        "unchanged": true
+      },
+      {
+        "id": "directSolarLighting",
+        "originalSHA256": "aa4ccc452a5268f1d5e80556e4c574a421ce055b3b02ee970083d0662fd991c0",
+        "candidateSHA256": "aa4ccc452a5268f1d5e80556e4c574a421ce055b3b02ee970083d0662fd991c0",
+        "unchanged": true
+      },
+      {
+        "id": "glassPrepare",
+        "originalSHA256": "d8d84e82d0b6af94fe4c246ef2995e966144e69872819329ce685e1b1d775ed5",
+        "candidateSHA256": "d8d84e82d0b6af94fe4c246ef2995e966144e69872819329ce685e1b1d775ed5",
+        "unchanged": true
+      },
+      {
+        "id": "glassExpand",
+        "originalSHA256": "2762859864550259382f9c540ae770089bca8627cf78a3ce805a97fd96348d23",
+        "candidateSHA256": "2762859864550259382f9c540ae770089bca8627cf78a3ce805a97fd96348d23",
+        "unchanged": true
+      },
+      {
+        "id": "glassLighting",
+        "originalSHA256": "8306cd786c36ee246be98f891f62ebe12ccacdb5fe718251b0c7127227b8474f",
+        "candidateSHA256": "8306cd786c36ee246be98f891f62ebe12ccacdb5fe718251b0c7127227b8474f",
+        "unchanged": true
+      },
+      {
+        "id": "glassSolarLighting",
+        "originalSHA256": "a8b098b28e65e966459dcf1055e464f111df451400626779bb4ce09617bbd3cf",
+        "candidateSHA256": "a8b098b28e65e966459dcf1055e464f111df451400626779bb4ce09617bbd3cf",
+        "unchanged": true
+      },
+      {
+        "id": "glassCompose",
+        "originalSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+        "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+        "unchanged": true
+      },
+      {
+        "id": "glass",
+        "originalSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+        "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+        "unchanged": true
+      },
+      {
+        "id": "specularExpand",
+        "originalSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+        "candidateSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+        "unchanged": true
+      },
+      {
+        "id": "specularLighting",
+        "originalSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a",
+        "candidateSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a",
+        "unchanged": true
+      },
+      {
+        "id": "specularSolarLighting",
+        "originalSHA256": "adaf602d6f2e73c2b764f4911e0ee0232802789eed8250b33b9a073d9b4d949e",
+        "candidateSHA256": "bce96ba916ed41e92a77d343c9c8ba9690b3743160dd203e6bb6f882fe2a598d"
+      }
+    ],
+    "timingExcluded": true,
+    "scope": "Same-view raw HDR, linear sceneOut and primary fields before late actor/post; explicit quality policy, not exact world roots or final display/native/FPS"
+  },
+  "sourceFrames": {
+    "original": 27,
+    "candidate": 0,
+    "fallback": 221,
+    "comparison": 2
+  },
+  "sources": [
+    {
+      "id": "trace",
+      "originalSHA256": "ea66509cebf12731ae3153320fbd30628c52104f7ee173cb3a0e1d6531e914b2",
+      "candidateSHA256": "ea66509cebf12731ae3153320fbd30628c52104f7ee173cb3a0e1d6531e914b2",
+      "unchanged": true
+    },
+    {
+      "id": "directPrepare",
+      "originalSHA256": "2f3ff7e42b9cdd2a94e75692c68b6176ebdf47713b7fc367ff0c544e68e80283",
+      "candidateSHA256": "0746c2a58cc41ff277947e86c581db5c762bdba326d5a85b9fea10d544365366"
+    },
+    {
+      "id": "atmosphere",
+      "originalSHA256": "5787414b8cd32e4024e0790a93792c8a94030419f2bdffaeb01d3d01b487277d",
+      "candidateSHA256": "5787414b8cd32e4024e0790a93792c8a94030419f2bdffaeb01d3d01b487277d",
+      "unchanged": true
+    },
+    {
+      "id": "directLighting",
+      "originalSHA256": "2f85053f82f24858ad7e0ba00417aa6b813edacfbc59861910270421fa3b5093",
+      "candidateSHA256": "2f85053f82f24858ad7e0ba00417aa6b813edacfbc59861910270421fa3b5093",
+      "unchanged": true
+    },
+    {
+      "id": "directSolarVisibility",
+      "originalSHA256": "ee2623804cba8b53899ae19cff6bdb7e1d4e13476a2de3b6dcfe0143e699c74e",
+      "candidateSHA256": "ee2623804cba8b53899ae19cff6bdb7e1d4e13476a2de3b6dcfe0143e699c74e",
+      "unchanged": true
+    },
+    {
+      "id": "directSolarLighting",
+      "originalSHA256": "aa4ccc452a5268f1d5e80556e4c574a421ce055b3b02ee970083d0662fd991c0",
+      "candidateSHA256": "aa4ccc452a5268f1d5e80556e4c574a421ce055b3b02ee970083d0662fd991c0",
+      "unchanged": true
+    },
+    {
+      "id": "glassPrepare",
+      "originalSHA256": "d8d84e82d0b6af94fe4c246ef2995e966144e69872819329ce685e1b1d775ed5",
+      "candidateSHA256": "d8d84e82d0b6af94fe4c246ef2995e966144e69872819329ce685e1b1d775ed5",
+      "unchanged": true
+    },
+    {
+      "id": "glassExpand",
+      "originalSHA256": "2762859864550259382f9c540ae770089bca8627cf78a3ce805a97fd96348d23",
+      "candidateSHA256": "2762859864550259382f9c540ae770089bca8627cf78a3ce805a97fd96348d23",
+      "unchanged": true
+    },
+    {
+      "id": "glassLighting",
+      "originalSHA256": "8306cd786c36ee246be98f891f62ebe12ccacdb5fe718251b0c7127227b8474f",
+      "candidateSHA256": "8306cd786c36ee246be98f891f62ebe12ccacdb5fe718251b0c7127227b8474f",
+      "unchanged": true
+    },
+    {
+      "id": "glassSolarLighting",
+      "originalSHA256": "a8b098b28e65e966459dcf1055e464f111df451400626779bb4ce09617bbd3cf",
+      "candidateSHA256": "a8b098b28e65e966459dcf1055e464f111df451400626779bb4ce09617bbd3cf",
+      "unchanged": true
+    },
+    {
+      "id": "glassCompose",
+      "originalSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "unchanged": true
+    },
+    {
+      "id": "glass",
+      "originalSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "candidateSHA256": "3d2a152050deefe716cfd0343f595bc345d70941dd21c553b2a1a8398faba78f",
+      "unchanged": true
+    },
+    {
+      "id": "specularExpand",
+      "originalSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+      "candidateSHA256": "20d09b88ef194f6bcb3cc01e23bfb43b00605b15f758fbe2327984d64ba6b1de",
+      "unchanged": true
+    },
+    {
+      "id": "specularLighting",
+      "originalSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a",
+      "candidateSHA256": "787e21bbf6dd9a216d843ba65bf3a0dd592ca96f378a9459a1979a7d4e56440a",
+      "unchanged": true
+    },
+    {
+      "id": "specularSolarLighting",
+      "originalSHA256": "adaf602d6f2e73c2b764f4911e0ee0232802789eed8250b33b9a073d9b4d949e",
+      "candidateSHA256": "bce96ba916ed41e92a77d343c9c8ba9690b3743160dd203e6bb6f882fe2a598d"
+    }
+  ],
+  "framesProduced": 1,
+  "tileProduces": 12,
+  "probes": 0,
+  "preparationTimings": {
+    "clear": 29.5,
+    "specularMark": 27.399999976158142,
+    "primaryMark": 33.299999952316284,
+    "producer": 3090,
+    "directPrepare": 10299.800000071526,
+    "specularSolar": 36497.39999997616
+  }
+}

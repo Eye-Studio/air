@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Demand sky field CLOSED/QUALITY REJECTED: docs/demand-sky-field-2026-11-02.md.
+Eight-field original control exact; actual sparse producer allfinite; candidate
+display p999/max FAIL despite mean/RMS PASS. Stop before cost rather than relax
+tails/tune dimensions. For external QA compile jobs, abort+await preparation
+BEFORE host device release; recheck source bank/pipeline identities after awaits.
+Behavioral tests are not pending-compile/device-loss runtime acceptance.
+
 Current-view fused sky CLOSED/COST REJECTED: docs/fused-view-sky-2026-11-02.md.
 Actual poisoned field producer +8GPUfields fixed quality PASS, wholeGPU
 36.307/37.093/36.536ms FAIL. No unchanged retry/default. Precision QA disables

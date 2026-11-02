@@ -2,6 +2,20 @@
 
 ## Current
 
+Demand-driven omnidirectional sky CLOSED/QUALITY REJECTED:
+docs/demand-sky-field-2026-11-02.md. Actual45721/262144 requested/produced cells,
+all finite; primary fields exact. But scene p99.9 .04587/max .18389 exceed
+fixed .01569/.09412 limits. Canonical path restored; no cost burst, dimension
+tuning, default or public promotion. Field production is not quality or speed.
+
+Later mesh source audit OVERRIDES the next-mesh timing advice below:
+`docs/planet-mesh-flat-field-rejection-2026-11-01.md` on shared-terrain-bvh
+shows21.86km planar error for the actual default cover even on a flat sphere.
+No unchanged mesh comparison/promotion. Its10.289ms is not quality preserving.
+Current NEW delta is demand-driven omnidirectional angular production, not
+the rejected current-view field or unconditional full-sphere LUT. Separate
+receipt `docs/demand-sky-field-2026-11-02.md` owns its actual acceptance state.
+
 Fused current-view sky field CLOSED/COST REJECTED:
 docs/fused-view-sky-2026-11-02.md. Actual field production and eight-field
 fixed-view quality PASS, wholeGPU36.307/37.093/36.536ms original/candidate/original.

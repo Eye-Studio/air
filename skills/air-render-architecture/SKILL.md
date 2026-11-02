@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Demand-driven angular cache CLOSED/QUALITY REJECTED:
+docs/demand-sky-field-2026-11-02.md. Actual sparse GPU production works, but
+canonical radiance interpolation fails tail-error gates. No cost/default/cache-
+size rescue. Later mesh source audit ALSO blocks the proposed next comparison:
+shared-terrain-bvh docs/planet-mesh-flat-field-rejection-2026-11-01.md proves
+21.86km actual default-cover planar error. Ownership/10km cost is not geometry
+quality; don't follow the stale next-mesh note in the preceding fused receipt.
+
 Fused sky RHI experiment CLOSED/COST REJECTED, research-only:
 docs/fused-view-sky-2026-11-02.md. Optional stage-local group1 overrides must
 restore ordinary bindings. Borrowed aerial fields require same encoder/scene/
