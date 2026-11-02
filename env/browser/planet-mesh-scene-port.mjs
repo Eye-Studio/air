@@ -88,21 +88,23 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
   });
 }
 
-export function createBrowserPlanetMeshScene({rhi,createWorker}={}){
+export function createBrowserPlanetMeshScene({rhi,createWorker,primaryOnly=false}={}){
+  if(typeof primaryOnly!=='boolean')throw TypeError('Primary-only planet scene mode');
   const port=createPlanetMeshScenePort({createWorker});
   const owner=createPlanetMeshSceneResidency({
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),
     cook:port.cook,plan:(request,options)=>request.primaryGeometry?port.preparePrimary(request,options):port.plan(request,options),
-    prepareGpu:(scene,options)=>rhi.preparePlanetMeshScene(scene,options),invalidate:()=>rhi.invalidatePlanetMeshScene(),
+    prepareGpu:(scene,options)=>{if(primaryOnly)throw Error('Primary-only scene cannot publish universal geometry');return rhi.preparePlanetMeshScene(scene,options);},
+    invalidate:()=>primaryOnly?undefined:rhi.invalidatePlanetMeshScene(),
   });
-  const cohorts=createPlanetReliefCohorts({residency:owner,
+  const cohorts=primaryOnly?null:createPlanetReliefCohorts({residency:owner,
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),cook:port.cook,
     prepareGpu:(packet,scene,options)=>rhi.preparePlanetReliefScene(packet,scene,options),
   });
   let latestDemand=null;
   return Object.freeze({...owner,
-    request(input){latestDemand={...input,refine:input.refine?.map(cell=>({...cell}))};return owner.request(input);},
-    prepareRelief(packet,options){return cohorts.prepare(packet,{...options,refine:options.refine??latestDemand?.refine??[]});},
-    dispose(){port.dispose();const cleanup=cohorts.dispose();return Promise.all([cleanup,owner.dispose()]);},
+    request(input){latestDemand={...input,refine:input.refine?.map(cell=>({...cell}))};return primaryOnly?owner.requestSource(input):owner.request(input);},
+    prepareRelief(packet,options){return primaryOnly?rhi.prepareGlobalRelief(packet,options):cohorts.prepare(packet,{...options,refine:options.refine??latestDemand?.refine??[]});},
+    dispose(){port.dispose();const cleanup=cohorts?.dispose();return Promise.all([cleanup,owner.dispose()]);},
   });
 }

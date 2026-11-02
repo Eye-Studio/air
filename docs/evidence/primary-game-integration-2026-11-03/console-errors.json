@@ -1,0 +1,122 @@
+[
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.363Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.381Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.408Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.459Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.477Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.514Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.564Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.592Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.610Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.652Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.678Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.720Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.749Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.795Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.811Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:54.891Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:55.905Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Rigid upload requires idle renderer\n    at tr (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:83696)\n    at Object.describePrimaryPlanetViews (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11741:90400)\n    at gs (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:88328)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22257",
+    "timestamp": "2026-11-02T22:54:55.957Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js"
+  },
+  {
+    "level": "error",
+    "message": "Transmission observation unavailable: Error: Progressive core disposed\n    at AbortSignal.f (https://localhost:4173/tests/primary-game-20261103/character.b510b8d9ae.js:4879:4752)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22662\n    at HTMLButtonElement.n (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:12410)",
+    "timestamp": "2026-11-02T22:54:55.968Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "error",
+    "message": "Primary transmission preparation failed: Error: Progressive core disposed\n    at AbortSignal.f (https://localhost:4173/tests/primary-game-20261103/character.b510b8d9ae.js:4879:4752)\n    at https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:22662\n    at HTMLButtonElement.n (https://localhost:4173/tests/primary-game-20261103/app.f70e4598dc.js:11742:12410)",
+    "timestamp": "2026-11-02T22:54:55.968Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  }
+]

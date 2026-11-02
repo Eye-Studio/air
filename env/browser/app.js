@@ -139,6 +139,8 @@ let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
 let planetMeshScene = null;
+let primaryPlanetScheduler = null;
+let primaryPlanetFirstError = null;
 function preparePlanetReliefGpu(packet, options = {}) {
   return planetMeshScene
     ? planetMeshScene.prepareRelief(packet, { ...options, radius: gravityBody.radius })
@@ -216,8 +218,10 @@ listenScene(window, 'air:return-to-menu', () => {
   framePerf?.dispose?.();
   updateRHIStatus('Inactive: scene closed');
   const previousRhi = rhi;
-  const meshRetirement=planetMeshScene?.dispose();planetMeshScene=null;
+  const primaryRetirement=primaryPlanetScheduler?.dispose();primaryPlanetScheduler=null;
+  const meshRetirement=planetMeshScene?Promise.all([planetMeshScene.dispose(),primaryRetirement]):primaryRetirement;planetMeshScene=null;
   document.getElementById('planetMeshSceneStatus')?.remove();
+  document.getElementById('primaryPlanetFirstError')?.remove();
   rhi = null;
   updateCharacterShadowBackendStatus();
   window.EngineSceneMenu?.trackTeardown(meshRetirement
@@ -1128,6 +1132,7 @@ listenScene(document.getElementById('terrainRetryBtn'), 'click', async event => 
     planetReliefStream?.retry();
     planetCameraRelief?.retry();
     planetMeshScene?.retry();
+    primaryPlanetScheduler?.retry();
     ensurePlanetReliefStreams();
     if (terrainStream) terrainStream.retryFailed();
     else if (ACTIVE_SCENE === 'earth' && terrainPatch) {
@@ -1674,6 +1679,9 @@ async function initRHI() {
     && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
     && new URLSearchParams(location.search).get('planetMesh')==='1';
   const planetMeshExclusive = planetMeshRequested && new URLSearchParams(location.search).get('planetMeshExclusive') === '1';
+  const primaryPlanetRequested = !planetMeshRequested && ACTIVE_SCENE==='earth' && !rocketMission && framePerfEnabled
+    && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+    && new URLSearchParams(location.search).get('planetPrimary')==='1';
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
@@ -1696,6 +1704,7 @@ async function initRHI() {
     reliefSourceCapability: planetMeshRequested ? 'full' : initialReliefSourcePolicy.capability,
     planetMeshAggregate: planetMeshRequested,
     planetMeshExclusive,
+    primaryPlanetSeed:primaryPlanetRequested,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1752,8 +1761,16 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
-  if(planetMeshRequested){
-    planetMeshScene=window.EnginePlanetMeshScene.create({rhi});
+  if(planetMeshRequested||primaryPlanetRequested){
+    planetMeshScene=window.EnginePlanetMeshScene.create({rhi,primaryOnly:primaryPlanetRequested});
+    if(primaryPlanetRequested)primaryPlanetScheduler=window.EnginePrimaryPlanetViewScheduler.create({owner:planetMeshScene,rhi});
+    if(primaryPlanetRequested)listenScene(window,'error',event=>{
+      if(primaryPlanetFirstError)return;
+      primaryPlanetFirstError=String(event.error?.stack??event.message??'Unknown frame error');
+      const node=document.createElement('pre');node.id='primaryPlanetFirstError';
+      node.style.cssText='position:fixed;right:8px;top:180px;z-index:60;max-width:650px;max-height:220px;overflow:auto;background:#300e;color:#fff;font:11px monospace';
+      node.textContent=primaryPlanetFirstError;document.body.appendChild(node);
+    });
     const status=document.createElement('div');status.id='planetMeshSceneStatus';
     status.style.cssText='position:fixed;right:8px;top:90px;z-index:20;background:#111c;color:#fff;padding:6px;font:11px monospace;max-width:300px;pointer-events:none';
     status.textContent='Planet mesh: preparing live source';document.body.appendChild(status);
@@ -2353,7 +2370,7 @@ function render(timeMs) {
     }
   }
 
-  if(planetMeshScene){
+  if(planetMeshScene&&!primaryPlanetScheduler){
     // Consume the accepted surface AFTER publication, never a pending loader result.
     const accepted=planetCameraRelief?.viewSurface()??globalReliefPayload;
     if(accepted){
@@ -3482,6 +3499,16 @@ function render(timeMs) {
   }
 
   const cpuAfterPacket = framePerf ? performance.now() : 0;
+  if(primaryPlanetScheduler&&!skipSceneRender&&!graphicsCompare.state.enabled){
+    const accepted=planetCameraRelief?.viewSurface()??globalReliefPayload;
+    if(accepted){
+      primaryPlanetScheduler.update({source:accepted,radius:gravityBody.radius,
+        views:rhi.describePrimaryPlanetViews({frame:baseFrame,views:framePacket.render.views,width:renderWidth,height:renderHeight})});
+      const state=primaryPlanetScheduler.status(),gpu=rhi.getPrimaryPlanetSeedStatus(),plan=planetMeshScene.getPlanStatus(),source=planetMeshScene.getStatus();
+      const status=document.getElementById('planetMeshSceneStatus');
+      if(status)status.textContent=`Primary planet: ${state.state} / ${gpu?.generation??'-'} / ${gpu?.meshes??0} chunks / source ${source.sourceRevision} / view ${plan.revision} / running ${plan.runningRevision??'-'} / plans ${plan.planCount}${state.error?' / '+String(state.error.message??state.error):''}`;
+    }
+  }
   let presentTiming;
   try{presentTiming = window.EnginePresenter.presentFrame(rhi, framePacket, {
     graphicsCompare,

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+User LOD requirement2026-11-03: distance must reduce general model geometry via
+projected screen error, hysteresis and visibility/subpixel policy, not only
+terrain. Keep collision/simulation LOD and secondary-query representations
+independent. Existing terrain plan is NOT general character/prop/ring LOD proof.
+Acceptance scope is tracked in docs/platform-parity-goal.md.
+
 Primary RHI2026-11-03: docs/primary-planet-rhi-2026-11-03.md. Opt-in resource
 owns complete restored cover, source tokens, seed/depth targets and fenced
 retirement. Actual RHI drawView encodes before Trace; sampled group2 exists ONLY

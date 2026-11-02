@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+User requirement2026-11-03: frame generation must use camera/object motion,
+depth validity and disocclusion handling, independently switchable, with real
+and presented cadence distinguished. Existing reuse/shift is NOT that feature.
+Preserve physical shutter motion blur, UI clarity, input/physics cadence and
+per-eye histories. First fix real-frame cost; do not mask it with synthetic FPS.
+Scope/acceptance added to docs/platform-parity-goal.md.
+
 Actual HDR metering: docs/hdr-exposure-meter-2026-10-26.md. Shared tiny WGSL
 16x16/four reductions, bounded32B async readback at<=5Hz, no frame await;
 browser AutoISO consumes unexposed fxColor geometric mean rather than weather.

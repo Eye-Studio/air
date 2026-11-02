@@ -40,7 +40,7 @@ async function harness({ manualFences = false } = {}) {
   const owner = await createPrimaryPlanetSeedResource(device, { layout: PRIMARY_PLANET_SEED_LAYOUT,
     createPass: async (actualDevice, options) => {
       assert.equal(actualDevice, device);
-      assert.deepEqual(options, { bodySplit: true, maxMeshes: 1024, maxDraws: 1536 }); return pass;
+      assert.deepEqual(options, { bodySplit: true, allowMirrored: true, maxMeshes: 1024, maxDraws: 1536 }); return pass;
     } });
   const token = {};
   owner.setSource(token);

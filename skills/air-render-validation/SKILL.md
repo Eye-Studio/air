@@ -138,6 +138,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Live primary game2026-11-03: docs/primary-planet-game-integration-2026-11-03.md.
+Actual game positive-basis camera exposed a negative-only seed guard; explicit
+mirrored CW pipeline fixes the unfinished-encoder cascade. Fixed run has actual
+submitted canonical fallback frames/errors0, but selected cover stayed preparing
+with0chunks. NOT geometry activation/image/FPS acceptance. Inspect new source/
+view/running revision HUD before repeating; archived served bytes predate HUD
+expansion. Do not promote Node/Naga or preview timings into full-frame success.
+
 Narrow live-comparison host: docs/solar-parent-runtime-2026-11-01.md. Explicit
 solarSkyVariant=parent-grazing, perbank variant lock, actualruntime metadata.
 Replay pins narrow parent AND unchangedpointlocal to reject mislabeledblend;

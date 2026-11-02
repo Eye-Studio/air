@@ -16,7 +16,7 @@ function blockAt(source, marker) {
   }
   assert.equal(depth, 0); return source.slice(start, end);
 }
-const section = app.indexOf('  if(planetMeshScene){');
+const section = app.indexOf('  if(planetMeshScene&&!primaryPlanetScheduler){');
 assert.ok(section >= 0);
 const acceptedStart = app.indexOf('const accepted=', section), acceptedEnd = app.indexOf(';', acceptedStart) + 1;
 const demandCode = app.slice(acceptedStart, acceptedEnd) + '\n' + blockAt(app.slice(acceptedEnd), 'if(accepted)');
@@ -129,7 +129,7 @@ test('actual retry-handler prefix forwards mesh retry and remains safe when mesh
   const start = app.indexOf('  const button = event.currentTarget;', listener);
   const end = app.indexOf('    ensurePlanetReliefStreams();', start); assert.ok(end > start);
   const prefix = app.slice(start, end), calls = [];
-  const scope = { terrainRetryInProgress: false };
+  const scope = { terrainRetryInProgress: false, primaryPlanetScheduler:null };
   for (const name of ['planetImagery', 'planetReliefStream', 'planetCameraRelief', 'planetMeshScene']) {
     scope[name] = { retry() { calls.push(name); } };
   }

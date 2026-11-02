@@ -37,6 +37,19 @@ function gpu(){
       .map(name=>[name,(...args)=>calls.push([name,...args])]))}};
   return {device,encoder,buffers,writes,passes,pipelines};
 }
+
+test('explicit mirrored cameras select the opposite winding without weakening the default basis guard',async()=>{
+  const positive={...camera,forward:{x:0,y:0,z:1}};
+  assert.throws(()=>packPlanetSeedFrame({anchor:mesh.anchor,camera:positive,viewport}),/handedness/);
+  assert.doesNotThrow(()=>packPlanetSeedFrame({anchor:mesh.anchor,camera:positive,viewport,allowMirrored:true}));
+  const g=gpu(),owner=await createPlanetMeshSeedPass(g.device,{allowMirrored:true});
+  assert.deepEqual(g.pipelines.map(p=>p.primitive.frontFace),['ccw','cw']);
+  const handle=owner.upload(mesh);owner.beginFrame();
+  owner.encode(g.encoder,handle,{camera,viewport,hitView:{},depthView:{}});
+  owner.encode(g.encoder,handle,{camera:positive,viewport,hitView:{},depthView:{}});
+  assert.equal(g.passes[0].calls.find(c=>c[0]==='setPipeline')[1],g.pipelines[0]);
+  assert.equal(g.passes[1].calls.find(c=>c[0]==='setPipeline')[1],g.pipelines[1]);owner.dispose();
+});
 test('f64 relative subtraction precedes f32 packing and matches Air pixel-center plus AA projection',()=>{
   const data=packPlanetSeedFrame({anchor:{x:1e12+.125,y:0,z:0},camera:{...camera,position:{x:1e12,y:0,z:10}},viewport});
   assert.equal(data[0],.125);assert.equal(data[2],-10);

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Primary game scheduling: docs/primary-planet-game-integration-2026-11-03.md.
+requestSource avoids universal cook; same worker prepares exact f32 views and
+current-token installs. Live QA exposed mirrored camera failure, fixed through
+explicit CW/CCW selection. Actual fallback game frames/errors0, but cover STILL
+preparing/0chunks: diagnose revisions/planner before activation/performance claim.
+Private default OFF; general model LOD/framegen requirements separately tracked.
+
 Primary RHI host: docs/primary-planet-rhi-2026-11-03.md. Explicit RHI capability
 owns restored cover uploads/source tokens/seed+depth/fenced retirement; drawView
 encodes and binds group2 only for Trace. Invalid state stays canonical. Stereo

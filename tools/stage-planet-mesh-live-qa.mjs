@@ -29,8 +29,25 @@ export async function stagePlanetMeshLiveQA(dist, target){
   return report;
 }
 export async function stagePlanetMeshSourceQA(root,dist,target){
-  root=resolve(root);target=resolve(target);
-  const baseline=await stagePlanetMeshLiveQA(dist,target),prefix='/tests/'+basename(target)+'/';
+  root=resolve(root);dist=resolve(dist);target=resolve(target);
+  const prefix='/tests/'+basename(target)+'/';
+  const names=(await readdir(dist)).filter(name=>/^(app|character|styles|planet-mesh-worker)\.[a-f0-9]+\.(js|css|mjs)$/.test(name));
+  let baseline;
+  if(names.length===3&&['app','character','styles'].every(kind=>names.some(name=>name.startsWith(kind+'.')))){
+    // Older accepted builds predate the worker. Source QA supplies its real
+    // freshly bundled worker below; never invent a built worker receipt.
+    if(dist===target||!target.replaceAll('\\','/').includes('/dist/tests/'))throw Error('Private dist/tests destination required');
+    await mkdir(target,{recursive:true});
+    let html=await readFile(resolve(dist,'ground/index.html'),'utf8');
+    const assets=[];
+    for(const name of names){
+      const bytes=await readFile(resolve(dist,name)),sha256=createHash('sha256').update(bytes).digest('hex');
+      if(!sha256.startsWith(name.split('.')[1]))throw Error('Built asset digest mismatch: '+name);
+      await copyFile(resolve(dist,name),resolve(target,name));html=html.replaceAll(name,prefix+name);
+      assets.push({name,sha256,bytes:bytes.length});
+    }
+    await writeFile(resolve(target,'index.html'),html);baseline={assets};
+  }else baseline=await stagePlanetMeshLiveQA(dist,target);
   const index=await readFile(resolve(root,'index.html'),'utf8');
   const classic=[...index.matchAll(/<script(?![^>]*\btype=["']module["'])[^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g)].map(m=>m[1].split('?')[0]);
   const modules=[...index.matchAll(/<script[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g)].map(m=>m[1].split('?')[0]);
@@ -50,7 +67,7 @@ export async function stagePlanetMeshSourceQA(root,dist,target){
     const sha256=digest(out.text),name=out.kind+'.'+sha256.slice(0,10)+'.'+out.ext;
     await writeFile(resolve(target,name),out.text);
     const old=baseline.assets.find(asset=>asset.name.startsWith(out.kind+'.'));
-    html=html.replaceAll(prefix+old.name,prefix+name);
+    if(old)html=html.replaceAll(prefix+old.name,prefix+name);
     out.name=name;out.sha256=sha256;delete out.text;
   }
   await writeFile(resolve(target,'index.html'),html);

@@ -780,6 +780,20 @@ async function createWebGPURHI(canvas, {
         return primarySeedResource.install(cover, options);
       },
       getPrimaryPlanetSeedStatus() { return primarySeedResource?.status() ?? null; },
+      describePrimaryPlanetViews({frame: inputFrame, views, width, height}) {
+        mutableRigidResources();
+        if (!primarySeedResource) throw Error('Primary planet seed capability disabled');
+        const fov = Math.fround(inputFrame.fov);
+        return views.map(view => {
+          const basis = viewCameraBasis(view), position = {}, forward = {};
+          for (const axis of ['x','y','z']) {
+            position[axis] = Math.fround(view.camPos[axis])-Math.fround(view.bodyCenter[axis]);
+            forward[axis] = Math.fround(basis.forward[axis]);
+          }
+          return {position,forward,width:view.width??view.resolutionWidth??width,height:view.height??view.resolutionHeight??height,
+            verticalFovDegrees:360/Math.PI*Math.atan(.5*Math.tan(fov*Math.PI/360))};
+        });
+      },
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();

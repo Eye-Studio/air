@@ -1,5 +1,20 @@
 # Active goal: one engine, browser-quality native game
 
+User additions2026-11-03: screen-error-driven geometry LOD applies to ALL
+renderable classes, not only terrain. Distant character/props/ring geometry must
+simplify with hysteresis and subpixel/frustum/occlusion policy. Keep collision
+and simulation LOD independent; secondary views/shadows may require a different
+representation. Existing terrain selection does not prove general model LOD.
+
+Frame generation must remain an independently switchable feature. Audit the
+existing reuse/shift branch before extending it: it is not yet motion-compensated
+object interpolation. Require camera+object motion, depth/occlusion validity,
+disocclusion fallback, separate UI and rendered/presented cadence reporting.
+Motion blur uses physical exposure and real motion, not generated-frame count;
+physics/input remain responsive. Base real-frame performance is the immediate
+priority, not concealed by synthetic FPS. Shared browser/native contracts and
+per-eye history are required; do not claim current native/VR parity.
+
 User addition2026-10-25: imported rocket launch scene, throttle/tilt, atmospheric
 smoke/vacuum flame, stage separation and Soyuz payload orbit. Requirements and
 open scene gates: docs/rocket-launch-contract.md. This expands the full goal.

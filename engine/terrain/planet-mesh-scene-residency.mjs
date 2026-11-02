@@ -101,9 +101,11 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     const key = JSON.stringify([radius, cells, maxLeaves, addresses]);
     return { source, radius, refine: Object.freeze(addresses), cells, maxLeaves, key };
   }
-  function request(input) {
+  function request(input, sourceOnly = false) {
     if (closed) throw Error('Planet mesh scene residency closed');
-    const description = describe(input), { source, radius, key } = description;
+    const description = describe(input);
+    if (sourceOnly) description.key += '|source-only';
+    const { source, radius, key } = description;
     if (sourceLease) return false;
     if (desired?.source === source && desired.key === key) return false;
     if (sequence >= Number.MAX_SAFE_INTEGER) throw RangeError('Planet mesh scene demand exhausted');
@@ -115,7 +117,7 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
       generation: 'planet-mesh-' + (++sequence) });
     retirePlan();
     if(sourceChanged){sourceSnapshot=null;sourceRevision++;}
-    desired = demand; pending = demand; ready = null; failed = false; error = null;
+    desired = demand; pending = sourceOnly ? null : demand; ready = null; failed = false; error = null;
     running?.controller.abort(); retirePreparation(); start(); return true;
   }
   function requestPlan(input) {
@@ -248,7 +250,9 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     running?.controller.abort(); retirePreparation();
     return lease;
   }
-  return Object.freeze({ request, requestPlan, publish, whenIdle, acquireSource,
+  return Object.freeze({ request: input => request(input),
+    requestSource(input) { if (!plan) throw Error('Planet mesh planning unavailable'); return request(input, true); },
+    requestPlan, publish, whenIdle, acquireSource,
     getPlan: () => planReady && currentPlan(planReady.demand) ? planReady.value : null,
     getPlanStatus: () => Object.freeze({ state: closed ? 'closed' : !plan ? 'unavailable' : sourceLease ? 'source-preparing'
       : planFailed ? 'error' : planReady ? 'ready' : planPending || running?.kind === 'plan' ? 'preparing' : 'idle',

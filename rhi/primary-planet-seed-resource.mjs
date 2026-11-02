@@ -12,7 +12,7 @@ const jitter = [{x:0,y:0},{x:-.25,y:-.25},{x:.25,y:-.25},{x:-.25,y:.25},{x:.25,y
  * retirement; no resource or borrowed command encoder is destroyed early. */
 export async function createPrimaryPlanetSeedResource(device, { layout, createPass = createPlanetMeshSeedPass } = {}) {
   if (!layout) throw TypeError('Primary planet seed layout');
-  const pass = await createPass(device, { bodySplit: true, maxMeshes: 1024, maxDraws: 1536 });
+  const pass = await createPass(device, { bodySplit: true, allowMirrored: true, maxMeshes: 1024, maxDraws: 1536 });
   let closed = false, disposing = null, encoding = null, sourceToken = null;
   let active = null, targets = null, installing = false, frameSize = null, rectangles = [], revision = 0;
   const retirements = new Set();
@@ -81,7 +81,7 @@ export async function createPrimaryPlanetSeedResource(device, { layout, createPa
         throw RangeError('Primary planet coverage sample');
       // Validate the actual camera/basis even when the cover is absent.
       const sampleOffset = jitter[coverageSampleIndex];
-      packPlanetSeedFrame({anchor:{x:0,y:0,z:0},camera,viewport,bodyCenter,bodySplit:true,sampleOffset});
+      packPlanetSeedFrame({anchor:{x:0,y:0,z:0},camera,viewport,bodyCenter,bodySplit:true,allowMirrored:true,sampleOffset});
       if (viewport.x + viewport.width > targetWidth || viewport.y + viewport.height > targetHeight)
         throw RangeError('Primary planet viewport outside target');
       if (frameSize && (frameSize.width !== targetWidth || frameSize.height !== targetHeight))

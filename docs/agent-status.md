@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Game Primary Request Path / Live Handedness Fixed, Cover Not Active
+
+2026-11-03 PROGRESS base61eea81c on codex/conforming-terrain-patch-20261102.
+Read docs/primary-planet-game-integration-2026-11-03.md. requestSource + browser
+primaryOnly avoid coarse universal cook, sameworker/source/planslot. Scheduler
+acceptedsource+RHI token/exactf32views -> once-only idle install, stale discard,
+falseyerror explicit/manualretry, teardowndrain. App loopback Earth/framePerf/
+planetPrimary=1 opt-in mutuallyexclusiveoldplanetMesh. OrdinarydefaultOFF.
+Actual Chrome3tab1570324723 reused/HTTPS4173 existingserver. First liveframe
+RangeError camera handedness -> unfinishedencoder/busy cascade. FIX explicit
+allowMirrored+CW/CCW pipelines; negative-only defaultguard retained. Fixedrun
+thousands actualframes/core ready/errors0since22:55UTC BUTcoverstayedpreparing/
+0chunks, seedUNKNOWN/canonicalfallback only. NOTactivation/image/FPSacceptance.
+RawAX/partialnightimage/errors/exactserved3bundles+HTML/hashes archived. Expanded
+source/view/running/countHUD addedAFTERcapture, source-tested/notrestaged.
+Finalfull3741/3709PASS32skip0fail47.758s/Nagaenabled. Dalton7tests/CLOSED;
+coordinator6scheduler+mirror tests, oldfixturedeps/markerfixed noassertionremoved.
+User generalmodelLOD+motion/depthframegen requirements recorded ingoal+skills;
+notimplementedclaims. No public/native/build/newserver/tab/acquisition/deploy.
+NEXT diagnose plannerrevisionchurn/duration usingnewHUD, don't repeat unchanged
+stalledrun; proveinstalledpositivebasiscover onGPU thenquality/framecost. Exact
+movingviewreuse, perchunkpassoverhead/Everest512limitsOPEN. OlderresearchNOTmain,
+no wholebranchmerge. FullgoalACTIVE/incomplete, ROOTdirtyNEVERcommit/reset.
+Tabcurrently QA menu at /tests/primary-game-20261103/index.html withquery retained.
+Live source appf70e4598dc/modulef24fbc197c/worker04ccebf9ab. No liveNode test left.
+
 ## Latest: Actual RHI Seed Hook / No Game Scheduling Or GPU Acceptance
 
 2026-11-03 PROGRESS base3d205a5b, codex/conforming-terrain-patch-20261102.

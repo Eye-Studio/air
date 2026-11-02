@@ -6,8 +6,10 @@ const vector = (value, name) => {
   return value;
 };
 const dot = (a,b) => a.x*b.x+a.y*b.y+a.z*b.z;
+const handedness = ({right,up,forward}) => (right.y*up.z-right.z*up.y)*forward.x
+  +(right.z*up.x-right.x*up.z)*forward.y+(right.x*up.y-right.y*up.x)*forward.z;
 
-export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffset={x:0,y:0},bodySplit=false,bodyCenter={x:0,y:0,z:0}}) {
+export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffset={x:0,y:0},bodySplit=false,bodyCenter={x:0,y:0,z:0},allowMirrored=false}) {
   vector(anchor,'anchor');vector(camera?.position,'camera');
   const {right,up,forward,fov}=camera;
   for(const [name,v]of Object.entries({right,up,forward})) {
@@ -15,9 +17,9 @@ export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffse
   }
   if(Math.max(Math.abs(dot(right,up)),Math.abs(dot(right,forward)),Math.abs(dot(up,forward)))>1e-4)
     throw RangeError('Planet seed orthogonal basis');
-  const handed=(right.y*up.z-right.z*up.y)*forward.x
-    +(right.z*up.x-right.x*up.z)*forward.y+(right.x*up.y-right.y*up.x)*forward.z;
-  if(handed>-.9998)throw RangeError('Planet seed camera handedness');
+  if(typeof allowMirrored!=='boolean')throw TypeError('Planet seed mirrored capability');
+  const handed=handedness(camera);
+  if(Math.abs(handed)<.9998||!allowMirrored&&handed>0)throw RangeError('Planet seed camera handedness');
   if(typeof fov!=='number'||!Number.isFinite(fov)||fov<=0||fov>=179
     ||typeof near!=='number'||!Number.isFinite(near)||near<=0)throw RangeError('Planet seed projection');
   if(!viewport||!['x','y','width','height'].every(key=>Number.isSafeInteger(viewport[key]))
@@ -50,22 +52,26 @@ export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffse
  * discarded); borrowed targets are never destroyed. Handles cannot outlive the
  * owner. maxMeshes bounds uploaded generations, not per-frame draw slots.
  */
-export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=128,bodySplit=false}={}) {
+export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=128,bodySplit=false,allowMirrored=false}={}) {
   if(!Number.isSafeInteger(maxDraws)||maxDraws<1||maxDraws>2048)throw RangeError('Planet seed draw budget');
   if(!Number.isSafeInteger(maxMeshes)||maxMeshes<1||maxMeshes>2048)throw RangeError('Planet seed residency budget');
   if(typeof bodySplit!=='boolean')throw TypeError('Planet seed bodySplit flag');
+  if(typeof allowMirrored!=='boolean')throw TypeError('Planet seed mirrored capability');
   const frameBytes=bodySplit?96:80;
   const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:frameBytes}}]});
   const module=device.createShaderModule({label:'planet-mesh-seed',code:createPlanetMeshSeedWGSL({bodySplit})});
   const errors=(await module.getCompilationInfo()).messages.filter(message=>message.type==='error');
   if(errors.length)throw Error(errors.map(message=>message.message).join('\n'));
-  const pipeline=await device.createRenderPipelineAsync({label:'planet-mesh-seed',
+  const descriptor={label:'planet-mesh-seed',
     layout:device.createPipelineLayout({bindGroupLayouts:[layout]}),
     vertex:{module,entryPoint:'vsMain',buffers:Array.from({length:bodySplit?2:1},(_,shaderLocation)=>
       ({arrayStride:12,attributes:[{shaderLocation,offset:0,format:'float32x3'}]}))},
     fragment:{module,entryPoint:'fsMain',targets:[{format:'rgba32float'}]},
     primitive:{topology:'triangle-list',cullMode:'back',frontFace:'ccw'},
-    depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'greater'}});
+    depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'greater'}};
+  const pipeline=await device.createRenderPipelineAsync(descriptor);
+  const mirroredPipeline=allowMirrored?await device.createRenderPipelineAsync({...descriptor,label:'planet-mesh-seed-mirrored',
+    primitive:{...descriptor.primitive,frontFace:'cw'}}):null;
   const meshes=new Map(),slots=[];let closed=false,started=false,next=0;
   const alive=()=>{if(closed)throw Error('Planet seed closed');};
   return Object.freeze({
@@ -110,7 +116,7 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
       alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Planet seed unknown mesh');
       if(!started||next>=maxDraws)throw Error('Planet seed beginFrame/draw budget');
       if(!hitView||!depthView||typeof clear!=='boolean')throw TypeError('Planet seed targets/clear');
-      const data=packPlanetSeedFrame({anchor:mesh.anchor,camera,viewport,near,sampleOffset,bodySplit,bodyCenter});
+      const data=packPlanetSeedFrame({anchor:mesh.anchor,camera,viewport,near,sampleOffset,bodySplit,bodyCenter,allowMirrored});
       const dimension=device.limits?.maxTextureDimension2D??16384;
       if(viewport.x>dimension-viewport.width||viewport.y>dimension-viewport.height)throw RangeError('Planet seed device viewport budget');
       let slot=slots[next];
@@ -121,7 +127,7 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
         colorAttachments:[{view:hitView,loadOp:clear?'clear':'load',storeOp:'store',clearValue:{r:0,g:0,b:0,a:-1}}],
         depthStencilAttachment:{view:depthView,depthLoadOp:clear?'clear':'load',depthStoreOp:'store',depthClearValue:0}});
       try {
-        pass.setPipeline(pipeline);pass.setBindGroup(0,group);
+        pass.setPipeline(handedness(camera)>0?mirroredPipeline:pipeline);pass.setBindGroup(0,group);
         pass.setViewport(viewport.x,viewport.y,viewport.width,viewport.height,0,1);
         pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);
         pass.setVertexBuffer(0,mesh.buffers[0]);if(bodySplit)pass.setVertexBuffer(1,mesh.buffers[1]);

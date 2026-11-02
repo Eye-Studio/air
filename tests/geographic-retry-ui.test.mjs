@@ -47,7 +47,7 @@ test('geographic retry reconstructs missing camera and actor streams after regio
     listenScene: (target, ...args) => target.addEventListener(...args),
     globalReliefPayload: { overview: {}, relief: {} }, planetReliefPolicy: { fine: true, point: true },
     gravityBody: { center: {}, radius: 6371000 }, terrainPatch: {}, terrainStream: null,
-    planetCameraRelief: null, planetReliefStream: null, planetImagery: null,planetMeshScene:null,
+    planetCameraRelief: null, planetReliefStream: null, planetImagery: null,planetMeshScene:null,primaryPlanetScheduler:null,
     terrainRetryInProgress: false, terrainActivation: {}, updateTerrainDebugHud() {},
     updateTerrainRetryButton() {},
     document: { getElementById() { return { addEventListener(event, callback) { listener = callback; } }; } },
