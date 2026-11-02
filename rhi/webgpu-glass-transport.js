@@ -73,6 +73,11 @@
         if (observer !== undefined && (!observer || typeof observer.encode !== 'function'
             || !schedule.some(stage => stage.id === observer.stageId)))
           throw TypeError('Transport observer requires one scheduled stage');
+        const stageEffects = options.stageEffects;
+        if (stageEffects !== undefined && (!stageEffects || typeof stageEffects !== 'object' || Array.isArray(stageEffects)
+            || Object.entries(stageEffects).some(([id, group]) => !schedule.some(stage => stage.id === id)
+              || !group || typeof group !== 'object')))
+          throw TypeError('Transport stage effects require scheduled bind groups');
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -87,6 +92,7 @@
         let groupedPass = null;
         // All stages share scene/effects layouts; state lasts only for this pass.
         let sharedBindingsSet = false;
+        let boundEffects;
         let boundGroup2;
         let boundOffset;
         try {
@@ -96,16 +102,21 @@
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           if (!groupedPass) {
             sharedBindingsSet = false;
+            boundEffects = undefined;
             boundGroup2 = undefined;
             boundOffset = undefined;
           }
           try {
           pass.setPipeline(pipelines[stage.id]);
+          const selectedEffects = stageEffects?.[stage.id] ?? effects;
           if (!sharedBindingsSet) {
             pass.setBindGroup(0, scene);
-            pass.setBindGroup(1, effects);
-            sharedBindingsSet = true;
           }
+          if (!sharedBindingsSet || boundEffects !== selectedEffects) {
+            pass.setBindGroup(1, selectedEffects);
+            boundEffects = selectedEffects;
+          }
+          sharedBindingsSet = true;
           const group2 = view.groups[stage.readonly ? 'read' : 'write'];
           const offset = tile.dynamicOffset;
           if (boundGroup2 !== group2 || boundOffset !== offset) {
@@ -120,6 +131,7 @@
             // It may change pipeline/groups, so none of our binding cache survives.
             observer.encode({ pass, scratch, plan: view.plan, tile, tileIndex, slot });
             sharedBindingsSet = false;
+            boundEffects = undefined;
             boundGroup2 = undefined;
             boundOffset = undefined;
           }

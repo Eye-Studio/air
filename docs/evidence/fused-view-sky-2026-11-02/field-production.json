@@ -1,0 +1,12 @@
+{
+  "fieldProbe": true,
+  "pass": true,
+  "sky": 11864,
+  "surface": 70569,
+  "invalid": 27887,
+  "nonfinite": 0,
+  "other": 0,
+  "width": 394,
+  "height": 280,
+  "timingExcluded": true
+}

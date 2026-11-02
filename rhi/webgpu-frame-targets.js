@@ -431,7 +431,7 @@
           if (passId === 'direct') {
             directTransport ||= proPipelines.createDirectTransportResources(targetWidth, targetHeight);
             directTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.direct,
-              viewWidth, viewHeight, currentViewSlot);
+              viewWidth, viewHeight, currentViewSlot, { stageEffects: proPassOptions.directStageEffects });
             continue;
           }
           if (passId === 'glass') {
@@ -455,7 +455,8 @@
           if (passId === 'specular') {
             specularTransport ||= proPipelines.createSpecularTransportResources(targetWidth, targetHeight);
             specularTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
-              viewWidth, viewHeight, currentViewSlot, { stageObserver: proPassOptions.specularStageObserver });
+              viewWidth, viewHeight, currentViewSlot, { stageObserver: proPassOptions.specularStageObserver,
+                stageEffects: proPassOptions.specularStageEffects });
             continue;
           }
           if (passId === 'glossyCopy' || passId === 'indirectCopy') {
@@ -491,7 +492,8 @@
           if (fieldRuntime) {
             aerialField ||= window.EngineWebGPUAerialField.create({ device });
             aerialField.encode({ encoder, runtime: fieldRuntime, sceneBindGroup, views: this.getProBufferViews(),
-              input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
+              input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
+              preparedField: proPassOptions.preparedAerialField });
             continue;
           }
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Fused current-view sky field: docs/fused-view-sky-2026-11-02.md. Shared source
+builder, optional RHI owner/stage bindings and actual game QA exist. Field/
+fixed-view quality PASS; actual36.307/37.093/36.536ms cost FAIL. Research-only,
+not main/default/deployed; no unchanged retry. Public compact dispatchba1c7610
+is independently verified SUCCESS, not still in-flight as the older note says.
+
 Separate SOURCE-ONLY view sky field: docs/view-sky-field-2026-11-02.md;
 view-sky-field.mjs +9tests/Naga, no RHI/default/GPU quality/cost acceptance.
 Exact compact dispatch source62af4201 is instead promoted on clean9eaeb93f;

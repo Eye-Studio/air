@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Current-view fused sky CLOSED/COST REJECTED: docs/fused-view-sky-2026-11-02.md.
+Actual poisoned field producer +8GPUfields fixed quality PASS, wholeGPU
+36.307/37.093/36.536ms FAIL. No unchanged retry/default. Precision QA disables
+automatic aerial; explicitly prepare baseline and observe real next-view
+admission, never manufacture view coverage. Running-page source and later
+cleanup fix differ: don't claim device-loss acceptance from normal menu return.
+
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
 predeclared GPU encoder median guard; do not add CPU/GPU medians or call

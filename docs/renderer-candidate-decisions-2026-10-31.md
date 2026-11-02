@@ -2,6 +2,14 @@
 
 ## Current
 
+Fused current-view sky field CLOSED/COST REJECTED:
+docs/fused-view-sky-2026-11-02.md. Actual field production and eight-field
+fixed-view quality PASS, wholeGPU36.307/37.093/36.536ms original/candidate/original.
+Candidate1.5..2.2%slower; no interpolation-size rescue/default/public promotion.
+Next missing mesh gate is matched ground-view HDR/cost, not a new aggregate or
+admission prototype: those already exist throughffd4bc77 on shared-terrain-bvh.
+Its10km/no-actor10.289ms result is NOT a matched production Earth speedup.
+
 Current-frame sky demand measured, not optimized:
 docs/sky-consumer-demand-2026-11-02.md. Actual788x559 primary48188 +Specular14256
 sky calls (62444total), same frame/source, no errors. Shared reduction/owner and

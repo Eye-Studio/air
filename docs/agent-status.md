@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Fused Current-View Sky CLOSED / Actual Cost Rejected
+
+2026-11-02 PROGRESS. Research codex/view-sky-field-20261102 now has actual
+game integration/field proof/8GPUfield quality and full cost, not source-only.
+Receipt docs/fused-view-sky-2026-11-02.md; raw evidence in matching directory.
+Field NaNpoison production11864sky/70569surface/27887invalid/nonfinite0.
+Original-control exact; candidate primary fields exact, display max.04355/255.
+WholeGPU36.306944/37.093376/36.536320ms original/candidate/original,240submitted
+frames/latest120 each. Candidate1.5..2.2%SLOWER, declared5%gain gate FAILED.
+No unchanged interpolation-size retry/default/native/public promotion. Public
+ba1c7610/main docs2fa452b6 unchanged. Same existingHTTPS4173/tab1570325110;
+normal menu return/errors0; no new server/tab/native window or orphan own job.
+Full2956/2929PASS27skip0fail89.04s; build141.5s/ecf4595eaa NOTexecuted/deployed.
+Final QA-only cleanup postdates full/build,14focused checks PASS. Actual page
+used older cleanup; no device-loss proof. IndependentSagan review closed;
+Cursorbreaker retained. ROOTdirty/user-owned NEVERnormalcommit/reset.
+
+NEXT actual mesh SAME-GROUND-VIEW geometry/HDR+wholeGPU comparison. Existing
+mesh path already advances throughffd4bc77 (aggregate/source/admission),
+codex/shared-terrain-bvh-20261101 in single-point-cohorts-main. Its LATEST
+handoff closes a LATER curved-range consumer (~1.99xslower); don't redo that
+or stale4237aggregate advice. Mesh10km/noactor10.289ms is NOTmatched speedup.
+Read latest named sources/receipt before edits; original broad goal stays open.
+
 ## Latest: Z1 Promoted / View Sky Field Remains Source-Only
 
 2026-11-02 PROGRESS: exactdrySpecularZ4->Z1 source62af4201 here, cherry9eaeb93f

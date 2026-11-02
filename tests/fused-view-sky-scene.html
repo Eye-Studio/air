@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><title>Fused View Sky Scene QA</title>
+<body>Loading existing game...</body><script type="module">
+import {captureComputeSources} from '/tests/helpers/capture-compute-sources.mjs';
+import {prepareFusedScene} from '/tests/helpers/fused-view-sky-scene.mjs';
+if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+for(const file of ['webgpu-glass-transport.js','webgpu-aerial-field.js','webgpu-frame-targets.js']){
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/tests/fused-'+file;
+    script.onload=resolve;script.onerror=reject;document.head.append(script);});
+}
+const replacements={EngineWebGPUGlassTransport:window.EngineWebGPUGlassTransport,
+  EngineWebGPUAerialField:window.EngineWebGPUAerialField,EngineWebGPUFrameTargets:window.EngineWebGPUFrameTargets};
+const state={epoch:0,live:false,runner:null,busy:false};state.sources=captureComputeSources(navigator.gpu);
+const show=value=>{const el=document.getElementById('fusedSkyReport');if(el)el.textContent=JSON.stringify(value,null,2);};
+function intercept(name,wrap){let value=window[name];Object.defineProperty(window,name,{configurable:true,
+  get:()=>value,set:next=>{value=wrap(next);}});}
+for(const name of ['EngineWebGPUGlassTransport','EngineWebGPUAerialField'])intercept(name,()=>replacements[name]);
+intercept('EngineWebGPUFrameTargets',()=>({...replacements.EngineWebGPUFrameTargets,createWebGPUFrameTargets(...args){
+  const owner=replacements.EngineWebGPUFrameTargets.createWebGPUFrameTargets(...args);state.device=args[0].device;
+  const tap={owner,handler:null,lastWorldArgs:null,invoke:values=>owner.dispatchProRender(...values)};state.tap=tap;
+  return Object.create(owner,{dispatchProRender:{value:(...values)=>{
+    if(!values[4]?.outputOnly)tap.lastWorldArgs=[null,values[1],null,null,{...values[4],afterPrimaryTrace:undefined}];
+    return tap.handler?tap.handler(values):tap.invoke(values);
+  }}});
+}}));
+intercept('EngineWebGPURHI',api=>({...api,async createWebGPURHI(...args){
+  state.epoch++;const owner=await api.createWebGPURHI(...args);state.live=true;
+  return Object.create(owner,{endFrame:{value:(...values)=>{
+    const result=owner.endFrame(...values);state.runner?.afterSubmit().catch(error=>show({pass:false,error:String(error.stack)}));return result;
+  }},dispose:{value:async(...values)=>{
+    state.epoch++;state.live=false;state.abort?.abort();const retirement=owner.dispose(...values);
+    await Promise.resolve(state.preparation);const runner=state.runner;state.runner=null;
+    const results=await Promise.allSettled([retirement,runner?.dispose()]);
+    const failed=results.find(r=>r.status==='rejected');if(failed)throw failed.reason;
+  }}});
+}}));
+window.__mountFusedSkyPanel=()=>{
+  const panel=document.createElement('aside');panel.style.cssText='position:fixed;right:8px;top:140px;max-width:460px;max-height:60vh;overflow:auto;background:#15222fee;color:white;padding:12px;z-index:999999;font:12px monospace';
+  panel.innerHTML='<button id="prepareFusedSky">Prepare fused sky</button> <button id="fusedFull">Original</button> <button id="fusedOn">Fused sky</button> <button id="fusedControl">Compare original/original</button> <button id="fusedCompare">Compare original/fused</button> <button id="fusedProbe">Probe field production</button> <button id="fusedStatus">Read trial status</button><pre id="fusedSkyReport">Waiting for world pipelines</pre>';
+  document.body.append(panel);
+  document.getElementById('prepareFusedSky').onclick=()=>{
+    if(state.busy)return;state.busy=true;const epoch=state.epoch;
+    state.preparation=(async()=>{let runner;try{
+      if(!state.live||state.runner)throw Error('Wait for scene or trial already prepared');
+      state.abort=new AbortController();runner=await prepareFusedScene({...state,signal:state.abort.signal},show);
+      if(epoch!==state.epoch||!state.live){await runner.dispose();return;}
+      state.runner=runner;show({ready:true,...runner.getStatus(),costGate:'Median at least 5% faster; p95 <= +5% versus both original controls',
+        imageGate:'Primary fields exact; exposed scene mean <=0.5/255 RMS <=2/255 p99.9 <=4/255 max <=24/255'});
+    }catch(error){await runner?.dispose();if(epoch===state.epoch)show({pass:false,error:String(error.stack)});}
+    finally{state.busy=false;}})();
+  };
+  for(const [id,mode]of [['fusedFull','full'],['fusedOn','candidate']])document.getElementById(id).onclick=()=>{
+    if(!state.runner)return;show({accepted:state.runner.setMode(mode),...state.runner.getStatus()});};
+  for(const [id,kind]of [['fusedControl','control'],['fusedCompare','candidate']])document.getElementById(id).onclick=()=>{
+    state.runner?.requestCompare(kind);show({requested:kind});};
+  document.getElementById('fusedProbe').onclick=()=>{try{state.runner?.requestProbe();show({requested:'fieldProbe'});}
+    catch(error){show({pass:false,error:String(error.stack)});}};
+  document.getElementById('fusedStatus').onclick=()=>show(state.runner?.getStatus()??{ready:false});
+};
+const html=await(await fetch('/ground/index.html')).text();document.open();
+document.write(html.replace('<head>','<head><script>document.addEventListener("DOMContentLoaded",window.__mountFusedSkyPanel);<\/script>'));document.close();
+</script>

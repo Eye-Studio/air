@@ -77,6 +77,30 @@ function groupsFrom(calls) {
   };
 }
 
+test('stage-local effects switch and restore group1 across stages and tiles', () => {
+  for (const search of ['', '?framePerf=1&gpuPassPerf=1&gpuStagePerf=bind']) {
+    const stages = [{ id: 'W1' }, { id: 'W2' }, { id: 'R', readonly: true }];
+    const api = load(search).window.EngineWebGPUGlassTransport;
+    const transport = api.createWebGPUTransport({ device: device(), layouts: { write: 'write', read: 'read' },
+      recordStride: 816, targetWidth: 257, targetHeight: 129, stages, label: 'bind' });
+    const pipelines = { W1: 'W1', W2: 'W2', R: 'R' }, special = {};
+    const encoder = fakeEncoder();
+    transport.encode(encoder, pipelines, 'scene', 'ordinary', 257, 129, 0, { stageEffects: { W2: special } });
+    const expected = oracle(planFor(257, 129), stages, pipelines, 'scene', 'ordinary', groupsFrom(encoder.calls));
+    for (const item of expected) if (item.pipeline === 'W2') item.g1 = special;
+    assert.deepEqual(encoder.effective, expected);
+    const ordinary = fakeEncoder();
+    transport.encode(ordinary, pipelines, 'next', 'plain', 200, 100, 0);
+    assert.ok(ordinary.effective.every(item => item.g1 === 'plain'));
+    for (const stageEffects of [null, [], { unknown: {} }, { W2: null }]) {
+      const rejected = fakeEncoder();
+      assert.throws(() => transport.encode(rejected, pipelines, 'S', 'E', 257, 129, 0, { stageEffects }));
+      assert.equal(rejected.calls.length, 0);
+    }
+    transport.dispose();
+  }
+});
+
 test('grouped encode: effective bindings match oracle; fewer binds; second encode rebases', () => {
   const stages = [
     { id: 'W1', readonly: false, workgroupsZ: 1 },

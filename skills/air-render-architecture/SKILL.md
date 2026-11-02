@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Fused sky RHI experiment CLOSED/COST REJECTED, research-only:
+docs/fused-view-sky-2026-11-02.md. Optional stage-local group1 overrides must
+restore ordinary bindings. Borrowed aerial fields require same encoder/scene/
+source/targets/rectangle; borrower never destroys them. Actual field/image
+checks pass but fullGPU regresses1.5..2.2%; no default integration. Existing mesh
+aggregate/admission already advances throughffd4bc77, not just4237a878 below.
+
 Research sky demand: docs/sky-consumer-demand-2026-11-02.md. Observe compact
 scratch after Expand BEFORE tile reuse; invalidate all transport binding caches
 after callback. Seal full view, map only after submit, share disposal retirement.

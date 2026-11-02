@@ -61,3 +61,30 @@ test('bad rectangles or missing contracts fail before allocation or encoder muta
   }
   assert.equal(f.events.length, 0); assert.equal(f.textures.length, 0);
 });
+
+function prepared(f){const o=f.options;return {encoder:o.encoder,sceneBindGroup:o.sceneBindGroup,
+  hit0:o.views.gbufHit0View,hit2:o.views.gbufHit2View,sourceProducer:o.runtime.producer,sourceResolve:o.runtime.resolve,
+  targetWidth:o.targetWidth,targetHeight:o.targetHeight,viewWidth:o.viewWidth,viewHeight:o.viewHeight,
+  viewOffsetX:o.viewOffsetX,format:'rgba32float',view:{}};}
+
+test('same-frame borrowed field skips only production, never owns or destroys the borrowed resource',()=>{
+  const f=fixture(),field=prepared(f);
+  f.owner.encode({...f.options,preparedField:field});
+  assert.equal(f.textures.length,0);
+  assert.deepEqual(f.events.filter(e=>e[0]==='begin').map(e=>e[1]),['aerial-field-resolve']);
+  assert.equal(f.groups[0].desc.entries.at(-1).resource,field.view);
+  f.owner.encode({...f.options,preparedField:field});assert.equal(f.groups.length,1);
+  f.owner.encode(f.options);assert.equal(f.textures.length,1);
+  assert.deepEqual(f.events.filter(e=>e[0]==='begin').slice(-2).map(e=>e[1]),['aerial-field-produce','aerial-field-resolve']);
+  assert.notEqual(f.groups.at(-1).desc.entries.at(-1).resource,field.view);
+  f.owner.dispose();assert.equal(f.textures[0].destroyed,1);
+});
+
+test('borrowed field rejects stale encoders, views, source pipelines, formats and rectangles before encoding',()=>{
+  for(const key of ['encoder','sceneBindGroup','hit0','hit2','sourceProducer','sourceResolve','view',
+    'targetWidth','targetHeight','viewWidth','viewHeight','viewOffsetX','format']){
+    const f=fixture(),field=prepared(f);field[key]=key==='view'?null:{};
+    assert.throws(()=>f.owner.encode({...f.options,preparedField:field}),/frame\/source\/view mismatch/);
+    assert.equal(f.events.length,0);assert.equal(f.textures.length,0);
+  }
+});

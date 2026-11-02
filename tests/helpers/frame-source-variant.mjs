@@ -20,9 +20,11 @@ ${frameFields.map((_,n)=>`textureStore(field${n},pixel,value);`).join('\n')}
 /** Loopback QA source replacement: same transport, dispatches and resources.
  * Diagnostic comparison allocates readbacks; normal frames allocate no GPU resources. */
 export async function createFrameSourceVariant({device,context,sources,functionRange,
-  onStatus=()=>{},signal,transform,frameHook,analyzeField,selectDispatchMode}){
+  onStatus=()=>{},signal,transform,frameHook,analyzeField,selectDispatchMode,preparedPipelines,invokeFrame}){
   if(!frameHook||typeof transform!=='function')throw Error('Explicit frame hook and source transform required');
   if(frameHook?.handler)throw Error('Frame hook already owned');
+  if(invokeFrame!==undefined&&typeof invokeFrame!=='function')throw TypeError('Frame invocation adapter must be a function');
+  const suppliedIds=new Set();
   let mode='full',failed=null,closed=false,requested=false,disposal,comparisonResult=null;
   let counts={original:0,candidate:0,fallback:0,comparison:0};
   const variants={...context.pipelines},originals=new Map(),attestations=[],pending=[],flights=new Set();
@@ -72,12 +74,18 @@ export async function createFrameSourceVariant({device,context,sources,functionR
     if(record.constants&&Object.keys(record.constants).length)throw Error('Unverified override constants');
     if(!record.code.includes('fn globalReliefTraceSample('))continue;
     let code;
-    try{code=transform(record.code,functionRange);}catch(error){
+    try{code=transform(record.code,functionRange,id);}catch(error){
       throw Error(String(error.message)+'\n'+JSON.stringify({stage:id,traceSample:functionRange(record.code,'globalReliefTraceSample').text}));}
     const key=await hash(code);
     if(code===record.code){attestations.push({id,originalSHA256:key,candidateSHA256:key,unchanged:true});continue;}
     changedStages++;
     attestations.push({id,originalSHA256:await hash(record.code),candidateSHA256:key});
+    if(preparedPipelines?.[id]){
+      const supplied=preparedPipelines[id],actual=sources.get(supplied);
+      if(!actual||actual.code!==code||actual.entryPoint!==record.entryPoint
+          ||actual.constants&&Object.keys(actual.constants).length)throw Error('Prepared candidate source mismatch: '+id);
+      variants[id]=supplied;suppliedIds.add(id);continue;
+    }
     let versions=cache.get(pipeline);if(!versions){versions=new Map();cache.set(pipeline,versions);}
     if(versions.has(key)){variants[id]=versions.get(key);onStatus({ready:id,cached:true});}
     else{const groups=frameHook?[...code.matchAll(/@group\s*\(\s*(\d+)u?\s*\)/g)].map(m=>Number(m[1])):[0,1,2];
@@ -86,6 +94,7 @@ export async function createFrameSourceVariant({device,context,sources,functionR
       variants[id]=await compile(code,record.entryPoint,Array.from({length:count},(_,n)=>pipeline.getBindGroupLayout(n)),'frame-source-variant-'+id);
       versions.set(key,variants[id]);if(versions.size>4)versions.delete(versions.keys().next().value);}
   }
+  if(preparedPipelines&&Object.keys(preparedPipelines).some(id=>!suppliedIds.has(id)))throw Error('Unused prepared candidate stage');
   if(!changedStages&&typeof selectDispatchMode!=='function')throw Error('No actual source or dispatch changed');
   const copyLayout=device.createBindGroupLayout({entries:[{binding:0,visibility:4,texture:{sampleType:'unfilterable-float'}},
     {binding:1,visibility:4,storageTexture:{format:'rgba16float',access:'write-only'}}]});
@@ -200,7 +209,8 @@ export async function createFrameSourceVariant({device,context,sources,functionR
       counts.fallback++;if(!(failed&&comparisonResult)&&(counts.fallback===1||counts.fallback%120===0))onStatus({mode,fallback:true,sourceFrames:{...counts}});return frameHook.invoke(args);}
     const invoke=selected=>{
       selectDispatchMode?.(selected);
-      return frameHook.invoke([encoder,selected==='candidate'?candidatePipelines(owner):owner,scene,effects,options]);
+      const values=[encoder,selected==='candidate'?candidatePipelines(owner):owner,scene,effects,options];
+      return invokeFrame?invokeFrame(values,selected,frameHook.invoke):frameHook.invoke(values);
     };
     if(!requested){const result=invoke(mode);counts[mode==='candidate'?'candidate':'original']++;
       const frames=counts.original+counts.candidate;
