@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Latest: Local DDA Corner Reuse Rejected, No Runtime Change
+
+2026-11-02 PROGRESS on codex/terrain-dda-corners-20261102. Read
+docs/terrain-dda-corners-2026-11-02.md. Material newchange cardinalcell2corner
+reuse instead4freshloads, source/math/root/masks preserved. Tools-onlyfactory,
+no default/RHI integration. Actual original frame75bodyhelper3418rays inclfull
+local+global terrain:21rootworddifferences, invalid0/completion3418/errors0;
+paired16x8ABBA median.423964->.446998ms,5.43%slower, cost+numericFAIL. CLOSED:
+no branch/packing/thresholdretry or wholeframepromotion. Oldcaptured browser
+parity remainsFAIL, not waived.21focusedtestsPASS; no full/build/native rebuild.
+Lorentz implementedfactory/tests; coordinatorreview+GPUrun. NoCursorretry or
+newserver/tab/window; actualGPUjobsdone. Public/local unchanged; FPSunresolved.
+ROOTdirtyNEVERcommit/reset. Full originalgoalACTIVE/incomplete. Do not re-run
+this local-load candidate as a new method; dominant transport still needs work.
+
 ## Latest: Recorded Body Helper Qualified In Scope, Bit-Parity Still FAIL
 
 2026-11-02 PROGRESS on codex/recorded-body-hit-20261102. Read short receipt

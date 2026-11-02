@@ -1,0 +1,24 @@
+{
+  "status": "FAIL",
+  "numeric": "FAIL",
+  "cost": "FAIL",
+  "differences": 21,
+  "invalid": 0,
+  "count": 3418,
+  "recordedRootDifferences": [
+    2288,
+    2289
+  ],
+  "mediansMs": [
+    0.423964,
+    0.446998
+  ],
+  "p95Ms": [
+    0.485508,
+    0.508276
+  ],
+  "ratio": 1.0543300846298271,
+  "p95Ratio": 1.0468952107895235,
+  "scope": "Same-backend complete captured body helper incl local/global terrain; not full traceScene, stage/frame/FPS or cross-backend recorded-root parity",
+  "report": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\solar-parent-release-20261101\\docs\\evidence\\terrain-dda-corners-2026-11-02\\paired\\run-d7307028-fcdd-4b07-82eb-d2089aa4c957.json"
+}

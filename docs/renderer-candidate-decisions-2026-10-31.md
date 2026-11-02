@@ -2,6 +2,12 @@
 
 ## Current
 
+Local DDA corner reuse CLOSED/NUMERIC+COST REJECTED:
+docs/terrain-dda-corners-2026-11-02.md. Complete original bodyhelper with0/16/18
+and3418capturedro/rd. Only cardinalcell cornerreuse;21rootworddifferences and
+.423964->.446998ms (+5.43%). No local-load/branch-layout retry, default or game
+integration. Completehelper is NOTcomplete traceScene or frame/FPS acceptance.
+
 Exact point-height R32 texture CLOSED/COST REJECTED:
 docs/terrain-word-texture-2026-11-02.md. Full-byte upload proof and56368 output
 word equality PASS; actual leaf ro/rd component .872552->.899170ms,3.05%slower,

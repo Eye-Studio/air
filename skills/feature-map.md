@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Local DDA corner reuse: docs/terrain-dda-corners-2026-11-02.md. Tools-only
+shared-source factory +captured complete-body fixture, actual sameGPU21rootword
+differences/5.43%slower; CLOSED, not registered/default. Do not retune/retry.
+
 Recorded body qualification: docs/recorded-body-hit-2026-11-02.md.
 tools/recorded-body-hit-fixture.mjs retains captured body helper +0/16/18;
 actual3418GPU rows, positive bit-equality FAIL(max3.54mm), differential omission
