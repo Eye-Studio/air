@@ -3,6 +3,7 @@ import { preparePlanetSectorHeightBounds } from './planet-sector-height-bounds.m
 import { prepareBlockedHeightRanges } from './blocked-height-ranges.mjs';
 import { preparePolynomialReliefSource } from './polynomial-relief-source.mjs';
 import { cubeSphereCellGeographicBounds } from '../geometry/cube-sphere-geographic.mjs';
+import { boundCubeHeightInterpolation } from './cube-height-interpolation-error.mjs';
 
 const preparedSources = new WeakSet();
 export const isGeographicSectorHeightBounds = source => preparedSources.has(source);
@@ -10,7 +11,8 @@ export const isGeographicSectorHeightBounds = source => preparedSources.has(sour
 /** CPU geographic SOURCE bounds only. Exact snapshot metadata owns support;
  * this is not a certificate for all GPU point projections or ray visibility.
  */
-export function prepareGeographicSectorHeightBounds({ snapshot, generation, maxIndexBytes = 16 * 1024 * 1024 } = {}) {
+export function prepareGeographicSectorHeightBounds({ snapshot, generation, maxIndexBytes = 16 * 1024 * 1024,interpolationError=false } = {}) {
+  if(typeof interpolationError!=='boolean')throw TypeError('Geographic interpolation capability');
   const relief = restoreMeshReliefSource(snapshot), radius = snapshot.radius;
   const kind = snapshot.source.kind;
   if (!['global', 'fine', 'point'].includes(kind)
@@ -76,7 +78,37 @@ export function prepareGeographicSectorHeightBounds({ snapshot, generation, maxI
     }
     return Object.freeze({ generation, maximumVariation, queries: cells * cells });
   }
-  const result = Object.freeze({ generation, radius, query, queryGridVariation, innerOpaqueRadius, verticalCrs: 3855, indexBytes: base.indexBytes + (point?.byteLength ?? 0),
+  function queryGridPositionError(cell,cells) {
+    cubeSphereCellGeographicBounds(cell);
+    if(!Number.isInteger(cells)||cells<2||cells>128||(cells&(cells-1)))throw RangeError('Geographic grid position size');
+    const level=cell.level+Math.log2(cells);
+    if(level>30)throw RangeError('Geographic grid position level budget');
+    let maximumVariation=0,maximumPositionError=0,tight=true,tightenedQuads=0;
+    for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){
+      const micro={face:cell.face,level,x:cell.x*cells+x,y:cell.y*cells+y};
+      const b=query(micro),r=b.geographicBounds;
+      maximumVariation=Math.max(maximumVariation,b.maximum-b.minimum);
+      if(!tight)continue;
+      if(r.east-r.west>5||r.north-r.south>5||r.south< -85||r.north>85){tight=false;continue;}
+      try{
+        const height=relief.sampleHeight(r.north,r.west);
+        const plane={height,latitude:r.north,longitude:r.west,
+          slopeLongitude:(relief.sampleHeight(r.north,r.east)-height)/(r.east-r.west),
+          slopeLatitude:(relief.sampleHeight(r.south,r.west)-height)/(r.south-r.north)};
+        const residual=polynomial.queryAffineResidual({west:r.west,east:r.east,south:r.south,north:r.north},plane);
+        if(residual.generation!==generation)throw Error('Geographic interpolation generation');
+        const bound=boundCubeHeightInterpolation({cell:micro,radius,minimumHeight:b.minimum,maximumHeight:b.maximum,
+          residualMeters:residual.residualMeters,slopeLatitude:plane.slopeLatitude,slopeLongitude:plane.slopeLongitude});
+        maximumPositionError=Math.max(maximumPositionError,bound.positionErrorMeters);tightenedQuads++;
+      }catch(error){
+        if(!(error instanceof RangeError)||!/budget/.test(error.message))throw error;
+        tight=false;
+      }
+    }
+    return Object.freeze({generation,maximumVariation,maximumPositionError:tight?maximumPositionError:null,
+      queries:cells*cells,tightenedQuads,arithmeticCertified:false,gpuAdmitted:false});
+  }
+  const result = Object.freeze({ generation, radius, query, queryGridVariation,...(interpolationError?{queryGridPositionError}:{}), innerOpaqueRadius, verticalCrs: 3855, indexBytes: base.indexBytes + (point?.byteLength ?? 0),
     pointCount: field ? 1 : 0, sampleHeight: (lat, lon) => relief.sampleHeight(lat, lon),
     gpuAdmitted: false, visibilityCertified: false,
     scope: 'Owned CPU geographic scalar source bounds, not a GPU point-projection or ray/normal certificate' });

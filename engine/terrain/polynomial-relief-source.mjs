@@ -2,7 +2,7 @@ import { restoreMeshReliefSource } from './relief-mesh-source.mjs';
 import { preparePolynomialReliefParent } from './polynomial-relief-parent.mjs';
 import { createBilinearHeightPatch, composeSmoothstepHeightPatch, boundHeightPatchInterpolation } from './blended-height-error.mjs';
 import { reliefSourceNumericError } from './relief-source-numeric-error.mjs';
-import { boundBernsteinPatch } from './bernstein-patch.mjs';
+import { boundBernsteinPatch,addBernsteinPatches,scaleBernsteinPatch } from './bernstein-patch.mjs';
 
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const preparedSources = new WeakSet();
@@ -139,7 +139,28 @@ export function preparePolynomialReliefSource({ snapshot, generation, maxFragmen
     return Object.freeze({ generation, rectangle: r, fragments: Object.freeze(fragments), knots,
       gpuAdmitted: false, arithmeticCertified: false });
   }
-  const result = Object.freeze({ generation, radius, pointCount: field ? 1 : 0, getKnots, patch, partition, queryHeightRange,
+  function queryAffineResidual(input,plane) {
+    const {r,knots,count}=partitionFrame(input);
+    const names=['height','latitude','longitude','slopeLatitude','slopeLongitude'];
+    if(!plane||!names.every(k=>finite(data(plane,k))))throw TypeError('Source affine plane');
+    const at=(lat,lon)=>plane.height+plane.slopeLatitude*(lat-plane.latitude)+plane.slopeLongitude*(lon-plane.longitude);
+    let residualMeters=0;
+    for(let y=0;y+1<knots.latitude.length;y++)for(let x=0;x+1<knots.longitude.length;x++){
+      const domain={west:knots.longitude[x],east:knots.longitude[x+1],south:knots.latitude[y],north:knots.latitude[y+1]};
+      const polynomial=patch(domain),values=[[domain.north,domain.west],[domain.north,domain.east],
+        [domain.south,domain.west],[domain.south,domain.east]].map(([lat,lon])=>at(lat,lon));
+      const hull=boundBernsteinPatch(addBernsteinPatches(polynomial,scaleBernsteinPatch(createBilinearHeightPatch(values),-1)));
+      const scale=Math.max(1,...polynomial.coefficients.map(Math.abs),...values.map(Math.abs));
+      const coordinateScale=Math.abs(plane.slopeLatitude)*(Math.abs(plane.latitude)+Math.abs(domain.north)+Math.abs(domain.south))
+        +Math.abs(plane.slopeLongitude)*(Math.abs(plane.longitude)+Math.abs(domain.west)+Math.abs(domain.east));
+      const reserve=Math.max(8192,256*polynomial.coefficients.length)*Number.EPSILON*(scale+coordinateScale);
+      const numeric=reliefSourceNumericError({...numericPolicy,rectangle:domain}).allowanceMeters;
+      residualMeters=Math.max(residualMeters,Math.max(Math.abs(hull.minimum),Math.abs(hull.maximum))+hull.arithmeticAllowanceMeters+reserve+numeric);
+    }
+    if(!finite(residualMeters))throw RangeError('Source affine residual overflow');
+    return Object.freeze({generation,rectangle:r,residualMeters,fragments:count,arithmeticCertified:false,gpuAdmitted:false});
+  }
+  const result = Object.freeze({ generation, radius, pointCount: field ? 1 : 0, getKnots, patch, partition, queryHeightRange,queryAffineResidual,
     numericPolicy: Object.freeze({ ...numericPolicy, point: numericPolicy.point ? Object.freeze({ ...numericPolicy.point }) : null }),
     sampleHeight: relief.sampleHeight, gpuAdmitted: false, arithmeticCertified: false,
     scope: 'Automatic local geographic source fragments only; no inter-fragment joins, GPU/world/normal/ray/physics authority' });

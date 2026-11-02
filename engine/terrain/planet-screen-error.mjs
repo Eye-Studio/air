@@ -37,7 +37,7 @@ export function snapshotPlanetScreenViews(views) {
  * normal/shadow certificate. Height bounds must enclose the ENTIRE source cell.
  * The screen bound applies to points projecting into each supplied viewport.
  */
-export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minimumHeight, maximumHeight, views, innerOpaqueRadius = null, sampleHeightVariationMeters = null } = {}) {
+export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minimumHeight, maximumHeight, views, innerOpaqueRadius = null, sampleHeightVariationMeters = null, samplePositionErrorMeters = null } = {}) {
   const face = own(cell, 'face'), level = own(cell, 'level'), x = own(cell, 'x'), y = own(cell, 'y');
   if (!CUBE_FACES.includes(face) || !Number.isInteger(level) || level < 0 || level > 30
     || ![x, y].every(n => Number.isInteger(n) && n >= 0 && n < 2 ** level)) throw RangeError('Screen-error cell');
@@ -52,6 +52,8 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
   const variation = maximumHeight - minimumHeight;
   if (sampleHeightVariationMeters !== null && (!finite(sampleHeightVariationMeters) || sampleHeightVariationMeters < 0 || sampleHeightVariationMeters > variation))
     throw RangeError('Screen-error sample height variation');
+  if(samplePositionErrorMeters!==null&&(!finite(samplePositionErrorMeters)||samplePositionErrorMeters<0))
+    throw RangeError('Screen-error sample position error');
   const u0 = 2 * x / 2 ** level - 1, v0 = 2 * y / 2 ** level - 1;
   const axisMinimum = a => a <= 0 && a + width >= 0 ? 0 : Math.min(Math.abs(a), Math.abs(a + width));
   const minimumCubeNorm = Math.hypot(1, axisMinimum(u0), axisMinimum(v0));
@@ -63,7 +65,8 @@ export function boundPlanetMeshCellScreenError({ cell, radius, cells = 16, minim
   const curvature = hi * 2 * Math.sin(triangleAngle / 2) ** 2;
   const localExtent = 2 * hi * Math.sin(cellAngle / 2) + variation;
   const packing = Math.sqrt(3) * localExtent * 2 ** -24 + 1024 * Number.EPSILON * Math.max(1, hi);
-  const positionErrorMeters = (sampleHeightVariationMeters ?? variation) + curvature + packing;
+  const positionErrorMeters = Math.min((sampleHeightVariationMeters ?? variation) + curvature,
+    samplePositionErrorMeters??Infinity) + packing;
   const raw = cubePoint(face, 2 * (x + .5) / 2 ** level - 1, 2 * (y + .5) / 2 ** level - 1);
   const length = norm(raw), center = raw.map(n => n / length * ((lo + hi) / 2));
   const ballRadius = 2 * hi * Math.sin(cellAngle / 2) + variation / 2 + positionErrorMeters;
@@ -112,7 +115,10 @@ export function createPlanetScreenErrorPlan({ source, views, pixelError = .75, c
   const opaqueDescriptor = Object.getOwnPropertyDescriptor(source, 'innerOpaqueRadius');
   if (opaqueDescriptor && !Object.hasOwn(opaqueDescriptor, 'value')) throw TypeError('Screen-error opaque radius data property');
   const innerOpaqueRadius = opaqueDescriptor ? opaqueDescriptor.value : null;
-  const gridDescriptor = Object.getOwnPropertyDescriptor(source, 'queryGridVariation');
+  const positionDescriptor=Object.getOwnPropertyDescriptor(source,'queryGridPositionError');
+  if(positionDescriptor&&(!Object.hasOwn(positionDescriptor,'value')||typeof positionDescriptor.value!=='function'))
+    throw TypeError('Screen-error grid position data function');
+  const gridDescriptor = positionDescriptor??Object.getOwnPropertyDescriptor(source, 'queryGridVariation');
   if (gridDescriptor && (!Object.hasOwn(gridDescriptor, 'value') || typeof gridDescriptor.value !== 'function')) throw TypeError('Screen-error grid query data function');
   if (typeof query !== 'function' || !finite(pixelError) || pixelError <= 0 || pixelError > 32) throw TypeError('Screen-error source/pixel budget');
   const frozenViews = snapshotPlanetScreenViews(views);
@@ -133,7 +139,8 @@ export function createPlanetScreenErrorPlan({ source, views, pixelError = .75, c
           const requestedVariation = own(micro, 'maximumVariation');
           if (!finite(requestedVariation) || requestedVariation < 0) throw RangeError('Screen-error grid variation');
           const variation = Math.min(requestedVariation, options.maximumHeight - options.minimumHeight);
-          assessment = boundPlanetMeshCellScreenError({ ...options, sampleHeightVariationMeters: variation });
+          const position=positionDescriptor?own(micro,'maximumPositionError'):null;
+          assessment = boundPlanetMeshCellScreenError({ ...options, sampleHeightVariationMeters: variation,samplePositionErrorMeters:position });
         }
         cache.set(id, assessment);
       }

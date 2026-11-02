@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Interpolation LOD: docs/cube-interpolation-lod-2026-11-03.md. Explicit cube
+position bound separates affine slope from interpolation error including chart
+curvature/covariance/all source knots. CPU0/0:435leaves/.708516px; Everest still
+fails512. Actual static Earth357chunks installed/GPU draws; timing truncated,
+no image/FPS acceptance. Batch one bodySplit pass/view then bounded motion reuse.
+Default interpolationErrorfalse; private planetInterpolation=1 required.
+
 Worker physical loss: docs/planet-worker-source-loss-2026-11-03.md. Cancellation
 no longer hides resident loss; stale detached host snapshot invalidates before
 B recaptures.11 true-transfer regressions + live before/after. Stable Free view

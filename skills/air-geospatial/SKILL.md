@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Cube interpolation LOD2026-11-03: docs/cube-interpolation-lod-2026-11-03.md.
+Explicit interpolationError bounds affine geographic residual plus cube-chart
+Hessian/normal curvature/covariance, not slope as height error. All microquads/
+source knots covered; unwrapped longitude required; unsupported charts keep old
+bounds. Actual static Earth installed357chunks/GPU draws, not image/FPS/motion
+acceptance. Defaultfalse, budgets unchanged; next batch bodySplit draws/view.
+
 Actual complete field gate: docs/planet-sector-field-gpu-2026-11-01.md. Current
 whole field module (incl NEW helpers/types/constants) replaces historical source,
 not only matching functions.3475actualGPU roots retained/11pointblend cases, but

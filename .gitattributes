@@ -31,3 +31,4 @@ docs/evidence/planet-sector-range-gpu-2026-11-01/** -text whitespace=-blank-at-e
 # Exact served QA bytes include upstream shader strings and baseline HTML spacing.
 docs/evidence/primary-game-integration-2026-11-03/** -text whitespace=-blank-at-eol,cr-at-eol
 docs/evidence/planet-worker-source-loss-2026-11-03/** -text whitespace=-blank-at-eol,cr-at-eol
+docs/evidence/cube-interpolation-lod-2026-11-03/** -text whitespace=-blank-at-eol,cr-at-eol

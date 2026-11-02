@@ -7,7 +7,7 @@ import { createPlanetScreenErrorPlan } from '../../engine/terrain/planet-screen-
 import { createOwnedPrimaryPlanetCover } from '../../engine/terrain/planet-screen-error-cover.mjs';
 import { packPrimaryPlanetCover } from '../../engine/terrain/primary-planet-cover-packet.mjs';
 
-let sourceId = 0, relief = null, radius = 0, planningSource = null;
+let sourceId = 0, relief = null, radius = 0, planningSource = null,planningInterpolation=false;
 self.addEventListener('message', event => {
   const { id, request } = event.data ?? {};
   try {
@@ -18,8 +18,12 @@ self.addEventListener('message', event => {
     }
     if(!relief||sourceId!==request.sourceId||radius!==request.radius)throw Error('Planet scene worker source unavailable');
     if(request.operation==='screen-plan'||request.operation==='primary-cover'){
-      if(!planningSource||planningSource.generation!==request.generation)
-        planningSource=prepareGeographicSectorHeightBounds({snapshot:snapshotMeshReliefSource(relief,{radius}),generation:request.generation});
+      const interpolationError=request.interpolationError??false;
+      if(typeof interpolationError!=='boolean')throw TypeError('Worker interpolation capability');
+      if(!planningSource||planningSource.generation!==request.generation||planningInterpolation!==interpolationError){
+        planningSource=prepareGeographicSectorHeightBounds({snapshot:snapshotMeshReliefSource(relief,{radius}),generation:request.generation,interpolationError});
+        planningInterpolation=interpolationError;
+      }
       const options={source:planningSource,views:request.views,pixelError:request.pixelError,
         cells:request.cells,maxLeaves:request.maxLeaves,maxLevel:request.maxLevel,maxPayloadBytes:request.maxPayloadBytes};
       if(request.operation==='primary-cover'){

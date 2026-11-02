@@ -93,12 +93,13 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
   });
 }
 
-export function createBrowserPlanetMeshScene({rhi,createWorker,primaryOnly=false}={}){
+export function createBrowserPlanetMeshScene({rhi,createWorker,primaryOnly=false,interpolationError=false}={}){
   if(typeof primaryOnly!=='boolean')throw TypeError('Primary-only planet scene mode');
+  if(typeof interpolationError!=='boolean'||interpolationError&&!primaryOnly)throw TypeError('Primary interpolation capability');
   const port=createPlanetMeshScenePort({createWorker});
   const owner=createPlanetMeshSceneResidency({
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),
-    cook:port.cook,plan:(request,options)=>request.primaryGeometry?port.preparePrimary(request,options):port.plan(request,options),
+    cook:port.cook,plan:(request,options)=>request.primaryGeometry?port.preparePrimary({...request,interpolationError},options):port.plan(request,options),
     prepareGpu:(scene,options)=>{if(primaryOnly)throw Error('Primary-only scene cannot publish universal geometry');return rhi.preparePlanetMeshScene(scene,options);},
     invalidate:()=>primaryOnly?undefined:rhi.invalidatePlanetMeshScene(),
   });

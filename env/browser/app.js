@@ -1762,7 +1762,8 @@ async function initRHI() {
   }
   rhi = createdRhi;
   if(planetMeshRequested||primaryPlanetRequested){
-    planetMeshScene=window.EnginePlanetMeshScene.create({rhi,primaryOnly:primaryPlanetRequested});
+    planetMeshScene=window.EnginePlanetMeshScene.create({rhi,primaryOnly:primaryPlanetRequested,
+      interpolationError:primaryPlanetRequested&&new URLSearchParams(location.search).get('planetInterpolation')==='1'});
     if(primaryPlanetRequested)primaryPlanetScheduler=window.EnginePrimaryPlanetViewScheduler.create({owner:planetMeshScene,rhi});
     if(primaryPlanetRequested)listenScene(window,'error',event=>{
       if(primaryPlanetFirstError)return;

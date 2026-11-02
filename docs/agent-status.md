@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Cube Interpolation LOD / Actual357Chunk GPU Activation
+
+2026-11-03 PROGRESS base68b0753f, codex/conforming-terrain-patch-20261102.
+Read docs/cube-interpolation-lod-2026-11-03.md. New queryAffineResidual partitions
+ALLknots and bounds source-minus-affineLL plane; cube positional bound includes
+2eps/chartHessian/normalcurvature/heightcovariance, unwrappedlongitude mandatory.
+Allgridmicroquads orNULLfallback, min(old,new)+oldpacking; limitsunchanged.
+ProviderinterpolationErrorfalse bydefault; worker cachevariantbound; finalprivate
+opt-in framePerf=1&planetPrimary=1&planetInterpolation=1 loopbackEarth. Original
+legacyfields/defaultplans/GPUfixturebytes unchanged. Godel9tests/235620samples/
+mathreview CLOSED; unwrappedcontract+nullguardfixed. Coordinator3canonicalfield/
+actualcube/fallback tests. Full3764/3732PASS32skip0fail45.153s Nagaenabled.
+Actual3216CPU 0/0orbit435leaves/.708516px vsold489; EverestSTILLfails512, CPU
+4.654/20.683sunpairednotcostgain. ActualexistingChrome3tab1570324723: ballview
+churnstillpreparing, thenFreeview145/source1/plans5 INSTALLED357chunks; GPU seed
+timestamp labelappeared soadmitted drawcommands. Dark/nightimage NOTaccepted,
+positivebasis pixeloracle/HDR/FPSstillOPEN. Perchunk357passes truncate96query
+timing:0.20msNOTtotalcost. ~1sRAF/ongoingoptionalcompilationNOTfairFPS. RawAX/crop/
+CPUreport/stagehashesarchived. Probe beforefinalexplicitflag guard: stagedfacade
+enabledsamekernelautomaticallyprimaryOnly; finalflag testedNOTrestaged. Served
+app9641ac225e/modulea47d2323a4/workerb98aa7eba3. TabreturnedQA menu. No newserver/
+tab/download/native/default/deploy. NEXT batch bodySplit handles ONEpass/view:
+camera/bodyuniformsameforallmeshes (anchorignored), retainpereyeslots untilsubmit;
+thenboundedcurrent-viewreuse forhandheld, noarbitrarytolerances. Image/HDR/mono/
+stereo/wholeframe acceptance stillrequired. OlderresearchNOTmain, no wholemerge.
+FullgoalACTIVE/incomplete, ROOTdirtyNEVERcommit/reset; previous68b0753fPROGRESS.
+
 ## Latest: Physical Worker Loss Fixed / Stationary512Leaf Failure Confirmed
 
 2026-11-03 PROGRESS basefa032755, codex/conforming-terrain-patch-20261102.
