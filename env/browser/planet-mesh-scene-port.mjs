@@ -86,7 +86,7 @@ export function createBrowserPlanetMeshScene({rhi,createWorker}={}){
   const port=createPlanetMeshScenePort({createWorker});
   const owner=createPlanetMeshSceneResidency({
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),
-    cook:port.cook,prepareGpu:(scene,options)=>rhi.preparePlanetMeshScene(scene,options),invalidate:()=>rhi.invalidatePlanetMeshScene(),
+    cook:port.cook,plan:port.plan,prepareGpu:(scene,options)=>rhi.preparePlanetMeshScene(scene,options),invalidate:()=>rhi.invalidatePlanetMeshScene(),
   });
   const cohorts=createPlanetReliefCohorts({residency:owner,
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),cook:port.cook,

@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance"
+  },
+  "workers": 1,
+  "posts": [
+    {
+      "operation": "cook",
+      "sourceId": 1,
+      "lengths": [
+        9331232,
+        364848,
+        364848,
+        364848,
+        364848,
+        1052676
+      ],
+      "detached": true
+    },
+    {
+      "operation": "screen-plan",
+      "sourceId": 1,
+      "lengths": [],
+      "detached": true
+    },
+    {
+      "operation": "screen-plan",
+      "sourceId": 1,
+      "lengths": [],
+      "detached": true
+    },
+    {
+      "operation": "screen-plan",
+      "sourceId": 2,
+      "lengths": [
+        9331232,
+        364848,
+        364848,
+        364848,
+        364848,
+        1052676
+      ],
+      "detached": true
+    }
+  ],
+  "prepares": 1,
+  "commits": 1,
+  "activeGeneration": "planet-mesh-1",
+  "finalActiveGeneration": "planet-mesh-1",
+  "snapshots": 2,
+  "latest": {
+    "leaves": 69,
+    "maximumPixelError": 0
+  },
+  "restored": {
+    "leaves": 489,
+    "maximumPixelError": 0.7495978780295997
+  },
+  "scope": "Actual browser facade/worker body in Node worker_threads, synthetic RHI transactions ONLY; not GPU/ordinary browser/public FPS or coarse mesh admission",
+  "terminations": 1,
+  "invalidations": 2
+}

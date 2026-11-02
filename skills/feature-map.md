@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared scene planning owner: docs/screen-plan-owner-2026-11-03.md. Existing
+residencyrequestPlan/getPlan/status/retry usesSAMErunning slot/cache/lease as
+cook; browserfacadewiresSAMEworkerport. A/B/C coalescesA,C only, source/lease
+retirestale, falsyerrorsretryexplicit, viewsdeepfrozen. ActualNodefacade/body/
+3216source test with SYNTHETICRHI provesoneworker/noGPUplancommits, notrendering.
+37focused/full3525PASS58skip. Gameviewloop/default/GPUgeometry/FPSstillOPEN.
+
 Existing-worker primary planner: docs/screen-plan-worker-2026-11-03.md.
 Sceneport.plan sharesONEworker/inflightslot/sourceID withcook. Worker caches
 geographicprovider; viewKey+generation/grid/budgets+assessments validated;

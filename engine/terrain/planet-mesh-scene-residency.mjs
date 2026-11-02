@@ -1,17 +1,22 @@
 import { CUBE_FACES } from '../geometry/cube-sphere.mjs';
+import { snapshotPlanetScreenViews } from './planet-screen-error.mjs';
 
 /** Latest accepted source/LOD ownership. Snapshot/cook are asynchronous host
  * ports; prepare/commit happen only through publish() at an idle frame boundary.
  * One active CPU cook and one latest pending demand, never a per-frame rebuild.
  */
-export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, invalidate } = {}) {
+export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, invalidate, plan } = {}) {
   if (![snapshot, cook, prepareGpu, invalidate].every(fn => typeof fn === 'function')) throw TypeError('Planet mesh scene ports');
+  if (plan !== undefined && typeof plan !== 'function') throw TypeError('Planet mesh planning port');
   let closed = false, desired = null, pending = null, running = null, ready = null, preparing = null;
   let active = null, sequence = 0, failed = false, error = null, disposal = null;
   let sourceSnapshot = null, sourceLease = null;
   let sourceRevision=0,snapshotCount=0,cookCount=0;
   const jobs = new Set(), cleanupErrors = [];
+  let planDesired = null, planPending = null, planReady = null, planError = null, planFailed = false, planSequence = 0, planCount = 0;
   const current = demand => !closed && desired === demand;
+  const currentPlan = demand => !closed && planDesired === demand && desired?.generation === demand.generation;
+  function retirePlan() { planDesired = planPending = planReady = planError = null; planFailed = false; }
   function track(promise) {
     const job = Promise.resolve(promise).catch(failure => { cleanupErrors.push(failure); }).finally(() => jobs.delete(job));
     jobs.add(job); return job;
@@ -29,7 +34,8 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     if (current(demand)) { failed = true; error = failure; ready = null; }
   }
   function start() {
-    if (closed || running || !pending) return;
+    if (closed || running) return;
+    if (!pending) { startPlan(); return; }
     const demand = pending; pending = null;
     const controller = new AbortController(), job = { demand, controller, promise: null }; running = job;
     job.promise = Promise.resolve().then(async () => {
@@ -51,6 +57,32 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
       ready = { demand, scene };
     }).catch(failure => { if (!controller.signal.aborted) fail(demand, failure); })
       .finally(() => { if (running === job) running = null; start(); });
+  }
+  function startPlan() {
+    if (!plan || sourceLease || !planPending) return;
+    const demand = planPending; planPending = null;
+    const controller = new AbortController(), job = { demand, controller, promise: null, kind: 'plan' }; running = job;
+    job.promise = Promise.resolve().then(async () => {
+      if (!currentPlan(demand) || controller.signal.aborted) return;
+      let captured;
+      if (sourceSnapshot?.source === demand.source && sourceSnapshot.radius === demand.radius) captured = sourceSnapshot.value;
+      else {
+        snapshotCount++; captured = await snapshot(demand.source, { radius: demand.radius, signal: controller.signal });
+        if (!closed && desired?.source === demand.source && desired.radius === demand.radius)
+          sourceSnapshot = { source: demand.source, radius: demand.radius, value: captured };
+      }
+      if (!currentPlan(demand) || controller.signal.aborted) return;
+      planCount++;
+      const value = await plan({ source: captured, radius: demand.radius, generation: demand.generation,
+        views: demand.views, cells: demand.cells, pixelError: demand.pixelError, maxLeaves: demand.maxLeaves, maxLevel: demand.maxLevel }, { signal: controller.signal });
+      if (!currentPlan(demand) || controller.signal.aborted) return;
+      if (!value || value.generation !== demand.generation || value.radius !== demand.radius || value.gpuAdmitted !== false
+        || value.visibilityCertified !== false || value.normalsCertified !== false)
+        throw TypeError('Planet mesh screen plan identity');
+      planReady = { demand, value };
+    }).catch(failure => {
+      if (currentPlan(demand) && !controller.signal.aborted) { planFailed = true; planError = failure; planReady = null; sourceSnapshot = null; }
+    }).finally(() => { if (running === job) running = null; start(); });
   }
   function describe({ source, radius, refine = [], cells = 16, maxLeaves = 512 } = {}) {
     if (!source || typeof source !== 'object' || !Number.isFinite(radius) || radius < 100000
@@ -79,9 +111,28 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     if (sourceChanged) { invalidate(); active = null; }
     const demand = Object.freeze({ ...description,
       generation: 'planet-mesh-' + (++sequence) });
+    retirePlan();
     if(sourceChanged){sourceSnapshot=null;sourceRevision++;}
     desired = demand; pending = demand; ready = null; failed = false; error = null;
     running?.controller.abort(); retirePreparation(); start(); return true;
+  }
+  function requestPlan(input) {
+    if (closed || !plan) throw Error('Planet mesh planning unavailable');
+    const description = describe(input);
+    if (description.source !== desired?.source || description.radius !== desired.radius) throw Error('Planet screen plan requires current scene source');
+    if (sourceLease) return false;
+    const views = snapshotPlanetScreenViews(input.views), pixelError = input.pixelError ?? .75, maxLevel = input.maxLevel ?? 30;
+    if (!Number.isFinite(pixelError) || pixelError <= 0 || pixelError > 32 || !Number.isInteger(maxLevel) || maxLevel < 0 || maxLevel > 30)
+      throw RangeError('Planet mesh planning quality budget');
+    const key = JSON.stringify([description.key, views, pixelError, maxLevel]);
+    if (planDesired?.key === key && planDesired.generation === desired.generation) return false;
+    if (planSequence >= Number.MAX_SAFE_INTEGER) throw RangeError('Planet mesh planning demand exhausted');
+    const demand = Object.freeze({ ...description, views, pixelError, maxLevel, key, revision: ++planSequence, generation: desired.generation });
+    planDesired = planPending = demand; planReady = planError = null; planFailed = false;
+    // Coalesce only planning work; a source/mesh cook owns the same slot and
+    // must drain before the newest accepted view can start.
+    if (running?.kind === 'plan') running.controller.abort();
+    start(); return true;
   }
   function publish() {
     if (closed || sourceLease || failed || !ready || !current(ready.demand)) return false;
@@ -186,13 +237,23 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
       },
     });
     sourceLease = lease;
+    retirePlan();
     // Drain the one existing worker and any prepared GPU transaction, but do
     // not invalidate the complete cover currently being rendered.
     pending = ready = null; desired = active; failed = false; error = null;
     running?.controller.abort(); retirePreparation();
     return lease;
   }
-  return Object.freeze({ request, publish, whenIdle, acquireSource,
+  return Object.freeze({ request, requestPlan, publish, whenIdle, acquireSource,
+    getPlan: () => planReady && currentPlan(planReady.demand) ? planReady.value : null,
+    getPlanStatus: () => Object.freeze({ state: closed ? 'closed' : !plan ? 'unavailable' : sourceLease ? 'source-preparing'
+      : planFailed ? 'error' : planReady ? 'ready' : planPending || running?.kind === 'plan' ? 'preparing' : 'idle',
+      revision: planDesired?.revision ?? null, runningRevision: running?.kind === 'plan' ? running.demand.revision : null,
+      planCount, error: planError }),
+    retryPlan() {
+      if (closed || !plan || sourceLease || !planFailed || !planDesired || running) return false;
+      planFailed = false; planError = null; sourceSnapshot = null; planPending = planDesired; start(); return true;
+    },
     retry() {
       if (closed || sourceLease || !failed || !desired || running || preparing) return false;
       failed = false; error = null; sourceSnapshot=null;pending = desired; start(); return true;
@@ -206,6 +267,7 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
       if (active) { try { invalidate(); } catch (failure) { cleanupErrors.push(failure); } }
       sourceLease?.dispose();
       closed = true; desired = pending = ready = active = sourceSnapshot = null;
+      retirePlan();
       running?.controller.abort(); retirePreparation();
       disposal = whenIdle().then(() => { if (cleanupErrors.length) throw new AggregateError(cleanupErrors, 'Planet mesh scene retirement'); });
       return disposal;

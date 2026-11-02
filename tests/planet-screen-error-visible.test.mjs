@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boundPlanetMeshCellScreenError as bound, createPlanetScreenErrorPlan as plan } from '../engine/terrain/planet-screen-error.mjs';
+import { boundPlanetMeshCellScreenError as bound, createPlanetScreenErrorPlan as plan, snapshotPlanetScreenViews } from '../engine/terrain/planet-screen-error.mjs';
 import { cubePoint } from '../engine/geometry/cube-sphere.mjs';
 
 const R = 6371000, eye = [0, 0, R + 200000];
@@ -51,4 +51,15 @@ test('planner rejects forged generation/nonfinite micro bounds and accessor poli
     const bad = { ...source }; Object.defineProperty(bad, key, { get() { throw Error('must not run getter'); } });
     assert.throws(() => plan({ source: bad, views: [view] }), /data/);
   }
+});
+
+test('shared view snapshots own frozen metadata and never invoke array-index getters', () => {
+  const input = structuredClone([view]), owned = snapshotPlanetScreenViews(input);
+  input[0].position.z = 1; input[0].forward.x = 1; input[0].width = 1;
+  assert.equal(owned[0].position.z, eye[2]); assert.equal(owned[0].forward.x, 0); assert.equal(owned[0].width, 1280);
+  assert.ok(Object.isFrozen(owned) && Object.isFrozen(owned[0]) && Object.isFrozen(owned[0].position) && Object.isFrozen(owned[0].forward));
+  let reads = 0; const getters = [view];
+  Object.defineProperty(getters, '0', { get() { reads++; throw Error('getter executed'); } });
+  assert.throws(() => snapshotPlanetScreenViews(getters), /data property/); assert.equal(reads, 0);
+  assert.throws(() => snapshotPlanetScreenViews(new Array(1)), /data property/);
 });

@@ -22,6 +22,17 @@ function viewInput(input) {
   return { eye, forward: forward.map(n => n / length), focal: height / (2 * tangent), cornerAngle: Math.atan(tangent * Math.hypot(1, width / height)) };
 }
 
+export function snapshotPlanetScreenViews(views) {
+  if (!Array.isArray(views) || !views.length || views.length > 8) throw RangeError('Screen-error view count');
+  return Object.freeze(Array.from({ length: views.length }, (_, i) => {
+    const v = own(views, String(i));
+    const copy = { position: Object.freeze(Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'position'), k)]))),
+      forward: Object.freeze(Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'forward'), k)]))),
+      width: own(v, 'width'), height: own(v, 'height'), verticalFovDegrees: own(v, 'verticalFovDegrees') };
+    viewInput(copy); return Object.freeze(copy);
+  }));
+}
+
 /** Conservative radial/Hausdorff positional bound, not a grazing-ray t or
  * normal/shadow certificate. Height bounds must enclose the ENTIRE source cell.
  * The screen bound applies to points projecting into each supplied viewport.
@@ -104,11 +115,7 @@ export function createPlanetScreenErrorPlan({ source, views, pixelError = .75, c
   const gridDescriptor = Object.getOwnPropertyDescriptor(source, 'queryGridVariation');
   if (gridDescriptor && (!Object.hasOwn(gridDescriptor, 'value') || typeof gridDescriptor.value !== 'function')) throw TypeError('Screen-error grid query data function');
   if (typeof query !== 'function' || !finite(pixelError) || pixelError <= 0 || pixelError > 32) throw TypeError('Screen-error source/pixel budget');
-  if (!Array.isArray(views) || !views.length || views.length > 8) throw RangeError('Screen-error view count');
-  const frozenViews = Array.from(views, v => ({ position: Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'position'), k)])),
-    forward: Object.fromEntries(['x', 'y', 'z'].map(k => [k, own(own(v, 'forward'), k)])),
-    width: own(v, 'width'), height: own(v, 'height'), verticalFovDegrees: own(v, 'verticalFovDegrees') }));
-  frozenViews.forEach(viewInput);
+  const frozenViews = snapshotPlanetScreenViews(views);
   const refine = [], cache = new Map();
   for (;;) {
     const plan = createPlanetMeshCoverPlan({ generation, refine, maxLeaves, maxLevel });

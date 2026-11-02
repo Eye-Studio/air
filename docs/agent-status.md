@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Shared Scene Owner Planning / Not Default Game Rendering
+
+2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102 based077eaed.
+Read docs/screen-plan-owner-2026-11-03.md. Existingresidency optionalplan port +
+requestPlan/getPlan/status/retry; SAMErunning slot/sourcecache/lease asmeshcook.
+BrowserfacadewiresSAMEport.plan; no newworker/scheduler. A/B/C coalescesA,C;
+currentacceptedsource/viewrevision only, deepfrozenviewmetadata via shared
+snapshotPlanetScreenViews helper. Source/lease retireplans; activeGPUcover kept;
+plansNEVERGPUprepare/commit. Falsyerrorboolean +samesourcelatesnapshotcachefixed.
+ActualNodeworker_threads usesrealbrowserfacade/body/3216source but SYNTHETICRHI:
+1worker, sourcefirsttransferonly, A/Cposts/Bdropped, initialactivegenunchanged,
+leaseclear/freshcapture recovers489/.749598plan,1termination. Rawarchived.
+Goodall18cases+review/CLOSED;37focused/full3583/3525PASS58skip0fail42.542s.
+No browser/GPU/native/build/default/deploy/newserver/tab/download. GAMEVIEWLOOP
+DOESNOTrequestplansyet; no planreplacesGPUgeometry. NEXT selectedglobalcook/
+joins+PRIMARYONLYGPUconsumer/canonicalfallback, Everest512budget/reusevalidity,
+thenactualbrowserimage/wholeframecost. DoNOTfeedprimarycovertouniversalrays.
+OriginalfullgoalACTIVE/incomplete; ROOTdirtyNEVERcommit/reset.
+
 ## Latest: Existing Worker Screen Plan / Not Game Cohort Integration
 
 2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102 basefa921d0b.
