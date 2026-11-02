@@ -1,0 +1,4 @@
+{
+  "pass": false,
+  "error": "Latched failure; original remains active"
+}

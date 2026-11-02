@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: SSR Scene Cost Rejected / Main Runtime Unchanged
+
+2026-11-02 continuation PROGRESS: actual same-frame scene and matched cost gate
+completed, not another helper-only success. Research0ba6644a PUSHED
+codex/screen-reflection-geometry-20261102. This worktree is now a DOCS-ONLY
+main successor branchcodex/screen-reflection-cost-record-20261102.
+Receipt +rawproof docs/screen-reflection-scene-2026-11-02.md. Renderer defaults/
+runtime remain4d133dcc; NO SSR code promoted/no newgame deployment.
+Actual full/full eightfieldsEXACT; candidate fixedscene qualityPASS,709changed
+words/0invalid; displaymax.000209. ActualPrepare eligible23782, SSR204accepted,
+23578fallback/0wrongworldclass/maxerr.001533pixel. Only0.858%reuse.
+WholeGPU original38.404096/candidate44.466176/original38.240256ms:
+15.8--16.3%SLOWER,p95~13%worse. Declared5%costgateFAIL/CLOSED; no unchanged
+retry/march-count rescue. All240-bursts/latest120samples uninstrumented,
+comparison0/fallback0/diagnosticFrames0. NotforegroundFPS/native/Mac.
+Finalrealomitcontrol detects14095744badwords; restoresoriginal, candidate
+activationrefused;consoleerrors0. SameChrome3tab1570325110 publicGROUNDmenu
+markedhandoff, allownjobsDONE/ConfuciusCLOSED/no newserver/nativeGUI/Cursorretry.
+Full2933/2907PASS26skip0fail +separatecostanalyzer2PASS;32newmetric/lifecycle
+tests included. QA review fixed counterreset/instrumentation, failedgeometry
+latch, readbackretirement, allocationcleanup BEFOREtimings. No newgamebuild
+needed (runtime source unchanged). Researchcodepaths ONLYon0ba6644a, notmain.
+Next real target remains world geometry/Solar queries. Existing mesh/worker/
+root prototypes are not primary/FPS acceptance; read later source/decisions
+before choosing a material integration. FulloriginalgoalSTILLOPEN.
+ROOTdirty/userownedNEVERcommit/reset; reuse existingHTTPS4173/tab.
+
 ## Latest: Point Fusion Public Delivery Verified
 
 2026-11-02 runtime4d133dcc PUBLIC; Deploy41435472192 SUCCESS at11:20:26UTC.

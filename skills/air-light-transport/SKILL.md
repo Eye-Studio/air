@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Compact opaque Earth SSR trial CLOSED/COST REJECTED:
+docs/screen-reflection-scene-2026-11-02.md. Quality passes fixed view, but
+204/23782reuse gives38.404/44.466/38.240ms,15.8--16.3%slower. No default,
+unchanged retry or march/resolution rescue. Implementation/QA lives only on
+research0ba6644a; do not assume its source exists in main.
+
 Proposed hybrid geometry contract (NOT implemented):
 docs/specular-screen-geometry-contract-2026-11-02.md. Existing character SSR
 math is reusable, but its late scene/focus snapshot creates a Specular cycle.

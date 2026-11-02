@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+SSR geometry scene trial CLOSED/COST REJECTED:
+docs/screen-reflection-scene-2026-11-02.md. Eight real GPU fields/actual rays
+checked;0.858%eligible reuse, wholeGPU15.8--16.3%slower. Source/QA0ba6644a is
+branch-only, not main/default. Do not repeat or equate helper success with FPS.
+
 Exact single-position projection fusion: shaders/webgpu/point-sample-fusion.mjs,
 registration + ray-pass-manifest.js finalization, rhi/webgpu-pro-pipelines.js
 clear/dry/single-v3 guard and constructor opt-out. No new pass/resource/LOD.

@@ -1,0 +1,26 @@
+{
+  "accepted": false,
+  "medianMs": [
+    38.404096,
+    44.466176000000004,
+    38.240256
+  ],
+  "p95Ms": [
+    49.283072,
+    55.70887679999999,
+    49.3584384
+  ],
+  "medianGainPercent": [
+    -15.784982935153588,
+    -16.281062553556133
+  ],
+  "p95RegressionPercent": [
+    13.038563829787222,
+    12.865962955586527
+  ],
+  "gates": {
+    "minimumMedianGainPercent": 5,
+    "maximumP95RegressionPercent": 5
+  },
+  "scope": "240 bounded submitted frames / latest120 GPU timestamp samples per run; not foreground FPS"
+}
