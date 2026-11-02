@@ -240,6 +240,10 @@
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
+    const { specularScreenHit = false } = options;
+    if (typeof specularScreenHit !== 'boolean' || specularScreenHit && (!worldGeometry || primaryWater)) {
+      throw TypeError('Screen geometry capability requires a dry world');
+    }
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { reliefSourceCapability = 'full' } = options;
@@ -349,6 +353,7 @@
       if (transportGraphs[id]) return transportGraphs[id];
       const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
+        specularScreenHit: id === 'specular' && specularScreenHit && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
@@ -965,6 +970,10 @@
       publishCore() { return corePreparation?.beginFrame() ?? false; },
       requestCoreCompilation() { return corePreparation?.start() ?? Promise.resolve(); },
       getCoreStatus() { return corePreparation?.getStatus() ?? { state: 'ready', error: null }; },
+      getSpecularGeometryStatus() { return Object.freeze({ requested: specularScreenHit,
+        prepared: specularScreenHit && activeBank.cloudTransport === false && Boolean(pipelines.specularExpand),
+        method: specularScreenHit && activeBank.cloudTransport === false ? 'approximate-screen-hit-first' : 'world',
+      }); },
       isCoreReady() { return !corePreparation || corePreparation.isReady(); },
       whenCorePrepared,
       corePassOrder: corePassOrder.slice(),

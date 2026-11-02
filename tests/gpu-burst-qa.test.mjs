@@ -4,12 +4,17 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 
-test('GPU burst is explicit loopback precision QA only, never ordinary scene admission', () => {
+test('ordinary GPU burst requires manual loopback profiling', () => {
   const expression = source.match(/const gpuBurstQA = ([^;]+);/)[1];
   const decide = new Function('precisionQA', 'framePerfEnabled', 'location', `return ${expression}`);
   for (const precision of [false, true]) for (const perf of [false, true])
-    assert.equal(decide(precision, perf, { search: '?gpuBurst=1' }), precision && perf);
+    assert.equal(decide(precision, perf, { hostname: 'localhost', search: '?gpuBurst=1' }), precision && perf);
   assert.equal(decide(true, true, { search: '' }), false);
+  for (const hostname of ['localhost', '127.0.0.1', '[::1]', 'airengine.tech', '192.168.2.80', 'localhost.evil.test']) {
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+    for (const perf of [false, true]) for (const search of ['', '?gpuBurst=1', '?gpuBurst=1&gpuBurstStart=manual'])
+      assert.equal(decide(false, perf, { hostname, search }), local && perf && search.includes('manual'));
+  }
   assert.match(source, /if \(typeof rhi.waitForGpu !== 'function'\) throw Error/);
 });
 
@@ -24,6 +29,7 @@ test('manual burst arms the existing render chain without scheduling a second ch
   const text = source.slice(start, source.indexOf(marker, start) + marker.length);
   let click, button, removed = 0;
   const context = { gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
+    captureGpuBurstProfile: () => ({ precisionQA: false, scene: 'earth' }),
     listenScene: (target, ...args) => target.addEventListener(...args),
     document: { createElement: () => ({ style: {}, addEventListener: (_, fn) => { click = fn; } }),
       body: { append: value => { button = value; } }, getElementById: () => ({ remove: () => removed++ }) },
@@ -35,8 +41,26 @@ test('manual burst arms the existing render chain without scheduling a second ch
   assert.equal(context.gpuBurstFrames, 0);
   assert.equal(button.disabled, true);
   assert.equal(removed, 1);
+  assert.equal(context.gpuBurstStartProfile.precisionQA, false);
   context.sceneClosed = true; context.gpuBurstStopped = true; context.gpuBurstFrames = 123;
   click(); assert.equal(context.gpuBurstFrames, 123);
+});
+
+test('profile snapshots detach source and geometry state without preparing pipelines', () => {
+  const start = source.indexOf('function captureGpuBurstProfile() {');
+  const end = source.indexOf('\n}', start) + 2;
+  const geometry = { requested: true, prepared: true, method: 'approximate-screen-hit-first' };
+  const context = { sceneMode: 'earth', precisionQA: false, rhi: {
+    getSpecularGeometryStatus: () => geometry,
+    getTransmissionCompilationStatus: () => ({ state: 'unrequested' }),
+    ensureReflectionPasses: () => assert.fail('observer changed demand'),
+  } };
+  vm.runInNewContext(source.slice(start, end), context);
+  const snapshot = context.captureGpuBurstProfile();
+  geometry.prepared = false;
+  assert.equal(snapshot.geometry.prepared, true);
+  assert.equal(snapshot.precisionQA, false);
+  assert.equal(snapshot.transmission.state, 'unrequested');
 });
 
 test('burst scheduler fences after submission, bounds work, and stops on scene closure', async () => {

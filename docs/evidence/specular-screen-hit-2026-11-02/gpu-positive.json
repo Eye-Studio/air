@@ -1,0 +1,166 @@
+{
+  "scope": "Controlled GPU geometry, not terrain quality or performance",
+  "cases": [
+    {
+      "name": "plane",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "coverage-1",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "coverage-2",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "coverage-3",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "coverage-4",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "right-eye",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "native-compute-y",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "rotated",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "rebased",
+      "status": "PASS",
+      "hits": 9,
+      "fallback": 0
+    },
+    {
+      "name": "sky-after-hit",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "water",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "character",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "ring",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "rigid",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "sphere",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "nonfinite-depth",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "nonfinite-normal",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "depth-edge",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "color-edge",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "normal-edge",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "behind-surface",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "offscreen",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "zero-direction",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "nonfinite-origin",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "ray-limit",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    },
+    {
+      "name": "depth-limit",
+      "status": "PASS",
+      "hits": 0,
+      "fallback": 1
+    }
+  ],
+  "errors": [],
+  "adapter": {},
+  "sourceSha256": "4394b505903c9d110bdc4c0422ef561db21d729de3bd12c12050f0da4685cc89",
+  "status": "PASS",
+  "deviceReleased": true
+}

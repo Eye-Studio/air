@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Optional screen-hit-first reflection geometry RESEARCH ONLY:
+docs/specular-screen-geometry-contract-2026-11-02.md. Shared WGSL helper and
+Expand-only manifest transform, immutable same-view primary G-buffer, world
+fallback, dry/clear/loopback admission, default OFF. Actual31case GPU numeric
+gate passed; full-frame performance and hidden-occluder/moving quality remain
+OPEN. Complete Expand compile increased in the observed pair. Do not promote
+from tests or treat primary material reconstruction as exact world tracing.
+
 Portable runtime packaging: tools/copy-web-runtime-input.mjs + build.mjs;
 docs/web-runtime-copy-2026-11-02.md. Explicit directory-link declarations,
 unchanged logical asset filters, default-deny unexpected/nested links and

@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Screen geometry research: docs/specular-screen-geometry-contract-2026-11-02.md.
+Current primary G-buffer can supply optional local opaque reflection geometry;
+late character snapshots cannot (cycle/stale frame). Use actual proScreenUv/
+proCameraRay inverse and recompute secondary distance. Geometry/material from
+screen pixels is approximate and cannot prove nearest hidden world occlusion.
+Canonical secondary lighting must remain separate from primary litColor.
+Default remains OFF; controlled projection/GPU tests do not prove whole-frame
+cost or moving quality. Current production shader compile was slower, not faster.
+
 Proposed hybrid geometry contract (NOT implemented):
 docs/specular-screen-geometry-contract-2026-11-02.md. Existing character SSR
 math is reusable, but its late scene/focus snapshot creates a Specular cycle.

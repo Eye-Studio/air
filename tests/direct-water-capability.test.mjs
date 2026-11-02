@@ -36,7 +36,7 @@ test('production selector removes water geometry only for explicit water-free to
   assert.doesNotMatch(reduced.files['direct-prepare.wgsl'], /fn traceWaterSecondaryGeometry\(/);
   assert.ok(reduced.files['direct-prepare.wgsl'].length < full.files['direct-prepare.wgsl'].length);
   const pipelineSource = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-  assert.match(pipelineSource, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability \}\)/);
+  assert.match(pipelineSource, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*specularScreenHit: id === 'specular' && specularScreenHit && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability \}\)/);
 });
 
 test('water capability is independent of ring transmission and rejects later water before encoder work', () => {

@@ -95,7 +95,9 @@ test('host diagnostic requires loopback plus explicit profiling and probe flags'
     vm.runInNewContext(declaration+';this.enabled=primaryHitDiagnostics;',context);
     assert.equal(context.enabled,profiling&&probe==='1'&&['localhost','127.0.0.1','[::1]'].includes(hostname));
   }
-  assert.match(app,/primaryHitDiagnostics,\s*maxSpheres/);
+  const options=app.match(/rhiCreationPromise = window\.createRHI\(canvas, \{([\s\S]*?)\n\s*maxSpheres:/);
+  assert.ok(options,'RHI options precede maxSpheres');
+  assert.match(options[1],/\n\s*primaryHitDiagnostics,\s/);
   const rhi=read('../rhi/webgpu.js');
   assert.match(rhi,/primaryReadback: primaryHitDiagnostics/);
   assert.match(rhi,/const primaryStopped = primaryReadback\?\.close\(\)/);

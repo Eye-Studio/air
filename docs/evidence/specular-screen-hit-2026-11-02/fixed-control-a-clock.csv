@@ -1,0 +1,2 @@
+name, clocks.current.graphics [MHz], clocks.current.memory [MHz], pstate, utilization.gpu [%], power.draw [W]
+NVIDIA GeForce RTX 3060 Ti, 1905 MHz, 7001 MHz, P0, 56 %, 116.16 W

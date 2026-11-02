@@ -278,6 +278,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
+    specularScreenHit = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
@@ -289,6 +290,9 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof specularScreenHit !== 'boolean' || specularScreenHit && (!worldGeometry || primaryWater)) {
+      throw TypeError('Screen geometry capability requires a dry world');
+    }
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -453,6 +457,7 @@ async function createWebGPURHI(canvas, {
     await onStage?.('Compiling Pro Render passes…');
     proPipelines = await createWebGPUProRenderPipelines(device, {
       pipelineCache: lease?.pipelineCache ?? null,
+      specularScreenHit,
       maxSpheres,
       sceneBuffers,
       sceneTextures,
@@ -832,6 +837,7 @@ async function createWebGPURHI(canvas, {
       },
       ensureReflectionPasses,
       getCoreCompilationStatus() { return proPipelines.getCoreStatus(); },
+      getSpecularGeometryStatus() { return proPipelines.getSpecularGeometryStatus(); },
       getTransmissionCompilationStatus() { return proPipelines.getTransmissionStatus(); },
       getTransmissionObservationStatus() { return transmissionObserver?.getStatus() ?? null; },
       needsTransmissionRealFrame() { return proPipelines.needsTransmissionRealFrame() || Boolean(needsTransmissionObservation()); },

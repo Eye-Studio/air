@@ -2,7 +2,8 @@
 
 ## Reason And Status
 
-NOT implemented or enabled. Independent Codex shader reviewer Gibbs mapped the
+Optional research implementation exists on codex/specular-screen-hit-20261102;
+default remains OFF, not published or performance accepted. Independent Codex shader reviewer Gibbs mapped the
 existing code without edits or GPU execution. Ordinary measured source on
 research e2090337 had Expand10.813ms/Solar11.076ms out of37.978ms GPU. This is
 attribution, not a promise that a screen-space method will be faster.
@@ -63,3 +64,35 @@ matched full-frame cost guard (including extra screen marches/fallback work),
 not just isolated accepted-ray speed. Record images/error maps, moving quality,
 actual compiler cost, settings, source identities and clocks separately.
 No unchanged header/root/LUT/cooperative experiment is implied by this proposal.
+
+## Research Checkpoint And Cost Gate
+
+Implementation: shaders/webgpu/ray-specular-screen-hit.js, manifest transform,
+shared native assembler registration, and loopback-only browser capability in
+env/browser/app.js/RHI. Only dry clear-world Specular Expand changes. Default
+five-stage bytes match b5c791c7; 30 complete generated modules passed Naga.
+Current-frame G-buffer is immutable during Expand; no snapshot pass or new ABI.
+Accept range is secondary256m/primary2048m, otherwise canonical world fallback.
+
+Controlled actual WebGPU v2:31cases/81hits/22fallbacks/errors0/deviceReleased.
+Native-Y case uses coverage4 (the earlier26case phase0 receipt did not test
+that interaction). Raw receipts: docs/evidence/specular-screen-hit-2026-11-02/.
+Omitted-dispatch negative control fails completion/poison. Complete NVIDIA
+Expand creation passed both sources, but screen5490.4ms versus canonical3513.5ms
+is NOT a startup improvement or controlled cold-cache comparison. Older raw
+pipeline receipt byte fields count UTF-16 units; actual UTF-8 lengths are4more.
+
+Before sampling: require complete required reflections/atmosphere and stable
+source/cloud/aerial bank in start/end metadata. Reject contaminated windows.
+Record identical viewport, camera/time/settings and source identity; measure
+OFF/ON/OFF240submitted-frame windows with120GPU samples. Acceptance requires
+at least5% whole-GPU median improvement versus BOTH controls, no worse than2%
+p95 regression, and no newly visible reflection leaks/disocclusion/motion errors.
+Do not infer FPS from background RAF. Include miss-heavy views; accepted-ray
+microcost alone is insufficient. This gate does not waive the separate full
+feature/native/foreground/production acceptance requirements.
+
+Independent Franklin review identified unresolved hidden-occluder, bracket
+continuity, grazing and primary-material quantization risks. Screen depth cannot
+prove nearest geometry; endpoint neighbor agreement does not close these gates.
+No default promotion or exact-world-reflection claim is allowed from this trial.

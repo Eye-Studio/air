@@ -1,0 +1,11 @@
+{
+  "scope": "Controlled GPU geometry, not terrain quality or performance",
+  "cases": [],
+  "errors": [
+    "Producer completion/poison at row 0"
+  ],
+  "adapter": {},
+  "sourceSha256": "4394b505903c9d110bdc4c0422ef561db21d729de3bd12c12050f0da4685cc89",
+  "status": "FAIL",
+  "deviceReleased": true
+}
