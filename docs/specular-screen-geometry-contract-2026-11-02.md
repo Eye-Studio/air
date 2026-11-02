@@ -96,3 +96,38 @@ Independent Franklin review identified unresolved hidden-occluder, bracket
 continuity, grazing and primary-material quantization risks. Screen depth cannot
 prove nearest geometry; endpoint neighbor agreement does not close these gates.
 No default promotion or exact-world-reflection claim is allowed from this trial.
+
+## Actual Full-Scene Trial
+
+Research runtime source e00e090d plus dirty host/observer integration (now
+checkpoint62aee9dc), generated app08b7275dcd, existing HTTPS4173/same Chrome tab.
+Full build142.2s PASS; final2876tests/2845PASS31skip0fail, assembly PASS. Earlier
+five regex-only test failures are retained in full-tests.log, superseded by the
+final suite after reviewed capability-forwarding assertions were updated.
+
+Ordinary control first window was INVALID: automatic aerial changed preparing
+to active. Second control37.814272ms; candidate warmed74.973184ms then stable
+64.028672ms. These are NOT matched A/B: scene randomization, natural clock,
+settling actor and aerial coverage differ. Do not quote their ratio as a gain
+or precise regression. Both used single-point-v3/base reflections ready.
+
+Fixed planet-shadows uses seeded objects, fixed2026-09-24T09:00Z, fixed camera,
+temporal/autoISO/handheld OFF, single-point-v3, clouds OFF and aerial OFF in BOTH
+arms (unlike ordinary). First control41.451520ms/p9552.3730944, Expand8.159232,
+Solar8.749056. Candidate47.841280ms/p9558.7399168, Expand14.483456,
+Solar8.781824.120GPU samples/240submissions each; both actual source/ready
+metadata unchanged. Separate nvidia-smi samples both1905MHz/7001MHz/P0; these
+are spot observations, not locked clocks. Current evidence FAILS predeclared
+5% improvement guard. Return control40.960000ms/p9551.920896, Expand7.929856,
+Solar8.454144, same ready/source metadata. Thus observed C/R/C is
+41.451520/47.841280/40.960000ms; candidate15.4..16.8%slower, Expand77.5..82.6%
+slower. Return clock sample1905/7001MHz/P0. This method is CLOSED for cost,
+not an accepted optimization. No ordinary/default/native/production promotion.
+Do not rerun unchanged march counts, tolerances or differently named flags.
+Quality risks remain unresolved; no need to spend more GPU gates promoting a
+method that already fails cost. This does not disprove all screen-space methods.
+
+Final same-tab local menu retirement observed releaselease1/device1 with
+19cacheentries/0pending. Then returned to public GROUND menu, no scene started.
+No new server/native windows, no active workers/build/test jobs. Public runtime
+1982796f/mainb5c791c7 remain untouched. Full original goal remains ACTIVE.

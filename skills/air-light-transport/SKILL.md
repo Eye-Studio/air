@@ -13,6 +13,8 @@ screen pixels is approximate and cannot prove nearest hidden world occlusion.
 Canonical secondary lighting must remain separate from primary litColor.
 Default remains OFF; controlled projection/GPU tests do not prove whole-frame
 cost or moving quality. Current production shader compile was slower, not faster.
+Actual fixed C/R/C41.452/47.841/40.960ms CLOSED this inlined method for cost.
+Do not repeat unchanged marches/tolerances/renamed flags or promote to main.
 
 Proposed hybrid geometry contract (NOT implemented):
 docs/specular-screen-geometry-contract-2026-11-02.md. Existing character SSR

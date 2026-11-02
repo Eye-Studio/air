@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Screen Geometry Cost Gate CLOSED (2026-11-02)
+
+Research tree .air-agents/release-validation/imagery-view-release-20261102,
+branch codex/specular-screen-hit-20261102, checkpoint62aee9dc plus final receipts.
+Optional same-view primary-G-buffer screen geometry/defaultOFF, not main.
+Actual31case GPU gate81hits22fallbacks/errors0; actual30moduleNaga; full2876/
+2845PASS31skip0fail; build142.2s/assemblyPASS. These did NOT predict a speedup.
+Full fixed C/R/C41.451520/47.841280/40.960000ms; Expand8.159232/14.483456/
+7.929856ms, Solar8.749056/8.781824/8.454144ms.120GPU samples/240frames each,
+singlev3/ready/stablebanks, fixedday/camera/seed, aerialOFF inALLthree. Spot
+clocks1905/7001MHz/P0 each, not locked. Cost FAIL15.4..16.8%slower; method
+CLOSED/no unchangedmarch/tolerance/name retry. Hiddenoccluder/bracket/grazing/
+material risks unaccepted. Compile also5.49vs3.51s in earlier uncontrolled pair.
+Receipt docs/specular-screen-geometry-contract-2026-11-02.md + raw evidence.
+Ordinary37.814vs64.029 are NOTmatched: random/time/settling/aerialcoverage differ;
+firstwarmup windows contaminated and explicitly rejected. NoFPS/publicfix claim.
+Final ownlease1/device1 released19entries/0pending; SAMEChrome3tab1570325110
+PUBLICGROUNDmenu, noGPUscene. No liveworkers/build/tests/newservers/nativeGUI.
+Publicruntime1982796f/mainb5c791c7 unchanged/fulloriginalgoalACTIVE. ROOTdirty
+nevercommit/reset. Previous answer-only goal turn was NO PROGRESS; this turn
+adds actual cost/rejection evidence, not a product FPS fix. Next requires a
+materially different renderer change; see closed ledger BEFORE delegation.
+
 ## Latest: Portable Asset Packaging Delivered (2026-11-02)
 
 Currentisolatedtree imagery-view-release-20261102, branch

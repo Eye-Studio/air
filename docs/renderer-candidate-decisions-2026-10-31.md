@@ -16,6 +16,7 @@ data stays full. No new passes solely to make source files shorter.
 
 | Method | Actual Result / Constraint |
 | --- | --- |
+| Inlined screen-hit-first Specular geometry | CLOSED actual fixed C/R/C41.452/47.841/40.960ms. Expand8.159/14.483/7.930ms; Solar unchanged. Compile also slower in observed pair. Optional research only, not main. Do not rerun unchanged marches/tolerances/renamed flags. Receipt specular-screen-geometry-contract-2026-11-02.md. |
 | Earth character GPU-refit default | CPU49..55%lower but encoder median3.51..3.88%worse; fixed2%guard FAILED. Optional mode retained; no unchanged rerun. Receipt earth-character-refit-cost-2026-11-01.md. |
 | Current-source Specular attribution | Completed240frames: Expand7.80/Solar8.39ms of37.42ms instrumented encoder. Attribution only; no new pass optimization/FPS claim. |
 | Narrow parent Solar | Published; new callers, moved HDR and wholeGPU gate retained. No unchanged rerun. |
