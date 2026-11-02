@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Primary cover transfer: docs/primary-cover-transfer-2026-11-03.md. Existing
+scene worker/source/CPU slot now returns four owned streams for requested views;
+receiver validates topology, budgets and generation. Actual Node worker/facade
+returns 489 meshes / 8.43 MB, byte-identical to archived GPU cover; synthetic RHI
+only. Primary kind rejects universal ray-scene creation. No game consumer or FPS
+acceptance yet; preserve complete canonical fallback and false admission flags.
+
 Owned selected primary cover: docs/primary-view-cover-2026-11-03.md. WeakSet
 source couples bounds+vertices; maliciousreliefignored. Actual489chunks259780tri,
 physical60deg1280x720 WebGPUall921600pixelhits/576nearestoraclesPASS. AirUVhalf

@@ -1,6 +1,8 @@
 import { createPlanetScreenErrorPlan } from './planet-screen-error.mjs';
 import { createPlanetMeshCover } from './planet-mesh-cover.mjs';
 import { isGeographicSectorHeightBounds } from './geographic-sector-height-bounds.mjs';
+const ownedCovers = new WeakSet();
+export const isOwnedPrimaryPlanetCover = cover => ownedCovers.has(cover);
 
 /** Preparation-only primary-view candidate. The source provider must own the
  * same immutable generation as relief. No shadow/physics/ray admission follows
@@ -13,7 +15,7 @@ export function createPlanetScreenErrorCover({ source, relief, views, pixelError
   const cover = createPlanetMeshCover({ generation: selected.generation, radius: selected.radius, relief,
     refine, cells, maxLeaves, maxLevel, maxPayloadBytes });
   if (JSON.stringify(cover.plan) !== JSON.stringify(selected.plan)) throw Error('Screen-error cook topology changed');
-  return Object.freeze({ ...cover, screenError: selected,
+  return Object.freeze({ ...cover, kind: 'air-primary-planet-cover', screenError: selected,
     gpuAdmitted: false, visibilityCertified: false, normalsCertified: false,
     scope: 'View-specific primary projected positional geometry only; not universal world/ray/physics authority' });
 }
@@ -23,5 +25,6 @@ export function createPlanetScreenErrorCover({ source, relief, views, pixelError
  */
 export function createOwnedPrimaryPlanetCover(options = {}) {
   if (!isGeographicSectorHeightBounds(options.source)) throw TypeError('Owned geographic source required for primary cover');
-  return createPlanetScreenErrorCover({ ...options, relief: options.source });
+  const cover = createPlanetScreenErrorCover({ ...options, relief: options.source });
+  ownedCovers.add(cover); return cover;
 }

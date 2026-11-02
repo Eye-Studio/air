@@ -45,6 +45,28 @@ async function activate(g, source) {
 }
 const request = (g, source, x = 0, extra = {}) => g.owner.requestPlan(demand(source, { views: views(x), ...extra }));
 
+test('primary geometry upgrades the same view through the shared plan slot without GPU publication', async () => {
+  const g = setup({ plan: input => ({ ...planned(input), ...(input.primaryGeometry ? { kind: 'air-primary-planet-cover' } : {}) }) });
+  const source = {}; await activate(g, source); const before = { ...g.gpu };
+  request(g, source); await g.owner.whenIdle();
+  assert.equal(request(g, source, 0, { primaryGeometry: true }), true); assert.equal(g.owner.getPlan(), null);
+  await g.owner.whenIdle(); assert.equal(g.owner.getPlan().kind, 'air-primary-planet-cover');
+  assert.deepEqual(g.plans.map(p => p.input.primaryGeometry), [false, true]);
+  assert.equal(g.snapshots.length, 1); assert.equal(g.cooks.length, 1);
+  assert.equal(request(g, source, 0, { primaryGeometry: true }), false); assert.equal(g.owner.publish(), false);
+  assert.deepEqual(g.gpu, before);
+  assert.throws(() => request(g, source, 0, { primaryGeometry: 'true' }), /mode/);
+  await g.owner.dispose();
+});
+
+test('primary geometry demand cannot accept a metadata-only result', async () => {
+  const g = setup(), source = {}; await activate(g, source); const before = { ...g.gpu };
+  request(g, source, 0, { primaryGeometry: true }); await g.owner.whenIdle();
+  assert.equal(g.owner.getPlan(), null); assert.equal(g.owner.getPlanStatus().state, 'error');
+  assert.equal(g.owner.getStatus().state, 'active'); assert.deepEqual(g.gpu, before);
+  await g.owner.dispose();
+});
+
 test('A/B/C plans coalesce to latest without overlap or GPU publication; canonical cover stays active', async () => {
   const first = deferred(), g = setup({ plan: input => g.plans.length === 1 ? first.promise : planned(input) });
   const source = {}; await activate(g, source);

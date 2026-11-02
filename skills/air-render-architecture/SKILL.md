@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Primary transfer2026-11-03: docs/primary-cover-transfer-2026-11-03.md. Existing
+worker/owner has preparePrimary / primaryGeometry mode, four transferred streams,
+fixed512/64MiB limits and exact requested-view/source validation. Explicit primary
+kind MUST NOT enter universal ray-scene creation, binding16 or secondary queries.
+Actual Node transport matches archived GPU bytes; not fresh GPU/game/FPS evidence.
+Next primary-only consumer must retain canonical fallback for stale/unready data.
+
 Curved candidate bank: docs/planet-sector-cover-gpu-2026-11-01.md. Owned CPU
 cover packs explicitLE2vec4header/3vec4nodes/12vec4sectors, camera-relative with
 outward child unions. Shared WGSL iterator retains ALL unsorted leaf candidates;

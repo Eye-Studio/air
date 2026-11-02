@@ -74,10 +74,12 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
       if (!currentPlan(demand) || controller.signal.aborted) return;
       planCount++;
       const value = await plan({ source: captured, radius: demand.radius, generation: demand.generation,
-        views: demand.views, cells: demand.cells, pixelError: demand.pixelError, maxLeaves: demand.maxLeaves, maxLevel: demand.maxLevel }, { signal: controller.signal });
+        views: demand.views, cells: demand.cells, pixelError: demand.pixelError, maxLeaves: demand.maxLeaves, maxLevel: demand.maxLevel,
+        primaryGeometry: demand.primaryGeometry }, { signal: controller.signal });
       if (!currentPlan(demand) || controller.signal.aborted) return;
       if (!value || value.generation !== demand.generation || value.radius !== demand.radius || value.gpuAdmitted !== false
-        || value.visibilityCertified !== false || value.normalsCertified !== false)
+        || value.visibilityCertified !== false || value.normalsCertified !== false
+        || demand.primaryGeometry && value.kind !== 'air-primary-planet-cover')
         throw TypeError('Planet mesh screen plan identity');
       planReady = { demand, value };
     }).catch(failure => {
@@ -122,12 +124,14 @@ export function createPlanetMeshSceneResidency({ snapshot, cook, prepareGpu, inv
     if (description.source !== desired?.source || description.radius !== desired.radius) throw Error('Planet screen plan requires current scene source');
     if (sourceLease) return false;
     const views = snapshotPlanetScreenViews(input.views), pixelError = input.pixelError ?? .75, maxLevel = input.maxLevel ?? 30;
+    const primaryGeometry = input.primaryGeometry ?? false;
+    if (typeof primaryGeometry !== 'boolean') throw TypeError('Planet primary geometry mode');
     if (!Number.isFinite(pixelError) || pixelError <= 0 || pixelError > 32 || !Number.isInteger(maxLevel) || maxLevel < 0 || maxLevel > 30)
       throw RangeError('Planet mesh planning quality budget');
-    const key = JSON.stringify([description.key, views, pixelError, maxLevel]);
+    const key = JSON.stringify([description.key, views, pixelError, maxLevel, primaryGeometry]);
     if (planDesired?.key === key && planDesired.generation === desired.generation) return false;
     if (planSequence >= Number.MAX_SAFE_INTEGER) throw RangeError('Planet mesh planning demand exhausted');
-    const demand = Object.freeze({ ...description, views, pixelError, maxLevel, key, revision: ++planSequence, generation: desired.generation });
+    const demand = Object.freeze({ ...description, views, pixelError, maxLevel, primaryGeometry, key, revision: ++planSequence, generation: desired.generation });
     planDesired = planPending = demand; planReady = planError = null; planFailed = false;
     // Coalesce only planning work; a source/mesh cook owns the same slot and
     // must drain before the newest accepted view can start.

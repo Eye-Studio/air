@@ -20,13 +20,13 @@ function setup(crypto) {
 }
 
 test('manual HDR download follows submitted rather than newly committed publication and retires URLs', async () => {
-  const h = setup(webcrypto); let reads = 0;
+  const crypto = delayedCrypto(), h = setup(crypto); let reads = 0;
   h.window.createRHI = async () => ({ prepareGlobalRelief: () => ({ commit() {} }),
     beginFrame() {}, endFrame() {}, dispose() {},
     async getSceneHdrSnapshot() { reads++; return { serial: 9, view: { source: 'parent-fine-v1', uniforms: [1, 2] }, bytes: new Uint8Array([0, 1]) }; } });
   const rhi = await h.window.createRHI(), p = new Float32Array(16); p[0] = 1;
   rhi.prepareGlobalRelief(p).commit();
-  await flush(); await flush();
+  finish(crypto.jobs[0]); await flush();
   rhi.beginFrame({}); rhi.endFrame();
   p[0] = 2; rhi.prepareGlobalRelief(p).commit();
   rhi.beginFrame({ skipSceneRender: true }); rhi.endFrame();
@@ -38,17 +38,18 @@ test('manual HDR download follows submitted rather than newly committed publicat
   const expected = createHash('sha256').update(input).digest('hex');
   assert.equal(event.packetHash.sha256, expected);
   assert.equal(h.nodes.filter(n => n.download).length, 2);
+  finish(crypto.jobs[1]); await flush();
   await rhi.dispose(); assert.equal(h.revoked.length, 2);
   assert.equal(h.nodes.filter(n => n.download).length, 0);
 });
 
 test('point rebases cannot claim prepared-input HDR equality and direct uploads invalidate the next frame', async () => {
-  const h = setup(webcrypto); let reads = 0;
+  const crypto = delayedCrypto(), h = setup(crypto); let reads = 0;
   h.window.createRHI = async () => ({ prepareGlobalRelief: () => ({ commit() {} }),
     uploadGlobalRelief() {}, beginFrame() {}, endFrame() {}, dispose() {},
     async getSceneHdrSnapshot() { reads++; return { bytes: new Uint8Array(8) }; } });
   const rhi = await h.window.createRHI(), p = new Float32Array(16); p[0] = 3;
-  rhi.prepareGlobalRelief(p).commit(); await flush(); await flush();
+  rhi.prepareGlobalRelief(p).commit(); finish(crypto.jobs[0]); await flush();
   rhi.beginFrame({}); rhi.endFrame();
   const button = h.nodes.find(n => n.id === 'reliefHdrCapture'); await button.click();
   assert.equal(reads, 0); assert.match(h.evidence().events.at(-1).error, /point rebasing/);
@@ -168,12 +169,13 @@ test('snapshot budget/shared memory rejection does not change forwarding or allo
 });
 
 test('real SHA-256 hashes exact subview bytes including signed zero and NaN payload', async () => {
-  const h = setup(webcrypto), rhi = await owner(h);
+  let pending;
+  const h = setup({ subtle: { digest(...args) { pending = webcrypto.subtle.digest(...args); return pending; } } }), rhi = await owner(h);
   const backing = new Uint32Array(18); backing.set([0x80000000, 0x7fc01234], 1);
   const packet = new Float32Array(backing.buffer, 4, 16);
   const expected = createHash('sha256').update(new Uint8Array(packet.buffer, 4, 64)).digest('hex');
   rhi.prepareGlobalRelief(packet).commit();
-  for (let i = 0; i < 50 && h.evidence().publications[0].current.packetHash.state === 'pending'; i++) await flush();
+  await pending; await flush();
   assert.equal(h.evidence().publications[0].current.packetHash.sha256, expected);
   await rhi.dispose();
 });

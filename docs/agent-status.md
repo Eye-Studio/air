@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Primary Cover Worker Transfer / Not Game Consumer
+
+2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102, base9321ad28.
+Read docs/primary-cover-transfer-2026-11-03.md. Same worker/source/CPU slot now
+supports primaryGeometry requests and four-stream schema; actual Node facade
+and worker body returned489meshes/8431356bytes matching all archived GPU hashes.
+One source upload, zero second request input buffers, four detached outputs,
+one termination, active universal generation unchanged. Synthetic RHI only.
+Explicit primary kind rejects universal ray creation/restoration. Packet checks
+view/source/topology/grid/ranges/64MiB/512leaf; upload bytes mutable, all admission
+flags false. Fixed test-only WebCrypto race by awaiting digest, not weakening
+hash checks. Full3674/3616PASS58skip0fail43.898s. Parfit read-only integration
+review CLOSED; Cursor breaker unchanged. No game/GPU/default/native/deploy.
+NEXT actual primary-only RHI seed owner + trace-only body-candidate consumer,
+canonical materials/normals/secondary rays/fallback unchanged, match source/view/
+projection/jitter/stereo and retire GPU safely. Existing game loop only request/
+publish; does NOT request this geometry. Everest512budget still OPEN. Original
+goal ACTIVE/incomplete; never merge this old research branch wholesale to main.
+
 ## Latest: Owned Primary Cover Actual WebGPU PASS / Not Game Integration
 
 2026-11-03 PROGRESS oncodex/conforming-terrain-patch-20261102 base340a54bf.

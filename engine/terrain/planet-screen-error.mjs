@@ -140,7 +140,7 @@ export function createPlanetScreenErrorPlan({ source, views, pixelError = .75, c
       return cache.get(id);
     });
     const unresolved = plan.cells.filter((_, i) => assessments[i].pixels > pixelError);
-    if (!unresolved.length) return Object.freeze({ generation, radius, cells, plan, assessments: Object.freeze(assessments),
+    if (!unresolved.length) return Object.freeze({ generation, radius, cells, views: frozenViews, plan, assessments: Object.freeze(assessments),
       pixelError, maximumPixelError: Math.max(...assessments.map(a => a.pixels)),
       sourceQueries: cache.size, gpuAdmitted: false, visibilityCertified: false, normalsCertified: false });
     for (const cell of unresolved) {

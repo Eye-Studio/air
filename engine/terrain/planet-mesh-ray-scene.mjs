@@ -33,6 +33,7 @@ function outward(value, up) {
  * triangles only, not canonical terrain coverage, field accuracy or admission.
  */
 export function createPlanetMeshRayScene(cover, { maxPacketBytes = 64 * 1024 * 1024 } = {}) {
+  if (cover?.kind === 'air-primary-planet-cover') throw TypeError('Primary-only cover cannot build a universal ray scene');
   generation(cover?.generation);
   const sceneGeneration = cover.generation;
   if (typeof cover.radius !== 'number' || !Number.isFinite(cover.radius) || cover.radius <= 0) {

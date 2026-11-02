@@ -2,6 +2,7 @@ import { snapshotMeshReliefSource } from '../../engine/terrain/relief-mesh-sourc
 import { restorePlanetMeshRayScene } from '../../engine/terrain/planet-mesh-ray-scene.mjs';
 import { createPlanetMeshSceneResidency } from '../../engine/terrain/planet-mesh-scene-residency.mjs';
 import { createPlanetReliefCohorts } from '../../engine/terrain/planet-relief-cohorts.mjs';
+import { restorePrimaryPlanetCover } from '../../engine/terrain/primary-planet-cover-packet.mjs';
 
 const cancelled=()=>new DOMException('Planet scene demand retired','AbortError');
 function transfers(value, buffers=new Set()){
@@ -24,6 +25,10 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
     if(job.signal?.aborted){job.reject(cancelled());return;}
     if(failure){job.reject(failure);return;}
     try{
+      if(job.operation==='primary-cover'){
+        job.resolve(restorePrimaryPlanetCover(packet,{generation:job.generation,radius:job.radius,views:JSON.parse(job.viewKey),
+          cells:job.cells,pixelError:job.pixelError,maxLeaves:job.maxLeaves}));return;
+      }
       if(job.operation==='screen-plan'){
         if(!packet||packet.generation!==job.generation||packet.radius!==job.radius||packet.cells!==job.cells
           ||packet.pixelError!==job.pixelError||!Number.isFinite(packet.maximumPixelError)||packet.maximumPixelError<0
@@ -50,8 +55,8 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
     instance.addEventListener('message',event=>{
       if(worker!==instance||!active||event.data?.id!==active.id)return;
       if(typeof event.data.error==='string'){resident=null;settle(Error(event.data.error));}
-      else if(active.operation==='screen-plan'&&event.data.viewKey!==active.viewKey)settle(Error('Planet screen plan worker view identity'));
-      else settle(null,active.operation==='screen-plan'?event.data.plan:event.data.scene);
+      else if(active.operation!=='cook'&&event.data.viewKey!==active.viewKey)settle(Error('Planet screen plan worker view identity'));
+      else settle(null,active.operation==='screen-plan'?event.data.plan:active.operation==='primary-cover'?event.data.primary:event.data.scene);
     });
     for(const type of ['error','messageerror'])instance.addEventListener(type,event=>{
       if(worker!==instance)return;retire();settle(Error('Planet scene worker failed: '+(event.message??type)));
@@ -68,7 +73,7 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
           const sourceId=changed?++sourceSequence:resident.id;
           const payload={...request,operation,sourceId};if(!changed)delete payload.source;
           active={id:++sequence,operation,generation:request.generation,radius:request.radius,signal,resolve,reject,
-            viewKey:operation==='screen-plan'?JSON.stringify(request.views):null,
+            viewKey:operation!=='cook'?JSON.stringify(request.views):null,
             cells:request.cells??16,pixelError:request.pixelError??.75,maxLeaves:request.maxLeaves??512};
           worker.postMessage({id:active.id,request:payload},changed?transfers(request.source):[]);
           resident={source:request.source,id:sourceId};
@@ -78,6 +83,7 @@ export function createPlanetMeshScenePort({createWorker=()=>new Worker(new URL(t
   return Object.freeze({
     cook:(request,options)=>submit(request,options,'cook'),
     plan:(request,options)=>submit(request,options,'screen-plan'),
+    preparePrimary:(request,options)=>submit(request,options,'primary-cover'),
     dispose(){if(closed)return;closed=true;retire();const job=active;active=null;job?.reject(Error('Planet scene port disposed'));},
   });
 }
@@ -86,7 +92,8 @@ export function createBrowserPlanetMeshScene({rhi,createWorker}={}){
   const port=createPlanetMeshScenePort({createWorker});
   const owner=createPlanetMeshSceneResidency({
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),
-    cook:port.cook,plan:port.plan,prepareGpu:(scene,options)=>rhi.preparePlanetMeshScene(scene,options),invalidate:()=>rhi.invalidatePlanetMeshScene(),
+    cook:port.cook,plan:(request,options)=>request.primaryGeometry?port.preparePrimary(request,options):port.plan(request,options),
+    prepareGpu:(scene,options)=>rhi.preparePlanetMeshScene(scene,options),invalidate:()=>rhi.invalidatePlanetMeshScene(),
   });
   const cohorts=createPlanetReliefCohorts({residency:owner,
     snapshot:(source,{radius})=>snapshotMeshReliefSource(source.relief,{radius}),cook:port.cook,

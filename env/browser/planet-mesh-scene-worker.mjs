@@ -4,6 +4,8 @@ import { createPlanetMeshRayScene } from '../../engine/terrain/planet-mesh-ray-s
 import { snapshotMeshReliefSource } from '../../engine/terrain/relief-mesh-source.mjs';
 import { prepareGeographicSectorHeightBounds } from '../../engine/terrain/geographic-sector-height-bounds.mjs';
 import { createPlanetScreenErrorPlan } from '../../engine/terrain/planet-screen-error.mjs';
+import { createOwnedPrimaryPlanetCover } from '../../engine/terrain/planet-screen-error-cover.mjs';
+import { packPrimaryPlanetCover } from '../../engine/terrain/primary-planet-cover-packet.mjs';
 
 let sourceId = 0, relief = null, radius = 0, planningSource = null;
 self.addEventListener('message', event => {
@@ -15,11 +17,16 @@ self.addEventListener('message', event => {
       relief=next;radius=request.radius;sourceId=request.sourceId;planningSource=null;
     }
     if(!relief||sourceId!==request.sourceId||radius!==request.radius)throw Error('Planet scene worker source unavailable');
-    if(request.operation==='screen-plan'){
+    if(request.operation==='screen-plan'||request.operation==='primary-cover'){
       if(!planningSource||planningSource.generation!==request.generation)
         planningSource=prepareGeographicSectorHeightBounds({snapshot:snapshotMeshReliefSource(relief,{radius}),generation:request.generation});
-      const plan=createPlanetScreenErrorPlan({source:planningSource,views:request.views,pixelError:request.pixelError,
-        cells:request.cells,maxLeaves:request.maxLeaves,maxLevel:request.maxLevel});
+      const options={source:planningSource,views:request.views,pixelError:request.pixelError,
+        cells:request.cells,maxLeaves:request.maxLeaves,maxLevel:request.maxLevel,maxPayloadBytes:request.maxPayloadBytes};
+      if(request.operation==='primary-cover'){
+        const primary=packPrimaryPlanetCover(createOwnedPrimaryPlanetCover(options));
+        self.postMessage({id,primary,viewKey:JSON.stringify(request.views)},Object.values(primary.streams).map(a=>a.buffer));return;
+      }
+      const plan=createPlanetScreenErrorPlan(options);
       self.postMessage({id,plan,viewKey:JSON.stringify(request.views)});return;
     }
     if(request.operation!==undefined&&request.operation!=='cook')throw TypeError('Planet scene worker operation');
