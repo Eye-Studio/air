@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8"><title>Specular Dispatch Depth QA</title>
+<body>Loading existing game...</body><script type="module">
+import {captureComputeSources} from '/tests/helpers/capture-compute-sources.mjs';
+import {createFrameSourceVariant} from '/tests/helpers/frame-source-variant.mjs';
+if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+const state={mode:'full',runner:null,epoch:0,busy:false};
+state.sources=captureComputeSources(navigator.gpu);
+const show=value=>{const el=document.getElementById('depthReport');if(el)el.textContent=JSON.stringify(value,null,2);};
+function intercept(name,wrap){let implementation;Object.defineProperty(window,name,{configurable:true,
+  get:()=>implementation,set:value=>{implementation=wrap(value);}});}
+intercept('EngineWebGPUGlassTransport',api=>({...api,createWebGPUTransport(options){
+  const original=api.createWebGPUTransport(options);
+  if(options.label!=='specular'||options.recordStride!==384)return original;
+  const stages=options.stages.map(stage=>stage.workgroupsZ===4?{...stage,workgroupsZ:1}:stage);
+  if(!['specularLighting','specularSolarLighting'].every(id=>options.stages.find(stage=>stage.id===id)?.workgroupsZ===4))
+    throw Error('Expected original dry Specular Z4 scheduling');
+  const candidate=api.createWebGPUTransport({...options,stages});
+  return {beginFrame(){original.beginFrame();candidate.beginFrame();},
+    encode(...args){return(state.mode==='candidate'?candidate:original).encode(...args);},
+    dispose(){try{original.dispose();}finally{candidate.dispose();}}};
+}}));
+intercept('EngineWebGPUFrameTargets',api=>({...api,createWebGPUFrameTargets(...args){
+  const owner=api.createWebGPUFrameTargets(...args);state.device=args[0].device;
+  const tap={owner,handler:null,lastWorldArgs:null,invoke:values=>owner.dispatchProRender(...values)};state.tap=tap;
+  return Object.create(owner,{dispatchProRender:{value:(...values)=>{
+    if(!values[4]?.outputOnly)tap.lastWorldArgs=[null,values[1],null,null,{...values[4],afterPrimaryTrace:undefined}];
+    return tap.handler?tap.handler(values):tap.invoke(values);
+  }}});
+}}));
+intercept('EngineWebGPURHI',api=>({...api,async createWebGPURHI(...args){
+  state.epoch++;const owner=await api.createWebGPURHI(...args);
+  return Object.create(owner,{endFrame:{value:(...values)=>{
+    const result=owner.endFrame(...values);state.runner?.afterSubmit().catch(error=>show({pass:false,error:String(error.stack)}));return result;
+  }},dispose:{value:async(...values)=>{
+    state.epoch++;state.abort?.abort();state.mode='full';
+    const retirement=owner.dispose(...values);const runner=state.runner;state.runner=null;
+    const results=await Promise.allSettled([retirement,runner?.dispose()]);
+    const failed=results.find(item=>item.status==='rejected');if(failed)throw failed.reason;
+  }}});
+}}));
+window.__mountDepthPanel=()=>{
+  const panel=document.createElement('aside');panel.style.cssText='position:fixed;right:8px;top:140px;max-width:460px;max-height:60vh;overflow:auto;background:#15222fee;color:white;padding:12px;z-index:999999;font:12px monospace';
+  panel.innerHTML='<button id="prepareDepth">Prepare depth trial</button> <button id="depthFull">Original Z4</button> <button id="depthOn">Compact Z1</button> <button id="depthControl">Compare original/original</button> <button id="depthCompare">Compare original/compact</button> <button id="depthOmit">Omit producer control</button><pre id="depthReport">Waiting for world pipelines</pre>';
+  document.body.append(panel);
+  document.getElementById('prepareDepth').onclick=async()=>{
+    if(state.busy)return;state.busy=true;const epoch=state.epoch;let runner;
+    try{
+      if(state.runner)throw Error('Trial already prepared');
+      const bank=state.tap?.lastWorldArgs?.[1];if(!bank?.pipelines.specularSolarLighting)throw Error('Wait for all reflections');
+      state.abort=new AbortController();
+      runner=await createFrameSourceVariant({device:state.device,context:{pipelines:bank.pipelines},
+        sources:state.sources,frameHook:state.tap,transform:code=>code,
+        selectDispatchMode:mode=>{state.mode=mode;},signal:state.abort.signal,onStatus:show});
+      if(epoch!==state.epoch)throw Error('Scene changed during preparation');
+      state.runner=runner;show({ready:true,mode:'full',shaderSourcesUnchanged:true,
+        delta:'Only compact dry Specular lighting/Solar dispatch Z4 -> Z1'});
+    }catch(error){await runner?.dispose();show({pass:false,error:String(error.stack)});}
+    finally{state.busy=false;}
+  };
+  for(const [id,mode]of [['depthFull','full'],['depthOn','candidate']])document.getElementById(id).onclick=()=>{
+    if(!state.runner)return show({pass:false,error:'Prepare first'});
+    const accepted=state.runner.setMode(mode);show({accepted,...state.runner.getStatus()});
+  };
+  for(const [id,kind]of [['depthControl','control'],['depthCompare','candidate'],['depthOmit','omit']])document.getElementById(id).onclick=()=>{
+    if(!state.runner)return show({pass:false,error:'Prepare first'});state.runner.requestCompare(kind);show({requested:kind});
+  };
+};
+const html=await(await fetch('/ground/index.html')).text();document.open();
+document.write(html.replace('<head>','<head><script>document.addEventListener("DOMContentLoaded",window.__mountDepthPanel);<\/script>'));document.close();
+</script>

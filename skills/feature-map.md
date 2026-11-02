@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Separate SOURCE-ONLY view sky field: docs/view-sky-field-2026-11-02.md;
+view-sky-field.mjs +9tests/Naga, no RHI/default/GPU quality/cost acceptance.
+Exact compact dispatch source62af4201 is instead promoted on clean9eaeb93f;
+release mainba1c7610/CI41471626722 is in flight. Do not mix the two deltas.
+
 Actual sky workload (research branch only): docs/sky-consumer-demand-2026-11-02.md.
 Shared sky-consumer-demand WGSL + RHI asynchronous owner and optional tiled stage
 observer. Same-frame primary48188/specular14256 sky calls at788x559; no radiance

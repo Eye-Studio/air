@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Z1 Promoted / View Sky Field Remains Source-Only
+
+2026-11-02 PROGRESS: exactdrySpecularZ4->Z1 source62af4201 here, cherry9eaeb93f
+on clean specular-depth-release-20261102; mainba1c7610 PUSHED, actualDeploy
+41471626722 inprogress/buildfrontend at lastAPIpoll. Do NOTrestartworkflow.
+Read cleanreleasehandoff +docs/specular-depth-2026-11-02.md for acceptance.
+Eight realGPUfields exact, full/fullcontrolPASS, omittedworlddetected14095744;
+cost38.862848/38.600704/39.649280ms, all240/120, fallback/comparison0,
+unchangedWGSL. NonregressionPASS, NOTmajorFPS or startupfix.
+Cleanrelease explicitNaga2896/2889PASS7skip0fail85.35s, nativecheck19.49s,
+build126.1s/app4666140bcb. ExistingHTTPS4173 now9eaartifact, backupoldartifact
+ROOT/dist-before-depth-9eaeb93f. OrdinaryEarthsourceapp4666140bcb +terrain/
+Jolt/atmosphere/basereflectionsready/errors0/menuPASS. ExistingChrome3/tab
+1570325110 localGROUNDmenu; no newserver/tab/nativewindow. AlllocaljobsDONE.
+Publicruntime4d133dcc UNTIL actualCI/HTTPS/publicscene acceptance verified.
+New view-sky-field.mjs is UNREGISTERED SOURCE-ONLY,9tests/9Naga modulesPASS;
+no resources/host/GPU/image/cost. Receipt docs/view-sky-field-2026-11-02.md.
+Don't deploy or claim4xgain; consider existingaerialproducer ownership before
+anotherfullviewfield. FactorytargetDirectPREPARE (primarysky), SpecularSOLAR.
+CarsonCLOSED: shaderfactory+9tests, exactselectionreview, QAfindingsfixed +4
+behavioraltests. Coordinatorcostanalyzer3testsPASS. Oldresearchfull2927PASS
+count2900/27skip;7newQA/cost testsseparatelyPASS. FinalQAguardfixesAFTERGPU
+capture, no dispatchmathchange, actualtimingfallback0. Cursorbreakerkept.
+ROOTdirty/userownedNEVERcommit/reset. Alloriginalgame/native/water/VR/FPSgoalOPEN.
+
 ## Latest: Actual Sky Consumer Demand / No Cache Promotion
 
 2026-11-02 continuation PROGRESS: shared WGSL reduction + asynchronous graphics
