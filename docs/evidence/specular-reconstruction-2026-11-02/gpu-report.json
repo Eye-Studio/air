@@ -1,0 +1,220 @@
+{
+  "pass": true,
+  "sourceSHA256": "764b5de3b211cd51931fddbdf800eea38a50db509b6202382e8109a96cc64dc9",
+  "pipelineMs": 27,
+  "reports": [
+    {
+      "name": "constant-hdr",
+      "repaired": 0,
+      "reconstructed": 9,
+      "outside": 0,
+      "omittedRejected": true
+    },
+    {
+      "name": "linear-gradient",
+      "repaired": 0,
+      "reconstructed": 9,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "offset-eye-odd",
+      "repaired": 0,
+      "reconstructed": 9,
+      "outside": 39,
+      "omittedRejected": null
+    },
+    {
+      "name": "partial-even-edge",
+      "repaired": 5,
+      "reconstructed": 3,
+      "outside": 27,
+      "omittedRejected": null
+    },
+    {
+      "name": "single-pixel",
+      "repaired": 0,
+      "reconstructed": 1,
+      "outside": 11,
+      "omittedRejected": null
+    },
+    {
+      "name": "unknown-certificate",
+      "repaired": 3,
+      "reconstructed": 6,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "unknown-sample-tag",
+      "repaired": 4,
+      "reconstructed": 5,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "stale-certificate",
+      "repaired": 3,
+      "reconstructed": 6,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "stale-sample-tag",
+      "repaired": 4,
+      "reconstructed": 5,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "primary-id-edge",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "fractional-id",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "unknown-id",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "depth-edge",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "normal-edge",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "roughness-edge",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "reflectivity-edge",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "emissive-fallback",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "flags-edge",
+      "repaired": 1,
+      "reconstructed": 8,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "character-native-anchors",
+      "repaired": 5,
+      "reconstructed": 4,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "sharp-native-anchors",
+      "repaired": 5,
+      "reconstructed": 4,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "unknown-native-anchors",
+      "repaired": 5,
+      "reconstructed": 4,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "glass-native-anchors",
+      "repaired": 5,
+      "reconstructed": 4,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "invalid-radiance-alpha",
+      "repaired": 4,
+      "reconstructed": 5,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "nonfinite-radiance-f32-overflow",
+      "repaired": 4,
+      "reconstructed": 5,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "no-reflectivity-zero",
+      "repaired": 0,
+      "reconstructed": 9,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "primary-miss-zero",
+      "repaired": 0,
+      "reconstructed": 9,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "base-color-is-not-reflected-signal",
+      "repaired": 0,
+      "reconstructed": 9,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "valid-black-radiance",
+      "repaired": 0,
+      "reconstructed": 9,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "invalid-zero-nonce",
+      "repaired": 9,
+      "reconstructed": 0,
+      "outside": 0,
+      "omittedRejected": null
+    },
+    {
+      "name": "invalid-reserved-epoch",
+      "repaired": 9,
+      "reconstructed": 0,
+      "outside": 0,
+      "omittedRejected": null
+    }
+  ],
+  "errors": [],
+  "scope": "Authored small GPU signal cases and explicit native-rate repair masks; NOT game integration, reflection quality, temporal reconstruction or FPS.",
+  "deviceReleased": true
+}

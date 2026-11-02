@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Unintegrated specular reconstruction: shaders/webgpu/specular-reconstruction.mjs;
+docs/specular-reconstruction-2026-11-02.md. Same-frame unmixed HDR/repair mask,
+separate completion/admission nonces and view-local taps. 30 authored GPU cases
+with poison/omitted-dispatch control; 12 Node/Naga tests. NOT low-rate producer,
+secondary certification, scene integration, native parity or an FPS improvement.
+
 Browser compiler priority ownership: rhi/webgpu-pro-pipelines.js +
 tests/compiler-admission.test.mjs; docs/compiler-foreground-ownership-2026-11-02.md.
 Shared per-attempt tokens/parent graph prevent a source-bank switch or shared

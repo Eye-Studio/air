@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Unintegrated shared signal reconstruction: docs/specular-reconstruction-2026-11-02.md.
+shaders/webgpu/specular-reconstruction.mjs emits unmixed same-frame secondary HDR
+and a native-rate repair mask, never final color/actor opacity. Separate sample
+completion and cell-admission nonces; primary guide agreement is NOT proof of
+secondary continuity. Unknown certification stays zero. Actual 30 authored GPU
+cases/poison/omitted-dispatch control validate component math only. Producer,
+secondary certifier, repair/composition and scene quality/cost remain OPEN.
+
 Proposed hybrid geometry contract (NOT implemented):
 docs/specular-screen-geometry-contract-2026-11-02.md. Existing character SSR
 math is reusable, but its late scene/focus snapshot creates a Specular cycle.
