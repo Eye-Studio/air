@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Exact point-height texture: docs/terrain-word-texture-2026-11-02.md.
+Shared factory moves only4point payloadtaps; native gpu-texture-fixture and
+signed replay tools prove all-byte upload and exact fields, but captured-root
+component is3.05%slower. CLOSED/not registered/default/deployed. Preserve full
+source-context qualification: helper roots aren't complete captured scene hits.
+
 Demand sky field: docs/demand-sky-field-2026-11-02.md, shared six-module factory,
 RHI owner and actual game QA. Sparse field producer PASS, fixed-view quality
 FAIL (p999/max); no cost/default/native/public promotion. Do not tune/resurrect.

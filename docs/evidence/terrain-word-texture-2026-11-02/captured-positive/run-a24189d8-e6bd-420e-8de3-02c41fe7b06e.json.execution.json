@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "nonce": "a24189d8-e6bd-420e-8de3-02c41fe7b06e",
+  "report": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\solar-parent-release-20261101\\docs\\evidence\\terrain-word-texture-2026-11-02\\captured-positive\\run-a24189d8-e6bd-420e-8de3-02c41fe7b06e.json",
+  "started": "2026-11-02T18:03:58.314Z",
+  "finished": "2026-11-02T18:04:02.823Z",
+  "executor": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-texture-fixture.exe",
+  "executorSHA256": "e9befbac8765d4b95dec0b5fc77a168753a9d60ac95b242fe9d1eb41b1f7c8e6",
+  "inputSHA256": {
+    "receipt.json": "7dfb2a902ad64a80ceb30b488cb30a7c84255fbee4be7e102462009c27cf9c69",
+    "original.json": "905ba27160b811e619b47dff56c96f2b4e6e4f6cdf114945b943088cc7aeec2c",
+    "relief.bin": "13691c932b8f4b8846a9dcc481e84d13737f4647918d53488b89388cad878bbe",
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "leaves.bin": "fa07b767b95b7c905ebd7d8e230d0aaae73c431b5f939c7ce742d7015e614501",
+    "texture.bin": "c1b04e59d94e415522aac4d77ca150934c57545964c1cb0ffbe1d1d1d8a5c3b1",
+    "fixture.json": "94c88e4b4e93feb72ba2430962db695d375bd91c6df3f19564de287bb68f32b3",
+    "reference.json": "369ad1d156889d9dadbfb3b6bbbb95b3f02ba33724738692991ca7562bc7e4da"
+  },
+  "reportSHA256": "dee4d90c6916622eacadabc69adb8e1fb9fe6c14bd3f011d3881defb8bac3d3e"
+}

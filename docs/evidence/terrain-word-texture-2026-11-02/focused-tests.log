@@ -1,0 +1,16 @@
+✔ output shape, integer words, completion/index markers and finite float fields are independently enforced (2.2755ms)
+✔ full texture roundtrip proof is required with exact identity, dimensions and padded byte extent (0.445ms)
+✔ exact numeric equality and median/tail cost are separate gates, neither substitutes for the other (0.6846ms)
+✔ raw alternating batches recompute per-dispatch medians and p95 rather than trusting extra reported summaries (0.1402ms)
+✔ counterfeit reported medians, nonpositive/nonfinite samples and malformed alternating order fail closed (0.6334ms)
+✔ zero-texture control detection is explicit and mirror comparisons detect signed-zero word differences (0.2289ms)
+✔ installTerrainModule installs complete real helper/type declarations and constants under the actual selector VM (3.3533ms)
+✔ point-grid variant moves only four payload taps, not descriptors or interpolation (6.9399ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.6337

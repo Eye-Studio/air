@@ -1,0 +1,4 @@
+# Regenerated from the SHA-pinned corpus tracked at 2b0ff587d in
+# docs/evidence/planet-sector-field-gpu-2026-11-01/captured-input.
+# Preserve local files, but do not duplicate binary inputs in four run folders.
+**/*.bin

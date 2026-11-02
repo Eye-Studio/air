@@ -1,0 +1,21 @@
+{
+  "status": "FAIL",
+  "numeric": "PASS",
+  "cost": "FAIL",
+  "differences": 0,
+  "invalid": 0,
+  "firstDifference": null,
+  "mediansMs": [
+    0.872552,
+    0.89917
+  ],
+  "p95Ms": [
+    1.04304,
+    1.19102
+  ],
+  "ratio": 1.0305059182719196,
+  "p95Ratio": 1.1418737536431969,
+  "negativeControl": false,
+  "detected": false,
+  "scope": "Current specialized/fused terrain roots on3418 captured leaf ro/rd plus105 geographic controls; one historical tile, not whole game/HDR/FPS/native parity"
+}

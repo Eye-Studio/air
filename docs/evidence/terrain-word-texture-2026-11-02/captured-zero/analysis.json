@@ -1,0 +1,27 @@
+{
+  "status": "FAIL",
+  "numeric": "FAIL",
+  "cost": "FAIL",
+  "differences": 27344,
+  "invalid": 0,
+  "rootDifferences": 3418,
+  "firstDifference": {
+    "row": 0,
+    "column": 1,
+    "original": 977760365,
+    "candidate": 1135255781
+  },
+  "mediansMs": [
+    0.216722,
+    0.5277879999999999
+  ],
+  "p95Ms": [
+    0.296996,
+    0.594796
+  ],
+  "ratio": 2.4353226714408316,
+  "p95Ratio": 2.0027071071664264,
+  "negativeControl": true,
+  "detected": true,
+  "scope": "Current specialized/fused terrain roots on3418 captured leaf ro/rd plus105 geographic controls; one historical tile, not whole game/HDR/FPS/native parity"
+}

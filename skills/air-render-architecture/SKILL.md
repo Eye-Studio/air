@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exact point-grid texture research CLOSED/COST REJECTED:
+docs/terrain-word-texture-2026-11-02.md. Four raw point payload taps only,
+samef32/manualmix/headerguards; true513gridR32/not hardware filtering. Numeric
+and upload proof PASS, captured-component3%slower. No RHI/game feature added.
+New headless diagnostic uses Naga-derived explicit unfilterable layouts so it
+does not require FLOAT32_FILTERABLE, and independent comparisonGroups retain
+the untouched buffer arm. Optional texture support is tooling, not native parity.
+
 Demand-driven angular cache CLOSED/QUALITY REJECTED:
 docs/demand-sky-field-2026-11-02.md. Actual sparse GPU production works, but
 canonical radiance interpolation fails tail-error gates. No cost/default/cache-

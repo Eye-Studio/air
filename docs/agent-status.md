@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Latest: Exact Point Texture COST REJECTED / Replay Scope Audit
+
+2026-11-02 PROGRESS. codex/terrain-word-texture-20261102 in this research tree.
+Read docs/terrain-word-texture-2026-11-02.md +raw evidence. Source changes ONLY
+four pointHeightSample payload loads to true513x513R32/integertextureLoad;
+samecurrent single-point/fused field, header guards/manual bilinear/roots.
+New separate gpu-texture-fixture native diagnostic (never overwrittenoldexe).
+Actualall1052676texturebytes roundtrip exact, 3523*16 outputwords exact/invalid0.
+Authored normal-offset component has no useful gain. Then corrected workload
+to ORIGINALcaptured3418leafro/rd+105controls, not onlyauthenticpositions:
+original.872552ms/candidate.899170ms, ratio1.030506/p951.141874. COSTFAIL/CLOSED,
+no resource/default/browser/nativegame/publicintegration. CapturedzeroTexture
+controlchanges27344words/ALL3418roots/invalid0/completion3523/errors0.
+No repeated GPU timing/texturelayout tuning justified for this scope.
+
+Nativebin build53.53s/sixRusttestsPASS;8finalJSfocusedPASS. Full2987/2960PASS/
+27skip0fail91.051s preceded finalcaptured-ray selector/rootcount additions;
+focused8+actualcapturedpositive/control followed. No webbuild/gameplayclaim.
+Oldgpu-buffer-fixtureSHA4944ce59... preserved; newexe e9befbac... actualsigned
+UUIDs/reports/inputhashes retained; no live GPU/compiler/node worker job.
+IndependentSagan implementednative/tests/review,CLOSED; Cursorbreakerretained.
+Publiclastverifiedba1c7610/maindocs2fa452b6 unchanged by us; existingHTTPS4173
+stillaccepted9ea/app4666140bcb, no newserver/tab/window or game deployment.
+
+Important: this CURRENT terrain-helper replay is NOTfulltraceClosest. All3418
+helperroots differ from saved nearest-hit t/max46.417m; masks/objects/selected
+shadercontext aren't replayed. Notproofordinaryenginebug, but doNOTcallthis
+fullcapturedgeometryparity. NEXT qualify ACTUALcurrent SpecularExpand caller,
+trace/ignore/maskarguments and COMPLETEresources before another optimization.
+Reuse existing AIRATM01/transport-workload ownership/capture knowledge for full
+binding16 capacity; doNOTrerun completedSKY gates as though new. A scalar body
+helper with authenticpositions/directions is notthe actualrenderer workload.
+Also checked fa30a4aad: obvious small-angleatan2 projection ALREADYCOSTREJECTED;
+doNOTreimplement it. Oldplanarmesh/range/cache closures remain. ROOTdirtynever
+normalcommit/reset. Originalwholeworld/game/native/water/VR/FPSgoalSTILLOPEN.
+
 ## Latest: Demand Sky QUALITY REJECTED / Mesh Next Advice Corrected
 
 2026-11-02 PROGRESS. codex/demand-sky-field-20261102 in this research worktree.

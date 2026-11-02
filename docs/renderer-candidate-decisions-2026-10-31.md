@@ -2,6 +2,16 @@
 
 ## Current
 
+Exact point-height R32 texture CLOSED/COST REJECTED:
+docs/terrain-word-texture-2026-11-02.md. Full-byte upload proof and56368 output
+word equality PASS; actual leaf ro/rd component .872552->.899170ms,3.05%slower,
+p9514.19%worse. Normal-offset diagnostic also no useful gain. Zero-texture
+control changes all3418 replayed roots. No resource/default/public integration.
+This helper replay does NOT reproduce the complete saved closest hit; qualify
+actual stage/source/context before another optimization, not another partial
+helper claimed as a game workload. Small-angle atan2 was already rejected at
+fa30a4aad; do not reopen it after seeing the projection calls in this source.
+
 Demand-driven omnidirectional sky CLOSED/QUALITY REJECTED:
 docs/demand-sky-field-2026-11-02.md. Actual45721/262144 requested/produced cells,
 all finite; primary fields exact. But scene p99.9 .04587/max .18389 exceed

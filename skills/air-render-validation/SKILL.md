@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Exact point R32 texture gate CLOSED/COST REJECTED:
+docs/terrain-word-texture-2026-11-02.md. New bounded gpu-texture-fixture native
+tool supports unfilterable sampledR32, per-arm layouts and independently
+poisoned all-byte roundtrip. Hash-pin fresh execution like gpu-buffer-fixture;
+never overwrite the old executable, or prior receipt verification breaks.
+Authored downward rays from authentic positions are NOT recorded ro/rd. Even
+the latter terrain helper is not a full nearest-scene replay: include actual
+source/masks/resources before game claims. Negative controls can never overallPASS.
+
 Demand sky field CLOSED/QUALITY REJECTED: docs/demand-sky-field-2026-11-02.md.
 Eight-field original control exact; actual sparse producer allfinite; candidate
 display p999/max FAIL despite mean/RMS PASS. Stop before cost rather than relax

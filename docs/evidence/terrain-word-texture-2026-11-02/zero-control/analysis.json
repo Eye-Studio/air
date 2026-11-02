@@ -1,0 +1,26 @@
+{
+  "status": "FAIL",
+  "numeric": "FAIL",
+  "cost": "FAIL",
+  "differences": 27344,
+  "invalid": 0,
+  "firstDifference": {
+    "row": 0,
+    "column": 1,
+    "original": 977760365,
+    "candidate": 1135255781
+  },
+  "mediansMs": [
+    0.049174,
+    0.04901
+  ],
+  "p95Ms": [
+    0.063804,
+    0.04964
+  ],
+  "ratio": 0.996664904217676,
+  "p95Ratio": 0.7780076484232963,
+  "negativeControl": true,
+  "detected": true,
+  "scope": "Exact same current specialized/fused terrain field on historical authentic positions plus geographic controls; not game frame/HDR/FPS/native parity"
+}
