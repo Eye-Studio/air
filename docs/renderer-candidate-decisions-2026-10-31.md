@@ -2,6 +2,12 @@
 
 ## Current
 
+Point projection fusion whole-frame scope PASSED fixed numeric/cost gates:
+docs/point-fusion-release-2026-11-02.md. Original41.288/candidate38.535/
+original41.026ms, exact seven fields, omitted-world detected, wide-FOV exact.
+Different from the failed Specular-only scope; no new passes or reduced detail.
+Shared production integration prepared; ordinary/native/public gates separate.
+
 Public844e8348: strict adaptive dry-Earth source policy + canonical aerial reuse.
 Prior77a41f30: guarded parent Solar reuse. Receipts:
 docs/adaptive-relief-default-2026-11-01.md and

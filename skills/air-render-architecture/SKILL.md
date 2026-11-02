@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exact point fusion: docs/point-fusion-release-2026-11-02.md. Shared pure generator
+registered by browser/native/test loaders. Apply AFTER continuation/directional/
+parent rewrites and pruning; never early in transport assembly. Capture
+constructor opt-out outside shadowing compilePass options. Only clear/dry/
+single-v3 banks; full/v4/cloud/water unchanged. Preserve resources/dispatch/LOD.
+Seven-field GPU equality and bounded6%cost gain do not prove native gameplay,
+ordinary moving-view acceptance or public delivery.
+
 Compiler source-bank priority cycles: docs/compiler-foreground-ownership-2026-11-02.md.
 rhi/webgpu-pro-pipelines.js owns shared attempt tokens and parent lineage;
 foreground family promotion must affect ALREADY queued descendants as well as

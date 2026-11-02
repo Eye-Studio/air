@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Exact single-position projection fusion: shaders/webgpu/point-sample-fusion.mjs,
+registration + ray-pass-manifest.js finalization, rhi/webgpu-pro-pipelines.js
+clear/dry/single-v3 guard and constructor opt-out. No new pass/resource/LOD.
+docs/point-fusion-release-2026-11-02.md retains source/numeric/cost/negative
+controls and limitations; tests/point-sample-fusion-{bank,manifest,registration}.
+Six-percent bounded GPU gain is not foreground FPS or full performance closure.
+
 Browser compiler priority ownership: rhi/webgpu-pro-pipelines.js +
 tests/compiler-admission.test.mjs; docs/compiler-foreground-ownership-2026-11-02.md.
 Shared per-attempt tokens/parent graph prevent a source-bank switch or shared
