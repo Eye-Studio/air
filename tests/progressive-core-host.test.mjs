@@ -12,7 +12,7 @@ function fixture() {
       buildRayPassWGSL:(_ray,id)=>id,
       buildDirectTransportWGSL:()=>({files:{'direct.wgsl':'directLeaf'},manifest:{bytesPerPixel:16}}),
       buildGlassTransportWGSL:()=>{},buildSpecularTransportWGSL:()=>{},buildGlossyTransportWGSL:()=>{},
-      getGlassTransportStages:()=>[],SPECULAR_TRANSPORT_STAGES:[],DIRECT_TRANSPORT_STAGES:stages,GLOSSY_TRANSPORT_STAGES:[],
+      getGlassTransportStages:()=>[],getSpecularTransportStages:()=>[],SPECULAR_TRANSPORT_STAGES:[],DIRECT_TRANSPORT_STAGES:stages,GLOSSY_TRANSPORT_STAGES:[],
       PRO_RENDER_CORE_ORDER:['trace','direct','resolve','output'],PRO_RENDER_REFLECTION_ORDER:['specular','atmosphere'],PRO_RENDER_OPTIONAL_ORDER:[],
       PASSES:Object.fromEntries(passes.map(id=>[id,{entryPoints:{compute:'main'}}]))}};
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8'),

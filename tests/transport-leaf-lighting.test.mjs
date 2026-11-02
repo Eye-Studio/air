@@ -55,6 +55,20 @@ test('manifest GLASS/SPECULAR stage constants dispatch one leaf lane per gid.z',
   }
 });
 
+test('dry compact Specular dispatches one live lane; water keeps all four leaves', () => {
+  const {getSpecularTransportStages,SPECULAR_TRANSPORT_STAGES}=specular.manifest;
+  for(const params of [undefined,{}, {primaryWater:undefined},{primaryWater:true}])
+    assert.equal(getSpecularTransportStages(params),SPECULAR_TRANSPORT_STAGES);
+  const dry=getSpecularTransportStages({primaryWater:false});
+  assert.ok(Object.isFrozen(dry));assert.notEqual(dry,SPECULAR_TRANSPORT_STAGES);
+  assert.deepEqual(Array.from(dry,s=>s.id),Array.from(SPECULAR_TRANSPORT_STAGES,s=>s.id));
+  for(const stage of dry){assert.ok(Object.isFrozen(stage));assert.equal(stage.workgroupsZ??1,1);}
+  for(const primaryWater of [null,0,1,'false',{},[]])assert.throws(()=>getSpecularTransportStages({primaryWater}),/boolean/);
+  const graph=specular.manifest.buildSpecularTransportWGSL(specular.ray,{primaryWater:false});
+  for(const name of ['specular-lighting.wgsl','specular-solar-lighting.wgsl'])
+    assert.match(specular.builder.functionRange(graph.files[name],'specularMain').text,/if \(gid\.z >= 1u\) \{ return; \}/);
+});
+
 test('glass lighting owns one continuationLight store via gid.z without leaf loops', () => {
   assert.match(glassLight, /if \(gid\.z >= 12u\) \{ return; \}/);
   assert.match(glassLight, /let legIndex = gid\.z \/ 4u;/);

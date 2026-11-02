@@ -6,7 +6,7 @@
     buildDirectTransportWGSL,
     buildGlossyTransportWGSL,
     getGlassTransportStages,
-    SPECULAR_TRANSPORT_STAGES,
+    getSpecularTransportStages,
     DIRECT_TRANSPORT_STAGES,
     GLOSSY_TRANSPORT_STAGES,
     PASSES,
@@ -280,6 +280,7 @@
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
+    const specularStages = getSpecularTransportStages({primaryWater});
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     // Match native: a world's base image already contains its atmosphere.
@@ -353,7 +354,7 @@
     const transports = {
       direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
       glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
-      specular: { stages: SPECULAR_TRANSPORT_STAGES, build: buildSpecularTransportWGSL, entry: 'specularMain' },
+      specular: { stages: specularStages, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
@@ -1036,7 +1037,7 @@
       createSpecularTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.specular || !pipelines.specular) throw new Error('Specular transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
-          stages: SPECULAR_TRANSPORT_STAGES, label: 'specular',
+          stages: specularStages, label: 'specular',
           recordStride: transportGraphs.specular.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlossyTransportResources(targetWidth, targetHeight) {

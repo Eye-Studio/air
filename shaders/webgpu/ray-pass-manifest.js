@@ -324,6 +324,14 @@
     Object.freeze({ id: 'specularSolarLighting', file: 'specular-solar-lighting.wgsl', readonly: false, workgroupsZ: 4 }),
     Object.freeze({ id: 'specularCompose', file: 'specular-compose.wgsl', readonly: true }),
   ]);
+  const DRY_SPECULAR_TRANSPORT_STAGES = Object.freeze(SPECULAR_TRANSPORT_STAGES.map(stage =>
+    stage.workgroupsZ === 4 ? Object.freeze({ ...stage, workgroupsZ: 1 }) : stage));
+  function getSpecularTransportStages(params) {
+    const primaryWater = params?.primaryWater;
+    if (primaryWater !== undefined && typeof primaryWater !== 'boolean')
+      throw new TypeError('Specular primaryWater must be boolean');
+    return primaryWater === false ? DRY_SPECULAR_TRANSPORT_STAGES : SPECULAR_TRANSPORT_STAGES;
+  }
   const GLOSSY_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'glossyPrepare', file: 'glossy-prepare.wgsl', readonly: false, workgroupsZ: 1 }),
     Object.freeze({ id: 'glossyCenter', file: 'glossy-center.wgsl', readonly: false, workgroupsZ: 1 }),
@@ -535,6 +543,7 @@
     GLASS_TRANSPORT_STAGES,
     getGlassTransportStages,
     SPECULAR_TRANSPORT_STAGES,
+    getSpecularTransportStages,
     GLOSSY_TRANSPORT_STAGES,
     PRO_RENDER_PASS_ORDER,
     PRO_RENDER_AUXILIARY_ORDER,

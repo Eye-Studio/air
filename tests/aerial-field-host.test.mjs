@@ -18,7 +18,7 @@ async function fixture(extra = {}) {
   EngineRayPassManifest: {
     buildRayPassWGSL: (_, id, params) => { events.push(['source', id, params]); return id; },
     buildDirectTransportWGSL: () => ({ files: { 'direct.wgsl': 'direct' }, manifest: { bytesPerPixel: 16 } }),
-    getGlassTransportStages: () => [], getDirectTransportStages: () => stages,
+    getGlassTransportStages: () => [], getSpecularTransportStages: () => [], getDirectTransportStages: () => stages,
     DIRECT_TRANSPORT_STAGES: stages, SPECULAR_TRANSPORT_STAGES: [], GLOSSY_TRANSPORT_STAGES: [],
     PASSES: Object.fromEntries(passes.map(id => [id, { entryPoints: { compute: 'main' } }])),
     PRO_RENDER_CORE_ORDER: ['trace', 'direct', 'resolve', 'output'], PRO_RENDER_REFLECTION_ORDER: [], PRO_RENDER_OPTIONAL_ORDER: [],
