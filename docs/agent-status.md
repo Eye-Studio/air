@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Exact Frame-Wide Fusion Accepted / Release In Flight
+
+2026-11-02 runtime4d133dcc pushed MAIN, Deploy41435472192 in_progress at
+Build frontend image (job125244029279); do not restart on observation404.
+Release worktree solar-parent-release-20261101, branchcodex/point-fusion-release-
+20261102, clean origin/main successor. Shared pure one-position projection
+fusion registered browser/native/test, final AFTER directional/parent/pruning;
+only clear/dry/single-v3 bank, constructorfalse opt-out captured outside
+compilePass shadow. Other banks/resources/ray tolerances/LOD unchanged.
+Actual full/full +full/candidate seven fields EXACT0invalid; real omitted world
+all12333776invalid/different detected, original restored. WideFOV150 exact.
+WholeGPU original41.287680/candidate38.535168/original41.025536ms, p95no
+regression;6.67/6.07%gain vsboth,240submissions/latest120samples NOTforegroundFPS.
+Release fullbounded2895/2869PASS26skip0fail, assembly/build131.9s/Cargooffline
+PASS. Independent Dirac caught/fixed opt-out shadow bug;12routingtestsPASS,
+reviewno remainingfindings/workerCLOSED. ExistingChrome3tab1570325110 ordinary
+local bundle6fbe153e23 loaded terrain/atmosphere/reflections ready/errors0,
+camera turn/menu return PASS; now MENU. FOV70restored. Night/occluded view and
+idle1FPS NOTquality/FPS acceptance. No newserver/nativeGUI/paidCursor retries.
+Researched1ee75a PUSHED point-sample-fusion branch retains full oracle/hooks;
+release excludes rejected experiments. Receipt docs/point-fusion-release-
+2026-11-02.md plus evidence/point-fusion-frame-2026-11-02. NEXT verify same live
+CI and exact public bytes, then public menu; no unchanged performance trial.
+ROOTdirtyNEVERcommit/reset. FullgoalACTIVE/native/geo/water/VR/rocket stillOPEN.
+
 ## Latest: Compiler Queue Fix Delivered
 
 2026-11-02 runtime8570b3d675a18041a5f7aa1c0543e6919ea1d9d4 now PUBLIC:

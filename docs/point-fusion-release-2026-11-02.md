@@ -26,7 +26,7 @@ Fields: HDR, atmosphere, primary rgba32float, albedo, material, auxiliary, direc
 Independent poison clears both actual producer arms, snapshots and readbacks.
 Real omitted candidate world produces12,333,776invalid/different words and
 detected=true/pass=false; original producer restores visible targets afterwards.
-Wide140-degree FOV using real settings also yields exact seven-field equality.
+Wide150-degree FOV using real settings also yields exact seven-field equality.
 The fixed QA scene freezes dt, so that is changed-ray, NOT moving-camera evidence.
 
 Three240-submission bursts, latest120 asynchronous GPU timestamp samples:
@@ -51,6 +51,16 @@ fixture now supplies the new captured constructor preference.
 Naga validates syntax/semantics, not real native images/gameplay.
 
 Clean origin/main release branch excludes all rejected reconstruction/budget
-experiments and QA pipeline proxy. Ordinary clean-bundle runtime, live movement,
-native gameplay parity and public delivery remain separate gates. Not deployed
-at the time this receipt was written.
+experiments and QA pipeline proxy. Final local bundle app6fbe153e23 from runtime
+4d133dcc loaded in the existing tab with no QA route or source proxy. Ordinary
+Earth terrain active, atmosphere/reflections ready; console errors0, camera
+turn visibly changes view, menu return works. FOV restored to70. Actual source
+script URL and before/after screenshots retained with ordinary-runtime.txt and
+ordinary-errors.json. Idle1FPS throttling and mixed startup timestamp history
+are NOT foreground performance evidence. Night/close house view is not final
+global visual quality acceptance. Local build dirty flag reflects untracked
+test logs; tracked source was clean and exact4d133dcc.
+
+Runtime4d133dcc pushed to main; Deploy41435472192 confirmed in_progress at
+Build frontend image. Public delivery remains unverified until terminal CI and
+trusted HTTPS exact-revision probes. Native Naga/build is not gameplay parity.
