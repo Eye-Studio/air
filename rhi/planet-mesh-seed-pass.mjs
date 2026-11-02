@@ -74,7 +74,7 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
     primitive:{...descriptor.primitive,frontFace:'cw'}}):null;
   const meshes=new Map(),slots=[];let closed=false,started=false,next=0;
   const alive=()=>{if(closed)throw Error('Planet seed closed');};
-  return Object.freeze({
+  const api = {
     beginFrame(){alive();started=true;next=0;},
     upload(mesh){
       alive();
@@ -113,10 +113,18 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
       meshes.delete(handle);for(const buffer of mesh.buffers)buffer.destroy();return true;
     },
     encode(encoder,handle,{camera,viewport,hitView,depthView,clear=false,near=.01,sampleOffset,bodyCenter, timestampWrites}={}) {
-      alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Planet seed unknown mesh');
+      return api.encodeBatch(encoder,[handle],{camera,viewport,hitView,depthView,clear,near,sampleOffset,bodyCenter,timestampWrites});
+    },
+    encodeBatch(encoder,handles,{camera,viewport,hitView,depthView,clear=false,near=.01,sampleOffset,bodyCenter,timestampWrites}={}) {
+      alive();
+      if(!Array.isArray(handles)||handles.length<1||handles.length>maxMeshes)throw RangeError('Planet seed batch budget');
+      if(!bodySplit&&handles.length!==1)throw Error('Planet seed batch requires body split');
+      // Body-split vertices share camera-relative uniforms regardless of anchor.
+      // Resolve the entire batch before writing uniforms or recording commands.
+      const batch=Array.from(handles,handle=>{const mesh=meshes.get(handle);if(!mesh)throw Error('Planet seed unknown mesh');return mesh;});
       if(!started||next>=maxDraws)throw Error('Planet seed beginFrame/draw budget');
       if(!hitView||!depthView||typeof clear!=='boolean')throw TypeError('Planet seed targets/clear');
-      const data=packPlanetSeedFrame({anchor:mesh.anchor,camera,viewport,near,sampleOffset,bodySplit,bodyCenter,allowMirrored});
+      const data=packPlanetSeedFrame({anchor:batch[0].anchor,camera,viewport,near,sampleOffset,bodySplit,bodyCenter,allowMirrored});
       const dimension=device.limits?.maxTextureDimension2D??16384;
       if(viewport.x>dimension-viewport.width||viewport.y>dimension-viewport.height)throw RangeError('Planet seed device viewport budget');
       let slot=slots[next];
@@ -130,11 +138,14 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=12
         pass.setPipeline(handedness(camera)>0?mirroredPipeline:pipeline);pass.setBindGroup(0,group);
         pass.setViewport(viewport.x,viewport.y,viewport.width,viewport.height,0,1);
         pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);
-        pass.setVertexBuffer(0,mesh.buffers[0]);if(bodySplit)pass.setVertexBuffer(1,mesh.buffers[1]);
-        pass.setIndexBuffer(mesh.buffers[bodySplit?2:1],'uint32');pass.drawIndexed(mesh.count);
+        for(const mesh of batch){
+          pass.setVertexBuffer(0,mesh.buffers[0]);if(bodySplit)pass.setVertexBuffer(1,mesh.buffers[1]);
+          pass.setIndexBuffer(mesh.buffers[bodySplit?2:1],'uint32');pass.drawIndexed(mesh.count);
+        }
       }finally{pass.end();}
     },
     dispose(){if(closed)return;closed=true;for(const mesh of meshes.values())for(const buffer of mesh.buffers)buffer.destroy();
       meshes.clear();for(const slot of slots)slot.buffer.destroy();slots.length=0;},
-  });
+  };
+  return Object.freeze(api);
 }

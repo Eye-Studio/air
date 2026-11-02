@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Body-split seed batching: docs/planet-seed-batching-2026-11-03.md.
+Shared camera/body uniform per view; 357 chunks become one pass, all draws kept.
+Distinct eye slots and fail-before-encode sparse-handle validation tested.
+Actual357cover installed, single seed pass0.59ms; canonical image BLACK,
+no visual/whole-frame/FPS acceptance or ordinary/native admission yet.
+
 Interpolation LOD: docs/cube-interpolation-lod-2026-11-03.md. Explicit cube
 position bound separates affine slope from interpolation error including chart
 curvature/covariance/all source knots. CPU0/0:435leaves/.708516px; Everest still

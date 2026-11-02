@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Body-split seed batching candidate: docs/planet-seed-batching-2026-11-03.md.
+One uniform slot/pass per view, not per terrain chunk; never reset slots between
+eyes before submit. Validate all handles (including sparse holes) before encode.
+Anchor-relative batches cannot share transforms. Mock counts/Naga are not GPU
+execution, image or FPS acceptance; ordinary defaults/native remain unchanged.
+
 Worker ownership2026-11-03: docs/planet-worker-source-loss-2026-11-03.md. Physical
 resident-source loss MUST survive request cancellation via planetSourceLost;
 clear detached host snapshots even for stale/aborted jobs before next capture.

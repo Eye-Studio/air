@@ -38,6 +38,40 @@ function gpu(){
   return {device,encoder,buffers,writes,passes,pipelines};
 }
 
+test('357 body-split chunks use one pass and uniform per eye without overwriting the first eye',async()=>{
+  const g=gpu(),owner=await createPlanetMeshSeedPass(g.device,{bodySplit:true,maxMeshes:400,maxDraws:2,allowMirrored:true});
+  const handles=Array.from({length:357},(_,i)=>owner.upload({...mesh,anchor:{x:i,y:0,z:0},
+    bodyHigh:mesh.positions.slice(),bodyLow:new Float32Array(mesh.positions.length)}));
+  const options={camera,viewport,hitView:{},depthView:{},timestampWrites:{querySet:{},beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}};
+  owner.beginFrame();
+  const before=g.writes.length;
+  owner.encodeBatch(g.encoder,handles,options);
+  owner.encodeBatch(g.encoder,handles,{...options,camera:{...camera,position:{x:.064,y:0,z:10}},viewport:{...viewport,x:788}});
+  assert.equal(g.passes.length,2);assert.equal(g.writes.length-before,2);
+  assert.notEqual(g.writes[before].buffer,g.writes[before+1].buffer);
+  assert.notDeepEqual(g.writes[before].data,g.writes[before+1].data);
+  for(const pass of g.passes){
+    assert.equal(pass.calls.filter(c=>c[0]==='drawIndexed').length,357);
+    assert.equal(pass.calls.filter(c=>c[0]==='setBindGroup').length,1);
+    assert.equal(pass.calls.at(-1)[0],'end');
+  }
+  assert.equal(g.passes[0].descriptor.timestampWrites,options.timestampWrites);
+  assert.throws(()=>owner.encodeBatch(g.encoder,handles,options),/budget/);
+  owner.beginFrame();
+  const writes=g.writes.length,passes=g.passes.length;
+  assert.throws(()=>owner.encodeBatch(g.encoder,[handles[0],{}],options),/unknown mesh/);
+  assert.throws(()=>owner.encodeBatch(g.encoder,[handles[0],,handles[1]],options),/unknown mesh/);
+  assert.equal(g.writes.length,writes);assert.equal(g.passes.length,passes);
+  owner.encodeBatch(g.encoder,handles,options);owner.dispose();
+});
+
+test('anchor-relative batches cannot silently share different mesh transforms',async()=>{
+  const g=gpu(),owner=await createPlanetMeshSeedPass(g.device);
+  const handle=owner.upload(mesh);owner.beginFrame();
+  assert.throws(()=>owner.encodeBatch(g.encoder,[handle,handle],{camera,viewport,hitView:{},depthView:{}}),/body split/);
+  assert.equal(g.passes.length,0);owner.dispose();
+});
+
 test('explicit mirrored cameras select the opposite winding without weakening the default basis guard',async()=>{
   const positive={...camera,forward:{x:0,y:0,z:1}};
   assert.throws(()=>packPlanetSeedFrame({anchor:mesh.anchor,camera:positive,viewport}),/handedness/);

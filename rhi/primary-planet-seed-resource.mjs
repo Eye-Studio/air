@@ -102,7 +102,7 @@ export async function createPrimaryPlanetSeedResource(device, { layout, createPa
         && active.cover.views.some(v => v.width === viewport.width && v.height === viewport.height
           && Math.abs(v.verticalFovDegrees-physicalFov) <= 1e-12
           && axes.every(k => v.position[k] === camera.position[k]-bodyCenter[k] && v.forward[k] === camera.forward[k]));
-      if (admitted) for (const handle of active.handles) pass.encode(encoder,handle,{
+      if (admitted) pass.encodeBatch(encoder,active.handles,{
         camera,viewport,bodyCenter,sampleOffset,hitView:target.hitView,depthView:target.depthView,clear:false });
       return Object.freeze({bindGroup:target.bindGroup,admitted:!!admitted,generation:admitted?active.cover.generation:null,revision:admitted?active.revision:0});
     },

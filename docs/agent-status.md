@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Body-Split Seed Batching Candidate
+
+FINAL: handle43340 EXIT0 full3766/3734PASS32skip0fail45.840s after sparse fix.
+Actual existing QA Freeview47/source1/plan3 INSTALLED357chunks; single GPU seed
+median0.59ms/p950.66ms43samples. Consoleerrors0, but captured image BLACK with
+HDR meter0.000100. NOT visual/FPS acceptance/public-ready. Evidence directory
+docs/evidence/planet-seed-batching-2026-11-03/. NEXT diagnose black canonical
+output (geometry/hit admission versus lighting), then bounded current-view
+reuse. Returned tab to menu. Ohm CLOSED. No live own tests/server duplication.
+
+2026-11-03 PROGRESS: interpolation LOD committed/pushed 466ab2900 on
+codex/conforming-terrain-patch-20261102, old research base NOT main. Current
+batch patch: rhi/planet-mesh-seed-pass encodeBatch validates every handle before
+recording, one pass/uniform per bodySplit view; primary resource uses one batch.
+357-chunk/two-eye mock preserves 714 draws, distinct uniforms, one bind per eye.
+Independent Ohm review found sparse-array partial commands; Array.from fix and
+test added. Focused33PASS including Naga. Full pre-fix3734PASS32skip, final run
+handle43340 .planet-batch-final-tests.log must poll terminal before closeout.
+Receipt docs/planet-seed-batching-2026-11-03.md; no WGSL/default/native changes.
+Restaged existing HTTPS4173 private path primary-game-20261103, app2b20faf994,
+workerb98aa7eba3 with explicit planetPrimary=1&planetInterpolation=1. Existing
+Chrome3/tab1570324723 Freeview47 stable, running47/plans3, still preparing;
+optional reflected core compiling and scheduling irregular. No FPS claim.
+NEXT finish actual batch installation/GPU timing, then bounded current-view
+reuse for handheld invalidation (no arbitrary angular/position tolerance).
+No new server/window/tab/asset acquisition/public deployment. Goal incomplete.
+
 ## Latest: Cube Interpolation LOD / Actual357Chunk GPU Activation
 
 2026-11-03 PROGRESS base68b0753f, codex/conforming-terrain-patch-20261102.

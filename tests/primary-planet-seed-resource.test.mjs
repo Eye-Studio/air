@@ -35,7 +35,9 @@ async function harness({ manualFences = false } = {}) {
     if (uploads.length === failUpload) throw Error('upload failure');
     const handle = { mesh, id: uploads.length }; uploads.push(handle); return handle;
   }, releaseMesh(handle) { assert.equal(passDisposed, 0); released.push(handle); },
-  beginFrame() { frameBegins++; }, encode(encoder, handle, options) { draws.push({ encoder, handle, options }); },
+  beginFrame() { frameBegins++; }, encodeBatch(encoder, handles, options) {
+    for (const handle of handles) draws.push({ encoder, handle, options });
+  },
   dispose() { passDisposed++; } };
   const owner = await createPrimaryPlanetSeedResource(device, { layout: PRIMARY_PLANET_SEED_LAYOUT,
     createPass: async (actualDevice, options) => {
