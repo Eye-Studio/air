@@ -22,6 +22,110 @@ const outcome = promise => promise.then(value => ({ ok: true, value }), reason =
 const options = (canStartBackground = () => true, assertOpen = () => {}) => ({ canStartBackground, assertOpen });
 const background = { isBackground: () => true };
 
+const ownershipExpression = source.match(/const foregroundOwned = ([^;]+);/g);
+assert.equal(ownershipExpression?.length, 1, 'unique production foreground ownership policy');
+const ownershipPolicy = ownershipExpression[0].slice('const foregroundOwned = '.length, -1);
+const backgroundExpression = source.match(/isBackground: \(\) => !foregroundOwned[^\r\n]+/g);
+assert.equal(backgroundExpression?.length, 1, 'unique production captured leaf policy');
+const leafPolicy = backgroundExpression[0].slice('isBackground: () => '.length).replace(/ \}\);$/, '');
+function productionPriority(state, bank, passId, inherited = {}, oldPolicy = false) {
+  const context = { bank, passId, options: inherited,
+    AERIAL_FIELD_ENTRIES: { aerialFieldProduce: [], aerialFieldResolve: [] },
+    get activeBank() { return state.activeBank; },
+  };
+  vm.createContext(context);
+  return vm.runInContext(`(() => {
+    const foregroundOwned = ${ownershipPolicy};
+    return { foregroundOwned, isBackground: () => ${oldPolicy
+      ? 'Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability'
+      : leafPolicy} };
+  })()`, context);
+}
+
+test('production families capture foreground ownership, retain it and propagate it to every child', () => {
+  assert.match(source, /if \(foregroundOwned\) retainForeground\(attempt\);/);
+  assert.match(source, /for \(const stage of transports\[passId\]\.stages\) await compilePass\(stage.id, \{ \.\.\.options, foregroundOwned \}, bank\);/);
+  assert.match(ownershipPolicy, /!AERIAL_FIELD_ENTRIES\[passId\]/);
+});
+
+test('queued foreground and inherited later family child run through their held gate after bank publication', async () => {
+  const bank = { reliefSourceCapability: 'single-point-v3' }, state = { activeBank: bank };
+  let familyHeld = true;
+  const queue = create(options(() => !familyHeld)), calls = [];
+  const parent = productionPriority(state, bank, 'specular');
+  const first = productionPriority(state, bank, 'specularSolarLighting');
+  assert.equal(parent.foregroundOwned, true); assert.equal(first.foregroundOwned, true);
+  const pending = outcome(queue.enqueue(() => calls.push('queued-before-publication'), first));
+  state.activeBank = { reliefSourceCapability: 'full' };
+  try {
+    await settle();
+    assert.deepEqual(calls, ['queued-before-publication']);
+    assert.equal((await pending).ok, true);
+    // The second child is created AFTER publication, not merely queued before it.
+    assert.equal(productionPriority(state, bank, 'specularCompose').foregroundOwned, false);
+    const later = productionPriority(state, bank, 'specularCompose', { foregroundOwned: parent.foregroundOwned });
+    assert.equal(later.foregroundOwned, true); assert.equal(later.isBackground(), false);
+    const next = outcome(queue.enqueue(() => calls.push('inherited-later-child'), later));
+    await settle();
+    assert.deepEqual(calls, ['queued-before-publication', 'inherited-later-child']);
+    assert.equal((await next).ok, true);
+    assert.equal(queue.snapshot().queued, 0);
+    assert.equal(familyHeld, true, 'children progress without releasing their own family gate');
+  } finally { familyHeld = false; queue.stop(); }
+});
+
+test('originally inactive production job remains background until the admission gate opens', async () => {
+  const bank = { reliefSourceCapability: 'point-pair-v3-v4' };
+  const state = { activeBank: { reliefSourceCapability: 'single-point-v3' } };
+  let allowed = false, ran = false;
+  const queue = create(options(() => allowed)), priority = productionPriority(state, bank, 'specularSolarLighting');
+  const job = outcome(queue.enqueue(() => { ran = true; }, priority));
+  try {
+    assert.equal(priority.foregroundOwned, false);
+    state.activeBank = { reliefSourceCapability: 'full' };
+    await settle();
+    assert.equal(priority.isBackground(), true); assert.equal(ran, false);
+    assert.equal(queue.snapshot().queued, 1); assert.equal(queue.snapshot().running, false);
+    allowed = true; queue.notify(); await settle();
+    assert.equal(ran, true); assert.equal((await job).ok, true);
+  } finally { queue.stop(); }
+});
+
+test('Aerial production leaves never inherit foreground ownership, even in the active bank', async () => {
+  const bank = { reliefSourceCapability: 'single-point-v3' }, state = { activeBank: bank };
+  let allowed = false; const calls = [];
+  const queue = create(options(() => allowed)), jobs = [];
+  try {
+    for (const name of ['aerialFieldProduce', 'aerialFieldResolve']) {
+      const priority = productionPriority(state, bank, name, { foregroundOwned: true });
+      assert.equal(priority.foregroundOwned, false); assert.equal(priority.isBackground(), true);
+      jobs.push(outcome(queue.enqueue(() => calls.push(name), priority)));
+    }
+    state.activeBank = { reliefSourceCapability: 'full' };
+    await settle(); assert.deepEqual(calls, []); assert.equal(queue.snapshot().queued, 2);
+    allowed = true; queue.notify(); await settle();
+    assert.deepEqual(calls, ['aerialFieldProduce', 'aerialFieldResolve']);
+    for (const job of jobs) assert.equal((await job).ok, true);
+  } finally { queue.stop(); }
+});
+
+test('old dynamic bank policy counterfactual stays queued behind its own held gate, then stops cleanly', async () => {
+  const bank = { reliefSourceCapability: 'single-point-v3' }, state = { activeBank: bank };
+  const familyHeld = true, queue = create(options(() => !familyHeld)); let ran = false;
+  const old = productionPriority(state, bank, 'specularSolarLighting', {}, true);
+  const job = outcome(queue.enqueue(() => { ran = true; }, old));
+  state.activeBank = { reliefSourceCapability: 'full' };
+  try {
+    await settle();
+    assert.equal(old.foregroundOwned, true, 'the job originally belonged to the retained foreground family');
+    assert.equal(old.isBackground(), true, 'old dynamic classification loses that ownership');
+    assert.equal(ran, false); assert.equal(queue.snapshot().queued, 1); assert.equal(queue.snapshot().running, false);
+  } finally { queue.stop(); }
+  const result = await job;
+  assert.equal(result.ok, false); assert.match(String(result.reason), /disposed/);
+  await queue.whenIdle(); assert.equal(ran, false); assert.equal(queue.snapshot().queued, 0);
+});
+
 test('VM-only export injection leaves actual production API untouched', () => {
   assert.deepEqual(Object.keys(load(false)).sort(), ['createWebGPUProRenderPipelines', 'getProResourceContracts']);
   assert.equal(typeof create, 'function');
