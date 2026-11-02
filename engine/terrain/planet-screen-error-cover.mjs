@@ -1,5 +1,6 @@
 import { createPlanetScreenErrorPlan } from './planet-screen-error.mjs';
 import { createPlanetMeshCover } from './planet-mesh-cover.mjs';
+import { isGeographicSectorHeightBounds } from './geographic-sector-height-bounds.mjs';
 
 /** Preparation-only primary-view candidate. The source provider must own the
  * same immutable generation as relief. No shadow/physics/ray admission follows
@@ -15,4 +16,12 @@ export function createPlanetScreenErrorCover({ source, relief, views, pixelError
   return Object.freeze({ ...cover, screenError: selected,
     gpuAdmitted: false, visibilityCertified: false, normalsCertified: false,
     scope: 'View-specific primary projected positional geometry only; not universal world/ray/physics authority' });
+}
+
+/** Couple source bounds and actual vertex sampling to the same owned field.
+ * Primary geometry only; this does not admit universal ray or normal queries.
+ */
+export function createOwnedPrimaryPlanetCover(options = {}) {
+  if (!isGeographicSectorHeightBounds(options.source)) throw TypeError('Owned geographic source required for primary cover');
+  return createPlanetScreenErrorCover({ ...options, relief: options.source });
 }

@@ -4,6 +4,9 @@ import { prepareBlockedHeightRanges } from './blocked-height-ranges.mjs';
 import { preparePolynomialReliefSource } from './polynomial-relief-source.mjs';
 import { cubeSphereCellGeographicBounds } from '../geometry/cube-sphere-geographic.mjs';
 
+const preparedSources = new WeakSet();
+export const isGeographicSectorHeightBounds = source => preparedSources.has(source);
+
 /** CPU geographic SOURCE bounds only. Exact snapshot metadata owns support;
  * this is not a certificate for all GPU point projections or ray visibility.
  */
@@ -73,8 +76,9 @@ export function prepareGeographicSectorHeightBounds({ snapshot, generation, maxI
     }
     return Object.freeze({ generation, maximumVariation, queries: cells * cells });
   }
-  return Object.freeze({ generation, radius, query, queryGridVariation, innerOpaqueRadius, indexBytes: base.indexBytes + (point?.byteLength ?? 0),
+  const result = Object.freeze({ generation, radius, query, queryGridVariation, innerOpaqueRadius, verticalCrs: 3855, indexBytes: base.indexBytes + (point?.byteLength ?? 0),
     pointCount: field ? 1 : 0, sampleHeight: (lat, lon) => relief.sampleHeight(lat, lon),
     gpuAdmitted: false, visibilityCertified: false,
     scope: 'Owned CPU geographic scalar source bounds, not a GPU point-projection or ray/normal certificate' });
+  preparedSources.add(result); return result;
 }

@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "samples": 576,
+  "meshes": 489,
+  "triangles": 259780,
+  "maximumPixelError": 0.7495978780295997,
+  "maximumDepthErrorMeters": 0.06762530899140984,
+  "maximumRadialResidualMeters": 10.218277470875364,
+  "preparationMs": 2293.9643,
+  "scope": "Selected complete primary view at physical60deg, not universal ray/normal or game FPS admission"
+}

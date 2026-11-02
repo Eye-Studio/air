@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Owned selected primary cover: docs/primary-view-cover-2026-11-03.md. WeakSet
+source couples bounds+vertices; maliciousreliefignored. Actual489chunks259780tri,
+physical60deg1280x720 WebGPUall921600pixelhits/576nearestoraclesPASS. AirUVhalf
+height FOV conversionexplicit, no narrowerviewwaiver. Depthmax.0676m; radial10.2m
+within PRIMARYbound .749598px, NOTuniversal5mm/ray/normalauthority orFPS. Exact
+streamsarchived; nextworkertransfer+PRIMARYconsumer/canonicalfallback/framegates.
+
 Shared scene planning owner: docs/screen-plan-owner-2026-11-03.md. Existing
 residencyrequestPlan/getPlan/status/retry usesSAMErunning slot/cache/lease as
 cook; browserfacadewiresSAMEworkerport. A/B/C coalescesA,C only, source/lease

@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Owned Primary Cover Actual WebGPU PASS / Not Game Integration
+
+2026-11-03 PROGRESS oncodex/conforming-terrain-patch-20261102 base340a54bf.
+Read docs/primary-view-cover-2026-11-03.md. GenuinegeographicWeakSetowner now
+couplesbounds+vertices via createOwnedPrimaryPlanetCover; maliciousreliefignored.
+Actualselected489meshes259780tri fullview1280x720 physical60deg/all921600hits,
+errors0/disposed/omissioncontrolsPASS. CorrectAirhalfheightUV FOVconversion
+explicit (~98.21Air vs60physical), notnarrower-viewqualitywaiver. All576samples
+independentf64 packedbodytriangleoraclePASS;depthmax.067625m, radial10.218m within
+chunkpositionbound+tolerance .02+t*3e-6. PRIMARYprojectedbound.749598px ONLY,
+NOT5mm/universalray/normalauthority. Tinyseedcompile21.5ms NOTfullstartup/FPS.
+Raw/analysis/screenshot/exactserved4streams/page/RHI/shader archived; wholepixel
+bytesnotretained. Linnaeus7cover+14analyzertests/reviewCLOSED.21focused/15priorPASS;
+full3604/3546PASS58skip0fail42.110s. SameexistingChrome3tab1570324723/HTTPS4173,
+returnedtolocalGROUNDmenu. No newserver/tab/appbuild/native/acquisition/default/
+deploy. NEXT worker-ownedselectedcovertransfer +PRIMARYONLYGPUconsumer with
+canonicalfallback, actualgameimage/HDR/wholeframecost. Everest512/reusevalidity
+stillOPEN. DoNOTinstallprimarycoverasworldBVH. FullgoalACTIVE/incomplete.
+ROOTdirtyNEVERcommit/reset.
+
 ## Latest: Shared Scene Owner Planning / Not Default Game Rendering
 
 2026-11-03 PROGRESS on codex/conforming-terrain-patch-20261102 based077eaed.
