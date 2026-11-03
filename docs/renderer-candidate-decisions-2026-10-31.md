@@ -15,6 +15,15 @@ Existing scalar sky/visibility/cooperative failures remain closed separately.
 
 ## Primary Point Candidate: Not Geometry LOD, Not Default-Ready
 
+Independent intended-surface follow-up:
+docs/primary-geographic-reference-2026-11-03.md. Reused saved two worst-depth
+witnesses with SHA-verified DEM, f64 spherical/bilinear model and admitted whole
+monotone pure-core prefix. Accelerated errors.0001957206/.0000058045m versus
+old-.0955074/-.0584659m; old field residual~.05m matches its stop tolerance.
+Thus baseline disagreement is NOT evidence the new root is less accurate.
+Not exact GPU field/ray binding, formal f32/all-pixel/HDR/FPS acceptance.
+Do not repeat these captures or make the candidate copy old early termination.
+
 Current-main pair follow-up: docs/primary-point-pair-2026-11-03.md.
 Actual same-encoder788x559 control/fallback all4planes exact; enabled GPU seed
 witness440492pixels at1500m/500m, mask/category0mismatches, depthdelta maxima

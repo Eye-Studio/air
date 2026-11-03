@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Independent geographic accuracy: docs/primary-geographic-reference-2026-11-03.md.
+Compare intended-surface residual, not only old-baseline distance equality.
+Two saved worst witnesses favor the accelerated root (~.196mm/~.0058mm in
+f64 spherical DEM reference). Source SHA verified; commanded GPS/camera inputs
+are explicit, but exact GPU field/ray/header binding was not captured.
+Do not inflate those two model witnesses into global GPU accuracy or rerun them.
+
 Same-encoder primary pair: docs/primary-point-pair-2026-11-03.md.
 Ten poisoned readbacks verify candidate outputs AND seed-before/after UNKNOWN.
 Control/fallback all4planes bitexact; actual440492positive GPU seeds at1500/500m,

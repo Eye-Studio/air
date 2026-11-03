@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Independent primary accuracy reference:
+docs/primary-geographic-reference-2026-11-03.md. Old canonical stops near.05m
+FIELD residual; oblique ray DISTANCE disagreement can be larger. At two saved
+worst GPU witnesses, intended f64 DEM roots favor accelerated errors.0001957m/
+.0000058m versus old-.0955m/-.0585m. Do not force the new result to mimic that
+old tolerance. Pure-core/monotone entire-prefix checks are f64-model conditions,
+not outward-rounded/GPU-f32/all-pixel authority or FPS/default acceptance.
+
 Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
 180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
 Reconciled decision index now includes LATER4331fusedsky/c628demandquality/

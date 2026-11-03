@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Independent Intended-Surface Accuracy Reference
+
+2026-11-03 PROGRESS: new independenttools/reference/geographic-point-root.mjs
+and SHA-boundtools/analyze-primary-geographic-reference.mjs. Receipt
+docs/primary-geographic-reference-2026-11-03.md; fullgoalACTIVE.
+Reused ONLY savedGPUworstpixels fromefbb, no newGPUscene/capture/browser.
+ActualDEM c1b04e59...513²/1052676B, terrain16/2880/1072, min338.57/max366.59.
+F64 geographic spherical/bilinear model fromcommandedGPS22.96/.05+capturedbasis:
+1500mroot2159.18339802943 newerror+.00019572057m olderror-.09550740443m;
+500mroot181.26796904903 newerror+.00000580449m olderror-.05846587520m.
+Oldresidual+.05008196/+.04992757m consistent with explicit.05m FIELDstop.
+Newroot is BETTER at those intended-model witnesses, don'tforceoldbitidentity.
+Wholepurecoreprefix derivativeUpper-.22719/-.67417, f64uniqueentrycondition.
+NOT outwardrounded/GPU-f32 proof; actual GPUray/packet/headerbytes notcaptured,
+NOT allpixels/allAA/HDR/cost/native/default acceptance. Rawreport in
+docs/evidence/primary-geographic-reference-2026-11-03/report.json.
+
+Feynman13helpertests+boundedreview, coordinator3CLItests;16focusedPASS.
+Workerclosed/Cursorbreakerunchanged/no paidretry.
+Finalfull3002/2994PASS8skip0fail51.362s with explicitNaga.
+AssemblyPASS/nativeofflinecheckPASS.38s52warnings. No production render/shader/
+platformcodechanges, so no newbuild/deploy, no extraassetdownload/cook/copy.
+No browserinteraction; samePUBLICGROUNDmenu frompriorhandoff left untouched.
+IntendedHTTPSserver16564 remains running; ROOTdirty preserved.
+
 ## Latest: Same-Encoder Primary Geometry Comparison
 
 2026-11-03 PROGRESS: new pureanalyzer/manualRHIpair +actualGPU witnesses.

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Independent intended-model primary reference:
+docs/primary-geographic-reference-2026-11-03.md. Pure f64 geographic/bilinear
+source model with analytic whole-prefix sufficiency checks, SHA-bound CLI over
+saved GPU witnesses; no new GPU or production math. Explains old.05m field-stop
+disagreement, not full GPU-f32/frame/HDR/FPS/default acceptance.
+
 Primary same-encoder numeric diagnostic:
 docs/primary-point-pair-2026-11-03.md. Pure analyzer +bounded RHI owner, no new
 WGSL. Actual control exact/positive-seed witnesses; enabled depth differs up to
