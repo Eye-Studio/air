@@ -138,6 +138,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Actual bound planet source: docs/primary-source-capture-2026-11-03.md. Pending
+diagnostic copies next mono frame uniform/terrain/relief on its submitted encoder;
+64MiB/map-drain/poison/uniform-byte gates. AIRPRI01 checksums preserve actual
+allocated tail; known logical v3 schema validates separately. Actual23/0 source
+archived, NOT authored Everest or same-frame GBuffer/full replay. Initial JSON
+-0 loss is explicitly reported; exporter now preserves sign-word indices.
+
 Actual game grid witnesses: docs/primary-hit-grid-2026-11-03.md. One-shot
 GBuffer decode samples256 fixed pixels incl misses/nulls; submitted view records
 actual seed admission.4km delta max.771729m;500m local footprint grid exact but

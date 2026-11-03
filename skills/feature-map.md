@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Exact GPU planet inputs: docs/primary-source-capture-2026-11-03.md. Next-submit
+mono source copy, strict bounded/readback lifecycle and AIRPRI01 checksum codec.
+Actual23/0 v3 field archived; allocated tail differs from logical packet extent.
+Not a same-frame GBuffer/full replay, root acceptance, speedup or public change.
+
 Actual game hit grids: docs/primary-hit-grid-2026-11-03.md. One-shot256pixel
 distance/normal/albedo/flags + actual submitted seed mode.4km maxdepthdelta.7717m;
 500m local footprint sampled values exact, fullclasscounts2pixel difference.

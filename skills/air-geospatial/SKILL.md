@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual game GPU source: docs/primary-source-capture-2026-11-03.md. Archived
+AIRPRI01 next-submitted23/0 uniform/terrain/relief bytes, source SHA and logical
+v3 extent. Binding capacity includes an8.8MiB unused tail, NOT another layer.
+Use actual packet for field/root analysis; GBuffer source-pair and global root
+acceptance remain open. Signed-zero metadata must not silently change f32 bits.
+
 Game numeric witnesses: docs/primary-hit-grid-2026-11-03.md. Captured game23/0
 is NOT authored Everest fixture packet32168675. 4km seed/canonical distance
 delta max.771729m;500m local-terrain grid exact, no full-frame/root certificate.
