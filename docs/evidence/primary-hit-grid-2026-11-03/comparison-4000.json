@@ -1,0 +1,24 @@
+{
+  "scope": "Measured fixed-grid GBuffer comparison only; not all-pixel equality, canonical-field accuracy, ray-error admission, HDR or FPS",
+  "samples": 256,
+  "comparableHits": 256,
+  "commonBodyHits": 256,
+  "invalidSamples": 0,
+  "flagMismatches": 0,
+  "maximumDistanceDifferenceMeters": 0.771728515625,
+  "meanDistanceDifferenceMeters": 0.15097618103027344,
+  "maximumNormalDifference": 0.00009316607677191926,
+  "maximumAlbedoDifference": 0.00048828125,
+  "worstPixel": [
+    221,
+    401
+  ],
+  "unknownPixels": [
+    0,
+    0
+  ],
+  "bodyPixels": [
+    440492,
+    440492
+  ]
+}

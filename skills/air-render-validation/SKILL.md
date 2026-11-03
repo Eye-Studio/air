@@ -138,6 +138,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Actual game grid witnesses: docs/primary-hit-grid-2026-11-03.md. One-shot
+GBuffer decode samples256 fixed pixels incl misses/nulls; submitted view records
+actual seed admission.4km delta max.771729m;500m local footprint grid exact but
+full body count differs2pixels with physics unfrozen. NOTglobal/allpixel quality.
+Compare mode/pose/AA words before values. Authored Everest fixture is NOT this
+23/0 game source; capture actual bound source before field/root residual claims.
+
 Primary-only warm wholeGPU gate: docs/primary-burst-epochs-2026-11-03.md.
 Actual258chunks/788x559 canonical/seed/canonical7.667712/6.553600/7.733248ms,
 14.53..15.25% less cost in fixedpose; NOTforegroundFPS/startup/quality/native.

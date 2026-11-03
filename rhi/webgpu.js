@@ -1413,6 +1413,8 @@ async function createWebGPURHI(canvas, {
               targetWidth:targets.state.targetWidth,targetHeight:targets.state.targetHeight,
               coverageSampleIndex:uniformData[107]});
             proDispatch.primaryPlanetSeedBindGroup = seed.bindGroup;
+            proDispatch.primaryPlanetSeedSelection = Object.freeze({enabled:primarySeedResource.status().enabled,
+              admitted:seed.admitted,generation:seed.generation,revision:seed.revision});
             // A new geometry authority invalidates accumulated primary history.
             const key = seed.admitted ? seed.generation + ':' + seed.revision : null;
             if (primarySeedSelection[viewSlot] !== key) {
@@ -1458,6 +1460,7 @@ async function createWebGPURHI(canvas, {
             x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight,
             source: proPipelines.reliefSourceCapability,
             uniforms: Array.from(uniformData),
+            ...(primarySeedResource ? {primarySeed:proDispatch.primaryPlanetSeedSelection} : {}),
           });
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
             ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;

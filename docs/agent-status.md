@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Actual Primary GBuffer Grid Witnesses
+
+2026-11-03 PROGRESS successor66f2a1662 (uncommitted): one-shot hit stats now
+bodyDetail.sampleGrid <=256fixedpixels, incl misses/nulls, metricdepth/flags/
+normals/albedo. Submitted view.primarySeed records actualencodedmode/admission/
+generation/revision. No extraGPUcopy/pass/WGSL. Darwin independent5CPU tests
+PASS/CLOSED; existing25readback/stats/UI PASS. Actualappdc1aaf7f57/character
+1a9d1ba752/workerb98aa7eba3, existingChrome3tab1570324723/HTTPS4173.4km23/0
+daylight: ONserial79/OFF106 AA0,258chunks, all440492body/unknown0.256gridflags
+equal but maxdepthdelta.7717285m/mean.1509762; normal9.3166e-5/albedo.00048828125.
+500m datum (158.706m colliderclearance):378chunks/rev2, OFF244/ON285 AA0,256grid
+values exactlyequal (255body+1other), BUT fullbodycounts437917vs437915, nofrozen
+physics. NOTallpixel/globalroot qualityacceptance. tools/compare-primary-hit-grids
+checksactualmode/view/AA/shape, measuresnotthresholdwaiver. docs/primary-hit-grid-
+2026-11-03.md + raws/comparisons/stage/nearimage archived. IMPORTANT authored
+Everestfixture packet32168675 !=current23/0source; neveruseasgamefieldreference.
+Next capture ACTUALbound source/field for residual diagnosis (first check existing
+capture tools), then boundedmovingviewreuse. .77m depth != .75pixelLOD tolerance;
+do not attribute it to mesh vs canonicalf32solver withoutreference. Costgateclosed.
+Full3794/3762PASS32skip0fail45.513s EXIT0(handle1716 finished); finalpure-tool
+shape/flagguard testedfocused3PASS afterfull. No activeownprocess/newserver/tab/
+window/native/assets/deploy/default changes; matchingapp consoleerrorqueryempty.
+Existingtabreturnedmenu, queryinitialgeo23/0/4000/Sun1/transmissionCameraQA1/
+primaryHitProbe1/primaryMeshControlQA1/planetPrimary1/planetInterpolation1/
+framePerf1/gpuPassPerf1; lastUIheight500/seedON. OldresearchNOTmain; neverwhole
+merge/commitROOT. Commit explicitfiles/pushcandidate thenROOT handoff.
+
 ## Latest: Primary Whole-GPU Cost Gate / Epoch Series
 
 2026-11-03 PROGRESS successor11fd1fb52 (uncommitted): timer resetEpoch tags

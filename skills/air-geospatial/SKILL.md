@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Game numeric witnesses: docs/primary-hit-grid-2026-11-03.md. Captured game23/0
+is NOT authored Everest fixture packet32168675. 4km seed/canonical distance
+delta max.771729m;500m local-terrain grid exact, no full-frame/root certificate.
+Metric ray-depth and projected positional LOD bounds are not interchangeable;
+capture exact source payload/field before attributing differences to precision.
+
 Cube interpolation LOD2026-11-03: docs/cube-interpolation-lod-2026-11-03.md.
 Explicit interpolationError bounds affine geographic residual plus cube-chart
 Hessian/normal curvature/covariance, not slope as height error. All microquads/

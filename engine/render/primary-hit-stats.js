@@ -144,6 +144,18 @@
         detail.albedo.mean[c] = ac ? albedoSum[c] / ac : null;
       }
       if (!detail.count) { detail.nearest = null; detail.farthest = null; }
+      // Bounded pixel witnesses include misses/unknowns, not just body hits.
+      const columns = Math.min(16, width), rows = Math.min(16, height), samples = [];
+      const finiteOrNull = value => Number.isFinite(value) ? value : null;
+      for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+        const x = Math.floor((column + .5) * width / columns), y = Math.floor((row + .5) * height / rows);
+        const at = y * layout.hit0.bytesPerRow + x * 16;
+        samples.push({ x, y, distance: finiteOrNull(distanceView.getFloat32(at + 12, true)),
+          flags: finiteOrNull(halfFloat(flagsView.getUint16(y * layout.hit2.bytesPerRow + x * 8 + 4, true))),
+          normal: [0, 1, 2].map(c => finiteOrNull(distanceView.getFloat32(at + c * 4, true))),
+          albedo: [0, 1, 2].map(c => finiteOrNull(halfFloat(colorView.getUint16(y * layout.hit1.bytesPerRow + x * 8 + c * 2, true)))) });
+      }
+      detail.sampleGrid = { columns, rows, samples };
       stats.bodyDetail = detail;
     }
     return stats;

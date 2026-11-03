@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual game hit grids: docs/primary-hit-grid-2026-11-03.md. One-shot256pixel
+distance/normal/albedo/flags + actual submitted seed mode.4km maxdepthdelta.7717m;
+500m local footprint sampled values exact, fullclasscounts2pixel difference.
+No global root/allpixel acceptance. Authored Everest source != captured23/0.
+
 Primary timing epochs/cost: docs/primary-burst-epochs-2026-11-03.md. Timer
 resetEpoch suppresses late old maps; drain waits readback. Strict private manual
 primary mode records pose/source stability. Actual warm wholeGPU7.6677/6.5536/
