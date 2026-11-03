@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Clean Main Primary Point Integration
+
+2026-11-03 PROGRESS: selective source integration in
+codex/primary-point-clean-port-20261103, base main34534c7d2, worktree
+free-camera-idle-release-20261103. Receipt:
+docs/primary-point-clean-port-2026-11-03.md. FullgoalACTIVE.
+Eleven reviewed donor modules, transactional CPU source ownership, Trace-only
+group2, host frame retirement and late constructor cancellation cleanup.
+Default/public OFF; explicit unique loopback Earth parameters only.
+40 default shader outputs independently byte-match baseline. Focused writer/
+seeded Trace Naga PASS;15 CPU source lifecycle cases PASS; native check PASS.
+Final full tests2941/2933PASS8skip0fail52.355s with explicit Naga.
+Final build PASS130.6s appdb983afddb/character0390a25296/stylesbe87a848e6.
+All own test/build/native processes terminal; no new visible terminals or server.
+No new live GPU/image/FPS/native parity/public deploy acceptance.
+Halley completed bounded lifecycle tests/review and is closed. Cursor breaker
+unchanged; no paid retry. ROOT dirty changes preserved.
+NEXT ordinary current-main opt-in quality/whole-cost gates, not closed fixedpose
+retiming. GeometryLOD/framegen/water/world/native full requirements remain OPEN.
+
 ## Latest: Actual Body Fission Rejected; Point Preparation Hardened Privately
 
 2026-11-03 PROGRESS authoritative source/evidence, fullgoalACTIVE. Publicruntime

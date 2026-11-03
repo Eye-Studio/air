@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Clean main primary-point opt-in port:
+docs/primary-point-clean-port-2026-11-03.md. Defaultfalse/loopback-only;
+sampled group2 only for Trace, CPU source owned by transactional scene buffers.
+Retain newly created async resource before stage cancellation checks; finish its
+encoder before disposal and drain before borrowed buffers. Shared factory is
+registered in browser/native assembler; native CPU preparation is NOT ported.
+Build/Naga/CPU ownership gates are not live GPU quality/cost acceptance.
+
 Research gates updated2026-11-03 in renderer-candidate-decisions-2026-10-31.md:
 canonical body-query fission5fff3cfc8 is actual-world COSTREJECTED despite exact
 8field images; no main implementation/default. Private primary point writer

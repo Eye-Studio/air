@@ -107,6 +107,8 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
   const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
   const context = {
     disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
+    primarySeedResource: null,
+    finishPrimarySeedFrame() { events.push('seed:finish'); },
     adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),refitPass: {
       encode() { events.push(partial ? 'encode:partial' : 'encode:preflight'); throw Error('refit rejected'); },
       abort() { events.push('abort'); if (!partial) throw Error('not in flight'); },
@@ -157,6 +159,7 @@ test('preflight and partial encode failure discard the encoder and permit a full
     assert.equal(api.characterGpuRefit, false);
     assert.equal(api.characterGpuRefitFailure, 'refit rejected');
     assert.equal(events.filter(e => e === 'timer:cancel').length, 1);
+    assert.equal(events.filter(e => e === 'seed:finish').length, 1);
     assert.throws(() => api.setCharacterGpuRefitEnabled(true), /idle prepared RHI/);
     api.beginFrame({});
     api.setScene({ characterShadowBvh: { authoredTriangles: true } });
@@ -176,6 +179,7 @@ test('lazy observation is aborted with the discarded refit encoder, not left for
     const aborted = events.filter(e => Array.isArray(e) && e[0] === 'sample:abort');
     assert.equal(aborted.length, 1); assert.equal(aborted[0][1], sampled);
     assert.equal(api.characterGpuRefit, false);
+    assert.equal(events.filter(e => e === 'seed:finish').length, 1);
   }
 });
 

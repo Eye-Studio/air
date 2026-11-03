@@ -21,6 +21,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const compilerPending = new Promise(resolve => { finishCompiler = resolve; });
   const gpuPending = new Promise(resolve => { finishGpu = resolve; });
   let finishUpload,aborts=0,characterAborts=0,characterDisposals=0;
+  let seedClosures = 0;
   const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
   let finishAerial;
   const aerialPending=new Promise(resolve=>{finishAerial=resolve;});
@@ -32,6 +33,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
+    primarySeedResource: null,
+    finishPrimarySeedFrame() { seedClosures++; },
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
@@ -58,6 +61,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   };
   vm.runInNewContext(`let disposed = false, disposePromise = null, refitPending = false, refitPublication = null, encoder = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
   const first = context.rhi.dispose();
+  assert.equal(seedClosures, 1);
   assert.equal(characterAborts,1);assert.equal(characterDisposals,1);
   assert.equal(context.rhi.dispose(), first);
   assert.equal(context.isDisposed(), true);
@@ -93,6 +97,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const sky = source.includes('proPipelines.disposeSkyFrame();') ? ['sky'] : [];
   assert.deepEqual(events, ['stop', 'gpu:wait', ...sky, 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
+  assert.equal(seedClosures, 1);
   assert.equal(events.filter(name => name === 'device').length, 1);
   assert.equal(events.filter(name => name === 'sky').length, sky.length);
 });
@@ -102,8 +107,11 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
   let finishMap, finishPreparation;
   const maps = new Promise(resolve => finishMap = resolve), preparation = new Promise(resolve => finishPreparation = resolve);
   const events = [], sampled = {};
+  let seedClosures = 0;
   const resource = name => ({ dispose() { events.push(name); }, destroy() { events.push(name); } });
   const context = {
+    primarySeedResource: null,
+    finishPrimarySeedFrame() { seedClosures++; },
     lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
     transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
       close() { events.push('observer:close'); return maps; } },
@@ -121,6 +129,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
   vm.runInNewContext(`let disposed=false,disposePromise=null,refitPending=false,encoder=null;
     ${source.slice(a,b)}this.rhi=({${source.slice(begin,end)}});`, context);
   const draining = context.rhi.dispose(); assert.equal(context.rhi.dispose(), draining);
+  assert.equal(seedClosures, 1);
   assert.equal(context.transmissionSampleEncoder, null);
   await tick(); assert.deepEqual(events, ['observer:abort','observer:close','compiler:stop']);
   finishMap(); await tick(); assert.deepEqual(events, ['observer:abort','observer:close','compiler:stop']);
@@ -140,8 +149,11 @@ test('startup reflection compilation is tracked by the same promise used for tea
 
 test('actual RHI resource cleanup failure still unconfigures and discards its lease', async () => {
   const events = [];
+  let seedClosures = 0;
   const resource = { dispose() {}, destroy() {} };
   const context = {
+    primarySeedResource: null,
+    finishPrimarySeedFrame() { seedClosures++; },
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
@@ -162,5 +174,6 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   vm.runInNewContext(`let disposed=false, disposePromise=null, refitPending=false, encoder=null;
     this.rhi=({${source.slice(begin,end)}});`, context);
   await assert.rejects(context.rhi.dispose(), /target cleanup failed/);
+  assert.equal(seedClosures, 1);
   assert.deepEqual(events, [['unconfigure'], ['release', true]]);
 });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import {primaryPointSeedRequested} from '../env/browser/primary-point-seed-policy.mjs';
 import { setImmediate as tick } from 'node:timers/promises';
 import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
 
@@ -46,6 +47,7 @@ function host() {
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
   context.window.EngineReliefSourcePolicy={choose:chooseReliefSourcePolicy};
+  context.window.EnginePrimaryPointSeedPolicy={requested:primaryPointSeedRequested};
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
   vm.runInContext(`${startupPolicy}\n${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,

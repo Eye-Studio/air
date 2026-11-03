@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import {primaryPointSeedRequested} from '../env/browser/primary-point-seed-policy.mjs';
 import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
 
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
@@ -32,6 +33,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
     framePerf: null, forceResetAccumulation: false, lastRhiTerrainTileKey: '', window: {
       EngineCharacterShadowBackend: policy.window.EngineCharacterShadowBackend,
       EngineReliefSourcePolicy: {choose:chooseReliefSourcePolicy},
+      EnginePrimaryPointSeedPolicy: {requested:primaryPointSeedRequested},
       EngineProgressiveCoreStatus: { attach: () => () => {} },
       EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' },
       async createRHI(_canvas, options) { requests.push(options); return { backend: 'webgpu', characterGpuRefit: options.characterGpuRefit }; },

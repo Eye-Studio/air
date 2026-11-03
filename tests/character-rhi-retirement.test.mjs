@@ -9,6 +9,7 @@ function fixture(failingOwner) {
   const end = source.indexOf('      /**', start);
   assert.ok(start >= 0 && end > start);
   const events = [];
+  const seedClosures = [];
   const retirement = [];
   let fail = true;
   const owner = name => ({
@@ -20,6 +21,8 @@ function fixture(failingOwner) {
   });
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
+    primarySeedResource: null,
+    finishPrimarySeedFrame() { seedClosures.push('finish'); },
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
@@ -47,7 +50,7 @@ function fixture(failingOwner) {
     let encoder = 'pending', refitPublication = {};
     globalThis.rhi = ({${source.slice(start, end)}});
     globalThis.state = () => ({disposed, encoder, refitPending, refitPublication});`, context);
-  return { events, retirement, hasSkyFrame: source.includes('proPipelines.disposeSkyFrame();'),
+  return { events, retirement, seedClosures, hasSkyFrame: source.includes('proPipelines.disposeSkyFrame();'),
     rhi: context.rhi, state: context.state, recover() { fail = false; } };
 }
 
@@ -61,6 +64,7 @@ for (const failed of ['refit', 'monitor', 'admission']) {
     assert.equal(f.state().encoder, null);
     assert.equal(f.state().refitPending, false);
     assert.equal(f.state().refitPublication, null);
+    assert.deepEqual(f.seedClosures, ['finish']);
     assert.deepEqual(f.events.filter(e => typeof e === 'string'),
       failed === 'refit' ? ['refit'] : failed === 'monitor' ? ['refit', 'monitor'] : ['refit', 'monitor', 'admission']);
     assert.deepEqual(f.events.filter(Array.isArray), [['abort', 'refit', 'pending'], ['abort', 'monitor', 'pending']]);
@@ -69,6 +73,7 @@ for (const failed of ['refit', 'monitor', 'admission']) {
     assert.notEqual(retry, first);
     await retry;
     assert.equal(f.rhi.dispose(), retry);
+    assert.deepEqual(f.seedClosures, ['finish', 'finish']);
     for (const name of ['uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'status', 'device']) {
       assert.equal(f.events.filter(e => e === name).length, 1, name);
     }

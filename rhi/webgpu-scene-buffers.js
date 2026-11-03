@@ -23,7 +23,8 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, pointSeedSourceFactory = null }) {
+    if (pointSeedSourceFactory !== null && typeof pointSeedSourceFactory !== 'function') throw TypeError('Point seed source factory');
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -82,6 +83,7 @@
     let reliefTransaction = null;
     let reliefDisposed = false;
     let pointFrames = [];
+    let pointSeedSource = null;
     function packetPointFrames(packet) {
       if (packet[0] !== 3 && packet[0] !== 4) return [];
       const offsets = [packet[15] + 4];
@@ -156,30 +158,35 @@
     function uploadGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
-      device.queue.writeBuffer(globalReliefBuffer, 0, packet);
-      pointFrames = packetPointFrames(packet);
+      const nextFrames = packetPointFrames(packet), nextSource = pointSeedSourceFactory?.(packet) ?? null;
+      try { device.queue.writeBuffer(globalReliefBuffer, 0, packet); }
+      catch (error) { nextSource?.close(); throw error; }
+      pointSeedSource?.close(); pointSeedSource = nextSource; pointFrames = nextFrames;
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
-      const candidate = device.createBuffer({ size: previous.size,
+      const previousSource = pointSeedSource, candidateSource = pointSeedSourceFactory?.(packet) ?? null;
+      let candidate;
+      try { candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
         label: 'global-relief-candidate' });
-      try { device.queue.writeBuffer(candidate, 0, packet); }
-      catch (error) { candidate.destroy(); throw error; }
+        device.queue.writeBuffer(candidate, 0, packet); }
+      catch (error) { candidate?.destroy(); candidateSource?.close(); throw error; }
       let committed = false, closed = false;
       function check() {
         if (closed || reliefDisposed || reliefTransaction !== transaction) throw Error('Global relief transaction closed');
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; },
+        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; pointSeedSource = candidateSource; committed = true; },
+        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; pointSeedSource = previousSource; committed = false; },
         dispose() {
           if (closed) return;
           closed = true;
+          (committed ? previousSource : candidateSource)?.close();
           (committed ? previous : candidate).destroy();
           if (reliefTransaction === transaction) reliefTransaction = null;
         },
@@ -367,6 +374,8 @@
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
+      getPointSeedSource() { return pointSeedSource && pointFrames.length === 1
+        ? { source: pointSeedSource, frame: pointFrames[0].template } : null; },
       uploadGlobalRelief,
       validateGlobalReliefPacket,
       prepareGlobalRelief,
@@ -375,6 +384,7 @@
       dispose() {
         reliefTransaction?.dispose();
         reliefDisposed = true;
+        pointSeedSource?.close(); pointSeedSource = null;
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();

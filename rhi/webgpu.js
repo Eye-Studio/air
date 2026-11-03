@@ -277,7 +277,7 @@ async function createWebGPURHI(canvas, {
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
-    primaryHitDiagnostics = false, primaryGlassDemand = false,
+    primaryHitDiagnostics = false, primaryGlassDemand = false, primaryPointSeed = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
@@ -289,6 +289,10 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof primaryPointSeed !== 'boolean' || primaryPointSeed && (!worldGeometry || !globalRelief))
+      throw TypeError('Primary point seed requires world relief');
+    if (primaryPointSeed && !window.EnginePrimaryPointSeedResource?.create)
+      throw Error('Primary point seed resource unavailable');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -347,6 +351,15 @@ async function createWebGPURHI(canvas, {
     let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
+    let primarySeedResource = null, primarySeedEncoder = null;
+    let primarySeedSource = null, primarySeedRelief = null, primarySeedToken = Object.freeze({});
+    const primarySeedSelection = [];
+    const finishPrimarySeedFrame = () => {
+      if (primarySeedEncoder) {
+        primarySeedResource.finishFrame(primarySeedEncoder);
+        primarySeedEncoder = null;
+      }
+    };
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
@@ -430,7 +443,8 @@ async function createWebGPURHI(canvas, {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     let overlayViews = [];
-    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief });
+    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief,
+      pointSeedSourceFactory: primaryPointSeed ? window.EnginePrimaryPointSeedResource.prepareSource : null });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
@@ -461,6 +475,7 @@ async function createWebGPURHI(canvas, {
       primaryTransmission,
       primaryWater,
       primaryGlassDemand,
+      primaryPointSeed,
       progressiveCore,
       lazyPrimaryTransmission,
       reliefSourceCapability,
@@ -472,6 +487,14 @@ async function createWebGPURHI(canvas, {
       cloudTransport,
       lineLighting,
     });
+    if (primaryPointSeed) {
+      await onStage('Pro Render · primary point seed', async () => {
+        // Retain ownership before the stage wrapper checks late cancellation.
+        primarySeedResource = await window.EnginePrimaryPointSeedResource.create(device,
+          { layout: proPipelines.primaryPointSeedLayout, signal });
+      });
+      primarySeedResource.setSource(primarySeedToken);
+    }
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
@@ -716,6 +739,12 @@ async function createWebGPURHI(canvas, {
     return {
       backend: 'webgpu',
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
+      getPrimaryPointSeedStatus() { return primarySeedResource?.status() ?? null; },
+      setPrimaryPointSeedEnabled(enabled) {
+        mutableRigidResources();
+        if (!primarySeedResource) throw Error('Primary point seed is not prepared');
+        return primarySeedResource.setEnabled(enabled);
+      },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
         if (proPipelines.reliefSourceCapability === 'overview-v1') {
@@ -861,6 +890,7 @@ async function createWebGPURHI(canvas, {
         characterPass?.abort?.(encoder);
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
+        finishPrimarySeedFrame();
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
@@ -873,6 +903,7 @@ async function createWebGPURHI(canvas, {
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
+          await primarySeedResource?.dispose();
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
@@ -963,6 +994,7 @@ async function createWebGPURHI(canvas, {
             gpuTimer?.cancelActive();
             characterPass?.abort?.(encoder);
             abortTransmissionSample();
+            finishPrimarySeedFrame();
             encoder = null;
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
@@ -1128,6 +1160,7 @@ async function createWebGPURHI(canvas, {
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
+            primaryPointSeedBindGroup: null,
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
             // A rigid-only late layer does not need the actor's SSR snapshot.
@@ -1145,6 +1178,32 @@ async function createWebGPURHI(canvas, {
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
             } : undefined,
           };
+          if (primarySeedResource) {
+            const pointSource = sceneBuffers.getPointSeedSource();
+            if (primarySeedSource !== pointSource?.source || primarySeedRelief !== sceneBuffers.globalReliefBuffer) {
+              if (primarySeedEncoder) throw Error('Point source publication changed within an encoder');
+              primarySeedToken = Object.freeze({});
+              primarySeedResource.setSource(primarySeedToken);
+              primarySeedSource = pointSource?.source;
+              primarySeedRelief = sceneBuffers.globalReliefBuffer;
+            }
+            if (!primarySeedEncoder) {
+              primarySeedResource.beginFrame(encoder);
+              primarySeedEncoder = encoder;
+            }
+            const seed = primarySeedResource.encodeView({ encoder, token: primarySeedToken, pointSource,
+              uniforms: uniformData, uniformBuffer: uniformBuffers[viewSlot], reliefBuffer: sceneBuffers.globalReliefBuffer,
+              viewport: { x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight },
+              targetWidth: targets.state.targetWidth, targetHeight: targets.state.targetHeight });
+            proDispatch.primaryPointSeedBindGroup = seed.bindGroup;
+            const key = seed.admitted ? seed.generation + ':' + seed.revision : null;
+            if (primarySeedSelection[viewSlot] !== key) {
+              primarySeedSelection[viewSlot] = key;
+              frame.frameAlpha = 1; frame.resetMotionBlur = true; uniformData[23] = 1;
+              device.queue.writeBuffer(uniformBuffers[viewSlot], 0, uniformData);
+              exposureMeter?.invalidate();
+            }
+          }
           if (wantsAerial || lastAerialSelection?.requested) {
             const active = Boolean(proPipelines.getAerialFieldRuntime(proDispatch.aerialFieldView));
             const previous = aerialSelectionByView[viewSlot];
@@ -1436,7 +1495,8 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { finishPrimarySeedFrame(); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        finishPrimarySeedFrame();
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1475,6 +1535,8 @@ async function createWebGPURHI(canvas, {
       await primaryReadback?.close();
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
+        finishPrimarySeedFrame();
+        await primarySeedResource?.dispose();
         await exposureMeter?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();

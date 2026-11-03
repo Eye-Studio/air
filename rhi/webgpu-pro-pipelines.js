@@ -248,6 +248,7 @@
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
+    const { primaryPointSeed = false } = options;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
@@ -277,6 +278,8 @@
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof primaryPointSeed !== 'boolean' || primaryPointSeed && (!worldGeometry || !globalRelief))
+      throw TypeError('Primary point seed requires world relief');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
@@ -382,6 +385,9 @@
     ] }]));
     const transportLayouts = Object.fromEntries(Object.entries(transportLayoutDescriptors)
       .map(([key, descriptor]) => [key, device.createBindGroupLayout(descriptor)]));
+    const primaryPointSeedDescriptor = primaryPointSeed ? window.EnginePrimaryPointSeedResource?.layout : null;
+    if (primaryPointSeed && !primaryPointSeedDescriptor) throw Error('Primary point seed resource contract missing');
+    const primaryPointSeedLayout = primaryPointSeed ? device.createBindGroupLayout(primaryPointSeedDescriptor) : null;
 
     const reportStage = (label, work) => {
       if (typeof onStage !== 'function') {
@@ -403,7 +409,7 @@
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
           bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId), ...(
-            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : [])],
+            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : passId === 'trace' && primaryPointSeed ? [primaryPointSeedLayout] : [])],
         });
       }
       return pipelineLayouts[passId];
@@ -420,7 +426,7 @@
       const stage = owner?.[1].stages.find(stage => stage.id === passId);
       const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
       return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
-        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : [])];
+        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : passId === 'trace' && primaryPointSeed ? [primaryPointSeedDescriptor] : [])];
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
@@ -499,6 +505,7 @@
         }
         const code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          primaryPointSeed: passId === 'trace' && primaryPointSeed,
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
@@ -931,6 +938,8 @@
           producerLayout: aerialFieldLayout('aerialFieldProduce'), resolveLayout: aerialFieldLayout('aerialFieldResolve') };
       },
       cooperativeAtmosphere,
+      primaryPointSeed,
+      primaryPointSeedLayout,
       get primaryGlassDemandRuntime() { return primaryGlassDemandEnabled ? primaryGlassDemandRuntime : null; },
       setPrimaryGlassDemandEnabled(enabled) {
         if (typeof enabled !== 'boolean' || enabled && !primaryGlassDemandRuntime) throw TypeError('Primary Glass demand is not prepared');

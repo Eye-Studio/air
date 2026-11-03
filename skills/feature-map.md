@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Selective primary-point clean-main integration:
+docs/primary-point-clean-port-2026-11-03.md. Eleven reviewed pure modules plus
+bounded host wiring; default/public disabled. Scene buffer transactions own CPU
+sources, Trace alone consumes sampled group2, shared shader factory registered
+in both assembly hosts. CPU/Naga/build gates do not prove GPU image/FPS/native
+parity. This is ray-query acceleration, not geometric LOD or frame generation.
+
 2026-11-03 gate reconciliation: renderer-candidate-decisions-2026-10-31.md links
 actual-world body fission5fff3cfc8 (COSTREJECTED, no runtime promotion) and private
 point-preparation fallbacke5fd9f9e (host hardening, not LOD/default/native proof).
