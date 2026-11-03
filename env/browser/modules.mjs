@@ -3,6 +3,7 @@ import {registerPrimaryPlanetSeed} from '../../shaders/webgpu/primary-planet-see
 import {createPrimaryPointSeedResource,createLivePointSeedSource} from '../../rhi/primary-point-seed-resource.mjs';
 import {createPointSeedWriterWGSL} from '../../shaders/webgpu/point-seed-writer.mjs';
 import {primaryPointSeedRequested} from './primary-point-seed-policy.mjs';
+import {attachPrimaryPointSeedQA} from './primary-point-seed-qa.mjs';
 import './character-shadow-gpu.mjs';
 import './lake-qa.mjs';
 import './water-secondary.mjs';
@@ -40,6 +41,7 @@ import './geographic-camera-qa.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 registerPrimaryPlanetSeed(window);
 window.EnginePrimaryPointSeedPolicy=Object.freeze({requested:primaryPointSeedRequested});
+window.EnginePrimaryPointSeedQA=Object.freeze({attach:attachPrimaryPointSeedQA});
 window.EnginePrimaryPointSeedResource=Object.freeze({prepareSource:createLivePointSeedSource,
   layout:Object.freeze({entries:Object.freeze([Object.freeze({binding:0,visibility:4,
     texture:Object.freeze({sampleType:'unfilterable-float',viewDimension:'2d'})})])}),

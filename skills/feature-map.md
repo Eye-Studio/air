@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Current-main primary-point ordinary smoke/QA/staging:
+docs/primary-point-port-runtime-2026-11-03.md. Real camera/checkbox/fallback/
+menu execution, no console errors; not numeric-quality or cost acceptance.
+Also diagnoses/replaces stale local Node server source while preserving HTTPS/
+content/data roots; absent ocean source now200/source-coverage, not502.
+
 Selective primary-point clean-main integration:
 docs/primary-point-clean-port-2026-11-03.md. Eleven reviewed pure modules plus
 bounded host wiring; default/public disabled. Scene buffer transactions own CPU

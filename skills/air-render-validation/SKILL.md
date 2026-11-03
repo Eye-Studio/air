@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Primary point port ordinary smoke:
+docs/primary-point-port-runtime-2026-11-03.md. CPU qualifiedPixels is not a
+per-pixel GPU witness. Same-tab off/on, changed camera and UNKNOWN fallback
+executed without console errors; low-detail unmatched screenshots do not prove
+image equivalence.1Hz RAF samples and post-exit idle clocks are not foreground
+FPS or controlled whole-frame speedup. Specular/direct remain dominant.
+
 Research caller capture f23347a8b: docs/ordinary-earth-cost-2026-11-03.md links
 full branch receipt. Per-tile observation before scratch reuse, separate tiny
 read-only counter pass, submit-before-map, cancel/drain creation and maps before

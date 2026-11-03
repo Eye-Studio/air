@@ -50,6 +50,7 @@ const followCameraQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hos
 let followCameraQASample = null, followCameraQAFrames = 0;
 let updateCorePreparation = null;
 let updateTransmissionPreparation = null;
+let updatePrimaryPointSeedQA = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
@@ -1740,6 +1741,11 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  if (rhi.getPrimaryPointSeedStatus?.()) updatePrimaryPointSeedQA = window.EnginePrimaryPointSeedQA.attach({
+    rhi, signal: sceneLifetime.signal, onChange() {
+      forceResetAccumulation = true;
+      framePerf?.resetPresentationSamples();
+    } });
   if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
     compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
@@ -1965,6 +1971,7 @@ function render(timeMs) {
   initialReliefPublication?.publish();
   updateCorePreparation?.();
   updateTransmissionPreparation?.();
+  updatePrimaryPointSeedQA?.();
   let gpuBurstSubmitted = false;
   if (gpuBurstQA && !gpuBurstStopped) {
     // Run only one submitted frame at a time. The microtask waits until this

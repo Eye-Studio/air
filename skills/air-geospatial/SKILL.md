@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Local server provenance: docs/primary-point-port-runtime-2026-11-03.md.
+New browser bundles do NOT replace already-loaded Node geodata modules.
+Check actual listener PID/command/source before rewriting provider logic.
+Confirmed coverage-absent must propagate worker code to200/unavailable/
+source-coverage, retaining global parent; network/denial/corruption stay errors.
+Local4173 was migrated from dirty ROOT tools to current candidate tools with
+the SAME content/permanent-data roots and existing trusted certificate.
+
 Primary point researchc2ee5bc6f/e5fd9f9e is a ray-query accelerator, NOT distant
 geometry LOD. See renderer-candidate-decisions-2026-10-31.md for current receipts.
 Old.77m error belongs to raster seeds; newer live writer sampled accuracy does

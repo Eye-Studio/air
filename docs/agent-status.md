@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Ordinary Point Port Smoke And Local Server Recovery
+
+2026-11-03 PROGRESS: new QA UI/staging source +real ordinary browser movement/
+toggle/fallback/menu evidence. Receipt docs/primary-point-port-runtime-2026-11-03.md.
+FullgoalACTIVE. Previousturn PROGRESS too (source+runtime), interrupted by
+native-window URLconfidence safety stop; no bypass. Thisturn same tabAPI recovered.
+Chrome now4/same tab1570324723 restored PUBLIC GROUND MENU/markedhandoff.
+Supported CPUplan440492pixels, sourceIndexBuilds1, prep1->5/max3.1ms/fail0;
+unsupported ocean qualified0. No independent GPU pixel/quality equivalence.
+Errors[]/core+reflections ready. Unmatched lowdetail desert screenshots retained.
+1HzRAF/whole69.21ms attribution NOT foregroundFPS or controlledspeedup.
+Specular26.38/direct14.12/aerial11.34+4.39 dominate vsTrace1.90/writer.66.
+
+Full2957/2949PASS8skip0fail57.144s explicitNaga; buildPASS140.2s
+app45b540fe4d/charactera19f4a8502/stylesbe87a848e6 donor784e3164dirty.
+Cicero staging2files/15tests reviewed, completed/closed. No paidCursorretry.
+Stable QA sources/evidence ready for commit; public/default seedOFF/no deploy.
+LocalHTTPS4173 REPLACED stale ROOTNode26468 with current candidateNode16564.
+SAME ROOT/dist/permanentpoint+photo roots/trustedexistingPFX/0.0.0.0.
+Exact oceanmetadata2880/1439 old502 ->new202 ->200/source-coverage; stderrempty.
+NewserverintentionallyRUNNING, not an orphan; do not kill it as idle shell.
+No other ownlivejob/visibleterminal/nativewindow/newbrowsertab. ROOTdirtypreserved.
+
 ## Latest: Clean Main Primary Point Integration
 
 2026-11-03 PROGRESS: selective source integration in
