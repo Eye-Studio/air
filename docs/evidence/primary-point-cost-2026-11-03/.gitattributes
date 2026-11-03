@@ -1,0 +1,2 @@
+# Keep captured bytes stable for the SHA256 receipts on Windows checkouts.
+*.json text eol=lf

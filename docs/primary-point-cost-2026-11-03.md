@@ -52,6 +52,8 @@ Read-only retained data lives in `docs/evidence/primary-point-cost-2026-11-03/`:
 `a-original.json`, `b-accelerated.json`, `c-original.json`, `analysis.json` and
 screenshots. Analysis retains SHA256 of each raw capture and a SHA256 condition
 key, with source/visible conditions attached. No captured console errors.
+Directory-local Git attributes retain LF in these JSON captures so Windows
+checkout conversion cannot invalidate their recorded byte hashes.
 
 The pure `tools/reference/bounded-frame-cost.mjs` evaluator consumes three
 `{mode, conditionKey, report}` records in original/accelerated/original order.
