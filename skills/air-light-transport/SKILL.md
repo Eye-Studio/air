@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Required-parent reuse96a2ba48: docs/point-parent-reuse-research-2026-11-03.md.
+Tools-only explicit valid parent from same field invocation, lazy exact1 local
+fallback.714actual tuples/roots exact, component1.54%/3.48% only; no default/
+FPS claim or unchanged cold-scene retry. Every timed dispatch needs its OWN
+poison/completion/root validation; warmup/final-only evidence is insufficient.
+
 Shared parent elision candidate: docs/point-parent-elision-release-2026-11-03.md.
 Pure point-parent-elision.mjs runs AFTER existing fusion/final pruning; exact
 weight1 only, fractional/zero parent+mix unchanged. Internal manifest

@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Latest
+
+Public c11360f41/deploy41656713330 SUCCESS: exact-weight-one parent elision is
+now integrated/shared and delivery checked. See point-parent-elision-release-
+2026-11-03.md; old NEXT integration notes below are historical, not pending.
+New required-parent reuse research96a2ba48: docs/point-parent-reuse-research-
+2026-11-03.md.714actual tuple/root pairs exact; component gain1.54%/3.48% is
+not whole-frame evidence. No promotion/cold scene/unchanged fixture retry now.
+Exact4x4 summaries already CLOSED; don't revive under different pass scopes.
+
 ## Current
 
 NEW exact-weight-one unused-parent elision d5edacd01, tools-only:

@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Required-parent reuse research96a2ba48: docs/point-parent-reuse-research-
+2026-11-03.md. Actual714pairedroots/tuples and corrected per-dispatch cost;
+component1.54%/3.48% only, not promoted/no whole-frame or FPS claim.
+
 Shared parent-elision integration candidate:
 `docs/point-parent-elision-release-2026-11-03.md`. Pure shader finalizer,
 independent legacy/research byte identity,56actual Naga modules/native check.

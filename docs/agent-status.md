@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Public Parent Elision; Required Reuse Research Not Promoted
+
+2026-11-03: public c11360f41/deploy41656713330 SUCCESS, exact HTTPS/entrypoints/
+bundles/UI + actual public menu checked. Shared source6c48137c, delivery docs
+636fec8c6. docs/point-parent-elision-release-2026-11-03.md has independent
+legacy/research source identity,56Naga/native, full2910PASS7skip, ordinary smoke.
+Research12% fixed wholeGPU saving is NOT public100FPS or startup/native parity.
+
+NEW96a2ba48 codex/point-parent-reuse-20261103 COMMITTED/PUSHED, tools-only:
+docs/point-parent-reuse-research-2026-11-03.md links full source/evidence.
+714real roots/fields/trace tuples equal,346parent calls saved; component
+46.661632->45.940736/28.246016->27.262976ms (1.54%/3.48%). No scene/default
+promotion/cold frame build/unchanged fixture retry justified.20focused/Naga;
+full2965PASS28skip0fail133.107s. Review found initialtiming completion gap;
+fixed per-dispatch poison+allroot/markers BEFORE recording; actual34dispatches
+per site/rereviewPASS. Initial weaker reports retained. Old4x4summary CLOSED,
+not new work. WorkerHeisenberg CLOSED; Cursor breaker unchanged/no paid retry.
+
+Chrome3/tab1570324723 now PUBLIC /ground/ menu, handoff marked; no new server,
+native window/tab/live GPU or shell jobs. Existing HTTPS4173 remains. Fullgoal
+ACTIVE: base EarthFPS/NVIDIA startup/native/world/water/VR/etc still OPEN.
+Framegen requirements only, not implemented. No ROOT commit/reset; preserve dirt.
+
 ## Latest: Compact Specular Z1 PUBLIC ba1c7610
 
 2026-11-02 PROGRESS/accepted small runtime milestone. Deploy41471626722 SUCCESS
