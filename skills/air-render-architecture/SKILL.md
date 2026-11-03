@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Private clean-main point depth: docs/point-primary-clean-2026-11-03.md.
+Only Trace adds group2; source publication owns CPU index/rollback/rebasing.
+UNKNOWN always retains canonical tracing. Preserve source-bank specialization,
+point fusion and borrowed pipeline-cache ownership. Native WGSL export is not
+native CPU-policy parity. Coverage tests are not FPS or public activation.
+
 Compact dry Specular scheduling: docs/specular-depth-2026-11-02.md.
 Use shared getSpecularTransportStages with the SAME primaryWater capability as
 WGSL generation: explicitfalse selects one leaf/Z1, true/omitted retains Z4.

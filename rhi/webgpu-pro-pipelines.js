@@ -248,8 +248,11 @@
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
+    const { primaryPointSeed = false } = options;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
+    if (typeof primaryPointSeed !== 'boolean' || primaryPointSeed && (!worldGeometry || !globalRelief))
+      throw TypeError('Primary point seed requires world relief');
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
@@ -382,6 +385,9 @@
     ] }]));
     const transportLayouts = Object.fromEntries(Object.entries(transportLayoutDescriptors)
       .map(([key, descriptor]) => [key, device.createBindGroupLayout(descriptor)]));
+    const pointDescriptor = primaryPointSeed ? window.EnginePrimaryPointSeedResource?.layout : null;
+    if (primaryPointSeed && !pointDescriptor) throw Error('Point primary sampled layout missing');
+    const pointPrimaryLayout = primaryPointSeed ? device.createBindGroupLayout(pointDescriptor) : null;
 
     const reportStage = (label, work) => {
       if (typeof onStage !== 'function') {
@@ -403,7 +409,8 @@
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
           bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId), ...(
-            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : [])],
+            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']]
+              : passId === 'trace' && primaryPointSeed ? [pointPrimaryLayout] : [])],
         });
       }
       return pipelineLayouts[passId];
@@ -420,7 +427,8 @@
       const stage = owner?.[1].stages.find(stage => stage.id === passId);
       const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
       return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
-        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : [])];
+        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']]
+          : passId === 'trace' && primaryPointSeed ? [pointDescriptor] : [])];
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
@@ -499,6 +507,7 @@
         }
         const code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          primaryPointSeed: passId === 'trace' && primaryPointSeed,
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
@@ -892,6 +901,8 @@
 
     return {
       get pipelines() { return pipelines; },
+      primaryPointSeed,
+      pointPrimaryLayout,
       canUseAerialFieldSource,
       async prepareAerialField() {
         requireBankOpen(activeBank);

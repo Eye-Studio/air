@@ -380,6 +380,9 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if (params?.primaryPointSeed !== undefined && typeof params.primaryPointSeed !== 'boolean') throw TypeError('Primary point seed flag');
+    if (params?.primaryPointSeed === true && (passId !== 'trace' || params.worldGeometry !== true || params.globalRelief !== true))
+      throw TypeError('Primary point seed requires world-relief Trace');
     const pass = PASSES[passId];
     if (!pass) {
       throw new Error(`Unknown ray pass: ${passId}`);
@@ -390,7 +393,12 @@
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
     const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
     const assembled = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
-    const source = assembled;
+    let source = assembled;
+    if (params?.primaryPointSeed === true) {
+      const create = window.EnginePrimaryPlanetSeed?.createPrimaryPlanetSeedWGSL;
+      if (typeof create !== 'function') throw Error('Primary point seed generator missing');
+      source = create(source);
+    }
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });

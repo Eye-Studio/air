@@ -56,7 +56,7 @@ test('browser QA fixes lab seed and shader time while normal game remains unseed
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   assert.match(app, /sceneSeed: precisionQA \? 0x414952 : undefined/);
   assert.match(app, /const time = precisionQA \? 12\.5 : timeMs \* 0\.001;/);
-  assert.match(app, /if \(precisionQA\) dt = 0;/);
+  assert.match(app, /if \(precisionQA \|\| pointBurstQA && gpuBurstQA && !gpuBurstStopped\) dt = 0;/);
   assert.match(app, /scene seed 0x414952/);
   assert.match(app, /\['localhost', '127\.0\.0\.1', '\[::1\]'\]\.includes\(location\.hostname\)/);
 });

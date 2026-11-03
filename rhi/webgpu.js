@@ -107,10 +107,12 @@
     }));
     let activeSlot = -1;
     let disposed = false;
+    let epoch = 0;
+    const slotEpoch = new Array(slots.capacity).fill(0), pendingMaps = new Set();
     const period = +timestampPeriod || 1;
 
     function deliverSample(gpuFrameMs, times, slot) {
-      if (!Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
+      if (slotEpoch[slot] !== epoch || !Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
       const gpuPassMs = Object.create(null);
       for (let i = 0; i < passRecords[slot].length; i++) {
         const ms = timestampsToFrameMs(times[2 + i * 2], times[3 + i * 2], period);
@@ -119,11 +121,18 @@
         gpuPassMs[label] = (gpuPassMs[label] || 0) + ms;
       }
       onSample(Object.freeze({ gpuFrameMs,
+        ...(epoch > 0 ? {gpuTimingEpoch:slotEpoch[slot]} : {}),
         ...(passLimit ? { gpuPassMs: Object.freeze(gpuPassMs),
           gpuPassTruncated: !!passOverflow[slot] } : {}) }));
     }
 
     return {
+      resetEpoch() {
+        if (disposed || activeSlot >= 0) throw Error('GPU timing epoch requires a live idle encoder');
+        if (epoch >= Number.MAX_SAFE_INTEGER) throw Error('GPU timing epoch exhausted');
+        return ++epoch;
+      },
+      drain() { return Promise.all([...pendingMaps]).then(() => undefined); },
       wrapEncoder(rawEncoder) {
         if (!passLimit) return rawEncoder;
         const forwarded = new Map();
@@ -161,6 +170,7 @@
         const slot = slots.acquire();
         if (slot < 0) return;
         activeSlot = slot;
+        slotEpoch[slot] = epoch;
         passRecords[slot].length = 0;
         passOverflow[slot] = 0;
         const pass = encoder.beginComputePass({
@@ -205,7 +215,7 @@
       afterSubmit(slot) {
         if (disposed || slot < 0) return;
         const buf = readbacks[slot];
-        Promise.resolve(buf.mapAsync(GPUMapMode.READ)).then(() => {
+        const work = Promise.resolve(buf.mapAsync(GPUMapMode.READ)).then(() => {
           if (disposed) {
             try { buf.unmap(); } catch (_) { /* ignore */ }
             slots.release(slot);
@@ -221,7 +231,8 @@
           }
         }).catch(() => {
           slots.release(slot);
-        });
+        }).finally(() => pendingMaps.delete(work));
+        pendingMaps.add(work);
       },
       cancelActive() {
         if (activeSlot >= 0) {
@@ -280,7 +291,7 @@ async function createWebGPURHI(canvas, {
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
-    lineLighting = true, glassSkyStage = false, globalRelief = false,
+    lineLighting = true, glassSkyStage = false, globalRelief = false, primaryPointSeed = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -289,6 +300,8 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof primaryPointSeed !== 'boolean' || primaryPointSeed && (!worldGeometry || !globalRelief))
+      throw TypeError('Primary point seed requires world relief');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -347,6 +360,16 @@ async function createWebGPURHI(canvas, {
     let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
+    let pointSeedResource = null, pointSeedEncoder = null, pointSeedSourceToken = Object.freeze({}), pointSeedPublication = 0;
+    const pointSeedSelection = [];
+    const finishPointSeedFrame = () => {
+      if (pointSeedEncoder) { pointSeedResource.finishFrame(pointSeedEncoder); pointSeedEncoder = null; }
+    };
+    const invalidatePointSeedSource = () => {
+      if (!primaryPointSeed) return;
+      pointSeedPublication++;
+      pointSeedSourceToken = Object.freeze({}); pointSeedResource?.setSource(pointSeedSourceToken);
+    };
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
@@ -430,7 +453,8 @@ async function createWebGPURHI(canvas, {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     let overlayViews = [];
-    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief });
+    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief,
+      pointSeedSourceFactory: primaryPointSeed ? window.EnginePrimaryPointSeedResource.prepareSource : null });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
@@ -468,11 +492,19 @@ async function createWebGPURHI(canvas, {
       proPrimarySkyMiss,
       worldGeometry,
       globalRelief,
+      primaryPointSeed,
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
+    if (primaryPointSeed) {
+      await onStage('Pro Render · point depth', async () => {
+        pointSeedResource = await window.EnginePrimaryPointSeedResource.create(device,
+          { layout: proPipelines.pointPrimaryLayout, signal, pipelineCache: lease?.pipelineCache ?? null });
+      });
+      pointSeedResource.setSource(pointSeedSourceToken);
+    }
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
       prepare: () => proPipelines.prepareAerialField(),
@@ -726,6 +758,7 @@ async function createWebGPURHI(canvas, {
           window.EngineReliefSourceCapability.assertPointPairReliefPacket(packet);
         }
         sceneBuffers.uploadGlobalRelief(packet);
+        invalidatePointSeedSource();
         proPipelines.markReliefPublication?.();
       },
       prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {
@@ -764,6 +797,7 @@ async function createWebGPURHI(canvas, {
               if (!transaction) allocate();
               try {
                 sourceTransaction?.commit(); transaction.commit(); proSceneBindGroups = candidate; committed = true;
+                invalidatePointSeedSource();
                 proPipelines.markReliefPublication?.();
               } catch (error) {
                 const errors = [error];
@@ -777,6 +811,7 @@ async function createWebGPURHI(canvas, {
               check(); sourceTransaction?.rollback(); transaction?.rollback();
               if (transaction) proSceneBindGroups = previous;
               if (committed) proPipelines.markReliefPublication?.(); committed = false;
+              invalidatePointSeedSource();
             },
             dispose() {
               if (closed) return; closed = true;
@@ -799,6 +834,11 @@ async function createWebGPURHI(canvas, {
         });
       },
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
+      getPrimaryPointSeedStatus() { return pointSeedResource ? { ...pointSeedResource.status(), publicationRevision: pointSeedPublication } : null; },
+      setPrimaryPointSeedEnabled(enabled) {
+        mutableRigidResources(); if (!pointSeedResource) throw Error('Point depth capability is disabled');
+        return pointSeedResource.setEnabled(enabled);
+      },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
@@ -824,6 +864,8 @@ async function createWebGPURHI(canvas, {
         if (proPipelines.setAerialFieldEnabled(enabled)) exposureMeter?.invalidate();
       },
       waitForGpu() { return device.queue.onSubmittedWorkDone(); },
+      waitForGpuTiming() { return gpuTimer?.drain() ?? Promise.resolve(); },
+      beginGpuTimingEpoch() { mutableRigidResources(); return gpuTimer?.resetEpoch() ?? null; },
       get characterGpuRefitFailure() { return refitFailure; },
       getCharacterShadowStatus() { return refitStatusMonitor?.getSnapshot() ?? null; },
       setCharacterGpuRefitEnabled(enabled) {
@@ -862,6 +904,7 @@ async function createWebGPURHI(canvas, {
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
+        finishPointSeedFrame();
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         const primaryStopped = primaryReadback?.close();
@@ -873,6 +916,7 @@ async function createWebGPURHI(canvas, {
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
+          await pointSeedResource?.dispose();
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
@@ -983,6 +1027,7 @@ async function createWebGPURHI(canvas, {
       },
       beginFrame(nextFrame) {
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
+        finishPointSeedFrame();
         if (!primaryWater && nextFrame.waterBodies?.length) {
           throw new Error('Scene topology requires primary water; recreate the renderer with that capability');
         }
@@ -1128,6 +1173,7 @@ async function createWebGPURHI(canvas, {
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
+            primaryPointSeedBindGroup: null,
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
             // A rigid-only late layer does not need the actor's SSR snapshot.
@@ -1145,6 +1191,23 @@ async function createWebGPURHI(canvas, {
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
             } : undefined,
           };
+          if (pointSeedResource) {
+            if (!pointSeedEncoder) { pointSeedResource.beginFrame(encoder); pointSeedEncoder = encoder; }
+            const seed = pointSeedResource.encodeView({ encoder, token: pointSeedSourceToken,
+              pointSource: sceneBuffers.getPointSeedSource(), uniforms: uniformData,
+              uniformBuffer: uniformBuffers[viewSlot], reliefBuffer: sceneBuffers.globalReliefBuffer,
+              viewport: { x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight },
+              targetWidth: targets.state.targetWidth, targetHeight: targets.state.targetHeight });
+            proDispatch.primaryPointSeedBindGroup = seed.bindGroup;
+            proDispatch.primaryPointSelection = { admitted: seed.admitted, generation: seed.generation,
+              revision: seed.revision, plan: seed.planMetrics };
+            const key = seed.admitted ? seed.generation + ':' + seed.revision : null;
+            if (pointSeedSelection[viewSlot] !== key) {
+              pointSeedSelection[viewSlot] = key;
+              frame.frameAlpha = 1; frame.resetMotionBlur = true; uniformData[23] = 1;
+              device.queue.writeBuffer(uniformBuffers[viewSlot], 0, uniformData);
+            }
+          }
           if (wantsAerial || lastAerialSelection?.requested) {
             const active = Boolean(proPipelines.getAerialFieldRuntime(proDispatch.aerialFieldView));
             const previous = aerialSelectionByView[viewSlot];
@@ -1164,7 +1227,9 @@ async function createWebGPURHI(canvas, {
             proBufferBindGroups,
             proDispatch,
           );
-          if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight });
+          if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight,
+            ...(primaryPointSeed ? {pointSeed:proDispatch.primaryPointSelection,uniforms:Array.from(uniformData),
+              source:proPipelines.reliefSourceCapability} : {}) });
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
             ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
           targets.markViewDrawn();
@@ -1436,7 +1501,8 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { finishPointSeedFrame(); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        finishPointSeedFrame();
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1475,6 +1541,7 @@ async function createWebGPURHI(canvas, {
       await primaryReadback?.close();
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
+        finishPointSeedFrame(); await pointSeedResource?.dispose();
         await exposureMeter?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();

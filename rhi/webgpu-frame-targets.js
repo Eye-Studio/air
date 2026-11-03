@@ -494,9 +494,12 @@
               input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
             continue;
           }
+          if (passId === 'trace' && proPipelines.primaryPointSeed && !proPassOptions.primaryPointSeedBindGroup)
+            throw Error('Primary point seed texture must be encoded before Trace');
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);
+          if (passId === 'trace' && proPipelines.primaryPointSeed) pass.setBindGroup(2, proPassOptions.primaryPointSeedBindGroup);
           const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
           pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'
             ? proBufferBindGroups.atmosphereDirect : atmospherePass && plan.atmosphereInput === 'fxScratch'

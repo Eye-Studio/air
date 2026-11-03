@@ -45,9 +45,17 @@ let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 let updateCorePreparation = null;
 let updateTransmissionPreparation = null;
-const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
+const pointBurstParams = new URLSearchParams(location.search);
+const pointBurstQA = !precisionQA && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+  && !pointBurstParams.has('qa')
+  && pointBurstParams.getAll('framePerf').length === 1 && pointBurstParams.get('framePerf') === '1'
+  && pointBurstParams.getAll('gpuBurst').length === 1 && pointBurstParams.get('gpuBurst') === '1'
+  && pointBurstParams.getAll('pointPrimary').length === 1 && pointBurstParams.get('pointPrimary') === '1'
+  && pointBurstParams.getAll('gpuBurstStart').length === 1 && pointBurstParams.get('gpuBurstStart') === 'manual';
+const gpuBurstQA = (precisionQA || pointBurstQA) && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
+let pointBurstSelection = null, pointBurstStable = true, pointBurstEpoch = null;
 const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -78,6 +86,12 @@ if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
 }
 
 const ACTIVE_SCENE = selectedScene;
+function pointBurstSnapshot() {
+  return { resource:rhi.getPrimaryPointSeedStatus?.(), source:rhi.getReliefSourceStatus?.(),
+    cameraMode,fov,position:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp},
+    renderSize:{width:renderWidth,height:renderHeight},reflections:rhi.getReflectionCompilationStatus?.(),
+    aerial:rhi.getAerialFieldStatus?.() };
+}
 const scope = { mode: ACTIVE_SCENE, closed: false, ready: null };
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
   ? window.EngineFramePerf.createFramePerfSession()
@@ -1664,6 +1678,11 @@ async function initRHI() {
   });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
+    primaryPointSeed: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA && framePerfEnabled
+      && !new URLSearchParams(location.search).has('qa')
+      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).getAll('pointPrimary').length === 1
+      && new URLSearchParams(location.search).get('pointPrimary') === '1',
     progressiveCore,
     adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
       && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
@@ -1955,9 +1974,10 @@ function render(timeMs) {
   updateTransmissionPreparation?.();
   let gpuBurstSubmitted = false;
   if (gpuBurstQA && !gpuBurstStopped) {
+    if (pointBurstQA && JSON.stringify(pointBurstSnapshot()) !== JSON.stringify(pointBurstSelection)) pointBurstStable = false;
     // Run only one submitted frame at a time. The microtask waits until this
     // synchronous render has submitted, not merely until the preceding frame.
-    Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => {
+    Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => rhi?.waitForGpuTiming?.()).then(() => {
       if (sceneClosed) return;
       if (!gpuBurstSubmitted) { scheduleSceneRenderTimer(); return; }
       gpuBurstFrames++;
@@ -1969,7 +1989,11 @@ function render(timeMs) {
         if (framePerf) {
           const report = document.createElement('pre'); report.id = 'gpuBurstReport';
           report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
-          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
+          const selectionEnd = pointBurstQA ? pointBurstSnapshot() : null;
+          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames,
+            ...(pointBurstQA ? {gpuTimingEpoch:pointBurstEpoch,selection:pointBurstSelection,selectionEnd,
+              selectionStable:pointBurstStable&&JSON.stringify(selectionEnd)===JSON.stringify(pointBurstSelection),
+              workloadCertified:false} : {}), snapshot: framePerf.snapshot(document) });
           document.body.append(report);
         }
         const run = document.getElementById('gpuBurstRun');
@@ -2018,7 +2042,7 @@ function render(timeMs) {
   }
   if (dt > 0.05) dt = 0.05;
   const characterDt = precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
-  if (precisionQA) dt = 0;
+  if (precisionQA || pointBurstQA && gpuBurstQA && !gpuBurstStopped) dt = 0;
   if (dt > 0) {
     timeScale = expApproach(timeScale, targetTimeScale, 3.0, dt);
     simulationDate = new Date(simulationDate.getTime() + dt * timeScale * 1000);
@@ -3836,7 +3860,8 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
-      if (gpuBurstQA) {
+    }
+    if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
         sceneLifetime.signal.addEventListener('abort', () => {
@@ -3849,13 +3874,26 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            if (pointBurstQA) {
+              const point = rhi.getPrimaryPointSeedStatus?.(), reflection = rhi.getReflectionCompilationStatus?.();
+              if (!point || cameraMode !== 'free' || enableStereo || graphicsCompare.state.enabled
+                || rhi.getCoreCompilationStatus?.().state !== 'ready' || rhi.needsAerialRealFrame?.()
+                || reflection?.base !== 'ready' || ['compiling','error'].includes(reflection?.glossy)
+                || ['compiling','error'].includes(reflection?.indirect)
+                || point.enabled && !(point.qualifiedPixels > 0) || !point.enabled && point.qualifiedPixels !== 0) {
+                status.textContent = 'Wait for ready point/canonical view, reflections and mono free camera'; return;
+              }
+              pointBurstEpoch = rhi.beginGpuTimingEpoch?.() ?? null;
+              if (pointBurstEpoch === null) { status.textContent = 'GPU timestamps required'; return; }
+              pointBurstSelection = pointBurstSnapshot(); pointBurstStable = true;
+              framePerf?.resetPresentationSamples();
+            }
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
             document.getElementById('gpuBurstReport')?.remove();
             status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
           });
           document.body.append(run);
         }
-      }
     }
     if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
@@ -3864,6 +3902,9 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
+    window.EnginePointPrimaryQA?.attach({ location, document, signal: sceneLifetime.signal, rhi,
+      isBusy: () => gpuBurstQA && !gpuBurstStopped,
+      onChange() { forceResetAccumulation = true; } });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;

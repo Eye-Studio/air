@@ -11,6 +11,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
+import { createPointSeedWriterWGSL } from '../../shaders/webgpu/point-seed-writer.mjs';
+import { registerPrimaryPlanetSeed } from '../../shaders/webgpu/primary-planet-seed.mjs';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
@@ -97,6 +99,7 @@ registerOverviewReliefSource(ctx.window);
 registerSinglePointReliefSource(ctx.window);
 registerPointSampleFusion(ctx.window);
 registerPointPairReliefSource(ctx.window);
+registerPrimaryPlanetSeed(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {
@@ -255,6 +258,11 @@ writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
 writeFileSync(join(outDir, 'blit-upscale.wgsl'), ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL({upscale:true}));
 writeFileSync(join(outDir, 'mipmap.wgsl'), mipmapWgsl);
 writeFileSync(join(outDir, 'exposure-meter.wgsl'), createExposureMeterWGSL());
+// Shared optional producer only. Native host preparation/activation is separate.
+writeFileSync(join(outDir, 'point-primary-depth.wgsl'), createPointSeedWriterWGSL({
+  pointFieldWGSL: ray.createPointHeightFieldWGSL('globalRelief'), globalReliefWGSL: ray.createGlobalReliefWGSL(),
+  cameraWGSL: ray.createRayProGBufferCommonWGSL(), coverageWGSL: ray.createCoverageSamplePatternWGSL(),
+}));
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
 writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);

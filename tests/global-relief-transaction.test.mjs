@@ -68,7 +68,7 @@ test('point relief validates before allocation, rebases only128B, and preserves 
   owner.dispose();
 });
 
-function setup() {
+function setup(pointSeedSourceFactory = null) {
   const writes = [], allocations = [];
   let failWrite = false;
   const scope = { window: {
@@ -85,11 +85,33 @@ function setup() {
     writes.push({ buffer, offset, data });
   } } };
   const owner = scope.window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,
-    { maxSpheres: 1, globalRelief: true });
+    { maxSpheres: 1, globalRelief: true, pointSeedSourceFactory });
   const packet = decodeGlobalRelief(readFileSync(new URL(
     '../assets/world/terrain/global/relief-10min.airdem', import.meta.url))).gpuPacket(6371000);
   return { owner, packet, allocations, writes, failWrites() { failWrite = true; } };
 }
+
+test('optional point owner publishes atomically, follows rebases, and retires only superseded CPU state', () => {
+  const sources = [];
+  const { owner, packet } = setup(p => {
+    if (p[0] !== 3) return null;
+    const s = { closed: false, close() { this.closed = true; } }; sources.push(s); return s;
+  });
+  const p = pointRelief(packet).relief.gpuPacket(6371000);
+  owner.uploadGlobalRelief(p); const first = owner.getPointSeedSource();
+  const tx = owner.prepareGlobalRelief(p);
+  assert.equal(owner.getPointSeedSource().source, first.source);
+  tx.commit(); const second = owner.getPointSeedSource();
+  assert.notEqual(second.source, first.source); assert.equal(first.source.closed, false);
+  tx.rollback(); assert.equal(owner.getPointSeedSource().source, first.source);
+  tx.dispose(); assert.equal(second.source.closed, true);
+  const moved = first.frame.slice(); moved[0] += 10;
+  owner.updateGlobalReliefPointFrame(moved);
+  assert.equal(owner.getPointSeedSource().frame[0], moved[0]);
+  const coarse = owner.prepareGlobalRelief(packet); coarse.commit(); coarse.dispose();
+  assert.equal(first.source.closed, true); assert.equal(owner.getPointSeedSource(), null);
+  owner.dispose(); assert.ok(sources.every(s => s.closed));
+});
 
 test('prepared relief does not change live storage; commit and rollback preserve both generations', () => {
   const { owner, packet, writes } = setup();
@@ -150,9 +172,10 @@ test('actual RHI transaction switches all view bind groups and restores them on 
   const end = source.indexOf('      get characterGpuRefit()', begin);
   assert.ok(begin >= 0 && end > begin);
   const oldBuffer = {}, newBuffer = {}, oldGroups = [{ old: 1 }, { old: 2 }];
-  let liveBuffer = oldBuffer, destroyed = 0, idle = true, failBindings = false;
+  let liveBuffer = oldBuffer, destroyed = 0, idle = true, failBindings = false, invalidations = 0;
   const scope = { previousGroups: oldGroups, uniformBuffers: [{ eye: 0 }, { eye: 1 }],
     disposed: false, checkOpen() {},
+    invalidatePointSeedSource() { invalidations++; },
     mutableRigidResources() { if (!idle) throw Error('busy'); },
     sceneBuffers: { prepareGlobalRelief() {
       return { buffer: newBuffer, commit() { liveBuffer = newBuffer; },
@@ -170,11 +193,13 @@ test('actual RHI transaction switches all view bind groups and restores them on 
   assert.throws(() => transaction.commit(), /busy/);
   idle = true; transaction.commit();
   assert.equal(liveBuffer, newBuffer);
+  assert.equal(invalidations, 1);
   assert.equal(scope.groups().length, 2);
   assert.ok(scope.groups().every(group => group.reliefBuffer === newBuffer));
   transaction.rollback();
   assert.equal(scope.groups(), oldGroups);
   assert.equal(liveBuffer, oldBuffer);
+  assert.equal(invalidations, 2);
   transaction.dispose(); transaction.dispose();
   assert.equal(destroyed, 1);
   assert.throws(() => transaction.commit(), /closed/);

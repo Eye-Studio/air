@@ -477,7 +477,8 @@ test('opaque capability rejects incompatible later topology before any frame wor
   const start = rhi.indexOf('      beginFrame(nextFrame) {') + '      beginFrame(nextFrame) {'.length;
   const end = rhi.indexOf('        frame = nextFrame;', start);
   assert.ok(start > 0 && end > start);
-  const guard = new Function('nextFrame', 'primaryTransmission', 'disposed = false', 'encoder = null', 'worldGeometry = true', 'primaryWater = true', 'cloudTransport = true', rhi.slice(start, end));
+  const guard = new Function('nextFrame', 'primaryTransmission', 'disposed = false', 'encoder = null', 'worldGeometry = true', 'primaryWater = true', 'cloudTransport = true',
+    `const finishPointSeedFrame = () => {}; ${rhi.slice(start, end)}`);
   guard({ gravityBodyRadius: 0, waterBodies: [] }, false);
   assert.throws(() => guard({ gravityBodyRadius: 0 }, false, true), /disposed/);
   assert.throws(() => guard({ gravityBodyRadius: 0 }, false, false, {}), /unfinished/);

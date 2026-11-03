@@ -2,6 +2,7 @@ import './game-audio.mjs';
 import './character-shadow-gpu.mjs';
 import './lake-qa.mjs';
 import './water-secondary.mjs';
+import './point-primary.mjs';
 import {registerOverviewReliefSource} from '../../shaders/webgpu/overview-relief-registration.mjs';
 import {registerSinglePointReliefSource} from '../../shaders/webgpu/single-point-relief-registration.mjs';
 import {registerPointSampleFusion} from '../../shaders/webgpu/point-sample-fusion-registration.mjs';

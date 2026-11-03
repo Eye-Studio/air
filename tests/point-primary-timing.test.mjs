@@ -1,0 +1,224 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { setImmediate as tick } from 'node:timers/promises';
+import { JSDOM } from 'jsdom';
+import { attachPointPrimaryQA } from '../env/browser/point-primary-qa.mjs';
+
+const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+const rhiSource = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
+const route = '?framePerf=1&gpuBurst=1&pointPrimary=1&gpuBurstStart=manual';
+
+test('point burst requires strict local manual route, never precision/public/duplicate admission', () => {
+  const start = app.indexOf('const pointBurstParams ='), end = app.indexOf('const gpuBurstQA =', start);
+  const decide = (hostname, search, precisionQA = false) => vm.runInNewContext(
+    app.slice(start, end) + '\npointBurstQA', { URLSearchParams, precisionQA, location: { hostname, search } });
+  for (const host of ['localhost', '127.0.0.1', '[::1]']) assert.equal(decide(host, route), true);
+  for (const host of ['airengine.tech', 'localhost.evil', '::1', '']) assert.equal(decide(host, route), false);
+  assert.equal(decide('localhost', route, true), false);
+  for (const key of ['framePerf', 'gpuBurst', 'pointPrimary', 'gpuBurstStart']) {
+    const p = new URLSearchParams(route);
+    p.delete(key); assert.equal(decide('localhost', '?' + p), false, key + ' absent');
+    p.set(key, '0'); assert.equal(decide('localhost', '?' + p), false, key + ' invalid');
+    assert.equal(decide('localhost', route + '&' + key + '=1'), false, key + ' duplicate');
+  }
+  for (const suffix of ['&qa=', '&qa=planet-space']) assert.equal(decide('localhost', route + suffix), false);
+});
+
+function host() {
+  const dom = new JSDOM('<body><div id="gpuBurstStatus"></div><pre id="gpuBurstReport"></pre></body>');
+  const document = dom.window.document, status = document.getElementById('gpuBurstStatus');
+  const events = [], point = { enabled: true, qualifiedPixels: 12, generation: 'live-point-1' };
+  const source = { current: 'single-point-v3', requested: null };
+  const context = { document, status, pointBurstQA: true, precisionQA: false,
+    gpuBurstQA: true, gpuBurstManualQA: true, gpuBurstStopped: true, gpuBurstFrames: 999,
+    pointBurstSelection: null, pointBurstStable: true, pointBurstEpoch: null, sceneClosed: false,
+    cameraMode: 'free', fov: 50, freeCamPos: { x: 1, y: 2, z: 3 }, freeCamForward: { x: 0, y: 0, z: -1 },
+    freeCamRight: { x: 1, y: 0, z: 0 }, freeCamUp: { x: 0, y: 1, z: 0 }, renderWidth: 7, renderHeight: 5,
+    enableStereo: false, graphicsCompare: { state: { enabled: false } },
+    rhi: { getPrimaryPointSeedStatus: () => ({ ...point }), getReliefSourceStatus: () => ({ ...source }),
+      getReflectionCompilationStatus: () => ({ base: 'ready', glossy: 'idle', indirect: 'ready' }),
+      getCoreCompilationStatus: () => ({ state: 'ready' }), needsAerialRealFrame: () => false,
+      getAerialFieldStatus: () => ({ enabled: false }), beginGpuTimingEpoch() { events.push('epoch'); return 1; },
+      waitForGpu: async () => {}, waitForGpuTiming: async () => {} },
+    framePerf: { resetPresentationSamples() { events.push('reset'); }, snapshot() { events.push('snapshot'); return { samples: 1 }; } },
+    listenScene: (target, event, callback) => target.addEventListener(event, callback),
+    requestAnimationFrame: () => assert.fail('extra RAF'), setTimeout: () => assert.fail('extra timer'),
+    bootRunStep: async (_label, work) => work(), setupPrecisionQA() { events.push('precision-setup'); },
+    sceneLifetime: new AbortController(),
+  };
+  const snapshotStart = app.indexOf('function pointBurstSnapshot()'), snapshotEnd = app.indexOf('\nconst scope =', snapshotStart);
+  vm.createContext(context); vm.runInContext(app.slice(snapshotStart, snapshotEnd), context);
+  return { context, point, source, events, document, status, close: () => dom.window.close() };
+}
+
+function manual(f) {
+  const start = app.indexOf("          const run = document.createElement('button');", app.indexOf('async function boot()'));
+  const end = app.indexOf('          document.body.append(run);', start) + '          document.body.append(run);'.length;
+  assert.ok(start > 0 && end > start);
+  vm.runInContext(app.slice(start, end), f.context);
+  return () => f.document.getElementById('gpuBurstRun').click();
+}
+
+test('ordinary point route installs manual controls without precision scene setup', async () => {
+  const f = host();
+  try {
+    const warmup = app.indexOf("await bootRunStep('Boot · reflection pipeline warmup'", app.indexOf('async function boot()'));
+    const start = app.lastIndexOf('\n    if (precisionQA', warmup);
+    const end = app.indexOf("    if (precisionQA && framePerfEnabled", warmup);
+    assert.ok(start > 0 && end > start);
+    await vm.runInContext('(async () => {' + app.slice(start, end) + '})()', f.context);
+    assert.ok(f.document.getElementById('gpuBurstRun'), 'ordinary !precisionQA point burst must have a reachable start button');
+    assert.equal(f.events.includes('precision-setup'), false);
+  } finally { f.close(); }
+});
+
+test('manual readiness rejects unsupported views and pending pipelines before epoch/reset', () => {
+  const mutations = [f => { f.context.cameraMode = 'follow'; }, f => { f.context.enableStereo = true; },
+    f => { f.context.graphicsCompare.state.enabled = true; }, f => { f.point.qualifiedPixels = 0; },
+    f => { f.point.enabled = false; }, f => { f.context.rhi.getPrimaryPointSeedStatus = () => null; },
+    f => { f.context.rhi.getCoreCompilationStatus = () => ({ state: 'compiling' }); },
+    f => { f.context.rhi.needsAerialRealFrame = () => true; },
+    ...['base', 'glossy', 'indirect'].flatMap(key => ['compiling', 'error'].map(state => f => {
+      f.context.rhi.getReflectionCompilationStatus = () => ({ base: 'ready', glossy: 'idle', indirect: 'idle', [key]: state });
+    }))];
+  for (const mutate of mutations) {
+    const f = host();
+    try { const click = manual(f); mutate(f); click(); assert.equal(f.context.gpuBurstStopped, true);
+      assert.deepEqual(f.events, []); assert.match(f.status.textContent, /Wait for ready/);
+    } finally { f.close(); }
+  }
+});
+
+test('manual arm requires an epoch, captures source/camera selection, resets samples once and blocks reentry', () => {
+  for (const enabled of [true, false]) {
+    const f = host();
+    try {
+      f.point.enabled = enabled; if (!enabled) f.point.qualifiedPixels = 0;
+      const click = manual(f);
+      f.context.rhi.beginGpuTimingEpoch = () => null;
+      click(); assert.equal(f.context.gpuBurstStopped, true); assert.deepEqual(f.events, []);
+      assert.match(f.status.textContent, /timestamps required/);
+      f.context.rhi.beginGpuTimingEpoch = () => { f.events.push('epoch'); return 4; };
+      click(); click();
+      assert.deepEqual(f.events, ['epoch', 'reset']); assert.equal(f.context.pointBurstEpoch, 4);
+      assert.equal(f.context.gpuBurstStopped, false); assert.equal(f.context.gpuBurstFrames, 0);
+      assert.equal(f.context.pointBurstSelection.source.current, 'single-point-v3');
+      assert.equal(f.context.pointBurstSelection.resource.enabled, enabled);
+      f.context.freeCamPos.x = 99;
+      assert.equal(f.context.pointBurstSelection.position.x, 1, 'camera selection is an owned snapshot');
+      assert.equal(f.document.getElementById('gpuBurstReport'), null);
+    } finally { f.close(); }
+  }
+});
+
+test('point burst awaits final map drain and reports changed source selection without certifying workload', async () => {
+  const f = host(), gpu = deferred(), maps = deferred();
+  try {
+    manual(f)(); f.context.gpuBurstSubmitted = true; f.context.GPU_BURST_FRAME_LIMIT = 1;
+    f.context.rhi.waitForGpu = () => { f.events.push('gpu'); return gpu.promise; };
+    f.context.rhi.waitForGpuTiming = () => { f.events.push('maps'); return maps.promise; };
+    f.context.scheduleSceneFrame = () => f.events.push('raf');
+    f.context.scheduleSceneRenderTimer = () => f.events.push('timer');
+    f.context.console = { error: error => assert.fail(String(error)) };
+    f.source.current = 'full';
+    const start = app.indexOf('  if (gpuBurstQA && !gpuBurstStopped)'), end = app.indexOf('  const rafNow', start);
+    vm.runInContext(app.slice(start, end), f.context);
+    await tick(); assert.equal(f.context.gpuBurstFrames, 0); assert.equal(f.events.at(-1), 'gpu');
+    gpu.resolve(); await tick();
+    assert.equal(f.events.at(-1), 'maps'); assert.equal(f.context.gpuBurstStopped, false);
+    assert.equal(f.document.getElementById('gpuBurstReport'), null);
+    maps.resolve(); await tick();
+    const report = JSON.parse(f.document.getElementById('gpuBurstReport').textContent);
+    assert.equal(report.frames, 1); assert.equal(report.gpuTimingEpoch, 1);
+    assert.equal(report.selection.source.current, 'single-point-v3'); assert.equal(report.selectionEnd.source.current, 'full');
+    assert.equal(report.selectionStable, false); assert.equal(report.workloadCertified, false);
+    assert.ok(f.events.indexOf('maps') < f.events.indexOf('snapshot')); assert.equal(f.context.gpuBurstStopped, true);
+  } finally { f.close(); }
+});
+
+test('simulation freeze is limited to precision or actively running point burst; busy toggles cannot mutate renderer', () => {
+  const condition = app.match(/if \((precisionQA \|\| pointBurstQA[^\n]+)\) dt = 0;/)[1];
+  const freeze = new Function('precisionQA', 'pointBurstQA', 'gpuBurstQA', 'gpuBurstStopped', `let dt=.02; if (${condition}) dt=0; return dt;`);
+  for (const active of [false, true]) for (const stopped of [false, true]) {
+    assert.equal(freeze(false, true, active, stopped), active && !stopped ? 0 : .02);
+    assert.equal(freeze(false, false, active, stopped), .02);
+  }
+  assert.equal(freeze(true, false, false, true), 0);
+  const f = host(), signal = new AbortController(); let writes = 0;
+  try {
+    const control = attachPointPrimaryQA({ location: { hostname: 'localhost', search: route }, document: f.document,
+      signal: signal.signal, isBusy: () => !f.context.gpuBurstStopped,
+      rhi: { getPrimaryPointSeedStatus: () => ({ enabled: true }), setPrimaryPointSeedEnabled() { writes++; } } });
+    f.context.gpuBurstStopped = false;
+    const input = f.document.querySelector('input'); input.checked = false;
+    input.dispatchEvent(new f.document.defaultView.Event('change'));
+    assert.equal(writes, 0); assert.equal(input.checked, true); control.dispose();
+  } finally { signal.abort(); f.close(); }
+});
+
+function timerHost(passTiming = false) {
+  const start = rhiSource.indexOf('  const FRAME_GPU_TIMING_SLOTS'), end = rhiSource.indexOf('async function createWebGPURHI');
+  const context = { window: {}, GPUBufferUsage: { QUERY_RESOLVE: 1, COPY_SRC: 2, COPY_DST: 4, MAP_READ: 8 }, GPUMapMode: { READ: 1 } };
+  vm.runInNewContext(rhiSource.slice(start, end), context);
+  const maps = [], samples = [], readbacks = [];
+  const device = { createQuerySet: () => ({ destroy() {} }), createBuffer(descriptor) {
+    const buffer = { mapAsync() { const pending = deferred(); maps.push(pending); return pending.promise; },
+      getMappedRange(_offset, bytes) { return new BigUint64Array(Array.from({ length: bytes / 8 }, (_, i) => BigInt(i) * 1000000n)).buffer; },
+      unmap() {}, destroy() {} };
+    if (descriptor.label.includes('readback')) readbacks.push(buffer);
+    return buffer;
+  } };
+  const raw = { beginComputePass: () => ({ end() {} }), resolveQuerySet() {}, copyBufferToBuffer() {} };
+  const timer = context.window.EngineWebGPUFrameTiming.createGpuFrameTimer({ device, slotCount: 2, passTiming, onSample: value => samples.push(value) });
+  const encoder = timer.wrapEncoder(raw);
+  const submit = () => { timer.beginEncoder(encoder); if (passTiming) encoder.beginComputePass({ label: 'Trace' }).end();
+    const slot = timer.endEncoder(encoder); timer.afterSubmit(slot); return slot; };
+  return { timer, encoder, submit, maps, samples, readbacks };
+}
+
+test('RHI timing API delegates drain/epoch and rejects busy mutation before resetting the timer', async () => {
+  const start = rhiSource.indexOf('      waitForGpuTiming()'), end = rhiSource.indexOf('      get characterGpuRefitFailure', start);
+  assert.ok(start > 0 && end > start);
+  const mapping = deferred(); let resets = 0, busy = false;
+  const context = { gpuTimer: null, mutableRigidResources() { if (busy) throw Error('idle renderer required'); } };
+  vm.createContext(context);
+  vm.runInContext('this.api = ({' + rhiSource.slice(start, end) + '});', context);
+  assert.equal(context.api.beginGpuTimingEpoch(), null); await context.api.waitForGpuTiming();
+  context.gpuTimer = { drain: () => mapping.promise, resetEpoch: () => ++resets };
+  assert.equal(context.api.waitForGpuTiming(), mapping.promise);
+  assert.equal(context.api.beginGpuTimingEpoch(), 1);
+  busy = true; assert.throws(() => context.api.beginGpuTimingEpoch(), /idle renderer/); assert.equal(resets, 1);
+  mapping.resolve(); await context.api.waitForGpuTiming();
+});
+
+test('real timer epoch zero keeps emitted schema unchanged; delayed old-epoch samples are suppressed', async () => {
+  for (const passTiming of [false, true]) {
+    const f = timerHost(passTiming);
+    f.submit(); f.maps[0].resolve(); await f.timer.drain();
+    assert.deepEqual(Object.keys(f.samples[0]).sort(), passTiming ? ['gpuFrameMs', 'gpuPassMs', 'gpuPassTruncated'] : ['gpuFrameMs']);
+    assert.equal(f.samples[0].gpuFrameMs, 1);
+    f.submit(); assert.equal(f.timer.resetEpoch(), 1); f.submit();
+    f.maps[1].resolve(); await tick(); assert.equal(f.samples.length, 1);
+    f.maps[2].resolve(); await f.timer.drain(); assert.equal(f.samples.length, 2);
+    assert.equal(f.samples[1].gpuTimingEpoch, 1); assert.equal(f.timer.busyCount(), 0);
+    f.timer.beginEncoder(f.encoder); assert.throws(() => f.timer.resetEpoch(), /idle encoder/);
+    f.timer.cancelActive(); assert.equal(f.timer.resetEpoch(), 2);
+    f.timer.dispose(); assert.throws(() => f.timer.resetEpoch(), /live idle/);
+  }
+});
+
+test('real timer drain awaits every mapping including rejection/disposal and releases slots', async () => {
+  const f = timerHost(); f.submit(); f.submit();
+  let settled = false; const drain = f.timer.drain().then(() => { settled = true; });
+  f.maps[0].reject(Error('mapping rejected')); await tick();
+  assert.equal(settled, false); assert.equal(f.timer.busyCount(), 1); assert.equal(f.samples.length, 0);
+  f.maps[1].resolve(); await drain;
+  assert.equal(settled, true); assert.equal(f.timer.busyCount(), 0); assert.equal(f.samples.length, 1);
+  f.submit(); f.timer.dispose(); let retired = false;
+  const retiredDrain = f.timer.drain().then(() => { retired = true; });
+  await tick(); assert.equal(retired, false);
+  f.maps[2].resolve(); await retiredDrain; assert.equal(f.samples.length, 1);
+});

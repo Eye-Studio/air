@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 
-test('GPU burst is explicit loopback precision QA only, never ordinary scene admission', () => {
+test('GPU burst retains precision-only defaults when the private point route is disabled', () => {
   const expression = source.match(/const gpuBurstQA = ([^;]+);/)[1];
-  const decide = new Function('precisionQA', 'framePerfEnabled', 'location', `return ${expression}`);
+  const decide = new Function('precisionQA', 'framePerfEnabled', 'location', `const pointBurstQA = false; return ${expression}`);
   for (const precision of [false, true]) for (const perf of [false, true])
     assert.equal(decide(precision, perf, { search: '?gpuBurst=1' }), precision && perf);
   assert.equal(decide(true, true, { search: '' }), false);
@@ -23,7 +23,7 @@ test('manual burst arms the existing render chain without scheduling a second ch
   const marker = '          document.body.append(run);';
   const text = source.slice(start, source.indexOf(marker, start) + marker.length);
   let click, button, removed = 0;
-  const context = { gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
+  const context = { pointBurstQA: false, gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
     listenScene: (target, ...args) => target.addEventListener(...args),
     document: { createElement: () => ({ style: {}, addEventListener: (_, fn) => { click = fn; } }),
       body: { append: value => { button = value; } }, getElementById: () => ({ remove: () => removed++ }) },
@@ -45,7 +45,7 @@ test('burst scheduler fences after submission, bounds work, and stops on scene c
   const events = [], status = {};
   let retire, rejectFence;
   const errors = [];
-  const context = { gpuBurstQA: true, gpuBurstStopped: false, gpuBurstFrames: 0, GPU_BURST_FRAME_LIMIT: 2,
+  const context = { pointBurstQA: false, gpuBurstQA: true, gpuBurstStopped: false, gpuBurstFrames: 0, GPU_BURST_FRAME_LIMIT: 2,
     sceneClosed: false, gpuBurstSubmitted: true, framePerf: null, document: { getElementById: () => status }, performance: { now: () => 1 },
     rhi: { waitForGpu: () => { events.push('fence'); return new Promise((resolve, reject) => { retire = resolve; rejectFence = reject; }); } },
     scheduleSceneFrame: () => events.push('raf'), scheduleSceneRenderTimer: () => events.push('timer'), render() {},
