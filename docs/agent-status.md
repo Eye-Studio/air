@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Latest: Body-Query Controlled GPU Dispatch And Lifetime PASS
+
+2026-11-03 PROGRESS: actual WebGPU producer/consumer execution on same research
+branch/tree, NOT another compile. Prior source/pipelinecreation turn PROGRESS.
+Receipt docs/specular-body-query-split-2026-11-03.md, actual final report
+docs/evidence/specular-body-query-2026-11-03/buffer-report-v2.json.
+No production/default/native-game change/deploy; publicc11360f41 unchanged.
+Fullgoal ACTIVE. Shader sources/owner remain research9ff7a82d.
+
+Actual original/producer/seeded mains + actual scene selection/declarations,
+CONTROLLED external roots/materials, NOT DEM/textures. Chrome3tab1570324723,
+nvidia/ampere, GPUerrors[]/consoleerrors[]. 7x3x2frames/384B/4x2partialtiles,
+35active7inactive. Reset AND RETAINEDleaf each4032words bitexact (8064total),
+inactive/tails preserved. Retained mode uploads ONLY208Bmeta/base perrow; leaves
+genuinely persist onGPU between tiles/frames. Omit91diffs bothmodes; reorder
+266reset/244retained. MeaningfulNONPADDINGacceptedrow witnesses EVERYframe:
+omit4/6,reorder17/18. Firstresetonly report retained. Exactfixturec91d5019...
+and moduleSHA pinned by evidence test, not authored expectedruntime outputs.
+Screenshot capture timed out; NO image/HDR claim. 23focusedPASS incl actual
+Naga3controlled+18productionmodules. No new fullbuild/nativecheck this test-only
+follow-up; prior9ff7a82d receipts unchanged.
+
+Turing authored fixture/tests, read-only reviewed harness, added actual-offset
+metadata; coordinator strengthened controls/lifetime and executedGPU. Worker
+closed. Cursor breaker unchanged/no paidretry. No liveownGPU/compiler/test/
+server/window/newtab/terminalGUI. Existing4173 unchanged except2QAfiles; same
+Chrome tab returned PUBLICGROUND MENU/handoff.
+
+NEXT actual-world integration: reuse private frame-source-variant and
+capture-compute-sources helpers (solar-parent-release-20261101/tests/helpers),
+not a new profiler. Need SIXstage transport owner, not only replacing Expand in
+FIVEstage owner. Existing fused-sky test infrastructure supplies frame captures;
+sky method is COSTCLOSED, do not repeat that approximation. Need authentic
+wholeHDR/moving/wholeGPU cost and native schedule integration, then promotion.
+No ordinary staging or renderer source edits made in THIS follow-up.
+
 ## Latest: Canonical Body-Query Fission Source And Vulkan Creation
 
 2026-11-03 PROGRESS: NEW optional six-stage shared Specular graph implemented

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Actual staged entries and scene selection with controlled external roots. Not authentic terrain, HDR image, whole-frame performance or native-game acceptance.",
+  "fixtureSHA256": "c91d501937193c145bc3b70ce87b1a3e7a4be6ce01c1642eee717d53df4740a4",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": ""
+  },
+  "compile": {
+    "baseline": {
+      "millis": 6.699999928474426,
+      "sha256": "38eaedb0cbfeaf1892c05886c40c186be2d56f3671004a248c6082d861cdabb8"
+    },
+    "bodyQuery": {
+      "millis": 2.299999952316284,
+      "sha256": "306d23516051f12cf439cd79cd544ea8b0086556d5d8255cff9c22347e67712c"
+    },
+    "expand": {
+      "millis": 1.8000000715255737,
+      "sha256": "63961d8973968eabf0562381d7aa6ccdb172aa9fde3b6140873827eed2767f37"
+    }
+  },
+  "results": {
+    "reset": {
+      "baseline": {
+        "sha256": "38a0fbba9ba02f58c0407929c5a9604f632e43d517779b83a76ad4ccc9ca18a3"
+      },
+      "split": {
+        "sha256": "38a0fbba9ba02f58c0407929c5a9604f632e43d517779b83a76ad4ccc9ca18a3",
+        "differentWords": 0
+      },
+      "omitted": {
+        "sha256": "5586acc3e9fad00bd04cb267979ee312e8bfba1aee2bccdd54db1e3ed8237a1e",
+        "differentWords": 91,
+        "meaningfulWitnessesPerFrame": [
+          4,
+          6
+        ]
+      },
+      "reordered": {
+        "sha256": "aaed409883d6085a7ca6f9fb64d45370f47abce3a09b7c67ce37e19fa014c57a",
+        "differentWords": 266,
+        "meaningfulWitnessesPerFrame": [
+          17,
+          18
+        ]
+      }
+    },
+    "retainedLeaf": {
+      "baseline": {
+        "sha256": "6638a933f2a7fb904bf9521a45e8ae4264be059f7db5fa3c8f010066505abed9"
+      },
+      "split": {
+        "sha256": "6638a933f2a7fb904bf9521a45e8ae4264be059f7db5fa3c8f010066505abed9",
+        "differentWords": 0
+      },
+      "omitted": {
+        "sha256": "50871918faacf6313b653b0738ed1a02cc1cda1a3353a1c82b73e70dca288165",
+        "differentWords": 91,
+        "meaningfulWitnessesPerFrame": [
+          4,
+          6
+        ]
+      },
+      "reordered": {
+        "sha256": "fd955ce08709c0488a1fc19fe9cd64654096a50d55d922d680bee125d538b3aa",
+        "differentWords": 244,
+        "meaningfulWitnessesPerFrame": [
+          17,
+          18
+        ]
+      }
+    }
+  },
+  "records": 42,
+  "words": 4032,
+  "frames": 2,
+  "controls": [
+    "omitted",
+    "reordered"
+  ],
+  "activeRecords": 35,
+  "inactiveRecords": 7,
+  "histories": [
+    "reset",
+    "retainedLeaf"
+  ],
+  "totalComparedWords": 8064,
+  "errors": []
+}

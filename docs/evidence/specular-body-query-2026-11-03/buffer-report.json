@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Actual staged entries and scene selection with controlled external roots. Not authentic terrain, HDR image, whole-frame performance or native-game acceptance.",
+  "fixtureSHA256": "363324ec2be55533840377a45c367ecaa765f1fe3949432a6f3f6778aa905870",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": ""
+  },
+  "compile": {
+    "baseline": {
+      "millis": 118.59999990463257,
+      "sha256": "38eaedb0cbfeaf1892c05886c40c186be2d56f3671004a248c6082d861cdabb8"
+    },
+    "bodyQuery": {
+      "millis": 23.100000023841858,
+      "sha256": "306d23516051f12cf439cd79cd544ea8b0086556d5d8255cff9c22347e67712c"
+    },
+    "expand": {
+      "millis": 60.10000002384186,
+      "sha256": "63961d8973968eabf0562381d7aa6ccdb172aa9fde3b6140873827eed2767f37"
+    }
+  },
+  "results": {
+    "baseline": {
+      "sha256": "38a0fbba9ba02f58c0407929c5a9604f632e43d517779b83a76ad4ccc9ca18a3"
+    },
+    "split": {
+      "sha256": "38a0fbba9ba02f58c0407929c5a9604f632e43d517779b83a76ad4ccc9ca18a3",
+      "differentWords": 0
+    },
+    "omitted": {
+      "sha256": "5586acc3e9fad00bd04cb267979ee312e8bfba1aee2bccdd54db1e3ed8237a1e",
+      "differentWords": 91
+    },
+    "reordered": {
+      "sha256": "aaed409883d6085a7ca6f9fb64d45370f47abce3a09b7c67ce37e19fa014c57a",
+      "differentWords": 266
+    }
+  },
+  "records": 42,
+  "words": 4032,
+  "frames": 2,
+  "controls": [
+    "omitted",
+    "reordered"
+  ],
+  "activeRecords": 35,
+  "inactiveRecords": 7,
+  "errors": []
+}

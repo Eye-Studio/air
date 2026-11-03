@@ -3,7 +3,9 @@
 Canonical body-query pass fission candidate:
 `docs/specular-body-query-split-2026-11-03.md`. Shared pure source/registration,
 dry384B transient leaf alias and six-stage owner, defaultfalse. Actual RTX3060Ti
-Vulkan pipeline creation passes; numeric/image/whole-cost/native game gates OPEN.
+Vulkan creation and controlled-root producer/consumer GPU lifetime pass; actual
+world geometry/HDR/image/whole-cost/native game gates OPEN. Pinned report linked
+from the receipt; do not repeat synthetic equality as scene/FPS acceptance.
 
 Near-first world hierarchy research fcaf6d54 CLOSED: linked in renderer decision
 index. All5052actual rays/outgoing selection stays22.39%slower despite exact

@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Specular body-query buffer GPU gate</title>
+<style>body{background:#182027;color:#e8f2eb;font:15px monospace;padding:24px}pre{white-space:pre-wrap}a{color:#8edac0}</style>
+<h1>Specular Producer / Consumer</h1><pre id="status">Loading bounded fixture...</pre>
+<a id="download" hidden download="specular-body-query-buffer-report.json">Download report</a>
+<script type="module">
+const status = document.querySelector('#status');
+let device, url;
+const resources = [], errors = [];
+const report = { schema: 1, status: 'FAIL', scope: 'Actual staged entries and scene selection with controlled external roots. Not authentic terrain, HDR image, whole-frame performance or native-game acceptance.' };
+const hash = async words => [...new Uint8Array(await crypto.subtle.digest('SHA-256', words))].map(x => x.toString(16).padStart(2,'0')).join('');
+try {
+  const response = await fetch('./specular-body-query-buffer-fixture.json');
+  if (!response.ok) throw Error('Fixture HTTP ' + response.status);
+  const fixtureBytes = await response.arrayBuffer();
+  if (fixtureBytes.byteLength > 4*1024*1024) throw Error('Fixture byte budget');
+  report.fixtureSHA256 = await hash(fixtureBytes);
+  const f = JSON.parse(new TextDecoder().decode(fixtureBytes));
+  if (f.stride !== 384 || !Number.isInteger(f.width) || !Number.isInteger(f.height)
+      || f.width < 1 || f.height < 1 || f.width*f.height > 1024
+      || f.tileWidth !== 4 || f.tileHeight !== 2 || !Array.isArray(f.frames)
+      || f.frames.length < 2 || f.frames.length > 4) throw Error('Fixture shape');
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw Error('WebGPU adapter missing');
+  device = await adapter.requestDevice();
+  device.addEventListener('uncapturederror', e => errors.push(String(e.error)));
+  report.adapter = { vendor: adapter.info?.vendor, architecture: adapter.info?.architecture, device: adapter.info?.device };
+  const layout = device.createBindGroupLayout({ entries: [
+    {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+    {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+    {binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+    {binding:3,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}},
+  ] });
+  const pipelineLayout = device.createPipelineLayout({bindGroupLayouts:[layout]});
+  const pipelines = {}, compile = {};
+  for (const name of ['baseline','bodyQuery','expand']) {
+    status.textContent = 'Compiling ' + name;
+    const code = f.shaders[name];
+    if (typeof code !== 'string' || code.length > 256*1024) throw Error('Module budget');
+    const module = device.createShaderModule({code,label:name});
+    const info = await module.getCompilationInfo();
+    if (info.messages.some(m=>m.type==='error')) throw Error(name + ': ' + JSON.stringify(info.messages));
+    const start = performance.now();
+    pipelines[name] = await device.createComputePipelineAsync({layout:pipelineLayout,compute:{module,entryPoint:'specularMain'}});
+    compile[name] = {millis:performance.now()-start,sha256:await hash(new TextEncoder().encode(code))};
+  }
+  report.compile = compile;
+  const buffer = (size,usage) => {const b=device.createBuffer({size,usage});resources.push(b);return b;};
+  const wordsPerRecord = f.stride/4, scratchBytes = 4*2*f.stride;
+  const scratch = buffer(scratchBytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
+  const casesBytes = f.frames[0].cases.length*4;
+  const cases = buffer(casesBytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+  const output = buffer(16,GPUBufferUsage.STORAGE);
+  const tile = buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  const read = buffer(scratchBytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  const group = device.createBindGroup({layout,entries:[
+    {binding:0,resource:{buffer:scratch}},{binding:1,resource:{buffer:cases}},
+    {binding:2,resource:{buffer:output}},{binding:3,resource:{buffer:tile}},
+  ]});
+  const variants = {baseline:['baseline'],split:['bodyQuery','expand'],omitted:['expand'],reordered:['expand','bodyQuery']};
+  if(!Number.isInteger(f.leafOffsetBytes)||f.leafOffsetBytes<16||f.leafOffsetBytes>=f.stride
+      || !Array.isArray(f.meaningfulLeafWords)||!f.meaningfulLeafWords.length
+      ||f.meaningfulLeafWords.some(w=>!Number.isInteger(w)||w<f.leafOffsetBytes/4||w>=wordsPerRecord))throw Error('Leaf coverage contract');
+  report.results={};
+  for(const history of ['reset','retainedLeaf']) {
+  const results = {}, summaries = {};
+  for (const [variant, sequence] of Object.entries(variants)) {
+    status.textContent = 'Executing ' + history + ' / ' + variant;
+    results[variant] = [];
+    let previousScratch=new Uint32Array(scratchBytes/4).fill(0x7fc00001);
+    device.queue.writeBuffer(scratch,0,previousScratch);
+    for (const [frameIndex, frame] of f.frames.entries()) {
+      if (frame.records.length !== f.width*f.height*wordsPerRecord || frame.cases.length*4 !== casesBytes) throw Error('Frame shape');
+      const source = new Uint32Array(frame.records), joined = new Uint32Array(source.length);
+      device.queue.writeBuffer(cases,0,new Uint32Array(frame.cases));
+      for (let y=0;y<f.height;y+=2) for(let x=0;x<f.width;x+=4) {
+        const w=Math.min(4,f.width-x),h=Math.min(2,f.height-y);
+        const initial = history==='retainedLeaf'?previousScratch.slice():new Uint32Array(scratchBytes/4).fill(0x7fc00001);
+        for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++) {
+          const begin=((y+dy)*f.width+x+dx)*wordsPerRecord;
+          const count=history==='retainedLeaf'?f.leafOffsetBytes/4:wordsPerRecord;
+          initial.set(source.subarray(begin,begin+count),(dy*w+dx)*wordsPerRecord);
+        }
+        if(history==='retainedLeaf')for(let row=0;row<w*h;row++) {
+          const begin=row*wordsPerRecord;
+          device.queue.writeBuffer(scratch,begin*4,initial.subarray(begin,begin+f.leafOffsetBytes/4));
+        } else device.queue.writeBuffer(scratch,0,initial);
+        device.queue.writeBuffer(tile,0,new Uint32Array([x,y,w,h]));
+        const encoder=device.createCommandEncoder();
+        const pass=encoder.beginComputePass();pass.setBindGroup(0,group);
+        for(const name of sequence){pass.setPipeline(pipelines[name]);pass.dispatchWorkgroups(Math.ceil(w/8),Math.ceil(h/8),1);}
+        pass.end();encoder.copyBufferToBuffer(scratch,0,read,0,scratchBytes);
+        device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+        const actual=new Uint32Array(read.getMappedRange()).slice();read.unmap();
+        previousScratch=actual.slice();
+        for(let dy=0;dy<h;dy++) joined.set(actual.subarray(dy*w*wordsPerRecord,(dy+1)*w*wordsPerRecord),((y+dy)*f.width+x)*wordsPerRecord);
+        if(actual.subarray(w*h*wordsPerRecord).some((v,i)=>v!==initial[w*h*wordsPerRecord+i]))throw Error('Out-of-tile write');
+        if(variant==='baseline'||variant==='split')for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++) {
+          const row=(y+dy)*f.width+x+dx;
+          if(frame.acceptedRows.includes(row))continue;
+          const begin=(dy*w+dx)*wordsPerRecord;
+          for(let i=0;i<wordsPerRecord;i++)if(actual[begin+i]!==initial[begin+i])throw Error('Inactive record mutated');
+        }
+      }
+      results[variant].push(joined);
+    }
+    summaries[variant] = {sha256:await hash(new Uint32Array(results[variant].flatMap(a=>[...a])).buffer)};
+  }
+  for(const variant of ['split','omitted','reordered']) {
+    let differentWords=0;
+    for(let frame=0;frame<f.frames.length;frame++)for(let i=0;i<results.baseline[frame].length;i++)
+      differentWords += Number(results.baseline[frame][i]!==results[variant][frame][i]);
+    summaries[variant].differentWords=differentWords;
+    if(variant==='split' ? differentWords!==0 : differentWords===0)throw Error('Comparison/control failed: '+variant+' differences='+differentWords);
+    if(variant!=='split') {
+      const witnesses=f.frames.map((frame,n)=>frame.acceptedRows.filter(row=>f.meaningfulLeafWords.some(word=>
+        results.baseline[n][row*wordsPerRecord+word]!==results[variant][n][row*wordsPerRecord+word])).length);
+      if(witnesses.some(count=>count===0))throw Error('No meaningful accepted-row witness: '+variant);
+      summaries[variant].meaningfulWitnessesPerFrame=witnesses;
+    }
+  }
+  let activeRecords=0,inactiveRecords=0;
+  for(let n=0;n<f.frames.length;n++) {
+    const frame=f.frames[n];
+    if(!Array.isArray(frame.acceptedRows)||!frame.acceptedRows.length)throw Error('Missing active-row coverage');
+    const active=new Set(frame.acceptedRows);
+    for(let row=0;row<f.width*f.height;row++) {
+      if(active.has(row)){activeRecords++;continue;}
+      inactiveRecords++;
+    }
+  }
+  if(!activeRecords||!inactiveRecords)throw Error('Missing eligibility coverage');
+  await device.queue.onSubmittedWorkDone();
+  if(errors.length)throw Error(errors.join('\n'));
+  report.results[history]=summaries;report.records=f.width*f.height*f.frames.length;
+  report.words=report.records*wordsPerRecord;report.frames=f.frames.length;report.controls=['omitted','reordered'];
+  report.activeRecords=activeRecords;report.inactiveRecords=inactiveRecords;
+  }
+  report.status='PASS';report.histories=['reset','retainedLeaf'];
+  report.totalComparedWords=report.words*report.histories.length;
+} catch(error) { report.error=String(error.stack||error);console.error(error); }
+finally {
+  if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});for(const r of resources)r.destroy();device.destroy();}
+  report.errors=errors;status.textContent=JSON.stringify(report,null,2);
+  url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+  const link=document.querySelector('#download');link.href=url;link.hidden=false;
+}
+</script></html>

@@ -10,8 +10,9 @@ Pure dry384B graph transform, shared browser/native/test registration and matchi
 six-stage getter/Pro owner. No extra binding: group2binding1 is ALREADY the tile
 uniform. Transient leaf.ro/rd hold GravityBodyHit(normal,t,isTerrain) only between
 Prepare and Expand; Expand fully overwrites leaf before lighting. Same tile and
-scene snapshot required. Defaultfalse; actual Vulkan creation passes, not GPU
-dispatch/image/cost acceptance. Native game schedule integration remains open.
+scene snapshot required. Defaultfalse; Vulkan creation and controlled-root GPU
+dispatch/lifetime gates pass. Real DEM/HDR/image/whole-cost and native game
+schedule integration remain open; do not infer them from controlled roots.
 
 Near-first curved sector DFS fcaf6d54 CLOSED; linked source/evidence in
 docs/renderer-candidate-decisions-2026-10-31.md. Current canonical root on5052

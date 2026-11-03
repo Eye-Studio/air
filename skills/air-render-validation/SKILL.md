@@ -95,6 +95,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Body-query fission controlled GPU gate: docs/specular-body-query-split-2026-11-03.md.
+Actual entries/scene selection, controlled external roots; 8064whole-record words
+bit-exact over reset+retained-leaf histories, inactive/tail writes checked. For
+omitted/reordered producer require meaningful non-padding accepted-row witnesses
+in EVERY frame, not arbitrary differences. Retained mode uploads ONLY base/meta;
+full-buffer poison resets do not test stale-leaf lifetime. Exact fixture/module
+hashes pin actual report. This is NOT real DEM/HDR/whole-frame cost acceptance.
+
 Ordinary Earth attribution: `docs/ordinary-earth-cost-2026-11-03.md`.
 Diagnostic code/reports on researchfc1de2c46, not main/public. Existing loopback
 manual240GPU loop retains live simulation and adaptive source/aerial. Actual

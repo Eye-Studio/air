@@ -67,9 +67,43 @@ do not conflate it with the older 109768-byte authentic-capture module.
 
 ## Open Gates
 
-Actual GPU producer/consumer dispatch and numeric equality, omitted/reordered
-producer negative controls, whole HDR/moving views, total GPU cost and browser
+Whole HDR/moving views, authentic world geometry, total GPU cost and browser
 startup remain OPEN. Native loader registration and Naga do not establish
 native game dispatch integration. No runtime promotion or deploy is authorized
 by pipeline creation alone. Full Earth performance, LOD, water, framegen and
 cross-platform goal remain active; do not close the goal from this milestone.
+
+## Actual Controlled-Root Producer / Consumer GPU Gate
+
+Follow-up executes the actual original Expand, new producer and seeded Expand
+entries and actual scene-selection functions, with controlled external roots
+and material helpers. It does NOT execute real DEM traversal or real textures.
+Sources: tools/specular-body-query-buffer-fixture.mjs and
+tests/specular-body-query-buffer-gpu.html. Stage generated JSON beside the page
+on existing HTTPS4173; reuse Chrome3 tab1570324723. No new server/window/tab.
+
+Final report: docs/evidence/specular-body-query-2026-11-03/buffer-report-v2.json.
+Fixture SHA c91d501937193c145bc3b70ce87b1a3e7a4be6ce01c1642eee717d53df4740a4.
+Two frames, 7x3 pixels, stride384, 4x2 partial tiles, 35active/7inactive rows:
+
+| History | Compared Words | Split Differences | Omitted Producer | Reordered Producer |
+| --- | ---: | ---: | ---: | ---: |
+| Reset/poison | 4032 | 0 | 91 | 266 |
+| Retained leaf | 4032 | 0 | 91 | 244 |
+
+Retained mode writes ONLY metadata/base (208bytes) per row; actual prior GPU
+leaf data persists between tiles AND frames, rather than being reset through
+a full-buffer upload. Both histories independently match baseline all384B,
+preserve inactive records and tail bytes. Controls have meaningful non-padding
+accepted-row witnesses in EVERY frame: omitted4/6, reordered17/18. This closes
+the initial review weaknesses of arbitrary-byte-only controls and reset-only
+scratch reuse. First reset-only report is retained separately; final evidence
+test pins exact current fixture and module hashes to the actual v2 report.
+
+Actual WebGPU adapter nvidia/ampere, GPU errors[], browser console errors[].
+Controlled fixture creation times are cache-dependent and are NOT startup/cost
+measurements. Naga independently validates the three controlled modules and
+all18production candidate modules. No full suite/native/web rebuild from this
+test-only follow-up; prior build acceptance belongs to 9ff7a82d above.
+Turing authored bounded fixture/tests, reviewed harness and added actual-offset
+metadata. Coordinator strengthened and executed the test, not the worker.

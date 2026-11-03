@@ -1,5 +1,12 @@
 # Renderer Candidate Decisions
 
+Controlled-root follow-up now GPU-executed: 8064whole-record words exact across
+reset AND genuinely retained-leaf histories, inactive/tail writes preserved.
+Omitted/reordered producers yield meaningful active-row differences in every
+frame. See body-query receipt and pinned actual report. This closes controlled
+memory/dispatch semantics only; authentic world HDR/moving/totalcost remainOPEN.
+Do not repeat this synthetic gate as if it were Earth performance acceptance.
+
 ## Latest: Canonical Body-Query Fission Implemented, Runtime Gates Open
 
 See docs/specular-body-query-split-2026-11-03.md. Optional shared dry384B graph
