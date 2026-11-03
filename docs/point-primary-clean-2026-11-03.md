@@ -62,3 +62,26 @@ completed without console errors. Its snapshot still reported automatic aerial
 Raw batch retained as `batch-epoch1-pending-aerial.json`. A follow-up guard now
 rejects requested aerial preparation/error before starting an epoch. Executable
 readiness tests cover both states. Do not reuse this premature batch as FPS proof.
+
+## Ready Clean-main Cost Gate
+
+Actual built app02272d579d, same Chrome tab,23N/0E/4000m788x559:
+ON/OFF/ON epochs2/3/4 each submitted240 frames; rolling120 timestamp samples
+at completion. Whole-GPU medians5.701632/6.553600/5.767168ms;
+p95 6.029312/6.8190208/6.094848ms. Thus12-13% lower median for this fixed view.
+All three snapshots stable, same single-point-v3 bank, source/publication/camera,
+active prepared aerial and ready base reflections. Console errors empty.
+Reports remain `workloadCertified:false`; not foreground FPS or universal gain.
+This fixed-view comparison is now closed; do not repeat it unchanged.
+
+After moving camera east51.21m: same live-point-1, one source index, all440492
+body pixels/miss0/unknown0. However changed-view preparation reached16ms on this
+actual run (31 preparations during camera settling). This CPU cost is an OPEN
+gate; do not enable globally or claim smooth movement based on fixed-view savings.
+
+Actual compile logs separately retained: Trace8931ms, specularSolarLighting
+28464ms, aerialProduce11143ms, aerialResolve10634ms. Shader startup is still
+too slow; this depth producer does not solve that independent requirement.
+Build/full/native checks above predate the final aerial timing-readiness guard;
+its20 focused tests passed. Runtime batches use the pre-guard bundle but were
+manually verified fully prepared, and that guard does not change WGSL/render work.

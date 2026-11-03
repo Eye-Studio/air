@@ -1,0 +1,365 @@
+{
+  "scope": "bounded submitted GPU frames, not foreground FPS",
+  "frames": 240,
+  "gpuTimingEpoch": 3,
+  "selection": {
+    "resource": {
+      "mode": "point",
+      "enabled": false,
+      "generation": null,
+      "meshes": 0,
+      "installing": false,
+      "encoding": false,
+      "preparationCount": 2,
+      "lastPreparationMs": 3.100000023841858,
+      "maxPreparationMs": 8.400000095367432,
+      "qualifiedPixels": 0,
+      "inspections": 0,
+      "sourceIndexBuilds": 0,
+      "publicationRevision": 1
+    },
+    "source": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "cameraMode": "free",
+    "fov": 70,
+    "position": {
+      "x": 0,
+      "y": -3880089.05588088,
+      "z": 5868218.440759308
+    },
+    "forward": {
+      "x": 0,
+      "y": -0.39073112848927366,
+      "z": -0.9205048534524403
+    },
+    "right": {
+      "x": -1,
+      "y": 0,
+      "z": 0
+    },
+    "up": {
+      "x": 0,
+      "y": 0.9205048534524403,
+      "z": -0.39073112848927366
+    },
+    "renderSize": {
+      "width": 788,
+      "height": 559
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "aerial": {
+      "selection": {
+        "requested": true,
+        "active": true,
+        "coverage": {
+          "fraction": 1,
+          "includedCells": 64,
+          "totalCells": 64,
+          "testedCorners": 81,
+          "reason": "sphere-cone-cost-proxy"
+        },
+        "viewSlot": 0,
+        "cameraHeight": 4000.0000000009313
+      },
+      "automatic": {
+        "requested": true,
+        "state": "active",
+        "prepared": true,
+        "active": true,
+        "error": null
+      }
+    }
+  },
+  "selectionEnd": {
+    "resource": {
+      "mode": "point",
+      "enabled": false,
+      "generation": null,
+      "meshes": 0,
+      "installing": false,
+      "encoding": false,
+      "preparationCount": 2,
+      "lastPreparationMs": 3.100000023841858,
+      "maxPreparationMs": 8.400000095367432,
+      "qualifiedPixels": 0,
+      "inspections": 0,
+      "sourceIndexBuilds": 0,
+      "publicationRevision": 1
+    },
+    "source": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "cameraMode": "free",
+    "fov": 70,
+    "position": {
+      "x": 0,
+      "y": -3880089.05588088,
+      "z": 5868218.440759308
+    },
+    "forward": {
+      "x": 0,
+      "y": -0.39073112848927366,
+      "z": -0.9205048534524403
+    },
+    "right": {
+      "x": -1,
+      "y": 0,
+      "z": 0
+    },
+    "up": {
+      "x": 0,
+      "y": 0.9205048534524403,
+      "z": -0.39073112848927366
+    },
+    "renderSize": {
+      "width": 788,
+      "height": 559
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "aerial": {
+      "selection": {
+        "requested": true,
+        "active": true,
+        "coverage": {
+          "fraction": 1,
+          "includedCells": 64,
+          "totalCells": 64,
+          "testedCorners": 81,
+          "reason": "sphere-cone-cost-proxy"
+        },
+        "viewSlot": 0,
+        "cameraHeight": 4000.0000000009313
+      },
+      "automatic": {
+        "requested": true,
+        "state": "active",
+        "prepared": true,
+        "active": true,
+        "error": null
+      }
+    }
+  },
+  "selectionStable": true,
+  "workloadCertified": false,
+  "snapshot": {
+    "visibilityState": "visible",
+    "documentFocused": true,
+    "rafInterval": {
+      "count": 120,
+      "median": 11.800000011920929,
+      "p95": 18.82999995946884
+    },
+    "cpuTotal": {
+      "count": 120,
+      "median": 1.5,
+      "p95": 6.1450000226497625
+    },
+    "cpuSim": {
+      "count": 120,
+      "median": 0.5,
+      "p95": 3.110000020265579
+    },
+    "cpuCharacter": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPacket": {
+      "count": 120,
+      "median": 0.20000004768371582,
+      "p95": 1.5050000011920925
+    },
+    "cpuShadowBvh": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuShadowGpuInput": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuRayMesh": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPresent": {
+      "count": 120,
+      "median": 0.6999999284744263,
+      "p95": 3
+    },
+    "cpuPresentPhases": {
+      "begin": {
+        "count": 120,
+        "median": 0.10000002384185791,
+        "p95": 0.20000004768371582
+      },
+      "scene-upload": {
+        "count": 120,
+        "median": 0.30000007152557373,
+        "p95": 1.314999955892562
+      },
+      "views": {
+        "count": 120,
+        "median": 0.20000004768371582,
+        "p95": 0.7049999356269834
+      },
+      "finish-submit": {
+        "count": 120,
+        "median": 0.10000002384185791,
+        "p95": 0.6000000238418579
+      }
+    },
+    "cpuCharacterPresent": {
+      "prepare": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "encode": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "history": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      }
+    },
+    "gpuFrame": {
+      "count": 120,
+      "median": 6.5536,
+      "p95": 6.8190208
+    },
+    "gpuPasses": {
+      "point-seed-writer": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "pro-trace": {
+        "count": 120,
+        "median": 1.179648,
+        "p95": 1.441792
+      },
+      "direct-tiled-light-transport": {
+        "count": 120,
+        "median": 1.6384,
+        "p95": 1.835008
+      },
+      "pro-transmissionFallback": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "specular-tiled-light-transport": {
+        "count": 120,
+        "median": 1.769472,
+        "p95": 1.96608
+      },
+      "aerial-field-produce": {
+        "count": 120,
+        "median": 0.65536,
+        "p95": 0.720896
+      },
+      "aerial-field-resolve": {
+        "count": 120,
+        "median": 0.851968,
+        "p95": 1.0518527999999998
+      },
+      "pro-output": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "post-tile-max-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "post-tile-neighbor-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "post-pass-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "beginRenderPass": {
+        "count": 120,
+        "median": 0.196608,
+        "p95": 0.196608
+      },
+      "exposure-meter-256-samples": {
+        "count": 1,
+        "median": 0,
+        "p95": 0
+      }
+    },
+    "gpuPassTruncated": false,
+    "gpuCapability": {
+      "available": true,
+      "reason": null
+    },
+    "sceneInterval": {
+      "count": 120,
+      "median": 11.450000047683716,
+      "p95": 19.474999976158138
+    },
+    "rafCount": 240,
+    "cpuFrameCount": 240,
+    "sceneFrameCount": 240,
+    "fgSkipCount": 0,
+    "throttledCount": 0,
+    "backgroundSkipCount": 0,
+    "uploadBusyCount": 0,
+    "cpuUploadDeferred": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "characterRasterViews": 0,
+    "characterCullViews": 0
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: ready",
+    "timestamp": "2026-11-03T05:33:36.900Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: ready",
+    "timestamp": "2026-11-03T05:33:36.902Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: ready",
+    "timestamp": "2026-11-03T05:33:36.930Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: ready",
+    "timestamp": "2026-11-03T05:33:36.930Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: ready",
+    "timestamp": "2026-11-03T05:33:36.986Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: ready",
+    "timestamp": "2026-11-03T05:33:38.195Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (8931 ms)",
+    "timestamp": "2026-11-03T05:33:47.178Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (19 ms)",
+    "timestamp": "2026-11-03T05:33:47.197Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (144 ms)",
+    "timestamp": "2026-11-03T05:33:47.341Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (7790 ms)",
+    "timestamp": "2026-11-03T05:33:57.479Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (20 ms)",
+    "timestamp": "2026-11-03T05:33:57.499Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (5100 ms)",
+    "timestamp": "2026-11-03T05:34:02.600Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready transmissionFallback (13 ms)",
+    "timestamp": "2026-11-03T05:34:02.614Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (6439 ms)",
+    "timestamp": "2026-11-03T05:34:09.053Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (4776 ms)",
+    "timestamp": "2026-11-03T05:34:13.831Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (1985 ms)",
+    "timestamp": "2026-11-03T05:34:15.813Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (31 ms)",
+    "timestamp": "2026-11-03T05:34:15.845Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (34 ms)",
+    "timestamp": "2026-11-03T05:34:16.349Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (3792 ms)",
+    "timestamp": "2026-11-03T05:34:20.142Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (7321 ms)",
+    "timestamp": "2026-11-03T05:34:27.463Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (28464 ms)",
+    "timestamp": "2026-11-03T05:34:55.928Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (49 ms)",
+    "timestamp": "2026-11-03T05:34:55.976Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldProduce (11143 ms)",
+    "timestamp": "2026-11-03T05:35:07.120Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready aerialFieldResolve (10634 ms)",
+    "timestamp": "2026-11-03T05:35:17.755Z",
+    "url": "https://localhost:4173/tests/point-primary-clean-20261103/app.02272d579d.js"
+  }
+]
