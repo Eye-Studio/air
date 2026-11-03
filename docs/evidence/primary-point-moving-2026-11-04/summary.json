@@ -1,0 +1,89 @@
+{
+  "scope": "Discrete ordinary-camera/source transitions and same-encoder primary GBuffer only; not continuous movement, HDR or FPS.",
+  "rows": [
+    {
+      "name": "near-375",
+      "generation": "live-point-1",
+      "phase": 0,
+      "qualified": 440492,
+      "seedPositivePixels": 440492,
+      "hitMissMismatches": 0,
+      "categoricalMismatches": 0,
+      "maxDepthAbsolute": 0.05399322509765625,
+      "maxNormalAngleDegrees": 0.00030787982111885124,
+      "materialExact": true,
+      "uvExact": true,
+      "allPlanesExact": false
+    },
+    {
+      "name": "moved-376",
+      "generation": "live-point-1",
+      "phase": 0,
+      "qualified": 440492,
+      "seedPositivePixels": 440492,
+      "hitMissMismatches": 0,
+      "categoricalMismatches": 0,
+      "maxDepthAbsolute": 0.055934906005859375,
+      "maxNormalAngleDegrees": 0.0003996800690995902,
+      "materialExact": true,
+      "uvExact": true,
+      "allPlanesExact": false
+    },
+    {
+      "name": "translated-061",
+      "generation": "live-point-1",
+      "phase": 0,
+      "qualified": 440492,
+      "seedPositivePixels": 440492,
+      "hitMissMismatches": 0,
+      "categoricalMismatches": 0,
+      "maxDepthAbsolute": 0.05622100830078125,
+      "maxNormalAngleDegrees": 0.00041836128325279515,
+      "materialExact": true,
+      "uvExact": true,
+      "allPlanesExact": false
+    },
+    {
+      "name": "boundary-095",
+      "generation": "live-point-1",
+      "phase": 0,
+      "qualified": 0,
+      "seedPositivePixels": 0,
+      "hitMissMismatches": 0,
+      "categoricalMismatches": 0,
+      "maxDepthAbsolute": 0,
+      "maxNormalAngleDegrees": 0.0000019090959104164224,
+      "materialExact": true,
+      "uvExact": true,
+      "allPlanesExact": true
+    },
+    {
+      "name": "published-v4",
+      "generation": null,
+      "phase": 0,
+      "qualified": 0,
+      "seedPositivePixels": 0,
+      "hitMissMismatches": 0,
+      "categoricalMismatches": 0,
+      "maxDepthAbsolute": 0,
+      "maxNormalAngleDegrees": 0.0000019090959104164224,
+      "materialExact": true,
+      "uvExact": true,
+      "allPlanesExact": true
+    },
+    {
+      "name": "recovered-v3",
+      "generation": "live-point-2",
+      "phase": 0,
+      "qualified": 440492,
+      "seedPositivePixels": 440492,
+      "hitMissMismatches": 0,
+      "categoricalMismatches": 0,
+      "maxDepthAbsolute": 0.055934906005859375,
+      "maxNormalAngleDegrees": 0.0003996800690995902,
+      "materialExact": true,
+      "uvExact": true,
+      "allPlanesExact": false
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "scope": "Independent intended geographic f64/bilinear DEM model at saved worst-depth witnesses only. Commanded GPS, captured camera coefficients; NOT exact GPU ray/field-frame emulation, all-pixel accuracy, outward-rounded certificate, HDR or FPS.",
+  "source": {
+    "sha256": "c1b04e59d94e415522aac4d77ca150934c57545964c1cb0ffbe1d1d1d8a5c3b1",
+    "key": "terrain/16/2880/1072",
+    "bytes": 1052676,
+    "width": 513,
+    "height": 513,
+    "verticalCrs": 3855,
+    "bindingLimit": "Permanent source identified from ordinary scene UI; GPU packet/header/sample bytes were not read back."
+  },
+  "camera": {
+    "latitude": 22.96,
+    "longitude": 0.05
+  },
+  "reports": [
+    {
+      "name": "docs/evidence/primary-point-moving-2026-11-04/near-375.json",
+      "datumHeight": 375,
+      "aaPhase": 0,
+      "pixel": {
+        "x": 395,
+        "y": 467
+      },
+      "origin": [
+        5119.589506932718,
+        2485399.477662415,
+        5866615.94250584
+      ],
+      "direction": [
+        0.0009564124708705148,
+        -0.021137193839462595,
+        -0.9997761270963507
+      ],
+      "reference": {
+        "root": 33.05492740044265,
+        "bracket": [
+          33.05492740044265,
+          33.05492740044266
+        ],
+        "residual": 6.505160854430869e-10,
+        "prefixWitness": {
+          "scope": "f64 continuous-model sufficient condition; not outward-rounded or a GPU-f32 first-crossing certificate",
+          "interval": [
+            0,
+            34.054931640625
+          ],
+          "allPrefixPureCore": true,
+          "strictlyDecreasing": true,
+          "coordinateRanges": [
+            [
+              323.00000000000637,
+              323.00218980454684
+            ],
+            [
+              286.59148611412917,
+              287.0000000000033
+            ]
+          ],
+          "criticalTimes": [
+            0,
+            34.054931640625
+          ],
+          "angularHeightGradientBound": 2321617.5010061697,
+          "maxNeighborDx": 8.0406494140625,
+          "maxNeighborDy": 7.095123291015625,
+          "cosMaxAbsLatitude": 0.9202337447881367,
+          "K": 2360864.954636284,
+          "rmin": 6371343.369263154,
+          "radialMinimumT": 34.054931640625,
+          "horizontalMinimum": 5866584.129082037,
+          "radialDerivativeUpper": -0.9288147949875046,
+          "heightDerivativeBound": 0.13502052498985934,
+          "fieldDerivativeUpper": -0.7937942699965279,
+          "f64Margin": 1.117315455553203e-12,
+          "gridMargin": 1.0145803369377973e-9,
+          "endpointFields": [
+            30.603729248977515,
+            -0.9258488737352195
+          ],
+          "iterations": 52,
+          "directionNormalization": 0.9999999999999999
+        }
+      },
+      "accelerated": {
+        "distance": 33.054931640625,
+        "errorMetres": 0.000004240182349235511,
+        "fieldResidualMetres": -0.000003925316491404374
+      },
+      "canonical": {
+        "distance": 33.000938415527344,
+        "errorMetres": -0.053988984915307014,
+        "fieldResidualMetres": 0.049985428532181686
+      }
+    }
+  ]
+}

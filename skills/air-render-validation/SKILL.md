@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Ordinary primary transitions: docs/primary-point-moving-2026-11-04.md.
+NEW375/376m near-side GPU pairs, stepped camera movement, actual v3->v4->v3
+publication/recovery on one scene. Both unsupported cases UNKNOWN/all4planes
+exact; recovered live-point-2 has440492 positive seeds. Seven real-owner/mock-
+GPU lifecycle tests cover all phase signatures/rebase/resize/retirement, not
+GPU outputs. New f64 near-view witnesses favor accelerated roots; not HDR/
+continuous-flight/all-phase/native/default acceptance. Do not repeat unchanged.
+
 Current-main primary full-frame cost: docs/primary-point-cost-2026-11-03.md.
 Predeclared A/B/A240 submitted frames, whole-GPU13.631488/12.517376/13.631488ms,
 8.173% gain/both controls,0% drift,120 timestamp samples/zero skips. CLOSED

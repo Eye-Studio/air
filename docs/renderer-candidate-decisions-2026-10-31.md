@@ -15,6 +15,13 @@ Existing scalar sky/visibility/cooperative failures remain closed separately.
 
 ## Primary Point Candidate: Not Geometry LOD, Not Default-Ready
 
+Ordinary discrete-transition gate: docs/primary-point-moving-2026-11-04.md.
+New375/376m near-side witnesses + real v3/v4/v3 source cycle; fallback4planes
+exact and recovery GPU seeds440492, no hit/category mismatches. Near f64
+reference errors~.0042/.0290mm versus old~-54/-56mm at two witnesses.
+No unchanged repeat; final HDR/continuous motion/all GPU phases/native remain
+open, default/publicOFF. Real-owner/mock-device tests are separate host evidence.
+
 NEW bounded whole-frame cost gate CLOSED/PASS:
 docs/primary-point-cost-2026-11-03.md. Actual real-original/accelerated/original
 13.631488/12.517376/13.631488ms;8.173% gain against BOTH controls,0% drift,

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Ordinary primary source/camera lifecycle:
+docs/primary-point-moving-2026-11-04.md. New near-surface actual GPU evidence
+and same-owner source v3/v4/v3 fallback/recovery; seven real-owner/mock-GPU
+transition tests. No stale seeds after publication, not continuous movement,
+HDR/all-phase/native/default acceptance. References/data are retained.
+
 Primary whole-frame cost gate:
 docs/primary-point-cost-2026-11-03.md. Predeclared real original/accelerated/
 original GPU burst gives8.173% gain,0% control drift. Closed scoped gate; raw
