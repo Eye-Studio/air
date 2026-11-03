@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rough reflection quad sampling CLOSED/no demonstrated savings:
+`docs/rough-reflection-cost-2026-11-03.md`. Research5a88745ef is NOT main source.
+Five-stage numeric/5omissions pass but wholeGPU34.668544/34.930688ms and slower
+Solar compilation. No unchanged retry/loosened-guard rescue/default promotion.
+FixedQA cost is not ordinary public FPS or startup; preserve that distinction.
+
 Compact opaque Earth SSR trial CLOSED/COST REJECTED:
 docs/screen-reflection-scene-2026-11-02.md. Quality passes fixed view, but
 204/23782reuse gives38.404/44.466/38.240ms,15.8--16.3%slower. No default,

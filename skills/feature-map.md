@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Closed rough reflection sampling research:
+`docs/rough-reflection-cost-2026-11-03.md`. Source5a88745ef on isolated branch,
+not main/default. Five-stage numeric pass did not yield wholeGPU savings;
+do not repeat unchanged or call fixedQA cost ordinary gameplay FPS.
+
 Published follow camera: `docs/follow-camera-release-2026-11-03.md`. Same-frame
 angle/boom/view, feet-based midpoint framing, native rig generated from actual
 game controller. e7cffe995/Deploy41608853871SUCCESS/exact public assets + Lab

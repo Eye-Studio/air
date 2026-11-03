@@ -20,6 +20,12 @@ data stays full. No new passes solely to make source files shorter.
 
 ## Do Not Repeat
 
+Rough reflection quad sampling CLOSED/no demonstrated scene gain:
+docs/rough-reflection-cost-2026-11-03.md. Research5a88745ef only, not main source.
+Actual5stage numeric/5omissions PASS, but wholeGPU34.668544/34.930688ms,
+Specular7.536640/7.667712ms and Solarcompile106884/142155ms. No unchanged retry,
+guard relaxation or promotion. Separate from SSR geometry reuse below.
+
 Compact opaque Earth SSR geometry CLOSED/COST REJECTED:
 docs/screen-reflection-scene-2026-11-02.md. Same-frame quality passes but only
 204/23782rays reused. WholeGPU38.404/44.466/38.240ms original/candidate/original,
