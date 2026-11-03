@@ -32,10 +32,10 @@ jobs:
               timeout 30s du -xhd1 /opt/actions-runner/_diag /opt/actions-runner/_work || true
             fi
             if command -v docker >/dev/null 2>&1; then
-              printf '\nDocker storage\n'
-              timeout 30s docker system df
               printf '\nRunning containers (no environment)\n'
-              docker ps --format '{{.Names}} {{.Image}} {{.Status}}'
+              timeout 20s docker ps --format '{{.Names}} {{.Image}} {{.Status}}' || true
               printf '\nImages\n'
-              docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}} {{.CreatedSince}}'
+              timeout 20s docker image ls --format '{{.ID}} {{.Repository}}:{{.Tag}} {{.Size}} {{.CreatedSince}}' || true
+              printf '\nDocker storage (optional bounded diagnostic)\n'
+              timeout 30s docker system df || true
             fi
