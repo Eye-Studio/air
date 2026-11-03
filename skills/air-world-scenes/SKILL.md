@@ -8,7 +8,9 @@ ENU east is NOT the engine's authored optical right: geographic view now uses
 -east to match forward cross right = up. Old basis mirrored on first effective
 turn. Preserve world ENU/positions and global controls;25lat/pitch regressions
 and actual before/after GPU basis witnesses cover this scoped fix, not HDR/FPS
-or native parity. Clean delivery must verify its own CI/public artifact.
+or native parity. Published3abd25272: CI41725523316SUCCESS, independent HTTPS
+revision/bundle/UI hashes and actual reloaded menu/errors0 verified. No new
+world-data cook or public scene-FPS/optics acceptance; don't rerun this fix.
 
 Live cohort packet transition verified: docs/cohort-live-camera-qa-2026-10-31.md.
 Actual one-owner v3->v4->v3 and retirement pass; full capability stays absorbing.

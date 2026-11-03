@@ -37,7 +37,25 @@ environment failures (missing Jolt path and prepared NASA tiles) were resolved
 by reusing existing identical dependencies/data, not changing source tests.
 Native offline check21.52s PASS/52existing warnings; assembly PASS only.
 No clean local web build was run; CI must build and verify its own artifact.
-Public delivery, game FPS, native camera behavior and full goal remain OPEN.
+Game FPS, native camera behavior and full goal remain OPEN. Public delivery is
+recorded below; it is not evidence those other gates passed.
 
 Keep this fix separable from the experimental primary-point accelerator and
 loopback input-driver work; neither is required to apply the correction.
+
+## Published
+
+Deploy41725523316 SUCCESS for clean3abd252725b519ca06046cb12935806ed9a688b7.
+Build-push/deploy ran onfsaint-vps-2; world-data-check explicitlySKIPPED for this
+non-data change. Exact public trusted HTTPS verifierPASS: built
+2026-11-03T21:54:24.729Z, app769946893e/charactere6e204e115/stylesbe87a848e6,
+landing d91d546fd2/00c6d53919 and all four declared UI assets. Existing Chrome
+tab reloaded those actual script URLs, menu/errors0. No extra deployment or
+Telegram network-test cards were sent. Public receipt and screenshot:
+`docs/evidence/geographic-camera-handedness-2026-11-04/`.
+
+The larger candidate's source/basis evidence is pinned separately at
+[335766be4](https://github.com/Eye-Studio/air/tree/335766be4/docs/evidence/camera-motion-2026-11-04).
+It was not merged wholesale. This documentation-only follow-up does not change
+the runtime revision or require another build/deploy. Do not repeat the closed
+handedness regression or interpret this delivery as FPS/HDR/whole-goal success.

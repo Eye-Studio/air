@@ -1,0 +1,159 @@
+{
+  "id": 41725523316,
+  "sha": "3abd252725b519ca06046cb12935806ed9a688b7",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/Eye-Studio/air/actions/runs/41725523316",
+  "updated_at": "2026-11-03T21:55:57Z",
+  "jobs": [
+    {
+      "id": 126229158154,
+      "name": "build-push",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-03T21:51:19Z",
+      "completed_at": "2026-11-03T21:55:08Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (build started card)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run echo \"tag=${GITHUB_SHA}\" >> \"$GITHUB_OUTPUT\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Login GHCR",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build frontend image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Push frontend image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build world data image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Push world data image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (build failed)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Notify Telegram (build cancelled)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Login GHCR",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 126229160231,
+      "name": "world-data-check",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-11-03T21:51:16Z",
+      "completed_at": "2026-11-03T21:51:16Z",
+      "steps": []
+    },
+    {
+      "id": 126231179960,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-03T21:55:11Z",
+      "completed_at": "2026-11-03T21:55:56Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build appleboy/scp-action@v0.1.7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build appleboy/ssh-action@v1.0.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload deploy files",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (deploy started)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Deploy via SSH",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up public release verification",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install release verification dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify public HTTPS release",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (deployed)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (deploy failed)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Notify Telegram (deploy cancelled)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Set up public release verification",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}
