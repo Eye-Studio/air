@@ -2,6 +2,14 @@
 
 ## Current
 
+NEW exact-weight-one unused-parent elision d5edacd01, tools-only:
+docs/ordinary-earth-cost-2026-11-03.md links actual receipt.714real roots/fields
+exact, seven frame fields exact/70+150FOV/omission detected. Whole GPU
+37.879808/33.357824/37.879808ms fixed A/B/A,11.94%lower/p95lower PASS.
+NEXT exact shared production integration/ordinary/native/build/public gates,
+not another unchanged component/cost run or primary-only geometry diversion.
+No current default/public or100FPS/startup/parity claim.
+
 Point projection fusion whole-frame scope PASSED fixed numeric/cost gates:
 docs/point-fusion-release-2026-11-02.md. Original41.288/candidate38.535/
 original41.026ms, exact seven fields, omitted-world detected, wide-FOV exact.

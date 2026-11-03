@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact point-parent elision d5edacd01 research gate COMPLETE:
+docs/ordinary-earth-cost-2026-11-03.md links receipt. At actual point weight1
+current fused Field computes unused parent. Exact early return, fractional/zero
+fallback unchanged.714real roots/fields +seven world fields/70+150FOV exact.
+Fixed whole37.879808/33.357824/37.879808ms,11.94%lower vs BOTHcontrols/p95lower.
+NEXT exact shared eligible finalization and production/ordinary/native/public
+gates; no repeated research gates or QA-wrapper promotion. Public unchanged.
+
 Finite-stagnation guard value gate: docs/ordinary-earth-cost-2026-11-03.md,
 research028ce0854.1512actual ETOPO/Copernicus roots bitexact,76182calls per
 variant/ZERO saved. No engine patch or cold guard-only scene run justified

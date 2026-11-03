@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Exact unused-parent elision d5edacd01 research:
+`docs/ordinary-earth-cost-2026-11-03.md` links714real bit-exact roots/fields,
+actual7fields/70+150FOV/negativecontrol and fixedA/B/A cost11.94%lower.
+Ready for exact shared production integration and release gates, not yet public.
+
 Useful ordinary overview4e86d16dc: docs/ordinary-earth-cost-2026-11-03.md links
 raw data. Grouped35.52/Specular25.03ms, separate Expand11.57/Solar9.50ms versus
 primary.983ms. Not A/B/FPS gain; primary-only mesh does not address secondary

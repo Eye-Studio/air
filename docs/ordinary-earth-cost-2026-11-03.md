@@ -76,3 +76,22 @@ rough and sky methods remain closed. New geometry representation needs
 whole-prefix/nearest ownership, precision, source/LOD generations, fallback,
 shared browser/native contract, then actual HDR/whole-cost acceptance.
 Source audit found no new exact redundancy. Public unchanged/no FPS fix/deploy.
+
+Successor d5edacd01 found a concrete missed redundancy inside current fused
+single-v3 Field: parent height is evaluated before point sampling, even at
+actual sample weight1.0. This is different from the already shipped projection
+fusion and does not change root/LOD/sampling policy.
+[Full candidate receipt](https://github.com/Eye-Studio/air/blob/d5edacd01/docs/point-parent-elision-2026-11-03.md).
+Tools-only exact-weight-one early return; fractional/zero retains original
+parent/mix. Actual714real roots/fields bit-exact;7217parent evaluations avoided,
+explicit40fractional/50zero/267one per site. Full2951PASS28skip/0fail.
+Actual SAME-frame seven world fields exact at70/150FOV; omitted producer detects
+12333776invalid words. Same-owner/device fixed A/B/A240frames/final120 GPU:
+37.879808/33.357824/37.879808ms,11.9377%lower vs BOTH controls; p95lower.
+Source identities and candidate240/0fallback/0comparison counters retained.
+These are not ordinary foreground FPS/100FPS, NVIDIA startup or native parity.
+NEXT integrate exact measured helper into SHARED eligible finalization, preserve
+full/pair/wet/cloud exclusions and a reference-source test path; match measured
+source transform, Node/Naga/native/build, ordinary moving view, public delivery.
+Do not repeat completed real-field/frame/cost gates or deploy the QA wrapper.
+Current publice7cffe995 still unchanged; original goal remains active.
