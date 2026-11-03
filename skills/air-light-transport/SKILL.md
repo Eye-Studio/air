@@ -10,7 +10,10 @@ Explicit tools-only dry384B/five-stage transform; no default/public registration
 One immutable coherent-quad owner in all writers; Compose final RGB only, never
 untraced follower fallback. Insert helpers before entry attributes (Naga caught
 misattachment). Roughness does NOT imply smooth reflection: existing rough
-branch is sharp-ray. Helper GPU/Naga success is not five-stage/image/FPS proof.
+branch is sharp-ray. Actual five-stage numeric/oracle+5omissions now PASS;
+expanded sphere follow-up stillGPUOPEN. Exact-public-bundle baseline compiling
+in existing tab; receipt has URL. Require selected>0 before candidate evidence.
+No live-compile restart, image/FPS/default acceptance or ordinary-startup claim.
 Current character .035 reflectivity guard is parameter-based, not material ID.
 
 Compact opaque Earth SSR trial CLOSED/COST REJECTED:

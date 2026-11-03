@@ -1,0 +1,1 @@
+- generic: "{ \"result\": \"PASS\", \"words\": 1768, \"followers\": 36, \"maxError\": 3.019943839444039e-8, \"maxApproximation\": 0.023952364921569824, \"rejected\": 5, \"errors\": [], \"scope\": \"Actual dry five-stage Specular entries/shade/mix; deterministic geometry/lighting and CPU reconstruction oracle, not real-scene image quality or GPU cost.\" }"

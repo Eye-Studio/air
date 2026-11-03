@@ -4,8 +4,10 @@ import { pathToFileURL } from 'node:url';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { buildSplitLightingFixture } from './split-lighting-fixture.mjs';
 import { splitSpecularSolarVisibility, splitSpecularSkyStage } from './candidates/specular-solar-splits.mjs';
+import { applyRoughReflectionRate } from '../shaders/webgpu/rough-reflection-rate.mjs';
 
-export async function buildSpecularCompactFixture({ solarVisibility = false, skySplit = false } = {}) {
+export async function buildSpecularCompactFixture({ solarVisibility = false, skySplit = false, roughReflectionRate = false } = {}) {
+  if (roughReflectionRate && (solarVisibility || skySplit)) throw Error('Rough sampling fixture requires canonical five-stage transport');
   const { builder, source, lightingBuilder, ray, manifest, tileWGSL } = await loadRayTransport('specular');
   const { builder: selector } = await loadRayTransport('glass');
   const raw = builder.generateSpecularContinuations(source, { primaryWater: false });
@@ -15,7 +17,7 @@ export async function buildSpecularCompactFixture({ solarVisibility = false, sky
   let prelude = base.shaders[0].slice(0, base.shaders[0].indexOf('fn shadeInternal('));
   prelude = prelude.replace('struct FixtureUniforms {', 'struct FixtureUniforms { flags0:vec4f, params0:vec4f,')
     .replace('const u=FixtureUniforms(', 'const u=FixtureUniforms(vec4f(0,0,0,1),vec4f(140,0,0,0),');
-  const external = `
+  let external = `
 @group(0) @binding(2) var<storage,read> fixtureHits:array<Hit>;
 @group(0) @binding(3) var<storage,read_write> fixtureOutput:array<vec4f>;
 @group(0) @binding(5) var<storage,read> secondaryHits:array<Hit>;
@@ -34,12 +36,17 @@ fn traceScene(ro:vec3f,rd:vec3f)->Hit{
   let index=u32(abs(ro.x)*7+abs(rd.y)*19)%arrayLength(&secondaryHits);return secondaryHits[index];
 }
 `;
+  if (roughReflectionRate) external = external.replace(
+    'return color*vec3f(.9,.8,.7)+vec3f(max(hit.t,0.0)*.00001)+abs(ro)*.000001;', 'return color;')
+    + '\n@group(0) @binding(6) var<storage,read_write> fixtureRecords:array<SpecularCompactPixel>;\n';
   const names = ['reflectionMixFactor', 'specularStagePrepare', 'specularStageExpand', 'specularLightLeaf',
     'specularSolarLight', 'specularSolarVisibilityLight', 'specularSkyLight', 'shadeSolarVisibility',
     'shadeInternal', 'shadeLocalInternal', 'shadeSolarInternal', 'specularStageMix', 'specularStageReflectionColor',
-    'specularCompactMix', 'specularCompactReflectionColor'];
+    'specularCompactMix', 'specularCompactReflectionColor',
+    ...(roughReflectionRate ? ['roughReflectionEligible', 'roughReflectionCompatible', 'roughReflectionOwner', 'roughReflectionReconstructedPixel'] : [])];
   const candidate = solarVisibility ? splitSpecularSolarVisibility(compact, selector.functionRange) : null;
-  const graphs = solarVisibility ? [compact, skySplit ? splitSpecularSkyStage(candidate, selector.functionRange) : candidate] : [full, compact];
+  const graphs = roughReflectionRate ? [compact, applyRoughReflectionRate(compact, selector.functionRange)]
+    : solarVisibility ? [compact, skySplit ? splitSpecularSkyStage(candidate, selector.functionRange) : candidate] : [full, compact];
   const shaders = graphs.map(graph => Object.entries(graph.files).map(([_file, code]) => {
     const helpers = names.filter(name => code.includes(`fn ${name}(`)).map(name => {
       let fn = builder.functionRange(code, name).text;
@@ -64,15 +71,18 @@ fn traceScene(ro:vec3f,rd:vec3f)->Hit{
         .replace('array<SpecularContinuationPixel>', 'array<SpecularCompactPixel>');
     }
     const tile = tileWGSL.replace('@group(2) @binding(1)', '@group(0) @binding(4)');
-    const main = builder.functionRange(code, 'specularMain').text
+    let main = builder.functionRange(code, 'specularMain').text
       .replaceAll('textureLoad(litColor, pixel).rgb', 'fixtureLit(pixel)')
       .replaceAll('textureLoad(fxScratch, pixel)', 'fixtureScratch(pixel)')
       .replace('textureStore(fxTemp, pixel, vec4f(color, packAtmosphereDistance(atmosphereDist)));',
         'fixtureOutput[u32(pixel.y)*dims.x+u32(pixel.x)] = vec4f(color,packAtmosphereDistance(atmosphereDist));');
+    if (roughReflectionRate && _file === 'specular-compose.wgsl') main = main.replace(
+      'fixtureOutput[u32(pixel.y)*dims.x+u32(pixel.x)] =',
+      'fixtureRecords[u32(pixel.y)*dims.x+u32(pixel.x)] = specularStageRecords[recordIndex];\n  fixtureOutput[u32(pixel.y)*dims.x+u32(pixel.x)] =');
     return selector.selectStageModuleSource(prefix + external + tile + helpers
       + '\n@compute @workgroup_size(8,8)\n' + main, 'specularMain');
   }));
-  const hit = raw.manifest.layouts.Hit, width = 7, height = 3;
+  const hit = raw.manifest.layouts.Hit, width = roughReflectionRate ? 17 : 7, height = roughReflectionRate ? 13 : 3;
   const createHits = (frame, reflected) => {
     const values = new Float32Array(width * height * hit.stride / 4);
     const offset = name => hit.members.find(member => member.name === name).offset / 4;
@@ -88,14 +98,34 @@ fn traceScene(ro:vec3f,rd:vec3f)->Hit{
       set('isCharacter', id % 4 === 1 ? 1 : 0);
       values.set([.2 + id * .03, .4, .6], start + offset('color'));
       values.set([0, id % 2 ? -1 : 1, 0], start + offset('normal'));
+      if (roughReflectionRate && !reflected) {
+        const feature = (i % width + Math.floor(i / width) * 3 + frame * 5) % 43;
+        set('t', feature === 23 ? 12 : 10);
+        set('reflectivity', feature === 41 ? .04 : feature === 5 ? 0 : .03);
+        set('roughness', feature === 3 ? .1 : .8);
+        set('emission', feature === 13 ? 2 : 0);
+        set('isRing', feature === 7 ? 1 : 0);
+        set('isGravityBody', feature === 37 ? 1 : 0);
+        set('isCharacter', feature === 31 ? 0 : 1);
+        set('sphereId', feature === 29 ? 0 : -1);
+        values.set(feature === 17 ? [1, 0, 0] : [0, 1, 0], start + offset('normal'));
+        if (i % width < 4 && Math.floor(i / width) < 4) {
+          for (const [name, value] of Object.entries({ t: 10, reflectivity: .4, roughness: .8,
+            emission: 0, isRing: 0, isGravityBody: 0, isCharacter: 0, sphereId: 2 })) set(name, value);
+          values.set([0, 1, 0], start + offset('normal'));
+        }
+      }
     }
     return [...new Uint32Array(values.buffer)];
   };
   return { shaders, strides: graphs.map(graph => graph.manifest.bytesPerPixel), width, height,
+    ...(roughReflectionRate ? { roughReflectionRate: true, tileSize: [8, 8], layouts: compact.manifest.layouts } : {}),
     ...(solarVisibility ? { sequences: graphs.map(graph => Object.keys(graph.files).map((_, i) => i)),
       lightingStages: [[2, 3], skySplit ? [2, 3, 4, 5] : [2, 3, 4]] } : {}),
     frames: [0, 1].map(frame => ({ primary: createHits(frame, false), secondary: createHits(frame, true) })),
-    scope: solarVisibility
+    scope: roughReflectionRate
+      ? 'Actual dry five-stage Specular entries/shade/mix; deterministic geometry/lighting and CPU reconstruction oracle, not real-scene image quality or GPU cost.'
+      : solarVisibility
       ? `Actual compact Specular five versus ${skySplit ? 'seven' : 'six'} stage entries/shade math; deterministic geometry and shadow inputs, partial tiles and reused poison scratch, not real terrain visibility or full scene equivalence.`
       : 'Actual five Specular stage entries and shade/mix bodies; deterministic primary/secondary geometry, no water expansion, partial tiles and reused poison scratch, not full scene equivalence.' };
 }

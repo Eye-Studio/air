@@ -73,8 +73,58 @@ No paid Cursor retry: the documented model-executor breaker still applies.
 
 ## Next Gate
 
-Execute actual transformed five-stage transport against a full-rate reference,
-using a reconstruction oracle separately from approximation quality. Then test
-moving reflected thin details and a matched ordinary Earth view/cost. Do not
-publish or enable this from helper/Naga success. The Earth FPS regression and
-NVIDIA startup goal remain unresolved; frame generation must not hide them.
+The successor below completes the initial five-stage numeric gate. Final added
+sphere coverage still needs GPU execution, followed by moving reflected detail
+quality and matched ordinary Earth whole cost. No default/promotion from numeric
+success. Earth FPS/NVIDIA startup remain unresolved; frame generation cannot
+hide those failures.
+
+## Five-Stage Transport Successor
+
+Explicit roughReflectionRate mode in tools/specular-compact-fixture.mjs runs
+actual five entries and local/Solar shade/mix, with deterministic external scene
+functions. Dry attenuation is identity in this mode only. Default fixture JSON
+SHA256 is unchanged:55d3b73492c44c3cd5a714d2cbed37e1be3e886fe75d5d4b829e27401f3e463c.
+Compose-only snapshot binding6 exists only in the fixture, not production.
+tools/rough-reflection-transport-oracle.mjs independently reconstructs from actual
+full-rate GPU prepared bases/final leaves, retaining destination mix, not by
+interpolating composed output RGB. Tile-major8x8 over17x13/two changed frames,
+partial tails/poisoned initial and reused scratch. Actual ChromePASS1768words,
+36 CPU-predicted followers, maxerr3.019943839444039e-8, all5omissions rejected,
+errors[]. Maximum difference from full-rate .023952364921569824 is approximation
+error, NOT an accepted quality bound or saved-work measurement. Stored actual
+transport-gpu-result.txt/transport-gpu.png correspond to that initial fixture.
+
+Arendt independent read-only review found missing eligible non-character sphere
+coverage and unselected-overlay acceptance risk. Follow-up adds coherent4x4
+sphere region, independent character/sphere coverage requirement, and UNSELECTED
+rejection status. Final expanded fixture NagaPASS but GPU run pending: same tab
+is compiling baseline, not interrupted for a rerun. Final23targetedPASS including
+all10fixture modules +5production modules through Naga. Full suite not repeated
+(known missing preparedBMNG pack). No paid Cursor retry.
+
+tools/prepare-rough-reflection-scene.mjs stages exact public app229a0e180e and
+characterad414e9e11, verifies content-name hashes and refuses changed runtime.
+No build/global asset cook/server/native launch. Own source bootstrap wraps
+compact builder before app load; flag0 preserves graph, flag1 transforms.
+Candidate evidence REQUIRES selected>0; a URL flag alone proves nothing.
+Production asset base remains /; JS module loads use import.meta.url. No browser
+evaluate mutation. Existing Chrome3/tab1570324723 live BASELINE:
+https://localhost:4173/tests/rough-reflection-scene-20261103/index.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&roughReflectionRate=0
+Baseline finished: specularSolarLighting106884ms, no GPU errors. Initial fixed
+free view concealed the character, so the existing Free view button was clicked
+ONCE to follow the character (button then says Шар). No movement/angle input.
+Image captured; actual canvas1577x1119, settings stored. Existing240GPUframes
+completed: last120 samples wholeGPU median34.668544ms/p9536.3102208, Specular
+7.53664ms/p957.86432, direct5.177344, trace5.832704, atmosphere11.272192ms.
+CPU10.6ms; errors[]. See scene-baseline-report.json/settings/image evidence.
+This is NOT a speedup, foreground FPS, ordinary startup, or typical gameplay
+cost. No candidate result yet. Follow view must be reproduced once after each
+fresh precisionQA init, with matching settings/geometry residency/image.
+
+The SAME tab now runs candidate URL (change only roughReflectionRate=1), live
+core atmospheric compilation, selected0 so not yet candidate evidence. Do NOT
+reload/restart. Once ready require selected>0, click Free view once, save matching
+settings/image, run240GPUframes/report. Then final expanded sphere fixture and
+return reference if needed for drift. Eager QA Glass warmup is not ordinary
+startup evidence. Public runtime remains unchanged.

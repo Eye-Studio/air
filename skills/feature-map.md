@@ -3,7 +3,9 @@
 Private rough reflection sampling: `docs/rough-reflection-rate-2026-11-03.md`.
 `shaders/webgpu/rough-reflection-rate.mjs` explicit transform, unchanged dry384B
 ABI/five passes; helper GPU + actual module Naga checks, no host/default wiring.
-Approximation quality, five-stage numeric integration and whole-frame cost OPEN.
+Five-stage numeric integration/oracle/5omissions PASS; expanded sphere fixture
+GPU, approximation quality and whole-frame cost OPEN. Exact public-bundle
+private baseline is compiling; follow receipt, do not restart its live work.
 
 Published follow camera: `docs/follow-camera-release-2026-11-03.md`. Same-frame
 angle/boom/view, feet-based midpoint framing, native rig generated from actual
