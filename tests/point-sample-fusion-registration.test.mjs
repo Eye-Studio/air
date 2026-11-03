@@ -46,7 +46,12 @@ test('all three assigned loaders register the shared API before shader construct
     assert.equal(source.split(call).length, 2, path + ': one registration site');
   }
   const pure = readFileSync(new URL('../shaders/webgpu/point-sample-fusion.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(pure, /\bimport\s|\brequire\s*\(|\bprocess\b|\bwindow\b/);
+  const helperImport = "import { elideOpaquePointParent } from './point-parent-elision.mjs';";
+  assert.equal(pure.split(helperImport).length, 2, 'one exact relative pure helper import');
+  const dependencies = /\bimport\s|\bimport\s*\(|\brequire\s*\(|\bexport\s+[^;]*\bfrom\s|\b(?:process|window|document|navigator|globalThis|XMLHttpRequest|WebSocket)\b|\b(?:fetch|readFileSync|writeFileSync|setTimeout|setInterval)\s*\(|node:|tools\//;
+  assert.doesNotMatch(pure.replace(helperImport, ''), dependencies);
+  const helper = readFileSync(new URL('../shaders/webgpu/point-parent-elision.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(helper, dependencies, 'parent elision has no imports, host state or IO');
   const registration = readFileSync(new URL('../shaders/webgpu/point-sample-fusion-registration.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(registration, /\bwindow\b|\bprocess\b|\bfetch\s*\(|tools\/|\.wgsl/);
 });

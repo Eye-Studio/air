@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared parent-elision finalizer: docs/point-parent-elision-release-2026-11-03.md.
+Relative pure helper import via existing point fusion registration reaches
+browser/native/test loaders, no host/RHI bindings or extra pass. Preserve
+existing eligible bank guards and original source path for comparison.
+Production outputs byte-match measured research transform after legacy fusion.
+
 Compact dry Specular scheduling: docs/specular-depth-2026-11-02.md.
 Use shared getSpecularTransportStages with the SAME primaryWater capability as
 WGSL generation: explicitfalse selects one leaf/Z1, true/omitted retains Z4.

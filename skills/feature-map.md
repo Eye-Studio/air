@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Shared parent-elision integration candidate:
+`docs/point-parent-elision-release-2026-11-03.md`. Pure shader finalizer,
+independent legacy/research byte identity,56actual Naga modules/native check.
+Full package/ordinary/public gates pending; source is not yet a public release.
+
 Exact unused-parent elision d5edacd01 research:
 `docs/ordinary-earth-cost-2026-11-03.md` links714real bit-exact roots/fields,
 actual7fields/70+150FOV/negativecontrol and fixedA/B/A cost11.94%lower.

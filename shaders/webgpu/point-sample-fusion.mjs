@@ -1,3 +1,5 @@
+import { elideOpaquePointParent } from './point-parent-elision.mjs';
+
 const marker = '// pointSampleFusion:v3-single-invocation\n';
 const pins = Object.freeze({globalReliefTraceSample:[0xf515408f,0xa585910d],
   globalReliefPointTraceDistance:[0xc5af8e4d],globalReliefPointLocalTrace:[0x4a256062,0xce791548],
@@ -9,7 +11,8 @@ function once(text, before, after) {
 
 /** Shared exact fusion: one current position/descriptor, never history or ray-step
  * reuse. Caller must first apply the canonical v3/parent1 source specializer. */
-export function fuseSinglePointTraceSample(source, functionRange) {
+export function fuseSinglePointTraceSample(source, functionRange, { parentElision = true } = {}) {
+  if (typeof parentElision !== 'boolean') throw TypeError('Point parent elision must be boolean');
   if (typeof source !== 'string' || typeof functionRange !== 'function'
       || source.split('// singlePointReliefSource:v3-parent1-no-camera\n').length!==2
       || source.includes('pointSampleFusion:') || source.includes('pointFusion')) {
@@ -75,6 +78,7 @@ ${parent}
     'let field = pointFusionField(pos, d, frame, coordinate);');
   fused = once(fused, 'globalReliefPointLocalTrace(localDescriptor, pos, rd, abs(field) / rate * length(rd))',
     'pointFusionLocalTrace(localDescriptor, pos, rd, abs(field) / rate * length(rd), frame, coordinate)');
-  return marker + source.slice(0, trace.start) + distance + '\n' + field + '\n' + local + '\n'
+  const result = marker + source.slice(0, trace.start) + distance + '\n' + field + '\n' + local + '\n'
     + fused + source.slice(trace.end);
+  return parentElision ? elideOpaquePointParent(result, functionRange) : result;
 }

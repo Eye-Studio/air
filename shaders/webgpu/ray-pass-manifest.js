@@ -428,6 +428,9 @@
   }
 
   function validateReliefSourceCapability(params) {
+    if (params?.pointParentElision !== undefined && typeof params.pointParentElision !== 'boolean') {
+      throw TypeError('Point parent elision must be boolean');
+    }
     const capability = params?.reliefSourceCapability ?? 'full';
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)
         || capability !== 'full' && (params?.globalRelief !== true || params?.worldGeometry !== true)) {
@@ -445,7 +448,7 @@
     const range = window.EngineWgslModuleSelector?.functionRange;
     if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
     // Continuation and directional rewrites must finish before pinned function fusion.
-    return fuse(source, range);
+    return fuse(source, range, { parentElision: params.pointParentElision !== false });
   }
 
   function applyReliefSourceCapability(source, params) {

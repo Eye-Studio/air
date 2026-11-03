@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared parent elision candidate: docs/point-parent-elision-release-2026-11-03.md.
+Pure point-parent-elision.mjs runs AFTER existing fusion/final pruning; exact
+weight1 only, fractional/zero parent+mix unchanged. Internal manifest
+pointParentElision=false or low-level {parentElision:false} preserves legacy.
+No source/layout/solver/LOD change, same clear/dry/single-v3 fusion admission.
+Independent legacy+research byte oracle and56final Naga modules pass; production
+ordinary/public delivery remains pending. Do not repeat accepted research gates.
+
 Exact point-parent elision d5edacd01 research gate COMPLETE:
 docs/ordinary-earth-cost-2026-11-03.md links receipt. At actual point weight1
 current fused Field computes unused parent. Exact early return, fractional/zero
