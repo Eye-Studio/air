@@ -85,6 +85,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Ordinary Earth attribution: `docs/ordinary-earth-cost-2026-11-03.md`.
+Diagnostic code/reports on researchfc1de2c46, not main/public. Existing loopback
+manual240GPU loop retains live simulation and adaptive source/aerial. Actual
+Expand7.274496/Solar6.291456ms dominate reflection stages; whole31.162368ms is
+instrumented attribution, NOT a speedup over first33.914880 or foregroundFPS.
+Canonical code-only QA bundling avoids global recook; no second renderer.
+
 Public02c4910c exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md.
 ActualGPU360cases/1890HDR components exact; clean2377Node/native-Naga/build,
 localEarth/Lab+publicLab/image/errors/menu pass. PublicDeploy40937480879

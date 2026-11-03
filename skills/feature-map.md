@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual ordinary Earth costs: `docs/ordinary-earth-cost-2026-11-03.md`.
+Researchfc1de2c46 has guarded existing-burst reuse/code-only canonical staging,
+full tests and real ordinary stage timings. No main shader/default change or
+FPS fix; Expand7.274496/Solar6.291456ms are the next concrete cost targets.
+
 Closed rough reflection sampling research:
 `docs/rough-reflection-cost-2026-11-03.md`. Source5a88745ef on isolated branch,
 not main/default. Five-stage numeric pass did not yield wholeGPU savings;

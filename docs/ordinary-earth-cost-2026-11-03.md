@@ -1,0 +1,31 @@
+# Ordinary Earth Cost Attribution
+
+Researchfc1de2c46 on codex/ordinary-earth-profile-20261103 contains source,
+tests, actual reports/settings/images and reproduction instructions:
+[full receipt](https://github.com/Eye-Studio/air/blob/fc1de2c46/docs/ordinary-earth-profile-2026-11-03.md).
+Its diagnostic code is NOT main/public admission. No renderer/shader/RHI/engine
+source changes, no point seed/root exit/rough sampling candidate.
+
+Existing240GPU-frame loop reused with explicit local manual ordinary-Earth
+admission; normal menu/camera/live physics/animation/adaptive source+aerial.
+Actual production bundler exports used for code-only4.4..4.6s staging, borrowed
+character/style hashes pinned, no global asset cook or new server/native window.
+Review tightened transitioning-source/readiness and post-await teardown guards.
+Final2916tests/2888PASS28skip0fail37.656s with Naga; one explicit skip is the
+unprepared NASA-pack probe. These are separate from full release/native gates.
+
+RTX3060Ti/617.42,render788x559/canvas1577x1119, source single-point-v3,
+automatic aerial active50%, photo4of4/terrain35-12/errors[]:
+first ordinary wholeGPU33.914880ms, Specular18.317312ms (final120 of240frames).
+Existing stage instrumentation in a later live run measured whole31.162368ms,
+Specular Prepare.589824/Expand7.274496/local.327680/Solar6.291456/Compose.458752ms;
+primary4.980736/direct4.456448/aerial2.818048+1.507328ms. Separate medians are
+not an additive decomposition. Poses/lighting changed; this is attribution,
+NOT an A/B speedup, fixed-image proof or foreground FPS. No performance fix yet.
+
+Next gate concerns the existing UNACCEPTED finite-stagnation exit453ba0b20,
+not a new rough-ray/cache variant. Its36synthetic GPU roots already pass; real
+production-field/query frequency and matched whole-cost evidence remain OPEN.
+Do not rerun its completed component check, import its private point producer,
+or revive the corrected historical camera-compression diagnosis. Preserve
+closed method decisions. Full original goal stays active; public e7cffe995 unchanged.
