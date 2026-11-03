@@ -23,6 +23,26 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
     && params.get('lazyPrimaryTransmission') === '1';
 }
 
+function shouldUseOrdinaryGpuBurst({ hostname, search }) {
+  const params = new URLSearchParams(search);
+  return ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && !params.has('qa') && !params.has('pointPrimary')
+    && [['framePerf', '1'], ['ordinaryBurst', '1'], ['gpuBurst', '1'], ['gpuBurstStart', 'manual']]
+      .every(([key, value]) => params.getAll(key).length === 1 && params.get(key) === value);
+}
+
+function canStartOrdinaryGpuBurst({ state, stereo, compare, needsAerialRealFrame }) {
+  const camera = state?.camera, aerial = state?.aerial?.automatic;
+  return !stereo && !compare && !needsAerialRealFrame && camera
+    && ['x', 'y', 'z', 'fx', 'fy', 'fz', 'rx', 'ry', 'rz', 'ux', 'uy', 'uz', 'fov']
+      .every(key => Number.isFinite(camera[key]))
+    && camera.fov > 0 && camera.fov < 180 && state.core?.state === 'ready'
+    && !(aerial?.requested && ['preparing', 'error'].includes(aerial.state))
+    && state.reflections?.base === 'ready'
+    && !['compiling', 'error'].includes(state.reflections?.glossy)
+    && !['compiling', 'error'].includes(state.reflections?.indirect);
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -50,9 +70,6 @@ const followCameraQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hos
 let followCameraQASample = null, followCameraQAFrames = 0;
 let updateCorePreparation = null;
 let updateTransmissionPreparation = null;
-const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
-const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
-let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -83,6 +100,19 @@ if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
 }
 
 const ACTIVE_SCENE = selectedScene;
+const ordinaryGpuBurstQA = ACTIVE_SCENE === 'earth' && !rocketMission
+  && shouldUseOrdinaryGpuBurst({ hostname: location.hostname, search: location.search });
+const gpuBurstQA = (precisionQA || ordinaryGpuBurstQA) && framePerfEnabled
+  && new URLSearchParams(location.search).get('gpuBurst') === '1';
+const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
+let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
+let ordinaryBurstStart = null;
+function ordinaryBurstSnapshot() {
+  return { scene: ACTIVE_SCENE, cameraMode, renderSize: { width: renderWidth, height: renderHeight },
+    camera: postPrevCamera ? { ...postPrevCamera } : null,
+    core: rhi.getCoreCompilationStatus?.(), source: rhi.getReliefSourceStatus?.(),
+    reflections: rhi.getReflectionCompilationStatus?.(), aerial: rhi.getAerialFieldStatus?.() };
+}
 const scope = { mode: ACTIVE_SCENE, closed: false, ready: null };
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
   ? window.EngineFramePerf.createFramePerfSession()
@@ -1979,7 +2009,10 @@ function render(timeMs) {
         if (framePerf) {
           const report = document.createElement('pre'); report.id = 'gpuBurstReport';
           report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
-          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
+          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames,
+            ...(ordinaryGpuBurstQA ? { profile: 'ordinary-earth', simulation: 'live; not fixed-view equivalence',
+              configurationStart: ordinaryBurstStart, configurationEnd: ordinaryBurstSnapshot() } : {}),
+            snapshot: framePerf.snapshot(document) });
           document.body.append(report);
         }
         const run = document.getElementById('gpuBurstRun');
@@ -3854,7 +3887,8 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
-      if (gpuBurstQA) {
+    }
+    if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
         sceneLifetime.signal.addEventListener('abort', () => {
@@ -3867,13 +3901,21 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            if (ordinaryGpuBurstQA) {
+              const state = ordinaryBurstSnapshot();
+              if (!canStartOrdinaryGpuBurst({ state, stereo: enableStereo,
+                compare: graphicsCompare.state.enabled, needsAerialRealFrame: rhi.needsAerialRealFrame?.() })) {
+                status.textContent = 'Wait for committed mono view, core, reflections and aerial readiness'; return;
+              }
+              ordinaryBurstStart = state;
+              framePerf?.resetPresentationSamples();
+            }
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
             document.getElementById('gpuBurstReport')?.remove();
             status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
           });
           document.body.append(run);
         }
-      }
     }
     if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
