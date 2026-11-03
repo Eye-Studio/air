@@ -3,6 +3,13 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Geographic first-turn basis: docs/geographic-camera-handedness-2026-11-04.md.
+ENU east is NOT the engine's authored optical right: geographic view now uses
+-east to match forward cross right = up. Old basis mirrored on first effective
+turn. Preserve world ENU/positions and global controls;25lat/pitch regressions
+and actual before/after GPU basis witnesses cover this scoped fix, not HDR/FPS
+or native parity. Clean delivery must verify its own CI/public artifact.
+
 Live cohort packet transition verified: docs/cohort-live-camera-qa-2026-10-31.md.
 Actual one-owner v3->v4->v3 and retirement pass; full capability stays absorbing.
 Upgrade still took516.9s: NOT fast startup/foreground FPS/continuous-flight or
