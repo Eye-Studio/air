@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual LOD field preparation955b8874 is isolated, NOT main/default. See the
+central renderer-candidate-decisions-2026-10-31.md and its linked candidate
+receipt: original+coarse knot overlays, owned height data, local closed-cell
+residuals; real pinned Alps602->11levels/109.8ms offline,11tests. No f32/world/
+seam/normal/projection/root/visibility or GPU/FPS acceptance. Availability
+thresholds and existing ray-query acceleration are not geometric LOD.
+
 Primary point researchc2ee5bc6f/e5fd9f9e is a ray-query accelerator, NOT distant
 geometry LOD. See renderer-candidate-decisions-2026-10-31.md for current receipts.
 Old.77m error belongs to raster seeds; newer live writer sampled accuracy does

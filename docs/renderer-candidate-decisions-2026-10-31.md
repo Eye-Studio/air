@@ -1,5 +1,24 @@
 # Renderer Candidate Decisions
 
+## Relief LOD Field Preparation: Runtime Admission Open
+
+[Candidate955b8874 receipt](https://github.com/Eye-Studio/air/blob/955b8874/docs/relief-lod-pyramid-2026-11-04.md)
+implements a NEW multiresolution bilinear field, not another canonical-root
+traversal hierarchy. Both source+coarse knot overlays bound the continuous
+bilinear model; closed-cell local residuals, immutable owned data and F64 guard.
+Actual pinned four-tile Alps602x602->11levels through2x2,109.8064ms OFFLINE;
+first coarse globalerror771.31m vs localmedian33.37m demonstrates why whole-region
+worst-case error alone is insufficient.11independent model tests pass;20staged
+binary hashes verified, explicit no-text Git attributes. Code/tools/data are on
+codex/relief-lod-pyramid-20261104, NOT main/default/runtime integration.
+
+No WGSL-f32, geographic/blend/seam, normal, projected-displacement, reflection
+footprint, first-root or visibility certificate; no GPU/FPS/native acceptance.
+Do not describe the F64 engineering margin as formal rounding proof. Next work
+must connect reviewed source-bound representations and valid query/error demand;
+camera availability hints cannot authorize Solar/secondary simplification.
+Do not repeat the offline fixture as a substitute for those runtime gates.
+
 ## Body-Query Fission: Actual World COST REJECTED
 
 [Research5fff3cfc8 receipt](https://github.com/Eye-Studio/air/blob/5fff3cfc8/docs/specular-body-query-world-2026-11-03.md):
