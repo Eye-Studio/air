@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, cp, rm, access } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import { createBuildInfo, readBuildRevision, readUIAssetManifest } from './build-info.mjs';
@@ -298,7 +298,11 @@ async function main() {
   console.log(`  revision ${buildInfo.revision}${buildInfo.dirty ? ' (local changes)' : ''}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+export { extractScripts, concatenateClassic, minifyJs, obfuscate, buildHtml };
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
