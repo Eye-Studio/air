@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Real-field stagnation gate: research028ce0854, linked from
+`docs/ordinary-earth-cost-2026-11-03.md`.1512paired roots equal/76182calls each/
+ZERO saved; no root/default change. No unchanged component/cold scene retry
+without actual production stall witness; synthetic counts were not scene gains.
+
 Actual ordinary Earth costs: `docs/ordinary-earth-cost-2026-11-03.md`.
 Researchfc1de2c46 has guarded existing-burst reuse/code-only canonical staging,
 full tests and real ordinary stage timings. No main shader/default change or

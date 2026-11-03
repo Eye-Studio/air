@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Finite-stagnation guard value gate: docs/ordinary-earth-cost-2026-11-03.md,
+research028ce0854.1512actual ETOPO/Copernicus roots bitexact,76182calls per
+variant/ZERO saved. No engine patch or cold guard-only scene run justified
+without actual production stall evidence. Do not repeat synthetic savings.
+Fine single atlas remainsv1(descriptor9), not necessarilyv2.
+
 Rough reflection quad sampling CLOSED/no demonstrated savings:
 `docs/rough-reflection-cost-2026-11-03.md`. Research5a88745ef is NOT main source.
 Five-stage numeric/5omissions pass but wholeGPU34.668544/34.930688ms and slower

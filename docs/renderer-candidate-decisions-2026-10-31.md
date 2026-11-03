@@ -20,6 +20,12 @@ data stays full. No new passes solely to make source files shorter.
 
 ## Do Not Repeat
 
+Finite-stagnation exit value gate (research028ce0854): actual verified Moscow/
+Alps ETOPO+Copernicus1512rays bitexact,76182calls EACH variant/ZERO saved.
+No synthetic/component or cold guard-only scene retry without a real production
+stall witness. No root/default patch; actual ordinary query frequency still
+unmeasured. Receipt linked in docs/ordinary-earth-cost-2026-11-03.md.
+
 Rough reflection quad sampling CLOSED/no demonstrated scene gain:
 docs/rough-reflection-cost-2026-11-03.md. Research5a88745ef only, not main source.
 Actual5stage numeric/5omissions PASS, but wholeGPU34.668544/34.930688ms,

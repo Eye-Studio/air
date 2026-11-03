@@ -23,9 +23,20 @@ primary4.980736/direct4.456448/aerial2.818048+1.507328ms. Separate medians are
 not an additive decomposition. Poses/lighting changed; this is attribution,
 NOT an A/B speedup, fixed-image proof or foreground FPS. No performance fix yet.
 
-Next gate concerns the existing UNACCEPTED finite-stagnation exit453ba0b20,
+Historical next gate concerned the existing UNACCEPTED finite-stagnation exit453ba0b20,
 not a new rough-ray/cache variant. Its36synthetic GPU roots already pass; real
 production-field/query frequency and matched whole-cost evidence remain OPEN.
 Do not rerun its completed component check, import its private point producer,
 or revive the corrected historical camera-compression diagnosis. Preserve
 closed method decisions. Full original goal stays active; public e7cffe995 unchanged.
+
+Successor real-field gate028ce0854:
+[receipt](https://github.com/Eye-Studio/air/blob/028ce0854/docs/relief-stagnation-real-2026-11-03.md).
+Actual verified ETOPO/Copernicus Moscow/Alps, three authorities per site,
+1512stratified finite rays: all paired root bits equal,76182fieldcalls EACH
+variant/ZERO saved. Point detail demonstrably changes178/181roots versus fine
+parents. This is not actual ordinary-ray frequency or whole cost, but gives no
+support for a cold guard-only scene build. Do not install or rerun unchanged
+without a production stall witness. Fine single atlas extends packetv1 with
+descriptor9; it is not necessarilyv2. Next distinguish actual Specular secondary
+sky/geometry callers using existing transport data before choosing another method.
