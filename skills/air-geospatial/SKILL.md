@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Depth attribution: docs/primary-point-root-2026-11-03.md. Actual23/0 v3 data,
+256continuous pure-point prefix checks + actual GPU ray/field/root replay point
+to meshseedapproximation (.770m), canonicalmax.055m. Four-step shared local
+secant candidate observed1.5mm, not integrated. Fixed+/-4m diagnostic bracket
+is NOT a global/view/error envelope; first-crossing/source guards remain open.
+
 Actual game GPU source: docs/primary-source-capture-2026-11-03.md. Archived
 AIRPRI01 next-submitted23/0 uniform/terrain/relief bytes, source SHA and logical
 v3 extent. Binding capacity includes an8.8MiB unused tail, NOT another layer.

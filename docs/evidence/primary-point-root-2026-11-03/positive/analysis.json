@@ -1,0 +1,5132 @@
+{
+  "scope": "Actual GPU field/root diagnostic with production camera formula; no full-scene nearest/quality/performance acceptance",
+  "ok": true,
+  "errors": [],
+  "count": 256,
+  "maximumSeedErrorMeters": 0.7699929994196282,
+  "maximumCanonicalErrorMeters": 0.054838771146023646,
+  "maximumRefinedErrorMeters": 0.0008187003550119698,
+  "maximumCanonicalReplayDifferenceMeters": 0.042724609375,
+  "witnesses": [
+    {
+      "x": 24,
+      "y": 17,
+      "seed": 4206.35888671875,
+      "canonicalCaptured": 4206.630859375,
+      "canonicalReplayed": 4206.63037109375,
+      "seedField": 0.24297954142093658,
+      "refined": 4206.638671875,
+      "refinedField": 0.0004063422093167901,
+      "reference": 4206.639349174235,
+      "seedError": -0.28046245548466686,
+      "canonicalError": -0.008978080484666862,
+      "refinedError": -0.0006772992346668616,
+      "canonicalReplayDifference": -0.00048828125,
+      "direction": {
+        "x": 0.402555912733078,
+        "y": -0.07709242403507233,
+        "z": -0.9121432900428772
+      }
+    },
+    {
+      "x": 73,
+      "y": 17,
+      "seed": 4121.41162109375,
+      "canonicalCaptured": 4121.6181640625,
+      "canonicalReplayed": 4121.6181640625,
+      "seedField": 0.18610642850399017,
+      "refined": 4121.6220703125,
+      "refinedField": -0.0004107190470676869,
+      "reference": 4121.621976630893,
+      "seedError": -0.21035553714318667,
+      "canonicalError": -0.003812568393186666,
+      "refinedError": 0.00009368160681333393,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3563966155052185,
+        "y": -0.07868746668100357,
+        "z": -0.9310154914855957
+      }
+    },
+    {
+      "x": 123,
+      "y": 17,
+      "seed": 4046.01708984375,
+      "canonicalCaptured": 4045.7919921875,
+      "canonicalReplayed": 4045.792236328125,
+      "seedField": -0.16378934681415558,
+      "refined": 4045.8359375,
+      "refinedField": -0.00015146010264288634,
+      "reference": 4045.8362802514603,
+      "seedError": 0.1808095922897337,
+      "canonicalError": -0.0440439233352663,
+      "refinedError": -0.00034275146026629955,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.30644741654396057,
+        "y": -0.08016571402549744,
+        "z": -0.9485058784484863
+      }
+    },
+    {
+      "x": 172,
+      "y": 17,
+      "seed": 3983.020263671875,
+      "canonicalCaptured": 3983.007080078125,
+      "canonicalReplayed": 3983.007080078125,
+      "seedField": -0.010974675416946411,
+      "refined": 3983.00830078125,
+      "refinedField": 0.00003491841198410839,
+      "reference": 3983.008699581158,
+      "seedError": 0.011564090717001818,
+      "canonicalError": -0.0016195030329981819,
+      "refinedError": -0.0003987999079981819,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.25491029024124146,
+        "y": -0.08143547922372818,
+        "z": -0.9635294675827026
+      }
+    },
+    {
+      "x": 221,
+      "y": 17,
+      "seed": 3931.788818359375,
+      "canonicalCaptured": 3931.708740234375,
+      "canonicalReplayed": 3931.708740234375,
+      "seedField": -0.07155418395996094,
+      "refined": 3931.7119140625,
+      "refinedField": -0.00005591092485701665,
+      "reference": 3931.712046165543,
+      "seedError": 0.0767721938318573,
+      "canonicalError": -0.003305931168142706,
+      "refinedError": -0.00013210304314270616,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20110704004764557,
+        "y": -0.0824970006942749,
+        "z": -0.9760892391204834
+      }
+    },
+    {
+      "x": 270,
+      "y": 17,
+      "seed": 3892.968017578125,
+      "canonicalCaptured": 3893.0205078125,
+      "canonicalReplayed": 3893.0205078125,
+      "seedField": 0.050446607172489166,
+      "refined": 3893.021484375,
+      "refinedField": 0.00023154489463195205,
+      "reference": 3893.0220011199635,
+      "seedError": -0.05398354183853371,
+      "canonicalError": -0.0014933074635337107,
+      "refinedError": -0.0005167449635337107,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.14542151987552643,
+        "y": -0.08332238346338272,
+        "z": -0.985854983329773
+      }
+    },
+    {
+      "x": 320,
+      "y": 17,
+      "seed": 3866.32861328125,
+      "canonicalCaptured": 3866.0986328125,
+      "canonicalReplayed": 3866.0986328125,
+      "seedField": -0.21309702098369598,
+      "refined": 3866.103515625,
+      "refinedField": -0.00005581218283623457,
+      "reference": 3866.1037745552458,
+      "seedError": 0.22483872600423638,
+      "canonicalError": -0.005141742745763622,
+      "refinedError": -0.0002589302457636222,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.08714351058006287,
+        "y": -0.08389724791049957,
+        "z": -0.9926566481590271
+      }
+    },
+    {
+      "x": 369,
+      "y": 17,
+      "seed": 3853.591552734375,
+      "canonicalCaptured": 3853.238037109375,
+      "canonicalReplayed": 3853.238037109375,
+      "seedField": -0.32092803716659546,
+      "refined": 3853.25341796875,
+      "refinedField": -0.00006799278344260529,
+      "reference": 3853.253577930096,
+      "seedError": 0.3379748042789288,
+      "canonicalError": -0.015540820721071213,
+      "refinedError": -0.00015996134607121348,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.029146378859877586,
+        "y": -0.08418185263872147,
+        "z": -0.9960240721702576
+      }
+    },
+    {
+      "x": 418,
+      "y": 17,
+      "seed": 3853.359619140625,
+      "canonicalCaptured": 3853.385986328125,
+      "canonicalReplayed": 3853.385986328125,
+      "seedField": 0.04053632915019989,
+      "refined": 3853.40185546875,
+      "refinedField": 0.00014322903007268906,
+      "reference": 3853.4023882500187,
+      "seedError": -0.04276910939370282,
+      "canonicalError": -0.01640192189370282,
+      "refinedError": -0.0005327812687028199,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.029146378859877586,
+        "y": -0.08418185263872147,
+        "z": -0.9960240721702576
+      }
+    },
+    {
+      "x": 467,
+      "y": 17,
+      "seed": 3866.411376953125,
+      "canonicalCaptured": 3866.292724609375,
+      "canonicalReplayed": 3866.292724609375,
+      "seedField": -0.10538124293088913,
+      "refined": 3866.2998046875,
+      "refinedField": 0.00014220524462871253,
+      "reference": 3866.300324496886,
+      "seedError": 0.11105245623912197,
+      "canonicalError": -0.007599887510878034,
+      "refinedError": -0.0005198093858780339,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.08714351058006287,
+        "y": -0.08389724791049957,
+        "z": -0.9926566481590271
+      }
+    },
+    {
+      "x": 517,
+      "y": 17,
+      "seed": 3893.10693359375,
+      "canonicalCaptured": 3892.64794921875,
+      "canonicalReplayed": 3892.64794921875,
+      "seedField": -0.3886840343475342,
+      "refined": 3892.693359375,
+      "refinedField": 0.00007836455188225955,
+      "reference": 3892.693813422986,
+      "seedError": 0.4131201707641594,
+      "canonicalError": -0.04586420423584059,
+      "refinedError": -0.0004540479858405888,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.14542151987552643,
+        "y": -0.08332238346338272,
+        "z": -0.985854983329773
+      }
+    },
+    {
+      "x": 566,
+      "y": 17,
+      "seed": 3931.985595703125,
+      "canonicalCaptured": 3932.069580078125,
+      "canonicalReplayed": 3932.069580078125,
+      "seedField": 0.07871194928884506,
+      "refined": 3932.06982421875,
+      "refinedField": 0.000026356159651186317,
+      "reference": 3932.070263522037,
+      "seedError": -0.08466781891183928,
+      "canonicalError": -0.0006834439118392766,
+      "refinedError": -0.00043930328683927655,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20110704004764557,
+        "y": -0.0824970006942749,
+        "z": -0.9760892391204834
+      }
+    },
+    {
+      "x": 615,
+      "y": 17,
+      "seed": 3983.24658203125,
+      "canonicalCaptured": 3983.07275390625,
+      "canonicalReplayed": 3983.07275390625,
+      "seedField": -0.15883494913578033,
+      "refined": 3983.07470703125,
+      "refinedField": -0.00005641608368023299,
+      "reference": 3983.075060899311,
+      "seedError": 0.17152113193878904,
+      "canonicalError": -0.00230699306121096,
+      "refinedError": -0.00035386806121096015,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.25491029024124146,
+        "y": -0.08143547922372818,
+        "z": -0.9635294675827026
+      }
+    },
+    {
+      "x": 664,
+      "y": 17,
+      "seed": 4046.28662109375,
+      "canonicalCaptured": 4046.499267578125,
+      "canonicalReplayed": 4046.499267578125,
+      "seedField": 0.19213499128818512,
+      "refined": 4046.50048828125,
+      "refinedField": -0.00001582325785420835,
+      "reference": 4046.5007458651307,
+      "seedError": -0.21412477138073882,
+      "canonicalError": -0.0014782870057388209,
+      "refinedError": -0.0002575838807388209,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.30644741654396057,
+        "y": -0.08016571402549744,
+        "z": -0.9485058784484863
+      }
+    },
+    {
+      "x": 714,
+      "y": 17,
+      "seed": 4122.86865234375,
+      "canonicalCaptured": 4122.73974609375,
+      "canonicalReplayed": 4122.73974609375,
+      "seedField": -0.11009828746318817,
+      "refined": 4122.744140625,
+      "refinedField": -0.0003441404551267624,
+      "reference": 4122.744067551219,
+      "seedError": 0.12458479253109545,
+      "canonicalError": -0.004321457468904555,
+      "refinedError": 0.00007307378109544516,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3563966155052185,
+        "y": -0.07868746668100357,
+        "z": -0.9310154914855957
+      }
+    },
+    {
+      "x": 763,
+      "y": 17,
+      "seed": 4207.7822265625,
+      "canonicalCaptured": 4207.4873046875,
+      "canonicalReplayed": 4207.4873046875,
+      "seedField": -0.25533437728881836,
+      "refined": 4207.4892578125,
+      "refinedField": 0.00041871063876897097,
+      "reference": 4207.489935147634,
+      "seedError": 0.29229141486575827,
+      "canonicalError": -0.00263046013424173,
+      "refinedError": -0.00067733513424173,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.402555912733078,
+        "y": -0.07709242403507233,
+        "z": -0.9121432900428772
+      }
+    },
+    {
+      "x": 24,
+      "y": 52,
+      "seed": 4163.33642578125,
+      "canonicalCaptured": 4163.25390625,
+      "canonicalReplayed": 4163.25390625,
+      "seedField": -0.07127977907657623,
+      "refined": 4163.2548828125,
+      "refinedField": 0.0001538986834930256,
+      "reference": 4163.255528360562,
+      "seedError": 0.08089742068841588,
+      "canonicalError": -0.0016221105615841225,
+      "refinedError": -0.0006455480615841225,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.40670809149742126,
+        "y": -0.1133495569229126,
+        "z": -0.9064989686012268
+      }
+    },
+    {
+      "x": 73,
+      "y": 52,
+      "seed": 4077.704833984375,
+      "canonicalCaptured": 4077.313720703125,
+      "canonicalReplayed": 4077.313720703125,
+      "seedField": -0.3476732075214386,
+      "refined": 4077.31640625,
+      "refinedField": 0.00011317816097289324,
+      "reference": 4077.3167576143605,
+      "seedError": 0.3880763700144598,
+      "canonicalError": -0.003036911235540174,
+      "refinedError": -0.00035136436054017395,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.36022883653640747,
+        "y": -0.11574491858482361,
+        "z": -0.9256556034088135
+      }
+    },
+    {
+      "x": 123,
+      "y": 52,
+      "seed": 4001.39111328125,
+      "canonicalCaptured": 4001.0859375,
+      "canonicalReplayed": 4001.0859375,
+      "seedField": -0.2724853754043579,
+      "refined": 4001.091796875,
+      "refinedField": 0.00005826424967381172,
+      "reference": 4001.092150099008,
+      "seedError": 0.29896318224200513,
+      "canonicalError": -0.006212599007994868,
+      "refinedError": -0.00035322400799486786,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3098696172237396,
+        "y": -0.11796773225069046,
+        "z": -0.9434322118759155
+      }
+    },
+    {
+      "x": 172,
+      "y": 52,
+      "seed": 3937.53173828125,
+      "canonicalCaptured": 3937.5517578125,
+      "canonicalReplayed": 3937.5517578125,
+      "seedField": 0.02013210952281952,
+      "refined": 3937.5537109375,
+      "refinedField": -0.00011911545152543113,
+      "reference": 3937.5537406349176,
+      "seedError": -0.022002353667630814,
+      "canonicalError": -0.001982822417630814,
+      "refinedError": -0.000029697417630814016,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.25784942507743835,
+        "y": -0.11987923085689545,
+        "z": -0.9587191939353943
+      }
+    },
+    {
+      "x": 221,
+      "y": 52,
+      "seed": 3885.82958984375,
+      "canonicalCaptured": 3885.6396484375,
+      "canonicalReplayed": 3885.6396484375,
+      "seedField": -0.17489202320575714,
+      "refined": 3885.64404296875,
+      "refinedField": 0.00011202221503481269,
+      "reference": 3885.6446131997363,
+      "seedError": 0.1849766440136591,
+      "canonicalError": -0.004964762236340903,
+      "refinedError": -0.0005702309863409027,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20348776876926422,
+        "y": -0.1214788630604744,
+        "z": -0.9715120792388916
+      }
+    },
+    {
+      "x": 270,
+      "y": 52,
+      "seed": 3846.291748046875,
+      "canonicalCaptured": 3846.613525390625,
+      "canonicalReplayed": 3846.613525390625,
+      "seedField": 0.30971023440361023,
+      "refined": 3846.61767578125,
+      "refinedField": 0.00007034780719550326,
+      "reference": 3846.6179835985095,
+      "seedError": -0.32623555163445417,
+      "canonicalError": -0.004458207884454168,
+      "refinedError": -0.0003078172594541684,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.1471782624721527,
+        "y": -0.12272363156080246,
+        "z": -0.9814669489860535
+      }
+    },
+    {
+      "x": 320,
+      "y": 52,
+      "seed": 3819.43017578125,
+      "canonicalCaptured": 3819.322265625,
+      "canonicalReplayed": 3819.322021484375,
+      "seedField": -0.10264459252357483,
+      "refined": 3819.32275390625,
+      "refinedField": 0.000016341487935278565,
+      "reference": 3819.3231995582028,
+      "seedError": 0.10697622304724064,
+      "canonicalError": -0.0011780738277593628,
+      "refinedError": -0.00044565195275936276,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": 0.08821108937263489,
+        "y": -0.12359113991260529,
+        "z": -0.9884047508239746
+      }
+    },
+    {
+      "x": 369,
+      "y": 52,
+      "seed": 3806.38671875,
+      "canonicalCaptured": 3806.25048828125,
+      "canonicalReplayed": 3806.25048828125,
+      "seedField": -0.1304815113544464,
+      "refined": 3806.25146484375,
+      "refinedField": -0.00016180035891011357,
+      "reference": 3806.2515477662528,
+      "seedError": 0.1351709837472299,
+      "canonicalError": -0.0010594850027700886,
+      "refinedError": -0.00008292250277008861,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.029505915939807892,
+        "y": -0.12402079254388809,
+        "z": -0.9918408393859863
+      }
+    },
+    {
+      "x": 418,
+      "y": 52,
+      "seed": 3806.2880859375,
+      "canonicalCaptured": 3806.5380859375,
+      "canonicalReplayed": 3806.5380859375,
+      "seedField": 0.24086390435695648,
+      "refined": 3806.5390625,
+      "refinedField": 0.00020971414051018655,
+      "reference": 3806.53966306895,
+      "seedError": -0.25157713145017624,
+      "canonicalError": -0.001577131450176239,
+      "refinedError": -0.000600568950176239,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.029505915939807892,
+        "y": -0.12402079254388809,
+        "z": -0.9918408393859863
+      }
+    },
+    {
+      "x": 467,
+      "y": 52,
+      "seed": 3819.587646484375,
+      "canonicalCaptured": 3819.602294921875,
+      "canonicalReplayed": 3819.60205078125,
+      "seedField": 0.0142883425578475,
+      "refined": 3819.6025390625,
+      "refinedField": 0.0001446290989406407,
+      "reference": 3819.602885645785,
+      "seedError": -0.015239161410136148,
+      "canonicalError": -0.0008348645351361483,
+      "refinedError": -0.00034658328513614833,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": -0.08821108937263489,
+        "y": -0.12359113991260529,
+        "z": -0.9884047508239746
+      }
+    },
+    {
+      "x": 517,
+      "y": 52,
+      "seed": 3846.53564453125,
+      "canonicalCaptured": 3846.34130859375,
+      "canonicalReplayed": 3846.341064453125,
+      "seedField": -0.18405532836914062,
+      "refined": 3846.341796875,
+      "refinedField": 0.00020355774904601276,
+      "reference": 3846.3422408768965,
+      "seedError": 0.1934036543534603,
+      "canonicalError": -0.001176423771539703,
+      "refinedError": -0.000444001896539703,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": -0.1471782624721527,
+        "y": -0.12272363156080246,
+        "z": -0.9814669489860535
+      }
+    },
+    {
+      "x": 566,
+      "y": 52,
+      "seed": 3885.7060546875,
+      "canonicalCaptured": 3885.958740234375,
+      "canonicalReplayed": 3885.958740234375,
+      "seedField": 0.24764384329319,
+      "refined": 3885.96923828125,
+      "refinedField": 0.00021685694810003042,
+      "reference": 3885.96981345745,
+      "seedError": -0.26375876995007275,
+      "canonicalError": -0.011073223075072747,
+      "refinedError": -0.0005751762000727467,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20348776876926422,
+        "y": -0.1214788630604744,
+        "z": -0.9715120792388916
+      }
+    },
+    {
+      "x": 615,
+      "y": 52,
+      "seed": 3938.002197265625,
+      "canonicalCaptured": 3937.9287109375,
+      "canonicalReplayed": 3937.928955078125,
+      "seedField": -0.06546656787395477,
+      "refined": 3937.931640625,
+      "refinedField": -0.00010326519259251654,
+      "reference": 3937.931784049979,
+      "seedError": 0.0704132156461128,
+      "canonicalError": -0.0028289718538871966,
+      "refinedError": -0.00014342497888719663,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": -0.25784942507743835,
+        "y": -0.11987923085689545,
+        "z": -0.9587191939353943
+      }
+    },
+    {
+      "x": 664,
+      "y": 52,
+      "seed": 4001.52197265625,
+      "canonicalCaptured": 4001.528076171875,
+      "canonicalReplayed": 4001.528076171875,
+      "seedField": 0.008594647981226444,
+      "refined": 4001.53125,
+      "refinedField": 0.00003609556006267667,
+      "reference": 4001.5318409911197,
+      "seedError": -0.00986833486967953,
+      "canonicalError": -0.0037648192446795292,
+      "refinedError": -0.0005909911196795292,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3098696172237396,
+        "y": -0.11796773225069046,
+        "z": -0.9434322118759155
+      }
+    },
+    {
+      "x": 714,
+      "y": 52,
+      "seed": 4078.802734375,
+      "canonicalCaptured": 4078.83349609375,
+      "canonicalReplayed": 4078.83349609375,
+      "seedField": 0.02948218211531639,
+      "refined": 4078.83544921875,
+      "refinedField": 0.00025126669788733125,
+      "reference": 4078.835989994972,
+      "seedError": -0.03325561997189652,
+      "canonicalError": -0.0024939012218965217,
+      "refinedError": -0.0005407762218965217,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36022883653640747,
+        "y": -0.11574491858482361,
+        "z": -0.9256556034088135
+      }
+    },
+    {
+      "x": 763,
+      "y": 52,
+      "seed": 4164.37939453125,
+      "canonicalCaptured": 4164.4970703125,
+      "canonicalReplayed": 4164.4970703125,
+      "seedField": 0.10543401539325714,
+      "refined": 4164.4990234375,
+      "refinedField": 0.0002981389407068491,
+      "reference": 4164.499587412851,
+      "seedError": -0.12019288160081487,
+      "canonicalError": -0.0025171003508148715,
+      "refinedError": -0.0005639753508148715,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.40670809149742126,
+        "y": -0.1133495569229126,
+        "z": -0.9064989686012268
+      }
+    },
+    {
+      "x": 24,
+      "y": 87,
+      "seed": 4126.3486328125,
+      "canonicalCaptured": 4125.81396484375,
+      "canonicalReplayed": 4125.81396484375,
+      "seedField": -0.47152748703956604,
+      "refined": 4125.81640625,
+      "refinedField": -0.0003742651897482574,
+      "reference": 4125.816415945053,
+      "seedError": 0.5322168674465502,
+      "canonicalError": -0.002451101303449832,
+      "refinedError": -0.000009695053449831903,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.41036999225616455,
+        "y": -0.1501513421535492,
+        "z": -0.8994726538658142
+      }
+    },
+    {
+      "x": 73,
+      "y": 87,
+      "seed": 4039.720947265625,
+      "canonicalCaptured": 4039.61328125,
+      "canonicalReplayed": 4039.61328125,
+      "seedField": -0.07625757902860641,
+      "refined": 4039.63671875,
+      "refinedField": 0.0002516242675483227,
+      "reference": 4039.637478913988,
+      "seedError": 0.08346835163683863,
+      "canonicalError": -0.024197663988161366,
+      "refinedError": -0.0007601639881613664,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.36361274123191833,
+        "y": -0.15338368713855743,
+        "z": -0.9188358187675476
+      }
+    },
+    {
+      "x": 123,
+      "y": 87,
+      "seed": 3962.7216796875,
+      "canonicalCaptured": 3962.457275390625,
+      "canonicalReplayed": 3962.457275390625,
+      "seedField": -0.23923952877521515,
+      "refined": 3962.462890625,
+      "refinedField": -0.00012086784408893436,
+      "reference": 3962.463071021579,
+      "seedError": 0.25860866592120146,
+      "canonicalError": -0.005795630953798536,
+      "refinedError": -0.0001803965787985362,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3128949999809265,
+        "y": -0.1563865691423416,
+        "z": -0.936824381351471
+      }
+    },
+    {
+      "x": 172,
+      "y": 87,
+      "seed": 3898.319580078125,
+      "canonicalCaptured": 3898.0029296875,
+      "canonicalReplayed": 3898.0029296875,
+      "seedField": -0.29204797744750977,
+      "refined": 3898.0068359375,
+      "refinedField": -0.000013341450539883226,
+      "reference": 3898.00707562788,
+      "seedError": 0.31250445024488727,
+      "canonicalError": -0.004145940380112734,
+      "refinedError": -0.0002396903801127337,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.2604503929615021,
+        "y": -0.15897154808044434,
+        "z": -0.9523095488548279
+      }
+    },
+    {
+      "x": 221,
+      "y": 87,
+      "seed": 3845.658447265625,
+      "canonicalCaptured": 3845.756591796875,
+      "canonicalReplayed": 3845.756591796875,
+      "seedField": 0.09638221561908722,
+      "refined": 3845.76025390625,
+      "refinedField": -0.00013728540216106921,
+      "reference": 3845.76047681451,
+      "seedError": -0.10202954888518434,
+      "canonicalError": -0.00388501763518434,
+      "refinedError": -0.00022290826018434018,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20559638738632202,
+        "y": -0.1611367017030716,
+        "z": -0.965279757976532
+      }
+    },
+    {
+      "x": 270,
+      "y": 87,
+      "seed": 3806.160400390625,
+      "canonicalCaptured": 3806.2666015625,
+      "canonicalReplayed": 3806.2666015625,
+      "seedField": 0.10263857245445251,
+      "refined": 3806.26708984375,
+      "refinedField": 0.000056474840675946325,
+      "reference": 3806.267302373635,
+      "seedError": -0.10690198301017517,
+      "canonicalError": -0.0007008111351751722,
+      "refinedError": -0.00021252988517517224,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.14873531460762024,
+        "y": -0.16282279789447784,
+        "z": -0.9753801822662354
+      }
+    },
+    {
+      "x": 320,
+      "y": 87,
+      "seed": 3778.6953125,
+      "canonicalCaptured": 3778.470458984375,
+      "canonicalReplayed": 3778.470458984375,
+      "seedField": -0.18727263808250427,
+      "refined": 3778.50244140625,
+      "refinedField": 0.00012613224680535495,
+      "reference": 3778.502739677446,
+      "seedError": 0.1925728225542116,
+      "canonicalError": -0.0322806930707884,
+      "refinedError": -0.0002982711957884021,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.08915776014328003,
+        "y": -0.16399851441383362,
+        "z": -0.9824233055114746
+      }
+    },
+    {
+      "x": 369,
+      "y": 87,
+      "seed": 3765.380615234375,
+      "canonicalCaptured": 3765.21337890625,
+      "canonicalReplayed": 3765.21337890625,
+      "seedField": -0.12623314559459686,
+      "refined": 3765.25048828125,
+      "refinedField": 0.00007625348371220753,
+      "reference": 3765.250975235009,
+      "seedError": 0.12963999936619075,
+      "canonicalError": -0.03759632875880925,
+      "refinedError": -0.00048695375880924985,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.02982480823993683,
+        "y": -0.16458098590373993,
+        "z": -0.985912561416626
+      }
+    },
+    {
+      "x": 418,
+      "y": 87,
+      "seed": 3765.49462890625,
+      "canonicalCaptured": 3765.2646484375,
+      "canonicalReplayed": 3765.2646484375,
+      "seedField": -0.17861120402812958,
+      "refined": 3765.310546875,
+      "refinedField": 0.0000803325092419982,
+      "reference": 3765.310751674042,
+      "seedError": 0.1838772322080331,
+      "canonicalError": -0.04610323654196691,
+      "refinedError": -0.00020479904196690768,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.02982480823993683,
+        "y": -0.16458098590373993,
+        "z": -0.985912561416626
+      }
+    },
+    {
+      "x": 467,
+      "y": 87,
+      "seed": 3778.805419921875,
+      "canonicalCaptured": 3778.7470703125,
+      "canonicalReplayed": 3778.7470703125,
+      "seedField": -0.029002636671066284,
+      "refined": 3778.775390625,
+      "refinedField": 0.00010926383401965722,
+      "reference": 3778.775719412348,
+      "seedError": 0.02970050952717429,
+      "canonicalError": -0.02864909984782571,
+      "refinedError": -0.00032878734782570973,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.08915776014328003,
+        "y": -0.16399851441383362,
+        "z": -0.9824233055114746
+      }
+    },
+    {
+      "x": 517,
+      "y": 87,
+      "seed": 3806.199462890625,
+      "canonicalCaptured": 3806.124267578125,
+      "canonicalReplayed": 3806.124267578125,
+      "seedField": -0.06992923468351364,
+      "refined": 3806.12646484375,
+      "refinedField": 0.0000950602552620694,
+      "reference": 3806.1268783861597,
+      "seedError": 0.0725845044653397,
+      "canonicalError": -0.0026108080346602947,
+      "refinedError": -0.00041354240966029465,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.14873531460762024,
+        "y": -0.16282279789447784,
+        "z": -0.9753801822662354
+      }
+    },
+    {
+      "x": 566,
+      "y": 87,
+      "seed": 3846.177001953125,
+      "canonicalCaptured": 3846.160400390625,
+      "canonicalReplayed": 3846.160400390625,
+      "seedField": -0.013650871813297272,
+      "refined": 3846.16259765625,
+      "refinedField": 0.00008136757969623432,
+      "reference": 3846.1627797046385,
+      "seedError": 0.014222248486476019,
+      "canonicalError": -0.002379314013523981,
+      "refinedError": -0.00018204838852398098,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20559638738632202,
+        "y": -0.1611367017030716,
+        "z": -0.965279757976532
+      }
+    },
+    {
+      "x": 615,
+      "y": 87,
+      "seed": 3898.545166015625,
+      "canonicalCaptured": 3898.361083984375,
+      "canonicalReplayed": 3898.361083984375,
+      "seedField": -0.17251423001289368,
+      "refined": 3898.36181640625,
+      "refinedField": 0.000020965155272278935,
+      "reference": 3898.362305883624,
+      "seedError": 0.18286013200122397,
+      "canonicalError": -0.001221899248776026,
+      "refinedError": -0.0004894773737760261,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.2604503929615021,
+        "y": -0.15897154808044434,
+        "z": -0.9523095488548279
+      }
+    },
+    {
+      "x": 664,
+      "y": 87,
+      "seed": 3962.87841796875,
+      "canonicalCaptured": 3962.893310546875,
+      "canonicalReplayed": 3962.893310546875,
+      "seedField": 0.014751867391169071,
+      "refined": 3962.89453125,
+      "refinedField": 0.00012598323519341648,
+      "reference": 3962.8948213594194,
+      "seedError": -0.016403390669438522,
+      "canonicalError": -0.0015108125444385223,
+      "refinedError": -0.0002901094194385223,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3128949999809265,
+        "y": -0.1563865691423416,
+        "z": -0.936824381351471
+      }
+    },
+    {
+      "x": 714,
+      "y": 87,
+      "seed": 4040.515625,
+      "canonicalCaptured": 4040.27197265625,
+      "canonicalReplayed": 4040.27197265625,
+      "seedField": -0.21131421625614166,
+      "refined": 4040.283203125,
+      "refinedField": -0.00011371917207725346,
+      "reference": 4040.2834396246326,
+      "seedError": 0.2321853753674077,
+      "canonicalError": -0.011466968382592313,
+      "refinedError": -0.000236499632592313,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36361274123191833,
+        "y": -0.15338368713855743,
+        "z": -0.9188358187675476
+      }
+    },
+    {
+      "x": 763,
+      "y": 87,
+      "seed": 4127.50732421875,
+      "canonicalCaptured": 4127.48193359375,
+      "canonicalReplayed": 4127.48193359375,
+      "seedField": -0.021846890449523926,
+      "refined": 4127.482421875,
+      "refinedField": 0.00040371896466240287,
+      "reference": 4127.483240575355,
+      "seedError": 0.02408364339498803,
+      "canonicalError": -0.0013069816050119698,
+      "refinedError": -0.0008187003550119698,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.41036999225616455,
+        "y": -0.1501513421535492,
+        "z": -0.8994726538658142
+      }
+    },
+    {
+      "x": 24,
+      "y": 122,
+      "seed": 4094.904052734375,
+      "canonicalCaptured": 4095.009521484375,
+      "canonicalReplayed": 4095.009765625,
+      "seedField": 0.0964139923453331,
+      "refined": 4095.01171875,
+      "refinedField": 0.0002511990605853498,
+      "reference": 4095.01233502839,
+      "seedError": -0.10828229401522549,
+      "canonicalError": -0.0025694033902254887,
+      "refinedError": -0.0006162783902254887,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.41349682211875916,
+        "y": -0.18734928965568542,
+        "z": -0.8910222053527832
+      }
+    },
+    {
+      "x": 73,
+      "y": 122,
+      "seed": 4007.904052734375,
+      "canonicalCaptured": 4007.70068359375,
+      "canonicalReplayed": 4007.70068359375,
+      "seedField": -0.1839277297258377,
+      "refined": 4007.70263671875,
+      "refinedField": 0.00011396498302929103,
+      "reference": 4007.7031552242915,
+      "seedError": 0.20089751008345047,
+      "canonicalError": -0.00247163054154953,
+      "refinedError": -0.0005185055415495299,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.36650529503822327,
+        "y": -0.19144614040851593,
+        "z": -0.910506546497345
+      }
+    },
+    {
+      "x": 123,
+      "y": 122,
+      "seed": 3930.115966796875,
+      "canonicalCaptured": 3930.418701171875,
+      "canonicalReplayed": 3930.418701171875,
+      "seedField": 0.28319862484931946,
+      "refined": 3930.419921875,
+      "refinedField": -0.00015272203017957509,
+      "reference": 3930.419915116334,
+      "seedError": -0.30394831945886835,
+      "canonicalError": -0.0012139444588683546,
+      "refinedError": 0.000006758666131645441,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3154837489128113,
+        "y": -0.19525587558746338,
+        "z": -0.9286254048347473
+      }
+    },
+    {
+      "x": 172,
+      "y": 122,
+      "seed": 3865.067626953125,
+      "canonicalCaptured": 3865.072265625,
+      "canonicalReplayed": 3865.072265625,
+      "seedField": 0.015161399729549885,
+      "refined": 3865.08349609375,
+      "refinedField": -0.000017355967429466546,
+      "reference": 3865.0838887425416,
+      "seedError": -0.01626178941660328,
+      "canonicalError": -0.011623117541603278,
+      "refinedError": -0.00039264879160327837,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.26267802715301514,
+        "y": -0.19853834807872772,
+        "z": -0.9442366361618042
+      }
+    },
+    {
+      "x": 221,
+      "y": 122,
+      "seed": 3812.101318359375,
+      "canonicalCaptured": 3812.0498046875,
+      "canonicalReplayed": 3812.0498046875,
+      "seedField": -0.04789704456925392,
+      "refined": 3812.0517578125,
+      "refinedField": -0.0004046325047966093,
+      "reference": 3812.0517122746896,
+      "seedError": 0.049606084685365204,
+      "canonicalError": -0.0019075871896347962,
+      "refinedError": 0.00004553781036520377,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20740367472171783,
+        "y": -0.20128978788852692,
+        "z": -0.957322359085083
+      }
+    },
+    {
+      "x": 270,
+      "y": 122,
+      "seed": 3772.279541015625,
+      "canonicalCaptured": 3772.47412109375,
+      "canonicalReplayed": 3772.47412109375,
+      "seedField": 0.1898675560951233,
+      "refined": 3772.47607421875,
+      "refinedField": 0.00005353223968995735,
+      "reference": 3772.4764691153614,
+      "seedError": -0.1969280997363967,
+      "canonicalError": -0.002348021611396689,
+      "refinedError": -0.00039489661139668897,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.15007063746452332,
+        "y": -0.2034338116645813,
+        "z": -0.967519223690033
+      }
+    },
+    {
+      "x": 320,
+      "y": 122,
+      "seed": 3744.257080078125,
+      "canonicalCaptured": 3744.019775390625,
+      "canonicalReplayed": 3744.019775390625,
+      "seedField": -0.21193167567253113,
+      "refined": 3744.0400390625,
+      "refinedField": -0.000050657527026487514,
+      "reference": 3744.0402360747394,
+      "seedError": 0.21684400338563137,
+      "canonicalError": -0.020460684114368632,
+      "refinedError": -0.00019701223936863244,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.08996996283531189,
+        "y": -0.20492954552173615,
+        "z": -0.9746328592300415
+      }
+    },
+    {
+      "x": 369,
+      "y": 122,
+      "seed": 3730.75732421875,
+      "canonicalCaptured": 3730.855712890625,
+      "canonicalReplayed": 3730.855712890625,
+      "seedField": 0.0992845892906189,
+      "refined": 3730.8583984375,
+      "refinedField": 0.0002592784585431218,
+      "reference": 3730.8588267527593,
+      "seedError": -0.10150253400934162,
+      "canonicalError": -0.003113862134341616,
+      "refinedError": -0.0004283152593416162,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.03009846806526184,
+        "y": -0.2056708186864853,
+        "z": -0.9781582951545715
+      }
+    },
+    {
+      "x": 418,
+      "y": 122,
+      "seed": 3730.951416015625,
+      "canonicalCaptured": 3731.028564453125,
+      "canonicalReplayed": 3731.028564453125,
+      "seedField": 0.07668604701757431,
+      "refined": 3731.02978515625,
+      "refinedField": -0.000039995822589844465,
+      "reference": 3731.03005554268,
+      "seedError": -0.07863952705520205,
+      "canonicalError": -0.001491089555202052,
+      "refinedError": -0.000270386430202052,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.03009846806526184,
+        "y": -0.2056708186864853,
+        "z": -0.9781582951545715
+      }
+    },
+    {
+      "x": 467,
+      "y": 122,
+      "seed": 3744.593994140625,
+      "canonicalCaptured": 3744.572021484375,
+      "canonicalReplayed": 3744.572021484375,
+      "seedField": -0.0026226150803267956,
+      "refined": 3744.59130859375,
+      "refinedField": -0.0002117548428941518,
+      "reference": 3744.5914229576447,
+      "seedError": 0.0025711829803185537,
+      "canonicalError": -0.019401473269681446,
+      "refinedError": -0.00011436389468144625,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.08996996283531189,
+        "y": -0.20492954552173615,
+        "z": -0.9746328592300415
+      }
+    },
+    {
+      "x": 517,
+      "y": 122,
+      "seed": 3772.58544921875,
+      "canonicalCaptured": 3772.823974609375,
+      "canonicalReplayed": 3772.823974609375,
+      "seedField": 0.2320784032344818,
+      "refined": 3772.82470703125,
+      "refinedField": -0.00014846531848888844,
+      "reference": 3772.8248216055144,
+      "seedError": -0.23937238676444395,
+      "canonicalError": -0.0008469961394439451,
+      "refinedError": -0.00011457426444394514,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15007063746452332,
+        "y": -0.2034338116645813,
+        "z": -0.967519223690033
+      }
+    },
+    {
+      "x": 566,
+      "y": 122,
+      "seed": 3812.716552734375,
+      "canonicalCaptured": 3812.60009765625,
+      "canonicalReplayed": 3812.60009765625,
+      "seedField": -0.11051636189222336,
+      "refined": 3812.6015625,
+      "refinedField": -0.00017933020717464387,
+      "reference": 3812.601570971652,
+      "seedError": 0.11498176272289129,
+      "canonicalError": -0.0014733154021087103,
+      "refinedError": -0.00000847165210871026,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20740367472171783,
+        "y": -0.20128978788852692,
+        "z": -0.957322359085083
+      }
+    },
+    {
+      "x": 615,
+      "y": 122,
+      "seed": 3865.373779296875,
+      "canonicalCaptured": 3865.3994140625,
+      "canonicalReplayed": 3865.3994140625,
+      "seedField": 0.037198010832071304,
+      "refined": 3865.4130859375,
+      "refinedField": 0.00014146248577162623,
+      "reference": 3865.4136465523407,
+      "seedError": -0.0398672554656514,
+      "canonicalError": -0.014232489840651397,
+      "refinedError": -0.0005606148406513967,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.26267802715301514,
+        "y": -0.19853834807872772,
+        "z": -0.9442366361618042
+      }
+    },
+    {
+      "x": 664,
+      "y": 122,
+      "seed": 3930.251953125,
+      "canonicalCaptured": 3930.226318359375,
+      "canonicalReplayed": 3930.226318359375,
+      "seedField": -0.022477667778730392,
+      "refined": 3930.2275390625,
+      "refinedField": 0.00019408052321523428,
+      "reference": 3930.2280383891994,
+      "seedError": 0.02391473580064485,
+      "canonicalError": -0.0017200298243551515,
+      "refinedError": -0.0004993266993551515,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3154837489128113,
+        "y": -0.19525587558746338,
+        "z": -0.9286254048347473
+      }
+    },
+    {
+      "x": 714,
+      "y": 122,
+      "seed": 4008.35546875,
+      "canonicalCaptured": 4008.422607421875,
+      "canonicalReplayed": 4008.422607421875,
+      "seedField": 0.06349793076515198,
+      "refined": 4008.4248046875,
+      "refinedField": 0.00010350400407332927,
+      "reference": 4008.425217128657,
+      "seedError": -0.0697483786570956,
+      "canonicalError": -0.0026097067820956,
+      "refinedError": -0.0004124411570955999,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36650529503822327,
+        "y": -0.19144614040851593,
+        "z": -0.910506546497345
+      }
+    },
+    {
+      "x": 763,
+      "y": 122,
+      "seed": 4096.3408203125,
+      "canonicalCaptured": 4096.2978515625,
+      "canonicalReplayed": 4096.2978515625,
+      "seedField": -0.03781500458717346,
+      "refined": 4096.298828125,
+      "refinedField": -0.00014455239579547197,
+      "reference": 4096.299045644351,
+      "seedError": 0.041774668148718774,
+      "canonicalError": -0.0011940818512812257,
+      "refinedError": -0.00021751935128122568,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.41349682211875916,
+        "y": -0.18734928965568542,
+        "z": -0.8910222053527832
+      }
+    },
+    {
+      "x": 24,
+      "y": 157,
+      "seed": 4069.93115234375,
+      "canonicalCaptured": 4070.030029296875,
+      "canonicalReplayed": 4070.0302734375,
+      "seedField": 0.12303212285041809,
+      "refined": 4070.0673828125,
+      "refinedField": -0.000051438713853713125,
+      "reference": 4070.0675578907612,
+      "seedError": -0.1364055470112362,
+      "canonicalError": -0.037284453261236195,
+      "refinedError": -0.00017507826123619452,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.4160485863685608,
+        "y": -0.2247818261384964,
+        "z": -0.8811224699020386
+      }
+    },
+    {
+      "x": 73,
+      "y": 157,
+      "seed": 3982.056396484375,
+      "canonicalCaptured": 3982.111328125,
+      "canonicalReplayed": 3982.111328125,
+      "seedField": 0.05183866620063782,
+      "refined": 3982.11279296875,
+      "refinedField": 0.00017709023086354136,
+      "reference": 3982.1131502966527,
+      "seedError": -0.056753812277747784,
+      "canonicalError": -0.0018221716527477838,
+      "refinedError": -0.0003573279027477838,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.36886802315711975,
+        "y": -0.2297600954771042,
+        "z": -0.9006367921829224
+      }
+    },
+    {
+      "x": 123,
+      "y": 157,
+      "seed": 3903.914794921875,
+      "canonicalCaptured": 3903.788818359375,
+      "canonicalReplayed": 3903.788818359375,
+      "seedField": -0.11784858256578445,
+      "refined": 3903.7890625,
+      "refinedField": -0.000046368149924091995,
+      "reference": 3903.789413922321,
+      "seedError": 0.12538099955418147,
+      "canonicalError": -0.0005955629458185285,
+      "refinedError": -0.00035142232081852853,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3176001012325287,
+        "y": -0.2343931794166565,
+        "z": -0.9187980890274048
+      }
+    },
+    {
+      "x": 172,
+      "y": 157,
+      "seed": 3838.168701171875,
+      "canonicalCaptured": 3838.164306640625,
+      "canonicalReplayed": 3838.164306640625,
+      "seedField": -0.002583690918982029,
+      "refined": 3838.166015625,
+      "refinedField": -0.00013265004963614047,
+      "reference": 3838.166232675416,
+      "seedError": 0.0024684964591870084,
+      "canonicalError": -0.0019260347908129916,
+      "refinedError": -0.00021705041581299156,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.2645004987716675,
+        "y": -0.23838801681995392,
+        "z": -0.9344574213027954
+      }
+    },
+    {
+      "x": 221,
+      "y": 157,
+      "seed": 3785.4072265625,
+      "canonicalCaptured": 3785.193603515625,
+      "canonicalReplayed": 3785.193603515625,
+      "seedField": -0.15977399051189423,
+      "refined": 3785.2421875,
+      "refinedField": -7.125345291569829e-8,
+      "reference": 3785.242627410269,
+      "seedError": 0.16459915223094868,
+      "canonicalError": -0.049023894644051325,
+      "refinedError": -0.0004399102690513246,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20888327062129974,
+        "y": -0.2417386919260025,
+        "z": -0.9475917220115662
+      }
+    },
+    {
+      "x": 270,
+      "y": 157,
+      "seed": 3744.5068359375,
+      "canonicalCaptured": 3744.5712890625,
+      "canonicalReplayed": 3744.5712890625,
+      "seedField": 0.08535849303007126,
+      "refined": 3744.59423828125,
+      "refinedField": 0.00013459562615025789,
+      "reference": 3744.5945931660826,
+      "seedError": -0.0877572285826318,
+      "canonicalError": -0.023304103582631797,
+      "refinedError": -0.0003548848326317966,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.15116439759731293,
+        "y": -0.24435102939605713,
+        "z": -0.957831859588623
+      }
+    },
+    {
+      "x": 320,
+      "y": 157,
+      "seed": 3716.66357421875,
+      "canonicalCaptured": 3716.546142578125,
+      "canonicalReplayed": 3716.546142578125,
+      "seedField": -0.06921923905611038,
+      "refined": 3716.59326171875,
+      "refinedField": 0.00021505502809304744,
+      "reference": 3716.593771040156,
+      "seedError": 0.06980317859415663,
+      "canonicalError": -0.047628462030843366,
+      "refinedError": -0.0005093214058433659,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.09063547849655151,
+        "y": -0.2461741864681244,
+        "z": -0.9649784564971924
+      }
+    },
+    {
+      "x": 369,
+      "y": 157,
+      "seed": 3703.109619140625,
+      "canonicalCaptured": 3703.101806640625,
+      "canonicalReplayed": 3703.101806640625,
+      "seedField": 0.018729940056800842,
+      "refined": 3703.12841796875,
+      "refinedField": 0.00017598230624571443,
+      "reference": 3703.1287993120495,
+      "seedError": -0.019180171424522996,
+      "canonicalError": -0.026992671424522996,
+      "refinedError": -0.00038134329952299595,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.030322739854454994,
+        "y": -0.24707794189453125,
+        "z": -0.9685210585594177
+      }
+    },
+    {
+      "x": 418,
+      "y": 157,
+      "seed": 3703.53857421875,
+      "canonicalCaptured": 3703.244384765625,
+      "canonicalReplayed": 3703.244384765625,
+      "seedField": -0.29028213024139404,
+      "refined": 3703.244140625,
+      "refinedField": 0.0002231224498245865,
+      "reference": 3703.2447174370827,
+      "seedError": 0.293856781667273,
+      "canonicalError": -0.00033267145772697404,
+      "refinedError": -0.000576812082726974,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.030322739854454994,
+        "y": -0.24707794189453125,
+        "z": -0.9685210585594177
+      }
+    },
+    {
+      "x": 467,
+      "y": 157,
+      "seed": 3717.175537109375,
+      "canonicalCaptured": 3717.23779296875,
+      "canonicalReplayed": 3717.23779296875,
+      "seedField": 0.062094561755657196,
+      "refined": 3717.23876953125,
+      "refinedField": -0.00008477789378957823,
+      "reference": 3717.2389143681285,
+      "seedError": -0.06337725875346223,
+      "canonicalError": -0.001121399378462229,
+      "refinedError": -0.00014483687846222892,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.09063547849655151,
+        "y": -0.2461741864681244,
+        "z": -0.9649784564971924
+      }
+    },
+    {
+      "x": 517,
+      "y": 157,
+      "seed": 3745.09912109375,
+      "canonicalCaptured": 3745.442138671875,
+      "canonicalReplayed": 3745.442138671875,
+      "seedField": 0.3622725307941437,
+      "refined": 3745.46923828125,
+      "refinedField": 0.00014709075912833214,
+      "reference": 3745.4697898232625,
+      "seedError": -0.3706687295125448,
+      "canonicalError": -0.027651151387544814,
+      "refinedError": -0.0005515420125448145,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15116439759731293,
+        "y": -0.24435102939605713,
+        "z": -0.957831859588623
+      }
+    },
+    {
+      "x": 566,
+      "y": 157,
+      "seed": 3785.68017578125,
+      "canonicalCaptured": 3785.62060546875,
+      "canonicalReplayed": 3785.62060546875,
+      "seedField": -0.057380322366952896,
+      "refined": 3785.62109375,
+      "refinedField": 0.00015073831309564412,
+      "reference": 3785.6213595877343,
+      "seedError": 0.05881619351566769,
+      "canonicalError": -0.0007541189843323082,
+      "refinedError": -0.0002658377343323082,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20888327062129974,
+        "y": -0.2417386919260025,
+        "z": -0.9475917220115662
+      }
+    },
+    {
+      "x": 615,
+      "y": 157,
+      "seed": 3838.79248046875,
+      "canonicalCaptured": 3838.8828125,
+      "canonicalReplayed": 3838.8828125,
+      "seedField": 0.08821401000022888,
+      "refined": 3838.88525390625,
+      "refinedField": -0.0002421795652480796,
+      "reference": 3838.8855206983426,
+      "seedError": -0.09304022959258873,
+      "canonicalError": -0.00270819834258873,
+      "refinedError": -0.00026679209258873016,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.2645004987716675,
+        "y": -0.23838801681995392,
+        "z": -0.9344574213027954
+      }
+    },
+    {
+      "x": 664,
+      "y": 157,
+      "seed": 3903.845703125,
+      "canonicalCaptured": 3904.01123046875,
+      "canonicalReplayed": 3904.01123046875,
+      "seedField": 0.1563151478767395,
+      "refined": 3904.01171875,
+      "refinedField": 0.0002382298553129658,
+      "reference": 3904.0123270019976,
+      "seedError": -0.16662387699761894,
+      "canonicalError": -0.001096533247618936,
+      "refinedError": -0.000608251997618936,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3176001012325287,
+        "y": -0.2343931794166565,
+        "z": -0.9187980890274048
+      }
+    },
+    {
+      "x": 714,
+      "y": 157,
+      "seed": 3982.798828125,
+      "canonicalCaptured": 3982.795166015625,
+      "canonicalReplayed": 3982.795166015625,
+      "seedField": -0.0028712276834994555,
+      "refined": 3982.7958984375,
+      "refinedField": 0.000031467643566429615,
+      "reference": 3982.7961233432798,
+      "seedError": 0.0027047817202401347,
+      "canonicalError": -0.0009573276547598653,
+      "refinedError": -0.00022490577975986525,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36886802315711975,
+        "y": -0.2297600954771042,
+        "z": -0.9006367921829224
+      }
+    },
+    {
+      "x": 763,
+      "y": 157,
+      "seed": 4071.259033203125,
+      "canonicalCaptured": 4070.9697265625,
+      "canonicalReplayed": 4070.9697265625,
+      "seedField": -0.2530202567577362,
+      "refined": 4070.97607421875,
+      "refinedField": 0.000053401188779389486,
+      "reference": 4070.976433653188,
+      "seedError": 0.28259954993700376,
+      "canonicalError": -0.006707090687996242,
+      "refinedError": -0.0003594344379962422,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.4160485863685608,
+        "y": -0.2247818261384964,
+        "z": -0.8811224699020386
+      }
+    },
+    {
+      "x": 24,
+      "y": 192,
+      "seed": 4050.583984375,
+      "canonicalCaptured": 4050.78271484375,
+      "canonicalReplayed": 4050.78271484375,
+      "seedField": 0.18031777441501617,
+      "refined": 4050.7841796875,
+      "refinedField": 0.0000734505447326228,
+      "reference": 4050.784660071673,
+      "seedError": -0.20067569667298812,
+      "canonicalError": -0.0019452279229881242,
+      "refinedError": -0.0004803841729881242,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.4179913103580475,
+        "y": -0.26227718591690063,
+        "z": -0.8697665929794312
+      }
+    },
+    {
+      "x": 73,
+      "y": 192,
+      "seed": 3962.859130859375,
+      "canonicalCaptured": 3962.53466796875,
+      "canonicalReplayed": 3962.53466796875,
+      "seedField": -0.2971881628036499,
+      "refined": 3962.537109375,
+      "refinedField": -0.00015393523790407926,
+      "reference": 3962.5373198230154,
+      "seedError": 0.321811036359577,
+      "canonicalError": -0.002651854265423026,
+      "refinedError": -0.00021044801542302594,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3706681728363037,
+        "y": -0.26814210414886475,
+        "z": -0.889215886592865
+      }
+    },
+    {
+      "x": 123,
+      "y": 192,
+      "seed": 3884.043212890625,
+      "canonicalCaptured": 3884.010009765625,
+      "canonicalReplayed": 3884.010009765625,
+      "seedField": -0.030152972787618637,
+      "refined": 3884.01123046875,
+      "refinedField": -0.00016828345542307943,
+      "reference": 3884.0114694834338,
+      "seedError": 0.03174340719124302,
+      "canonicalError": -0.0014597178087569773,
+      "refinedError": -0.00023901468375697732,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3192136883735657,
+        "y": -0.27360373735427856,
+        "z": -0.9073277711868286
+      }
+    },
+    {
+      "x": 172,
+      "y": 192,
+      "seed": 3818.167724609375,
+      "canonicalCaptured": 3818.218994140625,
+      "canonicalReplayed": 3818.218994140625,
+      "seedField": 0.05132501572370529,
+      "refined": 3818.22119140625,
+      "refinedField": -0.000034436743590049446,
+      "reference": 3818.2216512304294,
+      "seedError": -0.05392662105441559,
+      "canonicalError": -0.002657089804415591,
+      "refinedError": -0.00045982417941559106,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.26589086651802063,
+        "y": -0.27831554412841797,
+        "z": -0.9229531288146973
+      }
+    },
+    {
+      "x": 221,
+      "y": 192,
+      "seed": 3764.873046875,
+      "canonicalCaptured": 3764.927734375,
+      "canonicalReplayed": 3764.927734375,
+      "seedField": 0.053428731858730316,
+      "refined": 3764.92822265625,
+      "refinedField": -0.00020137712999712676,
+      "reference": 3764.9283497815486,
+      "seedError": -0.05530290654860437,
+      "canonicalError": -0.0006154065486043692,
+      "refinedError": -0.00012712529860436916,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.21001261472702026,
+        "y": -0.28226956725120544,
+        "z": -0.9360654950141907
+      }
+    },
+    {
+      "x": 270,
+      "y": 192,
+      "seed": 3723.873046875,
+      "canonicalCaptured": 3723.828369140625,
+      "canonicalReplayed": 3723.828369140625,
+      "seedField": -0.04393891990184784,
+      "refined": 3723.82861328125,
+      "refinedField": 0.0000704655030858703,
+      "reference": 3723.828866056334,
+      "seedError": 0.044180818666063715,
+      "canonicalError": -0.0004969157089362852,
+      "refinedError": -0.00025277508393628523,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.1519996076822281,
+        "y": -0.28535354137420654,
+        "z": -0.9462925791740417
+      }
+    },
+    {
+      "x": 320,
+      "y": 192,
+      "seed": 3696.080322265625,
+      "canonicalCaptured": 3696.080322265625,
+      "canonicalReplayed": 3696.048828125,
+      "seedField": 0.00026657048147171736,
+      "refined": 3696.08056640625,
+      "refinedField": 0.000025484499929007143,
+      "reference": 3696.0809314250946,
+      "seedError": -0.0006091594696044922,
+      "canonicalError": -0.03210330009460449,
+      "refinedError": -0.0003650188446044922,
+      "canonicalReplayDifference": -0.031494140625,
+      "direction": {
+        "x": 0.09114381670951843,
+        "y": -0.28750646114349365,
+        "z": -0.9534322023391724
+      }
+    },
+    {
+      "x": 369,
+      "y": 192,
+      "seed": 3682.39404296875,
+      "canonicalCaptured": 3682.39404296875,
+      "canonicalReplayed": 3682.363037109375,
+      "seedField": -0.0015645703533664346,
+      "refined": 3682.392578125,
+      "refinedField": -0.00011805434769485146,
+      "reference": 3682.3928124904633,
+      "seedError": 0.001230478286743164,
+      "canonicalError": -0.029775381088256836,
+      "refinedError": -0.00023436546325683594,
+      "canonicalReplayDifference": -0.031005859375,
+      "direction": {
+        "x": 0.03049406409263611,
+        "y": -0.28857386112213135,
+        "z": -0.9569718241691589
+      }
+    },
+    {
+      "x": 418,
+      "y": 192,
+      "seed": 3682.416015625,
+      "canonicalCaptured": 3682.416015625,
+      "canonicalReplayed": 3682.39599609375,
+      "seedField": -0.002001221524551511,
+      "refined": 3682.4140625,
+      "refinedField": -0.0000725334684830159,
+      "reference": 3682.41423535347,
+      "seedError": 0.0017802715301513672,
+      "canonicalError": -0.018239259719848633,
+      "refinedError": -0.0001728534698486328,
+      "canonicalReplayDifference": -0.02001953125,
+      "direction": {
+        "x": -0.03049406409263611,
+        "y": -0.28857386112213135,
+        "z": -0.9569718241691589
+      }
+    },
+    {
+      "x": 467,
+      "y": 192,
+      "seed": 3696.15966796875,
+      "canonicalCaptured": 3696.15966796875,
+      "canonicalReplayed": 3696.13134765625,
+      "seedField": -0.0015177747700363398,
+      "refined": 3696.15771484375,
+      "refinedField": 0.00016982725355774164,
+      "reference": 3696.1582386493683,
+      "seedError": 0.0014293193817138672,
+      "canonicalError": -0.026890993118286133,
+      "refinedError": -0.0005238056182861328,
+      "canonicalReplayDifference": -0.0283203125,
+      "direction": {
+        "x": -0.09114381670951843,
+        "y": -0.28750646114349365,
+        "z": -0.9534322023391724
+      }
+    },
+    {
+      "x": 517,
+      "y": 192,
+      "seed": 3724.189697265625,
+      "canonicalCaptured": 3723.8681640625,
+      "canonicalReplayed": 3723.8681640625,
+      "seedField": -0.3157646059989929,
+      "refined": 3723.86865234375,
+      "refinedField": -0.00019151481683366,
+      "reference": 3723.8688447686945,
+      "seedError": 0.32085249693045625,
+      "canonicalError": -0.0006807061945437454,
+      "refinedError": -0.00019242494454374537,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.1519996076822281,
+        "y": -0.28535354137420654,
+        "z": -0.9462925791740417
+      }
+    },
+    {
+      "x": 566,
+      "y": 192,
+      "seed": 3765.341796875,
+      "canonicalCaptured": 3764.752197265625,
+      "canonicalReplayed": 3764.752197265625,
+      "seedField": -0.572919487953186,
+      "refined": 3764.75244140625,
+      "refinedField": 0.0001863693178165704,
+      "reference": 3764.752963609215,
+      "seedError": 0.5888332657850697,
+      "canonicalError": -0.0007663435899303295,
+      "refinedError": -0.0005222029649303295,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.21001261472702026,
+        "y": -0.28226956725120544,
+        "z": -0.9360654950141907
+      }
+    },
+    {
+      "x": 615,
+      "y": 192,
+      "seed": 3818.52783203125,
+      "canonicalCaptured": 3818.4287109375,
+      "canonicalReplayed": 3818.4287109375,
+      "seedField": -0.09382689744234085,
+      "refined": 3818.4296875,
+      "refinedField": 0.0001869873231044039,
+      "reference": 3818.4302545053797,
+      "seedError": 0.09757752587029245,
+      "canonicalError": -0.0015435678797075525,
+      "refinedError": -0.0005670053797075525,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.26589086651802063,
+        "y": -0.27831554412841797,
+        "z": -0.9229531288146973
+      }
+    },
+    {
+      "x": 664,
+      "y": 192,
+      "seed": 3884.142578125,
+      "canonicalCaptured": 3883.71435546875,
+      "canonicalReplayed": 3883.71435546875,
+      "seedField": -0.40203210711479187,
+      "refined": 3883.71484375,
+      "refinedField": -0.00004496167093748227,
+      "reference": 3883.715097158696,
+      "seedError": 0.4274809663038468,
+      "canonicalError": -0.0007416899461532012,
+      "refinedError": -0.00025340869615320116,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3192136883735657,
+        "y": -0.27360373735427856,
+        "z": -0.9073277711868286
+      }
+    },
+    {
+      "x": 714,
+      "y": 192,
+      "seed": 3963.662841796875,
+      "canonicalCaptured": 3963.4755859375,
+      "canonicalReplayed": 3963.4755859375,
+      "seedField": -0.1688203513622284,
+      "refined": 3963.4794921875,
+      "refinedField": -0.00007592664042022079,
+      "reference": 3963.4798035181957,
+      "seedError": 0.18303827867930522,
+      "canonicalError": -0.004217580695694778,
+      "refinedError": -0.0003113306956947781,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3706681728363037,
+        "y": -0.26814210414886475,
+        "z": -0.889215886592865
+      }
+    },
+    {
+      "x": 763,
+      "y": 192,
+      "seed": 4052.46484375,
+      "canonicalCaptured": 4052.060546875,
+      "canonicalReplayed": 4052.060546875,
+      "seedField": -0.36471274495124817,
+      "refined": 4052.0615234375,
+      "refinedField": 0.0000770114129409194,
+      "reference": 4052.061769480526,
+      "seedError": 0.40307426947401837,
+      "canonicalError": -0.0012226055259816349,
+      "refinedError": -0.00024604302598163486,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.4179913103580475,
+        "y": -0.26227718591690063,
+        "z": -0.8697665929794312
+      }
+    },
+    {
+      "x": 24,
+      "y": 227,
+      "seed": 4038.017822265625,
+      "canonicalCaptured": 4037.997314453125,
+      "canonicalReplayed": 4037.997314453125,
+      "seedField": 0.012340638786554337,
+      "refined": 4038.03173828125,
+      "refinedField": -0.0004175925860181451,
+      "reference": 4038.031610689679,
+      "seedError": -0.013788424053927884,
+      "canonicalError": -0.034296236553927884,
+      "refinedError": 0.0001275915710721165,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.41929858922958374,
+        "y": -0.2996571958065033,
+        "z": -0.8569680452346802
+      }
+    },
+    {
+      "x": 73,
+      "y": 227,
+      "seed": 3949.910888671875,
+      "canonicalCaptured": 3949.248046875,
+      "canonicalReplayed": 3949.248046875,
+      "seedField": -0.6178050637245178,
+      "refined": 3949.24853515625,
+      "refinedField": -0.00001861316923168488,
+      "reference": 3949.2488132128565,
+      "seedError": 0.6620754590185243,
+      "canonicalError": -0.0007663378564757295,
+      "refinedError": -0.0002780566064757295,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.37188011407852173,
+        "y": -0.30640140175819397,
+        "z": -0.8762552738189697
+      }
+    },
+    {
+      "x": 123,
+      "y": 227,
+      "seed": 3870.761962890625,
+      "canonicalCaptured": 3870.726806640625,
+      "canonicalReplayed": 3870.726806640625,
+      "seedField": -0.018720105290412903,
+      "refined": 3870.7421875,
+      "refinedField": 0.00011511941556818783,
+      "reference": 3870.7424596959027,
+      "seedError": 0.01950319472234696,
+      "canonicalError": -0.01565305527765304,
+      "refinedError": -0.0002721959026530385,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.32030054926872253,
+        "y": -0.31268441677093506,
+        "z": -0.8942236304283142
+      }
+    },
+    {
+      "x": 172,
+      "y": 227,
+      "seed": 3804.60205078125,
+      "canonicalCaptured": 3804.757080078125,
+      "canonicalReplayed": 3804.757080078125,
+      "seedField": 0.14942409098148346,
+      "refined": 3804.7578125,
+      "refinedField": -0.0002196150308009237,
+      "reference": 3804.7579311073277,
+      "seedError": -0.1558803260777495,
+      "canonicalError": -0.000851029202749487,
+      "refinedError": -0.00011860732774948701,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.2668278217315674,
+        "y": -0.3181069791316986,
+        "z": -0.9097312688827515
+      }
+    },
+    {
+      "x": 221,
+      "y": 227,
+      "seed": 3751.126953125,
+      "canonicalCaptured": 3751.304443359375,
+      "canonicalReplayed": 3751.304443359375,
+      "seedField": 0.1744939088821411,
+      "refined": 3751.30615234375,
+      "refinedField": 0.00003292911424068734,
+      "reference": 3751.306406190626,
+      "seedError": -0.1794530656261486,
+      "canonicalError": -0.0019628312511486,
+      "refinedError": -0.00025384687614860013,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.21077395975589752,
+        "y": -0.322658896446228,
+        "z": -0.9227489829063416
+      }
+    },
+    {
+      "x": 270,
+      "y": 227,
+      "seed": 3710.2509765625,
+      "canonicalCaptured": 3710.141845703125,
+      "canonicalReplayed": 3710.141845703125,
+      "seedField": -0.07772846519947052,
+      "refined": 3710.17236328125,
+      "refinedField": -0.00033985948539339006,
+      "reference": 3710.1724956190374,
+      "seedError": 0.07848094346263679,
+      "canonicalError": -0.030649915912363213,
+      "refinedError": -0.00013233778736321256,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.15256278216838837,
+        "y": -0.3262101113796234,
+        "z": -0.932904839515686
+      }
+    },
+    {
+      "x": 320,
+      "y": 227,
+      "seed": 3681.997802734375,
+      "canonicalCaptured": 3681.997802734375,
+      "canonicalReplayed": 3681.9755859375,
+      "seedField": -0.0006770343752577901,
+      "refined": 3681.9970703125,
+      "refinedField": -0.00019486236851662397,
+      "reference": 3681.997346162796,
+      "seedError": 0.0004565715789794922,
+      "canonicalError": -0.021760225296020508,
+      "refinedError": -0.0002758502960205078,
+      "canonicalReplayDifference": -0.022216796875,
+      "direction": {
+        "x": 0.09148666262626648,
+        "y": -0.3286898136138916,
+        "z": -0.9399963617324829
+      }
+    },
+    {
+      "x": 369,
+      "y": 227,
+      "seed": 3668.20849609375,
+      "canonicalCaptured": 3668.20849609375,
+      "canonicalReplayed": 3668.181396484375,
+      "seedField": -0.0009534094133414328,
+      "refined": 3668.20751953125,
+      "refinedField": 0.000010934585588984191,
+      "reference": 3668.207785844803,
+      "seedError": 0.0007102489471435547,
+      "canonicalError": -0.026389360427856445,
+      "refinedError": -0.0002663135528564453,
+      "canonicalReplayDifference": -0.027099609375,
+      "direction": {
+        "x": 0.03060963563621044,
+        "y": -0.32991939783096313,
+        "z": -0.9435127377510071
+      }
+    },
+    {
+      "x": 418,
+      "y": 227,
+      "seed": 3668.598388671875,
+      "canonicalCaptured": 3668.598388671875,
+      "canonicalReplayed": 3668.6015625,
+      "seedField": 0.003109551500529051,
+      "refined": 3668.6015625,
+      "refinedField": -0.00006474753172369674,
+      "reference": 3668.601775407791,
+      "seedError": -0.0033867359161376953,
+      "canonicalError": -0.0002129077911376953,
+      "refinedError": -0.0002129077911376953,
+      "canonicalReplayDifference": 0.003173828125,
+      "direction": {
+        "x": -0.03060963563621044,
+        "y": -0.32991939783096313,
+        "z": -0.9435127377510071
+      }
+    },
+    {
+      "x": 467,
+      "y": 227,
+      "seed": 3682.041259765625,
+      "canonicalCaptured": 3682.041259765625,
+      "canonicalReplayed": 3682.02734375,
+      "seedField": -0.0001770455710357055,
+      "refined": 3682.041015625,
+      "refinedField": 0.00034530743141658604,
+      "reference": 3682.0415823459625,
+      "seedError": -0.00032258033752441406,
+      "canonicalError": -0.014238595962524414,
+      "refinedError": -0.0005667209625244141,
+      "canonicalReplayDifference": -0.013916015625,
+      "direction": {
+        "x": -0.09148666262626648,
+        "y": -0.3286898136138916,
+        "z": -0.9399963617324829
+      }
+    },
+    {
+      "x": 517,
+      "y": 227,
+      "seed": 3710.34716796875,
+      "canonicalCaptured": 3710.18017578125,
+      "canonicalReplayed": 3710.18017578125,
+      "seedField": -0.16438505053520203,
+      "refined": 3710.1806640625,
+      "refinedField": -0.00010579566878732294,
+      "reference": 3710.180858803127,
+      "seedError": 0.16630916562280618,
+      "canonicalError": -0.0006830218771938235,
+      "refinedError": -0.00019474062719382346,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15256278216838837,
+        "y": -0.3262101113796234,
+        "z": -0.932904839515686
+      }
+    },
+    {
+      "x": 566,
+      "y": 227,
+      "seed": 3751.3623046875,
+      "canonicalCaptured": 3751.423583984375,
+      "canonicalReplayed": 3751.423583984375,
+      "seedField": 0.06067251041531563,
+      "refined": 3751.42431640625,
+      "refinedField": -0.0001116823113989085,
+      "reference": 3751.4246304687185,
+      "seedError": -0.06232578121853294,
+      "canonicalError": -0.0010464843435329385,
+      "refinedError": -0.0003140624685329385,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.21077395975589752,
+        "y": -0.322658896446228,
+        "z": -0.9227489829063416
+      }
+    },
+    {
+      "x": 615,
+      "y": 227,
+      "seed": 3804.810302734375,
+      "canonicalCaptured": 3804.84326171875,
+      "canonicalReplayed": 3804.84326171875,
+      "seedField": 0.031914468854665756,
+      "refined": 3804.84375,
+      "refinedField": -0.000039087557524908334,
+      "reference": 3804.843918298815,
+      "seedError": -0.0336155644399696,
+      "canonicalError": -0.000656580064969603,
+      "refinedError": -0.00016829881496960297,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.2668278217315674,
+        "y": -0.3181069791316986,
+        "z": -0.9097312688827515
+      }
+    },
+    {
+      "x": 664,
+      "y": 227,
+      "seed": 3871.1455078125,
+      "canonicalCaptured": 3870.862060546875,
+      "canonicalReplayed": 3870.862060546875,
+      "seedField": -0.23364974558353424,
+      "refined": 3870.8974609375,
+      "refinedField": -0.00001639026595512405,
+      "reference": 3870.897829553993,
+      "seedError": 0.24767825850722147,
+      "canonicalError": -0.03576900711777853,
+      "refinedError": -0.0003686164927785285,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.32030054926872253,
+        "y": -0.31268441677093506,
+        "z": -0.8942236304283142
+      }
+    },
+    {
+      "x": 714,
+      "y": 227,
+      "seed": 3950.69775390625,
+      "canonicalCaptured": 3950.603515625,
+      "canonicalReplayed": 3950.603515625,
+      "seedField": -0.08633176982402802,
+      "refined": 3950.6044921875,
+      "refinedField": -0.00008554408850613981,
+      "reference": 3950.604811024721,
+      "seedError": 0.0929428815288702,
+      "canonicalError": -0.0012953997211297974,
+      "refinedError": -0.0003188372211297974,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.37188011407852173,
+        "y": -0.30640140175819397,
+        "z": -0.8762552738189697
+      }
+    },
+    {
+      "x": 763,
+      "y": 227,
+      "seed": 4039.734619140625,
+      "canonicalCaptured": 4039.7802734375,
+      "canonicalReplayed": 4039.7802734375,
+      "seedField": 0.07137354463338852,
+      "refined": 4039.8134765625,
+      "refinedField": 0.0001232753274962306,
+      "reference": 4039.8138776004853,
+      "seedError": -0.07925845986028435,
+      "canonicalError": -0.03360416298528435,
+      "refinedError": -0.0004010379852843471,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.41929858922958374,
+        "y": -0.2996571958065033,
+        "z": -0.8569680452346802
+      }
+    },
+    {
+      "x": 24,
+      "y": 262,
+      "seed": 4031.6865234375,
+      "canonicalCaptured": 4031.40771484375,
+      "canonicalReplayed": 4031.40771484375,
+      "seedField": -0.2164175659418106,
+      "refined": 4031.44775390625,
+      "refinedField": -0.00006525976641569287,
+      "reference": 4031.4480044200463,
+      "seedError": 0.23851901745365467,
+      "canonicalError": -0.04028957629634533,
+      "refinedError": -0.0002505137963453308,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.41995206475257874,
+        "y": -0.3367409408092499,
+        "z": -0.8427608013153076
+      }
+    },
+    {
+      "x": 73,
+      "y": 262,
+      "seed": 3943.127685546875,
+      "canonicalCaptured": 3942.82275390625,
+      "canonicalReplayed": 3942.82275390625,
+      "seedField": -0.28252914547920227,
+      "refined": 3942.82373046875,
+      "refinedField": 0.00019353997777216136,
+      "reference": 3942.82432036347,
+      "seedError": 0.30336518340482144,
+      "canonicalError": -0.0015664572201785631,
+      "refinedError": -0.0005898947201785631,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3724861741065979,
+        "y": -0.34434422850608826,
+        "z": -0.8617894649505615
+      }
+    },
+    {
+      "x": 123,
+      "y": 262,
+      "seed": 3863.843017578125,
+      "canonicalCaptured": 3864.001220703125,
+      "canonicalReplayed": 3864.001220703125,
+      "seedField": 0.16113784909248352,
+      "refined": 3864.01318359375,
+      "refinedField": 0.0001341073657386005,
+      "reference": 3864.0137772715534,
+      "seedError": -0.17075969342840835,
+      "canonicalError": -0.012556568428408355,
+      "refinedError": -0.0005936778034083545,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.32084423303604126,
+        "y": -0.3514290452003479,
+        "z": -0.8795206546783447
+      }
+    },
+    {
+      "x": 172,
+      "y": 262,
+      "seed": 3797.780517578125,
+      "canonicalCaptured": 3797.811279296875,
+      "canonicalReplayed": 3797.811279296875,
+      "seedField": 0.03049236722290516,
+      "refined": 3797.81201171875,
+      "refinedField": -0.00004519135836744681,
+      "reference": 3797.812296498989,
+      "seedError": -0.03177892086387146,
+      "canonicalError": -0.0010172021138714626,
+      "refinedError": -0.00028478023887146264,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.26729661226272583,
+        "y": -0.3575447201728821,
+        "z": -0.8948264122009277
+      }
+    },
+    {
+      "x": 221,
+      "y": 262,
+      "seed": 3744.21142578125,
+      "canonicalCaptured": 3744.277099609375,
+      "canonicalReplayed": 3744.277587890625,
+      "seedField": 0.06434464454650879,
+      "refined": 3744.27734375,
+      "refinedField": -0.00016671598132234067,
+      "reference": 3744.277628540607,
+      "seedError": -0.06620275935711106,
+      "canonicalError": -0.000040649982111062855,
+      "refinedError": -0.00028479060711106285,
+      "canonicalReplayDifference": 0.00048828125,
+      "direction": {
+        "x": 0.21115495264530182,
+        "y": -0.3626793622970581,
+        "z": -0.9076768159866333
+      }
+    },
+    {
+      "x": 270,
+      "y": 262,
+      "seed": 3703.130126953125,
+      "canonicalCaptured": 3703.056884765625,
+      "canonicalReplayed": 3703.056884765625,
+      "seedField": -0.07205032557249069,
+      "refined": 3703.05712890625,
+      "refinedField": -0.00006683215906377882,
+      "reference": 3703.0573956845037,
+      "seedError": 0.07273126862128265,
+      "canonicalError": -0.000510918878717348,
+      "refinedError": -0.000266778253717348,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.15284469723701477,
+        "y": -0.36668577790260315,
+        "z": -0.9177036285400391
+      }
+    },
+    {
+      "x": 320,
+      "y": 262,
+      "seed": 3674.501953125,
+      "canonicalCaptured": 3674.501953125,
+      "canonicalReplayed": 3674.4912109375,
+      "seedField": -0.0004806658544111997,
+      "refined": 3674.5009765625,
+      "refinedField": 0.00024259212659671903,
+      "reference": 3674.501685857773,
+      "seedError": 0.00026726722717285156,
+      "canonicalError": -0.010474920272827148,
+      "refinedError": -0.0007092952728271484,
+      "canonicalReplayDifference": -0.0107421875,
+      "direction": {
+        "x": 0.09165829420089722,
+        "y": -0.3694835603237152,
+        "z": -0.9247056245803833
+      }
+    },
+    {
+      "x": 369,
+      "y": 262,
+      "seed": 3661.093017578125,
+      "canonicalCaptured": 3661.093017578125,
+      "canonicalReplayed": 3661.08154296875,
+      "seedField": -0.0009327965672127903,
+      "refined": 3661.091796875,
+      "refinedField": 0.00007172842742875218,
+      "reference": 3661.0922996997833,
+      "seedError": 0.0007178783416748047,
+      "canonicalError": -0.010756731033325195,
+      "refinedError": -0.0005028247833251953,
+      "canonicalReplayDifference": -0.011474609375,
+      "direction": {
+        "x": 0.030667491257190704,
+        "y": -0.370870977640152,
+        "z": -0.9281778931617737
+      }
+    },
+    {
+      "x": 418,
+      "y": 262,
+      "seed": 3661.509765625,
+      "canonicalCaptured": 3661.509765625,
+      "canonicalReplayed": 3661.498779296875,
+      "seedField": 0.0006209303392097354,
+      "refined": 3661.51025390625,
+      "refinedField": -0.00014250863750930876,
+      "reference": 3661.5105793476105,
+      "seedError": -0.0008137226104736328,
+      "canonicalError": -0.011800050735473633,
+      "refinedError": -0.0003254413604736328,
+      "canonicalReplayDifference": -0.010986328125,
+      "direction": {
+        "x": -0.030667491257190704,
+        "y": -0.370870977640152,
+        "z": -0.9281778931617737
+      }
+    },
+    {
+      "x": 467,
+      "y": 262,
+      "seed": 3675.16162109375,
+      "canonicalCaptured": 3675.16162109375,
+      "canonicalReplayed": 3675.15087890625,
+      "seedField": 0.0010250599589198828,
+      "refined": 3675.16259765625,
+      "refinedField": 0.00005105252785142511,
+      "reference": 3675.1628839969635,
+      "seedError": -0.0012629032135009766,
+      "canonicalError": -0.012005090713500977,
+      "refinedError": -0.00028634071350097656,
+      "canonicalReplayDifference": -0.0107421875,
+      "direction": {
+        "x": -0.09165829420089722,
+        "y": -0.3694835603237152,
+        "z": -0.9247056245803833
+      }
+    },
+    {
+      "x": 517,
+      "y": 262,
+      "seed": 3703.392333984375,
+      "canonicalCaptured": 3703.261962890625,
+      "canonicalReplayed": 3703.261962890625,
+      "seedField": -0.12890556454658508,
+      "refined": 3703.26220703125,
+      "refinedField": 0.0000256049788731616,
+      "reference": 3703.2623377064156,
+      "seedError": 0.12999627795943525,
+      "canonicalError": -0.0003748157905647531,
+      "refinedError": -0.00013067516556475312,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15284469723701477,
+        "y": -0.36668577790260315,
+        "z": -0.9177036285400391
+      }
+    },
+    {
+      "x": 566,
+      "y": 262,
+      "seed": 3744.28173828125,
+      "canonicalCaptured": 3744.518798828125,
+      "canonicalReplayed": 3744.519287109375,
+      "seedField": 0.23226690292358398,
+      "refined": 3744.51953125,
+      "refinedField": -0.000048103451263159513,
+      "reference": 3744.5197436722738,
+      "seedError": -0.23800539102376206,
+      "canonicalError": -0.00045656289876205847,
+      "refinedError": -0.00021242227376205847,
+      "canonicalReplayDifference": 0.00048828125,
+      "direction": {
+        "x": -0.21115495264530182,
+        "y": -0.3626793622970581,
+        "z": -0.9076768159866333
+      }
+    },
+    {
+      "x": 615,
+      "y": 262,
+      "seed": 3798.04248046875,
+      "canonicalCaptured": 3797.78125,
+      "canonicalReplayed": 3797.78125,
+      "seedField": -0.25068187713623047,
+      "refined": 3797.78173828125,
+      "refinedField": 0.0002275949955219403,
+      "reference": 3797.7824183879857,
+      "seedError": 0.26006208076432813,
+      "canonicalError": -0.0011683879856718704,
+      "refinedError": -0.0006801067356718704,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.26729661226272583,
+        "y": -0.3575447201728821,
+        "z": -0.8948264122009277
+      }
+    },
+    {
+      "x": 664,
+      "y": 262,
+      "seed": 3864.650634765625,
+      "canonicalCaptured": 3864.68603515625,
+      "canonicalReplayed": 3864.68603515625,
+      "seedField": 0.04627402126789093,
+      "refined": 3864.69970703125,
+      "refinedField": -0.000003302709956187755,
+      "reference": 3864.6999778041427,
+      "seedError": -0.04934303851769073,
+      "canonicalError": -0.01394264789269073,
+      "refinedError": -0.00027077289269072935,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.32084423303604126,
+        "y": -0.3514290452003479,
+        "z": -0.8795206546783447
+      }
+    },
+    {
+      "x": 714,
+      "y": 262,
+      "seed": 3944.2685546875,
+      "canonicalCaptured": 3944.170166015625,
+      "canonicalReplayed": 3944.170166015625,
+      "seedField": -0.04900384321808815,
+      "refined": 3944.2158203125,
+      "refinedField": 0.000148715334944427,
+      "reference": 3944.2162992994927,
+      "seedError": 0.052255388007324655,
+      "canonicalError": -0.046133283867675345,
+      "refinedError": -0.0004789869926753454,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3724861741065979,
+        "y": -0.34434422850608826,
+        "z": -0.8617894649505615
+      }
+    },
+    {
+      "x": 763,
+      "y": 262,
+      "seed": 4033.3447265625,
+      "canonicalCaptured": 4033.391845703125,
+      "canonicalReplayed": 4033.39208984375,
+      "seedField": 0.08563435077667236,
+      "refined": 4033.43896484375,
+      "refinedField": 0.00004729792271973565,
+      "reference": 4033.4393895275643,
+      "seedError": -0.09466296506434446,
+      "canonicalError": -0.04729968381434446,
+      "refinedError": -0.000424683814344462,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": -0.41995206475257874,
+        "y": -0.3367409408092499,
+        "z": -0.8427608013153076
+      }
+    },
+    {
+      "x": 24,
+      "y": 296,
+      "seed": 4031.06298828125,
+      "canonicalCaptured": 4031.09716796875,
+      "canonicalReplayed": 4031.09716796875,
+      "seedField": 0.08012671023607254,
+      "refined": 4031.15185546875,
+      "refinedField": -0.000283598608803004,
+      "reference": 4031.152006739896,
+      "seedError": -0.08901845864602365,
+      "canonicalError": -0.054838771146023646,
+      "refinedError": -0.000151271146023646,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.41995203495025635,
+        "y": -0.37231144309043884,
+        "z": -0.8276619911193848
+      }
+    },
+    {
+      "x": 73,
+      "y": 296,
+      "seed": 3942.846923828125,
+      "canonicalCaptured": 3942.52978515625,
+      "canonicalReplayed": 3942.529541015625,
+      "seedField": -0.29284563660621643,
+      "refined": 3942.53173828125,
+      "refinedField": 0.00030017615063115954,
+      "reference": 3942.5320811023485,
+      "seedError": 0.3148427257765434,
+      "canonicalError": -0.002540086723456625,
+      "refinedError": -0.0003428210984566249,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": 0.3724861741065979,
+        "y": -0.3807178735733032,
+        "z": -0.846349835395813
+      }
+    },
+    {
+      "x": 123,
+      "y": 296,
+      "seed": 3863.164306640625,
+      "canonicalCaptured": 3863.401123046875,
+      "canonicalReplayed": 3863.401123046875,
+      "seedField": 0.2314981371164322,
+      "refined": 3863.40869140625,
+      "refinedField": 0.000004204779543215409,
+      "reference": 3863.409083321123,
+      "seedError": -0.2447766804980347,
+      "canonicalError": -0.007960274248034693,
+      "refinedError": -0.0003919148730346933,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.32084423303604126,
+        "y": -0.38855108618736267,
+        "z": -0.8637633323669434
+      }
+    },
+    {
+      "x": 172,
+      "y": 296,
+      "seed": 3797.51025390625,
+      "canonicalCaptured": 3797.436767578125,
+      "canonicalReplayed": 3797.436767578125,
+      "seedField": -0.07028791308403015,
+      "refined": 3797.4375,
+      "refinedField": -0.00017206784104928374,
+      "reference": 3797.437460589914,
+      "seedError": 0.07279331633617403,
+      "canonicalError": -0.0006930117888259701,
+      "refinedError": 0.00003941008617402986,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.26729661226272583,
+        "y": -0.3953127861022949,
+        "z": -0.8787948489189148
+      }
+    },
+    {
+      "x": 221,
+      "y": 296,
+      "seed": 3744.00830078125,
+      "canonicalCaptured": 3743.89697265625,
+      "canonicalReplayed": 3743.89697265625,
+      "seedField": -0.10730892419815063,
+      "refined": 3743.89794921875,
+      "refinedField": 0.00046465019113384187,
+      "reference": 3743.898531999381,
+      "seedError": 0.10976878186920658,
+      "canonicalError": -0.0015593431307934225,
+      "refinedError": -0.0005827806307934225,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.21115495264530182,
+        "y": -0.4009898006916046,
+        "z": -0.8914150595664978
+      }
+    },
+    {
+      "x": 270,
+      "y": 296,
+      "seed": 3702.78076171875,
+      "canonicalCaptured": 3702.61376953125,
+      "canonicalReplayed": 3702.61376953125,
+      "seedField": -0.11990904808044434,
+      "refined": 3702.6591796875,
+      "refinedField": 0.00023213642998598516,
+      "reference": 3702.659692930669,
+      "seedError": 0.12106878808117472,
+      "canonicalError": -0.045923399418825284,
+      "refinedError": -0.0005132431688252836,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.15284469723701477,
+        "y": -0.40541940927505493,
+        "z": -0.9012622237205505
+      }
+    },
+    {
+      "x": 320,
+      "y": 296,
+      "seed": 3674.236083984375,
+      "canonicalCaptured": 3674.236083984375,
+      "canonicalReplayed": 3674.22900390625,
+      "seedField": 0.00008279233588837087,
+      "refined": 3674.236328125,
+      "refinedField": -0.00015829366748221219,
+      "reference": 3674.2363650798798,
+      "seedError": -0.0002810955047607422,
+      "canonicalError": -0.007361173629760742,
+      "refinedError": -0.00003695487976074219,
+      "canonicalReplayDifference": -0.007080078125,
+      "direction": {
+        "x": 0.09165829420089722,
+        "y": -0.4085127115249634,
+        "z": -0.9081387519836426
+      }
+    },
+    {
+      "x": 369,
+      "y": 296,
+      "seed": 3660.93310546875,
+      "canonicalCaptured": 3660.93310546875,
+      "canonicalReplayed": 3660.92431640625,
+      "seedField": 0.0003699278167914599,
+      "refined": 3660.93359375,
+      "refinedField": -0.00011224418267374858,
+      "reference": 3660.9337680339813,
+      "seedError": -0.0006625652313232422,
+      "canonicalError": -0.009451627731323242,
+      "refinedError": -0.0001742839813232422,
+      "canonicalReplayDifference": -0.0087890625,
+      "direction": {
+        "x": 0.030667489394545555,
+        "y": -0.41004666686058044,
+        "z": -0.9115487933158875
+      }
+    },
+    {
+      "x": 418,
+      "y": 296,
+      "seed": 3661.16650390625,
+      "canonicalCaptured": 3661.16650390625,
+      "canonicalReplayed": 3661.15283203125,
+      "seedField": -0.0023413249291479588,
+      "refined": 3661.1640625,
+      "refinedField": 0.00010971612937282771,
+      "reference": 3661.1644384860992,
+      "seedError": 0.002065420150756836,
+      "canonicalError": -0.011606454849243164,
+      "refinedError": -0.00037598609924316406,
+      "canonicalReplayDifference": -0.013671875,
+      "direction": {
+        "x": -0.030667489394545555,
+        "y": -0.41004666686058044,
+        "z": -0.9115487933158875
+      }
+    },
+    {
+      "x": 467,
+      "y": 296,
+      "seed": 3674.799560546875,
+      "canonicalCaptured": 3674.799560546875,
+      "canonicalReplayed": 3674.78955078125,
+      "seedField": 0.0004979007644578815,
+      "refined": 3674.80029296875,
+      "refinedField": -0.00022535721655003726,
+      "reference": 3674.8003494739532,
+      "seedError": -0.0007889270782470703,
+      "canonicalError": -0.01079869270324707,
+      "refinedError": -0.00005650520324707031,
+      "canonicalReplayDifference": -0.010009765625,
+      "direction": {
+        "x": -0.09165829420089722,
+        "y": -0.4085127115249634,
+        "z": -0.9081387519836426
+      }
+    },
+    {
+      "x": 517,
+      "y": 296,
+      "seed": 3703.37939453125,
+      "canonicalCaptured": 3703.41943359375,
+      "canonicalReplayed": 3703.41943359375,
+      "seedField": 0.03967542573809624,
+      "refined": 3703.419921875,
+      "refinedField": -0.00035451242001727223,
+      "reference": 3703.419935618207,
+      "seedError": -0.040541086957091466,
+      "canonicalError": -0.0005020244570914656,
+      "refinedError": -0.000013743207091465592,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15284469723701477,
+        "y": -0.40541940927505493,
+        "z": -0.9012622237205505
+      }
+    },
+    {
+      "x": 566,
+      "y": 296,
+      "seed": 3744.238037109375,
+      "canonicalCaptured": 3744.23388671875,
+      "canonicalReplayed": 3744.23388671875,
+      "seedField": -0.003032773034647107,
+      "refined": 3744.23486328125,
+      "refinedField": 0.000141525873914361,
+      "reference": 3744.2352365070183,
+      "seedError": 0.002800602356728632,
+      "canonicalError": -0.001349788268271368,
+      "refinedError": -0.000373225768271368,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.21115495264530182,
+        "y": -0.4009898006916046,
+        "z": -0.8914150595664978
+      }
+    },
+    {
+      "x": 615,
+      "y": 296,
+      "seed": 3798.39453125,
+      "canonicalCaptured": 3797.95654296875,
+      "canonicalReplayed": 3797.95654296875,
+      "seedField": -0.4210953116416931,
+      "refined": 3797.95703125,
+      "refinedField": -0.00008676174911670387,
+      "reference": 3797.957121158848,
+      "seedError": 0.4374100911518326,
+      "canonicalError": -0.0005781900981673971,
+      "refinedError": -0.00008990884816739708,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.26729661226272583,
+        "y": -0.3953127861022949,
+        "z": -0.8787948489189148
+      }
+    },
+    {
+      "x": 664,
+      "y": 296,
+      "seed": 3864.48583984375,
+      "canonicalCaptured": 3864.42041015625,
+      "canonicalReplayed": 3864.42041015625,
+      "seedField": -0.05984608456492424,
+      "refined": 3864.4228515625,
+      "refinedField": 0.0001360164606012404,
+      "reference": 3864.42325656538,
+      "seedError": 0.062583278369857,
+      "canonicalError": -0.0028464091301430017,
+      "refinedError": -0.0004050028801430017,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.32084423303604126,
+        "y": -0.38855108618736267,
+        "z": -0.8637633323669434
+      }
+    },
+    {
+      "x": 714,
+      "y": 296,
+      "seed": 3944.26513671875,
+      "canonicalCaptured": 3944.042724609375,
+      "canonicalReplayed": 3944.042724609375,
+      "seedField": -0.20638252794742584,
+      "refined": 3944.04296875,
+      "refinedField": 0.00018446080503053963,
+      "reference": 3944.04342795525,
+      "seedError": 0.22170876349991886,
+      "canonicalError": -0.0007033458750811405,
+      "refinedError": -0.00045920525008114055,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3724861741065979,
+        "y": -0.3807178735733032,
+        "z": -0.846349835395813
+      }
+    },
+    {
+      "x": 763,
+      "y": 296,
+      "seed": 4033.3310546875,
+      "canonicalCaptured": 4033.185791015625,
+      "canonicalReplayed": 4033.185791015625,
+      "seedField": -0.11780054867267609,
+      "refined": 4033.20166015625,
+      "refinedField": -0.00019889844406861812,
+      "reference": 4033.2018866522776,
+      "seedError": 0.12916803522239206,
+      "canonicalError": -0.016095636652607936,
+      "refinedError": -0.0002264960276079364,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.41995203495025635,
+        "y": -0.37231144309043884,
+        "z": -0.8276619911193848
+      }
+    },
+    {
+      "x": 24,
+      "y": 331,
+      "seed": 4037.33984375,
+      "canonicalCaptured": 4037.349365234375,
+      "canonicalReplayed": 4037.349365234375,
+      "seedField": 0.00996312778443098,
+      "refined": 4037.3505859375,
+      "refinedField": -0.000011422409443184733,
+      "reference": 4037.351032984945,
+      "seedError": -0.011189234945049975,
+      "canonicalError": -0.001667750570049975,
+      "refinedError": -0.00044704744504997507,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.41929858922958374,
+        "y": -0.40829184651374817,
+        "z": -0.8108554482460022
+      }
+    },
+    {
+      "x": 73,
+      "y": 331,
+      "seed": 3948.835693359375,
+      "canonicalCaptured": 3948.649169921875,
+      "canonicalReplayed": 3948.649169921875,
+      "seedField": -0.17221350967884064,
+      "refined": 3948.64990234375,
+      "refinedField": -0.000027233472792431712,
+      "reference": 3948.650106440793,
+      "seedError": 0.18558691858197562,
+      "canonicalError": -0.000936518918024376,
+      "refinedError": -0.00020409704302437603,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.37188008427619934,
+        "y": -0.4174809753894806,
+        "z": -0.8291047811508179
+      }
+    },
+    {
+      "x": 123,
+      "y": 331,
+      "seed": 3869.758544921875,
+      "canonicalCaptured": 3869.778564453125,
+      "canonicalReplayed": 3869.778564453125,
+      "seedField": 0.05136493220925331,
+      "refined": 3869.81298828125,
+      "refinedField": -0.00005555582538363524,
+      "reference": 3869.8132536385237,
+      "seedError": -0.05470871664874721,
+      "canonicalError": -0.03468918539874721,
+      "refinedError": -0.0002653572737472132,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.32030054926872253,
+        "y": -0.42604178190231323,
+        "z": -0.8461062908172607
+      }
+    },
+    {
+      "x": 172,
+      "y": 331,
+      "seed": 3804.142822265625,
+      "canonicalCaptured": 3804.01708984375,
+      "canonicalReplayed": 3804.01708984375,
+      "seedField": -0.11972484737634659,
+      "refined": 3804.01806640625,
+      "refinedField": 0.00007403639028780162,
+      "reference": 3804.018436523118,
+      "seedError": 0.12438574250700185,
+      "canonicalError": -0.0013466793679981492,
+      "refinedError": -0.00037011686799814925,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.2668278217315674,
+        "y": -0.43343019485473633,
+        "z": -0.8607794642448425
+      }
+    },
+    {
+      "x": 221,
+      "y": 331,
+      "seed": 3750.662353515625,
+      "canonicalCaptured": 3750.5322265625,
+      "canonicalReplayed": 3750.5322265625,
+      "seedField": -0.1263827681541443,
+      "refined": 3750.53271484375,
+      "refinedField": 0.00003632453444879502,
+      "reference": 3750.533072942584,
+      "seedError": 0.12928057304088725,
+      "canonicalError": -0.0008463800841127522,
+      "refinedError": -0.00035809883411275223,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.21077394485473633,
+        "y": -0.4396323263645172,
+        "z": -0.8730967044830322
+      }
+    },
+    {
+      "x": 270,
+      "y": 331,
+      "seed": 3709.5576171875,
+      "canonicalCaptured": 3709.54638671875,
+      "canonicalReplayed": 3709.54638671875,
+      "seedField": -0.010492647998034954,
+      "refined": 3709.546875,
+      "refinedField": 0.0002453425549902022,
+      "reference": 3709.5473689458595,
+      "seedError": 0.010248241640510969,
+      "canonicalError": -0.0009822271094890311,
+      "refinedError": -0.0004939458594890311,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.15256278216838837,
+        "y": -0.44447097182273865,
+        "z": -0.8827061057090759
+      }
+    },
+    {
+      "x": 320,
+      "y": 331,
+      "seed": 3681.41357421875,
+      "canonicalCaptured": 3681.41357421875,
+      "canonicalReplayed": 3681.390869140625,
+      "seedField": -0.00005782944572274573,
+      "refined": 3681.41357421875,
+      "refinedField": -0.00005782944572274573,
+      "reference": 3681.413825750351,
+      "seedError": -0.00025153160095214844,
+      "canonicalError": -0.02295660972595215,
+      "refinedError": -0.00025153160095214844,
+      "canonicalReplayDifference": -0.022705078125,
+      "direction": {
+        "x": 0.09148665517568588,
+        "y": -0.4478496313095093,
+        "z": -0.889415979385376
+      }
+    },
+    {
+      "x": 369,
+      "y": 331,
+      "seed": 3667.9697265625,
+      "canonicalCaptured": 3667.9697265625,
+      "canonicalReplayed": 3667.931640625,
+      "seedField": 0.0020019265357404947,
+      "refined": 3667.9716796875,
+      "refinedField": 0.00003305748032289557,
+      "reference": 3667.972094774246,
+      "seedError": -0.0023682117462158203,
+      "canonicalError": -0.04045414924621582,
+      "refinedError": -0.0004150867462158203,
+      "canonicalReplayDifference": -0.0380859375,
+      "direction": {
+        "x": 0.030609633773565292,
+        "y": -0.44952499866485596,
+        "z": -0.8927431702613831
+      }
+    },
+    {
+      "x": 418,
+      "y": 331,
+      "seed": 3668.4599609375,
+      "canonicalCaptured": 3668.4599609375,
+      "canonicalReplayed": 3668.46142578125,
+      "seedField": 0.001371967140585184,
+      "refined": 3668.46142578125,
+      "refinedField": -0.00011472987534943968,
+      "reference": 3668.4617545604706,
+      "seedError": -0.0017936229705810547,
+      "canonicalError": -0.0003287792205810547,
+      "refinedError": -0.0003287792205810547,
+      "canonicalReplayDifference": 0.00146484375,
+      "direction": {
+        "x": -0.030609633773565292,
+        "y": -0.44952499866485596,
+        "z": -0.8927431702613831
+      }
+    },
+    {
+      "x": 467,
+      "y": 331,
+      "seed": 3681.722412109375,
+      "canonicalCaptured": 3681.722412109375,
+      "canonicalReplayed": 3681.70751953125,
+      "seedField": -0.00044174777576699853,
+      "refined": 3681.72216796875,
+      "refinedField": -0.0002006617869483307,
+      "reference": 3681.722284078598,
+      "seedError": 0.00012803077697753906,
+      "canonicalError": -0.014764547348022461,
+      "refinedError": -0.00011610984802246094,
+      "canonicalReplayDifference": -0.014892578125,
+      "direction": {
+        "x": -0.09148665517568588,
+        "y": -0.4478496313095093,
+        "z": -0.889415979385376
+      }
+    },
+    {
+      "x": 517,
+      "y": 331,
+      "seed": 3709.99462890625,
+      "canonicalCaptured": 3709.760986328125,
+      "canonicalReplayed": 3709.760986328125,
+      "seedField": -0.1880977898836136,
+      "refined": 3709.80419921875,
+      "refinedField": -0.00010055373422801495,
+      "reference": 3709.8042596144587,
+      "seedError": 0.19036929179128492,
+      "canonicalError": -0.04327328633371508,
+      "refinedError": -0.00006039570871507749,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15256278216838837,
+        "y": -0.44447097182273865,
+        "z": -0.8827061057090759
+      }
+    },
+    {
+      "x": 566,
+      "y": 331,
+      "seed": 3750.93701171875,
+      "canonicalCaptured": 3750.72802734375,
+      "canonicalReplayed": 3750.72802734375,
+      "seedField": -0.20379962027072906,
+      "refined": 3750.728515625,
+      "refinedField": -0.00037948950193822384,
+      "reference": 3750.7286314913654,
+      "seedError": 0.20838022738462314,
+      "canonicalError": -0.0006041476153768599,
+      "refinedError": -0.0001158663653768599,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.21077394485473633,
+        "y": -0.4396323263645172,
+        "z": -0.8730967044830322
+      }
+    },
+    {
+      "x": 615,
+      "y": 331,
+      "seed": 3804.658447265625,
+      "canonicalCaptured": 3804.630615234375,
+      "canonicalReplayed": 3804.630615234375,
+      "seedField": -0.026850391179323196,
+      "refined": 3804.630859375,
+      "refinedField": 0.00005155206235940568,
+      "reference": 3804.6310383783857,
+      "seedError": 0.02740888723928947,
+      "canonicalError": -0.00042314401071053,
+      "refinedError": -0.00017900338571052998,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.2668278217315674,
+        "y": -0.43343019485473633,
+        "z": -0.8607794642448425
+      }
+    },
+    {
+      "x": 664,
+      "y": 331,
+      "seed": 3871.17724609375,
+      "canonicalCaptured": 3871.03125,
+      "canonicalReplayed": 3871.03125,
+      "seedField": -0.11928629130125046,
+      "refined": 3871.05126953125,
+      "refinedField": -0.00011910218745470047,
+      "reference": 3871.0512847022474,
+      "seedError": 0.12596139150264207,
+      "canonicalError": -0.020034702247357927,
+      "refinedError": -0.000015170997357927263,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.32030054926872253,
+        "y": -0.42604178190231323,
+        "z": -0.8461062908172607
+      }
+    },
+    {
+      "x": 714,
+      "y": 331,
+      "seed": 3950.59326171875,
+      "canonicalCaptured": 3950.68359375,
+      "canonicalReplayed": 3950.68359375,
+      "seedField": 0.08419319987297058,
+      "refined": 3950.68408203125,
+      "refinedField": -0.00009026376937981695,
+      "reference": 3950.6842120009387,
+      "seedError": -0.09095028218871448,
+      "canonicalError": -0.0006182509387144819,
+      "refinedError": -0.0001299696887144819,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.37188008427619934,
+        "y": -0.4174809753894806,
+        "z": -0.8291047811508179
+      }
+    },
+    {
+      "x": 763,
+      "y": 331,
+      "seed": 4039.74169921875,
+      "canonicalCaptured": 4039.62060546875,
+      "canonicalReplayed": 4039.62060546875,
+      "seedField": -0.06387824565172195,
+      "refined": 4039.67138671875,
+      "refinedField": -0.0001303299213759601,
+      "reference": 4039.6715615218272,
+      "seedError": 0.07013769692275673,
+      "canonicalError": -0.05095605307724327,
+      "refinedError": -0.0001748030772432685,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.41929858922958374,
+        "y": -0.40829184651374817,
+        "z": -0.8108554482460022
+      }
+    },
+    {
+      "x": 24,
+      "y": 366,
+      "seed": 4050.08740234375,
+      "canonicalCaptured": 4050.15185546875,
+      "canonicalReplayed": 4050.152099609375,
+      "seedField": 0.058739569038152695,
+      "refined": 4050.15234375,
+      "refinedField": 0.000003089269739575684,
+      "reference": 4050.152679663908,
+      "seedError": -0.0652773201582022,
+      "canonicalError": -0.0005800545332022011,
+      "refinedError": -0.00033591390820220113,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.4179913401603699,
+        "y": -0.4434646666049957,
+        "z": -0.7928570508956909
+      }
+    },
+    {
+      "x": 73,
+      "y": 366,
+      "seed": 3961.55517578125,
+      "canonicalCaptured": 3961.49560546875,
+      "canonicalReplayed": 3961.49560546875,
+      "seedField": -0.054295267909765244,
+      "refined": 3961.49658203125,
+      "refinedField": -0.00017960352124646306,
+      "reference": 3961.4967088296835,
+      "seedError": 0.05846695156651549,
+      "canonicalError": -0.0011033609334845096,
+      "refinedError": -0.0001267984334845096,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3706682026386261,
+        "y": -0.453381210565567,
+        "z": -0.8105865716934204
+      }
+    },
+    {
+      "x": 123,
+      "y": 366,
+      "seed": 3882.858154296875,
+      "canonicalCaptured": 3882.7138671875,
+      "canonicalReplayed": 3882.7138671875,
+      "seedField": -0.09018926322460175,
+      "refined": 3882.76220703125,
+      "refinedField": 0.00004607355367625132,
+      "reference": 3882.762344458264,
+      "seedError": 0.09580983861087589,
+      "canonicalError": -0.048477270764124114,
+      "refinedError": -0.00013742701412411407,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.31921371817588806,
+        "y": -0.46261584758758545,
+        "z": -0.8270968794822693
+      }
+    },
+    {
+      "x": 172,
+      "y": 366,
+      "seed": 3817.609375,
+      "canonicalCaptured": 3817.44140625,
+      "canonicalReplayed": 3817.44140625,
+      "seedField": -0.1616828590631485,
+      "refined": 3817.44189453125,
+      "refinedField": -0.0001750708615873009,
+      "reference": 3817.4417994032847,
+      "seedError": 0.16757559671532363,
+      "canonicalError": -0.000393153284676373,
+      "refinedError": 0.000095127965323627,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.26589086651802063,
+        "y": -0.47058266401290894,
+        "z": -0.8413405418395996
+      }
+    },
+    {
+      "x": 221,
+      "y": 366,
+      "seed": 3764.360107421875,
+      "canonicalCaptured": 3764.253662109375,
+      "canonicalReplayed": 3764.253662109375,
+      "seedField": -0.10136592388153076,
+      "refined": 3764.25537109375,
+      "refinedField": -0.00007573200855404139,
+      "reference": 3764.255597675772,
+      "seedError": 0.10450974610284902,
+      "canonicalError": -0.0019355663971509784,
+      "refinedError": -0.00022658202215097845,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.21001262962818146,
+        "y": -0.4772682189941406,
+        "z": -0.8532934784889221
+      }
+    },
+    {
+      "x": 270,
+      "y": 366,
+      "seed": 3723.563720703125,
+      "canonicalCaptured": 3723.368896484375,
+      "canonicalReplayed": 3723.369140625,
+      "seedField": -0.19112373888492584,
+      "refined": 3723.36962890625,
+      "refinedField": -0.00009207327093463391,
+      "reference": 3723.369706697893,
+      "seedError": 0.19401400523202028,
+      "canonicalError": -0.0005660728929797187,
+      "refinedError": -0.00007779164297971874,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.1519996076822281,
+        "y": -0.4824826419353485,
+        "z": -0.8626161813735962
+      }
+    },
+    {
+      "x": 320,
+      "y": 366,
+      "seed": 3695.00927734375,
+      "canonicalCaptured": 3695.00927734375,
+      "canonicalReplayed": 3694.984375,
+      "seedField": -0.00035030461731366813,
+      "refined": 3695.0087890625,
+      "refinedField": -0.00006903761823195964,
+      "reference": 3695.009172677994,
+      "seedError": 0.00010466575622558594,
+      "canonicalError": -0.024797677993774414,
+      "refinedError": -0.00038361549377441406,
+      "canonicalReplayDifference": -0.02490234375,
+      "direction": {
+        "x": 0.09114381670951843,
+        "y": -0.4861229360103607,
+        "z": -0.8691245317459106
+      }
+    },
+    {
+      "x": 369,
+      "y": 366,
+      "seed": 3682.22607421875,
+      "canonicalCaptured": 3682.22607421875,
+      "canonicalReplayed": 3682.186279296875,
+      "seedField": 0.002121493685990572,
+      "refined": 3682.228515625,
+      "refinedField": -0.00004828033343073912,
+      "reference": 3682.228662252426,
+      "seedError": -0.002588033676147461,
+      "canonicalError": -0.04238295555114746,
+      "refinedError": -0.00014662742614746094,
+      "canonicalReplayDifference": -0.039794921875,
+      "direction": {
+        "x": 0.030494065955281258,
+        "y": -0.4879276752471924,
+        "z": -0.8723511695861816
+      }
+    },
+    {
+      "x": 418,
+      "y": 366,
+      "seed": 3681.806884765625,
+      "canonicalCaptured": 3681.806884765625,
+      "canonicalReplayed": 3681.787353515625,
+      "seedField": 0.001957329921424389,
+      "refined": 3681.80859375,
+      "refinedField": 0.00022954698943067342,
+      "reference": 3681.8090460300446,
+      "seedError": -0.002161264419555664,
+      "canonicalError": -0.021692514419555664,
+      "refinedError": -0.00045228004455566406,
+      "canonicalReplayDifference": -0.01953125,
+      "direction": {
+        "x": -0.030494065955281258,
+        "y": -0.4879276752471924,
+        "z": -0.8723511695861816
+      }
+    },
+    {
+      "x": 467,
+      "y": 366,
+      "seed": 3695.680908203125,
+      "canonicalCaptured": 3695.680908203125,
+      "canonicalReplayed": 3695.63818359375,
+      "seedField": -0.00041105214040726423,
+      "refined": 3695.68017578125,
+      "refinedField": 0.00007111986633390188,
+      "reference": 3695.6806204319,
+      "seedError": 0.00028777122497558594,
+      "canonicalError": -0.042436838150024414,
+      "refinedError": -0.00044465065002441406,
+      "canonicalReplayDifference": -0.042724609375,
+      "direction": {
+        "x": -0.09114381670951843,
+        "y": -0.4861229360103607,
+        "z": -0.8691245317459106
+      }
+    },
+    {
+      "x": 517,
+      "y": 366,
+      "seed": 3723.5830078125,
+      "canonicalCaptured": 3723.83740234375,
+      "canonicalReplayed": 3723.837646484375,
+      "seedField": 0.2514668107032776,
+      "refined": 3723.83935546875,
+      "refinedField": -0.000040798764530336484,
+      "reference": 3723.839637798912,
+      "seedError": -0.2566299864120083,
+      "canonicalError": -0.001991314537008293,
+      "refinedError": -0.000282330162008293,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": -0.1519996076822281,
+        "y": -0.4824826419353485,
+        "z": -0.8626161813735962
+      }
+    },
+    {
+      "x": 566,
+      "y": 366,
+      "seed": 3764.55419921875,
+      "canonicalCaptured": 3764.47216796875,
+      "canonicalReplayed": 3764.47216796875,
+      "seedField": -0.07928064465522766,
+      "refined": 3764.47265625,
+      "refinedField": 0.00010734492389019579,
+      "reference": 3764.4730165071087,
+      "seedError": 0.0811827116413042,
+      "canonicalError": -0.0008485383586958051,
+      "refinedError": -0.00036025710869580507,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.21001262962818146,
+        "y": -0.4772682189941406,
+        "z": -0.8532934784889221
+      }
+    },
+    {
+      "x": 615,
+      "y": 366,
+      "seed": 3817.781494140625,
+      "canonicalCaptured": 3817.46533203125,
+      "canonicalReplayed": 3817.46533203125,
+      "seedField": -0.3017428517341614,
+      "refined": 3817.46630859375,
+      "refinedField": 0.00013241887791082263,
+      "reference": 3817.4665741317804,
+      "seedError": 0.3149200088446378,
+      "canonicalError": -0.0012421005303622223,
+      "refinedError": -0.00026553803036222234,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.26589086651802063,
+        "y": -0.47058266401290894,
+        "z": -0.8413405418395996
+      }
+    },
+    {
+      "x": 664,
+      "y": 366,
+      "seed": 3883.914794921875,
+      "canonicalCaptured": 3883.696533203125,
+      "canonicalReplayed": 3883.696533203125,
+      "seedField": -0.1879572570323944,
+      "refined": 3883.7158203125,
+      "refinedField": 0.00007660911069251597,
+      "reference": 3883.7160684306145,
+      "seedError": 0.19872649126045872,
+      "canonicalError": -0.019535227489541285,
+      "refinedError": -0.00024811811454128474,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.31921371817588806,
+        "y": -0.46261584758758545,
+        "z": -0.8270968794822693
+      }
+    },
+    {
+      "x": 714,
+      "y": 366,
+      "seed": 3963.348876953125,
+      "canonicalCaptured": 3963.22265625,
+      "canonicalReplayed": 3963.22265625,
+      "seedField": -0.11682794988155365,
+      "refined": 3963.22314453125,
+      "refinedField": -0.00007518615166191012,
+      "reference": 3963.2232417157284,
+      "seedError": 0.1256352373966365,
+      "canonicalError": -0.0005854657283634879,
+      "refinedError": -0.00009718447836348787,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3706682026386261,
+        "y": -0.453381210565567,
+        "z": -0.8105865716934204
+      }
+    },
+    {
+      "x": 763,
+      "y": 366,
+      "seed": 4052.2314453125,
+      "canonicalCaptured": 4052.526611328125,
+      "canonicalReplayed": 4052.526611328125,
+      "seedField": 0.26719003915786743,
+      "refined": 4052.52685546875,
+      "refinedField": 0.0001621702394913882,
+      "reference": 4052.5272449645054,
+      "seedError": -0.29579965200537117,
+      "canonicalError": -0.000633636380371172,
+      "refinedError": -0.000389495755371172,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.4179913401603699,
+        "y": -0.4434646666049957,
+        "z": -0.7928570508956909
+      }
+    },
+    {
+      "x": 24,
+      "y": 401,
+      "seed": 4068.97705078125,
+      "canonicalCaptured": 4068.9248046875,
+      "canonicalReplayed": 4068.9248046875,
+      "seedField": -0.043778516352176666,
+      "refined": 4068.92822265625,
+      "refinedField": 0.0001362576149404049,
+      "reference": 4068.928465295103,
+      "seedError": 0.04858548614720348,
+      "canonicalError": -0.0036606076027965173,
+      "refinedError": -0.0002426388527965173,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.4160485863685608,
+        "y": -0.47767987847328186,
+        "z": -0.7737736105918884
+      }
+    },
+    {
+      "x": 73,
+      "y": 401,
+      "seed": 3980.63623046875,
+      "canonicalCaptured": 3980.593017578125,
+      "canonicalReplayed": 3980.593017578125,
+      "seedField": -0.037781573832035065,
+      "refined": 3980.59521484375,
+      "refinedField": -0.0000628077395958826,
+      "reference": 3980.5953365254754,
+      "seedError": 0.0408939432745683,
+      "canonicalError": -0.0023189473504316993,
+      "refinedError": -0.0001216817254316993,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.36886802315711975,
+        "y": -0.48825910687446594,
+        "z": -0.7909104824066162
+      }
+    },
+    {
+      "x": 123,
+      "y": 401,
+      "seed": 3902.57421875,
+      "canonicalCaptured": 3902.399658203125,
+      "canonicalReplayed": 3902.399658203125,
+      "seedField": -0.16401918232440948,
+      "refined": 3902.39990234375,
+      "refinedField": 0.00004595289647113532,
+      "reference": 3902.400146342341,
+      "seedError": 0.1740724076589686,
+      "canonicalError": -0.0004881392160314135,
+      "refinedError": -0.00024399859103141353,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3176001012325287,
+        "y": -0.49810484051704407,
+        "z": -0.8068591356277466
+      }
+    },
+    {
+      "x": 172,
+      "y": 401,
+      "seed": 3837.752197265625,
+      "canonicalCaptured": 3837.367919921875,
+      "canonicalReplayed": 3837.367919921875,
+      "seedField": -0.3680837154388428,
+      "refined": 3837.36865234375,
+      "refinedField": -0.00022002914920449257,
+      "reference": 3837.368744161693,
+      "seedError": 0.38345310393196996,
+      "canonicalError": -0.000824239818030037,
+      "refinedError": -0.00009181794303003699,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.26450052857398987,
+        "y": -0.506594181060791,
+        "z": -0.8206107020378113
+      }
+    },
+    {
+      "x": 221,
+      "y": 401,
+      "seed": 3784.781982421875,
+      "canonicalCaptured": 3784.01025390625,
+      "canonicalReplayed": 3784.01025390625,
+      "seedField": -0.7444972991943359,
+      "refined": 3784.01171875,
+      "refinedField": -0.00013460875197779387,
+      "reference": 3784.0119894224554,
+      "seedError": 0.7699929994196282,
+      "canonicalError": -0.0017355162053718232,
+      "refinedError": -0.00027067245537182316,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20888327062129974,
+        "y": -0.5137146711349487,
+        "z": -0.8321448564529419
+      }
+    },
+    {
+      "x": 270,
+      "y": 401,
+      "seed": 3743.99560546875,
+      "canonicalCaptured": 3744.13671875,
+      "canonicalReplayed": 3744.13671875,
+      "seedField": 0.14961646497249603,
+      "refined": 3744.1484375,
+      "refinedField": -0.0000943870545597747,
+      "reference": 3744.148598251297,
+      "seedError": -0.15299278254678939,
+      "canonicalError": -0.011879501296789385,
+      "refinedError": -0.00016075129678938538,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.15116441249847412,
+        "y": -0.5192660689353943,
+        "z": -0.8411373496055603
+      }
+    },
+    {
+      "x": 320,
+      "y": 401,
+      "seed": 3716.111083984375,
+      "canonicalCaptured": 3716.1298828125,
+      "canonicalReplayed": 3716.1298828125,
+      "seedField": 0.018696442246437073,
+      "refined": 3716.1298828125,
+      "refinedField": 0.00037390683428384364,
+      "reference": 3716.1304461867912,
+      "seedError": -0.01936220241623232,
+      "canonicalError": -0.0005633742912323214,
+      "refinedError": -0.0005633742912323214,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.09063547849655151,
+        "y": -0.5231404304504395,
+        "z": -0.8474132418632507
+      }
+    },
+    {
+      "x": 369,
+      "y": 401,
+      "seed": 3702.75830078125,
+      "canonicalCaptured": 3702.5810546875,
+      "canonicalReplayed": 3702.5810546875,
+      "seedField": -0.12934547662734985,
+      "refined": 3702.62744140625,
+      "refinedField": 0.00010803362965816632,
+      "reference": 3702.627720477336,
+      "seedError": 0.13058030391403008,
+      "canonicalError": -0.04666578983596992,
+      "refinedError": -0.0002790710859699175,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.030322739854454994,
+        "y": -0.5250609517097473,
+        "z": -0.8505242466926575
+      }
+    },
+    {
+      "x": 418,
+      "y": 401,
+      "seed": 3702.842529296875,
+      "canonicalCaptured": 3702.83251953125,
+      "canonicalReplayed": 3702.83251953125,
+      "seedField": -0.009557402692735195,
+      "refined": 3702.83251953125,
+      "refinedField": 0.00020658002176787704,
+      "reference": 3702.8331327393753,
+      "seedError": 0.009396557499712799,
+      "canonicalError": -0.0006132081252872013,
+      "refinedError": -0.0006132081252872013,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.030322739854454994,
+        "y": -0.5250609517097473,
+        "z": -0.8505242466926575
+      }
+    },
+    {
+      "x": 467,
+      "y": 401,
+      "seed": 3716.416748046875,
+      "canonicalCaptured": 3716.306884765625,
+      "canonicalReplayed": 3716.306884765625,
+      "seedField": -0.10799573361873627,
+      "refined": 3716.30712890625,
+      "refinedField": 0.000012318167136982083,
+      "reference": 3716.307421275371,
+      "seedError": 0.10932677150412928,
+      "canonicalError": -0.0005365097458707169,
+      "refinedError": -0.00029236912087071687,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.09063547849655151,
+        "y": -0.5231404304504395,
+        "z": -0.8474132418632507
+      }
+    },
+    {
+      "x": 517,
+      "y": 401,
+      "seed": 3744.03271484375,
+      "canonicalCaptured": 3743.728759765625,
+      "canonicalReplayed": 3743.728759765625,
+      "seedField": -0.28623515367507935,
+      "refined": 3743.740234375,
+      "refinedField": 0.00004938112397212535,
+      "reference": 3743.740497697836,
+      "seedError": 0.29221714591403725,
+      "canonicalError": -0.011737932210962754,
+      "refinedError": -0.00026332283596275374,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15116441249847412,
+        "y": -0.5192660689353943,
+        "z": -0.8411373496055603
+      }
+    },
+    {
+      "x": 566,
+      "y": 401,
+      "seed": 3784.797119140625,
+      "canonicalCaptured": 3784.760009765625,
+      "canonicalReplayed": 3784.760009765625,
+      "seedField": -0.033791035413742065,
+      "refined": 3784.76220703125,
+      "refinedField": -0.00014021212700754404,
+      "reference": 3784.7623402594472,
+      "seedError": 0.034778881177771837,
+      "canonicalError": -0.0023304938222281635,
+      "refinedError": -0.00013322819722816348,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20888327062129974,
+        "y": -0.5137146711349487,
+        "z": -0.8321448564529419
+      }
+    },
+    {
+      "x": 615,
+      "y": 401,
+      "seed": 3837.88916015625,
+      "canonicalCaptured": 3837.64208984375,
+      "canonicalReplayed": 3837.64208984375,
+      "seedField": -0.23445382714271545,
+      "refined": 3837.64306640625,
+      "refinedField": -0.00005059464820078574,
+      "reference": 3837.6431796783872,
+      "seedError": 0.24598047786275856,
+      "canonicalError": -0.001089834637241438,
+      "refinedError": -0.00011327213724143803,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.26450052857398987,
+        "y": -0.506594181060791,
+        "z": -0.8206107020378113
+      }
+    },
+    {
+      "x": 664,
+      "y": 401,
+      "seed": 3903.497802734375,
+      "canonicalCaptured": 3903.4609375,
+      "canonicalReplayed": 3903.4609375,
+      "seedField": -0.03425931930541992,
+      "refined": 3903.4609375,
+      "refinedField": 0.00023683356994297355,
+      "reference": 3903.461474585951,
+      "seedError": 0.03632814842421794,
+      "canonicalError": -0.0005370859507820569,
+      "refinedError": -0.0005370859507820569,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3176001012325287,
+        "y": -0.49810484051704407,
+        "z": -0.8068591356277466
+      }
+    },
+    {
+      "x": 714,
+      "y": 401,
+      "seed": 3982.697265625,
+      "canonicalCaptured": 3982.666748046875,
+      "canonicalReplayed": 3982.666748046875,
+      "seedField": -0.02451947331428528,
+      "refined": 3982.6708984375,
+      "refinedField": -0.0002389589644735679,
+      "reference": 3982.6711401447465,
+      "seedError": 0.026125480253540445,
+      "canonicalError": -0.004392097871459555,
+      "refinedError": -0.00024170724645955488,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36886802315711975,
+        "y": -0.48825910687446594,
+        "z": -0.7909104824066162
+      }
+    },
+    {
+      "x": 763,
+      "y": 401,
+      "seed": 4071.03759765625,
+      "canonicalCaptured": 4071.029052734375,
+      "canonicalReplayed": 4071.029052734375,
+      "seedField": -0.0075046345591545105,
+      "refined": 4071.029296875,
+      "refinedField": 0.000049393463996239007,
+      "reference": 4071.029704760971,
+      "seedError": 0.007892895278928336,
+      "canonicalError": -0.0006520265960716642,
+      "refinedError": -0.00040788597107166424,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.4160485863685608,
+        "y": -0.47767987847328186,
+        "z": -0.7737736105918884
+      }
+    },
+    {
+      "x": 24,
+      "y": 436,
+      "seed": 4093.86865234375,
+      "canonicalCaptured": 4093.66455078125,
+      "canonicalReplayed": 4093.66455078125,
+      "seedField": -0.1801646202802658,
+      "refined": 4093.6669921875,
+      "refinedField": 0.00017735424626152962,
+      "reference": 4093.667345045513,
+      "seedError": 0.20130729823722504,
+      "canonicalError": -0.002794264262774959,
+      "refinedError": -0.0003528580127749592,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.41349682211875916,
+        "y": -0.5108039975166321,
+        "z": -0.7537238597869873
+      }
+    },
+    {
+      "x": 73,
+      "y": 436,
+      "seed": 4006.362060546875,
+      "canonicalCaptured": 4006.163330078125,
+      "canonicalReplayed": 4006.16357421875,
+      "seedField": -0.18186523020267487,
+      "refined": 4006.1640625,
+      "refinedField": 0.00007687491597607732,
+      "reference": 4006.164459639971,
+      "seedError": 0.19760090690397192,
+      "canonicalError": -0.0008854212210280821,
+      "refinedError": -0.00039713997102808207,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.36650529503822327,
+        "y": -0.5219739079475403,
+        "z": -0.7702057957649231
+      }
+    },
+    {
+      "x": 123,
+      "y": 436,
+      "seed": 3928.740966796875,
+      "canonicalCaptured": 3928.645263671875,
+      "canonicalReplayed": 3928.645263671875,
+      "seedField": -0.0879620835185051,
+      "refined": 3928.64697265625,
+      "refinedField": -0.00011064272257499397,
+      "reference": 3928.6471775239916,
+      "seedError": 0.0937892728834413,
+      "canonicalError": -0.0019138521165587008,
+      "refinedError": -0.0002048677415587008,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3154837489128113,
+        "y": -0.5323610901832581,
+        "z": -0.7855327129364014
+      }
+    },
+    {
+      "x": 172,
+      "y": 436,
+      "seed": 3864.34814453125,
+      "canonicalCaptured": 3864.193359375,
+      "canonicalReplayed": 3864.193115234375,
+      "seedField": -0.12276158481836319,
+      "refined": 3864.2177734375,
+      "refinedField": 0.00030670498381368816,
+      "reference": 3864.218250579448,
+      "seedError": 0.12989395180193242,
+      "canonicalError": -0.025135345073067583,
+      "refinedError": -0.00047714194806758314,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": 0.26267802715301514,
+        "y": -0.5413106679916382,
+        "z": -0.798738420009613
+      }
+    },
+    {
+      "x": 221,
+      "y": 436,
+      "seed": 3811.3779296875,
+      "canonicalCaptured": 3811.7333984375,
+      "canonicalReplayed": 3811.7333984375,
+      "seedField": 0.3425670862197876,
+      "refined": 3811.734375,
+      "refinedField": 0.00006120385660324246,
+      "reference": 3811.7348536154022,
+      "seedError": -0.35692392790224403,
+      "canonicalError": -0.0014551779022440314,
+      "refinedError": -0.00047861540224403143,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20740368962287903,
+        "y": -0.5488124489784241,
+        "z": -0.8098077774047852
+      }
+    },
+    {
+      "x": 270,
+      "y": 436,
+      "seed": 3771.439208984375,
+      "canonicalCaptured": 3771.382568359375,
+      "canonicalReplayed": 3771.38232421875,
+      "seedField": -0.05437108501791954,
+      "refined": 3771.3828125,
+      "refinedField": 0.0000131335218611639,
+      "reference": 3771.38329826243,
+      "seedError": 0.05591072194511071,
+      "canonicalError": -0.0009740436798892915,
+      "refinedError": -0.0004857624298892915,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": 0.15007063746452332,
+        "y": -0.554658055305481,
+        "z": -0.8184333443641663
+      }
+    },
+    {
+      "x": 320,
+      "y": 436,
+      "seed": 3743.499755859375,
+      "canonicalCaptured": 3743.31787109375,
+      "canonicalReplayed": 3743.31787109375,
+      "seedField": -0.15048623085021973,
+      "refined": 3743.345703125,
+      "refinedField": 0.00012182507634861395,
+      "reference": 3743.3460914590178,
+      "seedError": 0.15366440035722917,
+      "canonicalError": -0.02822036526777083,
+      "refinedError": -0.00038833401777083054,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.08996996283531189,
+        "y": -0.5587362051010132,
+        "z": -0.8244508504867554
+      }
+    },
+    {
+      "x": 369,
+      "y": 436,
+      "seed": 3730.338623046875,
+      "canonicalCaptured": 3730.3271484375,
+      "canonicalReplayed": 3730.3271484375,
+      "seedField": -0.008193040266633034,
+      "refined": 3730.330078125,
+      "refinedField": 0.00012442650040611625,
+      "reference": 3730.3304950328093,
+      "seedError": 0.008128014065732714,
+      "canonicalError": -0.003346595309267286,
+      "refinedError": -0.0004169078092672862,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.03009846806526184,
+        "y": -0.5607572197914124,
+        "z": -0.8274330496788025
+      }
+    },
+    {
+      "x": 418,
+      "y": 436,
+      "seed": 3730.068603515625,
+      "canonicalCaptured": 3729.69482421875,
+      "canonicalReplayed": 3729.69482421875,
+      "seedField": -0.3654690384864807,
+      "refined": 3729.6953125,
+      "refinedField": 0.00013023667270317674,
+      "reference": 3729.6957374534322,
+      "seedError": 0.3728660621927702,
+      "canonicalError": -0.0009132346822298132,
+      "refinedError": -0.0004249534322298132,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.03009846806526184,
+        "y": -0.5607572197914124,
+        "z": -0.8274330496788025
+      }
+    },
+    {
+      "x": 467,
+      "y": 436,
+      "seed": 3743.78955078125,
+      "canonicalCaptured": 3744.014404296875,
+      "canonicalReplayed": 3744.014404296875,
+      "seedField": 0.2453647255897522,
+      "refined": 3744.041015625,
+      "refinedField": -0.00017017274512909353,
+      "reference": 3744.0411087268512,
+      "seedError": -0.2515579456012347,
+      "canonicalError": -0.026704429976234678,
+      "refinedError": -0.00009310185123467818,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.08996996283531189,
+        "y": -0.5587362051010132,
+        "z": -0.8244508504867554
+      }
+    },
+    {
+      "x": 517,
+      "y": 436,
+      "seed": 3771.492431640625,
+      "canonicalCaptured": 3771.10498046875,
+      "canonicalReplayed": 3771.10498046875,
+      "seedField": -0.37535029649734497,
+      "refined": 3771.10546875,
+      "refinedField": 0.000019081784557783976,
+      "reference": 3771.1057054240446,
+      "seedError": 0.3867262165804277,
+      "canonicalError": -0.0007249552945722826,
+      "refinedError": -0.00023667404457228258,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.15007063746452332,
+        "y": -0.554658055305481,
+        "z": -0.8184333443641663
+      }
+    },
+    {
+      "x": 566,
+      "y": 436,
+      "seed": 3812.025390625,
+      "canonicalCaptured": 3811.947509765625,
+      "canonicalReplayed": 3811.947509765625,
+      "seedField": -0.07348740845918655,
+      "refined": 3811.94873046875,
+      "refinedField": 0.00015317017096094787,
+      "reference": 3811.949107389293,
+      "seedError": 0.0762832357067964,
+      "canonicalError": -0.001597623668203596,
+      "refinedError": -0.000376920543203596,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20740368962287903,
+        "y": -0.5488124489784241,
+        "z": -0.8098077774047852
+      }
+    },
+    {
+      "x": 615,
+      "y": 436,
+      "seed": 3865.076416015625,
+      "canonicalCaptured": 3864.731689453125,
+      "canonicalReplayed": 3864.7314453125,
+      "seedField": -0.3124004602432251,
+      "refined": 3864.74658203125,
+      "refinedField": -0.0000321803854603786,
+      "reference": 3864.74685213677,
+      "seedError": 0.3295638788549695,
+      "canonicalError": -0.015406824270030484,
+      "refinedError": -0.0002701055200304836,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": -0.26267802715301514,
+        "y": -0.5413106679916382,
+        "z": -0.798738420009613
+      }
+    },
+    {
+      "x": 664,
+      "y": 436,
+      "seed": 3929.779052734375,
+      "canonicalCaptured": 3929.689208984375,
+      "canonicalReplayed": 3929.689208984375,
+      "seedField": -0.08300977200269699,
+      "refined": 3929.68994140625,
+      "refinedField": 0.00021779382950626314,
+      "reference": 3929.6903692594497,
+      "seedError": 0.08868347492534667,
+      "canonicalError": -0.0011602750746533275,
+      "refinedError": -0.00042785319965332747,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3154837489128113,
+        "y": -0.5323610901832581,
+        "z": -0.7855327129364014
+      }
+    },
+    {
+      "x": 714,
+      "y": 436,
+      "seed": 4008.263671875,
+      "canonicalCaptured": 4008.008544921875,
+      "canonicalReplayed": 4008.008544921875,
+      "seedField": -0.23304440081119537,
+      "refined": 4008.0087890625,
+      "refinedField": 0.0002444472338538617,
+      "reference": 4008.009343864069,
+      "seedError": 0.2543280109312036,
+      "canonicalError": -0.0007989421937963925,
+      "refinedError": -0.0005548015687963925,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36650529503822327,
+        "y": -0.5219739079475403,
+        "z": -0.7702057957649231
+      }
+    },
+    {
+      "x": 763,
+      "y": 436,
+      "seed": 4095.86962890625,
+      "canonicalCaptured": 4096.12109375,
+      "canonicalReplayed": 4096.12109375,
+      "seedField": 0.22639405727386475,
+      "refined": 4096.1220703125,
+      "refinedField": 0.0004888408002443612,
+      "reference": 4096.122786709442,
+      "seedError": -0.25315780319215264,
+      "canonicalError": -0.0016929594421526417,
+      "refinedError": -0.0007163969421526417,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.41349682211875916,
+        "y": -0.5108039975166321,
+        "z": -0.7537238597869873
+      }
+    },
+    {
+      "x": 24,
+      "y": 471,
+      "seed": 4125.0166015625,
+      "canonicalCaptured": 4124.8408203125,
+      "canonicalReplayed": 4124.8408203125,
+      "seedField": -0.15221582353115082,
+      "refined": 4124.84375,
+      "refinedField": 0.00025070246192626655,
+      "reference": 4124.844185987371,
+      "seedError": 0.17241557512897998,
+      "canonicalError": -0.003365674871020019,
+      "refinedError": -0.00043598737102001905,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.41036999225616455,
+        "y": -0.5427225828170776,
+        "z": -0.7328360080718994
+      }
+    },
+    {
+      "x": 73,
+      "y": 471,
+      "seed": 4038.075927734375,
+      "canonicalCaptured": 4037.98291015625,
+      "canonicalReplayed": 4037.98291015625,
+      "seedField": -0.054197393357753754,
+      "refined": 4038.01611328125,
+      "refinedField": 0.0002478562528267503,
+      "reference": 4038.0165709569046,
+      "seedError": 0.05935677747038426,
+      "canonicalError": -0.03366080065461574,
+      "refinedError": -0.0004576756546157412,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.36361274123191833,
+        "y": -0.554405927658081,
+        "z": -0.7486119866371155
+      }
+    },
+    {
+      "x": 123,
+      "y": 471,
+      "seed": 3960.962646484375,
+      "canonicalCaptured": 3960.882080078125,
+      "canonicalReplayed": 3960.882080078125,
+      "seedField": -0.07245995104312897,
+      "refined": 3960.88427734375,
+      "refinedField": -0.00026637944392859936,
+      "reference": 3960.8845143800863,
+      "seedError": 0.07813210428867023,
+      "canonicalError": -0.0024343019613297656,
+      "refinedError": -0.00023703633632976562,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.3128949999809265,
+        "y": -0.5652598142623901,
+        "z": -0.763267993927002
+      }
+    },
+    {
+      "x": 172,
+      "y": 471,
+      "seed": 3897.154296875,
+      "canonicalCaptured": 3897.12646484375,
+      "canonicalReplayed": 3897.12646484375,
+      "seedField": -0.024920634925365448,
+      "refined": 3897.1279296875,
+      "refinedField": -0.00022864752099849284,
+      "reference": 3897.12811006674,
+      "seedError": 0.02618680825980846,
+      "canonicalError": -0.0016452229901915416,
+      "refinedError": -0.0001803792401915416,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.2604503929615021,
+        "y": -0.574603259563446,
+        "z": -0.7758843898773193
+      }
+    },
+    {
+      "x": 221,
+      "y": 471,
+      "seed": 3844.9287109375,
+      "canonicalCaptured": 3845.0673828125,
+      "canonicalReplayed": 3845.0673828125,
+      "seedField": 0.13455143570899963,
+      "refined": 3845.06982421875,
+      "refinedField": 0.0001378565066261217,
+      "reference": 3845.070352637151,
+      "seedError": -0.14164169965079054,
+      "canonicalError": -0.0029698246507905424,
+      "refinedError": -0.0005284184007905424,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20559638738632202,
+        "y": -0.5824292302131653,
+        "z": -0.7864517569541931
+      }
+    },
+    {
+      "x": 270,
+      "y": 471,
+      "seed": 3805.57275390625,
+      "canonicalCaptured": 3805.129150390625,
+      "canonicalReplayed": 3805.129150390625,
+      "seedField": -0.3785080909729004,
+      "refined": 3805.1806640625,
+      "refinedField": 0.00023039104416966438,
+      "reference": 3805.1810704118907,
+      "seedError": 0.39168349435931304,
+      "canonicalError": -0.051920021265686955,
+      "refinedError": -0.0004063493906869553,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.14873531460762024,
+        "y": -0.5885235667228699,
+        "z": -0.7946809530258179
+      }
+    },
+    {
+      "x": 320,
+      "y": 471,
+      "seed": 3777.6611328125,
+      "canonicalCaptured": 3777.44873046875,
+      "canonicalReplayed": 3777.44873046875,
+      "seedField": -0.1630081683397293,
+      "refined": 3777.4931640625,
+      "refinedField": -0.00031376956030726433,
+      "reference": 3777.493232705616,
+      "seedError": 0.16790010688418988,
+      "canonicalError": -0.04450223686581012,
+      "refinedError": -0.00006864311581011862,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.08915776014328003,
+        "y": -0.5927731990814209,
+        "z": -0.8004192113876343
+      }
+    },
+    {
+      "x": 369,
+      "y": 471,
+      "seed": 3764.509033203125,
+      "canonicalCaptured": 3764.514404296875,
+      "canonicalReplayed": 3764.514404296875,
+      "seedField": 0.02223614789545536,
+      "refined": 3764.53173828125,
+      "refinedField": 0.00023628788767382503,
+      "reference": 3764.53223198092,
+      "seedError": -0.023198777795187198,
+      "canonicalError": -0.017827684045187198,
+      "refinedError": -0.0004936996701871976,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.02982480823993683,
+        "y": -0.5948785543441772,
+        "z": -0.8032620549201965
+      }
+    },
+    {
+      "x": 418,
+      "y": 471,
+      "seed": 3764.49462890625,
+      "canonicalCaptured": 3764.467529296875,
+      "canonicalReplayed": 3764.467529296875,
+      "seedField": 0.012253174558281898,
+      "refined": 3764.5078125,
+      "refinedField": -0.0004135040217079222,
+      "reference": 3764.5077104809825,
+      "seedError": -0.013081574732495937,
+      "canonicalError": -0.04018118410749594,
+      "refinedError": 0.0001020190175040625,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.02982480823993683,
+        "y": -0.5948785543441772,
+        "z": -0.8032620549201965
+      }
+    },
+    {
+      "x": 467,
+      "y": 471,
+      "seed": 3777.76416015625,
+      "canonicalCaptured": 3777.8154296875,
+      "canonicalReplayed": 3777.8154296875,
+      "seedField": 0.05018831416964531,
+      "refined": 3777.81591796875,
+      "refinedField": -0.00014881358947604895,
+      "reference": 3777.816098100462,
+      "seedError": -0.05193794421211351,
+      "canonicalError": -0.0006684129621135071,
+      "refinedError": -0.0001801317121135071,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.08915776014328003,
+        "y": -0.5927731990814209,
+        "z": -0.8004192113876343
+      }
+    },
+    {
+      "x": 517,
+      "y": 471,
+      "seed": 3805.2353515625,
+      "canonicalCaptured": 3804.949462890625,
+      "canonicalReplayed": 3804.949462890625,
+      "seedField": -0.2737089991569519,
+      "refined": 3804.9501953125,
+      "refinedField": -0.0001338793517788872,
+      "reference": 3804.950353996166,
+      "seedError": 0.2849975663339137,
+      "canonicalError": -0.00089110554108629,
+      "refinedError": -0.00015868366608629003,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.14873531460762024,
+        "y": -0.5885235667228699,
+        "z": -0.7946809530258179
+      }
+    },
+    {
+      "x": 566,
+      "y": 471,
+      "seed": 3845.628173828125,
+      "canonicalCaptured": 3845.145751953125,
+      "canonicalReplayed": 3845.145751953125,
+      "seedField": -0.45952174067497253,
+      "refined": 3845.14599609375,
+      "refinedField": 0.00018856226233765483,
+      "reference": 3845.1463075409993,
+      "seedError": 0.4818662871257402,
+      "canonicalError": -0.0005555878742597997,
+      "refinedError": -0.0003114472492597997,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20559638738632202,
+        "y": -0.5824292302131653,
+        "z": -0.7864517569541931
+      }
+    },
+    {
+      "x": 615,
+      "y": 471,
+      "seed": 3897.7900390625,
+      "canonicalCaptured": 3897.59375,
+      "canonicalReplayed": 3897.59375,
+      "seedField": -0.15078328549861908,
+      "refined": 3897.62939453125,
+      "refinedField": 0.0000383917213184759,
+      "reference": 3897.629854009225,
+      "seedError": 0.1601850532751996,
+      "canonicalError": -0.03610400922480039,
+      "refinedError": -0.000459477974800393,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.2604503929615021,
+        "y": -0.574603259563446,
+        "z": -0.7758843898773193
+      }
+    },
+    {
+      "x": 664,
+      "y": 471,
+      "seed": 3962.040771484375,
+      "canonicalCaptured": 3961.868896484375,
+      "canonicalReplayed": 3961.868896484375,
+      "seedField": -0.15676307678222656,
+      "refined": 3961.87060546875,
+      "refinedField": 0.00007149292650865391,
+      "reference": 3961.8709938279353,
+      "seedError": 0.16977765643969178,
+      "canonicalError": -0.002097343560308218,
+      "refinedError": -0.000388359185308218,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.3128949999809265,
+        "y": -0.5652598142623901,
+        "z": -0.763267993927002
+      }
+    },
+    {
+      "x": 714,
+      "y": 471,
+      "seed": 4039.91796875,
+      "canonicalCaptured": 4039.829345703125,
+      "canonicalReplayed": 4039.829345703125,
+      "seedField": -0.0547197088599205,
+      "refined": 4039.857421875,
+      "refinedField": 0.00008564670133637264,
+      "reference": 4039.8577094365683,
+      "seedError": 0.06025931343174307,
+      "canonicalError": -0.028363733443256933,
+      "refinedError": -0.00028756156825693324,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36361274123191833,
+        "y": -0.554405927658081,
+        "z": -0.7486119866371155
+      }
+    },
+    {
+      "x": 763,
+      "y": 471,
+      "seed": 4126.92626953125,
+      "canonicalCaptured": 4126.8017578125,
+      "canonicalReplayed": 4126.8017578125,
+      "seedField": -0.10897614061832428,
+      "refined": 4126.8037109375,
+      "refinedField": -0.00036689775879494846,
+      "reference": 4126.803530010497,
+      "seedError": 0.12273952075338457,
+      "canonicalError": -0.0017721979966154322,
+      "refinedError": 0.0001809270033845678,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.41036999225616455,
+        "y": -0.5427225828170776,
+        "z": -0.7328360080718994
+      }
+    },
+    {
+      "x": 24,
+      "y": 506,
+      "seed": 4162.3740234375,
+      "canonicalCaptured": 4162.0126953125,
+      "canonicalReplayed": 4162.0126953125,
+      "seedField": -0.3175692558288574,
+      "refined": 4162.013671875,
+      "refinedField": -0.00029908446595072746,
+      "reference": 4162.013751617691,
+      "seedError": 0.36027181980898604,
+      "canonicalError": -0.001056305191013962,
+      "refinedError": -0.00007974269101396203,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.40670809149742126,
+        "y": -0.5733415484428406,
+        "z": -0.7112439274787903
+      }
+    },
+    {
+      "x": 73,
+      "y": 506,
+      "seed": 4076.537353515625,
+      "canonicalCaptured": 4076.352783203125,
+      "canonicalReplayed": 4076.352783203125,
+      "seedField": -0.1655445694923401,
+      "refined": 4076.35302734375,
+      "refinedField": 0.0001466365938540548,
+      "reference": 4076.35356133859,
+      "seedError": 0.1837921770347748,
+      "canonicalError": -0.0007781354652252048,
+      "refinedError": -0.0005339948402252048,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.36022883653640747,
+        "y": -0.5854576826095581,
+        "z": -0.726274311542511
+      }
+    },
+    {
+      "x": 123,
+      "y": 506,
+      "seed": 3999.9150390625,
+      "canonicalCaptured": 3999.694580078125,
+      "canonicalReplayed": 3999.69482421875,
+      "seedField": -0.19494204223155975,
+      "refined": 3999.70166015625,
+      "refinedField": 0.00012399512343108654,
+      "reference": 3999.701909142641,
+      "seedError": 0.21312991985905683,
+      "canonicalError": -0.007084923890943173,
+      "refinedError": -0.0002489863909431733,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.3098696172237396,
+        "y": -0.5967010259628296,
+        "z": -0.7402219772338867
+      }
+    },
+    {
+      "x": 172,
+      "y": 506,
+      "seed": 3936.24658203125,
+      "canonicalCaptured": 3936.180419921875,
+      "canonicalReplayed": 3936.180419921875,
+      "seedField": -0.06155156344175339,
+      "refined": 3936.1806640625,
+      "refinedField": -0.00009243542444892228,
+      "reference": 3936.1806485083,
+      "seedError": 0.0659335229502176,
+      "canonicalError": -0.00022858642478240654,
+      "refinedError": 0.00001555420021759346,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.25784942507743835,
+        "y": -0.6063697338104248,
+        "z": -0.7522162199020386
+      }
+    },
+    {
+      "x": 221,
+      "y": 506,
+      "seed": 3884.719482421875,
+      "canonicalCaptured": 3884.77783203125,
+      "canonicalReplayed": 3884.77783203125,
+      "seedField": 0.05899413302540779,
+      "refined": 3884.7822265625,
+      "refinedField": -0.00022452478879131377,
+      "reference": 3884.782322269377,
+      "seedError": -0.0628398475018912,
+      "canonicalError": -0.0044902381268911995,
+      "refinedError": -0.0000957068768911995,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.20348776876926422,
+        "y": -0.6144609451293945,
+        "z": -0.7622535824775696
+      }
+    },
+    {
+      "x": 270,
+      "y": 506,
+      "seed": 3845.483154296875,
+      "canonicalCaptured": 3845.419677734375,
+      "canonicalReplayed": 3845.419677734375,
+      "seedField": -0.0601239837706089,
+      "refined": 3845.419921875,
+      "refinedField": -0.0000020191437215544283,
+      "reference": 3845.4202951072075,
+      "seedError": 0.06285918966750614,
+      "canonicalError": -0.0006173728324938565,
+      "refinedError": -0.00037323220749385655,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.1471782624721527,
+        "y": -0.6207572221755981,
+        "z": -0.7700642347335815
+      }
+    },
+    {
+      "x": 320,
+      "y": 506,
+      "seed": 3818.577880859375,
+      "canonicalCaptured": 3818.44384765625,
+      "canonicalReplayed": 3818.44384765625,
+      "seedField": -0.07950349897146225,
+      "refined": 3818.49462890625,
+      "refinedField": 0.00027816847432404757,
+      "reference": 3818.495233704838,
+      "seedError": 0.08264715453697136,
+      "canonicalError": -0.05138604858802864,
+      "refinedError": -0.0006047985880286433,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.08821109682321548,
+        "y": -0.6251452565193176,
+        "z": -0.7755076885223389
+      }
+    },
+    {
+      "x": 369,
+      "y": 506,
+      "seed": 3805.473388671875,
+      "canonicalCaptured": 3804.824951171875,
+      "canonicalReplayed": 3804.824951171875,
+      "seedField": -0.6231726408004761,
+      "refined": 3804.8251953125,
+      "refinedField": 0.00011503256973810494,
+      "reference": 3804.8256149415392,
+      "seedError": 0.6477737303357571,
+      "canonicalError": -0.0006637696642428637,
+      "refinedError": -0.00041962903924286366,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.029505915939807892,
+        "y": -0.6273185014724731,
+        "z": -0.7782036662101746
+      }
+    },
+    {
+      "x": 418,
+      "y": 506,
+      "seed": 3805,
+      "canonicalCaptured": 3804.738037109375,
+      "canonicalReplayed": 3804.738037109375,
+      "seedField": -0.2515512704849243,
+      "refined": 3804.73828125,
+      "refinedField": -0.00009856757969828323,
+      "reference": 3804.738545289576,
+      "seedError": 0.2614547104240046,
+      "canonicalError": -0.0005081802009954117,
+      "refinedError": -0.0002640395759954117,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.029505915939807892,
+        "y": -0.6273185014724731,
+        "z": -0.7782036662101746
+      }
+    },
+    {
+      "x": 467,
+      "y": 506,
+      "seed": 3818.072021484375,
+      "canonicalCaptured": 3817.910400390625,
+      "canonicalReplayed": 3817.910400390625,
+      "seedField": -0.11172616481781006,
+      "refined": 3817.955078125,
+      "refinedField": 0.00025014238781295717,
+      "reference": 3817.9557640193816,
+      "seedError": 0.11625746499339584,
+      "canonicalError": -0.04536362875660416,
+      "refinedError": -0.0006858943816041574,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.08821109682321548,
+        "y": -0.6251452565193176,
+        "z": -0.7755076885223389
+      }
+    },
+    {
+      "x": 517,
+      "y": 506,
+      "seed": 3845.478271484375,
+      "canonicalCaptured": 3845.55908203125,
+      "canonicalReplayed": 3845.55908203125,
+      "seedField": 0.07783118635416031,
+      "refined": 3845.560546875,
+      "refinedField": -0.00010062841465696692,
+      "reference": 3845.5605731764444,
+      "seedError": -0.08230169206944993,
+      "canonicalError": -0.0014911451944499277,
+      "refinedError": -0.000026301444449927658,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.1471782624721527,
+        "y": -0.6207572221755981,
+        "z": -0.7700642347335815
+      }
+    },
+    {
+      "x": 566,
+      "y": 506,
+      "seed": 3885.095947265625,
+      "canonicalCaptured": 3884.529296875,
+      "canonicalReplayed": 3884.529296875,
+      "seedField": -0.5323631167411804,
+      "refined": 3884.53173828125,
+      "refinedField": -0.00008949545735958964,
+      "reference": 3884.532055244439,
+      "seedError": 0.5638920211858931,
+      "canonicalError": -0.0027583694391069002,
+      "refinedError": -0.00031696318910690024,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.20348776876926422,
+        "y": -0.6144609451293945,
+        "z": -0.7622535824775696
+      }
+    },
+    {
+      "x": 615,
+      "y": 506,
+      "seed": 3936.971923828125,
+      "canonicalCaptured": 3936.784912109375,
+      "canonicalReplayed": 3936.784912109375,
+      "seedField": -0.17235541343688965,
+      "refined": 3936.7861328125,
+      "refinedField": -0.00029375910526141524,
+      "reference": 3936.786275136037,
+      "seedError": 0.1856486920878524,
+      "canonicalError": -0.001363026662147604,
+      "refinedError": -0.00014232353714760393,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.25784942507743835,
+        "y": -0.6063697338104248,
+        "z": -0.7522162199020386
+      }
+    },
+    {
+      "x": 664,
+      "y": 506,
+      "seed": 4000.9560546875,
+      "canonicalCaptured": 4000.611328125,
+      "canonicalReplayed": 4000.611572265625,
+      "seedField": -0.3099641799926758,
+      "refined": 4000.61865234375,
+      "refinedField": -0.000040982835344038904,
+      "reference": 4000.6190255652473,
+      "seedError": 0.33702912225271575,
+      "canonicalError": -0.0074532996222842485,
+      "refinedError": -0.00037322149728424847,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": -0.3098696172237396,
+        "y": -0.5967010259628296,
+        "z": -0.7402219772338867
+      }
+    },
+    {
+      "x": 714,
+      "y": 506,
+      "seed": 4077.790771484375,
+      "canonicalCaptured": 4077.499755859375,
+      "canonicalReplayed": 4077.499755859375,
+      "seedField": -0.2595919370651245,
+      "refined": 4077.50146484375,
+      "refinedField": -0.00019765313481912017,
+      "reference": 4077.501342497708,
+      "seedError": 0.28942898666718975,
+      "canonicalError": -0.001586638332810253,
+      "refinedError": 0.0001223460421897471,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.36022883653640747,
+        "y": -0.5854576826095581,
+        "z": -0.726274311542511
+      }
+    },
+    {
+      "x": 763,
+      "y": 506,
+      "seed": 4164.09375,
+      "canonicalCaptured": 4164.12158203125,
+      "canonicalReplayed": 4164.12158203125,
+      "seedField": 0.026740940287709236,
+      "refined": 4164.1240234375,
+      "refinedField": -0.00009996788867283612,
+      "reference": 4164.124439934836,
+      "seedError": -0.030689934836118482,
+      "canonicalError": -0.002857903586118482,
+      "refinedError": -0.00041649733611848205,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.40670809149742126,
+        "y": -0.5733415484428406,
+        "z": -0.7112439274787903
+      }
+    },
+    {
+      "x": 24,
+      "y": 541,
+      "seed": 4205.427734375,
+      "canonicalCaptured": 4205.40576171875,
+      "canonicalReplayed": 4205.40576171875,
+      "seedField": -0.012305576354265213,
+      "refined": 4205.4130859375,
+      "refinedField": 0.000361100333975628,
+      "reference": 4205.413794294829,
+      "seedError": 0.013940080170868896,
+      "canonicalError": -0.008032576079131104,
+      "refinedError": -0.000708357329131104,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.402555912733078,
+        "y": -0.6025880575180054,
+        "z": -0.6890836358070374
+      }
+    },
+    {
+      "x": 73,
+      "y": 541,
+      "seed": 4120.17822265625,
+      "canonicalCaptured": 4120.0166015625,
+      "canonicalReplayed": 4120.01611328125,
+      "seedField": -0.13991978764533997,
+      "refined": 4120.0205078125,
+      "refinedField": 0.000008237984729930758,
+      "reference": 4120.020638060654,
+      "seedError": 0.1575845955958357,
+      "canonicalError": -0.004524779404164292,
+      "refinedError": -0.00013024815416429192,
+      "canonicalReplayDifference": -0.00048828125,
+      "direction": {
+        "x": 0.3563966155052185,
+        "y": -0.6150555610656738,
+        "z": -0.7033407688140869
+      }
+    },
+    {
+      "x": 123,
+      "y": 541,
+      "seed": 4044.42041015625,
+      "canonicalCaptured": 4043.992919921875,
+      "canonicalReplayed": 4043.99267578125,
+      "seedField": -0.3445062041282654,
+      "refined": 4044.0400390625,
+      "refinedField": -0.00006907702481839806,
+      "reference": 4044.040330866723,
+      "seedError": 0.3800792895272025,
+      "canonicalError": -0.04765508547279751,
+      "refinedError": -0.0002918042227975093,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": 0.30644741654396057,
+        "y": -0.6266102194786072,
+        "z": -0.7165539860725403
+      }
+    },
+    {
+      "x": 172,
+      "y": 541,
+      "seed": 3981.374755859375,
+      "canonicalCaptured": 3981.325927734375,
+      "canonicalReplayed": 3981.325927734375,
+      "seedField": -0.04498925805091858,
+      "refined": 3981.326171875,
+      "refinedField": -0.00009436487016500905,
+      "reference": 3981.326433338283,
+      "seedError": 0.04832252109190449,
+      "canonicalError": -0.0005056039080955088,
+      "refinedError": -0.0002614632830955088,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.25491029024124146,
+        "y": -0.6365352272987366,
+        "z": -0.7279036045074463
+      }
+    },
+    {
+      "x": 221,
+      "y": 541,
+      "seed": 3930.39990234375,
+      "canonicalCaptured": 3930.373046875,
+      "canonicalReplayed": 3930.373291015625,
+      "seedField": 0.023812267929315567,
+      "refined": 3930.42529296875,
+      "refinedField": 0.0002244938659714535,
+      "reference": 3930.4257699076406,
+      "seedError": -0.025867563890642487,
+      "canonicalError": -0.052478892015642487,
+      "refinedError": -0.0004769388906424865,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.20110704004764557,
+        "y": -0.6448325514793396,
+        "z": -0.7373919486999512
+      }
+    },
+    {
+      "x": 270,
+      "y": 541,
+      "seed": 3891.948974609375,
+      "canonicalCaptured": 3891.641845703125,
+      "canonicalReplayed": 3891.641357421875,
+      "seedField": -0.26381224393844604,
+      "refined": 3891.6689453125,
+      "refinedField": -0.00007738597923889756,
+      "reference": 3891.669181003919,
+      "seedError": 0.27979360545577947,
+      "canonicalError": -0.02782358204422053,
+      "refinedError": -0.0002356914192205295,
+      "canonicalReplayDifference": -0.00048828125,
+      "direction": {
+        "x": 0.14542151987552643,
+        "y": -0.6512840986251831,
+        "z": -0.7447695732116699
+      }
+    },
+    {
+      "x": 320,
+      "y": 541,
+      "seed": 3865.481201171875,
+      "canonicalCaptured": 3865.672607421875,
+      "canonicalReplayed": 3865.672607421875,
+      "seedField": 0.19581188261508942,
+      "refined": 3865.689453125,
+      "refinedField": -0.00021899501734878868,
+      "reference": 3865.689506730647,
+      "seedError": -0.20830555877182633,
+      "canonicalError": -0.016899308771826327,
+      "refinedError": -0.00005360564682632685,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": 0.08714351058006287,
+        "y": -0.6557775139808655,
+        "z": -0.749907910823822
+      }
+    },
+    {
+      "x": 369,
+      "y": 541,
+      "seed": 3852.06005859375,
+      "canonicalCaptured": 3852.28173828125,
+      "canonicalReplayed": 3852.281982421875,
+      "seedField": 0.21715044975280762,
+      "refined": 3852.2890625,
+      "refinedField": 0.00003471690070000477,
+      "reference": 3852.2892164262885,
+      "seedError": -0.2291578325384762,
+      "canonicalError": -0.007234004413476214,
+      "refinedError": -0.0001539262884762138,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": 0.029146376997232437,
+        "y": -0.6580020785331726,
+        "z": -0.7524518370628357
+      }
+    },
+    {
+      "x": 418,
+      "y": 541,
+      "seed": 3851.76318359375,
+      "canonicalCaptured": 3851.509521484375,
+      "canonicalReplayed": 3851.509521484375,
+      "seedField": -0.23157218098640442,
+      "refined": 3851.51953125,
+      "refinedField": 0.00005348043850972317,
+      "reference": 3851.519775305853,
+      "seedError": 0.24340828789718216,
+      "canonicalError": -0.010253821477817837,
+      "refinedError": -0.00024405585281783715,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.029146376997232437,
+        "y": -0.6580020785331726,
+        "z": -0.7524518370628357
+      }
+    },
+    {
+      "x": 467,
+      "y": 541,
+      "seed": 3865.013916015625,
+      "canonicalCaptured": 3865.09326171875,
+      "canonicalReplayed": 3865.09326171875,
+      "seedField": 0.08183871954679489,
+      "refined": 3865.1005859375,
+      "refinedField": -0.000119329612061847,
+      "reference": 3865.1007652915796,
+      "seedError": -0.08684927595459158,
+      "canonicalError": -0.007503572829591576,
+      "refinedError": -0.000179354079591576,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.08714351058006287,
+        "y": -0.6557775139808655,
+        "z": -0.749907910823822
+      }
+    },
+    {
+      "x": 517,
+      "y": 541,
+      "seed": 3891.8720703125,
+      "canonicalCaptured": 3891.583251953125,
+      "canonicalReplayed": 3891.5830078125,
+      "seedField": -0.2257770150899887,
+      "refined": 3891.6318359375,
+      "refinedField": 0.00011089855252066627,
+      "reference": 3891.6322179299386,
+      "seedError": 0.23985238256136654,
+      "canonicalError": -0.04921011743863346,
+      "refinedError": -0.00038199243863346055,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": -0.14542151987552643,
+        "y": -0.6512840986251831,
+        "z": -0.7447695732116699
+      }
+    },
+    {
+      "x": 566,
+      "y": 541,
+      "seed": 3930.836669921875,
+      "canonicalCaptured": 3930.514404296875,
+      "canonicalReplayed": 3930.5146484375,
+      "seedField": -0.3002709150314331,
+      "refined": 3930.51513671875,
+      "refinedField": -0.00009850434435065836,
+      "reference": 3930.5153726380668,
+      "seedError": 0.3212972838082351,
+      "canonicalError": -0.000724200566764921,
+      "refinedError": -0.00023591931676492095,
+      "canonicalReplayDifference": 0.000244140625,
+      "direction": {
+        "x": -0.20110704004764557,
+        "y": -0.6448325514793396,
+        "z": -0.7373919486999512
+      }
+    },
+    {
+      "x": 615,
+      "y": 541,
+      "seed": 3982.195556640625,
+      "canonicalCaptured": 3981.88916015625,
+      "canonicalReplayed": 3981.888916015625,
+      "seedField": -0.283511757850647,
+      "refined": 3981.88916015625,
+      "refinedField": 0.0001600022951606661,
+      "reference": 3981.889545098871,
+      "seedError": 0.3060115417538327,
+      "canonicalError": -0.0006290832461672835,
+      "refinedError": -0.0003849426211672835,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": -0.25491029024124146,
+        "y": -0.6365352272987366,
+        "z": -0.7279036045074463
+      }
+    },
+    {
+      "x": 664,
+      "y": 541,
+      "seed": 4045.66162109375,
+      "canonicalCaptured": 4045.288818359375,
+      "canonicalReplayed": 4045.28857421875,
+      "seedField": -0.30323562026023865,
+      "refined": 4045.330078125,
+      "refinedField": -0.00002720829434110783,
+      "reference": 4045.330359428066,
+      "seedError": 0.3312616656839964,
+      "canonicalError": -0.0417852093160036,
+      "refinedError": -0.000281303066003602,
+      "canonicalReplayDifference": -0.000244140625,
+      "direction": {
+        "x": -0.30644741654396057,
+        "y": -0.6266102194786072,
+        "z": -0.7165539860725403
+      }
+    },
+    {
+      "x": 714,
+      "y": 541,
+      "seed": 4121.48681640625,
+      "canonicalCaptured": 4121.41943359375,
+      "canonicalReplayed": 4121.4189453125,
+      "seedField": -0.056057389825582504,
+      "refined": 4121.423828125,
+      "refinedField": -0.00016867431986611336,
+      "reference": 4121.423865305755,
+      "seedError": 0.06295110049541108,
+      "canonicalError": -0.004919993254588917,
+      "refinedError": -0.0000371807545889169,
+      "canonicalReplayDifference": -0.00048828125,
+      "direction": {
+        "x": -0.3563966155052185,
+        "y": -0.6150555610656738,
+        "z": -0.7033407688140869
+      }
+    },
+    {
+      "x": 763,
+      "y": 541,
+      "seed": 4206.90869140625,
+      "canonicalCaptured": 4206.98486328125,
+      "canonicalReplayed": 4206.98486328125,
+      "seedField": 0.06786519289016724,
+      "refined": 4206.986328125,
+      "refinedField": 0.000332124182023108,
+      "reference": 4206.987064536719,
+      "seedError": -0.07837313046911731,
+      "canonicalError": -0.0022012554691173136,
+      "refinedError": -0.0007364117191173136,
+      "canonicalReplayDifference": 0,
+      "direction": {
+        "x": -0.402555912733078,
+        "y": -0.6025880575180054,
+        "z": -0.6890836358070374
+      }
+    }
+  ]
+}

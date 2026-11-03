@@ -1,0 +1,13 @@
+{
+  "sourceSha256": "d03818780664970a5e88509e80342cd77670fa1e288ad89ef9ee0ffb0ed30845",
+  "logicalSha256": "3a41738ea0dd6cb097287fdc27f6327c0bd254b33f74b0beea0cfe161a053dcb",
+  "codeSha256": "a1907f793e16f13813940e89f86bb00cf6d71d92fecbd26126aff1b2be2c6cda",
+  "omitField": false,
+  "refinement": "secant",
+  "count": 256,
+  "inputs": {
+    "queries": "524134e312f894645d2eda7ce71702d895f8921e683a75a3824c365a5e447e85",
+    "uniform": "9ac8820227da3f4e5c5273d03bc2b7aae02c3f9f2b81eaa2bc436394a55ed1ef",
+    "relief": "3a41738ea0dd6cb097287fdc27f6327c0bd254b33f74b0beea0cfe161a053dcb"
+  }
+}

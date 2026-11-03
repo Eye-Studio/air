@@ -138,6 +138,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+GPU seed-root attribution: docs/primary-point-root-2026-11-03.md. Actual source
+uniforms/camera function + field/root replay256rays, omitted-field256markers
+rejected. Shared local4secant observed1.5mm, no ordinary integration/FPS proof.
+Historical canonical replay differs4.27cm; preserve source/shader association
+limit, continuous-model qualifier scope and nearest-prefix gate.
+
 Actual bound planet source: docs/primary-source-capture-2026-11-03.md. Pending
 diagnostic copies next mono frame uniform/terrain/relief on its submitted encoder;
 64MiB/map-drain/poison/uniform-byte gates. AIRPRI01 checksums preserve actual

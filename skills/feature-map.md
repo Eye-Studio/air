@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Seed depth attribution/local refinement: docs/primary-point-root-2026-11-03.md.
+Actual captured23/0 field and GPU camera: seed .770m / canonical .055m max
+continuous-model error; shared4secant candidate .001513m. Completed omitted-field
+GPU control rejected. Diagnostic only: bracket/prefix/whole-frame gates OPEN.
+
 Exact GPU planet inputs: docs/primary-source-capture-2026-11-03.md. Next-submit
 mono source copy, strict bounded/readback lifecycle and AIRPRI01 checksum codec.
 Actual23/0 v3 field archived; allocated tail differs from logical packet extent.

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual seed depth attribution: docs/primary-point-root-2026-11-03.md. Actual
+23/0 source/GPU camera256rays: seedmax.770m vs canonical.055m continuous-model
+error; bounded shared4secant helper observed.001513m. Diagnostic ONLY, not yet
+ordinary primary. A low residual/bracket alone does not certify FIRST crossing;
+derive source/view ownership before integration, then wholeGPU/motion gates.
+
 Curved range ROOT consumer CLOSED/COSTFAIL: docs/planet-sector-range-gpu-
 2026-11-01.md. Whole-ray32range merge/sort +original root is exact111200words
 on6950actual down/Sun rays, but1.990xGPUcost (.390vs.196ms) and39s candidate
