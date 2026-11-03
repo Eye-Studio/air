@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Latest: Local Signed-Monotone Root Rejected
+
+docs/local-monotone-root-2026-11-03.md. Existing pure4x4 directional interval
+permits one bounded bracket attempt; source/step fallback otherwise unchanged.
+714real rays keep classes,98calleraccepts, but8015->8195field calls and root
+component+2.62%/+3.29%. CLOSED/no threshold/bracket/iteration retry, full-scene
+build/default/promotion. Old camera-qualified point roots are not secondary
+authority; this actual-ray predicate was a distinct failed method.
+
 ## Latest Research: Required Parent Reuse
 
 docs/point-parent-reuse-2026-11-03.md: same-invocation required parent reuse,

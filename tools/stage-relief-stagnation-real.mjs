@@ -6,10 +6,11 @@ import { concatenateClassic, minifyJs } from './build.mjs';
 import { buildRealReliefStagnationSource } from './relief-stagnation-real-source.mjs';
 import { buildPointParentElisionProbe } from './point-parent-elision-source.mjs';
 import { buildPointParentReuseProbe } from './point-parent-reuse-source.mjs';
+import { buildLocalMonotoneRootProbe } from './local-monotone-root-source.mjs';
 
 const [targetArg, assetsArg, profile = 'stagnation'] = process.argv.slice(2);
 if (!targetArg || !assetsArg) throw Error('Explicit empty QA directory and existing asset root required');
-if (!['stagnation', 'point-parent-elision', 'point-parent-reuse'].includes(profile)) throw Error('Unknown real relief QA profile');
+if (!['stagnation', 'point-parent-elision', 'point-parent-reuse', 'local-monotone-root'].includes(profile)) throw Error('Unknown real relief QA profile');
 const target = resolve(targetArg), assets = resolve(assetsArg);
 await mkdir(target, { recursive: true });
 if ((await readdir(target)).length) throw Error('QA directory is not empty');
@@ -28,14 +29,15 @@ for (const [site, path] of [['alps', 'Copernicus_DSM_COG_10_N46_00_E009_00_DEM/1
 }
 const elision = profile === 'point-parent-elision';
 const reuse = profile === 'point-parent-reuse';
-const code = await (reuse ? buildPointParentReuseProbe() : elision ? buildPointParentElisionProbe() : buildRealReliefStagnationSource());
+const monotone = profile === 'local-monotone-root';
+const code = await (monotone ? buildLocalMonotoneRootProbe() : reuse ? buildPointParentReuseProbe() : elision ? buildPointParentElisionProbe() : buildRealReliefStagnationSource());
 files.set('paired-root.wgsl', code);
-if (reuse) for (const costArm of ['original', 'candidate']) {
-  files.set(costArm + '-cost.wgsl', await buildPointParentReuseProbe({ costArm }));
+if (reuse || monotone) for (const costArm of ['original', 'candidate']) {
+  files.set(costArm + '-cost.wgsl', await (monotone ? buildLocalMonotoneRootProbe({ costArm }) : buildPointParentReuseProbe({ costArm })));
 }
 const owner = await concatenateClassic(['engine/terrain/gpu-packet.js', 'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js']);
 files.set('owner.js', await minifyJs(owner));
-const bundle = await esbuild.build({ entryPoints: [elision || reuse ? 'tests/point-parent-elision-gpu.mjs' : 'tests/relief-stagnation-real-gpu.mjs'], bundle: true,
+const bundle = await esbuild.build({ entryPoints: [elision || reuse || monotone ? 'tests/point-parent-elision-gpu.mjs' : 'tests/relief-stagnation-real-gpu.mjs'], bundle: true,
   write: false, format: 'esm', platform: 'browser', target: 'es2022', minify: true });
 files.set('runtime.mjs', bundle.outputFiles[0].text);
 files.set('index.html', `<!doctype html><meta charset="utf-8"><title>Real relief fixed-point probe</title>
@@ -43,7 +45,8 @@ files.set('index.html', `<!doctype html><meta charset="utf-8"><title>Real relief
 <h1>Paired roots on verified real terrain</h1><pre id="result">Preparing actual GPU query test...</pre>
 <script src="./owner.js"></script><script type="module" src="./runtime.mjs"></script>`);
 files.set('inputs.json', JSON.stringify({ metadata, profile, shaderSHA256: createHash('sha256').update(code).digest('hex'),
-  scope: reuse ? 'Exact same-query required-parent reuse against current elided production; not ordinary cost acceptance'
+  scope: monotone ? 'Short local signed-monotone prefix root refinement; geometric-zero candidate, not exact original roots or game acceptance'
+    : reuse ? 'Exact same-query required-parent reuse against current elided production; not ordinary cost acceptance'
     : elision ? 'Exact-weight-one parent elision; unchanged specialized/fused roots, real data, not gameplay/performance acceptance'
     : 'Exact production root plus explicit candidate exit; real static datasets, not gameplay/performance acceptance' }, null, 2));
 for (const [name, bytes] of files) await writeFile(join(target, name), bytes, { flag: 'wx' });

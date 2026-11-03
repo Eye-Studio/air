@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local monotone root CLOSED: docs/local-monotone-root-2026-11-03.md.
+Pure4x4 signed bound +reach, one bracket attempt, original fallback. Actual714
+ray classes preserved/98accepted roots, but180extra fields and component2.62%/
+3.29%slower. No parameter retry/default/full-scene build. Widen a signed upper
+bound ADDITIVELY; multiplying a negative upper bound narrows the wrong way.
+Diagnostic convergence is not caller acceptance: count the guarded return.
+
 Required-parent reuse research: docs/point-parent-reuse-2026-11-03.md.
 Tools-only vec3(field,parent,valid) invocation contract; fractional/zero retains
 actually evaluated parent, exact1 local fallback stays lazy. Directional ll has

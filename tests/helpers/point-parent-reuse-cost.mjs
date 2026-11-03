@@ -12,7 +12,8 @@ export function assertParentReuseCostOutput(bits, count, expected = null) {
 }
 
 /** Tools-only same-device component timing; never a whole-frame FPS result. */
-export async function measurePointParentReuseCost({ device, relief, rays, camera, count }) {
+export async function measurePointParentReuseCost({ device, relief, rays, camera, count, compareRoots = true }) {
+  if (typeof compareRoots !== 'boolean') throw TypeError('Cost root comparison mode');
   const owned = [], pipelines = {}, groups = {}, values = { original: [], candidate: [] }, creationMs = {};
   const make = (size, usage) => {
     const b = device.createBuffer({ size, usage }); owned.push(b); return b;
@@ -41,7 +42,7 @@ export async function measurePointParentReuseCost({ device, relief, rays, camera
         timeout = setTimeout(() => { buffer.unmap(); reject(Error('Cost readback deadline')); }, 30000);
       })]); } finally { clearTimeout(timeout); }
     };
-    let expectedRoots = null;
+    const expectedRoots = { original: null, candidate: null };
     const poison = new Uint32Array(count * 2).fill(0x7fc00001);
     const run = async (arm, measured) => {
       device.queue.writeBuffer(outputs[arm], 0, poison);
@@ -58,7 +59,8 @@ export async function measurePointParentReuseCost({ device, relief, rays, camera
       const mapped = read.getMappedRange();
       const stamps = new BigUint64Array(mapped, 0, 2).slice();
       const bits = new Uint32Array(mapped, 16, count * 2).slice(); read.unmap();
-      expectedRoots = assertParentReuseCostOutput(bits, count, expectedRoots);
+      const expected = compareRoots ? expectedRoots.original : expectedRoots[arm];
+      expectedRoots[arm] = assertParentReuseCostOutput(bits, count, expected);
       const ms = Number(stamps[1] - stamps[0]) / 1e6;
       if (!(ms > 0 && Number.isFinite(ms))) throw Error('Invalid cost timestamp');
       if (measured) values[arm].push(ms);
@@ -70,6 +72,7 @@ export async function measurePointParentReuseCost({ device, relief, rays, camera
     return { samplesPerArm: 16, repeatsPerDispatch: 32, dispatchesVerified: 34,
       perDispatchPoisonAndCompletion: true, originalMs, candidateMs,
       changePercent: (candidateMs / originalMs - 1) * 100, values, creationMs,
-      outputWordDifferences: 0, scope: 'same-device real-terrain root component only; not whole-frame cost, FPS or cold-compile speedup' };
+      outputWordDifferences: compareRoots ? 0 : null, compareRoots,
+      scope: 'same-device real-terrain root component only; not whole-frame cost, FPS or cold-compile speedup' };
   } finally { for (const b of owned) b.destroy(); query.destroy(); }
 }

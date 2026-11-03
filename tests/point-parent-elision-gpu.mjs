@@ -2,6 +2,7 @@ import { createPointHeightField } from '../engine/terrain/point-height-field.mjs
 import { createPointRelief } from '../engine/terrain/point-relief.mjs';
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
 import { measurePointParentReuseCost } from './helpers/point-parent-reuse-cost.mjs';
+import { validateLocalMonotonePacket } from './helpers/local-monotone-validation.mjs';
 
 const out = document.querySelector('#result'), R = 6371000, RAD = Math.PI / 180;
 const position = (lat, lon, radius) => [radius * Math.cos(lat * RAD) * Math.sin(lon * RAD),
@@ -12,9 +13,10 @@ let device, owner; const buffers = [];
 try {
   const manifest = await (await fetch('./inputs.json')).json();
   const reuse = manifest.profile === 'point-parent-reuse';
+  const monotone = manifest.profile === 'local-monotone-root';
   const stride = reuse ? 24 : 12, resultBytes = stride * 4;
   const adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw Error('No WebGPU adapter');
-  const timestampCost = reuse && adapter.features.has('timestamp-query');
+  const timestampCost = (reuse || monotone) && !new URL(location.href).searchParams.has('numericOnly') && adapter.features.has('timestamp-query');
   device = await adapter.requestDevice({ requiredFeatures: timestampCost ? ['timestamp-query'] : [] });
   const errors = []; device.addEventListener('uncapturederror', e => errors.push(String(e.error)));
   const code = await (await fetch('./paired-root.wgsl')).text();
@@ -80,6 +82,8 @@ try {
       timeout = setTimeout(() => { read.unmap(); reject(Error('Paired root readback deadline')); }, 30000);
     })]); } finally { clearTimeout(timeout); }
     const bits = new Uint32Array(read.getMappedRange()).slice(), floats = new Float32Array(bits.buffer); read.unmap();
+    if (monotone) reports.push(validateLocalMonotonePacket(bits, site, metadata));
+    else {
     let hits = 0, originalParents = 0, candidateParents = 0, fieldElisions = 0, fieldFallbacks = 0, fractionalWeights = 0, zeroWeights = 0;
     let directTraceOriginalParents = 0, directTraceCandidateParents = 0, directTraceReuseWitnesses = 0;
     for (let i = 0; i < count; i++) {
@@ -108,14 +112,16 @@ try {
       rootWordDifferences: 0, fieldWordDifferences: 0, originalParents, candidateParents,
       savedParentEvaluations: originalParents - candidateParents, fieldElisions, fieldFallbacks, fractionalWeights, zeroWeights,
       ...(reuse ? { traceWordDifferences: 0, directTraceOriginalParents, directTraceCandidateParents, directTraceReuseWitnesses } : {}) });
+    }
     if (timestampCost) {
       out.textContent = 'Timing unchanged and reused roots on verified ' + site + ' data...';
-      reports.at(-1).cost = await measurePointParentReuseCost({ device, relief: owner.globalReliefBuffer, rays, camera, count });
+      reports.at(-1).cost = await measurePointParentReuseCost({ device, relief: owner.globalReliefBuffer, rays, camera, count, compareRoots: !monotone });
     }
     owner.dispose(); owner = null; for (const b of buffers.splice(0)) b.destroy();
   }
   await device.queue.onSubmittedWorkDone(); if (errors.length) throw Error(errors.join('\n'));
   out.textContent = JSON.stringify({ result: 'PASS', profile: manifest.profile, reports, errors,
-    scope: 'Actual specialized/fused single-v3 field/root identity with real sources; not ordinary/full transport image, compile cost or FPS acceptance' }, null, 2);
+    scope: monotone ? 'Geometric-zero root-class/residual observations on real fields; root bits intentionally differ. Not portable first-root proof, image quality or FPS'
+      : 'Actual specialized/fused single-v3 field/root identity with real sources; not ordinary/full transport image, compile cost or FPS acceptance' }, null, 2);
 } catch (error) { out.textContent = 'FAIL\n' + error.stack; console.error(error); }
 finally { owner?.dispose(); for (const b of buffers) b.destroy(); device?.destroy(); }

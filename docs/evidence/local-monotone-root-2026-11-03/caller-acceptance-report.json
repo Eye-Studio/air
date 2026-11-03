@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "profile": "local-monotone-root",
+  "reports": [
+    {
+      "site": "moscow",
+      "pointSHA256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a",
+      "rays": 357,
+      "hits": 296,
+      "misses": 61,
+      "rootWordDifferences": 46,
+      "attempts": 98,
+      "accepted": 46,
+      "originalFieldCalls": 3669,
+      "candidateFieldCalls": 3783,
+      "savedFieldCalls": -114,
+      "maxDistanceDelta": 0.15042400360107422,
+      "maxAcceptedResidual": 0.000244140625,
+      "scope": "finite root class/residual observations only, not portable first-root proof, image quality or ordinary FPS"
+    },
+    {
+      "site": "alps",
+      "pointSHA256": "3ba151ea24fc682662c4afb92112403b8598c0642c43c47599c11c59036af515",
+      "rays": 357,
+      "hits": 301,
+      "misses": 56,
+      "rootWordDifferences": 52,
+      "attempts": 114,
+      "accepted": 52,
+      "originalFieldCalls": 4346,
+      "candidateFieldCalls": 4412,
+      "savedFieldCalls": -66,
+      "maxDistanceDelta": 0.5288009643554688,
+      "maxAcceptedResidual": 0.00048828125,
+      "scope": "finite root class/residual observations only, not portable first-root proof, image quality or ordinary FPS"
+    }
+  ],
+  "errors": [],
+  "scope": "Geometric-zero root-class/residual observations on real fields; root bits intentionally differ. Not portable first-root proof, image quality or FPS"
+}

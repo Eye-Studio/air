@@ -61,7 +61,7 @@ test('48-byte writer pairs exact roots/fields, independent counters and actual c
 
 // Execute the runtime's actual validator, not a reimplementation of its policy.
 const start = runtime.indexOf('    let hits = 0,');
-const end = runtime.indexOf('    if (timestampCost)', start);
+const end = runtime.indexOf('    }\n    if (timestampCost)', start);
 assert.ok(start >= 0 && end > start, 'runtime validator boundaries');
 const validate = new Function('bits', 'const floats=new Float32Array(bits.buffer);'
   + 'const reuse=false,stride=12,count=bits.length/12,site="fixture",metadata={sha256:"fixture"},reports=[];'

@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { buildPointParentReuseProbe } from '../tools/point-parent-reuse-source.mjs';
 
 const runtime = readFileSync(new URL('./point-parent-elision-gpu.mjs', import.meta.url), 'utf8');
-const start = runtime.indexOf('    let hits = 0,'), end = runtime.indexOf('    if (timestampCost)', start);
+const start = runtime.indexOf('    let hits = 0,'), end = runtime.indexOf('    }\n    if (timestampCost)', start);
 assert.ok(start >= 0 && end > start);
 const validate = new Function('bits', 'const floats=new Float32Array(bits.buffer);'
   + 'const reuse=true,stride=24,count=bits.length/24,site="fixture",metadata={sha256:"fixture"},reports=[];'
