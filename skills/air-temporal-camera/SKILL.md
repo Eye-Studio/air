@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Frame generation contract: docs/frame-generation-requirements.md.
+The existing global previous-image shift is not motion-compensated interpolation.
+Use real unblurred HDR/depth/object motion/confidence; apply blur once, keep
+synthetic output out of real history and separate rendered/presented FPS and
+latency. Base Earth cost remains first priority; VR generation is not accepted.
+
 Actual HDR metering: docs/hdr-exposure-meter-2026-10-26.md. Shared tiny WGSL
 16x16/four reductions, bounded32B async readback at<=5Hz, no frame await;
 browser AutoISO consumes unexposed fxColor geometric mean rather than weather.

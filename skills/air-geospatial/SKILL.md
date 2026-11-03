@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Point-view CPU arithmetic: docs/point-view-word-arithmetic-2026-11-03.md.
+Hot interval endpoints use exact two-Uint32 adjacent-f64 stepping, not BigInt;
+preserve signed zero/subnormal/carry/overflow behavior and outward ULP counts.
+Independent BigInt oracle and identical252plans protect this optimization.
+Node component savings do not establish moving-browser latency or FPS.
+
 Imagery footprint IO budget: docs/imagery-view-sampler-2026-11-02.md.
 world.createSurfaceViewDetailSampler bounds ONLY15-ray imagery residency hints
 to100ms; query/projection/body/large-motion invalidation immediate. Never reuse

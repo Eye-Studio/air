@@ -1,5 +1,12 @@
 # Active goal: one engine, browser-quality native game
 
+User addition2026-11-03: optional motion-compensated frame generation with
+camera/object motion, depth, disocclusion, unblurred HDR history and one correctly
+timed motion-blur application. Acceptance: docs/frame-generation-requirements.md.
+The historical global previous-frame shift does not satisfy this requirement.
+Keep base Earth cost first; generated FPS alone is not responsiveness or physics
+performance. This expands the goal and is not yet implemented/accepted.
+
 User addition2026-10-25: imported rocket launch scene, throttle/tilt, atmospheric
 smoke/vacuum flame, stage separation and Soyuz payload orbit. Requirements and
 open scene gates: docs/rocket-launch-contract.md. This expands the full goal.

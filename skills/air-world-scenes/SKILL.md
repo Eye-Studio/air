@@ -16,6 +16,13 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Idle camera/view-cache drift: docs/point-view-word-arithmetic-2026-11-03.md.
+rotateFreeCamera must not orthonormalize on zero/subthreshold rotation: tiny
+direction changes invalidate strict view plans even with a stationary eye.
+Preserve the existing1e-8 input threshold; actual turns still normalize, and
+explicit orthonormalizeFreeCamera remains the repair API. Do not mask this by
+loosening renderer cache signatures or reusing plans for changed rays.
+
 Follow-camera prop sweep: docs/follow-camera-prop-sweep-2026-10-29.md. Browser
 slot0 is the followed player; native export removes it, so native slot0 is a
 prop. Sweep inflated nonplayer spheres only from outside anchors; enclosing

@@ -1,16 +1,6 @@
-const bits = new DataView(new ArrayBuffer(8));
+import { nextFiniteFloat64 as neighbour } from './float64-neighbour.mjs';
 const arrayBufferLength = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength').get;
 const uncertain = Symbol('Point frame interval domain uncertain');
-function neighbour(value, up) {
-  if (!Number.isFinite(value)) throw RangeError('Point frame interval overflow');
-  if (value === 0) return up ? Number.MIN_VALUE : -Number.MIN_VALUE;
-  bits.setFloat64(0, value);
-  const word = bits.getBigUint64(0);
-  bits.setBigUint64(0, (value > 0) === up ? word + 1n : word - 1n);
-  const result = bits.getFloat64(0);
-  if (!Number.isFinite(result)) throw RangeError('Point frame interval overflow');
-  return result;
-}
 function outward(lo, hi, ulps = 1) {
   for (let i = 0; i < ulps; i++) { lo = neighbour(lo, false); hi = neighbour(hi, true); }
   return [lo, hi];
