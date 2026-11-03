@@ -1,5 +1,32 @@
 # Renderer Candidate Decisions
 
+## Body-Query Fission: Actual World COST REJECTED
+
+[Research5fff3cfc8 receipt](https://github.com/Eye-Studio/air/blob/5fff3cfc8/docs/specular-body-query-world-2026-11-03.md):
+new canonical body-query pass, no new production binding/stride/formula. Real
+Earth8same-frame fields bitexact, actual candidate346frames/0fallback. Completed
+wholeGPU A/B/A44.826624/45.481984/44.924928ms; candidate1.24..1.46%slower,
+controls drift.2193%. CLOSED/no main runtime/default promotion. Do not repeat
+unchanged cold builds, scratch packing/tile tuning or the synthetic gate.
+Third arm was recovered from the existing tab, NOT rerun; both QA owners retired.
+Original GlassSolar/SpecularSolar each took about104..105s in observed browser
+creation, while seeded Expand.431s alone does not establish total startup gain.
+Existing scalar sky/visibility/cooperative failures remain closed separately.
+
+## Primary Point Candidate: Not Geometry LOD, Not Default-Ready
+
+[Livec2ee5bc6f](https://github.com/Eye-Studio/air/blob/c2ee5bc6f/docs/point-view-moving-budget-2026-11-03.md)
+already has fixed4km14.407%cost evidence and16leaf/21inspection preparation;
+do not retime that unchanged fixed pose. It accelerates qualified primary rays,
+NOT geometric LOD or secondary/Solar queries. Historical.77m raster-seed error
+is NOT the live writer's error. Its continuous/GPU/sample checks are not a full
+WGSL-f32 first-crossing certificate or all-pixel/final-HDR/moving/native acceptance.
+[e5fd9f9e hardening](https://github.com/Eye-Studio/air/blob/e5fd9f9e/docs/point-seed-preparation-fallback-2026-11-03.md)
+now catches optional CPU preparation failures, clears stale seeds to UNKNOWN
+and caches a failed view until actual source/view/validity changes. Source+
+real-writer/mock-device tests pass; no new runtime/FPS/default claim. Any main
+port must be selective; do not whole-merge that older research tree.
+
 ## Latest: Nearest-First Hierarchy Also Rejected
 
 [fcaf6d54 source/evidence](https://github.com/Eye-Studio/air/blob/fcaf6d54/docs/planet-sector-nearest-2026-11-03.md).

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+2026-11-03 gate reconciliation: renderer-candidate-decisions-2026-10-31.md links
+actual-world body fission5fff3cfc8 (COSTREJECTED, no runtime promotion) and private
+point-preparation fallbacke5fd9f9e (host hardening, not LOD/default/native proof).
+Closed fixed-pose point timing and older raster error must not be rediscovered.
+
 Near-first world hierarchy research fcaf6d54 CLOSED: linked in renderer decision
 index. All5052actual rays/outgoing selection stays22.39%slower despite exact
 roots. Shared current-root source pin/provenance and per-row nonfallback gates

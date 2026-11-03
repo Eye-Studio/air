@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Actual Body Fission Rejected; Point Preparation Hardened Privately
+
+2026-11-03 PROGRESS authoritative source/evidence, fullgoalACTIVE. Publicruntime
+c11360f41 unchanged; this main update is KNOWLEDGE ONLY, no game deploy.
+Bodyfissionresearch5fff3cfc8: realEarth8fields exact/0fallback, completed
+A/B/A44.826624/45.481984/44.924928ms =>COSTREJECTED/no default. Thirdreport
+recoveredfromSAMEtab/no rerun; bothGPUowners retired/live0/errors[]. Actual
+browseroriginalSolar/Glass creation ~104..105s; seededExpand alone.431s is not
+whole-startupgain. Do not reopen unchanged sky/cooperative/root/packing methods.
+
+Pointcandidatec2ee5bc6f independently audited: 14.407%fixed4kmgate closedpositive,
+16leaf/21inspectionCPU budget; NOT geometryLOD, not allpixel/f32/finalHDR/moving/
+native/default acceptance. Newprivatee5fd9f9e on branchcodex/point-seed-preparation-
+fallback-20261103 catchesCPU prepareView errors, retiresoldplan, UNKNOWNwriter,
+boundedfailurecache/source-view recovery and explicitmetrics. Full3883/3851PASS/
+32skip0fail; realwriter/mockdevice headerclears acrossframes +sourceA->B tested.
+No new GPU/FPS claim/no main runtime import. Exact receipts linked in renderer
+decision ledger. Never whole-merge older primary research into current main.
+Beauvoir port audit/Ptolemy review CLOSED; no Cursor retry/provider breaker.
+
+ExistingChrome3tab1570324723 restored PUBLICGROUND MENU/handoff; existingHTTPS4173
+unchanged, no new server/tab/window/terminalGUI. No ownliveGPU/compiler/test jobs.
+EarthFPS/startup/native/water/world/VR/LOD/framegen fullscope remains OPEN.
+
 ## Latest: Near-First World Query Cost Rejected
 
 2026-11-03 PROGRESS NEW near-first DFS method and actual CURRENT-source ray

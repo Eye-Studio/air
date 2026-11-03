@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Research gates updated2026-11-03 in renderer-candidate-decisions-2026-10-31.md:
+canonical body-query fission5fff3cfc8 is actual-world COSTREJECTED despite exact
+8field images; no main implementation/default. Private primary point writer
+e5fd9f9e adds safe CPU-prepare failure/UNKNOWN handling, but is not geometry LOD,
+native integration or complete f32 first-crossing authority. Do not whole-merge
+the older candidate; preserve main shader contracts and closed-method ledger.
+
 Near-first curved sector DFS fcaf6d54 CLOSED; linked source/evidence in
 docs/renderer-candidate-decisions-2026-10-31.md. Current canonical root on5052
 authentic secondary rays: whole+23.55%/outgoing+22.39% component cost. No retry

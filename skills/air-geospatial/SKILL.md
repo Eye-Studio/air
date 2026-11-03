@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Primary point researchc2ee5bc6f/e5fd9f9e is a ray-query accelerator, NOT distant
+geometry LOD. See renderer-candidate-decisions-2026-10-31.md for current receipts.
+Old.77m error belongs to raster seeds; newer live writer sampled accuracy does
+not establish a complete f32 nearest-crossing proof or default/native quality.
+Safe CPU preparation failure now writes UNKNOWN, not stale coverage; not on main.
+
 Imagery footprint IO budget: docs/imagery-view-sampler-2026-11-02.md.
 world.createSurfaceViewDetailSampler bounds ONLY15-ray imagery residency hints
 to100ms; query/projection/body/large-motion invalidation immediate. Never reuse

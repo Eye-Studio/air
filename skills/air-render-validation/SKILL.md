@@ -95,6 +95,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Body-query5fff3cfc8 real-world A/B/A44.826624/45.481984/44.924928ms COSTFAIL;
+8fields exact/0fallback does not waive wholeGPU regression. Third report was
+recovered, not rerun; full receipt linked from renderer decision ledger.
+Private point-prep e5fd9f9e tests cross real frame boundaries, actual writer's
+zero-header uploads and sourceA->B recovery; mock-device != fresh GPU/image/FPS.
+
 Ordinary Earth attribution: `docs/ordinary-earth-cost-2026-11-03.md`.
 Diagnostic code/reports on researchfc1de2c46, not main/public. Existing loopback
 manual240GPU loop retains live simulation and adaptive source/aerial. Actual
