@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Runner disk exhaustion: docs/runner-disk-recovery-2026-11-04.md. Deploy41733594701
+failed writing its own diagnostic log, not compiling WGSL. Manual GH-hosted
+diagnostics reuse existing SSH identity independently of the full runner. Scope
+any recovery to old private unused Air build records; never broad system/volume
+prune or trust nominal image sizes as reclaimable bytes. Read actual recovery,
+free-space and subsequent deployment results before claiming publication.
+
 MODEL EXECUTOR BREAKER2026-10-29: latest bounded Direct review7a1ea8ba again
 timed out121.635s/EMPTYstdout/noedits after status/models0. Several equivalent
 failures already exist below. Do NOT dispatch another paid model task merely

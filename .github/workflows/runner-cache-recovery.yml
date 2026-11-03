@@ -39,7 +39,7 @@ jobs:
             fi
             df -Pk /
             # Every selector is ANDed. No images, containers or volumes are removed.
-            set -- --filter 'description~=/app/dist/assets/world/terrain/global/tiles-60s' \
+            set -- --filter 'description~="/app/dist/assets/world/terrain/global/tiles-60s"' \
               --filter 'until=48h' --filter 'shared=false' --filter 'inuse=false'
             timeout 60s docker buildx du "$@"
             if [ '${{ inputs.reclaim }}' = true ]; then
