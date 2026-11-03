@@ -3876,8 +3876,10 @@ async function boot() {
             if (!gpuBurstStopped || sceneClosed) return;
             if (pointBurstQA) {
               const point = rhi.getPrimaryPointSeedStatus?.(), reflection = rhi.getReflectionCompilationStatus?.();
+              const aerial = rhi.getAerialFieldStatus?.()?.automatic;
               if (!point || cameraMode !== 'free' || enableStereo || graphicsCompare.state.enabled
                 || rhi.getCoreCompilationStatus?.().state !== 'ready' || rhi.needsAerialRealFrame?.()
+                || aerial?.requested && ['preparing', 'error'].includes(aerial.state)
                 || reflection?.base !== 'ready' || ['compiling','error'].includes(reflection?.glossy)
                 || ['compiling','error'].includes(reflection?.indirect)
                 || point.enabled && !(point.qualifiedPixels > 0) || !point.enabled && point.qualifiedPixels !== 0) {

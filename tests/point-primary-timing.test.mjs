@@ -81,6 +81,9 @@ test('manual readiness rejects unsupported views and pending pipelines before ep
     f => { f.point.enabled = false; }, f => { f.context.rhi.getPrimaryPointSeedStatus = () => null; },
     f => { f.context.rhi.getCoreCompilationStatus = () => ({ state: 'compiling' }); },
     f => { f.context.rhi.needsAerialRealFrame = () => true; },
+    ...['preparing', 'error'].map(state => f => {
+      f.context.rhi.getAerialFieldStatus = () => ({ automatic: { requested: true, state } });
+    }),
     ...['base', 'glossy', 'indirect'].flatMap(key => ['compiling', 'error'].map(state => f => {
       f.context.rhi.getReflectionCompilationStatus = () => ({ base: 'ready', glossy: 'idle', indirect: 'idle', [key]: state });
     }))];

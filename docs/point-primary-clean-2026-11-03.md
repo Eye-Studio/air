@@ -55,3 +55,10 @@ offline native checkPASS32.62s/52warnings; production buildPASS178.3s.
 Built app02272d579d/characterada7e7d865 staged on the existing private HTTPS
 path. The actual new page reaches the geometry preview; core/reflection shader
 compilation is still pending at this observation. No final image/FPS claim.
+
+Later observation: core/base reflections ready and manual240-frame epoch1
+completed without console errors. Its snapshot still reported automatic aerial
+`preparing`; therefore its cost is NOT accepted as a clean comparative result.
+Raw batch retained as `batch-epoch1-pending-aerial.json`. A follow-up guard now
+rejects requested aerial preparation/error before starting an epoch. Executable
+readiness tests cover both states. Do not reuse this premature batch as FPS proof.
