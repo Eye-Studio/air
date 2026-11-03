@@ -112,3 +112,13 @@ with motion blur disabled; that pre-existing history risk is not fixed here.
 Moving reflection, caustic and volumetric radiance also need dedicated reactive
 signals. No ordinary-scene quality, foreground FPS, native runtime, clean release
 or public delivery acceptance is established by this bounded test.
+
+## Delivered Separately From Broad Visual Acceptance
+
+After repairing runner disk exhaustion, normal Deploy41736900566 succeeded for
+39936108ea619e505b44fd0b0a33590a9a2f9c85. Exact public release/bundle/UI hashes
+and published browser menu/errors were independently verified; normal local
+HTTPS4173 serves the same verified files. Details and raw receipts:
+`docs/runner-disk-recovery-2026-11-04.md`. CI app757da64f35 is not the earlier
+dirty local smoke artifact22eafe0dd7. Publication does not close the motion/HDR,
+reactive-neighbor, animated-silhouette, foreground-FPS or frame-generation gates.

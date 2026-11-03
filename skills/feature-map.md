@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Deployment capacity and actual temporal-fix delivery:
+docs/runner-disk-recovery-2026-11-04.md. Scoped local Air image retention restored
+~23GiB free; no volumes/containers touched.20GiB pre-build guard, actual
+Deploy41736900566SUCCESS/public+normalLAN39936108 verified. Not game FPS or a
+long-term automatic retention policy; manual recovery defaults to inspection.
+
 Geographic optical-basis continuity:
 docs/geographic-camera-handedness-2026-11-04.md. Local authored-right correction
 matches established camera handedness; first-turn axis-flip regression, no

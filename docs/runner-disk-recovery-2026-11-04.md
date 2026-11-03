@@ -93,3 +93,27 @@ is confirmed in progress on fsaint-vps-2 at frontend build. The original failed
 run was not rerun. Publication still requires that run's success and exact public
 HTTPS verification. Filtered actual retention log is retained under
 `docs/evidence/runner-disk-2026-11-04/retention-41736648670.log`.
+
+## Publication Verified
+
+Replacement41736900566 SUCCESS: build-push and deploy completed; isolated
+world-data-check was intentionally skipped for a non-data release. Independent
+trusted HTTPS verification confirms exact39936108ea619e505b44fd0b0a33590a9a2f9c85,
+clean manifest built2026-11-03T23:12:06.410Z, app757da64f35/character e6e204e115/
+stylesbe87a848e6, landing d91d546fd2/00c6d53919 and four UI asset hashes.
+Actual existing Chrome4/tab1570324723 displays the published menu, loads those
+script URLs and records zero console errors. This verifies delivery/menu, not
+public game FPS or all-scene image quality. Browser proof and raw release/job
+receipts are retained in `docs/evidence/runner-disk-2026-11-04/`.
+
+Normal local HTTPS4173 now serves the same verified public bytes, replacing3abd.
+All12release files were fetched and validated before publication; immutable
+collisions and linked destinations were refused. Prior three entrypoints were
+backed up at `.local-before-public-39936108-20261104/`. Hashed assets published
+before entrypoints; independent local HTTPS verifier passes the exact revision
+and content hashes. ROOT source/geodata, existing QA slots and server16564 were
+not changed. No extra Telegram network-test message or duplicate deploy rerun.
+
+The temporal shader correction is delivered; the full engine/game goal remains
+active. Frame generation, geometric LOD, foreground FPS, night/character quality
+and other existing open acceptance gates are not completed by this recovery.
