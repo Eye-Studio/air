@@ -1,0 +1,68 @@
+{
+  "scope": "Verified published runtime bytes promoted locally; no source/geodata/server changes",
+  "oldRevision": "6c48137c3b69097f11dc85bb299b2c4eea694756",
+  "revision": "3abd252725b519ca06046cb12935806ed9a688b7",
+  "backup": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\geographic-handedness-release-20261104\\.local-before-public-3abd-20261104",
+  "files": [
+    {
+      "name": "build-info.json",
+      "bytes": 1072,
+      "changed": true
+    },
+    {
+      "name": "index.html",
+      "bytes": 15318,
+      "changed": true
+    },
+    {
+      "name": "landing.d91d546fd2.js",
+      "bytes": 14603,
+      "changed": false
+    },
+    {
+      "name": "landing.00c6d53919.css",
+      "bytes": 11554,
+      "changed": false
+    },
+    {
+      "name": "ground/index.html",
+      "bytes": 28766,
+      "changed": true
+    },
+    {
+      "name": "app.769946893e.js",
+      "bytes": 1811836,
+      "changed": true
+    },
+    {
+      "name": "character.e6e204e115.js",
+      "bytes": 1023713,
+      "changed": true
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "bytes": 10239,
+      "changed": false
+    },
+    {
+      "name": "assets/ui/ground/optics-study.png",
+      "bytes": 1962188,
+      "changed": false
+    },
+    {
+      "name": "assets/ui/ground/ground-background.jpg",
+      "bytes": 244261,
+      "changed": false
+    },
+    {
+      "name": "assets/ui/ground/inter.ttf",
+      "bytes": 876576,
+      "changed": false
+    },
+    {
+      "name": "assets/ui/ground/oswald.ttf",
+      "bytes": 172088,
+      "changed": false
+    }
+  ]
+}

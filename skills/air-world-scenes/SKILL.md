@@ -11,6 +11,9 @@ and actual before/after GPU basis witnesses cover this scoped fix, not HDR/FPS
 or native parity. Published3abd25272: CI41725523316SUCCESS, independent HTTPS
 revision/bundle/UI hashes and actual reloaded menu/errors0 verified. No new
 world-data cook or public scene-FPS/optics acceptance; don't rerun this fix.
+Normal local HTTPS4173 also verifies the same3abd runtime; prior dirty generated
+entrypoints backed up, source/geodata/server untouched. See receipt, not a QA
+slot alone, when checking LAN/public coherence.
 
 Live cohort packet transition verified: docs/cohort-live-camera-qa-2026-10-31.md.
 Actual one-owner v3->v4->v3 and retirement pass; full capability stays absorbing.

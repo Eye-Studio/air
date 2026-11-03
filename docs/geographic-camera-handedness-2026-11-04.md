@@ -59,3 +59,17 @@ The larger candidate's source/basis evidence is pinned separately at
 It was not merged wholesale. This documentation-only follow-up does not change
 the runtime revision or require another build/deploy. Do not repeat the closed
 handedness regression or interpret this delivery as FPS/HDR/whole-goal success.
+
+## Local Runtime Coherence
+
+Normal HTTPS4173 now serves the SAME clean3abd runtime, not just the isolated
+QA slots. The previous generated ROOT/dist revision6c48137cdirty (built14:31Z)
+was preflight-checked and its index.html/ground/index.html/build-info.json backed
+up under this release worktree's `.local-before-public-3abd-20261104/`.
+Downloaded public bytes were fully verified BEFORE publication:12files, bounded
+same-origin paths, immutable asset collisions rejected, no linked-parent writes.
+Hashed assets were installed before entrypoints; source/geodata and the live
+server16564 were untouched. Existing QA slots remain available separately.
+Independent `verify-web-release` on trusted https://localhost:4173/ PASS for
+exact3abd revision/bundle/UI hashes. Local promotion/verification receipts are
+retained beside the public ones. This is artifact coherence, not local/Mac FPS.
