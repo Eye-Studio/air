@@ -1,0 +1,17 @@
+{
+  "sourceSha256": "d03818780664970a5e88509e80342cd77670fa1e288ad89ef9ee0ffb0ed30845",
+  "codeSha256": "64560315882b8f7d51469cf9faf23a0e7b5bdf2993a4b65524ac0ea1ca8007bd",
+  "uniformSha256": "9ac8820227da3f4e5c5273d03bc2b7aae02c3f9f2b81eaa2bc436394a55ed1ef",
+  "sourceIndexBytes": 196608,
+  "omitLeaf": false,
+  "groups": 34414,
+  "pixels": 2202460,
+  "coveragePhases": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "pixelsPerPhase": 440492
+}

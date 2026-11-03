@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Point source owner/AA: docs/point-view-owner-aa-2026-11-03.md. Immutable index
+reused across bounded views, current-source/input branding; shared five-phase
+camera envelope.2202460actualGPUdirections enclosed, omittedcontrol rejects.
+No ordinaryRHI/nativeconsumer/FPS admission; next actualshared seed writer.
+
 Point view prefix/source brackets: docs/point-view-qualification-2026-11-03.md.
 CPUcellpartial index + intervalbundles;4leaves/all440492actualGPUdirections;
 omitted-leaf control rejected. Source-height smallroot256rays1.4mm, no seed

@@ -1,40 +1,23 @@
 import { boundPointFrameRayBundle, pointFrameIntervalArithmetic as arithmetic } from './point-frame-segment.mjs';
 import { pointFieldFrameCoordinate } from './point-height-field.mjs';
 import { preparePointSourceBounds } from './point-source-bounds.mjs';
+import { boundPrimaryCameraDirections } from './primary-ray-envelope.mjs';
+export { boundPrimaryCameraDirections } from './primary-ray-envelope.mjs';
 
 const { add, subtract, multiply, divide, square, sqrt } = arithmetic;
 const fixed = n => [n, n];
 const dot = (a, b) => a.reduce((sum, v, i) => add(sum, multiply(v, b[i])), fixed(0));
-const normalize = a => { const n = Math.hypot(...a); if (!(n > 0)) throw Error('Point view basis'); return a.map(v => v / n); };
 const finiteVector = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
-
-/** Continuous camera-coefficient enclosure. Padding is explicit caller policy,
- * NOT a proved bound on WGSL tan/normalize/FMA implementation error. */
-export function boundPrimaryCameraDirections(uniforms, rectangle, { padding = 0 } = {}) {
-  if (!Array.isArray(uniforms) || uniforms.length !== 124 || !uniforms.every(Number.isFinite)
-    || ![uniforms[0], uniforms[1]].every(n => Number.isSafeInteger(n) && n > 0 && n <= 32768)
-    || !(uniforms[7] > 0 && uniforms[7] < 180) || uniforms[2] !== 0 || uniforms[107] !== 0
-    || !Number.isFinite(padding) || padding < 0 || padding > 1e-3) throw Error('Point view mono unjittered camera');
-  const { x0, y0, x1, y1 } = rectangle ?? {};
-  if (![x0, y0, x1, y1].every(Number.isInteger) || x0 < 0 || y0 < 0 || x1 > uniforms[0]
-    || y1 > uniforms[1] || x1 <= x0 || y1 <= y0) throw Error('Point view pixel rectangle');
-  const forward = normalize(uniforms.slice(72, 75)), right = normalize(uniforms.slice(76, 79)), up = normalize(uniforms.slice(80, 83));
-  if ([[forward, right], [forward, up], [right, up]].some(([a, b]) => Math.abs(a.reduce((sum, v, i) => sum + v * b[i], 0)) > 1e-4))
-    throw Error('Point view orthogonal camera basis');
-  const uvX = divide(subtract([x0 + .5, x1 - .5], fixed(uniforms[0] / 2)), fixed(uniforms[1]));
-  const uvY = divide(subtract(fixed(uniforms[1] / 2), [y0 + .5, y1 - .5]), fixed(uniforms[1]));
-  const scale = fixed(Math.tan(uniforms[7] * Math.PI / 360));
-  const raw = forward.map((v, i) => add(fixed(v), add(multiply(uvX, fixed(right[i] * scale[0])), multiply(uvY, fixed(up[i] * scale[0])))));
-  const norm2 = raw.reduce((sum, v) => add(sum, square(v)), fixed(0));
-  if (!(norm2[0] > 1e-20)) return null;
-  const norm = sqrt(norm2);
-  return raw.map(v => { const range = divide(v, norm); return [range[0] - padding, range[1] + padding]; });
+const raySignatureWords = [0, 1, 2, 4, 5, 6, 7, 56, 57, 58, 59, 72, 73, 74, 76, 77, 78, 80, 81, 82, 89, 119];
+function freezeTree(value) {
+  if (value && typeof value === 'object') { for (const child of Object.values(value)) freezeTree(child); Object.freeze(value); }
+  return value;
 }
 
 /** Preparation-only continuous v3 model. No runtime imports/admission: the
  * supplied ray-direction intervals still need an actual GPU enclosure gate. */
-export function createPointViewQualifier({ frame: input, samples, radius, camera, version = 3,
-  subdivisions = 8, minimumDecrease = 1e-4, maxBytes = 8 * 1024 * 1024, maxVisitedBlocks = 65536 } = {}) {
+function createPreparedPointViewQualifier({ frame: input, samples, radius, camera, version = 3,
+  subdivisions = 8, minimumDecrease = 1e-4, maxVisitedBlocks = 65536 } = {}, index, allBounds) {
   if (version !== 3) throw Error('Point view qualifier requires pure v3');
   if (!(input instanceof Float32Array) || input.length !== 32 || !input.every(Number.isFinite)
     || !(input.buffer instanceof ArrayBuffer) || input[3] !== radius
@@ -43,14 +26,12 @@ export function createPointViewQualifier({ frame: input, samples, radius, camera
     || !Number.isInteger(subdivisions) || subdivisions < 1 || subdivisions > 64
     || !Number.isFinite(minimumDecrease) || minimumDecrease <= 0
     || !Number.isSafeInteger(maxVisitedBlocks) || maxVisitedBlocks < 1 || maxVisitedBlocks > 65536) throw Error('Point view source/frame/camera contract');
-  const frame = input.slice(), width = frame[7], height = frame[11], blend = frame[15];
+  const frame = new Float32Array(input), width = frame[7], height = frame[11], blend = frame[15];
   if (![width, height].every(n => Number.isInteger(n) && n >= 3 && n <= 1025)
     || !(blend >= 1 && blend < Math.min(width, height) / 2)
     || !(frame[18] > 0 && frame[19] < 0) || Math.abs(Math.hypot(...camera.up) - 1) > 1e-5)
     throw Error('Point view point grid/radial basis');
-  const index = preparePointSourceBounds(samples, width, height, { maxBytes });
   const cameraPosition = camera.position.slice(), up = camera.up.slice(), cameraHeight = camera.height;
-  const allBounds = index.query({ x0: 0, y0: 0, x1: width - 1, y1: height - 1 });
   // Only this one source read is needed after index preparation; no per-query scan.
   const uv = pointFieldFrameCoordinate(frame, cameraPosition);
   let initialField = null;
@@ -112,19 +93,104 @@ export function createPointViewQualifier({ frame: input, samples, radius, camera
   return Object.freeze({ inspect, byteLength: index.byteLength, sourceHeight: allBounds.height.slice() });
 }
 
+/** One owned source/index per immutable generation. Views own only their frame
+ * and camera metadata, not another height array or source-index construction. */
+export function preparePointViewSource({ frame: input, samples, generation, version = 3,
+  maxBytes = 8 * 1024 * 1024, maxActiveViews = 3 } = {}) {
+  if (version !== 3 || !(input instanceof Float32Array) || input.length !== 32
+    || !(input.buffer instanceof ArrayBuffer) || !input.every(Number.isFinite)
+    || !(samples instanceof Float32Array) || !(samples.buffer instanceof ArrayBuffer)
+    || typeof generation !== 'string' || !generation.trim() || generation.length > 256 || /[\x00-\x1f]/.test(generation)
+    || !Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 64 * 1024 * 1024
+    || !Number.isInteger(maxActiveViews) || maxActiveViews < 1 || maxActiveViews > 8)
+    throw Error('Point view prepared source contract');
+  const template = new Float32Array(input), width = template[7], height = template[11];
+  const expectedIndexBytes = Math.ceil((width - 1) / 8) * Math.ceil((height - 1) / 8) * 6 * 8;
+  if (![width, height].every(n => Number.isInteger(n) && n >= 3 && n <= 1025)
+    || samples.length !== width * height || samples.byteLength + expectedIndexBytes + template.byteLength > maxBytes)
+    throw Error('Point view source extent/budget');
+  boundPointFrameRayBundle({ frame: template, origin: { x: 0, y: 0, z: 0 },
+    directionBounds: [[0, 0], [0, 0], [0, 0]], tRange: [0, 0] });
+  let owned = new Float32Array(samples);
+  let index = preparePointSourceBounds(owned, width, height, { maxBytes: maxBytes - owned.byteLength - template.byteLength });
+  const allBounds = index.query({ x0: 0, y0: 0, x1: width - 1, y1: height - 1 });
+  const indexBytes = index.byteLength, byteLength = owned.byteLength + indexBytes + template.byteLength;
+  let closed = false, createdViews = 0;
+  const views = new Set();
+  const prepared = new WeakMap();
+  function createView({ frame = template, ...options } = {}) {
+    if (closed) throw Error('Point view prepared source closed');
+    if (views.size >= maxActiveViews) throw Error('Point view active-view budget');
+    if (!(frame instanceof Float32Array) || frame.length !== 32 || !(frame.buffer instanceof ArrayBuffer)
+      || !frame.every(Number.isFinite) || frame.some((value, i) => i >= 3 && !Object.is(value, template[i])))
+      throw Error('Point view source frame identity changed');
+    let model = createPreparedPointViewQualifier({ ...options, frame, samples: owned, version }, index, allBounds);
+    let viewClosed = false;
+    const view = Object.freeze({ generation, byteLength: indexBytes, sourceByteLength: byteLength,
+      sourceHeight: Object.freeze(model.sourceHeight.slice()),
+      inspect(request) {
+        if (closed || viewClosed) throw Error('Point view prepared view closed');
+        return model.inspect(request);
+      },
+      close() { if (viewClosed) return; viewClosed = true; model = null; views.delete(view); },
+    });
+    views.add(view); createdViews++; return view;
+  }
+  function prepareView({ frame = template, uniforms, modelOptions = {}, plannerOptions = {} } = {}) {
+    if (closed) throw Error('Point view prepared source closed');
+    if ((!Array.isArray(uniforms) && !(uniforms instanceof Float32Array)) || uniforms.length !== 124)
+      throw Error('Point view submitted uniforms');
+    const values = Array.from(new Float32Array(uniforms));
+    if (!values.every(Number.isFinite)) throw Error('Point view finite submitted uniforms');
+    const relative = values.slice(4, 7).map((v, i) => v - values[56 + i]), length = Math.hypot(...relative);
+    if (!(length > 0)) throw Error('Point view body radial basis');
+    const view = createView({ ...modelOptions, frame, radius: values[89],
+      camera: { position: values.slice(4, 7), up: relative.map(v => v / length), height: values[59] } });
+    try {
+      const plan = freezeTree(planPointViewQualification(view, values, plannerOptions));
+      const record = Object.freeze({ generation, plan, close: view.close,
+        sourceFrame: Object.freeze(Array.from(frame)), raySignature: Object.freeze(raySignatureWords.map(i => values[i])) });
+      prepared.set(record, view); return record;
+    } catch (error) { view.close(); throw error; }
+  }
+  function matchesPrepared(record, { generation: currentGeneration, frame, uniforms } = {}) {
+    const view = record && prepared.get(record);
+    if (closed || !view || !views.has(view) || currentGeneration !== generation
+      || !(frame instanceof Float32Array) || frame.length !== 32 || !uniforms || uniforms.length !== 124
+      || frame.some((v, i) => !Object.is(v, record.sourceFrame[i]))
+      || !record.plan.coveragePhases.includes(uniforms[107])) return false;
+    return raySignatureWords.every((word, i) => Number.isFinite(uniforms[word])
+      && Object.is(Math.fround(uniforms[word]), record.raySignature[i]));
+  }
+  return Object.freeze({ generation, byteLength, indexBytes, createView, prepareView, matchesPrepared,
+    status() { return { generation, closed, indexBuilds: 1, createdViews, activeViews: views.size, byteLength }; },
+    close() { if (closed) return; closed = true; for (const view of views) view.close(); owned = null; index = null; },
+  });
+}
+
+/** Convenience one-shot owner. Repeated moving views must use the prepared
+ * source API above so the index is not rebuilt at animation-frame frequency. */
+export function createPointViewQualifier(options = {}) {
+  if (options.version !== undefined && options.version !== 3) throw Error('Point view qualifier requires pure v3');
+  const source = preparePointViewSource({ frame: options.frame, samples: options.samples,
+    generation: 'one-shot-point-view', maxBytes: options.maxBytes });
+  const view = source.createView(options);
+  return Object.freeze({ inspect: view.inspect, byteLength: view.byteLength, sourceHeight: view.sourceHeight, close: source.close });
+}
+
 /** Bounded preparation, not an executable admission mask. Unknown leaves stay
  * explicit. No camera-motion reuse or automatic runtime publication implied. */
-export function planPointViewQualification(owner, uniforms, { maxLeaves = 64, maxDepth = 3, padding = 0 } = {}) {
+export function planPointViewQualification(owner, uniforms, { maxLeaves = 64, maxDepth = 3, padding = 0, coveragePhases = [0] } = {}) {
   if (typeof owner?.inspect !== 'function' || !Number.isInteger(maxLeaves) || maxLeaves < 1 || maxLeaves > 256
     || !Number.isInteger(maxDepth) || maxDepth < 0 || maxDepth > 4) throw Error('Point view planner budget');
   const first = { x0: 0, y0: 0, x1: uniforms?.[0], y1: uniforms?.[1] };
   // Validate even when a supplied owner might otherwise accept invalid data.
-  boundPrimaryCameraDirections(uniforms, first, { padding });
+  boundPrimaryCameraDirections(uniforms, first, { padding, coveragePhases });
   const pending = [{ rectangle: first, depth: 0 }], leaves = [];
   let inspections = 0, qualifiedPixels = 0;
   while (pending.length) {
     const item = pending.pop(), r = item.rectangle;
-    const directionBounds = boundPrimaryCameraDirections(uniforms, r, { padding });
+    const directionBounds = boundPrimaryCameraDirections(uniforms, r, { padding, coveragePhases });
     const result = directionBounds ? owner.inspect({ directionBounds }) : { status: 'fallback', reason: 'camera-cone-uncertain' }; inspections++;
     if (result.status !== 'continuous-ray-bundle-candidate' && item.depth < maxDepth
       && r.x1 - r.x0 >= 2 && r.y1 - r.y0 >= 2 && leaves.length + pending.length + 4 <= maxLeaves) {
@@ -137,5 +203,5 @@ export function planPointViewQualification(owner, uniforms, { maxLeaves = 64, ma
     leaves.push({ ...item, directionBounds, result });
   }
   return { scope: 'Continuous point-view preparation only; not GPU admission', leaves, inspections, qualifiedPixels,
-    totalPixels: uniforms[0] * uniforms[1], padding, maxLeaves, maxDepth };
+    totalPixels: uniforms[0] * uniforms[1], padding, maxLeaves, maxDepth, coveragePhases: coveragePhases.slice() };
 }

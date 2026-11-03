@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Reusable source+AA owner: docs/point-view-owner-aa-2026-11-03.md. One copied
+height/index/template per generation, cheap bounded view models, exactf32
+source/frame/ray guards and retirement; five-phase envelope, NOTforcedAAoff.
+Actual2202460GPUdirections/0violations, omitted551600unmatched rejects. JS
+preparation/native shared-core and realRHIconsumer remain OPEN; do not build
+an independent Rust policy or repeat unchanged ownership/AA diagnostic gates.
+
 Whole-view continuous prefix: docs/point-view-qualification-2026-11-03.md.
 Immutable bilinear cell height/partial block index; interval ray-bundle API;
 actual23/0 AA0 view4leaves cover440492pixels. GPUdirection allpixel/omitted gates

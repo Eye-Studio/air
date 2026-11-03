@@ -138,6 +138,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Five-phase point envelope: docs/point-view-owner-aa-2026-11-03.md. ActualNVIDIA
+34414groups/2202460rays/0violations; omittedleaf551600unmatched rejects despite
+markers/nativePASS. Sourceowner12moved/FOV views/indexbuild1, stale/foreign/
+closedplans reject. Not RHI consumer, fieldrounding, FPS or nativeapp parity.
+
 Point-view prefix: docs/point-view-qualification-2026-11-03.md. ActualGPU440492
 directions in4continuous bundles,0violations; omitted-leaf110320unmatched rejects
 despite6883completedgroups. Height-shell-v2 root256rays1.4mm observed, not full

@@ -3,6 +3,7 @@ import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 import { readPrimarySourcePacket, inspectPrimaryRelief } from './primary-source-packet.mjs';
 import { createPointViewQualifier, planPointViewQualification } from '../engine/terrain/point-view-qualification.mjs';
 import { createPrimaryPointRootShader, buildPrimaryPointRootFixture, analyzePrimaryPointRootGpu } from './primary-point-root-gpu.mjs';
@@ -22,7 +23,7 @@ function outwardF32(value, upward) {
   if (!Number.isFinite(f)) throw Error('Point view f32 bound overflow'); return f;
 }
 const literal = n => Number.isInteger(n) ? n + '.0' : String(n);
-export async function buildPointViewQualificationFixture({ omitLeaf = false } = {}) {
+export async function buildPointViewQualificationFixture({ omitLeaf = false, coveragePhases = [0] } = {}) {
   const raw = gunzipSync(await readFile(join(ROOT, 'docs/evidence/primary-source-capture-2026-11-03/source-34.airprimary.gz')));
   const packet = readPrimarySourcePacket(raw), { logical: p } = inspectPrimaryRelief(packet);
   const d = p[15], u = packet.metadata.view.uniforms, frame = p.slice(d + 4, d + 36);
@@ -30,7 +31,7 @@ export async function buildPointViewQualificationFixture({ omitLeaf = false } = 
   const up = u.slice(4, 7).map((v, i) => v - u[56 + i]), norm = Math.hypot(...up);
   const owner = createPointViewQualifier({ frame, samples, radius: u[89],
     camera: { position: u.slice(4, 7), up: up.map(v => v / norm), height: u[59] } });
-  const plan = planPointViewQualification(owner, u);
+  const plan = planPointViewQualification(owner, u, { coveragePhases });
   if (plan.qualifiedPixels !== plan.totalPixels) throw Error('Actual fixture view not continuously qualified');
   const leaves = plan.leaves.map(leaf => ({ ...leaf,
     packedDirections: leaf.directionBounds.map(range => [outwardF32(range[0], false), outwardF32(range[1], true)]) }));
@@ -72,7 +73,27 @@ var<workgroup> unknown:atomic<u32>;
   workgroupBarrier();
   if(lane==0u){results[group.x]=vec4u(atomicLoad(&failures),atomicLoad(&counted),atomicLoad(&unknown),${MARKER}u);}
 }`;
-  const groups = Math.ceil(plan.totalPixels / 64);
+  const aa = coveragePhases.length !== 1 || coveragePhases[0] !== 0;
+  if (aa) {
+    const context = { window: {} };
+    vm.runInNewContext(await readFile(join(ROOT, 'shaders/webgpu/ray-header.js'), 'utf8'), context);
+    const offsets = context.window.EngineShaderChunks.webgpuRay.createCoverageSamplePatternWGSL();
+    const replacements = [
+      ['if(gid.x<width*height){\n    let pixel=vec2u(gid.x%width,gid.x/width);',
+        `if(gid.x<width*height*${coveragePhases.length}u){\n    let phase=phases[gid.x/(width*height)];\n    let index=gid.x%(width*height);\n    let pixel=vec2u(index%width,index/width);`],
+      ['let rd=proCameraRay(vec2f(uv.x,-uv.y),vec2f(0.),0.);',
+        `let offset=coverageSampleFramebufferOffset(f32(phase));
+    let sampleUv=vec2f(uv.x+offset.x/uResolution().y,-uv.y+offset.y*settings[29].w/uResolution().y);
+    let rd=proCameraRay(sampleUv,vec2f(0.),0.);`],
+    ];
+    for (const [before, after] of replacements) {
+      if (code.split(before).length !== 2) throw Error('Point view coverage fixture seam');
+      code = code.replace(before, after);
+    }
+    code += `\nconst phases=array<u32,${coveragePhases.length}>(${coveragePhases.map(n => n + 'u').join(',')});\n` + offsets;
+  }
+  const totalRays = plan.totalPixels * coveragePhases.length;
+  const groups = Math.ceil(totalRays / 64);
   const fixture = { schema: 1, code, entryPoint: 'main',
     buffers: [{ id: 'result', size: groups * 16, kind: 'storage' }, { id: 'uniform', path: 'uniform.bin', kind: 'uniform' }],
     groups: [[{ binding: 1, buffer: 'result' }, { binding: 2, buffer: 'uniform' }]],
@@ -80,7 +101,8 @@ var<workgroup> unknown:atomic<u32>;
     completion: { strideWords: 4, offsetWords: 3, value: MARKER } };
   return { fixture, uniform: packet.resources.uniform, plan: { ...plan, leaves }, receipt: {
     sourceSha256: packet.sha256, codeSha256: hash(code), uniformSha256: hash(packet.resources.uniform),
-    sourceIndexBytes: owner.byteLength, omitLeaf, groups, pixels: plan.totalPixels } };
+    sourceIndexBytes: owner.byteLength, omitLeaf, groups, pixels: totalRays,
+    ...(aa ? { coveragePhases: coveragePhases.slice(), pixelsPerPhase: plan.totalPixels } : {}) } };
 }
 export function verifyPointViewQualificationGpu(report, built) {
   if (report?.status !== 'PASS' || report.schema !== 1 || report.errors?.length !== 0
@@ -139,7 +161,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     }
     process.exit();
   }
-  const built = await buildPointViewQualificationFixture({ omitLeaf: command === 'generate-omitted' || command === 'verify-omitted' });
+  const built = await buildPointViewQualificationFixture({ omitLeaf: command === 'generate-omitted' || command === 'verify-omitted',
+    coveragePhases: process.argv.includes('--aa') ? [0, 1, 2, 3, 4] : [0] });
   if (command === 'generate' || command === 'generate-omitted') {
     await mkdir(directory, { recursive: true });
     await writeFile(join(directory, 'fixture.json'), JSON.stringify(built.fixture));
