@@ -1,0 +1,12 @@
+{
+  "ready": false,
+  "transport": {
+    "mode": "full",
+    "disposed": false,
+    "original": 893,
+    "candidate": 348,
+    "created": 2,
+    "live": 0,
+    "readyCandidate": false
+  }
+}

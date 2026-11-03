@@ -2,6 +2,11 @@
 
 ## Latest: Body-Query Fission Actual World Cost Gate Failed
 
+Follow-up RECOVERED existing third arm with no rerun: original44.924928ms,
+p9546.7533824. Completed A/B/A44.826624/45.481984/44.924928; candidate1.24..1.46%
+slower. Both diagnostic owners retired/live0/errors[]. Cost now CLOSED/rejected.
+Earlier text below describes the interrupted observation, not current evidence.
+
 See docs/specular-body-query-world-2026-11-03.md. Actual Earth8fields bitexact,
 candidate346frames/0fallback. Whole GPU original44.826624/candidate45.481984ms
 does not meet >=5% improvement. Third original armed, NOTretained after browser

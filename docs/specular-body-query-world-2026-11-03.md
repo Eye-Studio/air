@@ -68,15 +68,23 @@ original controls. Each completed run submitted240 frames and reports120 samples
 | --- | ---: | ---: |
 | Original before |44.826624|46.4191488|
 | Body-query split |45.481984|47.9100928|
+| Original after |44.924928|46.7533824|
 
 Candidate median is approximately1.46% slower and already fails the required
 improvement against the first control. A third original run was armed, but its
 result was NOT retrieved: the browser download API timed out/reset its kernel,
 then the existing tab reported debugger unattached. Native Computer Use was
 also stopped by its URL-confidence safety check. Do NOT infer the third result,
-claim a completed A/B/A, restart the game, or represent this as an accepted fix.
-If the existing third report becomes readable, retain it without rerunning the
-completed arms. No foreground/browser FPS claim follows from these bursts.
+claim a completed A/B/A from that interrupted observation, restart the game, or
+represent this as an accepted fix. No foreground/browser FPS claim follows.
+
+FOLLOW-UP: next turn recovered the SAME existing tab and its completed third
+report, without rerunning any arm. A/B/A is now retained: candidate is1.462%/
+1.240% slower than controls, whose median drift is0.2193%. Useful-cost gate is
+therefore CLOSED/REJECTED, not pending. Raw third report and mode240original/
+0candidate/0fallback snapshot: world-cost-original-after-v3.json and
+world-original-after-status-v3.json. Menu retirement reports both GPU owners
+live0 (world-retired-status-v3.json), console errors[]. Public menu restored.
 
 ## Compiler Evidence And Limits
 
