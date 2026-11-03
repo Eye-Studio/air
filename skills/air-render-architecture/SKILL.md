@@ -5,12 +5,21 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional canonical body-query fission: docs/specular-body-query-split-2026-11-03.md.
+Pure dry384B graph transform, shared browser/native/test registration and matching
+six-stage getter/Pro owner. No extra binding: group2binding1 is ALREADY the tile
+uniform. Transient leaf.ro/rd hold GravityBodyHit(normal,t,isTerrain) only between
+Prepare and Expand; Expand fully overwrites leaf before lighting. Same tile and
+scene snapshot required. Defaultfalse; actual Vulkan creation passes, not GPU
+dispatch/image/cost acceptance. Native game schedule integration remains open.
+
 Near-first curved sector DFS fcaf6d54 CLOSED; linked source/evidence in
 docs/renderer-candidate-decisions-2026-10-31.md. Current canonical root on5052
 authentic secondary rays: whole+23.55%/outgoing+22.39% component cost. No retry
 of packing/stack/capacity/threshold/counter stripping. Nonfallback row witnesses
 required; aggregate query totals can hide full fallback. Body-only cheap timing
-is not a whole-Expand attribution. No body-query pass fission implemented yet.
+is not a whole-Expand attribution. Body-query fission is now an optional
+candidate described above, not an accepted runtime optimization.
 
 Shared parent-elision finalizer: docs/point-parent-elision-release-2026-11-03.md.
 Relative pure helper import via existing point fusion registration reaches

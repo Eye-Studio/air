@@ -16,6 +16,7 @@ import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secon
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
 import { registerSinglePointReliefSource } from '../../shaders/webgpu/single-point-relief-registration.mjs';
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
+import { registerSpecularBodyQuery } from '../../shaders/webgpu/specular-body-query-registration.mjs';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
@@ -96,6 +97,7 @@ registerWaterSecondaryGeometry(ctx.window);
 registerOverviewReliefSource(ctx.window);
 registerSinglePointReliefSource(ctx.window);
 registerPointSampleFusion(ctx.window);
+registerSpecularBodyQuery(ctx.window);
 registerPointPairReliefSource(ctx.window);
 vm.createContext(ctx);
 
@@ -300,7 +302,7 @@ const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'resolve', 'indirect', 'atmosphere', 'output', 'outputDof',
 ]);
 
-const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
+const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|body-query|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
 
 function resolveContractParams(contract, params = DEFAULT_PARAMS) {
   if (contract.id === 'direct') return { ...params,

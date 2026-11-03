@@ -326,10 +326,21 @@
   ]);
   const DRY_SPECULAR_TRANSPORT_STAGES = Object.freeze(SPECULAR_TRANSPORT_STAGES.map(stage =>
     stage.workgroupsZ === 4 ? Object.freeze({ ...stage, workgroupsZ: 1 }) : stage));
+  const BODY_QUERY_SPECULAR_TRANSPORT_STAGES = Object.freeze([
+    DRY_SPECULAR_TRANSPORT_STAGES[0],
+    Object.freeze({ id: 'specularBodyQuery', file: 'specular-body-query.wgsl', readonly: false, workgroupsZ: 1 }),
+    ...DRY_SPECULAR_TRANSPORT_STAGES.slice(1),
+  ]);
   function getSpecularTransportStages(params) {
     const primaryWater = params?.primaryWater;
     if (primaryWater !== undefined && typeof primaryWater !== 'boolean')
       throw new TypeError('Specular primaryWater must be boolean');
+    if (params?.specularBodyQuery !== undefined && typeof params.specularBodyQuery !== 'boolean')
+      throw new TypeError('Specular body query must be boolean');
+    if (params?.specularBodyQuery === true) {
+      if (primaryWater !== false) throw new TypeError('Specular body query requires explicit dry transport');
+      return BODY_QUERY_SPECULAR_TRANSPORT_STAGES;
+    }
     return primaryWater === false ? DRY_SPECULAR_TRANSPORT_STAGES : SPECULAR_TRANSPORT_STAGES;
   }
   const GLOSSY_TRANSPORT_STAGES = Object.freeze([
@@ -485,6 +496,9 @@
   }
 
   function buildSpecularTransportWGSL(ray, params) {
+    getSpecularTransportStages(params);
+    if (params?.specularBodyQuery === true && (params.worldGeometry !== true || params.globalRelief !== true))
+      throw new TypeError('Specular body query requires world relief geometry');
     const builder = window.EngineSpecularTransportBuilder;
     if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
       throw new Error('Shared specular transport builder missing');
@@ -509,7 +523,11 @@
       if (!directional?.applySolarParentERPDirectionalGraph) throw new Error('Shared Solar parent bound builder missing');
       selected = directional.applySolarParentERPDirectionalGraph(selected, builder.functionRange);
     }
-    return finalizeStageGraph(selected, params);
+    const finalized = finalizeStageGraph(selected, params);
+    if (params?.specularBodyQuery !== true) return finalized;
+    const splitBody = window.EngineSpecularBodyQuery?.splitSpecularBodyQuery;
+    if (typeof splitBody !== 'function') throw Error('Shared Specular body query generator missing');
+    return splitBody(finalized, window.EngineWgslModuleSelector);
   }
 
   function buildDirectTransportWGSL(ray, params) {

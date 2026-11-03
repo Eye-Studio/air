@@ -77,6 +77,37 @@ function groupsFrom(calls) {
   };
 }
 
+test('dry Specular body-query producer and consumer share tile snapshot before scratch reuse', async () => {
+  const { loadRayTransport } = await import('./helpers/ray-transport.mjs');
+  const { manifest } = await loadRayTransport('specular');
+  const stages = Array.from(manifest.getSpecularTransportStages({ primaryWater: false, specularBodyQuery: true }));
+  for (const search of ['', '?framePerf=1&gpuPassPerf=1&gpuStagePerf=specular']) {
+    const api = load(search).window.EngineWebGPUGlassTransport;
+    const transport = api.createWebGPUTransport({ device: device(), layouts: { write: 'write', read: 'read' },
+      recordStride: 384, targetWidth: 257, targetHeight: 129, stages, label: 'specular' });
+    const pipelines = Object.fromEntries(stages.map(s => [s.id, s.id]));
+    try {
+      for (const [slot, w, h] of [[0, 257, 129], [1, 201, 97], [0, 129, 65]]) {
+        const encoder = fakeEncoder(), scene = { slot }, effects = { slot };
+        transport.encode(encoder, pipelines, scene, effects, w, h, slot);
+        const dispatches = encoder.effective;
+        assert.equal(dispatches.length % 6, 0);
+        for (let i = 0; i < dispatches.length; i += 6) {
+          const tile = dispatches.slice(i, i + 6);
+          assert.deepEqual(tile.map(d => d.pipeline), stages.map(s => s.id));
+          assert.ok(tile.every(d => d.g0 === scene && d.g1 === effects && d.offset === tile[0].offset));
+          assert.ok(tile.every(d => d.g2.entries[0].resource.buffer === tile[0].g2.entries[0].resource.buffer));
+          assert.deepEqual(tile[1].size, tile[2].size);
+          assert.equal(tile[1].g2.layout, 'write');
+          assert.equal(tile[2].g2.layout, 'write');
+          assert.equal(tile[5].g2.layout, 'read');
+        }
+        assert.ok(dispatches.length > 0);
+      }
+    } finally { transport.dispose(); }
+  }
+});
+
 test('grouped encode: effective bindings match oracle; fewer binds; second encode rebases', () => {
   const stages = [
     { id: 'W1', readonly: false, workgroupsZ: 1 },

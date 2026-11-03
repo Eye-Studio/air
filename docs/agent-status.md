@@ -1,5 +1,38 @@
 # Current Agent Handoff
 
+## Latest: Canonical Body-Query Fission Source And Vulkan Creation
+
+2026-11-03 PROGRESS: NEW optional six-stage shared Specular graph implemented
+on codex/specular-body-query-split-20261103 in free-camera-idle-release-20261103.
+Receipt docs/specular-body-query-split-2026-11-03.md. Defaultfalse; no public
+promotion/deploy. Prior framegen-request turn was NO PROGRESS on performance
+(source inspection/requirements only); this turn changes authoritative source.
+
+Canonical intersectGravityBodyHit moved into bodyQuery without formula changes.
+Cloned scene trace retains ALL object competition and bodyDistance. No new
+buffer/binding/stride: group2binding1 ALREADY tile uniform; reuse DEADleaf.ro/rd
+until Expand fully overwrites leaf. Same tile/scene/uniform snapshot mandatory.
+Shared browser/native/test registration, manifest option/stage getter and Pro
+owner wired. Strict dryworld/globalrelief admission, function/layout drift reject.
+Franklin authored pure factory/tests then independently reviewed integration;
+fixed native body-query filename admission and early unsupported-world rejection.
+Worker CLOSED; Cursor breaker unchanged, no paid retry.
+
+17focusedPASS includes18actualNagamodules. Full2935tests:2901PASS/34skip/0fail.
+Host sixstage grouped/diagnostic two-slot/resize/tail/scratch oraclePASS.
+WebbuildPASS109.4s isolateddist; nativeofflinecheckPASS8.80s/52warnings.
+Existing ROOTdist/HTTPS4173/browser untouched; no new visible windows/terminals.
+ActualRTX3060Ti/Vulkan617.42 pipelinecreation original109786B2033.080ms,
+body62443B1312.215ms/seededExpand52165B277.518ms. NOTcold-cache A/B, dispatch,
+image, FPS or browserstartup acceptance. PacketmaxSpheres32 differs from prior
+109768Bcapture; do not conflate sourceSHA. Exactpacketgenerator tracked.
+
+NEXT actual GPU producer/consumer numeric equality plus omitted/reordered
+producer controls, authentic scene HDR/movement and totalGPU cost; only then
+consider promotion. Native loader registration is NOT native game schedule
+parity. No new GPU approximations/hierarchy/repeated closed method. Fullgoal
+ACTIVE: EarthFPS/startup/terrain/native/water/VR/LOD/framegen remain OPEN.
+
 ## Latest: Near-First World Query Cost Rejected
 
 2026-11-03 PROGRESS NEW near-first DFS method and actual CURRENT-source ray

@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Latest: Canonical Body-Query Fission Implemented, Runtime Gates Open
+
+See docs/specular-body-query-split-2026-11-03.md. Optional shared dry384B graph
+and six-stage Pro owner now implemented, DEFAULTfalse. Reuses dead leaf.ro/rd,
+no new buffer/binding; preserves canonical body root and scene competition.
+Actual RTX3060Ti Vulkan pipeline creation succeeds for original/body/seeded
+Expand. Source+Naga+tile-order checks pass; dispatch equality/negative controls,
+whole HDR/moving/totalcost and native game integration OPEN. Not a public fix.
+This supersedes the older 'not implemented' NEXT below, not closed root trials.
+
 ## Latest: Nearest-First Hierarchy Also Rejected
 
 [fcaf6d54 source/evidence](https://github.com/Eye-Studio/air/blob/fcaf6d54/docs/planet-sector-nearest-2026-11-03.md).

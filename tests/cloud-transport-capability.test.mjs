@@ -59,7 +59,7 @@ test('RHI forwards cloud capability to every shader family and rejects enabled c
   assert.match(host, /typeof cloudTransport !== 'boolean'/);
   assert.match(pipelines, /typeof cloudTransport !== 'boolean'/);
   assert.match(host, /createWebGPUProRenderPipelines\(device, \{[\s\S]*?cloudTransport,/);
-  assert.match(pipelines, /transports\[id\]\.build\(ray, \{[^\n]+cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability,\s*pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'\s*&& primaryWater === false && bank.cloudTransport === false \}\)/);
+  assert.match(pipelines, /transports\[id\]\.build\(ray, \{[^\n]+cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*specularBodyQuery,\s*reliefSourceCapability: bank.reliefSourceCapability,\s*pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'\s*&& primaryWater === false && bank.cloudTransport === false \}\)/);
   assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{[\s\S]*?cloudTransport: bank.cloudTransport,/);
   const start = host.indexOf('if (!cloudTransport && !lazyCloudTransport && nextFrame.cloudLayer?.enabled)');
   const end = host.indexOf('if (!primaryTransmission', start);
