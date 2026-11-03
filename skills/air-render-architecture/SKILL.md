@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Near-first curved sector DFS CLOSED: docs/planet-sector-nearest-2026-11-03.md.
+Different from32range collection, still whole-all+23.55%/outgoing+22.39% root
+component cost on5052real secondary rays; no hierarchy/default promotion.
+Pin CURRENT canonical source and captured uniform/packet identities. Aggregate
+query counters can hide all-fallback: prove nonfallback query rows individually.
+
 Curved candidate bank: docs/planet-sector-cover-gpu-2026-11-01.md. Owned CPU
 cover packs explicitLE2vec4header/3vec4nodes/12vec4sectors, camera-relative with
 outward child unions. Shared WGSL iterator retains ALL unsorted leaf candidates;

@@ -1,0 +1,22 @@
+{
+  "status": "REJECT",
+  "classDifferences": 0,
+  "rootWordDifferences": 512,
+  "maxDistanceDelta": 1.9591522216796875,
+  "maxResidual": 0.04998848959803581,
+  "hits": 3418,
+  "misses": 0,
+  "visitedNodes": 75063,
+  "rootQueries": 4679,
+  "fallbacks": 0,
+  "nonfallbackRootRows": 3418,
+  "kernelMs": [
+    0.08329,
+    0.74901
+  ],
+  "ratio": 8.992796254052106,
+  "cost": "FAIL",
+  "sourcePathExecuted": true,
+  "quality": "UNACCEPTED: geometric classes/residual/distance are observations, not first-root/image/native proof",
+  "scope": "Current released global relief root on actual historical secondary rays; not full masked body/transport/image/FPS"
+}

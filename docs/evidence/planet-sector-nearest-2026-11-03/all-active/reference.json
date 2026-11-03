@@ -1,0 +1,14 @@
+{
+  "count": 5052,
+  "population": "all-active",
+  "sourceFrame": 75,
+  "captureSHA256": "e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820",
+  "canonicalSHA256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+  "baselineSHA256": "16fb5d68a111db114c7eb6c85a65b9a6f21c14f6426a255c882d3fa4476a5df2",
+  "candidateSHA256": "56d220cd1fc4760178821ccec540eec3bff6aaeb84bfe5cb7e87a4e7566ca245",
+  "raysSHA256": "d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+  "packetSHA256": "13691c932b8f4b8846a9dcc481e84d13737f4647918d53488b89388cad878bbe",
+  "bankSHA256": "62c7a0f5545d8e55fdca77c864721c27609b0e9a442a7d9cae0a43142f018838",
+  "omitConsumer": false,
+  "scope": "Current released global relief root on actual historical secondary rays; not full masked body/transport/image/FPS"
+}
