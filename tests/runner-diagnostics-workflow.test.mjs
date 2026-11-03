@@ -16,7 +16,7 @@ test('inspection reuses deployment SSH identity without mutating storage or reve
   for (const key of ['vars.SSH_HOST', 'vars.SSH_USER', 'secrets.SSH_KEY', 'vars.SSH_PORT']) {
     assert.ok(source.includes(key), key);
   }
-  assert.match(source, /docker system df/);
+  assert.match(source, /--filter 'reference=ghcr.io\/eye-studio\/air-\*'/);
   assert.match(source, /df -Pi/);
   assert.doesNotMatch(source, /\b(prune|truncate|rm|restart|stop|kill|down|pull)\b|docker inspect|printenv|TELEGRAM|GHCR_PAT/);
 });

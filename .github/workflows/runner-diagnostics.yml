@@ -27,6 +27,10 @@ jobs:
             hostname
             df -Pk /
             df -Pi /
+            printf '\nAir build processes\n'
+            ps -eo pid,ppid,etime,comm,args | grep -E '[d]ocker build.*AIR_BUILD_REVISION=|[R]unner.Worker|[b]uildkitd' || true
+            printf '\nDocker directory sizes\n'
+            timeout 30s du -xhd1 /var/lib/docker || true
             if [ -d /opt/actions-runner ]; then
               printf '\nRunner directories\n'
               timeout 30s du -xhd1 /opt/actions-runner/_diag /opt/actions-runner/_work || true
@@ -34,8 +38,6 @@ jobs:
             if command -v docker >/dev/null 2>&1; then
               printf '\nRunning containers (no environment)\n'
               timeout 20s docker ps --format '{{.Names}} {{.Image}} {{.Status}}' || true
-              printf '\nImages\n'
-              timeout 20s docker image ls --format '{{.ID}} {{.Repository}}:{{.Tag}} {{.Size}} {{.CreatedSince}}' || true
-              printf '\nDocker storage (optional bounded diagnostic)\n'
-              timeout 30s docker system df || true
+              printf '\nAir images only\n'
+              timeout 20s docker image ls --filter 'reference=ghcr.io/eye-studio/air-*' --format '{{.ID}} {{.Repository}}:{{.Tag}} {{.Size}} {{.CreatedSince}}' || true
             fi
