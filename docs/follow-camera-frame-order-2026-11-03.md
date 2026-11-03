@@ -82,3 +82,16 @@ Publish camera runtime as its own commit onto clean public0524dd03, NOT by mergi
 the private branch. Public build/runtime/delivery must be checked separately;
 never promote private point/fixed-point shaders alongside it. Broad Earth FPS,
 NVIDIA compilation, terrain/world quality and full native parity remain open.
+
+## Camera-Only Public Delivery
+
+Runtime f3a043a5 was independently cherry-picked onto clean0524dd03 as e7cffe995,
+NOT merged with this branch. Deploy41608853871 SUCCESS; exact public HTTPS
+revision/bundles/UI verified, actual published Lab helmet-to-boots/errors[]
+checked and returned to menu. Main docs987bd9b83 contain the release receipt,
+skills and frame-generation requirement. Public app229a0e180e/characterad414e9e11,
+actual FOV120/pixelScale2/upscale/third-person/handheld enabled/motionBlur35.
+This differs from the private70deg setting; no matched FPS claim. Main receipt
+is docs/follow-camera-release-2026-11-03.md in the camera release worktree/main.
+No private point producer or fixed-point shader is public. Do not repeat this
+completed deployment or call the Earth performance regression solved.
