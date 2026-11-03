@@ -11,6 +11,10 @@ diagnostics reuse existing SSH identity independently of the full runner. Scope
 any recovery to old private unused Air build records; never broad system/volume
 prune or trust nominal image sizes as reclaimable bytes. Read actual recovery,
 free-space and subsequent deployment results before claiming publication.
+Actual recovery41736648670 removed33old unused local Air tags and restored
+24106284KiB free (~23GiB), preserving10latest perrepo/container-referenced IDs.
+Old private-cache filter matched0B; do not repeat it unchanged. Deployment now
+checks20GiB headroom before builds; no automatic pruning or public-success claim.
 
 MODEL EXECUTOR BREAKER2026-10-29: latest bounded Direct review7a1ea8ba again
 timed out121.635s/EMPTYstdout/noedits after status/models0. Several equivalent

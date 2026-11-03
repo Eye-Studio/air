@@ -61,3 +61,29 @@ No pruning executed. The selector now quotes its regex value inside the single
 shell argument; the scope/age/shared/inuse predicates are unchanged. Read the
 corrected run's actual outcome before retrying deploy. No rerun of the failed
 deployment has been requested yet.
+
+## Actual Recovery
+
+Quoted-filter run41736188062 parsed successfully, inspected zero matching records,
+reclaimed0B and correctly failed the20GiB gate. No broader cache prune followed.
+
+The manual `.github/workflows/air-image-retention.yml` instead limits removal to
+local `ghcr.io/eye-studio/air-frontend` and `air-world-data` release tags, matching
+40-hex revisions, older48h. It keeps ten newest tags in each repository, skips
+all image IDs referenced by ANY existing container, removes no more than40tags
+and never passes force to Docker. It stops when free disk reaches20GiB. The
+remote registry, volumes, containers and unrelated image repositories are not
+targets. Future rollback to removed local versions requires a GHCR pull.
+
+Actual run41736648670/job126267456369 SUCCESS:33old frontend tags removed.
+Final root filesystem206375236KiB total,171767164used,24106284available,88%.
+That is about23GiB free, not the sum of nominal image sizes. Removal stopped
+before its40-tag bound. This is authoritative recovery/free-space evidence,
+not publication or a claim that long-term disk growth is solved.
+
+Deploy now has an early fail-closed20GiB guard for workspace, RUNNER_TEMP and
+existing Docker/containerd directories, before image builds. It does not delete
+anything automatically. It cannot prevent unrelated host writes or guarantee
+all future builds fit; manual scoped retention remains explicit.18focused
+notification/provenance/maintenance source tests pass. A new normal push-triggered
+release should exercise this guard; do not rerun the old failed revision as well.
