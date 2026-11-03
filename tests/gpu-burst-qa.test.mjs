@@ -4,6 +4,26 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 
+test('render clocks freeze only the active private batch and preserve precision lab-turn stepping', () => {
+  const start = source.indexOf('  const time = precisionQA ?');
+  const end = source.indexOf('  if (dt > 0) {', start);
+  assert.ok(start > 0 && end > start);
+  for (const precisionQA of [false, true]) for (const precisionQAView of ['lab-front', 'lab-turn'])
+    for (const pointBurstQA of [false, true]) for (const gpuBurstQA of [false, true])
+      for (const gpuBurstStopped of [false, true]) {
+        const context = { precisionQA, precisionQAView, pointBurstQA, gpuBurstQA, gpuBurstStopped,
+          pointBurstTime: 4.2, timeMs: 10000, lastTimeMs: 9980, rocketWorld: null, precisionQAFrameTimes: [] };
+        const actual = vm.runInNewContext(source.slice(start, end) + '\n({ time, dt, characterDt })', context);
+        const activePoint = pointBurstQA && gpuBurstQA && !gpuBurstStopped;
+        const label = JSON.stringify({ precisionQA, precisionQAView, pointBurstQA, gpuBurstQA, gpuBurstStopped });
+        assert.equal(actual.time, precisionQA ? 12.5 : activePoint ? 4.2 : 10, label + ' shader time');
+        assert.equal(actual.dt, precisionQA || activePoint ? 0 : .02, label + ' simulation step');
+        assert.equal(actual.characterDt, activePoint || precisionQA && precisionQAView !== 'lab-turn' ? 0 : .02,
+          label + ' character step');
+        assert.equal(context.lastTimeMs, 10000, label + ' wall clock advances even when frozen');
+      }
+});
+
 test('GPU burst retains precision-only defaults when the private point route is disabled', () => {
   const expression = source.match(/const gpuBurstQA = ([^;]+);/)[1];
   const decide = new Function('precisionQA', 'framePerfEnabled', 'location', `const pointBurstQA = false; return ${expression}`);

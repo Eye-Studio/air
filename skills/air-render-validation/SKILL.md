@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Ordinary point-seed cost: docs/ordinary-point-seed-cost-2026-11-03.md.
+Snapshot committed postPrevCamera, not unused free-camera state. dt=0 alone
+does not freeze Jolt's sync/correction path. Private fixed-render diagnostics
+reuse prior support with empty contacts and freeze character/shader clocks;
+ordinary gameplay remains unchanged. Reject unstable views AND cross-arm pose
+differences; never loosen exact keys to turn a failed benchmark green.
+
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
 predeclared GPU encoder median guard; do not add CPU/GPU medians or call

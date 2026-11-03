@@ -55,7 +55,12 @@ test('malformed seed cannot silently wrap or substitute another scenario', () =>
 test('browser QA fixes lab seed and shader time while normal game remains unseeded', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   assert.match(app, /sceneSeed: precisionQA \? 0x414952 : undefined/);
-  assert.match(app, /const time = precisionQA \? 12\.5 : timeMs \* 0\.001;/);
+  const timeExpression = app.match(/const time = ([^;]+);/)[1];
+  for (const precisionQA of [false, true]) {
+    const time = vm.runInNewContext(timeExpression, { precisionQA, pointBurstQA: false,
+      gpuBurstQA: false, gpuBurstStopped: true, pointBurstTime: 1, timeMs: 18000 });
+    assert.equal(time, precisionQA ? 12.5 : 18);
+  }
   assert.match(app, /if \(precisionQA \|\| pointBurstQA && gpuBurstQA && !gpuBurstStopped\) dt = 0;/);
   assert.match(app, /scene seed 0x414952/);
   assert.match(app, /\['localhost', '127\.0\.0\.1', '\[::1\]'\]\.includes\(location\.hostname\)/);

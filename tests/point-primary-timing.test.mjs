@@ -34,8 +34,9 @@ function host() {
   const source = { current: 'single-point-v3', requested: null };
   const context = { document, status, pointBurstQA: true, precisionQA: false,
     gpuBurstQA: true, gpuBurstManualQA: true, gpuBurstStopped: true, gpuBurstFrames: 999,
-    pointBurstSelection: null, pointBurstStable: true, pointBurstEpoch: null, sceneClosed: false,
-    cameraMode: 'free', fov: 50, freeCamPos: { x: 1, y: 2, z: 3 }, freeCamForward: { x: 0, y: 0, z: -1 },
+    pointBurstSelection: null, pointBurstStable: true, pointBurstEpoch: null, pointBurstTime: 0, lastTimeMs: 4200, sceneClosed: false,
+    postPrevCamera: hostPose(), pointBurstPhysicsResult: { playerGrounded: true, contacts: [{ playerHit: true }] }, pointBurstFrozenPhysics: null,
+    cameraMode: 'ball', fov: 50, freeCamPos: { x: 1, y: 2, z: 3 }, freeCamForward: { x: 0, y: 0, z: -1 },
     freeCamRight: { x: 1, y: 0, z: 0 }, freeCamUp: { x: 0, y: 1, z: 0 }, renderWidth: 7, renderHeight: 5,
     enableStereo: false, graphicsCompare: { state: { enabled: false } },
     rhi: { getPrimaryPointSeedStatus: () => ({ ...point }), getReliefSourceStatus: () => ({ ...source }),
@@ -77,6 +78,13 @@ test('ordinary point route installs manual controls without precision scene setu
 
 test('manual readiness rejects unsupported views and pending pipelines before epoch/reset', () => {
   const mutations = [f => { f.context.cameraMode = 'follow'; }, f => { f.context.enableStereo = true; },
+    f => { f.context.pointBurstPhysicsResult = null; },
+    ...[null, undefined, {}].map(pose => f => { f.context.postPrevCamera = pose; }),
+    ...Object.keys(hostPose()).flatMap(key => [NaN, Infinity, -Infinity, null, undefined].map(value => f => {
+      f.context.postPrevCamera[key] = value;
+    })),
+    ...[0, NaN, Infinity].map(time => f => { f.context.lastTimeMs = time; }),
+    ...[0, -1, 180].map(fov => f => { f.context.postPrevCamera.fov = fov; }),
     f => { f.context.graphicsCompare.state.enabled = true; }, f => { f.point.qualifiedPixels = 0; },
     f => { f.point.enabled = false; }, f => { f.context.rhi.getPrimaryPointSeedStatus = () => null; },
     f => { f.context.rhi.getCoreCompilationStatus = () => ({ state: 'compiling' }); },
@@ -95,6 +103,29 @@ test('manual readiness rejects unsupported views and pending pipelines before ep
   }
 });
 
+function hostPose() {
+  return { x: 11, y: 12, z: 13, fx: 0, fy: 0, fz: -1, rx: 1, ry: 0, rz: 0, ux: 0, uy: 1, uz: 0, fov: 65 };
+}
+
+test('private fixed-view batch skips even zero-dt physics roundtrips and motion constraints', () => {
+  const start = app.indexOf("  const terrainMotion = ACTIVE_SCENE === 'earth'"), end = app.indexOf('  if (terrainMotion)', start);
+  assert.ok(start > 0 && end > start);
+  for (const pointBurstQA of [false, true]) for (const gpuBurstStopped of [false, true]) {
+    let calls = 0;
+    const frozen = { playerGrounded: true, contacts: [] }, actual = { playerGrounded: false, contacts: [] };
+    const context = { pointBurstQA, gpuBurstQA: true, gpuBurstStopped, pointBurstFrozenPhysics: frozen,
+      pointBurstPhysicsResult: null, ACTIVE_SCENE: 'earth', terrainPatch: {},
+      spheres: [{ pos: { x: 1, y: 2, z: 3 } }], physicsArgs: { dt: 0 },
+      physicsEngine: { stepPlayer() { calls++; return actual; } } };
+    const value = vm.runInNewContext(app.slice(start, end) + '\n({physicsResult,terrainMotion,pointBurstPhysicsResult})', context);
+    const active = pointBurstQA && !gpuBurstStopped;
+    assert.equal(calls, active ? 0 : 1);
+    assert.equal(value.physicsResult, active ? frozen : actual);
+    assert.equal(value.terrainMotion === null, active);
+    assert.equal(value.pointBurstPhysicsResult, pointBurstQA && gpuBurstStopped ? actual : null);
+  }
+});
+
 test('manual arm requires an epoch, captures source/camera selection, resets samples once and blocks reentry', () => {
   for (const enabled of [true, false]) {
     const f = host();
@@ -110,9 +141,47 @@ test('manual arm requires an epoch, captures source/camera selection, resets sam
       assert.equal(f.context.gpuBurstStopped, false); assert.equal(f.context.gpuBurstFrames, 0);
       assert.equal(f.context.pointBurstSelection.source.current, 'single-point-v3');
       assert.equal(f.context.pointBurstSelection.resource.enabled, enabled);
+      assert.equal(f.context.pointBurstTime, 4.2);
+      assert.equal(f.context.pointBurstSelection.shaderTime, 4.2);
+      assert.equal(f.context.pointBurstSelection.cameraMode, 'ball');
+      assert.equal(f.context.pointBurstSelection.fov, 65);
+      assert.equal(f.context.pointBurstFrozenPhysics.playerGrounded, true);
+      assert.equal(f.context.pointBurstFrozenPhysics.contacts.length, 0);
       f.context.freeCamPos.x = 99;
-      assert.equal(f.context.pointBurstSelection.position.x, 1, 'camera selection is an owned snapshot');
+      assert.equal(f.context.pointBurstSelection.position.x, 11, 'ball camera uses committed pose, not free camera');
+      for (const [name, keys] of Object.entries({ position: ['x', 'y', 'z'], forward: ['fx', 'fy', 'fz'],
+        right: ['rx', 'ry', 'rz'], up: ['ux', 'uy', 'uz'] })) {
+        assert.deepEqual(Object.values(f.context.pointBurstSelection[name]), keys.map(key => hostPose()[key]));
+      }
+      f.context.postPrevCamera.x = 88;
+      assert.equal(f.context.pointBurstSelection.position.x, 11, 'committed camera selection is an owned snapshot');
       assert.equal(f.document.getElementById('gpuBurstReport'), null);
+    } finally { f.close(); }
+  }
+});
+
+test('manual point burst also accepts a finite committed free-camera view', () => {
+  const f = host();
+  try {
+    f.context.cameraMode = 'free'; manual(f)();
+    assert.equal(f.context.gpuBurstStopped, false);
+    assert.equal(f.context.pointBurstSelection.cameraMode, 'free');
+    assert.equal(f.context.pointBurstSelection.position.x, 11);
+  } finally { f.close(); }
+});
+
+test('active point selection detects committed pose/source mutation but ignores unused free camera', () => {
+  const start = app.indexOf('  if (gpuBurstQA && !gpuBurstStopped)'), end = app.indexOf('    Promise.resolve()', start);
+  assert.ok(start > 0 && end > start);
+  for (const key of [...Object.keys(hostPose()), 'source', 'freeCamPos']) {
+    const f = host();
+    try {
+      manual(f)();
+      if (key === 'source') f.source.current = 'full';
+      else if (key === 'freeCamPos') f.context.freeCamPos.x++;
+      else f.context.postPrevCamera[key]++;
+      vm.runInContext(app.slice(start, end) + '\n}', f.context);
+      assert.equal(f.context.pointBurstStable, key === 'freeCamPos', key);
     } finally { f.close(); }
   }
 });
@@ -120,7 +189,10 @@ test('manual arm requires an epoch, captures source/camera selection, resets sam
 test('point burst awaits final map drain and reports changed source selection without certifying workload', async () => {
   const f = host(), gpu = deferred(), maps = deferred();
   try {
-    manual(f)(); f.context.gpuBurstSubmitted = true; f.context.GPU_BURST_FRAME_LIMIT = 1;
+    const click = manual(f); click(); f.context.gpuBurstSubmitted = true; f.context.GPU_BURST_FRAME_LIMIT = 1;
+    const timeExpression = app.match(/const time = ([^;]+);/)[1];
+    const shaderTime = timeMs => { f.context.timeMs = timeMs; return vm.runInContext(timeExpression, f.context); };
+    assert.equal(shaderTime(9000), 4.2, 'running batch keeps arm-time shader clock');
     f.context.rhi.waitForGpu = () => { f.events.push('gpu'); return gpu.promise; };
     f.context.rhi.waitForGpuTiming = () => { f.events.push('maps'); return maps.promise; };
     f.context.scheduleSceneFrame = () => f.events.push('raf');
@@ -139,6 +211,17 @@ test('point burst awaits final map drain and reports changed source selection wi
     assert.equal(report.selection.source.current, 'single-point-v3'); assert.equal(report.selectionEnd.source.current, 'full');
     assert.equal(report.selectionStable, false); assert.equal(report.workloadCertified, false);
     assert.ok(f.events.indexOf('maps') < f.events.indexOf('snapshot')); assert.equal(f.context.gpuBurstStopped, true);
+    assert.equal(shaderTime(9000), 9, 'completed batch restores ordinary shader time');
+    f.context.lastTimeMs = 9500;
+    assert.equal(f.document.getElementById('gpuBurstRun').disabled, false, 'completion enables rearm');
+    click();
+    assert.equal(f.context.gpuBurstStopped, false);
+    assert.equal(f.context.pointBurstTime, 9.5);
+    assert.equal(f.context.pointBurstSelection.shaderTime, 9.5);
+    assert.equal(f.context.pointBurstSelection.source.current, 'full');
+    assert.equal(f.context.pointBurstStable, true);
+    assert.equal(shaderTime(12000), 9.5, 'rearmed batch freezes the new arm-time clock');
+    assert.equal(f.events.filter(event => event === 'reset').length, 2);
   } finally { f.close(); }
 });
 

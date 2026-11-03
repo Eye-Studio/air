@@ -55,7 +55,8 @@ const pointBurstQA = !precisionQA && ['localhost','127.0.0.1','[::1]'].includes(
 const gpuBurstQA = (precisionQA || pointBurstQA) && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
-let pointBurstSelection = null, pointBurstStable = true, pointBurstEpoch = null;
+let pointBurstSelection = null, pointBurstStable = true, pointBurstEpoch = null, pointBurstTime = 0;
+let pointBurstPhysicsResult = null, pointBurstFrozenPhysics = null;
 const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -87,8 +88,13 @@ if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
 
 const ACTIVE_SCENE = selectedScene;
 function pointBurstSnapshot() {
+  const pose = postPrevCamera;
   return { resource:rhi.getPrimaryPointSeedStatus?.(), source:rhi.getReliefSourceStatus?.(),
-    cameraMode,fov,position:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp},
+    cameraMode,shaderTime:pointBurstTime,fov:pose?.fov ?? null,
+    position:pose ? {x:pose.x,y:pose.y,z:pose.z} : null,
+    forward:pose ? {x:pose.fx,y:pose.fy,z:pose.fz} : null,
+    right:pose ? {x:pose.rx,y:pose.ry,z:pose.rz} : null,
+    up:pose ? {x:pose.ux,y:pose.uy,z:pose.uz} : null,
     renderSize:{width:renderWidth,height:renderHeight},reflections:rhi.getReflectionCompilationStatus?.(),
     aerial:rhi.getAerialFieldStatus?.() };
 }
@@ -2026,7 +2032,7 @@ function render(timeMs) {
   const g = gravityBody.g * gravityK;
   const player = playerSphere;
 
-  const time = precisionQA ? 12.5 : timeMs * 0.001;
+  const time = precisionQA ? 12.5 : pointBurstQA && gpuBurstQA && !gpuBurstStopped ? pointBurstTime : timeMs * 0.001;
   rocketWorld?.advance(timeMs);
   let dt = 0;
   if (lastTimeMs) dt = (timeMs - lastTimeMs) * 0.001;
@@ -2041,7 +2047,7 @@ function render(timeMs) {
     }
   }
   if (dt > 0.05) dt = 0.05;
-  const characterDt = precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
+  const characterDt = pointBurstQA && gpuBurstQA && !gpuBurstStopped ? 0 : precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
   if (precisionQA || pointBurstQA && gpuBurstQA && !gpuBurstStopped) dt = 0;
   if (dt > 0) {
     timeScale = expApproach(timeScale, targetTimeScale, 3.0, dt);
@@ -2254,9 +2260,11 @@ function render(timeMs) {
       terrainHudNextTime = timeMs + 250;
     }
   }
-  const terrainMotion = ACTIVE_SCENE === 'earth' && terrainPatch
+  const terrainMotion = ACTIVE_SCENE === 'earth' && terrainPatch && !(pointBurstQA && gpuBurstQA && !gpuBurstStopped)
     ? spheres.map(sphere => ({ ...sphere.pos })) : null;
-  const physicsResult = physicsEngine.stepPlayer(physicsArgs);
+  const physicsResult = pointBurstQA && gpuBurstQA && !gpuBurstStopped
+    ? pointBurstFrozenPhysics : physicsEngine.stepPlayer(physicsArgs);
+  if (pointBurstQA && gpuBurstStopped) pointBurstPhysicsResult = physicsResult;
   if (terrainMotion) {
     if (terrainStream) terrainStream.constrainMotion(spheres, terrainMotion, terrainPatch, terrainPhysicsInterest);
     else {
@@ -3877,16 +3885,21 @@ async function boot() {
             if (pointBurstQA) {
               const point = rhi.getPrimaryPointSeedStatus?.(), reflection = rhi.getReflectionCompilationStatus?.();
               const aerial = rhi.getAerialFieldStatus?.()?.automatic;
-              if (!point || cameraMode !== 'free' || enableStereo || graphicsCompare.state.enabled
+              if (!point || !pointBurstPhysicsResult || !['free','ball'].includes(cameraMode) || !postPrevCamera
+                || !['x','y','z','fx','fy','fz','rx','ry','rz','ux','uy','uz','fov'].every(key => Number.isFinite(postPrevCamera[key]))
+                || !(postPrevCamera.fov > 0 && postPrevCamera.fov < 180) || !Number.isFinite(lastTimeMs) || !(lastTimeMs > 0)
+                || enableStereo || graphicsCompare.state.enabled
                 || rhi.getCoreCompilationStatus?.().state !== 'ready' || rhi.needsAerialRealFrame?.()
                 || aerial?.requested && ['preparing', 'error'].includes(aerial.state)
                 || reflection?.base !== 'ready' || ['compiling','error'].includes(reflection?.glossy)
                 || ['compiling','error'].includes(reflection?.indirect)
                 || point.enabled && !(point.qualifiedPixels > 0) || !point.enabled && point.qualifiedPixels !== 0) {
-                status.textContent = 'Wait for ready point/canonical view, reflections and mono free camera'; return;
+                status.textContent = 'Wait for ready point/canonical view, reflections and committed mono camera'; return;
               }
               pointBurstEpoch = rhi.beginGpuTimingEpoch?.() ?? null;
               if (pointBurstEpoch === null) { status.textContent = 'GPU timestamps required'; return; }
+              pointBurstTime = lastTimeMs * .001;
+              pointBurstFrozenPhysics = { ...pointBurstPhysicsResult, contacts: [] };
               pointBurstSelection = pointBurstSnapshot(); pointBurstStable = true;
               framePerf?.resetPresentationSamples();
             }
