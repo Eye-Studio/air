@@ -5,15 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Private rough-ray sampling candidate: `docs/rough-reflection-rate-2026-11-03.md`.
-Explicit tools-only dry384B/five-stage transform; no default/public registration.
+Private rough-ray sampling CLOSED/COST NOT ACCEPTED:
+`docs/rough-reflection-rate-2026-11-03.md`. WholeGPU34.668544/34.930688ms,
+Specular7.536640/7.667712ms, Solarcompile106884/142155ms. No demonstrated
+gain; no unchanged retry/relaxed-guard rescue/default/public registration.
 One immutable coherent-quad owner in all writers; Compose final RGB only, never
 untraced follower fallback. Insert helpers before entry attributes (Naga caught
 misattachment). Roughness does NOT imply smooth reflection: existing rough
-branch is sharp-ray. Actual five-stage numeric/oracle+5omissions now PASS;
-expanded sphere follow-up stillGPUOPEN. Exact-public-bundle baseline compiling
-in existing tab; receipt has URL. Require selected>0 before candidate evidence.
-No live-compile restart, image/FPS/default acceptance or ordinary-startup claim.
+branch is sharp-ray. FINAL5stage GPU1768words/54followers/5omissions PASS;
+not actual workload saved rays, image equality, FPS or ordinary startup proof.
 Current character .035 reflectivity guard is parameter-based, not material ID.
 
 Compact opaque Earth SSR trial CLOSED/COST REJECTED:

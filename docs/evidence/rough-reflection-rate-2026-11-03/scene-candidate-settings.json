@@ -1,0 +1,416 @@
+{
+  "canvases": [
+    {
+      "height": 1119,
+      "id": "glcanvas",
+      "width": 1577
+    }
+  ],
+  "fields": [
+    {
+      "checked": false,
+      "id": "settingsLanguage",
+      "value": "ru"
+    },
+    {
+      "checked": false,
+      "id": "targetFps",
+      "value": ""
+    },
+    {
+      "checked": false,
+      "id": "computePost",
+      "value": "sharpen"
+    },
+    {
+      "checked": false,
+      "id": "computeSharpness",
+      "value": "35"
+    },
+    {
+      "checked": false,
+      "id": "fov",
+      "value": "70"
+    },
+    {
+      "checked": false,
+      "id": "aperture",
+      "value": "15"
+    },
+    {
+      "checked": false,
+      "id": "manualFocusDist",
+      "value": "6"
+    },
+    {
+      "checked": true,
+      "id": "autoFocus",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "thirdPerson",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "handheldCam",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "characterAnimSelect",
+      "value": ""
+    },
+    {
+      "checked": false,
+      "id": "physicsBackend",
+      "value": "jolt"
+    },
+    {
+      "checked": false,
+      "id": "gravity",
+      "value": "80"
+    },
+    {
+      "checked": false,
+      "id": "floorBounce",
+      "value": "60"
+    },
+    {
+      "checked": false,
+      "id": "objBounce",
+      "value": "80"
+    },
+    {
+      "checked": false,
+      "id": "waterStorm",
+      "value": "0.15"
+    },
+    {
+      "checked": false,
+      "id": "waterWindSpeed",
+      "value": "4"
+    },
+    {
+      "checked": false,
+      "id": "waterWindAzimuth",
+      "value": "0"
+    },
+    {
+      "checked": false,
+      "id": "enableGoogleTerrainProvider",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "googleMapsApiKey",
+      "value": ""
+    },
+    {
+      "checked": false,
+      "id": "googleMapZoom",
+      "value": "10"
+    },
+    {
+      "checked": true,
+      "id": "enableSun",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "sunElevation",
+      "value": "28"
+    },
+    {
+      "checked": false,
+      "id": "sunAzimuth",
+      "value": "135"
+    },
+    {
+      "checked": false,
+      "id": "sunIntensity",
+      "value": "36"
+    },
+    {
+      "checked": true,
+      "id": "enableAtmosphere",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "adaptiveAtmosphere",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "atmosphereDensity",
+      "value": "100"
+    },
+    {
+      "checked": false,
+      "id": "atmosphereThickness",
+      "value": "100"
+    },
+    {
+      "checked": false,
+      "id": "atmosphereR",
+      "value": "38"
+    },
+    {
+      "checked": false,
+      "id": "atmosphereG",
+      "value": "62"
+    },
+    {
+      "checked": false,
+      "id": "atmosphereB",
+      "value": "100"
+    },
+    {
+      "checked": false,
+      "id": "enableCloudLayer",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "cloudLayerBottom",
+      "value": "1800"
+    },
+    {
+      "checked": false,
+      "id": "cloudLayerTop",
+      "value": "12000"
+    },
+    {
+      "checked": false,
+      "id": "cloudLayerDensity",
+      "value": "100"
+    },
+    {
+      "checked": false,
+      "id": "lightIntensity",
+      "value": "0"
+    },
+    {
+      "checked": false,
+      "id": "lightR",
+      "value": "100"
+    },
+    {
+      "checked": false,
+      "id": "lightG",
+      "value": "96"
+    },
+    {
+      "checked": false,
+      "id": "lightB",
+      "value": "84"
+    },
+    {
+      "checked": false,
+      "id": "ambientMethod",
+      "value": "off"
+    },
+    {
+      "checked": true,
+      "id": "enableShadows",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "shadowMethod",
+      "value": "analytic"
+    },
+    {
+      "checked": false,
+      "id": "characterShadowBackend",
+      "value": "cpu"
+    },
+    {
+      "checked": false,
+      "id": "compareMode",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "compareLeftShadow",
+      "value": "analytic"
+    },
+    {
+      "checked": false,
+      "id": "compareLeftSolver",
+      "value": "inherit"
+    },
+    {
+      "checked": false,
+      "id": "compareLeftDof",
+      "value": "inherit"
+    },
+    {
+      "checked": true,
+      "id": "compareLeftReflections",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareLeftSun",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareLeftAtmosphere",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "compareRightShadow",
+      "value": "analytic"
+    },
+    {
+      "checked": false,
+      "id": "compareRightSolver",
+      "value": "inherit"
+    },
+    {
+      "checked": false,
+      "id": "compareRightDof",
+      "value": "inherit"
+    },
+    {
+      "checked": true,
+      "id": "compareRightReflections",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareRightSun",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareRightAtmosphere",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "renderSolver",
+      "value": "ray"
+    },
+    {
+      "checked": true,
+      "id": "enableReflections",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "enableSmartReflections",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "reflectionBlurMethod",
+      "value": "off"
+    },
+    {
+      "checked": true,
+      "id": "enableReflectionShadows",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "reflectionMaxDist",
+      "value": "140"
+    },
+    {
+      "checked": false,
+      "id": "pixelScale",
+      "value": "2"
+    },
+    {
+      "checked": true,
+      "id": "proceduralMipFiltering",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "webgpuUpscaler",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "webgpuFrameGen",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "webgpuFrameGenMode",
+      "value": "reproject"
+    },
+    {
+      "checked": false,
+      "id": "webgpuRenderFps",
+      "value": "30"
+    },
+    {
+      "checked": false,
+      "id": "temporalBlend",
+      "value": "50"
+    },
+    {
+      "checked": false,
+      "id": "motionBlur",
+      "value": "35"
+    },
+    {
+      "checked": false,
+      "id": "glowStrength",
+      "value": "20"
+    },
+    {
+      "checked": true,
+      "id": "lensGhosts",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "lensStreak",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "dofMode",
+      "value": "off"
+    },
+    {
+      "checked": true,
+      "id": "dofNoiseResample",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "autoISO",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "enableAA",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "crosshair",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "stereo3d",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "stereoSep",
+      "value": "20"
+    }
+  ]
+}

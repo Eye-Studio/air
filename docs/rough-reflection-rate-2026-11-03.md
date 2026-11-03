@@ -1,5 +1,48 @@
 # Rough Reflection Sampling Candidate
 
+## Decision: Closed, No Demonstrated Scene Gain
+
+Final matched fixed-scene GPU comparison on NVIDIA GeForce RTX3060Ti/617.42:
+same actual canvas1577x1119, ALL recorded UI fields equal, same character-follow
+view/35-12 terrain/4of4 photo residency, selected1 and errors[] in both modes.
+Each run240 submitted frames, final120 timing samples. Original/candidate:
+
+| Metric | Original | Candidate |
+| --- | ---: | ---: |
+| Whole GPU median | 34.668544ms | 34.930688ms |
+| Whole GPU p95 | 36.3102208ms | 36.2479616ms |
+| Specular median | 7.536640ms | 7.667712ms |
+| Specular p95 | 7.864320ms | 7.995392ms |
+| Expand driver compile | 12478ms | 16679ms |
+| Solar driver compile | 106884ms | 142155ms |
+
+Whole median +.756% and Specular +1.739% do NOT establish a statistically
+significant regression; no return-reference run was made. They also provide NO
+evidence of useful savings, while Solar compilation rose33%. Default/promotion
+gate FAILED. Do not run a third unchanged view or relax quality/roughness/identity
+guards to rescue it. This is separate from the prior closed SSR hit-reuse trial.
+Moving/HDR/full-scene quality remains unaccepted; no speedup or foregroundFPS
+claim. Public runtime/shader selection is unchanged.
+
+Final expanded five-stage GPU fixture now also PASS:1768words/54CPU-predicted
+followers (30character,24sphere), maxerr3.723722330484236e-8, all5omissions
+rejected/errors[]. Maxapproximation .3240000009536743 demonstrates why numeric
+reconstruction agreement is NOT full-rate image equality. Final evidence is
+transport-expanded-gpu-result.txt/transport-expanded-gpu.png. Actual candidate
+report/settings/status/image are stored as scene-candidate-* beside baseline.
+No more numeric/source work is needed for this rejected method.
+
+Next priority is the real ordinary Earth renderer path with the corrected camera,
+not another same-method sampling or shader-cache microbenchmark. PrecisionQA
+forces eager transport warmup and disables ordinary adaptive source/aerial
+admission, so this fixed cost is NOT the public ordinary cost. Preserve existing
+closed method decisions; e.g. the older sky-frame producer receipt has stale
+OPEN text but the later decision ledger closes its cache-only scene-cost trial.
+Do not restart that cache-only experiment from the old goal/receipt pointer.
+
+The remaining sections are chronological implementation/initial-gate history;
+their pending NEXT descriptions are superseded by this decision.
+
 ## Scope And Ownership
 
 Isolated branch `codex/rough-reflection-rate-20261103`, based on main
