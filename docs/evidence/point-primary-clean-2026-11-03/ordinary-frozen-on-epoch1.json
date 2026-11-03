@@ -1,0 +1,402 @@
+{
+  "scope": "bounded submitted GPU frames, not foreground FPS",
+  "frames": 240,
+  "gpuTimingEpoch": 1,
+  "selection": {
+    "resource": {
+      "mode": "point",
+      "enabled": true,
+      "generation": "live-point-1",
+      "meshes": 0,
+      "installing": false,
+      "encoding": false,
+      "preparationCount": 105,
+      "lastPreparationMs": 2.600000023841858,
+      "maxPreparationMs": 8.899999976158142,
+      "qualifiedPixels": 110320,
+      "inspections": 21,
+      "sourceIndexBuilds": 1,
+      "publicationRevision": 1
+    },
+    "source": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "cameraMode": "ball",
+    "shaderTime": 114.254,
+    "fov": 70.0000000014139,
+    "position": {
+      "x": 5.714045243030589,
+      "y": -3881517.4679752095,
+      "z": 5864851.823139476
+    },
+    "forward": {
+      "x": -0.000007406630922726342,
+      "y": -0.9482627775509456,
+      "z": 0.3174865424809497
+    },
+    "right": {
+      "x": 0.9999999999725204,
+      "y": -0.000007124427789111204,
+      "z": 0.000002049854566034493
+    },
+    "up": {
+      "x": 3.1810916155675646e-7,
+      "y": 0.31748654248740776,
+      "z": 0.9482627775776555
+    },
+    "renderSize": {
+      "width": 788,
+      "height": 559
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "aerial": {
+      "selection": {
+        "requested": true,
+        "active": true,
+        "coverage": {
+          "fraction": 0.5,
+          "includedCells": 32,
+          "totalCells": 64,
+          "testedCorners": 81,
+          "reason": "sphere-cone-cost-proxy"
+        },
+        "viewSlot": 0,
+        "cameraHeight": 342.88707424979657
+      },
+      "automatic": {
+        "requested": true,
+        "state": "active",
+        "prepared": true,
+        "active": true,
+        "error": null
+      }
+    }
+  },
+  "selectionEnd": {
+    "resource": {
+      "mode": "point",
+      "enabled": true,
+      "generation": "live-point-1",
+      "meshes": 0,
+      "installing": false,
+      "encoding": false,
+      "preparationCount": 105,
+      "lastPreparationMs": 2.600000023841858,
+      "maxPreparationMs": 8.899999976158142,
+      "qualifiedPixels": 110320,
+      "inspections": 21,
+      "sourceIndexBuilds": 1,
+      "publicationRevision": 1
+    },
+    "source": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "cameraMode": "ball",
+    "shaderTime": 114.254,
+    "fov": 70,
+    "position": {
+      "x": 5.714045243043187,
+      "y": -3881517.4679752095,
+      "z": 5864851.823139476
+    },
+    "forward": {
+      "x": -0.000007406630922726144,
+      "y": -0.9482627775507481,
+      "z": 0.3174865424815395
+    },
+    "right": {
+      "x": 0.9999999999725204,
+      "y": -0.000007124427789111204,
+      "z": 0.000002049854566034493
+    },
+    "up": {
+      "x": 3.1810916156136305e-7,
+      "y": 0.31748654248799757,
+      "z": 0.948262777577458
+    },
+    "renderSize": {
+      "width": 788,
+      "height": 559
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "aerial": {
+      "selection": {
+        "requested": true,
+        "active": true,
+        "coverage": {
+          "fraction": 0.5,
+          "includedCells": 32,
+          "totalCells": 64,
+          "testedCorners": 81,
+          "reason": "sphere-cone-cost-proxy"
+        },
+        "viewSlot": 0,
+        "cameraHeight": 342.88707424979657
+      },
+      "automatic": {
+        "requested": true,
+        "state": "active",
+        "prepared": true,
+        "active": true,
+        "error": null
+      }
+    }
+  },
+  "selectionStable": false,
+  "workloadCertified": false,
+  "snapshot": {
+    "visibilityState": "visible",
+    "documentFocused": true,
+    "rafInterval": {
+      "count": 120,
+      "median": 46.10000002384186,
+      "p95": 49.89999997615814
+    },
+    "cpuTotal": {
+      "count": 120,
+      "median": 9.600000023841858,
+      "p95": 12.919999974966048
+    },
+    "cpuSim": {
+      "count": 120,
+      "median": 3.75,
+      "p95": 6.504999995231628
+    },
+    "cpuCharacter": {
+      "count": 120,
+      "median": 3.449999988079071,
+      "p95": 5.914999973773956
+    },
+    "cpuPacket": {
+      "count": 120,
+      "median": 4.200000047683716,
+      "p95": 4.915000092983245
+    },
+    "cpuShadowBvh": {
+      "count": 120,
+      "median": 3.8000000715255737,
+      "p95": 4.420000088214874
+    },
+    "cpuShadowGpuInput": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuRayMesh": {
+      "count": 120,
+      "median": 0.10000002384185791,
+      "p95": 0.20000004768371582
+    },
+    "cpuPresent": {
+      "count": 120,
+      "median": 1.600000023841858,
+      "p95": 1.8999999821186064
+    },
+    "cpuPresentPhases": {
+      "begin": {
+        "count": 120,
+        "median": 0.10000002384185791,
+        "p95": 0.19999992847442627
+      },
+      "scene-upload": {
+        "count": 120,
+        "median": 0.7000000476837158,
+        "p95": 0.8000000715255737
+      },
+      "views": {
+        "count": 120,
+        "median": 0.7999999523162842,
+        "p95": 0.8999999821186067
+      },
+      "finish-submit": {
+        "count": 120,
+        "median": 0.10000002384185791,
+        "p95": 0.20000004768371582
+      }
+    },
+    "cpuCharacterPresent": {
+      "prepare": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.10000002384185791
+      },
+      "encode": {
+        "count": 120,
+        "median": 0.6000000238418579,
+        "p95": 0.7000000476837158
+      },
+      "history": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "copy": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "surface": {
+        "count": 120,
+        "median": 0.6000000238418579,
+        "p95": 0.7000000476837158
+      },
+      "upload": {
+        "count": 120,
+        "median": 0.5,
+        "p95": 0.6999999344348907
+      },
+      "upload-write": {
+        "count": 120,
+        "median": 0.5,
+        "p95": 0.6999999284744263
+      },
+      "uniform-write": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "bind-group": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.10000002384185791
+      },
+      "final-output": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      }
+    },
+    "gpuFrame": {
+      "count": 120,
+      "median": 30.932992,
+      "p95": 31.916032
+    },
+    "gpuPasses": {
+      "point-seed-writer": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "pro-trace": {
+        "count": 120,
+        "median": 4.58752,
+        "p95": 4.9152
+      },
+      "direct-tiled-light-transport": {
+        "count": 120,
+        "median": 3.60448,
+        "p95": 4.0009727999999996
+      },
+      "pro-transmissionFallback": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "specular-tiled-light-transport": {
+        "count": 120,
+        "median": 16.973824,
+        "p95": 17.501388799999997
+      },
+      "aerial-field-produce": {
+        "count": 120,
+        "median": 2.62144,
+        "p95": 3.080192
+      },
+      "aerial-field-resolve": {
+        "count": 120,
+        "median": 1.507328,
+        "p95": 1.8415615999999997
+      },
+      "pro-output": {
+        "count": 120,
+        "median": 1.048576,
+        "p95": 1.0584063999999993
+      },
+      "beginRenderPass": {
+        "count": 120,
+        "median": 0.262144,
+        "p95": 0.32767999999999997
+      },
+      "post-tile-max-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "post-tile-neighbor-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "post-pass-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "exposure-meter-256-samples": {
+        "count": 1,
+        "median": 0,
+        "p95": 0
+      }
+    },
+    "gpuPassTruncated": false,
+    "gpuCapability": {
+      "available": true,
+      "reason": null
+    },
+    "sceneInterval": {
+      "count": 120,
+      "median": 46.199999928474426,
+      "p95": 49.90999997854233
+    },
+    "rafCount": 240,
+    "cpuFrameCount": 240,
+    "sceneFrameCount": 240,
+    "fgSkipCount": 0,
+    "throttledCount": 0,
+    "backgroundSkipCount": 0,
+    "uploadBusyCount": 0,
+    "cpuUploadDeferred": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "characterRasterViews": 240,
+    "characterCullViews": 0
+  }
+}

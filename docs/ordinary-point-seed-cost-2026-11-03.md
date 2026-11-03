@@ -45,3 +45,21 @@ individual batch is stable, compare its start camera/source with the other arms;
 do not call differing follow-camera poses a matched A/B test. A deterministic
 multi-arm scene hold, or an already identical committed pose, is required before
 using such runs for default admission. No approximate tolerance was introduced.
+
+## Final Runtime Observation
+
+Actual final appa9ada450f2 completed240ordinary follow-camera submissions,
+errors[]. Point preparationCount105/last2.6ms/index1/110320qualified pixels
+remained EXACTLY unchanged from arm to completion: the former zero-step physics
+roundtrip no longer creates new point plans during the batch. Nevertheless
+selectionStable=false: raw CPU world camera.x changed from5.714045243030589
+to5.714045243043187 (about1.26e-11m); y/z unchanged. Report retained as
+`ordinary-frozen-on-epoch1.json`, not accepted as a matched cost/FPS gate.
+
+Do not change an epsilon until the marker turns green. NEXT inspect existing
+RHI submitted-view metadata/primary readback and compare the ACTUAL rebased GPU
+uniform words/source frame for the benchmark, retaining raw f64 pose as a witness.
+The point plan's matching input signature remained unchanged, but that alone
+does not certify every GPU input or other scene resource. Avoid another unchanged
+timing run or another independent numeric profiler. Cross-arm scene hold remains
+needed if ordinary physics resumes between runs.
