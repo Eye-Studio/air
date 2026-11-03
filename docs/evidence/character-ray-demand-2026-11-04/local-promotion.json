@@ -1,0 +1,79 @@
+{
+  "oldRevision": "39936108ea619e505b44fd0b0a33590a9a2f9c85",
+  "revision": "faa980c0516e507c38fe71fa6a657e1c638227d1",
+  "backup": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\geographic-handedness-release-20261104\\.local-before-public-faa980c0-20261104",
+  "files": [
+    {
+      "name": "build-info.json",
+      "bytes": 1072,
+      "exists": true,
+      "different": true
+    },
+    {
+      "name": "index.html",
+      "bytes": 15318,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "landing.d91d546fd2.js",
+      "bytes": 14603,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "landing.00c6d53919.css",
+      "bytes": 11554,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "ground/index.html",
+      "bytes": 28766,
+      "exists": true,
+      "different": true
+    },
+    {
+      "name": "app.94ee6a5cf1.js",
+      "bytes": 1812851,
+      "exists": false,
+      "different": true
+    },
+    {
+      "name": "character.e6e204e115.js",
+      "bytes": 1023713,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "bytes": 10239,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "assets/ui/ground/optics-study.png",
+      "bytes": 1962188,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "assets/ui/ground/ground-background.jpg",
+      "bytes": 244261,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "assets/ui/ground/inter.ttf",
+      "bytes": 876576,
+      "exists": true,
+      "different": false
+    },
+    {
+      "name": "assets/ui/ground/oswald.ttf",
+      "bytes": 172088,
+      "exists": true,
+      "different": false
+    }
+  ]
+}
