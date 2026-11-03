@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+LOD representation candidate: docs/relief-lod-pyramid-2026-11-04.md on
+codex/relief-lod-pyramid-20261104, NOT default/main integration. Continuous
+bilinear residuals need BOTH source+coarse knots;602 grids are not nested.
+Local closed-cell bounds avoid a whole-region worst-case budget; immutable
+private data/snapshot getters prevent stale certificates. Actual pinned Alps
+602x602->11levels109.8ms offline,11tests pass. Not GPU-f32/projection/seam/normal/
+first-root proof or a runtime FPS improvement; actor contacts remain canonical.
+
 Primary point researchc2ee5bc6f/e5fd9f9e is a ray-query accelerator, NOT distant
 geometry LOD. See renderer-candidate-decisions-2026-10-31.md for current receipts.
 Old.77m error belongs to raster seeds; newer live writer sampled accuracy does

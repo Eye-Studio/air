@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual multiresolution field candidate:
+docs/relief-lod-pyramid-2026-11-04.md. Platform-neutral offline bilinear pyramid
+with original-relative global/local residuals and owned arrays, real pinned Alps
+data and independent tests. Candidate branch only; not runtime geometric LOD
+admission, f32/root certification, default behavior or measured GPU acceleration.
+
 Character ray representation demand:
 docs/character-ray-demand-2026-11-04.md. Ordinary raster actor skips unused
 legacy ray triangle construction; real full CPU/GPU shadow packets remain.

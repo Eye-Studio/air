@@ -1,0 +1,286 @@
+{
+  "format": "air-relief-lod-experiment-v1",
+  "status": "offline-model-only-not-runtime-admitted",
+  "units": "metres",
+  "verticalCrs": 3855,
+  "byteOrder": "little-endian",
+  "x": 37,
+  "y": 8,
+  "sourceWidth": 602,
+  "sourceHeight": 602,
+  "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+  "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+  "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+  "sources": [
+    {
+      "file": "37/8.airtile",
+      "bytes": 364848,
+      "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+    },
+    {
+      "file": "38/8.airtile",
+      "bytes": 364848,
+      "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+    },
+    {
+      "file": "37/9.airtile",
+      "bytes": 364848,
+      "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+    },
+    {
+      "file": "38/9.airtile",
+      "bytes": 364848,
+      "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+    }
+  ],
+  "elapsedMs": 109.8064,
+  "limits": [
+    "No WGSL-f32/coordinate/root/normal certificate",
+    "No blend or neighbor seam admission",
+    "No physics, renderer, native-host, public default or FPS change"
+  ],
+  "levels": [
+    {
+      "level": 0,
+      "width": 602,
+      "height": 602,
+      "bytes": 1449616,
+      "file": null,
+      "sha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 0,
+      "measuredResidualM": 0,
+      "roundoffMarginM": 0,
+      "boundaryErrorBoundM": 0,
+      "cellBoundsFile": null,
+      "cellBoundsBytes": 2889608,
+      "cellBoundsSha256": "3beb82f5ba90b3ef1463e89b848ae27bf6027a66f8352021ac5ecfcd3abd8e38",
+      "cellBoundsRangeM": {
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      }
+    },
+    {
+      "level": 1,
+      "width": 302,
+      "height": 302,
+      "bytes": 364816,
+      "file": "level-1.f32",
+      "sha256": "9a6a84ea3bc091530595e7921d4d5cde064863080ced6f8af47d226b4914f353",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 771.3076471899826,
+      "measuredResidualM": 771.307647117954,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 255.57491793353554,
+      "cellBoundsFile": "level-1-cell-errors.f64",
+      "cellBoundsBytes": 724808,
+      "cellBoundsSha256": "618d4908a4d88c3198068be0b0a7717e1d2fb46478104059b3b5101fa09c0952",
+      "cellBoundsRangeM": {
+        "minimum": 7.202860552446566e-8,
+        "median": 33.37275855882505,
+        "p95": 300.8995693948985,
+        "maximum": 771.3076471899826
+      }
+    },
+    {
+      "level": 2,
+      "width": 152,
+      "height": 152,
+      "bytes": 92416,
+      "file": "level-2.f32",
+      "sha256": "f2c79f978c4ae680a03bcdb33c495b8f381b28c0c835e56396a7764e11e35ba7",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 1435.8602425691154,
+      "measuredResidualM": 1435.8602424970868,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 555.109495314329,
+      "cellBoundsFile": "level-2-cell-errors.f64",
+      "cellBoundsBytes": 182408,
+      "cellBoundsSha256": "af95eb373bfa2cb3d92cf48162cc5935d0c2f8cd1735645263e5cae81d06669e",
+      "cellBoundsRangeM": {
+        "minimum": 0.0018901307522940503,
+        "median": 80.14628794020307,
+        "p95": 618.2782930309902,
+        "maximum": 1435.8602425691154
+      }
+    },
+    {
+      "level": 3,
+      "width": 77,
+      "height": 77,
+      "bytes": 23716,
+      "file": "level-3.f32",
+      "sha256": "ab44dcd4312754d9de25a8a3f1a53bd6d1ec4ee501505f292c5fa5a124254fc1",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 1971.4787495029943,
+      "measuredResidualM": 1971.4787494309658,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 715.812552474928,
+      "cellBoundsFile": "level-3-cell-errors.f64",
+      "cellBoundsBytes": 46208,
+      "cellBoundsSha256": "516452fa90af14ff1dada874fb2593e44c231543db7daacae2c70fff824dfa11",
+      "cellBoundsRangeM": {
+        "minimum": 0.4400550865345354,
+        "median": 165.17139861673107,
+        "p95": 981.0715037673065,
+        "maximum": 1971.4787495029943
+      }
+    },
+    {
+      "level": 4,
+      "width": 39,
+      "height": 39,
+      "bytes": 6084,
+      "file": "level-4.f32",
+      "sha256": "0c68fc859a2231938a76515ea2a9fd7473eb6a870b9b2a7dd0ad60e591dd8b67",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2225.197935489268,
+      "measuredResidualM": 2225.197935417239,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 847.7696877182609,
+      "cellBoundsFile": "level-4-cell-errors.f64",
+      "cellBoundsBytes": 11552,
+      "cellBoundsSha256": "23e28c4a1f281a8201919a0a6a7221d0dfe3d0c6fe6fcb4d2eb1b09a3623be96",
+      "cellBoundsRangeM": {
+        "minimum": 2.2631479589592445,
+        "median": 330.5133889745966,
+        "p95": 1281.1167043804066,
+        "maximum": 2225.197935489268
+      }
+    },
+    {
+      "level": 5,
+      "width": 20,
+      "height": 20,
+      "bytes": 1600,
+      "file": "level-5.f32",
+      "sha256": "b5f33607511a979867ed91ddd64e5ce18a8fec79ee310abb4014717f7ea11eb1",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2615.476694270876,
+      "measuredResidualM": 2615.4766941988473,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 1104.7030005437437,
+      "cellBoundsFile": "level-5-cell-errors.f64",
+      "cellBoundsBytes": 2888,
+      "cellBoundsSha256": "6a79a56a8257412a130471ef3e25b642a5bd24c20adb4cb788dee7cf49b7bd7f",
+      "cellBoundsRangeM": {
+        "minimum": 7.023820588477527,
+        "median": 661.4105376394214,
+        "p95": 1745.5805142704771,
+        "maximum": 2615.476694270876
+      }
+    },
+    {
+      "level": 6,
+      "width": 11,
+      "height": 11,
+      "bytes": 484,
+      "file": "level-6.f32",
+      "sha256": "34ca23aa2399a3532d238a83706a09b840a49600aa3000c394e679aba54a8de2",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2635.2299311227157,
+      "measuredResidualM": 2635.229931050687,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 1882.554953344081,
+      "cellBoundsFile": "level-6-cell-errors.f64",
+      "cellBoundsBytes": 800,
+      "cellBoundsSha256": "6f2d023069fa6b5cd65bc11f6628b9e6050e4460785239409527de5fadabb6ad",
+      "cellBoundsRangeM": {
+        "minimum": 50.68007227273207,
+        "median": 1310.3210360220025,
+        "p95": 2008.951354928636,
+        "maximum": 2635.2299311227157
+      }
+    },
+    {
+      "level": 7,
+      "width": 6,
+      "height": 6,
+      "bytes": 144,
+      "file": "level-7.f32",
+      "sha256": "def7855c84ba27bfa64c5610bbad515b274f97c8bc58f6f167b73c24a4cfe424",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2974.640207847155,
+      "measuredResidualM": 2974.6402077751263,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 1882.554953344081,
+      "cellBoundsFile": "level-7-cell-errors.f64",
+      "cellBoundsBytes": 200,
+      "cellBoundsSha256": "2194adc9deb640a2dd6ce32b0de31abaa78b77c2d430cd60ea3453de120a381d",
+      "cellBoundsRangeM": {
+        "minimum": 189.5913598500031,
+        "median": 1837.5310263328363,
+        "p95": 2622.956297454713,
+        "maximum": 2974.640207847155
+      }
+    },
+    {
+      "level": 8,
+      "width": 4,
+      "height": 4,
+      "bytes": 64,
+      "file": "level-8.f32",
+      "sha256": "7fcda593ac6da05e7f4c2730136e42fedbf6c35a0158d271b636216cf3d113ee",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 3928.1543480848163,
+      "measuredResidualM": 3928.1543480127875,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 2636.8834498898827,
+      "cellBoundsFile": "level-8-cell-errors.f64",
+      "cellBoundsBytes": 72,
+      "cellBoundsSha256": "d4d66c863712800ff96e40f62cbdb1f84f59bdd3c2eec8608fd1f9154a7ab413",
+      "cellBoundsRangeM": {
+        "minimum": 1678.0120100171139,
+        "median": 2049.0639977729124,
+        "p95": 3749.842394236226,
+        "maximum": 3928.1543480848163
+      }
+    },
+    {
+      "level": 9,
+      "width": 3,
+      "height": 3,
+      "bytes": 36,
+      "file": "level-9.f32",
+      "sha256": "308be605cd63604b16d63fd4c25f6db95540f273c8d2bfee73530e028b493dc4",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 4070.498886471682,
+      "measuredResidualM": 4070.498886399653,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 3375.0595797276806,
+      "cellBoundsFile": "level-9-cell-errors.f64",
+      "cellBoundsBytes": 32,
+      "cellBoundsSha256": "c1b1b116e4307c1cc060840686eb3e5be5df3543fad403fa708371c76b22c505",
+      "cellBoundsRangeM": {
+        "minimum": 2820.5975416414785,
+        "median": 3358.7115891113635,
+        "p95": 3410.021882173446,
+        "maximum": 4070.498886471682
+      }
+    },
+    {
+      "level": 10,
+      "width": 2,
+      "height": 2,
+      "bytes": 16,
+      "file": "level-10.f32",
+      "sha256": "04aa3e6e07081121e21cae3003e9eaf57d200eafe11661b8db07b6929c320a62",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 4902.565784639452,
+      "measuredResidualM": 4902.565784567424,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 3375.0595797276806,
+      "cellBoundsFile": "level-10-cell-errors.f64",
+      "cellBoundsBytes": 8,
+      "cellBoundsSha256": "fc03c0ea1b8801d5b1a1968f6a936293942a52f62f5b3b0d38078249b6187234",
+      "cellBoundsRangeM": {
+        "minimum": 4902.565784639452,
+        "median": 4902.565784639452,
+        "p95": 4902.565784639452,
+        "maximum": 4902.565784639452
+      }
+    }
+  ]
+}

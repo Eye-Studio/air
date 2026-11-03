@@ -1,0 +1,187 @@
+{
+  "format": "air-relief-lod-experiment-v1",
+  "status": "offline-model-only-not-runtime-admitted",
+  "units": "metres",
+  "verticalCrs": 3855,
+  "byteOrder": "little-endian",
+  "x": 37,
+  "y": 8,
+  "sourceWidth": 602,
+  "sourceHeight": 602,
+  "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+  "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+  "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+  "sources": [
+    {
+      "file": "37/8.airtile",
+      "bytes": 364848,
+      "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+    },
+    {
+      "file": "38/8.airtile",
+      "bytes": 364848,
+      "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+    },
+    {
+      "file": "37/9.airtile",
+      "bytes": 364848,
+      "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+    },
+    {
+      "file": "38/9.airtile",
+      "bytes": 364848,
+      "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+    }
+  ],
+  "elapsedMs": 100.8001,
+  "limits": [
+    "No WGSL-f32/coordinate/root/normal certificate",
+    "No blend or neighbor seam admission",
+    "No physics, renderer, native-host, public default or FPS change"
+  ],
+  "levels": [
+    {
+      "level": 0,
+      "width": 602,
+      "height": 602,
+      "bytes": 1449616,
+      "file": null,
+      "sha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 0,
+      "measuredResidualM": 0,
+      "roundoffMarginM": 0,
+      "boundaryErrorBoundM": 0
+    },
+    {
+      "level": 1,
+      "width": 302,
+      "height": 302,
+      "bytes": 364816,
+      "file": "level-1.f32",
+      "sha256": "9a6a84ea3bc091530595e7921d4d5cde064863080ced6f8af47d226b4914f353",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 771.3076471899826,
+      "measuredResidualM": 771.307647117954,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 255.57491793353554
+    },
+    {
+      "level": 2,
+      "width": 152,
+      "height": 152,
+      "bytes": 92416,
+      "file": "level-2.f32",
+      "sha256": "f2c79f978c4ae680a03bcdb33c495b8f381b28c0c835e56396a7764e11e35ba7",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 1435.8602425691154,
+      "measuredResidualM": 1435.8602424970868,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 555.109495314329
+    },
+    {
+      "level": 3,
+      "width": 77,
+      "height": 77,
+      "bytes": 23716,
+      "file": "level-3.f32",
+      "sha256": "ab44dcd4312754d9de25a8a3f1a53bd6d1ec4ee501505f292c5fa5a124254fc1",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 1971.4787495029943,
+      "measuredResidualM": 1971.4787494309658,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 715.812552474928
+    },
+    {
+      "level": 4,
+      "width": 39,
+      "height": 39,
+      "bytes": 6084,
+      "file": "level-4.f32",
+      "sha256": "0c68fc859a2231938a76515ea2a9fd7473eb6a870b9b2a7dd0ad60e591dd8b67",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2225.197935489268,
+      "measuredResidualM": 2225.197935417239,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 847.7696877182609
+    },
+    {
+      "level": 5,
+      "width": 20,
+      "height": 20,
+      "bytes": 1600,
+      "file": "level-5.f32",
+      "sha256": "b5f33607511a979867ed91ddd64e5ce18a8fec79ee310abb4014717f7ea11eb1",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2615.476694270876,
+      "measuredResidualM": 2615.4766941988473,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 1104.7030005437437
+    },
+    {
+      "level": 6,
+      "width": 11,
+      "height": 11,
+      "bytes": 484,
+      "file": "level-6.f32",
+      "sha256": "34ca23aa2399a3532d238a83706a09b840a49600aa3000c394e679aba54a8de2",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2635.2299311227157,
+      "measuredResidualM": 2635.229931050687,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 1882.554953344081
+    },
+    {
+      "level": 7,
+      "width": 6,
+      "height": 6,
+      "bytes": 144,
+      "file": "level-7.f32",
+      "sha256": "def7855c84ba27bfa64c5610bbad515b274f97c8bc58f6f167b73c24a4cfe424",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 2974.640207847155,
+      "measuredResidualM": 2974.6402077751263,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 1882.554953344081
+    },
+    {
+      "level": 8,
+      "width": 4,
+      "height": 4,
+      "bytes": 64,
+      "file": "level-8.f32",
+      "sha256": "7fcda593ac6da05e7f4c2730136e42fedbf6c35a0158d271b636216cf3d113ee",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 3928.1543480848163,
+      "measuredResidualM": 3928.1543480127875,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 2636.8834498898827
+    },
+    {
+      "level": 9,
+      "width": 3,
+      "height": 3,
+      "bytes": 36,
+      "file": "level-9.f32",
+      "sha256": "308be605cd63604b16d63fd4c25f6db95540f273c8d2bfee73530e028b493dc4",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 4070.498886471682,
+      "measuredResidualM": 4070.498886399653,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 3375.0595797276806
+    },
+    {
+      "level": 10,
+      "width": 2,
+      "height": 2,
+      "bytes": 16,
+      "file": "level-10.f32",
+      "sha256": "04aa3e6e07081121e21cae3003e9eaf57d200eafe11661b8db07b6929c320a62",
+      "model": "bilinear-f64-normalized-v1",
+      "errorBoundM": 4902.565784639452,
+      "measuredResidualM": 4902.565784567424,
+      "roundoffMarginM": 7.202860552446566e-8,
+      "boundaryErrorBoundM": 3375.0595797276806
+    }
+  ]
+}
