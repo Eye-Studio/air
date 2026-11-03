@@ -4,11 +4,17 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 ---
 
 Ordinary point-seed cost: docs/ordinary-point-seed-cost-2026-11-03.md.
-Snapshot committed postPrevCamera, not unused free-camera state. dt=0 alone
+Use existing submitted-primary metadata and exact f32 ray/source-frame bits;
+CPU f64 world pose is a witness, not GPU identity. No epsilon or key weakening.
+Hold scene BETWEEN manual arms until explicit Resume; reject cross-arm changes.
+dt=0 alone
 does not freeze Jolt's sync/correction path. Private fixed-render diagnostics
 reuse prior support with empty contacts and freeze character/shader clocks;
 ordinary gameplay remains unchanged. Reject unstable views AND cross-arm pose
 differences; never loosen exact keys to turn a failed benchmark green.
+Ordinary held ON/OFF/ON gate is CLOSED:43.254/44.958/45.187ms, no consistent
+whole-frame gain; default point activation not accepted. Do not repeat unchanged.
+Specular ~22.872ms is the next major cost, not another primary-depth microtrial.
 
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the

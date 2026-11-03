@@ -1,5 +1,16 @@
 # Air Feature And Implementation Map
 
+Private point-depth candidate and honest cost protocol:
+docs/ordinary-point-seed-cost-2026-11-03.md. Shared point-view ray ABI feeds
+engine/render/submitted-point-view-key.mjs; RHI clones existing committed mono
+metadata with the actual source frame. Exact uint32 bits, including signed zero;
+f64 world coordinates only witnesses. Local manual scene hold persists between
+arms, explicit Resume releases it. Diagnostic-only/off by default; no native
+CPU-policy parity, ordinary GPU win or public activation inferred from tests.
+Held ordinary comparison completed:43.254/44.958/45.187ms ON/OFF/ON, exact
+camera/source-frame keys; no consistent whole-frame win. CLOSED/no unchanged
+retry. Default still off; dominant ordinary cost is shared Specular transport.
+
 Exact compact Specular dispatch cleanup: docs/specular-depth-2026-11-02.md.
 ray-pass-manifest.js::getSpecularTransportStages selects dryZ1/wetZ4 for both
 browser RHI and native profile export. Same WGSL; real eight-field exact and

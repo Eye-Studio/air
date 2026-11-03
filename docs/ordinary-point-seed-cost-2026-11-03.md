@@ -1,5 +1,67 @@
 # Ordinary Earth Point-seed Cost
 
+## Superseding Submitted-view Protocol
+
+`rhi/webgpu.js::getSubmittedPrimaryView` clones its EXISTING last successfully
+submitted primary-frame metadata, rejecting retired target generations and
+disposed owners. No GPU readback, new producer or second diagnostic renderer.
+The optional metadata now includes the exact submitted32word point source frame.
+
+`engine/render/submitted-point-view-key.mjs::createSubmittedPointViewKey` uses
+Uint32 bit representations of the shared `POINT_VIEW_RAY_WORDS` and source
+frame, plus actual target generation/size/source capability. No epsilon or
+world-coordinate rounding; signed zero and one-bit changes remain distinct.
+CPU f64 world pose is separately retained as a witness. Time/exposure and the
+five already-enclosed AA phases are not geometry identity. This is NOT a full
+workload certificate or permission to ignore scene/resource changes.
+
+The local point-burst route now holds its real scene state BETWEEN manual
+batches. First arm captures the clock/support once; subsequent arms reuse them.
+The explicit `Resume scene` button releases the hold only while no batch runs.
+Default rendering and legacy precision QA remain unchanged. Scene abort removes
+the controls. Source toggles remain usable between arms, never during a batch.
+
+Independent Codex Locke tests exact bits, invalid packets, RHI ownership/copy,
+CPU-witness separation, held clock/physics/rearm/resume and abort behavior.
+Focused36PASS after a legacy readback fixture was supplied the new optional
+pointBurstQA=false dependency (including true/false gate cases, no removed tests).
+Production buildPASS138.8s/app768aa304f7/character43490cd5eb; final full suite
+and actual ordinary held ON/OFF/ON are recorded below when complete.
+
+## Held Ordinary Result: No Consistent Whole-frame Win
+
+Actual app768aa304f7/character43490cd5eb, same existing Chrome tab,788x559
+ordinary Earth follow camera. ON/OFF/ON epochs1/2/3 each submit240frames and
+retain120whole-encoder timestamp samples. All three selectionStable=true,
+GPU camera/source-frame keys BIT-IDENTICAL across arms, shaderTime282.877,
+same single-point-v3 publication, active prepared aerial, ready base reflections,
+no pass truncation and errors[]. Scene remained held across both toggles.
+
+| Arm | GPU Median ms | GPU p95 ms | Frozen-frame CPU Median ms |
+| --- | ---: | ---: | ---: |
+| ON1 |43.253760|46.661632|9.600|
+| OFF |44.957696|46.664909|9.650|
+| ON2 |45.187072|46.864794|9.600|
+
+ON1 is3.79% cheaper but ON2 is.51%more expensive than OFF: NOT a reproducible
+ordinary whole-frame gain. Keep default activation rejected/unproven; do not
+cherry-pick the first arm, average away the repeat, or use the overhead result.
+This ordinary fixed-scene cost experiment is CLOSED; no unchanged repeat.
+Moving-view/quality/native acceptance and the full goal remain open.
+
+Existing OFF labels attribute22.872ms to Specular transport (~51%of44.958ms),
+7.635ms Trace,6.029ms Direct and3.867/2.884ms Aerial produce/resolve. This is
+existing unmodified pass attribution, NOT a new leaf profile or optimization.
+Next meaningful work targets the dominant shared Specular path; consult prior
+candidate decisions before changing formulas or adding another profiler.
+
+`held-ordinary-{on-epoch1,off-epoch2,on-epoch3}.json` contains raw reports.
+Full2939/2931PASS8skip0fail86.213s; focused36PASS. Resume scene was clicked
+after the final arm, status returned to idle/scene resumed and Resume disabled;
+errors[] retained. No additional public deploy or Telegram network test.
+These timestamps exclude transfer work outside their encoder and are NOT
+foreground FPS, whole-simulation CPU cost, complete buffer identity or HDR proof.
+
 This is the ordinary authored Earth spawn, not the closed23N/4000m overhead
 view. Candidate remains private/off by default. Public camera fix2a092654 is
 independent and delivered through41588488359; main docs0524dd03 records that.

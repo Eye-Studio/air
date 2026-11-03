@@ -58,10 +58,10 @@ test('browser QA fixes lab seed and shader time while normal game remains unseed
   const timeExpression = app.match(/const time = ([^;]+);/)[1];
   for (const precisionQA of [false, true]) {
     const time = vm.runInNewContext(timeExpression, { precisionQA, pointBurstQA: false,
-      gpuBurstQA: false, gpuBurstStopped: true, pointBurstTime: 1, timeMs: 18000 });
+      gpuBurstQA: false, gpuBurstStopped: true, pointBurstSceneHeld: false, pointBurstTime: 1, timeMs: 18000 });
     assert.equal(time, precisionQA ? 12.5 : 18);
   }
-  assert.match(app, /if \(precisionQA \|\| pointBurstQA && gpuBurstQA && !gpuBurstStopped\) dt = 0;/);
+  assert.match(app, /if \(precisionQA \|\| pointBurstQA && gpuBurstQA && pointBurstSceneHeld\) dt = 0;/);
   assert.match(app, /scene seed 0x414952/);
   assert.match(app, /\['localhost', '127\.0\.0\.1', '\[::1\]'\]\.includes\(location\.hostname\)/);
 });

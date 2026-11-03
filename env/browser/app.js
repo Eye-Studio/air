@@ -57,10 +57,11 @@ const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get(
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 let pointBurstSelection = null, pointBurstStable = true, pointBurstEpoch = null, pointBurstTime = 0;
 let pointBurstPhysicsResult = null, pointBurstFrozenPhysics = null;
+let pointBurstSceneHeld = false, pointBurstWorldStart = null;
 const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-  && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
+  && (pointBurstQA || new URLSearchParams(location.search).get('primaryHitProbe') === '1');
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
@@ -88,13 +89,9 @@ if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
 
 const ACTIVE_SCENE = selectedScene;
 function pointBurstSnapshot() {
-  const pose = postPrevCamera;
   return { resource:rhi.getPrimaryPointSeedStatus?.(), source:rhi.getReliefSourceStatus?.(),
-    cameraMode,shaderTime:pointBurstTime,fov:pose?.fov ?? null,
-    position:pose ? {x:pose.x,y:pose.y,z:pose.z} : null,
-    forward:pose ? {x:pose.fx,y:pose.fy,z:pose.fz} : null,
-    right:pose ? {x:pose.rx,y:pose.ry,z:pose.rz} : null,
-    up:pose ? {x:pose.ux,y:pose.uy,z:pose.uz} : null,
+    cameraMode,shaderTime:pointBurstTime,
+    gpuCamera:window.EnginePointPrimaryQA.viewKey(rhi.getSubmittedPrimaryView?.()),
     renderSize:{width:renderWidth,height:renderHeight},reflections:rhi.getReflectionCompilationStatus?.(),
     aerial:rhi.getAerialFieldStatus?.() };
 }
@@ -1999,11 +1996,14 @@ function render(timeMs) {
           report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames,
             ...(pointBurstQA ? {gpuTimingEpoch:pointBurstEpoch,selection:pointBurstSelection,selectionEnd,
               selectionStable:pointBurstStable&&JSON.stringify(selectionEnd)===JSON.stringify(pointBurstSelection),
+              cpuWorldPoseWitness:{start:pointBurstWorldStart,end:{...postPrevCamera}},
               workloadCertified:false} : {}), snapshot: framePerf.snapshot(document) });
           document.body.append(report);
         }
         const run = document.getElementById('gpuBurstRun');
         if (run) run.disabled = false;
+        const resume = document.getElementById('gpuBurstResume');
+        if (resume) resume.disabled = false;
         scheduleSceneFrame();
       } else scheduleSceneRenderTimer();
     }).catch(error => {
@@ -2032,7 +2032,7 @@ function render(timeMs) {
   const g = gravityBody.g * gravityK;
   const player = playerSphere;
 
-  const time = precisionQA ? 12.5 : pointBurstQA && gpuBurstQA && !gpuBurstStopped ? pointBurstTime : timeMs * 0.001;
+  const time = precisionQA ? 12.5 : pointBurstQA && gpuBurstQA && pointBurstSceneHeld ? pointBurstTime : timeMs * 0.001;
   rocketWorld?.advance(timeMs);
   let dt = 0;
   if (lastTimeMs) dt = (timeMs - lastTimeMs) * 0.001;
@@ -2047,8 +2047,8 @@ function render(timeMs) {
     }
   }
   if (dt > 0.05) dt = 0.05;
-  const characterDt = pointBurstQA && gpuBurstQA && !gpuBurstStopped ? 0 : precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
-  if (precisionQA || pointBurstQA && gpuBurstQA && !gpuBurstStopped) dt = 0;
+  const characterDt = pointBurstQA && gpuBurstQA && pointBurstSceneHeld ? 0 : precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
+  if (precisionQA || pointBurstQA && gpuBurstQA && pointBurstSceneHeld) dt = 0;
   if (dt > 0) {
     timeScale = expApproach(timeScale, targetTimeScale, 3.0, dt);
     simulationDate = new Date(simulationDate.getTime() + dt * timeScale * 1000);
@@ -2260,11 +2260,11 @@ function render(timeMs) {
       terrainHudNextTime = timeMs + 250;
     }
   }
-  const terrainMotion = ACTIVE_SCENE === 'earth' && terrainPatch && !(pointBurstQA && gpuBurstQA && !gpuBurstStopped)
+  const terrainMotion = ACTIVE_SCENE === 'earth' && terrainPatch && !(pointBurstQA && gpuBurstQA && pointBurstSceneHeld)
     ? spheres.map(sphere => ({ ...sphere.pos })) : null;
-  const physicsResult = pointBurstQA && gpuBurstQA && !gpuBurstStopped
+  const physicsResult = pointBurstQA && gpuBurstQA && pointBurstSceneHeld
     ? pointBurstFrozenPhysics : physicsEngine.stepPlayer(physicsArgs);
-  if (pointBurstQA && gpuBurstStopped) pointBurstPhysicsResult = physicsResult;
+  if (pointBurstQA && !pointBurstSceneHeld) pointBurstPhysicsResult = physicsResult;
   if (terrainMotion) {
     if (terrainStream) terrainStream.constrainMotion(spheres, terrainMotion, terrainPatch, terrainPhysicsInterest);
     else {
@@ -3873,7 +3873,7 @@ async function boot() {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
         sceneLifetime.signal.addEventListener('abort', () => {
-          for (const id of ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport']) document.getElementById(id)?.remove();
+          for (const id of ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport', 'gpuBurstResume']) document.getElementById(id)?.remove();
         }, { once: true });
         status.style.cssText = 'position:fixed;top:100px;left:230px;background:#111d;color:#fff;padding:6px;font:12px monospace;z-index:50';
         status.textContent = gpuBurstManualQA ? 'GPU burst ready: manual start, not browser FPS' : 'GPU burst pending: diagnostic, not browser FPS'; document.body.append(status);
@@ -3885,7 +3885,7 @@ async function boot() {
             if (pointBurstQA) {
               const point = rhi.getPrimaryPointSeedStatus?.(), reflection = rhi.getReflectionCompilationStatus?.();
               const aerial = rhi.getAerialFieldStatus?.()?.automatic;
-              if (!point || !pointBurstPhysicsResult || !['free','ball'].includes(cameraMode) || !postPrevCamera
+              if (!point || !pointBurstPhysicsResult || !pointBurstSnapshot().gpuCamera || !['free','ball'].includes(cameraMode) || !postPrevCamera
                 || !['x','y','z','fx','fy','fz','rx','ry','rz','ux','uy','uz','fov'].every(key => Number.isFinite(postPrevCamera[key]))
                 || !(postPrevCamera.fov > 0 && postPrevCamera.fov < 180) || !Number.isFinite(lastTimeMs) || !(lastTimeMs > 0)
                 || enableStereo || graphicsCompare.state.enabled
@@ -3898,9 +3898,15 @@ async function boot() {
               }
               pointBurstEpoch = rhi.beginGpuTimingEpoch?.() ?? null;
               if (pointBurstEpoch === null) { status.textContent = 'GPU timestamps required'; return; }
-              pointBurstTime = lastTimeMs * .001;
-              pointBurstFrozenPhysics = { ...pointBurstPhysicsResult, contacts: [] };
+              if (!pointBurstSceneHeld) {
+                pointBurstTime = lastTimeMs * .001;
+                pointBurstFrozenPhysics = { ...pointBurstPhysicsResult, contacts: [] };
+                pointBurstSceneHeld = true;
+              }
+              pointBurstWorldStart = { ...postPrevCamera };
               pointBurstSelection = pointBurstSnapshot(); pointBurstStable = true;
+              const resume = document.getElementById('gpuBurstResume');
+              if (resume) resume.disabled = true;
               framePerf?.resetPresentationSamples();
             }
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
@@ -3908,6 +3914,17 @@ async function boot() {
             status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
           });
           document.body.append(run);
+          if (pointBurstQA) {
+            const resume = document.createElement('button'); resume.id = 'gpuBurstResume';
+            resume.textContent = 'Resume scene'; resume.disabled = true;
+            resume.style.cssText = 'position:fixed;top:100px;right:180px;z-index:51';
+            listenScene(resume, 'click', () => {
+              if (!gpuBurstStopped || sceneClosed) return;
+              pointBurstSceneHeld = false; pointBurstFrozenPhysics = null; resume.disabled = true;
+              status.textContent = 'GPU burst idle: scene resumed';
+            });
+            document.body.append(resume);
+          }
         }
     }
     if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {

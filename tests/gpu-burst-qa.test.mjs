@@ -4,18 +4,18 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 
-test('render clocks freeze only the active private batch and preserve precision lab-turn stepping', () => {
+test('render clocks freeze the held private scene and preserve precision lab-turn stepping', () => {
   const start = source.indexOf('  const time = precisionQA ?');
   const end = source.indexOf('  if (dt > 0) {', start);
   assert.ok(start > 0 && end > start);
   for (const precisionQA of [false, true]) for (const precisionQAView of ['lab-front', 'lab-turn'])
     for (const pointBurstQA of [false, true]) for (const gpuBurstQA of [false, true])
-      for (const gpuBurstStopped of [false, true]) {
-        const context = { precisionQA, precisionQAView, pointBurstQA, gpuBurstQA, gpuBurstStopped,
+      for (const gpuBurstStopped of [false, true]) for (const pointBurstSceneHeld of [false, true]) {
+        const context = { precisionQA, precisionQAView, pointBurstQA, gpuBurstQA, gpuBurstStopped, pointBurstSceneHeld,
           pointBurstTime: 4.2, timeMs: 10000, lastTimeMs: 9980, rocketWorld: null, precisionQAFrameTimes: [] };
         const actual = vm.runInNewContext(source.slice(start, end) + '\n({ time, dt, characterDt })', context);
-        const activePoint = pointBurstQA && gpuBurstQA && !gpuBurstStopped;
-        const label = JSON.stringify({ precisionQA, precisionQAView, pointBurstQA, gpuBurstQA, gpuBurstStopped });
+        const activePoint = pointBurstQA && gpuBurstQA && pointBurstSceneHeld;
+        const label = JSON.stringify({ precisionQA, precisionQAView, pointBurstQA, gpuBurstQA, gpuBurstStopped, pointBurstSceneHeld });
         assert.equal(actual.time, precisionQA ? 12.5 : activePoint ? 4.2 : 10, label + ' shader time');
         assert.equal(actual.dt, precisionQA || activePoint ? 0 : .02, label + ' simulation step');
         assert.equal(actual.characterDt, activePoint || precisionQA && precisionQAView !== 'lab-turn' ? 0 : .02,
@@ -40,8 +40,9 @@ test('manual burst arms the existing render chain without scheduling a second ch
   assert.equal(decide(true, { search: '?gpuBurstStart=manual' }), true);
   assert.equal(decide(true, { search: '' }), false);
   const start = source.indexOf("          const run = document.createElement('button');", source.indexOf('async function boot()'));
-  const marker = '          document.body.append(run);';
-  const text = source.slice(start, source.indexOf(marker, start) + marker.length);
+  const marker = '            document.body.append(resume);';
+  const end = source.indexOf('          }', source.indexOf(marker, start) + marker.length) + '          }'.length;
+  const text = source.slice(start, end);
   let click, button, removed = 0;
   const context = { pointBurstQA: false, gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
     listenScene: (target, ...args) => target.addEventListener(...args),
@@ -108,5 +109,5 @@ test('scene abort removes all burst controls including a later-created report', 
     document: { getElementById: id => ({ remove: () => removed.push(id) }) },
   });
   signal.abort();
-  assert.deepEqual(removed, ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport']);
+  assert.deepEqual(removed, ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport', 'gpuBurstResume']);
 });

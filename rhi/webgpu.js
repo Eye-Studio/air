@@ -835,6 +835,10 @@ async function createWebGPURHI(canvas, {
       },
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getPrimaryPointSeedStatus() { return pointSeedResource ? { ...pointSeedResource.status(), publicationRevision: pointSeedPublication } : null; },
+      getSubmittedPrimaryView() {
+        if (disposed || !primaryFrame || primaryFrame.generation !== targets.state.generation) return null;
+        return structuredClone(primaryFrame);
+      },
       setPrimaryPointSeedEnabled(enabled) {
         mutableRigidResources(); if (!pointSeedResource) throw Error('Point depth capability is disabled');
         return pointSeedResource.setEnabled(enabled);
@@ -1229,7 +1233,8 @@ async function createWebGPURHI(canvas, {
           );
           if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight,
             ...(primaryPointSeed ? {pointSeed:proDispatch.primaryPointSelection,uniforms:Array.from(uniformData),
-              source:proPipelines.reliefSourceCapability} : {}) });
+              source:proPipelines.reliefSourceCapability,
+              sourceFrame:Array.from(sceneBuffers.getPointSeedSource()?.frame ?? [])} : {}) });
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
             ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
           targets.markViewDrawn();

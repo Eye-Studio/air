@@ -90,10 +90,10 @@ test('submission failure destroys allocated buffers without starting map jobs',a
 
 test('host diagnostic requires loopback plus explicit profiling and probe flags',()=>{
   const app=read('../env/browser/app.js');const declaration=app.match(/const primaryHitDiagnostics =[\s\S]*?;/)[0];
-  for(const hostname of ['localhost','127.0.0.1','[::1]','airengine.tech','192.168.2.80'])for(const profiling of [false,true])for(const probe of ['','1']){
-    const context={framePerfEnabled:profiling,URLSearchParams,location:{hostname,search:'?primaryHitProbe='+probe}};
+  for(const hostname of ['localhost','127.0.0.1','[::1]','airengine.tech','192.168.2.80'])for(const profiling of [false,true])for(const probe of ['','1'])for(const pointBurstQA of [false,true]){
+    const context={pointBurstQA,framePerfEnabled:profiling,URLSearchParams,location:{hostname,search:'?primaryHitProbe='+probe}};
     vm.runInNewContext(declaration+';this.enabled=primaryHitDiagnostics;',context);
-    assert.equal(context.enabled,profiling&&probe==='1'&&['localhost','127.0.0.1','[::1]'].includes(hostname));
+    assert.equal(context.enabled,profiling&&(probe==='1'||pointBurstQA)&&['localhost','127.0.0.1','[::1]'].includes(hostname));
   }
   assert.match(app,/primaryHitDiagnostics,\s*maxSpheres/);
   const rhi=read('../rhi/webgpu.js');
