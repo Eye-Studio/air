@@ -40,3 +40,18 @@ support for a cold guard-only scene build. Do not install or rerun unchanged
 without a production stall witness. Fine single atlas extends packetv1 with
 descriptor9; it is not necessarilyv2. Next distinguish actual Specular secondary
 sky/geometry callers using existing transport data before choosing another method.
+
+Successor read-only caller capture f23347a8b:
+[receipt](https://github.com/Eye-Studio/air/blob/f23347a8b/docs/specular-workload-2026-11-03.md).
+Research-only per-tile callback and separate tiny reduction preserve actual dry
+384B structs/formulas; default grouped schedule unchanged. Map cancellation,
+creation/close retirement and actual menu removal covered; full2965tests,
+2937PASS/28skip/zero failures plus Naga and actual GPU fixture.
+Initial close/occluded ordinary view440492pixels:123954applied secondary rays,
+41342sky/82612geometry (2022body/80590other). All active primaries sphere-classed,
+roughness>=.5. Moved ground-only view has zero active rays with full coverage.
+These are NOT useful unobstructed overview coverage, a GPU-cost A/B or FPS proof.
+Navigation bursts are explicitly excluded as cost evidence. Public unchanged.
+Next obtain useful ordinary-view data before choosing any new approximation;
+geometry dominates active counts in this one close view, not necessarily cost
+or all scenes. Do not revive closed methods merely under new names.

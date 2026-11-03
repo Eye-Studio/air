@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Specular caller capture research f23347a8b, linked from
+`docs/ordinary-earth-cost-2026-11-03.md`: actual per-tile counters and lifecycle,
+full2937PASS/28skip, GPU fixture and close/ground-only ordinary data. No renderer
+sampling change, public delivery or useful-overview/FPS acceptance.
+
 Real-field stagnation gate: research028ce0854, linked from
 `docs/ordinary-earth-cost-2026-11-03.md`.1512paired roots equal/76182calls each/
 ZERO saved; no root/default change. No unchanged component/cold scene retry

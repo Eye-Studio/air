@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Research caller capture f23347a8b: docs/ordinary-earth-cost-2026-11-03.md links
+full branch receipt. Per-tile observation before scratch reuse, separate tiny
+read-only counter pass, submit-before-map, cancel/drain creation and maps before
+device retirement. Actual fixture/close/ground-only views pass; not an accepted
+overview, performance fix or public runtime. Never treat navigation burst costs
+as an A/B benchmark.
+
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
 predeclared GPU encoder median guard; do not add CPU/GPU medians or call
