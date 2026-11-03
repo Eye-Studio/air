@@ -1,0 +1,15 @@
+{
+  "mode": "point",
+  "enabled": true,
+  "generation": "live-point-1",
+  "meshes": 0,
+  "installing": false,
+  "encoding": false,
+  "preparationCount": 2,
+  "lastPreparationMs": 3.799999952316284,
+  "maxPreparationMs": 6.699999928474426,
+  "qualifiedPixels": 440492,
+  "inspections": 5,
+  "sourceIndexBuilds": 1,
+  "publicationRevision": 1
+}

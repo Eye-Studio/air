@@ -1,0 +1,23 @@
+{
+  "firstSerial": 82,
+  "laterSerial": 122,
+  "first": {
+    "preparationCount": 2,
+    "lastPreparationMs": 3.799999952316284,
+    "maxPreparationMs": 6.699999928474426,
+    "qualifiedPixels": 440492,
+    "inspections": 5,
+    "sourceIndexBuilds": 1
+  },
+  "later": {
+    "preparationCount": 2,
+    "lastPreparationMs": 3.799999952316284,
+    "maxPreparationMs": 6.699999928474426,
+    "qualifiedPixels": 440492,
+    "inspections": 5,
+    "sourceIndexBuilds": 1
+  },
+  "body": 440492,
+  "miss": 0,
+  "unknown": 0
+}

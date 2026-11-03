@@ -75,3 +75,13 @@ the later camera change requires its own final build/runtime gate.
 Final combined checks:2929tests/2921pass/8skip/0fail88.192s, production build
 PASS151.8s, app00f5e783ae/charactercac365bc51. The existing private HTTPS entry
 was restaged and the same Chrome tab reloaded; no new server/window was opened.
+
+Final browser gate, same build and source: initial preparationCount1; after
+51.21m east movement count2/last3.8ms/max6.7ms/index1. Actual submitted frames
+82 and122 both retain exactly count2/time3.8ms and all440492body hits/miss0/
+unknown0. Console errors empty. Saved `idle-fixed-*` reports and image prove
+idle invalidation stopped across40submitted frames, not merely a UI snapshot.
+This does not prove continuous-flight FPS, all-camera cost, native camera parity
+or public/default acceptance. Next: ordinary Earth spawn/moving-character and
+camera cost/quality before choosing default admission. Do not rerun this exact
+idle proof or the closed fixed-pose GPU comparison unchanged.
