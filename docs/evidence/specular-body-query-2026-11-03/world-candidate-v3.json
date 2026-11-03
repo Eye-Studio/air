@@ -1,0 +1,170 @@
+{
+  "comparison": true,
+  "kind": "candidate",
+  "pass": true,
+  "differences": 0,
+  "invalid": 0,
+  "nonzero": 1258650,
+  "fields": [
+    {
+      "name": "hdr",
+      "bits": 16,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 1258650
+    },
+    {
+      "name": "atmosphere",
+      "bits": 16,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 1321476
+    },
+    {
+      "name": "primary",
+      "bits": 32,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 1156415
+    },
+    {
+      "name": "albedo",
+      "bits": 16,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 1176912
+    },
+    {
+      "name": "material",
+      "bits": 16,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 724042
+    },
+    {
+      "name": "auxiliary",
+      "bits": 16,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 0
+    },
+    {
+      "name": "direct",
+      "bits": 16,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 1243365
+    },
+    {
+      "name": "scene",
+      "bits": 16,
+      "differences": 0,
+      "invalid": 0,
+      "nonzero": 1321476
+    }
+  ],
+  "width": 788,
+  "height": 559,
+  "sources": [
+    {
+      "id": "trace",
+      "originalSHA256": "6ac924e6451b4f349528731b8678341ab5fb4c6ef0811ff0c2d225e2c75d32f5",
+      "candidateSHA256": "6ac924e6451b4f349528731b8678341ab5fb4c6ef0811ff0c2d225e2c75d32f5",
+      "unchanged": true
+    },
+    {
+      "id": "directPrepare",
+      "originalSHA256": "d56b833e903255bf8f1ae41a998da37868f0d90930b75d5e11bbd7d0bc8c146e",
+      "candidateSHA256": "d56b833e903255bf8f1ae41a998da37868f0d90930b75d5e11bbd7d0bc8c146e",
+      "unchanged": true
+    },
+    {
+      "id": "atmosphere",
+      "originalSHA256": "790a9d13f9b1cc567fb140ca338954c9853e9d287ee1c0e4b52a278f26904822",
+      "candidateSHA256": "790a9d13f9b1cc567fb140ca338954c9853e9d287ee1c0e4b52a278f26904822",
+      "unchanged": true
+    },
+    {
+      "id": "directLighting",
+      "originalSHA256": "9db457c8bcf1fac0001d1f1f7ca232740d209b9a87ef445ec4c133bc63de3fe6",
+      "candidateSHA256": "9db457c8bcf1fac0001d1f1f7ca232740d209b9a87ef445ec4c133bc63de3fe6",
+      "unchanged": true
+    },
+    {
+      "id": "directSolarVisibility",
+      "originalSHA256": "9219a9af82f00886bb713db481ff90222a8b38f14e3ff10629a4cbe75cfbb1bd",
+      "candidateSHA256": "9219a9af82f00886bb713db481ff90222a8b38f14e3ff10629a4cbe75cfbb1bd",
+      "unchanged": true
+    },
+    {
+      "id": "directSolarLighting",
+      "originalSHA256": "3e09194ae21b88b3abc8c1cb95996c37db4d2432d96774a333087e25b1fc9397",
+      "candidateSHA256": "3e09194ae21b88b3abc8c1cb95996c37db4d2432d96774a333087e25b1fc9397",
+      "unchanged": true
+    },
+    {
+      "id": "glassPrepare",
+      "originalSHA256": "dc02042706d2fee6723c49b3c3adc443d3ff8164201969a9c98453f104936f5f",
+      "candidateSHA256": "dc02042706d2fee6723c49b3c3adc443d3ff8164201969a9c98453f104936f5f",
+      "unchanged": true
+    },
+    {
+      "id": "glassExpand",
+      "originalSHA256": "866a9e33d0473d735b06537136f1c406fdce8111fdc4cfd1071067de1a109760",
+      "candidateSHA256": "866a9e33d0473d735b06537136f1c406fdce8111fdc4cfd1071067de1a109760",
+      "unchanged": true
+    },
+    {
+      "id": "glassLighting",
+      "originalSHA256": "0159055d6aa8a280b0036bbb92eb265bde30c7b45bdacfd4b08c4ca8bf926cfa",
+      "candidateSHA256": "0159055d6aa8a280b0036bbb92eb265bde30c7b45bdacfd4b08c4ca8bf926cfa",
+      "unchanged": true
+    },
+    {
+      "id": "glassSolarLighting",
+      "originalSHA256": "c6d10188ca336e9e56df4b05bcc0d47cfd3322667dea4cd6db2af248af586d68",
+      "candidateSHA256": "c6d10188ca336e9e56df4b05bcc0d47cfd3322667dea4cd6db2af248af586d68",
+      "unchanged": true
+    },
+    {
+      "id": "glassCompose",
+      "originalSHA256": "2b11944be75060ee049539130f7de40013922b15d6eb87295ed6f99938e8a850",
+      "candidateSHA256": "2b11944be75060ee049539130f7de40013922b15d6eb87295ed6f99938e8a850",
+      "unchanged": true
+    },
+    {
+      "id": "glass",
+      "originalSHA256": "2b11944be75060ee049539130f7de40013922b15d6eb87295ed6f99938e8a850",
+      "candidateSHA256": "2b11944be75060ee049539130f7de40013922b15d6eb87295ed6f99938e8a850",
+      "unchanged": true
+    },
+    {
+      "id": "specularExpand",
+      "originalSHA256": "a811429961c90dbc48986895b4aa0c4a700f20f1d34e7439324d01d2cba868d9",
+      "candidateSHA256": "dd59d0a27246441b51ed64cf72d3ecb48e0488c139f3cfff86d2fd51192dd481"
+    },
+    {
+      "id": "specularLighting",
+      "originalSHA256": "1cfb672d3ceb2886b9bde8be1db2a0b475283da6d163d92f7ae1bf5324fe96b2",
+      "candidateSHA256": "1cfb672d3ceb2886b9bde8be1db2a0b475283da6d163d92f7ae1bf5324fe96b2",
+      "unchanged": true
+    },
+    {
+      "id": "specularSolarLighting",
+      "originalSHA256": "51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b",
+      "candidateSHA256": "51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b",
+      "unchanged": true
+    }
+  ],
+  "timingExcluded": true,
+  "scope": "Same-view raw HDR, linear sceneOut and primary fields before late actor/post; explicit quality policy, not exact world roots or final display/native/FPS",
+  "transport": {
+    "mode": "full",
+    "disposed": false,
+    "original": 224,
+    "candidate": 1,
+    "created": 2,
+    "live": 2,
+    "readyCandidate": true
+  }
+}

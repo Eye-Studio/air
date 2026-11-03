@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Latest: Body-Query Fission Actual World Cost Gate Failed
+
+See docs/specular-body-query-world-2026-11-03.md. Actual Earth8fields bitexact,
+candidate346frames/0fallback. Whole GPU original44.826624/candidate45.481984ms
+does not meet >=5% improvement. Third original armed, NOTretained after browser
+download/connection failure; not a completed A/B/A. DEFAULTfalse/no deploy.
+Do not repeat unchanged cold builds/packing/tile tuning. Retain existing third
+report if connection returns, without rerunning completed arms. Slow original
+Solar/Glass observed too; old scalar/cooperative trials remain CLOSED.
+
 Controlled-root follow-up now GPU-executed: 8064whole-record words exact across
 reset AND genuinely retained-leaf histories, inactive/tail writes preserved.
 Omitted/reordered producers yield meaningful active-row differences in every

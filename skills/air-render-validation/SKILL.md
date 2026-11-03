@@ -95,6 +95,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Actual body-query world gate: docs/specular-body-query-world-2026-11-03.md.
+Same-frame eight-field exactness is separate from wholeGPU cost. Actual346
+candidate/0fallback frames still LOST median against first control. Third arm
+armed but unobserved after browser export failure; never invent A/B/A completion.
+Reuse existing report if recovered. Pipeline-map and stage identity snapshots
+must precede ALL awaits; reject late source publication before installing runner.
+
 Body-query fission controlled GPU gate: docs/specular-body-query-split-2026-11-03.md.
 Actual entries/scene selection, controlled external roots; 8064whole-record words
 bit-exact over reset+retained-leaf histories, inactive/tail writes checked. For

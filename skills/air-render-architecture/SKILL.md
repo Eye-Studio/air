@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Body-query fission actual world gate now FAILED useful cost: see
+docs/specular-body-query-world-2026-11-03.md. Eight-field same-frame equality
+passes, but whole44.826624->45.481984ms; no >=5%gain. Keep defaultfalse. Sixstage
+paired QA owner/source-map publication guards are tested infrastructure, not
+an accepted engine speedup. Third original report unavailable; do not rerun arms.
+
 Optional canonical body-query fission: docs/specular-body-query-split-2026-11-03.md.
 Pure dry384B graph transform, shared browser/native/test registration and matching
 six-stage getter/Pro owner. No extra binding: group2binding1 is ALREADY the tile

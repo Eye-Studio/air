@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Body-query fission actual world COST gate FAILED: docs/specular-body-query-world-
+2026-11-03.md. Real8field exactness, whole44.826624->45.481984ms, no promotion.
+QA sixstage paired owner/source-lock/observer/stager tracked; third original
+report not retained after browser export/URL-confidence interruption.
+
 Canonical body-query pass fission candidate:
 `docs/specular-body-query-split-2026-11-03.md`. Shared pure source/registration,
 dry384B transient leaf alias and six-stage owner, defaultfalse. Actual RTX3060Ti
