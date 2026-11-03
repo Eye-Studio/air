@@ -2639,6 +2639,10 @@ function render(timeMs) {
     }
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;
+  }
+  // Raster owns the ordinary actor; full BVH above still owns its real shadows.
+  // Build the legacy ray subset only when a ray-visible actor actually consumes it.
+  if (showCharacterLayer && characterLayer && characterInRayScene) {
     const shadowProfile = characterLayer.getPhysicsProfile?.() || null;
     const charHeightM = Math.max(
       shadowProfile?.height ?? 0,

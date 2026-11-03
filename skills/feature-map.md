@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Character ray representation demand:
+docs/character-ray-demand-2026-11-04.md. Ordinary raster actor skips unused
+legacy ray triangle construction; real full CPU/GPU shadow packets remain.
+Host/packer regressions pass; not genuine geometry LOD or a measured FPS gain.
+
 Deployment capacity and actual temporal-fix delivery:
 docs/runner-disk-recovery-2026-11-04.md. Scoped local Air image retention restored
 ~23GiB free; no volumes/containers touched.20GiB pre-build guard, actual

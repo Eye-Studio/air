@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Ray-subset demand: docs/character-ray-demand-2026-11-04.md. Ordinary browser
+raster actor does not consume the legacy ray subset; gate its construction on
+characterInRayScene, preserving full CPU/GPU shadow preparation. Actual host and
+packer tests cover skipped/restored subset and unchanged full BVH region. Not
+runtime FPS or geometric LOD. Old sampled-triangle subset can leave holes;
+never call it topology-safe simplification or substitute its proxy for real shadows.
+
 Native sunlight visibility: docs/native-character-sun-visibility-2026-10-26.md.
 Use actual live physics sphere positions and local-f64 OBBs before slot35;
 planet-only visibility leaks sunlight through houses.133nativePASS/192actual
