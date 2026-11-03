@@ -88,3 +88,8 @@ in its old receipt was corrected by the delivered camera patch; do not revive it
 If no real saving, close it rather than relaxing root/geometry correctness. Do
 not retry closed cache-only sky/SSR/rough-ray methods. No new shader optimization
 or public deployment is implemented by this attribution step. Full goal ACTIVE.
+
+After the completed burst, actual menu-button exit returned the same tab to the
+normal scene menu, removed burst controls/report/framePerf UI, errors[]. Saved
+ordinary-stage-menu.png. This verifies that completed-run teardown path, not
+an exit while an NVIDIA compilation is still pending.
