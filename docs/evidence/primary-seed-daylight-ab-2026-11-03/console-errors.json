@@ -1,0 +1,20 @@
+[
+  {
+    "level": "error",
+    "message": "ReferenceError: primaryPlanetRequested is not defined\n    at bl (https://localhost:4173/tests/primary-game-20261103/app.5c4501901f.js:11742:101814)\n    at async https://localhost:4173/tests/primary-game-20261103/app.5c4501901f.js:1:6994",
+    "timestamp": "2026-11-03T00:20:08.617Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "error",
+    "message": "Transmission observation unavailable: Error: Progressive core disposed\n    at AbortSignal.f (https://localhost:4173/tests/primary-game-20261103/character.a1b1139871.js:4879:4752)\n    at https://localhost:4173/tests/primary-game-20261103/app.5c4501901f.js:11742:22662\n    at HTMLButtonElement.n (https://localhost:4173/tests/primary-game-20261103/app.5c4501901f.js:11742:12410)",
+    "timestamp": "2026-11-03T00:21:50.978Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "error",
+    "message": "Primary transmission preparation failed: Error: Progressive core disposed\n    at AbortSignal.f (https://localhost:4173/tests/primary-game-20261103/character.a1b1139871.js:4879:4752)\n    at https://localhost:4173/tests/primary-game-20261103/app.5c4501901f.js:11742:22662\n    at HTMLButtonElement.n (https://localhost:4173/tests/primary-game-20261103/app.5c4501901f.js:11742:12410)",
+    "timestamp": "2026-11-03T00:21:50.978Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "scope": "Private current-source minified QA; NOT obfuscated production build or public acceptance",
+  "assets": [
+    {
+      "kind": "app",
+      "ext": "js",
+      "name": "app.6e4ad05cb5.js",
+      "sha256": "6e4ad05cb5818fe3e416ff129c441cd225d6c3b8322dca3955609b6506d9ec1d"
+    },
+    {
+      "kind": "character",
+      "ext": "js",
+      "name": "character.a1b1139871.js",
+      "sha256": "a1b1139871a08683f965c1f944f7abaec70c737de35b922a974235f20b0a6984"
+    },
+    {
+      "kind": "planet-mesh-worker",
+      "ext": "mjs",
+      "name": "planet-mesh-worker.b98aa7eba3.mjs",
+      "sha256": "b98aa7eba341bd34d9c5df20fb0ec462d8d09b54fa35449e72bc1543c8005bcf"
+    }
+  ]
+}

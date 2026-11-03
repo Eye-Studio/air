@@ -14,7 +14,7 @@ export async function createPrimaryPlanetSeedResource(device, { layout, createPa
   if (!layout) throw TypeError('Primary planet seed layout');
   const pass = await createPass(device, { bodySplit: true, allowMirrored: true, maxMeshes: 1024, maxDraws: 1536 });
   let closed = false, disposing = null, encoding = null, sourceToken = null;
-  let active = null, targets = null, installing = false, frameSize = null, rectangles = [], revision = 0;
+  let active = null, targets = null, installing = false, frameSize = null, rectangles = [], revision = 0, enabled = true;
   const retirements = new Set();
   const alive = () => { if (closed) throw Error('Primary planet seed resource closed'); };
   const idle = () => { alive(); if (encoding) throw Error('Primary planet seed mutation requires idle encoder'); };
@@ -45,6 +45,11 @@ export async function createPrimaryPlanetSeedResource(device, { layout, createPa
     } catch(error) { hit?.destroy(); depth?.destroy(); throw error; }
   }
   return Object.freeze({
+    setEnabled(value) {
+      idle(); if (typeof value !== 'boolean') throw TypeError('Primary planet enabled flag');
+      if (enabled === value) return false;
+      enabled = value; return true;
+    },
     setSource(token) {
       idle(); if (!token || typeof token !== 'object') throw TypeError('Primary planet source token');
       if (sourceToken === token) return false;
@@ -98,7 +103,7 @@ export async function createPrimaryPlanetSeedResource(device, { layout, createPa
       const physicalFov = 360/Math.PI * Math.atan(.5*Math.tan(camera.fov*Math.PI/360));
       // Exact view match is intentionally conservative until moving-view reuse
       // has its own bound. The planner's cone encloses every camera roll.
-      const admitted = active && token === sourceToken && token === active.token && radius === active.cover.radius
+      const admitted = enabled && active && token === sourceToken && token === active.token && radius === active.cover.radius
         && active.cover.views.some(v => v.width === viewport.width && v.height === viewport.height
           && Math.abs(v.verticalFovDegrees-physicalFov) <= 1e-12
           && axes.every(k => v.position[k] === camera.position[k]-bodyCenter[k] && v.forward[k] === camera.forward[k]));
@@ -110,7 +115,7 @@ export async function createPrimaryPlanetSeedResource(device, { layout, createPa
       alive(); if (!encoding || encoding !== encoder) throw Error('Primary planet finish encoder mismatch');
       encoding = null;
     },
-    status() { return Object.freeze({generation:active?.cover.generation??null,meshes:active?.handles.length??0,installing,encoding:!!encoding}); },
+    status() { return Object.freeze({generation:active?.cover.generation??null,meshes:active?.handles.length??0,installing,encoding:!!encoding,enabled}); },
     dispose() {
       if (disposing) return disposing;
       idle(); closed = true;

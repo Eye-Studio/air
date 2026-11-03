@@ -780,6 +780,11 @@ async function createWebGPURHI(canvas, {
         return primarySeedResource.install(cover, options);
       },
       getPrimaryPlanetSeedStatus() { return primarySeedResource?.status() ?? null; },
+      setPrimaryPlanetSeedEnabled(enabled) {
+        mutableRigidResources();
+        if (!primarySeedResource) throw Error('Primary planet seed capability disabled');
+        return primarySeedResource.setEnabled(enabled);
+      },
       describePrimaryPlanetViews({frame: inputFrame, views, width, height}) {
         mutableRigidResources();
         if (!primarySeedResource) throw Error('Primary planet seed capability disabled');

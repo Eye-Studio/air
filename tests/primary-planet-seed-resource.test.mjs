@@ -23,7 +23,7 @@ const tick = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); 
 
 async function harness({ manualFences = false } = {}) {
   const textures = [], uploads = [], released = [], draws = [], clears = [], fences = [];
-  let failUpload = Infinity, failTexture = Infinity, textureCalls = 0, passDisposed = 0, frameBegins = 0;
+  let failUpload = Infinity, failTexture = Infinity, textureCalls = 0, passDisposed = 0, frameBegins = 0, passCreates = 0;
   const device = { limits: { maxTextureDimension2D: 128 }, queue: {
     onSubmittedWorkDone() { return manualFences ? new Promise((resolve, reject) => fences.push({ resolve, reject })) : Promise.resolve(); },
   }, createTexture(descriptor) {
@@ -41,6 +41,7 @@ async function harness({ manualFences = false } = {}) {
   dispose() { passDisposed++; } };
   const owner = await createPrimaryPlanetSeedResource(device, { layout: PRIMARY_PLANET_SEED_LAYOUT,
     createPass: async (actualDevice, options) => {
+      passCreates++;
       assert.equal(actualDevice, device);
       assert.deepEqual(options, { bodySplit: true, allowMirrored: true, maxMeshes: 1024, maxDraws: 1536 }); return pass;
     } });
@@ -51,7 +52,7 @@ async function harness({ manualFences = false } = {}) {
   const args = { encoder, camera, bodyCenter, radius, token, viewport: { x: 0, y: 0, width: 16, height: 16 }, targetWidth: 32, targetHeight: 32 };
   return { owner, token, encoder, args, textures, uploads, released, draws, clears, fences,
     failUploadAt(n) { failUpload = n; }, failTextureAt(n) { failTexture = n; },
-    get disposed() { return passDisposed; }, get frameBegins() { return frameBegins; },
+    get disposed() { return passDisposed; }, get frameBegins() { return frameBegins; }, get passCreates() { return passCreates; },
     async drain() { while (fences.length) { fences.shift().resolve(); await tick(); } },
     async close() { const pending = owner.dispose(); await tick(); await this.drain(); await pending; } };
 }
@@ -72,6 +73,77 @@ test('installation requires restored ownership and the current source identity',
   assert.equal(h.uploads.length, 0);
   assert.equal(h.owner.setSource(h.token), false);
   await h.close();
+});
+
+test('enabled defaults true, accepts only booleans and reports actual transitions', async () => {
+  const h = await harness();
+  assert.equal(h.owner.status().enabled, true);
+  assert.equal(h.owner.setEnabled(true), false);
+  for (const invalid of [undefined, null, 0, 1, '', 'false', {}, [], new Boolean(false)]) {
+    assert.throws(() => h.owner.setEnabled(invalid), TypeError);
+    assert.equal(h.owner.status().enabled, true);
+  }
+  assert.equal(h.owner.setEnabled(false), true);
+  assert.equal(h.owner.status().enabled, false);
+  assert.equal(h.owner.setEnabled(false), false);
+  assert.throws(() => h.owner.setEnabled('true'), TypeError);
+  assert.equal(h.owner.status().enabled, false);
+  assert.equal(h.owner.setEnabled(true), true);
+  assert.equal(h.owner.status().enabled, true);
+  await h.close();
+});
+
+test('disabled encoding clears UNKNOWN and re-enable reuses the same cover, targets and pass', async () => {
+  const h = await harness(); await h.owner.install(cover(), { token: h.token });
+  const handles = h.uploads.slice();
+  h.owner.beginFrame(h.encoder);
+  const initial = h.owner.encodeView(h.args);
+  assert.equal(initial.admitted, true); assert.ok(initial.revision > 0);
+  h.owner.finishFrame(h.encoder);
+  assert.equal(h.owner.setEnabled(false), true);
+  assert.equal(h.owner.setSource(h.token), false);
+  assert.equal(h.owner.status().generation, generation);
+  assert.equal(h.owner.status().meshes, handles.length);
+  h.owner.beginFrame(h.encoder);
+  const disabled = h.owner.encodeView(h.args);
+  assert.equal(disabled.admitted, false); assert.equal(disabled.generation, null); assert.equal(disabled.revision, 0);
+  assert.equal(disabled.bindGroup, initial.bindGroup);
+  assert.equal(h.draws.length, handles.length);
+  assert.equal(h.clears.length, 2);
+  const clear = h.clears[1];
+  assert.equal(clear.ended, true);
+  assert.equal(clear.descriptor.colorAttachments[0].loadOp, 'clear');
+  assert.deepEqual(clear.descriptor.colorAttachments[0].clearValue, { r: 0, g: 0, b: 0, a: -1 });
+  assert.equal(clear.descriptor.depthStencilAttachment.depthClearValue, 0);
+  h.owner.encodeView({ ...h.args, viewport: { x: 16, y: 0, width: 16, height: 16 } });
+  assert.equal(h.clears.length, 2, 'disabled disjoint view must preserve normal clear semantics');
+  h.owner.encodeView(h.args);
+  assert.equal(h.clears.length, 3, 'disabled overlapping view must clear UNKNOWN again');
+  assert.equal(h.draws.length, handles.length);
+  h.owner.finishFrame(h.encoder);
+  await tick(); assert.equal(h.released.length, 0);
+  assert.equal(h.owner.setEnabled(true), true);
+  h.owner.beginFrame(h.encoder);
+  const resumed = h.owner.encodeView(h.args);
+  assert.equal(resumed.admitted, true); assert.equal(resumed.generation, initial.generation);
+  assert.equal(resumed.revision, initial.revision); assert.equal(resumed.bindGroup, initial.bindGroup);
+  assert.deepEqual(h.draws.slice(handles.length).map(d => d.handle), handles);
+  assert.deepEqual(h.uploads, handles); assert.equal(h.released.length, 0);
+  assert.equal(h.passCreates, 1); assert.equal(h.textures.length, 2); assert.equal(h.disposed, 0);
+  h.owner.finishFrame(h.encoder); await h.close();
+});
+
+test('disabled encoding still validates inputs before clearing UNKNOWN', async () => {
+  const h = await harness(); await h.owner.install(cover(), { token: h.token });
+  h.owner.setEnabled(false);
+  assert.throws(() => h.owner.encodeView(h.args), /encoder mismatch/);
+  h.owner.beginFrame(h.encoder);
+  for (const patch of [{ encoder: {} }, { camera: { ...camera, fov: NaN } },
+    { viewport: { x: 20, y: 0, width: 16, height: 16 } }, { targetWidth: 0 },
+    ...[-1, 5, .5, NaN].map(coverageSampleIndex => ({ coverageSampleIndex }))])
+    assert.throws(() => h.owner.encodeView({ ...h.args, ...patch }));
+  assert.equal(h.clears.length, 0); assert.equal(h.draws.length, 0);
+  h.owner.finishFrame(h.encoder); await h.close();
 });
 
 test('partial upload failure rolls back only new handles and preserves active admission atomically', async () => {
@@ -143,6 +215,9 @@ test('encoding guards every mutation and finish requires the identical encoder',
   const h = await harness(); h.owner.beginFrame(h.encoder);
   assert.throws(() => h.owner.beginFrame(h.encoder), /idle encoder/);
   assert.throws(() => h.owner.setSource({}), /idle encoder/);
+  for (const enabled of [true, false])
+    assert.throws(() => h.owner.setEnabled(enabled), /idle encoder/);
+  assert.equal(h.owner.status().enabled, true);
   await assert.rejects(h.owner.install(cover(), { token: h.token }), /idle encoder/);
   assert.throws(() => h.owner.dispose(), /idle encoder/);
   assert.throws(() => h.owner.finishFrame({}), /encoder mismatch/);
@@ -152,6 +227,8 @@ test('encoding guards every mutation and finish requires the identical encoder',
   await h.close();
   assert.throws(() => h.owner.beginFrame(h.encoder), /closed/);
   assert.throws(() => h.owner.setSource({}), /closed/);
+  for (const enabled of [true, false])
+    assert.throws(() => h.owner.setEnabled(enabled), /closed/);
   await assert.rejects(h.owner.install(cover(), { token: h.token }), /closed/);
 });
 

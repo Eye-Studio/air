@@ -3974,6 +3974,8 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
+    if(primaryPlanetScheduler)window.EnginePrimaryPlanetSeedQA?.attach({location,document,signal:sceneLifetime.signal,rhi,
+      onChange(){forceResetAccumulation=true;}});
     const solarQaPose={eye:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp}};
     const requireSolarQaIdle=()=>{if(gpuBurstQA&&!gpuBurstStopped)throw Error('GPU timing burst is running');};
     solarComparisonQA=window.EngineSolarSkyComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi,

@@ -35,6 +35,7 @@ import {registerPrimaryPlanetSeed} from '../../shaders/webgpu/primary-planet-see
 import {createPrimaryPlanetSeedResource,PRIMARY_PLANET_SEED_LAYOUT} from '../../rhi/primary-planet-seed-resource.mjs';
 import {createBrowserPlanetMeshScene} from './planet-mesh-scene-port.mjs';
 import {createPrimaryPlanetViewScheduler} from './primary-planet-view-scheduler.mjs';
+import {attachPrimaryPlanetSeedQA} from './primary-planet-seed-qa.mjs';
 import {prepareTransmissionDemandObserver,createTransmissionDemandObserver} from '../../rhi/transmission-demand-observer.mjs';
 import {attachProgressiveCoreStatus} from './progressive-core-status.mjs';
 import {attachTransmissionStatus} from './transmission-status.mjs';
@@ -51,6 +52,7 @@ registerPrimaryPlanetSeed(window);
 window.EnginePrimaryPlanetSeedResource=Object.freeze({create:createPrimaryPlanetSeedResource,layout:PRIMARY_PLANET_SEED_LAYOUT});
 window.EnginePlanetMeshScene=Object.freeze({create:createBrowserPlanetMeshScene});
 window.EnginePrimaryPlanetViewScheduler=Object.freeze({create:createPrimaryPlanetViewScheduler});
+window.EnginePrimaryPlanetSeedQA=Object.freeze({attach:attachPrimaryPlanetSeedQA});
 registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);
 registerPointPairReliefSource(window);

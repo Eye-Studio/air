@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Same-pipeline primary A/B: docs/primary-seed-daylight-ab-2026-11-03.md. RHI
+idle-only enabled switch preserves cover and canonical UNKNOWN fallback. Private
+UI primaryMeshControlQA1. Actual141chunk daylight ON/OFF/ON HDR.0731, no recook;
+full3741PASS32skip. Not root/image equality or epoch-clean whole-frame/FPS proof.
+
 Black-view discriminant: docs/planet-black-control-2026-11-03.md. Actual no-seed
 night also black; actual daylight23/0/4000m HDR0.375 with ambientOFF. Original
 Sun below local horizon: black alone not an output failure. Daytime seed/canonical

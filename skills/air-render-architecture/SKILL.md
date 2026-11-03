@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Primary seed same-pipeline A/B: docs/primary-seed-daylight-ab-2026-11-03.md.
+Idle-only setEnabled retains installed cover; disabled encode clears UNKNOWN
+and uses canonical fallback, no new WGSL/pipeline. Admission key resets history.
+Explicit loopback UI attaches via scene scheduler (not initRHI lexical locals).
+Actual141chunk ON/OFF/ON HDR.0731; no full pixel/root/FPS acceptance. Rolling
+timing samples are mixed across modes; require drained/epoch-tagged cost gate.
+
 Body-split seed batching candidate: docs/planet-seed-batching-2026-11-03.md.
 One uniform slot/pass per view, not per terrain chunk; never reset slots between
 eyes before submit. Validate all handles (including sparse holes) before encode.

@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Latest: Primary Daylight A/B Control
+
+FINAL: landON/OFF/ON complete, unchanged258/source1/view2/plan2, HDR.375 all;
+ONafter71seed samples .59ms/p95.59. Existing tab returned menu, UIwaypoint23/0/
+4000, queryinitial0/.05/4000/geoSun1 plus primaryMeshControlQA1. No liveownprocess.
+Next bounded manual GPU-burst gate must accept primary-only WITHOUT activating
+old planetMesh/Exclusive aggregate. Reset/drain/epoch-tag timings; thenroot/view
+reuse. Same-pipeline UI/runtime acceptance only; notwholeframeFPS/publicrelease.
+
+2026-11-03 PROGRESS (uncommitted successor89d44f5ac): RHIresource.setEnabled
+idle-only true default, disabled clearsUNKNOWN/canonical fallback, retainscover;
+webgpu forwards; local primaryMeshControlQA1 UI attached via scene scheduler.
+Actual firststage5c450 failedboot primaryPlanetRequested lexicalscope, FIXED
+to primaryPlanetScheduler + sourceguard test. Restaged6e4ad05cb5/character
+a1b1139871/workerb98aa7eba3. Actual SAMEscene ON/OFF/ON0/.05/4000m/daylight
+keeps141chunks/source1/view1/plan1, HDR.0731 all captures. OFF has no seedtimer;
+ONafter62samples .46ms. PNGexposure differs; NOTpixel/root/FPS equality. Same
+QA UI moved23/0/4000m: installed258chunks/source1/view2/plan2, HDR.375, imagery
+6layers; landON saved, currentlyOFF for landcheck. Receipt/evidence under
+docs/primary-seed-daylight-ab-2026-11-03.md + matching evidence directory.
+Full final3773/3741PASS32skip0fail47.366s exit0 handle79753. Focused29PASS.
+Pauli independent tests25PASS, agentCLOSED; noCursorretry/providerbreaker.
+Consoleartifact includes old5c450failure/disposal errors; none seen new6e4ad
+mode switches. NewpointHTTP502 remains; no globalstreaming acceptance.
+NEXT finish landOFF/ONcapture, return menu, commit explicitfiles/pushcandidate;
+then drained/epoch-tagged pairedGPUcollector (rollingUI mixesmodes), canonical
+field/root agreement and bounded current-viewreuse. No WGSL/default/native/
+newserver/window/tab/acquisition/deploy; goalfullscope incomplete/ROOTdirty.
+
 ## Latest: Night/Day Black-View Discriminant
 
 2026-11-03 PROGRESS actual canonical no-seed control is also BLACK/HDR.000100.

@@ -1,0 +1,104 @@
+Browser tab: 1570324723, Title: "GROUND | Air Engine", URL: "https://localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1&geoLat=0&geoLon=0.05&geoHeight=4000&geoSun=1&transmissionCameraQA=1&planetPrimary=1&planetInterpolation=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1&geoLat=0&geoLon=0.05&geoHeight=4000&geoSun=1&transmissionCameraQA=1&planetPrimary=1&planetInterpolation=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+			15 button Повторить загрузку геоданных, ID: terrainRetryBtn
+		16 container cameraHud
+			46 text Aperture f/3.8 / 4.5 mm
+			47 text ISO 145
+			48 text Focal 17 mm
+			49 text Height 4.00 km
+			50 text Ball 0.0 km/h
+			51 text Free 0.0 km/h
+			52 text Meter HDR 0.0731
+		23 container fpsHud
+			53 text FPS 1.0
+			54 text Sim cap ∞
+			55 text Ray 1.0
+		56 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · Point relief host HTTP 502 · photos=idle/0.0s
+		28 container clockHud
+			57 text 03.11.2026 03:13:46
+			58 text Time x1.00
+		59 text framePerf visibility=visible focus=true
+RAF interval ms  med=1004.15 p95=1009.80 n=120
+CPU total ms  med=2.70 p95=7.52 n=120
+CPU sim/player/char ms  med=1.20 p95=4.73 n=120
+CPU character subset ms  med=0.00 p95=0.00 n=120
+CPU packet ms  med=0.40 p95=1.21 n=120
+CPU present encode-submit ms  med=0.90 p95=2.71 n=120
+GPU frame ms  med=42.86 p95=63.64 n=120
+Scene present interval ms  med=1004.50 p95=1011.67 n=120
+counts raf=260 cpuFrames=259 scene=259 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU ray mesh subset ms  med=0.00 p95=0.00 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=0.30 p95=1.40 n=120
+CPU present views ms  med=0.30 p95=0.70 n=120
+CPU present finish-submit ms  med=0.10 p95=0.31 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.00 n=120
+CPU character present encode subset ms  med=0.00 p95=0.00 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+GPU primary-planet-seed-unknown ms  med=0.00 p95=0.00 n=120
+GPU pro-trace ms  med=2.23 p95=11.87 n=120
+GPU pro-output ms  med=1.31 p95=4.33 n=120
+GPU post-pass-0 ms  med=0.79 p95=2.23 n=120
+GPU beginRenderPass ms  med=1.64 p95=3.61 n=120
+GPU planet-mesh-seed ms  med=0.46 p95=2.43 n=120
+GPU direct-tiled-light-transport ms  med=17.50 p95=29.35 n=120
+GPU pro-atmosphere ms  med=14.09 p95=26.16 n=120
+GPU transmission-demand-observe ms  med=0.66 p95=0.72 n=120
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=120
+GPU post-tile-max-0 ms  med=0.39 p95=0.39 n=120
+GPU post-tile-neighbor-0 ms  med=0.13 p95=1.45 n=120
+		60 text Primary planet: installed / planet-mesh-1 / 141 chunks / source 1 / view 1 / running - / plans 1
+		61 text Canonical core ready; optional reflection preparation is separate Преломления: ожидание видимой поверхности. Стекло и вода временно непрозрачны; это не окончательный вид.
+		34 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		35 text NASA imagery · source 500 m · ready imagery-window/7/127/63 · 4/4 · NASA BMNG permanent pack
+		36 container geographicCameraQA
+			37 button Camera east (.075)
+			38 button Camera actor (.05)
+			39 text Camera latitude
+			40 stepper (settable, integer) Camera latitude, Value: 0, ID: geographicCameraQA-lat
+			41 text Camera longitude
+			42 stepper (settable, float) Camera longitude, Value: 0.05000000074505806, Details: 0,05, ID: geographicCameraQA-lon
+			43 text Camera height metres
+			44 stepper (settable, integer) Camera height metres, Value: 4000, ID: geographicCameraQA-height
+			45 button Apply camera coordinates
+			62 text {
+  "lastWaypoint": null,
+  "stats": {
+    "camera": {
+      "residentKey": null,
+      "desiredKey": "35/17|terrain/16/2880/1440",
+      "loadingKey": null,
+      "readyKey": null,
+      "generation": 1,
+      "error": "Point relief host HTTP 502",
+      "disposed": false,
+      "preparingKey": null,
+      "preparedKey": null,
+      "preparationStage": "idle",
+      "cleanupError": null,
+      "primaryPointActive": true,
+      "cameraPointActive": false,
+      "cameraPointCenter": null
+    },
+    "packetVersion": 3,
+    "source": {
+      "current": "full",
+      "requested": null,
+      "state": "ready",
+      "waitingFor": null,
+      "error": null
+    }
+  },
+  "error": null
+}
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1&geoLat=0&geoLon=0.05&geoHeight=4000&geoSun=1&transmissionCameraQA=1&planetPrimary=1&planetInterpolation=1
