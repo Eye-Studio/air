@@ -4,7 +4,8 @@ Shared parent-elision integration candidate:
 `docs/point-parent-elision-release-2026-11-03.md`. Pure shader finalizer,
 independent legacy/research byte identity,56actual Naga modules/native check.
 Full Node2910PASS/7skip, web package and ordinary startup/movement/menu PASS.
-Ordinary image quality and foreground FPS not accepted; public delivery pending.
+Ordinary image quality and foreground FPS not accepted. Public c11360f41 /
+deploy41656713330 SUCCESS, exact HTTPS bytes/UI and ordinary public menu checked.
 
 Exact unused-parent elision d5edacd01 research:
 `docs/ordinary-earth-cost-2026-11-03.md` links714real bit-exact roots/fields,

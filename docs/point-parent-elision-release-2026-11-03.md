@@ -66,6 +66,23 @@ dependency version change or source-asset edit was required.
 
 ## Release Gates
 
+### Public Delivery
+
+Runtime6c48137c plus verification commit c11360f41d519416c9cea086dc5f01f47dd5b7de
+PUSHED. Deploy41656713330 completed SUCCESS: build/push and deploy/public HTTPS
+verification steps success. No manual workflow rerun or extra Telegram test.
+Independent tools/verify-web-release.mjs against https://airengine.tech/ and
+the exact c11360f41 revision PASS: clean manifest, landing/game HTML, five hashed
+bundles and four declared UI assets. Public app20cd9105fd, character22af934ecc,
+stylesbe87a848e6, landingd91d546fd2/00c6d53919. Public app differs from the local
+dirty-build hash; actual public manifest/bytes, not assumed local hash, checked.
+
+Same existing browser tab navigated from retired local menu to public /ground/:
+actual scene-selection menu rendered, actual script URLs match the verifier,
+console errors[]. Screenshot/DOM retained with local evidence. This is public
+delivery/menu acceptance, not public Earth GPU/FPS or native gameplay acceptance.
+Actual Docker data-stage cache reuse was not inspected and is not claimed.
+
 Before publishing: complete production test suite, web package and ordinary
 Earth startup/movement/menu/errors with no QA source wrapper; verify exact Git
 revision/public entrypoints/bundles/UI assets and actual public menu. Keep

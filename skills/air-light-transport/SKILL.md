@@ -11,7 +11,9 @@ weight1 only, fractional/zero parent+mix unchanged. Internal manifest
 pointParentElision=false or low-level {parentElision:false} preserves legacy.
 No source/layout/solver/LOD change, same clear/dry/single-v3 fusion admission.
 Independent legacy+research byte oracle and56final Naga modules pass; production
-ordinary/public delivery remains pending. Do not repeat accepted research gates.
+ordinary startup/movement/menu passed; public c11360f41/deploy41656713330 SUCCESS
+with exact HTTPS bytes and menu checked. Not public FPS/quality acceptance.
+Do not repeat accepted research gates.
 
 Exact point-parent elision d5edacd01 research gate COMPLETE:
 docs/ordinary-earth-cost-2026-11-03.md links receipt. At actual point weight1
