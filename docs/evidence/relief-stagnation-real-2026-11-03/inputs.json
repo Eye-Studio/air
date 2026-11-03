@@ -1,0 +1,16 @@
+{
+  "metadata": [
+    {
+      "site": "alps",
+      "sha256": "3ba151ea24fc682662c4afb92112403b8598c0642c43c47599c11c59036af515",
+      "bytes": 1052676
+    },
+    {
+      "site": "moscow",
+      "sha256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a",
+      "bytes": 1052676
+    }
+  ],
+  "shaderSHA256": "62ee6d353e9c8e7333db048f2baf294955e781cea3b9f51d34b0a18bd9cd50ca",
+  "scope": "Exact production root plus explicit candidate exit; real static datasets, not gameplay/performance acceptance"
+}

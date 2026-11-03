@@ -79,7 +79,7 @@ an A/B comparison. No shader/formula/feature was removed to obtain this profile.
 The two heavy Specular stages are now the concrete target, not an assumption
 that terrain primary hits alone explain the whole slowdown.
 
-Next inspect the existing unaccepted finite-stagnation exit candidate453ba0b20
+Historical next: inspect the existing unaccepted finite-stagnation exit candidate453ba0b20
 (two canonical root lines plus strict source pins) against this corrected ordinary
 view. Its synthetic36GPU roots already pass; DO NOT rerun that component gate or
 reintroduce its private point seed. Real query frequency, actual production
@@ -88,6 +88,10 @@ in its old receipt was corrected by the delivered camera patch; do not revive it
 If no real saving, close it rather than relaxing root/geometry correctness. Do
 not retry closed cache-only sky/SSR/rough-ray methods. No new shader optimization
 or public deployment is implemented by this attribution step. Full goal ACTIVE.
+
+Successor `docs/relief-stagnation-real-2026-11-03.md`: real-field gate nowPASS
+1512bit-exact roots/76182calls per variant butZERO savings. No guard-only cold
+scene build or default promotion justified without actual production stall data.
 
 After the completed burst, actual menu-button exit returned the same tab to the
 normal scene menu, removed burst controls/report/framePerf UI, errors[]. Saved

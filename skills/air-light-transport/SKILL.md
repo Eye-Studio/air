@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Finite-stagnation exit real-field gate: `docs/relief-stagnation-real-2026-11-03.md`.
+Research only/no engine patch.1512actual ETOPO/Copernicus GPU roots bitexact,
+76182fieldcalls EACH variant/0saved. Old synthetic savings are not ordinary gain.
+Do not repeat component rays or cold guard-only scene without a real stall
+witness. Single fine atlas remains packetv1(descriptor9), not necessarilyv2.
+
 Rough reflection quad sampling CLOSED/no demonstrated savings:
 `docs/rough-reflection-cost-2026-11-03.md`. Research5a88745ef is NOT main source.
 Five-stage numeric/5omissions pass but wholeGPU34.668544/34.930688ms and slower

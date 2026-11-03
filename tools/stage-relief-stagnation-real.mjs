@@ -1,0 +1,40 @@
+import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import * as esbuild from 'esbuild';
+import { concatenateClassic, minifyJs } from './build.mjs';
+import { buildRealReliefStagnationSource } from './relief-stagnation-real-source.mjs';
+
+const [targetArg, assetsArg] = process.argv.slice(2);
+if (!targetArg || !assetsArg) throw Error('Explicit empty QA directory and existing asset root required');
+const target = resolve(targetArg), assets = resolve(assetsArg);
+await mkdir(target, { recursive: true });
+if ((await readdir(target)).length) throw Error('QA directory is not empty');
+const metadata = [];
+const files = new Map();
+for (const [site, path] of [['alps', 'Copernicus_DSM_COG_10_N46_00_E009_00_DEM/1544-1544-513'],
+  ['moscow', 'Copernicus_DSM_COG_10_N55_00_E037_00_DEM/1232-644-513']]) {
+  const prefix = join(assets, 'world/terrain/copernicus-dem-30m/windows', path);
+  const json = await readFile(prefix + '.json'), bytes = await readFile(prefix + '.bin');
+  const info = JSON.parse(json);
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  if (hash !== info.sha256 || bytes.length !== info.bytes) throw Error('Prepared real point integrity mismatch');
+  metadata.push({ site, sha256: hash, bytes: bytes.length });
+  files.set(`${site}.json`, json);
+  files.set(`${site}.bin`, bytes);
+}
+const code = await buildRealReliefStagnationSource();
+files.set('paired-root.wgsl', code);
+const owner = await concatenateClassic(['engine/terrain/gpu-packet.js', 'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js']);
+files.set('owner.js', await minifyJs(owner));
+const bundle = await esbuild.build({ entryPoints: ['tests/relief-stagnation-real-gpu.mjs'], bundle: true,
+  write: false, format: 'esm', platform: 'browser', target: 'es2022', minify: true });
+files.set('runtime.mjs', bundle.outputFiles[0].text);
+files.set('index.html', `<!doctype html><meta charset="utf-8"><title>Real relief fixed-point probe</title>
+<style>body{background:#15212a;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Paired roots on verified real terrain</h1><pre id="result">Preparing actual GPU query test...</pre>
+<script src="./owner.js"></script><script type="module" src="./runtime.mjs"></script>`);
+files.set('inputs.json', JSON.stringify({ metadata, shaderSHA256: createHash('sha256').update(code).digest('hex'),
+  scope: 'Exact production root plus explicit candidate exit; real static datasets, not gameplay/performance acceptance' }, null, 2));
+for (const [name, bytes] of files) await writeFile(join(target, name), bytes, { flag: 'wx' });
+console.log(JSON.stringify({ target, metadata, shaderBytes: code.length }));

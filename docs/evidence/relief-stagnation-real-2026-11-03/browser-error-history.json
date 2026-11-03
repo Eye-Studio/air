@@ -1,0 +1,8 @@
+[
+  {
+    "level": "error",
+    "message": "Error: Required real source version unavailable\n    at https://localhost:4173/tests/relief-stagnation-real-20261103/runtime.mjs:1:47893",
+    "timestamp": "2026-11-03T11:43:23.227Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  }
+]

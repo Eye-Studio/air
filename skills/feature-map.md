@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Finite-stagnation guard real-data gate:
+`docs/relief-stagnation-real-2026-11-03.md`.1512bit-exact roots,76182calls each,
+ZERO saved; no engine/default/promotion. Fine-parent v1 detail +pointv3 explicitly
+exercised. No cold guard-only scene run without actual production stall witness.
+
 Ordinary Earth attribution, source-only research:
 `docs/ordinary-earth-profile-2026-11-03.md`. Existing burst loop, guarded local
 admission/live physics, canonical code-only bundling (no data cook). Actual
