@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Exact-weight-one unused parent elision (NEW tools-only candidate):
+`docs/point-parent-elision-2026-11-03.md`.714real GPU roots/fields exact,
+7217parent evaluations removed; actual fractional/zero/one coverage. Full2951
+PASS28skip; actual7fields exact/negative control/70+150FOV and fixed cost
+37.879808/33.357824/37.879808ms PASS11.94%lower. No unchanged gate repeat.
+Next shared eligible production integration/ordinary/native/public checks;
+no default/public/100FPS/startup claim.
+
 Actual read-only Specular caller capture:
 `docs/specular-workload-2026-11-03.md`. Per-tile observer + tiny separate
 384B-ABI reduction; no sampling/math change. Fixture and close/ground-only real

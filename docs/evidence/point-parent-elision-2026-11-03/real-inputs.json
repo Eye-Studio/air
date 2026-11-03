@@ -1,0 +1,17 @@
+{
+  "metadata": [
+    {
+      "site": "alps",
+      "sha256": "3ba151ea24fc682662c4afb92112403b8598c0642c43c47599c11c59036af515",
+      "bytes": 1052676
+    },
+    {
+      "site": "moscow",
+      "sha256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a",
+      "bytes": 1052676
+    }
+  ],
+  "profile": "point-parent-elision",
+  "shaderSHA256": "220dc98a39a51b6ecd756e176f109fd3da7fd08c7d2d47aeea7c9f3bb7a6e7c7",
+  "scope": "Exact-weight-one parent elision; unchanged specialized/fused roots, real data, not gameplay/performance acceptance"
+}

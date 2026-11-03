@@ -1,0 +1,8 @@
+[
+  {
+    "level": "error",
+    "message": "SyntaxError: Failed to execute 'write' on 'Document': Cannot use 'import.meta' outside a module\n    at https://localhost:4173/tests/point-parent-frame-20261103/runtime.mjs:1181:10",
+    "timestamp": "2026-11-03T13:38:39.162Z",
+    "url": "https://localhost:4173/tests/point-parent-frame-20261103/?scene=earth&qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&reliefSourceCohorts=1&reliefPointPair=adaptive&aerialAuto=1&pointFusion=1#point-fusion-all"
+  }
+]

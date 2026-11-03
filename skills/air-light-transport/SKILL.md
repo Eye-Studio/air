@@ -5,6 +5,17 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+NEW exact-weight-one parent-elision candidate, tools-only:
+docs/point-parent-elision-2026-11-03.md. Existing fused single-v3 field still
+computed unused parent at point weight1. Candidate branches ONLY on actual
+sample.y==1.0; fractional/zero keeps parent/mix, root/normal policy unchanged.
+714real GPU roots/fields exact,7217parent evaluations avoided, explicit40blend/
+50zero/267one per site. Fixed actual7fields exact at70/150FOV; omission detected.
+Whole37.879808/33.357824/37.879808ms,11.94%lower vs BOTHcontrols/p95lower.
+Component/fixed quality+cost COMPLETE, no unchanged repeat. NEXT exact measured
+helper shared production integration +ordinary/native/build/public gates;
+no current default/public change, no foreground100FPS or startup fix.
+
 Useful ordinary overview query/cost: docs/specular-workload-2026-11-03.md.
 Same actual dry single-v3 view: grouped Specular25.03/whole35.52ms; separate
 stage Expand11.57/Solar9.50ms vs primary.983ms. Actual reflected hits include
