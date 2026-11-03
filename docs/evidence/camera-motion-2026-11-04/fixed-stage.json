@@ -1,0 +1,74 @@
+{
+  "targetRoot": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\dist",
+  "candidateDist": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\free-camera-idle-release-20261103\\dist",
+  "urlPath": "/tests/camera-motion-fixed-20261104/",
+  "files": [
+    {
+      "path": "app.096ed6294c.js",
+      "bytes": 1819965,
+      "sha256": "096ed6294c21f3d65d4f9ae206e964fe62004d158aa2d534b1c139a4346ca21b",
+      "status": "staged"
+    },
+    {
+      "path": "character.650be08ebd.js",
+      "bytes": 1075077,
+      "sha256": "650be08ebd16191be5673f172474af6504098c0509c10207f014ce08b64ce600",
+      "status": "staged"
+    },
+    {
+      "path": "styles.be87a848e6.css",
+      "bytes": 10239,
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "status": "preserved"
+    },
+    {
+      "path": "tests/camera-motion-fixed-20261104/index.html",
+      "bytes": 29528,
+      "sha256": "7d1eed393b68baf8c952e16a346e23469f06bdd098eea76e4a40d3490124d6c8",
+      "status": "staged"
+    }
+  ],
+  "donor": {
+    "buildInfo": {
+      "schemaVersion": 1,
+      "revision": "7a01c6d3d0206d8093df2cb948efbb0c1e68cb51",
+      "dirty": true,
+      "builtAt": "2026-11-03T21:42:36.362Z",
+      "bundles": {
+        "app": "app.096ed6294c.js",
+        "character": "character.650be08ebd.js",
+        "css": "styles.be87a848e6.css"
+      },
+      "landing": {
+        "script": "landing.d91d546fd2.js",
+        "css": "landing.00c6d53919.css"
+      },
+      "entrypoints": {
+        "landing": "/",
+        "game": "/ground/"
+      },
+      "uiAssets": {
+        "assets/ui/ground/optics-study.png": {
+          "sha256": "276ca7fde8e93c3bedfb8ae20d46078cc89f679440a70dbaa62c0f6c3d98e22c",
+          "bytes": 1962188
+        },
+        "assets/ui/ground/ground-background.jpg": {
+          "sha256": "05de0256f67c7b7b42614457404fc01eb35311de7fc739b2ac1c08d2fb2f3b89",
+          "bytes": 244261
+        },
+        "assets/ui/ground/inter.ttf": {
+          "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+          "bytes": 876576
+        },
+        "assets/ui/ground/oswald.ttf": {
+          "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+          "bytes": 172088
+        }
+      }
+    },
+    "buildInfoSha256": "08feb993a7c573a9265fccb4c1b4ea23bb03cb818765449404e5afd40c335325",
+    "revision": "7a01c6d3d0206d8093df2cb948efbb0c1e68cb51",
+    "dirty": true
+  },
+  "limitation": "Code-only staging: assets/geodata are NOT copied or verified; the page uses shared target-root assets via base href=\"/\". Not standalone build, GPU, visual, or performance acceptance."
+}

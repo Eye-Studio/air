@@ -18,7 +18,10 @@ helpers over25latitude/pitch combinations and independent tiny yaw/pitch/roll.
 It FAILS before the fix and PASSES afterward; all three axes stay continuous.
 Focused geographic/idle/motion tests18PASS. Independent Fermat source review of
 six scoped files found no specific blocker; not a GPU review or visual proof.
-Browser runtime acceptance and clean-main delivery are separate pending gates.
+Later execution and clean delivery are recorded in
+`docs/camera-motion-qa-2026-11-04.md`: the GPU basis remains consistently oriented
+through the turn and clean release3abd25272 is verified on public HTTPS.
+This is not a final-HDR or game-FPS acceptance claim.
 
 Keep this fix separable from the experimental primary-point accelerator and
 loopback input-driver work; neither is required to apply the correction.

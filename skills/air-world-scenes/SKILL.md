@@ -3,6 +3,14 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Continuous input QA and first-turn bug: docs/camera-motion-qa-2026-11-04.md.
+Loopback-only48tick ordinary input script, no teleport/history resets/new loop.
+Geographic optical right must be -ENUeast to match EngineCamera F x R = U;
+old view mirrored at its first turn. Preserve geographic ENU/positions/global
+controls.25lat/pitch regressions + before/after GPU basis witnesses verify this
+scope, not HDR/FPS. Clean fix promoted separately from experimental renderer;
+verify its own CI/public receipt before claiming delivery.
+
 Live cohort packet transition verified: docs/cohort-live-camera-qa-2026-10-31.md.
 Actual one-owner v3->v4->v3 and retirement pass; full capability stays absorbing.
 Upgrade still took516.9s: NOT fast startup/foreground FPS/continuous-flight or

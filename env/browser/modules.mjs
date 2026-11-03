@@ -40,6 +40,7 @@ import './planet-imagery.mjs';
 import './global-relief.mjs';
 import './geographic-view.mjs';
 import './geographic-camera-qa.mjs';
+import './camera-motion-qa.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 registerPrimaryPlanetSeed(window);
 window.EnginePrimaryPointSeedPolicy=Object.freeze({requested:primaryPointSeedRequested});

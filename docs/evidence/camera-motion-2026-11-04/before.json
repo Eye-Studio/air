@@ -1,0 +1,41 @@
+{
+  "motion": {
+    "state": "idle",
+    "inputTicks": 0,
+    "totalTicks": 48,
+    "simulatedSeconds": 0,
+    "reason": null
+  },
+  "point": {
+    "mode": "point",
+    "enabled": true,
+    "generation": "live-point-1",
+    "meshes": 0,
+    "installing": false,
+    "encoding": false,
+    "preparationCount": 1,
+    "lastPreparationMs": 3.5,
+    "maxPreparationMs": 3.5,
+    "preparationFailures": 0,
+    "preparationFallback": false,
+    "qualifiedPixels": 440492,
+    "inspections": 1,
+    "sourceIndexBuilds": 1,
+    "comparison": {
+      "state": "idle",
+      "pending": false,
+      "error": null,
+      "result": null
+    }
+  },
+  "visible": {
+    "canvas": [
+      {
+        "height": 1119,
+        "width": 1577
+      }
+    ],
+    "text": "← Меню\n-\n+\nFree view\nНастройки\nAperture f/7.9 / 2.2 mm\nISO 112\nFocal 17 mm\nHeight 400.0 m\nBall 0.0 km/h\nFree 0.0 km/h\nMeter HDR 0.423\nFPS 1.0\nSim cap ∞\nRay 1.0\nTerrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s\n04.11.2026 00:26:12\nTime x1.00\nframePerf visibility=visible focus=true\nRAF interval ms  med=1007.90 p95=1009.91 n=120\nCPU total ms  med=2.95 p95=13.87 n=120\nCPU sim/player/char ms  med=1.55 p95=8.11 n=120\nCPU character subset ms  med=0.00 p95=0.00 n=120\nCPU packet ms  med=0.40 p95=2.83 n=120\nCPU present encode-submit ms  med=0.80 p95=3.31 n=120\nGPU frame ms  med=73.30 p95=89.52 n=120\nScene present interval ms  med=1006.70 p95=1015.53 n=120\ncounts raf=159 cpuFrames=158 scene=158 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0\nGPU: full-encoder timestamp-query async (not RAF/host scheduling)\nCPU ray mesh subset ms  med=0.00 p95=0.00 n=120\nCPU present begin ms  med=0.10 p95=0.30 n=120\nCPU present scene-upload ms  med=0.30 p95=1.30 n=120\nCPU present views ms  med=0.30 p95=1.51 n=120\nCPU present finish-submit ms  med=0.20 p95=0.80 n=120\nCPU character present prepare subset ms  med=0.00 p95=0.00 n=120\nCPU character present encode subset ms  med=0.00 p95=0.00 n=120\nCPU character present history subset ms  med=0.00 p95=0.00 n=120\n Primary point acceleration (experimental)\n{\n  \"mode\": \"point\",\n  \"enabled\": true,\n  \"generation\": \"live-point-1\",\n  \"meshes\": 0,\n  \"installing\": false,\n  \"encoding\": false,\n  \"preparationCount\": 1,\n  \"lastPreparationMs\": 3.5,\n  \"maxPreparationMs\": 3.5,\n  \"preparationFailures\": 0,\n  \"preparationFallback\": false,\n  \"qualifiedPixels\": 440492,\n  \"inspections\": 1,\n  \"sourceIndexBuilds\": 1,\n  \"comparison\": {\n    \"state\": \"idle\",\n    \"pending\": false,\n    \"error\": null,\n    \"result\": null\n  }\n}\nCompare primary GBuffer (not FPS)\nCanonical core ready; optional reflection preparation is separate\nПреломления: ожидание видимой поверхности. Стекло и вода временно непрозрачны; это не окончательный вид.\nPlanet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30\nPlanet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0\nCamera east (.075)Camera actor (.05)\nCamera latitude\nCamera longitude\nCamera height metres\nApply camera coordinates\n{\n  \"lastWaypoint\": null,\n  \"stats\": {\n    \"camera\": {\n      \"residentKey\": null,\n      \"desiredKey\": null,\n      \"loadingKey\": null,\n      \"readyKey\": null,\n      \"generation\": 0,\n      \"error\": null,\n      \"disposed\": false,\n      \"preparingKey\": null,\n      \"preparedKey\": null,\n      \"preparationStage\": \"idle\",\n      \"cleanupError\": null,\n      \"primaryPointActive\": true,\n      \"cameraPointActive\": false,\n      \"cameraPointCenter\": null\n    },\n    \"packetVersion\": 3,\n    \"source\": {\n      \"current\": \"single-point-v3\",\n      \"requested\": null,\n      \"state\": \"unrequested\",\n      \"waitingFor\": null,\n      \"error\": null\n    }\n  },\n  \"error\": null\n}\nRun camera motion (48 input ticks)Stop\n{\"state\":\"idle\",\"inputTicks\":0,\"totalTicks\":48,\"simulatedSeconds\":0,\"reason\":null}",
+    "url": "https://localhost:4173/tests/camera-motion-20261104/?scene=earth&planetPrimary=1&planetPointSeed=1&framePerf=1&transmissionCameraQA=1&cameraMotionQA=1&geoLat=22.96&geoLon=0.05&geoHeight=400&geoPitch=-55&geoSun=1"
+  }
+}

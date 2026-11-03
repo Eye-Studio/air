@@ -51,6 +51,7 @@ let followCameraQASample = null, followCameraQAFrames = 0;
 let updateCorePreparation = null;
 let updateTransmissionPreparation = null;
 let updatePrimaryPointSeedQA = null;
+let cameraMotionQA = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
@@ -2078,13 +2079,14 @@ function render(timeMs) {
   let pitchView = camPitch + (enableHandheld && cameraMode === 'ball' ? handheldPitchOffset : 0);
   let rollView = 0;
 
+  const freeKeys = cameraMotionQA?.sample({ dt, mode: cameraMode, keys }) ?? keys;
   if (cameraMode === 'free' && dt > 0) {
     const freeBasis = { forward: freeCamForward, right: freeCamRight, up: freeCamUp };
     const freeInputs = [
-      { pressed: keys['KeyW'], dir: freeBasis.forward },
-      { pressed: keys['KeyS'], dir: { x: -freeBasis.forward.x, y: -freeBasis.forward.y, z: -freeBasis.forward.z } },
-      { pressed: keys['KeyA'], dir: { x: -freeBasis.right.x, y: -freeBasis.right.y, z: -freeBasis.right.z } },
-      { pressed: keys['KeyD'], dir: freeBasis.right },
+      { pressed: freeKeys['KeyW'], dir: freeBasis.forward },
+      { pressed: freeKeys['KeyS'], dir: { x: -freeBasis.forward.x, y: -freeBasis.forward.y, z: -freeBasis.forward.z } },
+      { pressed: freeKeys['KeyA'], dir: { x: -freeBasis.right.x, y: -freeBasis.right.y, z: -freeBasis.right.z } },
+      { pressed: freeKeys['KeyD'], dir: freeBasis.right },
     ];
     let anyFreeMove = false;
     const minFreeAccel = 0.65;
@@ -2114,17 +2116,17 @@ function render(timeMs) {
     freeCamPos.z += freeCamVel.z * dt;
 
     let freePitchInput = 0;
-    if (keys['ArrowUp']) freePitchInput -= 1;
-    if (keys['ArrowDown']) freePitchInput += 1;
-    const freeRollModifier = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+    if (freeKeys['ArrowUp']) freePitchInput -= 1;
+    if (freeKeys['ArrowDown']) freePitchInput += 1;
+    const freeRollModifier = !!(freeKeys['ShiftLeft'] || freeKeys['ShiftRight']);
     let freeYawInput = 0;
     let freeRollInput = 0;
     if (freeRollModifier) {
-      if (keys['ArrowLeft']) freeRollInput -= 1;
-      if (keys['ArrowRight']) freeRollInput += 1;
+      if (freeKeys['ArrowLeft']) freeRollInput -= 1;
+      if (freeKeys['ArrowRight']) freeRollInput += 1;
     } else {
-      if (keys['ArrowLeft']) freeYawInput -= 1;
-      if (keys['ArrowRight']) freeYawInput += 1;
+      if (freeKeys['ArrowLeft']) freeYawInput -= 1;
+      if (freeKeys['ArrowRight']) freeYawInput += 1;
     }
     const freeRotAccel = 320.0;
     const freeRotDamp = 5.0;
@@ -3909,6 +3911,9 @@ async function boot() {
           source: rhi?.getReliefSourceStatus?.() ?? null };
       },
     });
+    if (sceneMode === 'earth' && !rocketMission) cameraMotionQA = window.EngineCameraMotionQA?.install({
+      location, document, signal: sceneLifetime.signal,
+    }) ?? null;
     await bootRunStep('Boot · ready');
     if (sceneClosed) return;
     setBootLoaderVisible(false);

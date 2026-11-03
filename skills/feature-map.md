@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Camera input trajectory and geographic handedness:
+docs/camera-motion-qa-2026-11-04.md. Bounded loopback input drives real controls,
+not teleports. It exposed and helped fix the geographic first-turn axis flip;
+before/after GPU basis and source regressions retained. Clean promotion excludes
+experimental accelerator/driver; final HDR/foreground FPS remain separate.
+
 Ordinary primary source/camera lifecycle:
 docs/primary-point-moving-2026-11-04.md. New near-surface actual GPU evidence
 and same-owner source v3/v4/v3 fallback/recovery; seven real-owner/mock-GPU

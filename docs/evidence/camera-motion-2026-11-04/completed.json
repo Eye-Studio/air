@@ -1,0 +1,32 @@
+{
+  "motion": {
+    "state": "complete",
+    "inputTicks": 48,
+    "totalTicks": 48,
+    "simulatedSeconds": 2.1500000000000004,
+    "reason": null
+  },
+  "point": {
+    "mode": "point",
+    "enabled": true,
+    "generation": "live-point-1",
+    "meshes": 0,
+    "installing": false,
+    "encoding": false,
+    "preparationCount": 71,
+    "lastPreparationMs": 0.8000000715255737,
+    "maxPreparationMs": 9.599999904632568,
+    "preparationFailures": 0,
+    "preparationFallback": false,
+    "qualifiedPixels": 440492,
+    "inspections": 1,
+    "sourceIndexBuilds": 1,
+    "comparison": {
+      "state": "idle",
+      "pending": false,
+      "error": null,
+      "result": null
+    }
+  },
+  "hud": "Aperture f/7.5 / 2.3 mm\nISO 102\nFocal 17 mm\nHeight 400.0 m\nBall 0.0 km/h\nFree 0.0 km/h\nMeter HDR 0.424"
+}
