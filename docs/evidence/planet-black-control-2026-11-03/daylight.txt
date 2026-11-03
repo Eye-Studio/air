@@ -1,0 +1,106 @@
+Browser tab: 1570324723, Title: "GROUND | Air Engine", URL: "https://localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1&geoLat=0&geoLon=0.05&geoHeight=4000&geoSun=1&transmissionCameraQA=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1&geoLat=0&geoLon=0.05&geoHeight=4000&geoSun=1&transmissionCameraQA=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+			15 button Повторить загрузку геоданных, ID: terrainRetryBtn
+		16 container cameraHud
+			45 text Aperture f/7.3 / 2.4 mm
+			46 text ISO 116
+			47 text Focal 17 mm
+			48 text Height 4.00 km
+			49 text Ball 0.0 km/h
+			50 text Free 0.0 km/h
+			51 text Meter HDR 0.375
+		23 container fpsHud
+			52 text FPS 2.7
+			53 text Sim cap ∞
+			54 text Ray 1.3
+		55 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=compiling/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · Point relief host HTTP 502 · photos=idle/0.0s
+		28 container clockHud
+			56 text 03.11.2026 03:06:50
+			57 text Time x1.00
+		58 text framePerf visibility=visible focus=true
+RAF interval ms  med=1003.15 p95=1009.14 n=120
+CPU total ms  med=2.70 p95=7.42 n=120
+CPU sim/player/char ms  med=1.30 p95=5.10 n=120
+CPU character subset ms  med=0.00 p95=0.00 n=120
+CPU packet ms  med=0.40 p95=1.40 n=120
+CPU present encode-submit ms  med=0.80 p95=2.52 n=120
+GPU frame ms  med=44.92 p95=83.60 n=120
+Scene present interval ms  med=1002.90 p95=1013.02 n=120
+counts raf=230 cpuFrames=229 scene=229 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU ray mesh subset ms  med=0.00 p95=0.00 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=0.30 p95=1.02 n=120
+CPU present views ms  med=0.20 p95=0.71 n=120
+CPU present finish-submit ms  med=0.20 p95=0.80 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.00 n=120
+CPU character present encode subset ms  med=0.00 p95=0.00 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+GPU pro-trace ms  med=8.32 p95=18.35 n=120
+GPU pro-output ms  med=1.25 p95=1.31 n=120
+GPU post-pass-0 ms  med=0.79 p95=0.92 n=120
+GPU beginRenderPass ms  med=1.64 p95=1.70 n=120
+GPU direct-tiled-light-transport ms  med=17.43 p95=25.31 n=120
+GPU pro-atmosphere ms  med=14.02 p95=34.08 n=120
+GPU transmission-demand-observe ms  med=0.66 p95=0.72 n=26
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=26
+GPU post-tile-max-0 ms  med=0.39 p95=0.39 n=24
+GPU post-tile-neighbor-0 ms  med=0.13 p95=0.13 n=24
+		59 text Canonical core ready; optional reflection preparation is separate Преломления: ожидание видимой поверхности. Стекло и вода временно непрозрачны; это не окончательный вид.
+		33 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		60 text Planet imagery · ESA WorldCover · nominal source 10 m · atlas 9.54 m/px N-S · LOD 12 · 6 prepared layers · NASA under remaining nodata · CC-BY-4.0
+		35 container geographicCameraQA
+			36 button Camera east (.075)
+			37 button Camera actor (.05)
+			38 text Camera latitude
+			39 stepper (settable, integer) Camera latitude, Value: 23, ID: geographicCameraQA-lat
+			40 text Camera longitude
+			41 stepper (settable, integer) Camera longitude, Value: 0, ID: geographicCameraQA-lon
+			42 text Camera height metres
+			43 stepper (settable, integer) Camera height metres, Value: 4000, ID: geographicCameraQA-height
+			44 button Apply camera coordinates
+			61 text {
+  "lastWaypoint": {
+    "name": "custom",
+    "lat": 23,
+    "lon": 0,
+    "height": 4000
+  },
+  "stats": {
+    "camera": {
+      "residentKey": null,
+      "desiredKey": null,
+      "loadingKey": null,
+      "readyKey": null,
+      "generation": 1,
+      "error": "Point relief host HTTP 502",
+      "disposed": false,
+      "preparingKey": null,
+      "preparedKey": null,
+      "preparationStage": "idle",
+      "cleanupError": null,
+      "primaryPointActive": true,
+      "cameraPointActive": false,
+      "cameraPointCenter": null
+    },
+    "packetVersion": 3,
+    "source": {
+      "current": "full",
+      "requested": null,
+      "state": "ready",
+      "waitingFor": null,
+      "error": null
+    }
+  },
+  "error": null
+}
+
+The focused UI element is 44 button Apply camera coordinates

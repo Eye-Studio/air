@@ -1,0 +1,71 @@
+Browser tab: 1570324723, Title: "GROUND | Air Engine", URL: "https://localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			34 text Aperture f/1.0 / 17.1 mm
+			35 text ISO 510
+			36 text Focal 17 mm
+			37 text Height 342.9 m
+			38 text Ball 0.0 km/h
+			39 text Free 0.0 km/h
+			40 text Meter HDR 0.000100
+		22 container fpsHud
+			41 text FPS 1.2
+			42 text Sim cap ∞
+			43 text Ray 1.0
+		44 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s
+		27 container clockHud
+			45 text 03.11.2026 02:57:59
+			46 text Time x1.00
+		47 text framePerf visibility=visible focus=true
+RAF interval ms  med=1003.85 p95=1009.30 n=120
+CPU total ms  med=2.40 p95=7.91 n=120
+CPU sim/player/char ms  med=1.00 p95=5.31 n=120
+CPU character subset ms  med=0.00 p95=0.00 n=120
+CPU packet ms  med=0.30 p95=1.31 n=120
+CPU present encode-submit ms  med=0.75 p95=3.00 n=120
+GPU frame ms  med=163.55 p95=180.83 n=120
+Scene present interval ms  med=1003.50 p95=1011.11 n=120
+counts raf=729 cpuFrames=728 scene=728 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=33 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=6.80 p95=15.44 n=33
+CPU ray mesh subset ms  med=0.00 p95=0.00 n=120
+CPU present begin ms  med=0.10 p95=0.30 n=120
+CPU present scene-upload ms  med=0.30 p95=1.71 n=120
+CPU present views ms  med=0.20 p95=0.70 n=120
+CPU present finish-submit ms  med=0.20 p95=0.61 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.00 n=120
+CPU character present encode subset ms  med=0.00 p95=0.00 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=33
+CPU character present surface subset ms  med=1.30 p95=2.28 n=33
+CPU character present upload subset ms  med=1.20 p95=2.00 n=33
+CPU character present upload-write subset ms  med=1.20 p95=2.00 n=33
+CPU character present uniform-write subset ms  med=0.00 p95=0.10 n=33
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=33
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=33
+GPU pro-trace ms  med=0.92 p95=7.87 n=120
+GPU pro-output ms  med=0.79 p95=14.75 n=120
+GPU beginRenderPass ms  med=0.20 p95=1.64 n=120
+GPU post-pass-0 ms  med=0.07 p95=1.57 n=120
+GPU direct-tiled-light-transport ms  med=35.16 p95=39.78 n=120
+GPU pro-transmissionFallback ms  med=0.07 p95=0.85 n=120
+GPU specular-tiled-light-transport ms  med=10.68 p95=33.95 n=120
+GPU aerial-field-produce ms  med=100.86 p95=107.19 n=120
+GPU aerial-field-resolve ms  med=16.84 p95=22.82 n=120
+GPU post-tile-max-0 ms  med=0.13 p95=0.79 n=120
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.26 n=120
+GPU transmission-demand-observe ms  med=0.66 p95=0.72 n=45
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=45
+		48 text Canonical core ready; optional reflection preparation is separate Преломления: ожидание видимой поверхности. Стекло и вода временно непрозрачны; это не окончательный вид.
+		32 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		33 text Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/primary-game-20261103/index.html?scene=earth&framePerf=1&gpuPassPerf=1

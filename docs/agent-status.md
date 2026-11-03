@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Night/Day Black-View Discriminant
+
+2026-11-03 PROGRESS actual canonical no-seed control is also BLACK/HDR.000100.
+Uniform ambient returns.00672; restoredOFF/originalSun28/135. Separate explicit
+geoSun1 daylight0/.05/4000m canonical image/HDR.0731; UI moved23/0/4000m and
+HDR.375/brown desert with ambientOFF. Original default23/0 atUTC23:57 has Sun
+BELOW local horizon. Previous black-image output-failure attribution superseded;
+do NOT repeat no-seedblack/ambient probes or add fake ambient as a fix. Read
+docs/planet-black-control-2026-11-03.md + raw evidence directory. This is NOT
+daylight seed/canonical equality/FPS acceptance. Kepler read-only review closed:
+raster t still needs canonical field/root agreement; no uninitialized hit/units/
+normal bug found. New camera0/.05 point source HTTP502, parent remainsactive;
+streaming reliability open. Actual existing Chrome3/tab1570324723 returned menu,
+last query geoLat0/geoLon.05/geoHeight4000/geoSun1/transmissionCameraQA1; UIlast
+waypoint23/0/4000. No live own processes, new server/tab/native/deploy/shaderedit.
+NEXT fixed daylight seed/canonical image/HDR/cost, then bounded view reuse.
+Candidate c2239d572 remains old research NOTmain; never whole-merge/commitROOT.
+
 ## Latest: Body-Split Seed Batching Candidate
 
 FINAL: handle43340 EXIT0 full3766/3734PASS32skip0fail45.840s after sparse fix.

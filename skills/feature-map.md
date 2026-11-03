@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Black-view discriminant: docs/planet-black-control-2026-11-03.md. Actual no-seed
+night also black; actual daylight23/0/4000m HDR0.375 with ambientOFF. Original
+Sun below local horizon: black alone not an output failure. Daytime seed/canonical
+image/root/cost gate still pending; global point streaming HTTP502 remains open.
+
 Body-split seed batching: docs/planet-seed-batching-2026-11-03.md.
 Shared camera/body uniform per view; 357 chunks become one pass, all draws kept.
 Distinct eye slots and fail-before-encode sparse-handle validation tested.

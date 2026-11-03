@@ -138,6 +138,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Black Earth control: docs/planet-black-control-2026-11-03.md. Actual private
+canonical no-seed image also black/HDR0.000100; uniform ambient returns0.00672.
+Daylight control4000m gives0.0731 at0/.05, then0.375 at23/0 with ambientOFF.
+Original23/0 Sun direction at UTC23:57 was below horizon: prior black-image
+failure attribution superseded. Use explicit daylight for seed/canonical gate;
+do not blame batching or add fake ambient. Seed field/root agreement still open.
+This research branch is not the public runtime; do not infer a public regression.
+
 Live primary game2026-11-03: docs/primary-planet-game-integration-2026-11-03.md.
 Actual game positive-basis camera exposed a negative-only seed guard; explicit
 mirrored CW pipeline fixes the unfinished-encoder cascade. Fixed run has actual
