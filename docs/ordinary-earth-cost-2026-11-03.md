@@ -1,5 +1,14 @@
 # Ordinary Earth Cost Attribution
 
+Current checkpoint: exact parent elision is now public c11360f41, see
+docs/point-parent-elision-release-2026-11-03.md. The dated NEXT integration note
+below is historical. Required-parent reuse96a2ba48 remains unpromoted (only
+1.54%/3.48% root-component gain). New local-monotone-root059b5bee is CLOSED:
+actual8015->8195field calls, component2.62%/3.29%slower. Neither result fixes
+ordinary EarthFPS. Later fused/sparse sky, point-texture, corner-reuse and
+camera-only root results are reconciled in docs/renderer-candidate-decisions-
+2026-10-31.md; inspect those BEFORE another source draft or paid dispatch.
+
 Researchfc1de2c46 on codex/ordinary-earth-profile-20261103 contains source,
 tests, actual reports/settings/images and reproduction instructions:
 [full receipt](https://github.com/Eye-Studio/air/blob/fc1de2c46/docs/ordinary-earth-profile-2026-11-03.md).

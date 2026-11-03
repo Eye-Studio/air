@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Renderer research rollup: docs/renderer-candidate-decisions-2026-10-31.md now
+reconciles actual later fused/sparse sky, point texture, DDA corner, primary
+point-root and new local-monotone059b5bee outcomes. Avoid stale prerequisite
+reimplementation. Local-monotone is COSTREJECTED, not enabled engine behavior.
+
 Required-parent reuse research96a2ba48: docs/point-parent-reuse-research-
 2026-11-03.md. Actual714pairedroots/tuples and corrected per-dispatch cost;
 component1.54%/3.48% only, not promoted/no whole-frame or FPS claim.

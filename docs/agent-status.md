@@ -1,5 +1,38 @@
 # Current Agent Handoff
 
+## Latest: Local Monotone Root COST REJECTED; Later Research Reconciled
+
+2026-11-03 PROGRESS through NEW actual-ray method/evidence, not a shipped FPS
+fix. Research059b5bee on codex/local-monotone-root-20261103 COMMITTED/PUSHED.
+Receipt https://github.com/Eye-Studio/air/blob/059b5bee/docs/local-monotone-root-2026-11-03.md.
+Existing pure4x4 signed derivative/reach permits one128m/fourstep bracket
+attempt, complete original loop otherwise. No camera certificate transfer or
+new resources. Signed upper widening ADDITIVE, not negative*1.001. Actual
+714Moscow/Alps rays retain hitclasses;98calleraccepts, changed roots up to.529m,
+residual<=.000488m, NOT rootbit/firsthit/ordinaryimagequality proof. Fieldcalls
+8015->8195 and component46.268416->47.480832/27.918336->28.835840ms (+2.62%/
+3.29%). CLOSED: no threshold/iteration/bracket retry or cold whole-scene build.
+
+Reviewer found convergence counter preceding caller acceptance; fixed ONLY
+diagnostic counter, re-executed numeric-only BOTHsites. Actual46/52 accepted
+same; cost sources byte-identical v1/v2, NO repeated timing. Per-dispatch
+poison/completion+same-arm accumulatedroot stability; crossarm not equality.
+Full3004/2976PASS28skip0fail134.844s precedes finalcounter/label-onlyfix;
+25focused/Naga+actualnumeric follow it. WorkerWegener CLOSED, jobsallDONE.
+Publicruntime remains c11360f41/deploy41656713330; no runtime/default deploy.
+
+IMPORTANT short main decision index now reconciles actual LATER4331 fusedsky
+costfail, c628 demand-sky qualityfail,7af pointtexture costfail,74db corners
+cost/numericfail, and c2ee camera-only roots+moving budget research. Older2fd
+NEXT had ALREADY been implemented/rejected. Inspect actual named researchHEAD,
+not only old receipt. No new sky/mesh duplicate draft was made. Camera-only
+14% primary gate is NOT reflected/Solar authority; no rebuild of prerequisites.
+
+Chrome3/tab1570324723 now public GROUND MENU/handoff, no newserver/tab/window/
+native process/visibleterminal. ExistingHTTPS4173 unchanged. Full originalgoal
+ACTIVE: realEarthFPS/NVIDIAstartup/native/world/water/VR/LOD/framegen OPEN.
+Main knowledge only updated; never ROOTcommit/reset or whole-merge research.
+
 ## Latest: Public Parent Elision; Required Reuse Research Not Promoted
 
 2026-11-03: public c11360f41/deploy41656713330 SUCCESS, exact HTTPS/entrypoints/

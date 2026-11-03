@@ -1,5 +1,26 @@
 # Renderer Candidate Decisions
 
+## Reconciled Later Research
+
+Inspect the named research HEAD, not only an early source-candidate receipt.
+The following outcomes were missing from the short main-tree index:
+
+| Method | Latest Source / Evidence | Decision |
+| --- | --- | --- |
+| Local signed-monotone root | [059b5bee receipt](https://github.com/Eye-Studio/air/blob/059b5bee/docs/local-monotone-root-2026-11-03.md):714real rays,98calleraccepts, but8015->8195field calls; component+2.62%/+3.29% | CLOSED, no bracket/iteration/sign-threshold retry or full-scene build |
+| Fused current-view sky plus surface field | [4331d4ad receipt](https://github.com/Eye-Studio/air/blob/4331d4ad/docs/fused-view-sky-2026-11-02.md):actual owner moves same producer afterTrace; image passes, whole36.307/37.093/36.536ms | CLOSED, already implemented/tested; do not reimplement the older2fd13a8a NEXT |
+| Sparse requested omnidirectional sky | [c6283c8c receipt](https://github.com/Eye-Studio/air/blob/c6283c8c/docs/demand-sky-field-2026-11-02.md):45721requested+produced; p99.9 .045868/max .183889 exceed fixed limits | CLOSED quality, no field-size/threshold rescue |
+| Exact point R32 texture loads | [7af1048c receipt](https://github.com/Eye-Studio/air/blob/7af1048c/docs/terrain-word-texture-2026-11-02.md):actual captured-ray component .872552->.899170ms | CLOSED cost, no layout retune |
+| Local DDA cardinal corner reuse | [74db25ec receipt](https://github.com/Eye-Studio/air/blob/74db25ec/docs/terrain-dda-corners-2026-11-02.md):3418actual rays,21rootworddifferences, .423964->.446998ms | CLOSED numeric/cost, no equivalent retry |
+| Camera-qualified continuous point root | [c2ee5bc6 latest moving-view receipt](https://github.com/Eye-Studio/air/blob/c2ee5bc6/docs/point-view-moving-budget-2026-11-03.md):primary-only fixed4000m gate14.407%lower; moving preparation <=21inspections, v4 canonical fallback | Existing research, not secondary/Solar authority or ordinary/native/public promotion; do not rebuild these prerequisites |
+
+The last row is not a fix for Specular's actual secondary workload. Camera
+origin/direction certificates cannot be assigned to reflected/Sun rays. The
+new local-monotone attempt reused actual-ray bounds instead and still LOST
+component cost; don't conflate these outcomes. Root-zero refinement may differ
+from the old tolerance-band return; report geometry quality separately from
+word identity. No rejected shader/option from this table is enabled publicly.
+
 ## Latest
 
 Public c11360f41/deploy41656713330 SUCCESS: exact-weight-one parent elision is

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
+180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
+Reconciled decision index now includes LATER4331fusedsky/c628demandquality/
+7afpointtexture/74dbcorner failures and c2ee camera-only root prerequisites.
+Do not follow older2fd source-candidate NEXT as unimplemented. Full source and
+measurements linked in docs/renderer-candidate-decisions-2026-10-31.md.
+
 Required-parent reuse96a2ba48: docs/point-parent-reuse-research-2026-11-03.md.
 Tools-only explicit valid parent from same field invocation, lazy exact1 local
 fallback.714actual tuples/roots exact, component1.54%/3.48% only; no default/
