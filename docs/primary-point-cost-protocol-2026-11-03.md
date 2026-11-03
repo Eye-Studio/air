@@ -30,3 +30,16 @@ this is a current-main FULL FRAME original/accelerated/original gate at1500m.
 This gate cannot establish foreground/game FPS, native parity, final HDR/
 all-AA/grazing/blend quality, startup time or default/public acceptance.
 Keep the full original goal active and the feature off by default.
+
+## Ordinary Scene Boundary
+
+This precision QA profile eagerly prepares Glass. Ordinary dry mono Earth uses
+the already-published lazy primary transmission policy; see
+`docs/earth-transmission-demand-2026-10-31.md`. Its negative-to-visible transition
+gate is closed and must not be repeated unchanged. This cost profile therefore
+does not prove ordinary lazy-Earth cost or regress that policy.
+
+Each A/B/C navigation creates a new document. The document-owned device and
+pipeline cache cannot survive it. Long pipeline creation observed here is not
+evidence that same-document scene re-entry caching is broken; that is a separate
+previously verified mechanism in `docs/device-session-pipeline-reuse-2026-10-29.md`.

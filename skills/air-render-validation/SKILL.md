@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Current-main primary full-frame cost: docs/primary-point-cost-2026-11-03.md.
+Predeclared A/B/A240 submitted frames, whole-GPU13.631488/12.517376/13.631488ms,
+8.173% gain/both controls,0% drift,120 timestamp samples/zero skips. CLOSED
+bounded cost gate, not foreground/game FPS or ordinary lazy-Earth/HDR/native/
+default acceptance. Reuse captures; no unchanged retiming. Static QA CPU skin/
+BVH refit finding is not ordinary idle-pose reuse or a measured CPU saving.
+
 Independent geographic accuracy: docs/primary-geographic-reference-2026-11-03.md.
 Compare intended-surface residual, not only old-baseline distance equality.
 Two saved worst witnesses favor the accelerated root (~.196mm/~.0058mm in

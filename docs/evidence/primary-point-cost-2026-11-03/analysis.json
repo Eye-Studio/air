@@ -1,0 +1,64 @@
+{
+  "status": "PASS_BOUNDED_COST",
+  "conditionKey": "5f57c011dce616f6eedee2f3447bf77a451b1e2ffb7b3060283033af0adf6c99",
+  "gpuMedianMs": [
+    13.631488,
+    12.517376,
+    13.631488
+  ],
+  "gpuP95Ms": [
+    14.286848,
+    13.3726208,
+    14.159052799999998
+  ],
+  "controlDrift": 0,
+  "gains": [
+    0.08173076923076913,
+    0.08173076923076913
+  ],
+  "policy": {
+    "minGain": 0.05,
+    "maxControlDrift": 0.02
+  },
+  "scope": "Bounded submitted GPU cost only; not foreground FPS, game FPS, or default acceptance.",
+  "conditions": {
+    "url": "https://localhost:4173/tests/primary-point-cost-20261103/?qa=planet-shadows&scene=earth&planetPrimary=1&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&geoLat=22.96&geoLon=0.05&geoHeight=1500&geoPitch=-55&geoSun=1",
+    "canvas": [
+      {
+        "clientHeight": 1119,
+        "clientWidth": 1577,
+        "height": 1119,
+        "id": "glcanvas",
+        "width": 1577
+      }
+    ],
+    "visible": [
+      "Free view",
+      "Aperture f/5.6 / 3.1 mm",
+      "ISO 100",
+      "Focal 17 mm",
+      "Height 1.50 km",
+      "Ball 0.0 km/h",
+      "Free 0.0 km/h",
+      "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s",
+      "24.09.2026 12:00:00",
+      "Time x1.00",
+      "Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30",
+      "Planet imagery · ESA WorldCover · nominal source 10 m · atlas 4.77 m/px N-S · LOD 13 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0"
+    ]
+  },
+  "captures": [
+    {
+      "file": "a-original.json",
+      "sha256": "0c203308118aa29d858f7e6f47a491f07949f240447b453c82c524675988643f"
+    },
+    {
+      "file": "b-accelerated.json",
+      "sha256": "bd3eff5e3ad076b82cce157a71e4a2a6a81d8a26e11838bcef01b4c019cf4494"
+    },
+    {
+      "file": "c-original.json",
+      "sha256": "05a792962e16fbb8b42a064aec8fd3b1a0930d98b74f538288f3ff2d16e4be07"
+    }
+  ]
+}

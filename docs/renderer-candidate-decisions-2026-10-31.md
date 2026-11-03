@@ -15,6 +15,14 @@ Existing scalar sky/visibility/cooperative failures remain closed separately.
 
 ## Primary Point Candidate: Not Geometry LOD, Not Default-Ready
 
+NEW bounded whole-frame cost gate CLOSED/PASS:
+docs/primary-point-cost-2026-11-03.md. Actual real-original/accelerated/original
+13.631488/12.517376/13.631488ms;8.173% gain against BOTH controls,0% drift,
+240submitted frames/120whole-encoder samples/no skips. Retained current-main
+runtime artifact, same view/source; no new shader. This is precision QA with
+eager Glass, NOT ordinary lazy-Earth/game FPS/HDR/native/default acceptance.
+Do not repeat this unchanged1500m view or the older4km gate.
+
 Independent intended-surface follow-up:
 docs/primary-geographic-reference-2026-11-03.md. Reused saved two worst-depth
 witnesses with SHA-verified DEM, f64 spherical/bilinear model and admitted whole

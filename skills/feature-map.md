@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Primary whole-frame cost gate:
+docs/primary-point-cost-2026-11-03.md. Predeclared real original/accelerated/
+original GPU burst gives8.173% gain,0% control drift. Closed scoped gate; raw
+reports/conditions/SHA retained. Not game FPS, ordinary lazy-Earth, startup,
+HDR/moving/native/default acceptance; do not repeat unchanged. Includes bounded
+static-QA character-refit source finding, not an implemented LOD/CPU saving.
+
 Independent intended-model primary reference:
 docs/primary-geographic-reference-2026-11-03.md. Pure f64 geographic/bilinear
 source model with analytic whole-prefix sufficiency checks, SHA-bound CLI over
