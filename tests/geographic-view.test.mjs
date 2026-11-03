@@ -6,8 +6,29 @@ import { createGeographicView } from '../env/browser/geographic-view.mjs';
 const context = { window: {} };
 vm.runInNewContext(readFileSync(new URL('../engine/world.js', import.meta.url), 'utf8'), context);
 const world = context.window.EngineWorld;
+vm.runInNewContext(readFileSync(new URL('../engine/camera.js', import.meta.url), 'utf8'), context);
 const body = { radius: 6371000, center: { x: 1e12, y: -1e12, z: 1e12 } };
 const dot = (a,b) => a.x*b.x+a.y*b.y+a.z*b.z;
+
+test('geographic optical basis matches the camera convention and survives its first turn without mirroring', () => {
+  const tools = context.window.EngineCamera.createCameraTools({ math: world, world: {
+    getBodyUp: () => ({ x: 0, y: 1, z: 0 }), gravityBody: body,
+  } });
+  for (const [lat, lon] of [[22.96, .05], [0, 180], [-32.6, -70], [90, 0], [-90, 170]]) {
+    for (const pitch of [-90, -55, 0, 60, 90]) {
+      const view = createGeographicView(`?geoLat=${lat}&geoLon=${lon}&geoHeight=400&geoPitch=${pitch}`, world, body);
+      assert.ok(dot(world.cross3(view.forward, view.right), view.up) > .999999,
+        'EngineCamera uses forward cross right = up');
+      for (const angles of [[1e-5, 0, 0], [0, 1e-5, 0], [0, 0, 1e-5]]) {
+        const state = { forward: { ...view.forward }, right: { ...view.right }, up: { ...view.up } };
+        tools.rotateFreeCamera(state, ...angles);
+        for (const axis of ['forward', 'right', 'up']) {
+          assert.ok(dot(state[axis], view[axis]) > .999999, `${axis} flipped on the first turn`);
+        }
+      }
+    }
+  }
+});
 
 test('geographic free views retain f64 body position, north-up axes and pole/dateline coverage', () => {
   for (const [lat,lon] of [[23,0],[46.5,9.5],[-32.6,-70],[90,0],[-90,170],[0,180]]) {

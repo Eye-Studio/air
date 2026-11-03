@@ -20,7 +20,9 @@ export function createGeographicView(search, world, body) {
   });
   return Object.freeze({ eye: Object.freeze({ ...frame.origin }),
     sunDirection: params.get('geoSun') === '1' ? Object.freeze({ ...frame.up }) : null,
-    right: Object.freeze({ ...frame.east }), up: pitch === -90 ? Object.freeze({ ...frame.north }) : combine(-sine, cosine),
+    // Match EngineCamera's forward x right = up optical basis, not ENU handedness.
+    right: Object.freeze({ x: -frame.east.x, y: -frame.east.y, z: -frame.east.z }),
+    up: pitch === -90 ? Object.freeze({ ...frame.north }) : combine(-sine, cosine),
     forward: pitch === -90 ? Object.freeze({ x: -frame.up.x, y: -frame.up.y, z: -frame.up.z }) : combine(cosine, sine) });
 }
 if (typeof window !== 'undefined') window.EngineGeographicView = Object.freeze({ create: createGeographicView });
