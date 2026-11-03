@@ -1,0 +1,56 @@
+name: Air runner cache recovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      reclaim:
+        description: Reclaim only old private unused Air frontend build-step cache
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: air-runner-cache-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Inspect or reclaim bounded Air cache through existing SSH identity
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ vars.SSH_PORT }}
+          command_timeout: 8m
+          script: |
+            set -eu
+            [ "$(hostname)" = fsaint-vps-2 ]
+            [ -d /opt/actions-runner ]
+            [ "$(docker context show)" = default ]
+            if pgrep -f '^docker build ' >/dev/null; then
+              echo 'A Docker build is active; refusing cache maintenance' >&2
+              exit 1
+            fi
+            df -Pk /
+            # Every selector is ANDed. No images, containers or volumes are removed.
+            set -- --filter 'description~=/app/dist/assets/world/terrain/global/tiles-60s' \
+              --filter 'until=48h' --filter 'shared=false' --filter 'inuse=false'
+            timeout 60s docker buildx du "$@"
+            if [ '${{ inputs.reclaim }}' = true ]; then
+              free_kb="$(df -Pk / | awk 'NR == 2 {print $4}')"
+              if [ "$free_kb" -lt 20971520 ]; then
+                timeout 180s docker buildx prune --force "$@"
+              fi
+              df -Pk /
+              free_kb="$(df -Pk / | awk 'NR == 2 {print $4}')"
+              [ "$free_kb" -ge 20971520 ] || {
+                echo 'Less than 20 GiB free; do not retry deployment yet' >&2
+                exit 1
+              }
+            fi
