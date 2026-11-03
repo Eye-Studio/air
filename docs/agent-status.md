@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Near-First World Query Cost Rejected
+
+2026-11-03 PROGRESS NEW near-first DFS method and actual CURRENT-source ray
+evidence, not a game FPS improvement. Researchfcaf6d54 COMMITTED/PUSHED branch
+codex/planet-sector-nearest-20261103, single-point-cohorts-main worktree.
+Receipt linked in renderer-candidate-decisions-2026-10-31.md. No runtime/default
+promotion or redeploy. Public remains c11360f41/deploy41656713330.
+All5052authentic frame75 secondary rays/current released root: whole-all
+1.409852->1.741884ms. Outgoing admission is allroot-bit-exact but1.428704->
+1.748576ms(+22.39%).1104nonfallback query rows,3948canonical admission rows,
+9114queries. Body-only3418rays cheap .08329->.74901 was not representative;
+don't subtract timings as additive category attribution. CLOSED bothpolicies,
+no stack/capacity/packing/threshold/counterstrip/coldscene retries.
+28focused/NagaPASS; three actual native runs complete/errors0. Actual current
+canonical SHA3034546d pinned, matching captured packet/uniform/ray hashes.
+ReviewerLocke fixed per-row pathwitness and sourceSHA qualification, CLOSED.
+Omitted fixture generated only/NOTactualGPU. No newserver/window/tab/GPUjob.
+
+Potential DISTINCT next: canonical-body-query pass fission from SpecularExpand,
+not another hierarchy/root formula. Preserve full body masks/local competition,
+same ro/rd and original all-object closest selection. Need source ABI and
+bounded scratch/storage-limit review before code; no such implementation yet.
+Existing SceneTraceResult reuse is already implemented, not this fission.
+Full EarthFPS/NVIDIAstartup/native/world/water/VR/LOD/framegen goals still OPEN.
+
 ## Latest: Local Monotone Root COST REJECTED; Later Research Reconciled
 
 2026-11-03 PROGRESS through NEW actual-ray method/evidence, not a shipped FPS

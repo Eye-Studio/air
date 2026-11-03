@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Near-first world hierarchy research fcaf6d54 CLOSED: linked in renderer decision
+index. All5052actual rays/outgoing selection stays22.39%slower despite exact
+roots. Shared current-root source pin/provenance and per-row nonfallback gates
+retained. No app/host/default change or deploy from this research.
+
 Renderer research rollup: docs/renderer-candidate-decisions-2026-10-31.md now
 reconciles actual later fused/sparse sky, point texture, DDA corner, primary
 point-root and new local-monotone059b5bee outcomes. Avoid stale prerequisite

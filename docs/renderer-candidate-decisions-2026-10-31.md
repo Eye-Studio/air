@@ -1,5 +1,26 @@
 # Renderer Candidate Decisions
 
+## Latest: Nearest-First Hierarchy Also Rejected
+
+[fcaf6d54 source/evidence](https://github.com/Eye-Studio/air/blob/fcaf6d54/docs/planet-sector-nearest-2026-11-03.md).
+NEW DFS/best-root pruning over curved bank (not32range collector), CURRENT
+released parent-elided/directional root, authentic frame75 rays. Body-only3418
+cost .083290->.749010ms; all5052active1.409852->1.741884ms. Outgoing-only
+admission is root-bit exact on all5052 but1.428704->1.748576ms(+22.39%).
+Actual1104nonfallback query rows, not all-canonical equality. CLOSED both
+policies: no stack/packing/capacity/threshold/counter-stripping rescue or cold
+full-scene build. Do NOT infer additive category cost by subtracting dispatches.
+28focused/Naga checks and actual three native query runs complete/errors0.
+No runtime/default/native-game/public promotion; generated omitted fixture was
+NOT GPU-run. Current main/public runtime remains c11360f41.
+
+Potential distinct architectural next: isolate UNMODIFIED canonical body query
+from large SpecularExpand, preserve all original object competition and masks.
+No such pass is implemented/accepted yet. Before implementation check actual
+later source/history, source ABI, bounded scratch and minimum storage limits;
+then numeric/whole-HDR/moving/total-GPU gates. This is not permission to repeat
+the hierarchy, private caches, approximate world geometry or cheap-pass splits.
+
 ## Reconciled Later Research
 
 Inspect the named research HEAD, not only an early source-candidate receipt.

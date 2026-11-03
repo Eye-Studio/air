@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Near-first curved sector DFS fcaf6d54 CLOSED; linked source/evidence in
+docs/renderer-candidate-decisions-2026-10-31.md. Current canonical root on5052
+authentic secondary rays: whole+23.55%/outgoing+22.39% component cost. No retry
+of packing/stack/capacity/threshold/counter stripping. Nonfallback row witnesses
+required; aggregate query totals can hide full fallback. Body-only cheap timing
+is not a whole-Expand attribution. No body-query pass fission implemented yet.
+
 Shared parent-elision finalizer: docs/point-parent-elision-release-2026-11-03.md.
 Relative pure helper import via existing point fusion registration reaches
 browser/native/test loaders, no host/RHI bindings or extra pass. Preserve
