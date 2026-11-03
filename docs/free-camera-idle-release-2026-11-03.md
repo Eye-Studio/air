@@ -34,3 +34,18 @@ This proves the idle invalidation fix, not public FPS or continuous-motion cost.
 Clean release checks:2899tests/2871pass/28skip/0fail75.197s; assemblyPASS;
 offline native checkPASS19.35s/52warnings. Build/public delivery must be
 verified from this release's own CI run, not inferred from a branch push.
+
+## Public Delivery Verified
+
+Deploy41588488359 completedSUCCESS for
+`2a09265405ccd21139b14e8cc696fc6225f93f58`. Build/push and deploy/public HTTPS
+verification jobs succeeded. World-data-check was explicitly skipped for this
+non-data change; no claim that it reran. Telegram deploy notification succeeded;
+no extra network-test messages were sent.
+
+Independent `node tools/verify-web-release.mjs https://airengine.tech/
+2a09265405ccd21139b14e8cc696fc6225f93f58` PASS: clean exact revision, landing/
+GROUND HTML references, all five hashed bundles, four declared UI asset hashes.
+Public app3cf2f04710/characterad414e9e11, built2026-11-03T06:16:31.213Z.
+This proves delivery, not public scene GPU quality or FPS. The private point-depth
+candidate is still off/public absent and ordinary Earth cost remains open.

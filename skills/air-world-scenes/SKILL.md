@@ -21,6 +21,8 @@ Zero/subthreshold rotation must leave basis values/references untouched; real
 turns still normalize at the existing1e-8threshold. Explicit orthonormalization
 is the repair API. Do not hide drift with approximate renderer cache keys.
 This release does not activate the private point-depth renderer or prove FPS.
+Main2a092654/deploy41588488359 SUCCESS; exact public HTTPS revision, entrypoints,
+bundles and UI assets verified. No unchanged redeploy/network-test notification.
 
 Follow-camera prop sweep: docs/follow-camera-prop-sweep-2026-10-29.md. Browser
 slot0 is the followed player; native export removes it, so native slot0 is a
