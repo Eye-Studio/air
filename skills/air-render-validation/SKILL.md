@@ -138,6 +138,20 @@ still not GPU execution.
 
 # Air Render Validation
 
+Live point integration: docs/point-seed-live-integration-2026-11-03.md.
+Browser source/GBuffer ON/OFF and headless five-control execution are separate
+gates; neither proves FPS/final HDR. Keep preview, core-ready image and
+epoch-tagged whole-GPU timing distinct.
+Final fixed-pose240frame ON/OFF/ON, distinct epochs, stable selections:
+6.619/7.733/6.619ms wholeGPU. Closed/no unchanged retime; not foreground FPS,
+moving CPU, broad workload certificate or public acceptance.
+
+Real point seed texture: docs/point-seed-writer-2026-11-03.md. Exact10745Bshader
+writesactualRGBA32poisonedtarget, five live-input cases/0invalid. Positive440492
+and256deptherror<1mm, unsupportedinputsallUNKNOWN. Firstpipeline81.8ms cache
+uncontrolled NOTwholeframe/FPS/coldstartup. Nativeprobeexecutescode, notnative
+game; JS RHIowner lifecyclemocked, ordinaryconsumer stillOPEN. No unchangedretime.
+
 Five-phase point envelope: docs/point-view-owner-aa-2026-11-03.md. ActualNVIDIA
 34414groups/2202460rays/0violations; omittedleaf551600unmatched rejects despite
 markers/nativePASS. Sourceowner12moved/FOV views/indexbuild1, stale/foreign/

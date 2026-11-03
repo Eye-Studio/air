@@ -33,6 +33,9 @@ test('source index builds once while views are replaced, own bytes survive calle
 });
 test('AA phases reuse one immutable plan, but input/source/frame mismatches fail closed', () => {
   const source = make(), record = prepare(source);
+  const firstPacket = source.packPrepared(record, input());
+  assert.equal(firstPacket.data.length, 3104); firstPacket.data.fill(0);
+  assert.equal(new DataView(source.packPrepared(record, input()).data.buffer).getUint32(0, true), 0x50565731);
   assert.ok(Object.isFrozen(record.plan)); assert.ok(Object.isFrozen(record.plan.leaves[0].result.directionBounds[0]));
   assert.throws(() => { record.plan.leaves[0].result.sourceHeight[0] = 99; }, TypeError);
   for (const phase of phases) {
@@ -52,6 +55,7 @@ test('AA phases reuse one immutable plan, but input/source/frame mismatches fail
   assert.equal(source.matchesPrepared(record, input({ frame })), false);
   const other = make(); assert.equal(other.matchesPrepared(record, input()), false);
   source.close(); assert.equal(source.matchesPrepared(record, input()), false);
+  assert.equal(source.packPrepared(record, input()), null);
   assert.throws(() => source.prepareView({ uniforms }), /closed/); other.close();
 });
 test('only rebase anchors may change within one source; capacity and failed preparation retire correctly', () => {

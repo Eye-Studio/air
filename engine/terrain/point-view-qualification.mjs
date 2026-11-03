@@ -2,6 +2,7 @@ import { boundPointFrameRayBundle, pointFrameIntervalArithmetic as arithmetic } 
 import { pointFieldFrameCoordinate } from './point-height-field.mjs';
 import { preparePointSourceBounds } from './point-source-bounds.mjs';
 import { boundPrimaryCameraDirections } from './primary-ray-envelope.mjs';
+import { packPointViewPlanPacket } from './point-view-plan-packet.mjs';
 export { boundPrimaryCameraDirections } from './primary-ray-envelope.mjs';
 
 const { add, subtract, multiply, divide, square, sqrt } = arithmetic;
@@ -163,6 +164,10 @@ export function preparePointViewSource({ frame: input, samples, generation, vers
       && Object.is(Math.fround(uniforms[word]), record.raySignature[i]));
   }
   return Object.freeze({ generation, byteLength, indexBytes, createView, prepareView, matchesPrepared,
+    packPrepared(record, inputs) {
+      if (!matchesPrepared(record, inputs)) return null;
+      return packPointViewPlanPacket(record.plan);
+    },
     status() { return { generation, closed, indexBuilds: 1, createdViews, activeViews: views.size, byteLength }; },
     close() { if (closed) return; closed = true; for (const view of views) view.close(); owned = null; index = null; },
   });

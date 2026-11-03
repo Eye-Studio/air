@@ -1,0 +1,832 @@
+   Compiling naga v24.0.0 (C:\Users\f-sai\.codex\worktrees\rocket-world-release\gl\.air-agents\release-validation\planet-error-lod-20261102\native\vendor\naga)
+   Compiling wgpu-hal v24.0.4 (C:\Users\f-sai\.codex\worktrees\rocket-world-release\gl\.air-agents\release-validation\planet-error-lod-20261102\native\vendor\wgpu-hal)
+    Checking physics_wasm v0.1.0 (C:\Users\f-sai\.codex\worktrees\rocket-world-release\gl\.air-agents\release-validation\planet-error-lod-20261102\physics_wasm)
+warning: unnecessary parentheses around closure body
+   --> vendor\naga\src\proc\namer.rs:175:31
+    |
+175 |                 .map(|string| (AsciiUniCase(*string))),
+    |                               ^                     ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+175 -                 .map(|string| (AsciiUniCase(*string))),
+175 +                 .map(|string| AsciiUniCase(*string) ),
+    |
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:59:45
+   |
+59 |             capabilities: self.capabilities.recycle(),
+   |                                             ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+   = note: `#[warn(unstable_name_collisions)]` (part of `#[warn(future_incompatible)]`) on by default
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:60:41
+   |
+60 |             extensions: self.extensions.recycle(),
+   |                                         ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:61:53
+   |
+61 |             ext_inst_imports: self.ext_inst_imports.recycle(),
+   |                                                     ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:62:45
+   |
+62 |             memory_model: self.memory_model.recycle(),
+   |                                             ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:63:45
+   |
+63 |             entry_points: self.entry_points.recycle(),
+   |                                             ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:64:51
+   |
+64 |             execution_modes: self.execution_modes.recycle(),
+   |                                                   ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:65:33
+   |
+65 |             debugs: self.debugs.recycle(),
+   |                                 ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:66:43
+   |
+66 |             annotations: self.annotations.recycle(),
+   |                                           ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:67:45
+   |
+67 |             declarations: self.declarations.recycle(),
+   |                                             ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:68:63
+   |
+68 |             function_declarations: self.function_declarations.recycle(),
+   |                                                               ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+  --> vendor\naga\src\back\spv\layout.rs:69:61
+   |
+69 |             function_definitions: self.function_definitions.recycle(),
+   |                                                             ^^^^^^^
+   |
+   = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+   --> vendor\naga\src\back\spv\writer.rs:124:44
+    |
+124 |             debugs: take(&mut self.debugs).recycle(),
+    |                                            ^^^^^^^
+    |
+    = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+    = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+    = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+   --> vendor\naga\src\back\spv\writer.rs:125:54
+    |
+125 |             annotations: take(&mut self.annotations).recycle(),
+    |                                                      ^^^^^^^
+    |
+    = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+    = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+    = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: a method with this name may be added to the standard library in the future
+   --> vendor\naga\src\back\spv\writer.rs:133:50
+    |
+133 |             temp_list: take(&mut self.temp_list).recycle(),
+    |                                                  ^^^^^^^
+    |
+    = help: call with fully qualified syntax `Recyclable::recycle(...)` to keep using the current method
+    = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+    = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor\naga\src\arena\unique_arena.rs:75:29
+   |
+75 |     pub(crate) fn drain_all(&mut self) -> UniqueArenaDrain<T> {
+   |                             ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                             |
+   |                             the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+75 |     pub(crate) fn drain_all(&mut self) -> UniqueArenaDrain<'_, T> {
+   |                                                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\naga\src\compact\mod.rs:274:16
+    |
+274 |     fn as_type(&mut self) -> types::TypeTracer {
+    |                ^^^^^^^^^     ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                |
+    |                the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+274 |     fn as_type(&mut self) -> types::TypeTracer<'_> {
+    |                                               ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\naga\src\compact\mod.rs:281:28
+    |
+281 |     fn as_const_expression(&mut self) -> expressions::ExpressionTracer {
+    |                            ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+281 |     fn as_const_expression(&mut self) -> expressions::ExpressionTracer<'_> {
+    |                                                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor\naga\src\compact\functions.rs:47:22
+   |
+47 |     fn as_expression(&mut self) -> super::expressions::ExpressionTracer {
+   |                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                      |
+   |                      the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+47 |     fn as_expression(&mut self) -> super::expressions::ExpressionTracer<'_> {
+   |                                                                        ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\naga\src\front\wgsl\lower\mod.rs:398:27
+    |
+398 |     fn as_const_evaluator(&mut self) -> ConstantEvaluator {
+    |                           ^^^^^^^^^     ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                           |
+    |                           the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+398 |     fn as_const_evaluator(&mut self) -> ConstantEvaluator<'_> {
+    |                                                          ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\naga\src\front\wgsl\lower\mod.rs:885:31
+    |
+885 |     fn single_component(name: &str, name_span: Span) -> Result<u32, Error> {
+    |                               ^^^^ the lifetime is elided here      ^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+885 |     fn single_component(name: &str, name_span: Span) -> Result<u32, Error<'_>> {
+    |                                                                          ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\naga\src\front\wgsl\lower\mod.rs:896:18
+    |
+896 |     fn new(name: &str, name_span: Span) -> Result<Self, Error> {
+    |                  ^^^^ the lifetime is elided here       ^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+896 |     fn new(name: &str, name_span: Span) -> Result<Self, Error<'_>> {
+    |                                                              ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\naga\src\proc\constant_evaluator.rs:696:19
+    |
+696 |     pub fn to_ctx(&self) -> crate::proc::GlobalCtx {
+    |                   ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                   |
+    |                   the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+696 |     pub fn to_ctx(&self) -> crate::proc::GlobalCtx<'_> {
+    |                                                   ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\naga\src\front\spv\function.rs:580:24
+    |
+580 |     pub(super) fn gctx(&self) -> crate::proc::GlobalCtx {
+    |                        ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+580 |     pub(super) fn gctx(&self) -> crate::proc::GlobalCtx<'_> {
+    |                                                        ++++
+
+warning: `naga` (lib) generated 24 warnings (22 duplicates) (run `cargo fix --lib -p naga` to apply 2 suggestions)
+warning: value assigned to `bind_cbv` is never read
+    --> vendor\wgpu-hal\src\dx12\device.rs:1117:13
+     |
+1117 |             bind_cbv.register += 1;
+     |             ^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `naga` (lib) generated 23 warnings (1 duplicate) (run `cargo fix --lib -p naga` to apply 8 suggestions)
+   Compiling gl-native v0.1.0 (C:\Users\f-sai\.codex\worktrees\rocket-world-release\gl\.air-agents\release-validation\planet-error-lod-20261102\native)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor\wgpu-hal\src\vulkan\device.rs:280:9
+    |
+280 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+283 |     ) -> Option<impl 'a + Iterator<Item = vk::MappedMemoryRange>> {
+    |                                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+283 |     ) -> Option<impl 'a + Iterator<Item = vk::MappedMemoryRange<'_>>> {
+    |                                                                ++++
+
+warning: `wgpu-hal` (lib) generated 2 warnings (run `cargo fix --lib -p wgpu-hal` to apply 1 suggestion)
+    Checking wgpu-core v24.0.5
+    Checking wgpu v24.0.5
+    Checking egui-wgpu v0.31.1
+warning: gl-native@0.1.0: Validated 21 shared staged WGSL modules (no GPU execution)
+warning: gl-native@0.1.0: Validated 81 native profile WGSL modules (no GPU execution)
+warning: gl-native@0.1.0: Validated 5 shared atomic WGSL modules (no GPU execution)
+warning: gl-native@0.1.0: Validated shared mipmap WGSL (no GPU execution)
+warning: gl-native@0.1.0: Validated shared exposure meter WGSL (no GPU execution)
+warning: gl-native@0.1.0: Validated shared character WGSL entries/512B uniform/4 streams/MRT (no GPU execution)
+warning: gl-native@0.1.0: Validated shared rigid Pro WGSL/416B uniform/three MRTs (no GPU execution)
+warning: gl-native@0.1.0: Validated shared opt-in global relief trace (not native runtime parity)
+warning: gl-native@0.1.0: Validated shared cooperative atmosphere segment (not native frame integration)
+warning: gl-native@0.1.0: Validated shared cooperative atmosphere segment (not native frame integration)
+warning: gl-native@0.1.0: Derived native post ABI from shared WGSL and validated tile layout
+warning: gl-native@0.1.0: Validated scene ABI sizes and member offsets against Naga
+warning: gl-native@0.1.0: Compiled ray.wgsl -> ray.spv (348084 bytes)
+warning: unused import: `ray_init::SceneActors`
+  --> src\gfx\mod.rs:41:9
+   |
+41 | pub use ray_init::SceneActors;
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `HEIGHT`
+ --> src\player.rs:7:38
+  |
+7 | pub use crate::scene::player_shape::{HEIGHT, RADIUS};
+  |                                      ^^^^^^
+
+warning: unused import: `RocketAuthoring`
+ --> src\rocket.rs:4:38
+  |
+4 | use crate::scene::rocket_authoring::{RocketAuthoring, RocketFrame};
+  |                                      ^^^^^^^^^^^^^^^
+
+warning: unused import: `PlumeConfig`
+ --> src\rocket.rs:9:20
+  |
+9 |     rocket_plume::{PlumeConfig, RocketPlume},
+  |                    ^^^^^^^^^^^
+
+warning: unused variable: `before`
+   --> src\rocket.rs:203:25
+    |
+203 |                     let before = self.flight.snapshot()?;
+    |                         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_before`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `predicted`
+   --> src\rocket.rs:205:25
+    |
+205 |                     let predicted = self.flight.snapshot()?;
+    |                         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_predicted`
+
+warning: unused variable: `columns`
+   --> src\rocket.rs:206:25
+    |
+206 |                     let columns = [
+    |                         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_columns`
+
+warning: fields `feet` and `min_distance` are never read
+  --> src\camera.rs:11:9
+   |
+10 | pub struct ThirdPersonRig {
+   |            -------------- fields in this struct
+11 |     pub feet: Vec3,
+   |         ^^^^
+...
+15 |     pub min_distance: f64,
+   |         ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `local_pos` is never used
+   --> src\camera.rs:186:12
+    |
+ 46 | impl Camera {
+    | ----------- method in this implementation
+...
+186 |     pub fn local_pos(&self, render_origin: Vec3) -> [f32; 3] {
+    |            ^^^^^^^^^
+
+warning: field `textures` is never read
+  --> src\character\mod.rs:24:9
+   |
+16 | pub struct Asset {
+   |            ----- field in this struct
+...
+24 |     pub textures: Textures,
+   |         ^^^^^^^^
+   |
+   = note: `Asset` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `bind_matrix_inverse` is never read
+  --> src\character\mod.rs:34:9
+   |
+29 | pub struct Mesh {
+   |            ---- field in this struct
+...
+34 |     pub bind_matrix_inverse: [f32; 16],
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Mesh` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `color`, `normal`, `metallic`, `roughness`, and `flip_y` are never read
+  --> src\character\mod.rs:80:9
+   |
+79 | pub struct Textures {
+   |            -------- fields in this struct
+80 |     pub color: String,
+   |         ^^^^^
+81 |     pub normal: String,
+   |         ^^^^^^
+82 |     pub metallic: String,
+   |         ^^^^^^^^
+83 |     pub roughness: String,
+   |         ^^^^^^^^^
+84 |     pub flip_y: bool,
+   |         ^^^^^^
+   |
+   = note: `Textures` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: constant `FADE_SECONDS` is never used
+ --> src\character\mixer.rs:4:7
+  |
+4 | const FADE_SECONDS: f64 = 0.12;
+  |       ^^^^^^^^^^^^
+
+warning: fields `enabled` and `fade` are never read
+  --> src\character\mixer.rs:9:5
+   |
+ 6 | struct Action {
+   |        ------ fields in this struct
+...
+ 9 |     enabled: bool,
+   |     ^^^^^^^
+10 |     weight: f64,
+11 |     fade: Option<(f64, f64, bool)>,
+   |     ^^^^
+
+warning: fields `time` and `current` are never read
+  --> src\character\mixer.rs:15:5
+   |
+14 | pub struct Mixer {
+   |            ----- fields in this struct
+15 |     time: f64,
+   |     ^^^^
+16 |     current: usize,
+   |     ^^^^^^^
+
+warning: method `advance` is never used
+  --> src\character\mixer.rs:38:12
+   |
+37 | impl Mixer {
+   | ---------- method in this implementation
+38 |     pub fn advance(&mut self, name: &str, dt: f64) {
+   |            ^^^^^^^
+
+warning: struct `RayPipeline` is never constructed
+ --> src\gfx\pipelines.rs:7:12
+  |
+7 | pub struct RayPipeline {
+  |            ^^^^^^^^^^^
+
+warning: function `create_ray_bind_group_layout` is never used
+  --> src\gfx\pipelines.rs:24:8
+   |
+24 | pub fn create_ray_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `create_ray_render_pipeline` is never used
+  --> src\gfx\pipelines.rs:65:8
+   |
+65 | pub fn create_ray_render_pipeline(
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `create_ray_pipeline` is never used
+   --> src\gfx\pipelines.rs:115:8
+    |
+115 | pub fn create_ray_pipeline(
+    |        ^^^^^^^^^^^^^^^^^^^
+
+warning: variant `None` is never constructed
+  --> src\gfx\ray_init.rs:26:5
+   |
+25 | pub enum SceneActors {
+   |          ----------- variant in this enum
+26 |     None,
+   |     ^^^^
+   |
+   = note: `SceneActors` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: associated function `new` is never used
+  --> src\gfx\scene_buffers.rs:72:12
+   |
+50 | impl SceneBuffers {
+   | ----------------- associated function in this implementation
+...
+72 |     pub fn new(device: &wgpu::Device) -> Self {
+   |            ^^^
+
+warning: associated constants `WORLD`, `LAB`, `CHARACTER_ONLY`, `ALL`, `WORLD_ONLY`, and `NONE` are never used
+  --> src\gfx\textures.rs:36:15
+   |
+35 | impl SceneTextureRequirements {
+   | ----------------------------- associated constants in this implementation
+36 |     pub const WORLD: Self = Self {
+   |               ^^^^^
+...
+41 |     pub const LAB: Self = Self {
+   |               ^^^
+...
+46 |     pub const CHARACTER_ONLY: Self = Self {
+   |               ^^^^^^^^^^^^^^
+...
+51 |     pub const ALL: Self = Self {
+   |               ^^^
+...
+56 |     pub const WORLD_ONLY: Self = Self {
+   |               ^^^^^^^^^^
+...
+61 |     pub const NONE: Self = Self {
+   |               ^^^^
+
+warning: associated function `load_from_disk` is never used
+   --> src\gfx\textures.rs:133:12
+    |
+127 | impl DecodedSceneTextures {
+    | ------------------------- associated function in this implementation
+...
+133 |     pub fn load_from_disk(project_root: &Path, max_texture_dim: u32) -> Result<Self, String> {
+    |            ^^^^^^^^^^^^^^
+
+warning: associated function `new` is never used
+   --> src\gfx\pro_trace.rs:185:18
+    |
+144 | impl ProTracePass {
+    | ----------------- associated function in this implementation
+...
+185 |     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
+    |                  ^^^
+
+warning: type alias `ProDirectPass` is never used
+  --> src\gfx\pro_transport.rs:35:10
+   |
+35 | pub type ProDirectPass = ProTransportPass;
+   |          ^^^^^^^^^^^^^
+
+warning: field `scene_layout` is never read
+  --> src\gfx\pro_transport.rs:40:5
+   |
+38 | pub struct ProTransportPass {
+   |            ---------------- field in this struct
+39 |     owner: Arc<()>,
+40 |     scene_layout: wgpu::BindGroupLayout,
+   |     ^^^^^^^^^^^^
+
+warning: associated functions `required_limits`, `new`, `new_for_profile`, and `new_for_graph` are never used
+  --> src\gfx\pro_transport.rs:77:12
+   |
+73 | impl ProTransportPass {
+   | --------------------- associated functions in this implementation
+...
+77 |     pub fn required_limits() -> wgpu::Limits {
+   |            ^^^^^^^^^^^^^^^
+...
+89 |     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
+   |                  ^^^
+...
+92 |     pub async fn new_for_profile(
+   |                  ^^^^^^^^^^^^^^^
+...
+98 |     pub async fn new_for_graph(
+   |                  ^^^^^^^^^^^^^
+
+warning: variant `Resolve` is never constructed
+  --> src\gfx\pro_image_pass.rs:13:5
+   |
+12 | pub enum ImagePassKind {
+   |          ------------- variant in this enum
+13 |     Resolve,
+   |     ^^^^^^^
+   |
+   = note: `ImagePassKind` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: associated function `new` is never used
+  --> src\gfx\pro_image_pass.rs:44:18
+   |
+43 | impl ProImagePass {
+   | ----------------- associated function in this implementation
+44 |     pub async fn new(
+   |                  ^^^
+
+warning: methods `encode`, `encode_with_character`, and `encode_profiled` are never used
+   --> src\gfx\pro_frame.rs:396:12
+    |
+165 | impl ProFrameGraph {
+    | ------------------ methods in this implementation
+...
+396 |     pub fn encode(
+    |            ^^^^^^
+...
+407 |     pub fn encode_with_character(
+    |            ^^^^^^^^^^^^^^^^^^^^^
+...
+419 |     pub fn encode_profiled(
+    |            ^^^^^^^^^^^^^^^
+
+warning: method `direct_graph` is never used
+   --> src\gfx\shader_profile.rs:144:12
+    |
+ 51 | impl ShaderProfile {
+    | ------------------ method in this implementation
+...
+144 |     pub fn direct_graph(self) -> Result<serde_json::Value, String> {
+    |            ^^^^^^^^^^^^
+
+warning: method `peek_mouse_delta` is never used
+  --> src\input.rs:88:12
+   |
+28 | impl InputState {
+   | --------------- method in this implementation
+...
+88 |     pub fn peek_mouse_delta(&self) -> (f32, f32) {
+   |            ^^^^^^^^^^^^^^^^
+
+warning: function `local_surface_point` is never used
+   --> src\math.rs:186:8
+    |
+186 | pub fn local_surface_point(
+    |        ^^^^^^^^^^^^^^^^^^^
+
+warning: constant `WALK_SPEED` is never used
+ --> src\player.rs:8:11
+  |
+8 | pub const WALK_SPEED: f64 = 10.0 / 3.6;
+  |           ^^^^^^^^^^
+
+warning: constant `SPRINT_SPEED` is never used
+ --> src\player.rs:9:11
+  |
+9 | pub const SPRINT_SPEED: f64 = 16.0 / 3.6;
+  |           ^^^^^^^^^^^^
+
+warning: constant `JUMP_HEIGHT` is never used
+  --> src\player.rs:10:11
+   |
+10 | pub const JUMP_HEIGHT: f64 = 0.45;
+   |           ^^^^^^^^^^^
+
+warning: struct `MoveInput` is never constructed
+  --> src\player.rs:13:12
+   |
+13 | pub struct MoveInput {
+   |            ^^^^^^^^^
+
+warning: associated items `from_axes` and `has_input` are never used
+  --> src\player.rs:22:12
+   |
+20 | impl MoveInput {
+   | -------------- associated items in this implementation
+21 |     /// Axes are W-S and D-A. Free flight suppresses player input, not inertia.
+22 |     pub fn from_axes(
+   |            ^^^^^^^^^
+...
+48 |     pub fn has_input(self) -> bool {
+   |            ^^^^^^^^^
+
+warning: function `tangent` is never used
+  --> src\player.rs:53:4
+   |
+53 | fn tangent(v: Vec3, up: Vec3) -> Vec3 {
+   |    ^^^^^^^
+
+warning: fields `move_speed`, `grounded`, `facing`, and `jump_pending` are never read
+  --> src\player.rs:58:9
+   |
+57 | pub struct PlayerController {
+   |            ---------------- fields in this struct
+58 |     pub move_speed: f64,
+   |         ^^^^^^^^^^
+59 |     pub grounded: bool,
+   |         ^^^^^^^^
+60 |     pub facing: Option<Vec3>,
+   |         ^^^^^^
+61 |     jump_pending: bool,
+   |     ^^^^^^^^^^^^
+
+warning: associated items `locomotion`, `try_jump`, `take_just_jumped`, `update_facing`, `snap_to_surface`, and `surface_gap` are never used
+   --> src\player.rs:78:12
+    |
+ 75 | impl PlayerController {
+    | --------------------- associated items in this implementation
+...
+ 78 |     pub fn locomotion(&mut self, velocity: Vec3, input: MoveInput, dt: f64) -> Vec3 {
+    |            ^^^^^^^^^^
+...
+109 |     pub fn try_jump(&mut self, velocity: &mut Vec3, up: Vec3, gravity: f64, scale: f64) -> bool {
+    |            ^^^^^^^^
+...
+119 |     pub fn take_just_jumped(&mut self) -> bool {
+    |            ^^^^^^^^^^^^^^^^
+...
+123 |     pub fn update_facing(&mut self, velocity: Vec3, input: MoveInput) -> Vec3 {
+    |            ^^^^^^^^^^^^^
+...
+139 |     pub fn snap_to_surface(
+    |            ^^^^^^^^^^^^^^^
+...
+164 |     pub fn surface_gap(position: Vec3, body: Option<(Vec3, f64)>, radius: f64) -> f64 {
+    |            ^^^^^^^^^^^
+
+warning: fields `running`, `air_time`, and `jump_boost` are never read
+ --> src\player\animation.rs:4:5
+  |
+3 | pub struct AnimationState {
+  |            -------------- fields in this struct
+4 |     running: bool,
+  |     ^^^^^^^
+5 |     air_time: f64,
+  |     ^^^^^^^^
+6 |     jump_boost: f64,
+  |     ^^^^^^^^^^
+
+warning: method `advance` is never used
+  --> src\player\animation.rs:10:12
+   |
+ 9 | impl AnimationState {
+   | ------------------- method in this implementation
+10 |     pub fn advance(
+   |            ^^^^^^^
+
+warning: fields `velocity`, `controller`, and `animation` are never read
+  --> src\player\gameplay.rs:25:9
+   |
+23 | pub struct GamePlayer {
+   |            ---------- fields in this struct
+24 |     pub position: Vec3,
+25 |     pub velocity: Vec3,
+   |         ^^^^^^^^
+26 |     pub visual_forward: Vec3,
+27 |     pub controller: PlayerController,
+   |         ^^^^^^^^^^
+28 |     mixer: Mixer,
+29 |     animation: AnimationState,
+   |     ^^^^^^^^^
+
+warning: function `vector` is never used
+  --> src\rocket.rs:32:4
+   |
+32 | fn vector(a: [f64; 3]) -> Vec3 {
+   |    ^^^^^^
+
+warning: method `uses_camera_relative_coords` is never used
+   --> src\scene\mod.rs:210:12
+    |
+164 | impl ActiveScene {
+    | ---------------- method in this implementation
+...
+210 |     pub fn uses_camera_relative_coords(&self) -> bool {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `planet_geometry` is never used
+   --> src\scene\authoring.rs:215:15
+    |
+215 | pub(super) fn planet_geometry() -> PlanetGeometry {
+    |               ^^^^^^^^^^^^^^^
+
+warning: fields `collider_roles`, `sphere_physics`, and `box_physics` are never read
+  --> src\scene\lab_room.rs:9:9
+   |
+ 8 | pub struct LabRoomScene {
+   |            ------------ fields in this struct
+ 9 |     pub collider_roles: Vec<PhysicsColliderRole>,
+   |         ^^^^^^^^^^^^^^
+...
+14 |     pub sphere_physics: Vec<SpherePhysics>,
+   |         ^^^^^^^^^^^^^^
+15 |     pub box_physics: Vec<BoxPhysics>,
+   |         ^^^^^^^^^^^
+
+warning: method `ground_clearance` is never used
+  --> src\scene\lake.rs:42:12
+   |
+23 | impl LakeSurface {
+   | ---------------- method in this implementation
+...
+42 |     pub fn ground_clearance(&self, relative_point: Vec3) -> Option<(f64, Vec3)> {
+   |            ^^^^^^^^^^^^^^^^
+
+warning: fields `collider_roles`, `sphere_physics`, and `box_physics` are never read
+  --> src\scene\planet.rs:10:9
+   |
+ 5 | pub struct PlanetScene {
+   |            ----------- fields in this struct
+...
+10 |     pub collider_roles: Vec<crate::scene::PhysicsColliderRole>,
+   |         ^^^^^^^^^^^^^^
+...
+16 |     pub sphere_physics: Vec<SpherePhysics>,
+   |         ^^^^^^^^^^^^^^
+17 |     pub box_physics: Vec<BoxPhysics>,
+   |         ^^^^^^^^^^^
+
+warning: fields `bounds_min`, `bounds_max`, and `source_triangle_count` are never read
+  --> src\scene\rigid_asset.rs:11:9
+   |
+ 7 | pub struct RigidMeshAsset {
+   |            -------------- fields in this struct
+...
+11 |     pub bounds_min: [f32; 3],
+   |         ^^^^^^^^^^
+12 |     pub bounds_max: [f32; 3],
+   |         ^^^^^^^^^^
+13 |     pub source_triangle_count: usize,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `RigidMeshAsset` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `gl-native` (bin "gl-native") generated 52 warnings (run `cargo fix --bin "gl-native" -p gl-native` to apply 7 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.57s

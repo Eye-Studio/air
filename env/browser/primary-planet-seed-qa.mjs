@@ -10,8 +10,9 @@ export function attachPrimaryPlanetSeedQA({location,document,signal,rhi,onChange
   panel.id='primaryPlanetSeedQA';
   panel.style.cssText='position:fixed;top:230px;left:12px;z-index:9950;background:#142020ee;color:white;padding:8px;font:12px monospace';
   input.type='checkbox';input.checked=rhi.getPrimaryPlanetSeedStatus().enabled;
-  label.append(input,'Primary mesh seed');panel.append(label,status);
-  const refresh=()=>{status.textContent=input.checked?'Seed enabled; requires admitted cover':'Canonical primary query (seed disabled)';};
+  const point=rhi.getPrimaryPlanetSeedStatus().mode==='point';
+  label.append(input,point?'Primary point seed':'Primary mesh seed');panel.append(label,status);
+  const refresh=()=>{status.textContent=input.checked?(point?'Seed enabled; requires qualified live source':'Seed enabled; requires admitted cover'):'Canonical primary query (seed disabled)';};
   let closed=false;
   const change=()=>{
     const previous=rhi.getPrimaryPlanetSeedStatus().enabled;

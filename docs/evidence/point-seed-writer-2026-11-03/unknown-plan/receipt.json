@@ -1,0 +1,17 @@
+{
+  "mode": "unknown-plan",
+  "sourceSha256": "d03818780664970a5e88509e80342cd77670fa1e288ad89ef9ee0ffb0ed30845",
+  "codeSha256": "b80710f3bd0d2f678de6c7ce83d8dc4592683f7d5a157186f1c8b5927cf55c30",
+  "codeBytes": 10745,
+  "inputs": {
+    "uniform": "9ac8820227da3f4e5c5273d03bc2b7aae02c3f9f2b81eaa2bc436394a55ed1ef",
+    "relief": "3a41738ea0dd6cb097287fdc27f6327c0bd254b33f74b0beea0cfe161a053dcb",
+    "plan": "42bcb5333ca9b6165da5f97a3329fb22f6d6b96d1551b9d1fbe5d9927b5438f5"
+  },
+  "gates": {
+    "minimumPositiveFraction": 0.95,
+    "minimumPositiveSamples": 240,
+    "maximumSampleDepthErrorMeters": 0.01,
+    "maximumInvalidPixels": 0
+  }
+}

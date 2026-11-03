@@ -1,0 +1,17 @@
+{
+  "mode": "partial",
+  "sourceSha256": "d03818780664970a5e88509e80342cd77670fa1e288ad89ef9ee0ffb0ed30845",
+  "codeSha256": "e00898d060c97df4c8edf896e6dc9b8a06e407febb9ceff79fcfd450620dd170",
+  "codeBytes": 11110,
+  "inputs": {
+    "uniform": "9ac8820227da3f4e5c5273d03bc2b7aae02c3f9f2b81eaa2bc436394a55ed1ef",
+    "relief": "3a41738ea0dd6cb097287fdc27f6327c0bd254b33f74b0beea0cfe161a053dcb",
+    "plan": "f63f324999bf7bd1326f745c6cd5e3e5365ccff369a68e425e81bc71b5d47d79"
+  },
+  "gates": {
+    "minimumPositiveFraction": 0.95,
+    "minimumPositiveSamples": 240,
+    "maximumSampleDepthErrorMeters": 0.01,
+    "maximumInvalidPixels": 0
+  }
+}

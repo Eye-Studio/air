@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "errors": [],
+  "mode": "wrong-source",
+  "positive": 0,
+  "unknown": 440492,
+  "invalid": 0,
+  "compared": 0,
+  "maximumSampleDepthErrorMeters": null,
+  "scope": "Exact shader wrote rgba32float with sampled continuous depth agreement; no game image, nearest-all-source, startup or FPS acceptance"
+}

@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Live point primary depth: `docs/point-seed-live-integration-2026-11-03.md`;
+`rhi/primary-point-seed-resource.mjs`, atomic scene-buffer publication and
+private browser opt-in. Actual browser GBuffer/revised Vulkan controls; public,
+native and whole-frame speedup are separate open gates.
+
+Small point seed writer: docs/point-seed-writer-2026-11-03.md. Shared10.7KB
+point-only WGSL + bounded packet/RHIcomponent; actualRGBA32fivecases verified,
+440492positive/256depth<1mm. No ordinarygamewiring/wholeGPU/default acceptance.
+Do not replay this component as a new scene-performance result.
+
 Point source owner/AA: docs/point-view-owner-aa-2026-11-03.md. Immutable index
 reused across bounded views, current-source/input branding; shared five-phase
 camera envelope.2202460actualGPUdirections enclosed, omittedcontrol rejects.

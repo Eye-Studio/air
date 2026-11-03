@@ -11,6 +11,26 @@ function burstContext(context) {
     if(!Object.hasOwn(context,key))context[key]=value;
   return context;
 }
+
+test('point seed timing cannot certify preview, missing coverage or unfinished reflections',()=>{
+  const start=source.indexOf("          const run = document.createElement('button');",source.indexOf('async function boot()'));
+  const end=source.indexOf('          document.body.append(run);',start)+'          document.body.append(run);'.length;
+  for(const failure of [null,'coverage','core','reflection','timestamps']){
+    let click; const events=[];
+    const context=burstContext({gpuBurstStopped:true,sceneClosed:false,gpuBurstFrames:123,status:{},
+      cameraMode:'free',enableStereo:false,graphicsCompare:{state:{enabled:false}},
+      gpuBurstSolarSelection:null,gpuBurstSolarStable:true,
+      rhi:{getPrimaryPlanetSeedStatus:()=>({mode:'point',enabled:true,qualifiedPixels:failure==='coverage'?0:64}),
+        getCoreCompilationStatus:()=>({state:failure==='core'?'compiling':'ready'}),
+        getReflectionCompilationStatus:()=>({base:failure==='reflection'?'compiling':'ready'}),
+        beginGpuTimingEpoch(){events.push('epoch');return failure==='timestamps'?null:7;}},
+      framePerf:{resetPresentationSamples(){events.push('reset');}},solarComparisonQA:null,
+      listenScene(_,__,fn){click=fn;},document:{createElement:()=>({style:{}}),body:{append(){}},getElementById:()=>null}});
+    vm.runInNewContext(source.slice(start,end),context); click();
+    assert.equal(context.gpuBurstStopped,failure!==null);
+    assert.equal(events.includes('reset'),failure===null);
+  }
+});
 test('primary-only burst does not require or permit aggregate mesh flags',()=>{
   const search='?framePerf=1&planetPrimary=1&primaryMeshControlQA=1&gpuBurst=1&gpuBurstStart=manual';
   assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search}),true);

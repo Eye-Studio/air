@@ -23,7 +23,7 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, diagnosticCopySource = false, planetMeshAggregate = false }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, diagnosticCopySource = false, planetMeshAggregate = false, pointSeedSourceFactory = null }) {
     if(typeof diagnosticCopySource!=='boolean')throw TypeError('Scene diagnosticCopySource must be boolean');
     if(typeof planetMeshAggregate!=='boolean')throw TypeError('Scene planetMeshAggregate must be boolean');
     const diagnosticUsage=diagnosticCopySource?GPUBufferUsage.COPY_SRC:0;
@@ -143,6 +143,7 @@
     let reliefTransaction = null;
     let reliefDisposed = false;
     let pointFrames = [];
+    let pointSeedSource = null;
     function packetPointFrames(packet) {
       if (packet[0] !== 3 && packet[0] !== 4) return [];
       const offsets = [packet[15] + 4];
@@ -217,7 +218,10 @@
     function uploadGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction || planetTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
-      device.queue.writeBuffer(globalReliefBuffer, 0, packet);
+      const candidateSource = pointSeedSourceFactory?.(packet) ?? null;
+      try { device.queue.writeBuffer(globalReliefBuffer, 0, packet); }
+      catch (error) { candidateSource?.close(); throw error; }
+      pointSeedSource?.close(); pointSeedSource = candidateSource;
       pointFrames = packetPointFrames(packet);
       activePlanetValid = false;
       noteGeometry();
@@ -231,15 +235,19 @@
       const previousTerrainOwner = previousPlanet ?? initialOwner;
       const previousPlanetValid = activePlanetValid;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
-      const candidate = device.createBuffer({ size: previous.size,
-        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
-        label: 'global-relief-candidate' });
+      const previousSource = pointSeedSource, candidateSource = pointSeedSourceFactory?.(packet) ?? null;
+      let candidate;
+      try {
+        candidate = device.createBuffer({ size: previous.size,
+          usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
+          label: 'global-relief-candidate' });
+      } catch (error) { candidateSource?.close(); throw error; }
       let candidatePlanet = null;
       try {
         device.queue.writeBuffer(candidate, 0, packet);
         if (planetMeshScene !== null) candidatePlanet = allocatePlanetMesh(planetMeshScene, viewSlots);
       }
-      catch (error) { candidate.destroy(); throw error; }
+      catch (error) { candidate.destroy(); candidateSource?.close(); throw error; }
       let committed = false, closed = false, retirement = null;
       function check() {
         if (closed || reliefDisposed || reliefTransaction !== transaction) throw Error('Global relief transaction closed');
@@ -253,6 +261,7 @@
           // makes the latest local terrain prefix visible with the new cover.
           candidatePlanet?.copyTerrainPrefix(previousTerrain);
           globalReliefBuffer = candidate; pointFrames = candidateFrames;
+          pointSeedSource = candidateSource;
           if (candidatePlanet) { terrainBuffer = candidatePlanet.buffer; activePlanet = candidatePlanet; }
           activePlanetValid = candidatePlanet !== null; committed = true; noteGeometry();
         },
@@ -260,6 +269,7 @@
           check();
           if (candidatePlanet && committed) copyTerrainPrefix(candidatePlanet.buffer, previousTerrain);
           globalReliefBuffer = previous; pointFrames = previousFrames;
+          pointSeedSource = previousSource;
           if (candidatePlanet) { terrainBuffer = previousTerrain; activePlanet = previousPlanet; }
           activePlanetValid = previousPlanetValid; committed = false; noteGeometry();
         },
@@ -267,6 +277,7 @@
           if (retirement) return retirement;
           if (closed && !candidatePlanet) return;
           closed = true;
+          (committed ? previousSource : candidateSource)?.close();
           if (candidatePlanet) {
             retirement = retireTerrain(committed ? previousTerrainOwner : candidatePlanet).then(() => {
               (committed ? previous : candidate).destroy();
@@ -465,6 +476,8 @@
       getDiagnosticGeometryRevision: () => diagnosticGeometryRevision,
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
+      getPointSeedSource() { return pointSeedSource && pointFrames.length === 1
+        ? { source: pointSeedSource, frame: pointFrames[0].template } : null; },
       uploadGlobalRelief,
       validateGlobalReliefPacket,
       prepareGlobalRelief,
@@ -478,6 +491,7 @@
         planetDisposed = true;
         const reliefRetirement = reliefTransaction?.dispose();
         reliefDisposed = true;
+        pointSeedSource?.close(); pointSeedSource = null;
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();

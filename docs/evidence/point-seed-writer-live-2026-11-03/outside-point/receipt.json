@@ -1,0 +1,17 @@
+{
+  "mode": "outside-point",
+  "sourceSha256": "d03818780664970a5e88509e80342cd77670fa1e288ad89ef9ee0ffb0ed30845",
+  "codeSha256": "e00898d060c97df4c8edf896e6dc9b8a06e407febb9ceff79fcfd450620dd170",
+  "codeBytes": 11110,
+  "inputs": {
+    "uniform": "9ac8820227da3f4e5c5273d03bc2b7aae02c3f9f2b81eaa2bc436394a55ed1ef",
+    "relief": "9592854fbde4152d090deb4a4ab26fe694a6f2f2f580e5f9d10e1a6d9d167b23",
+    "plan": "604404c7b7cd8db1114c457d8ae8a5070eea0cbe2315462bd1b8a31feff1bbf1"
+  },
+  "gates": {
+    "minimumPositiveFraction": 0.95,
+    "minimumPositiveSamples": 240,
+    "maximumSampleDepthErrorMeters": 0.01,
+    "maximumInvalidPixels": 0
+  }
+}

@@ -5,6 +5,21 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Private live point consumer: docs/point-seed-live-integration-2026-11-03.md.
+Scene buffers atomically own v3 coefficients/index + rollback/rebase; point
+mode replaces raster seed and preserves Trace material/local competition.
+Recursive CPU/GPU midpoint lookup, not floor-grid on odd targets. Browser
+live-point-1/GBuffer ON/OFF and revised Vulkan controls pass; whole-frame
+fixed-pose wholeGPU6.619/7.733/6.619ms ON/OFF/ON gate closed. No unchanged
+retime. Moving CPU/public/native/shared preparation remain open.
+
+Small point seed writer: docs/point-seed-writer-2026-11-03.md. Shared10.7KB
+WGSL,32Bheader/48Bcells/O(1)lookup, rgba32floatUNKNOWN output. RHIcomponent
+bounded per-view plan slots, borrowedsource/target, asyncinit/cancel and fenced
+owned-buffer disposal. ActualVulkantexture5casesPASS, JSowner mocked ONLY.
+Notordinarydraw-loop/default/nativeparity. NEXT live-source privatewiring,
+reuse sampledtarget+STORAGE, replace rather thanstack rasterseed, wholeGPU gate.
+
 Primary seed same-pipeline A/B: docs/primary-seed-daylight-ab-2026-11-03.md.
 Idle-only setEnabled retains installed cover; disabled encode clears UNKNOWN
 and uses canonical fallback, no new WGSL/pipeline. Admission key resets history.

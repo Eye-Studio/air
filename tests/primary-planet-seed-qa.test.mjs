@@ -7,7 +7,7 @@ const search='?planetPrimary=1&primaryMeshControlQA=1&framePerf=1';
 test('boot attachment uses the scene-owned scheduler, not initRHI lexical locals',async()=>{
   const source=await readFile(new URL('../env/browser/app.js',import.meta.url),'utf8');
   const boot=source.slice(source.indexOf('async function boot()'));
-  assert.match(boot,/if\(primaryPlanetScheduler\)window\.EnginePrimaryPlanetSeedQA\?\.attach/);
+  assert.match(boot,/if\(primaryPlanetScheduler\|\|rhi.getPrimaryPlanetSeedStatus\?\.\(\)\?\.mode==='point'\)window\.EnginePrimaryPlanetSeedQA\?\.attach/);
   assert.doesNotMatch(boot,/\bprimaryPlanetRequested\b/);
 });
 function fixture(patch={}) {

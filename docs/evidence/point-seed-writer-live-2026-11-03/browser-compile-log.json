@@ -1,0 +1,218 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-11-03T03:47:44.869Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-11-03T03:47:44.870Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-11-03T03:47:44.870Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-11-03T03:47:44.870Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-11-03T03:47:44.870Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-11-03T03:47:44.870Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling transmissionFallback",
+    "timestamp": "2026-11-03T03:47:44.871Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-11-03T03:47:44.871Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-11-03T03:47:44.871Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-11-03T03:47:44.871Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-11-03T03:47:44.872Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-11-03T03:47:44.872Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-11-03T03:47:44.872Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-11-03T03:47:44.872Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-11-03T03:47:44.872Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-11-03T03:47:44.872Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldProduce",
+    "timestamp": "2026-11-03T03:47:44.872Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldResolve",
+    "timestamp": "2026-11-03T03:47:44.873Z",
+    "url": "https://localhost:4173/tests/primary-game-20261103/app.5452af1339.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-11-03T03:51:44.839Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-11-03T03:52:16.652Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-11-03T03:52:16.664Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-11-03T03:52:18.733Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-11-03T03:53:08.370Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-11-03T03:53:08.475Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling transmissionFallback",
+    "timestamp": "2026-11-03T03:53:43.605Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-11-03T03:53:43.628Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-11-03T03:54:09.284Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-11-03T03:54:25.807Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-11-03T03:54:32.933Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-11-03T03:54:33.309Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-11-03T03:54:33.357Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-11-03T03:54:45.894Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-11-03T03:55:14.010Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-11-03T03:57:01.745Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldProduce",
+    "timestamp": "2026-11-03T03:57:01.792Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling aerialFieldResolve",
+    "timestamp": "2026-11-03T03:57:12.727Z",
+    "url": "https://localhost:4173/tests/primary-point-live-20261103/app.f76e889279.js"
+  }
+]

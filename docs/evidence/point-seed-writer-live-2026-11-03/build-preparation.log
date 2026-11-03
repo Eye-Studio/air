@@ -1,0 +1,9 @@
+
+> prebuild
+> npm run prepare:terrain && npm run prepare:imagery && npm run prepare:imagery-detail
+
+
+> prepare:terrain
+> node tools/prepare-etopo-release.mjs
+
+Preparing ETOPO release pack: ENOENT: no such file or directory, stat 'C:\Users\f-sai\.codex\worktrees\rocket-world-release\gl\.air-agents\release-validation\planet-error-lod-20261102\assets\world\terrain\global\tiles-60s\manifest.json'

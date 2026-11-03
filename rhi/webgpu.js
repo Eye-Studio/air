@@ -292,7 +292,7 @@ async function createWebGPURHI(canvas, {
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
-    planetMeshAggregate = false, planetMeshExclusive = false, primaryPlanetSeed = false,
+    planetMeshAggregate = false, planetMeshExclusive = false, primaryPlanetSeed = false, primaryPointSeed = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -301,6 +301,8 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof primaryPointSeed !== 'boolean' || primaryPointSeed && !primaryPlanetSeed)
+      throw TypeError('Point seed requires primary seed capability');
     if (typeof primaryPlanetSeed !== 'boolean' || primaryPlanetSeed && (!worldGeometry || !globalRelief || planetMeshAggregate))
       throw TypeError('Primary planet seed capability');
     if (typeof planetMeshAggregate !== 'boolean' || planetMeshAggregate && (!worldGeometry
@@ -483,6 +485,7 @@ async function createWebGPURHI(canvas, {
     });
     let overlayViews = [];
     sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief, planetMeshAggregate,
+      pointSeedSourceFactory: primaryPointSeed ? window.EnginePrimaryPointSeedResource.prepareSource : null,
       diagnosticCopySource:solarSkyWitnessRequest!==null||solarTimingAllowed||primaryHitDiagnostics });
     const planetFrameAdmission = planetMeshExclusive
       ? window.EnginePlanetMeshFrameAdmission.create(sceneBuffers, { maxViews: uniformBuffers.length }) : null;
@@ -531,10 +534,10 @@ async function createWebGPURHI(canvas, {
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     if (primaryPlanetSeed) {
-      const createSeed = window.EnginePrimaryPlanetSeedResource?.create;
+      const createSeed = primaryPointSeed ? window.EnginePrimaryPointSeedResource?.create : window.EnginePrimaryPlanetSeedResource?.create;
       if (typeof createSeed !== 'function') throw Error('Primary planet seed resource missing');
-      await onStage('Pro Render · planet raster seed', async () => {
-        primarySeedResource = await createSeed(device, {layout:proPipelines.primaryPlanetSeedLayout});
+      await onStage(primaryPointSeed ? 'Pro Render · planet point seed' : 'Pro Render · planet raster seed', async () => {
+        primarySeedResource = await createSeed(device, {layout:proPipelines.primaryPlanetSeedLayout, ...(primaryPointSeed ? {signal} : {})});
       });
       primarySeedResource.setSource(primarySeedSourceToken);
     }
@@ -787,6 +790,7 @@ async function createWebGPURHI(canvas, {
       installPrimaryPlanetCover(cover, options) {
         mutableRigidResources();
         if (!primarySeedResource) throw Error('Primary planet seed capability disabled');
+        if (primaryPointSeed) throw Error('Point seed does not install raster covers');
         return primarySeedResource.install(cover, options);
       },
       getPrimaryPlanetSeedStatus() { return primarySeedResource?.status() ?? null; },
@@ -1412,6 +1416,8 @@ async function createWebGPURHI(canvas, {
             if (!primarySeedEncoder) { primarySeedResource.beginFrame(encoder); primarySeedEncoder = encoder; }
             const xyz = offset => ({x:uniformData[offset],y:uniformData[offset+1],z:uniformData[offset+2]});
             const seed = primarySeedResource.encodeView({encoder,
+              ...(primaryPointSeed ? {pointSource:sceneBuffers.getPointSeedSource(),uniforms:uniformData,
+                uniformBuffer:uniformBuffers[viewSlot],reliefBuffer:sceneBuffers.globalReliefBuffer} : {}),
               camera:{position:xyz(4),forward:xyz(72),right:xyz(76),up:xyz(80),fov:uniformData[7]},
               bodyCenter:xyz(56),radius:uniformData[89],token:primarySeedSourceToken,
               viewport:{x:proDispatch.viewOffsetX,y:0,width:viewWidth,height:viewHeight},

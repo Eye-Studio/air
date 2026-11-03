@@ -3,8 +3,9 @@ import { createBracketedReliefRefinementWGSL } from './bracketed-relief-refineme
 /** ONLY for an independently qualified immutable source/view ray-bundle.
  * This helper does not verify that publication, first-prefix or coverage.
  * Uncertain bracket/convergence returns UNKNOWN for canonical fallback. */
-export function createPointViewRootWGSL() {
-  return createBracketedReliefRefinementWGSL({ maxBracketMeters: 128 }) + `
+export function createPointViewRootWGSL({ fieldSampleFunction = null, sourceHeights = false, sourceGuardFunction = 'globalReliefEnabled' } = {}) {
+  if (typeof sourceHeights !== 'boolean' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(sourceGuardFunction)) throw Error('Point view root capability');
+  let source = createBracketedReliefRefinementWGSL({ maxBracketMeters: 128, fieldSampleFunction }) + `
 fn pointViewHeightShellRange(ro: vec3f, rd: vec3f, height: f32) -> vec2f {
   let radius = uGravityBodyRadius();
   let up = normalize(uCamPos() - uBodyCenter());
@@ -37,4 +38,9 @@ fn pointViewQualifiedRoot(ro: vec3f, rd: vec3f) -> vec4f {
   return vec4f(result, bracket);
 }
 `;
+  if (sourceHeights) source = source.replace('fn pointViewQualifiedRoot(ro: vec3f, rd: vec3f)',
+    'fn pointViewQualifiedRoot(ro: vec3f, rd: vec3f, heights: vec2f)')
+    .replace('  let frame = globalReliefPointFrame();\n  let heights = frame.projection.zw;\n', '');
+  if (sourceGuardFunction !== 'globalReliefEnabled') source = source.replace('!globalReliefEnabled()', '!' + sourceGuardFunction + '()');
+  return source;
 }

@@ -5,6 +5,17 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Live point producer: docs/point-seed-live-integration-2026-11-03.md. Private
+Trace consumes qualified depth from published v3, not a mesh proxy. UNKNOWN
+keeps canonical fallback; Trace recomputes normal/material/local masks. Odd
+targets require matching recursive midpoint lookup on CPU and GPU.
+
+Actual small writer: docs/point-seed-writer-2026-11-03.md. Canonicalpoint-only
+field sample(validitybit) + sharedboundedroot, no parent/globalmarch. RealRGBA32
+440492depths/256witnessmax.000972m; badsource/plan/support ->allUNKNOWN; partial
+leaf retainsmix. Not game/nearestallsource/FPS acceptance. Preservecanonical
+normal/material/local/mask competition when wiring existingTrace consumer.
+
 Source/view ray bundles: docs/point-view-qualification-2026-11-03.md. Continuous
 prefix+actualallpixel direction enclosure, source-height bracket independent of
 meshseed. Sharedpoint-view-root keeps height separate in quadratic smallroot;

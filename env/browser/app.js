@@ -92,7 +92,7 @@ let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 let gpuBurstSolarSelection=null,gpuBurstSolarStable=true;
 let gpuBurstPrimarySelection=null,gpuBurstPrimaryStable=true,gpuBurstTimingEpoch=null;
 function primaryGpuBurstSelection() {
-  if(!primaryPlanetScheduler)return null;
+  if(!primaryPlanetScheduler&&rhi?.getPrimaryPlanetSeedStatus?.()?.mode!=='point')return null;
   return {resource:rhi.getPrimaryPlanetSeedStatus(),cameraMode,fov,
     position:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp},
     renderSize:{width:renderWidth,height:renderHeight}};
@@ -1692,6 +1692,8 @@ async function initRHI() {
   const primaryPlanetRequested = !planetMeshRequested && ACTIVE_SCENE==='earth' && !rocketMission && framePerfEnabled
     && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
     && new URLSearchParams(location.search).get('planetPrimary')==='1';
+  const primaryPointRequested = primaryPlanetRequested
+    && new URLSearchParams(location.search).get('planetPointSeed') === '1';
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
@@ -1715,6 +1717,7 @@ async function initRHI() {
     planetMeshAggregate: planetMeshRequested,
     planetMeshExclusive,
     primaryPlanetSeed:primaryPlanetRequested,
+    primaryPointSeed:primaryPointRequested,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1771,7 +1774,7 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
-  if(planetMeshRequested||primaryPlanetRequested){
+  if(planetMeshRequested||primaryPlanetRequested&&!primaryPointRequested){
     planetMeshScene=window.EnginePlanetMeshScene.create({rhi,primaryOnly:primaryPlanetRequested,
       interpolationError:primaryPlanetRequested&&new URLSearchParams(location.search).get('planetInterpolation')==='1'});
     if(primaryPlanetRequested)primaryPlanetScheduler=window.EnginePrimaryPlanetViewScheduler.create({owner:planetMeshScene,rhi});
@@ -3961,12 +3964,18 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            const pointSeed=rhi.getPrimaryPlanetSeedStatus?.();
+            const primaryTiming=!!primaryPlanetScheduler||pointSeed?.mode==='point';
+            if(pointSeed?.mode==='point'&&(cameraMode!=='free'||enableStereo||graphicsCompare.state.enabled
+              ||rhi.getCoreCompilationStatus?.().state!=='ready'||pointSeed.enabled&&!(pointSeed.qualifiedPixels>0))){
+              status.textContent='Wait for qualified point source, canonical core and mono free camera';return;
+            }
             if(primaryPlanetScheduler&&(cameraMode!=='free'||enableStereo||graphicsCompare.state.enabled
               ||primaryPlanetScheduler.status().state!=='installed'||rhi.getCoreCompilationStatus?.().state!=='ready')){
               status.textContent='Wait for installed primary cover, canonical core and mono free camera';return;
             }
             const meshAdmission=rhi.getPlanetMeshFrameStatus?.(),reflectionReadiness=rhi.getReflectionCompilationStatus?.();
-            if((meshAdmission||primaryPlanetScheduler)&&((meshAdmission&&(!meshAdmission.rendered||meshAdmission.generation===null))||reflectionReadiness?.base!=='ready'
+            if((meshAdmission||primaryTiming)&&((meshAdmission&&(!meshAdmission.rendered||meshAdmission.generation===null))||reflectionReadiness?.base!=='ready'
               ||['compiling','error'].includes(reflectionReadiness?.glossy)||['compiling','error'].includes(reflectionReadiness?.indirect))){
               status.textContent='Wait for mesh source and requested reflection passes before timing';return;
             }
@@ -3977,7 +3986,7 @@ async function boot() {
             gpuBurstSolarSelection=rhi.getSolarSkyTimingStatus?.()??null;gpuBurstSolarStable=true;
             if(gpuBurstSolarSelection&&gpuBurstSolarSelection.actual!==gpuBurstSolarSelection.requested){status.textContent='Requested Solar mode is unavailable in this bank';return;}
             gpuBurstTimingEpoch=rhi.beginGpuTimingEpoch?.()??null;
-            if(primaryPlanetScheduler&&gpuBurstTimingEpoch===null){status.textContent='Primary timing requires GPU timestamps';return;}
+            if(primaryTiming&&gpuBurstTimingEpoch===null){status.textContent='Primary timing requires GPU timestamps';return;}
             gpuBurstPrimarySelection=primaryGpuBurstSelection();gpuBurstPrimaryStable=true;
             framePerf?.resetPresentationSamples();
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
@@ -3995,7 +4004,7 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
-    if(primaryPlanetScheduler)window.EnginePrimaryPlanetSeedQA?.attach({location,document,signal:sceneLifetime.signal,rhi,
+    if(primaryPlanetScheduler||rhi.getPrimaryPlanetSeedStatus?.()?.mode==='point')window.EnginePrimaryPlanetSeedQA?.attach({location,document,signal:sceneLifetime.signal,rhi,
       isBusy:()=>gpuBurstQA&&!gpuBurstStopped,
       onChange(){forceResetAccumulation=true;}});
     const solarQaPose={eye:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp}};
