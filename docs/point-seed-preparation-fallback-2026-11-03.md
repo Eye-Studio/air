@@ -31,6 +31,8 @@ clears the current fallback flag without erasing historical failure counts.
 ## Verification
 
 Full Node with explicit Naga:3883total/3851PASS/32skip/0fail,45.332s.
+Browser ESM import closure also bundles with esbuild/write:false:47582bytes.
+This is module linking, not a full asset build or ordinary browser acceptance.
 Initial full run preceded the two review-requested tests; final run includes
 both. Source/shader assembly, native build and GPU benchmarks were not repeated:
 WGSL, geometry formulas, source data, bindings and dispatches are unchanged.
@@ -70,3 +72,25 @@ competition, v4/stereo UNKNOWN fallback and atomic source/buffer/rebase lifetime
 Native CPU preparation, continuous motion/grazing/blend-boundary quality, final
 HDR/history and broad net CPU/GPU cost/public delivery remain OPEN. The fixed
 4km14.407% cost gate is already closed positive and was NOT rerun here.
+
+Audited RESEARCH source inventory:
+
+```text
+engine/terrain/point-frame-segment.mjs
+engine/terrain/point-source-bounds.mjs
+engine/terrain/primary-ray-envelope.mjs
+engine/terrain/point-view-qualification.mjs
+engine/terrain/point-view-plan-packet.mjs
+shaders/webgpu/bracketed-relief-refinement.mjs
+shaders/webgpu/point-view-root.mjs
+shaders/webgpu/point-seed-writer.mjs
+shaders/webgpu/primary-planet-seed.mjs
+rhi/point-seed-writer.mjs
+rhi/primary-point-seed-resource.mjs
+```
+
+Selective host hunks: env/browser/modules.mjs and app.js; rhi/webgpu.js,
+webgpu-scene-buffers.js, webgpu-pro-pipelines.js, webgpu-frame-targets.js;
+shaders/webgpu/ray-pass-manifest.js. Point-height-field.mjs already exists on
+main; recheck actual import closure before porting. Do not import the raster
+resource scheduler or change the canonical terrain/physics field.

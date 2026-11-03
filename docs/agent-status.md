@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Safe Optional Point Preparation Fallback
+
+2026-11-03 PROGRESS. Researchruntimee5fd9f9e PUSHED on
+codex/point-seed-preparation-fallback-20261103 (basec2ee5bc6f). FullgoalACTIVE.
+Receipt docs/point-seed-preparation-fallback-2026-11-03.md owns methods, tests,
+11file/7hosthunk port inventory and quality/native/public limitations.
+CPU prepareView exception retires oldplan ->nullsource/plan/inputs ->existing
+UNKNOWNwriter. Single failedview snapshot uses sourceidentity+rebasedframe+
+sharedfrozen raywords; time/legalAA cycles don'tretry. Movement/source/validity
+repair doesretry. GPU/encoder errors remainerrors; borrowedsource neverclosed.
+Explicit failure metrics. Realwriter/mockdevice SAMEheader is zeroed across
+failedframes; sourceA->B, all5AA, rebase/invalidinput recovery covered. Ptolemy
+review gaps addressed. Full3883/3851PASS32skip0fail45.332s/explicitNaga; browser
+ESMclosure47582B PASS, not fullbuild/GPU/FPS. No WGSL/geometry/binding change.
+
+Beauvoir audit: primary acceleration is NOT geometryLOD or complete f32
+first-crossing certification. Old.77m error was rasterseed. Fixed4km14.407%
+cost CLOSEDpositive, not rerun. Neverwhole-merge oldresearch into main.
+Next selective opt-in port +moving/grazing/boundary/AA/HDR/native quality gates,
+not default promotion. Bothworkers CLOSED; no ownlivejobs/server/newwindow/tab.
+Separatebodyfission5fff3cfc8 recovered SAMEthirdarm/no rerun: completed A/B/A
+44.826624/45.481984/44.924928 COSTREJECTED. BothQAownersretired/errors[].
+Mainknowledge34534c7d2 PUSHED docs/skills only; publicc11360f41 unchanged.
+Chrome3tab1570324723 PUBLICGROUND MENU/handoff; ROOTdirty/logs preserved.
+
 ## Latest: Actual Primary GBuffer Grid Witnesses
 
 2026-11-03 PROGRESS successor66f2a1662 (uncommitted): one-shot hit stats now
