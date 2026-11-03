@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Same-frame orbit camera/framing: `docs/follow-camera-frame-order-2026-11-03.md`.
+Browser rotation precedes boom/view; midpoint target corrects body-vs-feet datum.
+Native build exporter executes shared player controller to generate rig/dimensions,
+not copied formula literals. Existing obstruction/terrain safety remains; real
+prior boom was clear, so old image was NOT proof of collider compression. Tests
+pass; runtime/release acceptance and Earth performance must be stated separately.
+
 Private ordinary Specular audit + fixed-point candidate:
 `docs/specular-ordinary-stage-audit-2026-11-03.md`. Actual per-stage attribution
 identifies geometry Expand as dominant; not a matched timing comparison. Shared

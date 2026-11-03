@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "scope": "Built private entry overlay on existing server assets; not public/runtime acceptance",
+  "build": {
+    "schemaVersion": 1,
+    "revision": "453ba0b20d6423898ddacb05bc01d27b8acfb382",
+    "dirty": true,
+    "builtAt": "2026-11-03T08:50:04.113Z",
+    "bundles": {
+      "app": "app.b3181a25a8.js",
+      "character": "character.83569e9f4c.js",
+      "css": "styles.be87a848e6.css"
+    },
+    "landing": {
+      "script": "landing.d91d546fd2.js",
+      "css": "landing.00c6d53919.css"
+    },
+    "entrypoints": {
+      "landing": "/",
+      "game": "/ground/"
+    },
+    "uiAssets": {
+      "assets/ui/ground/optics-study.png": {
+        "sha256": "276ca7fde8e93c3bedfb8ae20d46078cc89f679440a70dbaa62c0f6c3d98e22c",
+        "bytes": 1962188
+      },
+      "assets/ui/ground/ground-background.jpg": {
+        "sha256": "05de0256f67c7b7b42614457404fc01eb35311de7fc739b2ac1c08d2fb2f3b89",
+        "bytes": 244261
+      },
+      "assets/ui/ground/inter.ttf": {
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+        "bytes": 876576
+      },
+      "assets/ui/ground/oswald.ttf": {
+        "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+        "bytes": 172088
+      }
+    }
+  },
+  "assets": [
+    {
+      "name": "app.b3181a25a8.js",
+      "sha256": "b3181a25a83267eb73dd17bd379bfac64b41947aca04562e9693ad1371c00679",
+      "bytes": 1822145
+    },
+    {
+      "name": "character.83569e9f4c.js",
+      "sha256": "83569e9f4cd09e83a4d8d99917903e825381ac32bb3a7464144e6f089d04859d",
+      "bytes": 1062819
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "bytes": 10239
+    }
+  ]
+}

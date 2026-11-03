@@ -16,6 +16,14 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Camera sequencing/framing correction: docs/follow-camera-frame-order-2026-11-03.md.
+Rotate/clamp BEFORE boom/view/interest/autofocus; no late basis replacement.
+Mid-height aim uses height*.5-radius from BODY centre, not radius+.42height.
+Native rig/dimensions are generated from actual EnginePlayer by build exporter;
+native authored height still differs from browser measured height. Never force
+minimum boom through blockers. Live prior boom2.471m was CLEAR: helmet-filling
+image alone did not prove camera contraction. Whole Earth FPS remains separate.
+
 Idle camera/view-cache drift: docs/point-view-word-arithmetic-2026-11-03.md.
 rotateFreeCamera must not orthonormalize on zero/subthreshold rotation: tiny
 direction changes invalidate strict view plans even with a stationary eye.
