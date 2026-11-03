@@ -85,3 +85,21 @@ too slow; this depth producer does not solve that independent requirement.
 Build/full/native checks above predate the final aerial timing-readiness guard;
 its20 focused tests passed. Runtime batches use the pre-guard bundle but were
 manually verified fully prepared, and that guard does not change WGSL/render work.
+
+## Ordinary Earth Start Observation
+
+Actual app00f5e783ae, ordinary `scene=earth` without geographic/precision QA
+pose, ball/follow camera, ready base reflection/atmosphere. Saved ordinary-on.json
+contains439682hits/810miss/0unknown:37788character,391996ordinaryobjects,
+9898body pixels of440492total. The optional depth plan qualifies110320pixels
+but most are occluded by closer authored objects. PreparationCount526,
+last2.5ms/max19.1ms/index1 during normal follow updates. This is materially
+different from the closed overhead view and is NOT default-admission evidence.
+Do not infer a near-ground win from the overhead12-13% result. A controlled
+ordinary-workload cost/quality gate remains open. Low-clock1Hz overlays are not
+foreground FPS. Image and report retained; no public point activation.
+
+The independent idle-camera helper fix was isolated from current main2fa452b67
+and pushed to main2a092654. It contains no point resource, CPU interval changes
+or private QA code. Its deploy41588488359 is separately monitored; a push alone
+does not prove public delivery.
