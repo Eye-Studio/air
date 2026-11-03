@@ -1,0 +1,77 @@
+name: Air local image retention
+
+on:
+  workflow_dispatch:
+    inputs:
+      reclaim:
+        description: Remove at most 40 unused local Air release tags older than 48h
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: air-runner-cache-recovery
+  cancel-in-progress: false
+
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Apply scoped local release retention without touching containers
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ vars.SSH_PORT }}
+          command_timeout: 8m
+          script: |
+            set -eu
+            [ "$(hostname)" = fsaint-vps-2 ]
+            [ -d /opt/actions-runner ]
+            [ "$(docker context show)" = default ]
+            if pgrep -f '^docker build ' >/dev/null; then
+              echo 'An active build prevents maintenance' >&2
+              exit 1
+            fi
+            free_kb() { df -Pk / | awk 'NR == 2 {print $4}'; }
+            df -Pk /
+            cutoff="$(date -u -d '48 hours ago' +%s)"
+            removed=0
+            used_ids="$(docker ps -aq | while read -r id; do
+              docker container inspect --format '{{.Image}}' "$id"
+            done)"
+            # docker image ls sorts newest first. Keep ten tags in EACH repository.
+            for repo in ghcr.io/eye-studio/air-frontend ghcr.io/eye-studio/air-world-data; do
+              refs="$(timeout 30s docker image ls --filter "reference=${repo}:*" --format '{{.Repository}}:{{.Tag}}' | awk 'NR > 10 && NR <= 110')"
+              for ref in $refs; do
+                [ "$removed" -lt 40 ] || break
+                [ "$(free_kb)" -lt 20971520 ] || break
+                tag="${ref#${repo}:}"
+                printf '%s' "$tag" | grep -Eq '^[0-9a-f]{40}$' || continue
+                image_id="$(docker image inspect --format '{{.Id}}' "$ref")"
+                if printf '%s\n' "$used_ids" | grep -Fxq "$image_id"; then
+                  continue
+                fi
+                created="$(docker image inspect --format '{{.Created}}' "$ref")"
+                [ "$(date -u -d "$created" +%s)" -lt "$cutoff" ] || continue
+                echo "Eligible local release: $ref $image_id"
+                if [ '${{ inputs.reclaim }}' = true ]; then
+                  # No force: Docker retains its own in-use/conflict protection too.
+                  if timeout 30s docker image rm "$ref"; then
+                    removed=$((removed + 1))
+                  fi
+                fi
+              done
+            done
+            echo "Removed local release tags: $removed"
+            df -Pk /
+            if [ '${{ inputs.reclaim }}' = true ]; then
+              [ "$(free_kb)" -ge 20971520 ] || {
+                echo 'Still below 20 GiB; deployment retry remains prohibited' >&2
+                exit 1
+              }
+            fi
