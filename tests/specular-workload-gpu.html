@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Specular read-only workload acceptance</title>
+<pre id="result">Running workload kernel and owner...</pre>
+<script src="./webgpu-specular-workload.js"></script><script type="module">
+const out=document.querySelector('#result');let device,owner;const buffers=[];
+try{
+ const f=await(await fetch('./specular-workload-fixture.json')).json();
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');device=await adapter.requestDevice();
+ const errors=[];device.addEventListener('uncapturederror',e=>errors.push(String(e.error)));
+ owner=await window.EngineSpecularWorkload.create({device,source:f.source});
+ const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+ const capacity=Math.max(...f.tiles.map(t=>t.width*t.height))*f.stride;
+ const total=f.tiles.reduce((n,t)=>n+t.words.length*4,0),align=device.limits.minUniformBufferOffsetAlignment;
+ const scratch=make(capacity,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
+ const input=make(total,GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+ const params=make(f.tiles.length*align,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+ const integrity=make(total,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+ const expectedBits=new Uint32Array(total/4);let offset=0;
+ for(let i=0;i<f.tiles.length;i++){
+   const t=f.tiles[i];expectedBits.set(t.words,offset/4);offset+=t.words.length*4;
+   device.queue.writeBuffer(params,i*align,new Uint32Array([t.x,t.y,t.width,t.height]));
+ }
+ device.queue.writeBuffer(input,0,expectedBits);
+ const result=owner.request();const encoder=device.createCommandEncoder();
+ const observe=owner.begin(encoder,{width:f.width,height:f.height,viewSlot:0});offset=0;
+ for(let i=0;i<f.tiles.length;i++){
+  const t=f.tiles[i],bytes=t.words.length*4;
+  encoder.copyBufferToBuffer(input,offset,scratch,0,bytes);
+  observe({encoder,scratch,parameters:params,parameterOffset:i*align,tile:t,slot:0,recordStride:f.stride});
+  encoder.copyBufferToBuffer(scratch,0,integrity,offset,bytes);offset+=bytes;
+ }
+ owner.finish(encoder);device.queue.submit([encoder.finish()]);owner.afterSubmit(encoder);
+ const captured=await result;await integrity.mapAsync(GPUMapMode.READ);
+ const actualBits=new Uint32Array(integrity.getMappedRange()).slice();integrity.unmap();
+ for(let i=0;i<actualBits.length;i++)if(actualBits[i]!==expectedBits[i])throw Error('Read-only input changed at word'+i);
+ for(const [name,value] of Object.entries(f.expected))if(captured.counters[name]!==value)throw Error(`${name}: ${captured.counters[name]} expected ${value}`);
+ await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(errors.join('\n'));
+ out.textContent=JSON.stringify({result:'PASS',counters:captured.counters,tiles:captured.tiles,unchangedWords:actualBits.length,errors,scope:f.scope},null,2);
+}catch(error){out.textContent='FAIL '+error.stack;console.error(error);}
+finally{await owner?.close();for(const b of buffers)b.destroy();device?.destroy();}
+</script>

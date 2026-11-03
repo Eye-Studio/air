@@ -71,6 +71,8 @@
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
+        const observeTile = options.observeTile;
+        if (observeTile !== undefined && typeof observeTile !== 'function') throw TypeError('Transport tile observer must be a function');
         let admission = null;
         if (options.prepareIndirect) {
           const depths = options.indirectDepths ?? [1];
@@ -87,7 +89,15 @@
         let boundOffset;
         try {
         groupedPass = profileStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
-        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of schedule) {
+        for (const [tileIndex, tile] of view.plan.tiles.entries()) {
+          if (disposed) throw new Error(`${label} resources disposed`);
+          if (!profileStages && !groupedPass) {
+            groupedPass = encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
+            sharedBindingsSet = false;
+            boundGroup2 = undefined;
+            boundOffset = undefined;
+          }
+          for (const stage of schedule) {
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           if (!groupedPass) {
@@ -112,6 +122,16 @@
           if (admission) admission.dispatch(pass, tileIndex, stage.depth);
           else pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
           } finally { if (profileStages) pass.end(); }
+          }
+          if (observeTile) {
+            // The observer may encode its own pass before the next tile reuses scratch.
+            const completedPass = groupedPass;
+            groupedPass = null;
+            completedPass?.end();
+            if (disposed) throw new Error(`${label} resources disposed`);
+            observeTile({ encoder, scratch, parameters: view.parameters,
+              parameterOffset: tile.dynamicOffset, tile, slot, recordStride });
+          }
         }
         } finally { try { groupedPass?.end(); } finally { admission?.finish(); } }
       },

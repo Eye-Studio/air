@@ -344,6 +344,7 @@ async function createWebGPURHI(canvas, {
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
     let primaryReadback = null;
+    let specularWorkload = null, specularWorkloadCreation = null;
     let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
@@ -824,6 +825,22 @@ async function createWebGPURHI(canvas, {
         if (proPipelines.setAerialFieldEnabled(enabled)) exposureMeter?.invalidate();
       },
       waitForGpu() { return device.queue.onSubmittedWorkDone(); },
+      async captureSpecularWorkload() {
+        const p = new URLSearchParams(location.search);
+        if (disposed || encoder || primaryWater || !worldGeometry
+          || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+          || !['framePerf', 'specularWorkload'].every(key => p.getAll(key).length === 1 && p.get(key) === '1')
+          || !proPipelines.isCoreReady() || !specularRequested
+          || !proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true })) throw Error('Workload capture requires explicit local ready dry-world Specular');
+        if (!specularWorkload) {
+          specularWorkloadCreation ||= window.EngineSpecularWorkload.create({ device, source: proPipelines.getSpecularWorkloadSource() })
+            .then(async owner => { if (disposed) { await owner.close(); throw Error('Workload renderer closed'); } specularWorkload = owner; return owner; });
+          const job = specularWorkloadCreation;
+          try { await job; } finally { if (specularWorkloadCreation === job) specularWorkloadCreation = null; }
+        }
+        if (disposed) throw Error('Workload renderer closed');
+        return specularWorkload.request();
+      },
       get characterGpuRefitFailure() { return refitFailure; },
       getCharacterShadowStatus() { return refitStatusMonitor?.getSnapshot() ?? null; },
       setCharacterGpuRefitEnabled(enabled) {
@@ -858,6 +875,7 @@ async function createWebGPURHI(canvas, {
         rigidLifetime.abort();
         abortTransmissionSample();
         const transmissionStopped = transmissionObserver?.close();
+        const workloadStopped = specularWorkload?.close();
         characterPass?.abort?.(encoder);
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
@@ -872,6 +890,7 @@ async function createWebGPURHI(canvas, {
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([workloadStopped, specularWorkloadCreation]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -1157,13 +1176,23 @@ async function createWebGPURHI(canvas, {
             lastAerialSelection = Object.freeze({ requested: proPipelines.aerialFieldEnabled,
               active, coverage, viewSlot, cameraHeight: view.cameraHeight });
           }
-          targets.dispatchProRender(
+          if (specularWorkload?.isArmed()) {
+            if (frame.skipSceneRender || proDispatch.skipSpecular || viewSlot !== 0 || proDispatch.viewOffsetX !== 0
+              || viewWidth !== targets.state.targetWidth || viewHeight !== targets.state.targetHeight) {
+              specularWorkload.abort(Error('Workload capture needs one full real Specular view'));
+            } else {
+              proDispatch.observeSpecularTile = specularWorkload.begin(encoder, { width: viewWidth, height: viewHeight,
+                viewSlot, generation: targets.state.generation, source: proPipelines.getReliefSourceStatus(),
+                clouds: proPipelines.getCloudTransportStatus() });
+            }
+          }
+          try { targets.dispatchProRender(
             encoder,
             proPipelines,
             proSceneBindGroups[viewSlot],
             proBufferBindGroups,
             proDispatch,
-          );
+          ); } catch (error) { specularWorkload?.abort(error); throw error; }
           if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight });
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
             ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
@@ -1433,10 +1462,13 @@ async function createWebGPURHI(canvas, {
         blitPass.end();
 
         targets.copyPostToHistory(encoder, !!admittedViews);
+        try { specularWorkload?.finish(encoder); }
+        catch (error) { specularWorkload.abort(error); throw error; }
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { specularWorkload?.abort(error); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        specularWorkload?.afterSubmit(encoder);
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1473,6 +1505,8 @@ async function createWebGPURHI(canvas, {
       lease?.onDeviceLost(null);
       try {
       await primaryReadback?.close();
+      await Promise.allSettled([specularWorkloadCreation]);
+      await specularWorkload?.close();
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
         await exposureMeter?.dispose();

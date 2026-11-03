@@ -112,6 +112,7 @@ const gpuBurstQA = (precisionQA || ordinaryGpuBurstQA) && framePerfEnabled
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 let ordinaryBurstStart = null;
+let specularWorkloadBusy = false;
 function ordinaryBurstSnapshot() {
   return { scene: ACTIVE_SCENE, cameraMode, renderSize: { width: renderWidth, height: renderHeight },
     camera: postPrevCamera ? { ...postPrevCamera } : null,
@@ -3908,6 +3909,7 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            if (ordinaryGpuBurstQA && specularWorkloadBusy) { status.textContent = 'Wait for diagnostic capture; it is not a timing sample'; return; }
             if (ordinaryGpuBurstQA) {
               const state = ordinaryBurstSnapshot();
               if (!canStartOrdinaryGpuBurst({ state, stereo: enableStereo,
@@ -3923,6 +3925,28 @@ async function boot() {
           });
           document.body.append(run);
         }
+    }
+    const workloadParams = new URLSearchParams(location.search);
+    if (ordinaryGpuBurstQA && workloadParams.getAll('specularWorkload').length === 1 && workloadParams.get('specularWorkload') === '1') {
+      const capture = document.createElement('button'); capture.id = 'specularWorkloadCapture'; capture.textContent = 'Capture reflection workload';
+      capture.style.cssText = 'position:fixed;top:140px;right:12px;z-index:55';
+      const result = document.createElement('pre'); result.id = 'specularWorkloadReport';
+      result.style.cssText = 'position:fixed;top:165px;right:12px;max-height:320px;max-width:510px;overflow:auto;background:#111e;color:#eee;font:11px monospace;z-index:55';
+      result.textContent = 'Manual read-only classification. Capture is excluded from benchmark samples.';
+      sceneLifetime.signal.addEventListener('abort', () => { capture.remove(); result.remove(); }, { once: true });
+      listenScene(capture, 'click', async () => {
+        if (sceneClosed || specularWorkloadBusy) return;
+        if (!gpuBurstStopped || enableStereo || graphicsCompare.state.enabled || webgpuFrameGen
+          || !canStartOrdinaryGpuBurst({ state: ordinaryBurstSnapshot(), stereo: enableStereo, compare: graphicsCompare.state.enabled,
+            needsAerialRealFrame: rhi.needsAerialRealFrame?.() })) { result.textContent = 'Wait for idle, ready mono real-render state'; return; }
+        specularWorkloadBusy = true; capture.disabled = true; result.textContent = 'Capturing one real frame...';
+        try {
+          const data = await rhi.captureSpecularWorkload();
+          if (!sceneClosed) result.textContent = JSON.stringify(data, null, 2);
+        } catch (error) { if (!sceneClosed) result.textContent = 'Capture failed: ' + error.message; }
+        finally { specularWorkloadBusy = false; if (!sceneClosed) { capture.disabled = false; framePerf?.resetPresentationSamples(); } }
+      });
+      document.body.append(capture, result);
     }
     if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',

@@ -1,0 +1,49 @@
+{
+  "counters": {
+    "pixels": 440492,
+    "specular": 425599,
+    "applied": 123954,
+    "inactive": 301645,
+    "primaryCharacter": 0,
+    "primaryBody": 0,
+    "primarySphere": 123954,
+    "primaryOther": 0,
+    "sky": 41342,
+    "geometry": 82612,
+    "secondaryCharacter": 0,
+    "secondaryBody": 2022,
+    "secondarySphere": 0,
+    "secondaryOther": 80590,
+    "unshaded": 0,
+    "emissive": 0,
+    "mirror": 0,
+    "glossy": 0,
+    "rough": 123954,
+    "skyFromCharacter": 0,
+    "skyFromBody": 0,
+    "skyFromSphere": 41342,
+    "skyFromOther": 0,
+    "invalid": 0
+  },
+  "tiles": 12,
+  "metadata": {
+    "width": 788,
+    "height": 559,
+    "viewSlot": 0,
+    "generation": 1,
+    "source": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "clouds": {
+      "capable": false,
+      "requested": false,
+      "state": "idle",
+      "error": null
+    }
+  },
+  "scope": "Read-only secondary caller counts; diagnostic pass is NOT a frame-time measurement"
+}

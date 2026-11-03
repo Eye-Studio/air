@@ -1040,6 +1040,10 @@
           stages: specularStages, label: 'specular',
           recordStride: transportGraphs.specular.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
+      getSpecularWorkloadSource() {
+        if (!transportGraphs.specular || !pipelines.specular) throw Error('Specular workload requires ready transport');
+        return window.EngineSpecularWorkload.buildSource(transportGraph('specular'));
+      },
       createGlossyTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.glossy || !pipelines.glossy) throw new Error('Glossy transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,

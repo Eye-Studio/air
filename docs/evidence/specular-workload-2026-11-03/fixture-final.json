@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "counters": {
+    "pixels": 65,
+    "specular": 47,
+    "applied": 35,
+    "inactive": 12,
+    "primaryCharacter": 9,
+    "primaryBody": 9,
+    "primarySphere": 9,
+    "primaryOther": 8,
+    "sky": 12,
+    "geometry": 23,
+    "secondaryCharacter": 4,
+    "secondaryBody": 8,
+    "secondarySphere": 7,
+    "secondaryOther": 4,
+    "unshaded": 12,
+    "emissive": 3,
+    "mirror": 12,
+    "glossy": 12,
+    "rough": 11,
+    "skyFromCharacter": 1,
+    "skyFromBody": 2,
+    "skyFromSphere": 5,
+    "skyFromOther": 4,
+    "invalid": 0
+  },
+  "tiles": 3,
+  "unchangedWords": 6240,
+  "errors": [],
+  "scope": "Actual workload kernel/owner and production ABI over synthetic records; not ordinary workload or FPS"
+}

@@ -70,12 +70,24 @@ test('scene abort removes real input and settings listeners and rejects late reg
 });
 
 test('all scene-owned listeners use abort lifetime, except the menu-only bootstrap', () => {
-  // The abort observer must not register with its own signal: that would remove
-  // it before dispatch. Its once-only cleanup is exercised by gpu-burst-qa.
-  const withoutAbortObserver = app.replace("sceneLifetime.signal.addEventListener('abort',", 'sceneAbortObserver(');
+  // Abort cleanup must not register with its own signal. Verify each explicit
+  // once-only cleanup rather than counting it as an unowned input listener.
+  const abortObservers = app.match(/sceneLifetime\.signal\.addEventListener\('abort',[\s\S]*?\}, \{ once: true \}\);/g) || [];
+  assert.equal(abortObservers.length, 2);
+  const withoutAbortObserver = app.replaceAll("sceneLifetime.signal.addEventListener('abort',", 'sceneAbortObserver(');
   const declarations = withoutAbortObserver.match(/addEventListener\(/g) || [];
-  assert.equal((app.match(/sceneLifetime\.signal\.addEventListener\('abort',/g) || []).length, 1);
+  assert.equal((app.match(/sceneLifetime\.signal\.addEventListener\('abort',/g) || []).length, abortObservers.length);
   assert.equal(declarations.length, 2, 'only menu-only bootstrap and scene helper register directly');
+  const removed = [], sceneLifetime = new AbortController();
+  vm.runInNewContext(abortObservers.join('\n'), { sceneLifetime,
+    document: { getElementById: id => ({ remove() { removed.push(id); } }) },
+    capture: { remove() { removed.push('specularWorkloadCapture'); } },
+    result: { remove() { removed.push('specularWorkloadReport'); } },
+  });
+  assert.deepEqual(removed, []);
+  sceneLifetime.abort(); sceneLifetime.abort();
+  assert.deepEqual(removed, ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport',
+    'specularWorkloadCapture', 'specularWorkloadReport']);
   const helper = app.slice(app.indexOf('function listenScene('), app.indexOf('let sceneFrameRequest'));
   const received = [];
   const scope = vm.createContext({ sceneClosed: false, sceneLifetime: new AbortController() });

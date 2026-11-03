@@ -24,6 +24,9 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
   let finishAerial;
   const aerialPending=new Promise(resolve=>{finishAerial=resolve;});
+  let finishWorkloadClose, finishWorkloadCreation, workloadCloses = 0;
+  const workloadClosePending = new Promise(resolve => { finishWorkloadClose = resolve; });
+  const workloadCreationPending = new Promise(resolve => { finishWorkloadCreation = resolve; });
   const finishes = {};
   const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
     promise: new Promise((resolve, reject) => { finishes[name] = name === firstJob ? resolve : reject; }),
@@ -32,6 +35,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
+    specularWorkload: { close() { workloadCloses++; return workloadClosePending; } },
+    specularWorkloadCreation: workloadCreationPending,
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
@@ -58,6 +63,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   };
   vm.runInNewContext(`let disposed = false, disposePromise = null, refitPending = false, refitPublication = null, encoder = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
   const first = context.rhi.dispose();
+  assert.equal(workloadCloses, 1, 'workload readback retirement starts immediately');
   assert.equal(characterAborts,1);assert.equal(characterDisposals,1);
   assert.equal(context.rhi.dispose(), first);
   assert.equal(context.isDisposed(), true);
@@ -86,6 +92,14 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   assert.deepEqual(events, ['stop'], 'sky resources remain live while the compiler still owns the device');
   finishCompiler();
   await tick();
+  assert.deepEqual(events, ['stop'], 'workload close and creation still own the device after compilers retire');
+  const workloadFinishes = firstJob === 'glossy'
+    ? [finishWorkloadClose, finishWorkloadCreation] : [finishWorkloadCreation, finishWorkloadClose];
+  workloadFinishes[0]();
+  await tick();
+  assert.deepEqual(events, ['stop'], 'both workload fences must settle before GPU or borrowed-resource retirement');
+  workloadFinishes[1]();
+  await tick();
   assert.deepEqual(events, ['stop', 'gpu:wait'], 'sky resources remain live until submitted GPU work completes');
   finishGpu();
   await first;
@@ -93,6 +107,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const sky = source.includes('proPipelines.disposeSkyFrame();') ? ['sky'] : [];
   assert.deepEqual(events, ['stop', 'gpu:wait', ...sky, 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
+  assert.equal(workloadCloses, 1, 'repeated disposal does not restart workload close');
   assert.equal(events.filter(name => name === 'device').length, 1);
   assert.equal(events.filter(name => name === 'sky').length, sky.length);
 });
@@ -104,6 +119,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
   const events = [], sampled = {};
   const resource = name => ({ dispose() { events.push(name); }, destroy() { events.push(name); } });
   const context = {
+    specularWorkload: null, specularWorkloadCreation: null,
     lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
     transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
       close() { events.push('observer:close'); return maps; } },
@@ -142,6 +158,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const events = [];
   const resource = { dispose() {}, destroy() {} };
   const context = {
+    specularWorkload: null, specularWorkloadCreation: null,
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
