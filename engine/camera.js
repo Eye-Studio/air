@@ -83,6 +83,8 @@
     }
 
     function rotateFreeCamera(state, yawRad, pitchRad, rollRad) {
+      // An idle update must not perturb the basis and invalidate exact view caches.
+      if (!(Math.abs(yawRad) > 1e-8 || Math.abs(pitchRad) > 1e-8 || Math.abs(rollRad) > 1e-8)) return;
       if (Math.abs(yawRad) > 1e-8) {
         state.forward = rotateAroundAxis(state.forward, state.up, yawRad);
         state.right = rotateAroundAxis(state.right, state.up, yawRad);

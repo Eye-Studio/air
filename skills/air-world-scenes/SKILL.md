@@ -16,6 +16,12 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Idle free-camera invariance: docs/free-camera-idle-release-2026-11-03.md.
+Zero/subthreshold rotation must leave basis values/references untouched; real
+turns still normalize at the existing1e-8threshold. Explicit orthonormalization
+is the repair API. Do not hide drift with approximate renderer cache keys.
+This release does not activate the private point-depth renderer or prove FPS.
+
 Follow-camera prop sweep: docs/follow-camera-prop-sweep-2026-10-29.md. Browser
 slot0 is the followed player; native export removes it, so native slot0 is a
 prop. Sweep inflated nonplayer spheres only from outside anchors; enclosing
