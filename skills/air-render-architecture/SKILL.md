@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional point-preparation failure: docs/point-seed-preparation-fallback-2026-11-03.md.
+Private consumer catches CPU prepareView only, retires old plan, writes UNKNOWN
+through existing writer. One failed-view snapshot/source identity+rebased frame+
+shared ray signature prevents per-animation/AA retries, but repairs/movement/source
+publication retry. Frozen preparationFailures/preparationFallback metrics. Real
+writer+mock device verifies same header zeroing across frames; not new GPU/image,
+main integration, native preparation, distant LOD or a complete f32 certificate.
+
 Moving-view preparation: docs/point-view-moving-budget-2026-11-03.md. Private
 point consumer caps16leaves/21inspections, terminal pruning needs proof and
 UNKNOWN remains canonical. Frozen submitted-view CPU metrics; cached views do

@@ -131,3 +131,117 @@ test('stale token and non-mono consumer never admit source', async () => {
   assert.throws(() => h.owner.setEnabled(false), /idle/);
   h.owner.finishFrame(h.encoder); await h.owner.dispose(); h.source.close();
 });
+
+test('preparation failure writes UNKNOWN, is cached across time/AA, and retries a changed view', async () => {
+  const h = await resourceHarness(); let attempts = 0;
+  const source = { ...h.source, prepareView(options) {
+    attempts++; if (attempts === 1) throw Error('injected optional preparation');
+    return h.source.prepareView(options);
+  } };
+  const args = { ...h.args, pointSource: { ...h.args.pointSource, source } };
+  h.owner.beginFrame(h.encoder);
+  const first = h.owner.encodeView(args);
+  assert.equal(first.admitted, false); assert.equal(first.planMetrics.preparationFailures, 1);
+  assert.equal(first.planMetrics.preparationFallback, true);
+  assert.equal(h.calls.at(-1).source, null); assert.equal(h.calls.at(-1).prepared, null);
+  h.owner.finishFrame(h.encoder);
+  for (const phase of [0,1,2,3,4]) {
+    const u = args.uniforms.slice(); u[3] += 10; u[107] = phase;
+    h.owner.beginFrame(h.encoder);
+    assert.equal(h.owner.encodeView({ ...args, uniforms: u }).admitted, false);
+    h.owner.finishFrame(h.encoder);
+  }
+  assert.equal(attempts, 1); assert.equal(h.source.status().activeViews, 0);
+  const changed = args.uniforms.slice(); changed[7] += 1;
+  h.owner.beginFrame(h.encoder);
+  const recovered = h.owner.encodeView({ ...args, uniforms: changed });
+  assert.equal(recovered.admitted, true); assert.equal(attempts, 2);
+  assert.equal(recovered.planMetrics.preparationFallback, false);
+  assert.equal(recovered.planMetrics.preparationCount, 2);
+  assert.equal(recovered.planMetrics.sourceIndexBuilds, 1);
+  h.owner.finishFrame(h.encoder); await h.owner.dispose(); h.source.close();
+});
+
+test('failed replacement retires prior plan and recovers after a frame rebase', async () => {
+  const h = await resourceHarness(); let shouldFail = false, attempts = 0;
+  const source = { ...h.source, prepareView(options) {
+    attempts++; if (shouldFail) throw Error('injected replacement');
+    return h.source.prepareView(options);
+  } };
+  const args = { ...h.args, pointSource: { ...h.args.pointSource, source } };
+  h.owner.beginFrame(h.encoder); assert.equal(h.owner.encodeView(args).admitted, true);
+  shouldFail = true; const moved = args.uniforms.slice(); moved[7] += 1;
+  assert.equal(h.owner.encodeView({ ...args, uniforms: moved }).admitted, false);
+  assert.equal(h.source.status().activeViews, 0);
+  assert.equal(h.calls.at(-1).prepared, null);
+  shouldFail = false;
+  const frame = args.pointSource.frame.slice(); frame[0] += 32;
+  assert.equal(h.owner.encodeView({ ...args, uniforms: moved, pointSource: { source, frame } }).admitted, true);
+  assert.equal(attempts, 3);
+  h.owner.finishFrame(h.encoder); await h.owner.dispose(); h.source.close();
+});
+
+test('failed malformed phase or non-ray uniform recovers without moving the camera', async () => {
+  for (const [word, value] of [[107, 99], [3, NaN]]) {
+    const h = await resourceHarness(), bad = h.args.uniforms.slice(); bad[word] = value;
+    h.owner.beginFrame(h.encoder);
+    assert.equal(h.owner.encodeView({ ...h.args, uniforms: bad }).admitted, false);
+    assert.equal(h.owner.encodeView({ ...h.args, uniforms: bad }).admitted, false);
+    assert.equal(h.owner.status().preparationCount, 1);
+    assert.equal(h.owner.encodeView(h.args).admitted, true);
+    assert.equal(h.owner.status().preparationCount, 2);
+    h.owner.finishFrame(h.encoder); await h.owner.dispose(); h.source.close();
+  }
+});
+
+test('a distinct source with identical view retries after a cached preparation failure', async () => {
+  const h = await resourceHarness(), replacement = createLivePointSeedSource(packet());
+  const failed = { ...h.source, prepareView() { throw Error('source A preparation'); } };
+  h.owner.beginFrame(h.encoder);
+  assert.equal(h.owner.encodeView({ ...h.args, pointSource: { source: failed, frame: h.args.pointSource.frame } }).admitted, false);
+  h.owner.finishFrame(h.encoder); h.owner.beginFrame(h.encoder);
+  const result = h.owner.encodeView({ ...h.args, pointSource: { source: replacement, frame: h.args.pointSource.frame } });
+  assert.equal(result.admitted, true); assert.equal(result.planMetrics.preparationCount, 2);
+  assert.equal(result.planMetrics.preparationFailures, 1); assert.equal(result.planMetrics.preparationFallback, false);
+  assert.equal(result.generation, replacement.generation);
+  h.owner.finishFrame(h.encoder); await h.owner.dispose(); h.source.close(); replacement.close();
+});
+
+test('real writer overwrites the same GPU plan header with UNKNOWN across failed frames', async () => {
+  const writes = [], buffers = [], dispatches = [];
+  const device = { limits: { maxTextureDimension2D: 8192 },
+    createBindGroupLayout: spec => spec, createPipelineLayout: spec => spec,
+    createShaderModule: spec => spec, async createComputePipelineAsync() { return {}; },
+    createBuffer(spec) { const value = { ...spec, data: new Uint8Array(spec.size), destroyed: 0,
+      destroy() { this.destroyed++; } }; buffers.push(value); return value; },
+    createBindGroup: spec => spec,
+    createTexture(spec) { return { ...spec, width: spec.size[0], height: spec.size[1], createView() { return {}; }, destroy() {} }; },
+    queue: { onSubmittedWorkDone: () => Promise.resolve(), writeBuffer(buffer, offset, bytes) {
+      buffer.data.set(bytes, offset); writes.push({ buffer, bytes: bytes.slice() });
+    } },
+  };
+  const source = createLivePointSeedSource(packet()); let fail = false, attempts = 0;
+  const exposed = { ...source, prepareView(options) { attempts++; if (fail) throw Error('injected'); return source.prepareView(options); } };
+  const owner = await createPrimaryPointSeedResource(device, { layout: {}, code: fixture.fixture.code });
+  const token = {}; owner.setSource(token);
+  const base = { token, pointSource: { source: exposed, frame: fixture.frame }, uniforms: uniforms(),
+    uniformBuffer: { size: 496, usage: 64 }, reliefBuffer: { size: fixture.bytes.relief.byteLength, usage: 128 },
+    viewport: { x: 0, y: 0, width: fixture.fixture.width, height: fixture.fixture.height },
+    targetWidth: fixture.fixture.width, targetHeight: fixture.fixture.height };
+  function frame(u) {
+    const encoder = { beginComputePass() { return { setPipeline() {}, setBindGroup() {},
+      dispatchWorkgroups(...values) { dispatches.push(values); }, end() {} }; } };
+    owner.beginFrame(encoder); const result = owner.encodeView({ ...base, encoder, uniforms: u });
+    owner.finishFrame(encoder); return result;
+  }
+  assert.equal(frame(base.uniforms).admitted, true);
+  fail = true; const moved = base.uniforms.slice(); moved[7] += 1;
+  assert.equal(frame(moved).admitted, false); assert.equal(frame(moved).admitted, false);
+  assert.equal(attempts, 2); assert.equal(writes.length, 3); assert.equal(dispatches.length, 3);
+  assert.ok(writes[0].bytes.some(value => value !== 0));
+  assert.ok(writes.slice(1).every(write => write.buffer === writes[0].buffer
+    && write.bytes.length === 80 && write.bytes.every(value => value === 0)));
+  assert.ok(writes[0].buffer.data.subarray(0, 80).every(value => value === 0));
+  await owner.dispose(); assert.ok(buffers.every(buffer => buffer.destroyed === 1));
+  assert.equal(source.status().activeViews, 0); assert.equal(source.status().closed, false); source.close();
+});

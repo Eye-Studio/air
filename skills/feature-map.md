@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Private point-consumer fallback: docs/point-seed-preparation-fallback-2026-11-03.md.
+CPU preparation exceptions -> UNKNOWN, one-snapshot failed-view cache and explicit
+failure metrics. Real writer/mock-device header clearing tested across frames.
+Not main/native/public, not geometry LOD and not all-pixel f32 certification.
+
 Moving point preparation: `docs/point-view-moving-budget-2026-11-03.md`;
 terminal proof pruning, bounded private16leaf policy, frozen CPU metrics and
 actual source-boundary fallback. Node CPU timings are not scene FPS.

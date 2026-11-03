@@ -138,6 +138,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Preparation-failure regression: docs/point-seed-preparation-fallback-2026-11-03.md.
+Test across real frame boundaries (writer permits only3views/frame), verify actual
+writer zero-header upload after a valid header, and sourceA->B identical-view
+recovery. A mock writer returning false alone does not prove stale GPU-plan
+invalidation. CPU+mock device evidence is not a fresh GPU or scene-quality gate.
+
 Moving budget: docs/point-view-moving-budget-2026-11-03.md. Separate terminal
 prune mask proof from bounded16leaf acceleration coverage; UNKNOWN still renders
 canonically. Compare actual submitted plan metrics/source residency. Hidden boot

@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Primary point candidate is a ray-query accelerator, NOT distant geometry LOD.
+See docs/point-seed-preparation-fallback-2026-11-03.md for current error handling,
+independent port audit and remaining f32 first-crossing/quality limits. The old
+.77m raster-seed error is not the live writer's measured error. Keep sampled,
+continuous-model and all-pixel/f32 claims separate; no default/main promotion yet.
+
 Moving-view budget: docs/point-view-moving-budget-2026-11-03.md. Only explicit
 terminal-fallback proof skips subdivision; mixed bundles still split. Private
 live RHI uses16leaves/<=21inspections and preserves canonical UNKNOWN fallback.

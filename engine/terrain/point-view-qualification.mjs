@@ -9,7 +9,8 @@ const { add, subtract, multiply, divide, square, sqrt } = arithmetic;
 const fixed = n => [n, n];
 const dot = (a, b) => a.reduce((sum, v, i) => add(sum, multiply(v, b[i])), fixed(0));
 const finiteVector = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
-const raySignatureWords = [0, 1, 2, 4, 5, 6, 7, 56, 57, 58, 59, 72, 73, 74, 76, 77, 78, 80, 81, 82, 89, 119];
+export const POINT_VIEW_RAY_SIGNATURE_WORDS = Object.freeze([0, 1, 2, 4, 5, 6, 7, 56, 57, 58, 59, 72, 73, 74, 76, 77, 78, 80, 81, 82, 89, 119]);
+const raySignatureWords = POINT_VIEW_RAY_SIGNATURE_WORDS;
 function freezeTree(value) {
   if (value && typeof value === 'object') { for (const child of Object.values(value)) freezeTree(child); Object.freeze(value); }
   return value;

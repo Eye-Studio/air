@@ -1,5 +1,26 @@
 import { createPointSeedWriter } from './point-seed-writer.mjs';
-import { preparePointViewSource } from '../engine/terrain/point-view-qualification.mjs';
+import { preparePointViewSource, POINT_VIEW_RAY_SIGNATURE_WORDS } from '../engine/terrain/point-view-qualification.mjs';
+
+function failedViewSnapshot(source, frame, uniforms) {
+  const validShape = frame instanceof Float32Array && frame.length === 32
+    && (Array.isArray(uniforms) || uniforms instanceof Float32Array) && uniforms.length === 124;
+  return { source, frame: validShape ? Array.from(frame) : null,
+    ray: validShape ? POINT_VIEW_RAY_SIGNATURE_WORDS.map(word => Math.fround(uniforms[word])) : null,
+    finite: validShape && Array.prototype.every.call(uniforms, value => Number.isFinite(Math.fround(value))),
+    phase: validShape && Number.isInteger(uniforms[107]) && uniforms[107] >= 0 && uniforms[107] <= 4
+      ? null : uniforms?.[107] };
+}
+function matchesFailedView(failed, source, frame, uniforms) {
+  if (!failed || failed.source !== source) return false;
+  const validShape = frame instanceof Float32Array && frame.length === 32
+    && (Array.isArray(uniforms) || uniforms instanceof Float32Array) && uniforms.length === 124;
+  if (!validShape) return failed.frame === null;
+  const phase = Number.isInteger(uniforms[107]) && uniforms[107] >= 0 && uniforms[107] <= 4 ? null : uniforms[107];
+  if (!Object.is(phase, failed.phase) || failed.finite !== Array.prototype.every.call(uniforms,
+    value => Number.isFinite(Math.fround(value)))) return false;
+  return failed.frame !== null && frame.every((value, i) => Object.is(value, failed.frame[i]))
+    && POINT_VIEW_RAY_SIGNATURE_WORDS.every((word, i) => Object.is(Math.fround(uniforms[word]), failed.ray[i]));
+}
 
 let generation = 0;
 /** Called only after the scene-buffer owner's packet validation. Copies the
@@ -22,12 +43,14 @@ export async function createPrimaryPointSeedResource(device, { layout, code, sig
   let closed = false, disposing = null, encoding = null, token = null;
   let enabled = true, target = null, currentSource = null, prepared = null, frameSize = null;
   let preparationCount = 0, lastPreparationMs = 0, maxPreparationMs = 0;
+  let preparationFailures = 0, failedView = null;
   const planMetrics = () => Object.freeze({ preparationCount, lastPreparationMs, maxPreparationMs,
+    preparationFailures, preparationFallback: failedView !== null,
     qualifiedPixels: prepared?.plan.qualifiedPixels ?? 0, inspections: prepared?.plan.inspections ?? 0,
     sourceIndexBuilds: currentSource?.status().indexBuilds ?? 0 });
   const retirements = new Set();
   const idle = () => { if (closed) throw Error('Point seed resource closed'); if (encoding) throw Error('Point seed resource requires idle encoder'); };
-  const dropPlan = () => { prepared?.close(); prepared = null; currentSource = null; };
+  const dropPlan = () => { prepared?.close(); prepared = null; currentSource = null; failedView = null; };
   const retire = texture => {
     const job = Promise.resolve().then(() => device.queue.onSubmittedWorkDone()).catch(() => {}).then(() => texture.destroy());
     retirements.add(job); job.finally(() => retirements.delete(job)); return job;
@@ -59,17 +82,26 @@ export async function createPrimaryPointSeedResource(device, { layout, code, sig
       const output = ensureTarget(targetWidth, targetHeight);
       frameSize = { width: targetWidth, height: targetHeight };
       const mono = viewport?.x === 0 && viewport?.y === 0 && viewport.width === targetWidth && viewport.height === targetHeight;
-      const source = enabled && requestToken === token && mono ? pointSource?.source : null;
-      const inputs = source ? { generation: source.generation, frame: pointSource.frame, uniforms } : null;
+      let source = enabled && requestToken === token && mono ? pointSource?.source : null;
+      let inputs = source ? { generation: source.generation, frame: pointSource.frame, uniforms } : null;
       if (!source) dropPlan();
+      else if (matchesFailedView(failedView, source, pointSource.frame, uniforms)) {
+        // Retry only after a source/view change, not on every animation/AA frame.
+        source = null; inputs = null;
+      }
       else if (source !== currentSource || !source.matchesPrepared(prepared, inputs)) {
         dropPlan();
         const start = now();
-        prepared = source.prepareView({ frame: pointSource.frame, uniforms,
-          // Bound optional acceleration work. Unqualified pixels still use
-          // canonical Trace; this does not lower terrain/rendering detail.
-          plannerOptions: { maxLeaves: 16, coveragePhases: [0, 1, 2, 3, 4] } });
         currentSource = source;
+        try {
+          prepared = source.prepareView({ frame: pointSource.frame, uniforms,
+            // Bound optional work; unsupported pixels still use canonical Trace.
+            plannerOptions: { maxLeaves: 16, coveragePhases: [0, 1, 2, 3, 4] } });
+        } catch {
+          failedView = failedViewSnapshot(source, pointSource.frame, uniforms);
+          preparationFailures++;
+          source = null; inputs = null;
+        }
         preparationCount++;
         lastPreparationMs = Math.max(0, now() - start);
         maxPreparationMs = Math.max(maxPreparationMs, lastPreparationMs);
