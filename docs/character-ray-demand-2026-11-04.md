@@ -36,7 +36,31 @@ These are real host/packer tests with a mock device, not GPU execution.
 
 Initial full suite2932tests/2898pass/34optional skips/0fail55.390488s completed
 before the four worker tests were discovered; those tests have a separate
-focused pass. Runtime/bundle/image/performance and release checks are pending.
+focused pass. Final full suite2936tests/2902pass/34optional skips/0fail53.167506s;
+11focused demand/packer/timing tests pass. All pass sources assemble unchanged.
+No WGSL/native source was edited; a new native Cargo/runtime claim is not made.
+
+## Actual Browser Witness
+
+Full `npm run build` including prepared-input hooks passes; bundle stage112.7s,
+app665cdce12f/character e6e204e115/stylesbe87. The retained local manifest marks
+805b956d dirty; do not rewrite it or present it as a clean CI artifact. Immutable
+code-only staging at `/tests/character-ray-demand-20261104/` reuses existing
+ROOT assets and does not replace normal entrypoints.
+
+Same actual Chrome4/tab1570324723, Lab plus framePerf: old public-code bundle
+757da64f35 reports legacy ray subset median0.30ms/p950.54ms over73frames;
+candidate665cdce12f reports0.00/0.00 over69frames. Raster actor submitted73/69
+frames with zero raster culls, visible actor/shadows retained, no console errors;
+menu exit succeeds. Raw DOM, image, script URLs, staging manifest and extracted
+numbers are in `docs/evidence/character-ray-demand-2026-11-04/`.
+
+This is a work-elimination witness, NOT matched whole-frame performance evidence:
+RAF intervals are about1008ms, baseline overlapped local build/test activity,
+animation and prop state were not frozen. Whole-frame CPU/GPU values therefore
+cannot be compared as a saving. The subset was small; this does not explain or
+solve the remaining dominant Earth GPU/animation/BVH cost. No all-scene image,
+native runtime or public release acceptance is established by this smoke test.
 
 ## LOD Limits
 

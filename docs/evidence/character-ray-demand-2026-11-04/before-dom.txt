@@ -1,0 +1,18 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/4.6 / 3.7 mm
+- text: ISO 109
+- text: Focal 17 mm
+- text: Height 17.2 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.150
+- text: FPS 1.0
+- text: Sim cap ∞
+- text: Ray 1.0
+- text: 04.11.2026 02:27:44
+- text: Time x1.00
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=1008.20 p95=1009.00 n=73 CPU total ms med=20.20 p95=35.02 n=73 CPU sim/player/char ms med=7.30 p95=20.16 n=73 CPU character subset ms med=6.00 p95=12.82 n=73 CPU packet ms med=8.20 p95=13.70 n=73 CPU present encode-submit ms med=3.80 p95=6.54 n=73 GPU frame ms med=91.49 p95=114.66 n=73 Scene present interval ms med=1007.30 p95=1020.99 n=72 counts raf=74 cpuFrames=73 scene=73 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=73 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=7.50 p95=13.10 n=73 CPU ray mesh subset ms med=0.30 p95=0.54 n=73 CPU present begin ms med=0.10 p95=0.20 n=73 CPU present scene-upload ms med=2.00 p95=3.26 n=73 CPU present views ms med=1.60 p95=3.26 n=73 CPU present finish-submit ms med=0.10 p95=0.30 n=73 CPU character present prepare subset ms med=0.00 p95=0.20 n=73 CPU character present encode subset ms med=1.40 p95=2.72 n=73 CPU character present history subset ms med=0.00 p95=0.00 n=73 CPU character present copy subset ms med=0.00 p95=0.10 n=73 CPU character present surface subset ms med=1.40 p95=2.58 n=73 CPU character present upload subset ms med=1.30 p95=2.18 n=73 CPU character present upload-write subset ms med=1.30 p95=2.18 n=73 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=73 CPU character present bind-group subset ms med=0.00 p95=0.10 n=73 CPU character present final-output subset ms med=0.00 p95=0.10 n=73"

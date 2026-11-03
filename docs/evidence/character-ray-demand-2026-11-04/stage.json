@@ -1,0 +1,74 @@
+{
+  "targetRoot": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\dist",
+  "candidateDist": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\release-validation\\geographic-handedness-release-20261104\\dist",
+  "urlPath": "/tests/character-ray-demand-20261104/",
+  "files": [
+    {
+      "path": "app.665cdce12f.js",
+      "bytes": 1812978,
+      "sha256": "665cdce12fcfb0ad414ba524444806d567977444845a6f0310782e292e91d79f",
+      "status": "staged"
+    },
+    {
+      "path": "character.e6e204e115.js",
+      "bytes": 1023713,
+      "sha256": "e6e204e115356bd1785d2535c188f1115790df15f83930f1fcfe600e12dd4bec",
+      "status": "preserved"
+    },
+    {
+      "path": "styles.be87a848e6.css",
+      "bytes": 10239,
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "status": "preserved"
+    },
+    {
+      "path": "tests/character-ray-demand-20261104/index.html",
+      "bytes": 29528,
+      "sha256": "c8d12d3e75dc4c9a900f482b2b9d76f27b9dac1f521049e0e62b9b05d142c14a",
+      "status": "staged"
+    }
+  ],
+  "donor": {
+    "buildInfo": {
+      "schemaVersion": 1,
+      "revision": "805b956d23b080d2c28135deb3cd23266f8167d1",
+      "dirty": true,
+      "builtAt": "2026-11-03T23:29:36.860Z",
+      "bundles": {
+        "app": "app.665cdce12f.js",
+        "character": "character.e6e204e115.js",
+        "css": "styles.be87a848e6.css"
+      },
+      "landing": {
+        "script": "landing.d91d546fd2.js",
+        "css": "landing.00c6d53919.css"
+      },
+      "entrypoints": {
+        "landing": "/",
+        "game": "/ground/"
+      },
+      "uiAssets": {
+        "assets/ui/ground/optics-study.png": {
+          "sha256": "276ca7fde8e93c3bedfb8ae20d46078cc89f679440a70dbaa62c0f6c3d98e22c",
+          "bytes": 1962188
+        },
+        "assets/ui/ground/ground-background.jpg": {
+          "sha256": "05de0256f67c7b7b42614457404fc01eb35311de7fc739b2ac1c08d2fb2f3b89",
+          "bytes": 244261
+        },
+        "assets/ui/ground/inter.ttf": {
+          "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+          "bytes": 876576
+        },
+        "assets/ui/ground/oswald.ttf": {
+          "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+          "bytes": 172088
+        }
+      }
+    },
+    "buildInfoSha256": "489d21d985df282cbaa74c1d7c7029bf88e84fffe17e5247e515c71ea6246d1b",
+    "revision": "805b956d23b080d2c28135deb3cd23266f8167d1",
+    "dirty": true
+  },
+  "limitation": "Code-only staging: assets/geodata are NOT copied or verified; the page uses shared target-root assets via base href=\"/\". Not standalone build, GPU, visual, or performance acceptance."
+}
