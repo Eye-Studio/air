@@ -1,0 +1,21 @@
+{
+  "scope": "Fixed-pose warm submitted-GPU cost only; not foreground FPS, pixel/root equality or byte-identical workload certification",
+  "epochs": [
+    2,
+    3,
+    4
+  ],
+  "framesPerSeries": 240,
+  "retainedSamplesPerSeries": 120,
+  "wholeGpuMedianMs": [
+    7.667712,
+    6.5536,
+    7.733248
+  ],
+  "reductionPercentAgainstControls": [
+    14.529914529914523,
+    15.254237288135586
+  ],
+  "lowerCostThanBothControls": true,
+  "passFamily": "aerial-field-produce|aerial-field-resolve|beginRenderPass|direct-tiled-light-transport|post-pass-0|post-tile-max-0|post-tile-neighbor-0|primary-planet-seed-unknown|pro-output|pro-trace|pro-transmissionFallback|specular-tiled-light-transport"
+}

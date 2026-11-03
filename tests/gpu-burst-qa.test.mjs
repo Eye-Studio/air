@@ -5,6 +5,62 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 const meshPolicyStart = source.indexOf('function shouldUseMeshGpuBurst(');
 const meshPolicy = new Function('return '+source.slice(meshPolicyStart, source.indexOf('function createSceneScope()',meshPolicyStart)))();
+function burstContext(context) {
+  for(const [key,value] of Object.entries({primaryPlanetScheduler:null,primaryGpuBurstSelection:()=>null,
+    gpuBurstPrimarySelection:null,gpuBurstPrimaryStable:true,gpuBurstTimingEpoch:null}))
+    if(!Object.hasOwn(context,key))context[key]=value;
+  return context;
+}
+test('primary-only burst does not require or permit aggregate mesh flags',()=>{
+  const search='?framePerf=1&planetPrimary=1&primaryMeshControlQA=1&gpuBurst=1&gpuBurstStart=manual';
+  assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search}),true);
+  for(const key of ['framePerf','planetPrimary','primaryMeshControlQA','gpuBurst','gpuBurstStart']){
+    const p=new URLSearchParams(search);p.delete(key);
+    assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search:'?'+p}),false);
+    const q=new URLSearchParams(search);q.append(key,q.get(key));
+    assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search:'?'+q}),false);
+  }
+  for(const suffix of ['&planetMesh=1','&planetMeshExclusive=1','&qa=planet-shadows'])
+    assert.equal(meshPolicy({scene:'earth',hostname:'localhost',search:search+suffix}),false);
+  assert.equal(meshPolicy({scene:'earth',hostname:'airengine.tech',search}),false);
+});
+
+test('primary burst gates readiness and timestamps; starts a fresh epoch before reset',()=>{
+  const start=source.indexOf("          const run = document.createElement('button');",source.indexOf('async function boot()'));
+  const end=source.indexOf('          document.body.append(run);',start)+'          document.body.append(run);'.length;
+  for(const failure of [null,'camera','stereo','cover','core','reflection','timestamps']){
+    let click;const events=[];
+    const primary={enabled:false,generation:'g',meshes:258};
+    const context=burstContext({gpuBurstStopped:true,sceneClosed:false,gpuBurstFrames:123,status:{},
+      primaryPlanetScheduler:{status:()=>({state:failure==='cover'?'preparing':'installed'})},
+      cameraMode:failure==='camera'?'ball':'free',enableStereo:failure==='stereo',graphicsCompare:{state:{enabled:false}},
+      primaryGpuBurstSelection:()=>primary,gpuBurstSolarSelection:null,gpuBurstSolarStable:true,
+      rhi:{getCoreCompilationStatus:()=>({state:failure==='core'?'compiling':'ready'}),
+        getReflectionCompilationStatus:()=>({base:failure==='reflection'?'compiling':'ready'}),
+        beginGpuTimingEpoch(){events.push('epoch');return failure==='timestamps'?null:7;}},
+      framePerf:{resetPresentationSamples(){events.push('reset');}},solarComparisonQA:null,
+      listenScene(_,__,fn){click=fn;},document:{createElement:()=>({style:{}}),body:{append(){}},getElementById:()=>null}});
+    vm.runInNewContext(source.slice(start,end),context);click();
+    assert.equal(context.gpuBurstStopped,failure!==null);
+    if(failure===null){assert.deepEqual(events,['epoch','reset']);assert.equal(context.gpuBurstTimingEpoch,7);assert.equal(context.gpuBurstPrimarySelection,primary);}
+    else assert.equal(events.includes('reset'),false);
+  }
+});
+
+test('report waits for final timestamp readback and invalidates final primary view change',async()=>{
+  const start=source.indexOf('  if (gpuBurstQA && !gpuBurstStopped)'),end=source.indexOf('  const rafNow',start);
+  let finishMap,report,selection={enabled:true,view:1};
+  const context=burstContext({gpuBurstQA:true,gpuBurstStopped:false,gpuBurstFrames:0,GPU_BURST_FRAME_LIMIT:1,
+    gpuBurstSolarSelection:null,gpuBurstSolarStable:true,solarComparisonQA:null,sceneClosed:false,gpuBurstSubmitted:true,
+    gpuBurstPrimarySelection:selection,primaryGpuBurstSelection:()=>selection,
+    rhi:{waitForGpu:()=>Promise.resolve(),waitForGpuTiming:()=>new Promise(resolve=>{finishMap=resolve;})},
+    framePerf:{snapshot:()=>({})},document:{getElementById:()=>null,createElement:()=>({style:{}}),body:{append:n=>{report=n;}}},
+    scheduleSceneFrame(){},scheduleSceneRenderTimer(){},console:{error:assert.fail}});
+  vm.runInNewContext(source.slice(start,end),context);await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(report,undefined);assert.equal(context.gpuBurstFrames,0);
+  selection={enabled:true,view:2};finishMap();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(JSON.parse(report.textContent).primarySelectionStable,false);
+});
 
 test('GPU burst remains explicit precision QA or strictly gated manual loopback mesh-world QA', () => {
   const expression = source.match(/const gpuBurstQA = ([^;]+);/)[1];
@@ -46,7 +102,7 @@ test('manual burst arms the existing render chain without scheduling a second ch
       body: { append: value => { button = value; } }, getElementById: () => ({ remove: () => removed++ }) },
     requestAnimationFrame: () => assert.fail('manual arm created another RAF'),
     setTimeout: () => assert.fail('manual arm created another timer'), render: () => assert.fail('manual arm rendered synchronously') };
-  vm.runInNewContext(text, context);
+  vm.runInNewContext(text, burstContext(context));
   click(); click();
   assert.equal(context.gpuBurstStopped, false);
   assert.equal(context.gpuBurstFrames, 0);
@@ -74,7 +130,7 @@ test('burst scheduler fences after submission, bounds work, and stops on scene c
     rhi: { waitForGpu: () => { events.push('fence'); return new Promise((resolve, reject) => { retire = resolve; rejectFence = reject; }); } },
     scheduleSceneFrame: () => events.push('raf'), scheduleSceneRenderTimer: () => events.push('timer'), render() {},
     console: { error: error => errors.push(error) } };
-  const run = () => vm.runInNewContext(text, context);
+  const run = () => vm.runInNewContext(text, burstContext(context));
   run(); events.push('submitted');
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(events, ['submitted', 'fence']);
@@ -123,7 +179,7 @@ test('final-frame input changes invalidate burst selection stability', async () 
     rhi:{getSolarSkyTimingStatus:()=>selection,waitForGpu:()=>new Promise(resolve=>{retire=resolve;})},
     framePerf:{snapshot:()=>({})},document:{getElementById:()=>null,createElement:()=>({style:{}}),body:{append:n=>{report=n;}}},
     performance:{now:()=>1},scheduleSceneFrame(){},render(){},console:{error:assert.fail}};
-  vm.runInNewContext(source.slice(start,end),context);
+  vm.runInNewContext(source.slice(start,end),burstContext(context));
   await new Promise(resolve=>setImmediate(resolve));
   selection={actual:'canonical',geometryRevision:2};retire();
   await new Promise(resolve=>setImmediate(resolve));
@@ -171,7 +227,7 @@ test('manual burst admits only rendered mesh generations with selected reflectio
         getElementById: id => { assert.equal(id, 'gpuBurstReport'); return { remove: () => removals++ }; },
       },
     };
-    vm.runInNewContext(handlerSource, context);
+    vm.runInNewContext(handlerSource, burstContext(context));
     click();
     if (entry.reject) {
       assert.equal(context.gpuBurstStopped, true, entry.name);

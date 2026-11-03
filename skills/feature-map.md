@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Primary timing epochs/cost: docs/primary-burst-epochs-2026-11-03.md. Timer
+resetEpoch suppresses late old maps; drain waits readback. Strict private manual
+primary mode records pose/source stability. Actual warm wholeGPU7.6677/6.5536/
+7.7332ms canonical/seed/canonical,14.53..15.25% fixedpose reduction. First ON
+atmosphere mismatch rejected by analyzer. Not quality/startup/FPS/default/native.
+
 Same-pipeline primary A/B: docs/primary-seed-daylight-ab-2026-11-03.md. RHI
 idle-only enabled switch preserves cover and canonical UNKNOWN fallback. Private
 UI primaryMeshControlQA1. Actual141chunk daylight ON/OFF/ON HDR.0731, no recook;

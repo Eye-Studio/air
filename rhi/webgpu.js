@@ -107,10 +107,12 @@
     }));
     let activeSlot = -1;
     let disposed = false;
+    let epoch = 0;
+    const slotEpoch = new Array(slots.capacity).fill(0), pendingMaps = new Set();
     const period = +timestampPeriod || 1;
 
     function deliverSample(gpuFrameMs, times, slot) {
-      if (!Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
+      if (slotEpoch[slot] !== epoch || !Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
       const gpuPassMs = Object.create(null);
       for (let i = 0; i < passRecords[slot].length; i++) {
         const ms = timestampsToFrameMs(times[2 + i * 2], times[3 + i * 2], period);
@@ -118,12 +120,18 @@
         const label = passRecords[slot][i];
         gpuPassMs[label] = (gpuPassMs[label] || 0) + ms;
       }
-      onSample(Object.freeze({ gpuFrameMs,
+      onSample(Object.freeze({ gpuFrameMs, gpuTimingEpoch: slotEpoch[slot],
         ...(passLimit ? { gpuPassMs: Object.freeze(gpuPassMs),
           gpuPassTruncated: !!passOverflow[slot] } : {}) }));
     }
 
     return {
+      resetEpoch() {
+        if (disposed || activeSlot >= 0) throw Error('GPU timing epoch requires a live idle encoder');
+        if (epoch >= Number.MAX_SAFE_INTEGER) throw Error('GPU timing epoch exhausted');
+        return ++epoch;
+      },
+      drain() { return Promise.all([...pendingMaps]).then(() => undefined); },
       wrapEncoder(rawEncoder) {
         if (!passLimit) return rawEncoder;
         const forwarded = new Map();
@@ -161,6 +169,7 @@
         const slot = slots.acquire();
         if (slot < 0) return;
         activeSlot = slot;
+        slotEpoch[slot] = epoch;
         passRecords[slot].length = 0;
         passOverflow[slot] = 0;
         const pass = encoder.beginComputePass({
@@ -205,7 +214,7 @@
       afterSubmit(slot) {
         if (disposed || slot < 0) return;
         const buf = readbacks[slot];
-        Promise.resolve(buf.mapAsync(GPUMapMode.READ)).then(() => {
+        const work = Promise.resolve(buf.mapAsync(GPUMapMode.READ)).then(() => {
           if (disposed) {
             try { buf.unmap(); } catch (_) { /* ignore */ }
             slots.release(slot);
@@ -221,7 +230,8 @@
           }
         }).catch(() => {
           slots.release(slot);
-        });
+        }).finally(() => pendingMaps.delete(work));
+        pendingMaps.add(work);
       },
       cancelActive() {
         if (activeSlot >= 0) {
@@ -1051,6 +1061,8 @@ async function createWebGPURHI(canvas, {
         if (proPipelines.setAerialFieldEnabled(enabled)) exposureMeter?.invalidate();
       },
       waitForGpu() { return device.queue.onSubmittedWorkDone(); },
+      waitForGpuTiming() { return gpuTimer?.drain() ?? Promise.resolve(); },
+      beginGpuTimingEpoch() { mutableRigidResources(); return gpuTimer?.resetEpoch() ?? null; },
       get characterGpuRefitFailure() { return refitFailure; },
       getCharacterShadowStatus() { return refitStatusMonitor?.getSnapshot() ?? null; },
       setCharacterGpuRefitEnabled(enabled) {

@@ -42,3 +42,10 @@ test('rejected resource mutation restores the actual checked state and reports e
   assert.equal(input.checked,true);assert.equal(f.changed,0);assert.match(f.dom.window.document.body.textContent,/idle encoder/);
   f.controller.abort();f.dom.window.close();
 });
+test('a running GPU burst rejects toggles before mutating the renderer',()=>{
+  const f=fixture({isBusy:()=>true}),input=f.dom.window.document.querySelector('input');
+  input.checked=false;input.dispatchEvent(new f.dom.window.Event('change'));
+  assert.equal(input.checked,true);assert.equal(f.writes,0);assert.equal(f.changed,0);
+  assert.match(f.dom.window.document.body.textContent,/burst is running/);
+  f.controller.abort();f.dom.window.close();
+});

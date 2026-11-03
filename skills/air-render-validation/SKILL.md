@@ -138,6 +138,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Primary-only warm wholeGPU gate: docs/primary-burst-epochs-2026-11-03.md.
+Actual258chunks/788x559 canonical/seed/canonical7.667712/6.553600/7.733248ms,
+14.53..15.25% less cost in fixedpose; NOTforegroundFPS/startup/quality/native.
+Epoch filters drop stale map samples; bounded series drain maps after queue.
+First ON warmup rejected because atmosphere family differs. Use tracked analyzer
+and raw series, not rolling HUD or primary/Solar stability alone. Cost CLOSED;
+next field/root/image agreement and bounded moving-view reuse, not unchanged retime.
+
 Black Earth control: docs/planet-black-control-2026-11-03.md. Actual private
 canonical no-seed image also black/HDR0.000100; uniform ambient returns0.00672.
 Daylight control4000m gives0.0731 at0/.05, then0.375 at23/0 with ambientOFF.

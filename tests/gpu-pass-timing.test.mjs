@@ -20,12 +20,14 @@ function fixture(options = {}) {
   const calls = [];
   const buffers = [];
   let queryCount;
-  let finishMap;
+  const maps = [];
   const samples = [];
   const device = {
     createQuerySet(desc) { queryCount = desc.count; return { destroy() {} }; },
     createBuffer(desc) {
-      const buffer = { desc, mapAsync() { return new Promise(resolve => { finishMap = resolve; }); },
+      const buffer = { desc, mapAsync() { return new Promise((resolve, reject) => {
+        maps.push({ buffer, resolve, reject });
+      }); },
         getMappedRange(_offset, size) { return new BigUint64Array(
           Array.from({ length: size / 8 }, (_, i) => BigInt(i + 1) * 1000000n)).buffer; },
         unmap() {}, destroy() {} };
@@ -41,9 +43,143 @@ function fixture(options = {}) {
     finish() { assert.equal(this, raw); return 'finished'; },
   };
   const timer = timing()({ device, slotCount: 2, onSample: sample => samples.push(sample), ...options });
-  return { timer, raw, calls, buffers, samples, count: () => queryCount,
-    flush: async () => { finishMap(); await Promise.resolve(); await Promise.resolve(); } };
+  return { timer, raw, calls, buffers, maps, samples, count: () => queryCount,
+    flush: async () => { maps.at(-1).resolve(); await Promise.resolve(); await Promise.resolve(); } };
 }
+
+function submitFrame(f, label) {
+  const encoder = f.timer.wrapEncoder(f.raw);
+  f.timer.beginEncoder(encoder);
+  encoder.beginComputePass({ label }).end();
+  const slot = f.timer.endEncoder(encoder);
+  f.timer.afterSubmit(slot);
+  return slot;
+}
+
+test('GPU timing epochs start at zero and reject active or disposed resets', async () => {
+  const f = fixture({ passTiming: true });
+  try {
+    submitFrame(f, 'initial');
+    await f.flush();
+    assert.equal(f.samples[0].gpuTimingEpoch, 0);
+    f.timer.beginEncoder(f.raw);
+    assert.throws(() => f.timer.resetEpoch(), /live|idle|active/i);
+    assert.equal(f.timer.busyCount(), 1);
+    f.timer.cancelActive();
+    assert.equal(f.timer.resetEpoch(), 1);
+    assert.equal(f.timer.resetEpoch(), 2);
+    submitFrame(f, 'future');
+    await f.flush();
+    assert.equal(f.samples[1].gpuTimingEpoch, 2);
+    assert.equal(f.samples[1].gpuPassMs.future, 1);
+    f.timer.dispose();
+    assert.throws(() => f.timer.resetEpoch(), /live|closed|disposed/i);
+    await f.timer.drain();
+  } finally {
+    f.timer.dispose();
+  }
+});
+
+test('epoch reset suppresses stale maps without releasing or reusing busy slots', async () => {
+  const f = fixture({ passTiming: true });
+  try {
+    const encoder = f.timer.wrapEncoder(f.raw);
+    f.timer.beginEncoder(encoder);
+    encoder.beginComputePass({ label: 'stale' }).end();
+    const stale = f.timer.endEncoder(encoder);
+    assert.equal(f.timer.resetEpoch(), 1);
+    assert.equal(f.timer.busyCount(), 1);
+    f.timer.afterSubmit(stale);
+    const future = submitFrame(f, 'future');
+    assert.notEqual(future, stale);
+    assert.equal(f.timer.busyCount(), 2);
+    f.timer.beginEncoder(f.raw);
+    assert.equal(f.timer.endEncoder(f.raw), -1);
+    f.maps[1].resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.timer.busyCount(), 1);
+    assert.equal(f.samples.length, 1);
+    assert.equal(f.samples[0].gpuTimingEpoch, 1);
+    assert.equal(f.samples[0].gpuPassMs.future, 1);
+    assert.equal(f.samples[0].gpuPassMs.stale, undefined);
+    f.maps[0].resolve();
+    await f.timer.drain();
+    assert.equal(f.samples.length, 1);
+    assert.equal(f.timer.busyCount(), 0);
+  } finally {
+    f.timer.dispose();
+  }
+});
+
+test('drain waits for every submitted map, including stale epoch readbacks', async () => {
+  const f = fixture({ passTiming: true });
+  try {
+    await f.timer.drain();
+    submitFrame(f, 'stale');
+    f.timer.resetEpoch();
+    submitFrame(f, 'current');
+    let drained = false;
+    const pending = f.timer.drain().then(() => { drained = true; });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(drained, false);
+    assert.equal(f.timer.busyCount(), 2);
+    f.maps[1].resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(drained, false);
+    assert.equal(f.timer.busyCount(), 1);
+    f.maps[0].resolve();
+    await pending;
+    assert.equal(drained, true);
+    assert.equal(f.timer.busyCount(), 0);
+    assert.equal(f.samples.length, 1);
+    assert.equal(f.samples[0].gpuTimingEpoch, 1);
+  } finally {
+    f.timer.dispose();
+  }
+});
+
+for (const settle of ['resolve', 'reject']) {
+  test(`drain settles after disposal and pending map ${settle}`, async () => {
+    const f = fixture({ passTiming: true });
+    try {
+      submitFrame(f, 'retired');
+      let drained = false;
+      const pending = f.timer.drain().then(() => { drained = true; });
+      f.timer.dispose();
+      const afterDispose = f.timer.drain();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(drained, false);
+      f.maps[0][settle](new Error('mapping retired'));
+      await Promise.all([pending, afterDispose]);
+      assert.equal(drained, true);
+      assert.equal(f.samples.length, 0);
+      assert.equal(f.timer.busyCount(), 0);
+    } finally {
+      f.timer.dispose();
+    }
+  });
+}
+
+test('drain tolerates live map rejection and permits subsequent samples', async () => {
+  const f = fixture({ passTiming: true });
+  try {
+    submitFrame(f, 'rejected');
+    const pending = f.timer.drain();
+    f.maps[0].reject(new Error('mapping unavailable'));
+    await pending;
+    assert.equal(f.timer.busyCount(), 0);
+    assert.equal(f.samples.length, 0);
+    assert.equal(f.timer.resetEpoch(), 1);
+    submitFrame(f, 'recovered');
+    f.maps[1].resolve();
+    await f.timer.drain();
+    assert.equal(f.samples.length, 1);
+    assert.equal(f.samples[0].gpuTimingEpoch, 1);
+    assert.equal(f.samples[0].gpuPassMs.recovered, 1);
+  } finally {
+    f.timer.dispose();
+  }
+});
 
 test('default GPU timer leaves encoder untouched and retains two-query slots', () => {
   const f = fixture();

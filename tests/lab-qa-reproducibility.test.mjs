@@ -56,7 +56,13 @@ test('browser QA fixes lab seed and shader time while normal game remains unseed
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   assert.match(app, /sceneSeed: precisionQA \? 0x414952 : undefined/);
   assert.match(app, /const time = precisionQA \? 12\.5 : timeMs \* 0\.001;/);
-  assert.match(app, /if \(precisionQA\) dt = 0;/);
+  const freeze=app.match(/if \((precisionQA[^\n]+)\) dt = 0;/)?.[1];
+  assert.ok(freeze,'explicit QA simulation freeze exists');
+  const frozen=new Function('precisionQA','gpuBurstQA','gpuBurstStopped','gpuBurstPrimarySelection',`return !!(${freeze})`);
+  for(const burst of [false,true])for(const stopped of [false,true])for(const primary of [null,{}]){
+    assert.equal(frozen(true,burst,stopped,primary),true);
+    assert.equal(frozen(false,burst,stopped,primary),burst&&!stopped&&primary!==null);
+  }
   assert.match(app, /scene seed 0x414952/);
   assert.match(app, /\['localhost', '127\.0\.0\.1', '\[::1\]'\]\.includes\(location\.hostname\)/);
 });

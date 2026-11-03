@@ -26,8 +26,11 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
 function shouldUseMeshGpuBurst({ scene, hostname, search }) {
   const params = new URLSearchParams(search);
   const exact = key => params.getAll(key).length === 1 && params.get(key) === '1';
+  const mesh = exact('planetMesh') && exact('planetMeshExclusive') && !params.has('planetPrimary');
+  const primary = exact('planetPrimary') && exact('primaryMeshControlQA')
+    && !params.has('planetMesh') && !params.has('planetMeshExclusive');
   return scene === 'earth' && ['localhost','127.0.0.1','[::1]'].includes(hostname) && !params.has('qa')
-    && exact('framePerf') && exact('planetMesh') && exact('planetMeshExclusive') && exact('gpuBurst')
+    && exact('framePerf') && (mesh || primary) && exact('gpuBurst')
     && params.getAll('gpuBurstStart').length === 1 && params.get('gpuBurstStart') === 'manual';
 }
 
@@ -87,6 +90,13 @@ const gpuBurstQA = (precisionQA || shouldUseMeshGpuBurst({ scene: ACTIVE_SCENE, 
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 let gpuBurstSolarSelection=null,gpuBurstSolarStable=true;
+let gpuBurstPrimarySelection=null,gpuBurstPrimaryStable=true,gpuBurstTimingEpoch=null;
+function primaryGpuBurstSelection() {
+  if(!primaryPlanetScheduler)return null;
+  return {resource:rhi.getPrimaryPlanetSeedStatus(),cameraMode,fov,
+    position:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp},
+    renderSize:{width:renderWidth,height:renderHeight}};
+}
 const GPU_BURST_FRAME_LIMIT = 240;
 const scope = { mode: ACTIVE_SCENE, closed: false, ready: null };
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
@@ -2006,9 +2016,10 @@ function render(timeMs) {
     const selection=rhi?.getSolarSkyTimingStatus?.()??null;
     if(gpuBurstFrames===0&&gpuBurstSolarSelection===null)gpuBurstSolarSelection=selection;
     if(JSON.stringify(selection)!==JSON.stringify(gpuBurstSolarSelection))gpuBurstSolarStable=false;
+    if(gpuBurstPrimarySelection!==null&&JSON.stringify(primaryGpuBurstSelection())!==JSON.stringify(gpuBurstPrimarySelection))gpuBurstPrimaryStable=false;
     // Run only one submitted frame at a time. The microtask waits until this
     // synchronous render has submitted, not merely until the preceding frame.
-    Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => {
+    Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => rhi?.waitForGpuTiming?.()).then(() => {
       if (sceneClosed) return;
       if (!gpuBurstSubmitted) { scheduleSceneRenderTimer(); return; }
       gpuBurstFrames++;
@@ -2022,10 +2033,13 @@ function render(timeMs) {
           const report = document.createElement('pre'); report.id = 'gpuBurstReport';
           report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
           const selectionEnd=rhi?.getSolarSkyTimingStatus?.()??null;
+          const primaryEnd=gpuBurstPrimarySelection===null?null:primaryGpuBurstSelection();
           report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames,
             renderSize:{width:typeof renderWidth==='number'?renderWidth:null,height:typeof renderHeight==='number'?renderHeight:null},
             meshAdmission:rhi?.getPlanetMeshFrameStatus?.()??null,reflectionReadiness:rhi?.getReflectionCompilationStatus?.()??null,
             solarSelection:gpuBurstSolarSelection,solarSelectionEnd:selectionEnd,
+            primarySelection:gpuBurstPrimarySelection,primarySelectionEnd:primaryEnd,gpuTimingEpoch:gpuBurstTimingEpoch,
+            primarySelectionStable:gpuBurstPrimaryStable&&JSON.stringify(primaryEnd)===JSON.stringify(gpuBurstPrimarySelection),
             selectionStable:gpuBurstSolarStable&&JSON.stringify(selectionEnd)===JSON.stringify(gpuBurstSolarSelection),snapshot: framePerf.snapshot(document) });
           document.body.append(report);
         }
@@ -2076,7 +2090,7 @@ function render(timeMs) {
   }
   if (dt > 0.05) dt = 0.05;
   const characterDt = precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
-  if (precisionQA) dt = 0;
+  if (precisionQA || gpuBurstQA&&!gpuBurstStopped&&gpuBurstPrimarySelection!==null) dt = 0;
   if (dt > 0) {
     timeScale = expApproach(timeScale, targetTimeScale, 3.0, dt);
     simulationDate = new Date(simulationDate.getTime() + dt * timeScale * 1000);
@@ -3947,8 +3961,12 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            if(primaryPlanetScheduler&&(cameraMode!=='free'||enableStereo||graphicsCompare.state.enabled
+              ||primaryPlanetScheduler.status().state!=='installed'||rhi.getCoreCompilationStatus?.().state!=='ready')){
+              status.textContent='Wait for installed primary cover, canonical core and mono free camera';return;
+            }
             const meshAdmission=rhi.getPlanetMeshFrameStatus?.(),reflectionReadiness=rhi.getReflectionCompilationStatus?.();
-            if(meshAdmission&&(!meshAdmission.rendered||meshAdmission.generation===null||reflectionReadiness?.base!=='ready'
+            if((meshAdmission||primaryPlanetScheduler)&&((meshAdmission&&(!meshAdmission.rendered||meshAdmission.generation===null))||reflectionReadiness?.base!=='ready'
               ||['compiling','error'].includes(reflectionReadiness?.glossy)||['compiling','error'].includes(reflectionReadiness?.indirect))){
               status.textContent='Wait for mesh source and requested reflection passes before timing';return;
             }
@@ -3958,6 +3976,9 @@ async function boot() {
             }
             gpuBurstSolarSelection=rhi.getSolarSkyTimingStatus?.()??null;gpuBurstSolarStable=true;
             if(gpuBurstSolarSelection&&gpuBurstSolarSelection.actual!==gpuBurstSolarSelection.requested){status.textContent='Requested Solar mode is unavailable in this bank';return;}
+            gpuBurstTimingEpoch=rhi.beginGpuTimingEpoch?.()??null;
+            if(primaryPlanetScheduler&&gpuBurstTimingEpoch===null){status.textContent='Primary timing requires GPU timestamps';return;}
+            gpuBurstPrimarySelection=primaryGpuBurstSelection();gpuBurstPrimaryStable=true;
             framePerf?.resetPresentationSamples();
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
             solarComparisonQA?.refresh();
@@ -3975,6 +3996,7 @@ async function boot() {
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
     if(primaryPlanetScheduler)window.EnginePrimaryPlanetSeedQA?.attach({location,document,signal:sceneLifetime.signal,rhi,
+      isBusy:()=>gpuBurstQA&&!gpuBurstStopped,
       onChange(){forceResetAccumulation=true;}});
     const solarQaPose={eye:{...freeCamPos},forward:{...freeCamForward},right:{...freeCamRight},up:{...freeCamUp}};
     const requireSolarQaIdle=()=>{if(gpuBurstQA&&!gpuBurstStopped)throw Error('GPU timing burst is running');};

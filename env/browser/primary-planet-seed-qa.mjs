@@ -1,5 +1,5 @@
 /** Local same-pipeline A/B control. Does not compile, upload or replace a cover. */
-export function attachPrimaryPlanetSeedQA({location,document,signal,rhi,onChange=()=>{}}={}) {
+export function attachPrimaryPlanetSeedQA({location,document,signal,rhi,onChange=()=>{},isBusy=()=>false}={}) {
   const params=new URLSearchParams(location?.search??'');
   const exact=(key)=>params.getAll(key).length===1&&params.get(key)==='1';
   if(!['localhost','127.0.0.1','[::1]'].includes(location?.hostname)
@@ -15,7 +15,7 @@ export function attachPrimaryPlanetSeedQA({location,document,signal,rhi,onChange
   let closed=false;
   const change=()=>{
     const previous=rhi.getPrimaryPlanetSeedStatus().enabled;
-    try{rhi.setPrimaryPlanetSeedEnabled(input.checked);refresh();onChange();}
+    try{if(isBusy())throw Error('GPU timing burst is running');rhi.setPrimaryPlanetSeedEnabled(input.checked);refresh();onChange();}
     catch(error){input.checked=rhi.getPrimaryPlanetSeedStatus()?.enabled??previous;status.textContent=String(error?.message??error);}
   };
   const dispose=()=>{if(closed)return;closed=true;input.removeEventListener('change',change);signal.removeEventListener('abort',dispose);panel.remove();};

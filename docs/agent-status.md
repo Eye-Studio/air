@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Primary Whole-GPU Cost Gate / Epoch Series
+
+2026-11-03 PROGRESS successor11fd1fb52 (uncommitted): timer resetEpoch tags
+encoder-start slots, discards stale maps, drain waits readback. RHI forwards;
+private manual burst accepts primary-only without oldaggregateflags, validates
+ready cover/core/reflections and monoFree, freezesdt ONLYactive primaryseries,
+captures source/mode/pose, rejects togglesduringburst. Independent Pasteur14
+timerchecksPASS/CLOSED. Actual app82e8f0b5fc/character1a9d1ba752/workerb98aa7eba3
+existingHTTPS4173/Chrome3/tab1570324723. Fixed23/0/4000m/daylight,258chunks,
+788x559. Four240frame series completed; ONepoch1 rejected different atmosphere
+family. Valid OFF2/ON3/OFF4 wholeGPU7.667712/6.553600/7.733248ms, retained120
+samples each/no truncation/stable primary+Solar.14.53..15.25% lower wholecost
+in THISpose, NOTforegroundFPS/startup/quality/native/default/public acceptance.
+Analyzer tools/analyze-primary-burst-series.mjs checks actual reports/families,
+negativewarmup and corrupted input; docs/primary-burst-epochs-2026-11-03.md,
+raw evidence matchingdirectory. Cost gate CLOSED; don't unchangedretime.
+Fullfinal3786/3754PASS32skip0fail43.497s Nagaenabled EXIT0(handle76267 finished).
+Next canonicalfield/root/image agreement and boundedcurrent-viewreuse before
+ordinary admission; use existing primaryHitProbe on next stage for numeric
+readback, not screenshots alone. Shaderstartup/CPUcharacter/M4/VR/native remain
+open. Existing tab returnedmenu/seed enabled, no liveownprocess/newserver/tab/
+window/native/assets/deploy/WGSL/defaultchanges. OldresearchNOTmain; neverwhole
+merge/commitROOT. Commit explicitfiles/pushcandidate then updateROOT handoff.
+
 ## Latest: Primary Daylight A/B Control
 
 FINAL: landON/OFF/ON complete, unchanged258/source1/view2/plan2, HDR.375 all;
