@@ -1,0 +1,47 @@
+{
+  "scope": "Published camera framing and ordinary startup, not performance or all-scene acceptance",
+  "url": "https://airengine.tech/ground/?scene=lab-room",
+  "scripts": [
+    "https://airengine.tech/app.229a0e180e.js",
+    "https://airengine.tech/character.ad414e9e11.js"
+  ],
+  "settings": [
+    {
+      "checked": false,
+      "id": "fov",
+      "type": "range",
+      "value": "120"
+    },
+    {
+      "checked": true,
+      "id": "thirdPerson",
+      "type": "checkbox",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "handheldCam",
+      "type": "checkbox",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "pixelScale",
+      "type": "range",
+      "value": "2"
+    },
+    {
+      "checked": true,
+      "id": "webgpuUpscaler",
+      "type": "checkbox",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "motionBlur",
+      "type": "range",
+      "value": "35"
+    }
+  ],
+  "errors": []
+}

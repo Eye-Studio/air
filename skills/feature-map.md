@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Published follow camera: `docs/follow-camera-release-2026-11-03.md`. Same-frame
+angle/boom/view, feet-based midpoint framing, native rig generated from actual
+game controller. e7cffe995/Deploy41608853871SUCCESS/exact public assets + Lab
+framing/errors checked. No shader/RHI changes, private point experiments absent;
+not a general Earth FPS/native visual-parity claim. Future motion-compensated
+generation requirements: `docs/frame-generation-requirements.md`, NOT implemented.
+
 Exact compact Specular dispatch cleanup: docs/specular-depth-2026-11-02.md.
 ray-pass-manifest.js::getSpecularTransportStages selects dryZ1/wetZ4 for both
 browser RHI and native profile export. Same WGSL; real eight-field exact and

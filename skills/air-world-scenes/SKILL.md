@@ -16,6 +16,14 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Published camera e7cffe995: docs/follow-camera-release-2026-11-03.md.
+Rotate/clamp before boom/view/interest/autofocus; no late basis replacement.
+Height offset is height*.5-radius from BODY centre. Native build exports rig/
+dimensions from actual EnginePlayer, not copied formulas; asset-height parity
+is still open. Never force a boom through blockers. Helmet-filling images alone
+do not prove contraction: live prior boom was clear. Public Lab framing/errors
+checked; Earth FPS, native GUI and obstructed-view quality remain separate.
+
 Idle free-camera invariance: docs/free-camera-idle-release-2026-11-03.md.
 Zero/subthreshold rotation must leave basis values/references untouched; real
 turns still normalize at the existing1e-8threshold. Explicit orthonormalization
