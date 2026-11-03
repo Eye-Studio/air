@@ -1,0 +1,322 @@
+{
+  "scope": "bounded submitted GPU frames, not foreground FPS",
+  "frames": 240,
+  "profile": "ordinary-earth",
+  "simulation": "live; not fixed-view equivalence",
+  "configurationStart": {
+    "scene": "earth",
+    "cameraMode": "free",
+    "renderSize": {
+      "width": 788,
+      "height": 559
+    },
+    "camera": {
+      "fov": 70,
+      "x": 0,
+      "y": -3881535.047486722,
+      "z": 5864888.739533604,
+      "fx": 0,
+      "fy": 0.3746109626627318,
+      "fz": -0.9271820892645097,
+      "rx": 1,
+      "ry": 0,
+      "rz": 0,
+      "ux": 0,
+      "uy": 0.9271820892645097,
+      "uz": 0.3746109626627318
+    },
+    "core": {
+      "state": "ready",
+      "error": null
+    },
+    "source": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "aerial": {
+      "selection": {
+        "requested": true,
+        "active": true,
+        "coverage": {
+          "fraction": 1,
+          "includedCells": 64,
+          "totalCells": 64,
+          "testedCorners": 81,
+          "reason": "sphere-cone-cost-proxy"
+        },
+        "viewSlot": 0,
+        "cameraHeight": 370.0000000009313
+      },
+      "automatic": {
+        "requested": true,
+        "state": "active",
+        "prepared": true,
+        "active": true,
+        "error": null
+      }
+    }
+  },
+  "configurationEnd": {
+    "scene": "earth",
+    "cameraMode": "free",
+    "renderSize": {
+      "width": 788,
+      "height": 559
+    },
+    "camera": {
+      "fov": 70,
+      "x": 0,
+      "y": -3881535.047486722,
+      "z": 5864888.739533604,
+      "fx": 0,
+      "fy": 0.3746109626627318,
+      "fz": -0.9271820892645097,
+      "rx": 1,
+      "ry": 0,
+      "rz": 0,
+      "ux": 0,
+      "uy": 0.9271820892645097,
+      "uz": 0.3746109626627318
+    },
+    "core": {
+      "state": "ready",
+      "error": null
+    },
+    "source": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "aerial": {
+      "selection": {
+        "requested": true,
+        "active": true,
+        "coverage": {
+          "fraction": 1,
+          "includedCells": 64,
+          "totalCells": 64,
+          "testedCorners": 81,
+          "reason": "sphere-cone-cost-proxy"
+        },
+        "viewSlot": 0,
+        "cameraHeight": 370.0000000009313
+      },
+      "automatic": {
+        "requested": true,
+        "state": "active",
+        "prepared": true,
+        "active": true,
+        "error": null
+      }
+    }
+  },
+  "snapshot": {
+    "visibilityState": "visible",
+    "documentFocused": true,
+    "rafInterval": {
+      "count": 120,
+      "median": 43.750000059604645,
+      "p95": 52.685000026226035
+    },
+    "cpuTotal": {
+      "count": 120,
+      "median": 3.8000000715255737,
+      "p95": 11.505000001192093
+    },
+    "cpuSim": {
+      "count": 120,
+      "median": 1.7999999523162842,
+      "p95": 7.810000067949295
+    },
+    "cpuCharacter": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPacket": {
+      "count": 120,
+      "median": 0.3500000238418579,
+      "p95": 2.099999910593033
+    },
+    "cpuShadowBvh": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuShadowGpuInput": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuRayMesh": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPresent": {
+      "count": 120,
+      "median": 1,
+      "p95": 3.814999955892562
+    },
+    "cpuPresentPhases": {
+      "begin": {
+        "count": 120,
+        "median": 0.10000002384185791,
+        "p95": 0.5050000011920927
+      },
+      "scene-upload": {
+        "count": 120,
+        "median": 0.3999999761581421,
+        "p95": 1.9049999773502346
+      },
+      "views": {
+        "count": 120,
+        "median": 0.2999999523162842,
+        "p95": 1.305000066757202
+      },
+      "finish-submit": {
+        "count": 120,
+        "median": 0.19999992847442627,
+        "p95": 0.8050000667572018
+      }
+    },
+    "cpuCharacterPresent": {
+      "prepare": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "encode": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "history": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      }
+    },
+    "gpuFrame": {
+      "count": 120,
+      "median": 35.520512,
+      "p95": 37.951897599999995
+    },
+    "gpuPasses": {
+      "pro-trace": {
+        "count": 120,
+        "median": 0.98304,
+        "p95": 1.245184
+      },
+      "direct-tiled-light-transport": {
+        "count": 120,
+        "median": 3.801088,
+        "p95": 4.194304
+      },
+      "pro-transmissionFallback": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "specular-tiled-light-transport": {
+        "count": 120,
+        "median": 25.034752,
+        "p95": 27.266252799999997
+      },
+      "aerial-field-produce": {
+        "count": 120,
+        "median": 2.94912,
+        "p95": 3.5422207999999995
+      },
+      "aerial-field-resolve": {
+        "count": 120,
+        "median": 1.507328,
+        "p95": 2.162688
+      },
+      "pro-output": {
+        "count": 120,
+        "median": 0.524288,
+        "p95": 0.786432
+      },
+      "post-tile-max-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.131072
+      },
+      "post-tile-neighbor-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "post-pass-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "beginRenderPass": {
+        "count": 120,
+        "median": 0.196608,
+        "p95": 0.196608
+      }
+    },
+    "gpuPassTruncated": false,
+    "gpuCapability": {
+      "available": true,
+      "reason": null
+    },
+    "sceneInterval": {
+      "count": 120,
+      "median": 44,
+      "p95": 52.53499999642372
+    },
+    "rafCount": 240,
+    "cpuFrameCount": 240,
+    "sceneFrameCount": 240,
+    "fgSkipCount": 0,
+    "throttledCount": 0,
+    "backgroundSkipCount": 0,
+    "uploadBusyCount": 0,
+    "cpuUploadDeferred": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "characterRasterViews": 0,
+    "characterCullViews": 0
+  }
+}

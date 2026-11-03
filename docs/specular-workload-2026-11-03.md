@@ -85,3 +85,69 @@ Capture is browser-only research, dry compact ABI only, one full real mono view.
 Not native parity, public delivery, foreground FPS, transparency, VR, whole-world
 coverage or a fix for the reported Earth regression. Full original goal remains
 active. No new visible server, terminal window, tab or native process was opened.
+
+## Useful Ordinary Overview Successor
+
+Same source snapshot/bundle and existing tab/server, no source edits/build.
+Reused EXISTING geographic view controller, not more navigation experiments:
+
+```text
+?scene=earth&framePerf=1&gpuPassPerf=1&ordinaryBurst=1&gpuBurst=1&gpuBurstStart=manual&specularWorkload=1&transmissionCameraQA=1&geoLat=22.99973&geoLon=0&geoHeight=370&geoPitch=-45
+```
+
+Actual image shows sphere cluster, house roof and surrounding ground without
+spawn-close occlusion. No actor teleport, precision preset, forced source,
+frozen physics, replacement Sun or renderer approximation. Free camera omits
+character workload: NOT third-person/character/horizon/space acceptance.
+Custom-coordinate button uses downward pitch; -45 comes from the URL view.
+Fixed east/actor buttons target different longitudes; avoid.
+
+Before grouped timing:32808active of440492pixels(7.448%);15895sky/16913geometry
+(11611body/4285sphere/1017other). Roughness:9782glossy/23026rough/no mirror.
+Later after burst:18954active,9214sky/9740geometry(7685body/1697sphere/358other).
+All active primaries sphere-classed; invalid/emissive/unshaded zero. Source
+single-point-v3/requested=null/unrequested/no waiting, clouds off.
+Physics moves balls: NOT fixed-pose counts or exact per-timed-frame bounds.
+
+Grouped240frames/final120 GPU samples: whole35.520512ms/p9537.9518976ms,
+Specular25.034752ms/p9527.2662528ms, Trace.983040ms, Direct3.801088ms,
+aerial Produce2.949120/Resolve1.507328ms. No truncated queries. Bounded loop is
+not foreground FPS; no comparison arm/speedup exists.
+
+Reloaded SAME app with ONLY gpuStagePerf=specular added. Same explicit camera,
+normal ready source/reflections, live physics, existing240frame loop. Final120:
+
+| Stage | Median ms | p95 ms |
+| --- | ---: | ---: |
+| Whole encoder | 33.030144 | 36.9065984 |
+| Specular Prepare | .589824 | .786432 |
+| Specular Expand | 11.567104 | 13.7003008 |
+| Specular Local Lighting | .262144 | .458752 |
+| Specular Solar Lighting | 9.502720 | 11.4065408 |
+| Specular Compose | .393216 | .589824 |
+| Primary Trace | .983040 | 1.310720 |
+| Direct | 3.801088 | 4.194304 |
+| Aerial Produce / Resolve | 3.080192 / 1.572864 | 3.735552 / 2.097152 |
+
+Instrumentation changes pass boundaries; live balls/date differ.33.03 vs35.52
+is NOT improvement. Separate medians are not additive. Pre-stage capture:
+28034active,13349sky/14685geometry(11351body/2326sphere/1008other);
+glossy13128/rough14906, invalid0. Raw reports, camera/source start/end, counts,
+images and errors retained as overview-* in the same evidence directory.
+No cold-start improvement, fixed equivalence, native or public delivery claim.
+
+Independent read-only Codex shader audit f23347a8b found no demonstrated new
+redundancy. Actual compact Expand already returns for inactive leaves; Solar
+already guards emission/diffuse/zero visibility/unshaded/body main shadows.
+Shadow/optical-depth origins differ. A nearer local hit cannot replace the
+global root endpoint; old sky/parent methods remain closed. Source audit is
+not GPU execution evidence.
+
+NEXT target changes: primary-only raster/mesh acceleration cannot address
+dominant measured work here. New planetary acceleration must serve nearest
+reflected rays in Expand AND authentic Solar body queries, not just visible
+primary triangles. Source-aligned mesh/worker prototypes are not that integration.
+Local BVH only replaced already-fast explicit DDA and failed cost; no unchanged
+retry. A new representation needs whole-prefix coverage/first-hit ownership,
+local precision, source/LOD generation, fallback and shared browser/native
+contracts, then actual HDR/whole-cost gates.

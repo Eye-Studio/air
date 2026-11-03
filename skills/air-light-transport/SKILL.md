@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Useful ordinary overview query/cost: docs/specular-workload-2026-11-03.md.
+Same actual dry single-v3 view: grouped Specular25.03/whole35.52ms; separate
+stage Expand11.57/Solar9.50ms vs primary.983ms. Actual reflected hits include
+sky and body/spheres/OBBs; live balls prevent fixed A/B claims. A primary-only
+raster/mesh substitute does not accelerate these secondary queries. New global
+geometry acceleration needs generic first-hit/coverage/fallback contracts;
+do not revive rejected local-DDA BVH or nearest-local-endpoint shortcuts.
+
 Finite-stagnation exit real-field gate: `docs/relief-stagnation-real-2026-11-03.md`.
 Research only/no engine patch.1512actual ETOPO/Copernicus GPU roots bitexact,
 76182fieldcalls EACH variant/0saved. Old synthetic savings are not ordinary gain.

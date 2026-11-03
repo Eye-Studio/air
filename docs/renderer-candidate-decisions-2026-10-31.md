@@ -2,6 +2,13 @@
 
 ## Current
 
+Ordinary useful-overview attribution f23347a8b source, successor evidence in
+docs/specular-workload-2026-11-03.md: grouped35.52ms whole/25.03Specular;
+separate stage Expand11.57/Solar9.50 vs primary.983ms. NOT A/B or FPS gain.
+Next planetary acceleration must cover secondary reflected/body rays; primary-
+only raster/mesh work misses the measured bottleneck. Existing local BVH/DDA,
+SSR, rough and sky variants remain closed; no renamed retries.
+
 Point projection fusion whole-frame scope PASSED fixed numeric/cost gates:
 docs/point-fusion-release-2026-11-02.md. Original41.288/candidate38.535/
 original41.026ms, exact seven fields, omitted-world detected, wide-FOV exact.

@@ -9,6 +9,10 @@ unchanged. Separate 96B reduction/readback from timing runs, map only after
 matching submit, cancel pending maps and drain creation/close before teardown.
 Actual fixture and close/ground-only ordinary captures pass; neither is an
 unobstructed overview, a speedup or a public performance fix.
+Useful-view successor in that receipt: grouped whole35.52ms/Specular25.03ms;
+separate stage run Expand11.57/Solar9.50 vs primary.983ms. Live physics and
+changed pass boundaries prevent A/B claims. Primary-only raster/mesh misses
+this reflection bottleneck; require secondary first-hit/query ownership.
 
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the

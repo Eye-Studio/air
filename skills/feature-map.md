@@ -4,7 +4,10 @@ Actual read-only Specular caller capture:
 `docs/specular-workload-2026-11-03.md`. Per-tile observer + tiny separate
 384B-ABI reduction; no sampling/math change. Fixture and close/ground-only real
 views, cancellation/retirement and full2937pass/28skip verified. Not public,
-not representative overview or FPS acceptance; next useful-view caller evidence.
+not representative overview or FPS acceptance. Useful overview successor in
+same receipt: grouped35.52/Specular25.03ms; separate Expand11.57/Solar9.50ms
+vs primary.983ms. No A/B/FPS gain; next generic planetary secondary acceleration,
+not primary-only raster or an unchanged closed local BVH/SSR/rough retry.
 
 Finite-stagnation guard real-data gate:
 `docs/relief-stagnation-real-2026-11-03.md`.1512bit-exact roots,76182calls each,
