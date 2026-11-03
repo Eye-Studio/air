@@ -1,0 +1,150 @@
+{
+  "result": "PASS",
+  "profile": "point-parent-reuse",
+  "reports": [
+    {
+      "site": "moscow",
+      "pointSHA256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a",
+      "rays": 357,
+      "hits": 296,
+      "misses": 61,
+      "rootWordDifferences": 0,
+      "fieldWordDifferences": 0,
+      "originalParents": 6585,
+      "candidateParents": 6391,
+      "savedParentEvaluations": 194,
+      "fieldElisions": 267,
+      "fieldFallbacks": 90,
+      "fractionalWeights": 40,
+      "zeroWeights": 50,
+      "traceWordDifferences": 0,
+      "directTraceOriginalParents": 180,
+      "directTraceCandidateParents": 140,
+      "directTraceReuseWitnesses": 40,
+      "cost": {
+        "samplesPerArm": 16,
+        "repeatsPerDispatch": 32,
+        "originalMs": 46.301184,
+        "candidateMs": 45.613056,
+        "changePercent": -1.4861995753715496,
+        "values": {
+          "original": [
+            53.280768,
+            46.268416,
+            46.268416,
+            46.268416,
+            46.20288,
+            46.333952,
+            46.333952,
+            46.333952,
+            46.20288,
+            46.268416,
+            46.399488,
+            46.268416,
+            46.268416,
+            46.333952,
+            46.596096,
+            47.054848
+          ],
+          "candidate": [
+            52.494336,
+            46.20288,
+            45.613056,
+            45.613056,
+            45.54752,
+            45.481984,
+            45.613056,
+            45.54752,
+            45.613056,
+            45.744128,
+            45.613056,
+            45.481984,
+            45.481984,
+            46.006272,
+            46.006272,
+            45.809664
+          ]
+        },
+        "creationMs": {
+          "original": 1071.6000000238419,
+          "candidate": 1031.2000000476837
+        },
+        "outputWordDifferences": 0,
+        "scope": "same-device real-terrain root component only; not whole-frame cost, FPS or cold-compile speedup"
+      }
+    },
+    {
+      "site": "alps",
+      "pointSHA256": "3ba151ea24fc682662c4afb92112403b8598c0642c43c47599c11c59036af515",
+      "rays": 357,
+      "hits": 301,
+      "misses": 56,
+      "rootWordDifferences": 0,
+      "fieldWordDifferences": 0,
+      "originalParents": 4433,
+      "candidateParents": 4281,
+      "savedParentEvaluations": 152,
+      "fieldElisions": 267,
+      "fieldFallbacks": 90,
+      "fractionalWeights": 40,
+      "zeroWeights": 50,
+      "traceWordDifferences": 0,
+      "directTraceOriginalParents": 146,
+      "directTraceCandidateParents": 132,
+      "directTraceReuseWitnesses": 14,
+      "cost": {
+        "samplesPerArm": 16,
+        "repeatsPerDispatch": 32,
+        "originalMs": 28.114944,
+        "candidateMs": 27.131904,
+        "changePercent": -3.4965034965035002,
+        "values": {
+          "original": [
+            27.8528,
+            28.114944,
+            28.246016,
+            28.114944,
+            28.18048,
+            28.377088,
+            28.18048,
+            27.8528,
+            28.114944,
+            28.114944,
+            28.114944,
+            27.918336,
+            28.246016,
+            28.114944,
+            28.114944,
+            28.18048
+          ],
+          "candidate": [
+            27.19744,
+            27.131904,
+            27.19744,
+            26.86976,
+            27.131904,
+            27.131904,
+            27.19744,
+            27.000832,
+            27.459584,
+            26.86976,
+            27.066368,
+            27.19744,
+            27.000832,
+            27.066368,
+            27.19744,
+            27.066368
+          ]
+        },
+        "creationMs": {
+          "original": 4.899999976158142,
+          "candidate": 4.5
+        },
+        "outputWordDifferences": 0,
+        "scope": "same-device real-terrain root component only; not whole-frame cost, FPS or cold-compile speedup"
+      }
+    }
+  ],
+  "errors": [],
+  "scope": "Actual specialized/fused single-v3 field/root identity with real sources; not ordinary/full transport image, compile cost or FPS acceptance"
+}

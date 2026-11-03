@@ -1,0 +1,57 @@
+[
+  {
+    "name": "alps.bin",
+    "bytes": 1052676,
+    "sha256": "3ba151ea24fc682662c4afb92112403b8598c0642c43c47599c11c59036af515"
+  },
+  {
+    "name": "alps.json",
+    "bytes": 2078,
+    "sha256": "dadc8abd7fab0c0760a3627b8c2919fee149c70eb43b21be1a829e7c3d3dd5a2"
+  },
+  {
+    "name": "candidate-cost.wgsl",
+    "bytes": 31298,
+    "sha256": "c656571095a5c8ad52bb4a8879bcddb378b92ee08bf8d5fe04cc02c3bc39e4c1"
+  },
+  {
+    "name": "index.html",
+    "bytes": 380,
+    "sha256": "88b796725b4d2bda667c4871fe276b9406edeac9a6545986ea9ce8b30fa231fe"
+  },
+  {
+    "name": "inputs.json",
+    "bytes": 546,
+    "sha256": "4645b9018d30307988611502011eb2b2111d927e0d22b3faadf816ce3ee88438"
+  },
+  {
+    "name": "moscow.bin",
+    "bytes": 1052676,
+    "sha256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a"
+  },
+  {
+    "name": "moscow.json",
+    "bytes": 2085,
+    "sha256": "7b16e06c658bd9b5333cc49843e5681ba32aaedbbdd2de2ca07b0bcf77723dd9"
+  },
+  {
+    "name": "original-cost.wgsl",
+    "bytes": 31028,
+    "sha256": "6381d2659aca7ab04efa78307d6705938d6c717839a31686db8435068065ef9f"
+  },
+  {
+    "name": "owner.js",
+    "bytes": 26679,
+    "sha256": "d213a3ead9b92ed94fa804143df8a897d8b7a7d90c4767612c3876f882641141"
+  },
+  {
+    "name": "paired-root.wgsl",
+    "bytes": 62474,
+    "sha256": "28423062e156ee1d734366b5add2ab954c370a09c59125d3408e61686c453da8"
+  },
+  {
+    "name": "runtime.mjs",
+    "bytes": 54416,
+    "sha256": "5946e22ca5b729e6e771d2be2dd0e519a88e3c08c758908c4147aab4a6c2eb6d"
+  }
+]

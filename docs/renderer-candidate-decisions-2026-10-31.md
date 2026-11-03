@@ -1,5 +1,13 @@
 # Renderer Candidate Decisions
 
+## Latest Research: Required Parent Reuse
+
+docs/point-parent-reuse-2026-11-03.md: same-invocation required parent reuse,
+714 real roots/fields/trace tuples exact,346 evaluations avoided. Corrected
+per-dispatch ABBA root COMPONENT gain1.54%/3.48%, not scene/FPS evidence.
+No default/full-scene promotion now; no unchanged fixture/cold build repeat.
+Precomputed exact4x4 summaries are the already CLOSED old method, not new work.
+
 ## Current
 
 Ordinary useful-overview attribution f23347a8b source, successor evidence in

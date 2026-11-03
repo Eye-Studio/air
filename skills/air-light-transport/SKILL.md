@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Required-parent reuse research: docs/point-parent-reuse-2026-11-03.md.
+Tools-only vec3(field,parent,valid) invocation contract; fractional/zero retains
+actually evaluated parent, exact1 local fallback stays lazy. Directional ll has
+another consumer.714actual GPU roots/fields/trace tuples equal, component gain
+1.54%/3.48% only; no host/default/FPS acceptance or unchanged cold build retry.
+Timing must poison/validate EVERY dispatch, not just warmup/final snapshots.
+
 NEW exact-weight-one parent-elision candidate, tools-only:
 docs/point-parent-elision-2026-11-03.md. Existing fused single-v3 field still
 computed unused parent at point weight1. Candidate branches ONLY on actual

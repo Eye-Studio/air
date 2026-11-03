@@ -54,17 +54,17 @@ test('48-byte writer pairs exact roots/fields, independent counters and actual c
     'results[gid.x].coverage=vec4u(bitcast<u32>(globalReliefPointSample(ray.origin.xyz).y),0x50455031u,gid.x,1u);',
   ]) assert.ok(body.includes(statement), statement);
   assert.ok(body.indexOf('.coverage=') > body.indexOf('.fields='));
-  assert.match(runtime, /new Uint32Array\(count \* 12\)\.fill\(0x7fc00001\)/);
-  assert.match(runtime, /copyBufferToBuffer\(result, 0, read, 0, count \* 48\)/);
+  assert.match(runtime, /new Uint32Array\(count \* stride\)\.fill\(0x7fc00001\)/);
+  assert.match(runtime, /copyBufferToBuffer\(result, 0, read, 0, count \* resultBytes\)/);
   assert.match(runtime, /binding: 18, resource: \{ buffer: owner\.globalReliefBuffer \}/);
 });
 
 // Execute the runtime's actual validator, not a reimplementation of its policy.
 const start = runtime.indexOf('    let hits = 0,');
-const end = runtime.indexOf('    owner.dispose();', start);
+const end = runtime.indexOf('    if (timestampCost)', start);
 assert.ok(start >= 0 && end > start, 'runtime validator boundaries');
 const validate = new Function('bits', 'const floats=new Float32Array(bits.buffer);'
-  + 'const count=bits.length/12,site="fixture",metadata={sha256:"fixture"},reports=[];'
+  + 'const reuse=false,stride=12,count=bits.length/12,site="fixture",metadata={sha256:"fixture"},reports=[];'
   + runtime.slice(start, end) + ';return reports[0];');
 function packet(weights = [1, 0.5, 0]) {
   const bits = new Uint32Array(weights.length * 12), floats = new Float32Array(bits.buffer);
