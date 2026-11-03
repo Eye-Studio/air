@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Private ordinary Specular audit + fixed-point candidate:
+`docs/specular-ordinary-stage-audit-2026-11-03.md`. Actual per-stage attribution
+identifies geometry Expand as dominant; not a matched timing comparison. Shared
+global-relief.js exits a stalled relaxed step without changing root/step budgets.
+Production-loop synthetic GPU36 roots exact; full tests/Naga/build/cargo pass.
+Ordinary pipeline execution ready/errors[]; visual gate NOT accepted: compressed
+helmet-filling follow camera, also present before this change. Correct the view
+before treating these costs as representative Earth gameplay. Whole-frame saving
+remains unmeasured; not publicly deployed.
+
 Private point-depth candidate and honest cost protocol:
 docs/ordinary-point-seed-cost-2026-11-03.md. Shared point-view ray ABI feeds
 engine/render/submitted-point-view-key.mjs; RHI clones existing committed mono

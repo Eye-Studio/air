@@ -521,6 +521,8 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
     let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative);
     let stepT = min(abs(f) / rate * factor, trace.z / rdLen);
     var tNext = min(t + stepT, tExit);
+    // A stalled relaxed step repeats this immutable state until budget MISS.
+    if (!retryConservative && tNext == t) { return miss; }
     let nextTrace = globalReliefTraceSample(ro + rd * tNext, rd, tangentSpeed);
     let fNext = nextTrace.x;
     // Equal-sign endpoint exclusion balls must overlap to certify the whole

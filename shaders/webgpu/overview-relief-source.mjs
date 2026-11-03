@@ -10,7 +10,7 @@ const PINS = Object.freeze({
   // additions are inside the existing version>=3 branch.
   globalReliefTraceSample: Object.freeze([0xca82fedf, 0xbf21c50d]),
   globalReliefNormal: 0x8c530961,
-  intersectGlobalReliefDistance: 0xb3525c92,
+  intersectGlobalReliefDistance: 0xdd303db7,
   globalReliefCoarseHeight: 0xb92376aa,
   globalReliefRadialAltitude: 0x162c8fef,
 });

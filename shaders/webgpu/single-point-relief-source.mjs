@@ -10,7 +10,7 @@ const PINS = Object.freeze({
   globalReliefField: [0x59e9b086],
   globalReliefTraceSample: [0xca82fedf, 0xbf21c50d],
   globalReliefNormal: [0x8c530961],
-  intersectGlobalReliefDistance: [0xb3525c92],
+  intersectGlobalReliefDistance: [0xdd303db7],
 });
 function once(text, before, after) {
   if (text.split(before).length !== 2) throw Error('Single point relief anchor drift');

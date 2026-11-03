@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Private fixed-point exit candidate: docs/specular-ordinary-stage-audit-2026-11-03.md.
+Ordinary stage attribution Expand14.025/Solar8.913ms (NOT matched FPS; basis ULP
+drift/changed photo residency). Relaxed tNext==t exit preserves finite repeated
+state MISS; keep conservative retry separate.36 actual synthetic GPU roots exact,
+4480 redundant synthetic calls removed; ordinary frequency/cost/image still open.
+No iteration-cap/minimum-step/terrain-detail downgrade, no default release claim.
+Changed app333bf1c1ad ordinary core/aerial/reflections ready/errors[], BUT image
+is helmet-filling near-camera (old image too). Not a representative wide Earth
+cost gate; inspect follow-camera obstruction before another scene comparison.
+
 Compact opaque Earth SSR trial CLOSED/COST REJECTED:
 docs/screen-reflection-scene-2026-11-02.md. Quality passes fixed view, but
 204/23782reuse gives38.404/44.466/38.240ms,15.8--16.3%slower. No default,

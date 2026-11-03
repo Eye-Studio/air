@@ -9,7 +9,7 @@ const PINS = Object.freeze({
   globalReliefLatLon: 0xd27bec75, globalReliefRadialAltitude: 0x162c8fef,
   globalReliefIntervalProduct: 0xfa20db58, globalReliefPointVector: 0x0d761739,
   globalReliefPointTraceDistance: 0xc5af8e4d,
-  globalReliefTraceSample: 0xca82fedf, intersectGlobalReliefDistance: 0xb3525c92,
+  globalReliefTraceSample: 0xca82fedf, intersectGlobalReliefDistance: 0xdd303db7,
 });
 
 const HELPER = `

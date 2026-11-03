@@ -11,13 +11,17 @@ const base = { maxSpheres: 32, worldGeometry: true, globalRelief: true,
 const build = params => h.manifest.buildSpecularTransportWGSL(h.ray, params);
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
-test('release Solar matches the measured source, with no other stage changes', () => {
+test('Solar retains the measured source except the explicit fixed-point loop exit', () => {
   const hashes = ['51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b',
     'eb35bd5a32fdc8a0417296fcb0bace1962891526902ea7b02ce2555dd9bebbdc'];
   for (const lineLighting of [false, true]) {
     const params = { ...base, lineLighting }, original = build(params);
     const changed = build({ ...params, solarParentDirectionalBounds: true });
-    assert.equal(createHash('sha256').update(changed.files[solar]).digest('hex'), hashes[Number(lineLighting)]);
+    // Preserve the historical oracle: it did NOT measure the new loop exit.
+    const exit = '    // A stalled relaxed step repeats this immutable state until budget MISS.\n'
+      + '    if (!retryConservative && tNext == t) { return miss; }\n';
+    assert.equal(changed.files[solar].split(exit).length, 2);
+    assert.equal(createHash('sha256').update(changed.files[solar].replace(exit, '')).digest('hex'), hashes[Number(lineLighting)]);
     assert.deepEqual(changed.manifest, original.manifest);
     assert.deepEqual(Object.keys(changed.files), Object.keys(original.files));
     for (const file of Object.keys(original.files)) {

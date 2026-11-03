@@ -1,0 +1,5 @@
+{
+  "scope": "Ordinary execution only; not matched performance or visual acceptance",
+  "terrain": "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s",
+  "errors": []
+}

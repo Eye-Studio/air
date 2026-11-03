@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Air relief fixed-point GPU check</title>
+<style>body{background:#181b20;color:#ddd;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Relief fixed-point GPU check</h1>
+<pre id="result">Loading fixture...</pre>
+<script type="module">
+const result = document.querySelector('#result');
+let device;
+const resources = [];
+try {
+  const fixture = await (await fetch('./fixture.json')).json();
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw Error('WebGPU adapter unavailable');
+  device = await adapter.requestDevice();
+  device.pushErrorScope('validation');
+  const module = device.createShaderModule({ code: fixture.code });
+  const info = await module.getCompilationInfo();
+  if (info.messages.some(m => m.type === 'error')) throw Error(info.messages.map(m => m.message).join('\n'));
+  const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'probe' } });
+  const input = new Float32Array(fixture.cases), count = input.length / 8, bytes = count * 16;
+  const keep = value => { resources.push(value); return value; };
+  const buffer = keep(device.createBuffer({ size: input.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
+  device.queue.writeBuffer(buffer, 0, input);
+  const output = keep(device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST }));
+  device.queue.writeBuffer(output, 0, new Uint32Array(count * 4).fill(0x7fc01234));
+  const readback = keep(device.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }));
+  const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+    { binding: 0, resource: { buffer } }, { binding: 1, resource: { buffer: output } },
+  ] });
+  const encoder = device.createCommandEncoder();
+  const pass = encoder.beginComputePass();
+  pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(Math.ceil(count / 32)); pass.end();
+  encoder.copyBufferToBuffer(output, 0, readback, 0, bytes);
+  device.queue.submit([encoder.finish()]);
+  await readback.mapAsync(GPUMapMode.READ);
+  const actual = new Float32Array(readback.getMappedRange().slice(0)); readback.unmap();
+  const error = await device.popErrorScope();
+  if (error) throw Error(error.message);
+  const words = new Uint32Array(actual.buffer), rows = [];
+  let eliminated = 0;
+  for (let i = 0; i < count; i++) {
+    const [original, candidate, before, after] = actual.slice(i * 4, i * 4 + 4);
+    if (!Number.isFinite(original) || words[i * 4] !== words[i * 4 + 1]
+      || !(before >= 1 && after >= 1 && after <= before)) throw Error('Root/count mismatch at ' + i);
+    const bound = input[i * 8 + 2], mode = input[i * 8 + 3];
+    if (bound === 100000 && mode < 2) {
+      if (candidate !== -1 || before < 192 || after !== 1) throw Error('Stalled workload not exercised at ' + i);
+      eliminated += before - after;
+    }
+    rows.push({ i, original, candidate, before, after });
+  }
+  if (!eliminated) throw Error('No eliminated fixed-point iterations');
+  result.textContent = JSON.stringify({ ok: true, scope: fixture.scope, adapter: adapter.info,
+    rows, eliminatedSyntheticSamples: eliminated, errors: [] }, null, 2);
+} catch (error) {
+  result.textContent = JSON.stringify({ ok: false, error: error.stack || String(error) }, null, 2);
+} finally {
+  for (const resource of resources) resource.destroy();
+  device?.destroy();
+}
+</script>

@@ -1,0 +1,261 @@
+{
+  "ok": true,
+  "scope": "Production root control flow with synthetic finite field; not terrain quality or frame cost",
+  "adapter": {},
+  "rows": [
+    {
+      "i": 0,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 193
+    },
+    {
+      "i": 1,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 193
+    },
+    {
+      "i": 2,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 1
+    },
+    {
+      "i": 3,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 193
+    },
+    {
+      "i": 4,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 193
+    },
+    {
+      "i": 5,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 1
+    },
+    {
+      "i": 6,
+      "original": 5000,
+      "candidate": 5000,
+      "before": 3,
+      "after": 3
+    },
+    {
+      "i": 7,
+      "original": 4999.95849609375,
+      "candidate": 4999.95849609375,
+      "before": 29,
+      "after": 29
+    },
+    {
+      "i": 8,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 193
+    },
+    {
+      "i": 9,
+      "original": 4999.5,
+      "candidate": 4999.5,
+      "before": 3,
+      "after": 3
+    },
+    {
+      "i": 10,
+      "original": 4999.45849609375,
+      "candidate": 4999.45849609375,
+      "before": 29,
+      "after": 29
+    },
+    {
+      "i": 11,
+      "original": -1,
+      "candidate": -1,
+      "before": 193,
+      "after": 193
+    },
+    {
+      "i": 12,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 13,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 14,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1
+    },
+    {
+      "i": 15,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 16,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 17,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1
+    },
+    {
+      "i": 18,
+      "original": 5000,
+      "candidate": 5000,
+      "before": 3,
+      "after": 3
+    },
+    {
+      "i": 19,
+      "original": 4999.95849609375,
+      "candidate": 4999.95849609375,
+      "before": 29,
+      "after": 29
+    },
+    {
+      "i": 20,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 21,
+      "original": 4999.5,
+      "candidate": 4999.5,
+      "before": 3,
+      "after": 3
+    },
+    {
+      "i": 22,
+      "original": 4999.45849609375,
+      "candidate": 4999.45849609375,
+      "before": 29,
+      "after": 29
+    },
+    {
+      "i": 23,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 24,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 25,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 26,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1
+    },
+    {
+      "i": 27,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 28,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 29,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1
+    },
+    {
+      "i": 30,
+      "original": 5000,
+      "candidate": 5000,
+      "before": 3,
+      "after": 3
+    },
+    {
+      "i": 31,
+      "original": 4999.95849609375,
+      "candidate": 4999.95849609375,
+      "before": 29,
+      "after": 29
+    },
+    {
+      "i": 32,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    },
+    {
+      "i": 33,
+      "original": 4999.5,
+      "candidate": 4999.5,
+      "before": 3,
+      "after": 3
+    },
+    {
+      "i": 34,
+      "original": 4999.45849609375,
+      "candidate": 4999.45849609375,
+      "before": 29,
+      "after": 29
+    },
+    {
+      "i": 35,
+      "original": -1,
+      "candidate": -1,
+      "before": 1025,
+      "after": 1025
+    }
+  ],
+  "eliminatedSyntheticSamples": 4480,
+  "errors": []
+}

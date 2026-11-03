@@ -1,7 +1,7 @@
 // Diagnostic only: no IO, host state, pass changes, or default installation.
 const FILE = 'specular-expand.wgsl';
 const PINS = Object.freeze({
-  intersectGlobalReliefDistance: 0xb3525c92,
+  intersectGlobalReliefDistance: 0xdd303db7,
   intersectGlobalRelief: 0x5d980a84,
   intersectGravityBodyHit: 0x9c8eb68b,
   traceOpaqueSceneResult: 0x0c32a4b6,
