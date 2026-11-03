@@ -9,6 +9,14 @@ fn main() {
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
+    for path in ["tools/export-player-camera.mjs", "../engine/player.js", "../engine/world.js"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let player_camera = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("player-camera-contract.rs");
+    assert!(Command::new("node").arg("tools/export-player-camera.mjs").arg(player_camera)
+        .current_dir(manifest).status().expect("Node player camera exporter").success(),
+        "Shared player camera export failed");
     for path in ["tools/export-earth-scene.mjs","tools/earth-terrain-assets.mjs",
         "../engine/terrain/asset-loader.js","../engine/terrain/runtime-patch.js",
         "../engine/terrain/height-grid.js","../engine/terrain/gpu-packet.js",

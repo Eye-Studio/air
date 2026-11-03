@@ -299,12 +299,13 @@
         : playerSphere.radius * 2;
       const feetPos = getFeetPosition(playerPos, playerUp);
       const headOffset = charHeight * 0.82;
-      const distBack = characterReady ? Math.max(charHeight * 1.45, 2.45) : playerSphere.radius * 1.6 + 1.0;
+      const distBack = characterReady ? Math.max(charHeight * 1.7, 2.45) : playerSphere.radius * 1.6 + 1.0;
       return {
         characterReady,
         charHeight,
         distBack,
-        heightOffset: characterReady ? getFeetOffset() + charHeight * 0.42 : playerSphere.radius * 0.5,
+        // The caller adds this to the body centre, not the feet position.
+        heightOffset: characterReady ? charHeight * 0.5 - getFeetOffset() : playerSphere.radius * 0.5,
         minCamDist: characterReady ? charHeight * 1.05 : 0.9,
         cameraAnchor: {
           x: feetPos.x + playerUp.x * headOffset,

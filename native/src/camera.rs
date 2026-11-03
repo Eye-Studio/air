@@ -16,14 +16,15 @@ pub struct ThirdPersonRig {
 }
 
 pub fn third_person_rig(position: Vec3, up: Vec3) -> ThirdPersonRig {
-    use crate::scene::player_shape::{HEIGHT, RADIUS};
+    use crate::scene::player_shape::{RADIUS, CAMERA_ANCHOR_OFFSET, CAMERA_DISTANCE,
+        CAMERA_HEIGHT_OFFSET, CAMERA_MIN_DISTANCE};
     let feet = position.sub(up.scale(RADIUS));
     ThirdPersonRig {
         feet,
-        anchor: feet.add(up.scale(HEIGHT * 0.82)),
-        distance: (HEIGHT * 1.45).max(2.45),
-        height_offset: RADIUS + HEIGHT * 0.42,
-        min_distance: HEIGHT * 1.05,
+        anchor: position.add(up.scale(CAMERA_ANCHOR_OFFSET)),
+        distance: CAMERA_DISTANCE,
+        height_offset: CAMERA_HEIGHT_OFFSET,
+        min_distance: CAMERA_MIN_DISTANCE,
     }
 }
 
