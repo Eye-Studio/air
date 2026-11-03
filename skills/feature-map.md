@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Useful ordinary overview4e86d16dc: docs/ordinary-earth-cost-2026-11-03.md links
+raw data. Grouped35.52/Specular25.03ms, separate Expand11.57/Solar9.50ms versus
+primary.983ms. Not A/B/FPS gain; primary-only mesh does not address secondary
+query bottleneck. Existing closed BVH/SSR/rough/sky trials stay closed.
+
 Specular caller capture research f23347a8b, linked from
 `docs/ordinary-earth-cost-2026-11-03.md`: actual per-tile counters and lifecycle,
 full2937PASS/28skip, GPU fixture and close/ground-only ordinary data. No renderer

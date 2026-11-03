@@ -55,3 +55,24 @@ Navigation bursts are explicitly excluded as cost evidence. Public unchanged.
 Next obtain useful ordinary-view data before choosing any new approximation;
 geometry dominates active counts in this one close view, not necessarily cost
 or all scenes. Do not revive closed methods merely under new names.
+
+Useful overview successor4e86d16dc:
+[full receipt and evidence](https://github.com/Eye-Studio/air/blob/4e86d16dc/docs/specular-workload-2026-11-03.md#useful-ordinary-overview-successor).
+Existing geographic camera URL (22.99973,0,370m,-45deg), no actor teleport,
+frozen physics, forced source or shader edits. Cluster/house roof/ground visible;
+free view omits character workload. Source single-v3/cloudsOFF retained.
+Before/after grouped run32808/18954active of440492pixels; about half sky,
+most geometry planetary body. Ball motion means not fixed-pose equivalence.
+Grouped240frames/final120samples: whole35.520512ms/Specular25.034752ms.
+Separate stage run: whole33.030144ms, Expand11.567104/Solar9.502720/
+Prepare.589824/Local.262144/Compose.393216ms; primary.983040ms. No truncation/
+errors; NOT A/B improvement or foreground FPS. Medians/pass boundaries/live
+trajectories differ. Prior2937PASS/28skip belongs sourcef233; no source delta.
+
+Next target changes: acceleration must serve generic reflected/Solar body rays,
+not only primary raster/mesh hits (primary is cheap here). Existing source-aligned
+mesh/worker components are not this integration. Closed local-DDA BVH, SSR,
+rough and sky methods remain closed. New geometry representation needs
+whole-prefix/nearest ownership, precision, source/LOD generations, fallback,
+shared browser/native contract, then actual HDR/whole-cost acceptance.
+Source audit found no new exact redundancy. Public unchanged/no FPS fix/deploy.

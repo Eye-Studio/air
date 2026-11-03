@@ -9,6 +9,9 @@ read-only counter pass, submit-before-map, cancel/drain creation and maps before
 device retirement. Actual fixture/close/ground-only views pass; not an accepted
 overview, performance fix or public runtime. Never treat navigation burst costs
 as an A/B benchmark.
+Useful-view successor4e86d16dc: grouped35.52/Specular25.03ms; separate
+Expand11.57/Solar9.50 vs primary.983ms. No speedup/FPS claim. New acceleration
+must serve generic secondary body rays, not only primary raster/mesh geometry.
 
 Completed Earth refit default gate and Specular attribution:
 docs/earth-character-refit-cost-2026-11-01.md. CPU savings do not waive the
