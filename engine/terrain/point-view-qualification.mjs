@@ -15,8 +15,8 @@ function freezeTree(value) {
   return value;
 }
 
-/** Preparation-only continuous v3 model. No runtime imports/admission: the
- * supplied ray-direction intervals still need an actual GPU enclosure gate. */
+/** Continuous v3 preparation model. A candidate still requires the matching
+ * source/view and actual GPU ray/field checks before a depth is consumed. */
 function createPreparedPointViewQualifier({ frame: input, samples, radius, camera, version = 3,
   subdivisions = 8, minimumDecrease = 1e-4, maxVisitedBlocks = 65536 } = {}, index, allBounds) {
   if (version !== 3) throw Error('Point view qualifier requires pure v3');
@@ -47,9 +47,14 @@ function createPreparedPointViewQualifier({ frame: input, samples, radius, camer
       || directionBounds.some(a => !Array.isArray(a) || a.length !== 2 || !a.every(Number.isFinite)
         || a[0] > a[1] || Math.max(...a.map(Math.abs)) > 2)
       || !Number.isFinite(maxDistance) || maxDistance <= 0 || maxDistance > 50000) throw Error('Point view direction/distance bounds');
-    if (!(initialField > .1)) return fallback('camera-not-outside-pure-point');
+    // Every prefix starts at the same camera. Splitting directions cannot
+    // repair an origin outside the pure point core or below its surface.
+    if (!(initialField > .1)) return { ...fallback('camera-not-outside-pure-point'), subdivide: false };
     const directions = directionBounds.map(a => a.slice()), rate = dot(directions, up.map(fixed));
-    if (!(rate[1] < -minimumDecrease)) return fallback('not-inward-ray-bundle');
+    if (!(rate[1] < -minimumDecrease)) return { ...fallback('not-inward-ray-bundle'),
+      // The lower bound proves ALL directions fail this method's inward
+      // requirement. Mixed bundles must still split to recover inward rays.
+      subdivide: rate[0] < -minimumDecrease };
     const speeds = directions.map((a, i) => subtract(a, multiply(rate, fixed(up[i]))));
     const speed2 = speeds.reduce((sum, a) => add(sum, square(a)), fixed(0));
     const targetHeight = allBounds.height[0] - 2, radial = radius + cameraHeight;
@@ -197,7 +202,7 @@ export function planPointViewQualification(owner, uniforms, { maxLeaves = 64, ma
     const item = pending.pop(), r = item.rectangle;
     const directionBounds = boundPrimaryCameraDirections(uniforms, r, { padding, coveragePhases });
     const result = directionBounds ? owner.inspect({ directionBounds }) : { status: 'fallback', reason: 'camera-cone-uncertain' }; inspections++;
-    if (result.status !== 'continuous-ray-bundle-candidate' && item.depth < maxDepth
+    if (result.status !== 'continuous-ray-bundle-candidate' && result.subdivide !== false && item.depth < maxDepth
       && r.x1 - r.x0 >= 2 && r.y1 - r.y0 >= 2 && leaves.length + pending.length + 4 <= maxLeaves) {
       const mx = Math.floor((r.x0 + r.x1) / 2), my = Math.floor((r.y0 + r.y1) / 2);
       for (const [x0, x1] of [[r.x0, mx], [mx, r.x1]]) for (const [y0, y1] of [[r.y0, my], [my, r.y1]])

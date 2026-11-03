@@ -15,11 +15,16 @@ export function createLivePointSeedSource(packet) {
 /** Private mono source consumer, replacing (never stacking) the raster seed.
  * Scene buffers own the CPU source and its publication/rollback lifetime. */
 export async function createPrimaryPointSeedResource(device, { layout, code, signal,
-  createWriter = createPointSeedWriter } = {}) {
+  createWriter = createPointSeedWriter, now = () => performance.now() } = {}) {
   if (!layout) throw TypeError('Point seed sampled layout');
+  if (typeof now !== 'function') throw TypeError('Point seed preparation clock');
   const writer = await createWriter(device, { code, signal });
   let closed = false, disposing = null, encoding = null, token = null;
   let enabled = true, target = null, currentSource = null, prepared = null, frameSize = null;
+  let preparationCount = 0, lastPreparationMs = 0, maxPreparationMs = 0;
+  const planMetrics = () => Object.freeze({ preparationCount, lastPreparationMs, maxPreparationMs,
+    qualifiedPixels: prepared?.plan.qualifiedPixels ?? 0, inspections: prepared?.plan.inspections ?? 0,
+    sourceIndexBuilds: currentSource?.status().indexBuilds ?? 0 });
   const retirements = new Set();
   const idle = () => { if (closed) throw Error('Point seed resource closed'); if (encoding) throw Error('Point seed resource requires idle encoder'); };
   const dropPlan = () => { prepared?.close(); prepared = null; currentSource = null; };
@@ -59,9 +64,15 @@ export async function createPrimaryPointSeedResource(device, { layout, code, sig
       if (!source) dropPlan();
       else if (source !== currentSource || !source.matchesPrepared(prepared, inputs)) {
         dropPlan();
+        const start = now();
         prepared = source.prepareView({ frame: pointSource.frame, uniforms,
-          plannerOptions: { coveragePhases: [0, 1, 2, 3, 4] } });
+          // Bound optional acceleration work. Unqualified pixels still use
+          // canonical Trace; this does not lower terrain/rendering detail.
+          plannerOptions: { maxLeaves: 16, coveragePhases: [0, 1, 2, 3, 4] } });
         currentSource = source;
+        preparationCount++;
+        lastPreparationMs = Math.max(0, now() - start);
+        maxPreparationMs = Math.max(maxPreparationMs, lastPreparationMs);
       }
       let admitted = false;
       if (mono) {
@@ -74,12 +85,12 @@ export async function createPrimaryPointSeedResource(device, { layout, code, sig
         ] }); pass.end();
       }
       return Object.freeze({ bindGroup: output.bindGroup, admitted,
-        generation: admitted ? source.generation : null, revision: admitted ? 1 : 0 });
+        generation: admitted ? source.generation : null, revision: admitted ? 1 : 0, planMetrics: planMetrics() });
     },
     finishFrame(encoder) { if (!encoding || encoder !== encoding) throw Error('Point seed resource finish encoder mismatch');
       writer.finishFrame(encoder); encoding = null; },
     status() { return { mode: 'point', enabled, generation: currentSource?.generation ?? null,
-      meshes: 0, installing: false, encoding: !!encoding, qualifiedPixels: prepared?.plan.qualifiedPixels ?? 0 }; },
+      meshes: 0, installing: false, encoding: !!encoding, ...planMetrics() }; },
     dispose() {
       if (disposing) return disposing;
       idle(); closed = true; dropPlan();

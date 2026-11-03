@@ -138,6 +138,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Moving budget: docs/point-view-moving-budget-2026-11-03.md. Separate terminal
+prune mask proof from bounded16leaf acceleration coverage; UNKNOWN still renders
+canonically. Compare actual submitted plan metrics/source residency. Hidden boot
+loader DOM text is stale after completion; visible AX/ready state is authoritative.
+
 Live point integration: docs/point-seed-live-integration-2026-11-03.md.
 Browser source/GBuffer ON/OFF and headless five-control execution are separate
 gates; neither proves FPS/final HDR. Keep preview, core-ready image and

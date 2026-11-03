@@ -19,8 +19,8 @@ function once(source, before, after) {
 }
 
 /** Trace-only consumer. The host must admit source/view/projection/jitter and
- * encode the complete raster cover before dispatch. Unknown pixels always use
- * the canonical body query. No secondary ray or raster-normal authority. */
+ * encode qualified primary depth before dispatch. Unknown pixels always use
+ * the canonical body query. No secondary ray or producer-normal authority. */
 export function createPrimaryPlanetSeedWGSL(source) {
   if (typeof source !== 'string') throw TypeError('Primary planet seed source');
   const names = ['primaryPlanetSeedTexture', 'primaryPlanetSeedBodyHit', 'tracePrimaryOpaqueSceneResult', 'tracePrimarySceneResult'];

@@ -1425,7 +1425,8 @@ async function createWebGPURHI(canvas, {
               coverageSampleIndex:uniformData[107]});
             proDispatch.primaryPlanetSeedBindGroup = seed.bindGroup;
             proDispatch.primaryPlanetSeedSelection = Object.freeze({enabled:primarySeedResource.status().enabled,
-              admitted:seed.admitted,generation:seed.generation,revision:seed.revision});
+              admitted:seed.admitted,generation:seed.generation,revision:seed.revision,
+              ...(primaryPointSeed ? {pointPlan:seed.planMetrics} : {})});
             // A new geometry authority invalidates accumulated primary history.
             const key = seed.admitted ? seed.generation + ':' + seed.revision : null;
             if (primarySeedSelection[viewSlot] !== key) {

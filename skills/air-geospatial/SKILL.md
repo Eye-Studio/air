@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Moving-view budget: docs/point-view-moving-budget-2026-11-03.md. Only explicit
+terminal-fallback proof skips subdivision; mixed bundles still split. Private
+live RHI uses16leaves/<=21inspections and preserves canonical UNKNOWN fallback.
+Actual browser50m move/cache + v3->v4 fallback retain source coherence; metrics
+count current-source index builds, not lifetime totals. CPU Node profiles are
+not GPU/FPS. Live RHI is implemented; older unreferenced statements below are
+superseded by this receipt and point-seed-live-integration-2026-11-03.md.
+
 Reusable source+AA owner: docs/point-view-owner-aa-2026-11-03.md. One copied
 height/index/template per generation, cheap bounded view models, exactf32
 source/frame/ray guards and retirement; five-phase envelope, NOTforcedAAoff.

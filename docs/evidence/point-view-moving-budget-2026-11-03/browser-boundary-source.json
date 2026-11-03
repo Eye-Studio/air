@@ -1,0 +1,38 @@
+{
+  "lastWaypoint": {
+    "name": "custom",
+    "lat": 23,
+    "lon": 0.2,
+    "height": 4050
+  },
+  "stats": {
+    "camera": {
+      "residentKey": "actor|terrain/16/2883/1072",
+      "desiredKey": "actor|terrain/16/2883/1072",
+      "loadingKey": null,
+      "readyKey": null,
+      "generation": 1,
+      "error": null,
+      "disposed": false,
+      "preparingKey": null,
+      "preparedKey": null,
+      "preparationStage": "idle",
+      "cleanupError": null,
+      "primaryPointActive": true,
+      "cameraPointActive": true,
+      "cameraPointCenter": [
+        0.2188888888888414,
+        22.968611111111112
+      ]
+    },
+    "packetVersion": 4,
+    "source": {
+      "current": "full",
+      "requested": null,
+      "state": "ready",
+      "waitingFor": null,
+      "error": null
+    }
+  },
+  "error": null
+}

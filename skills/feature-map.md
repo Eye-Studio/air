@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Moving point preparation: `docs/point-view-moving-budget-2026-11-03.md`;
+terminal proof pruning, bounded private16leaf policy, frozen CPU metrics and
+actual source-boundary fallback. Node CPU timings are not scene FPS.
+
 Live point primary depth: `docs/point-seed-live-integration-2026-11-03.md`;
 `rhi/primary-point-seed-resource.mjs`, atomic scene-buffer publication and
 private browser opt-in. Actual browser GBuffer/revised Vulkan controls; public,

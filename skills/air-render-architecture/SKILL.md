@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Moving-view preparation: docs/point-view-moving-budget-2026-11-03.md. Private
+point consumer caps16leaves/21inspections, terminal pruning needs proof and
+UNKNOWN remains canonical. Frozen submitted-view CPU metrics; cached views do
+not advance preparation counters. Actual50m move/cache and v4 fallback tested,
+not continuous FPS or shared native CPU preparation.
+
 Private live point consumer: docs/point-seed-live-integration-2026-11-03.md.
 Scene buffers atomically own v3 coefficients/index + rollback/rebase; point
 mode replaces raster seed and preserves Trace material/local competition.

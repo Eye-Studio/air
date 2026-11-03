@@ -81,10 +81,16 @@ test('private mono consumer caches matching plan, requalifies movement, never ow
   h.owner.beginFrame(h.encoder);
   const first = h.owner.encodeView(h.args), record = h.calls[0].prepared;
   assert.equal(first.admitted, true);
+  assert.equal(first.planMetrics.preparationCount, 1);
+  assert.equal(first.planMetrics.sourceIndexBuilds, 1);
+  assert.ok(first.planMetrics.lastPreparationMs >= 0);
+  assert.equal(record.plan.maxLeaves, 16);
   h.owner.encodeView(h.args); assert.equal(h.calls[1].prepared, record);
+  assert.equal(h.owner.status().preparationCount, 1);
   const moved = uniforms(); moved[7] += 1;
   const result = h.owner.encodeView({ ...h.args, uniforms: moved });
   assert.notEqual(h.calls[2].prepared, record);
+  assert.equal(result.planMetrics.preparationCount, 2);
   assert.equal(result.generation, first.generation);
   assert.equal(result.revision, first.revision);
   h.owner.finishFrame(h.encoder);
@@ -97,6 +103,22 @@ test('private mono consumer caches matching plan, requalifies movement, never ow
   await h.owner.dispose();
   assert.equal(h.textures.length, 1); assert.equal(h.textures[0].destroyed, 1);
   assert.equal(h.source.status().closed, false); h.source.close();
+});
+
+test('moving horizon view has bounded preparation and keeps UNKNOWN canonical fallback', async () => {
+  const h = await resourceHarness(), u = uniforms(), base = u.slice();
+  const pitch = Math.PI / 3;
+  for (let k = 0; k < 3; k++) {
+    u[72+k] = base[72+k]*Math.cos(pitch)+base[80+k]*Math.sin(pitch);
+    u[80+k] = base[80+k]*Math.cos(pitch)-base[72+k]*Math.sin(pitch);
+  }
+  h.owner.beginFrame(h.encoder);
+  const result = h.owner.encodeView({ ...h.args, uniforms: u });
+  assert.equal(result.admitted, false);
+  assert.equal(result.planMetrics.qualifiedPixels, 0);
+  assert.ok(result.planMetrics.inspections <= 21);
+  assert.equal(h.calls[0].prepared.plan.maxLeaves, 16);
+  h.owner.finishFrame(h.encoder); await h.owner.dispose(); h.source.close();
 });
 
 test('stale token and non-mono consumer never admit source', async () => {
