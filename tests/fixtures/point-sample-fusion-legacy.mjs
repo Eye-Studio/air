@@ -78,4 +78,3 @@ ${parent}
   return marker + source.slice(0, trace.start) + distance + '\n' + field + '\n' + local + '\n'
     + fused + source.slice(trace.end);
 }
-

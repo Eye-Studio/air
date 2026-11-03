@@ -42,8 +42,22 @@ warnings; this validates generated WGSL through Naga, NOT native gameplay.
 Full bounded Node suite2916total/2889PASS27skip0fail79.061s initially retained
 the established NASA-pack skip. That actual test was then run explicitly and
 PASSED against the real prepared manifest/columns/eight JPEG samples.
-Final complete suite, full web package, ordinary image/movement and public
-delivery are pending; do not infer them from these checks.
+Final complete suite without the explicit skip filter: 2917 total,2910 PASS,
+7 skipped,0 failed,167.672s. Full npm run build PASS115.2s. Logs retained in
+the coordinator outputs directory as parent-elision-production-final-tests-
+20261103.log and parent-elision-production-build-20261103.log. This is build
+and test evidence, not GPU timing.
+
+Ordinary local HTTPS4173 Earth uses app.5c3d18139c.js and
+character.22af934ecc.js without a QA wrapper. Actual DOM reports resident
+Jolt terrain, atmosphere ready, reflections ready and NASA imagery4/4. Real
+Right input changes the view; actual menu retires the scene. Console errors[]
+on this load. Capture/DOM are under docs/evidence/point-parent-elision-release-
+2026-11-03. The close initial view is overexposed/prop-occluded; this is startup
+and movement smoke, NOT acceptance of exposure, camera composition, complete
+refraction or visual quality. Background HUD1FPS is not a foreground benchmark.
+Local build-info correctly records6c48137c and dirty=true (logs/fixture cleanup);
+do not represent that artifact as a clean public release. Public delivery pending.
 
 The release worktree uses existing prepared asset stores: two declared
 ETOPO/imagery-pyramid directory links and the existing unchanged physics_wasm
