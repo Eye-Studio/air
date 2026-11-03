@@ -87,3 +87,9 @@ anything automatically. It cannot prevent unrelated host writes or guarantee
 all future builds fit; manual scoped retention remains explicit.18focused
 notification/provenance/maintenance source tests pass. A new normal push-triggered
 release should exercise this guard; do not rerun the old failed revision as well.
+
+Replacement normal Deploy41736900566 for39936108ea619e505b44fd0b0a33590a9a2f9c85
+is confirmed in progress on fsaint-vps-2 at frontend build. The original failed
+run was not rerun. Publication still requires that run's success and exact public
+HTTPS verification. Filtered actual retention log is retained under
+`docs/evidence/runner-disk-2026-11-04/retention-41736648670.log`.
