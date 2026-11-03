@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Private rough reflection sampling: `docs/rough-reflection-rate-2026-11-03.md`.
+`shaders/webgpu/rough-reflection-rate.mjs` explicit transform, unchanged dry384B
+ABI/five passes; helper GPU + actual module Naga checks, no host/default wiring.
+Approximation quality, five-stage numeric integration and whole-frame cost OPEN.
+
 Published follow camera: `docs/follow-camera-release-2026-11-03.md`. Same-frame
 angle/boom/view, feet-based midpoint framing, native rig generated from actual
 game controller. e7cffe995/Deploy41608853871SUCCESS/exact public assets + Lab

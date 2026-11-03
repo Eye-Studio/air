@@ -1,0 +1,1 @@
+- generic: "{ \"result\": \"PASS\", \"cases\": 7, \"frames\": 2, \"words\": 3560, \"followers\": 33, \"maxError\": 0.0000037536621064759856, \"errors\": [], \"scope\": \"Actual classifier/reconstruction and production structs; synthetic radiance, not five-stage transport, image quality or FPS acceptance.\" }"

@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Rough reflection GPU witness</title>
+<pre id="status">Running bounded reflection reconstruction witness...</pre>
+<script type="module">
+const status=document.querySelector('#status');let device;
+try {
+  const f=await(await fetch('./rough-reflection-fixture.json')).json();
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  device=await adapter.requestDevice();const errors=[];
+  device.addEventListener('uncapturederror',e=>errors.push(String(e.error)));
+  const layout=device.createBindGroupLayout({entries:[
+    {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+    {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}},
+    {binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}}]});
+  const pipelineLayout=device.createPipelineLayout({bindGroupLayouts:[layout]});
+  const pipelines=[];
+  for(const code of f.shaders){
+    const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
+    if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+    pipelines.push(await device.createComputePipelineAsync({layout:pipelineLayout,compute:{module,entryPoint:'main'}}));
+  }
+  let words=0,followers=0,maxError=0;
+  for(const c of f.cases){
+    const scratch=device.createBuffer({size:c.capacity*f.stride,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+    const tile=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    const output=device.createBuffer({size:c.capacity*16,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+    const read=device.createBuffer({size:output.size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    try {
+      device.queue.writeBuffer(scratch,0,new Uint32Array(scratch.size/4).fill(0x7fc00001));
+      device.queue.writeBuffer(tile,0,new Uint32Array([512,256,c.width,c.height]));
+      const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:scratch}},
+        {binding:1,resource:{buffer:tile}},{binding:2,resource:{buffer:output}}]});
+      for(const frame of c.frames){
+        const records=new Uint32Array(frame.records);
+        for(let i=0;i<c.capacity;i++)device.queue.writeBuffer(scratch,i*f.stride,records,i*f.stride/4,f.headerBytes/4);
+        device.queue.writeBuffer(output,0,new Uint32Array(output.size/4).fill(0x7fc00001));
+        const encoder=device.createCommandEncoder();
+        for(const pipeline of pipelines){const pass=encoder.beginComputePass();pass.setPipeline(pipeline);
+          pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(c.capacity/64));pass.end();}
+        encoder.copyBufferToBuffer(output,0,read,0,output.size);device.queue.submit([encoder.finish()]);
+        await read.mapAsync(GPUMapMode.READ);const actual=new Float32Array(read.getMappedRange()).slice();read.unmap();
+        for(let i=0;i<actual.length;i++){
+          const error=Math.abs(actual[i]-frame.expected[i]);
+          if(!Number.isFinite(actual[i])||error>2e-5*Math.max(1,Math.abs(frame.expected[i])))
+            throw Error(`${c.width}x${c.height} word${i}: ${actual[i]} expected ${frame.expected[i]}`);
+          words++;maxError=Math.max(maxError,error);
+        }
+        followers+=frame.followers;
+      }
+    } finally {scratch.destroy();tile.destroy();output.destroy();read.destroy();}
+  }
+  await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(errors.join('\n'));
+  if(!followers)throw Error('No reconstruction exercised');
+  status.textContent=JSON.stringify({result:'PASS',cases:f.cases.length,frames:2,words,followers,maxError,errors,scope:f.scope},null,2);
+}catch(error){status.textContent='FAIL '+error.stack;console.error(error);}
+finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});device.destroy();}}
+</script>

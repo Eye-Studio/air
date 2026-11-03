@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Private rough-ray sampling candidate: `docs/rough-reflection-rate-2026-11-03.md`.
+Explicit tools-only dry384B/five-stage transform; no default/public registration.
+One immutable coherent-quad owner in all writers; Compose final RGB only, never
+untraced follower fallback. Insert helpers before entry attributes (Naga caught
+misattachment). Roughness does NOT imply smooth reflection: existing rough
+branch is sharp-ray. Helper GPU/Naga success is not five-stage/image/FPS proof.
+Current character .035 reflectivity guard is parameter-based, not material ID.
+
 Compact opaque Earth SSR trial CLOSED/COST REJECTED:
 docs/screen-reflection-scene-2026-11-02.md. Quality passes fixed view, but
 204/23782reuse gives38.404/44.466/38.240ms,15.8--16.3%slower. No default,
