@@ -58,7 +58,44 @@ Private full suite: 3034 tests, 2999 pass, 35 optional skips, zero failures;
 Native offline Cargo check: pass, 16.90 seconds, 52 existing warnings. Pass
 assembly succeeds; it is not pipeline/image/performance acceptance.
 
-## Open Limits
+## Clean Integration
+
+Selective clean commit c61f99ca contains only this correction and its evidence;
+the private terrain accelerator and camera driver are not imported. Clean full
+suite: 2922 total, 2877 pass, 45 optional skips, zero failures, 42.784982 seconds.
+Clean native offline Cargo check passes in 16.20 seconds with 52 existing warnings.
+
+Local packaging initially lacked ignored prepared inputs. Reused the existing
+verified ETOPO tiles-60s and BMNG tiles-lod packs through supported asset junctions.
+Stopped the two owned redundant download/cook processes after identifying their
+exact process/parent IDs; retained partial BMNG output in the clean worktree
+`.post-history-partial-tiles-lod`, without altering donors. The runtime packager
+intentionally refuses a junction at pkg: use actual copies of physics_wasm.js and
+physics_wasm_bg.wasm there, not an undeclared link. The prior link is preserved as
+`.post-history-pkg-donor-link`. These are environment inputs, not source fixes or
+evidence of newly built physics. Final `node tools/build.mjs` passes in 107.1s:
+app22eafe0dd7, character e6e204e115, styles be87a848e6. Manifest marks c61f99ca
+dirty because this receipt was being updated; tracked runtime source has no
+diff from c61f99ca. Do not rewrite that provenance or call it a clean CI build.
+The complete prepared-input hooks had passed before the packaging repairs.
+
+Code-only immutable app staging reuses ROOT assets at
+`/tests/post-history-app-20261104/`, without replacing normal entrypoints.
+Actual ordinary Earth startup reaches resident terrain, ready atmosphere and
+ready primary reflections, switches camera mode and exits to menu without new
+console errors. Lab re-entry displays the astronaut/room and exits loading.
+Retained lab screenshot/DOM are smoke evidence, not motion/HDR/FPS acceptance.
+Night Earth was nearly black with a close character view; the old public-code
+control app769946893e on the same local origin also displays the near-black
+night scene. These are not matched-pose/color golden images, and the candidate
+first capture's partial character silhouette remains unaccepted visually.
+Repeated candidate startup displays a complete torso/head/legs, but this is not
+an animated-silhouette acceptance. Candidate error log is empty. Both normal
+scene transitions return to menu successfully. The targeted history correction
+is eligible for publication on its numeric regression and integration smoke
+gates; this does not close the unrelated night/camera/character quality gates.
+
+## Remaining Integration Limits
 
 The follow-up actual NVIDIA run passed eight groups / 29 assertions, 26 bounded
 dispatches and 27 readbacks, still ten resources and no compilation/validation
