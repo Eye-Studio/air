@@ -402,7 +402,7 @@ test('already-aborted QA attaches nothing; app setup remains precision/profile/f
   const setup = app.slice(setupStart, app.indexOf('// A local-only', setupStart));
   assert.match(setup, /if \(framePerfEnabled && new URLSearchParams\(location.search\).get\('primaryGlassDemand'\) === '1'\)/);
   assert.match(setup, /attach\(\{ rhi, signal: sceneLifetime.signal \}\)/);
-  assert.match(app, /if \(precisionQA\) \{\s*await bootRunStep\([^\n]+rhi.ensureReflectionPasses[^\n]+\n\s*setupPrecisionQA\(\)/);
+  assert.match(app, /if \(precisionQA\) \{\s*await bootRunStep\([^\n]+rhi.ensureReflectionPasses[^\n]+\n\s*if \(sceneClosed \|\| sceneLifetime.signal.aborted\) return;\s*setupPrecisionQA\(\)/);
 });
 
 test('RHI toggle forwards to the prepared owner control without changing shader/source state', () => {

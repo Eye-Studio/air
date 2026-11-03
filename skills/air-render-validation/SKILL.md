@@ -85,6 +85,17 @@ still not GPU execution.
 
 # Air Render Validation
 
+Ordinary Earth profiling: `docs/ordinary-earth-profile-2026-11-03.md` (research
+ordinary-earth-profile branch, NOT public admission). Existing bounded240GPU
+loop now has explicit unique loopback/Earth/mono/manual ordinaryBurst flags;
+no precision preset, point producer or physics/time freeze. Record BOTH source/
+camera/aerial configurations; live attribution is not fixed-view comparison.
+Actual ordinary Specular Expand7.274496/Solar6.291456ms, whole31.162368ms with
+stage timestamps. Do not call difference from first33.914880ms a speedup.
+Use tools/prepare-ordinary-source-qa.mjs with production build exports, pinned
+borrowed asset hashes and clean-source receipt; code-only4.4..4.6s, no global
+asset recook/new server/native. CLI full build remains separately gated.
+
 Public02c4910c exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md.
 ActualGPU360cases/1890HDR components exact; clean2377Node/native-Naga/build,
 localEarth/Lab+publicLab/image/errors/menu pass. PublicDeploy40937480879

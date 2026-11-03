@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Ordinary Earth attribution, source-only research:
+`docs/ordinary-earth-profile-2026-11-03.md`. Existing burst loop, guarded local
+admission/live physics, canonical code-only bundling (no data cook). Actual
+Expand7.274496/Solar6.291456ms vs whole31.162368ms instrumented, no FPS fix.
+Full2916/2888PASS28skip0fail; shader/RHI/engine source unchanged.
+
 Closed rough reflection sampling research:
 `docs/rough-reflection-cost-2026-11-03.md`. Source5a88745ef on isolated branch,
 not main/default. Five-stage numeric pass did not yield wholeGPU savings;
