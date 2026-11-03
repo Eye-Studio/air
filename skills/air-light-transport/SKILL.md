@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Source/view ray bundles: docs/point-view-qualification-2026-11-03.md. Continuous
+prefix+actualallpixel direction enclosure, source-height bracket independent of
+meshseed. Sharedpoint-view-root keeps height separate in quadratic smallroot;
+rootv1absoluteR+height is NOT accepted. Still diagnostic/unreferenced: immutable
+publication, AA, GPUfield-rounding, localterrain/masks and wholeGPU gates open.
+
 Actual seed depth attribution: docs/primary-point-root-2026-11-03.md. Actual
 23/0 source/GPU camera256rays: seedmax.770m vs canonical.055m continuous-model
 error; bounded shared4secant helper observed.001513m. Diagnostic ONLY, not yet

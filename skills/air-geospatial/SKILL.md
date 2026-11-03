@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Whole-view continuous prefix: docs/point-view-qualification-2026-11-03.md.
+Immutable bilinear cell height/partial block index; interval ray-bundle API;
+actual23/0 AA0 view4leaves cover440492pixels. GPUdirection allpixel/omitted gates
+complete, not GPUfield rounding/admission. Source-height shells+stable smallroot
+avoid radius+height precision loss, observed1.4mm on256rays. BEFOREruntime:
+per-generation index owner, AA phases, publication+local/mask/wholeframe gates.
+
 Depth attribution: docs/primary-point-root-2026-11-03.md. Actual23/0 v3 data,
 256continuous pure-point prefix checks + actual GPU ray/field/root replay point
 to meshseedapproximation (.770m), canonicalmax.055m. Four-step shared local

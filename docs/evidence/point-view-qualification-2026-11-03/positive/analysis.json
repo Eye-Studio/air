@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "violations": 0,
+  "counted": 440492,
+  "unknown": 0,
+  "scope": "All actual GPU primary directions enclosed by continuous ray bundles; NOT GPU field derivative/nearest-hit or runtime admission"
+}

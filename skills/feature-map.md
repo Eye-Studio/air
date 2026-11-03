@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Point view prefix/source brackets: docs/point-view-qualification-2026-11-03.md.
+CPUcellpartial index + intervalbundles;4leaves/all440492actualGPUdirections;
+omitted-leaf control rejected. Source-height smallroot256rays1.4mm, no seed
+bracket dependency. Diagnostic only; generation owner/AA/runtime/cost OPEN.
+
 Seed depth attribution/local refinement: docs/primary-point-root-2026-11-03.md.
 Actual captured23/0 field and GPU camera: seed .770m / canonical .055m max
 continuous-model error; shared4secant candidate .001513m. Completed omitted-field

@@ -75,7 +75,7 @@ function vector(value) {
  * unbounded inputs and arithmetic overflow throw. t is not distance for nonunit
  * direction. Input limits: |vectors/frame|<=1e12, |grid scale|<=1e9, t<=1e12.
  */
-export function boundPointFrameSegment({ frame, origin, direction, tRange } = {}) {
+function boundPointFrameDomain({ frame, origin, directions, tRange } = {}) {
   if (!(frame instanceof Float32Array) || frame.length !== 32) throw TypeError('Point frame F32x32 required');
   try { arrayBufferLength.call(frame.buffer); } catch { throw TypeError('Shared point frame forbidden'); }
   const f = Float64Array.from(frame);
@@ -87,12 +87,12 @@ export function boundPointFrameSegment({ frame, origin, direction, tRange } = {}
     || ![4, 8, 12].every(i => { const n = Math.hypot(f[i], f[i + 1], f[i + 2]); return n > 0 && n <= 2; })) {
     throw TypeError('Point frame contract/domain');
   }
-  const o = vector(origin), d = vector(direction);
+  const o = vector(origin);
   if (!Array.isArray(tRange) || tRange.length !== 2 || !tRange.every(finite)
     || !(tRange[0] >= 0 && tRange[1] >= tRange[0] && tRange[1] <= 1e12)) throw TypeError('Point frame t range');
   try {
     const t = jet([tRange[0], tRange[1]], constant(1));
-    const q = o.map((value, i) => minus(plus(fixed(value), times(fixed(d[i]), t)), fixed(f[i])));
+    const q = o.map((value, i) => minus(plus(fixed(value), times(jet(directions[i]), t)), fixed(f[i])));
     const dot = offset => q.reduce((sum, value, i) => plus(sum, times(value, fixed(f[offset + i]))), fixed(0));
     const x = dot(4), y = dot(8), z = plus(fixed(f[3]), dot(12));
     const s = fixed(f[20]), c = fixed(f[21]), h = minus(times(c, z), times(s, y));
@@ -104,4 +104,19 @@ export function boundPointFrameSegment({ frame, origin, direction, tRange } = {}
     const ranges = key => Object.freeze({ x: Object.freeze(coordinates[0][key]), y: Object.freeze(coordinates[1][key]) });
     return Object.freeze({ coordinate: ranges('v'), derivative: ranges('d') });
   } catch (error) { if (error === uncertain) return null; throw error; }
+}
+
+export function boundPointFrameSegment({ frame, origin, direction, tRange } = {}) {
+  return boundPointFrameDomain({ frame, origin, directions: vector(direction).map(constant), tRange });
+}
+
+/** Continuous stored-coefficient ray bundle, NOT a GPU rounding certificate.
+ * Each direction component varies independently in its supplied interval.
+ * Shares the scalar path's outward algebra and heuristic libm widening. */
+export function boundPointFrameRayBundle({ frame, origin, directionBounds, tRange } = {}) {
+  if (!Array.isArray(directionBounds) || directionBounds.length !== 3
+    || directionBounds.some(range => !Array.isArray(range) || range.length !== 2
+      || !range.every(n => finite(n) && Math.abs(n) <= 1e12) || range[0] > range[1]))
+    throw TypeError('Point frame direction interval bounds');
+  return boundPointFrameDomain({ frame, origin, directions: directionBounds.map(range => range.slice()), tRange });
 }

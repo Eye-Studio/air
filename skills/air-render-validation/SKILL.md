@@ -138,6 +138,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Point-view prefix: docs/point-view-qualification-2026-11-03.md. ActualGPU440492
+directions in4continuous bundles,0violations; omitted-leaf110320unmatched rejects
+despite6883completedgroups. Height-shell-v2 root256rays1.4mm observed, not full
+framecost/nearestf32/AA/runtime admission. Rootv1absolute radius+height retained
+but not accepted: shell padding can round away. Do not unchanged-replay gates.
+
 GPU seed-root attribution: docs/primary-point-root-2026-11-03.md. Actual source
 uniforms/camera function + field/root replay256rays, omitted-field256markers
 rejected. Shared local4secant observed1.5mm, no ordinary integration/FPS proof.
