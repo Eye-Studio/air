@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 
-test('GPU burst is explicit loopback precision QA only, never ordinary scene admission', () => {
+test('GPU burst requires precision QA or independently admitted ordinary diagnostic mode', () => {
   const expression = source.match(/const gpuBurstQA = ([^;]+);/)[1];
-  const decide = new Function('precisionQA', 'framePerfEnabled', 'location', `return ${expression}`);
+  const decide = new Function('precisionQA', 'ordinaryGpuBurstQA', 'framePerfEnabled', 'location', `return ${expression}`);
   for (const precision of [false, true]) for (const perf of [false, true])
-    assert.equal(decide(precision, perf, { search: '?gpuBurst=1' }), precision && perf);
-  assert.equal(decide(true, true, { search: '' }), false);
+    assert.equal(decide(precision, false, perf, { search: '?gpuBurst=1' }), precision && perf);
+  assert.equal(decide(false, true, true, { search: '?gpuBurst=1' }), true);
+  assert.equal(decide(true, false, true, { search: '' }), false);
   assert.match(source, /if \(typeof rhi.waitForGpu !== 'function'\) throw Error/);
 });
 
@@ -23,7 +24,7 @@ test('manual burst arms the existing render chain without scheduling a second ch
   const marker = '          document.body.append(run);';
   const text = source.slice(start, source.indexOf(marker, start) + marker.length);
   let click, button, removed = 0;
-  const context = { gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
+  const context = { gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, ordinaryGpuBurstQA: false, status: {},
     listenScene: (target, ...args) => target.addEventListener(...args),
     document: { createElement: () => ({ style: {}, addEventListener: (_, fn) => { click = fn; } }),
       body: { append: value => { button = value; } }, getElementById: () => ({ remove: () => removed++ }) },

@@ -12,6 +12,7 @@ const admit = (hostname = 'localhost', search = query) => context.shouldUseOrdin
 const camera = Object.fromEntries(['x','y','z','fx','fy','fz','rx','ry','rz','ux','uy','uz'].map(key => [key, 0]));
 camera.fov = 70;
 const ready = { camera, core: { state: 'ready' }, reflections: { base: 'ready', glossy: 'idle', indirect: 'idle' },
+  source: { current: 'single-point-v3', requested: null, state: 'unrequested', error: null, waitingFor: null },
   aerial: { automatic: { requested: true, state: 'active' } } };
 const canStart = overrides => context.canStartOrdinaryGpuBurst({ state: ready, stereo: false, compare: false,
   needsAerialRealFrame: false, ...overrides });
@@ -36,6 +37,10 @@ test('start rejects incomplete, invalid, stereo, comparison and preparing consum
   for (const key of ['stereo', 'compare', 'needsAerialRealFrame']) assert.equal(canStart({ [key]: true }), false);
   for (const state of [undefined, {}, { ...ready, camera: null }, { ...ready, core: { state: 'compiling' } },
     { ...ready, reflections: { base: 'preparing' } },
+    { ...ready, aerial: null }, { ...ready, source: null },
+    { ...ready, reflections: { base: 'ready', glossy: 'idle' } },
+    ...['queued','compiling','prepared','error'].map(state => ({ ...ready, source: { ...ready.source, state } })),
+    { ...ready, source: { ...ready.source, waitingFor: 'active-image' } },
     ...['glossy','indirect'].flatMap(key => ['compiling','error'].map(value => ({ ...ready, reflections: { ...ready.reflections, [key]: value } }))),
     ...['preparing','error'].map(state => ({ ...ready, aerial: { automatic: { requested: true, state } } }))]) {
     assert.ok(!canStart({ state }));
@@ -54,4 +59,16 @@ test('ordinary burst preserves natural simulation and ordinary renderer admissio
   assert.match(app, /configurationStart: ordinaryBurstStart, configurationEnd: ordinaryBurstSnapshot\(\)/);
   assert.match(app, /framePerf\?\.resetPresentationSamples\(\)/);
   assert.match(app, /const GPU_BURST_FRAME_LIMIT = 240;/);
+});
+
+test('awaited character synchronization and precision warmup cannot install controls after abort', () => {
+  const warmup = app.indexOf("await bootRunStep('Boot · reflection pipeline warmup'");
+  const guard = 'if (sceneClosed || sceneLifetime.signal.aborted) return;';
+  assert.ok(app.slice(warmup - 120, warmup).includes(guard));
+  const setup = app.indexOf('setupPrecisionQA();', warmup);
+  assert.ok(app.slice(warmup, setup).includes(guard));
+  const run = new Function('sceneClosed', 'sceneLifetime', `${guard} return 'installed';`);
+  assert.equal(run(true, { signal: { aborted: false } }), undefined);
+  assert.equal(run(false, { signal: { aborted: true } }), undefined);
+  assert.equal(run(false, { signal: { aborted: false } }), 'installed');
 });

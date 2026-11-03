@@ -33,14 +33,19 @@ function shouldUseOrdinaryGpuBurst({ hostname, search }) {
 
 function canStartOrdinaryGpuBurst({ state, stereo, compare, needsAerialRealFrame }) {
   const camera = state?.camera, aerial = state?.aerial?.automatic;
-  return !stereo && !compare && !needsAerialRealFrame && camera
+  const source = state?.source;
+  return Boolean(!stereo && !compare && !needsAerialRealFrame && camera
     && ['x', 'y', 'z', 'fx', 'fy', 'fz', 'rx', 'ry', 'rz', 'ux', 'uy', 'uz', 'fov']
       .every(key => Number.isFinite(camera[key]))
     && camera.fov > 0 && camera.fov < 180 && state.core?.state === 'ready'
-    && !(aerial?.requested && ['preparing', 'error'].includes(aerial.state))
+    && source && typeof source.current === 'string' && source.current.length > 0
+    && ['ready', 'unrequested'].includes(source.state) && !source.error && !source.waitingFor
+    && (source.state !== 'unrequested' || source.requested === null)
+    && aerial && typeof aerial.requested === 'boolean' && !aerial.error
+    && ['active', 'unrequested', 'waiting'].includes(aerial.state)
     && state.reflections?.base === 'ready'
-    && !['compiling', 'error'].includes(state.reflections?.glossy)
-    && !['compiling', 'error'].includes(state.reflections?.indirect);
+    && ['idle', 'ready'].includes(state.reflections?.glossy)
+    && ['idle', 'ready'].includes(state.reflections?.indirect));
 }
 
 function createSceneScope() {
@@ -3884,8 +3889,10 @@ async function boot() {
         }
       }
     }
+    if (sceneClosed || sceneLifetime.signal.aborted) return;
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
+      if (sceneClosed || sceneLifetime.signal.aborted) return;
       setupPrecisionQA();
     }
     if (gpuBurstQA) {
