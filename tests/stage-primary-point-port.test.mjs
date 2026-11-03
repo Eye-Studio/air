@@ -54,6 +54,17 @@ test('equal destinations are preserved, including modification time', async () =
   assert.equal((await lstat(join(target, names[0]))).mtimeMs, before);
 });
 
+test('named immutable slots coexist and reject path escapes before writing', async () => {
+  const { target, options } = await fixture();
+  await stagePrimaryPointPort(options);
+  const receipt = await stagePrimaryPointPort({ ...options, slot: 'primary-point-compare-20261103' });
+  assert.equal(receipt.urlPath, '/tests/primary-point-compare-20261103/');
+  assert.deepEqual(await readFile(join(target, 'tests/primary-point-port/index.html')), page);
+  assert.deepEqual(await readFile(join(target, 'tests/primary-point-compare-20261103/index.html')), page);
+  for (const slot of ['../escape', '/escape', 'has/slash', 'UPPER', '', 'a'.repeat(65)])
+    await assert.rejects(stagePrimaryPointPort({ ...options, slot }), /immutable QA slot/);
+});
+
 for (const collision of [names[2], 'tests/primary-point-port/index.html']) {
   test(`collision preflight makes no other writes: ${collision}`, async () => {
     const { target, options } = await fixture();

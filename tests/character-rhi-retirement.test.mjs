@@ -22,6 +22,7 @@ function fixture(failingOwner) {
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
     primarySeedResource: null,
+    primarySeedComparison: null,
     finishPrimarySeedFrame() { seedClosures.push('finish'); },
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,

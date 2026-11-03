@@ -15,6 +15,15 @@ Existing scalar sky/visibility/cooperative failures remain closed separately.
 
 ## Primary Point Candidate: Not Geometry LOD, Not Default-Ready
 
+Current-main pair follow-up: docs/primary-point-pair-2026-11-03.md.
+Actual same-encoder788x559 control/fallback all4planes exact; enabled GPU seed
+witness440492pixels at1500m/500m, mask/category0mismatches, depthdelta maxima
+.095703125/.0584716796875m and normal.003986/.0003803degrees. This supersedes
+any inference of universal<=.054m from earlier sampled views, NOT their scoped
+historical result. Phase0only, unsupported150m camera likely belowterrain.
+No independent original-pipeline/geometric certificate, finalHDR or newcost gate.
+No new shader/algorithm; keep default/publicOFF, do not rerun unchanged4kmpose.
+
 [Livec2ee5bc6f](https://github.com/Eye-Studio/air/blob/c2ee5bc6f/docs/point-view-moving-budget-2026-11-03.md)
 already has fixed4km14.407%cost evidence and16leaf/21inspection preparation;
 do not retime that unchanged fixed pose. It accelerates qualified primary rays,

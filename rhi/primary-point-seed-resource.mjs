@@ -59,7 +59,7 @@ export async function createPrimaryPointSeedResource(device, { layout, code, sig
     if (![width, height].every(n => Number.isSafeInteger(n) && n > 0 && n <= (device.limits?.maxTextureDimension2D ?? 8192)))
       throw RangeError('Point seed target dimensions');
     if (target?.width === width && target.height === height) return target;
-    const texture = device.createTexture({ label: 'primary-point-seed', size: [width, height], format: 'rgba32float', usage: 4 | 8 | 16 });
+    const texture = device.createTexture({ label: 'primary-point-seed', size: [width, height], format: 'rgba32float', usage: 1 | 4 | 8 | 16 });
     let next;
     try {
       const view = texture.createView();
@@ -121,6 +121,10 @@ export async function createPrimaryPointSeedResource(device, { layout, code, sig
     },
     finishFrame(encoder) { if (!encoding || encoder !== encoding) throw Error('Point seed resource finish encoder mismatch');
       writer.finishFrame(encoder); encoding = null; },
+    getComparisonTarget(encoder) {
+      if (closed || !encoding || encoder !== encoding || !target) throw Error('Point seed comparison encoder mismatch');
+      return target.texture;
+    },
     status() { return { mode: 'point', enabled, generation: currentSource?.generation ?? null,
       meshes: 0, installing: false, encoding: !!encoding, ...planMetrics() }; },
     dispose() {

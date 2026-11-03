@@ -352,6 +352,7 @@ async function createWebGPURHI(canvas, {
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
     let primarySeedResource = null, primarySeedEncoder = null;
+    let primarySeedComparison = null;
     let primarySeedSource = null, primarySeedRelief = null, primarySeedToken = Object.freeze({});
     const primarySeedSelection = [];
     const finishPrimarySeedFrame = () => {
@@ -494,6 +495,7 @@ async function createWebGPURHI(canvas, {
           { layout: proPipelines.primaryPointSeedLayout, signal });
       });
       primarySeedResource.setSource(primarySeedToken);
+      primarySeedComparison = window.EnginePrimaryPointComparison.create(device);
     }
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
@@ -655,7 +657,7 @@ async function createWebGPURHI(canvas, {
     } = postPipelines;
 
     targets = createWebGPUFrameTargets({
-      primaryReadback: primaryHitDiagnostics,
+      primaryReadback: primaryHitDiagnostics || primaryPointSeed,
       device,
       context,
       canvas,
@@ -740,6 +742,15 @@ async function createWebGPURHI(canvas, {
       backend: 'webgpu',
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       getPrimaryPointSeedStatus() { return primarySeedResource?.status() ?? null; },
+      getPrimaryPointComparisonStatus() { return primarySeedComparison?.status() ?? null; },
+      requestPrimaryPointComparison() {
+        mutableRigidResources();
+        if (!primarySeedComparison || !proPipelines.isCoreReady())
+          return Promise.reject(Error('Primary comparison requires ready opt-in mono Trace'));
+        try { primarySeedComparison.validateView(targets.state.targetWidth, targets.state.targetHeight); }
+        catch (error) { return Promise.reject(error); }
+        return primarySeedComparison.request();
+      },
       setPrimaryPointSeedEnabled(enabled) {
         mutableRigidResources();
         if (!primarySeedResource) throw Error('Primary point seed is not prepared');
@@ -891,6 +902,7 @@ async function createWebGPURHI(canvas, {
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         finishPrimarySeedFrame();
+        primarySeedComparison?.abort();
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
@@ -903,6 +915,7 @@ async function createWebGPURHI(canvas, {
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
+          await primarySeedComparison?.close();
           await primarySeedResource?.dispose();
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -995,6 +1008,7 @@ async function createWebGPURHI(canvas, {
             characterPass?.abort?.(encoder);
             abortTransmissionSample();
             finishPrimarySeedFrame();
+            primarySeedComparison?.abort();
             encoder = null;
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
@@ -1173,9 +1187,54 @@ async function createWebGPURHI(canvas, {
             skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
             skipSpecular: !specularRequested,
-            afterPrimaryTrace: transmissionSampleEncoder === encoder ? dimensions => {
-              try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
-              catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
+            afterPrimaryTrace: primarySeedComparison || transmissionSampleEncoder === encoder ? dimensions => {
+              if (primarySeedComparison?.status().state === 'requested') {
+                if (viewSlot !== 0 || dimensions.viewOffsetX !== 0
+                    || viewWidth !== dimensions.targetWidth || viewHeight !== dimensions.targetHeight) {
+                  primarySeedComparison.abort(Error('Primary comparison requires full-target mono view'));
+                } else {
+                  try { primarySeedComparison.encode({ encoder, textures: targets.getPrimaryReadbackTextures(),
+                    seedTexture: primarySeedResource.getComparisonTarget(encoder),
+                    metadata: { uniforms: Array.from(uniformData), targetGeneration: targets.state.generation,
+                      seed: primarySeedResource.status() },
+                    encodeCanonical() {
+                      const pass = encoder.beginComputePass({ label: 'primary-pair-canonical-fallback' });
+                      pass.setPipeline(proPipelines.pipelines.trace);
+                      pass.setBindGroup(0, proSceneBindGroups[viewSlot]);
+                      pass.setBindGroup(1, proBufferBindGroups.trace);
+                      pass.setBindGroup(2, proDispatch.primaryPointSeedBindGroup);
+                      pass.dispatchWorkgroups(Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
+                      pass.end();
+                    } }); }
+                  catch (error) {
+                    if (primarySeedComparison.status().pending) {
+                      // A partially encoded diagnostic cannot leave its clears in
+                      // a frame that the host might later submit.
+                      const discarded = encoder; encoder = null; frame = null;
+                      const hadRefit = refitPending;
+                      refitPending = false; refitPublication = null;
+                      for (const abort of [
+                        () => gpuTimer?.cancelActive(),
+                        () => characterPass?.abort?.(discarded), () => exposureMeter?.abort(discarded),
+                        () => { if (hadRefit) refitPass.abort(discarded); },
+                        () => { if (hadRefit) refitStatusMonitor?.abort(discarded); },
+                        () => abortTransmissionSample(), () => targets.abortAerialComparison?.(error),
+                        () => finishPrimarySeedFrame(), () => primarySeedComparison.abort(error),
+                      ]) {
+                        try { abort(); }
+                        catch (cleanupError) { console.error('Primary comparison discard cleanup failed', cleanupError); }
+                      }
+                      throw error;
+                    }
+                    // No commands were encoded: keep rendering and let the
+                    // request's rejected promise report allocation/admission.
+                  }
+                }
+              }
+              if (transmissionSampleEncoder === encoder) {
+                try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
+                catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
+              }
             } : undefined,
           };
           if (primarySeedResource) {
@@ -1495,8 +1554,9 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { finishPrimarySeedFrame(); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { finishPrimarySeedFrame(); primarySeedComparison?.abort(error); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
         finishPrimarySeedFrame();
+        primarySeedComparison?.submitted();
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1536,6 +1596,8 @@ async function createWebGPURHI(canvas, {
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
         finishPrimarySeedFrame();
+        primarySeedComparison?.abort(error);
+        await primarySeedComparison?.close();
         await primarySeedResource?.dispose();
         await exposureMeter?.dispose();
         await refitPass?.dispose();

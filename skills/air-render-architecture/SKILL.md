@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Manual primary comparison contract: docs/primary-point-pair-2026-11-03.md.
+No extra shader; one encoder copies actual GBuffer+seed, independently poisons
+outputs, forces UNKNOWN and reuses production canonical fallback. Readbacks
+only on explicit request,10buffers <=64MiB; submit then map, drain all siblings.
+Preflight padded budgets before request; partial diagnostic failure MUST discard
+encoder and abort every owner, even if one cleanup fails. Do not submit poisoned
+buffers or treat two captures of a missing dispatch as an equality certificate.
+
 Clean main primary-point opt-in port:
 docs/primary-point-clean-port-2026-11-03.md. Defaultfalse/loopback-only;
 sampled group2 only for Trace, CPU source owned by transactional scene buffers.

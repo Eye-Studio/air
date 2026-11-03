@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Same-encoder primary pair: docs/primary-point-pair-2026-11-03.md.
+Ten poisoned readbacks verify candidate outputs AND seed-before/after UNKNOWN.
+Control/fallback all4planes bitexact; actual440492positive GPU seeds at1500/500m,
+zero masks/categories but depthmax.095703125/.05847168m, so NOT exact geometry
+or universal quality acceptance. All captured AAphase0;150m unsupported case
+has far-exit roots and is not valid near-ground clearance evidence.
+Final admission/discard source repair has CPU tests; browser artifact predates
+that repair. Keep image/FPS/native/public gates separate and default seedOFF.
+
 Primary point port ordinary smoke:
 docs/primary-point-port-runtime-2026-11-03.md. CPU qualifiedPixels is not a
 per-pixel GPU witness. Same-tab off/on, changed camera and UNKNOWN fallback

@@ -211,7 +211,8 @@
         primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
       gbufHit2 = createProStorageTexture(width, height, 'rgba16float', true,
         primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
-      gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
+      gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true,
+        primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
       litColorTexture = createProStorageTexture(width, height, 'rgba16float');
       fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true);
       characterDepthTexture = device.createTexture({
@@ -312,7 +313,7 @@
       },
       getPrimaryReadbackTextures() {
         if (!primaryReadback || !gbufHit0 || !gbufHit2) throw Error('Primary hit readback is not enabled/ready');
-        return { hit0: gbufHit0, hit1: gbufHit1, hit2: gbufHit2, width: targetWidth, height: targetHeight, generation };
+        return { hit0: gbufHit0, hit1: gbufHit1, hit2: gbufHit2, hit3: gbufHit3, width: targetWidth, height: targetHeight, generation };
       },
       copyMetricDepthForCharacter(encoder) {
         if(!rigidSceneHit0)rigidSceneHit0=device.createTexture({label:'rigid-scene-hit0',

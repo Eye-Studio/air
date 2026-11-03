@@ -108,6 +108,7 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
   const context = {
     disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
     primarySeedResource: null,
+    primarySeedComparison: null,
     finishPrimarySeedFrame() { events.push('seed:finish'); },
     adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),refitPass: {
       encode() { events.push(partial ? 'encode:partial' : 'encode:preflight'); throw Error('refit rejected'); },

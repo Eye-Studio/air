@@ -4,6 +4,8 @@ import {createPrimaryPointSeedResource,createLivePointSeedSource} from '../../rh
 import {createPointSeedWriterWGSL} from '../../shaders/webgpu/point-seed-writer.mjs';
 import {primaryPointSeedRequested} from './primary-point-seed-policy.mjs';
 import {attachPrimaryPointSeedQA} from './primary-point-seed-qa.mjs';
+import {createPrimaryPointComparison} from '../../rhi/primary-point-comparison.mjs';
+import {analyzePrimaryGBufferPair} from '../../engine/render/primary-gbuffer-pair.mjs';
 import './character-shadow-gpu.mjs';
 import './lake-qa.mjs';
 import './water-secondary.mjs';
@@ -42,6 +44,7 @@ window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 registerPrimaryPlanetSeed(window);
 window.EnginePrimaryPointSeedPolicy=Object.freeze({requested:primaryPointSeedRequested});
 window.EnginePrimaryPointSeedQA=Object.freeze({attach:attachPrimaryPointSeedQA});
+window.EnginePrimaryPointComparison=Object.freeze({create:device=>createPrimaryPointComparison(device,{analyze:analyzePrimaryGBufferPair})});
 window.EnginePrimaryPointSeedResource=Object.freeze({prepareSource:createLivePointSeedSource,
   layout:Object.freeze({entries:Object.freeze([Object.freeze({binding:0,visibility:4,
     texture:Object.freeze({sampleType:'unfilterable-float',viewDimension:'2d'})})])}),

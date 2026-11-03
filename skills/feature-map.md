@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Primary same-encoder numeric diagnostic:
+docs/primary-point-pair-2026-11-03.md. Pure analyzer +bounded RHI owner, no new
+WGSL. Actual control exact/positive-seed witnesses; enabled depth differs up to
+.0957m, not all-pixel authority/FPS/default promotion. Final lifecycle repair
+has source tests, actual browser artifact is separately pinned.
+
 Current-main primary-point ordinary smoke/QA/staging:
 docs/primary-point-port-runtime-2026-11-03.md. Real camera/checkbox/fallback/
 menu execution, no console errors; not numeric-quality or cost acceptance.

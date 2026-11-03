@@ -34,6 +34,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
     primarySeedResource: null,
+    primarySeedComparison: null,
     finishPrimarySeedFrame() { seedClosures++; },
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
@@ -111,6 +112,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
   const resource = name => ({ dispose() { events.push(name); }, destroy() { events.push(name); } });
   const context = {
     primarySeedResource: null,
+    primarySeedComparison: null,
     finishPrimarySeedFrame() { seedClosures++; },
     lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
     transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
@@ -153,6 +155,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const resource = { dispose() {}, destroy() {} };
   const context = {
     primarySeedResource: null,
+    primarySeedComparison: null,
     finishPrimarySeedFrame() { seedClosures++; },
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,

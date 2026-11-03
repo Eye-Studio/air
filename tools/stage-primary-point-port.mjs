@@ -4,7 +4,6 @@ import { dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:p
 import { fileURLToPath } from 'node:url';
 
 const defaultDist = fileURLToPath(new URL('../dist/', import.meta.url));
-const htmlPath = 'tests/primary-point-port/index.html';
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 async function inspect(path, { missing = false, directory = false } = {}) {
@@ -33,7 +32,9 @@ function contains(parent, child) {
 }
 
 // targetRoot is the existing served dist itself, never its repository parent.
-export async function stagePrimaryPointPort({ targetRoot, candidateDist = defaultDist } = {}) {
+export async function stagePrimaryPointPort({ targetRoot, candidateDist = defaultDist, slot = 'primary-point-port' } = {}) {
+  if (typeof slot !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(slot)) throw new Error('Invalid immutable QA slot');
+  const htmlPath = 'tests/' + slot + '/index.html';
   if (!targetRoot || !isAbsolute(targetRoot)) throw new Error('--target-root must be an absolute existing served dist directory');
   const target = resolve(targetRoot);
   const donor = resolve(candidateDist);
@@ -88,7 +89,7 @@ export async function stagePrimaryPointPort({ targetRoot, candidateDist = defaul
   return {
     targetRoot: target,
     candidateDist: donor,
-    urlPath: '/tests/primary-point-port/',
+    urlPath: '/tests/' + slot + '/',
     files: entries.map(({ path, bytes, existing }) => ({ path, bytes: bytes.length, sha256: sha256(bytes), status: existing ? 'preserved' : 'staged' })),
     donor: { buildInfo, buildInfoSha256: sha256(infoBytes), revision: buildInfo.revision, dirty: buildInfo.dirty },
     limitation: 'Code-only staging: assets/geodata are NOT copied or verified; the page uses shared target-root assets via base href="/". Not standalone build, GPU, visual, or performance acceptance.',
@@ -97,7 +98,7 @@ export async function stagePrimaryPointPort({ targetRoot, candidateDist = defaul
 
 export function parseArgs(args) {
   const options = {};
-  const flags = new Map([['--target-root', 'targetRoot'], ['--candidate-dist', 'candidateDist']]);
+  const flags = new Map([['--target-root', 'targetRoot'], ['--candidate-dist', 'candidateDist'], ['--slot', 'slot']]);
   for (let i = 0; i < args.length; i += 2) {
     const key = flags.get(args[i]);
     if (!key || options[key] !== undefined || !args[i + 1] || args[i + 1].startsWith('--')) {

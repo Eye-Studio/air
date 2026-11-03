@@ -14,7 +14,8 @@ import { createPrimaryPlanetSeedWGSL } from '../shaders/webgpu/primary-planet-se
 import { createPointSeedWriter } from '../rhi/point-seed-writer.mjs';
 import { createPrimaryPointSeedResource, createLivePointSeedSource } from '../rhi/primary-point-seed-resource.mjs';
 
-// SHA-256 of independent git blobs at reviewed donor 79ac572ff1e1e49ec7e83eb4a7d50c671e8cc0cc.
+// Reviewed donor identities; resource owner additionally exposes a borrowed
+// same-encoder diagnostic target and COPY_SRC usage (no root/math change).
 const reviewed = {
   "engine/terrain/point-frame-segment.mjs": "f59747b7a6bf6b8314a79499893b468d89599701e2046f123991b2f7feed0738",
   "engine/terrain/point-source-bounds.mjs": "25c59112daf0744b53b0edba691c48229bf7576fd1b7a1f59f53669c5aa13834",
@@ -26,10 +27,10 @@ const reviewed = {
   "shaders/webgpu/point-seed-writer.mjs": "cfb4e6755bd4ff54395cec50852c94d59f621276f4e38432e7b6d5f0912bf56c",
   "shaders/webgpu/primary-planet-seed.mjs": "f2b63680d37caff64956f05e8a89b909565c82fa8f62c71536647ef5501ee362",
   "rhi/point-seed-writer.mjs": "f3d131c06b7fd5bcb69d4f033475fb6ab73f4daedc2cf6634d807bf76be7b063",
-  "rhi/primary-point-seed-resource.mjs": "280c04daaa3d18fa85da6fdc9e0563e5614972a4e5f203cdefd565d03ac434f3"
+  "rhi/primary-point-seed-resource.mjs": "276e771449aa4959cdc95564131ae3157614e0834d5dcbee30e1e95ee4214956"
 };
 
-test('all eleven modules retain reviewed source identity and link against main', async () => {
+test('eleven modules retain pinned reviewed identities and link against main', async () => {
   for (const [path, sha256] of Object.entries(reviewed)) {
     const url = new URL('../' + path, import.meta.url);
     const source = readFileSync(url, 'utf8').replaceAll('\r\n', '\n');

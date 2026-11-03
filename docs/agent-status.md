@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Same-Encoder Primary Geometry Comparison
+
+2026-11-03 PROGRESS: new pureanalyzer/manualRHIpair +actualGPU witnesses.
+Receipt docs/primary-point-pair-2026-11-03.md; fullgoalACTIVE.
+No new WGSL/algorithm.10poisonedreadbacks, independentGBufferpoison and actual
+before/afterUNKNOWNseedcopies. Control440492pixels/all4planes bitexact;
+enabled1500m and500m each440492positiveGPU seeds/0mask-categorymismatches,
+depthmax.095703125/.0584716796875m, normal.003986/.0003803degrees, notexact.
+Unsupported150m0seeds/exactfallback BUTfar10.9Mmroots likelycamera belowterrain;
+NOTvalidnear-groundquality. AllcapturesAAphase0. Default/publicOFF.
+Evidence dirs docs/evidence/primary-point-pair-2026-11-03/{control,accelerated,
+moved-500m,near-150m,console-errors}.json +restored-menu.png. Consoleerrors[].
+Actual artifact c015d86665/39a78d2451/be87a848e6 build113.6s donor5f84dirty.
+
+Dirac analyzer/owner tests +reviewfound P2budget-rejection/activeencoder risk;
+fixed preflight and explicitpartialdiscard/everyownerabort evencleanupfailure.
+20focusedhost/ownerPASS. Finalsourcefull2986/2978PASS8skip0fail60.384s explicit
+Naga; finalbuild151.2s d4612710ab/7ece3c01cc/be87a848e6. Actualbrowserartifact
+PREDATESfinalhostfailurefix; no newnumericimageclaimforlaterbundle.
+AssemblyPASS/nativeofflinecheckPASS.36s/52warnings. Diracclosed/Cursorbreaker
+unchanged/no paidretry. No ownlivecompiler/test/nativewindow/visibleterminal.
+ExistingcurrentHTTPSserver16564 intentionallyRUNNING/unchangedthisturn.
+SameChrome4tab1570324723 restoredPUBLICGROUNDmenu/markedhandoff, no newtab.
+Source/evidence readyforboundedcommit; no publicdeploy/mainmerge/defaultenable.
+
 ## Latest: Ordinary Point Port Smoke And Local Server Recovery
 
 2026-11-03 PROGRESS: new QA UI/staging source +real ordinary browser movement/

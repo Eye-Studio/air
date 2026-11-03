@@ -28,3 +28,21 @@ test('point QA reflects actual state, bounds polling and retires with the scene'
   attachPrimaryPointSeedQA({ rhi: null, signal: abort.signal, document: doc })();
   dom.window.close();
 });
+
+test('explicit comparison is single-flight and late completion cannot restore closed UI', async () => {
+  const dom = new JSDOM('<body></body>'), abort = new dom.window.AbortController();
+  let finish, requests = 0;
+  const pending = new Promise(resolve => { finish = resolve; });
+  attachPrimaryPointSeedQA({ signal: abort.signal, document: dom.window.document,
+    rhi: { getPrimaryPointSeedStatus: () => ({ enabled: true }),
+      requestPrimaryPointComparison() { requests++; return pending; },
+      getPrimaryPointComparisonStatus: () => ({ state: 'requested' }) } });
+  const button = dom.window.document.querySelector('button');
+  button.click(); button.click();
+  assert.equal(requests, 1); assert.equal(button.disabled, true);
+  abort.abort(); finish({ metrics: {} });
+  await Promise.resolve(); await Promise.resolve();
+  assert.equal(dom.window.document.body.children.length, 0);
+  assert.equal(button.disabled, true);
+  dom.window.close();
+});
