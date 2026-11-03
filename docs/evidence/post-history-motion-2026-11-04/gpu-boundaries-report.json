@@ -1,0 +1,313 @@
+{
+  "scope": "Bounded 64x16 production postMain, RGBA16F, 208B uniforms, 8 bindings, 4x1 tile inputs. Not ordinary rendering, game FPS, native parity or performance acceptance.",
+  "status": "PASS",
+  "cases": [
+    {
+      "name": "constant MB0 velocity=4px alpha=.5",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "baseline temporal mix",
+          "status": "PASS",
+          "rgbMismatches": 0
+        },
+        {
+          "name": "candidate exact RGB and history eligibility",
+          "status": "PASS",
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "pixels": 1024,
+          "representedVelocity": 4,
+          "epsilonPx": 0.01
+        }
+      ]
+    },
+    {
+      "name": "constant MB0 velocity=0px alpha=.5",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "baseline temporal mix",
+          "status": "PASS",
+          "rgbMismatches": 0
+        },
+        {
+          "name": "candidate exact RGB and history eligibility",
+          "status": "PASS",
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "pixels": 1024,
+          "representedVelocity": 0,
+          "epsilonPx": 0.01
+        }
+      ]
+    },
+    {
+      "name": "constant MB0 velocity=0.005px alpha=.5",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "baseline temporal mix",
+          "status": "PASS",
+          "rgbMismatches": 0
+        },
+        {
+          "name": "candidate exact RGB and history eligibility",
+          "status": "PASS",
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "pixels": 1024,
+          "representedVelocity": 0.005001068115234375,
+          "epsilonPx": 0.01
+        }
+      ]
+    },
+    {
+      "name": "MB1 alpha1 exact all-pixel RGB and occlusion",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "all single-frame RGB bit-identical",
+          "status": "PASS",
+          "components": 3072,
+          "rgbMismatches": 0
+        },
+        {
+          "name": "moving bar and discovered receiving BG invalidate history",
+          "status": "PASS",
+          "movingPixels": 16,
+          "receivingPixels": 24,
+          "alphaMismatches": 0
+        },
+        {
+          "name": "near static occluder remains sharp and eligible",
+          "status": "PASS",
+          "pixels": 32,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0
+        },
+        {
+          "name": "all unaffected static pixels remain history eligible",
+          "status": "PASS",
+          "pixels": 984,
+          "alphaMismatches": 0
+        }
+      ]
+    },
+    {
+      "name": "next actual static BG frame using copied GPU history",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "prior receiving pixels reveal clean BG, baseline trails",
+          "status": "PASS",
+          "receivingPixels": 24,
+          "baselineTrailPixels": 24,
+          "candidateRgbMismatches": 0
+        }
+      ]
+    },
+    {
+      "name": "same MB frame alpha.5 poison-red history",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "motion/receivers equal alpha1 reference exactly",
+          "status": "PASS",
+          "pixels": 40,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0
+        },
+        {
+          "name": "unaffected pixels preserve exact temporal mix",
+          "status": "PASS",
+          "pixels": 984,
+          "rgbMismatches": 0,
+          "baselineMismatches": 0,
+          "alphaMismatches": 0
+        }
+      ]
+    },
+    {
+      "name": "omitted-dispatch negative control",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "independent readback sees output poison, oracle rejects omission",
+          "status": "PASS",
+          "poisonMismatches": 0,
+          "oracleFailures": 4096,
+          "expectedOracleFailures": 4096
+        }
+      ]
+    },
+    {
+      "name": "bounded eligibility boundaries (constant fixtures, not resolved metadata acceptance)",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "fractional static source rejects history and preserves .5 mask",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0.5
+        },
+        {
+          "name": "baseline fractional static behavior unchanged",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0.5
+        },
+        {
+          "name": "reset blocks blending but moving eligibility remains zero",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0
+        },
+        {
+          "name": "baseline reset RGB remains current",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 1
+        },
+        {
+          "name": "adjacent half values strictly bracket shader squared epsilon",
+          "status": "PASS",
+          "halfPoint01Bits": 8479,
+          "epsilonLow": 0.0099945068359375,
+          "epsilonHigh": 0.01000213623046875,
+          "lowSquared": 0.00009989016689360142,
+          "highSquared": 0.00010004272917285562,
+          "thresholdSquared": 0.00009999999747378752
+        },
+        {
+          "name": "adjacent half below .01 remains eligible",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 1,
+          "representedVelocity": 0.0099945068359375
+        },
+        {
+          "name": "baseline below-epsilon behavior unchanged",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 1
+        },
+        {
+          "name": "half(.01) lies above threshold and rejects history",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0,
+          "representedVelocity": 0.01000213623046875
+        },
+        {
+          "name": "diagonal .008,.008 rejects by total magnitude",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0,
+          "representedComponent": 0.00800323486328125,
+          "representedLength": 0.011318283286509528
+        },
+        {
+          "name": "phase1 static skips temporal blending and retains eligibility",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 1
+        },
+        {
+          "name": "baseline phase1 static behavior unchanged",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 1
+        },
+        {
+          "name": "phase1 moving skips temporal blending and retains rejection",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0
+        },
+        {
+          "name": "phase2 moving rejects history with optics bypassed",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0
+        },
+        {
+          "name": "mode1 moving frame retains current RGB and zero eligibility",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 0
+        },
+        {
+          "name": "mode1 next static frame rejects actual prior moving history",
+          "status": "PASS",
+          "pixels": 1024,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "expectedAlpha": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "diagnostics": [
+    {
+      "shader": "baseline",
+      "messages": []
+    },
+    {
+      "shader": "candidate",
+      "messages": []
+    }
+  ],
+  "counts": {
+    "pipelines": 2,
+    "dispatches": 26,
+    "submissions": 29,
+    "readbacks": 27,
+    "resources": 10,
+    "assertions": 29,
+    "failures": 0
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "sourceLimitations": [
+    "MB-disabled DOF/denoise can gather moving-neighbor radiance at a stationary eligible center; no known-failing case is included in aggregate acceptance.",
+    "Phase1/phase2 constant fixtures check local post eligibility only, not full spatial resolve metadata or path rendering acceptance."
+  ],
+  "limits": {
+    "maxPostDispatches": 26,
+    "actualPostDispatches": 26,
+    "maxOwnedResources": 10,
+    "noTimersWorkersOrAutomaticRun": true
+  }
+}

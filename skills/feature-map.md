@@ -6,6 +6,12 @@ matches established camera handedness; first-turn axis-flip regression, no
 global control/shader or geographic ENU change. Source/GPU-basis acceptance is
 separate from clean delivery, final-HDR quality and game FPS.
 
+Same-pixel temporal history during motion:
+docs/post-history-motion-2026-11-04.md. Surface displacement and moving-shutter
+receiver masks reject unrelated old pixels without changing shutter RGB math.
+Actual two-shader NVIDIA oracle and poison control pass; ordinary-scene quality,
+DOF/denoise reactive receivers, native runtime and delivery remain open.
+
 2026-11-03 gate reconciliation: renderer-candidate-decisions-2026-10-31.md links
 actual-world body fission5fff3cfc8 (COSTREJECTED, no runtime promotion) and private
 point-preparation fallbacke5fd9f9e (host hardening, not LOD/default/native proof).

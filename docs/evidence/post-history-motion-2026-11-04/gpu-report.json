@@ -1,0 +1,177 @@
+{
+  "scope": "Bounded 64x16 production postMain, RGBA16F, 208B uniforms, 8 bindings, 4x1 tile inputs. Not ordinary rendering, game FPS, native parity or performance acceptance.",
+  "status": "PASS",
+  "cases": [
+    {
+      "name": "constant MB0 velocity=4px alpha=.5",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "baseline temporal mix",
+          "status": "PASS",
+          "rgbMismatches": 0
+        },
+        {
+          "name": "candidate exact RGB and history eligibility",
+          "status": "PASS",
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "pixels": 1024,
+          "representedVelocity": 4,
+          "epsilonPx": 0.01
+        }
+      ]
+    },
+    {
+      "name": "constant MB0 velocity=0px alpha=.5",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "baseline temporal mix",
+          "status": "PASS",
+          "rgbMismatches": 0
+        },
+        {
+          "name": "candidate exact RGB and history eligibility",
+          "status": "PASS",
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "pixels": 1024,
+          "representedVelocity": 0,
+          "epsilonPx": 0.01
+        }
+      ]
+    },
+    {
+      "name": "constant MB0 velocity=0.005px alpha=.5",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "baseline temporal mix",
+          "status": "PASS",
+          "rgbMismatches": 0
+        },
+        {
+          "name": "candidate exact RGB and history eligibility",
+          "status": "PASS",
+          "rgbMismatches": 0,
+          "alphaMismatches": 0,
+          "pixels": 1024,
+          "representedVelocity": 0.005001068115234375,
+          "epsilonPx": 0.01
+        }
+      ]
+    },
+    {
+      "name": "MB1 alpha1 exact all-pixel RGB and occlusion",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "all single-frame RGB bit-identical",
+          "status": "PASS",
+          "components": 3072,
+          "rgbMismatches": 0
+        },
+        {
+          "name": "moving bar and discovered receiving BG invalidate history",
+          "status": "PASS",
+          "movingPixels": 16,
+          "receivingPixels": 24,
+          "alphaMismatches": 0
+        },
+        {
+          "name": "near static occluder remains sharp and eligible",
+          "status": "PASS",
+          "pixels": 32,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0
+        },
+        {
+          "name": "all unaffected static pixels remain history eligible",
+          "status": "PASS",
+          "pixels": 984,
+          "alphaMismatches": 0
+        }
+      ]
+    },
+    {
+      "name": "next actual static BG frame using copied GPU history",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "prior receiving pixels reveal clean BG, baseline trails",
+          "status": "PASS",
+          "receivingPixels": 24,
+          "baselineTrailPixels": 24,
+          "candidateRgbMismatches": 0
+        }
+      ]
+    },
+    {
+      "name": "same MB frame alpha.5 poison-red history",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "motion/receivers equal alpha1 reference exactly",
+          "status": "PASS",
+          "pixels": 40,
+          "rgbMismatches": 0,
+          "alphaMismatches": 0
+        },
+        {
+          "name": "unaffected pixels preserve exact temporal mix",
+          "status": "PASS",
+          "pixels": 984,
+          "rgbMismatches": 0,
+          "baselineMismatches": 0,
+          "alphaMismatches": 0
+        }
+      ]
+    },
+    {
+      "name": "omitted-dispatch negative control",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "independent readback sees output poison, oracle rejects omission",
+          "status": "PASS",
+          "poisonMismatches": 0,
+          "oracleFailures": 4096,
+          "expectedOracleFailures": 4096
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "diagnostics": [
+    {
+      "shader": "baseline",
+      "messages": []
+    },
+    {
+      "shader": "candidate",
+      "messages": []
+    }
+  ],
+  "counts": {
+    "pipelines": 2,
+    "dispatches": 12,
+    "submissions": 14,
+    "readbacks": 13,
+    "resources": 10,
+    "assertions": 14,
+    "failures": 0
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "limits": {
+    "maxPostDispatches": 12,
+    "actualPostDispatches": 12,
+    "maxOwnedResources": 10,
+    "noTimersWorkersOrAutomaticRun": true
+  }
+}

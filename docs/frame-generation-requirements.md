@@ -29,7 +29,20 @@ exclusions remain until separately validated.
 - Reset on cuts, resize, scene/source changes, rebasing and invalid history.
   Produce a real frame before resuming reconstruction after reset.
 
-## Acceptance
+## User Controls And Budget
+
+Expose this as a separate, optional frame-generation feature, not as AA,
+upscaling or a replacement for geometry LOD. Keep the real-render rate and
+presented rate separately visible. Do not promise a twofold reduction in total
+cost: reconstruction, simulation and presentation still consume resources.
+Measure the net saving at matched output resolution and quality.
+
+Camera input remains sampled at normal host cadence. The output shutter uses
+the target output time interval, not an assumed real-render interval; halving
+real-render frequency must not automatically double blur length. A missing or
+invalid history falls back to a real frame rather than a stale shifted image.
+
+## Acceptance Gates
 
 Report rendered FPS, presented FPS, whole-frame GPU cost, memory and input
 latency separately. Compare deterministic camera rotation, moving astronaut,
