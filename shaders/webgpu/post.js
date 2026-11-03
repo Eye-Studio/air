@@ -339,10 +339,12 @@ fn gatherShutterAxis(
 // Dual-tile shutter reconstruction. Dominant + non-collinear second velocity come
 // from low-res tile/neighbor targets (not a per-pixel 3x3 alt-axis search).
 // Strength 1 = half-frame TOTAL: endpoints at +/- velocity * 0.25.
-fn velocityMotionBlur(color: vec3f, p: vec2i, depth: f32, focusSample: vec4f) -> vec3f {
+// Alpha here is history safety, not opacity: gathered moving radiance cannot
+// reuse same-pixel history even when the receiving background itself is still.
+fn velocityMotionBlur(color: vec3f, p: vec2i, depth: f32, focusSample: vec4f) -> vec4f {
   let strength = clamp(post.motionBlurStrength, 0.0, 1.0);
   if (strength < 0.001 || post.resetAccum > 0.5) {
-    return color;
+    return vec4f(color, 1.0);
   }
   // focus.ba carries total surface velocity in pixels. Zero is valid (static under
   // a locked camera); never substitute cameraMotionPixels on a zero vector.
@@ -357,7 +359,7 @@ fn velocityMotionBlur(color: vec3f, p: vec2i, depth: f32, focusSample: vec4f) ->
   let tileDepth = decodeDepth(tileSample.z);
   let tileAltDepth = decodeDepth(tileAltSample.z);
   if (tileLen < 0.35 && tileAltLen < 0.35 && centerLen < 0.35) {
-    return color;
+    return vec4f(color, 1.0);
   }
   // Near stationary occluder: far tile motion must not smear through it.
   var nearestTileDepth = 0.0;
@@ -368,13 +370,13 @@ fn velocityMotionBlur(color: vec3f, p: vec2i, depth: f32, focusSample: vec4f) ->
     nearestTileDepth = tileAltDepth;
   }
   if (centerLen < 0.35 && depth > 0.0 && nearestTileDepth > depth * 1.08) {
-    return color;
+    return vec4f(color, 1.0);
   }
 
   // Moving pixel: gather only along its own shutter path (energy-safe; a second
   // non-collinear tile velocity from another object must not dilute this).
   if (centerLen >= 0.35) {
-    return gatherShutterAxis(color, p, depth, centerVel, centerLen, centerVel, strength).rgb;
+    return vec4f(gatherShutterAxis(color, p, depth, centerVel, centerLen, centerVel, strength).rgb, 0.0);
   }
 
   // Static pixel: cover-weighted dual-axis combine from dilated tile velocities.
@@ -383,9 +385,9 @@ fn velocityMotionBlur(color: vec3f, p: vec2i, depth: f32, focusSample: vec4f) ->
   let w0 = g0.a;
   let w1 = g1.a;
   if (w0 + w1 < 0.01) {
-    return color;
+    return vec4f(color, 1.0);
   }
-  return (g0.rgb * w0 + g1.rgb * w1) / (w0 + w1);
+  return vec4f((g0.rgb * w0 + g1.rgb * w1) / (w0 + w1), 0.0);
 }
 
 fn pathDenoiseColor(p: vec2i, centerColor: vec3f, centerFocus: vec4f) -> vec3f {
@@ -444,6 +446,13 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
 
   var color = center.rgb;
   let centerFocus = loadFocusClamped(p);
+  // This accumulator has no reprojection. Reject actual screen motion rather
+  // than blending a moving surface with an unrelated previous pixel. Ignore
+  // sub-hundredth-pixel projection noise; velocity is in render pixels/frame.
+  var historyEligibility = center.a;
+  if (dot(centerFocus.ba, centerFocus.ba) > 0.0001) {
+    historyEligibility = 0.0;
+  }
   let centerCoc = clamp(centerFocus.r, 0.0, 32.0);
   let centerDepth = decodeDepth(centerFocus.g);
   let centerLogDepth = centerFocus.g;
@@ -474,7 +483,9 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
     color = mix(color, filtered / max(weight, 0.001), 0.22);
   }
   if (post.coveragePhase < 1.5 && post.motionBlurStrength > 0.001) {
-    color = velocityMotionBlur(color, p, centerDepth, centerFocus);
+    let shutter = velocityMotionBlur(color, p, centerDepth, centerFocus);
+    color = shutter.rgb;
+    historyEligibility = historyEligibility * shutter.a;
   }
   let alpha = clamp(post.frameAlpha, 0.0, 1.0);
   if (post.coveragePhase != 1.0 && post.mode > 0.5 && post.sharpness > 0.001) {
@@ -489,7 +500,7 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
   // Persist the CURRENT eligibility, never blend the mask. Checking both
   // frames rejects moving surfaces and the background they just uncovered.
   // History stays LINEAR; displayTransfer runs once in blit/presentation.
-  let current = vec4f(color, center.a);
+  let current = vec4f(color, historyEligibility);
   let history = loadAccumClamped(p);
   var outColor = current;
   // Fractional coverage is a mixed surface, not a history-safe background.

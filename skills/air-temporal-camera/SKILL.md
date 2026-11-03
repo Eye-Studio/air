@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Same-pixel motion history: docs/post-history-motion-2026-11-04.md. Candidate
+rejects >0.01px surface displacement and static receivers of shutter radiance.
+Actual bounded NVIDIA GPU oracle preserves single-frame RGB bitwise and removes
+24/24 old receiving trails. ABI unchanged; not reprojection/framegen/whole-scene
+quality or FPS. DOF/denoise neighbor contamination and reactive radiance remain
+open. Frozen pre-fix shader and omitted-dispatch poison control retain contrast.
+
 Frame-generation requirement: docs/frame-generation-requirements.md. Existing
 global image shift is not object-aware interpolation. Use unblurred real HDR
 history, apply output shutter once, never accumulate synthetic history; report

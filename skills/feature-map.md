@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Same-pixel temporal history during motion:
+docs/post-history-motion-2026-11-04.md. Surface displacement and moving-shutter
+receiver masks reject unrelated old pixels without changing shutter RGB math.
+Actual two-shader NVIDIA oracle and poison control pass; ordinary-scene quality,
+DOF/denoise reactive receivers, native runtime and delivery remain open.
+
 Camera input trajectory and geographic handedness:
 docs/camera-motion-qa-2026-11-04.md. Bounded loopback input drives real controls,
 not teleports. It exposed and helped fix the geographic first-turn axis flip;
