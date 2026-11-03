@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../.github/workflows/runner-diagnostics.yml', import.meta.url), 'utf8');
+
+test('disk inspection is manual and independent of a disk-full self-hosted runner', () => {
+  assert.match(source, /workflow_dispatch:/);
+  assert.match(source, /runs-on: ubuntu-latest/);
+  assert.doesNotMatch(source, /^\s+(push|schedule|pull_request):/m);
+  assert.doesNotMatch(source, /actions\/checkout|runs-on: self-hosted/);
+  assert.match(source, /timeout-minutes: 5/);
+});
+
+test('inspection reuses deployment SSH identity without mutating storage or revealing environments', () => {
+  for (const key of ['vars.SSH_HOST', 'vars.SSH_USER', 'secrets.SSH_KEY', 'vars.SSH_PORT']) {
+    assert.ok(source.includes(key), key);
+  }
+  assert.match(source, /docker system df/);
+  assert.match(source, /df -Pi/);
+  assert.doesNotMatch(source, /\b(prune|truncate|rm|restart|stop|kill|down|pull)\b|docker inspect|printenv|TELEGRAM|GHCR_PAT/);
+});

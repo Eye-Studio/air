@@ -1,0 +1,41 @@
+name: Runner disk diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: air-runner-disk-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect deployment host without the self-hosted runner
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ vars.SSH_PORT }}
+          script: |
+            set -eu
+            hostname
+            df -Pk /
+            df -Pi /
+            if [ -d /opt/actions-runner ]; then
+              printf '\nRunner directories\n'
+              timeout 30s du -xhd1 /opt/actions-runner/_diag /opt/actions-runner/_work || true
+            fi
+            if command -v docker >/dev/null 2>&1; then
+              printf '\nDocker storage\n'
+              timeout 30s docker system df
+              printf '\nRunning containers (no environment)\n'
+              docker ps --format '{{.Names}} {{.Image}} {{.Status}}'
+              printf '\nImages\n'
+              docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}} {{.CreatedSince}}'
+            fi
