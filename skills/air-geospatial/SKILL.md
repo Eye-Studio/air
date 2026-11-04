@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Normalizedsourceasset/sampler gatee657330a indexedcentraldecisions. Trusted
+artifact+rawsourceSHA/Buffer-safecopy/owned GPU export;85CPUtests and actual
+RTX3060TiVulkan4levels+3badpackets150eachPASS/omittedstorefails. Maxsampleerror
+.0004883m vsF32oracle. ActualNaN guard requiredexponentbits, notx!=x. No direct
+binding18/geoblend/fullcover/normal/root/secondary/FPS/browser/nativegame admission.
+
 Sphere-support continuation86b139e2 supersedes lowaltAABB limitation below;
 see centraldecisionindex. Explicit owned spherical-patch method/defaultunchanged,
 35CPUtests/pinned18views17boundedvs12. One realnearintersection retained.

@@ -1,5 +1,18 @@
 # Renderer Candidate Decisions
 
+## Relief Serialized Asset And Vulkan Sampler: Scoped GPU Gate Passed
+
+[Candidatee657330a receipt](https://github.com/Eye-Studio/air/blob/e657330a/docs/relief-lod-sampler-2026-11-04.md)
+adds owned ALODv1 source/artifact-hash-bound F32/F64 serialization and separate
+normalizedWGSL ABI. RealRTX3060TiVulkan:4pinnedlevels602/302/20/2+3badpackets,
+150querieseachPASS;omittedstore150/150expectedfail. Maximumsampleerror.0004883m
+vsF32oracle, not continuousGPUerror/root/FPS proof.85CPUtestsPASS; independent
+Bufferalias/offset bugs fixed. ActualNaN floatingguard failure retained/fixed
+using exponentbits. Do not repeat passed normalizedsampler gate as an Earth
+performance fix. Not existingbinding18/geo blend, fullcover, normals/seams/roots,
+secondary/Solar, browser/Metal/nativegame/default admission. Implementation
+remains isolatedLODbranch; no public game deploy from this knowledge index.
+
 ## Relief Sphere Support: Low-Altitude False Refusals Resolved Offline
 
 [Candidate86b139e2 receipt](https://github.com/Eye-Studio/air/blob/86b139e2/docs/relief-lod-spherical-patch-2026-11-04.md)

@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Latest: Actual LOD Normalized Sampler GPU Gate
+
+2026-11-04 candidatee657330a PUSHEDLODbranch, source-ownedassetcodec+sharedWGSL+
+nativeheadlessprobe.85CPUtestsPASS;RTX3060TiVulkan4reallevels+3badpackets150each
+PASS,omittedstore150/150fails;maxsampleerror.0004883m. IndependentBufferalias/
+offsetbugs fixed; actualNaNfloatguardfailurefixedwithexponentbits. Exactstage
+9receipt/WGSLhashesverified. NO app/default/browser/Metal/nativegame/FPS/deploy
+claim. Sourcecandidateisolated,mainknowledgeonly. Next fullvisiblecover and
+geo blend/normal/seam/root/secondary admission,notrepeatingnormalizedGPUgate.
+OriginalfullgoalACTIVE. ROOTlatesthandoffhaspaths/provenance;publicstillfaa980c0.
+
 ## Latest: Isolated Sphere-Support Gate Passed
 
 2026-11-04 candidate86b139e2 pushedLODbranch. Explicit owned spherical-patch
