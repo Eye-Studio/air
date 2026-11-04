@@ -2,6 +2,11 @@
 #[path = "specular-replay/capture_io.rs"]
 mod capture_io;
 
+// Exercise the exact vendor admission helpers without copying their logic.
+#[cfg(test)]
+#[path = "../../vendor/wgpu-hal/src/vulkan/air_pipeline_ir.rs"]
+mod air_pipeline_ir;
+
 use capture_io::Capture;
 use serde_json::{json, Value};
 use std::{collections::HashMap, error::Error, num::NonZeroU64, path::Path, time::Instant};

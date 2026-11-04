@@ -22,6 +22,15 @@ global counter/driver/security settings change. Native opt-in feature/compile-on
 probe and actual acceptance/limits: docs/vulkan-executable-statistics-2026-11-04.md.
 The raw local-memory counter is anomalous; do not claim a spill/occupancy diagnosis.
 
+Explicit additional AIR_VK_PIPELINE_INTERNAL_REPRESENTATIONS=1 requests the
+selected pipeline's internal representations. Count32per executable/payload16MiB
+cumulative bounds, strict UTF-8/NUL and no partial/retry acceptance; binaries
+retain metadata only. Imported devices and ordinary defaults remain disabled.
+Actual NVIDIA617.42 returned zero representations/unavailable, NOT assembly.
+Pure admission helpers are shared with native replay tests, not copied there.
+Receipt: docs/vulkan-internal-representations-2026-11-04.md. No driver, counter,
+security or Nsight license/install changes; no runtime performance claim.
+
 Reproduce with the ignored `native_storage_image_chain_gpu` and
 `native_planet_atmosphere_gpu` tests in `src/gfx/atmosphere_gpu_tests.rs`.
 Set AIR_GPU_BACKEND=dx12 and AIR_DXC_DIRECTORY to SDK x64 containing both

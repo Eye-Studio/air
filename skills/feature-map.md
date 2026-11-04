@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Vulkan internal representations: optional same-device HAL probe in
+`native/vendor/wgpu-hal/src/vulkan/{adapter,device,air_pipeline_ir}.rs`;
+exact1 process selector only with valid stats selection. DefaultOFF, bounded
+count/payload, strict text, binary metadata, immediate pipeline lifetime query.
+Receipt `docs/vulkan-internal-representations-2026-11-04.md`: actual NVIDIA
+returns ZERO/unavailable. No assembly, runtime profile or FPS fix; do not retry
+same flags/counts on unchanged driver. Shared pure helpers have native tests.
+
 Body-query scheduling trial CLOSED/COST_REJECT:
 `rhi/specular-body-query-order.mjs`, `tests/specular-body-query-order.test.mjs`,
 receipt `docs/specular-body-query-order-2026-11-04.md`. Only read-only query moved,

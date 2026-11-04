@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Standard Driver Representation Query Unavailable
+
+`docs/vulkan-internal-representations-2026-11-04.md`: actual unchanged Expand
+compile-only Vulkan run, extra standard capture flag, driver617.42 returns ZERO
+internal representations. Status unavailable, not assembly or dynamic profile.
+No shader/FPS/default/public change. Do not repeat count/flag/size variants on
+unchanged driver as another trial. Existing static counters remain unverified
+for occupancy/spill diagnosis. No Nsight install/license/security change.
+
 ## Body Query Before Local Accumulation Closed / Cost Rejected
 
 `docs/specular-body-query-order-2026-11-04.md`: only unconditional immutable

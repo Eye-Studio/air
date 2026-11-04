@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Driver Internal Representation Query Unavailable
+
+2026-11-04 after4a40ae269. Default-off HAL IR probe on exact original frame217
+Expand, extra standard capture flag. Actual RTX3060Ti/617.42 compile-only exit0,
+205.9183ms/pipelinevalidationPASS/dispatches0; driver returnsZERO representations,
+status unavailable NOT assembly. No repeated count/flag/size trial justified.
+Static96registers/342912binary/5376shared, anomalous68719476736local uninterpreted.
+Invalid IR selector exit1/device-request. Vendor admission module is directly
+included by native CPU tests9PASS/.04s; default-off gl-native checkPASS4.96s/
+54warnings. Final Node3279/3224PASS/55skip/0fail65470.7326ms after Cargo terminal.
+Live query predates unchanged helper extraction; nonempty raw payload path NOT
+GPU-tested. Worker Dewey scoped audits/implementation/review CLOSED/no paidCursor.
+Receipt docs/vulkan-internal-representations-2026-11-04.md +actualJSON/hashes.
+No driver/software install, EULA/counter/security change/native game restart,
+shader/runtime/default/FPSfix/publicpromotion. Nsight approval stillpending.
+Actual public manifest rechecked: clean73860c6d, app.b7532ba180/character.4a2db084e1,
+built2026-11-04T05:27:21.891Z. Manifestonly, not fresh allasset/scene/FPS/CIgate.
+No delivery-only accepted runtime delta found after73860; CPUskin/normal and
+fine-parent integration retain acceptance gates. No duplicate Solar roots found.
+Next performance work must address actual secondary-ray geometry/LOD or obtain
+dynamic profiling, NOT scheduling/cache/shape/cooperative retries. Recheck named
+existing LOD research/current sources before implementation. Entire goalACTIVE.
+
 ## Latest: Body Query Ordering Closed / Cost Rejected
 
 2026-11-04 after585e338755 COMMITTED/PUSHED diagnostics checkpoint. NEW bodyHit

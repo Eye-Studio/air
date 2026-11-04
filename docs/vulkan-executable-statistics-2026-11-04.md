@@ -89,11 +89,9 @@ integrated CLI/feature gating and ran actual acceptance. No paid Cursor retry.
 
 This removes an installer dependency for obtaining STATIC pipeline information;
 Nsight approval remains pending and dynamic hardware profiling is not replaced.
-Next hypothesis can inspect lifetime of a full nearest Hit across the expensive
-body query in traceOpaqueSceneResult: root is currently called after other Hit
-fields are assembled. Merely moving that unconditional, read-only query before
-those loops might reduce live state without changing its root interval or hit
-application/tie order. It is UNRUN, not the closed nearest-hit endpoint clipping,
-per-root cache, entry-load rewrite or pass fission. Audit the ledger/source before
-choosing it, prove immutable inputs, then exact same-owner image/cost gates. No
-automatic production/default promotion or physical-world/platform goal completion.
+The former NEXT body-query lifetime hypothesis is now CLOSED/COST_REJECT:
+docs/specular-body-query-order-2026-11-04.md. Actual same-owner144outputs exact
+but median28.147712->28.311552ms/p95worse. Do not repeat it or follow the old
+UNRUN recommendation. Internal-representation probe is separately documented
+in docs/vulkan-internal-representations-2026-11-04.md; static evidence is not
+automatic production/default promotion or full-world/platform goal completion.

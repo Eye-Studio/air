@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "actual-vulkan-internal-representation-probe",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "driver": "NVIDIA 617.42",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "sourceSha256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+  "report": {
+    "errors": [],
+    "executables": [
+      {
+        "description": "Compute Shader",
+        "error": null,
+        "index": 0,
+        "internalRepresentations": {
+          "reason": "Driver returned zero representations",
+          "representations": [],
+          "status": "unavailable"
+        },
+        "name": "CS",
+        "statistics": [
+          {
+            "description": "Number of temporary registers used by this shader stage",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Register Count",
+            "value": 96
+          },
+          {
+            "description": "Size in bytes of the executable for this stage",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Binary Size",
+            "value": 342912
+          },
+          {
+            "description": "Size in bytes required for the shader stack",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Stack Size",
+            "value": 0
+          },
+          {
+            "description": "Size in bytes required per-thread for local memory",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Local Memory Size",
+            "value": 68719476736
+          },
+          {
+            "description": "Size in bytes used for shared memory",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Shared Memory Size",
+            "value": 5376
+          }
+        ],
+        "subgroupSize": 32
+      }
+    ],
+    "pipelineLabel": "specularExpand",
+    "status": "unavailable"
+  },
+  "invalidSelector": {
+    "error": "Invalid AIR_VK_PIPELINE_INTERNAL_REPRESENTATIONS or missing valid statistics selector: Ok(\"invalid\")",
+    "phase": "device-request",
+    "pipelineLabel": "specularExpand",
+    "status": "error"
+  },
+  "dispatches": 0,
+  "pipelineValidation": "passed",
+  "compileWallMs": 205.9183,
+  "sourceHashes": {
+    "native/vendor/wgpu-hal/src/vulkan/adapter.rs": "a359a54d61418dd18d42a173cbc0a3973420356d41b34bc61d9e3c72dfaa30fd",
+    "native/vendor/wgpu-hal/src/vulkan/device.rs": "c4abde81b1cee8ebdb52d6c101683effdbfd64bdd0cf9786e196707d41feea1d",
+    "native/vendor/wgpu-hal/src/vulkan/mod.rs": "b6a2bc5b863e4003f119a5f66a44828755876142d1d3da856890fd26056c6164",
+    "native/vendor/wgpu-hal/src/vulkan/air_pipeline_ir.rs": "300ec896eb1dab3ca1a36f69e987690a3881961b156f013d1ca7f65e3a0a95d4",
+    "native/src/bin/specular-replay.rs": "3d5ed15977c825da90ab3cd51e77d46deb5279f431617ac787db365c37b55369"
+  },
+  "limits": [
+    "No assembly returned; zero representations is unavailable",
+    "Live query predates unchanged pure-helper extraction; final tests cover shared helper source",
+    "No dynamic occupancy/stall or Chrome/Metal equivalence proof",
+    "No shader/default/public/FPS promotion"
+  ]
+}

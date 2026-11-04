@@ -2078,6 +2078,8 @@ impl super::Adapter {
             // Raw-device imports cannot attest that the diagnostic feature was enabled.
             #[cfg(feature = "air-pipeline-statistics")]
             air_pipeline_statistics_label: None,
+            #[cfg(feature = "air-pipeline-statistics")]
+            air_pipeline_internal_representations: false,
             mem_allocator: Mutex::new(mem_allocator),
             desc_allocator: Mutex::new(desc_allocator),
             valid_ash_memory_types,
@@ -2108,6 +2110,20 @@ impl crate::Adapter for super::Adapter {
                 value => {
                     super::device::air_pipeline_statistics_error(
                         None, "device-request", &format!("Invalid AIR_VK_PIPELINE_EXECUTABLE_STATS: {value:?}"),
+                    );
+                    return Err(crate::DeviceError::ResourceCreationFailed);
+                }
+            }
+        };
+        #[cfg(feature = "air-pipeline-statistics")]
+        let air_pipeline_internal_representations = {
+            match std::env::var("AIR_VK_PIPELINE_INTERNAL_REPRESENTATIONS") {
+                Err(std::env::VarError::NotPresent) => false,
+                Ok(value) if value == "1" && air_pipeline_statistics_label.is_some() => true,
+                value => {
+                    super::device::air_pipeline_statistics_error(
+                        air_pipeline_statistics_label, "device-request",
+                        &format!("Invalid AIR_VK_PIPELINE_INTERNAL_REPRESENTATIONS or missing valid statistics selector: {value:?}"),
                     );
                     return Err(crate::DeviceError::ResourceCreationFailed);
                 }
@@ -2236,6 +2252,7 @@ impl crate::Adapter for super::Adapter {
         let opened = {
             let mut opened = opened;
             opened.device.air_pipeline_statistics_label = air_pipeline_statistics_label;
+            opened.device.air_pipeline_internal_representations = air_pipeline_internal_representations;
             opened
         };
         Ok(opened)

@@ -147,6 +147,13 @@ of compiler-internal time. Native consumes this same manifest through
 
 ## Promotion And Delivery
 
+2026-11-04 later trusted HTTPS manifest observation: public build-info now
+reports exact clean73860c6d124d715b7d0459ed3d3eb5d48fd50e3f, built
+2026-11-04T05:27:21.891Z, app.b7532ba180.js/character.4a2db084e1.js.
+This supersedes the pending observation below for manifest publication only;
+this check did not re-run CI, hash every asset, inspect a new live scene or
+measure FPS. No fresh deployment was triggered by that observation.
+
 Source was fast-forwarded to main at
 `73860c6d124d715b7d0459ed3d3eb5d48fd50e3f`, without importing the experimental
 LOD tree. Deploy run `41779050144` is confirmed in progress; build-push job

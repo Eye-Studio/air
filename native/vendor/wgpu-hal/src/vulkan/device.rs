@@ -23,6 +23,85 @@ pub(super) fn air_pipeline_statistics_error(label: Option<&str>, phase: &str, er
 }
 
 #[cfg(feature = "air-pipeline-statistics")]
+#[path = "air_pipeline_ir.rs"]
+mod air_pipeline_ir;
+#[cfg(feature = "air-pipeline-statistics")]
+use air_pipeline_ir::{air_ir_buffer_total, air_ir_name, air_ir_text};
+
+#[cfg(feature = "air-pipeline-statistics")]
+unsafe fn air_query_internal_representations(
+    api: &khr::pipeline_executable_properties::Device,
+    device: vk::Device,
+    info: &vk::PipelineExecutableInfoKHR<'_>,
+    used: &mut usize,
+) -> Result<serde_json::Value, String> {
+    use serde_json::json;
+    let query = api.fp().get_pipeline_executable_internal_representations_khr;
+    let mut count = 0;
+    let result = unsafe { query(device, info, &mut count, ptr::null_mut()) };
+    if result != vk::Result::SUCCESS {
+        return Err(format!("Internal representation count: {result:?}"));
+    }
+    if count > 32 { return Err(format!("Internal representation count {count} exceeds 32")); }
+    if count == 0 {
+        return Ok(json!({"status": "unavailable", "reason": "Driver returned zero representations", "representations": []}));
+    }
+    let capacity = count;
+    let mut metadata = vec![vk::PipelineExecutableInternalRepresentationKHR::default(); count as usize];
+    let result = unsafe { query(device, info, &mut count, metadata.as_mut_ptr()) };
+    if result != vk::Result::SUCCESS || count != capacity {
+        return Err(format!("Internal representation metadata: {result:?}, count {count}, expected {capacity}; no retry"));
+    }
+    let sizes: Vec<usize> = metadata.iter().map(|value| value.data_size).collect();
+    let next_total = air_ir_buffer_total(*used, &sizes)?;
+    for value in &metadata {
+        air_ir_name(&value.name)?;
+        air_ir_name(&value.description)?;
+        if value.is_text != vk::TRUE && value.is_text != vk::FALSE {
+            return Err("Internal representation isText is not VkBool32".into());
+        }
+        if !value.p_data.is_null() || !value.p_next.is_null() {
+            return Err("Internal representation metadata returned unexpected pointer".into());
+        }
+    }
+    // Poison prevents an unwritten text buffer from looking like a valid empty string.
+    let mut buffers: Vec<Vec<u8>> = sizes.iter().map(|&size| vec![0xff; size]).collect();
+    *used = next_total;
+    let mut data = metadata.clone();
+    for (value, buffer) in data.iter_mut().zip(&mut buffers) {
+        value.p_data = if buffer.is_empty() { ptr::null_mut() } else { buffer.as_mut_ptr().cast() };
+    }
+    count = capacity;
+    let result = unsafe { query(device, info, &mut count, data.as_mut_ptr()) };
+    if result != vk::Result::SUCCESS || count != capacity {
+        return Err(format!("Internal representation data: {result:?}, count {count}, expected {capacity}; no retry"));
+    }
+    let mut representations = Vec::new();
+    for ((value, original), buffer) in data.iter().zip(&metadata).zip(&buffers) {
+        if value.name != original.name || value.description != original.description
+            || value.is_text != original.is_text || value.data_size > buffer.len()
+            || value.p_data != air_ir_data_pointer(buffer) || !value.p_next.is_null()
+        {
+            return Err("Internal representation metadata/pointer/size changed during data query".into());
+        }
+        let text = if value.is_text == vk::TRUE {
+            Some(air_ir_text(&buffer[..value.data_size])?)
+        } else { None };
+        representations.push(json!({
+            "name": air_ir_name(&value.name)?, "description": air_ir_name(&value.description)?,
+            "isText": value.is_text == vk::TRUE, "allocatedBytes": buffer.len(),
+            "dataSize": value.data_size, "text": text,
+        }));
+    }
+    Ok(json!({"status": "available", "representations": representations}))
+}
+
+#[cfg(feature = "air-pipeline-statistics")]
+fn air_ir_data_pointer(buffer: &[u8]) -> *mut std::ffi::c_void {
+    if buffer.is_empty() { ptr::null_mut() } else { buffer.as_ptr().cast_mut().cast() }
+}
+
+#[cfg(feature = "air-pipeline-statistics")]
 impl super::Device {
     unsafe fn air_report_pipeline_statistics(
         &self,
@@ -41,6 +120,8 @@ impl super::Device {
         );
         let mut errors = Vec::new();
         let mut executables = Vec::new();
+        let mut ir_buffer_bytes = 0;
+        let mut ir_unavailable = false;
         let info = vk::PipelineInfoKHR::default().pipeline(raw);
         match unsafe { api.get_pipeline_executable_properties(&info) } {
             Err(error) => errors.push(format!("get_pipeline_executable_properties: {error:?}")),
@@ -100,16 +181,32 @@ impl super::Device {
                             }
                         }
                     }
-                    executables.push(json!({
+                    let mut executable = json!({
                         "index": index, "name": text(&property.name),
                         "description": text(&property.description), "subgroupSize": property.subgroup_size,
                         "statistics": statistics, "error": executable_error,
-                    }));
+                    });
+                    if self.air_pipeline_internal_representations {
+                        let report = match unsafe { air_query_internal_representations(
+                            &api, self.shared.raw.handle(), &info, &mut ir_buffer_bytes,
+                        ) } {
+                            Ok(report) => {
+                                ir_unavailable |= report["status"] == "unavailable";
+                                report
+                            }
+                            Err(error) => {
+                                errors.push(format!("executable {index}: {error}"));
+                                json!({"status": "error", "error": error})
+                            }
+                        };
+                        executable["internalRepresentations"] = report;
+                    }
+                    executables.push(executable);
                 }
             }
         }
         eprintln!("AIR_PIPELINE_STATISTICS {}", json!({
-            "pipelineLabel": label, "status": if errors.is_empty() { "ok" } else { "error" },
+            "pipelineLabel": label, "status": if !errors.is_empty() { "error" } else if ir_unavailable { "unavailable" } else { "ok" },
             "executables": executables, "errors": errors,
         }));
         if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
@@ -2246,6 +2343,9 @@ impl crate::Device for super::Device {
             let mut infos = vk_infos;
             if air_statistics.is_some() {
                 infos[0].flags |= vk::PipelineCreateFlags::CAPTURE_STATISTICS_KHR;
+                if self.air_pipeline_internal_representations {
+                    infos[0].flags |= vk::PipelineCreateFlags::CAPTURE_INTERNAL_REPRESENTATIONS_KHR;
+                }
             }
             infos
         };

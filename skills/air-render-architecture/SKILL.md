@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Internal-representation successor:
+docs/vulkan-internal-representations-2026-11-04.md. Extra exact1 process selector
+is immutable per device and requires stats selection; only selected pipeline
+captures IR. Raw count/metadata/data protocol bounded32per executable/16MiBtotal,
+strict complete UTF-8/NUL, no retry/partial success; binary metadata only.
+Actual NVIDIA617.42 returns ZERO/unavailable, not assembly. No ordinary defaults,
+driver/counter/security settings or Nsight agreement changed. Pure vendor helper
+module is included directly by replay CPU tests, not independently reimplemented.
+
 Default-off static Vulkan executable diagnostics:
 docs/vulkan-executable-statistics-2026-11-04.md. One patched wgpu-hal24 crate,
 optional feature/dependency, device-scoped exact selector/support negotiation,

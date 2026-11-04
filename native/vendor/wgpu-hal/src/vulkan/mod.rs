@@ -665,6 +665,8 @@ pub struct Device {
     shared: Arc<DeviceShared>,
     #[cfg(feature = "air-pipeline-statistics")]
     air_pipeline_statistics_label: Option<&'static str>,
+    #[cfg(feature = "air-pipeline-statistics")]
+    air_pipeline_internal_representations: bool,
     mem_allocator: Mutex<gpu_alloc::GpuAllocator<vk::DeviceMemory>>,
     desc_allocator:
         Mutex<gpu_descriptor::DescriptorAllocator<vk::DescriptorPool, vk::DescriptorSet>>,
