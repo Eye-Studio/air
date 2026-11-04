@@ -1,6 +1,7 @@
 const AXES = ['x', 'y', 'z'];
 const SPHERE_MODEL = 'spherical-body-fixed-f64-v1';
 const PROJECTION_MODEL = 'perspective-displacement-f64-v1';
+const privatePatches = new WeakMap();
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 
@@ -35,6 +36,30 @@ function trigRange(start, end, cosine) {
   return [Math.min(...values), Math.max(...values)];
 }
 
+function linearTrigRange(sine, cosine, start, end) {
+  const evaluate = angle => sine * Math.sin(angle) + cosine * Math.cos(angle);
+  const values = [evaluate(start), evaluate(end)];
+  const amplitude = Math.hypot(sine, cosine);
+  const phase = Math.atan2(sine, cosine);
+  const angularGuard = 64 * Number.EPSILON;
+  // Extrema are phase+k*pi; include uncertain endpoint coincidences outward.
+  for (let k = Math.ceil((start - phase - angularGuard) / Math.PI);
+    k <= Math.floor((end - phase + angularGuard) / Math.PI); k++) {
+    values.push(k % 2 === 0 ? amplitude : -amplitude);
+  }
+  return [Math.min(...values), Math.max(...values)];
+}
+
+function patchViewInterval(patch, axis, position) {
+  const longitude = linearTrigRange(axis.x, axis.z, patch.west, patch.east);
+  // cos(latitude)>=0 on [-pi/2,pi/2], so longitude extrema separate exactly.
+  const minimum = linearTrigRange(axis.y, longitude[0], patch.south, patch.north)[0];
+  const maximum = linearTrigRange(axis.y, longitude[1], patch.south, patch.north)[1];
+  const radial = product(patch.radial, [minimum, maximum]);
+  const origin = dot(position, axis);
+  return [radial[0] - origin, radial[1] - origin];
+}
+
 /** Sphere-only Air axes: North +Y, Greenwich +Z, East +X. No absolute solar coordinates. */
 export function sphericalReliefBounds(p) {
   key(p?.frameId);
@@ -59,12 +84,16 @@ export function sphericalReliefBounds(p) {
   const min = {}, max = {};
   AXES.forEach((axis, i) => { min[axis] = intervals[i][0] - numericGuardM; max[axis] = intervals[i][1] + numericGuardM; });
   if (!AXES.every(axis => finite(min[axis]) && finite(max[axis]))) throw RangeError('Spherical bound overflow');
-  return Object.freeze({ model: SPHERE_MODEL, frameId: p.frameId, sourceKey: p.sourceKey,
+  const bounds = Object.freeze({ model: SPHERE_MODEL, frameId: p.frameId, sourceKey: p.sourceKey,
     generation: p.generation, min: Object.freeze(min), max: Object.freeze(max), numericGuardM });
+  privatePatches.set(bounds, Object.freeze({ west: west * radians, east: (west + p.longitudeSpan) * radians,
+    south: p.south * radians, north: p.north * radians, radial: Object.freeze(radial) }));
+  return bounds;
 }
 
 /** Offline perspective displacement estimate. Matching IDs are not authenticated asset IO. */
-export function projectReliefLodError({ bounds, camera, error, extraErrorM = 0 }) {
+export function projectReliefLodError({ bounds, camera, error, extraErrorM = 0, boundsMethod = 'aabb' }) {
+  if (!['aabb', 'spherical-patch'].includes(boundsMethod)) throw RangeError('Unsupported relief bounds method');
   key(bounds?.frameId);
   key(camera?.frameId);
   sourceIdentity(bounds);
@@ -85,16 +114,18 @@ export function projectReliefLodError({ bounds, camera, error, extraErrorM = 0 }
   }
   const normBound = Math.sqrt(Math.max(...gram.map(row => row.reduce((sum, v) => sum + Math.abs(v), 0))));
   const viewErrorM = (error.metres + extraErrorM) * normBound;
-  const result = { model: PROJECTION_MODEL, runtimeAdmitted: false, viewErrorM, minDepthM: null };
+  const result = { model: PROJECTION_MODEL, boundsMethod, runtimeAdmitted: false, viewErrorM, minDepthM: null };
   const unbounded = reason => Object.freeze({ ...result, kind: 'unbounded', pixelErrorBound: Infinity, reason });
   if (camera.projectionModel !== undefined && !['perspective', 'perspective-symmetric-v1'].includes(camera.projectionModel)) {
     return unbounded('projection-model');
   }
   if (bounds.frameId !== camera.frameId) return unbounded('frame-mismatch');
   if (bounds.sourceKey !== error.sourceKey || bounds.generation !== error.generation) return unbounded('source-mismatch');
+  const patch = privatePatches.get(bounds);
+  if (boundsMethod === 'spherical-patch' && !patch) return unbounded('patch-unavailable');
   let minDepth = Infinity, maxX = 0, maxY = 0;
   let magnitude = Math.max(1, ...AXES.map(axis => Math.abs(camera.position[axis])));
-  for (let i = 0; i < 8; i++) {
+  if (boundsMethod === 'aabb') for (let i = 0; i < 8; i++) {
     const delta = {};
     AXES.forEach((axis, j) => {
       const point = (i & (1 << j) ? bounds.max : bounds.min)[axis];
@@ -105,7 +136,14 @@ export function projectReliefLodError({ bounds, camera, error, extraErrorM = 0 }
     maxX = Math.max(maxX, Math.abs(dot(delta, camera.right)));
     maxY = Math.max(maxY, Math.abs(dot(delta, camera.up)));
   }
-  const guard = 64 * Number.EPSILON * magnitude * normBound;
+  if (boundsMethod === 'spherical-patch') {
+    const ranges = basis.map(axis => patchViewInterval(patch, axis, camera.position));
+    minDepth = ranges[2][0];
+    maxX = Math.max(...ranges[0].map(Math.abs));
+    maxY = Math.max(...ranges[1].map(Math.abs));
+    magnitude = Math.max(magnitude, ...patch.radial.map(Math.abs));
+  }
+  const guard = (boundsMethod === 'spherical-patch' ? 256 : 64) * Number.EPSILON * magnitude * normBound;
   result.minDepthM = minDepth - guard;
   maxX += guard; maxY += guard;
   if (![result.minDepthM, maxX, maxY, viewErrorM].every(finite)) return unbounded('numeric-range');

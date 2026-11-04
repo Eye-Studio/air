@@ -1,0 +1,5436 @@
+{
+  "format": "air-relief-lod-view-proposals-v2",
+  "status": "offline-not-runtime-admitted",
+  "identity": {
+    "frameId": "earth-sphere-body-fixed",
+    "sourceKey": "etopo60-raw-window/37/8",
+    "generation": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419"
+  },
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "fovYDeg": 55,
+    "near": 0.1
+  },
+  "errorBudgetPx": 1,
+  "limits": [
+    "Raw fine field, not global/fine blend or ellipsoid",
+    "ID match only; no serialized GPU sampler admission",
+    "Cell proposals, not a complete per-frame scene selection",
+    "No f32, normal, root, seam, reflection or Solar certificate",
+    "No app, physics, native or FPS change"
+  ],
+  "views": [
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "sourceHeight": 496.6795605468743,
+      "altitudeM": 100,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": null,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            240,
+            240
+          ],
+          "heightRangeM": [
+            370.720123218987,
+            593.9898072009348
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 2.6897529848932895,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -1061.5435342423223,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            120,
+            120
+          ],
+          "heightRangeM": [
+            331.9381294417346,
+            849.0206721319621
+          ],
+          "heightErrorM": 266.1748289595452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 266.1748289595452,
+          "minDepthM": -252.34111194676422,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -2377.226422131878,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            60,
+            60
+          ],
+          "heightRangeM": [
+            273.4419554943776,
+            1160.1733399157786
+          ],
+          "heightErrorM": 640.993670981772,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 640.993670981772,
+          "minDepthM": -563.4937797299826,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -4798.880569876021,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            30,
+            30
+          ],
+          "heightRangeM": [
+            270.7581176037539,
+            1406.375796741436
+          ],
+          "heightErrorM": 832.5149340903478,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 832.5149340903478,
+          "minDepthM": -809.6962365563408,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -9223.023885470093,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            15,
+            15
+          ],
+          "heightRangeM": [
+            196.99999992797146,
+            1406.375796741436
+          ],
+          "heightErrorM": 853.356423632012,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 853.356423632012,
+          "minDepthM": -809.6962365563408,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -17628.845838284276,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            7,
+            7
+          ],
+          "heightRangeM": [
+            192.9999999279714,
+            2349.5434571032642
+          ],
+          "heightErrorM": 1499.005768101715,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1499.005768101715,
+          "minDepthM": -1752.8638969175502,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -35326.59984455403,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            4,
+            4
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            2300.509277415779
+          ],
+          "heightErrorM": 1079.759193430724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1079.759193430724,
+          "minDepthM": -1703.8297172309788,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -65349.5066210577,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            2,
+            2
+          ],
+          "heightRangeM": [
+            -1426.3000000720283,
+            2497.6044922595283
+          ],
+          "heightErrorM": 1791.4417187819602,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1791.4417187819602,
+          "minDepthM": -1900.92493207474,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -128505.59705430841,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -2610.562500072029,
+            3603.490234447029
+          ],
+          "heightErrorM": 1962.2086313653724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1962.2086313653724,
+          "minDepthM": -3006.8106742613713,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -213700.1750267613,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4070.498886471682,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4070.498886471682,
+          "minDepthM": -3613.089971136406,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -308138.7165623105,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": -3613.089971136406,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -617730.0695133898,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "sourceHeight": 496.6795605468743,
+      "altitudeM": 1000,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": null,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            240,
+            240
+          ],
+          "heightRangeM": [
+            370.720123218987,
+            593.9898072009348
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 902.6897529858246,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -161.54353424216242,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            120,
+            120
+          ],
+          "heightRangeM": [
+            331.9381294417346,
+            849.0206721319621
+          ],
+          "heightErrorM": 266.1748289595452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 266.1748289595452,
+          "minDepthM": 647.658888054167,
+          "kind": "bounded",
+          "pixelErrorBound": 3107.2571475220407,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -1477.2264221317166,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            60,
+            60
+          ],
+          "heightRangeM": [
+            273.4419554943776,
+            1160.1733399157786
+          ],
+          "heightErrorM": 640.993670981772,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 640.993670981772,
+          "minDepthM": 336.5062202709487,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -3898.880569875859,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            30,
+            30
+          ],
+          "heightRangeM": [
+            270.7581176037539,
+            1406.375796741436
+          ],
+          "heightErrorM": 832.5149340903478,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 832.5149340903478,
+          "minDepthM": 90.30376344459054,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -8323.023885469933,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            15,
+            15
+          ],
+          "heightRangeM": [
+            196.99999992797146,
+            1406.375796741436
+          ],
+          "heightErrorM": 853.356423632012,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 853.356423632012,
+          "minDepthM": 90.30376344459054,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -16728.845838284113,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            7,
+            7
+          ],
+          "heightRangeM": [
+            192.9999999279714,
+            2349.5434571032642
+          ],
+          "heightErrorM": 1499.005768101715,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1499.005768101715,
+          "minDepthM": -852.863896916619,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -34426.59984455387,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            4,
+            4
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            2300.509277415779
+          ],
+          "heightErrorM": 1079.759193430724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1079.759193430724,
+          "minDepthM": -803.8297172300474,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -64449.50662105754,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            2,
+            2
+          ],
+          "heightRangeM": [
+            -1426.3000000720283,
+            2497.6044922595283
+          ],
+          "heightErrorM": 1791.4417187819602,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1791.4417187819602,
+          "minDepthM": -1000.9249320738087,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -127605.59705430824,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -2610.562500072029,
+            3603.490234447029
+          ],
+          "heightErrorM": 1962.2086313653724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1962.2086313653724,
+          "minDepthM": -2106.81067426044,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -212800.17502676114,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4070.498886471682,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4070.498886471682,
+          "minDepthM": -2713.0899711354746,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -307238.71656231035,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": -2713.0899711354746,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -616830.0695133898,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "sourceHeight": 496.6795605468743,
+      "altitudeM": 10000,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": 0,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            240,
+            240
+          ],
+          "heightRangeM": [
+            370.720123218987,
+            593.9898072009348
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 9902.689752984894,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 8838.456465757325,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            120,
+            120
+          ],
+          "heightRangeM": [
+            331.9381294417346,
+            849.0206721319621
+          ],
+          "heightErrorM": 266.1748289595452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 266.1748289595452,
+          "minDepthM": 9647.658888053236,
+          "kind": "bounded",
+          "pixelErrorBound": 30.56561872307229,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 7522.77357786778,
+            "pixelErrorBound": 41.79252867137214
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            60,
+            60
+          ],
+          "heightRangeM": [
+            273.4419554943776,
+            1160.1733399157786
+          ],
+          "heightErrorM": 640.993670981772,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 640.993670981772,
+          "minDepthM": 9336.506220270017,
+          "kind": "bounded",
+          "pixelErrorBound": 88.29883675466378,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 5101.119430123656,
+            "pixelErrorBound": 247.18586098817096
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            30,
+            30
+          ],
+          "heightRangeM": [
+            270.7581176037539,
+            1406.375796741436
+          ],
+          "heightErrorM": 832.5149340903478,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 832.5149340903478,
+          "minDepthM": 9090.303763443659,
+          "kind": "bounded",
+          "pixelErrorBound": 161.64483232089773,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": 676.9761145296137,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            15,
+            15
+          ],
+          "heightRangeM": [
+            196.99999992797146,
+            1406.375796741436
+          ],
+          "heightErrorM": 853.356423632012,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 853.356423632012,
+          "minDepthM": 9090.303763443659,
+          "kind": "bounded",
+          "pixelErrorBound": 354.6991596860751,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -7728.845838284571,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            7,
+            7
+          ],
+          "heightRangeM": [
+            192.9999999279714,
+            2349.5434571032642
+          ],
+          "heightErrorM": 1499.005768101715,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1499.005768101715,
+          "minDepthM": 8147.13610308245,
+          "kind": "bounded",
+          "pixelErrorBound": 1254.5863994514255,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -25426.599844554286,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            4,
+            4
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            2300.509277415779
+          ],
+          "heightErrorM": 1079.759193430724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1079.759193430724,
+          "minDepthM": 8196.17028276902,
+          "kind": "bounded",
+          "pixelErrorBound": 2625.079769293876,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -55449.50662105805,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            2,
+            2
+          ],
+          "heightRangeM": [
+            -1426.3000000720283,
+            2497.6044922595283
+          ],
+          "heightErrorM": 1791.4417187819602,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1791.4417187819602,
+          "minDepthM": 7999.07506792526,
+          "kind": "bounded",
+          "pixelErrorBound": 10275.892290925174,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -118605.59705430875,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -2610.562500072029,
+            3603.490234447029
+          ],
+          "heightErrorM": 1962.2086313653724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1962.2086313653724,
+          "minDepthM": 6893.189325738628,
+          "kind": "bounded",
+          "pixelErrorBound": 22002.46160341491,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -203800.17502676157,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4070.498886471682,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4070.498886471682,
+          "minDepthM": 6286.910028863594,
+          "kind": "bounded",
+          "pixelErrorBound": 167117.3047563288,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -298238.71656231076,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 6286.910028863594,
+          "kind": "bounded",
+          "pixelErrorBound": 491365.7888806259,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -607830.0695133902,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "sourceHeight": 496.6795605468743,
+      "altitudeM": 200000,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": 0,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            240,
+            240
+          ],
+          "heightRangeM": [
+            370.720123218987,
+            593.9898072009348
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 199902.6897529858,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 198838.45646575585,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            120,
+            120
+          ],
+          "heightRangeM": [
+            331.9381294417346,
+            849.0206721319621
+          ],
+          "heightErrorM": 266.1748289595452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 266.1748289595452,
+          "minDepthM": 199647.65888805417,
+          "kind": "bounded",
+          "pixelErrorBound": 1.384965871436183,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 197522.77357786632,
+            "pixelErrorBound": 1.3999661401393577
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            60,
+            60
+          ],
+          "heightRangeM": [
+            273.4419554943776,
+            1160.1733399157786
+          ],
+          "heightErrorM": 640.993670981772,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 640.993670981772,
+          "minDepthM": 199336.50622027094,
+          "kind": "bounded",
+          "pixelErrorBound": 3.347661436697751,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 195101.1194301222,
+            "pixelErrorBound": 3.4213677862894856
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            30,
+            30
+          ],
+          "heightRangeM": [
+            270.7581176037539,
+            1406.375796741436
+          ],
+          "heightErrorM": 832.5149340903478,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 832.5149340903478,
+          "minDepthM": 199090.3037634446,
+          "kind": "bounded",
+          "pixelErrorBound": 4.362212245923966,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 190676.97611452814,
+            "pixelErrorBound": 4.559698961018384
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            15,
+            15
+          ],
+          "heightRangeM": [
+            196.99999992797146,
+            1406.375796741436
+          ],
+          "heightErrorM": 853.356423632012,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 853.356423632012,
+          "minDepthM": 199090.3037634446,
+          "kind": "bounded",
+          "pixelErrorBound": 4.511241383246948,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 182271.15416171396,
+            "pixelErrorBound": 4.9582702514054136
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            7,
+            7
+          ],
+          "heightRangeM": [
+            192.9999999279714,
+            2349.5434571032642
+          ],
+          "heightErrorM": 1499.005768101715,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1499.005768101715,
+          "minDepthM": 198147.13610308338,
+          "kind": "bounded",
+          "pixelErrorBound": 8.0908364525055,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 164573.4001554445,
+            "pixelErrorBound": 9.987044661981722
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            4,
+            4
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            2300.509277415779
+          ],
+          "heightErrorM": 1079.759193430724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1079.759193430724,
+          "minDepthM": 198196.17028276995,
+          "kind": "bounded",
+          "pixelErrorBound": 6.898763541128747,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 134550.4933789405,
+            "pixelErrorBound": 12.650370733546712
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            2,
+            2
+          ],
+          "heightRangeM": [
+            -1426.3000000720283,
+            2497.6044922595283
+          ],
+          "heightErrorM": 1791.4417187819602,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1791.4417187819602,
+          "minDepthM": 197999.0750679262,
+          "kind": "bounded",
+          "pixelErrorBound": 16.18845566521753,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 71394.40294568977,
+            "pixelErrorBound": 117.10778376879871
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -2610.562500072029,
+            3603.490234447029
+          ],
+          "heightErrorM": 1962.2086313653724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1962.2086313653724,
+          "minDepthM": 196893.18932573957,
+          "kind": "bounded",
+          "pixelErrorBound": 22.10403115823049,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -13800.175026762387,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4070.498886471682,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4070.498886471682,
+          "minDepthM": 196286.9100288645,
+          "kind": "bounded",
+          "pixelErrorBound": 65.50910300827458,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -108238.71656231035,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 196286.9100288645,
+          "kind": "bounded",
+          "pixelErrorBound": 116.89544090441301,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -417830.0695133897,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "sourceHeight": 496.6795605468743,
+      "altitudeM": 2000000,
+      "proposedLevel": 7,
+      "fallback": null,
+      "aabbProposedLevel": 6,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            240,
+            240
+          ],
+          "heightRangeM": [
+            370.720123218987,
+            593.9898072009348
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 1999902.6897529857,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1998838.4564657374,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            120,
+            120
+          ],
+          "heightRangeM": [
+            331.9381294417346,
+            849.0206721319621
+          ],
+          "heightErrorM": 266.1748289595452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 266.1748289595452,
+          "minDepthM": 1999647.658888054,
+          "kind": "bounded",
+          "pixelErrorBound": 0.13809844831573942,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1997522.773577848,
+            "pixelErrorBound": 0.1382454475015967
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            60,
+            60
+          ],
+          "heightRangeM": [
+            273.4419554943776,
+            1160.1733399157786
+          ],
+          "heightErrorM": 640.993670981772,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 640.993670981772,
+          "minDepthM": 1999336.5062202709,
+          "kind": "bounded",
+          "pixelErrorBound": 0.33267929060605345,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1995101.1194301038,
+            "pixelErrorBound": 0.33338645440455467
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            30,
+            30
+          ],
+          "heightRangeM": [
+            270.7581176037539,
+            1406.375796741436
+          ],
+          "heightErrorM": 832.5149340903478,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 832.5149340903478,
+          "minDepthM": 1999090.3037634445,
+          "kind": "bounded",
+          "pixelErrorBound": 0.43217917818420526,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1990676.9761145096,
+            "pixelErrorBound": 0.43400967634471416
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            15,
+            15
+          ],
+          "heightRangeM": [
+            196.99999992797146,
+            1406.375796741436
+          ],
+          "heightErrorM": 853.356423632012,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 853.356423632012,
+          "minDepthM": 1999090.3037634445,
+          "kind": "bounded",
+          "pixelErrorBound": 0.4430420800053243,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1982271.1541616954,
+            "pixelErrorBound": 0.446818657901576
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            7,
+            7
+          ],
+          "heightRangeM": [
+            192.9999999279714,
+            2349.5434571032642
+          ],
+          "heightErrorM": 1499.005768101715,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1499.005768101715,
+          "minDepthM": 1998147.1361030834,
+          "kind": "bounded",
+          "pixelErrorBound": 0.7789670433914958,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1964573.400155426,
+            "pixelErrorBound": 0.7923761295552268
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            4,
+            4
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            2300.509277415779
+          ],
+          "heightErrorM": 1079.759193430724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1079.759193430724,
+          "minDepthM": 1998196.17028277,
+          "kind": "bounded",
+          "pixelErrorBound": 0.5621482979860924,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1934550.4933789219,
+            "pixelErrorBound": 0.5810839591726198
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            2,
+            2
+          ],
+          "heightRangeM": [
+            -1426.3000000720283,
+            2497.6044922595283
+          ],
+          "heightErrorM": 1791.4417187819602,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1791.4417187819602,
+          "minDepthM": 1997999.0750679262,
+          "kind": "bounded",
+          "pixelErrorBound": 0.9396658491473908,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1871394.4029456712,
+            "pixelErrorBound": 1.0070699801662149
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -2610.562500072029,
+            3603.490234447029
+          ],
+          "heightErrorM": 1962.2086313653724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1962.2086313653724,
+          "minDepthM": 1996893.1893257396,
+          "kind": "bounded",
+          "pixelErrorBound": 1.0374366397756516,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1786199.824973219,
+            "pixelErrorBound": 1.171628887794664
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4070.498886471682,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4070.498886471682,
+          "minDepthM": 1996286.9100288646,
+          "kind": "bounded",
+          "pixelErrorBound": 2.198857402942655,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1691761.2834376735,
+            "pixelErrorBound": 2.65491217295717
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 1996286.9100288646,
+          "kind": "bounded",
+          "pixelErrorBound": 2.7711021826610254,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1382169.9304865939,
+            "pixelErrorBound": 4.534957733018697
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "sourceHeight": 496.6795605468743,
+      "altitudeM": 20000000,
+      "proposedLevel": 10,
+      "fallback": null,
+      "aabbProposedLevel": 10,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            240,
+            240
+          ],
+          "heightRangeM": [
+            370.720123218987,
+            593.9898072009348
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 19999902.68975227,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19998838.456465553,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            120,
+            120
+          ],
+          "heightRangeM": [
+            331.9381294417346,
+            849.0206721319621
+          ],
+          "heightErrorM": 266.1748289595452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 266.1748289595452,
+          "minDepthM": 19999647.658887338,
+          "kind": "bounded",
+          "pixelErrorBound": 0.01380598849256083,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19997522.773577664,
+            "pixelErrorBound": 0.013807455576362128
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            60,
+            60
+          ],
+          "heightRangeM": [
+            273.4419554943776,
+            1160.1733399157786
+          ],
+          "heightErrorM": 640.993670981772,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 640.993670981772,
+          "minDepthM": 19999336.506219555,
+          "kind": "bounded",
+          "pixelErrorBound": 0.033248279213339726,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19995101.119429924,
+            "pixelErrorBound": 0.033255322815115174
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            30,
+            30
+          ],
+          "heightRangeM": [
+            270.7581176037539,
+            1406.375796741436
+          ],
+          "heightErrorM": 832.5149340903478,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 832.5149340903478,
+          "minDepthM": 19999090.30376273,
+          "kind": "bounded",
+          "pixelErrorBound": 0.04318341826601126,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19990676.976114325,
+            "pixelErrorBound": 0.043201596406216
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            15,
+            15
+          ],
+          "heightRangeM": [
+            196.99999992797146,
+            1406.375796741436
+          ],
+          "heightErrorM": 853.356423632012,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 853.356423632012,
+          "minDepthM": 19999090.30376273,
+          "kind": "bounded",
+          "pixelErrorBound": 0.04426457309125493,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19982271.154161513,
+            "pixelErrorBound": 0.0443018471097509
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            7,
+            7
+          ],
+          "heightRangeM": [
+            192.9999999279714,
+            2349.5434571032642
+          ],
+          "heightErrorM": 1499.005768101715,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1499.005768101715,
+          "minDepthM": 19998147.136102367,
+          "kind": "bounded",
+          "pixelErrorBound": 0.07776142028227809,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19964573.400155243,
+            "pixelErrorBound": 0.07789227598732502
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            4,
+            4
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            2300.509277415779
+          ],
+          "heightErrorM": 1079.759193430724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1079.759193430724,
+          "minDepthM": 19998196.170282055,
+          "kind": "bounded",
+          "pixelErrorBound": 0.056012728598362614,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19934550.493378736,
+            "pixelErrorBound": 0.056191892482416274
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            2,
+            2
+          ],
+          "heightRangeM": [
+            -1426.3000000720283,
+            2497.6044922595283
+          ],
+          "heightErrorM": 1791.4417187819602,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1791.4417187819602,
+          "minDepthM": 19997999.07506721,
+          "kind": "bounded",
+          "pixelErrorBound": 0.09294221709334559,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19871394.40294549,
+            "pixelErrorBound": 0.09353662542680238
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -2610.562500072029,
+            3603.490234447029
+          ],
+          "heightErrorM": 1962.2086313653724,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1962.2086313653724,
+          "minDepthM": 19996893.189325023,
+          "kind": "bounded",
+          "pixelErrorBound": 0.10181590519354031,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19786199.824973036,
+            "pixelErrorBound": 0.10290580225278333
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            34.92521278807882,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4070.498886471682,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4070.498886471682,
+          "minDepthM": 19996286.91002815,
+          "kind": "bounded",
+          "pixelErrorBound": 0.21128509967804107,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19691761.28343749,
+            "pixelErrorBound": 0.21457141825930398
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 19996286.91002815,
+          "kind": "bounded",
+          "pixelErrorBound": 0.25461342477453647,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19382169.93048641,
+            "pixelErrorBound": 0.2627898634752724
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "sourceHeight": 568.8378548461895,
+      "altitudeM": 100,
+      "proposedLevel": null,
+      "fallback": "canonical",
+      "aabbProposedLevel": null,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            402,
+            372
+          ],
+          "heightRangeM": [
+            520.4091796154714,
+            692.8107300524973
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": -23.97287556798874,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -1141.557971524822,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            201,
+            186
+          ],
+          "heightRangeM": [
+            506.98446648070575,
+            729.6339223574423
+          ],
+          "heightErrorM": 107.07051608350689,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 107.07051608350689,
+          "minDepthM": -60.796067872922414,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -2292.0459368338493,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            101,
+            93
+          ],
+          "heightRangeM": [
+            426.6661311559826,
+            1002.6003642929842
+          ],
+          "heightErrorM": 271.6193095255149,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 271.6193095255149,
+          "minDepthM": -333.7625098087976,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -4781.645235331176,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            50,
+            47
+          ],
+          "heightRangeM": [
+            448.99261226478455,
+            1335.471801829841
+          ],
+          "heightErrorM": 485.75558757519394,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 485.75558757519394,
+          "minDepthM": -666.633947345369,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -9495.01906034526,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            25,
+            23
+          ],
+          "heightRangeM": [
+            339.25616447875285,
+            1478.462280345466
+          ],
+          "heightErrorM": 839.4601176735998,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 839.4601176735998,
+          "minDepthM": -809.6244258610021,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -18470.41380209089,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            12,
+            11
+          ],
+          "heightRangeM": [
+            67.91266223330116,
+            1478.462280345466
+          ],
+          "heightErrorM": 1135.924508248282,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1135.924508248282,
+          "minDepthM": -809.6244258610021,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -36022.20369731323,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            6,
+            6
+          ],
+          "heightRangeM": [
+            33.20968620726827,
+            1478.462280345466
+          ],
+          "heightErrorM": 900.0220944020831,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 900.0220944020831,
+          "minDepthM": -809.6244258610021,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -67556.4078217094,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            3,
+            3
+          ],
+          "heightRangeM": [
+            -658.8750000720286,
+            1953.3457031970286
+          ],
+          "heightErrorM": 1623.2737182134176,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1623.2737182134176,
+          "minDepthM": -1284.5078487125916,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -134380.05653467594,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            2,
+            1
+          ],
+          "heightRangeM": [
+            -122.70833594849346,
+            2860.495117259512
+          ],
+          "heightErrorM": 1678.0120100171139,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1678.0120100171139,
+          "minDepthM": -2191.6572627751434,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -222216.96481940668,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            2550.580322337654
+          ],
+          "heightErrorM": 2820.5975416414785,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2820.5975416414785,
+          "minDepthM": -1881.7424678532507,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -331473.89855205873,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": -3540.93167683772,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -633040.581810805,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "sourceHeight": 568.8378548461895,
+      "altitudeM": 1000,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": null,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            402,
+            372
+          ],
+          "heightRangeM": [
+            520.4091796154714,
+            692.8107300524973
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 876.0271244320113,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -241.5579715249585,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            201,
+            186
+          ],
+          "heightRangeM": [
+            506.98446648070575,
+            729.6339223574423
+          ],
+          "heightErrorM": 107.07051608350689,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 107.07051608350689,
+          "minDepthM": 839.2039321270776,
+          "kind": "bounded",
+          "pixelErrorBound": 547.5387655013417,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -1392.0459368339857,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            101,
+            93
+          ],
+          "heightRangeM": [
+            426.6661311559826,
+            1002.6003642929842
+          ],
+          "heightErrorM": 271.6193095255149,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 271.6193095255149,
+          "minDepthM": 566.2374901912025,
+          "kind": "bounded",
+          "pixelErrorBound": 10788.824503359647,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -3881.645235331313,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            50,
+            47
+          ],
+          "heightRangeM": [
+            448.99261226478455,
+            1335.471801829841
+          ],
+          "heightErrorM": 485.75558757519394,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 485.75558757519394,
+          "minDepthM": 233.36605265463098,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -8595.019060345396,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            25,
+            23
+          ],
+          "heightRangeM": [
+            339.25616447875285,
+            1478.462280345466
+          ],
+          "heightErrorM": 839.4601176735998,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 839.4601176735998,
+          "minDepthM": 90.37557413899785,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -17570.41380209103,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            12,
+            11
+          ],
+          "heightRangeM": [
+            67.91266223330116,
+            1478.462280345466
+          ],
+          "heightErrorM": 1135.924508248282,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1135.924508248282,
+          "minDepthM": 90.37557413899785,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -35122.20369731336,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            6,
+            6
+          ],
+          "heightRangeM": [
+            33.20968620726827,
+            1478.462280345466
+          ],
+          "heightErrorM": 900.0220944020831,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 900.0220944020831,
+          "minDepthM": 90.37557413899785,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -66656.40782170954,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            3,
+            3
+          ],
+          "heightRangeM": [
+            -658.8750000720286,
+            1953.3457031970286
+          ],
+          "heightErrorM": 1623.2737182134176,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1623.2737182134176,
+          "minDepthM": -384.5078487125916,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -133480.05653467608,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            2,
+            1
+          ],
+          "heightRangeM": [
+            -122.70833594849346,
+            2860.495117259512
+          ],
+          "heightErrorM": 1678.0120100171139,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1678.0120100171139,
+          "minDepthM": -1291.6572627751432,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -221316.9648194068,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            2550.580322337654
+          ],
+          "heightErrorM": 2820.5975416414785,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2820.5975416414785,
+          "minDepthM": -981.7424678532506,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -330573.89855205885,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": -2640.93167683772,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -632140.5818108052,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "sourceHeight": 568.8378548461895,
+      "altitudeM": 10000,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": 0,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            402,
+            372
+          ],
+          "heightRangeM": [
+            520.4091796154714,
+            692.8107300524973
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 9876.027124432012,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 8758.442028474847,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            201,
+            186
+          ],
+          "heightRangeM": [
+            506.98446648070575,
+            729.6339223574423
+          ],
+          "heightErrorM": 107.07051608350689,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 107.07051608350689,
+          "minDepthM": 9839.203932127077,
+          "kind": "bounded",
+          "pixelErrorBound": 11.901227823025627,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 7607.954063165827,
+            "pixelErrorBound": 16.399339484134043
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            101,
+            93
+          ],
+          "heightRangeM": [
+            426.6661311559826,
+            1002.6003642929842
+          ],
+          "heightErrorM": 271.6193095255149,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 271.6193095255149,
+          "minDepthM": 9566.237490191203,
+          "kind": "bounded",
+          "pixelErrorBound": 36.40716303673006,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 5118.354764668514,
+            "pixelErrorBound": 106.51194284357251
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            50,
+            47
+          ],
+          "heightRangeM": [
+            448.99261226478455,
+            1335.471801829841
+          ],
+          "heightErrorM": 485.75558757519394,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 485.75558757519394,
+          "minDepthM": 9233.366052654632,
+          "kind": "bounded",
+          "pixelErrorBound": 116.17196167788457,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": 404.98093965449766,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            25,
+            23
+          ],
+          "heightRangeM": [
+            339.25616447875285,
+            1478.462280345466
+          ],
+          "heightErrorM": 839.4601176735998,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 839.4601176735998,
+          "minDepthM": 9090.375574138998,
+          "kind": "bounded",
+          "pixelErrorBound": 255.30918425444645,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -8570.413802091136,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            12,
+            11
+          ],
+          "heightRangeM": [
+            67.91266223330116,
+            1478.462280345466
+          ],
+          "heightErrorM": 1135.924508248282,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1135.924508248282,
+          "minDepthM": 9090.375574138998,
+          "kind": "bounded",
+          "pixelErrorBound": 913.0003010340628,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -26122.203697313467,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            6,
+            6
+          ],
+          "heightRangeM": [
+            33.20968620726827,
+            1478.462280345466
+          ],
+          "heightErrorM": 900.0220944020831,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 900.0220944020831,
+          "minDepthM": 9090.375574138998,
+          "kind": "bounded",
+          "pixelErrorBound": 1331.7118588418991,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -57656.407821709654,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            3,
+            3
+          ],
+          "heightRangeM": [
+            -658.8750000720286,
+            1953.3457031970286
+          ],
+          "heightErrorM": 1623.2737182134176,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1623.2737182134176,
+          "minDepthM": 8615.492151287408,
+          "kind": "bounded",
+          "pixelErrorBound": 6365.769245692723,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -124480.0565346762,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            2,
+            1
+          ],
+          "heightRangeM": [
+            -122.70833594849346,
+            2860.495117259512
+          ],
+          "heightErrorM": 1678.0120100171139,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1678.0120100171139,
+          "minDepthM": 7708.342737224857,
+          "kind": "bounded",
+          "pixelErrorBound": 15741.769206897608,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -212316.96481940692,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            2550.580322337654
+          ],
+          "heightErrorM": 2820.5975416414785,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2820.5975416414785,
+          "minDepthM": 8018.257532146749,
+          "kind": "bounded",
+          "pixelErrorBound": 35684.30784565575,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -321573.89855205896,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 6359.06832316228,
+          "kind": "bounded",
+          "pixelErrorBound": 499833.13331278757,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -623140.5818108054,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "sourceHeight": 568.8378548461895,
+      "altitudeM": 200000,
+      "proposedLevel": 1,
+      "fallback": null,
+      "aabbProposedLevel": 1,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            402,
+            372
+          ],
+          "heightRangeM": [
+            520.4091796154714,
+            692.8107300524973
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 199876.02712443293,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 198758.4420284733,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            201,
+            186
+          ],
+          "heightRangeM": [
+            506.98446648070575,
+            729.6339223574423
+          ],
+          "heightErrorM": 107.07051608350689,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 107.07051608350689,
+          "minDepthM": 199839.203932128,
+          "kind": "bounded",
+          "pixelErrorBound": 0.5561412249995654,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 197607.9540631643,
+            "pixelErrorBound": 0.5624589882715307
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            101,
+            93
+          ],
+          "heightRangeM": [
+            426.6661311559826,
+            1002.6003642929842
+          ],
+          "heightErrorM": 271.6193095255149,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 271.6193095255149,
+          "minDepthM": 199566.23749019214,
+          "kind": "bounded",
+          "pixelErrorBound": 1.4144994167662623,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 195118.354764667,
+            "pixelErrorBound": 1.4472264243348907
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            50,
+            47
+          ],
+          "heightRangeM": [
+            448.99261226478455,
+            1335.471801829841
+          ],
+          "heightErrorM": 485.75558757519394,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 485.75558757519394,
+          "minDepthM": 199233.36605265556,
+          "kind": "bounded",
+          "pixelErrorBound": 2.5436588654961603,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 190404.98093965306,
+            "pixelErrorBound": 2.6663053787214004
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            25,
+            23
+          ],
+          "heightRangeM": [
+            339.25616447875285,
+            1478.462280345466
+          ],
+          "heightErrorM": 839.4601176735998,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 839.4601176735998,
+          "minDepthM": 199090.37557413994,
+          "kind": "bounded",
+          "pixelErrorBound": 4.414560183955954,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 181429.5861979074,
+            "pixelErrorBound": 4.868642823699717
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            12,
+            11
+          ],
+          "heightRangeM": [
+            67.91266223330116,
+            1478.462280345466
+          ],
+          "heightErrorM": 1135.924508248282,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1135.924508248282,
+          "minDepthM": 199090.37557413994,
+          "kind": "bounded",
+          "pixelErrorBound": 6.177761694108126,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 163877.79630268514,
+            "pixelErrorBound": 7.791830381815172
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            6,
+            6
+          ],
+          "heightRangeM": [
+            33.20968620726827,
+            1478.462280345466
+          ],
+          "heightErrorM": 900.0220944020831,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 900.0220944020831,
+          "minDepthM": 199090.37557413994,
+          "kind": "bounded",
+          "pixelErrorBound": 5.3346927572470815,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 132343.59217828975,
+            "pixelErrorBound": 9.71944065181494
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            3,
+            3
+          ],
+          "heightRangeM": [
+            -658.8750000720286,
+            1953.3457031970286
+          ],
+          "heightErrorM": 1623.2737182134176,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1623.2737182134176,
+          "minDepthM": 198615.49215128834,
+          "kind": "bounded",
+          "pixelErrorBound": 12.999797979405402,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 65519.9434653242,
+            "pixelErrorBound": 109.1501187751373
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            2,
+            1
+          ],
+          "heightRangeM": [
+            -122.70833594849346,
+            2860.495117259512
+          ],
+          "heightErrorM": 1678.0120100171139,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1678.0120100171139,
+          "minDepthM": 197708.3427372258,
+          "kind": "bounded",
+          "pixelErrorBound": 20.86118677112267,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -22316.96481940662,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            2550.580322337654
+          ],
+          "heightErrorM": 2820.5975416414785,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2820.5975416414785,
+          "minDepthM": 198018.2575321477,
+          "kind": "bounded",
+          "pixelErrorBound": 41.287821074868354,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -131573.89855205858,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 196359.0683231632,
+          "kind": "bounded",
+          "pixelErrorBound": 125.97204963773831,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -433140.5818108049,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "sourceHeight": 568.8378548461895,
+      "altitudeM": 2000000,
+      "proposedLevel": 8,
+      "fallback": null,
+      "aabbProposedLevel": 7,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            402,
+            372
+          ],
+          "heightRangeM": [
+            520.4091796154714,
+            692.8107300524973
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 1999876.0271244328,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1998758.4420284552,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            201,
+            186
+          ],
+          "heightRangeM": [
+            506.98446648070575,
+            729.6339223574423
+          ],
+          "heightErrorM": 107.07051608350689,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 107.07051608350689,
+          "minDepthM": 1999839.203932128,
+          "kind": "bounded",
+          "pixelErrorBound": 0.05554124551258041,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1997607.9540631461,
+            "pixelErrorBound": 0.05560331873448851
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            101,
+            93
+          ],
+          "heightRangeM": [
+            426.6661311559826,
+            1002.6003642929842
+          ],
+          "heightErrorM": 271.6193095255149,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 271.6193095255149,
+          "minDepthM": 1999566.237490192,
+          "kind": "bounded",
+          "pixelErrorBound": 0.1409298944338355,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1995118.354764649,
+            "pixelErrorBound": 0.14124450431550795
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            50,
+            47
+          ],
+          "heightRangeM": [
+            448.99261226478455,
+            1335.471801829841
+          ],
+          "heightErrorM": 485.75558757519394,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 485.75558757519394,
+          "minDepthM": 1999233.3660526555,
+          "kind": "bounded",
+          "pixelErrorBound": 0.25211061868473905,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1990404.980939635,
+            "pixelErrorBound": 0.2532323332847711
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            25,
+            23
+          ],
+          "heightRangeM": [
+            339.25616447875285,
+            1478.462280345466
+          ],
+          "heightErrorM": 839.4601176735998,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 839.4601176735998,
+          "minDepthM": 1999090.3755741399,
+          "kind": "bounded",
+          "pixelErrorBound": 0.4358016958170052,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1981429.5861978894,
+            "pixelErrorBound": 0.4397015183203864
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            12,
+            11
+          ],
+          "heightRangeM": [
+            67.91266223330116,
+            1478.462280345466
+          ],
+          "heightErrorM": 1135.924508248282,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1135.924508248282,
+          "minDepthM": 1999090.3755741399,
+          "kind": "bounded",
+          "pixelErrorBound": 0.5899931633291823,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1963877.7963026671,
+            "pixelErrorBound": 0.6006787706313913
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            6,
+            6
+          ],
+          "heightRangeM": [
+            33.20968620726827,
+            1478.462280345466
+          ],
+          "heightErrorM": 900.0220944020831,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 900.0220944020831,
+          "minDepthM": 1999090.3755741399,
+          "kind": "bounded",
+          "pixelErrorBound": 0.4678868980151619,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1932343.5921782716,
+            "pixelErrorBound": 0.4843676345347269
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            3,
+            3
+          ],
+          "heightRangeM": [
+            -658.8750000720286,
+            1953.3457031970286
+          ],
+          "heightErrorM": 1623.2737182134176,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1623.2737182134176,
+          "minDepthM": 1998615.4921512883,
+          "kind": "bounded",
+          "pixelErrorBound": 0.8486523624645689,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1865519.9434653062,
+            "pixelErrorBound": 0.9123713442682719
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            2,
+            1
+          ],
+          "heightRangeM": [
+            -122.70833594849346,
+            2860.495117259512
+          ],
+          "heightErrorM": 1678.0120100171139,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1678.0120100171139,
+          "minDepthM": 1997708.3427372258,
+          "kind": "bounded",
+          "pixelErrorBound": 0.8911498148275303,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1777683.0351805752,
+            "pixelErrorBound": 1.015414524017987
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            2550.580322337654
+          ],
+          "heightErrorM": 2820.5975416414785,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2820.5975416414785,
+          "minDepthM": 1998018.2575321477,
+          "kind": "bounded",
+          "pixelErrorBound": 1.5131639509508668,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1668426.1014479257,
+            "pixelErrorBound": 1.8668142853571414
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 1996359.0683231633,
+          "kind": "bounded",
+          "pixelErrorBound": 2.806644307175043,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1366859.4181891803,
+            "pixelErrorBound": 4.660440064579449
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "sourceHeight": 568.8378548461895,
+      "altitudeM": 20000000,
+      "proposedLevel": 10,
+      "fallback": null,
+      "aabbProposedLevel": 10,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            402,
+            372
+          ],
+          "heightRangeM": [
+            520.4091796154714,
+            692.8107300524973
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 19999876.02712374,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19998758.44202828,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            201,
+            186
+          ],
+          "heightRangeM": [
+            506.98446648070575,
+            729.6339223574423
+          ],
+          "heightErrorM": 107.07051608350689,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 107.07051608350689,
+          "minDepthM": 19999839.203931436,
+          "kind": "bounded",
+          "pixelErrorBound": 0.0055534492264650535,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19997607.95406297,
+            "pixelErrorBound": 0.005554068892810349
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            101,
+            93
+          ],
+          "heightRangeM": [
+            426.6661311559826,
+            1002.6003642929842
+          ],
+          "heightErrorM": 271.6193095255149,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 271.6193095255149,
+          "minDepthM": 19999566.2374895,
+          "kind": "bounded",
+          "pixelErrorBound": 0.014088445250955305,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19995118.354764473,
+            "pixelErrorBound": 0.014091579621090505
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            50,
+            47
+          ],
+          "heightRangeM": [
+            448.99261226478455,
+            1335.471801829841
+          ],
+          "heightErrorM": 485.75558757519394,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 485.75558757519394,
+          "minDepthM": 19999233.366051964,
+          "kind": "bounded",
+          "pixelErrorBound": 0.025196036647750334,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19990404.98093946,
+            "pixelErrorBound": 0.02520716737692073
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            25,
+            23
+          ],
+          "heightRangeM": [
+            339.25616447875285,
+            1478.462280345466
+          ],
+          "heightErrorM": 839.4601176735998,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 839.4601176735998,
+          "minDepthM": 19999090.37557345,
+          "kind": "bounded",
+          "pixelErrorBound": 0.043543702727727014,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19981429.58619771,
+            "pixelErrorBound": 0.043582204002199414
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            12,
+            11
+          ],
+          "heightRangeM": [
+            67.91266223330116,
+            1478.462280345466
+          ],
+          "heightErrorM": 1135.924508248282,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1135.924508248282,
+          "minDepthM": 19999090.37557345,
+          "kind": "bounded",
+          "pixelErrorBound": 0.058922699876064966,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19963877.79630249,
+            "pixelErrorBound": 0.05902672338234789
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            6,
+            6
+          ],
+          "heightRangeM": [
+            33.20968620726827,
+            1478.462280345466
+          ],
+          "heightErrorM": 900.0220944020831,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 900.0220944020831,
+          "minDepthM": 19999090.37557345,
+          "kind": "bounded",
+          "pixelErrorBound": 0.04668588923708423,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19932343.592178095,
+            "pixelErrorBound": 0.04684247705074864
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            3,
+            3
+          ],
+          "heightRangeM": [
+            -658.8750000720286,
+            1953.3457031970286
+          ],
+          "heightErrorM": 1623.2737182134176,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1623.2737182134176,
+          "minDepthM": 19998615.492150597,
+          "kind": "bounded",
+          "pixelErrorBound": 0.08421167025026549,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19865519.94346513,
+            "pixelErrorBound": 0.08477787960139581
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            2,
+            1
+          ],
+          "heightRangeM": [
+            -122.70833594849346,
+            2860.495117259512
+          ],
+          "heightErrorM": 1678.0120100171139,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 1678.0120100171139,
+          "minDepthM": 19997708.342736535,
+          "kind": "bounded",
+          "pixelErrorBound": 0.08706914233657606,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19777683.035180397,
+            "pixelErrorBound": 0.08804450748546674
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            1,
+            1
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            2550.580322337654
+          ],
+          "heightErrorM": 2820.5975416414785,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2820.5975416414785,
+          "minDepthM": 19998018.257531457,
+          "kind": "bounded",
+          "pixelErrorBound": 0.1463769537175455,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19668426.10144775,
+            "pixelErrorBound": 0.14885139532057418
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 19996359.068322472,
+          "kind": "bounded",
+          "pixelErrorBound": 0.25465113085061825,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19366859.418189,
+            "pixelErrorBound": 0.26302299711571475
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.995,
+      "sourceHeight": -2706.4314999999997,
+      "altitudeM": 100,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": null,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            120,
+            468
+          ],
+          "heightRangeM": [
+            -2709.187500072029,
+            -2705.312499927971
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 98.88099956727599,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -945.7362442994605,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            60,
+            234
+          ],
+          "heightRangeM": [
+            -2709.508584414365,
+            -2702.057594490945
+          ],
+          "heightErrorM": 4.880292854442622,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4.880292854442622,
+          "minDepthM": 95.6260941301565,
+          "kind": "bounded",
+          "pixelErrorBound": 2114.8643636789625,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -1989.9773171224936,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            30,
+            117
+          ],
+          "heightRangeM": [
+            -2714.4615066945457,
+            -2700.187499927971
+          ],
+          "heightErrorM": 8.212660057099392,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 8.212660057099392,
+          "minDepthM": 93.75599956727571,
+          "kind": "bounded",
+          "pixelErrorBound": 7674.7437977036425,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -4062.9986433711074,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            15,
+            59
+          ],
+          "heightRangeM": [
+            -2722.062500072029,
+            -2688.874999927971
+          ],
+          "heightErrorM": 10.420857362619508,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 10.420857362619508,
+          "minDepthM": 82.44349956727505,
+          "kind": "bounded",
+          "pixelErrorBound": 24886.0835834396,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -8174.55542282209,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            7,
+            29
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2650.2203946648137
+          ],
+          "heightErrorM": 29.752842672132182,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 29.752842672132182,
+          "minDepthM": 43.788894303428734,
+          "kind": "bounded",
+          "pixelErrorBound": 1147478.2820305498,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -16451.508581795577,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            3,
+            14
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2555.437499927971
+          ],
+          "heightErrorM": 63.55803340864376,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 63.55803340864376,
+          "minDepthM": -50.99400043273253,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -32922.71563985181,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            2,
+            7
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            -2492.743749927971
+          ],
+          "heightErrorM": 116.59613590683493,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 116.59613590683493,
+          "minDepthM": -113.68775043329488,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -62613.38822309356,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            2309.604248118904
+          ],
+          "heightErrorM": 2479.9879595929583,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2479.9879595929583,
+          "minDepthM": -4916.035748479884,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -129138.28612639241,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            0,
+            2
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            824.0543213610911
+          ],
+          "heightErrorM": 2049.0639977729124,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2049.0639977729124,
+          "minDepthM": -3430.485821721987,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -208293.83772320632,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            1
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            3508.366455150154
+          ],
+          "heightErrorM": 3410.021882173446,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 3410.021882173446,
+          "minDepthM": -6114.797955511202,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -313224.0713772782,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": -6816.201031683117,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -604324.1128568103,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.995,
+      "sourceHeight": -2706.4314999999997,
+      "altitudeM": 1000,
+      "proposedLevel": 0,
+      "fallback": null,
+      "aabbProposedLevel": null,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            120,
+            468
+          ],
+          "heightRangeM": [
+            -2709.187500072029,
+            -2705.312499927971
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 998.880999567276,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -45.736244299341244,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            60,
+            234
+          ],
+          "heightRangeM": [
+            -2709.508584414365,
+            -2702.057594490945
+          ],
+          "heightErrorM": 4.880292854442622,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4.880292854442622,
+          "minDepthM": 995.6260941301565,
+          "kind": "bounded",
+          "pixelErrorBound": 19.287574307852495,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -1089.9773171223699,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            30,
+            117
+          ],
+          "heightRangeM": [
+            -2714.4615066945457,
+            -2700.187499927971
+          ],
+          "heightErrorM": 8.212660057099392,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 8.212660057099392,
+          "minDepthM": 993.7559995672757,
+          "kind": "bounded",
+          "pixelErrorBound": 63.434757040498816,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -3162.9986433709823,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            15,
+            59
+          ],
+          "heightRangeM": [
+            -2722.062500072029,
+            -2688.874999927971
+          ],
+          "heightErrorM": 10.420857362619508,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 10.420857362619508,
+          "minDepthM": 982.443499567275,
+          "kind": "bounded",
+          "pixelErrorBound": 155.1346948814809,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -7274.555422821965,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            7,
+            29
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2650.2203946648137
+          ],
+          "heightErrorM": 29.752842672132182,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 29.752842672132182,
+          "minDepthM": 943.7888943034287,
+          "kind": "bounded",
+          "pixelErrorBound": 818.2471959205976,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -15551.508581795455,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            3,
+            14
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2555.437499927971
+          ],
+          "heightErrorM": 63.55803340864376,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 63.55803340864376,
+          "minDepthM": 849.0059995672675,
+          "kind": "bounded",
+          "pixelErrorBound": 5872.066639292222,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -32022.71563985168,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            2,
+            7
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            -2492.743749927971
+          ],
+          "heightErrorM": 116.59613590683493,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 116.59613590683493,
+          "minDepthM": 786.3122495667051,
+          "kind": "bounded",
+          "pixelErrorBound": 28002.574234667696,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -61713.38822309344,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            2309.604248118904
+          ],
+          "heightErrorM": 2479.9879595929583,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2479.9879595929583,
+          "minDepthM": -4016.035748479884,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -128238.28612639228,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            0,
+            2
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            824.0543213610911
+          ],
+          "heightErrorM": 2049.0639977729124,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2049.0639977729124,
+          "minDepthM": -2530.485821721987,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -207393.8377232062,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            1
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            3508.366455150154
+          ],
+          "heightErrorM": 3410.021882173446,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 3410.021882173446,
+          "minDepthM": -5214.797955511202,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -312324.0713772781,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": -5916.201031683117,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -603424.1128568102,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.995,
+      "sourceHeight": -2706.4314999999997,
+      "altitudeM": 10000,
+      "proposedLevel": 1,
+      "fallback": null,
+      "aabbProposedLevel": 1,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            120,
+            468
+          ],
+          "heightRangeM": [
+            -2709.187500072029,
+            -2705.312499927971
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 9998.880999567276,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 8954.263755700535,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            60,
+            234
+          ],
+          "heightRangeM": [
+            -2709.508584414365,
+            -2702.057594490945
+          ],
+          "heightErrorM": 4.880292854442622,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4.880292854442622,
+          "minDepthM": 9995.626094130157,
+          "kind": "bounded",
+          "pixelErrorBound": 0.5389897937654137,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 7910.022682877508,
+            "pixelErrorBound": 0.7171653447819567
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            30,
+            117
+          ],
+          "heightRangeM": [
+            -2714.4615066945457,
+            -2700.187499927971
+          ],
+          "heightErrorM": 8.212660057099392,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 8.212660057099392,
+          "minDepthM": 9993.755999567276,
+          "kind": "bounded",
+          "pixelErrorBound": 1.0527409801515706,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 5837.001356628901,
+            "pixelErrorBound": 2.469350177638604
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            15,
+            59
+          ],
+          "heightRangeM": [
+            -2722.062500072029,
+            -2688.874999927971
+          ],
+          "heightErrorM": 10.420857362619508,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 10.420857362619508,
+          "minDepthM": 9982.443499567275,
+          "kind": "bounded",
+          "pixelErrorBound": 1.8380896915477047,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1725.4445771780051,
+            "pixelErrorBound": 55.60872897027686
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            7,
+            29
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2650.2203946648137
+          ],
+          "heightErrorM": 29.752842672132182,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 29.752842672132182,
+          "minDepthM": 9943.788894303429,
+          "kind": "bounded",
+          "pixelErrorBound": 7.802018953362529,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -6551.508581795482,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            3,
+            14
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2555.437499927971
+          ],
+          "heightErrorM": 63.55803340864376,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 63.55803340864376,
+          "minDepthM": 9849.005999567267,
+          "kind": "bounded",
+          "pixelErrorBound": 41.180689850155396,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -23022.715639851715,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            2,
+            7
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            -2492.743749927971
+          ],
+          "heightErrorM": 116.59613590683493,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 116.59613590683493,
+          "minDepthM": 9786.312249566705,
+          "kind": "bounded",
+          "pixelErrorBound": 156.32791074643475,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -52713.38822309347,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            2309.604248118904
+          ],
+          "heightErrorM": 2479.9879595929583,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2479.9879595929583,
+          "minDepthM": 4983.964251520116,
+          "kind": "bounded",
+          "pixelErrorBound": 53916.724926406394,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -119238.28612639231,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            0,
+            2
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            824.0543213610911
+          ],
+          "heightErrorM": 2049.0639977729124,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2049.0639977729124,
+          "minDepthM": 6469.514178278013,
+          "kind": "bounded",
+          "pixelErrorBound": 22197.282109714935,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -198393.83772320623,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            1
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            3508.366455150154
+          ],
+          "heightErrorM": 3410.021882173446,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 3410.021882173446,
+          "minDepthM": 3785.2020444887976,
+          "kind": "bounded",
+          "pixelErrorBound": 1013206.1282656719,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -303324.0713772781,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 3083.798968316883,
+          "kind": "unbounded",
+          "pixelErrorBound": null,
+          "reason": "near-plane",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -594424.1128568102,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.995,
+      "sourceHeight": -2706.4314999999997,
+      "altitudeM": 200000,
+      "proposedLevel": 6,
+      "fallback": null,
+      "aabbProposedLevel": 5,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            120,
+            468
+          ],
+          "heightRangeM": [
+            -2709.187500072029,
+            -2705.312499927971
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 199998.88099956728,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 198954.2637556984,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            60,
+            234
+          ],
+          "heightRangeM": [
+            -2709.508584414365,
+            -2702.057594490945
+          ],
+          "heightErrorM": 4.880292854442622,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4.880292854442622,
+          "minDepthM": 199995.62609413016,
+          "kind": "bounded",
+          "pixelErrorBound": 0.02531770589547551,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 197910.02268287537,
+            "pixelErrorBound": 0.02558550608386242
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            30,
+            117
+          ],
+          "heightRangeM": [
+            -2714.4615066945457,
+            -2700.187499927971
+          ],
+          "heightErrorM": 8.212660057099392,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 8.212660057099392,
+          "minDepthM": 199993.75599956728,
+          "kind": "bounded",
+          "pixelErrorBound": 0.04262707250392583,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 195837.00135662677,
+            "pixelErrorBound": 0.04353933877540485
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            15,
+            59
+          ],
+          "heightRangeM": [
+            -2722.062500072029,
+            -2688.874999927971
+          ],
+          "heightErrorM": 10.420857362619508,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 10.420857362619508,
+          "minDepthM": 199982.44349956728,
+          "kind": "bounded",
+          "pixelErrorBound": 0.054183055644360024,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 191725.44457717586,
+            "pixelErrorBound": 0.056560279303660324
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            7,
+            29
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2650.2203946648137
+          ],
+          "heightErrorM": 29.752842672132182,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 29.752842672132182,
+          "minDepthM": 199943.78889430343,
+          "kind": "bounded",
+          "pixelErrorBound": 0.15538897494753967,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 183448.4914182024,
+            "pixelErrorBound": 0.16990697156410156
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            3,
+            14
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2555.437499927971
+          ],
+          "heightErrorM": 63.55803340864376,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 63.55803340864376,
+          "minDepthM": 199849.00599956728,
+          "kind": "bounded",
+          "pixelErrorBound": 0.34426937821718073,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 166977.2843601462,
+            "pixelErrorBound": 0.42377017101653414
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            2,
+            7
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            -2492.743749927971
+          ],
+          "heightErrorM": 116.59613590683493,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 116.59613590683493,
+          "minDepthM": 199786.31224956672,
+          "kind": "bounded",
+          "pixelErrorBound": 0.7096270872601506,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 137286.6117769045,
+            "pixelErrorBound": 1.227941083128461
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            2309.604248118904
+          ],
+          "heightErrorM": 2479.9879595929583,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2479.9879595929583,
+          "minDepthM": 194983.9642515201,
+          "kind": "bounded",
+          "pixelErrorBound": 22.356728152498356,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 70761.7138736057,
+            "pixelErrorBound": 156.52725280306765
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            0,
+            2
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            824.0543213610911
+          ],
+          "heightErrorM": 2049.0639977729124,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2049.0639977729124,
+          "minDepthM": 196469.514178278,
+          "kind": "bounded",
+          "pixelErrorBound": 19.889246773139686,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -8393.837723206363,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            1
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            3508.366455150154
+          ],
+          "heightErrorM": 3410.021882173446,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 3410.021882173446,
+          "minDepthM": 193785.2020444888,
+          "kind": "bounded",
+          "pixelErrorBound": 43.20106666995223,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -113324.07137727822,
+            "pixelErrorBound": null
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 193083.79896831687,
+          "kind": "bounded",
+          "pixelErrorBound": 159.5391499651264,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "unbounded",
+            "reason": "near-plane",
+            "minDepthM": -404424.1128568104,
+            "pixelErrorBound": null
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.995,
+      "sourceHeight": -2706.4314999999997,
+      "altitudeM": 2000000,
+      "proposedLevel": 6,
+      "fallback": null,
+      "aabbProposedLevel": 6,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            120,
+            468
+          ],
+          "heightRangeM": [
+            -2709.187500072029,
+            -2705.312499927971
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 1999998.880999569,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1998954.26375568,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            60,
+            234
+          ],
+          "heightRangeM": [
+            -2709.508584414365,
+            -2702.057594490945
+          ],
+          "heightErrorM": 4.880292854442622,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4.880292854442622,
+          "minDepthM": 1999995.626094132,
+          "kind": "bounded",
+          "pixelErrorBound": 0.002531253811415747,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1997910.0226828572,
+            "pixelErrorBound": 0.0025338970615938635
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            30,
+            117
+          ],
+          "heightRangeM": [
+            -2714.4615066945457,
+            -2700.187499927971
+          ],
+          "heightErrorM": 8.212660057099392,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 8.212660057099392,
+          "minDepthM": 1999993.755999569,
+          "kind": "bounded",
+          "pixelErrorBound": 0.004259679341293612,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1995837.0013566087,
+            "pixelErrorBound": 0.00426855706818336
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            15,
+            59
+          ],
+          "heightRangeM": [
+            -2722.062500072029,
+            -2688.874999927971
+          ],
+          "heightErrorM": 10.420857362619508,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 10.420857362619508,
+          "minDepthM": 1999982.443499569,
+          "kind": "bounded",
+          "pixelErrorBound": 0.0054051376547539455,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1991725.4445771577,
+            "pixelErrorBound": 0.0054275753021138665
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            7,
+            29
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2650.2203946648137
+          ],
+          "heightErrorM": 29.752842672132182,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 29.752842672132182,
+          "minDepthM": 1999943.7888943052,
+          "kind": "bounded",
+          "pixelErrorBound": 0.015433433968748947,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1983448.4914181842,
+            "pixelErrorBound": 0.015562074649801555
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            3,
+            14
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2555.437499927971
+          ],
+          "heightErrorM": 63.55803340864376,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 63.55803340864376,
+          "minDepthM": 1999849.005999569,
+          "kind": "bounded",
+          "pixelErrorBound": 0.03298340835240038,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1966977.284360128,
+            "pixelErrorBound": 0.03353809291500453
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            2,
+            7
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            -2492.743749927971
+          ],
+          "heightErrorM": 116.59613590683493,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 116.59613590683493,
+          "minDepthM": 1999786.3122495685,
+          "kind": "bounded",
+          "pixelErrorBound": 0.06059664623569854,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1937286.6117768863,
+            "pixelErrorBound": 0.06258287656907373
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            2309.604248118904
+          ],
+          "heightErrorM": 2479.9879595929583,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2479.9879595929583,
+          "minDepthM": 1994983.964251522,
+          "kind": "bounded",
+          "pixelErrorBound": 1.302167669666248,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1870761.7138735875,
+            "pixelErrorBound": 1.3928946488752663
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            0,
+            2
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            824.0543213610911
+          ],
+          "heightErrorM": 2049.0639977729124,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2049.0639977729124,
+          "minDepthM": 1996469.5141782798,
+          "kind": "bounded",
+          "pixelErrorBound": 1.0776040911582823,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1791606.162276776,
+            "pixelErrorBound": 1.2077033424957244
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            1
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            3508.366455150154
+          ],
+          "heightErrorM": 3410.021882173446,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 3410.021882173446,
+          "minDepthM": 1993785.2020444907,
+          "kind": "bounded",
+          "pixelErrorBound": 1.813819758760618,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1686675.928622704,
+            "pixelErrorBound": 2.179161559618407
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 1993083.7989683188,
+          "kind": "bounded",
+          "pixelErrorBound": 2.936236715349193,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 1395575.8871431723,
+            "pixelErrorBound": 4.8725718497936175
+          }
+        }
+      ]
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.995,
+      "sourceHeight": -2706.4314999999997,
+      "altitudeM": 20000000,
+      "proposedLevel": 10,
+      "fallback": null,
+      "aabbProposedLevel": 10,
+      "candidates": [
+        {
+          "level": 0,
+          "cell": [
+            120,
+            468
+          ],
+          "heightRangeM": [
+            -2709.187500072029,
+            -2705.312499927971
+          ],
+          "heightErrorM": 0,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 0,
+          "minDepthM": 19999998.88099883,
+          "kind": "bounded",
+          "pixelErrorBound": 0,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19998954.263755493,
+            "pixelErrorBound": 0
+          }
+        },
+        {
+          "level": 1,
+          "cell": [
+            60,
+            234
+          ],
+          "heightRangeM": [
+            -2709.508584414365,
+            -2702.057594490945
+          ],
+          "heightErrorM": 4.880292854442622,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4.880292854442622,
+          "minDepthM": 19999995.626093395,
+          "kind": "bounded",
+          "pixelErrorBound": 0.00025312391566787535,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19997910.022682674,
+            "pixelErrorBound": 0.0002531503151144314
+          }
+        },
+        {
+          "level": 2,
+          "cell": [
+            30,
+            117
+          ],
+          "heightRangeM": [
+            -2714.4615066945457,
+            -2700.187499927971
+          ],
+          "heightErrorM": 8.212660057099392,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 8.212660057099392,
+          "minDepthM": 19999993.75599883,
+          "kind": "bounded",
+          "pixelErrorBound": 0.0004259624116743401,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19995837.001356423,
+            "pixelErrorBound": 0.0004260509670693483
+          }
+        },
+        {
+          "level": 3,
+          "cell": [
+            15,
+            59
+          ],
+          "heightRangeM": [
+            -2722.062500072029,
+            -2688.874999927971
+          ],
+          "heightErrorM": 10.420857362619508,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 10.420857362619508,
+          "minDepthM": 19999982.44349883,
+          "kind": "bounded",
+          "pixelErrorBound": 0.0005404944623390133,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19991725.44457697,
+            "pixelErrorBound": 0.000540717726371192
+          }
+        },
+        {
+          "level": 4,
+          "cell": [
+            7,
+            29
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2650.2203946648137
+          ],
+          "heightErrorM": 29.752842672132182,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 29.752842672132182,
+          "minDepthM": 19999943.788893566,
+          "kind": "bounded",
+          "pixelErrorBound": 0.001543183973163644,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19983448.491417997,
+            "pixelErrorBound": 0.00154445805890472
+          }
+        },
+        {
+          "level": 5,
+          "cell": [
+            3,
+            14
+          ],
+          "heightRangeM": [
+            -2722.687500072029,
+            -2555.437499927971
+          ],
+          "heightErrorM": 63.55803340864376,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 63.55803340864376,
+          "minDepthM": 19999849.00599883,
+          "kind": "bounded",
+          "pixelErrorBound": 0.003296583744674855,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19966977.28435994,
+            "pixelErrorBound": 0.003302013818229345
+          }
+        },
+        {
+          "level": 6,
+          "cell": [
+            2,
+            7
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            -2492.743749927971
+          ],
+          "heightErrorM": 116.59613590683493,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 116.59613590683493,
+          "minDepthM": 19999786.31224883,
+          "kind": "bounded",
+          "pixelErrorBound": 0.0060476477527251354,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19937286.611776702,
+            "pixelErrorBound": 0.006066628508592222
+          }
+        },
+        {
+          "level": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "heightRangeM": [
+            -2780.7625000720286,
+            2309.604248118904
+          ],
+          "heightErrorM": 2479.9879595929583,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2479.9879595929583,
+          "minDepthM": 19994983.964250784,
+          "kind": "bounded",
+          "pixelErrorBound": 0.12868757147691867,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19870761.7138734,
+            "pixelErrorBound": 0.12949443929412058
+          }
+        },
+        {
+          "level": 8,
+          "cell": [
+            0,
+            2
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            824.0543213610911
+          ],
+          "heightErrorM": 2049.0639977729124,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 2049.0639977729124,
+          "minDepthM": 19996469.514177542,
+          "kind": "bounded",
+          "pixelErrorBound": 0.10631932125647497,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19791606.16227659,
+            "pixelErrorBound": 0.10742288079456944
+          }
+        },
+        {
+          "level": 9,
+          "cell": [
+            0,
+            1
+          ],
+          "heightRangeM": [
+            -2964.125000072029,
+            3508.366455150154
+          ],
+          "heightErrorM": 3410.021882173446,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 3410.021882173446,
+          "minDepthM": 19993785.202043753,
+          "kind": "bounded",
+          "pixelErrorBound": 0.17698773023206088,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19686675.928622518,
+            "pixelErrorBound": 0.17976167470337015
+          }
+        },
+        {
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ],
+          "heightRangeM": [
+            -3636.500000072029,
+            4209.7695313220065
+          ],
+          "heightErrorM": 4902.565784639452,
+          "model": "perspective-displacement-f64-v1",
+          "boundsMethod": "spherical-patch",
+          "runtimeAdmitted": false,
+          "viewErrorM": 4902.565784639452,
+          "minDepthM": 19993083.79896758,
+          "kind": "bounded",
+          "pixelErrorBound": 0.2548306841957234,
+          "reason": "displacement-bound",
+          "aabbComparison": {
+            "kind": "bounded",
+            "reason": "displacement-bound",
+            "minDepthM": 19395575.887142986,
+            "pixelErrorBound": 0.2627952797868537
+          }
+        }
+      ]
+    }
+  ]
+}

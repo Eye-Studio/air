@@ -20,7 +20,7 @@ export async function runReliefLodViewFixture({ x = 37, y = 8, out } = {}) {
   // Actual fine-relief packet lattice: gx=east*60+.5, gy=south*60+.5.
   const longitude = u => -180 + x * 5 + (u * (source.width - 1) - .5) / 60;
   const latitude = v => 90 - y * 5 - (v * (source.height - 1) - .5) / 60;
-  const report = { format: 'air-relief-lod-view-proposals-v1', status: 'offline-not-runtime-admitted',
+  const report = { format: 'air-relief-lod-view-proposals-v2', status: 'offline-not-runtime-admitted',
     identity, provenance, viewport: { width: 1920, height: 1080, fovYDeg: 55, near: .1 },
     errorBudgetPx: 1, limits: ['Raw fine field, not global/fine blend or ellipsoid',
       'ID match only; no serialized GPU sampler admission', 'Cell proposals, not a complete per-frame scene selection',
@@ -43,14 +43,21 @@ export async function runReliefLodViewFixture({ x = 37, y = 8, out } = {}) {
           longitudeSpan: longitude((cx + 1) / nx) - longitude(cx / nx),
           south: latitude((cy + 1) / ny), north: latitude(cy / ny),
           heightMin: heights[2 * at], heightMax: heights[2 * at + 1] });
-        const result = projectReliefLodError({ bounds, camera, error: { ...identity, metres: error } });
+        const input = { bounds, camera, error: { ...identity, metres: error } };
+        const aabb = projectReliefLodError(input);
+        const result = projectReliefLodError({ ...input, boundsMethod: 'spherical-patch' });
         return { level: index, cell: [cx, cy], heightRangeM: [heights[2 * at], heights[2 * at + 1]],
           heightErrorM: error, ...result,
+          aabbComparison: { kind: aabb.kind, reason: aabb.reason, minDepthM: aabb.minDepthM,
+            pixelErrorBound: Number.isFinite(aabb.pixelErrorBound) ? aabb.pixelErrorBound : null },
           pixelErrorBound: Number.isFinite(result.pixelErrorBound) ? result.pixelErrorBound : null };
       });
       const eligible = candidates.filter(c => c.kind === 'bounded' && c.pixelErrorBound <= report.errorBudgetPx);
+      const aabbEligible = candidates.filter(c => c.aabbComparison.kind === 'bounded'
+        && c.aabbComparison.pixelErrorBound <= report.errorBudgetPx);
       report.views.push({ u, v, lat, lon, sourceHeight, altitudeM,
-        proposedLevel: eligible.at(-1)?.level ?? null, fallback: eligible.length ? null : 'canonical', candidates });
+        proposedLevel: eligible.at(-1)?.level ?? null, fallback: eligible.length ? null : 'canonical',
+        aabbProposedLevel: aabbEligible.at(-1)?.level ?? null, candidates });
     }
   }
   await writeFile(out, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
@@ -65,5 +72,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }));
   const report = await runReliefLodViewFixture(args);
   console.log(JSON.stringify({ status: report.status, generation: report.identity.generation,
-    views: report.views.map(({ lat, lon, altitudeM, proposedLevel, fallback }) => ({ lat, lon, altitudeM, proposedLevel, fallback })) }, null, 2));
+    views: report.views.map(({ lat, lon, altitudeM, proposedLevel, aabbProposedLevel, fallback }) =>
+      ({ lat, lon, altitudeM, proposedLevel, aabbProposedLevel, fallback })) }, null, 2));
 }

@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Patch support continuation: docs/relief-lod-spherical-patch-2026-11-04.md.
+Explicit spherical-patch method analytically bounds camera-axis support of the
+owned sphere domain; defaultAABB unchanged, cloned domains failclosed.35CPUtests
+PASS; actual18view report17boundedvs12AABB,5of6nearfalsefallbacks removed, real
+nearintersection preserved. Lowalt AABB problem CLOSED for this model; don't
+repeat diagnosis. Next actual serializedsource/ABI/fullcover, then blend/normal/
+f32/root/secondary/Solar and GPUcost. Still no rendererimport/FPS acceptance.
+
 LOD projection continuation: docs/relief-lod-projection-2026-11-04.md. Closed-cell
 height envelopes include original+coarse extrema; F64 sphere AABB then whole-
 volume perspective displacement handles nearplane/frame/source mismatch.

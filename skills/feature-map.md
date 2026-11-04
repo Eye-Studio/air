@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Sphere-patch directional support: docs/relief-lod-spherical-patch-2026-11-04.md.
+Owned analytic camera-axis volume removes false lowalt AABB refusals without
+changing default.35CPUtests/pinned18view comparison; no runtime/FPS admission.
+
 Offline relief cell volumes/projected displacement:
 docs/relief-lod-projection-2026-11-04.md. engine/terrain/relief-lod-projection.mjs,
 extended relief-lod-pyramid.mjs and tools/relief-lod-view-fixture.mjs. Actual
