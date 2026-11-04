@@ -1,5 +1,19 @@
 # Renderer Candidate Decisions
 
+## Image Gate Reveals Actual Canonical Work-Exhaustion Misses
+
+[48eef3a43 receipt/source](https://github.com/Eye-Studio/air/blob/48eef3a43/docs/selected-lod-image-2026-11-04.md)
+actual seven480x270x3GPU diffuse images: canonical normal source passes front5,
+coarse normals fail3L1, limb fails evenL0 (26mask differences; L1=70). No full
+quality/HDR/temporal/default acceptance.26focusedtests pass, two workers closed.
+Four captured old canonical misses are GPU193queries/192-loop exhaustion;
+same GPU field crosses positive to negative. IndependentCPU roots agree.
+Header-only canonicalL0 bound2.14110279->1.86079514 (same heights/shader/192steps)
+resolves4roots at169/169/169/170queries. This identifies a lean fix direction,
+not a broad validated fix or FPS. NEXT actual shared fine local-blend bound
+implementation +height/source/seam/point/dual/ordinary/runtime gates. Preserve
+old baseline witness, don't force new LOD to imitate a proven old false miss.
+
 ## Actual Selected-Field LOD GPU Roots Passed
 
 [394a493d5 source/receipt](https://github.com/Eye-Studio/air/blob/394a493d5/docs/selected-lod-trace-2026-11-04.md)

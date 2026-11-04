@@ -1,5 +1,38 @@
 # Current Agent Handoff
 
+## Latest: Actual Image Gate And Lean Canonical Bound Fix Direction
+
+2026-11-04 prior394turnPROGRESS; current48eef3a43PROGRESS pushed LOD branch,
+same geographic-handedness candidate. Seven actual480x270x3 GPU diffuse
+diagnostic images, strict ROI/hitmask/selectedcoverage. Preserve canonical
+normals passes all5 frontviews; coarsened normals fails3L1. Whole policy fails
+limb: L0control26hitmask differences, L1=70. Geometry subpixel != shading or
+temporal acceptance. QA fallback is CPU compose of already rendered canonical
+pixels, not production fallback; hard switch != morph. Linnaeus audit and
+Anscombe12metric tests CLOSED; focused26pass/0skip632.4401ms. No new full suite,
+ordinary build, native or deployment; executable production source unchanged.
+
+CRITICAL NEW CAUSE: four actual old canonical -1 misses each query193/exhaust
+192-loop. SAME GPU field positive14m at selectedapproxhit, negative199..349m
+5km after independentCPU root. Source7360b98e..bc3c9. Headerword6 ONLY changed
+2.14110279->1.86079514 (owned canonicalL0 bound +existing1.0002pad), heights/
+shader/budget192 unchanged:4 actualGPU roots now169/169/169/170calls. This is
+bounded proof, not broad fix/FPS. Receipt candidate docs/selected-lod-image-2026-11-04.md
+plus trackedGPU/CPU evidence and exactpixel/rays. Main knowledge-only.
+
+NEXT PRIORITY implement lean shared canonical fine-field bound in
+engine/terrain/fine-relief.mjs: local parent blend support contrast, correct
+parent radial rescale/outward rounding, retain safe fallback for unowned bases.
+Not hardcode scalar or raise steps. Verify ALL heights bitexact, source/seam/
+point/dual roots, real witnesses/ordinary images/full cost/platform contracts;
+then selectively promote stable narrow fix. Existing fixture's whole-packet
+SHA includes word6: intentional bound change needs height-only legacy parity
+plus NEW source identity, not pretending old packetSHA is unchanged. Old image
+stager pins old canonical hash and must remain an explicit before-control.
+Then resume source-preserved normals and accepted-submission transitions.
+Don't replay unchanged roots/sampler/prefix/timing. Allownedhandles terminal,
+HTTPS16564KEEP; ROOTdirty preserved. FullgoalACTIVE inclmobile/VR/stores.
+
 ## Latest: Actual Selected-Field GPU LOD Tracer
 
 2026-11-04 priorprefixturnPROGRESS/rejected; this394a493d5PROGRESS pushed LOD

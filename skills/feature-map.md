@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Image/normal gate48eef3a43: central candidate index links actual7frame GPU
+images, four canonical false-miss witnesses, CPU oracle and header-only bound
+proof. Preserve canonical normals for LOD. NEXT lean canonical fine local-blend
+bound implementation +broad gates; not loop-budget increase or forcing old
+false masks. No production implementation/default in this main tree yet.
+
 Selected-field GPU LOD research394a493d5: central candidate decision index links
 source/receipt/realGPUreport. Fourlevel17424root records +15boundary statuses
 pass; L1field calls38.811%lower. Timing unqualified; not main implementation,

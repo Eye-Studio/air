@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+48eef3a43 image/root discovery (central candidate index): canonical normals
+pass front5; coarse normals fail. Limb fails evenL0 because four old canonical
+misses are actual192-loop exhaustion. Same-height word6 bound proof resolves
+169--170queries. NEXT actual shared fine-field bound using local parent blend
+range +radial rescale/outward guard, not hardcode or more steps. All-height
+bit parity/source/seam/point/dual/ordinary/runtime gates required; old packetSHA
+changes legitimately with bound metadata. This is isolated evidence, not main fix.
+
 Selected-field GPU tracer394a493d5 is isolated, indexed in central candidate
 decisions. Distinct real coarse geometry INSIDE shell, not rejected prefix:
 same-field L, owned config with rounded-domain rescale, explicit unsupported/
