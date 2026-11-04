@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+CPU normal demand +real GPU admission: docs/character-cpu-normal-demand-2026-11-04.md.
+All exact positions/contacts retained, GPU mode CPU normals reduced to headlamp;
+12authored poses bitexact, helper-only cost-31.28%. Actual finite overflow and
+NaN candidate reject/history-preservation/recovery gate passes, all resources
+retired. Not FPS/native/default/public admission; do not replay passed gates.
+
 Shared pose consumers: docs/character-gpu-pose-integration-2026-11-04.md.
 Loopback-only RHI owner feeds raster/refit, avoids duplicate current GPU uploads,
 preserves CPU contact/history/preflight. Mock ownership/fallback checks and

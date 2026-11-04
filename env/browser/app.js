@@ -2518,7 +2518,7 @@ function render(timeMs) {
       // The turn fixture freezes contact solving; supply its known floor support
       // so it tests an idle turn, not the falling clip caused by an unsolved frame.
       playerGrounded: qaTurn ? true : physicsResult.playerGrounded, hitboxRadius: player.radius,
-    }));
+    }), { cpuNormals: rhi?.characterGpuSkinning ? 'headlamp' : 'all' });
     if (qaTurn) {
       precisionQATurnAge += characterDt;
       const facing = characterLayer.getFacingDirection();

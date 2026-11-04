@@ -1,5 +1,36 @@
 # Current Agent Handoff
 
+## Latest: Sparse CPU Normals And Actual GPU Admission Accepted
+
+2026-11-04 PROGRESS same mobile-install-preflight/branch after4e7d9b3f3.
+Audited actual CPU consumers: exact foot minimum/bounds/history/preflight still
+need ALL positions. Kept them; removed full CPU normal work ONLY under actual
+GPU pose, retaining one fixed headlamp normal. Shared skinVertices final
+normalVertex option/defaultnull and update cpuNormals all/headlamp; browser
+switches BEFORE bake from actual RHI capability. CPU fallback restores all.
+12actual idle/run/jump phases bitexact ALL positions/bounds/headlamp normals,
+untouched sentinel/3reads/invalidindex/fallback tests pass; ordinary oracle pass.
+Pinned4e7 helper vs new full/headlamp18rotating/reversing x8 batches: med2.743875/
+2.479206/1.885650ms (-31.28% helper-only);54rawsamples tracked. Not FPS/default.
+One bounded Codex worker made real owner+admission GPU fixture CLOSED. Coordinator
+added NaN candidate and exclusive host staging test. ActualAmpere four1x1frames
+valid/positionOverflow/normalOverflow/recovery PASS, statuses0/1/1/0, rejected
+display preserves previous and history preserves accumulated, errors0/allmaps/
+buffers/textures/owners/device retired. No unchanged core replay/Cursor retry.
+Receipt docs/character-cpu-normal-demand-2026-11-04.md and two evidence JSONs.
+Finalfull3076total/3034PASS/42skip/0fail51216.3686ms; web100.1s; offlineNative
+9.02s/52warningsPASS; allpasses assemblyPASS. SERIALwithnativegeneration.
+Privategame app5207bf0e36/character4fbd40f7bb/stylesbe87a848e6 underexisting
+HTTPS16564/tests/character-cpu-normal-demand-20261104-v1; defaultentrypointintact.
+SameChrome1570324723/browser4 basic actor image and GPU->CPU->GPU functional
+check/errors0; finalGPUreentry120skin samples/upload0, then MENUexitPASS. No live
+sceneGPUowner remains. RAF~1008ms still invalidates whole-frame cost claims.
+NEXT prioritize larger PLANET secondary GPU work using currentsource+closed
+ledger; don't keep replaying skin core/fourframe status/CPU helper tests. Shared
+GPUpose default/public/temporal/foregroundpaired/native gates remain OPEN.
+Further fullCPUposition removal requires exact contact/history authority, not
+approximatefeet. Stablepublic73860c6d unchanged; fullgoal ACTIVE.
+
 ## Latest: Shared Skeletal Pose Consumers Integrated, Default OFF
 
 2026-11-04 PROGRESS mobile-install-preflight branch

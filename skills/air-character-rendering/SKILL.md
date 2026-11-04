@@ -5,14 +5,24 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+CPU normal-demand successor: docs/character-cpu-normal-demand-2026-11-04.md.
+Exact all-position bake retained for feet/bounds/preflight/history; GPU pose
+only needs one CPU headlamp normal. Shared skinVertices finalnormalVertex and
+update cpuNormals demand preserve default full normals and CPU fallback. Actual
+FBX12poses/word-exact positions/bounds/headlamp +54batch Node helper test pass;
+-31.28% helper cost is NOT FPS. Real GPU checked-owner/admission four-frame
+overflow+NaN-candidate+recovery gate PASS/errors0/all retired; do not repeat it
+unchanged. Temporal/paired foreground/native/default/public remain separate.
+
 Shared GPU pose consumer candidate: docs/character-gpu-pose-integration-2026-11-04.md.
 Owner/raster/refit now share one branded device+encoder pose, opt-in loopback
 only. Both GPU statuses reduce before display; abort drops unsubmitted work,
 retirement fence failure retains buffers for retry. Actual mono/stereo run
 and menu exit basic checks pass/errors0; current CPU uploads absent. CPU full
 bake/contact/headlamp/bounds/history and refit pack/preflight STILL run. No FPS,
-native consumer/default/public claim. Next status-injection/temporal/paired cost
-gates, not another standalone authored kernel replay.
+native consumer/default/public claim. Next temporal/paired cost gates; the
+status-injection prerequisite is covered by the successor above. No standalone
+authored kernel replay.
 
 Shared skeletal GPU core: docs/character-gpu-skin-2026-11-04.md +ABI contract.
 Existing GPU refit is NOT skinning; CPU bake and duplicate pose uploads remain.

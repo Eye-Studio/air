@@ -101,6 +101,15 @@ still not GPU execution.
 
 # Air Render Validation
 
+Actual skeletal owner/admission negative gate2026-11-04:
+docs/character-cpu-normal-demand-2026-11-04.md +tracked GPU projection. Use actual
+owner/admission factories, finite f32 overflow in positions AND normals, poison
+candidate/output/history/staging, assert distinct previous/accumulated history
+colors and valid recovery; submit/fence before maps, retire every owner. Four
+1x1 frames passed on Ampere, not a live-scene failure/native/FPS acceptance.
+Do not redo unchanged numerical core/overflow gates; measure qualified full
+frame costs separately. Node helper medians are not whole-frame speedups.
+
 Body-query5fff3cfc8 real-world A/B/A44.826624/45.481984/44.924928ms COSTFAIL;
 8fields exact/0fallback does not waive wholeGPU regression. Third report was
 recovered, not rerun; full receipt linked from renderer decision ledger.

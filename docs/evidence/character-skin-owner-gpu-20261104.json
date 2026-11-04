@@ -1,0 +1,20 @@
+{
+  "scope": "Production skeletal pose owner and scalar frame admission; four 1x1 frames, not game/FPS/native acceptance",
+  "url": "https://localhost:4173/tests/character-skin-owner-qa-20261104-poison-v2/",
+  "bundleSha256": "5c8652d86b24d42b552dcad8b7ef7cde977709f1cd0b864e5857c3344ee1c2de",
+  "state": "complete",
+  "ok": true,
+  "adapter": {"vendor":"nvidia","architecture":"ampere","isFallbackAdapter":false},
+  "limits": {
+    "adapter":{"maxStorageBuffersPerShaderStage":16,"maxStorageBufferBindingSize":2147483644,"maxBufferSize":2147483648,"maxComputeWorkgroupSizeX":1024,"maxComputeInvocationsPerWorkgroup":1024,"maxComputeWorkgroupsPerDimension":65535,"maxBindingsPerBindGroup":1000,"maxBindGroups":4,"maxUniformBuffersPerShaderStage":12,"maxUniformBufferBindingSize":65536},
+    "device":{"maxStorageBuffersPerShaderStage":8,"maxStorageBufferBindingSize":134217728,"maxBufferSize":268435456,"maxComputeWorkgroupSizeX":256,"maxComputeInvocationsPerWorkgroup":256,"maxComputeWorkgroupsPerDimension":65535,"maxBindingsPerBindGroup":1000,"maxBindGroups":4,"maxUniformBuffersPerShaderStage":12,"maxUniformBufferBindingSize":65536}
+  },
+  "cases": [
+    {"name":"valid","expectedRejected":0,"rejected":0,"poseStatus":0,"candidatePoisoned":false,"output":[1,2,4,0.5],"history":[1,2,4,0.5],"positions":[2,0,0,0.25,0.5],"normals":[0,1,0],"ok":true},
+    {"name":"position-overflow","expectedRejected":1,"rejected":1,"poseStatus":1,"candidatePoisoned":true,"output":[8,16,32,1],"history":[0.25,0.5,0.75,0.25],"positions":["NaN","NaN","NaN",0.25,0.5],"normals":[0,1,0],"ok":true},
+    {"name":"normal-overflow","expectedRejected":1,"rejected":1,"poseStatus":1,"candidatePoisoned":true,"output":[8,16,32,1],"history":[0.25,0.5,0.75,0.25],"positions":[2,0,0,0.25,0.5],"normals":["NaN","NaN","NaN"],"ok":true},
+    {"name":"recovery","expectedRejected":0,"rejected":0,"poseStatus":0,"candidatePoisoned":false,"output":[1,2,4,0.5],"history":[1,2,4,0.5],"positions":[2,0,0,0.25,0.5],"normals":[0,1,0],"ok":true}
+  ],
+  "errors":[],"validationErrors":[],"uncapturedErrors":[],"deviceLosses":[],
+  "retirement":{"buffers":true,"textures":true,"maps":true,"poseOwner":true,"admissionOwner":true,"device":true}
+}

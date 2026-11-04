@@ -214,7 +214,7 @@ function snapModelMatrixFeetUpOnly(modelMatrix, positions, vertexCount, targetFo
  * Bake posed mesh into world-space buffers.
  * Caller must already run modelRoot.updateMatrixWorld(true) then skeleton.update().
  */
-function bakeSkinnedFrame(skinnedMesh, skinData, outPos, outNorm) {
+function bakeSkinnedFrame(skinnedMesh, skinData, outPos, outNorm, normalVertex = null) {
   return skinVertices(
     skinData,
     skinnedMesh.skeleton.boneMatrices,
@@ -224,6 +224,7 @@ function bakeSkinnedFrame(skinnedMesh, skinData, outPos, outNorm) {
     outNorm,
     undefined,
     true,
+    { normalVertex },
   );
 }
 
@@ -517,7 +518,8 @@ async function createCharacterSystem() {
     getPreviewAnimation() {
       return previewAnimation;
     },
-    update(dt, state) {
+    update(dt, state, { cpuNormals = 'all' } = {}) {
+      if (cpuNormals !== 'all' && cpuNormals !== 'headlamp') throw new TypeError('CPU character normal demand');
       if (state.justJumped) jumpBoostTimer = 0.45;
       if (jumpBoostTimer > 0) jumpBoostTimer = Math.max(0, jumpBoostTimer - dt);
       if (state.isGrounded) {
@@ -545,7 +547,8 @@ async function createCharacterSystem() {
       mixer.update(animDt);
       modelRoot.updateMatrixWorld(true);
       skinnedMesh.skeleton.update();
-      rasterBounds = bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
+      rasterBounds = bakeSkinnedFrame(skinnedMesh, skinData, positions, normals,
+        cpuNormals === 'headlamp' ? headlampVertex : null);
 
       const up = normalize(state.isGrounded ? (state.supportNormal || state.playerUp) : state.playerUp);
       let targetForward = normalize(state.facingForward);

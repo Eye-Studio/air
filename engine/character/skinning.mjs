@@ -81,6 +81,8 @@ export function prepareBindSkinData(geometry, bindMatrixElements) {
  * Order: bone blend → bindInverse → world → normalize.
  * Legacy mid-pass `_sn.normalize()` after bindInverse is omitted: it mutated an unused
  * accumulator and cannot change outputs (world uses the pre-normalize bindInverse result).
+ * normalVertex restricts CPU normal work when a GPU pose supplies raster normals;
+ * all positions/bounds remain exact and unrequested normal words stay untouched.
  */
 export function skinVertices(
   skinData,
@@ -91,6 +93,7 @@ export function skinVertices(
   outNorm,
   weightThreshold = SKIN_WEIGHT_THRESHOLD,
   captureBounds = false,
+  { normalVertex = null } = {},
 ) {
   const {
     vertexCount,
@@ -99,6 +102,8 @@ export function skinVertices(
     skinIndices,
     skinWeights,
   } = skinData;
+  if (normalVertex !== null && (!Number.isSafeInteger(normalVertex)
+    || normalVertex < 0 || normalVertex >= vertexCount)) throw new RangeError('CPU normal vertex');
   const bmi = bindMatrixInverse;
   const mw = matrixWorld;
   let minX = Infinity, minY = Infinity, minZ = Infinity;
@@ -111,12 +116,13 @@ export function skinVertices(
   for (let i = 0; i < vertexCount; i++) {
     const o = i * 3;
     const s = i * 4;
+    const computeNormal = normalVertex === null || normalVertex === i;
     const px = bindPositions[o];
     const py = bindPositions[o + 1];
     const pz = bindPositions[o + 2];
-    const nx = bindNormals[o];
-    const ny = bindNormals[o + 1];
-    const nz = bindNormals[o + 2];
+    const nx = computeNormal ? bindNormals[o] : 0;
+    const ny = computeNormal ? bindNormals[o + 1] : 0;
+    const nz = computeNormal ? bindNormals[o + 2] : 0;
 
     let skx = 0;
     let sky = 0;
@@ -139,20 +145,19 @@ export function skinVertices(
       skx += bx * w;
       sky += by * w;
       skz += bz * w;
-      const dx = m0 * nx + m4 * ny + m8 * nz;
-      const dy = m1 * nx + m5 * ny + m9 * nz;
-      const dz = m2 * nx + m6 * ny + m10 * nz;
-      snx += dx * w;
-      sny += dy * w;
-      snz += dz * w;
+      if (computeNormal) {
+        const dx = m0 * nx + m4 * ny + m8 * nz;
+        const dy = m1 * nx + m5 * ny + m9 * nz;
+        const dz = m2 * nx + m6 * ny + m10 * nz;
+        snx += dx * w;
+        sny += dy * w;
+        snz += dz * w;
+      }
     }
 
     const tbx = bmi[0] * skx + bmi[4] * sky + bmi[8] * skz + bmi[12];
     const tby = bmi[1] * skx + bmi[5] * sky + bmi[9] * skz + bmi[13];
     const tbz = bmi[2] * skx + bmi[6] * sky + bmi[10] * skz + bmi[14];
-    const tnx = bmi[0] * snx + bmi[4] * sny + bmi[8] * snz;
-    const tny = bmi[1] * snx + bmi[5] * sny + bmi[9] * snz;
-    const tnz = bmi[2] * snx + bmi[6] * sny + bmi[10] * snz;
 
     outPos[o] = mw[0] * tbx + mw[4] * tby + mw[8] * tbz + mw[12];
     outPos[o + 1] = mw[1] * tbx + mw[5] * tby + mw[9] * tbz + mw[13];
@@ -163,17 +168,22 @@ export function skinVertices(
       minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
       maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
     }
-    const wnx = mw[0] * tnx + mw[4] * tny + mw[8] * tnz;
-    const wny = mw[1] * tnx + mw[5] * tny + mw[9] * tnz;
-    const wnz = mw[2] * tnx + mw[6] * tny + mw[10] * tnz;
-    // Ordinary normals need no scaled hypot; retain it for under/overflow.
-    const nSquared = wnx * wnx + wny * wny + wnz * wnz;
-    const nLen = nSquared > 0 && Number.isFinite(nSquared)
-      ? Math.sqrt(nSquared)
-      : (Math.hypot(wnx, wny, wnz) || 1);
-    outNorm[o] = wnx / nLen;
-    outNorm[o + 1] = wny / nLen;
-    outNorm[o + 2] = wnz / nLen;
+    if (computeNormal) {
+      const tnx = bmi[0] * snx + bmi[4] * sny + bmi[8] * snz;
+      const tny = bmi[1] * snx + bmi[5] * sny + bmi[9] * snz;
+      const tnz = bmi[2] * snx + bmi[6] * sny + bmi[10] * snz;
+      const wnx = mw[0] * tnx + mw[4] * tny + mw[8] * tnz;
+      const wny = mw[1] * tnx + mw[5] * tny + mw[9] * tnz;
+      const wnz = mw[2] * tnx + mw[6] * tny + mw[10] * tnz;
+      // Ordinary normals need no scaled hypot; retain it for under/overflow.
+      const nSquared = wnx * wnx + wny * wny + wnz * wnz;
+      const nLen = nSquared > 0 && Number.isFinite(nSquared)
+        ? Math.sqrt(nSquared)
+        : (Math.hypot(wnx, wny, wnz) || 1);
+      outNorm[o] = wnx / nLen;
+      outNorm[o + 1] = wny / nLen;
+      outNorm[o + 2] = wnz / nLen;
+    }
   }
   if (captureBounds) {
     if (!measureBounds || ![minX,minY,minZ,maxX,maxY,maxZ].every(Number.isFinite)) return null;
