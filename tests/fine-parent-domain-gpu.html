@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>Air Fine Parent Root Domain</title>
+<style>body{background:#142128;color:#d5e1df;font:14px/1.5 monospace;margin:24px}pre{white-space:pre-wrap}</style>
+<h1>Fine Parent / Root Domain Candidate</h1><p id="status">Preparing...</p><pre id="report"></pre>
+<script type="module">
+const status=document.querySelector('#status'),report={ok:false,errors:[]},owned=[];let device;
+const keep=b=>(owned.push(b),b),check=(x,m)=>{if(!x)throw Error(m);};
+const get=async(n,t)=>{const r=await fetch(n);check(r.ok,n);return t==='json'?r.json():t==='text'?r.text():r.arrayBuffer();};
+const sha=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
+try{
+ const f=await get('fixture.json','json');report.fixture=f;
+ const adapter=await navigator.gpu?.requestAdapter();check(adapter,'WebGPU adapter');device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>report.errors.push(String(e.error?.message??e.error)));
+ const upload=(bytes,usage)=>{const b=keep(device.createBuffer({size:bytes.byteLength,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(b,0,bytes);return b;};
+ const viewBytes=await get('world.bin');check(await sha(viewBytes)===f.worldSha256,'world identity');
+ const view=upload(viewBytes,GPUBufferUsage.UNIFORM),rays=upload(await get('rays.bin'),GPUBufferUsage.STORAGE);
+ const size=f.count*48,poison=new Float32Array(f.count*12).fill(NaN);
+ const output=upload(poison,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC),read=upload(poison,GPUBufferUsage.MAP_READ);
+ const pipelines=new Map();
+ async function run(name,shaderName=name){
+  status.textContent='Preparing '+name+' / '+shaderName+'...';const bytes=await get(name+'.bin');
+  check(await sha(bytes)===f[name+'Sha256'],'packet identity '+name);
+  const data=upload(bytes,GPUBufferUsage.STORAGE);
+  let pipeline=pipelines.get(shaderName);
+  if(!pipeline){const source=await get(shaderName+'.wgsl','text');check(await sha(new TextEncoder().encode(source))===f.shaders[shaderName],'shader identity '+shaderName);
+   const module=device.createShaderModule({code:source}),info=await module.getCompilationInfo();check(!info.messages.some(m=>m.type==='error'),info.messages.map(m=>m.message).join('\n'));
+   pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'limbWitnessImage'}});pipelines.set(shaderName,pipeline);}
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:view}},{binding:1,resource:{buffer:output}},{binding:5,resource:{buffer:rays}},{binding:18,resource:{buffer:data}}]});
+  device.queue.writeBuffer(output,0,poison);device.queue.writeBuffer(read,0,poison);
+  const e=device.createCommandEncoder(),p=e.beginComputePass();p.setPipeline(pipeline);p.setBindGroup(0,group);p.dispatchWorkgroups(Math.ceil(f.count/64));p.end();e.copyBufferToBuffer(output,0,read,0,size);device.queue.submit([e.finish()]);
+  await read.mapAsync(GPUMapMode.READ);const result=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+  for(let i=0;i<f.count;i++){const v=Array.from(result.subarray(i*12,i*12+12));check(v.every(Number.isFinite)&&v[3]===1&&v[7]===1&&v[11]===1,'incomplete '+name+':'+i);check(Number.isInteger(v[1])&&v[1]>=0&&v[1]<=193&&[0,1].includes(v[2])&&(v[0]<0||v[1]>=1),'invalid counter '+name+':'+i);}
+  return result;
+ }
+ const before=await run('before'),after=await run('after');
+ const cleanLegacy=await run('before','after'),staleLegacy=await run('stale','after');
+ const cleanBits=new Uint32Array(cleanLegacy.buffer),staleBits=new Uint32Array(staleLegacy.buffer);
+ let staleDifferences=0;for(let i=0;i<cleanBits.length;i++)if(cleanBits[i]!==staleBits[i])staleDifferences++;
+ report.staleTrailerControl={sameEnabledPipeline:true,comparedWords:cleanBits.length,differences:staleDifferences};
+ check(staleDifferences===0,'stale trailer affected legacy packet');
+ let oldQueries=0,newQueries=0,lostHits=0,oldHits=0,recovered=0,maximumRetainedHitDelta=0,maximumRootResidual=0;report.captured=[];
+ for(let i=0;i<f.count;i++){
+  const at=i*12,a=before.subarray(at,at+12),b=after.subarray(at,at+12),ray=f.rays[i];oldQueries+=a[1];newQueries+=b[1];
+  if(a[0]>=0){oldHits++;if(b[0]<0)lostHits++;else maximumRetainedHitDelta=Math.max(maximumRetainedHitDelta,Math.abs(a[0]-b[0]));}
+  if(b[0]>=0){maximumRootResidual=Math.max(maximumRootResidual,Math.abs(b[5]));check(Math.abs(b[5])<=Math.max(.05,Math.abs(b[0])*1e-6)+2,'canonical root residual '+i);}
+  if(ray.kind==='captured-mask'){
+   check(a[0]===-1&&a[1]===193&&a[2]===1,'captured before control changed');if(b[0]>=0&&b[2]===0)recovered++;
+   check(a[4]===b[4]&&a[6]===b[6],'canonical field probes changed');
+   report.captured.push({x:ray.x,y:ray.y,before:a[0],after:b[0],oldQueries:a[1],newQueries:b[1],rootField:b[5]});
+  }
+ }
+ Object.assign(report,{oldQueries,newQueries,oldHits,lostHits,recovered,maximumRetainedHitDelta,maximumRootResidual});
+ check(!report.errors.length,'GPU errors');check(lostHits===0,'lost old hit');check(recovered===24,'captured misses not all recovered');report.ok=true;
+}catch(e){report.failure=String(e.stack||e);}
+finally{for(const b of owned)b.destroy();device?.destroy();status.textContent=report.ok?'PASS - bounded root-domain regression':'FAIL';document.querySelector('#report').textContent=JSON.stringify(report,null,2);}
+</script>

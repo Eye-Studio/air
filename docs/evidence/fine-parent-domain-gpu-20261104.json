@@ -1,0 +1,28 @@
+{
+  "scope":"Observed final v3 GPU projection: opt-in single-v1 fine root-domain routing; not ordinary image/FPS/native/default admission",
+  "fixture":"fine-parent-domain-header-20261104",
+  "ok":true,"errors":[],"rays":317,
+  "groups":{"capturedPreviouslyExhausted":24,"historicalFineWitnesses":4,"viewControls":289},
+  "beforePacketSha256":"2b58599e32c8809185b68192b77a98bfb0b542c03a35914b0428bae7e00933a9",
+  "afterPacketSha256":"9abc76d63aa730df5b4386044dcb373e2ec70167fcccb13bfc1ddaa9cb9e47d8",
+  "legacyStalePacketSha256":"2ce110b3ffe04892261bc6c39a2f48d52502a42a75eb9f8ce5704ed3fa6c036f",
+  "worldSha256":"5c835b5774c1c6869d2bacd0f2c5355c70f655f1be29c675f04a5aef2aae21e4",
+  "beforeDiagnosticShaderSha256":"19bcd1484b914be6e5dc42a9723cd07de42ac3a4d26e9ebdfefc581d9a8db79e",
+  "afterDiagnosticShaderSha256":"e1a7e6a2d94606698aa20c6195b615f17566f7640e0591cd7f743a38e5792349",
+  "canonicalHeightWordsUnchanged":true,"changedHeaderWords":[15],
+  "maxSteps":192,"oldQueries":9121,"newQueries":6142,"queryReductionFraction":0.32660892446003725,
+  "oldHits":163,"lostHits":0,"capturedMissesRecovered":24,
+  "capturedNewQueriesRange":[117,155],"maximumRetainedHitParameterDeltaM":18,
+  "maximumCanonicalFieldResidualM":14.88482666015625,
+  "rootResidualGate":"abs(actual canonical field at returned hit) <= max(0.05, abs(t)*1e-6)+2m; not an independent first-root oracle",
+  "staleTrailerControl":{"sameEnabledPipeline":true,"comparedWords":3804,"differences":0},
+  "trailer":[8388607,3,1.1155413389205933,1122226,782281.125,4504977.5,4436536.5,6360917.5,0.9961947202682495,-0.08715574443340302,-0.9659258127212524,0.258819043636322,0.6427875757217407,0.7660444974899292,0,0],
+  "attempts":[
+    {"fixture":"fine-parent-domain-20261104","accepted":false,"reason":"QA incorrectly rejected zero-query sky control before candidate dispatch"},
+    {"fixture":"fine-parent-domain-counter-20261104","accepted":false,"sphereOnlyRecovered":21,"oldQueries":9121,"newQueries":6338,"lostHits":0,"oldHits":163},
+    {"fixture":"fine-parent-domain-v2-20261104","accepted":true,"scope":"Numeric v2 geometry gate only; oversized stale-trailer risk remained"},
+    {"fixture":"fine-parent-domain-v3-20261104","accepted":false,"reason":"Existing shader header check rejected new optional pointer; zero queries and all old hits lost; candidate was not accepted"},
+    {"fixture":"fine-parent-domain-header-20261104","accepted":true,"scope":"Final numeric v3 root recovery plus same-pipeline stale-trailer isolation"}
+  ],
+  "limits":["Single-v1 fine only, not point/dual packet acceptance","Ordinary RHI/source-bank registration not implemented","No near-ball moving/HDR/normal-image/temporal/first-root oracle acceptance","No matched GPU time or whole-frame FPS claim","No production/default/public runtime change"]
+}
