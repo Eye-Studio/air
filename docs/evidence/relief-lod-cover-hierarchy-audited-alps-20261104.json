@@ -1,0 +1,1226 @@
+{
+  "schema": "air-relief-lod-cover-fixture-v2",
+  "status": "raw-region-proposals-not-runtime-admitted",
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "geography": {
+    "radius": 6371000,
+    "west": 4.991666666666666,
+    "north": 50.00833333333333,
+    "south": 39.99166666666667,
+    "longitudeSpan": 10.016666666666667
+  },
+  "errorBudgetPx": 1,
+  "maxChecks": 4096,
+  "levels": [
+    {
+      "levelIndex": 10,
+      "width": 2,
+      "height": 2,
+      "artifactSha256": "088acbeb056856bcda1bf94f65a14a7271324a0c4c3cddda6887d847496a2245"
+    },
+    {
+      "levelIndex": 9,
+      "width": 3,
+      "height": 3,
+      "artifactSha256": "c8fa5b978d1efaef948f322651cfea0979d2b98b2a738c3e5193e858fb09eebe"
+    },
+    {
+      "levelIndex": 8,
+      "width": 4,
+      "height": 4,
+      "artifactSha256": "37c51c9d526412c76dce95dd03bc23af9212a6ada1a8a3e18d6208e514d81edd"
+    },
+    {
+      "levelIndex": 7,
+      "width": 6,
+      "height": 6,
+      "artifactSha256": "830d17f912994e4cfddabdf2ab3c6aa42f4053fe4af9eaa182e491f16ccadfa6"
+    },
+    {
+      "levelIndex": 6,
+      "width": 11,
+      "height": 11,
+      "artifactSha256": "3c348c4a4c7df16bc866c17a568fc46d1aeefb456c99fbea1baca4afdc270927"
+    },
+    {
+      "levelIndex": 5,
+      "width": 20,
+      "height": 20,
+      "artifactSha256": "b2549e744eca66ef47431bc0b3910071f1126188547a6b0df9258a8909d073c1"
+    },
+    {
+      "levelIndex": 4,
+      "width": 39,
+      "height": 39,
+      "artifactSha256": "d304d32053872ca51d260b35ea0c5db5cc415ab26ec695b9e61f05754ddd478a"
+    },
+    {
+      "levelIndex": 3,
+      "width": 77,
+      "height": 77,
+      "artifactSha256": "827138f87b14e54e82d57917812de61678a718df2c49c54b149a9a9b1f18484c"
+    },
+    {
+      "levelIndex": 2,
+      "width": 152,
+      "height": 152,
+      "artifactSha256": "33f96f32db254decbd4b86a20be0070e2d3d355afce93693920a5c5d96970081"
+    },
+    {
+      "levelIndex": 1,
+      "width": 302,
+      "height": 302,
+      "artifactSha256": "83de7853c4319199fa8d2d3b4e1dbee42de0109894fd434d7382de40edd3fe30"
+    },
+    {
+      "levelIndex": 0,
+      "width": 602,
+      "height": 602,
+      "artifactSha256": "606cdcfc44680609dd63c3530cda8bcdb7384581e2d89a241d76323add7ffa80"
+    }
+  ],
+  "limits": [
+    "Trusted raw-field geographic descriptor, not ALOD-encoded geo/CRS identity",
+    "Whole raw region uniform LOD, not whole planet or blended runtime cover",
+    "Primary symmetric frustum only; no horizon/occlusion/reflection/Solar residency eviction",
+    "CPU preparation timing only; no game/GPU/FPS/native acceptance"
+  ],
+  "views": [
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 100,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 3.3122000000000753,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 124,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 3,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 2,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 1,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 1000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 1.5876999999998134,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 126,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 3,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 2,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1868.2863844518185
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 10000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 1.565599999999904,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 128,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 491365.7888806259
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 167117.3047563288
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 22002.46160341491
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 28875.288102392828
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 7642.4292624964855
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1254.5863994514255
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 436.48724389767267
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 142.6208256799396
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 144.72994200725694
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 33.6085010317172
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 200000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 1.4929999999999382,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 115,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 116.89544090441301
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 65.50910300827458
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 29.036734929249427
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 24.78443108643114
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 15.604812349905536
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.3686355299257524
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.3077934670035214
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.273983858642905
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.4080164679163407
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0719408378068167
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 2000000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 7,
+      "planningMs": 0.9173000000000684,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 64,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.7711021826610254
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.198857402942655
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0127850162933516
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1465692174413329
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0853997279894863
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1620984015641123
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1588701167475155
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0266658703358214
+          }
+        ],
+        "levelIndex": 2,
+        "potentiallyVisibleCellsUpperBound": 22801,
+        "pixelErrorBound": 0.8101881669522475
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 20000000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 10,
+      "planningMs": 0.03819999999996071,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.25461342477453647
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 100,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": null,
+      "planningMs": 0.823699999999917,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 133,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 3,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 2,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 1,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 1000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 0,
+      "planningMs": 1.0256999999999152,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 132,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 3,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 7635.061546097619
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 547.5387655013417
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 10000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 0,
+      "planningMs": 0.7820999999999003,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 132,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 499833.13331278757
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 35684.30784565575
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 24761.990118549507
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 6365.769245692718
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1331.7118588418991
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 913.0003010340628
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 243.62060254931382
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 216.66587050529586
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 63.47186981618084
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 19.946880448274225
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 200000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 1,
+      "planningMs": 1.4191999999998188,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 180,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 125.97204963773831
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 67.28911130212137
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 24.774168279445234
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 18.328728915296217
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 15.056934585416165
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.3703276839842182
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 5.780713098906425
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 3.485001127598957
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.7439949994405954
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1060336226638077
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 2000000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 8,
+      "planningMs": 0.5496000000000549,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 68,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.806644307175043
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.313780556887567
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0583706430518507
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1858558270355606
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1094440318827263
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1836435437170625
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1772765317391136
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0399752685477337
+          }
+        ],
+        "levelIndex": 2,
+        "potentiallyVisibleCellsUpperBound": 22801,
+        "pixelErrorBound": 0.8205796826726051
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 20000000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 10,
+      "planningMs": 0.014200000000073487,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.25465113085061825
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 100,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 0,
+      "planningMs": 0.8950999999999567,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 131,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1147478.2820305498
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 24886.083583439446
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 7674.7437977036425
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2114.8643636789857
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 1000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 0,
+      "planningMs": 1.108699999999999,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 132,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 5872.066639292222
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 818.2471959205976
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 155.13469488147996
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 63.434757040498816
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 21.982549636576177
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 10000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 1,
+      "planningMs": 0.891399999999976,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 147,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "pixelErrorBound": null
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1013206.1282656719
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 22197.282109714935
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 18916.453603188682
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 5172.644280824393
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 41.180689850155396
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 7.802018953362529
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.440619706881155
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0527409801515706
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.018417642562468
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 200000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 6,
+      "planningMs": 0.7289000000000669,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 112,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 159.5391499651264
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 43.20106666995223
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 19.889246773139686
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 14.00528085017523
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 12.04115262586687
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 6.830185719931509
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 3.007920618493457
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 3.022537995382563
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.423150115824976
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0467020025141194
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 2000000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 6,
+      "planningMs": 0.6259000000000015,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 68,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.936236715349193
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.3197270883639782
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0581838166512914
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1806458242208195
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1130907579314397
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.182217359159106
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1832617566318653
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.040582678940234
+          }
+        ],
+        "levelIndex": 2,
+        "potentiallyVisibleCellsUpperBound": 22801,
+        "pixelErrorBound": 0.8584662076567057
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 20000000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 10,
+      "planningMs": 0.012999999999919964,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.2548306841957234
+      }
+    }
+  ],
+  "awayControl": {
+    "kind": "culled",
+    "reason": "whole-region-outside",
+    "runtimeAdmitted": false,
+    "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "checkedBounds": 0,
+    "rejectedLevels": []
+  },
+  "budgetControl": {
+    "kind": "canonical",
+    "reason": "work-budget",
+    "runtimeAdmitted": false,
+    "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "checkedBounds": 1,
+    "rejectedLevels": [
+      {
+        "levelIndex": 10,
+        "reason": "pixel-budget",
+        "pixelErrorBound": 2.7711021826610254
+      }
+    ]
+  },
+  "exhaustiveSelectedAudit": {
+    "levelIndex": 2,
+    "checkedCells": 22801,
+    "outsideCells": 0,
+    "unsafeCells": 0,
+    "maximumPixelBound": 0.7472038718872682,
+    "scope": "exhaustive same-source leaf oracle, no hierarchy shortcuts",
+    "planningMs": 193.20389999999998
+  }
+}

@@ -103,3 +103,5 @@ export function createReliefLodGpuPacket(asset) {
   bytes.set(data.generation, 32); bytes.set(floats(data.heights), 64);
   return bytes;
 }
+
+export const isOwnedReliefLodAsset = asset => owned.has(asset);

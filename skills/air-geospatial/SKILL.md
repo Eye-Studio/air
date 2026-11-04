@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Complete RAW-region cover: docs/relief-lod-cover-2026-11-04.md. Ownedone-source
+uniformlevel, spherefrustum+maxerror/minmaxheight CPUsummarytree, strictwhole-
+cover budget fallback, not oldGPUroot traversal.106CPUtests/independent14cover
+checksPASS. Real18Alpsviews1..180nodes,2MmL2vscentreL6..8; exhaustive22801cells
+0unsafe/.7472pxmax. TimingsCPUonly/notFPS. No parentfinepointblend/normal/f32/
+root/secondary/RHI/runtime admission. Source geo trustedcaller, sphereexplicit;
+primary outside NEVER authorizes reflection/Solar eviction. Next real blend/
+geometry/normal/resource integration, not repeating completedrawcovergate.
+
 Source-owned asset/sampler continuation: docs/relief-lod-sampler-2026-11-04.md.
 ALODv1 LE F32heights/F64errors+envelopes, trustedartifact+originalSHA decode,
 Buffer-safe preawaitcopy/L0payloaddigest/owned GPU export. Shared normalizedWGSL

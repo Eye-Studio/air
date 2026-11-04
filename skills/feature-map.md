@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Complete uniform raw-region LOD cover: docs/relief-lod-cover-2026-11-04.md;
+engine/terrain/relief-lod-cover.mjs +classifyReliefPatch in projection module,
+tools/relief-lod-cover-fixture.mjs.106CPUtests/exhaustiveactual22801cells gate;
+no ordinary world blend/FPS/GPU/native/runtime acceptance.
+
 LOD source-owned serialization and actual GPU sampling:
 docs/relief-lod-sampler-2026-11-04.md; engine/terrain/relief-lod-asset.mjs,
 shaders/webgpu/relief-lod-sampler.mjs, native/src/bin/relief-lod-sampler-probe.rs,

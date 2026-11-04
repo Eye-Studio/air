@@ -20,6 +20,32 @@ function sourceIdentity(value) {
   }
 }
 
+function validateBounds(bounds) {
+  key(bounds?.frameId);
+  sourceIdentity(bounds);
+  vector(bounds.min); vector(bounds.max);
+  if (bounds.model !== SPHERE_MODEL || AXES.some(axis => bounds.min[axis] > bounds.max[axis])) {
+    throw RangeError('Invalid spherical AABB');
+  }
+}
+
+function cameraBasis(camera) {
+  key(camera?.frameId);
+  for (const name of ['position', 'right', 'up', 'forward']) vector(camera[name]);
+  if (![camera.width, camera.height].every(n => Number.isInteger(n) && n >= 1 && n <= 16384)
+    || !finite(camera.fovYDeg) || camera.fovYDeg <= 0 || camera.fovYDeg >= 179
+    || !finite(camera.near) || camera.near <= 0) throw RangeError('Invalid LOD projection configuration');
+  const basis = [camera.right, camera.up, camera.forward];
+  const gram = basis.map(a => basis.map(b => dot(a, b)));
+  if (gram.some((row, i) => row.some((value, j) => !finite(value) || Math.abs(value - +(i === j)) > 1e-5))) {
+    throw RangeError('LOD camera basis must be near orthonormal');
+  }
+  return { basis, normBound: Math.sqrt(Math.max(...gram.map(row => row.reduce((sum, v) => sum + Math.abs(v), 0)))) };
+}
+
+const perspective = camera => camera.projectionModel === undefined
+  || ['perspective', 'perspective-symmetric-v1'].includes(camera.projectionModel);
+
 function product(a, b) {
   const p = [a[0] * b[0], a[0] * b[1], a[1] * b[0], a[1] * b[1]];
   return [Math.min(...p), Math.max(...p)];
@@ -94,29 +120,15 @@ export function sphericalReliefBounds(p) {
 /** Offline perspective displacement estimate. Matching IDs are not authenticated asset IO. */
 export function projectReliefLodError({ bounds, camera, error, extraErrorM = 0, boundsMethod = 'aabb' }) {
   if (!['aabb', 'spherical-patch'].includes(boundsMethod)) throw RangeError('Unsupported relief bounds method');
-  key(bounds?.frameId);
-  key(camera?.frameId);
-  sourceIdentity(bounds);
+  validateBounds(bounds);
+  const { basis, normBound } = cameraBasis(camera);
   sourceIdentity(error);
-  vector(bounds.min); vector(bounds.max);
-  if (bounds.model !== SPHERE_MODEL || AXES.some(axis => bounds.min[axis] > bounds.max[axis])) {
-    throw RangeError('Invalid spherical AABB');
-  }
-  for (const name of ['position', 'right', 'up', 'forward']) vector(camera[name]);
-  if (![camera.width, camera.height].every(n => Number.isInteger(n) && n >= 1 && n <= 16384)
-    || !finite(camera.fovYDeg) || camera.fovYDeg <= 0 || camera.fovYDeg >= 179
-    || !finite(camera.near) || camera.near <= 0 || !finite(error.metres) || error.metres < 0
+  if (!finite(error.metres) || error.metres < 0
     || !finite(extraErrorM) || extraErrorM < 0) throw RangeError('Invalid LOD projection configuration');
-  const basis = [camera.right, camera.up, camera.forward];
-  const gram = basis.map(a => basis.map(b => dot(a, b)));
-  if (gram.some((row, i) => row.some((value, j) => !finite(value) || Math.abs(value - +(i === j)) > 1e-5))) {
-    throw RangeError('LOD camera basis must be near orthonormal');
-  }
-  const normBound = Math.sqrt(Math.max(...gram.map(row => row.reduce((sum, v) => sum + Math.abs(v), 0))));
   const viewErrorM = (error.metres + extraErrorM) * normBound;
   const result = { model: PROJECTION_MODEL, boundsMethod, runtimeAdmitted: false, viewErrorM, minDepthM: null };
   const unbounded = reason => Object.freeze({ ...result, kind: 'unbounded', pixelErrorBound: Infinity, reason });
-  if (camera.projectionModel !== undefined && !['perspective', 'perspective-symmetric-v1'].includes(camera.projectionModel)) {
+  if (!perspective(camera)) {
     return unbounded('projection-model');
   }
   if (bounds.frameId !== camera.frameId) return unbounded('frame-mismatch');
@@ -157,4 +169,33 @@ export function projectReliefLodError({ bounds, camera, error, extraErrorM = 0, 
   const pixelErrorBound = scaled * Math.hypot(1, maxX / result.minDepthM, maxY / result.minDepthM);
   if (!finite(pixelErrorBound)) return unbounded('numeric-range');
   return Object.freeze({ ...result, kind: 'bounded', pixelErrorBound, reason: 'displacement-bound' });
+}
+
+/** Conservative raw-patch frustum test only. Never horizon/occlusion/secondary visibility. */
+export function classifyReliefPatch({ bounds, camera, extraErrorM = 0 }) {
+  validateBounds(bounds);
+  cameraBasis(camera);
+  if (!finite(extraErrorM) || extraErrorM < 0) throw RangeError('Invalid frustum error envelope');
+  const result = (kind, reason) => Object.freeze({ kind, reason, runtimeAdmitted: false });
+  if (!perspective(camera)) return result('unknown', 'projection-model');
+  if (bounds.frameId !== camera.frameId) return result('unknown', 'frame-mismatch');
+  const patch = privatePatches.get(bounds);
+  if (!patch) return result('unknown', 'patch-unavailable');
+  const ty = Math.tan(camera.fovYDeg * Math.PI / 360), tx = ty * camera.width / camera.height;
+  const combine = (a, scale, b, sign) => Object.fromEntries(AXES.map(k => [k, a[k] * scale + b[k] * sign]));
+  const planes = [['near', camera.forward, camera.near],
+    ['left', combine(camera.forward, tx, camera.right, 1), 0],
+    ['right', combine(camera.forward, tx, camera.right, -1), 0],
+    ['bottom', combine(camera.forward, ty, camera.up, 1), 0],
+    ['top', combine(camera.forward, ty, camera.up, -1), 0]];
+  const magnitude = Math.max(1, ...patch.radial.map(Math.abs), ...AXES.map(k => Math.abs(camera.position[k])));
+  for (const [name, normal, constant] of planes) {
+    const range = patchViewInterval(patch, normal, camera.position);
+    const norm = Math.hypot(normal.x, normal.y, normal.z);
+    const guard = 256 * Number.EPSILON * (magnitude * norm + Math.abs(constant)) + extraErrorM * norm;
+    const upper = range[1] - constant + guard;
+    if (![...range, norm, guard, upper].every(finite)) return result('unknown', 'numeric-range');
+    if (upper < 0) return result('outside', name);
+  }
+  return result('intersecting', 'potentially-visible');
 }

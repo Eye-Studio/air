@@ -1,0 +1,1161 @@
+{
+  "schema": "air-relief-lod-cover-fixture-v1",
+  "status": "raw-region-proposals-not-runtime-admitted",
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "geography": {
+    "radius": 6371000,
+    "west": 4.991666666666666,
+    "north": 50.00833333333333,
+    "south": 39.99166666666667,
+    "longitudeSpan": 10.016666666666667
+  },
+  "errorBudgetPx": 1,
+  "maxCells": 4096,
+  "levels": [
+    {
+      "levelIndex": 10,
+      "width": 2,
+      "height": 2,
+      "artifactSha256": "088acbeb056856bcda1bf94f65a14a7271324a0c4c3cddda6887d847496a2245"
+    },
+    {
+      "levelIndex": 9,
+      "width": 3,
+      "height": 3,
+      "artifactSha256": "c8fa5b978d1efaef948f322651cfea0979d2b98b2a738c3e5193e858fb09eebe"
+    },
+    {
+      "levelIndex": 8,
+      "width": 4,
+      "height": 4,
+      "artifactSha256": "37c51c9d526412c76dce95dd03bc23af9212a6ada1a8a3e18d6208e514d81edd"
+    },
+    {
+      "levelIndex": 7,
+      "width": 6,
+      "height": 6,
+      "artifactSha256": "830d17f912994e4cfddabdf2ab3c6aa42f4053fe4af9eaa182e491f16ccadfa6"
+    },
+    {
+      "levelIndex": 6,
+      "width": 11,
+      "height": 11,
+      "artifactSha256": "3c348c4a4c7df16bc866c17a568fc46d1aeefb456c99fbea1baca4afdc270927"
+    },
+    {
+      "levelIndex": 5,
+      "width": 20,
+      "height": 20,
+      "artifactSha256": "b2549e744eca66ef47431bc0b3910071f1126188547a6b0df9258a8909d073c1"
+    },
+    {
+      "levelIndex": 4,
+      "width": 39,
+      "height": 39,
+      "artifactSha256": "d304d32053872ca51d260b35ea0c5db5cc415ab26ec695b9e61f05754ddd478a"
+    },
+    {
+      "levelIndex": 3,
+      "width": 77,
+      "height": 77,
+      "artifactSha256": "827138f87b14e54e82d57917812de61678a718df2c49c54b149a9a9b1f18484c"
+    },
+    {
+      "levelIndex": 2,
+      "width": 152,
+      "height": 152,
+      "artifactSha256": "33f96f32db254decbd4b86a20be0070e2d3d355afce93693920a5c5d96970081"
+    },
+    {
+      "levelIndex": 1,
+      "width": 302,
+      "height": 302,
+      "artifactSha256": "83de7853c4319199fa8d2d3b4e1dbee42de0109894fd434d7382de40edd3fe30"
+    },
+    {
+      "levelIndex": 0,
+      "width": 602,
+      "height": 602,
+      "artifactSha256": "606cdcfc44680609dd63c3530cda8bcdb7384581e2d89a241d76323add7ffa80"
+    }
+  ],
+  "limits": [
+    "Trusted raw-field geographic descriptor, not ALOD-encoded geo/CRS identity",
+    "Whole raw region uniform LOD, not whole planet or blended runtime cover",
+    "Primary symmetric frustum only; no horizon/occlusion/reflection/Solar residency eviction",
+    "CPU preparation timing only; no game/GPU/FPS/native acceptance"
+  ],
+  "views": [
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 100,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 28.585399999999936,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 3,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 1000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 23.504300000000057,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 3,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 10000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 25.879799999999932,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 491365.7888806259
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 167117.3047563288
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 22002.46160341491
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 28875.288102392828
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 7642.4292624964855
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 1254.5863994514255
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 436.48724389767267
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 142.6208256799396
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 200000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 0,
+      "planningMs": 23.38689999999997,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 116.89544090441301
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 65.50910300827458
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 29.036734929249427
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 24.78443108643114
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 15.604812349905536
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.3686355299257524
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.3077934670035214
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.273983858642905
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 2000000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 7,
+      "planningMs": 34.493999999999915,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.7711021826610254
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.198857402942655
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 1.0127850162933516
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 6,
+            "pixelErrorBound": 1.1465692174413329
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 33,
+            "pixelErrorBound": 1.0853997279894863
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 111,
+            "pixelErrorBound": 1.0374235941238965
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 505,
+            "pixelErrorBound": 1.1588701167475155
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "visibleCells": 2450,
+            "pixelErrorBound": 1.0266658703358214
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.4,
+      "v": 0.4,
+      "lat": 46.001666666666665,
+      "lon": 8.998333333333333,
+      "altitudeM": 20000000,
+      "sourceHeight": 496.6795605468743,
+      "pointOnlyLevel": 10,
+      "planningMs": 0.05749999999989086,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "visibleCells": 1,
+        "pixelErrorBound": 0.25461342477453647
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 100,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": null,
+      "planningMs": 21.374000000000024,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 1000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 0,
+      "planningMs": 19.4063000000001,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 4,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 10000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 0,
+      "planningMs": 19.23810000000003,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 499833.13331278757
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 35684.30784565575
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 24761.990118549507
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 6365.769245692718
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 1331.7118588418991
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 913.0003010340628
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 243.62060254931382
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 200000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 1,
+      "planningMs": 19.846500000000106,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 125.97204963773831
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 67.28911130212137
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 24.774168279445234
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 18.328728915296217
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 15.056934585416165
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.3703276839842182
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 14,
+            "pixelErrorBound": 5.780713098906425
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 2000000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 8,
+      "planningMs": 31.15020000000004,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.806644307175043
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.313780556887567
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 1.0583706430518507
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 6,
+            "pixelErrorBound": 1.1858558270355606
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 33,
+            "pixelErrorBound": 1.1094440318827263
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 111,
+            "pixelErrorBound": 1.0408740357746005
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 505,
+            "pixelErrorBound": 1.1772765317391136
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "visibleCells": 2450,
+            "pixelErrorBound": 1.0399752685477337
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.67,
+      "v": 0.62,
+      "lat": 43.798,
+      "lon": 11.702833333333334,
+      "altitudeM": 20000000,
+      "sourceHeight": 568.8378548461895,
+      "pointOnlyLevel": 10,
+      "planningMs": 0.022200000000111686,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "visibleCells": 1,
+        "pixelErrorBound": 0.25465113085061825
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 100,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 0,
+      "planningMs": 18.168899999999894,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 5,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 1147478.2820305498
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 1000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 0,
+      "planningMs": 20.69920000000002,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 9,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 8,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 7,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 6,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 5872.066639292222
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 818.2471959205976
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 10000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 1,
+      "planningMs": 19.826700000000073,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "near-plane",
+            "visibleCells": 1,
+            "pixelErrorBound": 0
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 1013206.1282656719
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 22197.282109714935
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 18916.453603188682
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 5172.644280824393
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 41.180689850155396
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 7.802018953362529
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 200000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 6,
+      "planningMs": 20.2971,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 159.5391499651264
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 43.20106666995223
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 19.889246773139686
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 14.00528085017523
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 12.04115262586687
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 6.830185719931509
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 3.007920618493457
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 2000000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 6,
+      "planningMs": 34.192999999999984,
+      "plan": {
+        "kind": "canonical",
+        "reason": "work-budget",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 4096,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.936236715349193
+          },
+          {
+            "levelIndex": 9,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 2.3197270883639782
+          },
+          {
+            "levelIndex": 8,
+            "reason": "pixel-budget",
+            "visibleCells": 1,
+            "pixelErrorBound": 1.0581838166512914
+          },
+          {
+            "levelIndex": 7,
+            "reason": "pixel-budget",
+            "visibleCells": 6,
+            "pixelErrorBound": 1.1806458242208195
+          },
+          {
+            "levelIndex": 6,
+            "reason": "pixel-budget",
+            "visibleCells": 33,
+            "pixelErrorBound": 1.1130907579314397
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "visibleCells": 111,
+            "pixelErrorBound": 1.0757526361825824
+          },
+          {
+            "levelIndex": 4,
+            "reason": "pixel-budget",
+            "visibleCells": 505,
+            "pixelErrorBound": 1.1832617566318653
+          },
+          {
+            "levelIndex": 3,
+            "reason": "pixel-budget",
+            "visibleCells": 2450,
+            "pixelErrorBound": 1.040582678940234
+          }
+        ]
+      }
+    },
+    {
+      "u": 0.2,
+      "v": 0.78,
+      "lat": 42.19533333333333,
+      "lon": 6.994999999999999,
+      "altitudeM": 20000000,
+      "sourceHeight": -2706.4314999999997,
+      "pointOnlyLevel": 10,
+      "planningMs": 0.019700000000057116,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "testedCells": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "visibleCells": 1,
+        "pixelErrorBound": 0.2548306841957234
+      }
+    }
+  ],
+  "awayControl": {
+    "kind": "culled",
+    "reason": "whole-region-outside",
+    "runtimeAdmitted": false,
+    "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "testedCells": 0,
+    "rejectedLevels": []
+  },
+  "budgetControl": {
+    "kind": "canonical",
+    "reason": "work-budget",
+    "runtimeAdmitted": false,
+    "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "testedCells": 1,
+    "rejectedLevels": [
+      {
+        "levelIndex": 10,
+        "reason": "pixel-budget",
+        "visibleCells": 1,
+        "pixelErrorBound": 2.7711021826610254
+      }
+    ]
+  }
+}
