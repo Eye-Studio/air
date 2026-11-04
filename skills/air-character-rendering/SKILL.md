@@ -5,6 +5,15 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Shadow producer demand: docs/character-shadow-demand-2026-11-05.md. Browser
+host can omit full CPU/GPU preparation only when shared reflection-demand policy
+proves no shadow/GI consumers. Path indirect sun visibility ignores global
+shadows: early host uses zero lights to retain all path frames conservatively.
+Shared GPU skin needs its refit input even if shadows OFF; preserve dependency.
+Never infer no-BVH from raster-only primary actor. Re-entry must reset metadata
+and rebuild fresh packet. ON/OFF/ON CPU/GPU packing test covers stale tags.
+No enabled-default/native/FPS improvement is implied by disabled-feature demand.
+
 CPU normal-demand successor: docs/character-cpu-normal-demand-2026-11-04.md.
 Exact all-position bake retained for feet/bounds/preflight/history; GPU pose
 only needs one CPU headlamp normal. Shared skinVertices finalnormalVertex and

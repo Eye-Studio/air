@@ -2662,12 +2662,25 @@ function render(timeMs) {
   if (showCharacterLayer && characterLayer) {
     if (rhi?.characterGpuSkinning) characterSkinGpu = characterLayer.getSkinGpuInput();
     const cpuBeforeShadowBvh = framePerf ? performance.now() : 0;
-    if (rhi?.characterGpuRefit) {
-      characterShadowGpu = characterLayer.getShadowGpuInput();
-      if (framePerf) cpuShadowGpuInputMs = performance.now() - cpuBeforeShadowBvh;
-    } else {
-      characterShadowBvh = characterLayer.buildShadowBvh();
-      if (framePerf) cpuShadowBvhMs = performance.now() - cpuBeforeShadowBvh;
+    // Light packing occurs later: zero conservatively retains every path-GI
+    // consumer. The optional shared GPU pose still requires its refit producer.
+    const shadowNeeded = characterSkinGpu || !window.EngineReflectionDemand?.needsCharacterShadow
+      || window.EngineReflectionDemand.needsCharacterShadow({
+        enableShadows: enableShadows ? 1 : 0,
+        renderSolverMode: rhi?.backend === 'webgpu' && renderSolverMode > 0 ? 1 : 0,
+        lineLightCount: 0,
+      });
+    if (shadowNeeded) {
+      if (rhi?.characterGpuRefit) {
+        characterShadowGpu = characterLayer.getShadowGpuInput();
+        if (framePerf) cpuShadowGpuInputMs = performance.now() - cpuBeforeShadowBvh;
+      } else {
+        characterShadowBvh = characterLayer.buildShadowBvh();
+        if (framePerf) cpuShadowBvhMs = performance.now() - cpuBeforeShadowBvh;
+      }
+    } else if (framePerf) {
+      cpuShadowBvhMs = 0;
+      cpuShadowGpuInputMs = 0;
     }
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;

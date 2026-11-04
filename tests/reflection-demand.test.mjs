@@ -5,7 +5,34 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const window = {};
 new Function('window', read('engine/render/reflection-demand.js'))(window);
-const { needsIndirect, needsSpecular, foldColorPasses } = window.EngineReflectionDemand;
+const { needsIndirect, needsCharacterShadow, needsSpecular, foldColorPasses } = window.EngineReflectionDemand;
+
+test('character shadow demand matches packed global shadows or indirect demand', () => {
+  assert.match(read('rhi/webgpu.js'), /const uniformData = new Float32Array\(uniformBufferSize \/ 4\)/);
+  assert.match(read('rhi/webgpu-uniforms.js'), /uniformData\[13\] = frame\.enableShadows;/);
+  assert.match(read('shaders/webgpu/ray-header.js'), /flags0: vec4f,/);
+  for (const path of ['ray-shadow-local.js', 'ray-shadow-directional.js', 'ray-line-lights.js']) {
+    assert.match(read(`shaders/webgpu/${path}`), /if \(u\.flags0\.y < 0\.5\) \{ return 1\.0; \}/);
+  }
+  assert.equal(needsCharacterShadow({}), true);
+  assert.equal(Object.isFrozen(window.EngineReflectionDemand), true);
+  for (const shadows of [undefined, NaN, 'NaN', Infinity, -Infinity, null, false, true, 0, -1, 0.49999997, 0.4999999999, 0.5, 1]) {
+    for (const mode of [undefined, null, NaN, 'NaN', 0, 0.5, 0.5000000001, 0.5000001, 1, Infinity]) {
+      for (const lights of [undefined, null, NaN, 'NaN', 0, 0.49999998, 0.4999999999, 0.5, 1, -1.6, Infinity, -Infinity, 2147483647]) {
+        const packed = new Float32Array([shadows, mode || 0, lights || 0]);
+        const count = Math.trunc(new Float32Array([packed[2] + 0.5])[0]);
+        const unknownCount = !Number.isFinite(count) || count < -2147483648 || count > 2147483647;
+        const indirect = packed[1] > 0.5 && (unknownCount || count < 1);
+        assert.equal(needsCharacterShadow({ enableShadows: shadows, renderSolverMode: mode, lineLightCount: lights }),
+          !(packed[0] < 0.5) || indirect);
+      }
+    }
+  }
+  assert.equal(needsCharacterShadow({ enableShadows: 0.4999999999 }), true);
+  assert.equal(needsCharacterShadow({ enableShadows: 0.49999997 }), false);
+  assert.equal(needsCharacterShadow({ enableShadows: 0, renderSolverMode: 1, lineLightCount: 0 }), true);
+  assert.equal(needsCharacterShadow({ enableShadows: 0, renderSolverMode: 1, lineLightCount: 1 }), false);
+});
 
 test('specular demand bypasses only explicitly disabled dry non-GI frames', () => {
   for (const value of [undefined, NaN, 'NaN', Infinity, 0.5, 0.5000001, 1]) {

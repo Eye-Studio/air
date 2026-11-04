@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Browser character-shadow scheduling: engine/render/reflection-demand.js,
+env/browser/app.js. Explicit OFF+no path GI skips full producer; GPU skin and
+unknown policy retain. Tests include successive CPU/GPU packet ON/OFF/ON.
+Receipt docs/character-shadow-demand-2026-11-05.md; actual browser toggle smoke,
+not foreground FPS/native parity or primary Earth performance acceptance.
+
 DXC discovery: native/src/gfx/{dxc_discovery,instance}.rs. Bounded PE header
 architecture checks on both DLLs, strict packaged pairs, SDK candidate skipping,
 explicit unsupported-static error. Receipt docs/windows-dxc-header-policy-2026-11-05.md:

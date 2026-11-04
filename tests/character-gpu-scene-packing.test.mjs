@@ -75,6 +75,27 @@ function planFor(triCount) {
   return Object.freeze({ triCount, nodeCount, triangleOffset: nodeCount * 8 });
 }
 
+test('successive shadow on/off/on frames cannot reuse stale CPU or GPU BVH metadata', () => {
+  const { sceneBuffers: api, writes, shadowBase, triCapacity } = makeHarness();
+  const plan = planFor(2);
+  const packet = { ...plan, data: new Float32Array(plan.triangleOffset + plan.triCount * 16).fill(4) };
+  const scene = { sphereCount: 0, renderOrigin: [0, 0, 0],
+    characterShadowCapsules: { count: 1, data: new Float32Array(8).fill(7) } };
+  const frame = {};
+  for (const gpu of [false, true]) {
+    for (const enabled of [true, false, true]) {
+      writes.length = 0;
+      api.setScene(frame, { ...scene, characterShadowBvh: enabled && !gpu ? packet : null },
+        enabled && gpu ? plan : null);
+      assert.equal(frame.characterCapsuleCount, enabled ? -plan.nodeCount : 1);
+      assert.equal(frame.characterCapsuleOffset, enabled ? shadowBase + plan.triangleOffset : triCapacity);
+      const fullUploads = writes.filter(w => w.buffer === api.characterBuffer && w.offset === shadowBase * 4);
+      assert.equal(fullUploads.length, enabled && !gpu ? 1 : 0);
+      if (fullUploads.length) assert.deepEqual(fullUploads[0].data, packet.data);
+    }
+  }
+});
+
 test('classic scene buffers preserve CPU packing and publish bounded GPU shadow packets without BVH uploads', () => {
   const { sceneBuffers: api, writes, triCapacity, shadowBase, lod } = makeHarness();
   const scene = {
