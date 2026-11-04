@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createSpecularBrowserReplay, compareSpecularOutput } from '../rhi/specular-browser-replay.mjs';
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
-import { SPECULAR_QUERY_CHANNELS } from '../rhi/specular-query-counters.mjs';
+import { SPECULAR_QUERY_CHANNELS, SPECULAR_RETRY_CHANNELS } from '../rhi/specular-query-counters.mjs';
 
 const constants = {
   GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, QUERY_RESOLVE: 512 },
@@ -482,6 +482,21 @@ test('query resource admission is bounded and failed compilation does not publis
     await owner.run();
   } finally { await owner.close(); }
   assert.ok(mock.allocations.every(value => value.destroyed));
+});
+
+test('retry profile keeps the same buffer ABI and rejects mixed channel schemas', async () => {
+  const capture = fixture(), mock = mockDevice();
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture });
+  try {
+    const plan = { ...queryPlan(), channels: [...SPECULAR_RETRY_CHANNELS] };
+    await owner.compileVariant('retry-counts', { Expand: capture.manifest.stages[0].code }, {}, plan);
+    assert.equal(mock.allocations.find(value => value.label === 'retry-counts-query-counters').size, 6 * 32);
+    const initial = mock.allocations.length;
+    plan.channels[0] = 'overrelaxRejectedIterations';
+    plan.channels[6] = 'bodyQueryCalls';
+    await assert.rejects(owner.compileVariant('mixed-counts', { Expand: capture.manifest.stages[0].code }, {}, plan), /Query counters/);
+    assert.equal(mock.allocations.length, initial);
+  } finally { await owner.close(); }
 });
 
 test('comparison rejects invalid types, partial RGBA pixels, extents and widths', () => {

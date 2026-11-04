@@ -112,6 +112,27 @@ test('counter write control accepts only the explicit missing-coverage error', a
   }
 });
 
+test('retry attribution is an explicit diagnostic mode with no performance admission', async () => {
+  const ui = harness(undefined, '?real=1&candidate=query-retries');
+  assert.equal(ui.gpuAccesses, 0);
+  assert.equal(ui.element('staged').disabled, false);
+  let runs = 0;
+  ui.hooks.setOwnerDevice({ async run(options) {
+    runs++;
+    assert.equal(options.variant, 'query-retries');
+    return { exact: true };
+  } }, {});
+  ui.hooks.setCandidateReady(true);
+  assert.equal(ui.element('benchmark').disabled, true);
+  ui.element('counters').emit('click');
+  await ui.hooks.active;
+  assert.equal(runs, 1);
+  ui.element('benchmark').emit('click');
+  await ui.hooks.active;
+  assert.equal(runs, 1);
+  assert.match(ui.element('status').textContent, /Instrumentation is not a performance candidate/);
+});
+
 test('retired-device faults are ignored; current-device fault stays latched and blocks runs', async () => {
   const ui = harness(), device = {}, oldDevice = {};
   let runs = 0;

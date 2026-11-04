@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Actual Retry Count Does Not Justify Solver Retuning
+
+docs/specular-march-retry-2026-11-04.md. Actual same-browser frame217, two
+instrumented outputs exact/counts identical:19634rejected overrelax attempts
+of486807iterations,14019pixels/max6. First6counters match previous profile;
+coverage/omit/recovery/fullreference gates pass. FrequencyNOTtimecost/occupancy
+or speedup. No production/default change; do not tune coefficients merely from
+this count or repeat closed caches/fission/order/4x4 summaries. EarthFPSOPEN.
+
 ## Local Box Group Broadphase Closed / Cost Rejected
 
 docs/specular-box-bounds-2026-11-04.md. Actual13box group certificate, one guard

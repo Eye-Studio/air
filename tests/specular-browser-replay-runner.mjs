@@ -8,8 +8,9 @@ const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar'
   .map(id => [id, element(id)]));
 const candidateQuery = new URLSearchParams(location.search).getAll('candidate');
 const boxBoundsCandidate = candidateQuery[0] === 'box-bounds';
-const queryCountersCandidate = candidateQuery[0] === 'query-counters';
-const candidateId = queryCountersCandidate ? 'query-counters' : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
+const queryRetriesCandidate = candidateQuery[0] === 'query-retries';
+const queryCountersCandidate = candidateQuery[0] === 'query-counters' || queryRetriesCandidate;
+const candidateId = queryCountersCandidate ? candidateQuery[0] : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
 if (boxBoundsCandidate) buttons.candidate.textContent = 'Prepare box broadphase';
 if (queryCountersCandidate) buttons.candidate.textContent = 'Prepare query counters';
 const allowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -189,7 +190,8 @@ buttons.candidate.addEventListener('click', () => action(queryCountersCandidate 
   if (queryCountersCandidate) {
     const { instrumentSpecularQueries } = await import('../rhi/specular-query-counters.mjs');
     const plan = instrumentSpecularQueries(source, {
-      width: loadedCapture.output[0].descriptor.width, height: loadedCapture.output[0].descriptor.height });
+      width: loadedCapture.output[0].descriptor.width, height: loadedCapture.output[0].descriptor.height,
+      ...(queryRetriesCandidate ? { profile: 'march-retry' } : {}) });
     await owner.compileVariant(candidateId, { specularExpand: plan.code }, {}, {
       stageId: 'specularExpand', wordsPerPixel: plan.wordsPerPixel, channels: plan.channels });
     candidateReady = true;

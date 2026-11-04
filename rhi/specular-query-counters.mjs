@@ -5,9 +5,17 @@ export const SPECULAR_QUERY_CHANNELS = Object.freeze([
   'bodyQueryCalls', 'globalDistanceCalls', 'pointHeightSamples',
   'coarseHeightSamples', 'globalMarchIterations', 'localObbQueries', 'orbitalQueries',
 ]);
+export const SPECULAR_RETRY_CHANNELS = Object.freeze([
+  ...SPECULAR_QUERY_CHANNELS.slice(0, 6), 'overrelaxRejectedIterations',
+]);
 const ENTRY = '@compute @workgroup_size(8, 8)\nfn specularMain(@builtin(global_invocation_id) gid: vec3u) {';
 const HELPER = 'fn airQueryOriginalMain(gid: vec3u) {';
 const LOOP = 'for (var i = 0; i < stepLimit; i = i + 1) {';
+const RETRY = `if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
+      && (f * fNext <= 0.0 || abs(f) + abs(fNext) <= rate * (tNext - t) * 1.00001)) {
+      retryConservative = true;
+      continue;
+    }`;
 
 function extent(width, height) {
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height)
@@ -37,8 +45,10 @@ function functionStart(source, name) {
  * Counts are entries/iterations, including rejected calls, not hits or timings.
  * Float expressions, original call order, and helper early returns are retained.
  */
-export function instrumentSpecularQueries(source, { width, height } = {}) {
+export function instrumentSpecularQueries(source, { width, height, profile } = {}) {
   extent(width, height);
+  if (profile !== undefined && profile !== 'march-retry') throw RangeError('Unknown query counter profile');
+  const channels = profile === 'march-retry' ? SPECULAR_RETRY_CHANNELS : SPECULAR_QUERY_CHANNELS;
   if (typeof source !== 'string') throw TypeError('Captured Expand source must be a string');
   if (/@group\s*\(\s*3\s*\)/.test(source) || /\bairQuery\w*/.test(source)) {
     throw Error('Existing group3 or query counter transform');
@@ -60,9 +70,14 @@ export function instrumentSpecularQueries(source, { width, height } = {}) {
   if (rootEnd < 0 || root.split(LOOP).length !== 2) throw Error('Global march loop shape drift');
   insertions.push({ at: rootStart + root.indexOf(LOOP) + LOOP.length, channel: 4 });
   entry('intersectBox', 5);
-  // Tube delegates to Torus: counting both would double-count one query.
-  entry('intersectOrbitalTorus', 6);
-  entry('intersectOrbitalHoops', 6);
+  if (profile === 'march-retry') {
+    if (root.split(RETRY).length !== 2) throw Error('Global march retry certification shape drift');
+    insertions.push({ at: rootStart + root.indexOf(RETRY) + RETRY.indexOf('\n      retryConservative'), channel: 6 });
+  } else {
+    // Tube delegates to Torus: counting both would double-count one query.
+    entry('intersectOrbitalTorus', 6);
+    entry('intersectOrbitalHoops', 6);
+  }
   let code = source;
   for (const { at, channel } of insertions.sort((a, b) => b.at - a.at)) {
     code = code.slice(0, at) + `\n  airQueryIncrement(${channel}u);` + code.slice(at);
@@ -96,7 +111,7 @@ fn specularMain(@builtin(global_invocation_id) gid: vec3u) {
     airQueryCounts[4], airQueryCounts[5], airQueryCounts[6]);
 }
 `;
-  return { code: declarations + code + wrapper, wordsPerPixel: 8, channels: [...SPECULAR_QUERY_CHANNELS] };
+  return { code: declarations + code + wrapper, wordsPerPixel: 8, channels: [...channels] };
 }
 
 /** Little-endian full-target records. Throws on incomplete coverage or saturation.

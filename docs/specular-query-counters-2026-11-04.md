@@ -56,7 +56,9 @@ No paid Cursor retry was dispatched under the existing provider circuit breaker.
 Counts show frequencies, not cost, occupancy, stalls, FPS or a driver mechanism.
 No production shader, native ABI, defaults or public deployment changed. Earth
 performance remains OPEN. Existing closed candidate experiments remain closed.
-Next minimal attribution: distinguish discarded overrelax proposals from
+Completed follow-up: `specular-march-retry-2026-11-04.md` distinguishes discarded
+overrelax proposals (19634/486807 iterations, not time cost). Original next gate:
+distinguish discarded overrelax proposals from
 accepted progress at the certification-failure retry branch in
 `shaders/webgpu/global-relief.js`. Do not change solver tolerances, step budget,
 float expressions or retry order merely because a count is high. Any subsequent

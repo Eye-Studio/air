@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Rejected Overrelax Attempts Measured
+
+2026-11-04 after7f153fcd7. New explicitquery-retries profile replaces orbital
+channel with exact certification-failure count; same32byteABI/first6channels.
+Actual Chrome4/tab1570324723 two refs+two instrumented+two restored ALLexact;
+counter summaries identical.19634rejections/486807iterations,14019pixels/max6;
+all440492markers valid, omittedExpand=>allmissingerror thenrecovery. Errors0,
+Closefinished.4.03%frequency isNOTtimecost/speedup/justification to tune solver.
+No production/nativeABI/default/public change. Full3344/3289PASS/55skip/0fail
+59315.1989ms; focused42PASS286.5774ms. Carson helper/tests completed/CLOSED;
+coordinatorowner/UI/integration/GPU. No Cursor paidretry/providerbreaker.
+Receipt docs/specular-march-retry-2026-11-04.md; ledger/skills updated. GoalACTIVE
+EarthGPUOPEN; no repeated closedcache/fission/order/4x4 experiments. Need actual
+cost attribution or material new method rather than coefficient retune. Preserve
+HTTPS16564/Windowsgame/originalDownloads capture.
+
 ## Latest: Actual GPU Query Attribution Accepted
 
 2026-11-04 after fdf2b5484. Diagnostic-only counter owner/helper/UI implemented;

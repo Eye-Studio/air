@@ -5,6 +5,8 @@ in `rhi/specular-browser-replay.mjs`, explicit QA query-counters mode. Receipt
 `docs/specular-query-counters-2026-11-04.md`: two exact GPU outputs/identical
 counts, all completion markers checked, omitted-write/mutation/recovery controls.
 No production change or performance gain; counts do not establish runtime cost.
+Retry attribution profile/owner schema: docs/specular-march-retry-2026-11-04.md;
+actual19634discarded proposals, repeated exact output. No solver retuning.
 
 Box spatial-group diagnostic CLOSED/COST_REJECT: `rhi/specular-box-bounds.mjs`
 and tests, explicit loopback replay ?candidate=box-bounds. Conservative certificate

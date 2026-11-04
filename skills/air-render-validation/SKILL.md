@@ -8,6 +8,9 @@ group3 records require per-run clear, full completion/saturation validation,
 exact full output and omitted-write/recovery controls. Actual frame217 twice
 exact/identical counts; 486807 march iterations and 452136 point samples.
 Counts are frequencies, not cost; instrumented timing must not enter A/B gates.
+Retry follow-up: docs/specular-march-retry-2026-11-04.md. Explicit profile keeps
+same ABI; two exact GPU runs/identical19634rejections vs486807iterations. Do not
+translate that4.03%frequency into time cost or an overrelax tuning recommendation.
 
 Body-query scheduling successor: docs/specular-body-query-order-2026-11-04.md.
 Same-owner144outputs exact, cost gate FAIL/median-0.58%gain+p95worse: CLOSED,
