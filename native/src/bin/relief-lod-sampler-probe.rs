@@ -166,7 +166,8 @@ fn run(report: &mut Value) -> ProbeResult<()> {
     let parent = path.parent().ok_or("fixture has no parent")?;
     let fixture: Value = serde_json::from_slice(&read_bounded(&path, 1024 * 1024)?)
         .map_err(|e| bounded(format!("fixture JSON: {e}")))?;
-    let float_packet = fixture["schema"] == "air-fine-relief-lod-sampling-probe-v1";
+    let float_packet = fixture["schema"] == "air-fine-relief-lod-sampling-probe-v1"
+        || fixture["schema"] == "air-relief-lod-advance-probe-v1";
     if !float_packet && fixture["schema"] != "air-relief-lod-sampler-probe-v1" {
         return Err("unsupported fixture schema".into());
     }

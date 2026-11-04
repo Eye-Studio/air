@@ -1,0 +1,395 @@
+{
+  "scope": "conditional interval-based forward step, no world-error/root/RHI/FPS acceptance",
+  "count": 841,
+  "statusCounts": {
+    "advance": 684,
+    "uncertain": 124,
+    "invalid": 33
+  },
+  "valuesSha256": "d75e5508757304b50901714be1612265c5623c6583b47a206d2bc24fea53b9de",
+  "queriesSha256": "b2d0109abca215978da2424a419a27c5765a13ff1f0e32c48579aaad6b6eae57",
+  "results": [
+    {
+      "fixture": "distance.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 841,
+        "errors": [],
+        "maxError": 0.4366867132484913,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 199.8757,
+          "dispatchCopyAndMap": 0.629,
+          "inputAndNaga": 22.4384,
+          "totalIncludingCleanup": 238.853
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "03ab25c5acc18783a37d0d8c21b105941853e8945523be01e983b1d4cff4eb24",
+      "shaderSha256": "e3dac9ff5b4745ebd0359098312031e402be56783dd78e7671eee58ce9036c0a"
+    },
+    {
+      "fixture": "status.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 841,
+        "errors": [],
+        "maxError": 0.0,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 186.84890000000001,
+          "dispatchCopyAndMap": 0.5879,
+          "inputAndNaga": 10.132,
+          "totalIncludingCleanup": 211.52489999999997
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "da470f82b86f75064d0c8501c8731eabc224ea8cb869cc289ac1dbda345cf92a",
+      "shaderSha256": "66abc04be8349649a3f224254ecb1ea8671ddfbe8067ea09e1f627520bb34c43"
+    },
+    {
+      "fixture": "absolute-inside-step.json",
+      "negativeControl": true,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 841,
+        "errors": [
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 1,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 2,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 44,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 68,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 74,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 75,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 77,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 78,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 79,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 80,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 88,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 89,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 92,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 104,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 111,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1.0,
+            "expectedValid": 1.0,
+            "height": "2.0",
+            "index": 116,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          }
+        ],
+        "maxError": 1.0,
+        "mismatchCount": 121,
+        "ok": false,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 192.33919999999998,
+          "dispatchCopyAndMap": 0.8598,
+          "inputAndNaga": 11.7681,
+          "totalIncludingCleanup": 220.35309999999998
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "87403d575a265e2c94a4d2e3c55cde9c6692e4661036a01f2acda204288e3eb1",
+      "shaderSha256": "8af30917fea0a9230414b2ad307253547d7119140c7d47ea7fe8eebcd1ce72d8"
+    },
+    {
+      "fixture": "missing-ray-speed.json",
+      "negativeControl": true,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 841,
+        "errors": [
+          {
+            "expectedHeight": 1.152921504606847E+18,
+            "expectedValid": 1.0,
+            "height": "1.1529039e18",
+            "index": 7,
+            "tolerance": 0.0,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 221966.71017301196,
+            "expectedValid": 1.0,
+            "height": "614499.56",
+            "index": 41,
+            "tolerance": 0.22196671017301195,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1408819.5342768913,
+            "expectedValid": 1.0,
+            "height": "2062080.4",
+            "index": 42,
+            "tolerance": 1.4088195342768912,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 670604.8676383558,
+            "expectedValid": 1.0,
+            "height": "805083.6",
+            "index": 43,
+            "tolerance": 0.6706048676383558,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 446298.1249116808,
+            "expectedValid": 1.0,
+            "height": "1825326.9",
+            "index": 45,
+            "tolerance": 0.4462981249116807,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 110973.606572339,
+            "expectedValid": 1.0,
+            "height": "192582.92",
+            "index": 46,
+            "tolerance": 0.11097360657233898,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 162135.06911904764,
+            "expectedValid": 1.0,
+            "height": "500702.7",
+            "index": 47,
+            "tolerance": 0.16213506911904765,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 90751.40698688464,
+            "expectedValid": 1.0,
+            "height": "354612.88",
+            "index": 48,
+            "tolerance": 0.09075140698688462,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 228339.1237977769,
+            "expectedValid": 1.0,
+            "height": "368705.3",
+            "index": 51,
+            "tolerance": 0.2283391237977769,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 11571.05233555138,
+            "expectedValid": 1.0,
+            "height": "24324.56",
+            "index": 52,
+            "tolerance": 0.011571052335551378,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 281075.2097805322,
+            "expectedValid": 1.0,
+            "height": "493791.66",
+            "index": 53,
+            "tolerance": 0.2810752097805322,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 1167477.8227874085,
+            "expectedValid": 1.0,
+            "height": "449169.22",
+            "index": 55,
+            "tolerance": 1.1674778227874083,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 827984.5121968193,
+            "expectedValid": 1.0,
+            "height": "938095.7",
+            "index": 56,
+            "tolerance": 0.8279845121968192,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 52404.513545320566,
+            "expectedValid": 1.0,
+            "height": "172444.61",
+            "index": 57,
+            "tolerance": 0.052404513545320566,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 248878.48072260417,
+            "expectedValid": 1.0,
+            "height": "709127.25",
+            "index": 58,
+            "tolerance": 0.24887848072260413,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 75756.47214237832,
+            "expectedValid": 1.0,
+            "height": "305391.44",
+            "index": 59,
+            "tolerance": 0.07575647214237832,
+            "valid": "1.0"
+          }
+        ],
+        "maxError": 17592186044416.0,
+        "mismatchCount": 612,
+        "ok": false,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 207.77399999999997,
+          "dispatchCopyAndMap": 0.6865,
+          "inputAndNaga": 18.8595,
+          "totalIncludingCleanup": 243.1819
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "b0958cff9a34d21b9ee5f8b956f901b7ce8383fd1c6fcbb66d74ca8a85fd33c2",
+      "shaderSha256": "bea4d3be2d198b682053f00549dce7b41bde7983c4769938689975d4ac50af33"
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Conditional ray progress: `docs/relief-lod-advance-2026-11-04.md`.
+Explicit field interval/L/speed/domain CPU+binding-free WGSL primitive; no hit/
+miss.206tests, actualVulkan841records plus two failing mutants. No production
+root/RHI/default/FPS admission; next owned world-error producer/caller.
+
 Sampling uncertainty in cover planning: `docs/fine-relief-lod-sampling-budget-2026-11-04.md`.
 Explicit input errors, owned engineering height allowance, perlevel error/range
 inflation and whole-frustum maxlevel guard.195tests; previousVulkan reused by

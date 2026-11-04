@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Conditional LOD advance: docs/relief-lod-advance-2026-11-04.md. CPU/GPU primitive
+consumes explicit radialHEIGHT interval, same-target L/speed and domain caps;
+positive lowerfield only, never hit/miss, inside/touch/FTZ uncertain.206tests incl
+2400analytic firstroot cases; actualVulkan841distance/status records PASS, abs/
+speed mutants FAIL. Not actualterrain/root/RHI/FPS acceptance. NEXT actualworld
+error producers +ownedsource caller/fallback; do not keep replaying isolated
+sampler/normal/closedroot gates. Engineeringprofile is not a universalproof.
+
 Sampling-error planning: docs/fine-relief-lod-sampling-budget-2026-11-04.md.
 Owned engineering budget requires explicit coordinate errors; normalizedF32
 height samplerONLY, not direction/atan2/radial/root or universal WGSL certificate.
