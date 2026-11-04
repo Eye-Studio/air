@@ -6,6 +6,8 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 # Air Character Rendering
 
 Browser shadow producer demand: docs/character-shadow-demand-release-2026-11-05.md.
+Public b6324d952/CI41917076866 SUCCESS; trusted bytes +actual Earth ON/OFF/ON
+checked/errors0. OFF BVH0ms does not imply enabled-default GPU/FPS target met.
 Global shadows OFF alone is insufficient: path indirect sun visibility still
 uses the real mesh BVH. Shared reflection-demand predicate + conservative zero
 early light count retains all path frames; missing policy retains work. Skip

@@ -70,3 +70,41 @@ Primary Earth GPU and NVIDIA startup remain open. The previous Solar visibility/
 color split was already cost-rejected; no unchanged repeat was launched.
 Windows executable quarantine remains a separate unresolved release blocker;
 this browser-only source promotion does not restore or execute that artifact.
+
+## Public Delivery
+
+Non-force main promotion: b6324d952b2cfd937e953391c232b3a90a226722.
+Actions41917076866 completed SUCCESS: build-push126879462883 and
+deploy126881744011 succeeded. The separate world-data-check job was skipped by
+the existing condition, not represented as an executed data test. No workflow
+rerun or additional Telegram diagnostic message was sent.
+
+Independent command after deployment:
+
+```text
+node tools/verify-web-release.mjs https://airengine.tech/ b6324d952b2cfd937e953391c232b3a90a226722
+```
+
+PASS: revision exact, builtAt2026-11-04T21:36:08.020Z, landing.d91d546fd2.js,
+landing.00c6d53919.css, app.3b08576490.js1813221bytes,
+character.4a2db084e1.js1025468bytes, styles.be87a848e6.css10239bytes;
+both HTML entrypoints and all four declared UI asset hashes verified over trusted
+HTTPS. The earlier check during image build correctly rejected old73860c6d.
+Per-build obfuscation makes local app.eb81d98d7d different; public verification
+checks the actual clean CI manifest and downloaded content, not that local name.
+
+Existing public Chrome4 tab1570325110 reloaded its real menu and confirmed
+actual script URLs app.3b08576490/character.4a2db084e1 before entering Earth.
+Browser startup checks below are independent of CI/file-delivery success.
+
+Public Earth reached resident Jolt terrain, atmosphere ready and reflections
+ready/idle/idle. Actual UI CPU producer, analytical shadows, ray solver; shadows
+OFF yielded120 samples with CPU BVH median/p950.00ms and CPU total4.70ms.
+Restored shadows ON: BVH median4.00/p954.70ms, CPU total9.60ms over120 samples;
+GPU frame26.38/p9529.46ms, Direct5.51/Specular8.13/aerial2.85+3.67ms medians.
+These changing live samples are functional demand/startup evidence, NOT a
+matched GPU/FPS comparison; separate medians are not additive. Remaining
+transmission idle means no visible primary glass demand, not full glass testing.
+Actor/house/sky image inspected, no visual-quality completion claim. Final
+console error query[], shadows restored ON and same public tab returned MENU.
+No duplicate browser/native workloads were launched.
