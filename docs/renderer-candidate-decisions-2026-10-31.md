@@ -1,5 +1,19 @@
 # Renderer Candidate Decisions
 
+## Relief Cell Volumes And Perspective: Offline Gates Passed
+
+[Candidatef70acf7e receipt](https://github.com/Eye-Studio/air/blob/f70acf7e/docs/relief-lod-projection-2026-11-04.md)
+extends the SAME candidate with original+coarse closed-cell height envelopes,
+F64 spherical patch AABB and whole-volume perspective displacement bounds.
+27CPUtestsPASS, independent worker caught/fixed underflow+projection-layout
+regressions. Actual pinned Alps18view proposals show L0/L1/L5 at200km under1px
+budget for different regions. Near100/1000m axis-aligned bound too loose and
+falls back canonical: next practical tightening gate, not missing-detail excuse.
+No app/GPU/native/default/FPS change. Source labels are not authenticated IO;
+rawfine is not blend/ellipsoid/f32/normal/seam/root/secondary/Solar admission.
+Do not repeat passed dense CPU fixtures as performance evidence. Source/tool/
+tests/report are isolated on codex/relief-lod-pyramid-20261104, NOT main runtime.
+
 ## Relief LOD Field Preparation: Runtime Admission Open
 
 [Candidate955b8874 receipt](https://github.com/Eye-Studio/air/blob/955b8874/docs/relief-lod-pyramid-2026-11-04.md)
@@ -12,7 +26,7 @@ worst-case error alone is insufficient.11independent model tests pass;20staged
 binary hashes verified, explicit no-text Git attributes. Code/tools/data are on
 codex/relief-lod-pyramid-20261104, NOT main/default/runtime integration.
 
-No WGSL-f32, geographic/blend/seam, normal, projected-displacement, reflection
+No WGSL-f32, geographic/blend/seam, normal, runtime-projected-displacement, reflection
 footprint, first-root or visibility certificate; no GPU/FPS/native acceptance.
 Do not describe the F64 engineering margin as formal rounding proof. Next work
 must connect reviewed source-bound representations and valid query/error demand;

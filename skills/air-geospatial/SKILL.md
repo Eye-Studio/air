@@ -5,11 +5,17 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Projection continuationf70acf7e is indexed in renderer-candidate-decisions.
+Original+coarse closed-cell height ranges, sphere AABB, F64 perspective bounds;
+27CPUtests/actual18pinnedsourceproposals. Nearcamera AABB loose -> canonical
+fallback. No runtime import/FPS/normal/blend/f32/root/secondary/Solar admission;
+next tighten patch support and bind complete source/ABI, not repeat same tests.
+
 Actual LOD field preparation955b8874 is isolated, NOT main/default. See the
 central renderer-candidate-decisions-2026-10-31.md and its linked candidate
 receipt: original+coarse knot overlays, owned height data, local closed-cell
 residuals; real pinned Alps602->11levels/109.8ms offline,11tests. No f32/world/
-seam/normal/projection/root/visibility or GPU/FPS acceptance. Availability
+seam/normal/runtime-projection/root/visibility or GPU/FPS acceptance. Availability
 thresholds and existing ray-query acceleration are not geometric LOD.
 
 Primary point researchc2ee5bc6f/e5fd9f9e is a ray-query accelerator, NOT distant

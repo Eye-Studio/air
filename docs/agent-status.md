@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Latest: Isolated LOD Projection Progress Indexed
+
+2026-11-04 candidatef70acf7e pushedcodex/relief-lod-pyramid-20261104. Actual
+cellheightenvelopes+wholevolumeF64perspective bound,27CPUtestsPASS incl independent
+underflow/layoutfixes.18pinnedactualAlpsproposals; lowaltitudeAABBloosecanonical
+fallback. Receipt linkedcentraldecisionindex; implementation/report remain
+privatecandidateNOTmain/runtime. No appbuild/GPU/native/default/FPS/deployclaim.
+Lastpublicruntime stillfaa980c0. OriginalfullgoalACTIVE. Mobileprep d8c0 remains
+inmain; no Android/iOSpackage/VR/store acceptance. ROOT latesthandoff authoritative.
+
 ## Latest: Mobile/XR/Store Preparation Only
 
 2026-11-04 user requested Android+iPhone install preparation, all3VR routes,
