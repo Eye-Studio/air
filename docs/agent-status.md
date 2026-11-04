@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Latest: Geographic Fine LOD GPU Sampling
+
+Candidate a640c0790f4105e9b9aaad3a9d64058b6d1609da PUSHED LOD branch, same
+physical geographic-handedness-release-20261104 worktree. Owned render view
+exports explicit disabled v5 sampling packet, binding-free shared fine layer
+with normalized longitude/caller-supplied canonical GLOBAL parent height.
+No production packet/default changes. 155 CPU tests, real RTX3060Ti Vulkan
+four ETOPO fine levels+six corrupt cases149queries each PASS, omitted-store
+149/149FAIL required; max CPU difference .003396m, NOT GPU error certificate.
+Probe supports explicit f32 schema separately from old u32; old fixture150PASS.
+Actual global parent GPU sampling/root/normal/RHI publication/FPS next/open.
+Independent Tesla authored5packettests and reviewed shader; normalized-longitude
+limit made explicit. Agent closed, all commands terminal. No app/runtime/deploy
+change; still faa980c0. Keep HTTPS PID16564; no new UI/process windows. Goal active.
+
 ## Latest: Blended Terrain LOD Envelopes
 
 2026-11-04 candidate 9efa3baf1464275d2c1c16704b0a5d59ca8e347c pushed to

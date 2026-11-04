@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Geographic fine sampling candidate a640c0790: latest decision-index link to
+docs/fine-relief-lod-geographic-sampling-2026-11-04.md. Source-owned disabled v5
+float sampling packet, binding-free helper, canonical L0 arithmetic, normalized
+longitude required. 155 tests; real Vulkan four ETOPO fine levels plus six bad
+inputs pass, omitted-store149/149fails. Supplied constant parent only, no GPU
+global-parent/root/normal/RHI/default/FPS admission. Next share actual parent
+GPU sampler, not another normalized raw gate. Canonical actor/Jolt untouched.
+
 Blended LOD cover candidate 9efa3baf1: see the latest decision-index link to
 docs/fine-relief-lod-envelopes-2026-11-04.md on the candidate branch. Owned
 global support ranges and parent-aware closed-cell height/error/weight bounds

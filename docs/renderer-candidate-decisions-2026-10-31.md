@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Geographic Fine LOD Sampling: Scoped Vulkan Gate Passed
+
+[Candidate a640c0790 receipt](https://github.com/Eye-Studio/air/blob/a640c0790f4105e9b9aaad3a9d64058b6d1609da/docs/fine-relief-lod-geographic-sampling-2026-11-04.md)
+adds a source-owned disabled sampling-only v5 float packet and binding-free
+geographic fine sampler. Existing packets/defaults are untouched. The caller
+supplies canonical global parent height and NORMALIZED longitude. L0 keeps
+direct cell arithmetic. 155 CPU tests; RTX3060Ti/Vulkan four actual ETOPO fine
+levels and six corrupt cases pass, 149 queries each. Omitted-store fails149/149.
+Max observed CPU F64 difference .003396m is not an error certificate or FPS.
+Constant supplied parent isolates this gate: actual global parent GPU sampling,
+normal/root/RHI and native/browser game admission remain next/open. No deploy.
+
 ## Parent-Aware Blended LOD Cover: CPU Gate Passed
 
 [Candidate 9efa3baf1 receipt](https://github.com/Eye-Studio/air/blob/9efa3baf1464275d2c1c16704b0a5d59ca8e347c/docs/fine-relief-lod-envelopes-2026-11-04.md)
