@@ -23,7 +23,7 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, reliefSourceCapture = false }) {
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -84,6 +84,7 @@
     let pointFrames = [];
     let reliefRevision = 0;
     let reliefContentUsable = false;
+    let reliefSourcePacket = null;
     let reliefState = Object.freeze({ revision: reliefRevision, usable: false,
       version: 0, enabled: false, gpuValidated: false, reason: 'initial' });
     function publishReliefState(usable, version, enabled, reason) {
@@ -164,22 +165,38 @@
     function uploadGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
+      const source = reliefSourceCapture && packet[0] === 1 ? new Float32Array(packet) : null;
+      if (source) {
+        validateGlobalRelief(source);
+        if (source[0] !== 1) throw RangeError('Global relief GPU packet');
+        packet = source;
+      }
       const frames = packetPointFrames(packet), version = packet[0], enabled = packet[1] === 1;
       reliefContentUsable = false;
+      reliefSourcePacket = null;
       publishReliefState(false, version, enabled, 'write-pending');
       try { device.queue.writeBuffer(globalReliefBuffer, 0, packet); }
       catch (error) { publishReliefState(false, version, enabled, 'write-failed'); throw error; }
       pointFrames = frames;
+      reliefSourcePacket = source;
       reliefContentUsable = true;
       publishReliefState(true, version, enabled, 'ready');
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
+      const candidateSource = reliefSourceCapture && packet[0] === 1 ? new Float32Array(packet) : null;
+      if (candidateSource) {
+        validateGlobalRelief(candidateSource);
+        if (candidateSource[0] !== 1) throw RangeError('Global relief GPU packet');
+        packet = candidateSource;
+      }
       const previous = globalReliefBuffer;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const previousState = reliefState, previousContentUsable = reliefContentUsable;
       const candidateVersion = packet[0], candidateEnabled = packet[1] === 1;
+      // Capture before the write, but publish only with the matching live generation.
+      const previousSource = reliefSourcePacket;
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
         label: 'global-relief-candidate' });
@@ -194,11 +211,13 @@
         commit() {
           check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true;
           reliefContentUsable = true;
+          reliefSourcePacket = candidateSource;
           publishReliefState(true, candidateVersion, candidateEnabled, 'ready');
         },
         rollback() {
           check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false;
           reliefContentUsable = previousContentUsable;
+          reliefSourcePacket = previousSource;
           publishReliefState(previousState.usable, previousState.version, previousState.enabled, previousState.reason);
         },
         dispose() {
@@ -401,6 +420,11 @@
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
       getGlobalReliefState() { return reliefState; },
+      captureGlobalReliefSource() {
+        if (!reliefSourceCapture || !reliefState.usable || !reliefState.enabled
+          || reliefState.version !== 1 || !reliefSourcePacket) return null;
+        return Object.freeze({ state: reliefState, words: reliefSourcePacket.slice() });
+      },
       uploadGlobalRelief,
       validateGlobalReliefPacket,
       prepareGlobalRelief,
@@ -409,6 +433,7 @@
       dispose() {
         reliefDisposed = true;
         reliefContentUsable = false;
+        reliefSourcePacket = null;
         publishReliefState(false, reliefState.version, reliefState.enabled, 'disposed');
         reliefTransaction?.dispose();
         sphereBuffer.destroy();

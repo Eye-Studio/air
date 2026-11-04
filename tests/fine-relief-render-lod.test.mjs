@@ -112,6 +112,8 @@ test('dense core, blend edges/corners and tiny weights obey independent interpol
       assert.equal(actual.height, render.sampleHeight(o.lat, o.lon));
       const difference = Math.abs(actual.height - canonicalHeight);
       assert.ok(difference <= actual.errorBoundM, `unbounded ${difference} > ${actual.errorBoundM} at ${east},${south}`);
+      assert.ok(difference <= render.maximumCanonicalErrorM, 'whole-field residual also covers every sample');
+      assert.ok(actual.errorBoundM <= render.maximumCanonicalErrorM, 'whole-field residual dominates local bounds');
       if (!o.weight) {
         assert.equal(actual.height, f.base.sampleHeight(o.lat, o.lon));
         assert.equal(actual.errorBoundM, 0);

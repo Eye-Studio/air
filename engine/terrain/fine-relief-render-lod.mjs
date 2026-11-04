@@ -67,7 +67,9 @@ export async function createFineReliefRenderLod(canonical, asset) {
   const render = Object.freeze({ model: 'fine-relief-render-lod-cpu-v1', runtimeAdmitted: false,
     sourceGeneration: generation, canonicalPacketSha256, artifactSha256: asset.artifactSha256, levelIndex: asset.levelIndex,
     geography: Object.freeze({ x: source.x, y: source.y, radius: source.radius, verticalCrs: 3855 }),
-    detail: canonical.detail, blendRoundoffM, sampleHeight: (lat, lon) => evaluate(lat, lon, false),
+    detail: canonical.detail, blendRoundoffM,
+    maximumCanonicalErrorM: asset.levelIndex ? asset.errorBoundM + blendRoundoffM : 0,
+    sampleHeight: (lat, lon) => evaluate(lat, lon, false),
     sampleHeightWithBound: (lat, lon) => evaluate(lat, lon, true) });
   ownedViews.set(render, { source, asset, blendRoundoffM, certificate: null });
   source.views.set(asset, render);

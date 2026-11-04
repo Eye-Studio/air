@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Opt-in exact canonical source capture and rejected prefix caller:
+docs/relief-lod-world-caller-2026-11-04.md. Capture private validated bytes used
+by writeBuffer, not original racing input; default has no source copy. Bind
+SHA and actual source/view epochs across awaits, rollback and fallback. This
+candidate is NOT enabled by main RHI; actual108domain value gate found no gain
+beyond existing shell. Do not promote a passing numeric gate as useful rendering.
+
 World-query preparation follows docs/relief-world-query-2026-11-04.md:
 the same actual world-frame owner gates point/ray error estimates. Query input
 arithmetic is independent from upload quantization; ro+rd*t cancellation must

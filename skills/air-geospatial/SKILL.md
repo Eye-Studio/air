@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+World-prefix caller gate CLOSED: docs/relief-lod-world-caller-2026-11-04.md.
+Actual selected LOD/sourceSHA/epoch association and canonical fallback exist
+only experimentally. Whole-field residual must be constant over a skipped
+segment, not sampled-cell error. Actual ETOPO108domains:63advance but0 beyond
+canonical outer shell; do NOT benchmark/enable/retry unchanged wrapper. Next
+geometry LOD must save field work inside shell with actual GPU/quality/cost gates.
+
 Actual world-query uncertainty: docs/relief-world-query-2026-11-04.md. Shared
 CPU producer mirrors active stable radial/direction/latlon math from actual
 owned uploaded geometry. Explicit ray errors propagate ro+rd*t, nonunit/signed

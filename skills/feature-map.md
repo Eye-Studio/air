@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Owned selected-LOD caller VALUE REJECTED: docs/relief-lod-world-caller-2026-11-04.md.
+Opt-in exact v1 source capture, canonical SHA association, selected-field/global
+residual prefix and canonical fallback. Actual ETOPO108cases/63nonzero but ZERO
+prefixes beyond existing outer-shell exclusion; no GPU benchmark/default/deploy.
+Next distinct LOD must reduce work inside the shell, not replay this wrapper.
+
 Actual arbitrary world-query error producer: `docs/relief-world-query-2026-11-04.md`.
 Owned uploaded frame plus explicit point/ray input errors; actual stable radial
 and geographic formulas, engineering interval propagation, wrapped longitude
