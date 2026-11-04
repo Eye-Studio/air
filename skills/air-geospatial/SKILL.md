@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Canonical local-parent bound is implemented in this branch; see
+docs/fine-relief-local-bound-2026-11-04.md. Owned decoded global fields provide
+bounded conservative support ranges; unowned adapters fall back to global
+contrast. Fine bound covers uploaded F32 radius and rounds outward. Heights and
+all packet words except6 stay identical. Actual293ray GPU regression recovers
+four exhausted canonical roots with no lost successful hits. Not fullscene FPS,
+native runtime, LOD integration or public acceptance. This supersedes the NEXT
+bound-implementation instruction immediately below, not the remaining gates.
+
 48eef3a43 image/root discovery (central candidate index): canonical normals
 pass front5; coarse normals fail. Limb fails evenL0 because four old canonical
 misses are actual192-loop exhaustion. Same-height word6 bound proof resolves

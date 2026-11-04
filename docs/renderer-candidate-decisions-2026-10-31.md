@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Canonical Local-Parent Bound Implemented
+
+`docs/fine-relief-local-bound-2026-11-04.md` supersedes the NEXT bound-source
+instruction below. Lean shared production-source commits4d1db05b8/635e30738
+preserve heights/shaders and repair all four captured exhaustion misses in an
+actual293ray GPU regression, losing no old successful hits. Full Node suite has
+zero failures; assembly, native check and web packaging pass. This is not LOD,
+whole-frame performance/native runtime or public acceptance. Do not repeat
+header-only scalar experiments or wholesale-import the isolated research tree.
+
 ## Image Gate Reveals Actual Canonical Work-Exhaustion Misses
 
 [48eef3a43 receipt/source](https://github.com/Eye-Studio/air/blob/48eef3a43/docs/selected-lod-image-2026-11-04.md)

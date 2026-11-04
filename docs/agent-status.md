@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Canonical Fine Local-Parent Bound Source Fix
+
+2026-11-04 PROGRESS in clean mobile-install-preflight worktree, branch
+codex/fine-relief-local-bound-20261104 at635e30738. Real shared global/fine
+source fix, not research LOD: local parent support contrast, parent radial
+rescale, conservative uploaded-radius domain, outward final F32. Heights and
+all packet words except6 unchanged; shaders and192step budget unchanged.
+Receipt docs/fine-relief-local-bound-2026-11-04.md. Actual293ray browser GPU:
+lost0/recovered4/queries4884->4709; old witnesses193->169/169/169/170. Not FPS.
+15new tests; full2958/2920pass/38skip/0fail; assembly and native check pass;
+web build93.9s with reused matching-source ROOT WASM. Artifact635e dirty=true
+because local logs/docs. Independent Codex source review no concrete findings;
+both narrow workers finished. Cursor provider breaker unchanged/no paid retry.
+
+Ordinary new-build Earth preview now running in EXISTING groundTab at
+https://localhost:4173/tests/fine-local-bound-scene-20261104/?scene=earth&framePerf=1&gpuPassPerf=1
+using new hashed bundles and unchanged prior ROOT assets (runtime diff between
+faa980c0 andafac3d360 empty). Root ordinary entrypoint/server unchanged. First
+observed scene has terrain+Jolt+photos active, canonical core still compiling,
+automated RAF~1Hz and GPU~63ms; not final image/FPS acceptance. Do not restart
+the live compiler merely for elapsed observation. Need final-ready image and
+console review, then decide selective main promotion/deploy; no public release
+of this fix yet. Intentional HTTPS16564 KEEP. Full original goal ACTIVE.
+
 ## Latest: Actual Image Gate And Lean Canonical Bound Fix Direction
 
 2026-11-04 prior394turnPROGRESS; current48eef3a43PROGRESS pushed LOD branch,

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Canonical fine local bound: docs/fine-relief-local-bound-2026-11-04.md.
+Shared global/fine source implementation and15regressions, fullNode zeroFAIL,
+assembly/native build andactual293ray GPU gate. Changes bound metadata only,
+not heights/shaders/loop budget. Ordinary image/FPS/native/public gates remain
+separate. Supersedes the NEXT bound-implementation sentence below.
+
 Image/normal gate48eef3a43: central candidate index links actual7frame GPU
 images, four canonical false-miss witnesses, CPU oracle and header-only bound
 proof. Preserve canonical normals for LOD. NEXT lean canonical fine local-blend
