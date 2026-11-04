@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><title>Air Nested Fine Parent Acceptance</title>
+<style>body{background:#142128;color:#d5e1df;font:14px/1.5 monospace;margin:24px}pre{white-space:pre-wrap}button{padding:10px 18px}</style>
+<h1>Nested Fine / Point Support Fixture</h1>
+<p>Synthetic known heights through actual owned producers. Samples/support only, not scene or performance acceptance.</p>
+<button id="run">Run Bounded GPU Acceptance</button><p id="status">Idle. No automatic GPU work.</p><pre id="report">{"state":"idle","ok":false}</pre>
+<script type="module">
+const button=document.querySelector('#run'),status=document.querySelector('#status'),dom=document.querySelector('#report');
+const check=(ok,message)=>{if(!ok)throw Error(message);};
+const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+button.addEventListener('click',async()=>{
+ button.disabled=true;
+ const report={state:'running',ok:false,scope:'bounded synthetic samples/support; no image/timing/FPS claim',uncapturedErrors:0,validationErrors:0,compilationErrors:0,deviceLosses:0,checks:[],errors:[]};
+ let device,retiring=false,scopeOpen=false;const owned=[],pendingMaps=new Set();
+ const publish=()=>{dom.textContent=JSON.stringify(report);};publish();
+ try{
+  const response=await fetch('fixture.json');check(response.ok,'fixture');const f=await response.json();
+  const get=async name=>{const r=await fetch(name);check(r.ok,name);const data=await r.arrayBuffer();check(await digest(data)===f.hashes[name],'SHA256 '+name);return data;};
+  // Verify before importing the generated pure checker (no unverified module execution).
+  const checkerBytes=await get('checks.mjs'),url=URL.createObjectURL(new Blob([checkerBytes],{type:'text/javascript'}));
+  let checkRows;try{checkRows=(await import(url)).checkNestedResults;}finally{URL.revokeObjectURL(url);}
+  const adapter=await navigator.gpu?.requestAdapter();check(adapter,'WebGPU adapter unavailable');
+  report.adapter=adapter.info?{vendor:adapter.info.vendor,architecture:adapter.info.architecture,device:adapter.info.device}:{};
+  device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>{report.uncapturedErrors++;report.errors.push(String(e.error?.message||e.error));});
+  device.lost.then(info=>{if(!retiring){report.deviceLosses++;report.errors.push('device lost: '+info.message);}});
+  const keep=b=>(owned.push(b),b);
+  const upload=(data,usage)=>{const b=keep(device.createBuffer({size:data.byteLength,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(b,0,data);return b;};
+  const camera=upload(await get('camera.bin'),GPUBufferUsage.UNIFORM),pipelines=new Map();
+  async function endScope(){const error=await device.popErrorScope();scopeOpen=false;if(error){report.validationErrors++;report.errors.push(error.message);}check(!error,'GPU validation error: '+error?.message);}
+  async function run(s,variant,shaderArm,packetArm){
+   status.textContent=`${s.name} / ${variant} / ${shaderArm} / ${packetArm}`;
+   device.pushErrorScope('validation');scopeOpen=true;
+   const key=variant+'-'+shaderArm;
+   let pipeline=pipelines.get(key);
+   if(!pipeline){
+    const code=new TextDecoder().decode(await get(key+'.wgsl'));
+    const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+    const errors=info.messages.filter(m=>m.type==='error');report.compilationErrors+=errors.length;
+    check(!errors.length,errors.map(m=>m.message).join('\n'));
+    pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:f.entryPoint}});pipelines.set(key,pipeline);
+   }
+   const local=[];const allocate=b=>(local.push(b),b);
+   try{
+    const positions=allocate(upload(await get(s.name+'-positions.bin'),GPUBufferUsage.STORAGE));
+    const relief=allocate(upload(await get(s.name+'-'+packetArm+'.bin'),GPUBufferUsage.STORAGE));
+    const poison=new Float32Array(s.count*f.strideWords).fill(NaN),size=poison.byteLength;
+    const output=allocate(upload(poison,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC));
+    const read=allocate(keep(device.createBuffer({size,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})));
+    const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+     {binding:0,resource:{buffer:positions}},{binding:1,resource:{buffer:output}},
+     {binding:2,resource:{buffer:camera}},{binding:18,resource:{buffer:relief}}]});
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+    pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(s.count/32));pass.end();
+    encoder.copyBufferToBuffer(output,0,read,0,size);device.queue.submit([encoder.finish()]);
+    const mapping=read.mapAsync(GPUMapMode.READ);pendingMaps.add(mapping);
+    try{await mapping;}finally{pendingMaps.delete(mapping);}
+    const result=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+    await endScope();check(!report.uncapturedErrors&&!report.deviceLosses,'GPU error/loss');
+    return result;
+   }finally{
+    await device.queue.onSubmittedWorkDone().catch(()=>{});
+    for(const b of local){if(b.mapState==='mapped')b.unmap();b.destroy();owned.splice(owned.indexOf(b),1);}
+   }
+  }
+  for(const s of f.scenarios)for(const variant of s.variants){
+   const canonical=await run(s,variant,'canonical','canonical');
+   const legacy=await run(s,variant,'extended','canonical');
+   check(canonical.every((v,i)=>Number.isFinite(v)&&v===legacy[i]),s.name+' enabled legacy identity');
+   const extended=await run(s,variant,'extended','extended');
+   report.checks.push({scenario:s.name,variant,...checkRows(f,s,canonical,extended),legacyIdentity:true});publish();
+  }
+  await device.queue.onSubmittedWorkDone();
+  check(!report.validationErrors&&!report.uncapturedErrors&&!report.compilationErrors&&!report.deviceLosses,'GPU errors');
+  report.ok=true;
+ }catch(e){report.errors.push(String(e.stack||e));}
+ finally{
+  await Promise.allSettled([...pendingMaps]);
+  if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});if(scopeOpen){const error=await device.popErrorScope().catch(e=>e);if(error){report.validationErrors++;report.errors.push(String(error.message||error));}}}
+  for(const b of owned){if(b.mapState==='mapped')b.unmap();b.destroy();}
+  retiring=true;device?.destroy();
+  if(report.uncapturedErrors||report.validationErrors||report.deviceLosses)report.ok=false;
+  report.state='complete';status.textContent=report.ok?'PASS: bounded sample/support acceptance':'FAIL: see JSON';publish();
+ }
+},{once:true});
+</script>

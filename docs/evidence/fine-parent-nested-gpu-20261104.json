@@ -1,0 +1,36 @@
+{
+  "scope": "Actual NVIDIA GPU synthetic sample/support gate, not root/image/FPS/native acceptance",
+  "url": "https://localhost:4173/tests/fine-parent-nested-qa-20261104-owned-v1/",
+  "fixtureSha256": "68f71f6715a1cd99c7de1c5278fece9dd62abb2c1cd60a1e8a953249c1a0ec92",
+  "tolerances": { "fieldMetres": 2, "weight": 0.003, "entryMetres": 4 },
+  "shaderSha256": {
+    "full-canonical.wgsl": "e4716c9f83c71560164038f1fec38a7c5f350b8474c345cef9c0a8c2a97809a6",
+    "full-extended.wgsl": "34e8b075772a726ed1c4a1245f592044fadf481f6deeef3111f5ecad37cba336",
+    "single-canonical.wgsl": "11b3a9e8862ef9ed672d1e60debfc9ef471d4affb67c9b787129a404c3911c30",
+    "single-extended.wgsl": "cd285d4f85fb83426635c9f6ed005a428180a5554d61bb7ade3476fc8d12110e",
+    "fused-canonical.wgsl": "f36bac8a9239e64cd87faef247601904509ac71548c53870fd862d08a51b123d",
+    "fused-extended.wgsl": "eadda63e891c5235c37f89abf65999e81b3585fdc7913572e58eb3419c5709de",
+    "pair-canonical.wgsl": "1c66a59ae7ada55d1272ff9455e5db936d43652e809a50347f2c12ec02192f87",
+    "pair-extended.wgsl": "bc3aff41d8e87898328df0511f13734dca6e4c36adb9eebb22ea1265c319d705"
+  },
+  "report": {
+    "state": "complete", "ok": true,
+    "scope": "bounded synthetic samples/support; no image/timing/FPS claim",
+    "uncapturedErrors": 0, "validationErrors": 0, "compilationErrors": 0, "deviceLosses": 0,
+    "checks": [
+      {"scenario":"v3-inside","variant":"full","rows":11,"active":3,"parent":2,"pointCaps":0,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v3-inside","variant":"single","rows":11,"active":3,"parent":2,"pointCaps":0,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v3-inside","variant":"fused","rows":11,"active":3,"parent":2,"pointCaps":0,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v3-inside","variant":"pair","rows":11,"active":3,"parent":2,"pointCaps":0,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v3-outside","variant":"full","rows":11,"active":3,"parent":4,"pointCaps":2,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v3-outside","variant":"single","rows":11,"active":3,"parent":4,"pointCaps":2,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v3-outside","variant":"fused","rows":11,"active":3,"parent":4,"pointCaps":2,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v3-outside","variant":"pair","rows":11,"active":3,"parent":4,"pointCaps":2,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v4-separated","variant":"full","rows":16,"active":6,"parent":6,"pointCaps":4,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v4-separated","variant":"pair","rows":16,"active":6,"parent":6,"pointCaps":4,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v4-overlap","variant":"full","rows":16,"active":8,"parent":4,"pointCaps":2,"fineCaps":1,"legacyIdentity":true},
+      {"scenario":"v4-overlap","variant":"pair","rows":16,"active":8,"parent":4,"pointCaps":2,"fineCaps":1,"legacyIdentity":true}
+    ],
+    "errors": [], "adapter": { "vendor": "nvidia", "architecture": "ampere", "device": "" }
+  }
+}

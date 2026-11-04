@@ -8,7 +8,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 Parent-domain application integration: docs/fine-parent-domain-integration-2026-11-04.md.
 Shared render-only packing now feeds initial/actor/camera publication and static
 consumer banks; defaultOFF/loopback opt-in. 130 real final modules NagaPASS,
-not image/FPS/native acceptance. Solar ERP fallback differs from ordinary
+actual nested support gate54coordinates/152variantrows PASS/errors0; not root/
+FPS/native acceptance. Full-source scene completed but long cold compile and
+P8/210MHz~1Hz observations do not prove performance. NEXT representative
+adaptive-source/authentic secondary-ray cost, not replaying numerical gates.
+Solar ERP fallback differs from ordinary
 inactive-point fallback: preserve both exact variants after directional/fusion
 rewrites. Physical field/default packet stay canonical; dual-fine stays legacy.
 

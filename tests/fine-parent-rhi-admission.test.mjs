@@ -96,6 +96,34 @@ test('missing bridge rejects extended uploads/preparations before GPU side effec
   assert.deepEqual([writes.length, allocations.length], counts);
 });
 
+test('relocated actor/camera rebases write only frame words and survive rollback to the extended generation', () => {
+  const pair = composePointReliefCamera(actor, camera, { radius: R, moatCells: 2 });
+  for (const [field, packet] of [[actor, extended[1]], [pair, extended[2]]]) {
+    const { owner, writes } = rhi(); owner.uploadGlobalRelief(packet);
+    const before = packet.slice(), first = packet[15];
+    const expectedOffsets = [first + 4];
+    if (packet[0] === 4) expectedOffsets.push(packet[first + 37] + 4);
+    const frame = field.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: [1000, 2000, 3000] });
+    const count = writes.length;
+    assert.equal(owner.updateGlobalReliefPointFrame(frame), true);
+    assert.deepEqual(writes.slice(count).map(row => [row[1], row[2].byteLength]),
+      expectedOffsets.map(offset => [offset * 4, 128]));
+    assert.equal(owner.updateGlobalReliefPointFrame(frame), false);
+    const invalid = frame.slice(); invalid[invalid.length - 1] += 1;
+    const written = writes.length;
+    assert.throws(() => owner.updateGlobalReliefPointFrame(invalid), /point frame/);
+    assert.equal(writes.length, written, 'Validate both frames before either write');
+    const tx = owner.prepareGlobalRelief(overview.gpuPacket(R)); tx.commit(); tx.rollback(); tx.dispose();
+    const next = frame.slice(); next[0] += 10;
+    if (packet[0] === 4) next[32] += 10;
+    const restored = writes.length;
+    assert.equal(owner.updateGlobalReliefPointFrame(next), true);
+    assert.deepEqual(writes.slice(restored).map(row => row[1]), expectedOffsets.map(offset => offset * 4));
+    assert.deepEqual(packet, before, 'Source packet and metadata remain untouched by rebasing');
+    owner.dispose();
+  }
+});
+
 test('malformed metadata rejects in shared source and recursive RHI admission before GPU side effects', () => {
   const { owner, writes, allocations } = rhi();
   const counts = [writes.length, allocations.length];

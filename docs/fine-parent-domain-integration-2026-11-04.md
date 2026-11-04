@@ -44,14 +44,51 @@ Verification so far (not whole-scene acceptance):
   host. It verifies bundle hashes, UI identity and WASM/Jolt byte identity;
   ordinary HTML, ordinary manifest and world assets remain untouched.
 
-Live scene acceptance is IN PROGRESS in the existing Chrome tab at
+## Actual Scene And Nested GPU Follow-Up
+
+The existing Chrome tab completed the full-source scene at
 `https://localhost:4173/tests/fine-parent-scene-integration-20261104/?qa=planet-shadows&framePerf=1&gpuPassPerf=1&fineParentDomain=1`.
-At 100.8s core compilation had advanced through trace/directPrepare/resolve/
-output/atmosphere to directLighting, console errors zero; no rendered-frame/FPS
-acceptance yet. Do not restart the same live compilation on an observation
-timeout. Default remains OFF; no public/native runtime promotion is authorized
-by these checks alone. Prior 317-ray evidence is single-v1 numerical evidence,
-not nested-point/full-scene/FPS acceptance.
+No restart was issued. Last observed reflection-warmup timer was 555s before
+completion: this is explicitly NOT fast-compilation acceptance. Screenshot
+inspection showed ground, house and reflected spheres; atmosphere/reflections
+reported ready, Jolt geographic collider active, console errors zero. The HUD
+obscured the character, so this is not character-silhouette/quality acceptance.
+
+The 120-sample DOM projection reported RAF median1007.70ms, CPU25.15ms,
+GPU119.90ms, direct15.34/glass12.85/specular51.15/atmosphere18.87ms. Independent
+`nvidia-smi` observed RTX3060Ti at210MHz/P8. This is an UNQUALIFIED cost snapshot,
+not foreground FPS, speedup or an A/B result. This QA deliberately selects full
+source; ordinary Earth adaptive-source performance requires its own gate.
+
+New nested GPU acceptance then ran in the SAME tab at
+`/tests/fine-parent-nested-qa-20261104-owned-v1/`: PASS, 54 distinct coordinate
+probes, 152 row/variant cases over 12 scenario/variant combinations, each with
+canonical, enabled-legacy and extended arms. Actual owned synthetic constant
+global/fine/point fields independently specify core/blend/moat/transition
+expectations. Includes point regions outside fine support, separated and
+overlapping camera regions, active-point trace preservation, spatial entry caps,
+bit-exact enabled-legacy controls, NaN poison and per-row completion. All GPU
+error counters zero; buffers/maps/queue/device retired. Eight fixture modules
+also passed explicit Naga, and six focused fixture tests passed independently.
+Tracked actual projection and hashes:
+`docs/evidence/fine-parent-nested-gpu-20261104.json`. This is samples/support
+acceptance, not a new whole-root/image/performance proof or native runtime.
+
+Additional controls: relocated actor/camera rebases write only their128-byte
+frames at shifted descriptor offsets, validate both frames before any write,
+and preserve the extended generation through rollback. Seven focused admission/
+private-staging tests pass. Offline native cargo check passes in8.27s using the
+existing target cache (52warnings); do not call this a native GPU run or parity.
+Final follow-up full suite: 3006total/2966passed/40skipped/0failures,
+58185.9997ms. The six nested-fixture tests (including all8Naga modules) also ran
+with the explicit validator independently, with zero skips. The full suite does
+not configure that optional host; distinguish these two executions.
+
+Default remains OFF; no public/native runtime promotion is authorized by these
+checks alone. NEXT representative adaptive-source and authentic secondary-ray
+cost gates, not unchanged single-v1/nested-sample replay or another full-source
+cold warmup. No separate server/tab/terminal window was created. The final tab
+is the finished nested fixture, with no running GPU owner.
 
 The first integrated full suite exposed 36 stale harness failures (new captured
 policy absent from extracted-function fixtures, exact argument-list assertions,

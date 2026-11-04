@@ -3,8 +3,11 @@
 Application integration successor: docs/fine-parent-domain-integration-2026-11-04.md.
 Render-only producer/stream/residency + shared RHI admission + matching static
 banks implemented opt-in/defaultOFF. Actual 130 final modules NagaPASS including
-fused directional Solar branch. Scene compile/image/FPS/native/public gates
-remain separate; do not treat old single-v1 numerical receipt as these gates.
+fused directional Solar branch. Nested synthetic sample/support GPU gate PASS
+54coordinates/152variantrows/errors0; full-source scene ground/house/reflections
+shown/errors0, but cold compile555s+ and P8/210MHz~1Hz cost are not performance
+acceptance. NEXT authentic secondary/adaptive source costs, not numeric replay.
+Native runtime/public/default gates remain separate.
 
 Opt-in fine-parent trace domain: docs/fine-parent-domain-2026-11-04.md +contract
 andGPUprojection. CPUmetadata/commonWGSL, singlev1 only, defaultOFF. Actual317rays

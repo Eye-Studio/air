@@ -1,5 +1,25 @@
 # Renderer Candidate Decisions
 
+## Actual Fine-Parent Integration de8815be8
+
+`docs/fine-parent-domain-integration-2026-11-04.md` supersedes the implementation
+NEXT below: owned render-only producer, actor/camera residency, recursive shared
+RHI/source admission and matching immutable consumer-bank policy are implemented
+on `codex/fine-parent-domain-trace-20261104`, opt-in/defaultOFF. Not on main.
+Source adapters cover full/single/pair and fused directional sources; dual-fine
+retains canonical bytes. Whole-graph gate caught/fixed Solar ERP fallback anchor.
+130 final modules pass Naga; full suite 2997total/2958pass/39skip/0fail, web build
+passes. SAME full-source scene completed with ground/house/reflected spheres,
+errors0; last observed reflection warmup555s, so fast compile is NOT accepted.
+GPU119.90ms snapshot at P8/210MHz/RAF1007.70ms is not qualified FPS or speedup.
+Nested GPU successor also PASS: 54coordinates/152variant rows/12combinations,
+actual synthetic owned v3/v4 support/ownership, enabled-legacy identity and both
+entry caps. See receipt+tracked JSON. No native/public/default promotion.
+NEXT representative adaptive-source/authentic secondary-ray COST gates. Do not
+redo old317v1/nested-sample rays, full-source cold warmup, or reimplement already-
+wired producers/banks from stale paragraphs. Offline native check passes, not
+native GPU execution/parity.
+
 ## Fine Parent Root-Domain Candidate
 
 `docs/fine-parent-domain-2026-11-04.md`: actual owned-data metadata+shared WGSL
