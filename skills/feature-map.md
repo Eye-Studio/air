@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Enabled-shadow CPU candidate: tools/candidates/character-shadow-geometry.mjs,
+tools/bench-character-shadow-geometry.mjs. Receipt
+docs/character-shadow-geometry-cpu-2026-11-05.md +two raw timing reports.
+Geometry-only unused-UV-work removal: corrected CPUgatePASS17.72%, NOTordinary
+runtime/FPS/native promotion. Preserve generic refit alias semantics on integration.
+
 Browser character-shadow scheduling: engine/render/reflection-demand.js,
 env/browser/app.js. Explicit OFF+no path GI skips full producer; GPU skin and
 unknown policy retain. Tests include successive CPU/GPU packet ON/OFF/ON.

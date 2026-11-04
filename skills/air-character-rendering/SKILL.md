@@ -5,6 +5,14 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Enabled-shadow CPU candidate: docs/character-shadow-geometry-cpu-2026-11-05.md.
+Current full-shadow readers consume node0..7/triangle0..8, NOTUV9..14; legacy
+material/ray-subset prefix DOESuseUV. Isolated source-pinned UV-work removal
+passes corrected CPUcomponent17.72%median gate on5authored poses, exactgeometry.
+First timing GC-confounded; retain corrected raw report. NOTruntime/default/FPS.
+Next deliberate geometry-only API must preserve generic mutable-UV/alias refit
+contract and pass its OWN cost/runtime gates; no injected generated JS in game.
+
 Shadow producer demand: docs/character-shadow-demand-2026-11-05.md. Browser
 host can omit full CPU/GPU preparation only when shared reflection-demand policy
 proves no shadow/GI consumers. Path indirect sun visibility ignores global
