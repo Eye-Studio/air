@@ -5,6 +5,16 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Fixed-bound LOD successor: docs/selected-lod-fixed-bound-2026-11-04.md. Actual
+published2b58599e source formula carried into research; shaderbytes unchanged.
+Oracle now guards terrain-HIT coverage/raw exhaustion and exact reshadegeometry.
+Actual7x480x270x3 GPU: preserved normals passfront5 andL0limb(mask26->0), but
+L1limb stillfails44outsideROImasks andROI normalP95=10.60775deg. No runtimeLOD
+admission/FPS/native/temporal proof. Captured24newpixels need actualloop/field
+classification, then grazing-aware domain/selection; no unchangedimage replay.
+This supersedes the NEXT canonical-bound instruction below: that fix is already
+PUBLISHED73860c6d1. Do not force LOD to reproduce an unclassified canonical miss.
+
 Actual image+root discovery: docs/selected-lod-image-2026-11-04.md. Geometry LOD
 does NOT imply shading/temporal quality; preserve canonical normal source.
 Five frontal GPU views pass that policy, decimated normals fail, limb remains

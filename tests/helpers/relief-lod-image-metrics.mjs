@@ -22,19 +22,44 @@ export function composeLodFallback(base, selected, count) {
   return composed;
 }
 
-export function compareLodImages(a, b, count, gates) {
+export function validateLodReshadeGeometry(selected, preserved, count) {
+  validateLodImage(selected, count); validateLodImage(preserved, count);
+  for (let i = 0; i < count; i++) {
+    for (const c of [7, 8, 9, 10]) {
+      if (selected[i * 12 + c] !== preserved[i * 12 + c]) throw Error(`Reshade geometry mismatch ${i}:${c}`);
+    }
+  }
+}
+
+export function compareLodImages(a, b, count, gates, rawSelected = b) {
   validateLodImage(a, count); validateLodImage(b, count);
+  if (b.some((value, index) => index % 12 === 10 && value === 1)
+      && (arguments.length < 5 || arguments[4] === undefined)) throw TypeError('Explicit raw selected image required for fallback');
+  validateLodImage(rawSelected, count);
   for (const name of ['roiLinearRgbRmse', 'roiP95NormalDegrees', 'roiMaximumRgbDifference', 'hitMaskDifferences', 'minimumRoiSelectedCoverage']) {
     if (typeof gates?.[name] !== 'number' || !Number.isFinite(gates[name]) || gates[name] < 0) throw TypeError('Explicit image gates required');
   }
   if (gates.minimumRoiSelectedCoverage > 1) throw RangeError('Image coverage gate');
   let mask = 0, squared = 0, maximum = 0, roi = 0, fallbacks = 0, roiFallbacks = 0;
+  let rawHitMaskDifferences = 0, rawRoiHitMaskDifferences = 0, rawRoiUnsupportedPixels = 0, rawRoiExhaustionPixels = 0;
+  let roiCanonicalHitPixels = 0, roiSelectedHitPixels = 0;
   const angles = [], residual = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     const at = i * 12, hitA = a[at + 9] === 1, hitB = b[at + 9] === 1;
     if (hitA !== hitB) mask++;
     if (b[at + 10] === 1) fallbacks++;
     const region = a[at + 7] > 0 || b[at + 7] > 0;
+    const rawStatus = rawSelected[at + 9], rawHit = rawStatus === 1;
+    if (hitA !== rawHit) rawHitMaskDifferences++;
+    if (region || rawSelected[at + 7] > 0) {
+      if (hitA !== rawHit) rawRoiHitMaskDifferences++;
+      if (rawStatus === 0) rawRoiUnsupportedPixels++;
+      if (rawStatus === 3) rawRoiExhaustionPixels++;
+      if (hitA) {
+        roiCanonicalHitPixels++;
+        if (rawHit && rawSelected[at + 10] === 0) roiSelectedHitPixels++;
+      }
+    }
     for (let c = 0; c < 3; c++) {
       const d = b[at + c] - a[at + c]; residual[i * 3 + c] = d;
       if (region) { squared += d * d; maximum = Math.max(maximum, Math.abs(d)); }
@@ -50,8 +75,12 @@ export function compareLodImages(a, b, count, gates) {
   angles.sort((a, b) => a - b);
   const rmse = Math.sqrt(squared / Math.max(1, roi * 3)), p95 = angles[Math.floor(angles.length * .95)] ?? 0;
   const coverage = 1 - roiFallbacks / Math.max(1, roi);
+  const roiHitSelectedCoverage = roiCanonicalHitPixels ? roiSelectedHitPixels / roiCanonicalHitPixels : 1;
   return Object.freeze({ metrics: Object.freeze({ roiPixels: roi, roiLinearRgbRmse: rmse, roiP95NormalDegrees: p95,
     roiMaximumRgbDifference: maximum, hitMaskDifferences: mask, fallbacks, roiFallbacks, roiSelectedCoverage: coverage,
+    rawHitMaskDifferences, rawRoiHitMaskDifferences, rawRoiUnsupportedPixels, rawRoiExhaustionPixels,
+    roiCanonicalHitPixels, roiSelectedHitPixels, roiHitSelectedCoverage,
     accepted: roi > 0 && coverage >= gates.minimumRoiSelectedCoverage && mask <= gates.hitMaskDifferences
+      && roiHitSelectedCoverage >= gates.minimumRoiSelectedCoverage && rawRoiExhaustionPixels === 0
       && rmse <= gates.roiLinearRgbRmse && p95 <= gates.roiP95NormalDegrees && maximum <= gates.roiMaximumRgbDifference }), residual });
 }

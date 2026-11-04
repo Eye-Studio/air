@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Updated canonical-bound LOD image gate:
+docs/selected-lod-fixed-bound-2026-11-04.md and trackedGPUprojection. Identical
+WGSL/newpublished2b58599e canonicalpacket; strengthened raw/HIT/reshade oracle.
+Front5+L0limb pass preservednormals; L1limb44outsideROI masks and10.60775deg
+normalP95 stillreject. Not publicLOD/FPS/native admission. Next classify captured
+newrays and grazing-aware geometrydomain; no unchanged sevenframe rerun.
+
 LOD image/normal gate and canonical false-miss diagnosis:
 docs/selected-lod-image-2026-11-04.md. Actual7x480x270x3GPU images: preserve
 canonical normals passes front5; decimated normals fail; both fail limb, evenL0.

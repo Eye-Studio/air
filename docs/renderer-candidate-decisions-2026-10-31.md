@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Fixed-Bound LOD Image Successor
+
+`docs/selected-lod-fixed-bound-2026-11-04.md` supersedes old canonical failure
+baseline in the image section below. Published bound formula/actual packet
+2b58599e with EXACT same four WGSL hashes: L0limb26maskdifferences->0; preserved
+normals passfront5+L0limb. Strengthened HITcoverage/rawexhaustion/reshade oracle
+does not change thresholds. L1limb still44outsideROImasks/10.60775degROI P95,
+not accepted/default. Captured24outsideROI disagreements need instrumented
+loop/field classification; do not call them exhausted or decimation failures
+without that evidence, nor repeat unchanged image work as a new optimization.
+
 ## Body-Query Fission: Actual World COST REJECTED
 
 [Research5fff3cfc8 receipt](https://github.com/Eye-Studio/air/blob/5fff3cfc8/docs/specular-body-query-world-2026-11-03.md):

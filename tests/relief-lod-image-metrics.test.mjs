@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateLodImage, composeLodFallback, compareLodImages } from './helpers/relief-lod-image-metrics.mjs';
+import { validateLodImage, validateLodReshadeGeometry, composeLodFallback, compareLodImages } from './helpers/relief-lod-image-metrics.mjs';
 
 // Independent synthetic ABI: RGBA, normal XYZ + ROI, distance/status/fallback/completion.
 const pixel = ({ rgb = [0.25, 0.5, 0.75], normal = [0, 0, 1], roi = 1,
@@ -13,7 +13,7 @@ const gates = (changes = {}) => ({
   roiMaximumRgbDifference: 0, hitMaskDifferences: 0,
   minimumRoiSelectedCoverage: 1, ...changes,
 });
-const compare = (a, b, changes) => compareLodImages(a, b, a.length / 12, gates(changes));
+const compare = (a, b, changes, rawSelected = b) => compareLodImages(a, b, a.length / 12, gates(changes), rawSelected);
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6,
   `${actual} != ${expected}`);
 
@@ -119,7 +119,7 @@ test('all-fallback identity fails selected coverage despite exact canonical RGB'
   const base = image(pixel(), pixel());
   const selected = image(pixel({ status: 0 }), pixel({ status: 3 }));
   const composed = composeLodFallback(base, selected, 2);
-  const result = compare(base, composed);
+  const result = compare(base, composed, undefined, selected);
   assert.equal(result.metrics.roiMaximumRgbDifference, 0);
   assert.equal(result.metrics.fallbacks, 2);
   assert.equal(result.metrics.roiFallbacks, 2);
@@ -130,7 +130,7 @@ test('all-fallback identity fails selected coverage despite exact canonical RGB'
 test('partial fallback copies full canonical records, preserves selected records and inputs', () => {
   const base = image(pixel({ rgb: [0.125, 0.25, 0.5], normal: [1, 0, 0] }), pixel(),
     pixel({ roi: 0, status: 2 }));
-  const selected = image(pixel({ status: 3, roi: 0 }), pixel(), pixel({ status: 0 }));
+  const selected = image(pixel({ status: 0, roi: 0 }), pixel(), pixel({ status: 0, roi: 0 }));
   const originalBase = base.slice(), originalSelected = selected.slice();
   const composed = composeLodFallback(base, selected, 3);
   const expected = base.slice();
@@ -139,12 +139,12 @@ test('partial fallback copies full canonical records, preserves selected records
   assert.deepEqual(composed, expected);
   assert.deepEqual(base, originalBase);
   assert.deepEqual(selected, originalSelected);
-  const result = compare(base, composed, { minimumRoiSelectedCoverage: 0.5 });
+  const result = compare(base, composed, { minimumRoiSelectedCoverage: 0.5 }, selected);
   assert.equal(result.metrics.fallbacks, 2);
   assert.equal(result.metrics.roiFallbacks, 1);
   assert.equal(result.metrics.roiSelectedCoverage, 0.5);
   assert.equal(result.metrics.accepted, true);
-  assert.equal(compare(base, composed, { minimumRoiSelectedCoverage: 0.51 }).metrics.accepted, false);
+  assert.equal(compare(base, composed, { minimumRoiSelectedCoverage: 0.51 }, selected).metrics.accepted, false);
   composed[0] = 99;
   assert.deepEqual(base, originalBase);
   assert.deepEqual(selected, originalSelected);
@@ -194,4 +194,82 @@ test('invalid gates and invalid composition/comparison inputs fail closed', () =
   }
   assert.throws(() => composeLodFallback(a, a, 2));
   assert.throws(() => compareLodImages(a, a, 0, gates()));
+});
+
+test('99 sky pixels cannot dilute one unsupported canonical ROI hit', () => {
+  const sky = Array.from({ length: 99 }, () => pixel({ status: 2 }));
+  const base = image(pixel(), ...sky), raw = image(pixel({ status: 0 }), ...sky);
+  const composed = composeLodFallback(base, raw, 100);
+  const { metrics } = compare(base, composed, { minimumRoiSelectedCoverage: .90 }, raw);
+  assert.equal(metrics.roiSelectedCoverage, .99);
+  assert.equal(metrics.roiCanonicalHitPixels, 1);
+  assert.equal(metrics.roiSelectedHitPixels, 0);
+  assert.equal(metrics.roiHitSelectedCoverage, 0);
+  assert.equal(metrics.rawRoiUnsupportedPixels, 1);
+  assert.equal(metrics.rawRoiHitMaskDifferences, 1);
+  assert.equal(metrics.hitMaskDifferences, 0);
+  assert.equal(metrics.accepted, false);
+});
+
+test('ROI exhaustion rejects even when composed coverage and hit coverage pass', () => {
+  const base = image(pixel(), pixel({ status: 2 }));
+  const raw = image(pixel(), pixel({ status: 3 }));
+  const { metrics } = compare(base, composeLodFallback(base, raw, 2),
+    { minimumRoiSelectedCoverage: .5 }, raw);
+  assert.equal(metrics.roiHitSelectedCoverage, 1);
+  assert.equal(metrics.roiSelectedCoverage, .5);
+  assert.equal(metrics.rawRoiExhaustionPixels, 1);
+  assert.equal(metrics.accepted, false);
+});
+
+test('unsupported fallback outside ROI is allowed despite raw whole-image mask difference', () => {
+  const base = image(pixel(), pixel({ roi: 0 }));
+  const raw = image(pixel(), pixel({ roi: 0, status: 0 }));
+  const { metrics } = compare(base, composeLodFallback(base, raw, 2), undefined, raw);
+  assert.equal(metrics.rawHitMaskDifferences, 1);
+  assert.equal(metrics.rawRoiHitMaskDifferences, 0);
+  assert.equal(metrics.rawRoiUnsupportedPixels, 0);
+  assert.equal(metrics.roiHitSelectedCoverage, 1);
+  assert.equal(metrics.accepted, true);
+});
+
+test('fallback comparison requires explicit valid raw selected records', () => {
+  const base = image(pixel()), raw = image(pixel({ status: 0 }));
+  const composed = composeLodFallback(base, raw, 1);
+  assert.throws(() => compareLodImages(base, composed, 1, gates()), /Explicit raw/);
+  assert.throws(() => compareLodImages(base, composed, 1, gates(), undefined), /Explicit raw/);
+  for (const invalid of [null, new Float32Array(12), new Float32Array(24)]) {
+    assert.throws(() => compareLodImages(base, composed, 1, gates(), invalid));
+  }
+});
+
+test('reshading preserves each geometry channel exactly but may change color and normal', () => {
+  const selected = image(pixel({ status: 2 }));
+  for (const [channel, value] of [[7, 0], [8, -2], [9, 0], [10, 1]]) {
+    const preserved = selected.slice(); preserved[channel] = value;
+    assert.doesNotThrow(() => validateLodImage(preserved, 1));
+    assert.throws(() => validateLodReshadeGeometry(selected, preserved, 1), /Reshade geometry mismatch/);
+  }
+  const hit = image(pixel());
+  const reshaded = image(pixel({ rgb: [.1, .2, .3], normal: [1, 0, 0] }));
+  assert.doesNotThrow(() => validateLodReshadeGeometry(hit, reshaded, 1));
+  assert.doesNotThrow(() => validateLodReshadeGeometry(selected, selected.slice(), 1));
+});
+
+test('new guard paths reject poisoned channels and omitted completion stores on either input', () => {
+  const good = image(pixel());
+  for (let channel = 0; channel < 12; channel++) {
+    for (const poison of [NaN, Infinity, -Infinity]) {
+      const bad = good.slice(); bad[channel] = poison;
+      assert.throws(() => validateLodReshadeGeometry(bad, good, 1));
+      assert.throws(() => validateLodReshadeGeometry(good, bad, 1));
+      assert.throws(() => compareLodImages(good, good, 1, gates(), bad));
+    }
+  }
+  for (const channel of [3, 11]) {
+    const bad = good.slice(); bad[channel] = 0;
+    assert.throws(() => validateLodReshadeGeometry(bad, good, 1));
+    assert.throws(() => validateLodReshadeGeometry(good, bad, 1));
+    assert.throws(() => compareLodImages(good, good, 1, gates(), bad));
+  }
 });

@@ -1,0 +1,44 @@
+{
+  "scope":"Observed GPU report projection: constant-albedo diffuse, not production HDR, temporal quality, FPS or native admission",
+  "fixture":"fine-lod-fixed-bound-guarded-20261104",
+  "executionOk":true,
+  "errors":[],
+  "width":480,
+  "height":270,
+  "frames":7,
+  "imagesPerFrame":3,
+  "canonicalPacketSha256":"2b58599e32c8809185b68192b77a98bfb0b542c03a35914b0428bae7e00933a9",
+  "canonicalBound":1.8607951402664185,
+  "canonicalMaxSteps":192,
+  "publishedSourceRuntime":"73860c6d124d715b7d0459ed3d3eb5d48fd50e3f",
+  "shaderBytesUnchangedFromPreviousImageGate":true,
+  "shaders":{
+    "canonicalImage":"051a3a91b0c0a995b82bb62b49c87e80d855b1f78299d324c4fc95c80f1a803b",
+    "selectedImage":"9756b3a9bca771aa95648216b326e1e079bb0874ecaafe59c4005a1989d78e6a",
+    "canonicalNormalImage":"d8f5119e71c1dda12f290e68408022cd1d45db65faf422989fdd18738c51a23c",
+    "limbWitnessImage":"85eeac5e3af10da21b16e84bd16db1c53785bdad8c02ba445ed61976f59bd210"
+  },
+  "compileMs":{"canonicalImage":5730.599999904633,"selectedImage":306.40000009536743,"canonicalNormalImage":921.1000000238419},
+  "gates":{"roiLinearRgbRmse":0.015,"roiP95NormalDegrees":5,"roiMaximumRgbDifference":0.15,"hitMaskDifferences":0,"minimumRoiSelectedCoverage":0.9},
+  "newGuards":{"exactReshadeGeometryChannels":[7,8,9,10],"explicitRawRecordsForFallback":true,"canonicalHitCoverageUsesExistingThreshold":true,"roiExhaustionMustBeZero":true},
+  "canonicalNormalFrameResults":[
+    {"name":"front-0","level":0,"roiPixels":33625,"roiLinearRgbRmse":0.0000894118643777583,"roiP95NormalDegrees":0.03500935605802078,"roiMaximumRgbDifference":0.02141222357749939,"hitMaskDifferences":0,"fallbacks":0,"roiFallbacks":0,"roiCanonicalHitPixels":33625,"roiSelectedHitPixels":33625,"roiHitSelectedCoverage":1,"rawRoiExhaustionPixels":0,"accepted":true},
+    {"name":"front-1","level":0,"roiPixels":32404,"roiLinearRgbRmse":0.000003356198968947555,"roiP95NormalDegrees":0.0348882296560148,"roiMaximumRgbDifference":0.00007909536361694336,"hitMaskDifferences":0,"fallbacks":0,"roiFallbacks":0,"roiCanonicalHitPixels":32404,"roiSelectedHitPixels":32404,"roiHitSelectedCoverage":1,"rawRoiExhaustionPixels":0,"accepted":true},
+    {"name":"front-2","level":1,"roiPixels":31267,"roiLinearRgbRmse":0.00046871467476326074,"roiP95NormalDegrees":0.08851711421049942,"roiMaximumRgbDifference":0.01682218909263611,"hitMaskDifferences":0,"fallbacks":0,"roiFallbacks":0,"roiCanonicalHitPixels":31267,"roiSelectedHitPixels":31267,"roiHitSelectedCoverage":1,"rawRoiExhaustionPixels":0,"accepted":true},
+    {"name":"front-3","level":1,"roiPixels":29906,"roiLinearRgbRmse":0.00041783944309760975,"roiP95NormalDegrees":0.08460391723093344,"roiMaximumRgbDifference":0.011797994375228882,"hitMaskDifferences":0,"fallbacks":0,"roiFallbacks":0,"roiCanonicalHitPixels":29906,"roiSelectedHitPixels":29906,"roiHitSelectedCoverage":1,"rawRoiExhaustionPixels":0,"accepted":true},
+    {"name":"front-4","level":1,"roiPixels":28532,"roiLinearRgbRmse":0.0004557202498734452,"roiP95NormalDegrees":0.08318793088794685,"roiMaximumRgbDifference":0.014547333121299744,"hitMaskDifferences":0,"fallbacks":0,"roiFallbacks":0,"roiCanonicalHitPixels":28532,"roiSelectedHitPixels":28532,"roiHitSelectedCoverage":1,"rawRoiExhaustionPixels":0,"accepted":true},
+    {"name":"limb-control","level":0,"roiPixels":50,"roiLinearRgbRmse":0.000011470851814815327,"roiP95NormalDegrees":0.034220336751870355,"roiMaximumRgbDifference":0.00008058547973632812,"hitMaskDifferences":0,"fallbacks":156,"roiFallbacks":0,"roiCanonicalHitPixels":50,"roiSelectedHitPixels":50,"roiHitSelectedCoverage":1,"rawRoiExhaustionPixels":0,"accepted":true},
+    {"name":"limb","level":1,"roiPixels":50,"roiLinearRgbRmse":0.012529959172153033,"roiP95NormalDegrees":10.607751741886636,"roiMaximumRgbDifference":0.07625162601470947,"hitMaskDifferences":44,"fallbacks":94,"roiFallbacks":0,"roiCanonicalHitPixels":50,"roiSelectedHitPixels":50,"roiHitSelectedCoverage":1,"rawRoiHitMaskDifferences":0,"rawRoiExhaustionPixels":0,"accepted":false}
+  ],
+  "selectedNormalsFrontL1MaxRgb":[0.16554880142211914,0.17893922328948975,0.171787291765213],
+  "selectedNormalsAcceptedAcrossAllFrames":false,
+  "canonicalNormalsAcceptedAcrossAllFrames":false,
+  "first24L1MaskWitnesses":{
+    "columns":["x","y","selectedT"],
+    "canonicalT":-1,"canonicalStatus":2,"selectedStatus":1,"roi":false,
+    "rows":[[342,8,14877650],[130,14,14897914],[349,14,14880692],[129,15,14832624],[121,23,14837626],[360,25,14878024],[118,26,15095976],[366,32,14872340],[98,54,14863021],[90,70,14874826],[396,90,14867336],[79,107,14890368],[400,108,14840835],[401,115,14857549],[77,124,14894341],[402,126,14904253],[402,142,14857380],[77,145,14897894],[400,161,14859409],[79,162,14878278],[396,179,14896893],[85,186,14899297],[90,199,14862434],[388,201,14902804]],
+    "classificationLimit":"No new exhaustion/physical-root classification was executed for these L1 mismatch rays"
+  },
+  "recoveredHistoricalWitnessQueries":[169,169,169,170],
+  "limits":["QA fallback composes precomputed canonical pixels, not production sparse fallback","No changed image thresholds","No continuous LOD morph or temporal/HDR acceptance","No frame/FPS measurement","No default or public LOD installation"]
+}

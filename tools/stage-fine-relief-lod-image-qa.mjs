@@ -14,19 +14,15 @@ const write = (name, value) => writeFile(path.join(out, name), value, { flag: 'w
 const loaded = await loadReliefLodSource(), R = loaded.radius, width = 480, height = 270;
 const canonical = loaded.field.gpuPacket(R);
 await write('canonical.bin', new Uint8Array(canonical.buffer));
-const levels = []; let canonicalL0Bound;
+const levels = [];
 for (const levelIndex of [0, 1]) {
   const encoded = await createReliefLodAsset(loaded.source, { levelIndex });
   const asset = await decodeReliefLodAsset(encoded.bytes, encoded), render = await createFineReliefRenderLod(loaded.field, asset);
   const packet = createFineReliefLodTracePacket(render), words = packet.words, config = packet.config;
-  if (levelIndex === 0) canonicalL0Bound = config[4];
   await write(`level-${levelIndex}.bin`, new Uint8Array(words.buffer));
   await write(`config-${levelIndex}.bin`, new Uint8Array(config.buffer));
   levels.push({ levelIndex, artifactSha256: packet.artifactSha256, canonicalErrorM: render.maximumCanonicalErrorM });
 }
-const tightened = canonical.slice(); tightened[6] = Math.fround(canonicalL0Bound * 1.0002);
-if (!(tightened[6] >= 1 && tightened[6] < canonical[6])) throw Error('This scoped fixture requires a tighter same-L0 source bound');
-await write('canonical-tightened-bound.bin', new Uint8Array(tightened.buffer));
 const vectors = (lat, lon) => {
   const a = lat * Math.PI / 180, b = lon * Math.PI / 180;
   return { up: [Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)],
@@ -71,7 +67,7 @@ fn storePixel(index:u32,hit:vec3f,normal:vec3f,roi:f32){
 `;
 const globalSource = shell + chunks.createGlobalReliefWGSL();
 const canonicalPacketSha256 = createHash('sha256').update(new Uint8Array(canonical.buffer)).digest('hex');
-if (canonicalPacketSha256 !== '7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9') throw Error('Refresh source-owned limb CPU witnesses after packet changes');
+if (canonicalPacketSha256 !== '2b58599e32c8809185b68192b77a98bfb0b542c03a35914b0428bae7e00933a9') throw Error('Published fixed-bound canonical source identity mismatch');
 const witnesses = [[137 + 8 * width, 14884078, 14884349.896549499, 0], [350 + 15 * width, 14825080, 14825424.31240933, 0],
   [359 + 24 * width, 14824238, 14824619.832235463, 0], [117 + 28 * width, 14644066, 14644275.52432132, 0]];
 await write('limb-witnesses.bin', new Uint8Array(new Float32Array(witnesses.flat()).buffer));
@@ -123,7 +119,9 @@ for (const [name, code] of Object.entries(programs)) { await write(`${name}.wgsl
 await write('fixture.json', JSON.stringify({ scope: 'direct diffuse normal/geometry diagnostic, not full production HDR or FPS',
   width, height, radius: R, source: loaded.provenance, levels, frames,
   shaders, canonicalPacketSha256, witnesses,
-  headerOnlyExperiment: { oldL: canonical[6], tightenedL: tightened[6], sameL0HeightBytes: true, maxSteps: 192 },
+  canonicalControl: { packetSha256: canonicalPacketSha256, bound: canonical[6], maxSteps: 192,
+    publishedRuntime: '73860c6d124d715b7d0459ed3d3eb5d48fd50e3f',
+    witnessPolicy: 'Historical rays retained; unchanged heights, published source-bound formula; all four must now hit without exhaustion' },
   fallbackPolicy: 'QA composites unsupported selected pixels from the already validated canonical image; not a production fallback implementation',
   gates: { roiLinearRgbRmse: .015, roiP95NormalDegrees: 5, roiMaximumRgbDifference: .15, hitMaskDifferences: 0, minimumRoiSelectedCoverage: .90 } }));
 await copyFile(new URL('../tests/fine-relief-lod-image-gpu.html', import.meta.url), path.join(out, 'index.html'));

@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Fixed-Bound LOD Image Control Passes, L1 Grazing Still Rejected
+
+2026-11-04 PROGRESS branchcodex/relief-lod-fixed-bound-image-20261104 based48eef;
+f318bbcc mirrors PUBLISHED73860c6d boundformula into researchsnapshotmodule.
+Actualcanonical2b58599e hash verified againbrowserupload;4WGSLhashesUNCHANGED.
+One narrow Codex worker repairedmetricoracle/tests only: HITcoverage/rawROI
+exhaustion/explicitrawfallback/exactreshadegeometry.18focusedtestsPASS; CLOSED.
+Coordinatorsource/packet18PASS andnormal/trace/oldmetrics27PASS. No newfullsuite,
+ordinarybuild/native/FPS/publicLOD. Cursorbreaker persists/no paidretry.
+Actual sameChrome/HTTPS4173 fine-lod-fixed-bound-guarded-20261104:7x480x270x3GPU
+errors0; preservednormals passfront5+L0limb(mask26->0,50/50ROIhits); L1limbFAIL
+44outsideROImasks, ROI normalP95=10.60775deg despiteRGBpassing/all50hitsselected.
+Imagecanvasesactuallyinspected.4historicalrays169/169/169/170queries remainhit.
+Receipt docs/selected-lod-fixed-bound-2026-11-04.md +trackedGPUprojection includes
+24newmismatchpixels; canonicalmiss/selectedhit/outsideROI but NOTyetloop/field
+classified. Next targetthat24rayclassification (no unchanged7image replay),
+then grazing-aware viewdomain/normalquality selection andsourcebank transitions.
+Do notraise thresholds/loopbudget/hardcodeframe-names/defaultLOD. Stablepublic
+73860c6d remains unchanged. HTTPS16564KEEP; fulloriginalgoalACTIVE.
+
 ## Latest: Actual Body Fission Rejected; Point Preparation Hardened Privately
 
 2026-11-03 PROGRESS authoritative source/evidence, fullgoalACTIVE. Publicruntime
