@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8"><title>Air Terrain LOD Image Quality</title>
+<style>body{margin:24px;background:#142128;color:#d5e1df;font:14px/1.5 monospace}h1{font-size:24px}section{margin:24px 0}.views{display:flex;gap:12px;flex-wrap:wrap}figure{margin:0}figcaption{padding:5px}canvas{width:480px;max-width:100%;height:auto}pre{white-space:pre-wrap}.pass{color:#8de0ac}.fail{color:#ffad90}</style>
+<h1>Terrain LOD / Geometry And Normal Diagnostic</h1><p id="status">Preparing...</p><pre id="report"></pre><div id="frames"></div>
+<script type="module">
+import { compareLodImages as compare, composeLodFallback as composeFallback, validateLodImage } from './metrics.mjs';
+const status=document.querySelector('#status'),report={ok:false,scope:'direct diffuse diagnostic; no game HDR/frame-time/production admission',errors:[],frames:[]};
+let device;const resources=[];const keep=r=>(resources.push(r),r);
+const fetchData=async(n,type)=>{const r=await fetch(n);if(!r.ok)throw Error(n);return type==='json'?r.json():type==='text'?r.text():r.arrayBuffer();};
+const check=(b,m)=>{if(!b)throw Error(m);};
+function draw(values,width,height,parent,label){
+ const figure=document.createElement('figure'),canvas=document.createElement('canvas'),caption=document.createElement('figcaption');
+ caption.textContent=label;canvas.width=width;canvas.height=height;figure.append(canvas,caption);parent.append(figure);
+ const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(width,height);
+ const srgb=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055;
+ for(let i=0;i<width*height;i++){for(let c=0;c<3;c++)pixels.data[i*4+c]=Math.round(Math.max(0,Math.min(1,srgb(values[i*12+c])))*255);pixels.data[i*4+3]=255;}ctx.putImageData(pixels,0,0);
+}
+try{
+ const fixture=await fetchData('fixture.json','json'),count=fixture.width*fixture.height,size=count*48;
+ report.shaders=fixture.shaders;report.gates=fixture.gates;report.fallbackPolicy=fixture.fallbackPolicy;
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>report.errors.push(String(e.error?.message??e.error)));
+ const upload=(data,usage)=>{const b=keep(device.createBuffer({size:data.byteLength,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(b,0,data);return b;};
+ const canonical=upload(await fetchData('canonical.bin'),GPUBufferUsage.STORAGE),levelData=[];
+ for(const level of fixture.levels)levelData.push({data:upload(await fetchData(`level-${level.levelIndex}.bin`),GPUBufferUsage.STORAGE),config:upload(await fetchData(`config-${level.levelIndex}.bin`),GPUBufferUsage.UNIFORM)});
+ const world=upload(new Float32Array(28),GPUBufferUsage.UNIFORM),output=keep(device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}));
+ const shadeOutput=keep(device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}));
+ const read=keep(device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}));
+ const pipelines=[];report.compileMs={};for(const name of ['canonicalImage','selectedImage','canonicalNormalImage']){
+  status.textContent=`Compiling ${name}...`;const start=performance.now(),module=device.createShaderModule({code:await fetchData(`${name}.wgsl`,'text')});
+  const info=await module.getCompilationInfo();check(!info.messages.some(m=>m.type==='error'),info.messages.map(m=>m.message).join('\n'));
+  pipelines.push(await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:name}}));report.compileMs[name]=performance.now()-start;
+ }
+ const group=(p,l)=>device.createBindGroup({layout:p.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:world}},{binding:1,resource:{buffer:p===pipelines[2]?shadeOutput:output}},
+  ...(p===pipelines[1]?[{binding:2,resource:{buffer:l.config}},{binding:19,resource:{buffer:l.data}}]:[{binding:18,resource:{buffer:canonical}}]),
+  ...(p===pipelines[2]?[{binding:4,resource:{buffer:output}}]:[])]});
+ const baseGroup=group(pipelines[0],levelData[0]),groups=levelData.map(l=>group(pipelines[1],l));
+ const shadeGroup=group(pipelines[2],levelData[0]);
+ async function run(p,g,data){
+  const target=p===pipelines[2]?shadeOutput:output;device.queue.writeBuffer(world,0,data);device.queue.writeBuffer(target,0,new Float32Array(count*12).fill(NaN));
+  const e=device.createCommandEncoder(),pass=e.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,g);pass.dispatchWorkgroups(Math.ceil(count/64));pass.end();e.copyBufferToBuffer(target,0,read,0,size);device.queue.submit([e.finish()]);
+  await read.mapAsync(GPUMapMode.READ);const values=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+  validateLodImage(values,count);
+  return values;
+ }
+ let previousResidual=null;
+ for(const frame of fixture.frames){status.textContent=`Rendering ${frame.name}...`;
+  const worldData=new Float32Array(await fetchData(`${frame.name}.bin`)),base=await run(pipelines[0],baseGroup,worldData);
+  const rawGeometry=await run(pipelines[1],groups[frame.chosenLevel],worldData),rawPreserved=await run(pipelines[2],shadeGroup,worldData);
+  const geometry=composeFallback(base,rawGeometry,count),preserved=composeFallback(base,rawPreserved,count);
+  const selected=compare(base,geometry,count,fixture.gates),normalPreserved=compare(base,preserved,count,fixture.gates);
+  const section=document.createElement('section'),title=document.createElement('h2'),views=document.createElement('div');title.textContent=`${frame.name} / geometry LOD${frame.chosenLevel}`;views.className='views';section.append(title,views);document.querySelector('#frames').append(section);
+  draw(base,fixture.width,fixture.height,views,'Canonical geometry + normals');draw(geometry,fixture.width,fixture.height,views,'Selected geometry + selected normals');draw(preserved,fixture.width,fixture.height,views,'Selected geometry + canonical normals');
+  const record={name:frame.name,levelIndex:frame.chosenLevel,selectedNormals:selected.metrics,canonicalNormals:normalPreserved.metrics};
+  record.maskWitnesses=[];for(let i=0;i<count&&record.maskWitnesses.length<24;i++){const at=i*12;if(base[at+9]!==geometry[at+9])record.maskWitnesses.push({x:i%fixture.width,y:Math.floor(i/fixture.width),canonicalT:base[at+8],selectedT:geometry[at+8],canonicalStatus:base[at+9],selectedStatus:geometry[at+9],roi:base[at+7]>0||geometry[at+7]>0});}
+  if(previousResidual&&frame.name.startsWith('front-')){let sum=0;for(let i=0;i<normalPreserved.residual.length;i++)sum+=(normalPreserved.residual[i]-previousResidual[i])**2;record.unregisteredResidualChangeDiagnostic=Math.sqrt(sum/normalPreserved.residual.length);}
+  previousResidual=normalPreserved.residual;report.frames.push(record);document.querySelector('#report').textContent=JSON.stringify(report,null,2);
+ }
+ report.selectedNormalsAccepted=report.frames.every(f=>f.selectedNormals.accepted);report.canonicalNormalsAccepted=report.frames.every(f=>f.canonicalNormals.accepted);
+ status.textContent='Checking captured limb misses...';
+ const witnessModule=device.createShaderModule({code:await fetchData('limbWitnessImage.wgsl','text')});
+ const witnessPipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module:witnessModule,entryPoint:'limbWitnessImage'}});
+ const witnessBuffer=upload(await fetchData('limb-witnesses.bin'),GPUBufferUsage.STORAGE);
+ const tightened=upload(await fetchData('canonical-tightened-bound.bin'),GPUBufferUsage.STORAGE);report.headerOnlyExperiment=fixture.headerOnlyExperiment;
+ for(const [name,source,expectHit] of [['limbWitnesses',canonical,false],['tightenedBoundWitnesses',tightened,true]]){
+ const witnessGroup=device.createBindGroup({layout:witnessPipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:world}},{binding:1,resource:{buffer:output}},
+  {binding:5,resource:{buffer:witnessBuffer}},{binding:18,resource:{buffer:source}}]});
+ device.queue.writeBuffer(world,0,new Float32Array(await fetchData('limb-control.bin')));device.queue.writeBuffer(output,0,new Float32Array(count*12).fill(NaN));
+ const e=device.createCommandEncoder(),p=e.beginComputePass();p.setPipeline(witnessPipeline);p.setBindGroup(0,witnessGroup);p.dispatchWorkgroups(1);p.end();
+ e.copyBufferToBuffer(output,0,read,0,fixture.witnesses.length*48);device.queue.submit([e.finish()]);await read.mapAsync(GPUMapMode.READ);
+ const witnessValues=new Float32Array(read.getMappedRange().slice(0,fixture.witnesses.length*48));read.unmap();report[name]=[];
+ for(let i=0;i<fixture.witnesses.length;i++){const at=i*12,row=fixture.witnesses[i];
+  check(witnessValues[at+3]===1&&witnessValues[at+7]===1&&witnessValues[at+11]===1,'limb witness incomplete');
+  const sample=Array.from(witnessValues.subarray(at,at+12));check(sample.every(Number.isFinite),'limb witness nonfinite');
+  check(expectHit?(sample[0]>=0&&sample[2]===0):(sample[0]===-1&&sample[2]===1),'actual work-exhaustion/header-only control classification');check(sample[6]<0,'same GPU field has a negative interior after the reference root');
+  report[name].push({pixelIndex:row[0],root:sample[0],queries:sample[1],exhausted:sample[2]===1,
+   fieldAtSelectedRoot:sample[4],fieldAtCpuRoot:sample[5],fieldAtCpuRootPlus5km:sample[6],gpuRay:sample.slice(8,11)});
+ }
+ }
+ check(!report.errors.length,'GPU errors');report.ok=true;
+}catch(e){report.failure=String(e.stack||e);}
+finally{for(const r of resources)r.destroy();device?.destroy();const accepted=report.selectedNormalsAccepted||report.canonicalNormalsAccepted;status.textContent=report.ok?(accepted?'COMPLETE - diagnostic quality policy accepted':'COMPLETE - diagnostic quality policies rejected'):'FAIL';status.className=report.ok&&accepted?'pass':'fail';document.querySelector('#report').textContent=JSON.stringify(report,null,2);}
+</script>

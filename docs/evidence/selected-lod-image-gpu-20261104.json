@@ -1,0 +1,36 @@
+{
+  "scope": "actual GPU direct-diffuse image and normal diagnostics, not production HDR/FPS/native admission",
+  "fixture": "fine-lod-image-bound-20261104",
+  "executionOk": true,
+  "errors": [],
+  "width": 480,
+  "height": 270,
+  "frames": 7,
+  "imagesPerFrame": 3,
+  "qualityAcceptedAcrossAllFrames": false,
+  "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "shaders": {
+    "canonicalImage": "051a3a91b0c0a995b82bb62b49c87e80d855b1f78299d324c4fc95c80f1a803b",
+    "selectedImage": "9756b3a9bca771aa95648216b326e1e079bb0874ecaafe59c4005a1989d78e6a",
+    "canonicalNormalImage": "d8f5119e71c1dda12f290e68408022cd1d45db65faf422989fdd18738c51a23c",
+    "limbWitnessImage": "85eeac5e3af10da21b16e84bd16db1c53785bdad8c02ba445ed61976f59bd210"
+  },
+  "gates": { "roiLinearRgbRmse": 0.015, "roiP95NormalDegrees": 5, "roiMaximumRgbDifference": 0.15, "hitMaskDifferences": 0, "minimumRoiSelectedCoverage": 0.9 },
+  "frameResults": [
+    { "name": "front-0", "level": 0, "roi": 33625, "selectedRmse": 0.00001945008371650935, "preservedRmse": 0.00001945008371650935, "masks": 0, "selectedAccepted": true, "preservedAccepted": true },
+    { "name": "front-1", "level": 0, "roi": 32404, "selectedRmse": 0.000019483664784793227, "preservedRmse": 0.000019483664784793227, "masks": 0, "selectedAccepted": true, "preservedAccepted": true },
+    { "name": "front-2", "level": 1, "roi": 31267, "selectedRmse": 0.014349839304299361, "selectedNormalP95": 4.388936049277089, "selectedMaxRgb": 0.16545984148979187, "preservedRmse": 0.00046864761184407957, "preservedNormalP95": 0.08846307812933679, "preservedMaxRgb": 0.016857266426086426, "masks": 0, "fallbacks": 0, "selectedCoverage": 1, "selectedAccepted": false, "preservedAccepted": true },
+    { "name": "front-3", "level": 1, "roi": 29906, "selectedRmse": 0.014373095468401882, "selectedNormalP95": 4.36889556720538, "selectedMaxRgb": 0.17889314889907837, "preservedRmse": 0.00041766282820012324, "preservedNormalP95": 0.08427598731796203, "preservedMaxRgb": 0.01184430718421936, "masks": 0, "fallbacks": 0, "selectedCoverage": 1, "selectedAccepted": false, "preservedAccepted": true },
+    { "name": "front-4", "level": 1, "roi": 28532, "selectedRmse": 0.014296693535798075, "selectedNormalP95": 4.396867775775806, "selectedMaxRgb": 0.17175230383872986, "preservedRmse": 0.00045592245875824384, "preservedNormalP95": 0.08285714349161387, "preservedMaxRgb": 0.014628641307353973, "masks": 0, "fallbacks": 0, "selectedCoverage": 1, "selectedAccepted": false, "preservedAccepted": true },
+    { "name": "limb-control", "level": 0, "roi": 50, "selectedRmse": 0.09004473996279916, "preservedRmse": 0.09004473996279916, "preservedNormalP95": 0.03428046096471106, "preservedMaxRgb": 0.8343381704762578, "masks": 26, "fallbacks": 156, "selectedCoverage": 1, "selectedAccepted": false, "preservedAccepted": false },
+    { "name": "limb", "level": 1, "roi": 50, "selectedRmse": 0.09077228192717549, "preservedRmse": 0.09092274939994198, "preservedNormalP95": 10.640947189007187, "preservedMaxRgb": 0.834429127164185, "masks": 70, "fallbacks": 94, "selectedCoverage": 1, "selectedAccepted": false, "preservedAccepted": false }
+  ],
+  "headerOnlyExperiment": { "oldL": 2.1411027908325195, "tightenedL": 1.8607951402664185, "heightBytesChanged": false, "maxStepsChanged": false, "maxSteps": 192 },
+  "limbWitnesses": [
+    { "pixelIndex": 3977, "oldRoot": -1, "oldQueries": 193, "oldExhausted": true, "tightenedRoot": 14884078, "tightenedQueries": 169, "tightenedExhausted": false, "fieldAtSelectedRoot": 14.3206787109375, "fieldAtCpuRoot": -0.20787811279296875, "fieldAtCpuRootPlus5km": -211.117431640625, "gpuRay": [0.7797574996948242,0.3022237718105316,-0.5483055710792542] },
+    { "pixelIndex": 7550, "oldRoot": -1, "oldQueries": 193, "oldExhausted": true, "tightenedRoot": 14825079, "tightenedQueries": 169, "tightenedExhausted": false, "fieldAtSelectedRoot": 14.778533935546875, "fieldAtCpuRoot": 0.13311767578125, "fieldAtCpuRootPlus5km": -204.4869842529297, "gpuRay": [0.3899507224559784,0.28551459312438965,-0.8754540681838989] },
+    { "pixelIndex": 11879, "oldRoot": -1, "oldQueries": 193, "oldExhausted": true, "tightenedRoot": 14824238, "tightenedQueries": 169, "tightenedExhausted": false, "fieldAtSelectedRoot": 14.250762939453125, "fieldAtCpuRoot": -0.918426513671875, "fieldAtCpuRootPlus5km": -199.7769317626953, "gpuRay": [0.37347835302352905,0.2640113830566406,-0.8892760276794434] },
+    { "pixelIndex": 13557, "oldRoot": -1, "oldQueries": 193, "oldExhausted": true, "tightenedRoot": 14644066, "tightenedQueries": 170, "tightenedExhausted": false, "fieldAtSelectedRoot": 13.71630859375, "fieldAtCpuRoot": -0.541748046875, "fieldAtCpuRootPlus5km": -348.75, "gpuRay": [0.8167340159416199,0.25455763936042786,-0.5178281664848328] }
+  ],
+  "limits": ["QA canonical fallback is CPU composition of already computed canonical pixels, not production sparse fallback", "Constant-albedo direct diffuse only", "Hard L0-to-L1 switch is not a morph/temporal acceptance", "Header-only bound experiment covers four actual rays, not all roots, point/dual sources or full-frame performance", "No production/default/deployment change"]
+}

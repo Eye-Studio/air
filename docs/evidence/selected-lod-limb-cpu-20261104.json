@@ -1,0 +1,172 @@
+{
+  "scope": "independent F64 field oracle for actual GPU L0 limb mismatch witnesses; CPU ray-rounding models are not universal GPU certificates",
+  "sourceSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "metadataWidth": 480,
+  "metadataHeight": 270,
+  "cases": [
+    {
+      "x": 137,
+      "y": 8,
+      "canonicalGpuT": -1,
+      "selectedGpuT": 14884078,
+      "roi": true,
+      "variants": [
+        {
+          "rayModel": "F64-then-F32-normalized",
+          "rd": [
+            0.779757559299469,
+            0.3022237718105316,
+            -0.5483055710792542
+          ],
+          "fieldAtSelectedT": 15.198468267064783,
+          "result": {
+            "kind": "root",
+            "t": 14884352.389342133,
+            "queries": 1118,
+            "minimum": 0.000009822967186323694,
+            "minimumT": 14884352.389342133
+          }
+        },
+        {
+          "rayModel": "nearest-F32-expression",
+          "rd": [
+            0.7797574996948242,
+            0.3022237718105316,
+            -0.5483055710792542
+          ],
+          "fieldAtSelectedT": 15.060588988591448,
+          "result": {
+            "kind": "root",
+            "t": 14884349.896549499,
+            "queries": 1118,
+            "minimum": 0.000009824424367366191,
+            "minimumT": 14884349.896549499
+          }
+        }
+      ]
+    },
+    {
+      "x": 350,
+      "y": 15,
+      "canonicalGpuT": -1,
+      "selectedGpuT": 14825080,
+      "roi": false,
+      "variants": [
+        {
+          "rayModel": "F64-then-F32-normalized",
+          "rd": [
+            0.38995078206062317,
+            0.28551459312438965,
+            -0.8754540681838989
+          ],
+          "fieldAtSelectedT": 14.226751235643405,
+          "result": {
+            "kind": "root",
+            "t": 14825424.31240933,
+            "queries": 1366,
+            "minimum": 0.000009911685538099846,
+            "minimumT": 14825424.31240933
+          }
+        },
+        {
+          "rayModel": "nearest-F32-expression",
+          "rd": [
+            0.38995078206062317,
+            0.28551459312438965,
+            -0.8754540681838989
+          ],
+          "fieldAtSelectedT": 14.226751235643405,
+          "result": {
+            "kind": "root",
+            "t": 14825424.31240933,
+            "queries": 1366,
+            "minimum": 0.000009911685538099846,
+            "minimumT": 14825424.31240933
+          }
+        }
+      ]
+    },
+    {
+      "x": 359,
+      "y": 24,
+      "canonicalGpuT": -1,
+      "selectedGpuT": 14824238,
+      "roi": false,
+      "variants": [
+        {
+          "rayModel": "F64-then-F32-normalized",
+          "rd": [
+            0.37347838282585144,
+            0.264011412858963,
+            -0.8892760276794434
+          ],
+          "fieldAtSelectedT": 14.892747475779231,
+          "result": {
+            "kind": "root",
+            "t": 14824608.97091799,
+            "queries": 1395,
+            "minimum": 0.00000991717263332248,
+            "minimumT": 14824608.97091799
+          }
+        },
+        {
+          "rayModel": "nearest-F32-expression",
+          "rd": [
+            0.37347835302352905,
+            0.264011412858963,
+            -0.8892760872840881
+          ],
+          "fieldAtSelectedT": 15.328407090202802,
+          "result": {
+            "kind": "root",
+            "t": 14824619.832235463,
+            "queries": 1395,
+            "minimum": 0.00000992582045000745,
+            "minimumT": 14824619.832235463
+          }
+        }
+      ]
+    },
+    {
+      "x": 117,
+      "y": 28,
+      "canonicalGpuT": -1,
+      "selectedGpuT": 14644066,
+      "roi": false,
+      "variants": [
+        {
+          "rayModel": "F64-then-F32-normalized",
+          "rd": [
+            0.8167340159416199,
+            0.25455763936042786,
+            -0.517828106880188
+          ],
+          "fieldAtSelectedT": 15.008227052660459,
+          "result": {
+            "kind": "root",
+            "t": 14644282.047693744,
+            "queries": 969,
+            "minimum": 0.000009793145181902219,
+            "minimumT": 14644282.047693744
+          }
+        },
+        {
+          "rayModel": "nearest-F32-expression",
+          "rd": [
+            0.8167339563369751,
+            0.25455760955810547,
+            -0.517828106880188
+          ],
+          "fieldAtSelectedT": 14.55502367889494,
+          "result": {
+            "kind": "root",
+            "t": 14644275.52432132,
+            "queries": 969,
+            "minimum": 0.000009816160854825284,
+            "minimumT": 14644275.52432132
+          }
+        }
+      ]
+    }
+  ]
+}

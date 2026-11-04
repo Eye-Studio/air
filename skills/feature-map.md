@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+LOD image/normal gate and canonical false-miss diagnosis:
+docs/selected-lod-image-2026-11-04.md. Actual7x480x270x3GPU images: preserve
+canonical normals passes front5; decimated normals fail; both fail limb, evenL0.
+Four actual GPU old misses exhaust193queries. Header-only same-height L0 bound
+finds4roots at169--170 without budget increase. Not production/default/FPS fix.
+NEXT shared canonical fine local-blend bound +broad actual/runtime gates.
+
 Actual selected-field LOD GPU tracing: docs/selected-lod-trace-2026-11-04.md.
 Owned separate trace config +binding-free small WGSL, selected slope/height,
 checked header once, shared stable world math. ActualGPU4levels17424records,

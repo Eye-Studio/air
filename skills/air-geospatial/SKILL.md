@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual image+root discovery: docs/selected-lod-image-2026-11-04.md. Geometry LOD
+does NOT imply shading/temporal quality; preserve canonical normal source.
+Five frontal GPU views pass that policy, decimated normals fail, limb remains
+unaccepted evenL0. Four current canonical misses are actual192-loop exhaustion;
+same-height word6 L0-bound experiment resolves169--170queries. NEXT implement
+shared canonical fine local parent blend contrast +radial rescale, not hardcoded
+scalar, more steps or repeating unchanged quality trials. Broad source/runtime
+validation and full goal remain open; no active/default source change yet.
+
 Selected-field GPU tracer: docs/selected-lod-trace-2026-11-04.md. Actual coarse
 height field inside shell, SAME-level L and rounded radial-domain rescale;
 separate config, disabled v5 unchanged.4levels17424GPU records,9fallback/6miss

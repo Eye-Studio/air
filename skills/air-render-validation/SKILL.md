@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+LOD image acceptance: docs/selected-lod-image-2026-11-04.md. Separate geometry
+and normal source policies, ROI-union metrics, whole hit masks, selected-path
+coverage and poisoned complete records. All-fallback identity is not acceptance.
+Seven actual GPU image sets exposed canonical L0 false misses: instrumented
+exhaustion plus same-GPU field sign witnesses, not just comparison to a buggy
+baseline. Header-only4-ray bound proof is not broad production/FPS acceptance.
+
 Research caller capture f23347a8b: docs/ordinary-earth-cost-2026-11-03.md links
 full branch receipt. Per-tile observation before scratch reuse, separate tiny
 read-only counter pass, submit-before-map, cancel/drain creation and maps before
