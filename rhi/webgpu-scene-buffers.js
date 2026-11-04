@@ -82,6 +82,14 @@
     let reliefTransaction = null;
     let reliefDisposed = false;
     let pointFrames = [];
+    let reliefRevision = 0;
+    let reliefContentUsable = false;
+    let reliefState = Object.freeze({ revision: reliefRevision, usable: false,
+      version: 0, enabled: false, gpuValidated: false, reason: 'initial' });
+    function publishReliefState(usable, version, enabled, reason) {
+      reliefState = Object.freeze({ revision: ++reliefRevision, usable, version,
+        enabled, gpuValidated: false, reason });
+    }
     function packetPointFrames(packet) {
       if (packet[0] !== 3 && packet[0] !== 4) return [];
       const offsets = [packet[15] + 4];
@@ -156,14 +164,22 @@
     function uploadGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
-      device.queue.writeBuffer(globalReliefBuffer, 0, packet);
-      pointFrames = packetPointFrames(packet);
+      const frames = packetPointFrames(packet), version = packet[0], enabled = packet[1] === 1;
+      reliefContentUsable = false;
+      publishReliefState(false, version, enabled, 'write-pending');
+      try { device.queue.writeBuffer(globalReliefBuffer, 0, packet); }
+      catch (error) { publishReliefState(false, version, enabled, 'write-failed'); throw error; }
+      pointFrames = frames;
+      reliefContentUsable = true;
+      publishReliefState(true, version, enabled, 'ready');
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
+      const previousState = reliefState, previousContentUsable = reliefContentUsable;
+      const candidateVersion = packet[0], candidateEnabled = packet[1] === 1;
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
         label: 'global-relief-candidate' });
@@ -175,8 +191,16 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; },
+        commit() {
+          check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true;
+          reliefContentUsable = true;
+          publishReliefState(true, candidateVersion, candidateEnabled, 'ready');
+        },
+        rollback() {
+          check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false;
+          reliefContentUsable = previousContentUsable;
+          publishReliefState(previousState.usable, previousState.version, previousState.enabled, previousState.reason);
+        },
         dispose() {
           if (closed) return;
           closed = true;
@@ -197,14 +221,23 @@
         || frame.some((value, i) => i % 32 >= 3 && value !== pointFrames[Math.floor(i / 32)].template[i % 32])) {
         throw RangeError('Global relief point frame');
       }
-      let changed = false;
+      const dirty = [];
       for (let i = 0; i < pointFrames.length; i++) {
         const entry = pointFrames[i], part = frame.subarray(i * 32, i * 32 + 32);
-        if (part[0] === entry.template[0] && part[1] === entry.template[1] && part[2] === entry.template[2]) continue;
-        device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, part);
-        entry.template = part.slice(); changed = true;
+        if (reliefState.usable && part[0] === entry.template[0] && part[1] === entry.template[1] && part[2] === entry.template[2]) continue;
+        dirty.push({ entry, part: part.slice() });
       }
-      return changed;
+      if (!dirty.length) return false;
+      const { version, enabled } = reliefState;
+      publishReliefState(false, version, enabled, 'point-write-pending');
+      try {
+        for (const { entry, part } of dirty) device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, part);
+      } catch (error) {
+        publishReliefState(false, version, enabled, 'point-write-failed'); throw error;
+      }
+      for (const { entry, part } of dirty) entry.template = part;
+      publishReliefState(reliefContentUsable, version, enabled, reliefContentUsable ? 'ready' : 'write-failed');
+      return true;
     }
 
     function setScene(frame, scene, gpuPlan = null) {
@@ -367,14 +400,17 @@
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
+      getGlobalReliefState() { return reliefState; },
       uploadGlobalRelief,
       validateGlobalReliefPacket,
       prepareGlobalRelief,
       updateGlobalReliefPointFrame,
       setScene,
       dispose() {
-        reliefTransaction?.dispose();
         reliefDisposed = true;
+        reliefContentUsable = false;
+        publishReliefState(false, reliefState.version, reliefState.enabled, 'disposed');
+        reliefTransaction?.dispose();
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();

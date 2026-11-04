@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Owned browser world-frame/source producer: `docs/relief-world-frame-2026-11-04.md`.
+Actual CPU/packed uniform snapshots, data and shader epochs, submit/retirement
+ownership and per-eye radial heights. Real WebGPU readback PASS; arbitrary-query
+error/root admission, full game images, HMD and FPS remain unaccepted.
+
 Conditional ray progress: `docs/relief-lod-advance-2026-11-04.md`.
 Explicit field interval/L/speed/domain CPU+binding-free WGSL primitive; no hit/
 miss.206tests, actualVulkan841records plus two failing mutants. No production

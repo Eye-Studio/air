@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Air World Frame GPU Verification</title>
+<style>body{margin:40px;background:#18232b;color:#dce7e7;font:16px/1.5 monospace}h1{font-size:25px}pre{white-space:pre-wrap;max-width:1050px}.pass{color:#8de0b0}.fail{color:#ff9f87}</style>
+<h1>World Frame / Real WebGPU Upload</h1>
+<p id="status">Running actual uniform and relief-buffer readback...</p><pre id="result"></pre>
+<script src="terrain-packet.js"></script><script src="water-packet.js"></script>
+<script src="relief-world-frame.js"></script><script src="webgpu-scene-buffers.js"></script><script src="webgpu-uniforms.js"></script>
+<script type="module">
+const status = document.querySelector('#status'), output = document.querySelector('#result');
+const report = { scope: 'real production upload/source owner and packed world-frame readback; no game image/FPS acceptance', checks: [], errors: [] };
+let device, buffers, owner;
+const resources = [];
+const check = (condition, label) => { if (!condition) throw Error(label); report.checks.push(label); };
+try {
+  const adapter = await navigator.gpu?.requestAdapter(); if (!adapter) throw Error('WebGPU adapter unavailable');
+  device = await adapter.requestDevice();
+  device.addEventListener('uncapturederror', event => report.errors.push(String(event.error)));
+  buffers = EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device, { maxSpheres: 1, globalRelief: true });
+  const packet = new Float32Array(16 + 2160 * 1080); packet.set([1, 1, 2160, 1080, 0, 0, 1.0001, 0, 0]);
+  buffers.uploadGlobalRelief(packet);
+  let shaderRevision = 0, combined, lastData, lastShader;
+  owner = EngineReliefWorldFrame.createOwner({ getSourceState() {
+    const data = buffers.getGlobalReliefState();
+    if (data !== lastData || shaderRevision !== lastShader) {
+      lastData = data; lastShader = shaderRevision; combined = Object.freeze({ ...data, dataState: data, shaderRevision });
+    }
+    return combined;
+  } });
+  const uniform = device.createBuffer({ size: 496, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); resources.push(uniform);
+  const result = device.createBuffer({ size: 560, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC }); resources.push(result);
+  const readback = device.createBuffer({ size: 560, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); resources.push(readback);
+  const module = device.createShaderModule({ code: `
+struct U { words: array<vec4f,31>, }
+@group(0) @binding(0) var<uniform> u: U;
+@group(0) @binding(1) var<storage,read> relief: array<f32>;
+@group(0) @binding(2) var<storage,read_write> out: array<f32>;
+@compute @workgroup_size(64) fn cs(@builtin(global_invocation_id) id: vec3u) {
+ let i=id.x; if(i<124u){out[i]=u.words[i/4u][i%4u];} else if(i<140u){out[i]=relief[i-124u];}
+}` });
+  const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'cs' } });
+  const binding = () => device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+    { binding: 0, resource: { buffer: uniform } }, { binding: 1, resource: { buffer: buffers.globalReliefBuffer } },
+    { binding: 2, resource: { buffer: result } }] });
+  const read = async () => {
+    const encoder = device.createCommandEncoder(), pass = encoder.beginComputePass();
+    pass.setPipeline(pipeline); pass.setBindGroup(0, binding()); pass.dispatchWorkgroups(3); pass.end();
+    encoder.copyBufferToBuffer(result, 0, readback, 0, 560); device.queue.submit([encoder.finish()]); owner.submit();
+    await readback.mapAsync(GPUMapMode.READ); const values = new Float32Array(readback.getMappedRange().slice(0)); readback.unmap(); return values;
+  };
+  const point = { x: 0, y: 0, z: 0 }, color = { r: 1, g: 1, b: 1 }, radius = 6371000, height = 2.125;
+  const frame = { gravityBodyRadius: radius, playerLightPos: point, playerLightColor: color, sunDir: point,
+    atmosphereColor: color, lightColor: color, cloudLayer: { enabled: false, bottom: 1800, top: 12000, density: 0 } };
+  const view = { camPos: point, bodyCenter: { x: 0, y: -radius - height, z: 0 }, cameraHeight: height,
+    renderOrigin: { x: 1e12 + .125, y: 0, z: 0 } };
+  const data = new Float32Array(124);
+  const upload = (slot, v) => EngineWebGPUUniforms.writeWebGPUUniforms({ device, buffer: uniform, uniformData: data,
+    frame, view: v, terrainTileUniform: new Float32Array(4), viewCameraBasis: () => ({ forward: point, right: point, up: point }),
+    reliefWorldFrame: owner, viewSlot: slot, viewOrdinal: slot });
+  owner.beginFrame(); upload(0, view); let values = await read(), record = owner.get(0);
+  check(Boolean(record), 'submitted snapshot available');
+  check(values[59] === record.packed.cameraHeight && values[89] === record.packed.radius
+    && values[57] === record.packed.bodyCenter.y && values[60] === record.packed.renderOrigin.x, 'GPU geometry bytes equal captured producer bytes');
+  check(values[124] === 1 && values[125] === 1 && values[126] === 2160, 'GPU source header matches successful publication');
+  check(record.hostQuantization.bodyCenterM === .125 && record.hostQuantization.renderOriginM > 1000, 'large-world host quantization measured, not hidden');
+  check(!record.rootAdmitted && record.queryRadialErrorM === null, 'unproven upstream error remains unsupported');
+  const previous = record;
+  const transaction = buffers.prepareGlobalRelief(packet); transaction.commit();
+  check(owner.get(0) === null, 'data publication invalidates old snapshot');
+  transaction.rollback(); check(!owner.isCurrent(previous), 'rollback does not revive old source identity'); transaction.dispose();
+  owner.beginFrame(); const eye = { x: .02, y: .03, z: .01 };
+  const eyeView = { ...view, camPos: eye, cameraHeight: EngineReliefWorldFrame.offsetRadialHeight(height,
+    { x: 0, y: radius + height, z: 0 }, eye) };
+  upload(1, eyeView); values = await read(); record = owner.get(1);
+  check(Boolean(record) && values[59] === Math.fround(eyeView.cameraHeight), 'per-eye corrected radial height reaches actual GPU uniform');
+  check(values[59] !== Math.fround(height), 'rolled stereo eye is not assigned central camera height');
+  shaderRevision++; check(owner.get(1) === null, 'shader epoch change invalidates snapshot');
+  owner.close('qa-retired'); buffers.dispose(); buffers = null;
+  check(owner.get(1) === null, 'retired owner cannot expose data');
+  check(report.errors.length === 0, 'no uncaptured GPU errors'); report.ok = true;
+  status.textContent = 'PASS - actual production uploads, GPU readback and source lifetime'; status.className = 'pass';
+} catch (error) { report.ok = false; report.failure = String(error.stack || error); status.textContent = 'FAIL'; status.className = 'fail'; }
+finally { owner?.close(); buffers?.dispose(); for (const resource of resources) resource.destroy(); device?.destroy(); output.textContent = JSON.stringify(report, null, 2); }
+</script>

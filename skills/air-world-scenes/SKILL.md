@@ -3,6 +3,10 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Per-eye radial height: docs/relief-world-frame-2026-11-04.md. Browser stereo
+uses stable radial-offset arithmetic for each eye, not central camera height.
+Actual GPU uniform readback passed; HMD image/native parity remain unverified.
+
 Geographic first-turn basis: docs/geographic-camera-handedness-2026-11-04.md.
 ENU east is NOT the engine's authored optical right: geographic view now uses
 -east to match forward cross right = up. Old basis mirrored on first effective

@@ -106,6 +106,17 @@ test('last cancelled consumer drains started leaf but skips remaining families a
   assert.equal(f.calls.filter(c=>c==='full/clear:trace').length,1);tx.commit();tx.dispose();await api.stopCompilation();
 });
 
+test('relief source epoch changes on publication and rollback, not preparation', async () => {
+  const f = fixture(), api = await f.create();
+  const initial = api.getReliefSourceRevision();
+  const tx = await api.prepareReliefSourceCapability('full');
+  assert.equal(api.getReliefSourceRevision(), initial);
+  tx.commit(); const committed = api.getReliefSourceRevision();
+  assert.ok(committed > initial);
+  tx.rollback(); assert.ok(api.getReliefSourceRevision() > committed);
+  tx.dispose(); await api.stopCompilation();
+});
+
 test('request abort forbids publication but permits atomic rollback after an already committed source',async()=>{
   const f=fixture(),api=await f.create(),abort=new AbortController();
   const tx=await api.prepareReliefSourceCapability('full',{signal:abort.signal});tx.commit();

@@ -10,6 +10,7 @@ function fixture(capability = 'overview-v1') {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
   const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
+    reliefWorldFrames: null,
     reliefSourcePolicy: capability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },
@@ -136,6 +137,16 @@ test('full default keeps synchronous buffer transaction and marks histories on c
   assert.equal(f.context.proSceneBindGroups, f.oldGroups); tx.dispose();
   assert.equal(f.events.filter(x => x === 'history').length, 2);
   assert.ok(!f.events.some(x => Array.isArray(x) && x[0] === 'prepare-source'));
+});
+
+test('actual RHI source commit and rollback invalidate encoded world observations', () => {
+  const f = fixture('full'), invalidations = [];
+  f.context.reliefWorldFrames = { invalidate(reason) { invalidations.push(reason); } };
+  const tx = f.context.prepare(fullPacket());
+  assert.equal(invalidations.length, 0, 'preparation is not publication');
+  tx.commit(); assert.equal(invalidations.at(-1), 'relief-publication');
+  tx.rollback(); assert.equal(invalidations.at(-1), 'relief-rollback');
+  tx.dispose(); assert.equal(invalidations.length, 2);
 });
 
 test('async source preparation owns packet bytes and never locks GPU data buffers before publication', async () => {

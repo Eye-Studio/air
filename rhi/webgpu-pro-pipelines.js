@@ -940,6 +940,7 @@
       primaryGlassDemandWater: primaryWater,
       get cloudTransport() { return activeBank.cloudTransport; },
       get reliefSourceCapability() { return activeBank.reliefSourceCapability; },
+      getReliefSourceRevision() { return reliefPublication; },
       markReliefPublication() { reliefHistoryPending = true; },
       needsReliefRealFrame() { return reliefHistoryPending; },
       consumeReliefPublication(realFrame) {

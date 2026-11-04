@@ -7,6 +7,22 @@
     return index;
   }
 
+  function uploadWebGPUUniforms(options) {
+    const { device, buffer, uniformData, frame, view, reliefWorldFrame, viewSlot, viewOrdinal } = options;
+    let ticket = null;
+    if (reliefWorldFrame) {
+      const xyz = at => ({ x: uniformData[at], y: uniformData[at + 1], z: uniformData[at + 2] });
+      ticket = reliefWorldFrame.prepare({ slot: viewSlot, viewOrdinal,
+        cpu: { camera: view.camPos, bodyCenter: view.bodyCenter, cameraHeight: view.cameraHeight ?? 0,
+          radius: frame.gravityBodyRadius ?? 6371000, renderOrigin: view.renderOrigin ?? { x: 0, y: 0, z: 0 } },
+        packed: { camera: xyz(4), bodyCenter: xyz(56), cameraHeight: uniformData[59],
+          radius: uniformData[89], renderOrigin: xyz(60) } });
+    }
+    try { device.queue.writeBuffer(buffer, 0, uniformData); }
+    catch (error) { reliefWorldFrame?.reject(viewSlot); throw error; }
+    if (ticket) reliefWorldFrame.publish(ticket);
+  }
+
   function writeWebGPUUniforms(options) {
     const { device, viewCameraBasis, uniformData, frame, view, buffer, terrainTileUniform } = options;
     packCoverageSampleIndex(view.coverageSampleIndex);
@@ -151,8 +167,8 @@
       uniformData[121] = prevMotion.up?.y ?? 1;
       uniformData[122] = prevMotion.up?.z ?? 0;
     }
-    device.queue.writeBuffer(buffer, 0, uniformData);
+    uploadWebGPUUniforms(options);
   }
 
-  window.EngineWebGPUUniforms = { writeWebGPUUniforms, packCoverageSampleIndex };
+  window.EngineWebGPUUniforms = { writeWebGPUUniforms, uploadWebGPUUniforms, packCoverageSampleIndex };
 })();

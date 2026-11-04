@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+World/source ownership: docs/relief-world-frame-2026-11-04.md. Snapshot actual
+uniform uploads, not mutable view objects; aerial rewrites replace the same
+slot, and failed writes/submit, recovery, retirement or changed data/shader
+epochs invalidate evidence. Encoded is not submitted. Host quantization is not
+an arbitrary-query GPU error bound; root admission remains false.
+
 Research gates updated2026-11-03 in renderer-candidate-decisions-2026-10-31.md:
 canonical body-query fission5fff3cfc8 is actual-world COSTREJECTED despite exact
 8field images; no main implementation/default. Private primary point writer

@@ -40,11 +40,15 @@ test('manual selection cannot overtake pending automatic OFF publication',async(
 });
 
 test('view selection changes reset accumulation/motion and rewrite the same slot before dispatch',()=>{
+  const uniforms = { window: {} };
+  vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-uniforms.js', import.meta.url), 'utf8'), uniforms);
   const start=source.indexOf('            const previous = aerialSelectionByView[viewSlot];');
   const end=source.indexOf('            lastAerialSelection =',start);
   assert.ok(start>0&&end>start);
   for(const [previous,active,reset]of [[undefined,false,false],[undefined,true,true],[false,true,true],[true,false,true],[true,true,false]]) {
     const writes=[],buffer={},data=new Float32Array(124),context={active,viewSlot:1,aerialSelectionByView:[true,previous],
+      view: {}, overlayViews: [{}, {}], reliefWorldFrames: null,
+      uploadWebGPUUniforms: uniforms.window.EngineWebGPUUniforms.uploadWebGPUUniforms,
       frame:{frameAlpha:.2,resetMotionBlur:false},uniformData:data,uniformBuffers:[{},buffer],
       device:{queue:{writeBuffer(...args){writes.push(args);}}},exposureMeter:{invalidate(){writes.push('exposure');}}};
     vm.runInNewContext(source.slice(start,end),context);

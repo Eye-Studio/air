@@ -4,7 +4,7 @@
   const { createWebGPUSceneBuffers } = window.EngineWebGPUSceneBuffers;
   const { createWebGPUPostPipelines } = window.EngineWebGPUPipelines;
   const { createWebGPUProRenderPipelines } = window.EngineWebGPUProPipelines;
-  const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
+  const { writeWebGPUUniforms, uploadWebGPUUniforms } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
 
   const FRAME_GPU_TIMING_SLOTS = 8;
@@ -350,7 +350,9 @@ async function createWebGPURHI(canvas, {
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
+    let reliefWorldFrames = null;
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
+    rigidLifetime.signal.addEventListener('abort', () => reliefWorldFrames?.close('host-aborted'), { once: true });
     if(signal?.aborted)rigidLifetime.abort();
     else signal?.addEventListener('abort',()=>rigidLifetime.abort(),{once:true,signal:rigidLifetime.signal});
     try {
@@ -366,7 +368,13 @@ async function createWebGPURHI(canvas, {
       console.error('WebGPU uncaptured error:', event.error);
     });
 
+    let reliefValidationFailed = false, reliefDeviceLost = false;
+    device.addEventListener('uncapturederror', () => {
+      reliefValidationFailed = true; reliefWorldFrames?.close('gpu-validation-error');
+    }, { signal: rigidLifetime.signal });
     let gpuTimingReason = null;
+    const notifyReliefDeviceLost = () => { reliefDeviceLost = true; reliefWorldFrames?.close('device-lost'); };
+    let timingDeviceLost = null;
     if (!wantGpuTiming) {
       gpuTimingReason = null;
     } else if (!canTimestamp) {
@@ -404,9 +412,11 @@ async function createWebGPURHI(canvas, {
           reason: gpuTimingReason,
         }));
       };
-      if (lease) lease.onDeviceLost(notifyDeviceLost);
-      else device.lost.then(notifyDeviceLost).catch(() => { /* ignore */ });
+      timingDeviceLost = notifyDeviceLost;
     }
+    const notifyWorldDeviceLost = () => { notifyReliefDeviceLost(); timingDeviceLost?.(); };
+    if (lease?.onDeviceLost) lease.onDeviceLost(notifyWorldDeviceLost);
+    else device.lost?.then(notifyWorldDeviceLost).catch(() => {});
 
     const uniformBufferSize = 31 * 16;
     const uniformData = new Float32Array(uniformBufferSize / 4);
@@ -431,6 +441,20 @@ async function createWebGPURHI(canvas, {
     });
     let overlayViews = [];
     sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief });
+    if (globalRelief && sceneBuffers.getGlobalReliefState && window.EngineReliefWorldFrame) {
+      let dataState = null, shaderRevision = null, combined = null;
+      reliefWorldFrames = window.EngineReliefWorldFrame.createOwner({ getSourceState: () => {
+        const data = sceneBuffers.getGlobalReliefState(), revision = proPipelines?.getReliefSourceRevision?.();
+        if (data !== dataState || revision !== shaderRevision) {
+          dataState = data; shaderRevision = revision;
+          combined = Object.freeze({ ...data, dataState: data, shaderRevision: revision,
+            usable: data.usable && Number.isSafeInteger(revision) });
+        }
+        return combined;
+      } });
+      if (reliefDeviceLost) reliefWorldFrames.close('device-lost');
+      else if (reliefValidationFailed) reliefWorldFrames.close('gpu-validation-error');
+    }
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
@@ -715,6 +739,8 @@ async function createWebGPURHI(canvas, {
     }
     return {
       backend: 'webgpu',
+      getReliefWorldFrame(slot, options) { return reliefWorldFrames?.get(slot, options) ?? null; },
+      isReliefWorldFrameCurrent(record, options) { return reliefWorldFrames?.isCurrent(record, options) ?? false; },
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
@@ -762,6 +788,7 @@ async function createWebGPURHI(canvas, {
                 throw Error('Stale global relief source capability');
               }
               if (!transaction) allocate();
+              reliefWorldFrames?.invalidate('relief-publication');
               try {
                 sourceTransaction?.commit(); transaction.commit(); proSceneBindGroups = candidate; committed = true;
                 proPipelines.markReliefPublication?.();
@@ -774,6 +801,7 @@ async function createWebGPURHI(canvas, {
               }
             },
             rollback() {
+              reliefWorldFrames?.invalidate('relief-rollback');
               check(); sourceTransaction?.rollback(); transaction?.rollback();
               if (transaction) proSceneBindGroups = previous;
               if (committed) proPipelines.markReliefPublication?.(); committed = false;
@@ -853,6 +881,7 @@ async function createWebGPURHI(canvas, {
       ensureOutputDofPipeline,
       dispose() {
         if (disposePromise) return disposePromise;
+        reliefWorldFrames?.close('renderer-disposed');
         disposed = true;
         lease?.onDeviceLost(null);
         rigidLifetime.abort();
@@ -963,6 +992,7 @@ async function createWebGPURHI(canvas, {
             gpuTimer?.cancelActive();
             characterPass?.abort?.(encoder);
             abortTransmissionSample();
+            reliefWorldFrames?.invalidate('character-refit-retry');
             encoder = null;
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
@@ -982,6 +1012,7 @@ async function createWebGPURHI(canvas, {
         uploadAdmissionEnabled = enabled;
       },
       beginFrame(nextFrame) {
+        reliefWorldFrames?.beginFrame();
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
         if (!primaryWater && nextFrame.waterBodies?.length) {
           throw new Error('Scene topology requires primary water; recreate the renderer with that capability');
@@ -1056,6 +1087,7 @@ async function createWebGPURHI(canvas, {
         rigidPass?.beginFrame();rocketPlumePass?.beginFrame();
       },
       drawView(view) {
+        try {
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
         frame.rigidComposed=false;
         // Match the f32 uniform comparisons, including conservative NaN behavior.
@@ -1079,6 +1111,7 @@ async function createWebGPURHI(canvas, {
           view,
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
+          reliefWorldFrame: reliefWorldFrames, viewSlot, viewOrdinal: overlayViews.length - 1,
         });
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
@@ -1150,7 +1183,8 @@ async function createWebGPURHI(canvas, {
             const previous = aerialSelectionByView[viewSlot];
             if (previous !== active && (previous !== undefined || active)) {
               frame.frameAlpha = 1; frame.resetMotionBlur = true; uniformData[23] = 1;
-              device.queue.writeBuffer(uniformBuffers[viewSlot], 0, uniformData);
+              uploadWebGPUUniforms({ device, buffer: uniformBuffers[viewSlot], uniformData, frame, view,
+                reliefWorldFrame: reliefWorldFrames, viewSlot, viewOrdinal: overlayViews.length - 1 });
               exposureMeter?.invalidate();
             }
             aerialSelectionByView[viewSlot] = active;
@@ -1171,6 +1205,7 @@ async function createWebGPURHI(canvas, {
           return;
         }
 
+        } catch (error) { reliefWorldFrames?.invalidate('view-encode-failed'); throw error; }
       },
       async prepareRocketPlume(){
         mutableRigidResources();
@@ -1289,6 +1324,7 @@ async function createWebGPURHI(canvas, {
         if (timings) timings['final-output'] = (timings['final-output'] || 0) + performance.now() - start;
       },
       endFrame() {
+        try {
         if (disposed || !encoder) throw new Error('RHI has no active frame');
         finishPendingView();
         exposureMeter?.encode(encoder, targets.state.fxColorView, proPipelines.isCoreReady() && frame.autoExposure === true && !frame.skipSceneRender);
@@ -1437,6 +1473,7 @@ async function createWebGPURHI(canvas, {
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
         catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        reliefWorldFrames?.submit();
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1464,9 +1501,11 @@ async function createWebGPURHI(canvas, {
         encoder = null;
         // Async map only after submit — never await GPU / onSubmittedWorkDone here.
         if (timingSlot >= 0) gpuTimer.afterSubmit(timingSlot);
+        } catch (error) { reliefWorldFrames?.invalidate('frame-submit-failed'); throw error; }
       },
     };
     } catch (error) {
+        reliefWorldFrames?.close('construction-failed');
       // A rejected constructor still owns its device. Drain siblings before
       // destroying it; rejection must never leave an orphaned GPU owner.
       rigidLifetime.abort();

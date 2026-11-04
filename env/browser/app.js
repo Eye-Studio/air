@@ -3342,6 +3342,9 @@ function render(timeMs) {
         y: rightDir.y * eyeHalfSep,
         z: rightDir.z * eyeHalfSep,
       };
+      const eyeHeight = offset => sceneMode === 'lab-room' ? cameraHeight
+        : window.EngineReliefWorldFrame.offsetRadialHeight(cameraHeight,
+          { x: -localBodyCenter.x, y: -localBodyCenter.y, z: -localBodyCenter.z }, offset);
       framePacket.render.views = [
         {
           x: 0,
@@ -3354,7 +3357,7 @@ function render(timeMs) {
           camPos: leftCam,
           renderOrigin,
           bodyCenter: localBodyCenter,
-          cameraHeight,
+          cameraHeight: eyeHeight(leftCam),
           camYaw: yawView,
           camPitch: pitchView,
           camRoll: rollView,
@@ -3373,7 +3376,7 @@ function render(timeMs) {
           camPos: rightCam,
           renderOrigin,
           bodyCenter: localBodyCenter,
-          cameraHeight,
+          cameraHeight: eyeHeight(rightCam),
           camYaw: yawView,
           camPitch: pitchView,
           camRoll: rollView,

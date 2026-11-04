@@ -31,7 +31,9 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   }]));
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
+  let worldFrameCloses = 0;
   const context = {
+    reliefWorldFrames: { close() { worldFrameCloses++; } },
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
@@ -58,6 +60,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   };
   vm.runInNewContext(`let disposed = false, disposePromise = null, refitPending = false, refitPublication = null, encoder = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
   const first = context.rhi.dispose();
+  assert.equal(worldFrameCloses, 1, 'world observations retire before asynchronous resource drains');
   assert.equal(characterAborts,1);assert.equal(characterDisposals,1);
   assert.equal(context.rhi.dispose(), first);
   assert.equal(context.isDisposed(), true);
@@ -118,7 +121,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
     context:{unconfigure(){events.push('unconfigure');}},
   };
   const a = source.indexOf('    function abortTransmissionSample()'), b = source.indexOf('    if (lazyPrimaryTransmission)', a);
-  vm.runInNewContext(`let disposed=false,disposePromise=null,refitPending=false,encoder=null;
+  vm.runInNewContext(`let reliefWorldFrames=null; let disposed=false,disposePromise=null,refitPending=false,encoder=null;
     ${source.slice(a,b)}this.rhi=({${source.slice(begin,end)}});`, context);
   const draining = context.rhi.dispose(); assert.equal(context.rhi.dispose(), draining);
   assert.equal(context.transmissionSampleEncoder, null);
@@ -159,7 +162,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
     targets: { dispose() { throw Error('target cleanup failed'); } },
     context: { unconfigure() { events.push(['unconfigure']); } },
   };
-  vm.runInNewContext(`let disposed=false, disposePromise=null, refitPending=false, encoder=null;
+  vm.runInNewContext(`let reliefWorldFrames=null; let disposed=false, disposePromise=null, refitPending=false, encoder=null;
     this.rhi=({${source.slice(begin,end)}});`, context);
   await assert.rejects(context.rhi.dispose(), /target cleanup failed/);
   assert.deepEqual(events, [['unconfigure'], ['release', true]]);
