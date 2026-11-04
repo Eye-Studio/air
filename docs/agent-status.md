@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Latest: Isolated Sphere-Support Gate Passed
+
+2026-11-04 candidate86b139e2 pushedLODbranch. Explicit owned spherical-patch
+cameraaxisbounds remove5of6nearAABBfalse refusals;one realintersection preserved.
+35CPUtestsPASS incl independentHilbert8dense tests. Pinnedactual18views now17
+boundedvs12. No runtimeimport/GPU/FPS/default/deployclaim. Latestcentralindex
+linksreceipt; nextsourceABI/fullcover, thenblend/normal/f32/root/etc. Fullgoal
+ACTIVE; publicstillfaa980c0. No mobile/VR/store gate falselyclosed. ROOT has
+detailedhandoff, sourcecandidateisolatedfrommain.
+
 ## Latest: Isolated LOD Projection Progress Indexed
 
 2026-11-04 candidatef70acf7e pushedcodex/relief-lod-pyramid-20261104. Actual

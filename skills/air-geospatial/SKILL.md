@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Sphere-support continuation86b139e2 supersedes lowaltAABB limitation below;
+see centraldecisionindex. Explicit owned spherical-patch method/defaultunchanged,
+35CPUtests/pinned18views17boundedvs12. One realnearintersection retained.
+Next serializedsource/samplerABI/fullcover, not repeated bounddiagnosis.
+Still no rendererimport/GPU/FPS/default or blend/normal/f32/root admission.
+
 Projection continuationf70acf7e is indexed in renderer-candidate-decisions.
 Original+coarse closed-cell height ranges, sphere AABB, F64 perspective bounds;
 27CPUtests/actual18pinnedsourceproposals. Nearcamera AABB loose -> canonical

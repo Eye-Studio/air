@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Relief Sphere Support: Low-Altitude False Refusals Resolved Offline
+
+[Candidate86b139e2 receipt](https://github.com/Eye-Studio/air/blob/86b139e2/docs/relief-lod-spherical-patch-2026-11-04.md)
+adds explicit analytic spherical-patch camera-axis support, defaultAABB unchanged.
+Owned immutable domain/clonesfailclosed,35CPUtestsPASS with independent dense
+displacements. Same pinned18Alpsviews17boundedvs12AABB;5of6nearfalse refusals gone,
+one actualterrain/nearintersection preserved. Do not redo the looseAABB diagnosis.
+Next serializedsource/samplerABI/fullcover; still rawfine, not blend/normal/f32/
+root/secondary/Solar/GPU/native/runtime/FPS acceptance. No app/default promotion.
+
 ## Relief Cell Volumes And Perspective: Offline Gates Passed
 
 [Candidatef70acf7e receipt](https://github.com/Eye-Studio/air/blob/f70acf7e/docs/relief-lod-projection-2026-11-04.md)
