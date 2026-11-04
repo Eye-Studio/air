@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Actual Selected-Field GPU LOD Tracer
+
+2026-11-04 priorprefixturnPROGRESS/rejected; this394a493d5PROGRESS pushed LOD
+branch in geographic-handedness candidate. DISTINCT selected height field
+traced INSIDE shell, not prefix. Owned separate16F32config, disabledv5 unchanged,
+samefieldL rescaled to rounded inner domain, shared world/shell source. Header
+once, physical nonunit tolerance, unsupported/exhausted statuses and tangent/
+endpoint fallback. Shared module registry defaultWGSL3SHA byteexact.
+
+Plato packet6tests +read-onlyreview CLOSED; outer-rounding/nonunit findings fixed.
+Full3170tests3136pass/34skip/0fail150582.516ms; final11focused659.4522ms; pro-pass
+assemblyPASS(notNaga). Actual finalWebGPU4levels x17424records,1089unique x16,
+speeds.5/1/2; independentCPU selected-field roots pass.9tangentfallback/6miss/error0.
+L1fieldqueries326896 vs534240 canonical =38.811%less; projectedheightbound.39655px
+at2Mm720px fixture. L5/L10 exceed.9px screen and NOT timed as display candidates.
+FinalA/B/A .720896/.32768/.720896ms but duration<2ms =>TIMINGUNQUALIFIED/noFPSclaim.
+Receipt candidate docs/selected-lod-trace-2026-11-04.md, trackedreport. No ordinary
+source bank/binding/default/public/native/HMD admission or deployment.
+
+NEXT actual normal/HDR/silhouette and continuous transition gates, then explicit
+bank/source integration preserving point/dual priorities and canonical contact/
+actor/Jolt, then ordinary whole-frame/native cost. Do NOT retime unchanged just
+for a qualified number or revisit rejected prefix/sampler arithmetic. Main is
+knowledge-only; lastverifiedpublic/LANfaa980c0. Allownedhandles terminal,
+HTTPS16564KEEP; ROOTdirtypreserved. FullgoalACTIVE inclmobile/VR/stores.
+
 ## Latest: World Prefix Caller Value Gate Rejected
 
 2026-11-04 prior0468turnPROGRESS; currentb1fd156afPROGRESS changes next action.

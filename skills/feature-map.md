@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Selected-field GPU LOD research394a493d5: central candidate decision index links
+source/receipt/realGPUreport. Fourlevel17424root records +15boundary statuses
+pass; L1field calls38.811%lower. Timing unqualified; not main implementation,
+ordinary FPS, normal/HDR/transition/point-dual/native/default acceptance. Next
+actual quality+source-bank integration, not more prefix/sampler replay.
+
 Whole-field LOD prefix method VALUE REJECTED in isolatedb1fd156af:
 docs/renderer-candidate-decisions-2026-10-31.md links source/receipt/evidence.
 Exact opt-in source capture and canonical fallback work, but actual108domains

@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Selected-field GPU tracer394a493d5 is isolated, indexed in central candidate
+decisions. Distinct real coarse geometry INSIDE shell, not rejected prefix:
+same-field L, owned config with rounded-domain rescale, explicit unsupported/
+exhausted/physical nonunit tolerance.4levels17424GPU roots/9fallback/6miss pass;
+L1field calls38.811%less, timingunqualified. Next actual normals/HDR/continuous
+levels and point/dual-aware source bank, then fullframe/native; no main/default.
+
 Whole-field prefix caller b1fd156af is VALUE REJECTED: central candidate index
 links receipt and actual108domain ETOPO evidence (63advance/0beyond shell).
 Do not enable/benchmark/retry the unchanged global-allowance prefix method.

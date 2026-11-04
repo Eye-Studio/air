@@ -1,5 +1,19 @@
 # Renderer Candidate Decisions
 
+## Actual Selected-Field LOD GPU Roots Passed
+
+[394a493d5 source/receipt](https://github.com/Eye-Studio/air/blob/394a493d5/docs/selected-lod-trace-2026-11-04.md)
+traces selected height inside shell with same-field slope, NOT rejected prefix.
+Shared tiny binding-free WGSL +owned separate config; disabled sampling packet
+unchanged. Four levels17424records each pass independent CPU target roots;
+9uncertain/6miss witnesses/errors0. L1field evaluations326896 vs534240 canonical
+(38.811%less), .39655px global-height projection estimate at2Mm720px fixture.
+3136tests pass/34skip; final11focused; assembly only, no native runtime.
+Raw .720896/.32768/.720896ms A/B/A is UNQUALIFIED because dispatches<2ms.
+Not ordinary FPS, normal/HDR/image/transition or point/dual/native admission.
+Next those quality gates and explicit source/bank integration, not unchanged
+retiming or relabeling prefix trials. Isolated candidate only; no deploy.
+
 ## World LOD Prefix: No Value Beyond Existing Shell
 
 [Candidateb1fd156af receipt](https://github.com/Eye-Studio/air/blob/b1fd156af/docs/relief-lod-world-caller-2026-11-04.md)
