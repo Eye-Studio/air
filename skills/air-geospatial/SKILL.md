@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+8205d78d follow-up nowCLASSIFIED first24capturedL1disagreements: actualsame
+canonicalpacket/world/WGSL,193queries/exhaustion each; positivefieldatselectedhit
+thennegative5kmfarther, errors0. docs/selected-lod-fixed-bound-2026-11-04.md and
+tracked24rayGPUjson. Remaining20unknown, noCPUoracle/universalfix. Next shared
+conservative source-domain/rootbound ownership, not falsemiss imitation, larger
+blanketbudget or unchanged24ray/7frame replay. ROIgrazingquality stillOPEN.
+
 Fixed-bound LOD successor: docs/selected-lod-fixed-bound-2026-11-04.md. Actual
 published2b58599e source formula carried into research; shaderbytes unchanged.
 Oracle now guards terrain-HIT coverage/raw exhaustion and exact reshadegeometry.

@@ -1,5 +1,27 @@
 # Selected LOD With The Published Canonical Bound
 
+## Follow-Up: Captured Rays Classified
+
+The24-ray next action below is now complete. Reused the exact staged canonical
+packet/world/witness WGSL, checked their SHA-256 identities again in the browser,
+and dispatched ONLY the24 saved rays, without repeating the image frames.
+`tools/stage-lod-mask-witness-qa.mjs` and `tests/lod-mask-witness-gpu.html` retain
+reproduction. Result: all24 canonical misses are193queries/192loop exhaustion;
+all24 have positive field13.44--14.82m at selected hit and negative field
+-117.78 to-212.91m5km farther on the SAME GPU field. Errors0, every output and
+readback poisoned/completion checked, resources/device destroyed. Tracked
+projection: `docs/evidence/lod-mask-witness-gpu-20261104.json`.
+
+These24 mismatches must not be repaired by forcing selected geometry to repeat
+canonical false misses. The remaining20mask pixels have not been classified.
+This is actual GPU work-exhaustion evidence, not an independent CPU root oracle
+or universal fix. The separate ROI normal/grazing failure remains unchanged.
+NEXT improve root/source-domain bounds or ownership with a conservative shared
+contract, while preserving valid hits and avoiding a blanket loop-budget raise.
+Retaining a fine patch's worst slope over unrelated parent terrain is a source
+design target, not an accepted implementation or measured speedup. Do not rerun
+these unchanged24rays or sevenimages until a material implementation delta.
+
 ## Material Delta
 
 The earlier image gate used canonical packet7360b98e with the old bound.
@@ -49,7 +71,7 @@ captured L1 mismatch pixels are in
   P95=10.60775 degrees exceeds5. Its RGB/maximum-color gates pass.
 - First24 captured mask disagreements are outside fine ROI, canonical miss
   versus selected hit. Do NOT attribute these automatically to decimation,
-  classify them as new canonical exhaustion without instrumentation, or force
+  classify all44 as canonical exhaustion without instrumentation, or force
   selected results to reproduce a possibly false miss. This is unresolved.
 - Decimated normals still fail all three front-L1 maximum-color gates.
   Preserve source normals; that alone does not solve grazing-angle geometry.

@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest:24 Saved L1 Disagreements Are Canonical Exhaustion
+
+2026-11-04 PROGRESS successor of8205d78d; no7frame rerun. Exactsamepacket2b58599e,
+world5c835b57, kernel85eeac5e recheckedbrowser then24savedraysonly. All24 actual
+canonicalmisses193queries/exhaustedtrue, sameGPUfieldpositive13.44..14.82m at
+selectedhit thennegative117.78..212.91m5kmfarther. Errors0/poison+completionPASS.
+Newtoolstage-lod-mask-witness-qa.mjs/page andtrackedJSON/receipt. NoCPUrootoracle
+orall44proof; remaining20maskpixels unclassified. L1grazingROI10.60775deg still
+reject. NEXT conservative sharedroot/source-domain bounds/ownership ratherthan
+fineworstslope everywhere, blanketstepbudgetincrease, falsemaskimitation or
+unchanged24ray/7image replay. No defaultLOD/mainruntime change; public73860c6d.
+SamegroundTab finished24rayQA/device destroyed; intentionalHTTPS16564KEEP.
+
 ## Latest: Fixed-Bound LOD Image Control Passes, L1 Grazing Still Rejected
 
 2026-11-04 PROGRESS branchcodex/relief-lod-fixed-bound-image-20261104 based48eef;
