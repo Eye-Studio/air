@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+iOS host source: `platform/ios/`, `tools/build-ios-native.mjs`, Rust `air_ios_main`
+and shared mobile root in `native/src/platform/assets.rs`. Neutral asset staging:
+`tools/native-runtime-assets-package.mjs`; Android wrapper preserves payload/API.
+Receipt `docs/ios-native-host-2026-11-04.md`; Mac instructions in hostREADME.
+No actual iOS compile, signed app/device/runtime/FPS acceptance from Windows.
+
 Sustained original pass replay: `runBatch` in `rhi/specular-browser-replay.mjs`,
 fixed-eight explicit QA button. Receipt `docs/specular-sustained-reference-2026-11-04.md`:
 16GPUoutputs exact, every frame read back separately after one submission per

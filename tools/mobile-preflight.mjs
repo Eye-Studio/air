@@ -16,7 +16,10 @@ export function sourceReadiness(base = root) {
     androidRustEntrypoint: library.includes('pub fn android_main(')
       && library.includes('.with_android_app(app)'),
     androidProject: existsSync(join(base, 'platform/android/settings.gradle.kts')),
-    iosProject: existsSync(join(base, 'platform/ios/Ground.xcodeproj/project.pbxproj')),
+    iosHostSpec: existsSync(join(base, 'platform/ios/project.json'))
+      && existsSync(join(base, 'platform/ios/main.m')),
+    iosRustEntrypoint: library.includes('pub unsafe extern "C" fn air_ios_main('),
+    iosProject: existsSync(join(base, 'platform/ios/AirGround.xcodeproj/project.pbxproj')),
     openXrFeature: /^xr\s*=\s*\[/m.test(cargo),
     nativeMobileAccepted: false,
     note: 'Project presence is not build, signing, device or performance acceptance.',

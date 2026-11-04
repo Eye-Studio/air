@@ -1,0 +1,50 @@
+{
+  "name": "AirGround",
+  "options": {
+    "minimumXcodeGenVersion": "2.44.1",
+    "deploymentTarget": { "iOS": "16.0" }
+  },
+  "settings": {
+    "base": {
+      "PRODUCT_BUNDLE_IDENTIFIER": "tech.airengine.ground",
+      "PRODUCT_NAME": "AirGround",
+      "CODE_SIGN_STYLE": "Automatic",
+      "ONLY_ACTIVE_ARCH": "YES",
+      "ARCHS": "arm64",
+      "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+      "LIBRARY_SEARCH_PATHS": "$(inherited) $(DERIVED_FILE_DIR)/air-native",
+      "OTHER_LDFLAGS": "$(inherited) -lair_native -lc++ -liconv -lz"
+    }
+  },
+  "targets": {
+    "AirGround": {
+      "type": "application",
+      "platform": "iOS",
+      "sources": [{ "path": "main.m" }, { "path": "air_native.h" }],
+      "settings": {
+        "base": { "INFOPLIST_FILE": "Info.plist", "TARGETED_DEVICE_FAMILY": "1,2" }
+      },
+      "dependencies": [
+        { "sdk": "Foundation.framework" },
+        { "sdk": "UIKit.framework" },
+        { "sdk": "QuartzCore.framework" },
+        { "sdk": "Metal.framework" },
+        { "sdk": "CoreGraphics.framework" },
+        { "sdk": "CoreFoundation.framework" },
+        { "sdk": "Security.framework" }
+      ],
+      "preBuildScripts": [{
+        "name": "Build Shared Rust Game And Bundle Assets",
+        "basedOnDependencyAnalysis": false,
+        "showEnvVars": false,
+        "script": "set -eu\nexport PATH=\"$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nnode \"$SRCROOT/../../tools/build-ios-native.mjs\" --xcode\n"
+      }]
+    }
+  },
+  "schemes": {
+    "AirGround": {
+      "build": { "targets": { "AirGround": "all" } },
+      "run": { "config": "Debug" }
+    }
+  }
+}

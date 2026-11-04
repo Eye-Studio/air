@@ -1,5 +1,12 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-04 iOS source preparation: docs/ios-native-host-2026-11-04.md.
+Thin main/C ABI uses existing Rust App/wgpu/Metal and explicit packaged assets;
+XcodeGen config/build tool plus common asset-stage refactor implemented. Node
+contracts and Windows common-code checks do not prove iOS cfg compilation,
+Xcode link/signing, simulator/device image or performance. All iOS/device/parity/
+XR/store and primary Earth GPU acceptance requirements remain OPEN.
+
 2026-11-04 native touch/ARM64 successor: docs/native-touch-2026-11-04.md.
 Actual both-ABI Jolt APK builds; Android x86 Lab movement/look/free-camera
 ascent/settings-close smoke evidence and23CPU touch tests. Thin shared input

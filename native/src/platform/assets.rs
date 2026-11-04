@@ -1,10 +1,10 @@
-//! Filesystem resource mount for desktop packages; mobile archive providers remain separate.
+//! Shared filesystem resource mount; Android archive extraction remains host-owned.
 use std::path::{Component, Path, PathBuf};
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "ios"))]
 static PACKAGED_ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "ios"))]
 pub fn install_packaged_root(root: PathBuf) -> Result<(), String> {
     AssetRoot::select(Some(&root), &root, None)?;
     if let Some(previous) = PACKAGED_ROOT.get() {
@@ -18,6 +18,12 @@ pub struct AssetRoot {
 }
 
 impl AssetRoot {
+    #[cfg(any(target_os = "android", target_os = "ios", test))]
+    fn packaged(root: Option<&Path>) -> Result<Self, String> {
+        let root = root.ok_or("Mobile packaged resources were not prepared")?;
+        Self::select(Some(root), root, None)
+    }
+
     pub fn select(
         explicit: Option<&Path>,
         executable: &Path,
@@ -85,13 +91,12 @@ impl AssetRoot {
 }
 
 pub fn discover() -> Result<AssetRoot, String> {
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     {
-        // Android must not borrow a build-machine checkout or app_process sibling.
-        let root = PACKAGED_ROOT.get().ok_or("Android packaged resources were not prepared")?;
-        return AssetRoot::select(Some(root), root, None);
+        // Mobile packages must not borrow an environment path or developer checkout.
+        return AssetRoot::packaged(PACKAGED_ROOT.get().map(PathBuf::as_path));
     }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
     let executable =
         std::env::current_exe().map_err(|error| format!("Executable path: {error}"))?;

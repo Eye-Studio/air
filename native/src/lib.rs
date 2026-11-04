@@ -874,10 +874,34 @@ fn run_event_loop(event_loop: EventLoop<()>) {
     event_loop.run_app(&mut app).expect("event loop failed");
 }
 
-/// Desktop entrypoint. Mobile hosts supply their platform-owned event loop.
+/// Main-thread entry for desktop and iOS. Android supplies its owned event loop.
 #[cfg(not(target_os = "android"))]
 pub fn run() {
     run_event_loop(EventLoop::new().expect("failed to create event loop"));
+}
+
+/// Called by the Xcode executable's main thread, before UIApplicationMain.
+/// Winit owns UIKit startup and uses the same App/surface lifecycle as desktop.
+///
+/// # Safety
+/// The caller must supply a valid NUL-terminated UTF-8 path for this call and
+/// invoke it exactly once on the process main thread, before UIKit startup.
+#[cfg(target_os = "ios")]
+#[no_mangle]
+pub unsafe extern "C" fn air_ios_main(resource_root: *const std::ffi::c_char) -> i32 {
+    if resource_root.is_null() { return 1; }
+    let result = std::panic::catch_unwind(|| {
+        let root = unsafe { std::ffi::CStr::from_ptr(resource_root) }
+            .to_str().map_err(|_| "iOS resource path is not UTF-8".to_owned())?;
+        platform::assets::install_packaged_root(std::path::PathBuf::from(root))?;
+        run();
+        Ok::<(), String>(())
+    });
+    match result {
+        Ok(Ok(())) => 0,
+        Ok(Err(error)) => { eprintln!("Air iOS startup: {error}"); 1 }
+        Err(_) => { eprintln!("Air iOS startup panicked"); 1 }
+    }
 }
 
 #[cfg(target_os = "android")]

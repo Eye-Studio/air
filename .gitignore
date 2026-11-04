@@ -9,6 +9,10 @@ platform/android/.gradle/
 platform/android/build/
 platform/android/app/build/
 platform/android/local.properties
+platform/ios/*.xcodeproj/
+platform/ios/build/
+platform/ios/*.mobileprovision
+platform/ios/*.p12
 platform/android/*.jks
 platform/android/*.keystore
 assets/world/terrain/

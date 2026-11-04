@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: iOS Thin Host Source / Shared Asset Stager
+
+2026-11-04 afterb72853fb4 actualmobile-install-preflight. platform/ios thinObjCmain,
+Cheader/Info.plist/XcodeGenJSON +tools/build-ios-native.mjs. iOSonlyRustCentry
+installs explicitbundle root thenexistingApp/winit/Metal; Android+iOS noenv/
+checkoutfallback. Genericnative-runtime-assets-package extracted fromAndroid,
+wrapper/manifest/payloadidenticaltests; no duplicatedgame/shaders/Jolt bypass.
+ARM64device+AppleSiliconsim plans, lockedreleaseJoltstaticliboverride, SDK/tool/
+archive/symbolchecks, ownedscopeassets/reportpublication, stabletoolchainpath,
+noinheritedcompileraliasoverride/stalesuccessreport, successscratchcleanup.
+Aristotleassetrefactor+audit/review foundtwoissuesbothfixed/rechecked; CLOSED.
+Coordinatorhost/buildtool/integration. Actual11then12assetrootRusttestsPASS,
+WindowsbincheckPASS, AndroidARM64finalofflinecheckPASS1.24s (NOTiOScompile).
+Nodefull3363/3308PASS/55skip/0fail58954.6356ms; lateRusthelper/sourceassert+
+cleanupfinalfocused16PASS349.2753ms. AssemblyPASSonly. NoXcode/macOSSDK here:
+NOioscfgcompile/archive/link/sign/IPA/simulator/device/GPU/FPSacceptance. JSONspec
+syntaxparsed; Xcodegenerationnotrun. README Macclonebuildsteps. No webshader/
+default/public/FPSchange; EarthGPU/fullgoalACTIVE. NoCursorpaidretry/provider
+breaker. PreserveHTTPS16564/Windowsgame/originalcapture, noworkerslive.
+
 ## Latest: Single-Submission Reference Does Not Remove Cost
 
 2026-11-04 after26467f27f. runBatch adds explicit2..8referenceframes/singlesubmit,

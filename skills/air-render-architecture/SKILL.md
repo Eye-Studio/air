@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+iOS thin source host: docs/ios-native-host-2026-11-04.md, platform/ios/README.md.
+Main-thread C ABI enters existing App BEFORE UIKit; winit owns UIApplicationMain.
+Cargo rustc --crate-type staticlib is host-only override, not global outputchange.
+Mobileexplicitbundle mount excludes environment/checkouts. Generic hashed asset
+staging shared with Android; compiler alias sanitation and early reportinvalidating
+prevent wrongSDK/stalesuccess. Windows checks !=iOScfg/Xcode/link/sign/device/FPS.
+
 Android thin Gradle host candidate: docs/android-gradle-host-2026-11-04.md.
 Single native library, pinned toolchain, actual optimized Jolt build; no copied
 game/WGSL. Target-aware vendored Jolt headers/ISA must match the C++ bridge.

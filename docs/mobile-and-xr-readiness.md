@@ -2,6 +2,14 @@
 
 ## Current Source And Configuration Checkpoint
 
+iOS source successor: `docs/ios-native-host-2026-11-04.md` and
+`platform/ios/README.md`. Thin Objective-C main/XcodeGen configuration and iOS
+Rust export now use the existing App/wgpu/Metal route; generic hashed asset
+stager and explicit mobile bundle mount are implemented. Windows common-code
+checks and Node contracts pass, but no Xcode generation/iOS cfg compile/link,
+signed app, simulator/device execution, FPS or XR acceptance occurred. The older
+missing-host inventory below is historical; source presence is not installation.
+
 Touch/ARM64 successor: `docs/native-touch-2026-11-04.md`. Both native-Jolt APK
 architectures actually build; shared logical touch intents now drive existing
 player/free-camera controls. Actual x86 emulator Lab movement/look/free ascent
