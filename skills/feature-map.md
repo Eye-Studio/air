@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Sustained original pass replay: `runBatch` in `rhi/specular-browser-replay.mjs`,
+fixed-eight explicit QA button. Receipt `docs/specular-sustained-reference-2026-11-04.md`:
+16GPUoutputs exact, every frame read back separately after one submission per
+batch; unchanged slow intervals remain. Diagnostic, not production optimization.
+
 Actual query attribution: `rhi/specular-query-counters.mjs`, variant buffer owner
 in `rhi/specular-browser-replay.mjs`, explicit QA query-counters mode. Receipt
 `docs/specular-query-counters-2026-11-04.md`: two exact GPU outputs/identical

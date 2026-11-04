@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Single-Submission Reference Does Not Remove Cost
+
+2026-11-04 after26467f27f. runBatch adds explicit2..8referenceframes/singlesubmit,
+GPUrestore+poison+independentfullsnapshot EACHframe, unique timestampindices,
+64MiBtotalbudget/allmapsdrained. No CPUmapbetweenframes. Actual sameframe217
+Chrome4/tab1570324723 TWO8framebatches ALL16fulloutputs exact; later intervals
+~20..24ms persist (allrawincludingfirst96ms retained). NOTspeedup/FPS/candidateAB
+or justification to reopenclosedtrials. AdjacentP8/210->330MHz observations are
+NOTsynchronized intervalclocks/drivercause. Mutate3mismatches/tworestoredexact;
+errors0/Closefinished. No production/native/default/publicchange. Menciusowned
+UI/tests+review, added timestamp/eachframe restore-poison gaps; CLOSED. Coordinator
+owner/integration/GPU. Full3353/3298PASS/55skip/0fail65172.7ms before tiny host
+unknown-option admissiontightening; focusedrerun follows. No paidCursorretry.
+Receipt docs/specular-sustained-reference-2026-11-04.md +rawJSON/skills updated.
+GoalACTIVE/EarthGPUOPEN; originalcapture/HTTPS16564/Windowsgamepreserved.
+
 ## Latest: Rejected Overrelax Attempts Measured
 
 2026-11-04 after7f153fcd7. New explicitquery-retries profile replaces orbital

@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Sustained reference: docs/specular-sustained-reference-2026-11-04.md. runBatch
+requires resident reset/timestamps and copies EVERY output before next frame,
+single-submit then maps; bounded64MiB/2..8frames, query indices and per-frame
+restore/poison independently tested. Actual16outputs exact but~20..24ms later
+intervals persist. Not gameFPS/A-B/speedup or permission to revive closed trials.
+Adjacent P-state readings are not synchronized per-interval hardware profiling.
+
 Query attribution: docs/specular-query-counters-2026-11-04.md. Diagnostic-only
 group3 records require per-run clear, full completion/saturation validation,
 exact full output and omitted-write/recovery controls. Actual frame217 twice

@@ -50,11 +50,88 @@ test('initialization and file selection do not access GPU or fetch', () => {
   const ui = harness();
   assert.equal(ui.gpuAccesses, 0);
   assert.equal(ui.element('load').disabled, true);
+  assert.equal(ui.element('sustained').disabled, true);
   ui.element('capture').files = [{ name: 'capture.airspc', size: 32 }];
   ui.element('capture').emit('change');
   assert.equal(ui.element('load').disabled, false);
   assert.equal(ui.gpuAccesses, 0);
   assert.equal(ui.element('results').textContent, 'results');
+});
+
+test('sustained reference button has the explicit fixed-reference label', () => {
+  const html = readFileSync(new URL('./specular-browser-replay.html', import.meta.url), 'utf8');
+  assert.match(html, /<button id="sustained" disabled>Sustained reference \(8 frames\)<\/button>/);
+});
+
+test('sustained reference calls only the fixed eight-frame batch and logs its complete summary', async () => {
+  const ui = harness(), gate = deferred();
+  const samples = Array.from({ length: 8 }, (_, index) => ({ exact: true,
+    mismatchedHalfWords: 0, gpuMilliseconds: index + 1, outputBytes: [123] }));
+  let calls = 0;
+  ui.hooks.setOwnerDevice({ async runBatch(options) {
+    calls++;
+    assert.equal(JSON.stringify(options), '{"iterations":8}');
+    await gate.promise;
+    return { exact: true, samples, iterations: 8, mode: 'single-submit-reference',
+      performanceComparable: false, outputBytes: [456] };
+  } }, {});
+  assert.equal(ui.element('sustained').disabled, false);
+  ui.element('sustained').emit('click');
+  assert.equal(ui.element('sustained').disabled, true);
+  gate.resolve();
+  await ui.hooks.active;
+  assert.equal(calls, 1);
+  const summary = JSON.parse(ui.element('results').textContent.split('\n').at(-1));
+  assert.deepEqual(summary, { operation: 'sustained-reference', exact: true,
+    samples: samples.map(({ outputBytes, ...sample }) => sample), iterations: 8,
+    mode: 'single-submit-reference', performanceComparable: false });
+  assert.doesNotMatch(ui.element('results').textContent, /outputBytes/);
+  assert.match(ui.element('status').textContent, /finished$/);
+  assert.equal(ui.element('sustained').disabled, false);
+  assert.equal(ui.gpuAccesses, 0);
+  ui.pagehide();
+  assert.equal(ui.element('sustained').disabled, true);
+  await ui.hooks.closing;
+});
+
+test('sustained reference rejects both query-counter diagnostic modes even on forced clicks', async () => {
+  for (const candidate of ['query-counters', 'query-retries']) {
+    const ui = harness(undefined, `?real=1&candidate=${candidate}`);
+    let calls = 0;
+    ui.hooks.setOwnerDevice({ async runBatch() { calls++; } }, {});
+    assert.equal(ui.element('sustained').disabled, true);
+    ui.element('sustained').emit('click');
+    await ui.hooks.active;
+    assert.equal(calls, 0);
+    assert.match(ui.element('status').textContent, /ERROR: Instrumentation/);
+    assert.equal(ui.gpuAccesses, 0);
+  }
+});
+
+test('sustained reference never accepts numeric failure or a GPU fault before or during the batch', async () => {
+  for (const failure of ['numeric', 'before', 'during']) {
+    const ui = harness(), device = {};
+    let calls = 0;
+    ui.hooks.setOwnerDevice({ async runBatch() {
+      calls++;
+      if (failure === 'during') ui.hooks.failDevice(device, Error('batch GPU fault'));
+      return { exact: failure !== 'numeric', samples: [{ exact: failure !== 'numeric',
+        mismatchedHalfWords: failure === 'numeric' ? 1 : 0 }], iterations: 8,
+        mode: 'single-submit-reference', performanceComparable: false };
+    } }, device);
+    if (failure === 'before') ui.hooks.failDevice(device, Error('batch GPU fault'));
+    ui.element('sustained').emit('click');
+    await ui.hooks.active;
+    assert.equal(calls, failure === 'before' ? 0 : 1);
+    assert.match(ui.element('status').textContent, /ERROR:/);
+    assert.doesNotMatch(ui.element('status').textContent, /finished/);
+    if (failure === 'numeric') {
+      assert.match(ui.element('results').textContent, /"exact":false/);
+    } else {
+      assert.doesNotMatch(ui.element('results').textContent, /"operation":"sustained-reference"/);
+      assert.equal(ui.element('sustained').disabled, true);
+    }
+  }
 });
 
 test('box broadphase is explicit and unknown or duplicate candidates remain blocked', () => {

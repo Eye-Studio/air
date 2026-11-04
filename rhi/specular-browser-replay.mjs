@@ -318,6 +318,70 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
         pending = attempt;
         return attempt;
       },
+      runBatch(options = {}) {
+        if (closed || pending) return Promise.reject(Error('Replay is closed or busy'));
+        if (!options || typeof options !== 'object' || Array.isArray(options)
+          || Object.keys(options).some(key => key !== 'iterations')) return Promise.reject(Error('Sustained replay accepts only reference iteration count'));
+        const { iterations = 8 } = options;
+        if (!query || !gpuResidentRestore) return Promise.reject(Error('Sustained replay requires timestamps and resident restore'));
+        if (!Number.isSafeInteger(iterations) || iterations < 2 || iterations > 8) return Promise.reject(Error('Sustained replay requires 2..8 iterations'));
+        const frameBytes = Math.ceil(width * 8 / 256) * 256 * output.descriptor.height;
+        const budget = 64 * 1024 * 1024;
+        if (!Number.isSafeInteger(frameBytes * iterations) || frameBytes > device.limits.maxBufferSize
+          || frameBytes * iterations + iterations * 16 > budget) return Promise.reject(Error('Sustained replay readback budget exceeded'));
+        const work = (async () => {
+          const snapshots = [];
+          let batchQuery = null, batchResolved = null, timingSnapshot = null;
+          device.pushErrorScope('validation'); scopeOpen = true;
+          try {
+            batchQuery = device.createQuerySet({ type: 'timestamp', count: iterations * 2 });
+            batchResolved = device.createBuffer({ label: 'sustained-timestamps', size: iterations * 16,
+              usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
+            const encoder = device.createCommandEncoder({ label: 'sustained-captured-reference' });
+            for (let frame = 0; frame < iterations; frame++) {
+              restore(encoder);
+              encoder.copyTextureToTexture({ texture: poisonTexture }, { texture: outputTexture }, [width, output.descriptor.height, 1]);
+              const pass = encoder.beginComputePass({ label: `sustained-reference-${frame}`,
+                timestampWrites: { querySet: batchQuery, beginningOfPassWriteIndex: frame * 2, endOfPassWriteIndex: frame * 2 + 1 } });
+              try {
+                for (const tile of capture.transport.plan.tiles) for (const [index, stage] of stages.entries()) {
+                  pass.setPipeline(pipelines[index]); pass.setBindGroup(0, scene); pass.setBindGroup(1, effects);
+                  pass.setBindGroup(2, groups[index], [tile.dynamicOffset]);
+                  pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.workgroupsZ);
+                }
+              } finally { pass.end(); }
+              // Preserve every frame before the next restore/dispatch, not just the last.
+              const snapshot = createResourceSnapshot({ device, resources: [
+                { id: output.id, kind: 'texture', texture: outputTexture }], maxBytes: frameBytes });
+              snapshots.push(snapshot); snapshot.encode(encoder);
+            }
+            encoder.resolveQuerySet(batchQuery, 0, iterations * 2, batchResolved, 0);
+            timingSnapshot = createResourceSnapshot({ device, resources: [
+              { id: 'sustained-timestamps', kind: 'buffer', buffer: batchResolved }], maxBytes: iterations * 16 });
+            timingSnapshot.encode(encoder);
+            device.queue.submit([encoder.finish()]);
+            const results = await Promise.allSettled([
+              ...snapshots.map(snapshot => snapshot.submitted()), timingSnapshot.submitted(), popScope()]);
+            for (const result of results) if (result.status === 'rejected') throw result.reason;
+            if (closed) throw Error('Replay closed during sustained readback');
+            const bytes = results[iterations].value[0].parts[0].bytes;
+            const times = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            const samples = snapshots.map((_, frame) => {
+              const begin = times.getBigUint64(frame * 16, true), end = times.getBigUint64(frame * 16 + 8, true);
+              if (end <= begin || frame > 0 && begin < times.getBigUint64(frame * 16 - 8, true)) throw Error('Invalid sustained GPU timestamp order');
+              return { ...compareSpecularOutput(results[frame].value[0].parts[0].bytes, expected, width),
+                gpuMilliseconds: Number(end - begin) / 1e6 };
+            });
+            return { mode: 'single-submit-reference', iterations, exact: samples.every(sample => sample.exact),
+              samples, performanceComparable: false };
+          } finally {
+            await Promise.allSettled([...snapshots.map(snapshot => snapshot.close()), timingSnapshot?.close(), popScope()]);
+            batchResolved?.destroy(); batchQuery?.destroy();
+          }
+        })();
+        const attempt = work.finally(() => { if (pending === attempt) pending = null; });
+        pending = attempt; return attempt;
+      },
       async close() {
         closed = true;
         if (pending) await Promise.allSettled([pending]);

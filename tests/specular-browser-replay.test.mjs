@@ -61,8 +61,9 @@ function deferred() {
 
 // Only byte transfer and lifecycle are emulated. Dispatch records commands,
 // deliberately leaving poisoned output untouched; this is not a shader oracle.
-function mockDevice({ failCompile = null, mapGate = null, counterWriter = null } = {}) {
+function mockDevice({ failCompile = null, mapGate = null, counterWriter = null, frameWriter = null, timestampPairs = null } = {}) {
   const allocations = [], layouts = [], bindGroups = [], pipelines = [], writes = [], dispatches = [], events = [];
+  const computePasses = [];
   let submissions = 0;
   function allocation(descriptor, extra = {}) {
     const object = { ...descriptor, ...extra, destroyed: false, destroy() {
@@ -97,16 +98,18 @@ function mockDevice({ failCompile = null, mapGate = null, counterWriter = null }
     createBindGroup(d) { bindGroups.push(d); return d; },
     createPipelineLayout(d) { return d; },
     createShaderModule(d) { return d; },
-    createQuerySet(d) { return allocation({ ...d, size:16 }, { data:new Uint8Array(16) }); },
+    createQuerySet(d) { return allocation({ ...d, size:d.count * 8 }, { data:new Uint8Array(d.count * 8) }); },
     async createComputePipelineAsync(d) {
       pipelines.push(d);
       if (d.label === failCompile) throw Error('injected compile failure');
       return d;
     },
     createCommandEncoder() {
-      const copies = [];
+      const copies = [], timestampPasses = [];
       return {
-        beginComputePass() {
+        beginComputePass(descriptor = {}) {
+          computePasses.push(descriptor);
+          if (descriptor.timestampWrites) timestampPasses.push(descriptor.timestampWrites);
           let pipeline, offset, counterGroup;
           return { setPipeline(p) { pipeline = p; }, setBindGroup(index, group, offsets) {
             if (index === 2) offset = offsets[0];
@@ -117,7 +120,7 @@ function mockDevice({ failCompile = null, mapGate = null, counterWriter = null }
               const target = counterGroup.entries[0].resource.buffer;
               copies.push(() => counterWriter(target));
             }
-          }, end() {} };
+          }, end() { if (frameWriter) copies.push(() => frameWriter(allocations)); } };
         },
         clearBuffer(target) {
           copies.push(() => { target.data.fill(0); events.push(`clear:${target.label}`); });
@@ -133,9 +136,22 @@ function mockDevice({ failCompile = null, mapGate = null, counterWriter = null }
           });
         },
         resolveQuerySet(query, first, count, destination, offset) {
-          assert.equal(first,0); assert.equal(count,2);
+          assert.equal(first,0); assert.equal(count,query.count);
+          assert.equal(query.type, 'timestamp');
+          assert.equal(timestampPasses.length, count / 2);
+          for (const [frame, writes] of timestampPasses.entries()) {
+            assert.equal(writes.querySet, query, 'each pass writes the resolved query set');
+            assert.equal(writes.beginningOfPassWriteIndex, frame * 2);
+            assert.equal(writes.endOfPassWriteIndex, frame * 2 + 1);
+            assert.ok(writes.endOfPassWriteIndex < query.count);
+          }
           copies.push(()=>{ const view=new DataView(destination.data.buffer);
-            view.setBigUint64(offset,1000000n,true);view.setBigUint64(offset+8,3000000n,true); });
+            assert.equal(query.destroyed, false, 'query remains alive through submission');
+            for (let frame=0; frame<count/2; frame++) {
+              const pair = timestampPairs?.[frame] ?? [BigInt(frame*4+1)*1000000n, BigInt(frame*4+3)*1000000n];
+              view.setBigUint64(offset+frame*16,pair[0],true);
+              view.setBigUint64(offset+frame*16+8,pair[1],true);
+            } });
         },
         copyBufferToBuffer(source, sourceOffset, destination, offset, size) {
           copies.push(()=>destination.data.set(source.data.subarray(sourceOffset,sourceOffset+size),offset));
@@ -162,7 +178,7 @@ function mockDevice({ failCompile = null, mapGate = null, counterWriter = null }
       async onSubmittedWorkDone() {},
     },
   };
-  return { device, allocations, layouts, bindGroups, pipelines, writes, dispatches, events, get submissions() { return submissions; } };
+  return { device, allocations, layouts, bindGroups, pipelines, writes, dispatches, events, computePasses, get submissions() { return submissions; } };
 }
 
 test('factory reproduces captured descriptors and parameter range without automatic dispatch', async () => {
@@ -497,6 +513,133 @@ test('retry profile keeps the same buffer ABI and rejects mixed channel schemas'
     await assert.rejects(owner.compileVariant('mixed-counts', { Expand: capture.manifest.stages[0].code }, {}, plan), /Query counters/);
     assert.equal(mock.allocations.length, initial);
   } finally { await owner.close(); }
+});
+
+test('sustained reference submits once, preserves and compares every poisoned frame, no CPU uploads', async () => {
+  const capture = fixture(), mock = mockDevice();
+  mock.device.features = new Set(['timestamp-query']);
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture, timestamps: true, gpuResidentRestore: true });
+  try {
+    const before = mock.submissions, writes = mock.writes.length, dispatches = mock.dispatches.length;
+    const result = await owner.runBatch({ iterations: 8 });
+    assert.equal(mock.submissions, before + 1);
+    assert.equal(mock.writes.length, writes);
+    assert.equal(mock.dispatches.length - dispatches, 8 * capture.transport.plan.tiles.length * 3);
+    const batchQuery = mock.allocations.find(r => r.type === 'timestamp' && r.count === 16);
+    assert.equal(mock.computePasses.length, 8);
+    for (const [frame, pass] of mock.computePasses.entries()) {
+      assert.equal(pass.timestampWrites.querySet, batchQuery);
+      assert.equal(pass.timestampWrites.beginningOfPassWriteIndex, frame * 2);
+      assert.equal(pass.timestampWrites.endOfPassWriteIndex, frame * 2 + 1);
+    }
+    assert.equal(batchQuery.destroyed, true);
+    assert.equal(result.mode, 'single-submit-reference');
+    assert.equal(result.performanceComparable, false);
+    assert.equal(result.exact, false, 'mock is not a shader oracle; each frame must remain poisoned');
+    assert.equal(result.samples.length, 8);
+    for (const sample of result.samples) {
+      assert.equal(sample.gpuMilliseconds, 2);
+      assert.equal(sample.nonfiniteHalfWords, 24);
+      assert.equal(sample.exact, false);
+      assert.equal('outputBytes' in sample, false);
+    }
+    assert.equal(mock.allocations.filter(r => r.label === 'diagnostic-resource-snapshot').length, 9);
+    assert.ok(mock.allocations.filter(r => r.label === 'diagnostic-resource-snapshot' || r.label === 'sustained-timestamps').every(r => r.destroyed));
+  } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(r => r.destroyed));
+});
+
+test('sustained admission is bounded before allocation and failure retires unpublished query resources', async () => {
+  const capture = fixture(), mock = mockDevice();
+  mock.device.features = new Set(['timestamp-query']);
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture, timestamps: true, gpuResidentRestore: true });
+  try {
+    const before = mock.allocations.length;
+    for (const iterations of [0, 1, 9, 2.5, NaN]) await assert.rejects(owner.runBatch({ iterations }), /2\.\.8 iterations/);
+    for (const options of [null, [], { variant: 'reference' }, { omitStage: 'Expand' }]) {
+      await assert.rejects(owner.runBatch(options), /only reference iteration count/);
+    }
+    assert.equal(mock.allocations.length, before);
+    mock.device.limits.maxBufferSize = 511;
+    await assert.rejects(owner.runBatch(), /readback budget/);
+    assert.equal(mock.allocations.length, before);
+    mock.device.limits.maxBufferSize = 1024 * 1024;
+    const create = mock.device.createBuffer;
+    mock.device.createBuffer = descriptor => {
+      if (descriptor.label === 'sustained-timestamps') throw Error('injected batch allocation');
+      return create(descriptor);
+    };
+    await assert.rejects(owner.runBatch(), /injected batch allocation/);
+    assert.equal(mock.allocations.at(-1).destroyed, true);
+    mock.device.createBuffer = create;
+    await owner.run();
+  } finally { await owner.close(); }
+  const noResident = mockDevice();
+  noResident.device.features = new Set(['timestamp-query']);
+  const other = await createSpecularBrowserReplay({ device: noResident.device, capture, timestamps: true });
+  try { await assert.rejects(other.runBatch(), /timestamps and resident restore/); }
+  finally { await other.close(); }
+});
+
+test('batch restores inputs and poisons output each frame, preserving distinct frame results', async () => {
+  let frame = 0;
+  const capture = fixture();
+  const mock = mockDevice({ frameWriter(allocations) {
+    for (const input of capture.inputs) {
+      const resource = allocations.find(r => r.label === input.id);
+      assert.deepEqual(resource.data, input.parts[0].bytes, `frame ${frame} restores ${input.id}`);
+      resource.data.fill(0xcc);
+    }
+    const target = allocations.find(r => r.label === 'group1:9');
+    const words = new DataView(target.data.buffer);
+    for (let byte = 0; byte < target.data.length; byte += 2) {
+      assert.equal(words.getUint16(byte, true), 0x7e01, `frame ${frame} output is poisoned`);
+    }
+    target.data.fill(3);
+    new DataView(target.data.buffer).setUint16(0, ++frame, true);
+  } });
+  mock.device.features = new Set(['timestamp-query']);
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture, timestamps: true, gpuResidentRestore: true });
+  try {
+    const result = await owner.runBatch();
+    assert.equal(frame, 8);
+    assert.deepEqual(result.samples.map(sample => sample.firstMismatch.actual), [1,2,3,4,5,6,7,8]);
+    assert.ok(result.samples.every(sample => sample.mismatchedHalfWords === 1));
+  } finally { await owner.close(); }
+});
+
+test('batch rejects zero, reversed, and overlapping GPU timestamp intervals and retires resources', async () => {
+  for (const timestampPairs of [
+    [[1n, 1n], [4n, 6n]],
+    [[3n, 2n], [4n, 6n]],
+    [[1n, 3n], [2n, 4n]],
+  ]) {
+    const mock = mockDevice({ timestampPairs });
+    mock.device.features = new Set(['timestamp-query']);
+    const owner = await createSpecularBrowserReplay({ device: mock.device, capture: fixture(), timestamps: true, gpuResidentRestore: true });
+    try {
+      const before = mock.allocations.length, submissions = mock.submissions;
+      await assert.rejects(owner.runBatch({ iterations: 2 }), /Invalid sustained GPU timestamp order/);
+      assert.equal(mock.submissions, submissions + 1);
+      assert.ok(mock.allocations.slice(before).every(resource => resource.destroyed));
+      timestampPairs.length = 0;
+      await owner.run();
+    } finally { await owner.close(); }
+    assert.ok(mock.allocations.every(resource => resource.destroyed));
+  }
+});
+
+test('close drains all batch readbacks and busy rejects additional work', async () => {
+  const gate = deferred(), mock = mockDevice({ mapGate: gate });
+  mock.device.features = new Set(['timestamp-query']);
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture: fixture(), timestamps: true, gpuResidentRestore: true });
+  const batch = owner.runBatch({ iterations: 2 });
+  const rejected = assert.rejects(batch, /closed during sustained readback/);
+  await assert.rejects(owner.run(), /closed or busy/);
+  const closing = owner.close();
+  assert.ok(mock.allocations.some(r => !r.destroyed));
+  gate.resolve(); await rejected; await closing;
+  assert.ok(mock.allocations.every(r => r.destroyed));
 });
 
 test('comparison rejects invalid types, partial RGBA pixels, extents and widths', () => {

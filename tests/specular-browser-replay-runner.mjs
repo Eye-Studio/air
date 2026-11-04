@@ -4,7 +4,7 @@ import { summarizeSpecularReplayCost } from '../rhi/specular-replay-cost.mjs';
 
 const element = id => document.getElementById(id);
 const fileInput = element('capture'), status = element('status'), results = element('results');
-const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar', 'compose', 'mutate', 'close', 'candidate', 'benchmark', 'counters', 'counter-control']
+const buttons = Object.fromEntries(['load', 'staged', 'twice', 'sustained', 'expand', 'solar', 'compose', 'mutate', 'close', 'candidate', 'benchmark', 'counters', 'counter-control']
   .map(id => [id, element(id)]));
 const candidateQuery = new URLSearchParams(location.search).getAll('candidate');
 const boxBoundsCandidate = candidateQuery[0] === 'box-bounds';
@@ -50,6 +50,7 @@ function refresh() {
       ? !fileInput.files?.length : id === 'staged' ? false : !owner)
       || Boolean(gpuFailure && !['load', 'staged', 'close'].includes(id));
     if (id === 'benchmark' && (!candidateReady || queryCountersCandidate)) button.disabled = true;
+    if (id === 'sustained' && queryCountersCandidate) button.disabled = true;
     if (['counters', 'counter-control'].includes(id) && (!queryCountersCandidate || !candidateReady)) button.disabled = true;
   }
 }
@@ -166,6 +167,14 @@ buttons.staged.addEventListener('click', () => action('Load staged capture', asy
     }
   } finally { reader.releaseLock(); }
   await load(new File(chunks, 'staged-capture.airspc', { type: 'application/octet-stream' }));
+}));
+buttons.sustained.addEventListener('click', () => action('Sustained reference (8 frames)', async () => {
+  if (queryCountersCandidate) throw Error('Instrumentation cannot run sustained reference');
+  if (gpuFailure) throw Error(gpuFailure);
+  const result = await owner.runBatch({ iterations: 8 });
+  if (gpuFailure) throw Error(gpuFailure);
+  log({ operation: 'sustained-reference', ...compact(result), samples: result.samples.map(compact) });
+  if (!result.exact) throw Error('Sustained reference output differs from the captured reference');
 }));
 buttons.twice.addEventListener('click', () => action('Replay twice', async () => {
   const first = compact(await checkedRun());

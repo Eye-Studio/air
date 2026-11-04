@@ -1,0 +1,20 @@
+{
+  "kind": "single-submit-reference-diagnostic",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "frame": 217,
+  "width": 788,
+  "height": 559,
+  "iterationsPerSubmission": 8,
+  "submissions": 2,
+  "fullOutputsExact": 16,
+  "gpuMilliseconds": [
+    [51.380224,20.709376,20.774912,21.102592,24.24832,20.31616,22.28224,24.182784],
+    [96.141312,93.126656,21.95456,20.709376,20.64384,20.905984,20.774912,20.119552]
+  ],
+  "mutationMismatchedHalfWords": 3,
+  "restoredReferencesExact": 2,
+  "consoleErrors": 0,
+  "performanceComparable": false,
+  "gameFpsMeasured": false,
+  "productionChanged": false
+}
