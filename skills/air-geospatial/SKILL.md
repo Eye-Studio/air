@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual world-query uncertainty: docs/relief-world-query-2026-11-04.md. Shared
+CPU producer mirrors active stable radial/direction/latlon math from actual
+owned uploaded geometry. Explicit ray errors propagate ro+rd*t, nonunit/signed
+parameter units; axes/cancellation/stale sources return unknown. Engineering
+intervals only, NOT universal WGSL/root certificate.51tests, actualGPU46+2 and
+22 failing omitted-ray-error controls. Next owned source/LOD first-crossing
+caller and images/full cost, not rerunning these arithmetic/sampler gates.
+
 Conditional LOD advance: docs/relief-lod-advance-2026-11-04.md. CPU/GPU primitive
 consumes explicit radialHEIGHT interval, same-target L/speed and domain caps;
 positive lowerfield only, never hit/miss, inside/touch/FTZ uncertain.206tests incl

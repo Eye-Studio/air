@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual arbitrary world-query error producer: `docs/relief-world-query-2026-11-04.md`.
+Owned uploaded frame plus explicit point/ray input errors; actual stable radial
+and geographic formulas, engineering interval propagation, wrapped longitude
+and unsupported axes.51tests/1052CPU samples; actualGPU46+2, missing ray-error
+control fails22. Not ordinary rendering/root admission or measured FPS.
+
 Owned browser world-frame/source producer: `docs/relief-world-frame-2026-11-04.md`.
 Actual CPU/packed uniform snapshots, data and shader epochs, submit/retirement
 ownership and per-eye radial heights. Real WebGPU readback PASS; arbitrary-query

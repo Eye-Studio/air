@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Air World Query GPU Verification</title>
+<style>body{margin:36px;background:#17242a;color:#dce7e7;font:16px/1.5 monospace}pre{white-space:pre-wrap}.pass{color:#8de0b0}.fail{color:#ff9f87}</style>
+<h1>World Query / Production WGSL</h1><p id="status">Running...</p><pre id="result"></pre>
+<script src="relief-world-frame.js"></script>
+<script type="module">
+import { createReliefWorldQuery } from './relief-world-query.mjs';
+const report={scope:'actual extracted production world-query functions; engineering intervals, not universal GPU certificate, terrain roots or FPS',errors:[],cases:[],ok:false};
+const resources=[];let device;
+try{
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+ device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>report.errors.push(String(e.error)));
+ const rows=[],bounds=[],negativeBounds=[],owners=[];
+ const xyz=a=>({x:a[0],y:a[1],z:a[2]});
+ const wrap=a=>((a+180)%360+360)%360-180;
+ for(const [lat,lon] of [[46.5,9.5],[-37,132],[2,179.999],[89.9,45],[-88,-32],[0,0]])
+ for(const radius of [6371000,1737400])for(const h of [2.125,2000,200000,1000000]){
+  const a=lat*Math.PI/180,b=lon*Math.PI/180,up=[Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)];
+  const camera={x:.02,y:.03,z:.01},center=xyz(up.map((v,i)=>[camera.x,camera.y,camera.z][i]-v*(radius+h)));
+  const cpu={camera,bodyCenter:center,cameraHeight:h,radius,renderOrigin:{x:0,y:0,z:0}};
+  const f=v=>xyz([Math.fround(v.x),Math.fround(v.y),Math.fround(v.z)]);
+  const packed={camera:f(camera),bodyCenter:f(center),cameraHeight:Math.fround(h),radius:Math.fround(radius),renderOrigin:cpu.renderOrigin};
+  const state=Object.freeze({usable:true,enabled:true,revision:1});
+  const owner=EngineReliefWorldFrame.createOwner({getSourceState:()=>state});owners.push(owner);owner.beginFrame();
+  owner.publish(owner.prepare({slot:0,cpu,packed}));owner.submit();const record=owner.get(0);
+  if(!record)throw Error('Owned frame unavailable');
+  const position=lat===0&&lon===0&&h===2.125?packed.camera:xyz([123.125,-36.75,91.0625]);
+  const axis=lat===0&&lon===0&&h===2.125;
+  const origin=axis?position:xyz([10000000,-20000000,30000000]),parameter=axis?0:(lat<0?-137.25:256.125);
+  const direction=axis?xyz([0,0,0]):f(xyz([position.x-origin.x,position.y-origin.y,position.z-origin.z].map(v=>v/parameter)));
+  const evaluator=createReliefWorldQuery(owner,record);
+  const query=axis?evaluator.evaluate({position,positionErrorM:0}):evaluator.evaluateRay({origin,direction,parameter,originErrorM:0,directionError:0,parameterError:0});
+  rows.push([packed.camera.x,packed.camera.y,packed.camera.z,packed.cameraHeight,packed.bodyCenter.x,packed.bodyCenter.y,packed.bodyCenter.z,packed.radius,origin.x,origin.y,origin.z,parameter,direction.x,direction.y,direction.z,0]);
+  bounds.push(query);negativeBounds.push(query.kind==='engineering-bound'?evaluator.evaluate({position:query.position,positionErrorM:0}):null);
+  report.cases.push({lat,lon,radius,h,kind:query.kind,reason:query.reason});
+ }
+ const input=new Float32Array(rows.flat()),size=rows.length*16;
+ const storage=device.createBuffer({size:input.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});resources.push(storage);device.queue.writeBuffer(storage,0,input);
+ const output=device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});resources.push(output);device.queue.writeBuffer(output,0,new Float32Array(rows.length*4).fill(NaN));
+ const readback=device.createBuffer({size,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});resources.push(readback);
+ const response=await fetch('./production-query.wgsl');if(!response.ok)throw Error('Shader fetch');
+ const module=device.createShaderModule({code:await response.text()});
+ const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'cs'}});
+ const bind=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:storage}},{binding:1,resource:{buffer:output}}]});
+ const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,bind);pass.dispatchWorkgroups(Math.ceil(rows.length/64));pass.end();
+ encoder.copyBufferToBuffer(output,0,readback,0,size);device.queue.submit([encoder.finish()]);await readback.mapAsync(GPUMapMode.READ);
+ const values=new Float32Array(readback.getMappedRange().slice(0));readback.unmap();
+ let compared=0,unsupported=0,missingRayErrorFailures=0;
+ bounds.forEach((q,i)=>{
+  const v=Array.from(values.subarray(i*4,i*4+4));if(v[3]!==1||!v.every(Number.isFinite))throw Error(`Poison/incomplete ${i}`);
+  if(q.kind==='unsupported'){unsupported++;return;}
+  if(v[0]<q.radialHeight.minimum||v[0]>q.radialHeight.maximum||v[1]<q.latitude.minimum||v[1]>q.latitude.maximum
+   ||Math.abs(wrap(v[2]-q.reference.longitudeDeg))>q.longitudeErrorDeg)throw Error(`Envelope mismatch ${i}: ${JSON.stringify({v,q})}`);
+  report.cases[i].radialObservedErrorM=Math.abs(v[0]-q.reference.radialHeightM);
+  report.cases[i].radialAllowanceM=q.radialErrorM;compared++;
+  const narrow=negativeBounds[i];if(narrow?.kind==='engineering-bound'&&(v[0]<narrow.radialHeight.minimum||v[0]>narrow.radialHeight.maximum))missingRayErrorFailures++;
+ });
+ owners.forEach(o=>o.close());if(compared<40)throw Error('Insufficient actual world coverage');
+ if(!missingRayErrorFailures)throw Error('Ray-error omission control did not fail');
+ if(report.errors.length)throw Error('GPU errors');report.compared=compared;report.unsupported=unsupported;report.missingRayErrorFailures=missingRayErrorFailures;report.ok=true;
+}catch(e){report.failure=String(e.stack||e);}
+finally{for(const r of resources)r.destroy();device?.destroy();document.querySelector('#status').textContent=report.ok?'PASS - production arithmetic inside engineering envelopes':'FAIL';document.querySelector('#status').className=report.ok?'pass':'fail';document.querySelector('#result').textContent=JSON.stringify(report,null,2);}
+</script>

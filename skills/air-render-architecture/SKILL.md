@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+World-query preparation follows docs/relief-world-query-2026-11-04.md:
+the same actual world-frame owner gates point/ray error estimates. Query input
+arithmetic is independent from upload quantization; ro+rd*t cancellation must
+not be treated as zero error. Shared CPU module is not ordinary RHI admission,
+GPU root integration or native parity; source association and full cost remain.
+
 World/source ownership: docs/relief-world-frame-2026-11-04.md. Snapshot actual
 uniform uploads, not mutable view objects; aerial rewrites replace the same
 slot, and failed writes/submit, recovery, retirement or changed data/shader
