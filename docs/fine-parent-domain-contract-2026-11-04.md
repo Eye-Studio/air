@@ -1,5 +1,28 @@
 # Fine Parent Trace Domain Candidate
 
+## Version2 Domain Refinement
+
+Initial sphere-only VERSION1/12word GPU trial317rays recovered21/24 oldfalse
+misses, lost0of163oldhits, queries9121->6338, retained-hit delta<=18m and
+actual canonical root residual<=14.885m. Full24recovery gate FAILED, not accepted.
+No guard reduction or budget change follows. VERSION2 uses16words and also
+encloses the angular support by longitude halfspaces and latitude cones.
+Slots8/9 are west inward unit normalXZ;10/11 east inward unit normalXZ;
+12southSine rounded downward,13northSine rounded upward;14/15 reservedzero.
+The original sphere and its padding remain unchanged.
+
+Any child-support point q satisfies dot(nWest,q)>=0 anddot(nEast,q)>=0.
+Therefore max(0,-dot(nWest,p),-dot(nEast,p)) is a lower distance to support,
+apart from guarded coefficient/position arithmetic. For normalized directiond,
+latitude lower distance is0.5*r*max(0,sinSouth-d.y,d.y-sinNorth). Proof:
+direction-component gap<=2*sin(alpha/2); for alpha<=pi/2, halfgap<=sin(alpha),
+and for largeralpha halfgap<=1. Min distance to a positive radial ray is
+r*sin(alpha) whenforward, otherwise r. Take MAX of these independent lower
+distances and the sphere lower distance, then subtract the SAME engineering
+distance guard. This shrinks neither valid geometry nor the safety margin.
+CPU independent support/lower-distance tests and new GPU gate are required.
+The older12word schema description below is historical and not currentv2.
+
 Material delta from published73860c6d: classify the v1 fine child by a bounded
 root-support sphere and retain its global parent's Lipschitz bound separately.
 This is not another header-scalar replacement, cell min/max tree, loop-budget
