@@ -5,6 +5,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Local-bound startup successor: same fixeddaylight compile completed, actual
+house/ground/reflected-sphere image inspected, Jolt/photos/atmosphere/reflections
+active and consoleerrors0. Bounded image sanity only; no FPS/all-world/native
+parity claim. Receipt below contains compile durations; specularSolar still112s.
+
 Canonical local-parent bound is implemented in this branch; see
 docs/fine-relief-local-bound-2026-11-04.md. Owned decoded global fields provide
 bounded conservative support ranges; unowned adapters fall back to global

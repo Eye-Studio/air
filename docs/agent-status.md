@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+## Latest: Final Daylight Startup Sanity Gate Passed
+
+2026-11-04 PROGRESS: SAME pending compile finished without restart. Fixed
+daylight actual built image inspected: ground/house/reflected spheres/sky/
+shadows present; atmosphere/reflectionsready,Joltactive,4photolayers,errors0.
+specularSolarLighting112250ms,Compose47ms; longcompile remainsOPEN, noFPSclaim.
+Receipt docs/fine-relief-local-bound-2026-11-04.md supersedes pending notes below.
+Independent shader specialist CLOSED: actual Solar source closure confirmed,
+no materially new untried optimization established; do not repeat closed splits.
+Next selective fast-forwardmain of this lean branch (no research modules), then
+actual CI/public bytes. FullgoalACTIVE; keep HTTPS16564 and existinggroundTab.
+
 ## Latest Runtime Follow-Up: Same Compiler Still Pending
 
 2026-11-04 PROGRESS on this continuation: webbuild93.9s/nativecheck18.90s PASS,

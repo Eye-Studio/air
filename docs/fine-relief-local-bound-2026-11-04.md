@@ -101,3 +101,24 @@ performance improvement is claimed from this run. Resume the same live tab.
 Source/checks/observed GPU result are pushed to
 `codex/fine-relief-local-bound-20261104`. Main/public promotion is not done.
 Last confirmed public runtime remains `faa980c0`, Deploy 41740012742 success.
+
+### Final Daylight Startup Gate
+
+The SAME pending compile completed without restart. Actual console reports:
+glassSolarLighting 111220 ms, specularPrepare 40 ms, specularExpand 13026 ms,
+specularLighting 26820 ms, specularSolarLighting 112250 ms, specularCompose 47 ms.
+These are observed pipeline-preparation durations, not isolated compiler CPU
+measurements or proof that the local-bound change improved compilation.
+
+Final fixed daylight image was inspected: house, reflected spheres, ground,
+sky and shadows present; no new gross geometry corruption observed. Status
+confirms atmosphere=ready, reflections=ready, Jolt terrain active and four
+prepared photo layers. Console errors remained zero. This closes the bounded
+startup/image sanity gate, not all-world visual quality or a matched A/B frame
+performance claim. The normal Earth boot was separately verified above.
+
+Independent shader specialist confirmed the expensive reachable Solar closure
+and the QA's requested-reflection barrier. No materially new speedup candidate
+was established beyond previously closed experiments; do not repeat those
+splits merely to reduce source length. Shared builder is also used by native.
+This remains a serious open compilation/performance issue, not a solved one.
