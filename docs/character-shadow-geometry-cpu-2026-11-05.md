@@ -1,5 +1,10 @@
 # Shadow-Only CPU Packing Candidate
 
+Successor: `docs/character-shadow-geometry-api-2026-11-05.md`. A real shared-body
+constructor-flag API preserved geometry but FAILED its own cost gate; reverted
+and isolated. The17.72% below remains only the stripped-source result, not an
+API/game gain. Do not repeat the failed API or borrow this number for promotion.
+
 ## Method And Scope
 
 The measured enabled-shadow CPU refit costs roughly4ms in the ordinary public

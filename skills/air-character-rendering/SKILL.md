@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Geometry-only constructor-flag API COST_REJECTED:
+docs/character-shadow-geometry-api-2026-11-05.md. Actualmedian4.247->4.3329ms
+fails5%gate despite lowerp95/allgeometryexact. Ordinaryengine restoredbyteexact;
+archive/tests only. Do not promote/retry or claim stripped-source17.72%APIgain.
+Baseline now frozen8e2750dd in tools/fixtures/character-shadow-bvh-eade65b7.mjs.
+
 Enabled-shadow CPU candidate: docs/character-shadow-geometry-cpu-2026-11-05.md.
 Current full-shadow readers consume node0..7/triangle0..8, NOTUV9..14; legacy
 material/ray-subset prefix DOESuseUV. Isolated source-pinned UV-work removal

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
-import { createCharacterShadowBvh } from '../engine/character/shadow-bvh.mjs';
+import { createCharacterShadowBvh } from './fixtures/character-shadow-bvh-eade65b7.mjs';
+import { createCharacterShadowGeometryBvh } from './candidates/character-shadow-geometry-api-rejected.mjs';
 import { makeAuthoredRefitFixture } from './character-refit-fixture.mjs';
 import {
   REFERENCE_SHA256, geometryOnlyShadowSource, compareShadowGeometry,
@@ -10,13 +11,18 @@ import {
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const bytes = array => Buffer.from(array.buffer, array.byteOffset, array.byteLength);
-const source = readFileSync(new URL('../engine/character/shadow-bvh.mjs', import.meta.url), 'utf8')
+const source = readFileSync(new URL('./fixtures/character-shadow-bvh-eade65b7.mjs', import.meta.url), 'utf8')
   .replaceAll('\r\n', '\n');
 assert.equal(hash(source), REFERENCE_SHA256);
 const transformed = geometryOnlyShadowSource(source);
 const { createCharacterShadowBvh: createCandidate } = await import(
   `data:text/javascript;base64,${Buffer.from(transformed).toString('base64')}`
 );
+const apiMode = process.argv.includes('--api');
+if (process.argv.slice(2).some(arg => arg !== '--api') || process.argv.filter(arg => arg === '--api').length > 1) {
+  throw Error('Only one optional --api mode is supported');
+}
+const apiSource = readFileSync(new URL('./candidates/character-shadow-geometry-api-rejected.mjs', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 function restore(values, negativeZeros = []) {
   const result = Float32Array.from(values);
@@ -68,7 +74,10 @@ const frames = fixture.cases.map(c => {
   };
 });
 const reference = createCharacterShadowBvh(frames[0].positions, indices);
-const candidate = createCandidate(frames[0].positions, indices);
+const candidate = (apiMode ? createCharacterShadowGeometryBvh : createCandidate)(frames[0].positions, indices);
+const refitCandidate = frame => apiMode
+  ? candidate.refitPositions(frame.positions, frame.model)
+  : candidate.refit(frame.positions, undefined, frame.model);
 assert.equal(reference.nodeCount, fixture.nodeCount);
 const wordsPerComparison = reference.nodeCount * 8 + reference.triCount * 9;
 let expectedCheckedWords = 0;
@@ -77,7 +86,7 @@ let measuredCheckedWords = 0;
 let unusedCheckedWords = 0;
 for (const frame of frames) {
   reference.refit(frame.positions, frame.uvs, frame.model);
-  candidate.refit(frame.positions, undefined, frame.model);
+  refitCandidate(frame);
   assert.equal(frame.expected.length, reference.data.length);
   expectedCheckedWords += compareShadowGeometry(reference, { ...reference, data: frame.expected });
   preflightCheckedWords += compareShadowGeometry(reference, candidate);
@@ -97,7 +106,8 @@ for (let pair = 0; pair < warmupPairs + measuredPairs; pair++) {
     const packet = packets[name];
     const uvs = name === 'reference' ? frame.uvs : undefined;
     const start = performance.now();
-    packet.refit(frame.positions, uvs, frame.model);
+    if (name === 'candidate' && apiMode) refitCandidate(frame);
+    else packet.refit(frame.positions, uvs, frame.model);
     const elapsed = performance.now() - start;
     if (measured) timings[name].push(elapsed);
   }
@@ -116,9 +126,10 @@ const optimized = stats(timings.candidate);
 const medianReductionPercent = (1 - optimized.medianMs / baseline.medianMs) * 100;
 console.log(JSON.stringify({
   scope: 'CPU refit calls only; no skinning/upload/GPU/browser/native/FPS claim',
-  reference: 'CURRENT canonical factory; not historical d4 fixture',
+  reference: 'Frozen pre-API canonical eade65b7 factory; not historical d4 fixture',
+  candidateMethod: apiMode ? 'rejected geometry-only API (closure-constant mode; never production-enabled)' : 'isolated stripped-source candidate',
   hashes: {
-    referenceSourceNormalizedLF: hash(source), candidateSourceNormalizedLF: hash(transformed),
+    referenceSourceNormalizedLF: hash(source), candidateSourceNormalizedLF: hash(apiMode ? apiSource : transformed),
     candidateTransform: hash(readFileSync(new URL('./candidates/character-shadow-geometry.mjs', import.meta.url))),
     indices: hash(bytes(indices)),
     cases: frames.map(frame => ({ name: frame.name, pose: hash(bytes(frame.pose)),

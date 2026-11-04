@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createCharacterShadowBvh as original } from '../engine/character/shadow-bvh.mjs';
+import { createCharacterShadowBvh as original } from '../tools/fixtures/character-shadow-bvh-eade65b7.mjs';
 import { geometryOnlyShadowSource, compareShadowGeometry } from '../tools/candidates/character-shadow-geometry.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
-const source = await readFile(new URL('../engine/character/shadow-bvh.mjs', import.meta.url), 'utf8');
+const source = await readFile(new URL('../tools/fixtures/character-shadow-bvh-eade65b7.mjs', import.meta.url), 'utf8');
 const { createCharacterShadowBvh: candidate } = await import('data:text/javascript;base64,'
   + Buffer.from(geometryOnlyShadowSource(source)).toString('base64'));
 const identity = () => Float32Array.from([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Geometry-only constructor-flag API cost REJECTED; ordinary engine reverted.
+Receipt docs/character-shadow-geometry-api-2026-11-05.md, exact archived source
+tools/candidates/character-shadow-geometry-api-rejected.mjs, frozen pre-API oracle
+and raw240+240report. Geometryexact does not waive failed median gate.
+
 Enabled-shadow CPU candidate: tools/candidates/character-shadow-geometry.mjs,
 tools/bench-character-shadow-geometry.mjs. Receipt
 docs/character-shadow-geometry-cpu-2026-11-05.md +two raw timing reports.
