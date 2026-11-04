@@ -1,0 +1,13 @@
+"DepotBuildConfig"
+{
+    "DepotID" "REPLACE_WITH_WINDOWS_DEPOT_ID"
+    "FileMapping"
+    {
+        "LocalPath" "*"
+        "DepotPath" "."
+        "recursive" "1"
+    }
+    "FileExclusion" "*.pdb"
+    "FileExclusion" "*.log"
+    "FileExclusion" "steam_appid.txt"
+}

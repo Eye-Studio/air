@@ -1,5 +1,17 @@
 # Active goal: one engine, browser-quality native game
 
+User addition2026-11-04: prepare installable Android and iPhone applications,
+Mac clone/build handoff, Android emulator diagnostics, and demo releases for
+VK Play, Steam and PlayStation. Preserve three independent VR routes: PC via
+SteamVR, standalone Android headset and PC streaming without Steam. Required
+gates: actual thin native hosts/packages, portable asset access, touch/controller
+input, signing/device lifecycle, on-device image/frame/thermal budgets and
+store/partner acceptance. No duplicate game/shader source, no WebView or SBS
+substitute for native/VR. Docs/mobile-and-xr-readiness.md inventories current
+missing hosts and historical unmerged XR; docs/demo-store-readiness.md records
+release gates. Preparation/tools do NOT complete these new tasks. Original
+performance/geography/water/refactoring acceptance remains unchanged.
+
 User addition2026-11-03: optional object/camera-motion-aware frame generation,
 depth/disocclusion rejection, unblurred HDR history and output-timed motion blur.
 Contract: docs/frame-generation-requirements.md. Existing previous-image shift

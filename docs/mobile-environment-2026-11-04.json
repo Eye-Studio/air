@@ -1,0 +1,31 @@
+{
+  "schema": "air-mobile-preflight-v1",
+  "platform": "win32",
+  "source": {
+    "androidProject": false,
+    "iosProject": false,
+    "openXrFeature": false,
+    "nativeMobileAccepted": false,
+    "note": "Project presence is not build, signing, device or performance acceptance."
+  },
+  "android": {
+    "sdk": "C:\\Users\\f-sai\\AppData\\Local\\Android\\Sdk",
+    "ndkVersions": [],
+    "adb": {
+      "ok": true,
+      "output": "Android Debug Bridge version 1.0.41\r\nVersion 36.0.0-13206524\r\nInstalled as C:\\Users\\f-sai\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe\r\nRunning on Windows 10.0.26300"
+    },
+    "avds": {
+      "ok": true,
+      "output": "Medium_Phone_API_36.1"
+    }
+  },
+  "apple": {
+    "note": "iOS signing/build/device validation requires a Mac with Xcode."
+  },
+  "rustTargets": {
+    "ok": true,
+    "output": "wasm32-unknown-unknown\nx86_64-pc-windows-msvc"
+  },
+  "installReady": false
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air mobile GPU probe</title>
+<style>
+  :root { color-scheme: dark; font: 16px Georgia, serif; background: #191b1c; color: #f4e8d6; }
+  body { max-width: 48rem; padding: 1rem; margin: auto; }
+  button, a { display: inline-block; padding: .8rem; color: inherit; background: #353c40; border: 1px solid #a68a65; margin: .3rem 0; }
+  canvas { width: 100%; max-width: 512px; height: auto; background: #262b30; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+</style>
+<h1>Air mobile GPU probe</h1>
+<p>This tests one small WebGPU pipeline, not game compatibility, FPS or native Metal/Vulkan packaging.</p>
+<button id="run">Run GPU check</button>
+<a href="/ground/">Open GROUND</a>
+<p id="status" role="status">Not started</p>
+<canvas id="output" width="512" height="288"></canvas>
+<pre id="report"></pre>
+<script type="module" src="./mobile-gpu-probe.mjs"></script>
+</html>

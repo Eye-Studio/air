@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Mobile/XR/Store Preparation Only
+
+2026-11-04 user requested Android+iPhone install preparation, all3VR routes,
+VKPlay/Steam/PlayStation demo readiness and commit/push. Isolated clean branch
+codex/mobile-install-preflight-20261104 from origin/main256561f0f; ROOT dirty
+renderer and private LOD candidate preserved, no broad source import. New
+tools/mobile-preflight.mjs, standalone tests/mobile-gpu-probe.html/mjs,7mock/
+inventory tests, docs/mobile-and-xr-readiness.md, release/steam Preview1templates.
+No APK/IPA/Gradle/Xcode host in clean main. Android Studio+SDK/AVD/WHPX exist;
+Android16x86_64 emulator booted2core/2GiB, advertisesVulkan, NDK absent. Chrome
+first-run privacy screen not accepted; game/probeGPU NOT tested. Emulator
+shut down, existingHTTPS4173 untouched. Native CARGO_MANIFEST_DIR asset loads
+block portable packaging. Primary C:/Users/f-sai/dev/gl contains DIRTY optional
+XR implementation/historical failed visible-HMD gate; not in clean main clone.
+Do not claim current source supports --vr. None of3VRroutes accepted. Steam/
+VK/PS gates documented separately, no account/store/privateSDK actions.
+7focused tests+JSsyntax+diffcheckPASS, not runtimeGPU/native/mobile/FPS evidence.
+Tools/docs-only push is not an app deployment. Full goal ACTIVE/incomplete.
+
+Latest independently verified public runtime remainsfaa980c0, deployed in
+run41740012742; main256wasdocs-only. ROOThandoff has actual current renderer/
+LOD receipts. LODworker finished tests-only contract against not-yet-created
+projection producer; those expected-failing private candidate tests are NOT
+part of this preparation branch. Keep them isolated for later implementation.
+
 ## Latest: Actual Body Fission Rejected; Point Preparation Hardened Privately
 
 2026-11-03 PROGRESS authoritative source/evidence, fullgoalACTIVE. Publicruntime

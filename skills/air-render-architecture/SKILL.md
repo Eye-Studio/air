@@ -5,6 +5,16 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Mobile/XR release inventory2026-11-04: docs/mobile-and-xr-readiness.md.
+Clean main has no Android Gradle/iOS Xcode host or optional OpenXR feature;
+primary dirty XR implementation is NOT included by cloning main. Native
+CARGO_MANIFEST_DIR asset loads are a portable-package blocker. Keep platform
+activity/surface/asset/input lifecycles outside shared gameplay/WGSL. Run
+node tools/mobile-preflight.mjs (exit2 means not install-ready); the isolated
+tests/mobile-gpu-probe.html only tests one WebGPU pipeline, not game/FPS.
+SteamVR, standalone headset and non-Steam PC streaming have independent gates.
+Never label SBS, successful Naga, SDK presence or one submitted pair VR-ready.
+
 Research gates updated2026-11-03 in renderer-candidate-decisions-2026-10-31.md:
 canonical body-query fission5fff3cfc8 is actual-world COSTREJECTED despite exact
 8field images; no main implementation/default. Private primary point writer

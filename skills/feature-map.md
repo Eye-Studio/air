@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Mobile/XR/demo preparation: docs/mobile-and-xr-readiness.md and
+docs/demo-store-readiness.md; tools/mobile-preflight.mjs inventories environment
+without installing/signing and fails closed for native installability.
+tests/mobile-gpu-probe.html/mjs is a standalone tiny WebGPU submission probe,
+not game support. release/steam contains PREVIEW-ONLY placeholder templates,
+not an accepted portable artifact, uploaded demo or console port.
+
 Character ray representation demand:
 docs/character-ray-demand-2026-11-04.md. Ordinary raster actor skips unused
 legacy ray triangle construction; real full CPU/GPU shadow packets remain.

@@ -1,0 +1,12 @@
+"AppBuild"
+{
+    "AppID" "REPLACE_WITH_DEMO_APP_ID"
+    "Desc" "GROUND demo - REPLACE_WITH_COMMIT"
+    "BuildOutput" "REPLACE_WITH_ABSOLUTE_BUILD_LOG_DIRECTORY"
+    "ContentRoot" "REPLACE_WITH_ABSOLUTE_PORTABLE_CONTENT_DIRECTORY"
+    "Preview" "1"
+    "Depots"
+    {
+        "REPLACE_WITH_WINDOWS_DEPOT_ID" "depot_build_windows.vdf"
+    }
+}
