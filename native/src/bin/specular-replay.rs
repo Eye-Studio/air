@@ -1,6 +1,8 @@
 //! Replays captured submitted WGSL/resources, not regenerated game shaders.
 #[path = "specular-replay/capture_io.rs"]
 mod capture_io;
+#[path = "specular-replay/output_diagnostics.rs"]
+mod output_diagnostics;
 
 // Exercise the exact vendor admission helpers without copying their logic.
 #[cfg(test)]
@@ -9,7 +11,8 @@ mod air_pipeline_ir;
 
 use capture_io::Capture;
 use serde_json::{json, Value};
-use std::{collections::HashMap, error::Error, num::NonZeroU64, path::Path, time::Instant};
+use sha2::{Digest, Sha256};
+use std::{collections::HashMap, error::Error, io::Write, num::NonZeroU64, path::{Path, PathBuf}, time::Instant};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 fn n(v: &Value) -> Result<u32> {
     Ok(u32::try_from(v.as_u64().ok_or("Expected u32")?)?)
@@ -201,9 +204,10 @@ fn profile_query_count(stages: usize, tiles: usize, enabled: bool) -> Result<u32
 }
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() < 2 || args.len() > 3 {
+    let diagnostic_directory = output_directory(&args)?;
+    if args.len() < 2 || args.len() > 4 {
         return Err(
-            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats]"
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY]"
                 .into(),
         );
     }
@@ -224,7 +228,7 @@ fn main() -> Result<()> {
     {
         return Err("Compile statistics requires Vulkan, the diagnostic build feature and explicit process selection".into());
     }
-    let omit = control.filter(|_| !mutate_input && !profile_stages && !compile_stats);
+    let omit = control.filter(|_| !mutate_input && !profile_stages && !compile_stats && diagnostic_directory.is_none());
     let stages = c.metadata["manifest"]["stages"]
         .as_array()
         .ok_or("Missing stages")?;
@@ -242,6 +246,10 @@ fn main() -> Result<()> {
         if !view["descriptor"].as_object().is_some_and(|v| v.is_empty()) {
             return Err("Replay currently requires original default texture views".into());
         }
+    }
+    if let Some(directory) = &diagnostic_directory {
+        // Exclusive directory creation prevents silently overwriting earlier evidence.
+        std::fs::create_dir(directory)?;
     }
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
         backends: backend,
@@ -668,8 +676,27 @@ fn main() -> Result<()> {
                 }
             }
         }
+        let diagnostic_bytes = diagnostic_directory.as_ref().map(|_| {
+            let mut packed = Vec::with_capacity(expected.len());
+            for y in 0..height as usize {
+                packed.extend_from_slice(&mapped[y * row as usize..y * row as usize + width as usize * 8]);
+            }
+            packed
+        });
         drop(mapped);
         readback.unmap();
+        if let (Some(directory), Some(actual)) = (&diagnostic_directory, diagnostic_bytes) {
+            let differences = output_diagnostics::analyze_rgba16(expected, &actual, width, height)?;
+            let report = json!({"scope":"Cross-backend output diagnosis; no tolerance or performance acceptance",
+                "repeat":repeat,"adapter":info.name,"backend":format!("{:?}",info.backend),
+                "capture":args[0],"expectedOutputSha256":format!("{:x}",Sha256::digest(expected)),
+                "actualOutputSha256":format!("{:x}",Sha256::digest(&actual)),"differences":differences});
+            let path = directory.join(format!("repeat-{repeat}.json"));
+            let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path)?;
+            file.write_all(serde_json::to_string_pretty(&report)?.as_bytes())?;
+            file.write_all(b"\n")?;
+            println!("{}", json!({"operation":"dump-differences","repeat":repeat,"report":path}));
+        }
         println!(
             "{}",
             json!({"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
@@ -681,6 +708,21 @@ fn main() -> Result<()> {
         return Err("Replay output is not bit-exact; no tolerance was silently applied".into());
     }
     Ok(())
+}
+
+fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
+    if args.get(2).map(String::as_str) == Some("dump-differences") {
+        let directory = args.get(3).filter(|_| args.len() == 4)
+            .map(PathBuf::from).ok_or("dump-differences requires one new absolute directory")?;
+        if !directory.is_absolute() {
+            return Err("Diagnostic directory must be absolute".into());
+        }
+        return Ok(Some(directory));
+    }
+    if args.len() > 3 {
+        return Err("Extra replay arguments are not supported".into());
+    }
+    Ok(None)
 }
 
 #[cfg(test)]
@@ -695,5 +737,16 @@ mod profile_tests {
         );
         assert!(profile_query_count(usize::MAX, 12, true).is_err());
         assert!(profile_query_count(5, 1000, true).is_err());
+    }
+    #[test]
+    fn diagnostic_output_arguments_are_explicit_and_fail_closed() {
+        let args = |values: &[&str]| values.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert!(output_directory(&args(&["capture", "vulkan"])).unwrap().is_none());
+        assert!(output_directory(&args(&["capture", "vulkan", "dump-differences"])).is_err());
+        assert!(output_directory(&args(&["capture", "vulkan", "dump-differences", "relative"])).is_err());
+        assert!(output_directory(&args(&["capture", "vulkan", "profile-stages", "extra"])).is_err());
+        let absolute = std::env::temp_dir().join("air-replay-diagnostic");
+        let valid = vec!["capture".into(), "vulkan".into(), "dump-differences".into(), absolute.to_string_lossy().into_owned()];
+        assert_eq!(output_directory(&valid).unwrap(), Some(absolute));
     }
 }

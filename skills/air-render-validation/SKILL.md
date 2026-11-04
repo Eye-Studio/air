@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Cross-backend successor: docs/specular-output-differences-2026-11-05.md. Native
+dump-differences retains bounded complete-word summaries; exact gate still fails.
+460words include22>=32ULP across422primarysphere pixels, not proven simple rounding.
+Independent sparse reconstruction must match WHOLE output hash; Buffer.slice
+aliases captured inputs, so use Uint8Array.from and test source immutability.
+Primary GBuffer classification is not reflected-hit/first-stage attribution.
+Next intermediate-record diagnosis, not unchanged timing or tolerance relaxation.
+
 Live CPU-shadow gate: docs/character-shadow-live-ab-2026-11-05.md. Explicit
 snapshot(document,true) returns detached chronological bounded raw samples;
 default snapshots remain summaries. Same-owner ABBA improves CPU kernel but

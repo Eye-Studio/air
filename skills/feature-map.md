@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Cross-backend Specular diagnosis: native/src/bin/specular-replay/output_diagnostics.rs,
+dump-differences CLI and tools/analyze-specular-output-differences.mjs. Receipt
+docs/specular-output-differences-2026-11-05.md: both nativeoutputs identical yet
+460browserworddiffs/422primaryspherepixels,22words>=32ULP; not all simple rounding.
+Independent full-output sparse-hash reconstruction PASS; next intermediate-stage
+comparison at known coordinates, not another unchanged shader/cost retry.
+
 Native background admission: native/src/frame_pacing.rs +lib.rs, receipt
 docs/native-frame-pacing-2026-11-05.md. Foreground unchanged, background30Hz
 simulation/10Hzrender, hiddenzero redraw; guard OS callbacks and coalesce resize.

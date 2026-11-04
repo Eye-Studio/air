@@ -1,0 +1,170 @@
+{
+  "scope": "Captured PRIMARY input classification; not reflected-hit or stage attribution",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "expectedOutputSha256": "32880dbe71405dc0dcee203671aba94757452d1df01205d7c33d36e71d3e4b3a",
+  "actualOutputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+  "fullSparseReconstructionVerified": true,
+  "mismatchedPixels": 422,
+  "primaryGroups": [
+    {
+      "flags": 0,
+      "sphereId": 5,
+      "reflectivity": 0.1988525390625,
+      "roughness": 0.67236328125,
+      "pixels": 187,
+      "largeUlpPixels": 2
+    },
+    {
+      "flags": 0,
+      "sphereId": 7,
+      "reflectivity": 0.2042236328125,
+      "roughness": 0.366943359375,
+      "pixels": 64,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 19,
+      "reflectivity": 0.04522705078125,
+      "roughness": 0.638671875,
+      "pixels": 41,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 11,
+      "reflectivity": 0.274658203125,
+      "roughness": 0.828125,
+      "pixels": 20,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 30,
+      "reflectivity": 0.01464080810546875,
+      "roughness": 0.497802734375,
+      "pixels": 18,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 28,
+      "reflectivity": 0.040618896484375,
+      "roughness": 0.87548828125,
+      "pixels": 18,
+      "largeUlpPixels": 1
+    },
+    {
+      "flags": 0,
+      "sphereId": 12,
+      "reflectivity": 0.272216796875,
+      "roughness": 0.3642578125,
+      "pixels": 15,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 27,
+      "reflectivity": 0.057373046875,
+      "roughness": 0.86962890625,
+      "pixels": 10,
+      "largeUlpPixels": 1
+    },
+    {
+      "flags": 0,
+      "sphereId": 29,
+      "reflectivity": 0.181396484375,
+      "roughness": 0.6650390625,
+      "pixels": 8,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 2,
+      "reflectivity": 0.039886474609375,
+      "roughness": 0.5244140625,
+      "pixels": 7,
+      "largeUlpPixels": 1
+    },
+    {
+      "flags": 0,
+      "sphereId": 3,
+      "reflectivity": 0.07379150390625,
+      "roughness": 0.767578125,
+      "pixels": 6,
+      "largeUlpPixels": 1
+    },
+    {
+      "flags": 0,
+      "sphereId": 0,
+      "reflectivity": 0.1605224609375,
+      "roughness": 0.822265625,
+      "pixels": 6,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 21,
+      "reflectivity": 0.1260986328125,
+      "roughness": 0.2274169921875,
+      "pixels": 5,
+      "largeUlpPixels": 2
+    },
+    {
+      "flags": 0,
+      "sphereId": 4,
+      "reflectivity": 0.2015380859375,
+      "roughness": 0.3837890625,
+      "pixels": 4,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 26,
+      "reflectivity": 0.299560546875,
+      "roughness": 0.86083984375,
+      "pixels": 3,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 20,
+      "reflectivity": 0.10009765625,
+      "roughness": 0.35693359375,
+      "pixels": 3,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 14,
+      "reflectivity": 0.1505126953125,
+      "roughness": 0.52490234375,
+      "pixels": 2,
+      "largeUlpPixels": 0
+    },
+    {
+      "flags": 0,
+      "sphereId": 22,
+      "reflectivity": 0.193603515625,
+      "roughness": 0.406005859375,
+      "pixels": 2,
+      "largeUlpPixels": 1
+    },
+    {
+      "flags": 0,
+      "sphereId": 25,
+      "reflectivity": 0.038970947265625,
+      "roughness": 0.319580078125,
+      "pixels": 2,
+      "largeUlpPixels": 2
+    },
+    {
+      "flags": 0,
+      "sphereId": 23,
+      "reflectivity": 0.2286376953125,
+      "roughness": 0.50390625,
+      "pixels": 1,
+      "largeUlpPixels": 1
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { decodeSpecularCapture } from '../rhi/specular-capture-file.mjs';
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-function half(word) {
+export function half(word) {
   const sign = word & 0x8000 ? -1 : 1, exponent = word >>> 10 & 31, fraction = word & 1023;
   return exponent === 0 ? sign * fraction * 2 ** -24 : exponent === 31
     ? fraction ? NaN : sign * Infinity : sign * (1 + fraction / 1024) * 2 ** (exponent - 15);
