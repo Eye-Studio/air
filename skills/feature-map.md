@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Analytic LOD surface normals: `docs/fine-relief-lod-normal-2026-11-04.md`.
+Shared parent/fine gradient, cap and blend-product derivatives, independent
+F64 parametric oracle and actual Vulkan normal readback.181tests; no game/root/
+RHI/default/FPS admission. Exact poles invalid; knot/pole fallback remains open.
+
 Actual global/fine GPU sampling: `docs/fine-relief-lod-real-parent-2026-11-04.md`.
 Shared canonical coarse generator, disabled v5 geographic wrapper, actual
 parent/fine Vulkan readback and golden production expansion.171CPUtests;

@@ -1,0 +1,803 @@
+{
+  "scope": "actual global/fine analytic normal versus independent F64 parametric finite differences; no root/RHI/game admission",
+  "source": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "radius": 6371000,
+  "queryCount": 165,
+  "comparisonTolerance": 0.0005,
+  "queriesSha256": "5ecb693b11990efff1706c9c4ea3fad64f54793d2c9000a5c6ad0f778de51d1f",
+  "results": [
+    {
+      "fixture": "level-0-x.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 4.231848038252495E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 207.846,
+          "dispatchCopyAndMap": 1.2486000000000002,
+          "inputAndNaga": 40.4818,
+          "totalIncludingCleanup": 268.11269999999996
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "939f2e27ca4da64536b62112857e10003cd6d4499eab771e6cbf92e4428a4441",
+      "shaderSha256": "2fcf6d389996eee7130398b2f9469c9fe09f82d87edb87df0680ab4d26ff540b",
+      "packetSha256": "b05489d204db1b76f17accd5c5b78623a0c3d92f51a7e7f071c8ba1b683aae11"
+    },
+    {
+      "fixture": "level-0-y.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 3.47822245246876E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 200.7645,
+          "dispatchCopyAndMap": 1.2866,
+          "inputAndNaga": 31.1674,
+          "totalIncludingCleanup": 251.257
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "143f7fcfda46cf56d83b22f4b3a1a0f9acf02fd5b9deafbdd92d541d43d962b9",
+      "shaderSha256": "66f37fab7cd77adfc6c20166b6e3b29f02ecc22abc71a8ea784b14106abb3dd0",
+      "packetSha256": "b05489d204db1b76f17accd5c5b78623a0c3d92f51a7e7f071c8ba1b683aae11"
+    },
+    {
+      "fixture": "level-0-z.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 2.7318625034022936E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 197.8018,
+          "dispatchCopyAndMap": 1.4466999999999999,
+          "inputAndNaga": 35.4814,
+          "totalIncludingCleanup": 252.5691
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "089a3be726ac36b18097e0e2fbacdae1c4a952c41f42179a6dd6b9feea9b2e37",
+      "shaderSha256": "65107d78bfa4ecc6cec7fd4f0d88f83bacf275c644cfbd87e5ab9ac25ce2ce32",
+      "packetSha256": "b05489d204db1b76f17accd5c5b78623a0c3d92f51a7e7f071c8ba1b683aae11"
+    },
+    {
+      "fixture": "truncated.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 0.0,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 229.05010000000001,
+          "dispatchCopyAndMap": 1.0388000000000002,
+          "inputAndNaga": 14.704,
+          "totalIncludingCleanup": 261.2393
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "7e39477991eef0d7e35c89de80dda2880e8fcc57512ffdee6103fef7695855f2",
+      "shaderSha256": "2fcf6d389996eee7130398b2f9469c9fe09f82d87edb87df0680ab4d26ff540b",
+      "packetSha256": "5baa25fd7064b9a95043e8d64b8f7eb1c8070811b976a96455d28a01e3e0b63b"
+    },
+    {
+      "fixture": "nan-parent.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 0.0,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 199.5992,
+          "dispatchCopyAndMap": 1.1805999999999999,
+          "inputAndNaga": 22.2944,
+          "totalIncludingCleanup": 239.5465
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "3a7d874dde98014dc73cbf9738842b0f951a47755651d7a8e63cb928a8fee502",
+      "shaderSha256": "2fcf6d389996eee7130398b2f9469c9fe09f82d87edb87df0680ab4d26ff540b",
+      "packetSha256": "aef250921bad2e54008496ad08c5fb43e5d2737b5e9d28f8b3564452f3602ae9"
+    },
+    {
+      "fixture": "level-1-x.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 1.527039712001196E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 196.5661,
+          "dispatchCopyAndMap": 1.1712,
+          "inputAndNaga": 28.8016,
+          "totalIncludingCleanup": 241.92510000000001
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "f6bc9667d5419c3f55c5f509242458d552a0c20334795eebc1848f43512c56c6",
+      "shaderSha256": "2fcf6d389996eee7130398b2f9469c9fe09f82d87edb87df0680ab4d26ff540b",
+      "packetSha256": "cf0d23f0fb0dfbf92be9c756a102669b069bc66dde7fec6bf14814d48d6ec817"
+    },
+    {
+      "fixture": "level-1-y.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 1.0326907252999895E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 197.4934,
+          "dispatchCopyAndMap": 1.0342,
+          "inputAndNaga": 22.781699999999997,
+          "totalIncludingCleanup": 238.3379
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "3340ca316e5a8f8c11cafcc0fcdbf81ceff5e00e4af77c09686d4da9151e7a37",
+      "shaderSha256": "66f37fab7cd77adfc6c20166b6e3b29f02ecc22abc71a8ea784b14106abb3dd0",
+      "packetSha256": "cf0d23f0fb0dfbf92be9c756a102669b069bc66dde7fec6bf14814d48d6ec817"
+    },
+    {
+      "fixture": "level-1-z.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 1.4669794094923638E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 200.4898,
+          "dispatchCopyAndMap": 1.1338,
+          "inputAndNaga": 36.962599999999995,
+          "totalIncludingCleanup": 254.2525
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "2720205aea101170d37ec14b03ac6d6c176b4886d8c02ede0f0558dd17dae42c",
+      "shaderSha256": "65107d78bfa4ecc6cec7fd4f0d88f83bacf275c644cfbd87e5ab9ac25ce2ce32",
+      "packetSha256": "cf0d23f0fb0dfbf92be9c756a102669b069bc66dde7fec6bf14814d48d6ec817"
+    },
+    {
+      "fixture": "level-5-x.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 1.527039712001196E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 200.236,
+          "dispatchCopyAndMap": 1.1123999999999998,
+          "inputAndNaga": 29.2567,
+          "totalIncludingCleanup": 247.30450000000002
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "491501ca2bfce0949055ad926eb3561324cf8f2517e26d4b8e50bb2929f6eac3",
+      "shaderSha256": "2fcf6d389996eee7130398b2f9469c9fe09f82d87edb87df0680ab4d26ff540b",
+      "packetSha256": "4614a7591ed43960ace58dbb335cd62021739fff233da03053ecf2ac9d11a54c"
+    },
+    {
+      "fixture": "level-5-y.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 2.089542651684262E-06,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 197.702,
+          "dispatchCopyAndMap": 1.1360000000000001,
+          "inputAndNaga": 22.705099999999998,
+          "totalIncludingCleanup": 239.3572
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "7a0a5b9e7b7349a7dc093501409443112a2f8dfd230f53d3db038a28236ac951",
+      "shaderSha256": "66f37fab7cd77adfc6c20166b6e3b29f02ecc22abc71a8ea784b14106abb3dd0",
+      "packetSha256": "4614a7591ed43960ace58dbb335cd62021739fff233da03053ecf2ac9d11a54c"
+    },
+    {
+      "fixture": "level-5-z.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 1.4261976882465333E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 196.9906,
+          "dispatchCopyAndMap": 1.2417,
+          "inputAndNaga": 23.992900000000002,
+          "totalIncludingCleanup": 237.088
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "28535d900027379e90ff4007ff6ec0fbf7cac3fd8053c16c2fd0fd74ac4be6dd",
+      "shaderSha256": "65107d78bfa4ecc6cec7fd4f0d88f83bacf275c644cfbd87e5ab9ac25ce2ce32",
+      "packetSha256": "4614a7591ed43960ace58dbb335cd62021739fff233da03053ecf2ac9d11a54c"
+    },
+    {
+      "fixture": "level-10-x.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 1.527039712001196E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 191.01299999999998,
+          "dispatchCopyAndMap": 1.091,
+          "inputAndNaga": 29.412,
+          "totalIncludingCleanup": 236.4585
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "d1d74f1cafe6cb5d9bc90415ce12a9050078d5e786a7d4635a28caa7a2a9e579",
+      "shaderSha256": "2fcf6d389996eee7130398b2f9469c9fe09f82d87edb87df0680ab4d26ff540b",
+      "packetSha256": "b0ea0d95e417e6fce676b0bf37f90a317772c44357d339e4de485455da12a9b4"
+    },
+    {
+      "fixture": "level-10-y.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 2.089542651684262E-06,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 193.06300000000002,
+          "dispatchCopyAndMap": 1.183,
+          "inputAndNaga": 26.6475,
+          "totalIncludingCleanup": 235.69490000000002
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "c8138b425c823e98611569b61ea6c2a7108b50427a32c906274f8bafd299a97e",
+      "shaderSha256": "66f37fab7cd77adfc6c20166b6e3b29f02ecc22abc71a8ea784b14106abb3dd0",
+      "packetSha256": "b0ea0d95e417e6fce676b0bf37f90a317772c44357d339e4de485455da12a9b4"
+    },
+    {
+      "fixture": "level-10-z.json",
+      "negativeControl": false,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [],
+        "maxError": 1.4261976882465333E-05,
+        "mismatchCount": 0,
+        "ok": true,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 201.72390000000001,
+          "dispatchCopyAndMap": 1.2346,
+          "inputAndNaga": 32.846599999999995,
+          "totalIncludingCleanup": 250.4903
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "ba489bcb5377fa977a917c4d9f966dc52e9ee2d879b0fd5dcbd7f53694e0cda3",
+      "shaderSha256": "65107d78bfa4ecc6cec7fd4f0d88f83bacf275c644cfbd87e5ab9ac25ce2ce32",
+      "packetSha256": "b0ea0d95e417e6fce676b0bf37f90a317772c44357d339e4de485455da12a9b4"
+    },
+    {
+      "fixture": "reversed-slope.json",
+      "negativeControl": true,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [
+          {
+            "expectedHeight": 0.05322112054370112,
+            "expectedValid": 1.0,
+            "height": "0.06311779",
+            "index": 0,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.05733328527988691,
+            "expectedValid": 1.0,
+            "height": "0.061659545",
+            "index": 1,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.05641954942300313,
+            "expectedValid": 1.0,
+            "height": "0.07270019",
+            "index": 2,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.07478872489193167,
+            "expectedValid": 1.0,
+            "height": "0.08492806",
+            "index": 3,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.11301291916507246,
+            "expectedValid": 1.0,
+            "height": "0.11621641",
+            "index": 4,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.159232299130064,
+            "expectedValid": 1.0,
+            "height": "0.16425993",
+            "index": 5,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.1660734439175447,
+            "expectedValid": 1.0,
+            "height": "0.16376315",
+            "index": 6,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.1649412041204611,
+            "expectedValid": 1.0,
+            "height": "0.16739413",
+            "index": 7,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.06314229915659067,
+            "expectedValid": 1.0,
+            "height": "0.053477824",
+            "index": 9,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.06329888026488095,
+            "expectedValid": 1.0,
+            "height": "0.055984095",
+            "index": 10,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.05105657760515598,
+            "expectedValid": 1.0,
+            "height": "0.07836938",
+            "index": 11,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.06755641751790134,
+            "expectedValid": 1.0,
+            "height": "0.0925458",
+            "index": 12,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.10892480906367928,
+            "expectedValid": 1.0,
+            "height": "0.12085837",
+            "index": 13,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.16134221646584124,
+            "expectedValid": 1.0,
+            "height": "0.16294459",
+            "index": 14,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.16943230760908431,
+            "expectedValid": 1.0,
+            "height": "0.16120723",
+            "index": 15,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.16440271151724953,
+            "expectedValid": 1.0,
+            "height": "0.16873728",
+            "index": 16,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          }
+        ],
+        "maxError": 0.3713537004970882,
+        "mismatchCount": 150,
+        "ok": false,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 192.4374,
+          "dispatchCopyAndMap": 1.2232,
+          "inputAndNaga": 56.9104,
+          "totalIncludingCleanup": 266.7307
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "6dbdf7016a14fad87ea08be2840c890a411918acb95558500d8e9135b5c5a7ca",
+      "shaderSha256": "d769286c41bf5461ced5b787d0fa0ac9447954530f3e872a13c55c7132248b3c",
+      "packetSha256": "b05489d204db1b76f17accd5c5b78623a0c3d92f51a7e7f071c8ba1b683aae11"
+    },
+    {
+      "fixture": "omitted-blend.json",
+      "negativeControl": true,
+      "result": {
+        "adapterInfo": {
+          "backend": "Vulkan",
+          "device": 9353,
+          "deviceType": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driverInfo": "617.42",
+          "name": "NVIDIA GeForce RTX 3060 Ti",
+          "vendor": 4318
+        },
+        "count": 165,
+        "errors": [
+          {
+            "expectedHeight": 0.1660734439175447,
+            "expectedValid": 1.0,
+            "height": "0.16549364",
+            "index": 6,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.06314229915659067,
+            "expectedValid": 1.0,
+            "height": "0.061900374",
+            "index": 9,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.16440271151724953,
+            "expectedValid": 1.0,
+            "height": "0.16504037",
+            "index": 16,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.06133918899319729,
+            "expectedValid": 1.0,
+            "height": "0.06267253",
+            "index": 18,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.060321602054470465,
+            "expectedValid": 1.0,
+            "height": "0.0584255",
+            "index": 19,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.15673374484123753,
+            "expectedValid": 1.0,
+            "height": "0.15735619",
+            "index": 24,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.07116782447177797,
+            "expectedValid": 1.0,
+            "height": "0.07056786",
+            "index": 28,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.19578132749008964,
+            "expectedValid": 1.0,
+            "height": "0.19668233",
+            "index": 32,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.20565279884524312,
+            "expectedValid": 1.0,
+            "height": "0.20695819",
+            "index": 33,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.17220501781677217,
+            "expectedValid": 1.0,
+            "height": "0.17108738",
+            "index": 34,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.05907619864092972,
+            "expectedValid": 1.0,
+            "height": "0.053909734",
+            "index": 37,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.17835645683697243,
+            "expectedValid": 1.0,
+            "height": "0.18098146",
+            "index": 42,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.12708012809417463,
+            "expectedValid": 1.0,
+            "height": "0.12489805",
+            "index": 43,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.1619952860080872,
+            "expectedValid": 1.0,
+            "height": "0.16410665",
+            "index": 50,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "expectedHeight": 0.18888134920530011,
+            "expectedValid": 1.0,
+            "height": "0.18819706",
+            "index": 60,
+            "tolerance": 0.0005,
+            "valid": "1.0"
+          },
+          {
+            "failure": "GPU readback comparison or uncaptured GPU error failed"
+          }
+        ],
+        "maxError": 0.005166464749442601,
+        "mismatchCount": 15,
+        "ok": false,
+        "schema": "air-relief-lod-sampler-probe-result-v1",
+        "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+        "timingsMs": {
+          "adapterDeviceAndPipeline": 233.0479,
+          "dispatchCopyAndMap": 1.3469,
+          "inputAndNaga": 38.209,
+          "totalIncludingCleanup": 289.8615
+        },
+        "uncapturedErrorCount": 0
+      },
+      "fixtureSha256": "ad0b96ea99a9b54f60fd3fd9ff67f0e976a771d7c020b14832f96dc83dc23e78",
+      "shaderSha256": "bdaaac793eb0796ac1b5cd87f339205a5d2dce6c7f9570095d45f8ff4fcc1799",
+      "packetSha256": "b05489d204db1b76f17accd5c5b78623a0c3d92f51a7e7f071c8ba1b683aae11"
+    }
+  ]
+}

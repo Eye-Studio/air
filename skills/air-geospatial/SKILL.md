@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Analytic render-LOD normals: docs/fine-relief-lod-normal-2026-11-04.md.
+Binding-free parent/fine derivatives include cap fades, latitude sign, 601 coarse
+scale and blend product term; radial normal uses Air axes, rejects exact poles
+and invalid radius/derivatives. Grid-knot ownership is increasing grid coordinate,
+not latitude. Independent F64 parametric-cross oracle/181tests; actual Vulkan
+4levels x3components x165queries PASS, two deliberate mutants FAIL. Max observed
+component difference4.232e-5, not certificate/FPS. No production/default changes;
+next F32/root/error/RHI gates, not repeating passed sampler/normal probes.
+
 Actual global-parent + fine GPU composition:
 docs/fine-relief-lod-real-parent-2026-11-04.md. Shared coarse helper extracted
 from production with byte-identical default WGSL (9017bf42..b97a/28197bytes),
