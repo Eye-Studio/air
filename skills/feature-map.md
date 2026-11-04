@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual global/fine GPU sampling: `docs/fine-relief-lod-real-parent-2026-11-04.md`.
+Shared canonical coarse generator, disabled v5 geographic wrapper, actual
+parent/fine Vulkan readback and golden production expansion.171CPUtests;
+fourlevels266queries+ninebadcases PASS. No game/default/RHI/FPS acceptance.
+
 Geographic fine LOD sampling: `docs/fine-relief-lod-geographic-sampling-2026-11-04.md`.
 Source-owned disabled sampling packet, binding-free geographic fine helper,
 independent packet tests and real Vulkan readback. Actual global-parent GPU

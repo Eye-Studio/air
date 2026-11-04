@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual global-parent + fine GPU composition:
+docs/fine-relief-lod-real-parent-2026-11-04.md. Shared coarse helper extracted
+from production with byte-identical default WGSL (9017bf42..b97a/28197bytes),
+binding-free geographic wrapper reads parent and fine from same owned v5 packet.
+171tests; RTX3060TiVulkan actual global+fine fourlevels/266queries and nine bad
+cases PASS; omitted-store266fails. Max observed CPUF64 difference .05504m, NOT
+GPU error certificate/FPS. No root/normal/RHI/default admission. Next geographic
+f32 and normal/root bounds, not repeated constant-parent or raw sampler gates.
+
 Geographic fine GPU sampling: docs/fine-relief-lod-geographic-sampling-2026-11-04.md.
 Owned render view exports explicit disabled v5 float sampling packet, not live
 binding18/traversal. Binding-free shared fine helper takes canonical GLOBAL

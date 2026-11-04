@@ -38,6 +38,60 @@ fn pointHeightSample(offset: u32,
 }
 `;
   }
+  function createGlobalReliefCoarseHeightWGSL({ storageName = 'globalRelief', prefix = 'globalRelief',
+    readFunction = 'globalReliefReadElev', headerExpression = 'GLOBAL_RELIEF_HDR' } = {}) {
+    for (const name of [storageName, prefix, readFunction]) {
+      if (typeof name !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) throw TypeError('WGSL identifier');
+    }
+    if (typeof headerExpression !== 'string' || !/^(?:[A-Za-z][A-Za-z0-9_]*|\d+)$/.test(headerExpression)) {
+      throw TypeError('WGSL header expression');
+    }
+    return `fn ${prefix}WrapX(cx: i32, width: i32) -> i32 {
+  // Keep remainder operands nonnegative on every backend, including at ix=-1.
+  // -1-cx also stays representable when cx is the minimum signed integer.
+  if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
+  return cx % width;
+}
+
+fn ${prefix}Texel(cx: i32, cy: i32, width: i32, height: i32) -> f32 {
+  let yy = clamp(cy, 0, height - 1);
+  return ${readFunction}(${headerExpression} + yy * width + ${prefix}WrapX(cx, width));
+}
+
+fn ${prefix}CoarseHeight(lat: f32, lon: f32) -> f32 {
+  let w = ${storageName}[2];
+  let h = ${storageName}[3];
+  let northPole = ${storageName}[7];
+  let southPole = ${storageName}[8];
+  let width = i32(w);
+  let height = i32(h);
+  var lonN = lon + 180.0;
+  lonN = lonN - 360.0 * floor(lonN / 360.0);
+  if (lonN < 0.0) { lonN = lonN + 360.0; }
+  let x = lonN / 360.0 * w - 0.5;
+  let rawY = (90.0 - lat) / 180.0 * h - 0.5;
+  let y = clamp(rawY, 0.0, h - 1.0);
+  let ix = i32(floor(x));
+  let iy = i32(floor(y));
+  let fx = x - f32(ix);
+  let fy = y - f32(iy);
+  if (rawY < 0.0) {
+    let row0 = ${prefix}Texel(ix, 0, width, height) * (1.0 - fx)
+      + ${prefix}Texel(ix + 1, 0, width, height) * fx;
+    return northPole + (row0 - northPole) * (rawY + 0.5) * 2.0;
+  }
+  if (rawY > h - 1.0) {
+    let rowS = ${prefix}Texel(ix, height - 1, width, height) * (1.0 - fx)
+      + ${prefix}Texel(ix + 1, height - 1, width, height) * fx;
+    return southPole + (rowS - southPole) * (h - 0.5 - rawY) * 2.0;
+  }
+  let rowA = ${prefix}Texel(ix, iy, width, height) * (1.0 - fx)
+    + ${prefix}Texel(ix + 1, iy, width, height) * fx;
+  let rowB = ${prefix}Texel(ix, min(height - 1, iy + 1), width, height) * (1.0 - fx)
+    + ${prefix}Texel(ix + 1, min(height - 1, iy + 1), width, height) * fx;
+  return rowA * (1.0 - fy) + rowB * fy;
+}`;
+  }
   function createGlobalReliefWGSL() {
     return `
 ${createPointHeightFieldWGSL('globalRelief')}
@@ -132,51 +186,7 @@ fn globalReliefReadElev(idx: i32) -> f32 {
   return globalRelief[idx];
 }
 
-fn globalReliefWrapX(cx: i32, width: i32) -> i32 {
-  // Keep remainder operands nonnegative on every backend, including at ix=-1.
-  // -1-cx also stays representable when cx is the minimum signed integer.
-  if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
-  return cx % width;
-}
-
-fn globalReliefTexel(cx: i32, cy: i32, width: i32, height: i32) -> f32 {
-  let yy = clamp(cy, 0, height - 1);
-  return globalReliefReadElev(GLOBAL_RELIEF_HDR + yy * width + globalReliefWrapX(cx, width));
-}
-
-fn globalReliefCoarseHeight(lat: f32, lon: f32) -> f32 {
-  let w = globalRelief[2];
-  let h = globalRelief[3];
-  let northPole = globalRelief[7];
-  let southPole = globalRelief[8];
-  let width = i32(w);
-  let height = i32(h);
-  var lonN = lon + 180.0;
-  lonN = lonN - 360.0 * floor(lonN / 360.0);
-  if (lonN < 0.0) { lonN = lonN + 360.0; }
-  let x = lonN / 360.0 * w - 0.5;
-  let rawY = (90.0 - lat) / 180.0 * h - 0.5;
-  let y = clamp(rawY, 0.0, h - 1.0);
-  let ix = i32(floor(x));
-  let iy = i32(floor(y));
-  let fx = x - f32(ix);
-  let fy = y - f32(iy);
-  if (rawY < 0.0) {
-    let row0 = globalReliefTexel(ix, 0, width, height) * (1.0 - fx)
-      + globalReliefTexel(ix + 1, 0, width, height) * fx;
-    return northPole + (row0 - northPole) * (rawY + 0.5) * 2.0;
-  }
-  if (rawY > h - 1.0) {
-    let rowS = globalReliefTexel(ix, height - 1, width, height) * (1.0 - fx)
-      + globalReliefTexel(ix + 1, height - 1, width, height) * fx;
-    return southPole + (rowS - southPole) * (h - 0.5 - rawY) * 2.0;
-  }
-  let rowA = globalReliefTexel(ix, iy, width, height) * (1.0 - fx)
-    + globalReliefTexel(ix + 1, iy, width, height) * fx;
-  let rowB = globalReliefTexel(ix, min(height - 1, iy + 1), width, height) * (1.0 - fx)
-    + globalReliefTexel(ix + 1, min(height - 1, iy + 1), width, height) * fx;
-  return rowA * (1.0 - fy) + rowB * fy;
-}
+${createGlobalReliefCoarseHeightWGSL()}
 
 fn globalReliefFineCoordinate(lat: f32, lon: f32) -> vec2f {
   var east = lon + 180.0 - globalRelief[11] * 5.0;
@@ -565,6 +575,7 @@ fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
   root.EngineShaderChunks = root.EngineShaderChunks || {};
   root.EngineShaderChunks.webgpuRay = Object.assign(root.EngineShaderChunks.webgpuRay || {}, {
     createGlobalReliefWGSL,
+    createGlobalReliefCoarseHeightWGSL,
     createPointHeightFieldWGSL,
   });
 })();

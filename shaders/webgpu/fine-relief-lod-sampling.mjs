@@ -1,3 +1,5 @@
+import './global-relief.js';
+
 /** Binding-free fine-layer sampler; caller supplies the canonical global height. */
 export function createFineReliefLodSamplingWGSL({ storageName = 'globalRelief', prefix = 'fineLod' } = {}) {
   for (const name of [storageName, prefix]) {
@@ -7,6 +9,7 @@ export function createFineReliefLodSamplingWGSL({ storageName = 'globalRelief', 
 fn ${prefix}Finite(v: f32) -> bool {
   return (bitcast<u32>(v) & 0x7fffffffu) < 0x7f800000u;
 }
+
 fn ${prefix}HeaderOk() -> bool {
   let n = arrayLength(&${storageName});
   if (n < 24u) { return false; }
@@ -61,6 +64,27 @@ fn ${prefix}Sample(latLon: vec2f, parent: f32) -> vec2f {
   let height = mix(parent, fine, weights.x * weights.y);
   if (!${prefix}Finite(height)) { return vec2f(0.0); }
   return vec2f(height, 1.0);
+}
+`;
+}
+
+/** Complete parent/fine sampling; production coarse formulas have one shared source. */
+export function createFineReliefLodGeographicSamplingWGSL(options = {}) {
+  const fine = createFineReliefLodSamplingWGSL(options);
+  const { storageName = 'globalRelief', prefix = 'fineLod' } = options;
+  const coarse = globalThis.EngineShaderChunks.webgpuRay.createGlobalReliefCoarseHeightWGSL({
+    storageName, prefix: `${prefix}Parent`, readFunction: `${prefix}ParentRead`, headerExpression: '16' });
+  return fine + `
+fn ${prefix}ParentRead(index: i32) -> f32 {
+  return ${storageName}[u32(index)];
+}
+${coarse}
+fn ${prefix}GeographicSample(latLon: vec2f) -> vec2f {
+  if (!${prefix}Finite(latLon.x) || !${prefix}Finite(latLon.y)
+    || abs(latLon.x) > 90.0 || abs(latLon.y) > 180.0 || !${prefix}HeaderOk()) { return vec2f(0.0); }
+  let parent = ${prefix}ParentCoarseHeight(latLon.x, latLon.y);
+  if (!${prefix}Finite(parent)) { return vec2f(0.0); }
+  return ${prefix}Sample(latLon, parent);
 }
 `;
 }

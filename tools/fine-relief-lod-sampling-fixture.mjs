@@ -6,15 +6,15 @@ import { createFineRelief, fineReliefSourceSnapshot } from '../engine/terrain/fi
 import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { createReliefLodAsset, decodeReliefLodAsset } from '../engine/terrain/relief-lod-asset.mjs';
 import { createFineReliefRenderLod, createFineReliefLodSamplingPacket } from '../engine/terrain/fine-relief-render-lod.mjs';
-import { createFineReliefLodSamplingWGSL } from '../shaders/webgpu/fine-relief-lod-sampling.mjs';
+import { createFineReliefLodSamplingWGSL, createFineReliefLodGeographicSamplingWGSL } from '../shaders/webgpu/fine-relief-lod-sampling.mjs';
 
-export async function createFineReliefLodSamplingFixture(out) {
+export async function createFineReliefLodSamplingFixture(out, { realParent = false } = {}) {
   if (!path.isAbsolute(out)) throw Error('Absolute new output directory required');
   await mkdir(out);
   const loaded = await loadReliefLodSource();
   // Actual ETOPO fine data, explicit constant parent isolates the new fine layer.
-  const parent = decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
-  const field = createFineRelief(parent, loaded.tileBytes, loaded);
+  const parent = realParent ? loaded.base : decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
+  const field = realParent ? loaded.field : createFineRelief(parent, loaded.tileBytes, loaded);
   const source = fineReliefSourceSnapshot(field), queries = [], f = Math.fround;
   const west = loaded.x * 5 - 180, north = 90 - loaded.y * 5;
   for (const south of [-.01, 0, .0001, .25, .5, 1, 5, 9.5, 9.75, 9.9999, 10, 10.01]) {
@@ -22,15 +22,21 @@ export async function createFineReliefLodSamplingFixture(out) {
       queries.push([f(north - south), f(west + east)]);
     }
   }
+  if (realParent) {
+    for (const lat of [-90, -89.9999, -89.916667, -89.9, -60, -30, 0, 30, 60, 89.9, 89.916667, 89.9999, 90]) {
+      for (const lon of [-180, -179.9999, -120, -60, 0, 60, 120, 179.9999, 180]) queries.push([f(lat), f(lon)]);
+    }
+  }
   queries.push([NaN, 0], [Infinity, 0], [0, Infinity], [91, 0], [0, 181]);
   const bytes = Buffer.alloc(queries.length * 8);
   queries.forEach((q, i) => q.forEach((v, j) => bytes.writeFloatLE(v, i * 8 + j * 4)));
+  const sample = realParent ? 'fineLodGeographicSample(queries[id.x])' : 'fineLodSample(queries[id.x], 100.0)';
   const shader = '@group(0) @binding(0) var<storage, read> globalRelief: array<f32>;\n'
-    + createFineReliefLodSamplingWGSL() + `
+    + (realParent ? createFineReliefLodGeographicSamplingWGSL() : createFineReliefLodSamplingWGSL()) + `
 @group(0) @binding(1) var<storage, read> queries: array<vec2f>;
 @group(0) @binding(2) var<storage, read_write> output: array<vec2f>;
 @compute @workgroup_size(64) fn cs(@builtin(global_invocation_id) id: vec3u) {
-  if (id.x < arrayLength(&queries)) { output[id.x] = fineLodSample(queries[id.x], 100.0); }
+  if (id.x < arrayLength(&queries)) { output[id.x] = ${sample}; }
 }
 `;
   const write = (name, value) => writeFile(path.join(out, name), value, { flag: 'wx' });
@@ -57,6 +63,11 @@ export async function createFineReliefLodSamplingFixture(out) {
         ['nan-width', p => { p[10] = NaN; return p; }],
         ['nan-descriptor', p => { p[p[15] + 4] = NaN; return p; }],
         ['truncated', p => p.slice(0, 20)],
+        ...(realParent ? [
+          ['nan-parent', p => { p.fill(NaN, 16, p[15]); return p; }],
+          ['nan-pole', p => { p[7] = NaN; return p; }],
+          ['bad-parent-size', p => { p[2] = Infinity; return p; }],
+        ] : []),
       ]) {
         const bad = mutate(packet.slice());
         await write(`${name}.bin`, new Uint8Array(bad.buffer));
@@ -74,15 +85,16 @@ export async function createFineReliefLodSamplingFixture(out) {
       cases.push('nan-height.json');
     }
     if (levelIndex === 0) {
-      const poison = shader.replace('output[id.x] = fineLodSample(queries[id.x], 100.0);',
-        'let sample = fineLodSample(queries[id.x], 100.0); if (sample.y < -1.0) { output[id.x] = sample; }');
+      const poison = shader.replace(`output[id.x] = ${sample};`,
+        `let sample = ${sample}; if (sample.y < -1.0) { output[id.x] = sample; }`);
       if (poison === shader) throw Error('Negative control not generated');
       await write('omitted-store.wgsl', poison);
       await write('omitted-store.json', JSON.stringify({ ...fixture, shaderFile: 'omitted-store.wgsl' }));
     }
   }
   const report = { status: 'generated-not-GPU-accepted', source: loaded.provenance,
-    scope: 'actual fine heights, constant parent supplied by caller; not global parent GPU sampling or game integration',
+    scope: realParent ? 'actual global parent plus actual fine heights; not game integration'
+      : 'actual fine heights, constant parent supplied by caller; not global parent GPU sampling or game integration',
     reference: 'CPU F64 geographic blend at uploaded F32 coordinates, 0.1m comparison tolerance; not GPU error certificate',
     queryCount: queries.length, cases, negativeControl: 'omitted-store.json' };
   await write('inputs.json', JSON.stringify(report, null, 2));
@@ -91,5 +103,5 @@ export async function createFineReliefLodSamplingFixture(out) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const out = process.argv[2];
-  console.log(JSON.stringify(await createFineReliefLodSamplingFixture(out), null, 2));
+  console.log(JSON.stringify(await createFineReliefLodSamplingFixture(out, { realParent: process.argv[3] === '--real-parent' }), null, 2));
 }
