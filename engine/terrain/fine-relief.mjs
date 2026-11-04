@@ -1,4 +1,5 @@
 import { decodeReliefTile, TILE_SIZE, TILE_CELLS } from './relief-tile.mjs';
+import { isOwnedGlobalRelief, globalReliefHeightRange } from './global-relief.mjs';
 
 export const FINE_SIZE = TILE_CELLS * 2 + 2;
 const BLEND = .5;
@@ -63,15 +64,32 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
   packet[4] = Math.min(parent[4], minimum); packet[5] = Math.max(parent[5], maximum);
   const radians = Math.PI / 180;
   const maxLat = Math.max(Math.abs(90 - y * 5), Math.abs(90 - (y + 2) * 5));
-  const cosine = Math.cos(maxLat * radians), inner = radius + packet[4];
+  const cosine = Math.cos(maxLat * radians);
+  let inner = radius + packet[4];
+  const packedRadius = Math.fround(radius);
+  if (Number.isFinite(packedRadius)) {
+    // Cover both the physical radius and the uploaded F32 radial domain.
+    const minimum = Math.min(inner, packedRadius + packet[4]);
+    const roundedInner = new Float32Array([minimum]), innerBits = new Uint32Array(roundedInner.buffer);
+    if (roundedInner[0] > minimum) innerBits[0]--;
+    inner = roundedInner[0];
+  }
   const cell = radians / 60;
   const fineSlope = Math.hypot(dx / cosine, dy) / (cell * inner);
-  const parentSlope = Math.sqrt(Math.max(0, parent[6] ** 2 - 1));
-  const difference = Math.max(Math.abs(maximum - parent[4]), Math.abs(minimum - parent[5]));
+  const parentSlope = Math.sqrt(Math.max(0, parent[6] ** 2 - 1)) * ((radius + parent[4]) / inner);
+  // Only parent values inside the fine blend support contribute to its gradient.
+  // Unowned adapters retain the original whole-parent range.
+  const range = isOwnedGlobalRelief(base) ? globalReliefHeightRange(base, {
+    south: 80 - y * 5, north: 90 - y * 5, west: x * 5 - 180, longitudeSpan: 10,
+  }) : { minimum: parent[4], maximum: parent[5] };
+  const difference = Math.max(Math.abs(maximum - range.minimum), Math.abs(minimum - range.maximum));
   // Smoothstep derivative <=1.5; product of latitude/longitude edge weights.
   const blendSlope = 1.5 * Math.hypot(1 / cosine, 1) * difference / (BLEND * radians * inner);
   const slope = Math.max(fineSlope, parentSlope) + blendSlope;
-  packet[6] = Math.fround(Math.sqrt(1 + slope * slope) * 1.0002);
+  const bound = Math.sqrt(1 + slope * slope) * 1.0002;
+  const rounded = new Float32Array([bound]), bits = new Uint32Array(rounded.buffer);
+  if (rounded[0] < bound) bits[0]++;
+  packet[6] = rounded[0];
   if (!(packet[6] >= 1 && packet[6] <= 10000)) throw RangeError('fine relief trace bound');
   packet.set([offset, FINE_SIZE, x, y, BLEND, 10800, 0], 9);
   function sampleHeight(lat, lon) {
