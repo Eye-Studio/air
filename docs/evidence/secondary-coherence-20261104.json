@@ -1,0 +1,34 @@
+{
+  "state":"complete","ok":true,"scope":"Permuted captured roots; excludes GPU sorting and whole transport/FPS",
+  "url":"https://localhost:4173/tests/secondary-coherence-qa-20261104-v1/",
+  "adapter":{"vendor":"nvidia","architecture":"ampere"},
+  "hashes":{
+    "uniforms.bin":"e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief.bin":"f89ef1f8b3cc797479832525602dba328d461ed1ec1dfa5bbe100b48ca41b3e4",
+    "rays-control.bin":"d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+    "rays-candidate.bin":"0f1ebdffeaf9113b727a57db480d65e3232f9f8de7b54c2d2be02e17a21b84a0",
+    "new-to-original.bin":"8d53da8054d3da8cc596e050b3f8c697ccf151a8f95b23a84624e65a2cfe626f",
+    "control-numeric.wgsl":"52d786d42af3a6d42e29bbd6a6794b6a18914cc61116d0f34b1c0995f7c247f3",
+    "candidate-numeric.wgsl":"d70fadc78d94f2c2e4386040c6446796a617f6f94eb3cad286f10227e6e3cbb3",
+    "control-timing.wgsl":"dc93cdd93c5ddff9e5ee244f82b8a80aba357d7a1a940e0f0edb9c169cfe1334",
+    "candidate-timing.wgsl":"5d4fd2a101602c23c51b9c7848d7cf7c9e02662db37baf8360fe773914441e75",
+    "runner.mjs":"177277bf1fce3505dd2ca043b6401e066eba6c65133d0db259256cef4b282c9a"
+  },
+  "numeric":[
+    {"rows":5052,"hits":3947,"misses":1105,"queries":62178,"warpMaxQuerySum":9403,"geometrySha256":"3bcc3060da66a9b938e3507dbc1d50b3ae1e21c389a1c7202d57d522698e225c","queriesSha256":"6d18231c4799c453ac5949f8889b773aac10fc135a81dcae1149ccb4bc10d842"},
+    {"rows":5052,"hits":3947,"misses":1105,"queries":62178,"warpMaxQuerySum":4937,"geometrySha256":"3bcc3060da66a9b938e3507dbc1d50b3ae1e21c389a1c7202d57d522698e225c","queriesSha256":"6d18231c4799c453ac5949f8889b773aac10fc135a81dcae1149ccb4bc10d842"}
+  ],
+  "timing":{
+    "samples":16,"batch":8,"warmupPairs":4,
+    "rawMs":[
+      [13.303808,11.862016,11.272192,9.764864,11.206656,10.223616,11.272192,9.961472,11.14112,10.027008,12.910592,9.699328,11.206656,9.8304,11.075584,10.48576],
+      [15.990784,18.35008,13.76256,15.204352,13.369344,14.7456,14.155776,16.384,13.76256,15.007744,13.238272,15.335424,14.7456,16.187392,13.828096,15.138816]
+    ],
+    "checkedDispatches":320,"checkedRows":1616640,"pair":20,
+    "perDispatchMs":[1.388544,1.859584],"ratio":1.3392330383480826
+  },
+  "gate":{"allGeometryWordsExact":true,"everyTimedDispatchChecked":true,"minBatchMs":2,"maxCostRatio":0.85},
+  "changedCanonicalWords":[{"index":2695223,"before":1.3990265130996704,"after":1.1448009014129639}],
+  "errors":[],"validationErrors":[],"uncapturedErrors":[],"deviceLosses":[],"retired":true,"decision":"COST_REJECT",
+  "rawGeometryWordsDurablyRetained":false
+}

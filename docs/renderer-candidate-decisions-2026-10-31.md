@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Fixed Software Coherence Ordering Cost Rejected
+
+`docs/secondary-coherence-2026-11-04.md`: fixed8cosinex4span policy, identical
+root source, actual5052rays all4geometry/per-rayquery bits exact,62178queries
+both. Warp-max-query SUM9403->4937 is only a proxy; actual paired16AB/BAx8
+component1.388544->1.859584ms(+33.92%), before GPU sorting costs. CLOSED/no key/
+bucket/threshold rescue/cold scene. Each320timed dispatch separately poisoned
+and inverse-checked (1616640rows). Not proven memory/occupancy cause. New shader
+rewrite should follow actual expensive-pass hardware profiling, not another
+proxy or closed method retry. Profiler preparation/license gate documented.
+
 ## Lazy Per-Root Scalar Context Cost Rejected
 
 `docs/point-root-invariants-2026-11-04.md`: new four-scalar function-local lazy

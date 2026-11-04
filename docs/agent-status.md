@@ -1,5 +1,37 @@
 # Current Agent Handoff
 
+## Latest: Software Ordering CLOSED; Hardware Profiler Prepared, License Pending
+
+2026-11-04 PROGRESS same mobile-install-preflight/branch afterea884afb3.
+Actualfixed8cosinex4span order vsUNCHANGEDcanonicalroot on5052frame75rays;
+inverse ALLgeometry/perrayquery bits exact, both3947hits1105misses/62178queries.
+Canonical geometrySHA3bcc3060.../querySHA6d18231c... same; warpmaxquery proxy
+9403->4937 BUT realcomponent1.388544->1.859584ms(+33.92%) beforeGPU sorting.
+CLOSED/COST_REJECT vs15%gate; NO key/bucket/threshold rescue or coldscene.
+Each320counterfree timeddispatches separatelypoisoned/inversechecked1616640rows;
+16AB/BAx8 after4warmup pairs, minbatch2ms. Actualcause NOT established byproxy.
+FourNaga+GPUkernels PASS/errors0/allresourcesretired. 18focusedPASS, actual
+capture+stagingexclusive tests; finalfull3097total/3056PASS/41skip/0fail
+51258.2245ms withAIR_SECONDARY_CAPTURE. No production/defaultsource changes,
+webbuild/Cargo rerun/deploy. Oneboundedplatformworker fixturetests CLOSED,
+coordinator reusable tests/helpers/captured-secondary-runner.mjs+GPUexecution.
+Receipt docs/secondary-coherence-2026-11-04.md +JSONincludesallhashes/32rawtimes;
+actualChrome1570324723/browser4 COMPLETE /tests/secondary-coherence-qa-20261104-v1.
+No liveGPUowner/server/tab/window added. Cursorbreaker respected/no paidretry.
+NEXT HARDWAREEVIDENCE beforeanother speculative shaderrewrite. Inventory no
+ngfx/nsys/ncu/RenderDoc/PIX onPATH/standardlocations; no hardwaretracecaptured.
+OfficialNsightGraphics2026.4 MSI downloaded ignored .air-agents/tooling/,
+694321152B/SHA8d71c99baeec88c854ebe1e9b01d9f7b2991851315df980edd09e707f959452c
+matchesvendor; AuthenticodeVALID/NVIDIA/DigiCert2026 timestamp. MSIreadonly
+ALLUSERS1/licensecheckbox detected. NOTINSTALLED/EXECUTED. Asyncquestion asks
+userapprove installation ANDlicense; answerPENDING. DoNOTaccept/bypass terms,
+elevate/change driver/TDR/counterrights/browser/HTTPS, or enableAlphaMCP bydefault.
+See docs/gpu-profiler-preparation-2026-11-04.md. Afterapproval verifyartifact,
+normalinstall thenrealCLIhelp/capturetargeting. ActualfullSpecular vsroot-only
+and browserD3D12 vsnativeVulkan muststayseparate. Whileapprovalpending, inspect
+existingfull-pass capture/replay path ifuseful; no new blindroot trials. Stable
+public73860c6d unchanged/fullworld/water/platform/gamegoalACTIVE, notblocked.
+
 ## Latest: Root Scalar Hoist CLOSED; Coherence Permutation Prepared
 
 2026-11-04 PROGRESS same mobile-install-preflight/branch afterb71c1634a.

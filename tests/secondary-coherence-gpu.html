@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Air Secondary Ray Coherence</title>
+<style>body{background:#15252a;color:#dbe9e3;font:14px/1.5 monospace;margin:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{padding:10px}</style>
+<h1>Secondary Ray Coherence</h1>
+<p>Unmodified root, fixed input-only permutation. Excludes GPU sorting/scatter and whole-frame FPS.</p>
+<button id="run">Run Bounded Coherence Probe</button><pre id="report">{"state":"idle"}</pre>
+<script type="module">
+import {runCapturedSecondaryProbe} from './runner.mjs';
+const button=document.querySelector('#run'),report=document.querySelector('#report');
+button.addEventListener('click',()=>{
+  button.disabled=true;
+  runCapturedSecondaryProbe(value=>report.textContent=JSON.stringify(value))
+    .catch(error=>report.textContent=JSON.stringify({state:'complete',ok:false,errors:[String(error.stack??error)]}));
+},{once:true});
+</script>

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Fixed software ordering CLOSED: docs/secondary-coherence-2026-11-04.md.
+Actual5052roots/inversegeometry+perraycounts exact,62178samplesboth; warpmaxquery
+proxy9403->4937 but rootcomponent1.388544->1.859584ms(+33.92%), BEFORE GPU sorting.
+No key/bucket/threshold rescue or coldscene. Need actual expensive-pass hardware
+evidence before more rewrites; docs/gpu-profiler-preparation-2026-11-04.md has
+verified official installer and pending user license gate, NOT installed/profiled.
+
 Lazy per-root scalar context CLOSED: docs/point-root-invariants-2026-11-04.md.
 Actual5052rays/62178samples BOTH, initializer5052, all4geometry words exact and
 320timed dispatches individually poisoned/checked;1.363968->1.359872ms(-0.30%)

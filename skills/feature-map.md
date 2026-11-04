@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Software secondary ordering CLOSED/COST_REJECT: docs/secondary-coherence-2026-11-04.md.
+All5052inverse geometry/query bits exact;320dispatches individually checked;
+component+33.92% despite better warp query proxy. No runtime/source/default
+promotion. Verified Nsight installer staged, user license/install approval pending
+in docs/gpu-profiler-preparation-2026-11-04.md; no hardware profile exists yet.
+
 Lazy root scalar context CLOSED/COST_REJECT: docs/point-root-invariants-2026-11-04.md.
 Actual5052rays bitexact/62178samples BOTH;320separately checked timed dispatches
 give only0.30%component change versus5%gate. No production source/default/FPS

@@ -1,4 +1,9 @@
-# Software Secondary-Ray Ordering: Pending GPU Gate
+# Software Secondary-Ray Ordering: Closed Cost Gate
+
+Successor docs/secondary-coherence-2026-11-04.md completed the exact policy:
+actual root-component cost +33.92% despite bit-exact outputs and lower warp-query
+proxy. CLOSED; the preparation/NEXT text below is historical, not a pending trial.
+No tuning or unchanged replay; no runtime/default promotion.
 
 This is an OFFLINE research preparation, not renderer integration, hardware
 SER, a GPU sort implementation or a performance result. Do not change bucket
