@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Performance gate boundaries: docs/gpu-performance-next-gates-2026-11-05.md.
+Actual installed Vulkan device counter extension unavailable; no new query code.
+V5 analytic normal != active v3 packet/field/filter. Independent source audit,
+not normal integration, dynamic hardware profile or a shader/FPS improvement.
+
 Browser shadow producer demand: engine/render/reflection-demand.js and
 env/browser/app.js. Explicit ray-shadowsOFF avoids full BVH preparation; path
 GI and unknown policy retain. Receipt docs/character-shadow-demand-release-2026-11-05.md;

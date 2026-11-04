@@ -95,6 +95,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Verified next-gate limits: docs/gpu-performance-next-gates-2026-11-05.md.
+Installed RTX3060Ti/617.42 vulkaninfo lists287extensions but NO KHR/INTEL
+performance_query. Do not implement/retry that hardware-counter route unchanged.
+Static executable properties remain available, not dynamic stall/occupancy proof.
+Existing Nsight license/install approval is pending; no repeated question/bypass.
+V5 analytic LOD normals are NOT active v3 point normals: packet/projection/blend
+and one-sided-vs-filtered stencil differ. Do not transplant or replay old gates.
+
 Body-query5fff3cfc8 real-world A/B/A44.826624/45.481984/44.924928ms COSTFAIL;
 8fields exact/0fallback does not waive wholeGPU regression. Third report was
 recovered, not rerun; full receipt linked from renderer decision ledger.
