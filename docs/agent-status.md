@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Verified Packaged Android Asset Mount
+
+2026-11-04 after83f8a54d. APK namespace air-runtime/manifest.json +assets/,
+same16native allowlist61590451B; actual manifestSHA965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676.
+AssetManager adapter streams to private SHA-keyed filesystem mount before App,
+noAndroid env/checkoutfallback, unchanged native consumerAPI. Core64KiB/strict
+boundedmanifest/path/size/hash, markerlast/atomicNOreplace/reverifycache/owned
+stagingcleanup. InitialWindows10PASS1FAIL caught fs::rename replacing empty
+racingcache; fixedMoveFileExWflags0, unchangedtestnowPASS. Fullplatform22PASS/.06s.
+Actual fresh16archive reads+verifiedreuse; rebuiltfinalcacheprobe0reads/dispatches0.
+ReviewfixedC1/device-stem/prefixvalidator mismatch +boundedprobe manifest read.
+AndroidARM64 +x86_64checksPASS(final.95/.91s/65warnings), normaldesktopcheckPASS
+3.65s/54warnings. FinalNode3289/3234PASS/55skip/0fail58200.8591ms AFTERCargo.
+OneCodexSagan core/tests+reviewCLOSED, no paidCursorretry. Receipt/evidence
+docs/android-packaged-assets-2026-11-04.md +filteredJSON/finalsourcehashes.
+Actualpayload remains ignored .air-agents/android-apk-assets-20261104-v1 and
+privatecopy android-private-runtime-20261104-v1; originalassetsKEEP. Noemulator/
+window/server/install/license/securitychange/publicdeploy/FPSfix. NDK/Gradle/
+Androidproject/link/sign/touch/realAssetManager/kernel/device/GPU/rights OPEN.
+EntiregoalACTIVE, EarthGPUperformance/planetLOD/water/mobile/iOS/XR/stores/parity
+remainunresolved; do not return to closed blind scheduling/cache/shape trials.
+
 ## Latest: Shared Native Library / Actual ARM64 Android Check
 
 2026-11-04 after65fad418. Original native App/modules moved to src/lib.rs;

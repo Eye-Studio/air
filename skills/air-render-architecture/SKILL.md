@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+APK resource host: docs/android-packaged-assets-2026-11-04.md. Keep canonical
+asset IDs/existing native loaders; Android AssetManager streams an exact hashed
+manifest into private storage and installs an immutable root before App. Manifest
+1MiB/2048entries,256MiBfile/512MiBtotal,64KiBstream, no unchecked cache reuse or
+checkout/environment fallback. No-replace publication is platform-specific;
+Windows std::fs::rename replaced an empty racing directory, so use MoveFileExW
+without replacement. Retain that race reproducer. Actual16file host probe and
+both Android compile paths pass; no APK/device I/O/GPU/rights or FPS acceptance.
+
 Native host boundary: docs/shared-native-host-2026-11-04.md. Single App/game/RHI
 modules now in native/src/lib.rs, desktop main thin; AndroidApp from winit's
 activity re-export enters same loop. rlib/cdylib; Android-only matching feature.

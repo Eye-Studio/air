@@ -1,5 +1,11 @@
 # Native Filesystem Resource Mount
 
+Android successor: docs/android-packaged-assets-2026-11-04.md. AssetManager
+streams the allowlisted APK inputs into a fully hashed private mount before
+App creation; consumers keep this filesystem API. Both Android ABI cargo checks
+and actual Windows16asset extraction/reuse pass. NOT APK/device/runtime parity.
+Desktop selection below is unchanged; Android never borrows the host checkout.
+
 ## Actual Implementation
 
 `native/src/platform/assets.rs` owns filesystem resource discovery outside game,

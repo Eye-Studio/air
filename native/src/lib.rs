@@ -811,6 +811,7 @@ pub fn run() {
 #[no_mangle]
 pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     use winit::platform::android::EventLoopBuilderExtAndroid;
+    platform::android_assets::prepare(&app).expect("failed to prepare packaged Android assets");
     let event_loop = EventLoop::builder()
         .with_android_app(app)
         .build()

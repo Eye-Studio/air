@@ -38,7 +38,7 @@ test('library owns one App and one shared event loop, not platform game copies',
 
 test('desktop and Android entrypoints feed the same event loop implementation', () => {
   assert.match(library, /#\[cfg\(not\(target_os = "android"\)\)\]\s*pub fn run\(\)\s*\{\s*run_event_loop\(EventLoop::new\(\)\.expect\("[^"]*"\)\);\s*\}/);
-  assert.match(library, /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{\s*use winit::platform::android::EventLoopBuilderExtAndroid;\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop\);\s*\}/);
+  assert.match(library, /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{\s*use winit::platform::android::EventLoopBuilderExtAndroid;\s*platform::android_assets::prepare\(&app\)\.expect\("[^"]*"\);\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop\);\s*\}/);
   assert.equal(count(library, /\bfn android_main\s*\(/g), 1);
   assert.equal(count(library, /\brun_event_loop\(/g), 3);
   assert.doesNotMatch(library, /\bandroid_activity::/);

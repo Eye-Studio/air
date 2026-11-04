@@ -1,6 +1,18 @@
 //! Filesystem resource mount for desktop packages; mobile archive providers remain separate.
 use std::path::{Component, Path, PathBuf};
 
+#[cfg(target_os = "android")]
+static PACKAGED_ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+#[cfg(target_os = "android")]
+pub fn install_packaged_root(root: PathBuf) -> Result<(), String> {
+    AssetRoot::select(Some(&root), &root, None)?;
+    if let Some(previous) = PACKAGED_ROOT.get() {
+        return if previous == &root { Ok(()) } else { Err("Packaged resource root already installed".into()) };
+    }
+    PACKAGED_ROOT.set(root).map_err(|_| "Packaged resource root initialization raced".into())
+}
+
 pub struct AssetRoot {
     root: PathBuf,
 }
@@ -73,6 +85,14 @@ impl AssetRoot {
 }
 
 pub fn discover() -> Result<AssetRoot, String> {
+    #[cfg(target_os = "android")]
+    {
+        // Android must not borrow a build-machine checkout or app_process sibling.
+        let root = PACKAGED_ROOT.get().ok_or("Android packaged resources were not prepared")?;
+        return AssetRoot::select(Some(root), root, None);
+    }
+    #[cfg(not(target_os = "android"))]
+    {
     let executable =
         std::env::current_exe().map_err(|error| format!("Executable path: {error}"))?;
     let explicit = std::env::var_os("AIR_RESOURCE_ROOT").map(PathBuf::from);
@@ -81,6 +101,7 @@ pub fn discover() -> Result<AssetRoot, String> {
     #[cfg(not(debug_assertions))]
     let development: Option<PathBuf> = None;
     AssetRoot::select(explicit.as_deref(), &executable, development.as_deref())
+    }
 }
 
 #[cfg(test)]

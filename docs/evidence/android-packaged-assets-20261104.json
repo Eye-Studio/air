@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-packaged-assets-host-probe",
+  "manifestSha256": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676",
+  "files": 16,
+  "bytes": 61590451,
+  "fresh": {
+    "apkInstalled": false,
+    "archiveReads": 16,
+    "gpuDispatches": 0,
+    "operation": "asset-package-probe",
+    "verifiedCacheReuse": true,
+    "cacheHash": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676"
+  },
+  "finalReuse": {
+    "apkInstalled": false,
+    "archiveReads": 0,
+    "gpuDispatches": 0,
+    "operation": "asset-package-probe",
+    "verifiedCacheReuse": true,
+    "cacheHash": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676"
+  },
+  "nativeTests": {
+    "passed": 22,
+    "failed": 0,
+    "seconds": 0.06
+  },
+  "androidChecks": [
+    "aarch64-linux-android --lib",
+    "x86_64-linux-android --lib"
+  ],
+  "sourceHashes": {
+    "native/Cargo.toml": "e96edcef32900835d16e311bcff26b7b413612ded65381e0ca58b643d406c4f3",
+    "native/Cargo.lock": "1673f9b420cebe1d46201eb3e0ea7106a20b6a2656990e03e8b38475286a020c",
+    "native/src/lib.rs": "34cd25ef34d719fb0d08150437cb706783c0b6eee9d10d2d23bb5b3d1f6b474a",
+    "native/src/platform/assets.rs": "1237bc013c5f0b829729698dfd9f63303f2c95637721ee7a4d6f70834e0dfcb2",
+    "native/src/platform/mod.rs": "ea5b3406eed38273ee74e8b43681954e5e2933731bfed179ef35553407cec694",
+    "native/src/platform/android_assets.rs": "79cac57d7e0a055472584dffcaa0152ece3f18dc07306e3a9991f2e340a4dea3",
+    "native/src/platform/packaged_assets.rs": "a690eb43b714a300bef88ef24aba27d62f302eea4fd9f15ff4fc689e5ff584d3",
+    "native/src/platform/packaged_assets_tests.rs": "231f1e39e9bdaf4a56ea7feb34173c3013c4c287e1edb6b9bd9e313d3ed72c13",
+    "native/src/bin/asset-package-probe.rs": "e6b3d6abe03a7283484ee40f38cd89ae92a8785f2f1e669c3a745ee1bfd07982",
+    "tools/android-assets-package.mjs": "71f681f75660d1ebfac2298bf77a3a5327452604e4522a406da27c46d581487e",
+    "tests/android-assets-package.test.mjs": "96ae24499aeadbb385994ded4bfcc351410056694c3d890e84c445f26b3338d4"
+  },
+  "limits": [
+    "Actual payload materialization executed on Windows with file-backed archive callback, not Android AssetManager",
+    "Final reuse adds bounded manifest-read and nonbehavioral builder fix after first fresh extraction",
+    "Nonempty Android payload/kernel publication and Unix symlink tests not executed on devices",
+    "No APK, emulator, native window or browser/game/FPS acceptance",
+    "Private directory ownership required; not hostile concurrent filesystem defense"
+  ]
+}

@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Android APK inputs and private resource mount:
+`tools/android-assets-package.mjs` reuses nativeRuntimeAssets; host adapters in
+`native/src/platform/{android_assets,packaged_assets,assets}.rs`. Bounded manifest/
+streaming SHA256, exclusive staging, atomic no-replace, cache reverification;
+mount installed before App, no Android checkout/env fallback. Exact consumer
+filesystem API retained. Receipt `docs/android-packaged-assets-2026-11-04.md`:
+actual16files61590451bytes host extract/reuse,22native/3234Node PASS and both
+Android ABI checks. NOT APK/AssetManager/kernel/device/GPU/FPS/rights acceptance.
+
 Shared native hosts: `native/src/lib.rs` owns the existing App and modules;
 `native/src/main.rs` is a thin desktop call. Android entry uses matching winit
 activity re-export and same event loop; Cargo rlib/cdylib, no game/shader copies.

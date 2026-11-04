@@ -1,5 +1,11 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-04 APK asset groundwork: docs/android-packaged-assets-2026-11-04.md.
+Allowlisted inputs/AssetManager adapter and verified private mount implemented,
+actual16file host extraction/reuse +both Android Rust ABI checks pass. Packaging,
+NDK/link/signing/real-device I/O/lifecycle/GPU/rights remain OPEN. No performance,
+native browser parity or overall mobile release acceptance is implied.
+
 2026-11-04 native host checkpoint: docs/shared-native-host-2026-11-04.md.
 Single Rust App/library now feeds thin desktop and Android activity entries;
 Windows binary links, actual ARM64 Android cargo check passes, both Android

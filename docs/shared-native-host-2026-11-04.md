@@ -57,8 +57,10 @@ Gradle distribution/Android project are absent. No license was accepted to
 install them. Mobile preflight still reports installReady:false and no accepted
 native package; it separately reports shared library/Android Rust entrypoint.
 
-Required next: pinned NDK/linker and Android host/manifest packaging, APK asset
-provider (filesystem mount alone cannot read APK assets), touch/controllers,
+Asset provider successor: docs/android-packaged-assets-2026-11-04.md now has
+AssetManager/private verified materialization and actual host payload gates.
+Required next: pinned NDK/linker and Android host/manifest packaging, on-device
+asset provider acceptance, touch/controllers,
 real pause/resume/context loss, signing/install and actual image/frame/thermal
 checks. iOS still needs its native app/C ABI/asset host/signing and Mac build.
 All three XR routes and store gates remain independent and open. No web deploy,

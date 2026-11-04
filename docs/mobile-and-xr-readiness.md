@@ -1,5 +1,11 @@
 # Mobile And XR Readiness - 2026-11-04
 
+Packaged asset successor: docs/android-packaged-assets-2026-11-04.md. Android
+AssetManager adapter +verified private filesystem materialization now compile
+for ARM64/x86_64. Actual16file61590451byte host extraction/cache reuse passes,
+22native tests +3234Node tests. This is not APK installation/on-device I/O or
+rendering; NDK/project/link/sign/touch/lifecycle/device performance gates stay open.
+
 Successor host refactor: docs/shared-native-host-2026-11-04.md. Existing native
 App moved to one Rust library, thin Windows entry and winit Android entry share
 the event loop/game/render modules. Actual ARM64 Android offline cargo check
