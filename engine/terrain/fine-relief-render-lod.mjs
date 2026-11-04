@@ -84,6 +84,7 @@ export function createFineReliefLodSamplingPacket(render) {
   if (parent[0] !== 1 || parent[9] !== 0 || parent[15] !== 0 || parent.length !== 16 + parentCount) {
     throw Error('Single owned global parent required');
   }
+  source.parentHeader ??= Object.freeze(Array.from(parent.subarray(0, 16)));
   const descriptor = parent.length, offset = descriptor + 8;
   const heights = asset.heights;
   const packet = new Float32Array(offset + heights.length);
@@ -97,6 +98,68 @@ export function createFineReliefLodSamplingPacket(render) {
     sourceGeneration: render.sourceGeneration, canonicalPacketSha256: render.canonicalPacketSha256,
     artifactSha256: render.artifactSha256, geography: render.geography, levelIndex: asset.levelIndex,
     get words() { return packet.slice(); } });
+}
+
+/** Ideal radial-field bound for r >= minimumRadiusM; not a GPU rounding certificate. */
+export function fineReliefLodTraceBounds(render) {
+  const data = ownedViews.get(render);
+  if (!data) throw TypeError('Owned fine render LOD required');
+  if (data.traceBounds) return data.traceBounds;
+  const { source, asset } = data;
+  if (!source.parentHeader) {
+    const packet = source.base.gpuPacket(source.radius);
+    source.parentHeader = Object.freeze(Array.from(packet.subarray(0, 16)));
+  }
+  const parent = source.parentHeader, heights = asset.heights, w = asset.width, h = asset.height;
+  let fineMinimum = Infinity, fineMaximum = -Infinity, dx = 0, dy = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const at = y * w + x, value = heights[at];
+    fineMinimum = Math.min(fineMinimum, value); fineMaximum = Math.max(fineMaximum, value);
+    if (x) dx = Math.max(dx, Math.abs(value - heights[at - 1]));
+    if (y) dy = Math.max(dy, Math.abs(value - heights[at - w]));
+  }
+  const padding = 256 * Number.EPSILON;
+  const heightGuard = padding * Math.max(1, Math.abs(parent[4]), Math.abs(parent[5]),
+    Math.abs(fineMinimum), Math.abs(fineMaximum));
+  const minimumHeightM = Math.min(parent[4], fineMinimum) - heightGuard;
+  const maximumHeightM = Math.max(parent[5], fineMaximum) + heightGuard;
+  const minimumRadiusM = source.radius + minimumHeightM;
+  if (!Number.isFinite(minimumRadiusM) || !(minimumRadiusM > source.radius * .5)
+    || !Number.isFinite(source.radius + maximumHeightM)) throw RangeError('LOD trace radial domain');
+  const maxLatitude = Math.max(Math.abs(90 - source.y * 5), Math.abs(80 - source.y * 5));
+  const cosine = Math.cos(maxLatitude * Math.PI / 180);
+  const perRadian = (60 * (w - 1) / 601) * (180 / Math.PI);
+  const parentSlopeUpperBound = Math.sqrt(Math.max(0, parent[6] ** 2 - 1))
+    * ((source.radius + parent[4]) / minimumRadiusM) * (1 + padding);
+  const fineSlopeUpperBound = Math.hypot(dx / cosine, dy) * perRadian / minimumRadiusM * (1 + padding);
+  source.blendParentRange ??= globalReliefHeightRange(source.base, {
+    south: 80 - source.y * 5, north: 90 - source.y * 5,
+    west: source.x * 5 - 180, longitudeSpan: 10 });
+  const range = source.blendParentRange;
+  const difference = Math.max(Math.abs(fineMinimum - range.maximum), Math.abs(fineMaximum - range.minimum));
+  const blendSlopeUpperBound = difference * (3 * 180 / Math.PI) / minimumRadiusM
+    * Math.hypot(1 / cosine, 1) * (1 + padding);
+  const tangentSlopeUpperBound = (Math.max(parentSlopeUpperBound, fineSlopeUpperBound)
+    + blendSlopeUpperBound) * (1 + padding);
+  const fieldLipschitzUpperBound = Math.hypot(1, tangentSlopeUpperBound) * (1 + padding);
+  const bits = new Uint32Array(1), rounded = new Float32Array(bits.buffer);
+  rounded[0] = fieldLipschitzUpperBound;
+  if (rounded[0] < fieldLipschitzUpperBound) bits[0]++;
+  const fieldLipschitzF32UpperBound = rounded[0];
+  if (![parentSlopeUpperBound, fineSlopeUpperBound, blendSlopeUpperBound,
+    fieldLipschitzUpperBound, fieldLipschitzF32UpperBound].every(Number.isFinite)) {
+    throw RangeError('LOD trace bound overflow');
+  }
+  data.traceBounds = Object.freeze({ model: 'fine-relief-lod-trace-bound-cpu-v1', runtimeAdmitted: false,
+    numericModel: 'ideal-radial-field-with-cpu-f64-engineering-padding', gpuErrorCertified: false,
+    domain: 'ray-segments-with-radius-at-least-minimumRadiusM', globalEuclideanLipschitzCertified: false,
+    sourceGeneration: render.sourceGeneration, canonicalPacketSha256: render.canonicalPacketSha256,
+    artifactSha256: render.artifactSha256, geography: render.geography, levelIndex: render.levelIndex,
+    minimumHeightM, maximumHeightM, minimumRadiusM, parentSlopeUpperBound, fineSlopeUpperBound,
+    blendParentMinimumHeightM: range.minimum, blendParentMaximumHeightM: range.maximum,
+    parentRangeScope: range.scope, parentRangeSupportCells: range.supportCells,
+    blendSlopeUpperBound, tangentSlopeUpperBound, fieldLipschitzUpperBound, fieldLipschitzF32UpperBound });
+  return data.traceBounds;
 }
 
 /** Explicit preparation step: parent-aware closed-cell envelopes for an owned CPU view. */

@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Render-LOD trace preparation: docs/fine-relief-lod-trace-bounds-2026-11-04.md.
+Owned/cached actual-level extrema/slopes, parent rescale to mixed inner radius,
+closed-support local contrast for blend product term, whole-parent radial limits.
+187tests/163604actualCPUpositionsPASS; scalarL0~1.8604 toL10~1.2638 is NOT FPS.
+Upward F32 scalar rounding is NOT full GPU error certification. Bound domain is
+ray segments r>=minimumRadius, not global endpoint-pair Lipschitz through inner
+ball. No packet/default/root/RHI admission. Next F32uncertainty/firstcrossing;
+canonical TOTAL trace-bound failure has not been established by component audit.
+
 Analytic render-LOD normals: docs/fine-relief-lod-normal-2026-11-04.md.
 Binding-free parent/fine derivatives include cap fades, latitude sign, 601 coarse
 scale and blend product term; radial normal uses Air axes, rejects exact poles

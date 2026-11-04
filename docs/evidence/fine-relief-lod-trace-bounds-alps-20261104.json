@@ -1,0 +1,192 @@
+{
+  "scope": "CPU F64 radial-field bound preparation; no GPU error or root/RHI/FPS admission",
+  "reference": "finite-difference tangent gradients; smooth/edge samples are evidence, not interval proof",
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "canonicalPacketSha256Before": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "canonicalPacketSha256After": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "queryCountPerLevel": 40901,
+  "totalSampleQueries": 163604,
+  "epsilonDegrees": 0.000001,
+  "levels": [
+    {
+      "bounds": {
+        "model": "fine-relief-lod-trace-bound-cpu-v1",
+        "runtimeAdmitted": false,
+        "numericModel": "ideal-radial-field-with-cpu-f64-engineering-padding",
+        "gpuErrorCertified": false,
+        "domain": "ray-segments-with-radius-at-least-minimumRadiusM",
+        "globalEuclideanLipschitzCertified": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "606cdcfc44680609dd63c3530cda8bcdb7384581e2d89a241d76323add7ffa80",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 0,
+        "minimumHeightM": -10082.020507813073,
+        "maximumHeightM": 6258.655273438073,
+        "minimumRadiusM": 6360917.979492187,
+        "parentSlopeUpperBound": 0.49389739895966533,
+        "fineSlopeUpperBound": 1.1785107899922185,
+        "blendParentMinimumHeightM": -3600.1394042969264,
+        "blendParentMaximumHeightM": 2864.0954589844264,
+        "parentRangeScope": "local-support",
+        "parentRangeSupportCells": 3844,
+        "blendSlopeUpperBound": 0.39030191099575856,
+        "tangentSlopeUpperBound": 1.5688127009880664,
+        "fieldLipschitzUpperBound": 1.8604228795577271,
+        "fieldLipschitzF32UpperBound": 1.860422968864441
+      },
+      "queries": 40901,
+      "sampledMinimumHeightM": -5959.003173828125,
+      "sampledMaximumHeightM": 5427.86572265625,
+      "sampledTangentSlopeMaximum": 0.6684730011445373,
+      "sampledFieldGradientMaximum": 1.2028533382167523
+    },
+    {
+      "bounds": {
+        "model": "fine-relief-lod-trace-bound-cpu-v1",
+        "runtimeAdmitted": false,
+        "numericModel": "ideal-radial-field-with-cpu-f64-engineering-padding",
+        "gpuErrorCertified": false,
+        "domain": "ray-segments-with-radius-at-least-minimumRadiusM",
+        "globalEuclideanLipschitzCertified": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "83de7853c4319199fa8d2d3b4e1dbee42de0109894fd434d7382de40edd3fe30",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 1,
+        "minimumHeightM": -10082.020507813073,
+        "maximumHeightM": 6258.655273438073,
+        "minimumRadiusM": 6360917.979492187,
+        "parentSlopeUpperBound": 0.49389739895966533,
+        "fineSlopeUpperBound": 0.7119777191926554,
+        "blendParentMinimumHeightM": -3600.1394042969264,
+        "blendParentMaximumHeightM": 2864.0954589844264,
+        "parentRangeScope": "local-support",
+        "parentRangeSupportCells": 3844,
+        "blendSlopeUpperBound": 0.37690292759746713,
+        "tangentSlopeUpperBound": 1.0888806467901844,
+        "fieldLipschitzUpperBound": 1.4783981408789915,
+        "fieldLipschitzF32UpperBound": 1.4783982038497925
+      },
+      "queries": 40901,
+      "sampledMinimumHeightM": -5959.003173828125,
+      "sampledMaximumHeightM": 5427.86572265625,
+      "sampledTangentSlopeMaximum": 0.5086013414284634,
+      "sampledFieldGradientMaximum": 1.1219070035002154
+    },
+    {
+      "bounds": {
+        "model": "fine-relief-lod-trace-bound-cpu-v1",
+        "runtimeAdmitted": false,
+        "numericModel": "ideal-radial-field-with-cpu-f64-engineering-padding",
+        "gpuErrorCertified": false,
+        "domain": "ray-segments-with-radius-at-least-minimumRadiusM",
+        "globalEuclideanLipschitzCertified": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "b2549e744eca66ef47431bc0b3910071f1126188547a6b0df9258a8909d073c1",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 5,
+        "minimumHeightM": -10082.020507813073,
+        "maximumHeightM": 6258.655273438073,
+        "minimumRadiusM": 6360917.979492187,
+        "parentSlopeUpperBound": 0.49389739895966533,
+        "fineSlopeUpperBound": 0.09308861139517417,
+        "blendParentMinimumHeightM": -3600.1394042969264,
+        "blendParentMaximumHeightM": 2864.0954589844264,
+        "parentRangeScope": "local-support",
+        "parentRangeSupportCells": 3844,
+        "blendSlopeUpperBound": 0.3387593415421131,
+        "tangentSlopeUpperBound": 0.8326567405018257,
+        "fieldLipschitzUpperBound": 1.3012752389495916,
+        "fieldLipschitzF32UpperBound": 1.3012752532958984
+      },
+      "queries": 40901,
+      "sampledMinimumHeightM": -5959.003173828125,
+      "sampledMaximumHeightM": 5427.86572265625,
+      "sampledTangentSlopeMaximum": 0.15061374459505714,
+      "sampledFieldGradientMaximum": 1.0112786461015306
+    },
+    {
+      "bounds": {
+        "model": "fine-relief-lod-trace-bound-cpu-v1",
+        "runtimeAdmitted": false,
+        "numericModel": "ideal-radial-field-with-cpu-f64-engineering-padding",
+        "gpuErrorCertified": false,
+        "domain": "ray-segments-with-radius-at-least-minimumRadiusM",
+        "globalEuclideanLipschitzCertified": false,
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "088acbeb056856bcda1bf94f65a14a7271324a0c4c3cddda6887d847496a2245",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 10,
+        "minimumHeightM": -10082.020507813073,
+        "maximumHeightM": 6258.655273438073,
+        "minimumRadiusM": 6360917.979492187,
+        "parentSlopeUpperBound": 0.49389739895966533,
+        "fineSlopeUpperBound": 0.004244053045283806,
+        "blendParentMinimumHeightM": -3600.1394042969264,
+        "blendParentMaximumHeightM": 2864.0954589844264,
+        "parentRangeScope": "local-support",
+        "parentRangeSupportCells": 3844,
+        "blendSlopeUpperBound": 0.2788727406290465,
+        "tangentSlopeUpperBound": 0.7727701395887558,
+        "fieldLipschitzUpperBound": 1.263793372604955,
+        "fieldLipschitzF32UpperBound": 1.2637934684753418
+      },
+      "queries": 40901,
+      "sampledMinimumHeightM": -5959.003173828125,
+      "sampledMaximumHeightM": 5427.86572265625,
+      "sampledTangentSlopeMaximum": 0.15061374459505714,
+      "sampledFieldGradientMaximum": 1.0112786461015306
+    }
+  ]
+}

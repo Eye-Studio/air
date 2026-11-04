@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual-level trace bounds: `docs/fine-relief-lod-trace-bounds-2026-11-04.md`.
+Owned CPU field-gradient preparation, mixed-inner parent rescale, local blend
+contrast and outward F32 scalar.187tests/163604actualpositions; no GPU error,
+first-root/RHI/default/FPS admission. Conditional outside-ball segment domain.
+
 Analytic LOD surface normals: `docs/fine-relief-lod-normal-2026-11-04.md`.
 Shared parent/fine gradient, cap and blend-product derivatives, independent
 F64 parametric oracle and actual Vulkan normal readback.181tests; no game/root/
