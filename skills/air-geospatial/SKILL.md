@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Ordinary secondary domain cost gate CLOSED: docs/fine-parent-secondary-cost-2026-11-04.md.
+Actual5052rays62178queries EACH/domainReturns0/rootwordsexact/errors0; paired
+counter-free1.392640->1.507328ms(+8.235%). Keep defaultOFF; not ordinary FPS fix.
+Distinct distant-root/nested-support correctness survives; do not replay these
+gates or revive closed hierarchy/fission/corner-reuse under another name.
+
 Parent-domain application integration: docs/fine-parent-domain-integration-2026-11-04.md.
 Shared render-only packing now feeds initial/actor/camera publication and static
 consumer banks; defaultOFF/loopback opt-in. 130 real final modules NagaPASS,

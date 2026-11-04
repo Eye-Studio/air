@@ -1,0 +1,36 @@
+{
+  "scope": "Actual NVIDIA browser GPU, authentic frame75 all5052 global-root secondary queries; not full transport or FPS",
+  "decision": "Do not enable domain metadata to accelerate ordinary near-scene secondary workload",
+  "url": "https://localhost:4173/tests/fine-parent-secondary-qa-20261104-current-v1/",
+  "projectionOnly": true,
+  "retentionLimit": "Full numeric readback words and raw timestamp pairs remain in the completed live DOM report; this tracked projection retains counts, root comparison, all32 measured batch durations and authenticated input hashes, not all80832 words",
+  "hashes": {
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "rays.bin": "d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+    "canonical.bin": "f89ef1f8b3cc797479832525602dba328d461ed1ec1dfa5bbe100b48ca41b3e4",
+    "extended.bin": "b2f8537024253c5a580b8e423a9bde0a02cd14569e995308b402864c8cb7fe49",
+    "canonical-timing.wgsl": "dc93cdd93c5ddff9e5ee244f82b8a80aba357d7a1a940e0f0edb9c169cfe1334",
+    "canonical-numeric.wgsl": "3259ebbb912584ec8747fff6d0426d8e0750ac521ae81f2150a736c18508ed0c",
+    "extended-timing.wgsl": "0e9f640782f3506d3876c10bc84f41feff31c00f75d3c644b27b74597f9f11a0",
+    "extended-numeric.wgsl": "283f7d5ebec0cefb013af4b4ba99c48ef1a7be73ddcc6a6147741c7f3f303f14"
+  },
+  "changedCanonicalWords": [{"index":2695223,"before":1.3990265130996704,"after":1.1448009014129639}],
+  "numeric": {
+    "completedRowsPerArm": 5052, "wordCountPerArm": 40416,
+    "hits": 3947, "misses": 1105, "rootWordDifferences": 0,
+    "queries": [62178,62178], "domainPaths": [0,0], "sourcePathExecuted": false,
+    "maxCanonicalResidualMetres": 0.049957275390625
+  },
+  "timing": {
+    "samples":16,"batch":8,"warmupPairs":4,"order":"Alternating AB/BA",
+    "counterFreeTimingSources":true,
+    "rawBatchMs":[
+      [12.77952,12.45184,11.206656,11.4688,11.075584,12.189696,11.14112,11.14112,11.14112,10.81344,11.075584,11.4688,10.747904,11.14112,10.81344,10.81344],
+      [13.500416,13.828096,11.730944,11.862016,12.058624,11.927552,12.648448,12.058624,12.45184,12.12416,12.517376,11.927552,12.320768,11.665408,11.665408,12.058624]
+    ],
+    "medianPerDispatchMs":[1.39264,1.507328],"ratio":1.0823529411764703,
+    "qualification":"UNEXERCISED method and8.235% slower component; not whole-render speed or FPS"
+  },
+  "errors":{"uncaptured":0,"validation":0,"compilation":0,"pipeline":0,"deviceLoss":0},
+  "adapter":{"vendor":"nvidia","architecture":"ampere"}
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Air Fine Parent Secondary Fixture</title>
+<style>body{background:#142128;color:#d5e1df;font:14px/1.5 monospace;margin:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{padding:10px 18px}</style>
+<h1>Fine Parent Secondary Cost Fixture</h1>
+<p>Private captured-ray probe. Numeric completion is not root equivalence, visual acceptance, production admission or host FPS.</p>
+<button id="run">Run Bounded GPU Probe</button>
+<p id="status">Idle. Click to run; no automatic GPU work.</p>
+<pre id="report">{"state":"idle","ok":false}</pre>
+<script type="module">
+// BEGIN PURE HELPERS (extracted by the Node tests; no GPU emulation)
+function timingSchedule() {
+ return Array.from({length:20},(_,pair)=>({pair,warmup:pair<4,
+  arms:pair%2===0?['canonical','extended']:['extended','canonical'],dispatches:8}));
+}
+function timingSummary(samples) {
+ const sorted=samples.slice().sort((a,b)=>a-b);
+ if(sorted.length!==16||sorted.some(x=>!Number.isFinite(x)||x<=0))throw Error('Expected 16 positive finite timestamp batches');
+ return {medianBatchMs:(sorted[7]+sorted[8])/2,medianPerDispatchMs:(sorted[7]+sorted[8])/16};
+}
+function validateRows(words,arm,count,marker) {
+ if(words.length!==count*8)throw Error('Output length mismatch');
+ const floats=new Float32Array(words.buffer,words.byteOffset,words.length),failures=[];
+ let queryCount=0,domainPathCount=0;
+ for(let row=0;row<count;row++) {
+  const i=row*8,reasons=[];
+  if(words[i+4]!==row||words[i+5]!==marker||words[i+6]!==arm)reasons.push('completion/id/arm');
+  const queries=words[i+7]&65535,domains=words[i+7]>>>16;
+  if(queries>1025||domains>1025||domains>queries)reasons.push('packed query/domain counters');
+  queryCount+=queries;domainPathCount+=domains;
+  if(![0,1,2,3].every(j=>Number.isFinite(floats[i+j])))reasons.push('nonfinite geometry');
+  if(floats[i]<0&&[1,2,3].some(j=>floats[i+j]!==0))reasons.push('nonzero miss geometry');
+  if(reasons.length)failures.push({row,reasons});
+ }
+ return {ok:failures.length===0,completedRows:count-failures.length,queryCount,domainPathCount,failures};
+}
+// END PURE HELPERS
+const button=document.querySelector('#run'),status=document.querySelector('#status'),dom=document.querySelector('#report');
+const check=(ok,message)=>{if(!ok)throw Error(message);};
+const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+button.addEventListener('click',async()=>{
+ button.disabled=true;
+ const report={state:'running',ok:false,scope:'captured secondary rays only; no visual/first-root equivalence or host-FPS claim',
+  inputHashes:{},uncapturedErrors:0,validationErrors:0,compilationErrors:0,pipelineFailures:0,deviceLosses:0,
+  numeric:{state:'pending',arms:{},classification:'Coordinator-owned checker; raw words retained'},
+  timingUnavailable:false,timing:{state:'pending',samples:16,batch:8,schedule:timingSchedule(),rawPairs:[],rawMs:[[],[]]},errors:[]};
+ let device,retiring=false,scopeOpen=false;
+ const owned=[],pendingMaps=new Set(),publish=()=>{dom.textContent=JSON.stringify(report);};
+ const error=e=>String(e?.stack||e?.message||e);
+ publish();
+ try {
+  status.textContent='Verifying captured inputs';
+  const response=await fetch('fixture.json',{cache:'no-store'});check(response.ok,'fixture.json fetch');
+  const f=await response.json();
+  check(f.count===5052&&f.strideWords===8&&f.marker===837891&&f.entryPoint==='secondaryMain','Manifest contract mismatch');
+  check(f.files&&typeof f.files==='object'&&!Array.isArray(f.files),'Manifest files SHA256 map required');
+  const required=['uniforms.bin','rays.bin','canonical.bin','extended.bin',
+   'canonical-numeric.wgsl','extended-numeric.wgsl','canonical-timing.wgsl','extended-timing.wgsl'];
+  check(required.every(name=>Object.hasOwn(f.files,name)),'Missing required input hash');
+  const inputs=new Map();
+  // Authenticate every declared input before requesting a device or compiling any source.
+  for(const [name,expected] of Object.entries(f.files)) {
+   check(/^[a-zA-Z0-9_.-]+$/.test(name)&&/^[a-fA-F0-9]{64}$/.test(expected),'Invalid file/hash: '+name);
+   const r=await fetch(name,{cache:'no-store'});check(r.ok,'Input fetch: '+name);
+   const bytes=await r.arrayBuffer(),actual=await digest(bytes);
+   report.inputHashes[name]={expected,actual,ok:actual===expected.toLowerCase()};publish();
+   check(report.inputHashes[name].ok,'SHA256 mismatch: '+name);inputs.set(name,bytes);
+  }
+  check(inputs.get('uniforms.bin').byteLength===496,'Uniform size mismatch');
+  check(inputs.get('rays.bin').byteLength===5052*32,'Ray size mismatch');
+  for(const arm of ['canonical','extended'])check(inputs.get(arm+'.bin').byteLength>0&&inputs.get(arm+'.bin').byteLength%4===0,'Packet size: '+arm);
+  report.manifest=f;
+  const adapter=await navigator.gpu?.requestAdapter();check(adapter,'WebGPU adapter unavailable');
+  report.adapter=adapter.info?{vendor:adapter.info.vendor,architecture:adapter.info.architecture,device:adapter.info.device,description:adapter.info.description}:{};
+  const timestamps=adapter.features.has('timestamp-query');
+  device=await adapter.requestDevice({requiredFeatures:timestamps?['timestamp-query']:[]});
+  device.addEventListener('uncapturederror',e=>{report.uncapturedErrors++;report.errors.push(error(e.error));report.ok=false;publish();});
+  device.lost.then(info=>{if(!retiring){report.deviceLosses++;report.errors.push('Device lost: '+info.reason+' '+info.message);report.ok=false;publish();}});
+  device.pushErrorScope('validation');scopeOpen=true;
+  const keep=b=>(owned.push(b),b);
+  const upload=(data,usage)=>{const b=keep(device.createBuffer({size:data.byteLength,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(b,0,data);return b;};
+  const uniforms=upload(inputs.get('uniforms.bin'),GPUBufferUsage.UNIFORM);
+  const rays=upload(inputs.get('rays.bin'),GPUBufferUsage.STORAGE);
+  const arms={};
+  for(const [arm,index] of [['canonical',0],['extended',1]]) {
+   const packet=upload(inputs.get(arm+'.bin'),GPUBufferUsage.STORAGE);
+   const poison=new Uint32Array(f.count*8).fill(0x7fc00000);
+   const output=upload(poison,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+   const state=arms[arm]={index,packet,output,poison,pipelines:{},groups:{}};
+   for(const kind of ['numeric','timing']) {
+    const name=arm+'-'+kind+'.wgsl',code=new TextDecoder().decode(inputs.get(name));
+    status.textContent='Compiling: '+name;
+    const size=code.match(/@workgroup_size\(\s*(\d+)\s*(?:,\s*1\s*,\s*1\s*)?\)\s*fn\s+secondaryMain\s*\(/);
+    check(size&&Number(size[1])>0,'Literal 1D secondaryMain workgroup size required: '+name);
+    const module=device.createShaderModule({label:name,code}),info=await module.getCompilationInfo();
+    const messages=info.messages.map(m=>({type:m.type,message:m.message,lineNum:m.lineNum,linePos:m.linePos}));
+    (report.compilation??={})[name]=messages;report.compilationErrors+=messages.filter(m=>m.type==='error').length;
+    check(!messages.some(m=>m.type==='error'),'WGSL compilation failed: '+name);
+    let pipeline;
+    try{pipeline=await device.createComputePipelineAsync({label:name,layout:'auto',compute:{module,entryPoint:f.entryPoint}});}
+    catch(e){report.pipelineFailures++;throw e;}
+    state.pipelines[kind]={pipeline,workgroups:Math.ceil(f.count/Number(size[1]))};
+    state.groups[kind]=[
+     device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniforms}},{binding:18,resource:{buffer:packet}}]}),
+     device.createBindGroup({layout:pipeline.getBindGroupLayout(1),entries:[]}),
+     device.createBindGroup({layout:pipeline.getBindGroupLayout(2),entries:[]}),
+     device.createBindGroup({layout:pipeline.getBindGroupLayout(3),entries:[{binding:0,resource:{buffer:rays}},{binding:1,resource:{buffer:output}}]})];
+   }
+  }
+  const map=async buffer=>{const p=buffer.mapAsync(GPUMapMode.READ);pendingMaps.add(p);try{await p;return buffer.getMappedRange().slice(0);}finally{pendingMaps.delete(p);if(buffer.mapState==='mapped')buffer.unmap();}};
+  const dispatch=(encoder,arm,kind,count,timestampWrites)=>{
+   const state=arms[arm],{pipeline,workgroups}=state.pipelines[kind];
+   const pass=encoder.beginComputePass(timestampWrites?{timestampWrites}:{});pass.setPipeline(pipeline);
+   state.groups[kind].forEach((group,i)=>pass.setBindGroup(i,group));
+   for(let n=0;n<count;n++)pass.dispatchWorkgroups(workgroups);pass.end();
+  };
+  for(const arm of ['canonical','extended']) {
+   status.textContent='Numeric: '+arm;
+   const state=arms[arm],size=state.poison.byteLength;
+   device.queue.writeBuffer(state.output,0,state.poison);
+   const read=keep(device.createBuffer({size,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}));
+   const encoder=device.createCommandEncoder();dispatch(encoder,arm,'numeric',1);
+   encoder.copyBufferToBuffer(state.output,0,read,0,size);device.queue.submit([encoder.finish()]);
+   const words=new Uint32Array(await map(read));
+   report[arm==='canonical'?'words':'comparisonWords']=Array.from(words);
+   report.numeric.arms[arm]=validateRows(words,state.index,f.count,f.marker);publish();
+  }
+  report.numeric.domainPathExecuted=report.numeric.arms.extended.domainPathCount>0;
+  // Completion and method coverage are separate: retain valid all-fallback cost.
+  report.numeric.state=Object.values(report.numeric.arms).every(a=>a.ok)?'complete':'failed';publish();
+  if(!timestamps){report.timingUnavailable=true;report.timing={...report.timing,state:'timingUnavailable',reason:'Adapter lacks timestamp-query'};}
+  else {
+   report.timing.state='running';
+   const querySet=keep(device.createQuerySet({type:'timestamp',count:4}));
+   const resolve=keep(device.createBuffer({size:32,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC}));
+   const read=keep(device.createBuffer({size:32,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}));
+   for(const scheduled of timingSchedule()) {
+    status.textContent=`Timestamp pair ${scheduled.pair+1}/20`;
+    const raw={...scheduled,batches:[]};report.timing.rawPairs.push(raw);
+    const encoder=device.createCommandEncoder();
+    scheduled.arms.forEach((arm,i)=>dispatch(encoder,arm,'timing',scheduled.dispatches,
+     {querySet,beginningOfPassWriteIndex:i*2,endOfPassWriteIndex:i*2+1}));
+    encoder.resolveQuerySet(querySet,0,4,resolve,0);encoder.copyBufferToBuffer(resolve,0,read,0,32);
+    device.queue.submit([encoder.finish()]);
+    const values=new BigUint64Array(await map(read));
+    for(let i=0;i<2;i++) {
+     const arm=scheduled.arms[i],begin=values[i*2],end=values[i*2+1],batchMs=Number(end-begin)/1e6;
+     raw.batches.push({arm,beginNs:begin.toString(),endNs:end.toString(),batchMs});
+     if(!scheduled.warmup)report.timing.rawMs[arms[arm].index].push(batchMs);
+    }
+    publish();check(raw.batches.every(b=>BigInt(b.endNs)>BigInt(b.beginNs)&&Number.isFinite(b.batchMs)),'Invalid/zero timestamp batch');
+   }
+   report.timing.summary=Object.fromEntries(['canonical','extended'].map((arm,i)=>[arm,timingSummary(report.timing.rawMs[i])]));
+   report.timing.state='complete';
+  }
+  await device.queue.onSubmittedWorkDone();
+  report.ok=report.numeric.state==='complete';
+ }catch(e){report.errors.push(error(e));if(report.numeric.state==='pending')report.numeric.state='failed';if(report.timing.state==='running')report.timing.state='failed';}
+ finally {
+  await Promise.allSettled([...pendingMaps]);
+  if(device){
+   await device.queue.onSubmittedWorkDone().catch(e=>{report.errors.push(error(e));});
+   if(scopeOpen){try{const e=await device.popErrorScope();if(e){report.validationErrors++;report.errors.push(error(e));}}catch(e){report.validationErrors++;report.errors.push(error(e));}scopeOpen=false;}
+  }
+  for(const resource of owned){try{if(resource.mapState==='mapped')resource.unmap();resource.destroy();}catch(e){report.errors.push(error(e));}}
+  retiring=true;device?.destroy();
+  if(report.errors.length||report.validationErrors||report.uncapturedErrors||report.compilationErrors||report.pipelineFailures||report.deviceLosses){
+   report.ok=false;
+   if(report.numeric.state==='complete')report.numeric.state='failed';
+   if(report.timing.state==='complete')report.timing.state='failed';
+  }
+  report.state='complete';status.textContent=report.ok?'Numeric completion checked; inspect differences and timing qualification':'FAIL: retained JSON evidence';publish();
+ }
+},{once:true});
+</script>

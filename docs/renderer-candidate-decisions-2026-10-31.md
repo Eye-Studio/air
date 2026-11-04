@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Parent Domain Does Not Accelerate Ordinary Secondary Rays
+
+`docs/fine-parent-secondary-cost-2026-11-04.md`: NEW actual5052ALL frame75 rays,
+current owned finebound1.1448009 and production-derived fused/directional root,
+counter-free paired16AB/BAx8timestamps.62178queries BOTH/domainReturns0/rootwords
+exact, errors0;1.392640->1.507328ms(+8.235%). CLOSED unchanged ordinary cost
+trial; defaultOFF/no production promotion. This is not new full-scene FPS nor
+rejection of distant-root correctness. Do not replay same5052/old317/nested54/
+cold full-source scene. Next target actual in-support or footprint-qualified
+work after checking existing closed methods, not more outside-fine skipping.
+
 ## Actual Fine-Parent Integration de8815be8
 
 `docs/fine-parent-domain-integration-2026-11-04.md` supersedes the implementation

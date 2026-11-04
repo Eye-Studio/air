@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Ordinary secondary domain cost REJECTED: docs/fine-parent-secondary-cost-2026-11-04.md.
+5052authentic rays, current owned bound, queries62178each/domainpath0, bitexact
+roots;1.392640->1.507328ms(+8.235%),errors0. Not FPS improvement/default admission.
+No unchanged retiming/fullscene replay. Need actual in-support/footprint work.
+
 Application integration successor: docs/fine-parent-domain-integration-2026-11-04.md.
 Render-only producer/stream/residency + shared RHI admission + matching static
 banks implemented opt-in/defaultOFF. Actual 130 final modules NagaPASS including

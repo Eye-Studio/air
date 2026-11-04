@@ -16,7 +16,10 @@ Browser fixture manifest:
 - Group0 binding0 uniforms / binding18 selected packet. Empty group1/2.
   Group3 binding0 rays, binding1 output. Each arm uses its matching packet.
 - Output 8words: four f32 root/residual/pointWeight/radialAltitude; four u32
-  id/marker/arm(0or1)/queryCount. Miss residual/weight/altitude are zero. Numeric
+  id/marker/arm(0or1)/packedWork. packedWork low16bits=queryCount, high16bits=
+  domainPathCount; each <=1025 and domainPathCount<=queryCount. This proves the
+  new branch actually executes, not all-canonical fallback. Timing packedWork=0.
+  Miss residual/weight/altitude are zero. Numeric
   sources count trace calls; timing sources have no counter increment and must
   NOT be timed from the instrumented numeric source. All outputs written.
 - NaN poison before numeric dispatch, validate every completion/finite geometry,
