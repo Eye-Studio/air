@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Local Box Group Broadphase Closed / Cost Rejected
+
+docs/specular-box-bounds-2026-11-04.md. Actual13box group certificate, one guard
+around unchangedOBBloop in capturedExpand. Samebrowser/device/residentinputs,
+all144fulloutputs exact; median29.196288->29.392896ms/p9540.3505152->49.9580928.
+Fixed5%median/no-worsep95 gateFAIL. CLOSED/no radius/direction/group-layout/cold
+rescue or default promotion. OriginalOBB/body queries unchanged;48000CPU rays/
+624000box queries preserve misses. Actual GPU skipped-query counts NOT measured;
+do not infer allboxcost/drivermechanism. Need actual expensive-pass query/step
+attribution or hardware profile before another rewrite. Native/mobile/fullgoal
+and EarthFPS remainOPEN; no Nsight security/license/install change.
+
 ## Standard Driver Representation Query Unavailable
 
 `docs/vulkan-internal-representations-2026-11-04.md`: actual unchanged Expand

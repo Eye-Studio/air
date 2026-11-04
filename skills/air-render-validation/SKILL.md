@@ -158,6 +158,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Box-group trial CLOSED: docs/specular-box-bounds-2026-11-04.md. Metadata padding
+annotations fed BOTH arms only after immutable clone; two full reference images
+exact before candidate. All144warmup/measured outputs exact, raw64+64timings
+retained; median/p95 gateFAIL. Mutation rejects then TWOrestored outputs exact.
+Never call preserved image or fast warm-cache creation a performance success.
+Live runner label differed from final host-only fix; retain separate hashes.
+
 Immutable byte snapshots: docs/gpu-resource-snapshot-2026-11-04.md. Diagnostic
 rhi/gpu-resource-snapshot.mjs validates budget/usage/ranges/mips/layers and copies
 at an exact encoder point; submitted-after-real-submit maps one buffer, strips

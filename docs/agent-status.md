@@ -1,5 +1,40 @@
 # Current Agent Handoff
 
+## Latest: Box Group Broadphase Closed / Cost Rejected
+
+2026-11-04 aftera931506d3. Actual13box house/frame217 now tested with ONE
+certified12.311524m enclosinggroup guard before unchanged OBBloop. Detached
+capture changesonlybox0word21 forBOTHarms; rawsource/bytesimmutable. Uncertain
+axes/nonfinite/nearparallel/inside/tangent cases retain original path.11CPUtests
+48000rays/624000f32queries passed; rejectedgroup=>alloriginalOBB MISS.
+Confucius scopedhelper/tests completed/CLOSED; coordinator chosegroup BEFOREany
+GPUrun, integratedexplicit ?candidate=box-bounds QA and actualsamebrowserA/B.
+NOpaidCursorretry (breaker). Chrome4/tab1570324723 reused, HTTPS16564 unchanged;
+oldpagewasCLOSED, newexclusive dist/tests/specular-box-bounds-20261104-v1.
+Originalpipelines cached54.1/21.2/33.4/66.3/2.7ms NOTcoldstartupgain; candidate
+Expand6046.2ms. TWOinitialreferences exact. All144warmup/measured F16outputs exact.
+64intervalsperarm:median29.196288->29.392896ms/p9540.3505152->49.9580928.
+Fixed>=5%median/no-worsep95gateFAIL, gain-0.6734%. CLOSED/no radius/direction/
+group-layout/coldscene rescue or productionpromotion. GPU skipped-querycount
+NOTmeasured; cannot infer allboxcost/drivercause. P8/210MHz observed, no clocks
+or securitysettings changed. LitColor mutation3words mismatch; TWOpostrefs exact.
+Errors0/Closefinished. Tempcapturehashverified+ONLYgeneratedcopyremoved, original
+DownloadsKEEP. GPUmemory3636->2812MiB baseline2811. NoGPUowner/jobslive/newtab/
+server/nativewindowrestart. FinalfullNode3325/3270PASS/55skip/0FAIL57337.6249ms.
+Focused17PASS. Live runner label incorrectlysaidbody-order but variantid/source
+correct; finalHOST-onlylabeltest fix separatelyidentified. Transformlivehash
+fd70cad98c83441684f188fc19e4611f5dc77fce550b704b701b2be2f359637c unchanged.
+Receipt docs/specular-box-bounds-2026-11-04.md and evidenceJSON raw64+64samples,
+quantiles independently recomputed exact. Canonical light/validation/featuremap
+and closeddecisionledger updated. No ordinaryshader/default/nativeABI/public/
+FPSchange. FullgoalACTIVE/EarthGPUstillOPEN, mobile/iOS/XR/stores etc unchanged.
+NEXT get full-expensive-pass query/step attribution before another optimization:
+samecaptured217/browserowner, explicit diagnostic counter buffer, conservative
+binding/lifetime/poison/readback tests; distinguish workloadcounts from perturbed
+instrumented timing. Avoid global contention; preserve output/control checks.
+Nsightlicense/install gate remainspending, not bypassed. Preserve existing
+Windowsgame/HTTPSserver; do not repeat any closed shader trial.
+
 ## Latest: Shared Native Touch / ARM64 APK Checkpoint
 
 2026-11-04 after151fe1987. Actual same151fe ARM64/Jolt APK first built3m20s;

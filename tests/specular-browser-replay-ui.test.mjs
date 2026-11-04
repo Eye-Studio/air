@@ -20,7 +20,7 @@ function deferred() {
   const promise = new Promise(done => { resolve = done; });
   return { promise, resolve };
 }
-function harness(fetchImpl = () => { throw Error('Unexpected fetch'); }) {
+function harness(fetchImpl = () => { throw Error('Unexpected fetch'); }, query = '?real=1') {
   const elements = new Map(), windowListeners = new Map();
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -35,7 +35,7 @@ function harness(fetchImpl = () => { throw Error('Unexpected fetch'); }) {
   Object.defineProperty(navigator, 'gpu', { get() { gpuAccesses++; throw Error('Unexpected GPU access'); } });
   const context = vm.createContext({
     AbortController, URL, URLSearchParams, TextDecoder, navigator, fetch: fetchImpl,
-    location: new URL('http://127.0.0.1/tests/specular-browser-replay.html?real=1'),
+    location: new URL(`http://127.0.0.1/tests/specular-browser-replay.html${query}`),
     document: { getElementById: element },
     window: { addEventListener(type, callback) { windowListeners.set(type, callback); } },
   });
@@ -54,6 +54,27 @@ test('initialization and file selection do not access GPU or fetch', () => {
   assert.equal(ui.element('load').disabled, false);
   assert.equal(ui.gpuAccesses, 0);
   assert.equal(ui.element('results').textContent, 'results');
+});
+
+test('box broadphase is explicit and unknown or duplicate candidates remain blocked', () => {
+  const selected = harness(undefined, '?real=1&candidate=box-bounds');
+  assert.equal(selected.element('candidate').textContent, 'Prepare box broadphase');
+  assert.equal(selected.element('staged').disabled, false);
+  assert.equal(selected.gpuAccesses, 0);
+  for (const query of ['?real=1&candidate=unknown', '?real=1&candidate=box-bounds&candidate=box-bounds']) {
+    const blocked = harness(undefined, query);
+    assert.equal(blocked.element('staged').disabled, true);
+    assert.equal(blocked.gpuAccesses, 0);
+  }
+});
+
+test('box preparation status names the selected experiment even on admission error', async () => {
+  const ui = harness(undefined, '?real=1&candidate=box-bounds');
+  ui.hooks.setOwnerDevice({}, {});
+  ui.element('candidate').emit('click');
+  await ui.hooks.active;
+  assert.match(ui.element('status').textContent, /^Prepare box broadphase: ERROR:/);
+  assert.equal(ui.gpuAccesses, 0);
 });
 
 test('retired-device faults are ignored; current-device fault stays latched and blocks runs', async () => {

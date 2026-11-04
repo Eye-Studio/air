@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local spatial-group broadphase CLOSED/COST_REJECT:
+docs/specular-box-bounds-2026-11-04.md. Captured13OBBs/one certifiedsphereguard,
+all144fullGPUoutputs exact but median-0.6734%gain/p95worse, fixed5%gateFAIL.
+Do not tune radii/directions/group structure or coldscene as rescue. GPU skipped
+query count unmeasured; no mechanism/allboxcost/FPS conclusion. Need actual
+query/step attribution in expensive full pass or hardware profile, not more
+blind rewrites. Ordinary scene ABI/defaults/shaders unchanged; diagpaddingonly.
+
 Fixed software ordering CLOSED: docs/secondary-coherence-2026-11-04.md.
 Actual5052roots/inversegeometry+perraycounts exact,62178samplesboth; warpmaxquery
 proxy9403->4937 but rootcomponent1.388544->1.859584ms(+33.92%), BEFORE GPU sorting.

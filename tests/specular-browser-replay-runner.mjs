@@ -6,10 +6,15 @@ const element = id => document.getElementById(id);
 const fileInput = element('capture'), status = element('status'), results = element('results');
 const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar', 'compose', 'mutate', 'close', 'candidate', 'benchmark']
   .map(id => [id, element(id)]));
+const candidateQuery = new URLSearchParams(location.search).getAll('candidate');
+const boxBoundsCandidate = candidateQuery[0] === 'box-bounds';
+const candidateId = boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
+if (boxBoundsCandidate) buttons.candidate.textContent = 'Prepare box broadphase';
 const allowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['http:', 'https:'].includes(location.protocol)
   && new URLSearchParams(location.search).getAll('real').length === 1
-  && new URLSearchParams(location.search).get('real') === '1';
+  && new URLSearchParams(location.search).get('real') === '1'
+  && candidateQuery.length <= 1 && (candidateQuery.length === 0 || boxBoundsCandidate);
 const MAX_FILE_BYTES = 1024 ** 3 + 16 * 1024 ** 2;
 const limitNames = [
   'maxTextureDimension1D', 'maxTextureDimension2D', 'maxTextureDimension3D', 'maxTextureArrayLayers',
@@ -83,8 +88,16 @@ async function load(file = fileInput.files?.[0]) {
   if (!file || file.size < 16 || file.size > MAX_FILE_BYTES) throw Error('Capture file outside size budget');
   const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   if (new TextDecoder().decode(header.subarray(0, 8)) !== 'AIRSPC01') throw Error('Invalid AIRSPC01 header');
-  const capture = decodeSpecularCapture(new Uint8Array(await file.arrayBuffer()));
+  let capture = decodeSpecularCapture(new Uint8Array(await file.arrayBuffer()));
   validateSpecularCapture(capture);
+  if (boxBoundsCandidate) {
+    const { prepareBoxBoundCapture } = await import('../rhi/specular-box-bounds.mjs');
+    const prepared = prepareBoxBoundCapture(capture);
+    capture = prepared.capture;
+    validateSpecularCapture(capture);
+    log({ operation: 'box-certificates', ...prepared.stats,
+      note: 'Same certified padding inputs used by reference and candidate; original capture remains immutable' });
+  }
   if (leaving) return;
   await release();
   if (leaving) return;
@@ -167,19 +180,23 @@ for (const [id, omitStage] of [['expand', 'specularExpand'], ['solar', 'specular
 buttons.close.addEventListener('click', () => action('Close replay', async () => {
   await release(); log({ operation: 'close', state: 'closed' });
 }));
-buttons.candidate.addEventListener('click', () => action('Prepare body-query ordering', async () => {
+buttons.candidate.addEventListener('click', () => action(boxBoundsCandidate ? 'Prepare box broadphase' : 'Prepare body-query ordering', async () => {
   if (candidateReady) throw Error('Candidate already compiled');
-  const { bodyQueryBeforeLocals } = await import('../rhi/specular-body-query-order.mjs');
   const source = loadedCapture.manifest.stages.find(stage => stage.id === 'specularExpand').code;
-  await owner.compileVariant('body-query-first', { specularExpand: bodyQueryBeforeLocals(source) });
+  const changed = boxBoundsCandidate
+    ? (await import('../rhi/specular-box-bounds.mjs')).boxBoundsExpand(source)
+    : (await import('../rhi/specular-body-query-order.mjs')).bodyQueryBeforeLocals(source);
+  await owner.compileVariant(candidateId, { specularExpand: changed });
   candidateReady = true;
-  log({ operation: 'candidate', state: 'ready', method: 'Expand body query before local Hit accumulation; original body application/ties/endpoints and dispatch' });
+  log({ operation: 'candidate', state: 'ready', id: candidateId, method: boxBoundsCandidate
+    ? 'Conservative certified box broadphase; admitted OBB/body queries unchanged'
+    : 'Expand body query before local Hit accumulation; original body application/ties/endpoints and dispatch' });
 }));
 buttons.benchmark.addEventListener('click', () => action('Benchmark A/B', async () => {
   const a = [], b = [], observations = [];
   // Fixed before the run: no source/tile/quality retuning after results.
   for (let block = -2; block < 16; block++) {
-    const order = block % 2 === 0 ? ['reference', 'body-query-first'] : ['body-query-first', 'reference'];
+    const order = block % 2 === 0 ? ['reference', candidateId] : [candidateId, 'reference'];
     for (const variant of order) for (let sample = 0; sample < 4; sample++) {
       if (leaving) throw Error('Benchmark retired');
       const result = compact(await checkedRun({ variant }));

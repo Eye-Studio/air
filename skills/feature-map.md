@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Box spatial-group diagnostic CLOSED/COST_REJECT: `rhi/specular-box-bounds.mjs`
+and tests, explicit loopback replay ?candidate=box-bounds. Conservative certificate
+in detached box0word21, same inputs for both arms; originalgeometry/body preserved.
+Receipt docs/specular-box-bounds-2026-11-04.md: full144GPUoutputs exact, costFAIL;
+negative/restore controls pass, no defaults/FPS/public promotion or retuning.
+
 Shared native touch: `native/src/{touch,input,camera,lib}.rs`, `ui/mod.rs`.
 Contact-owned logical movement/look, UI exclusion before synthetic pointer,
 analog free movement/vertical, lifecycle resets, touch controls/loading escape/
