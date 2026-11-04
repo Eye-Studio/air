@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Complete Raw-Region LOD Cover: CPU Gate Passed
+
+[Candidateae8f179d receipt](https://github.com/Eye-Studio/air/blob/ae8f179d/docs/relief-lod-cover-2026-11-04.md)
+adds owned uniform-level fullregion cover, conservative spherefrustum and CPU
+maxerror/minmaxheight summaries. NOT oldGPUroottraversal.106CPUtestsPASS, independent
+14cover/frustumtests. Actual18Alpsviews1..180checks; at2Mm wholefieldL2vscentre
+L6..8, exhaustive22801cells0unsafe/.7472pxmax. Initiallinear4096capdiagnosis CLOSED,
+do not raisecap/repeat it. CPUtimings not FPS. No parentfinepoint blend/normal/
+f32/root/secondary/RHI/nativegame/default admission; next realgeometryintegration.
+
 ## Relief Serialized Asset And Vulkan Sampler: Scoped GPU Gate Passed
 
 [Candidatee657330a receipt](https://github.com/Eye-Studio/air/blob/e657330a/docs/relief-lod-sampler-2026-11-04.md)

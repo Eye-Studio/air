@@ -5,6 +5,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Raw-regioncompletecover candidateae8f179d indexedcentraldecisions. UniformLOD,
+ownedsource, spherefrustum, boundedCPUsummarytree;106tests/exhaustive22801actual
+cells0unsafe. Wholefield2MmL2, NOTcentre-onlyL6..8. No oldGPUrootretry, no FPS
+or actualworldblend/normal/f32/secondary/RHI acceptance. Next integration gate.
+
 Normalizedsourceasset/sampler gatee657330a indexedcentraldecisions. Trusted
 artifact+rawsourceSHA/Buffer-safecopy/owned GPU export;85CPUtests and actual
 RTX3060TiVulkan4levels+3badpackets150eachPASS/omittedstorefails. Maxsampleerror

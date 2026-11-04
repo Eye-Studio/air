@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Latest: Complete Raw LOD Cover Prepared Privately
+
+2026-11-04 candidateae8f179d PUSHEDLODbranch. Ownedfullrawregionuniformlevel,
+spherefrustum+CPUmaxerror/minmaxsummarytree.106CPUtestsPASS; independentfrustum/
+cover14PASS. Actual18Alpsviews1..180checks, at2MmL2 vscentreL6..8; exhaustive
+22801cells0unsafe/.7472pxmax. Initiallinear4096capnotruntimecandidate;don'trepeat.
+No renderer/worldblend/normal/f32/root/secondary/GPU/FPS/default/deployclaim.
+Centralindexlinksreceipt;fullgoalACTIVE/publicruntimefaa980c0unchanged. ROOTlatest
+handoffholdsdetails;sourcecodeisolatedfrommain, samebranchnotmobileport.
+
 ## Latest: Actual LOD Normalized Sampler GPU Gate
 
 2026-11-04 candidatee657330a PUSHEDLODbranch, source-ownedassetcodec+sharedWGSL+
