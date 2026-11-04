@@ -1,0 +1,50 @@
+# Fine Parent Trace Domain Candidate
+
+Material delta from published73860c6d: classify the v1 fine child by a bounded
+root-support sphere and retain its global parent's Lipschitz bound separately.
+This is not another header-scalar replacement, cell min/max tree, loop-budget
+increase, Solar split or false-mask matching. The fine height/sampling source
+and existing default WGSL/packets must stay unchanged when the option is absent.
+
+## Candidate Data Contract
+
+`engine/terrain/fine-parent-trace-contract.mjs` fixes an optional12F32 trailer
+immediately AFTER the single-v1 fine height array. Existing header/height words
+are preserved. Slots: tag8388607, version1, parentL, supportRadius, centerXYZ,
+minimumRadius; four reserved zeros. Default production has NO trailer and no
+new shader transform. Unsupported/unowned/malformed input must fail closed.
+
+CPU producer `appendFineParentTraceBounds(packet, parent, {radius})` takes the
+actual canonical single-v1 fine packet and actual unmodified owned-global
+parent packet from the same producer. It returns a new Float32Array. It does
+not mutate either source or alter sampling/collision. Source ownership must
+be enforced by its eventual field-producer caller; arrays alone are not proof
+of ownership. This candidate initially supports single-v1 fine only, not dual
+fine or point ABI acceptance. No ordinary RHI registration is implied.
+
+Center is body-relative R*up at latitude85-y*5 and longitudex*5-175 degrees.
+Every fine-support direction is within angular path10degrees of that center.
+Surface-root distance from center <= R*(10*pi/180)+max(abs(all parent/fine
+height extrema)). Add center F32 quantization error and outward engineering
+guard before upward F32 radius rounding. Parent tangent slope is rescaled to
+the conservative lower F32 radial domain already used by the fine producer,
+retains the1.0002 guard and rounds its final positive L upward. New parentL
+must not exceed existing fineL; otherwise reject, never clamp a needed bound.
+
+## Shader Contract
+
+Optional source transform is OFF by default and leaves source byte-identical.
+Outside the guarded root-support sphere and above the stored lower domain,
+trace the COARSE parent field with parentL and cap the step at sphere entry.
+Inside/near sphere, malformed trailer, unsupported source or invalid arithmetic
+retains the canonical child field/bound. Never lower a bound while continuing
+to evaluate the child outside an unproved domain. Normals and public field
+sampling remain canonical. A nonzero point field cannot be bypassed merely
+because it is outside the fine child's sphere; point/dual integration requires
+its own explicit contract and gates.
+
+The sphere/distance padding is an engineering guard, not a universal F32 proof.
+Require independent containment/lower-distance tests over seams, poles, radius
+rounding and large scales; actual new24ray recovery plus old-success retention,
+near-ball/fine-support transitions, image/normal/fullframe/native gates before
+any default/public admission. Stable public73860c6d remains unchanged.
