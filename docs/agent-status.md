@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Actual Global Parent GPU Composition
+
+2026-11-04 candidate cf2d28187d5ea5484bdc07910dae544f69a777ff pushed LOD branch,
+same geographic-handedness-release worktree. Shared canonical parent coarse/
+pole/wrap helper feeds new geographic sampler; production WGSL byte-identical
+9017bf42..b97a/28197bytes. Actual ETOPO fine+global parent Vulkan4levels266queries,
+nine corrupt casesPASS, negative266FAIL.171tests, build126.6s/nativecheck21.31sPASS.
+Independent Pauli authored6golden/source tests, CLOSED. Receipts in candidate
+docs/fine-relief-lod-real-parent-2026-11-04.md; exact link in decision index.
+No runtime/default/RHI/deploy changed; public+ordinaryLAN remainfaa980c0. Next
+geographicF32error/normal/root/RHIcontext publication and actualimage/FPS gate.
+All owned jobs terminal, HTTPS16564KEEP, ROOTdirtypreserved, fullgoalACTIVE.
+
 ## Latest: Geographic Fine LOD GPU Sampling
 
 Candidate a640c0790f4105e9b9aaad3a9d64058b6d1609da PUSHED LOD branch, same

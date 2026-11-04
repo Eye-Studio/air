@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual global-parent GPU composition cf2d28187: latest decision-index receipt
+docs/fine-relief-lod-real-parent-2026-11-04.md. Extracted shared canonical coarse
+helper, byte-identical production WGSL9017bf42..b97a; disabledv5 wrapper now
+reads actual parent/fine from one owned packet.171tests, actualVulkan4levels/
+266queries+ninebadcasesPASS/negative266FAIL, build/nativecheckPASS. Difference
+.05504m observed, not F32certificate/FPS/default. Next normal/root/error/RHI.
+
 Geographic fine sampling candidate a640c0790: latest decision-index link to
 docs/fine-relief-lod-geographic-sampling-2026-11-04.md. Source-owned disabled v5
 float sampling packet, binding-free helper, canonical L0 arithmetic, normalized

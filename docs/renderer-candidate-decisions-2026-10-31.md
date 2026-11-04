@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Real Global Parent And Fine LOD: Scoped Vulkan Gate Passed
+
+[Candidate cf2d28187 receipt](https://github.com/Eye-Studio/air/blob/cf2d28187d5ea5484bdc07910dae544f69a777ff/docs/fine-relief-lod-real-parent-2026-11-04.md)
+shares canonical coarse/pole/wrap formulas with the disabled v5 geographic LOD
+sampler. Production expansion remains byte-identical (9017bf42..b97a,28197bytes).
+Actual global parent AND fine ETOPO fourlevels/266queries each pass Vulkan;
+nine corrupt cases pass, omitted-store266fails. Max observed CPUF64 difference
+.05504m is NOT a GPU error certificate.171tests, web build and offline native
+check pass; independent source/golden tests. No game RHI/default/deploy change.
+Next geographicf32/normal/root bounds and transactional publication/image/FPS,
+not another raw or constant-parent sampler gate.
+
 ## Geographic Fine LOD Sampling: Scoped Vulkan Gate Passed
 
 [Candidate a640c0790 receipt](https://github.com/Eye-Studio/air/blob/a640c0790f4105e9b9aaad3a9d64058b6d1609da/docs/fine-relief-lod-geographic-sampling-2026-11-04.md)
