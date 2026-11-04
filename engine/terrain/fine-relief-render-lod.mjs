@@ -1,11 +1,12 @@
 import { fineReliefBlendWeight, fineReliefSourceSnapshot, FINE_SIZE } from './fine-relief.mjs';
 import { isOwnedReliefLodAsset } from './relief-lod-asset.mjs';
 import { sampleReliefLod } from './relief-lod-pyramid.mjs';
-import { isOwnedGlobalRelief } from './global-relief.mjs';
+import { isOwnedGlobalRelief, globalReliefHeightRange } from './global-relief.mjs';
 
 const wrap = value => ((value % 360) + 360) % 360;
 const hex = bytes => [...bytes].map(n => n.toString(16).padStart(2, '0')).join('');
 const preparedSources = new WeakMap();
+const ownedViews = new WeakMap();
 
 function prepareSource(canonical) {
   const cached = preparedSources.get(canonical);
@@ -21,7 +22,7 @@ function prepareSource(canonical) {
       new Uint8Array(packet.buffer, packet.byteOffset, packet.byteLength))));
     // Cache metadata, not duplicate fine/global height arrays.
     const { heights, ...metadata } = source;
-    return { ...metadata, generation, canonicalPacketSha256 };
+    return { ...metadata, generation, canonicalPacketSha256, views: new WeakMap() };
   })();
   preparedSources.set(canonical, pending);
   pending.catch(() => { if (preparedSources.get(canonical) === pending) preparedSources.delete(canonical); });
@@ -35,6 +36,8 @@ export async function createFineReliefRenderLod(canonical, asset) {
   const source = await prepareSource(canonical);
   const { generation, canonicalPacketSha256 } = source;
   if (generation !== asset.sourceGeneration) throw Error('Fine LOD source generation');
+  const cached = source.views.get(asset);
+  if (cached) return cached;
   const coarse = asset.levelIndex ? { width: asset.width, height: asset.height, heights: asset.heights } : null;
   const errors = coarse ? asset.cellErrorBoundsM : null;
   let magnitude = Math.max(1, Math.abs(source.minimum), Math.abs(source.maximum),
@@ -61,9 +64,60 @@ export async function createFineReliefRenderLod(canonical, asset) {
     const iy = Math.min(coarse.height - 2, Math.floor(v * (coarse.height - 1)));
     return { height, errorBoundM: errors[iy * (coarse.width - 1) + ix] * weight + blendRoundoffM, weight };
   }
-  return Object.freeze({ model: 'fine-relief-render-lod-cpu-v1', runtimeAdmitted: false,
+  const render = Object.freeze({ model: 'fine-relief-render-lod-cpu-v1', runtimeAdmitted: false,
     sourceGeneration: generation, canonicalPacketSha256, artifactSha256: asset.artifactSha256, levelIndex: asset.levelIndex,
     geography: Object.freeze({ x: source.x, y: source.y, radius: source.radius, verticalCrs: 3855 }),
     detail: canonical.detail, blendRoundoffM, sampleHeight: (lat, lon) => evaluate(lat, lon, false),
     sampleHeightWithBound: (lat, lon) => evaluate(lat, lon, true) });
+  ownedViews.set(render, { source, asset, blendRoundoffM, certificate: null });
+  source.views.set(asset, render);
+  return render;
+}
+
+/** Explicit preparation step: parent-aware closed-cell envelopes for an owned CPU view. */
+export function fineReliefLodCellBounds(render) {
+  const data = ownedViews.get(render);
+  if (!data) throw TypeError('Owned fine render LOD required');
+  if (data.certificate) return data.certificate;
+  const { source, asset, blendRoundoffM } = data;
+  const nx = asset.width - 1, ny = asset.height - 1, raw = asset.cellHeightBoundsM, rawErrors = asset.cellErrorBoundsM;
+  const errors = new Float64Array(nx * ny), ranges = new Float64Array(nx * ny * 2), weights = new Float64Array(nx * ny * 2);
+  const west = source.x * 5 - 180, north = 90 - source.y * 5;
+  const coordinateGuard = 128 * Number.EPSILON * Math.max(1, Math.abs(west), Math.abs(west + 10), Math.abs(north));
+  const axisRange = (lo, hi) => {
+    lo -= coordinateGuard; hi += coordinateGuard;
+    const a = fineReliefBlendWeight(lo, 5), b = fineReliefBlendWeight(hi, 5);
+    return [Math.min(a, b), lo <= 9.5 && hi >= .5 ? 1 : Math.max(a, b)];
+  };
+  let parentQueries = 0, globalFallbacks = 0;
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const at = y * nx + x;
+    const east0 = (x / nx * (FINE_SIZE - 1) - .5) / 60;
+    const east1 = ((x + 1) / nx * (FINE_SIZE - 1) - .5) / 60;
+    const south0 = (y / ny * (FINE_SIZE - 1) - .5) / 60;
+    const south1 = ((y + 1) / ny * (FINE_SIZE - 1) - .5) / 60;
+    const ew = axisRange(east0, east1), sw = axisRange(south0, south1);
+    const w0 = ew[0] * sw[0], w1 = ew[1] * sw[1];
+    weights[2 * at] = w0; weights[2 * at + 1] = w1;
+    let low = raw[2 * at], high = raw[2 * at + 1];
+    if (w0 < 1) {
+      const parent = globalReliefHeightRange(source.base, { south: north - south1, north: north - south0,
+        west: west + east0, longitudeSpan: east1 - east0 });
+      parentQueries++; if (parent.scope === 'global-fallback') globalFallbacks++;
+      low = Math.min(parent.minimum + (low - parent.minimum) * w0,
+        parent.minimum + (low - parent.minimum) * w1);
+      high = Math.max(parent.maximum + (high - parent.maximum) * w0,
+        parent.maximum + (high - parent.maximum) * w1);
+    }
+    ranges[2 * at] = low - blendRoundoffM; ranges[2 * at + 1] = high + blendRoundoffM;
+    errors[at] = asset.levelIndex && w1 ? rawErrors[at] * w1 + blendRoundoffM : 0;
+  }
+  const certificate = Object.freeze({ model: 'fine-relief-cell-envelopes-f64-v1', runtimeAdmitted: false,
+    sourceGeneration: render.sourceGeneration, canonicalPacketSha256: render.canonicalPacketSha256,
+    width: asset.width, height: asset.height, levelIndex: asset.levelIndex, parentQueries, globalFallbacks,
+    coordinateGuardDeg: coordinateGuard, blendRoundoffM,
+    get cellErrorBoundsM() { return errors.slice(); }, get cellHeightBoundsM() { return ranges.slice(); },
+    get cellWeightBounds() { return weights.slice(); } });
+  data.certificate = certificate;
+  return certificate;
 }

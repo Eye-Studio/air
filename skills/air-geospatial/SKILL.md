@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Parent-aware envelopes/cover: docs/fine-relief-lod-envelopes-2026-11-04.md.
+Ownedglobal support-texel ranges/polewrap/cappedglobalfallback; blendedclosed-cell
+height/error/weight ranges andSAMEboundedcoverplanner withactualwindow/parent
+geometryContext.148tests/independent11tests+reviewPASS. Actual1023876samplechecks,
+40313rawrangeinsufficientincidences allcovered. CPUonly/singlefinewindow; no GPU
+geo/f32/root/normal/pointdual/RHI/FPS admission. Next sharedGPUgeographicblend;
+do not repeat passed rawsampler/linearcap/oldroottrials. CanonicalJoltunchanged.
+
 Canonical parent/fine LOD adapter: docs/fine-relief-render-lod-2026-11-04.md.
 Owned actualfine/rawSHA+ownedglobalparent, sameweight/halfsample mapping;
 render-only NOgpuPacket, L0bitexact, weightederror+unscaledF64seamguard. Parent/

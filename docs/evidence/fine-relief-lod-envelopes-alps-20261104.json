@@ -1,0 +1,415 @@
+{
+  "schema": "air-fine-relief-lod-envelope-fixture-v1",
+  "status": "CPU-parent-aware-cover-not-runtime-admitted",
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "canonicalPacketBefore": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "levels": [
+    {
+      "levelIndex": 1,
+      "width": 302,
+      "height": 302,
+      "cells": 90601,
+      "samples": 815409,
+      "parentOutsideRawRange": 36772,
+      "maximumDifferenceM": 653.7485288062303,
+      "maximumErrorBoundM": 771.3076471905557,
+      "preparationMs": 12.850000000000023,
+      "auditMs": 147.54160000000002,
+      "parentQueries": 18240,
+      "globalFallbacks": 0,
+      "coordinateGuardDeg": 1.4210854715202004e-12,
+      "artifactSha256": "83de7853c4319199fa8d2d3b4e1dbee42de0109894fd434d7382de40edd3fe30",
+      "heightEnvelopeSha256": "34bcac48291c7b7894909c7acb4d030896df9f8007f22587375ad307ab030a7d",
+      "errorEnvelopeSha256": "b8c57d0712a2c46446d755b8f2b935021cbda966d2c7bdeccdfb135282cd2be4",
+      "weightEnvelopeSha256": "07c9e8903e5ef3eb2494e7e0c885a8b7c0dcc16eeb6b92accc614140d0041a42"
+    },
+    {
+      "levelIndex": 2,
+      "width": 152,
+      "height": 152,
+      "cells": 22801,
+      "samples": 205209,
+      "parentOutsideRawRange": 3536,
+      "maximumDifferenceM": 1134.5693547440087,
+      "maximumErrorBoundM": 1435.8602425696886,
+      "preparationMs": 4.045399999999972,
+      "auditMs": 41.63830000000007,
+      "parentQueries": 4576,
+      "globalFallbacks": 0,
+      "coordinateGuardDeg": 1.4210854715202004e-12,
+      "artifactSha256": "33f96f32db254decbd4b86a20be0070e2d3d355afce93693920a5c5d96970081",
+      "heightEnvelopeSha256": "0f28860d003672a244d0b05d40915f9a683eb4da0ddf605f135dcd7e1996ee98",
+      "errorEnvelopeSha256": "a36f72178020c2d78aaf99ef486a69ef0a0201c1374357c0c52d6c009ba8ea28",
+      "weightEnvelopeSha256": "11cbcfec7996fa5656303592c188a4106ef7cd112bb4534286b3734fd912eb8f"
+    },
+    {
+      "levelIndex": 5,
+      "width": 20,
+      "height": 20,
+      "cells": 361,
+      "samples": 3249,
+      "parentOutsideRawRange": 5,
+      "maximumDifferenceM": 1890.4510540988808,
+      "maximumErrorBoundM": 2615.476694271449,
+      "preparationMs": 0.18399999999996908,
+      "auditMs": 0.8161999999999807,
+      "parentQueries": 72,
+      "globalFallbacks": 0,
+      "coordinateGuardDeg": 1.4210854715202004e-12,
+      "artifactSha256": "b2549e744eca66ef47431bc0b3910071f1126188547a6b0df9258a8909d073c1",
+      "heightEnvelopeSha256": "e1c2326b40a67d8508f79e294e03acaabad2110ae592ffbed899fd91e7b64e6b",
+      "errorEnvelopeSha256": "8a169f40c0dda64d7a2ffe151a42bdc79dd66c1a6e382d1b03d16fa085c07292",
+      "weightEnvelopeSha256": "bf8d001e1265674df65203d915c417ee27893128056a781bd8cc7671d4261ece"
+    },
+    {
+      "levelIndex": 10,
+      "width": 2,
+      "height": 2,
+      "cells": 1,
+      "samples": 9,
+      "parentOutsideRawRange": 0,
+      "maximumDifferenceM": 1056.7341878722912,
+      "maximumErrorBoundM": 4902.565784640025,
+      "preparationMs": 0.06350000000009004,
+      "auditMs": 0.008699999999976171,
+      "parentQueries": 1,
+      "globalFallbacks": 0,
+      "coordinateGuardDeg": 1.4210854715202004e-12,
+      "artifactSha256": "088acbeb056856bcda1bf94f65a14a7271324a0c4c3cddda6887d847496a2245",
+      "heightEnvelopeSha256": "5fddecaaf643066e582d0b29260a8ed1589d81e18d4db411e6d972ed2764b489",
+      "errorEnvelopeSha256": "4dbf218b2fc3e1c4b5ca55be9961eba7a3f37fb5f107470adc2535dba25614f8",
+      "weightEnvelopeSha256": "fc62429c3e69001d65972cdeb94fb9aa18a7d9c16bc449e1e474e7e41bb95a7d"
+    }
+  ],
+  "plans": [
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 10000,
+      "planningMs": 4.177599999999984,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 65,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 494315.7022565553
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1263.3808991042642
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 146.43873755605637
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 23.166146516781097
+          }
+        ]
+      }
+    },
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 200000,
+      "planningMs": 1.044999999999959,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 60,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 116.87314335289555
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.369834573675954
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.4087288185982403
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0724834298161283
+          }
+        ]
+      }
+    },
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 2000000,
+      "planningMs": 0.31729999999993197,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 16,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.7709981655380824
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.162109858398354
+          }
+        ],
+        "levelIndex": 2,
+        "potentiallyVisibleCellsUpperBound": 22801,
+        "pixelErrorBound": 0.8101577504161488
+      }
+    },
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 20000000,
+      "planningMs": 0.03099999999994907,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.2546133910510243
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 10000,
+      "planningMs": 0.9759000000000242,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 47,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 519880.29877759516
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 540.4147244965264
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 4.669582220027173
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.037771663868822
+          }
+        ]
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 200000,
+      "planningMs": 0.7209000000000287,
+      "plan": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 58,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 140.58554982333183
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.6759817937798087
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.109589911942697
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1886838127515578
+          }
+        ]
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 2000000,
+      "planningMs": 0.44220000000007076,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 16,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.8684413473292705
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1629741564009979
+          }
+        ],
+        "levelIndex": 2,
+        "potentiallyVisibleCellsUpperBound": 22801,
+        "pixelErrorBound": 0.8386473748697011
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 20000000,
+      "planningMs": 0.025300000000015643,
+      "plan": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.25471822707293384
+      }
+    }
+  ],
+  "limits": [
+    "One spherical parent/fine window; no point/dual-window composition",
+    "Engineering F64 bounds, no shared GPU geographic blend/normal/root proof",
+    "Preparation and planning wall clocks are not game or GPU frame timings",
+    "No RHI upload, physics, shadows, reflections or public default changed"
+  ],
+  "canonicalPacketAfter": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+}

@@ -1,5 +1,7 @@
 import { isOwnedReliefLodAsset } from './relief-lod-asset.mjs';
 import { sphericalReliefBounds, classifyReliefPatch, projectReliefLodError } from './relief-lod-projection.mjs';
+import { createFineReliefRenderLod, fineReliefLodCellBounds } from './fine-relief-render-lod.mjs';
+import { fineReliefSourceSnapshot, FINE_SIZE } from './fine-relief.mjs';
 
 const ownedRegions = new WeakMap();
 const finite = value => typeof value === 'number' && Number.isFinite(value);
@@ -28,9 +30,8 @@ function summarize(level) {
   return summaries;
 }
 
-/** Preparation-time raw-field region. Geography is trusted caller data, not encoded in ALODv1. */
-export function createReliefLodRegion({ assets, sourceGeneration, frameId, sourceKey, radius,
-  south, north, west, longitudeSpan, geodeticModel = 'sphere' }) {
+function createRegion({ assets, sourceGeneration, frameId, sourceKey, radius,
+  south, north, west, longitudeSpan, geodeticModel = 'sphere' }, readBounds, context = {}) {
   if (geodeticModel !== 'sphere') throw RangeError('Unsupported LOD geography model');
   if (!Array.isArray(assets) || !assets.length || assets.length > 16 || !assets.every(isOwnedReliefLodAsset)) {
     throw TypeError('Verified owned LOD assets required');
@@ -45,20 +46,50 @@ export function createReliefLodRegion({ assets, sourceGeneration, frameId, sourc
   if (!indices.has(0) || !(south < north) || !(longitudeSpan > 0)) throw Error('Canonical level and nonempty geography required');
   const identity = { frameId, sourceKey, generation: sourceGeneration };
   const geography = { radius, south, north, west, longitudeSpan };
-  const levels = sorted.filter(a => a.levelIndex > 0).map(asset => ({
-    index: asset.levelIndex, width: asset.width, height: asset.height,
-    errors: asset.cellErrorBoundsM, ranges: asset.cellHeightBoundsM,
-  }));
+  const levels = sorted.filter(a => a.levelIndex > 0).map(asset => {
+    const proof = readBounds(asset);
+    return { index: asset.levelIndex, width: asset.width, height: asset.height,
+      errors: proof.cellErrorBoundsM, ranges: proof.cellHeightBoundsM };
+  });
   for (const level of levels) level.summaries = summarize(level);
-  const envelope = levels.length ? levels[0].ranges : first.heights;
+  const envelope = levels.length ? levels[0].ranges : context.wholeRange ?? first.heights;
   let low = Infinity, high = -Infinity;
   for (const n of envelope) { low = Math.min(low, n); high = Math.max(high, n); }
   const whole = sphericalReliefBounds({ ...identity, ...geography, heightMin: low, heightMax: high });
-  const region = Object.freeze({ model: 'raw-relief-lod-region-v1', geodeticModel, sourceGeneration, frameId, sourceKey,
+  const region = Object.freeze({ model: context.model ?? 'raw-relief-lod-region-v1',
+    geometryContext: context.geometryContext ?? null, geodeticModel, sourceGeneration, frameId, sourceKey,
     levels: Object.freeze(sorted.map(asset => Object.freeze({ levelIndex: asset.levelIndex,
       width: asset.width, height: asset.height, artifactSha256: asset.artifactSha256 }))) });
   ownedRegions.set(region, { identity, geography, whole, levels });
   return region;
+}
+
+/** Preparation-time raw-field region. Geography is trusted caller data, not encoded in ALODv1. */
+export function createReliefLodRegion(options) {
+  return createRegion(options, asset => asset);
+}
+
+/** Parent-aware SINGLE fine-window CPU model; no point/dual-window or GPU admission. */
+export async function createFineReliefLodRegion(canonical, assets, { frameId, sourceKey } = {}) {
+  if (!Array.isArray(assets) || !assets.length || !assets.every(isOwnedReliefLodAsset)
+    || !assets.some(a => a.levelIndex === 0)) throw TypeError('Owned assets including canonical L0 required');
+  const snapshot = [...assets];
+  const views = await Promise.all(snapshot.map(a => createFineReliefRenderLod(canonical, a)));
+  const first = views[0], geo = first.geography, extent = (FINE_SIZE - 1) / 60;
+  const west = geo.x * 5 - 180 - .5 / 60, north = 90 - geo.y * 5 + .5 / 60;
+  const certificates = new Map(snapshot.map((a, i) => [a, views[i]]));
+  let wholeRange = null;
+  if (!snapshot.some(a => a.levelIndex > 0)) {
+    const source = fineReliefSourceSnapshot(canonical), guard = first.blendRoundoffM;
+    wholeRange = [Math.min(source.minimum, source.parentMinimum) - guard,
+      Math.max(source.maximum, source.parentMaximum) + guard];
+  }
+  return createRegion({ assets: snapshot, sourceGeneration: first.sourceGeneration, frameId, sourceKey,
+    radius: geo.radius, south: north - extent, north, west, longitudeSpan: extent },
+  asset => fineReliefLodCellBounds(certificates.get(asset)), {
+    model: 'blended-fine-relief-lod-region-v1', wholeRange,
+    geometryContext: Object.freeze({ ...geo, canonicalPacketSha256: first.canonicalPacketSha256 }),
+  });
 }
 
 /** One uniform level over the entire raw region, not independent per-cell LOD/stitching. */
@@ -70,6 +101,7 @@ export function planReliefLodRegion(region, { camera, errorBudgetPx = 1, maxChec
   let checkedBounds = 0;
   const rejected = [];
   const result = (kind, reason, extra = {}) => Object.freeze({ kind, reason, runtimeAdmitted: false,
+    geometryModel: region.model, geometryContext: region.geometryContext,
     sourceGeneration: region.sourceGeneration, checkedBounds,
     rejectedLevels: Object.freeze([...rejected]), ...extra });
   const whole = classifyReliefPatch({ bounds: data.whole, camera, extraErrorM });

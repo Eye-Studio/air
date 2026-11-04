@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Parent-aware closed-cell height/weight/error envelopes and cover:
+docs/fine-relief-lod-envelopes-2026-11-04.md; globalReliefHeightRange,
+fineReliefLodCellBounds, createFineReliefLodRegion and matching source fixture.
+148CPUchecks/1023876actualsamples; no GPUgeo/root/normal/RHI/runtime acceptance.
+
 Canonical parent/fine render-LOD blend: docs/fine-relief-render-lod-2026-11-04.md;
 engine/terrain/fine-relief-render-lod.mjs +ownedsource/weight helpers in fine-relief.
 ActualrawSHA/parentpacketidentity, weightedbound/F64seamguard, no GPUpacket export.
