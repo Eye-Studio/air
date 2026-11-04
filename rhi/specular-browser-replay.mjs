@@ -28,8 +28,9 @@ export function compareSpecularOutput(actual, expected, width) {
 }
 
 /** Diagnostic owner. Caller retains immutable decoded input bytes until close(). */
-export async function createSpecularBrowserReplay({ device, capture, onCompile = () => {} }) {
+export async function createSpecularBrowserReplay({ device, capture, onCompile = () => {}, timestamps = false }) {
   validateSpecularCapture(capture);
+  if (typeof timestamps !== 'boolean' || timestamps && !device.features?.has('timestamp-query')) throw Error('Explicit supported timestamp capability required');
   const clone = value => JSON.parse(JSON.stringify(value));
   const detach = ({ parts, ...resource }) => ({ ...clone(resource),
     parts: parts.map(({ bytes, ...part }) => ({ ...clone(part), bytes })) });
@@ -42,9 +43,9 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
   }
   const stages = capture.manifest.stages;
   if (stages.some(stage => JSON.stringify(stage.bindGroups.slice(0, 2)) !== JSON.stringify(stages[0].bindGroups.slice(0, 2)))) throw Error('Captured shared layouts differ');
-  const owned = [], resources = new Map(), pipelines = [], groups = [];
+  const owned = [], resources = new Map(), pipelines = [], groups = [], pipelineLayouts = [], variants = new Map();
   let closed = false, pending = null, scopeOpen = false;
-  const destroy = () => { for (const resource of owned.splice(0)) resource.destroy(); resources.clear(); pipelines.length = 0; groups.length = 0; };
+  const destroy = () => { for (const resource of owned.splice(0)) resource.destroy(); resources.clear(); pipelines.length = 0; groups.length = 0; pipelineLayouts.length = 0; variants.clear(); };
   async function popScope() {
     if (!scopeOpen) return;
     scopeOpen = false;
@@ -53,6 +54,10 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
   }
   try {
     device.pushErrorScope('validation'); scopeOpen = true;
+    const query = timestamps ? device.createQuerySet({ type: 'timestamp', count: 2 }) : null;
+    if (query) owned.push(query);
+    const resolved = timestamps ? device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }) : null;
+    if (resolved) owned.push(resolved);
     for (const resource of [...capture.inputs, ...capture.output]) {
       const d = resource.descriptor;
       if (d.kind === 'buffer') {
@@ -94,6 +99,7 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
       const transportLayout = device.createBindGroupLayout(stage.bindGroups[2]);
       groups.push(bindGroup(transportLayout, stage.bindGroups[2], 2));
       const layout = device.createPipelineLayout({ bindGroupLayouts: [sceneLayout, effectsLayout, transportLayout] });
+      pipelineLayouts.push(layout);
       onCompile({ id: stage.id, state: 'compiling' });
       const start = performance.now();
       const module = device.createShaderModule({ label: stage.id, code: stage.code });
@@ -101,6 +107,7 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
         compute: { module, entryPoint: stage.entryPoint } }));
       onCompile({ id: stage.id, state: 'ready', milliseconds: performance.now() - start });
     }
+    variants.set('reference', pipelines);
     await popScope();
     const output = capture.output[0], expected = output.parts[0].bytes.slice();
     const outputTexture = resources.get(output.id).texture, width = output.descriptor.width;
@@ -117,8 +124,36 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
       }
     }
     return Object.freeze({
-      run({ omitStage = null, mutateLitColor = false } = {}) {
+      compileVariant(name, overrides) {
         if (closed || pending) return Promise.reject(Error('Replay is closed or busy'));
+        if (typeof name !== 'string' || !/^[a-z][a-z0-9-]{0,40}$/.test(name) || variants.has(name) || !overrides || typeof overrides !== 'object'
+          || !Object.keys(overrides).length || Object.entries(overrides).some(([id, code]) => !stages.some(s => s.id === id) || typeof code !== 'string' || !code.trim())) return Promise.reject(Error('Unique variant with known stage sources required'));
+        const sources = { ...overrides };
+        const work = Promise.resolve().then(async () => {
+          if (closed) throw Error('Replay closed before variant compilation');
+          device.pushErrorScope('validation'); scopeOpen = true;
+          try {
+            const next = [...pipelines];
+            for (const [index, stage] of stages.entries()) if (Object.hasOwn(sources, stage.id)) {
+              onCompile({ id: stage.id, variant: name, state: 'compiling' });
+              const start = performance.now();
+              const module = device.createShaderModule({ label: `${name}-${stage.id}`, code: sources[stage.id] });
+              next[index] = await device.createComputePipelineAsync({ label: `${name}-${stage.id}`, layout: pipelineLayouts[index],
+                compute: { module, entryPoint: stage.entryPoint } });
+              onCompile({ id: stage.id, variant: name, state: 'ready', milliseconds: performance.now() - start });
+            }
+            await popScope();
+            if (closed) throw Error('Replay closed during variant compilation');
+            variants.set(name, next);
+          } finally { await Promise.allSettled([popScope()]); }
+        });
+        const attempt = work.finally(() => { if (pending === attempt) pending = null; });
+        pending = attempt; return attempt;
+      },
+      run({ omitStage = null, mutateLitColor = false, variant = 'reference' } = {}) {
+        if (closed || pending) return Promise.reject(Error('Replay is closed or busy'));
+        if (!variants.has(variant)) return Promise.reject(Error('Unknown replay variant'));
+        const selected = variants.get(variant);
         if (omitStage !== null && !stages.some(stage => stage.id === omitStage)) return Promise.reject(Error('Unknown omitted stage'));
         if (typeof mutateLitColor !== 'boolean') return Promise.reject(Error('Mutation flag must be boolean'));
         const work = (async () => {
@@ -134,23 +169,34 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
             device.queue.writeTexture({ texture: outputTexture }, poison,
               { bytesPerRow: width * 8, rowsPerImage: output.descriptor.height }, [width, output.descriptor.height, 1]);
             const encoder = device.createCommandEncoder({ label: 'exact-captured-specular' });
-            const pass = encoder.beginComputePass({ label: 'original-grouped-specular' });
+            const pass = encoder.beginComputePass({ label: 'original-grouped-specular', ...(query ? {
+              timestampWrites: { querySet: query, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {}) });
             try {
               for (const tile of capture.transport.plan.tiles) for (const [index, stage] of stages.entries()) {
                 if (stage.id === omitStage) continue;
-                pass.setPipeline(pipelines[index]); pass.setBindGroup(0, scene); pass.setBindGroup(1, effects);
+                pass.setPipeline(selected[index]); pass.setBindGroup(0, scene); pass.setBindGroup(1, effects);
                 pass.setBindGroup(2, groups[index], [tile.dynamicOffset]);
                 pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.workgroupsZ);
               }
             } finally { pass.end(); }
-            snapshot = createResourceSnapshot({ device, resources: [{ id: output.id, kind: 'texture', texture: outputTexture }], maxBytes: 64 * 1024 * 1024 });
+            const readbacks = [{ id: output.id, kind: 'texture', texture: outputTexture }];
+            if (query) { encoder.resolveQuerySet(query, 0, 2, resolved, 0); readbacks.push({ id: 'replay-timestamps', kind: 'buffer', buffer: resolved, size: 16 }); }
+            snapshot = createResourceSnapshot({ device, resources: readbacks, maxBytes: 64 * 1024 * 1024 });
             snapshot.encode(encoder); device.queue.submit([encoder.finish()]);
             const [mapped, validation] = await Promise.allSettled([snapshot.submitted(), popScope()]);
             if (mapped.status === 'rejected') throw mapped.reason;
             if (validation.status === 'rejected') throw validation.reason;
             if (closed) throw Error('Replay closed during readback');
             const outputBytes = mapped.value[0].parts[0].bytes;
-            return { ...compareSpecularOutput(outputBytes, expected, width), outputBytes };
+            let gpuMilliseconds = null;
+            if (query) {
+              const bytes = mapped.value[1].parts[0].bytes;
+              const words = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+              const begin = words.getBigUint64(0, true), end = words.getBigUint64(8, true);
+              if (end < begin) throw Error('Invalid GPU timestamp order');
+              gpuMilliseconds = Number(end - begin) / 1e6;
+            }
+            return { ...compareSpecularOutput(outputBytes, expected, width), outputBytes, gpuMilliseconds };
           } finally {
             await Promise.allSettled([snapshot?.close(), popScope()]);
           }

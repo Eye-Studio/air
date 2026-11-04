@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Diagnostic variant/timestamp successor: docs/specular-narrow-expand-2026-11-04.md.
+Sameowner explicit timestamp-query +namedpipelineoverrides share actual GPU
+resources/layouts; atomicpublish, compilefailure rollback and close drain tested.
+Only groupedpass insideGPU timestamps; restore/copies outside. Narrowentryloads
+candidateCOST_REJECT, so NOT production shaderfeature/default or FPSimprovement.
+
 Same-browser submitted-source replay owner:
 docs/specular-browser-replay-2026-11-04.md. DiagnosticESM reusessemanticadmission/
 snapshotreadback; detachedmetadata +borrowedimmutableinputbytes, explicitrun,

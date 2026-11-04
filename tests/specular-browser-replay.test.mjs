@@ -6,7 +6,7 @@ import { createSpecularBrowserReplay, compareSpecularOutput } from '../rhi/specu
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
 
 const constants = {
-  GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 },
+  GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, QUERY_RESOLVE: 512 },
   GPUTextureUsage: { COPY_SRC: 1, COPY_DST: 2, TEXTURE_BINDING: 4, STORAGE_BINDING: 8 },
   GPUMapMode: { READ: 1 },
 };
@@ -95,6 +95,7 @@ function mockDevice({ failCompile = null, mapGate = null } = {}) {
     createBindGroup(d) { bindGroups.push(d); return d; },
     createPipelineLayout(d) { return d; },
     createShaderModule(d) { return d; },
+    createQuerySet(d) { return allocation({ ...d, size:16 }, { data:new Uint8Array(16) }); },
     async createComputePipelineAsync(d) {
       pipelines.push(d);
       if (d.label === failCompile) throw Error('injected compile failure');
@@ -118,6 +119,14 @@ function mockDevice({ failCompile = null, mapGate = null } = {}) {
               source.texture.data.subarray(row * rowBytes, (row + 1) * rowBytes),
               destination.offset + row * destination.bytesPerRow);
           });
+        },
+        resolveQuerySet(query, first, count, destination, offset) {
+          assert.equal(first,0); assert.equal(count,2);
+          copies.push(()=>{ const view=new DataView(destination.data.buffer);
+            view.setBigUint64(offset,1000000n,true);view.setBigUint64(offset+8,3000000n,true); });
+        },
+        copyBufferToBuffer(source, sourceOffset, destination, offset, size) {
+          copies.push(()=>destination.data.set(source.data.subarray(sourceOffset,sourceOffset+size),offset));
         },
         finish() { return copies; },
       };
@@ -243,6 +252,67 @@ function halves(words, offset = 0) {
   words.forEach((word, index) => view.setUint16(index * 2, word, true));
   return bytes;
 }
+
+test('variants reuse the exact resource/layout owners and replace only selected pipelines', async () => {
+  const mock = mockDevice(), owner = await createSpecularBrowserReplay({ device: mock.device, capture: fixture() });
+  try {
+    const allocated = mock.allocations.length, bound = mock.bindGroups.length;
+    await owner.compileVariant('narrow', { Expand: 'new entry source' });
+    assert.equal(mock.allocations.length, allocated);
+    assert.equal(mock.bindGroups.length, bound);
+    assert.equal(mock.pipelines.at(-1).layout, mock.pipelines[0].layout);
+    await owner.run({ variant: 'narrow' });
+    assert.deepEqual(mock.dispatches.map(d => d.stage), ['narrow-Expand','Solar','Compose','narrow-Expand','Solar','Compose']);
+    await assert.rejects(owner.compileVariant('narrow', { Expand:'again' }), /Unique variant/);
+    await assert.rejects(owner.compileVariant(null, { Expand:'again' }), /Unique variant/);
+    await assert.rejects(owner.run({ variant:'missing' }), /Unknown replay variant/);
+  } finally { await owner.close(); }
+});
+
+test('failed variant compilation leaves the reference usable and does not publish a partial bank', async () => {
+  const mock = mockDevice({ failCompile: 'broken-Expand' });
+  const owner = await createSpecularBrowserReplay({ device:mock.device, capture:fixture() });
+  try {
+    await assert.rejects(owner.compileVariant('broken', { Expand:'bad source' }), /injected compile/);
+    await assert.rejects(owner.run({ variant:'broken' }), /Unknown replay variant/);
+    await owner.run();
+    assert.equal(mock.submissions, 1);
+    assert.equal(mock.allocations.filter(r => r.label==='group2:0').length, 1);
+  } finally { await owner.close(); }
+});
+
+test('variant compilation drains before close retires shared owners', async () => {
+  const gate = deferred(), mock = mockDevice();
+  const owner = await createSpecularBrowserReplay({ device:mock.device, capture:fixture() });
+  const create = mock.device.createComputePipelineAsync;
+  mock.device.createComputePipelineAsync = async d => { if(d.label==='slow-Expand') await gate.promise; return create(d); };
+  const pending = owner.compileVariant('slow',{ Expand:'slow source' });
+  const rejected = assert.rejects(pending,/closed during variant/);
+  await Promise.resolve();
+  const closing = owner.close();
+  assert.ok(mock.allocations.every(r=>!r.destroyed));
+  gate.resolve(); await rejected; await closing;
+  assert.ok(mock.allocations.every(r=>r.destroyed));
+});
+
+test('timing requires explicit supported capability before allocating resources', async () => {
+  const mock = mockDevice();
+  await assert.rejects(createSpecularBrowserReplay({ device:mock.device,capture:fixture(),timestamps:true }),/timestamp capability/);
+  assert.equal(mock.allocations.length,0);
+});
+
+test('explicit timing resolves submitted timestamps alongside the full poisoned output', async () => {
+  const mock = mockDevice(); mock.device.features = new Set(['timestamp-query']);
+  const owner = await createSpecularBrowserReplay({ device:mock.device,capture:fixture(),timestamps:true });
+  try {
+    const result = await owner.run();
+    assert.equal(result.gpuMilliseconds, 2);
+    assert.equal(result.nonfiniteHalfWords, 24, 'mock does not emulate shader math');
+    assert.equal(result.outputBytes.length,48);
+    assert.ok(mock.allocations.some(r=>(r.usage & GPUBufferUsage.QUERY_RESOLVE)!==0));
+  } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(r=>r.destroyed));
+});
 test('comparison checks alpha and every pixel, including nonzero byte offsets', () => {
   const expected = halves(Array(16).fill(0x3c00), 6);
   const actual = expected.slice();

@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Same-owner cost successor: docs/specular-narrow-expand-2026-11-04.md. Explicit
+timestamp-query/namedpipeline variants reuseexactresources/layouts and every
+samplefull-output-gated.16AB/BAx4sample arms +2warmupblocks; preserve rawsamples,
+Type7median/p95, sourceidentities and predeclared5%gate. Narrowentryload rewrite
+CLOSED/COST_REJECT (144exact outputs, median21.987->27.296ms); no retune/retry.
+Largefrequency/latencyvariance doesnot prove an internal drivermechanism.
+
 Same-browser successor: docs/specular-browser-replay-2026-11-04.md. Actualactive
 frame217 FOURfulloutputsbitexact (two before/two after fournegativecontrols),
 errors0/closed. CapturedWGSL/layouts/bytes/tileorder preserved, realreadbackowner.

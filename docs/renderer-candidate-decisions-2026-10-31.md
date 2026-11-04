@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Narrow Expand Aggregate Loads Closed / Cost Gate Rejected
+
+docs/specular-narrow-expand-2026-11-04.md: three entry-field loads instead of
+aggregatebase, allmath/layouts/dispatches unchanged. SAMEowner/device/resources,
+144fullframes exact/253723392halfwords,16AB/BAx4sample arms (64each measured).
+Type7 median21.987328->27.295744ms/p9550.4922112->53.2709376: fixed5%gateFAIL.
+Largevariance means no proven24%permanentregression/registercause. CLOSED/no
+loadorder/packing/context/coldretry rescue. No default/publicintegration.
+Reusable namedpipelines+GPUtimestamps now in isolatedbrowser replay owner.
+
 ## Same-Browser Active Reflection Reference Accepted
 
 docs/specular-browser-replay-2026-11-04.md: actualChrome frame217 fullF16 exact

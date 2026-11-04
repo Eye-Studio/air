@@ -1,9 +1,10 @@
 import { decodeSpecularCapture } from '../rhi/specular-capture-file.mjs';
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
+import { summarizeSpecularReplayCost } from '../rhi/specular-replay-cost.mjs';
 
 const element = id => document.getElementById(id);
 const fileInput = element('capture'), status = element('status'), results = element('results');
-const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar', 'compose', 'mutate', 'close']
+const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar', 'compose', 'mutate', 'close', 'candidate', 'benchmark']
   .map(id => [id, element(id)]));
 const allowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['http:', 'https:'].includes(location.protocol)
@@ -24,6 +25,7 @@ const limitNames = [
 let owner = null, device = null, busy = false, leaving = false, active = Promise.resolve();
 let closing = null;
 let gpuFailure = null;
+let loadedCapture = null, candidateReady = false;
 const lifetime = new AbortController();
 
 function log(value) {
@@ -39,11 +41,13 @@ function refresh() {
     button.disabled = !allowed || busy || leaving || (id === 'load'
       ? !fileInput.files?.length : id === 'staged' ? false : !owner)
       || Boolean(gpuFailure && !['load', 'staged', 'close'].includes(id));
+    if (id === 'benchmark' && !candidateReady) button.disabled = true;
   }
 }
 async function release() {
   const retiringOwner = owner, retiringDevice = device;
   owner = null; device = null;
+  loadedCapture = null; candidateReady = false;
   try { await retiringOwner?.close(); }
   finally { retiringDevice?.destroy(); }
 }
@@ -99,7 +103,8 @@ async function load(file = fileInput.files?.[0]) {
       if (typeof value === 'number' && Number.isFinite(value)) requiredLimits[key] = value;
     }
     // Readonly storage is a WGSL language feature, not a GPUDevice feature.
-    device = await adapter.requestDevice({ requiredLimits, requiredFeatures: [] });
+    if (!adapter.features.has('timestamp-query')) throw Error('GPU timestamps required for this cost QA');
+    device = await adapter.requestDevice({ requiredLimits, requiredFeatures: ['timestamp-query'] });
     const selectedDevice = device;
     device.addEventListener('uncapturederror', event => {
       failDevice(selectedDevice, event.error);
@@ -113,12 +118,13 @@ async function load(file = fileInput.files?.[0]) {
     if (typeof device.createComputePipelineAsync !== 'function') throw Error('createComputePipelineAsync required');
     const { createSpecularBrowserReplay } = await import('../rhi/specular-browser-replay.mjs');
     if (leaving) return;
-    owner = await createSpecularBrowserReplay({ device, capture, onCompile(stage, state) {
+    owner = await createSpecularBrowserReplay({ device, capture, timestamps: true, onCompile(stage, state) {
       const entry = typeof stage === 'object' && stage !== null ? stage : { stage, state };
       status.textContent = `Compile ${entry.id ?? entry.stage ?? entry.name ?? '?'}: ${entry.state ?? '?'}`;
       log({ compile: entry });
     } });
     if (gpuFailure) throw Error(gpuFailure);
+    loadedCapture = capture;
     log({ operation: 'load', file: file.name, bytes: file.size, state: 'ready' });
   } catch (error) {
     try { await release(); } catch (closeError) { log({ closeError: errorMessage(closeError) }); }
@@ -160,6 +166,34 @@ for (const [id, omitStage] of [['expand', 'specularExpand'], ['solar', 'specular
 }
 buttons.close.addEventListener('click', () => action('Close replay', async () => {
   await release(); log({ operation: 'close', state: 'closed' });
+}));
+buttons.candidate.addEventListener('click', () => action('Prepare narrow Expand', async () => {
+  if (candidateReady) throw Error('Candidate already compiled');
+  const { narrowSpecularExpandLoads } = await import('../rhi/specular-expand-narrow-loads.mjs');
+  const source = loadedCapture.manifest.stages.find(stage => stage.id === 'specularExpand').code;
+  await owner.compileVariant('narrow-expand', { specularExpand: narrowSpecularExpandLoads(source) });
+  candidateReady = true;
+  log({ operation: 'candidate', state: 'ready', method: 'three entry field loads; original bindings/resources/dispatches' });
+}));
+buttons.benchmark.addEventListener('click', () => action('Benchmark A/B', async () => {
+  const a = [], b = [], observations = [];
+  // Fixed before the run: no source/tile/quality retuning after results.
+  for (let block = -2; block < 16; block++) {
+    const order = block % 2 === 0 ? ['reference', 'narrow-expand'] : ['narrow-expand', 'reference'];
+    for (const variant of order) for (let sample = 0; sample < 4; sample++) {
+      if (leaving) throw Error('Benchmark retired');
+      const result = compact(await checkedRun({ variant }));
+      if (!result.exact || !(result.gpuMilliseconds > 0)) {
+        log({ operation: 'benchmark-invalid', block, variant, sample, result });
+        throw Error('Cost gate requires every output exact and a positive GPU interval');
+      }
+      if (block >= 0) { (variant === 'reference' ? a : b).push(result.gpuMilliseconds);
+        observations.push({ block, variant, sample, ms: result.gpuMilliseconds }); }
+    }
+    status.textContent = `Benchmark block ${block + 1}/16; all outputs exact`;
+  }
+  log({ operation: 'benchmark', ...summarizeSpecularReplayCost(a,b), observations,
+    note:'Captured Specular component only; not whole-engine FPS or production promotion' });
 }));
 window.addEventListener('pagehide', () => {
   leaving = true; refresh();

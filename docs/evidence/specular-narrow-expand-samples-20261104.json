@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "kind": "same-owner-specular-narrow-expand-gpu-cost",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "quality": {
+    "runs": 144,
+    "allOutputsExact": true,
+    "nonfiniteHalfWords": 0,
+    "consoleErrors": []
+  },
+  "liveLowerQuantiles": {
+    "referenceMedian": 21.95456,
+    "candidateMedian": 27.19744,
+    "referenceP95": 49.545216,
+    "candidateP95": 52.10112,
+    "acceptedComponent": false
+  },
+  "rows": [
+    {
+      "block": 0,
+      "reference": [
+        32.178176,
+        44.040192,
+        21.757952,
+        21.561344
+      ],
+      "candidate": [
+        23.003136,
+        21.823488,
+        22.216704,
+        22.151168
+      ]
+    },
+    {
+      "block": 1,
+      "reference": [
+        19.136512,
+        19.595264,
+        18.284544,
+        18.939904
+      ],
+      "candidate": [
+        31.916032,
+        51.970048,
+        20.054016,
+        21.168128
+      ]
+    },
+    {
+      "block": 2,
+      "reference": [
+        32.047104,
+        30.736384,
+        49.545216,
+        28.114944
+      ],
+      "candidate": [
+        29.229056,
+        27.787264,
+        29.949952,
+        30.998528
+      ]
+    },
+    {
+      "block": 3,
+      "reference": [
+        21.757952,
+        23.527424,
+        22.740992,
+        22.347776
+      ],
+      "candidate": [
+        27.721728,
+        53.477376,
+        22.478848,
+        21.561344
+      ]
+    },
+    {
+      "block": 4,
+      "reference": [
+        50.7904,
+        19.398656,
+        18.481152,
+        18.219008
+      ],
+      "candidate": [
+        18.284544,
+        19.33312,
+        18.481152,
+        18.743296
+      ]
+    },
+    {
+      "block": 5,
+      "reference": [
+        19.857408,
+        20.250624,
+        19.398656,
+        20.381696
+      ],
+      "candidate": [
+        29.81888,
+        30.212096,
+        33.816576,
+        55.246848
+      ]
+    },
+    {
+      "block": 6,
+      "reference": [
+        19.726336,
+        20.512768,
+        29.622272,
+        32.243712
+      ],
+      "candidate": [
+        51.576832,
+        20.447232,
+        19.6608,
+        19.6608
+      ]
+    },
+    {
+      "block": 7,
+      "reference": [
+        31.719424,
+        32.309248,
+        48.49664,
+        50.659328
+      ],
+      "candidate": [
+        19.791872,
+        19.529728,
+        20.447232,
+        29.097984
+      ]
+    },
+    {
+      "block": 8,
+      "reference": [
+        20.31616,
+        21.2992,
+        20.512768,
+        20.840448
+      ],
+      "candidate": [
+        21.037056,
+        19.529728,
+        31.981568,
+        51.904512
+      ]
+    },
+    {
+      "block": 9,
+      "reference": [
+        27.590656,
+        26.476544,
+        38.076416,
+        51.970048
+      ],
+      "candidate": [
+        26.411008,
+        27.394048,
+        27.52512,
+        27.19744
+      ]
+    },
+    {
+      "block": 10,
+      "reference": [
+        21.364736,
+        20.840448,
+        21.102592,
+        21.168128
+      ],
+      "candidate": [
+        19.6608,
+        21.495808,
+        31.45728,
+        32.768
+      ]
+    },
+    {
+      "block": 11,
+      "reference": [
+        22.60992,
+        22.020096,
+        21.430272,
+        33.09568
+      ],
+      "candidate": [
+        54.919168,
+        22.413312,
+        22.478848,
+        22.085632
+      ]
+    },
+    {
+      "block": 12,
+      "reference": [
+        49.020928,
+        21.495808,
+        21.102592,
+        21.95456
+      ],
+      "candidate": [
+        22.347776,
+        21.430272,
+        21.233664,
+        31.850496
+      ]
+    },
+    {
+      "block": 13,
+      "reference": [
+        23.855104,
+        24.051712,
+        23.26528,
+        24.182784
+      ],
+      "candidate": [
+        32.178176,
+        33.09568,
+        52.10112,
+        23.986176
+      ]
+    },
+    {
+      "block": 14,
+      "reference": [
+        23.855104,
+        23.92064,
+        51.838976,
+        32.44032
+      ],
+      "candidate": [
+        32.833536,
+        33.488896,
+        32.374784,
+        33.09568
+      ]
+    },
+    {
+      "block": 15,
+      "reference": [
+        21.95456,
+        21.495808,
+        21.102592,
+        21.364736
+      ],
+      "candidate": [
+        32.374784,
+        41.28768,
+        55.836672,
+        21.2992
+      ]
+    }
+  ],
+  "standardSummary": {
+    "reference": {
+      "n": 64,
+      "median": 21.987327999999998,
+      "p95": 50.49221119999999
+    },
+    "candidate": {
+      "n": 64,
+      "median": 27.295744,
+      "p95": 53.27093759999999
+    },
+    "gain": -0.24143070044709397,
+    "estimator": "Type7 interpolated quantiles; even median averages central pair",
+    "gate": ">=5% median lower; p95 no worse; every output must separately be exact",
+    "acceptedComponent": false
+  },
+  "shaderHashes": {
+    "reference": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+    "candidate": "f0c1f8098498e97763b2c4b8171b33ac58f323d5f5a0062b1f86186f15fa0173"
+  },
+  "sourceHashes": [
+    {
+      "path": "rhi/specular-browser-replay.mjs",
+      "sha256": "7d889baecef3e37daacba5032567627c16a89241abdfe640de777f3908e904fa"
+    },
+    {
+      "path": "rhi/specular-expand-narrow-loads.mjs",
+      "sha256": "4cd461e5efabe62d921859b880afdd96deb57c40449d48e0e5e4de44bac1741d"
+    },
+    {
+      "path": "rhi/specular-replay-cost.mjs",
+      "sha256": "412d054eb5472c2cd8c0cab4cfe091cf3825b00be8fdd3467c0e404b75ef85b7"
+    },
+    {
+      "path": "tests/specular-browser-replay-runner.mjs",
+      "sha256": "5c4321fe574a03a49c692f778ab930bdb5fe6ecccd987b87f6aeb5410a2c843a"
+    }
+  ]
+}

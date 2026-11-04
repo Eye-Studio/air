@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Actual Full-Pass Narrow-Load Candidate Cost Rejected
+
+2026-11-04 PROGRESS after54f210d65 actualmobile-install-preflight/branch.
+NEWentrybufferload candidate (notclosedperrootcache): replaceExpandbaseaggregate
+with3usedfields only, arithmetic/ABI/tiles/raysunchanged. OneCodexworkertransform/
+tests+independentreviewCLOSED. Browserreplayowner nowexplicit timestamps +atomic
+namedpipelines SHARINGallresources/layouts/groups/device, compfailure/closegates.
+ActualsameChrome4/tab1570324723+HTTPS16564 exclusive
+/tests/specular-narrow-expand-20261104-v1/tests/specular-browser-replay.html?real=1
+frame217:2preflightoriginalexact;144warmup/measuredoutputsALLbitexact/253723392
+halfwordcompares/errors0.16AB/BA blocks x4samplesperarm +2warmupblocks =>64each.
+Fixed5%median/p95guardFAILED: lower21.95456->27.19744ms; preregisteredType7
+21.987328->27.295744ms/p9550.4922112->53.2709376. Largevariance18..56ms soNOT
+proven24%permanentregression/drivercause. CLOSED/COST_REJECT/noentryloadorder/
+packing/context/coldretry. No productiongraph/WGSL/default/publicpromotion.
+Raw128samples/blockownership/reference+candidate/source hashes tracked
+docs/evidence/specular-narrow-expand-samples-20261104.json; receipt
+docs/specular-narrow-expand-2026-11-04.md. Independentstatsambiguityreview BEFORE
+results fixedbyrequiringbothestimators; finalUI usesType7/sourcehashdiff noted,
+sameobservations recomputed, NOsecondGPUrun. ActualClosefinished; private433945096B
+stagedcaptureverified/removed; originalDownloads217KEEP/nativeMENUuntouched.
+Focused actualsmoke13PASS,owner13PASS,UI/stats7PASS;full3237/3184PASS/53skip/0fail
+57196.7061ms. NoCargo/build/proddeploy. Potential NEXT32threadheavy-stagegroups
+isUNRUN/newoccupancyhypothesisonly: searchedledger/history/costdocs no sametrial;
+recheckactualsources BEFOREchoosing andmustmatchperstageglobalpixelcoverage/
+fullquality/cost. Don'trepeatthisrejectedrewrite/closedmethods. FullgoalACTIVE;
+Vulkan460wordfindingOPEN/Nsightapprovalpending/noinstall/repeatedask.
+
 ## Latest: Same-Browser Active Reflection Exact Gate
 
 2026-11-04 PROGRESS after05329602b actualmobile-install-preflight/branch.

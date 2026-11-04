@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Narrow entry loads COST_REJECT: docs/specular-narrow-expand-2026-11-04.md.
+Actualsameowner activeground:144outputsbitexact,64GPUintervalseach; median
+21.987->27.296ms/p95worse. No production/default/publicpromotion or retry.
+Browserreplayowner nowhas explicit timestamp-query +atomic pipelinevariants
+sharingexactresources/layouts; failure/close tests and conventional stats helper.
+This is not ordinarygame/FPS instrumentation or accepted speedup.
+
 Same-browser active reflected replay: docs/specular-browser-replay-2026-11-04.md.
 Explicitdiagnostic ESMowner restorescapturedsource/layouts/resources/tiles,
 NaNpoisonsoutput and fullcomparesF16. ActualChrome frame217 TWOinitial+TWOpost-
