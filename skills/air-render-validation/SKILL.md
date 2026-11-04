@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Full captured pass replay: docs/specular-native-replay-2026-11-04.md.
+native specular-replay uses captured layouts/WGSL/resources/tile parameters;
+restoreinputs/NaNpoisonoutput/two repeats/full-half-word compare. ActualVulkan
+overview bitexact/Composeomission detected; useful reflectedgroundview stillOPEN.
+Whole-pass timestamps exclude uploads/readback but two samples !=FPS acceptance.
+ColdSolar124s alsoVulkan: nounsupported Chrome-only compiler diagnosis.
+
 Actual full Specular capture: docs/specular-frame-capture-2026-11-04.md.
 Loopback request -> PRE26actual resources +POSTfxTemp, exact compiled bank/layouts,
 12captured tiles/group2 bytes, real submit/map/drain. Saved433940241B with hashes,

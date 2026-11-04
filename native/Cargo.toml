@@ -80,6 +80,12 @@ test = false
 bench = false
 
 [[bin]]
+name = "specular-replay"
+path = "src/bin/specular-replay.rs"
+test = true
+bench = false
+
+[[bin]]
 name = "jolt-physics-probe"
 path = "src/bin/jolt-physics-probe.rs"
 required-features = ["native-jolt"]

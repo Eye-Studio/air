@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Actual unchanged browser-frame Vulkan replay:
+docs/specular-native-replay-2026-11-04.md. specular-replay bin restores captured
+WGSL/layouts/27resources/12tiles, poisons output and compares every half word.
+Two repeated full788x559 outputs bitexact; Compose omission fails all1761968
+words. Whole-pass timestamp witness ~2ms is an orbitaloverview, NOT Earth FPS
+or reflected-ground coverage. SameSolar source coldVulkancompile124s; noChrome-only
+cause claim. Default/runtime/shaders unchanged; portable/fullgoal gatesOPEN.
+
 Actual one-frame Specular source/resources: docs/specular-frame-capture-2026-11-04.md.
 Explicit loopback-only request captures exact successful bank/layouts, PRE26
 resources including group2 and POSTfxTemp, tile order/depth, submitted lifecycle.

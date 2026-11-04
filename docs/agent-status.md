@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Exact Full Captured-Pass Vulkan Replay
+
+2026-11-04 PROGRESS afterecd5e1416 actualmobile-install-preflight/branch.
+native/src/bin/specular-replay.rs +boundedcapture_io.rs restoreactualbrowserWGSL/
+layouts/27resources/12tiles, exactgroup2range16+offset, NaNpoisonoutput, fullF16
+compare/TWOrestoredrepeats. ActualRTX3060Ti Vulkan BOTHbitexact, mismatch/nonfinite0.
+ColdSolar124096ms alsoVulkan vsbrowser123223ms: NOTChrome/D3D12-onlycause.
+FinalsourceobservedGPUwholegroupedpass1.781152/1.782208ms excludesupload/readback,
+NOTFPSpass/optimizationacceptance. Overviewincoming==output remainslimitation.
+Composeomissionexit1/all1761968wordsNaN; litColorpixel0mutationexit1/3worddiff,
+maxabs.37158203125 BOTH. InitialfxScratchmutationunchanged becauseopaquebranch
+doesnotreadit; explicitlyrecorded, NOTsensitivityPASS. ExactnormalfinalexePASS.
+TwoboundedCodexworkersloader+readonlyreviewCLOSED; reviewfounddynamicbinding/
+samplertypedefaultbugs FIXED/preallocationtests. FinalCargo5PASS/.02s, gl-native
+offlinecheckPASS10.86s/54existingwarnings. FullNode3203/3151PASS/52skip/0fail
+67449.8851ms serializedafterCargo; no browserbuild/default/shader/publicchange.
+Receipt+JSONsource/exe/result hashes docs/specular-native-replay-2026-11-04.md.
+NEXT usefulgroundreflectedcontributioncapture, then exactreplay +attribution;
+doNOTrepeatpassedovervieworclosedshadercandidates. DX12/stereo/customviews/
+bufferaliasing/nativegame/mobile/XR/store/fullgoalremainOPEN. NoNsightinstall/
+questionrepeat. ExistingChromeMENU/HTTPS16564/nativeMENUuntouched/goalACTIVE.
+
 ## Latest: Submitted Full Specular Frame And Semantic Admission
 
 2026-11-04 PROGRESS after9ecce547: one-frame controller/compiled successful bank

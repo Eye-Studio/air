@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Captured native diagnostic replay: docs/specular-native-replay-2026-11-04.md.
+specular-replay bin uses submitted browser WGSL/layouts/bytes/tiles directly,
+not generated native shaders/planner. Default2D/zero-offset/grouped/RGBA16F only,
+unsupported variants reject; group2parameter binding16 is source-derived.
+Two realVulkan overviewoutputs exact, NaNpoison andusedinput controls detected.
+Not nativegame parity/FPS; preserve reflected-ground/alias/devicefeature limits.
+
 Submitted Specular capture: docs/specular-frame-capture-2026-11-04.md. Diagnostic
 only successful-source bank retention +real boundary/submit/map/drain, group2
 scratch/parameter bytes and actual tile plan. Default no copies/source retention.

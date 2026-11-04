@@ -1,5 +1,10 @@
 # Actual Single-Frame Specular Capture
 
+Successor: `docs/specular-native-replay-2026-11-04.md` now passes unchanged
+Vulkan replay of this overview twice, with exact full-output comparison and
+omission/used-input controls. Useful reflected-ground path remains open; read
+that successor before treating the replay NEXT below as wholly unimplemented.
+
 ## Implementation
 
 `rhi/specular-frame-capture.mjs` owns one explicit mono request. At the actual

@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Actual Full-Pass Replay Witness
+
+Successors to the capture-boundary NEXT paragraphs below:
+docs/specular-frame-capture-2026-11-04.md and
+docs/specular-native-replay-2026-11-04.md. Browser frame582/27resources/12tiles
+saved and full Vulkan replay passes every output half word twice; Compose
+omission and litColor mutation reject. Overview output equals incoming, so do
+NOT call it reflected-ground coverage or rerun the same overview as an optimizer
+gate. Need a useful reflected-ground capture, then attribution/profile evidence.
+Cold capturedSolar compile124s alsoVulkan; no unsupported Chrome-only diagnosis.
+No production shader candidate/default/FPS promotion occurred at these steps.
+
 ## Full Specular Capture Boundary
 
 Source-owner successor: docs/scene-resource-capture-2026-11-04.md. Explicit
