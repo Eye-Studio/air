@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Same-Browser Active Reflection Reference Accepted
+
+docs/specular-browser-replay-2026-11-04.md: actualChrome frame217 fullF16 exact
+TWOinitial+TWOpostcontrols; Solar/Expand/Compose/usedinput negatives detected,
+errors0/closed. This closes the same-backend replay NEXT below, NOT Vulkan's
+460wordfailure or performance. Next materiallynew sourcecandidate needs same
+device/resources/sourcebank, exactoutput+negativecontrols and GPUtimestamp cost.
+Do not repeat inactiveoverview/closedtrials/separatecoldcompileasbenchmark.
+
 ## Useful Ground Attribution / Replay Exactness Open
 
 docs/specular-ground-attribution-2026-11-04.md supersedes the empty-overview NEXT.

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "kind": "actual-same-browser-ground-specular-replay",
+  "browser": "Chrome extension browser4/tab1570324723",
+  "url": "https://localhost:4173/tests/specular-browser-replay-20261104-v1/tests/specular-browser-replay.html?real=1",
+  "capture": {
+    "file": "ground-specular-frame-217.airspc",
+    "fileBytes": 433945096,
+    "sha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596"
+  },
+  "sources": [
+    {
+      "path": "rhi/specular-browser-replay.mjs",
+      "finalSha256": "71f66ca604826eba5c2427abe11e6ca0485811c5a4a79951b7fa8a5ef7c1d3ae",
+      "liveSha256": "71f66ca604826eba5c2427abe11e6ca0485811c5a4a79951b7fa8a5ef7c1d3ae"
+    },
+    {
+      "path": "tests/specular-browser-replay.html",
+      "finalSha256": "583e2fc6ba16ff4107cc5b0e2379c6a910acb469aae57487ca52d5cb73387f0a",
+      "liveSha256": "583e2fc6ba16ff4107cc5b0e2379c6a910acb469aae57487ca52d5cb73387f0a"
+    },
+    {
+      "path": "tests/specular-browser-replay-runner.mjs",
+      "finalSha256": "10090b6583ed8e99c0e118d722ceff5b4b8fa50f7e54aec02ac75162336e0696",
+      "liveSha256": "f2dc8441852983dfbd26f51e01aee3e38b79b5c687d7c1180da15d91e76e71fc"
+    }
+  ],
+  "observedCompileMilliseconds": {
+    "specularPrepare": 84.29999995231628,
+    "specularExpand": 4181.299999952316,
+    "specularLighting": 7793.700000047684,
+    "specularSolarLighting": 29447.700000047684,
+    "specularCompose": 50.10000002384186
+  },
+  "normalBeforeControls": [
+    {
+      "exact": true,
+      "mismatchedHalfWords": 0,
+      "nonfiniteHalfWords": 0,
+      "maxAbsoluteError": 0,
+      "firstMismatch": null
+    },
+    {
+      "exact": true,
+      "mismatchedHalfWords": 0,
+      "nonfiniteHalfWords": 0,
+      "maxAbsoluteError": 0,
+      "firstMismatch": null
+    }
+  ],
+  "negativeControls": [
+    {
+      "operation": "Omit Solar",
+      "exact": false,
+      "mismatchedHalfWords": 80892,
+      "nonfiniteHalfWords": 0,
+      "maxAbsoluteError": 31.0751953125
+    },
+    {
+      "operation": "Omit Expand",
+      "exact": false,
+      "mismatchedHalfWords": 44232,
+      "nonfiniteHalfWords": 0,
+      "maxAbsoluteError": 31.0283203125
+    },
+    {
+      "operation": "Omit Compose",
+      "exact": false,
+      "mismatchedHalfWords": 1761968,
+      "nonfiniteHalfWords": 1761968,
+      "maxAbsoluteError": 0
+    },
+    {
+      "operation": "Mutate litColor",
+      "exact": false,
+      "mismatchedHalfWords": 3,
+      "nonfiniteHalfWords": 0,
+      "maxAbsoluteError": 0.583984375
+    }
+  ],
+  "normalAfterControls": [
+    {
+      "exact": true,
+      "mismatchedHalfWords": 0,
+      "nonfiniteHalfWords": 0,
+      "maxAbsoluteError": 0,
+      "firstMismatch": null
+    },
+    {
+      "exact": true,
+      "mismatchedHalfWords": 0,
+      "nonfiniteHalfWords": 0,
+      "maxAbsoluteError": 0,
+      "firstMismatch": null
+    }
+  ],
+  "consoleErrors": [],
+  "finalUIStatus": "Close replay: finished",
+  "limits": [
+    "No GPU timestamps or performance admission",
+    "Live UI predates fault-latch/fetch-abort review fixes; owner source identical",
+    "Native cross-backend mismatch remains open",
+    "Private QA only; no default/public game change"
+  ]
+}

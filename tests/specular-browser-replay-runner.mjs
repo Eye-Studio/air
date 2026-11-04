@@ -1,0 +1,171 @@
+import { decodeSpecularCapture } from '../rhi/specular-capture-file.mjs';
+import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
+
+const element = id => document.getElementById(id);
+const fileInput = element('capture'), status = element('status'), results = element('results');
+const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar', 'compose', 'mutate', 'close']
+  .map(id => [id, element(id)]));
+const allowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && ['http:', 'https:'].includes(location.protocol)
+  && new URLSearchParams(location.search).getAll('real').length === 1
+  && new URLSearchParams(location.search).get('real') === '1';
+const MAX_FILE_BYTES = 1024 ** 3 + 16 * 1024 ** 2;
+const limitNames = [
+  'maxTextureDimension1D', 'maxTextureDimension2D', 'maxTextureDimension3D', 'maxTextureArrayLayers',
+  'maxBindGroups', 'maxBindGroupsPlusVertexBuffers', 'maxBindingsPerBindGroup',
+  'maxDynamicUniformBuffersPerPipelineLayout', 'maxDynamicStorageBuffersPerPipelineLayout',
+  'maxSampledTexturesPerShaderStage', 'maxSamplersPerShaderStage', 'maxStorageBuffersPerShaderStage',
+  'maxStorageTexturesPerShaderStage', 'maxUniformBuffersPerShaderStage', 'maxUniformBufferBindingSize',
+  'maxStorageBufferBindingSize', 'minUniformBufferOffsetAlignment', 'minStorageBufferOffsetAlignment',
+  'maxBufferSize', 'maxComputeWorkgroupStorageSize', 'maxComputeInvocationsPerWorkgroup',
+  'maxComputeWorkgroupSizeX', 'maxComputeWorkgroupSizeY', 'maxComputeWorkgroupSizeZ',
+  'maxComputeWorkgroupsPerDimension',
+];
+let owner = null, device = null, busy = false, leaving = false, active = Promise.resolve();
+let closing = null;
+let gpuFailure = null;
+const lifetime = new AbortController();
+
+function log(value) {
+  // Bound DOM history; outputBytes never enters this log.
+  const lines = results.textContent.split('\n').filter(Boolean);
+  lines.push(JSON.stringify(value));
+  results.textContent = lines.slice(-64).join('\n');
+}
+function errorMessage(error) { return error?.message ?? String(error); }
+function refresh() {
+  fileInput.disabled = !allowed || busy || leaving;
+  for (const [id, button] of Object.entries(buttons)) {
+    button.disabled = !allowed || busy || leaving || (id === 'load'
+      ? !fileInput.files?.length : id === 'staged' ? false : !owner)
+      || Boolean(gpuFailure && !['load', 'staged', 'close'].includes(id));
+  }
+}
+async function release() {
+  const retiringOwner = owner, retiringDevice = device;
+  owner = null; device = null;
+  try { await retiringOwner?.close(); }
+  finally { retiringDevice?.destroy(); }
+}
+function action(label, work) {
+  if (!allowed || busy || leaving) return;
+  busy = true; status.textContent = label; refresh();
+  active = (async () => {
+    try { await work(); if (!leaving) status.textContent = gpuFailure
+      ? `${label}: GPU ERROR: ${gpuFailure}` : `${label}: finished`; }
+    catch (error) {
+      status.textContent = `${label}: ERROR: ${errorMessage(error)}`;
+      log({ operation: label, error: errorMessage(error) });
+    } finally { busy = false; refresh(); }
+  })();
+}
+function compact(result) {
+  const { outputBytes, ...summary } = result;
+  return summary;
+}
+function failDevice(selectedDevice, error) {
+  if (device !== selectedDevice) return;
+  gpuFailure = errorMessage(error);
+  status.textContent = `GPU ERROR: ${gpuFailure}`;
+  log({ error: gpuFailure, source: 'device-failure' }); refresh();
+}
+async function checkedRun(options) {
+  if (gpuFailure) throw Error(gpuFailure);
+  const result = await owner.run(options);
+  if (gpuFailure) throw Error(gpuFailure);
+  return result;
+}
+async function load(file = fileInput.files?.[0]) {
+  if (!file || file.size < 16 || file.size > MAX_FILE_BYTES) throw Error('Capture file outside size budget');
+  const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (new TextDecoder().decode(header.subarray(0, 8)) !== 'AIRSPC01') throw Error('Invalid AIRSPC01 header');
+  const capture = decodeSpecularCapture(new Uint8Array(await file.arrayBuffer()));
+  validateSpecularCapture(capture);
+  if (leaving) return;
+  await release();
+  if (leaving) return;
+  gpuFailure = null;
+  try {
+    if (!navigator.gpu) throw Error('WebGPU unavailable');
+    if (!navigator.gpu.wgslLanguageFeatures?.has('readonly_and_readwrite_storage_textures')) {
+      throw Error('WGSL readonly_and_readwrite_storage_textures language feature required');
+    }
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw Error('No WebGPU adapter');
+    if (leaving) return;
+    const requiredLimits = {};
+    for (const key of limitNames) {
+      const value = adapter.limits[key];
+      if (typeof value === 'number' && Number.isFinite(value)) requiredLimits[key] = value;
+    }
+    // Readonly storage is a WGSL language feature, not a GPUDevice feature.
+    device = await adapter.requestDevice({ requiredLimits, requiredFeatures: [] });
+    const selectedDevice = device;
+    device.addEventListener('uncapturederror', event => {
+      failDevice(selectedDevice, event.error);
+    });
+    device.lost.then(info => {
+      if (info.reason !== 'destroyed') {
+        failDevice(selectedDevice, info.message);
+      }
+    });
+    if (leaving) return;
+    if (typeof device.createComputePipelineAsync !== 'function') throw Error('createComputePipelineAsync required');
+    const { createSpecularBrowserReplay } = await import('../rhi/specular-browser-replay.mjs');
+    if (leaving) return;
+    owner = await createSpecularBrowserReplay({ device, capture, onCompile(stage, state) {
+      const entry = typeof stage === 'object' && stage !== null ? stage : { stage, state };
+      status.textContent = `Compile ${entry.id ?? entry.stage ?? entry.name ?? '?'}: ${entry.state ?? '?'}`;
+      log({ compile: entry });
+    } });
+    if (gpuFailure) throw Error(gpuFailure);
+    log({ operation: 'load', file: file.name, bytes: file.size, state: 'ready' });
+  } catch (error) {
+    try { await release(); } catch (closeError) { log({ closeError: errorMessage(closeError) }); }
+    throw error;
+  }
+}
+
+fileInput.addEventListener('change', refresh);
+buttons.load.addEventListener('click', () => action('Load capture', load));
+buttons.staged.addEventListener('click', () => action('Load staged capture', async () => {
+  const response = await fetch(new URL('./capture.airspc', import.meta.url), { signal: lifetime.signal });
+  if (!response.ok) throw Error(`Staged capture HTTP ${response.status}`);
+  const declared = response.headers.get('content-length');
+  if (declared !== null && (!Number.isSafeInteger(Number(declared)) || Number(declared) > MAX_FILE_BYTES)) throw Error('Staged capture outside size budget');
+  const reader = response.body.getReader(), chunks = []; let size = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      size += value.byteLength;
+      if (size > MAX_FILE_BYTES || leaving) { await reader.cancel(); throw Error('Staged capture retired or too large'); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  await load(new File(chunks, 'staged-capture.airspc', { type: 'application/octet-stream' }));
+}));
+buttons.twice.addEventListener('click', () => action('Replay twice', async () => {
+  const first = compact(await checkedRun());
+  log({ operation: 'normal', repeat: 1, result: first });
+  if (leaving) return;
+  const second = compact(await checkedRun());
+  log({ operation: 'normal', repeat: 2, result: second });
+  log({ operation: 'Replay twice', exact: first.exact === true && second.exact === true });
+}));
+for (const [id, omitStage] of [['expand', 'specularExpand'], ['solar', 'specularSolarLighting'], ['compose', 'specularCompose'], ['mutate', null]]) {
+  buttons[id].addEventListener('click', () => action(buttons[id].textContent, async () => {
+    const result = await checkedRun({ omitStage, mutateLitColor: id === 'mutate' });
+    log({ operation: buttons[id].textContent, negativeControl: true, result: compact(result) });
+  }));
+}
+buttons.close.addEventListener('click', () => action('Close replay', async () => {
+  await release(); log({ operation: 'close', state: 'closed' });
+}));
+window.addEventListener('pagehide', () => {
+  leaving = true; refresh();
+  lifetime.abort();
+  // Drain pending load/run first, then close the owner before device destruction.
+  closing ??= active.then(release).catch(error => log({ closeError: errorMessage(error) }));
+});
+status.textContent = allowed ? 'Select a capture, then click Load capture.' : 'Blocked: exact loopback URL with ?real=1 required.';
+refresh();

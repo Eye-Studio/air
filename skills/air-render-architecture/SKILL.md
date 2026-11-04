@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Same-browser submitted-source replay owner:
+docs/specular-browser-replay-2026-11-04.md. DiagnosticESM reusessemanticadmission/
+snapshotreadback; detachedmetadata +borrowedimmutableinputbytes, explicitrun,
+exactlayouts/sampler/tileplan/group2range16, restore/poison, close-drain-before-
+destroy. Actualactiveframe217 fouroutputsbitexact/negativecontrols/errors0.
+Notimportedbyordinarygame; noFPS/cross-backend/nativeparityclaim. PrivateQA
+stagedcapturecopy removedafterclose, originalDownloads retained.
+
 Captured native diagnostic replay: docs/specular-native-replay-2026-11-04.md.
 specular-replay bin uses submitted browser WGSL/layouts/bytes/tiles directly,
 not generated native shaders/planner. Default2D/zero-offset/grouped/RGBA16F only,

@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Same-browser successor: docs/specular-browser-replay-2026-11-04.md. Actualactive
+frame217 FOURfulloutputsbitexact (two before/two after fournegativecontrols),
+errors0/closed. CapturedWGSL/layouts/bytes/tileorder preserved, realreadbackowner.
+NoFPS/timing fromthisowner. Nativecross-backend460wordfailure remainsOPEN. UI
+faultlatch/abort reviewfixes testedseparately; livev1precedes thosehostfixes.
+Nextnewcandidate mustretainthissame-device workload/reference/error/cost gate;
+no closedtrialretry or separatecoldstart labeledspeedup.
+
 Usefulground successor: docs/specular-ground-attribution-2026-11-04.md. Browser
 frame217 changes28828RGBpixels; RGB contribution checks exclude distancealpha.
 Vulkanreplay FAILS460halfwords despite prioroverviewPASS; do NOT loosen tolerance

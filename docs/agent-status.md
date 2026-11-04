@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Same-Browser Active Reflection Exact Gate
+
+2026-11-04 PROGRESS after05329602b actualmobile-install-preflight/branch.
+Newdiagnosticrhi/specular-browser-replay.mjs reusessemanticadmission+realGPU
+snapshot: exactsavedWGSL/layouts/sampler/27resources/12tiles/groupedpass,
+group2range16+offset; detachmetadata/borrowimmutablebytes; restoreallinputs/
+NaNpoison/fullF16compare, busyreject/compilefailurecleanup/mapdrainclose.
+ExplicitloopbackQA tests/specular-browser-replay.html+runner, NOordinaryimport.
+ActualChrome4/tab1570324723 existingHTTPS16564 exclusive
+/tests/specular-browser-replay-20261104-v1/tests/specular-browser-replay.html?real=1
+loadedframe217viaexplicitstagedHTTPSasset (filechooserextensiondenied; NOpermission
+change). Actualownerhash71f66ca604826e matchesfinal. TWOinitial+TWOafterallnegative
+controls FULL1761968word outputsbitexact/nonfinite0/max0. OmitSolar80892worddiff,
+Expand44232,Compose1761968ALLNaN,litColorpixel0mutation3/max.583984375. GPUerrors0.
+Close replayvisiblefinished/runbuttonsdisabled; device/ownersretired. Verified
+stagedcaptureSHAthenremovedONLYgenerated433945096Bcopy; originalDownloads217KEEP.
+LiveUIv1 predatesreviewfaultlatch/fetchabort fixes; those4behavioralVMtestsPASS,
+nofalsefinalUIruntimeclaim. OneboundedCodexworkerUI/tests/read-onlyreviewCLOSED;
+coordinatorcore/integration/GPU. Focused12PASS, full3216/3164PASS/52skip/0fail
+57272.1754ms. NoCargo/build/default/public/shadermath/gameperformancechange.
+Receipt+source/livehashJSON docs/specular-browser-replay-2026-11-04.md.
+NEXT materiallyNEW sourcecandidate onthisactivecapturedworkload, SAMEdevice/
+resources/sourcebank andexactreference/candidate +negativecontrols/GPUtimestamp
+cost. Browserowner currentlyNOtimestampoutput; costgate stillrequired. Don't
+repeatinactiveoverview/closedrootLUTcoherencefissiontrials/separatecoldcompile
+asbenchmark. NativeVulkan460worddifference remainsOPEN/notroundingproof, NOT
+waivedbysamebrowserPASS. FulloriginalgoalACTIVE/Nsightpending/noinstall/repeatask.
+
 ## Latest: Useful Ground Frame / Expand And Solar Attribution
 
 2026-11-04 PROGRESS afterd1c64e952 actualmobile-install-preflight/branch.

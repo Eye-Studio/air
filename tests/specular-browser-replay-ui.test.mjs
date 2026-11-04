@@ -1,0 +1,122 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const runnerURL = new URL('./specular-browser-replay-runner.mjs', import.meta.url);
+const source = readFileSync(runnerURL, 'utf8')
+  .replace(/^import\s+.*?;\r?\n/gm, '')
+  .replaceAll('import.meta.url', JSON.stringify('http://127.0.0.1/tests/specular-browser-replay-runner.mjs'));
+const hooks = `
+globalThis.hooks = {
+  action, checkedRun, failDevice, lifetime,
+  get active() { return active; },
+  get closing() { return closing; },
+  setOwnerDevice(nextOwner, nextDevice) { owner = nextOwner; device = nextDevice; refresh(); }
+};`;
+
+function deferred() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return { promise, resolve };
+}
+function harness(fetchImpl = () => { throw Error('Unexpected fetch'); }) {
+  const elements = new Map(), windowListeners = new Map();
+  function element(id) {
+    if (!elements.has(id)) elements.set(id, {
+      textContent: id, disabled: false, files: [], listeners: new Map(),
+      addEventListener(type, callback) { this.listeners.set(type, callback); },
+      emit(type) { return this.listeners.get(type)?.(); },
+    });
+    return elements.get(id);
+  }
+  let gpuAccesses = 0;
+  const navigator = {};
+  Object.defineProperty(navigator, 'gpu', { get() { gpuAccesses++; throw Error('Unexpected GPU access'); } });
+  const context = vm.createContext({
+    AbortController, URL, URLSearchParams, TextDecoder, navigator, fetch: fetchImpl,
+    location: new URL('http://127.0.0.1/tests/specular-browser-replay.html?real=1'),
+    document: { getElementById: element },
+    window: { addEventListener(type, callback) { windowListeners.set(type, callback); } },
+  });
+  // Keep runner behavior intact, including its unused dynamic import.
+  vm.runInContext(source + hooks, context, { filename: runnerURL.pathname });
+  return { hooks: context.hooks, element, pagehide: () => windowListeners.get('pagehide')(),
+    get gpuAccesses() { return gpuAccesses; } };
+}
+
+test('initialization and file selection do not access GPU or fetch', () => {
+  const ui = harness();
+  assert.equal(ui.gpuAccesses, 0);
+  assert.equal(ui.element('load').disabled, true);
+  ui.element('capture').files = [{ name: 'capture.airspc', size: 32 }];
+  ui.element('capture').emit('change');
+  assert.equal(ui.element('load').disabled, false);
+  assert.equal(ui.gpuAccesses, 0);
+  assert.equal(ui.element('results').textContent, 'results');
+});
+
+test('retired-device faults are ignored; current-device fault stays latched and blocks runs', async () => {
+  const ui = harness(), device = {}, oldDevice = {};
+  let runs = 0;
+  ui.hooks.setOwnerDevice({ async run() { runs++; return { exact: true }; } }, device);
+  const initialStatus = ui.element('status').textContent;
+  ui.hooks.failDevice(oldDevice, Error('retired fault'));
+  assert.equal(ui.element('status').textContent, initialStatus);
+  assert.equal(ui.element('twice').disabled, false);
+  assert.equal((await ui.hooks.checkedRun()).exact, true);
+  ui.hooks.failDevice(device, Error('current fault'));
+  for (const id of ['twice', 'expand', 'solar', 'compose', 'mutate']) assert.equal(ui.element(id).disabled, true);
+  assert.equal(ui.element('close').disabled, false);
+  await assert.rejects(ui.hooks.checkedRun(), /current fault/);
+  assert.equal(runs, 1);
+  ui.hooks.action('Diagnostic', async () => {});
+  await ui.hooks.active;
+  assert.match(ui.element('status').textContent, /GPU ERROR: current fault/);
+  assert.doesNotMatch(ui.element('status').textContent, /finished/);
+  await assert.rejects(ui.hooks.checkedRun(), /current fault/);
+  assert.equal(ui.element('twice').disabled, true);
+});
+
+test('fault during an exact replay prevents a normal exact-success report', async () => {
+  const ui = harness(), device = {}, gate = deferred();
+  let runs = 0;
+  ui.hooks.setOwnerDevice({ async run() { runs++; await gate.promise; return { exact: true }; } }, device);
+  ui.element('twice').emit('click');
+  ui.hooks.failDevice(device, Error('late GPU fault'));
+  gate.resolve();
+  await ui.hooks.active;
+  assert.equal(runs, 1);
+  assert.match(ui.element('status').textContent, /ERROR: late GPU fault/);
+  assert.doesNotMatch(ui.element('results').textContent, /"exact":true/);
+  assert.equal(ui.element('twice').disabled, true);
+});
+
+test('pagehide aborts stalled staged fetch, then awaits owner close before device destruction', async () => {
+  const events = [], closeGate = deferred();
+  let signal;
+  const ui = harness((url, options) => {
+    assert.equal(url.href, 'http://127.0.0.1/tests/capture.airspc');
+    signal = options.signal;
+    return new Promise((resolve, reject) => signal.addEventListener('abort', () => {
+      events.push('fetch-aborted'); reject(Error('fetch aborted'));
+    }, { once: true }));
+  });
+  ui.hooks.setOwnerDevice({ async close() {
+    events.push('close-start'); await closeGate.promise; events.push('close-end');
+  } }, { destroy() { events.push('device-destroy'); } });
+  ui.element('staged').emit('click');
+  assert.equal(signal, ui.hooks.lifetime.signal);
+  assert.equal(signal.aborted, false);
+  ui.pagehide();
+  assert.equal(signal.aborted, true);
+  await ui.hooks.active;
+  // Allow the active.then(release) continuation to enter the gated close.
+  await Promise.resolve();
+  assert.deepEqual(events, ['fetch-aborted', 'close-start']);
+  assert.equal(ui.element('close').disabled, true);
+  closeGate.resolve();
+  await ui.hooks.closing;
+  assert.deepEqual(events, ['fetch-aborted', 'close-start', 'close-end', 'device-destroy']);
+  assert.equal(ui.gpuAccesses, 0);
+});

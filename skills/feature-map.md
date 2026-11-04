@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Same-browser active reflected replay: docs/specular-browser-replay-2026-11-04.md.
+Explicitdiagnostic ESMowner restorescapturedsource/layouts/resources/tiles,
+NaNpoisonsoutput and fullcomparesF16. ActualChrome frame217 TWOinitial+TWOpost-
+controls bitexact; Solar/Expand/Compose/litColor negatives detected, errors0,
+ownerclosed. Native460worddifferenceNOTwaived. Default/publicunchanged; next
+materiallynew candidate +same-device exactoutput/GPUtimestamp cost gate.
+
 Useful reflected ground capture +attribution:
 docs/specular-ground-attribution-2026-11-04.md. Actualframe217/788x559/27resources,
 single-point-v3,28828RGBpixels changed vs litColor. Capturedtiles/resources pass

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specular Browser Replay QA</title>
+<style>
+  :root { color-scheme: light; font-family: ui-monospace, monospace; background: #edf1ed; color: #182d28; }
+  body { max-width: 960px; margin: 3rem auto; padding: 0 1rem; }
+  h1 { font-family: Georgia, serif; }
+  .controls { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+  button, input { font: inherit; padding: .6rem; }
+  pre { background: #fff; border: 1px solid #a4b5ad; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<h1>Specular Browser Replay QA</h1>
+<p>Diagnostic only. Exact loopback host and <code>?real=1</code> required.
+Select an AIRSPC01 capture (maximum 1 GiB + 16 MiB), then explicitly load it.
+No GPU access occurs on page load or file selection.</p>
+<input id="capture" type="file" aria-label="AIRSPC01 capture">
+<div class="controls">
+  <button id="load" disabled>Load capture</button>
+  <button id="staged" disabled>Load staged capture</button>
+  <button id="twice" disabled>Replay twice</button>
+  <button id="expand" disabled>Omit Expand</button>
+  <button id="solar" disabled>Omit Solar</button>
+  <button id="compose" disabled>Omit Compose</button>
+  <button id="mutate" disabled>Mutate litColor</button>
+  <button id="close" disabled>Close replay</button>
+</div>
+<p id="status" role="status">Checking diagnostic opt-in.</p>
+<pre id="results" role="log" aria-live="polite"></pre>
+<script type="module" src="./specular-browser-replay-runner.mjs"></script>
+</html>

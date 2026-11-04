@@ -1,0 +1,274 @@
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { createSpecularBrowserReplay, compareSpecularOutput } from '../rhi/specular-browser-replay.mjs';
+import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
+
+const constants = {
+  GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 },
+  GPUTextureUsage: { COPY_SRC: 1, COPY_DST: 2, TEXTURE_BINDING: 4, STORAGE_BINDING: 8 },
+  GPUMapMode: { READ: 1 },
+};
+const previous = new Map(Object.keys(constants).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+for (const [key, value] of Object.entries(constants)) Object.defineProperty(globalThis, key, { value, configurable: true });
+after(() => {
+  for (const [key, descriptor] of previous) {
+    if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+    else delete globalThis[key];
+  }
+});
+
+const context = { window: {} };
+vm.runInNewContext(readFileSync(new URL('../rhi/glass-transport-plan.js', import.meta.url), 'utf8'), context);
+const planner = context.window.EngineGlassTransportPlan;
+const buffer = (id, bytes) => ({ id, descriptor: { kind: 'buffer', offset: 0, size: bytes.length }, parts: [{ bytes }] });
+const texture = (id, width, height) => ({ id,
+  descriptor: { kind: 'texture', width, height, layers: 1, mipLevelCount: 1, format: 'rgba16float' },
+  parts: [{ mip: 0, layer: 0, width, height, bytes: new Uint8Array(width * height * 8).fill(3) }],
+});
+function fixture() {
+  const plan = structuredClone(planner.createPlan({ viewWidth: 3, viewHeight: 2, recordStride: 32, tileWidth: 2, tileHeight: 2 }));
+  const inputs = [buffer('group0:0', new Uint8Array(16).fill(7)), texture('group1:4', 3, 2),
+    buffer('group2:0', new Uint8Array(plan.scratchBytes).fill(9)),
+    buffer('group2:1', new Uint8Array(planner.packParameters(plan)))];
+  const output = [texture('group1:9', 3, 2)];
+  const entry = (binding, kind, descriptor) => ({ binding, visibility: 4, [kind]: descriptor });
+  const stages = ['Expand', 'Solar', 'Compose'].map((id, index) => ({
+    id, code: '@compute @workgroup_size(1) fn main() {}', entryPoint: 'main', readonly: index > 0, workgroupsZ: index + 1,
+    bindGroups: [
+      { entries: [entry(0, 'buffer', { type: 'uniform' }), entry(2, 'sampler', {})] },
+      { entries: [entry(4, 'texture', {}), entry(9, 'storageTexture', { format: 'rgba16float' })] },
+      { entries: [entry(0, 'buffer', { type: index > 0 ? 'read-only-storage' : 'storage' }),
+        entry(1, 'buffer', { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 })] },
+    ],
+  }));
+  const capture = { schemaVersion: 1, kind: 'single-frame-specular-capture', targetGeneration: 1, validationErrors: [],
+    frame: { serial: 1, viewSlot: 0, viewWidth: 3, viewHeight: 2, viewOffsetX: 0, targetWidth: 3, targetHeight: 2 },
+    inputs, output, sampler: { id: 'group0:2', descriptor: {} },
+    views: [...inputs, ...output].filter(r => r.descriptor.kind === 'texture').map(r => ({ id: r.id, descriptor: {} })),
+    transport: { plan, schedule: stages.map(s => ({ id: s.id, readonly: s.readonly, depth: s.workgroupsZ })), passGrouping: 'grouped' },
+    manifest: { schemaVersion: 1, recordStride: 32, stages } };
+  validateSpecularCapture(capture);
+  return capture;
+}
+function deferred() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return { promise, resolve };
+}
+
+// Only byte transfer and lifecycle are emulated. Dispatch records commands,
+// deliberately leaving poisoned output untouched; this is not a shader oracle.
+function mockDevice({ failCompile = null, mapGate = null } = {}) {
+  const allocations = [], layouts = [], bindGroups = [], pipelines = [], writes = [], dispatches = [], events = [];
+  let submissions = 0;
+  function allocation(descriptor, extra = {}) {
+    const object = { ...descriptor, ...extra, destroyed: false, destroy() {
+      assert.equal(this.destroyed, false, 'resource destroyed once');
+      this.destroyed = true; events.push(`destroy:${this.label}`);
+    } };
+    allocations.push(object);
+    return object;
+  }
+  const device = {
+    limits: { maxBufferSize: 1024 * 1024 },
+    pushErrorScope(type) { events.push(`push:${type}`); },
+    async popErrorScope() { events.push('pop'); return null; },
+    createBuffer(d) {
+      return allocation(d, { data: new Uint8Array(d.size), async mapAsync(mode) {
+        assert.equal(mode, GPUMapMode.READ);
+        events.push('map-start');
+        if (mapGate) await mapGate.promise;
+        assert.equal(this.destroyed, false, 'map must drain before destruction');
+        events.push('map-ready');
+      }, getMappedRange() { assert.equal(this.destroyed, false); return this.data.buffer; },
+      unmap() { events.push('unmap'); } });
+    },
+    createTexture(d) {
+      return allocation(d, { width: d.size[0], height: d.size[1], depthOrArrayLayers: d.size[2],
+        data: new Uint8Array(d.size[0] * d.size[1] * d.size[2] * 8),
+        createView() { return { texture: this }; } });
+    },
+    createSampler(d) { return { sampler: d }; },
+    createBindGroupLayout(d) { layouts.push(d); return { descriptor: d }; },
+    createBindGroup(d) { bindGroups.push(d); return d; },
+    createPipelineLayout(d) { return d; },
+    createShaderModule(d) { return d; },
+    async createComputePipelineAsync(d) {
+      pipelines.push(d);
+      if (d.label === failCompile) throw Error('injected compile failure');
+      return d;
+    },
+    createCommandEncoder() {
+      const copies = [];
+      return {
+        beginComputePass() {
+          let pipeline, offset;
+          return { setPipeline(p) { pipeline = p; }, setBindGroup(index, group, offsets) {
+            if (index === 2) offset = offsets[0];
+          }, dispatchWorkgroups(x, y, z) { dispatches.push({ stage: pipeline.label, offset, x, y, z }); }, end() {} };
+        },
+        copyTextureToBuffer(source, destination, size) {
+          assert.equal(destination.bytesPerRow % 256, 0);
+          copies.push(() => {
+            const rowBytes = size[0] * 8;
+            destination.buffer.data.fill(0xa5);
+            for (let row = 0; row < size[1]; row++) destination.buffer.data.set(
+              source.texture.data.subarray(row * rowBytes, (row + 1) * rowBytes),
+              destination.offset + row * destination.bytesPerRow);
+          });
+        },
+        finish() { return copies; },
+      };
+    },
+    queue: {
+      writeBuffer(target, offset, bytes) {
+        target.data.set(bytes, offset); writes.push({ kind: 'buffer', target, bytes: bytes.slice() });
+      },
+      writeTexture(destination, bytes, layout, size) {
+        const target = destination.texture, rowBytes = size[0] * 8;
+        for (let row = 0; row < size[1]; row++) target.data.set(
+          bytes.subarray(row * layout.bytesPerRow, row * layout.bytesPerRow + rowBytes), row * target.width * 8);
+        writes.push({ kind: 'texture', target, bytes: bytes.slice() });
+      },
+      submit(commands) { submissions++; for (const command of commands) for (const copy of command) copy(); },
+    },
+  };
+  return { device, allocations, layouts, bindGroups, pipelines, writes, dispatches, events, get submissions() { return submissions; } };
+}
+
+test('factory reproduces captured descriptors and parameter range without automatic dispatch', async () => {
+  const capture = fixture(), mock = mockDevice(), compiled = [];
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture, onCompile: event => compiled.push(event) });
+  try {
+    assert.equal(mock.submissions, 0);
+    assert.equal(mock.dispatches.length, 0);
+    assert.equal(mock.writes.length, 0);
+    assert.deepEqual(mock.layouts, [capture.manifest.stages[0].bindGroups[0], capture.manifest.stages[0].bindGroups[1],
+      ...capture.manifest.stages.map(s => s.bindGroups[2])]);
+    for (const resource of [...capture.inputs, ...capture.output]) {
+      const actual = mock.allocations.find(r => r.label === resource.id), d = resource.descriptor;
+      if (d.kind === 'buffer') assert.equal(actual.size, d.size);
+      else {
+        assert.deepEqual(actual.size, [d.width, d.height, d.layers]);
+        assert.equal(actual.format, d.format);
+        assert.equal(actual.mipLevelCount, d.mipLevelCount);
+      }
+      assert.ok(actual.usage & (d.kind === 'buffer' ? GPUBufferUsage.COPY_DST : GPUTextureUsage.COPY_DST));
+    }
+    assert.ok(mock.allocations.find(r => r.label === 'group2:0').usage & GPUBufferUsage.STORAGE);
+    assert.ok(mock.allocations.find(r => r.label === 'group0:0').usage & GPUBufferUsage.UNIFORM);
+    assert.ok(mock.allocations.find(r => r.label === 'group1:4').usage & GPUTextureUsage.TEXTURE_BINDING);
+    assert.ok(mock.allocations.find(r => r.label === 'group1:9').usage & GPUTextureUsage.STORAGE_BINDING);
+    for (const group of mock.bindGroups.slice(2)) {
+      assert.equal(group.entries[1].resource.size, 16);
+      assert.equal(group.entries[1].resource.buffer.label, 'group2:1');
+    }
+    assert.deepEqual(compiled.map(e => [e.id, e.state]), capture.manifest.stages.flatMap(s => [[s.id, 'compiling'], [s.id, 'ready']]));
+  } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(r => r.destroyed));
+});
+
+test('two runs restore every input, poison every output half word, and unpack padded rows', async () => {
+  const capture = fixture(), before = structuredClone(capture), mock = mockDevice();
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture });
+  try {
+    for (let repeat = 0; repeat < 2; repeat++) {
+      const start = mock.writes.length;
+      const result = await owner.run();
+      const writes = mock.writes.slice(start);
+      assert.equal(writes.length, capture.inputs.length + 1);
+      for (const input of capture.inputs) assert.deepEqual(writes.find(w => w.target.label === input.id).bytes, input.parts[0].bytes);
+      const poison = writes.at(-1).bytes, view = new DataView(poison.buffer);
+      assert.equal(poison.length, 48);
+      for (let byte = 0; byte < poison.length; byte += 2) assert.equal(view.getUint16(byte, true), 0x7e01);
+      assert.deepEqual(result.outputBytes, poison);
+      assert.equal(result.exact, false);
+      assert.equal(result.nonfiniteHalfWords, 24);
+      for (const resource of mock.allocations.filter(r => !r.destroyed)) resource.data.fill(0xff);
+    }
+    const expectedDispatches = capture.transport.plan.tiles.flatMap(tile => capture.manifest.stages.map(s => ({
+      stage: s.id, offset: tile.dynamicOffset, x: tile.workgroupsX, y: tile.workgroupsY, z: s.workgroupsZ,
+    })));
+    assert.deepEqual(mock.dispatches, [...expectedDispatches, ...expectedDispatches]);
+    assert.equal(mock.submissions, 2);
+    assert.deepEqual(capture, before);
+  } finally { await owner.close(); }
+});
+
+test('unknown omission rejects without work; explicit omission skips only that stage', async () => {
+  const mock = mockDevice(), owner = await createSpecularBrowserReplay({ device: mock.device, capture: fixture() });
+  try {
+    await assert.rejects(owner.run({ omitStage: 'unknown' }), /Unknown omitted stage/);
+    await assert.rejects(owner.run({ mutateLitColor: 1 }), /boolean/);
+    assert.equal(mock.writes.length, 0);
+    await owner.run({ omitStage: 'Solar' });
+    assert.deepEqual(mock.dispatches.map(d => d.stage), ['Expand', 'Compose', 'Expand', 'Compose']);
+  } finally { await owner.close(); }
+});
+
+test('compile failure destroys all allocated owned resources', async () => {
+  const mock = mockDevice({ failCompile: 'Solar' });
+  await assert.rejects(createSpecularBrowserReplay({ device: mock.device, capture: fixture() }), /injected compile failure/);
+  assert.ok(mock.allocations.length > 0);
+  assert.ok(mock.allocations.every(r => r.destroyed));
+  assert.equal(mock.submissions, 0);
+  assert.equal(mock.events.filter(e => e === 'pop').length, 1);
+});
+
+test('busy rejects; close drains pending map before destroying and rejects closed result', async () => {
+  const gate = deferred(), mock = mockDevice({ mapGate: gate });
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture: fixture() });
+  const run = owner.run(), rejected = assert.rejects(run, /closed during readback/);
+  assert.ok(mock.events.includes('map-start'));
+  await assert.rejects(owner.run(), /closed or busy/);
+  const closing = owner.close();
+  await Promise.resolve();
+  assert.ok(mock.allocations.every(r => !r.destroyed));
+  await assert.rejects(owner.run(), /closed or busy/);
+  gate.resolve();
+  await rejected;
+  await closing;
+  assert.ok(mock.allocations.every(r => r.destroyed));
+  const drained = mock.events.indexOf('unmap');
+  assert.ok(drained > mock.events.indexOf('map-ready'));
+  assert.ok(mock.events.findIndex(e => e.startsWith('destroy:')) > drained);
+  await owner.close();
+});
+
+function halves(words, offset = 0) {
+  const bytes = new Uint8Array(words.length * 2 + offset + 4).subarray(offset, offset + words.length * 2);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  words.forEach((word, index) => view.setUint16(index * 2, word, true));
+  return bytes;
+}
+test('comparison checks alpha and every pixel, including nonzero byte offsets', () => {
+  const expected = halves(Array(16).fill(0x3c00), 6);
+  const actual = expected.slice();
+  new DataView(actual.buffer).setUint16(30, 0x4000, true);
+  const result = compareSpecularOutput(actual, expected, 2);
+  assert.equal(result.exact, false);
+  assert.equal(result.mismatchedHalfWords, 1);
+  assert.equal(result.maxAbsoluteError, 1);
+  assert.deepEqual(result.firstMismatch, { x: 1, y: 1, channel: 3, actual: 0x4000, expected: 0x3c00 });
+  assert.equal(compareSpecularOutput(expected, halves(Array(16).fill(0x3c00), 2), 2).exact, true);
+});
+test('comparison counts NaN/infinity even for bit-identical words and distinguishes signs', () => {
+  const nonfinite = halves([0x7e01, 0x7c00, 0xfc00, 0]);
+  const result = compareSpecularOutput(nonfinite, nonfinite.slice(), 1);
+  assert.equal(result.exact, false);
+  assert.equal(result.mismatchedHalfWords, 0);
+  assert.equal(result.nonfiniteHalfWords, 3);
+  assert.equal(result.firstMismatch, null);
+  const signs = compareSpecularOutput(halves([0x8000, 0xbc00, 1, 0]), halves([0, 0x3c00, 0, 0]), 1);
+  assert.equal(signs.mismatchedHalfWords, 3);
+  assert.equal(signs.maxAbsoluteError, 2);
+  assert.equal(signs.firstMismatch.channel, 0);
+  assert.equal(compareSpecularOutput(halves([1, 0, 0, 0]), halves([0, 0, 0, 0]), 1).maxAbsoluteError, 2 ** -24);
+});
+test('comparison rejects invalid types, partial RGBA pixels, extents and widths', () => {
+  for (const args of [[[], new Uint8Array(8), 1], [new Uint8Array(8), new Uint8Array(16), 1],
+    [new Uint8Array(6), new Uint8Array(6), 1], [new Uint8Array(8), new Uint8Array(8), 0],
+    [new Uint8Array(8), new Uint8Array(8), 1.5]]) assert.throws(() => compareSpecularOutput(...args), /RGBA16F/);
+});
