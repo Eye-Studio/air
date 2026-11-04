@@ -51,7 +51,16 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
   packet[4] = Math.min(parent[4], minimum); packet[5] = Math.max(parent[5], maximum);
   const radians = Math.PI / 180;
   const maxLat = Math.max(Math.abs(90 - y * 5), Math.abs(90 - (y + 2) * 5));
-  const cosine = Math.cos(maxLat * radians), inner = radius + packet[4];
+  const cosine = Math.cos(maxLat * radians);
+  let inner = radius + packet[4];
+  const packedRadius = Math.fround(radius);
+  if (Number.isFinite(packedRadius)) {
+    // Cover both the physical radius and the uploaded F32 radial domain.
+    const minimum = Math.min(inner, packedRadius + packet[4]);
+    const roundedInner = new Float32Array([minimum]), innerBits = new Uint32Array(roundedInner.buffer);
+    if (roundedInner[0] > minimum) innerBits[0]--;
+    inner = roundedInner[0];
+  }
   const cell = radians / 60;
   const fineSlope = Math.hypot(dx / cosine, dy) / (cell * inner);
   const parentSlope = Math.sqrt(Math.max(0, parent[6] ** 2 - 1)) * ((radius + parent[4]) / inner);

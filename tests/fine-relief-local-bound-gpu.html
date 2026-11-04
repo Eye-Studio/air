@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Air Canonical Fine Bound Regression</title>
+<style>body{background:#18262b;color:#dce5e1;font:15px/1.5 monospace;margin:32px}pre{white-space:pre-wrap}.pass{color:#8ae0a6}.fail{color:#ffa18c}</style>
+<h1>Canonical Terrain / Local Bound Regression</h1><p id="status">Preparing...</p><pre id="report"></pre>
+<script type="module">
+let device;const owned=[],report={ok:false,scope:'actual legacy shader, source-bound-only change; not whole-frame FPS or all-world proof',errors:[]};
+const status=document.querySelector('#status'),keep=x=>(owned.push(x),x),check=(b,m)=>{if(!b)throw Error(m);};
+const get=async(n,type)=>{const r=await fetch(n);if(!r.ok)throw Error(n);return type==='json'?r.json():type==='text'?r.text():r.arrayBuffer();};
+try{
+ const fixture=await get('fixture.json','json');report.fixture=fixture;
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>report.errors.push(String(e.error?.message??e.error)));
+ const upload=data=>{const b=keep(device.createBuffer({size:data.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(b,0,data);return b;};
+ const input=upload(await get('rays.bin')),packets=[upload(await get('before.bin')),upload(await get('after.bin'))],size=fixture.cases*32;
+ const output=keep(device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST})),read=keep(device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}));
+ status.textContent='Compiling unchanged canonical root with diagnostic counters...';
+ const module=device.createShaderModule({code:await get('trace.wgsl','text')}),info=await module.getCompilationInfo();check(!info.messages.some(m=>m.type==='error'),info.messages.map(m=>m.message).join('\n'));
+ const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'cs'}});
+ async function run(packet){
+  device.queue.writeBuffer(output,0,new Float32Array(fixture.cases*8).fill(NaN));
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:output}},{binding:18,resource:{buffer:packet}}]});
+  const e=device.createCommandEncoder(),p=e.beginComputePass();p.setPipeline(pipeline);p.setBindGroup(0,group);p.dispatchWorkgroups(Math.ceil(fixture.cases/64));p.end();e.copyBufferToBuffer(output,0,read,0,size);device.queue.submit([e.finish()]);
+  await read.mapAsync(GPUMapMode.READ);const values=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+  for(let i=0;i<fixture.cases;i++){const at=i*8;check(values[at+3]===1&&values[at+7]===1,`incomplete ${i}`);for(let c=0;c<8;c++)check(Number.isFinite(values[at+c]),`nonfinite ${i}:${c}`);}
+  return values;
+ }
+ const before=await run(packets[0]),after=await run(packets[1]);let lost=0,added=0,oldQueries=0,newQueries=0,maxRootDelta=0;
+ report.witnesses=[];
+ for(let i=0;i<fixture.cases;i++){const at=i*8,a=before[at],b=after[at];oldQueries+=before[at+1];newQueries+=after[at+1];
+  if(a>=0&&b<0)lost++;if(a<0&&b>=0)added++;if(a>=0&&b>=0)maxRootDelta=Math.max(maxRootDelta,Math.abs(a-b));
+  check(before[at+5]===after[at+5]&&before[at+6]===after[at+6],`same-height field changed at fixed point ${i}`);
+  if(i<fixture.witnessCount){check(a===-1&&before[at+2]===1,'captured old exhaustion');check(b>=0&&after[at+2]===0&&after[at+1]<before[at+1],'witness not repaired');check(after[at+6]<0,'missing interior field');
+   report.witnesses.push({index:i,before:a,after:b,oldQueries:before[at+1],newQueries:after[at+1],rootField:after[at+4],interiorField:after[at+6]});}
+  if(b>=0)check(Math.abs(after[at+4])<=Math.max(.05,Math.abs(b)*1e-6)*2+2,`new root outside existing field tolerance ${i}`);
+ }
+ check(lost===0,'previous hit lost');check(newQueries<oldQueries,'no source-query reduction');check(report.errors.length===0,'GPU errors');
+ Object.assign(report,{cases:fixture.cases,lostHits:lost,addedHits:added,oldQueries,newQueries,maxMutualRootParameterDelta:maxRootDelta,ok:true});
+ status.textContent='PASS - old witnesses repaired, heights and existing hits retained';status.className='pass';
+}catch(e){report.failure=String(e.stack||e);status.textContent='FAIL';status.className='fail';}
+finally{for(const r of owned)r.destroy();device?.destroy();document.querySelector('#report').textContent=JSON.stringify(report,null,2);}
+</script>
