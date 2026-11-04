@@ -10,6 +10,8 @@ Single native library, pinned toolchain, actual optimized Jolt build; no copied
 game/WGSL. Target-aware vendored Jolt headers/ISA must match the C++ bridge.
 Actual x86_64/Jolt APK installed and rendered Lab in Android16 emulator, with
 HOME/hot resume in same process. Not ARM64/device/input/FPS/design-parity gates.
+Successor same151fe1987 also links actual AArch64/Jolt and builds signed/aligned
+ARM64 APK (3m20s); physical-device execution and standalone XR remain unaccepted.
 cc-rs flags require shell parsing for quoted paths; NDK API shared stubs must
 precede base-directory static libc during linkage. No mobile/FPS readiness claim.
 Gradle precreates declared output dirs: declare outer host only, let builder

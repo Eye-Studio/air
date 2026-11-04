@@ -95,6 +95,24 @@ Emulator and app were shut down after this check; no extra emulator left live.
 
 ## Evidence And Open Gates
 
+### ARM64 Package Successor
+
+On the same committed source151fe1987, actual `assembleDebug` with
+`-PairAndroidAbi=arm64-v8a` succeeded in3m20s (five executed/29up-to-date tasks).
+The native library is ELF64/DYN/AArch64 and exports both `android_main` and
+`ANativeActivity_onCreate`. Its only dynamic dependencies are the packaged
+libc++_shared plus Android system libandroid/libdl/liblog/libm/libc. The APK
+passes debug v2 signature verification and16KiB ZIP alignment.
+
+ARM64 APK70819170bytes, SHA-256
+`8800f3ce28d231dd398019c1811a2859beb9b15f0d322e0cf497a142fedfe567`;
+unstripped native library SHA-256
+`e11eabf003ae1875e22b6a51bb0ee94d67415c327403e8a19d1512e6dfddec76`.
+Same16asset manifest hash, Jolt enabled. Both ABI artifacts are retained locally
+outside Git; no physical Android/Pico is connected and no ARM64 runtime is
+claimed. This is a monoscopic Android package, NOT standalone OpenXR support.
+Structured evidence: `docs/evidence/android-native-2026-11-04/arm64-package.json`.
+
 The installed NDK revision and Clang 19 were checked. Installation used the
 existing accepted Android SDK license; no new license acceptance or security
 changes. Official Gradle ZIP SHA-256:
@@ -112,7 +130,7 @@ actionable findings. A separate worker reconciled the mobile/store documents.
 Coordinator owned builder/Jolt/integration and actual emulator acceptance.
 No overlapping Cargo builds or paid Cursor retry; its breaker remains.
 
-Open: actual ARM64 library/APK build, full surface lifecycle and context-loss
+Open: actual ARM64 device execution, full surface lifecycle and context-loss
 stress, touch/controller gameplay input, image/FPS/thermal/physical-device acceptance,
 iOS host/signing, three XR routes and store requirements. The primary Earth GPU
 performance gate and public deployment state are unchanged by this preparation.

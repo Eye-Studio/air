@@ -28,6 +28,16 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Native touch successor: docs/native-touch-2026-11-04.md. Pure TouchReducer/
+TouchLayout feed existing InputState movement/look and GamePlayer/Jolt. Own
+contacts at Started BEFORE egui synthesis, retain ownership until release;
+never promote UI drags. Reset intents on menu/settings/resize, retire sequences
+on focus loss/suspend. Shared logical layout drives admission AND hints. Free
+camera must cap vector length, not normalize analog subunit movement. Existing
+camera toggle/jump/free ascent paths remain shared. Actual Android x86 Lab
+movement/look/free/ascent/settings-close QA passes; ARM64 APK builds, NOT device,
+all-scene/input/design/thermal/FPS/XR acceptance.23CPU touch tests plus full suite.
+
 Published camera e7cffe995: docs/follow-camera-release-2026-11-03.md.
 Rotate/clamp before boom/view/interest/autofocus; no late basis replacement.
 Height offset is height*.5-radius from BODY centre. Native build exports rig/

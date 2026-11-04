@@ -2,6 +2,12 @@
 
 ## Current Source And Configuration Checkpoint
 
+Touch/ARM64 successor: `docs/native-touch-2026-11-04.md`. Both native-Jolt APK
+architectures actually build; shared logical touch intents now drive existing
+player/free-camera controls. Actual x86 emulator Lab movement/look/free ascent
+and settings-close inspected. Real ARM64 device, complete input/UI parity,
+thermal/FPS/all scenes, iOS and XR remain unaccepted.
+
 `platform/android/` now contains a NativeActivity Gradle application consuming
 the shared `air_native` library, not a WebView or separate game. See
 `docs/android-gradle-host-2026-11-04.md`: AGP 8.13.0, Gradle 8.13, SDK 36,
@@ -15,6 +21,10 @@ assembled/signed/aligned/installed, menu and Lab rendered in Android16 emulator.
 First-frame GFXStream submit crash was reproduced and corrected with explicit
 binary wait values; HOME/hot resume restored Lab in the same process. This is
 not ARM64/physical-device, mobile input/performance, design parity or XR acceptance.
+
+ARM64 packaging successor: the same151fe1987 source now actually links the
+AArch64/Jolt library and builds a signed/aligned debug APK in3m20s. See receipt
+and arm64-package.json above. No ARM64 device execution or VR is implied.
 
 The older checkpoints below retain their evidence, not current absence claims.
 NDK/project/configuration source now exists; x86_64 link/APK/install/AssetManager

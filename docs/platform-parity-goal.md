@@ -1,5 +1,11 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-04 native touch/ARM64 successor: docs/native-touch-2026-11-04.md.
+Actual both-ABI Jolt APK builds; Android x86 Lab movement/look/free-camera
+ascent/settings-close smoke evidence and23CPU touch tests. Thin shared input
+adapter, no copied gameplay/WGSL. This does NOT close real-device/all-scene/UI/
+thermal/FPS/iOS/XR/store gates or the primary Earth GPU performance requirement.
+
 2026-11-04 Android host successor: docs/android-gradle-host-2026-11-04.md.
 Actual x86_64/Jolt library and debug APK built, signature/alignment checked,
 installed in Android16 emulator; menu/Lab and same-process HOME/resume images

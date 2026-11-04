@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "151fe1987463321418b7dafa18787566470f24a4",
+  "abi": "arm64-v8a",
+  "target": "aarch64-linux-android",
+  "nativeJolt": true,
+  "buildSucceeded": true,
+  "gradleReportedBuildTime": "3m 20s",
+  "apkBytes": 70819170,
+  "apkSha256": "8800f3ce28d231dd398019c1811a2859beb9b15f0d322e0cf497a142fedfe567",
+  "unstrippedLibrarySha256": "e11eabf003ae1875e22b6a51bb0ee94d67415c327403e8a19d1512e6dfddec76",
+  "assetManifestSha256": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676",
+  "elfMachine": "AArch64",
+  "activityExportsVerified": ["android_main", "ANativeActivity_onCreate"],
+  "debugV2SignatureVerified": true,
+  "zipAlignment16KiBVerified": true,
+  "physicalDeviceInstalled": false,
+  "arm64RuntimeTested": false,
+  "standaloneVrAccepted": false,
+  "publicationReady": false
+}

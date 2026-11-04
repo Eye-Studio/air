@@ -1,6 +1,5 @@
 use crate::input::{
-    key_a, key_arrow_down, key_arrow_left, key_arrow_right, key_arrow_up, key_d, key_s, key_shift,
-    key_space, key_w, InputState,
+    key_arrow_down, key_arrow_left, key_arrow_right, key_arrow_up, key_shift, InputState,
 };
 use crate::math::{ball_camera_basis, Vec3};
 use crate::scene::ActiveScene;
@@ -145,25 +144,16 @@ impl Camera {
             } else {
                 (basis.forward, basis.right)
             };
-            if key_w(input) {
-                move_dir = move_dir.add(forward);
-            }
-            if key_s(input) {
-                move_dir = move_dir.add(forward.scale(-1.0));
-            }
-            if key_a(input) {
-                move_dir = move_dir.add(right.scale(-1.0));
-            }
-            if key_d(input) {
-                move_dir = move_dir.add(right);
-            }
-            if key_space(input) {
-                move_dir = move_dir.add(basis.up);
-            }
+            let [right_axis, forward_axis] = input.movement_axes();
+            move_dir = forward.scale(forward_axis).add(right.scale(right_axis));
+            move_dir = move_dir.add(basis.up.scale(input.vertical_axis()));
         }
 
         if move_dir.x.abs() + move_dir.y.abs() + move_dir.z.abs() > 1e-6 {
-            move_dir = move_dir.normalize();
+            let length = move_dir.length();
+            if length > 1.0 {
+                move_dir = move_dir.scale(1.0 / length);
+            }
             self.pos = self.pos.add(move_dir.scale(speed * dt));
         }
 
@@ -265,6 +255,71 @@ impl Camera {
 mod tests {
     use super::*;
     use winit::keyboard::KeyCode;
+
+    #[test]
+    fn free_camera_preserves_subunit_touch_speed_and_keyboard_diagonal_cap() {
+        use winit::event::{DeviceId, Touch, TouchPhase};
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        for (offset, fraction) in [(32.0, 0.25), (48.0, 0.5), (80.0, 1.0)] {
+            let mut input = InputState::default();
+            let mut touch = Touch {
+                device_id: DeviceId::dummy(),
+                phase: TouchPhase::Started,
+                location: winit::dpi::PhysicalPosition::new(100.0, 100.0),
+                force: None,
+                id: 1,
+            };
+            input.route_touch(
+                &touch,
+                [800.0, 600.0],
+                1.0,
+                Some(crate::touch::TouchZone::Movement),
+            );
+            touch.phase = TouchPhase::Moved;
+            touch.location.x += offset;
+            input.route_touch(&touch, [800.0, 600.0], 1.0, None);
+            let mut camera = scene.default_camera();
+            camera.mode = CameraMode::Free;
+            let start = camera.pos;
+            camera.update(&input, 0.1, &scene);
+            assert!(
+                (camera.pos.sub(start).length() - camera.move_speed * 0.1 * fraction).abs() < 1e-12
+            );
+        }
+        for keys in [
+            vec![KeyCode::KeyW],
+            vec![KeyCode::KeyW, KeyCode::KeyD],
+            vec![KeyCode::KeyW, KeyCode::Space],
+        ] {
+            let mut input = InputState::default();
+            input.keys.extend(keys);
+            let mut camera = scene.default_camera();
+            camera.mode = CameraMode::Free;
+            let start = camera.pos;
+            camera.update(&input, 0.1, &scene);
+            assert!((camera.pos.sub(start).length() - camera.move_speed * 0.1).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn free_camera_vertical_touch_is_analog_and_ball_mode_does_not_translate() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        for axis in [-1.0, -0.25, 0.25, 1.0] {
+            let mut input = InputState::default();
+            input.set_touch_vertical(axis);
+            let mut camera = scene.default_camera();
+            camera.mode = CameraMode::Free;
+            let start = camera.pos;
+            let up = camera.basis_for_scene(&scene).up;
+            camera.update(&input, 0.1, &scene);
+            let expected = up.scale(camera.move_speed * 0.1 * axis);
+            assert!(camera.pos.sub(start).sub(expected).length() < 1e-12);
+            camera.mode = CameraMode::Ball;
+            let start = camera.pos;
+            camera.update(&input, 0.1, &scene);
+            assert!(camera.pos.sub(start).length() < 1e-12);
+        }
+    }
     #[test]
     fn follow_rig_pitch_extremes_never_put_camera_under_surface() {
         for kind in [

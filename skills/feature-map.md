@@ -1,11 +1,21 @@
 # Air Feature And Implementation Map
 
+Shared native touch: `native/src/{touch,input,camera,lib}.rs`, `ui/mod.rs`.
+Contact-owned logical movement/look, UI exclusion before synthetic pointer,
+analog free movement/vertical, lifecycle resets, touch controls/loading escape/
+settings close. Receipt `docs/native-touch-2026-11-04.md`:23CPU touch +2host tests,
+final both-ABI APKs built/signature/alignment checked, actual x86 emulator Lab
+movement/look/free ascent/settings-close images. No ARM64-device/iOS/XR/FPS claim.
+
 Android Gradle host candidate: `platform/android/` and
 `tools/build-android-native.mjs`, exact vendored Jolt build patch and shared
 headers in `native/vendor/joltc-sys/` / `native/build.rs`. Receipt:
 `docs/android-gradle-host-2026-11-04.md`. Actual x86_64/Jolt link/APK/install,
 AssetManager manifest hash and menu/Lab/HOME-resume images verified on Android16
 emulator.23focused tests and Windows check pass; no ARM64/device/FPS acceptance.
+Same151fe1987 later linked AArch64/Jolt and built actual ARM64 debug APK;
+signature/16KiB ZIP alignment/ELF/activity exports checked. Receipt includes
+arm64-package.json; no physical-device/runtime/XR/FPS acceptance.
 Keep target compiler flags shell-escaped and API shared-library search before
 the NDK base library directory; never bypass physics to obtain a package.
 Vendor HAL submits explicit ignored values for all current binary waits to avoid

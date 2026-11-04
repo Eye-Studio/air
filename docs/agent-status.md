@@ -1,5 +1,38 @@
 # Current Agent Handoff
 
+## Latest: Shared Native Touch / ARM64 APK Checkpoint
+
+2026-11-04 after151fe1987. Actual same151fe ARM64/Jolt APK first built3m20s;
+ELF64/AArch64/activityexports/dependencies/v2signature/16KiBZIPalignment checked,
+receipt Androidhost+arm64-package.json (historical, no physicaldevice).
+New shared native touch.rs reducer/layout ->InputState ->existing GamePlayer/
+Jolt+Camera. Device/contact ownership captured before egui synthesis; never
+promote UI drags; reset intents on menu/settings/resize, focus retires sequences.
+Free movement preserves analog magnitude; movement/look pads, jump/up/down/
+settings controls. Source review caught loading no-touch escape and short-screen
+hint/admission mismatch, both fixed. Live QA caught settings covering its own
+toggle; added Window.open titlebar close, final APK tested again.
+Windows23CPU touch testsPASS/.01s,2host lifecyclePASS. Initial added test scope
+compile error fixed before final acceptance. FinalbothABIAPK builds33s each,
+debugsignature/16KiBZIPalignmentPASS. x86APK72138916B SHA
+49ea837d5aed9556355612c61e328d31369f95e46b0a7eecbc321abb5af340f4;
+ARM64APK70835554B SHA e7eec44b68c04a322d6ffac4607f821d48bef278ddcbcc92eb27d6a5226a47c4.
+ActualAndroid16x86finalPID4426 Lab/heldmovement/rightlook/freecamera/ascent
+0.77->1.15m/settingsopen/titlebarclose images inspected. Earlier sameinput
+candidate0.78->2.46m is separately identified, not final-package evidence.
+FinalNode3312/3257PASS/55skip/0FAIL63711.3478ms AFTER allCargo terminal.
+Parfit bounded reducer/input/camera+review completed/CLOSED; coordinator UI/
+integration/actualQA. No paidCursorretry (provider breaker). Emulator/app and
+all build/test jobs TERMINAL; no extra windows/terminal proliferation.
+Final local APKs: .air-agents/android-artifacts-20261104/air-{x86_64,arm64-v8a}-touch-accepted.apk.
+Receipt docs/native-touch-2026-11-04.md +evidence/native-touch-2026-11-04/;
+canonical world-scenes/featuremap/mobile/readiness updated. Physicaldevice,
+simultaneous realfingers, live landscape, descent/jump, controller/rocket full
+touch/UI design/iOS/threeXRroutes/stores/performance remainOPEN. EarthGPU main
+render priority/fullgoalACTIVE; no browser/publicdeploy/FPSchange. Preserve
+existing Windowsgame/HTTPS server; next work should return to actual Earth GPU
+geometry/LOD cause, not repeat closed scheduling/cache/shape trials.
+
 ## Latest: Actual Android APK / Emulator Lab Checkpoint
 
 2026-11-04 afterf80d47479. Thin Gradle NativeActivity host pins AGP8.13.0/

@@ -10,6 +10,7 @@ mod player;
 mod rocket;
 mod scene;
 mod settings;
+mod touch;
 mod ui;
 
 #[cfg(all(test, feature = "native-jolt"))]
@@ -106,6 +107,7 @@ impl App {
     }
 
     fn begin_scene_load(&mut self, kind: GameSceneKind) {
+        self.input.reset_touch();
         let scene = ActiveScene::new(kind);
         let settings = scene.default_settings();
         if let Some(gpu) = self.gpu.as_mut() {
@@ -127,6 +129,7 @@ impl App {
     }
 
     fn finish_enter_scene(&mut self, kind: GameSceneKind) {
+        self.input.reset_touch();
         let scene = ActiveScene::new(kind);
         self.settings = scene.default_settings();
         self.camera = scene.default_camera();
@@ -192,6 +195,7 @@ impl App {
     }
 
     fn return_to_menu(&mut self) {
+        self.input.reset_touch();
         self.player = None;
         self.rocket = None;
         if let Some(gpu) = self.gpu.as_mut() {
@@ -205,6 +209,7 @@ impl App {
     }
 
     fn toggle_camera(&mut self) {
+        self.input.reset_touch();
         if let Some(rocket) = &mut self.rocket {
             rocket.following = !rocket.following;
             if rocket.following {
@@ -251,6 +256,10 @@ impl App {
     }
 
     fn update_frame(&mut self, event_loop: &ActiveEventLoop) {
+        let touch_look = self.input.take_touch_look_delta();
+        if self.mode == AppMode::Playing && !self.settings_open {
+            self.camera.apply_mouse_look(touch_look[0], touch_look[1]);
+        }
         let now = Instant::now();
         let frame_dt = (now - self.last_frame).as_secs_f64();
         let dt = frame_dt.min(0.05);
@@ -269,6 +278,7 @@ impl App {
             }
             if self.input.take_tab() {
                 self.settings_open = !self.settings_open;
+                self.input.reset_touch();
                 if self.settings_open {
                     self.input.release_mouse_look();
                 }
@@ -449,6 +459,11 @@ impl App {
         let actor_controlled = self.camera.mode == camera::CameraMode::Ball;
         let can_toggle = self.player.is_some();
         let mut request_camera_toggle = false;
+        let mut request_settings_toggle = false;
+        let mut request_touch_jump = false;
+        let mut touch_vertical = 0.0;
+        let touch_mode = self.input.touch_mode();
+        let touch_affordances = self.input.touch_affordances();
         let ray_warming = self.gpu.as_ref().is_some_and(|g| g.is_ray_warming_up());
 
         let mut actions = UiActions {
@@ -460,6 +475,7 @@ impl App {
 
         let mode = self.mode;
         let settings_open = self.settings_open;
+        let mut settings_visible = settings_open;
         let mouse_captured = self.input.is_captured();
         let scene_label = self
             .scene
@@ -499,9 +515,12 @@ impl App {
                             draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming)
                         }
                         AppMode::Loading => {
-                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref())
+                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref(), &mut actions)
                         }
                         AppMode::Playing => {
+                            if touch_mode && !settings_open {
+                                ui::draw_touch_controls(ctx, touch_affordances);
+                            }
                             draw_play_overlay(ctx, &mut actions);
                             draw_hud(ctx, scene_label, mouse_captured, settings_open, &hud);
                             if let (Some(values),Some(frame))=(&mut rocket_ui,&rocket_snapshot) {
@@ -542,10 +561,26 @@ impl App {
                                         {
                                             request_camera_toggle = true;
                                         }
+                                        if touch_mode {
+                                            if ui.button("Настройки").clicked() {
+                                                request_settings_toggle = true;
+                                            }
+                                            if !settings_open {
+                                                if actor_controlled {
+                                                    request_touch_jump = ui.button("Прыжок").clicked();
+                                                } else {
+                                                    ui.horizontal(|ui| {
+                                                        let up = ui.button("Вверх").is_pointer_button_down_on();
+                                                        let down = ui.button("Вниз").is_pointer_button_down_on();
+                                                        touch_vertical = f64::from(up as u8) - f64::from(down as u8);
+                                                    });
+                                                }
+                                            }
+                                        }
                                     });
                                 });
                             if settings_open {
-                                draw_settings(ctx, &mut settings_mut, &mut actions);
+                                draw_settings(ctx, &mut settings_mut, &mut actions, &mut settings_visible);
                                 if let ActiveScene::Planet(p) = scene {
                                     if let Some(lake) = &p.lake {
                                         ui::draw_lake_weather(ctx, lake.weather(), &mut actions);
@@ -576,7 +611,7 @@ impl App {
                 |ctx| {
                     match mode {
                         AppMode::Loading => {
-                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref())
+                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref(), &mut actions)
                         }
                         _ => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
                     };
@@ -605,6 +640,19 @@ impl App {
         }
         if request_camera_toggle {
             self.toggle_camera();
+        }
+        if settings_visible != settings_open {
+            self.settings_open = settings_visible;
+            self.input.reset_touch();
+        }
+        self.input.set_touch_vertical(touch_vertical);
+        if request_touch_jump {
+            self.input.request_jump();
+        }
+        if request_settings_toggle {
+            self.settings_open = !self.settings_open;
+            self.input.reset_touch();
+            self.input.release_mouse_look();
         }
 
         if let Some(weather) = actions.lake_weather {
@@ -717,6 +765,23 @@ impl ApplicationHandler for App {
         _window_id: WindowId,
         event: WindowEvent,
     ) {
+        if let WindowEvent::Touch(touch) = &event {
+            if let Some(window) = &self.window {
+                let scale = window.scale_factor();
+                let size = window.inner_size();
+                let viewport = [f64::from(size.width) / scale, f64::from(size.height) / scale];
+                let point = [touch.location.x / scale, touch.location.y / scale];
+                let zone = if self.mode == AppMode::Playing && !self.settings_open {
+                    self.ui.as_ref().and_then(|ui| ui::gameplay_touch_zone(&ui.ctx, point, viewport))
+                } else {
+                    None
+                };
+                if self.input.route_touch(touch, viewport, scale, zone) {
+                    window.request_redraw();
+                    return;
+                }
+            }
+        }
         if let WindowEvent::KeyboardInput { event, .. } = &event {
             if event.state.is_pressed()
                 && !event.repeat
@@ -739,6 +804,7 @@ impl ApplicationHandler for App {
                     | WindowEvent::MouseInput { .. }
                     | WindowEvent::CursorMoved { .. }
                     | WindowEvent::MouseWheel { .. }
+                    | WindowEvent::Focused(false)
             ) {
                 self.input.handle_window_event(&event, allow_mouse_capture);
                 if matches!(
@@ -759,9 +825,16 @@ impl ApplicationHandler for App {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::Resized(size) => {
+                if let Some(window) = &self.window {
+                    let scale = window.scale_factor();
+                    self.input.resize_touch([f64::from(size.width) / scale, f64::from(size.height) / scale]);
+                }
                 if let Some(gpu) = self.gpu.as_mut() {
                     gpu.resize(size.width, size.height, &self.settings);
                 }
+            }
+            WindowEvent::ScaleFactorChanged { .. } => {
+                self.input.reset_touch();
             }
             WindowEvent::RedrawRequested => {
                 self.render_frame(event_loop);
