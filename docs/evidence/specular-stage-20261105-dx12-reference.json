@@ -1,0 +1,3269 @@
+{
+  "actualOutputSha256": "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "backend": "Dx12",
+  "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+  "differences": {
+    "channelMismatchCounts": [
+      315,
+      3,
+      5,
+      0
+    ],
+    "finiteMismatchUlpBuckets": {
+      "1": 208,
+      "2": 83,
+      "3..7": 32,
+      "32+": 0,
+      "8..31": 0
+    },
+    "maxFiniteAbsoluteError": 0.0009765625,
+    "mismatchBoundingBox": {
+      "maxX": 755,
+      "maxY": 454,
+      "minX": 206,
+      "minY": 153
+    },
+    "mismatchedHalfWords": 323,
+    "mismatchedPixels": 321,
+    "mismatches": [
+      {
+        "actualValue": 0.294677734375,
+        "actualWord": 13495,
+        "channel": 0,
+        "expectedValue": 0.294921875,
+        "expectedWord": 13496,
+        "ulpDistance": 1,
+        "x": 540,
+        "y": 153
+      },
+      {
+        "actualValue": 0.2685546875,
+        "actualWord": 13388,
+        "channel": 0,
+        "expectedValue": 0.268798828125,
+        "expectedWord": 13389,
+        "ulpDistance": 1,
+        "x": 528,
+        "y": 154
+      },
+      {
+        "actualValue": 0.19287109375,
+        "actualWord": 12844,
+        "channel": 0,
+        "expectedValue": 0.1929931640625,
+        "expectedWord": 12845,
+        "ulpDistance": 1,
+        "x": 435,
+        "y": 168
+      },
+      {
+        "actualValue": 0.35400390625,
+        "actualWord": 13738,
+        "channel": 0,
+        "expectedValue": 0.354248046875,
+        "expectedWord": 13739,
+        "ulpDistance": 1,
+        "x": 458,
+        "y": 168
+      },
+      {
+        "actualValue": 0.135498046875,
+        "actualWord": 12374,
+        "channel": 0,
+        "expectedValue": 0.1356201171875,
+        "expectedWord": 12375,
+        "ulpDistance": 1,
+        "x": 435,
+        "y": 169
+      },
+      {
+        "actualValue": 0.2093505859375,
+        "actualWord": 12979,
+        "channel": 0,
+        "expectedValue": 0.20947265625,
+        "expectedWord": 12980,
+        "ulpDistance": 1,
+        "x": 439,
+        "y": 186
+      },
+      {
+        "actualValue": 0.30029296875,
+        "actualWord": 13518,
+        "channel": 0,
+        "expectedValue": 0.300537109375,
+        "expectedWord": 13519,
+        "ulpDistance": 1,
+        "x": 301,
+        "y": 190
+      },
+      {
+        "actualValue": 0.297607421875,
+        "actualWord": 13507,
+        "channel": 0,
+        "expectedValue": 0.2978515625,
+        "expectedWord": 13508,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 191
+      },
+      {
+        "actualValue": 0.21826171875,
+        "actualWord": 13052,
+        "channel": 0,
+        "expectedValue": 0.218505859375,
+        "expectedWord": 13054,
+        "ulpDistance": 2,
+        "x": 302,
+        "y": 191
+      },
+      {
+        "actualValue": 0.2529296875,
+        "actualWord": 13324,
+        "channel": 0,
+        "expectedValue": 0.253173828125,
+        "expectedWord": 13325,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 192
+      },
+      {
+        "actualValue": 0.19189453125,
+        "actualWord": 12836,
+        "channel": 0,
+        "expectedValue": 0.1920166015625,
+        "expectedWord": 12837,
+        "ulpDistance": 1,
+        "x": 302,
+        "y": 192
+      },
+      {
+        "actualValue": 0.2066650390625,
+        "actualWord": 12957,
+        "channel": 0,
+        "expectedValue": 0.206787109375,
+        "expectedWord": 12958,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 193
+      },
+      {
+        "actualValue": 0.204345703125,
+        "actualWord": 12938,
+        "channel": 0,
+        "expectedValue": 0.2044677734375,
+        "expectedWord": 12939,
+        "ulpDistance": 1,
+        "x": 302,
+        "y": 193
+      },
+      {
+        "actualValue": 0.1383056640625,
+        "actualWord": 12397,
+        "channel": 0,
+        "expectedValue": 0.138427734375,
+        "expectedWord": 12398,
+        "ulpDistance": 1,
+        "x": 450,
+        "y": 193
+      },
+      {
+        "actualValue": 0.139892578125,
+        "actualWord": 12410,
+        "channel": 0,
+        "expectedValue": 0.1400146484375,
+        "expectedWord": 12411,
+        "ulpDistance": 1,
+        "x": 451,
+        "y": 193
+      },
+      {
+        "actualValue": 0.1397705078125,
+        "actualWord": 12409,
+        "channel": 0,
+        "expectedValue": 0.139892578125,
+        "expectedWord": 12410,
+        "ulpDistance": 1,
+        "x": 452,
+        "y": 193
+      },
+      {
+        "actualValue": 0.1680908203125,
+        "actualWord": 12641,
+        "channel": 0,
+        "expectedValue": 0.168212890625,
+        "expectedWord": 12642,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 194
+      },
+      {
+        "actualValue": 0.2271728515625,
+        "actualWord": 13125,
+        "channel": 0,
+        "expectedValue": 0.2274169921875,
+        "expectedWord": 13127,
+        "ulpDistance": 2,
+        "x": 302,
+        "y": 194
+      },
+      {
+        "actualValue": 0.326171875,
+        "actualWord": 13624,
+        "channel": 0,
+        "expectedValue": 0.326416015625,
+        "expectedWord": 13625,
+        "ulpDistance": 1,
+        "x": 291,
+        "y": 195
+      },
+      {
+        "actualValue": 0.17333984375,
+        "actualWord": 12684,
+        "channel": 0,
+        "expectedValue": 0.1734619140625,
+        "expectedWord": 12685,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 195
+      },
+      {
+        "actualValue": 0.290283203125,
+        "actualWord": 13477,
+        "channel": 0,
+        "expectedValue": 0.29052734375,
+        "expectedWord": 13478,
+        "ulpDistance": 1,
+        "x": 368,
+        "y": 195
+      },
+      {
+        "actualValue": 0.299560546875,
+        "actualWord": 13515,
+        "channel": 0,
+        "expectedValue": 0.2998046875,
+        "expectedWord": 13516,
+        "ulpDistance": 1,
+        "x": 289,
+        "y": 196
+      },
+      {
+        "actualValue": 0.1826171875,
+        "actualWord": 12760,
+        "channel": 0,
+        "expectedValue": 0.1827392578125,
+        "expectedWord": 12761,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 196
+      },
+      {
+        "actualValue": 0.3330078125,
+        "actualWord": 13652,
+        "channel": 0,
+        "expectedValue": 0.333251953125,
+        "expectedWord": 13653,
+        "ulpDistance": 1,
+        "x": 326,
+        "y": 196
+      },
+      {
+        "actualValue": 0.252197265625,
+        "actualWord": 13321,
+        "channel": 0,
+        "expectedValue": 0.25244140625,
+        "expectedWord": 13322,
+        "ulpDistance": 1,
+        "x": 368,
+        "y": 196
+      },
+      {
+        "actualValue": 0.200927734375,
+        "actualWord": 12910,
+        "channel": 0,
+        "expectedValue": 0.2010498046875,
+        "expectedWord": 12911,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 197
+      },
+      {
+        "actualValue": 0.2666015625,
+        "actualWord": 13380,
+        "channel": 0,
+        "expectedValue": 0.26708984375,
+        "expectedWord": 13382,
+        "ulpDistance": 2,
+        "x": 368,
+        "y": 197
+      },
+      {
+        "actualValue": 0.24365234375,
+        "actualWord": 13260,
+        "channel": 0,
+        "expectedValue": 0.2437744140625,
+        "expectedWord": 13261,
+        "ulpDistance": 1,
+        "x": 300,
+        "y": 198
+      },
+      {
+        "actualValue": 0.446044921875,
+        "actualWord": 14115,
+        "channel": 0,
+        "expectedValue": 0.44677734375,
+        "expectedWord": 14118,
+        "ulpDistance": 3,
+        "x": 326,
+        "y": 198
+      },
+      {
+        "actualValue": 0.2498779296875,
+        "actualWord": 13311,
+        "channel": 0,
+        "expectedValue": 0.25,
+        "expectedWord": 13312,
+        "ulpDistance": 1,
+        "x": 366,
+        "y": 198
+      },
+      {
+        "actualValue": 0.1253662109375,
+        "actualWord": 12291,
+        "channel": 0,
+        "expectedValue": 0.12548828125,
+        "expectedWord": 12292,
+        "ulpDistance": 1,
+        "x": 367,
+        "y": 199
+      },
+      {
+        "actualValue": 0.188720703125,
+        "actualWord": 12810,
+        "channel": 0,
+        "expectedValue": 0.1888427734375,
+        "expectedWord": 12811,
+        "ulpDistance": 1,
+        "x": 297,
+        "y": 200
+      },
+      {
+        "actualValue": 0.0931396484375,
+        "actualWord": 11766,
+        "channel": 0,
+        "expectedValue": 0.09320068359375,
+        "expectedWord": 11767,
+        "ulpDistance": 1,
+        "x": 366,
+        "y": 200
+      },
+      {
+        "actualValue": 0.1593017578125,
+        "actualWord": 12569,
+        "channel": 0,
+        "expectedValue": 0.1595458984375,
+        "expectedWord": 12571,
+        "ulpDistance": 2,
+        "x": 367,
+        "y": 200
+      },
+      {
+        "actualValue": 0.25732421875,
+        "actualWord": 13342,
+        "channel": 0,
+        "expectedValue": 0.2578125,
+        "expectedWord": 13344,
+        "ulpDistance": 2,
+        "x": 327,
+        "y": 201
+      },
+      {
+        "actualValue": 0.09173583984375,
+        "actualWord": 11743,
+        "channel": 0,
+        "expectedValue": 0.09185791015625,
+        "expectedWord": 11745,
+        "ulpDistance": 2,
+        "x": 366,
+        "y": 201
+      },
+      {
+        "actualValue": 0.228271484375,
+        "actualWord": 13134,
+        "channel": 0,
+        "expectedValue": 0.228515625,
+        "expectedWord": 13136,
+        "ulpDistance": 2,
+        "x": 367,
+        "y": 201
+      },
+      {
+        "actualValue": 0.41162109375,
+        "actualWord": 13974,
+        "channel": 0,
+        "expectedValue": 0.411865234375,
+        "expectedWord": 13975,
+        "ulpDistance": 1,
+        "x": 316,
+        "y": 202
+      },
+      {
+        "actualValue": 0.1197509765625,
+        "actualWord": 12202,
+        "channel": 0,
+        "expectedValue": 0.11993408203125,
+        "expectedWord": 12205,
+        "ulpDistance": 3,
+        "x": 366,
+        "y": 202
+      },
+      {
+        "actualValue": 0.375,
+        "actualWord": 13824,
+        "channel": 0,
+        "expectedValue": 0.375244140625,
+        "expectedWord": 13825,
+        "ulpDistance": 1,
+        "x": 316,
+        "y": 203
+      },
+      {
+        "actualValue": 0.1973876953125,
+        "actualWord": 12881,
+        "channel": 0,
+        "expectedValue": 0.1976318359375,
+        "expectedWord": 12883,
+        "ulpDistance": 2,
+        "x": 328,
+        "y": 203
+      },
+      {
+        "actualValue": 0.17626953125,
+        "actualWord": 12708,
+        "channel": 0,
+        "expectedValue": 0.176513671875,
+        "expectedWord": 12710,
+        "ulpDistance": 2,
+        "x": 366,
+        "y": 203
+      },
+      {
+        "actualValue": 0.325927734375,
+        "actualWord": 13623,
+        "channel": 0,
+        "expectedValue": 0.32568359375,
+        "expectedWord": 13622,
+        "ulpDistance": 1,
+        "x": 354,
+        "y": 204
+      },
+      {
+        "actualValue": 0.24169921875,
+        "actualWord": 13244,
+        "channel": 0,
+        "expectedValue": 0.2415771484375,
+        "expectedWord": 13243,
+        "ulpDistance": 1,
+        "x": 357,
+        "y": 204
+      },
+      {
+        "actualValue": 0.3642578125,
+        "actualWord": 13780,
+        "channel": 0,
+        "expectedValue": 0.364501953125,
+        "expectedWord": 13781,
+        "ulpDistance": 1,
+        "x": 366,
+        "y": 204
+      },
+      {
+        "actualValue": 0.2333984375,
+        "actualWord": 13176,
+        "channel": 0,
+        "expectedValue": 0.2335205078125,
+        "expectedWord": 13177,
+        "ulpDistance": 1,
+        "x": 354,
+        "y": 205
+      },
+      {
+        "actualValue": 0.222900390625,
+        "actualWord": 13090,
+        "channel": 0,
+        "expectedValue": 0.2230224609375,
+        "expectedWord": 13091,
+        "ulpDistance": 1,
+        "x": 316,
+        "y": 206
+      },
+      {
+        "actualValue": 0.1370849609375,
+        "actualWord": 12387,
+        "channel": 0,
+        "expectedValue": 0.136962890625,
+        "expectedWord": 12386,
+        "ulpDistance": 1,
+        "x": 354,
+        "y": 206
+      },
+      {
+        "actualValue": 0.0016965866088867188,
+        "actualWord": 5875,
+        "channel": 0,
+        "expectedValue": 0.0016946792602539062,
+        "expectedWord": 5873,
+        "ulpDistance": 2,
+        "x": 334,
+        "y": 207
+      },
+      {
+        "actualValue": 0.0012054443359375,
+        "actualWord": 5360,
+        "channel": 1,
+        "expectedValue": 0.0012044906616210938,
+        "expectedWord": 5359,
+        "ulpDistance": 1,
+        "x": 334,
+        "y": 207
+      },
+      {
+        "actualValue": 0.0013704299926757812,
+        "actualWord": 5533,
+        "channel": 2,
+        "expectedValue": 0.0013685226440429688,
+        "expectedWord": 5531,
+        "ulpDistance": 2,
+        "x": 334,
+        "y": 207
+      },
+      {
+        "actualValue": 0.1259765625,
+        "actualWord": 12296,
+        "channel": 0,
+        "expectedValue": 0.1260986328125,
+        "expectedWord": 12297,
+        "ulpDistance": 1,
+        "x": 348,
+        "y": 207
+      },
+      {
+        "actualValue": 0.095458984375,
+        "actualWord": 11804,
+        "channel": 0,
+        "expectedValue": 0.09539794921875,
+        "expectedWord": 11803,
+        "ulpDistance": 1,
+        "x": 351,
+        "y": 207
+      },
+      {
+        "actualValue": 0.0791015625,
+        "actualWord": 11536,
+        "channel": 0,
+        "expectedValue": 0.07904052734375,
+        "expectedWord": 11535,
+        "ulpDistance": 1,
+        "x": 352,
+        "y": 207
+      },
+      {
+        "actualValue": 0.79150390625,
+        "actualWord": 14933,
+        "channel": 0,
+        "expectedValue": 0.7919921875,
+        "expectedWord": 14934,
+        "ulpDistance": 1,
+        "x": 396,
+        "y": 207
+      },
+      {
+        "actualValue": 0.028533935546875,
+        "actualWord": 10062,
+        "channel": 0,
+        "expectedValue": 0.02850341796875,
+        "expectedWord": 10060,
+        "ulpDistance": 2,
+        "x": 345,
+        "y": 208
+      },
+      {
+        "actualValue": 0.02850341796875,
+        "actualWord": 10060,
+        "channel": 0,
+        "expectedValue": 0.0284576416015625,
+        "expectedWord": 10057,
+        "ulpDistance": 3,
+        "x": 346,
+        "y": 208
+      },
+      {
+        "actualValue": 0.0284881591796875,
+        "actualWord": 10059,
+        "channel": 0,
+        "expectedValue": 0.0284576416015625,
+        "expectedWord": 10057,
+        "ulpDistance": 2,
+        "x": 347,
+        "y": 208
+      },
+      {
+        "actualValue": 0.0284881591796875,
+        "actualWord": 10059,
+        "channel": 0,
+        "expectedValue": 0.0284576416015625,
+        "expectedWord": 10057,
+        "ulpDistance": 2,
+        "x": 348,
+        "y": 208
+      },
+      {
+        "actualValue": 0.015045166015625,
+        "actualWord": 9140,
+        "channel": 0,
+        "expectedValue": 0.01505279541015625,
+        "expectedWord": 9141,
+        "ulpDistance": 1,
+        "x": 338,
+        "y": 209
+      },
+      {
+        "actualValue": 0.71337890625,
+        "actualWord": 14773,
+        "channel": 0,
+        "expectedValue": 0.7138671875,
+        "expectedWord": 14774,
+        "ulpDistance": 1,
+        "x": 393,
+        "y": 211
+      },
+      {
+        "actualValue": 0.66015625,
+        "actualWord": 14664,
+        "channel": 0,
+        "expectedValue": 0.66064453125,
+        "expectedWord": 14665,
+        "ulpDistance": 1,
+        "x": 392,
+        "y": 213
+      },
+      {
+        "actualValue": 0.49755859375,
+        "actualWord": 14326,
+        "channel": 0,
+        "expectedValue": 0.497314453125,
+        "expectedWord": 14325,
+        "ulpDistance": 1,
+        "x": 337,
+        "y": 224
+      },
+      {
+        "actualValue": 0.46484375,
+        "actualWord": 14192,
+        "channel": 0,
+        "expectedValue": 0.465087890625,
+        "expectedWord": 14193,
+        "ulpDistance": 1,
+        "x": 336,
+        "y": 225
+      },
+      {
+        "actualValue": 0.40283203125,
+        "actualWord": 13938,
+        "channel": 0,
+        "expectedValue": 0.402587890625,
+        "expectedWord": 13937,
+        "ulpDistance": 1,
+        "x": 337,
+        "y": 225
+      },
+      {
+        "actualValue": 0.418701171875,
+        "actualWord": 14003,
+        "channel": 0,
+        "expectedValue": 0.4189453125,
+        "expectedWord": 14004,
+        "ulpDistance": 1,
+        "x": 335,
+        "y": 226
+      },
+      {
+        "actualValue": 0.443359375,
+        "actualWord": 14104,
+        "channel": 0,
+        "expectedValue": 0.443115234375,
+        "expectedWord": 14103,
+        "ulpDistance": 1,
+        "x": 426,
+        "y": 226
+      },
+      {
+        "actualValue": 0.3134765625,
+        "actualWord": 13572,
+        "channel": 0,
+        "expectedValue": 0.313720703125,
+        "expectedWord": 13573,
+        "ulpDistance": 1,
+        "x": 335,
+        "y": 227
+      },
+      {
+        "actualValue": 0.25732421875,
+        "actualWord": 13342,
+        "channel": 0,
+        "expectedValue": 0.257080078125,
+        "expectedWord": 13341,
+        "ulpDistance": 1,
+        "x": 336,
+        "y": 227
+      },
+      {
+        "actualValue": 0.43115234375,
+        "actualWord": 14054,
+        "channel": 0,
+        "expectedValue": 0.431396484375,
+        "expectedWord": 14055,
+        "ulpDistance": 1,
+        "x": 396,
+        "y": 227
+      },
+      {
+        "actualValue": 0.473388671875,
+        "actualWord": 14227,
+        "channel": 0,
+        "expectedValue": 0.47314453125,
+        "expectedWord": 14226,
+        "ulpDistance": 1,
+        "x": 424,
+        "y": 227
+      },
+      {
+        "actualValue": 0.427490234375,
+        "actualWord": 14039,
+        "channel": 0,
+        "expectedValue": 0.427734375,
+        "expectedWord": 14040,
+        "ulpDistance": 1,
+        "x": 425,
+        "y": 227
+      },
+      {
+        "actualValue": 0.324462890625,
+        "actualWord": 13617,
+        "channel": 0,
+        "expectedValue": 0.32421875,
+        "expectedWord": 13616,
+        "ulpDistance": 1,
+        "x": 332,
+        "y": 228
+      },
+      {
+        "actualValue": 0.2498779296875,
+        "actualWord": 13311,
+        "channel": 0,
+        "expectedValue": 0.25,
+        "expectedWord": 13312,
+        "ulpDistance": 1,
+        "x": 334,
+        "y": 228
+      },
+      {
+        "actualValue": 0.1416015625,
+        "actualWord": 12424,
+        "channel": 0,
+        "expectedValue": 0.1414794921875,
+        "expectedWord": 12423,
+        "ulpDistance": 1,
+        "x": 336,
+        "y": 228
+      },
+      {
+        "actualValue": 0.361572265625,
+        "actualWord": 13769,
+        "channel": 0,
+        "expectedValue": 0.36181640625,
+        "expectedWord": 13770,
+        "ulpDistance": 1,
+        "x": 396,
+        "y": 228
+      },
+      {
+        "actualValue": 0.303466796875,
+        "actualWord": 13531,
+        "channel": 0,
+        "expectedValue": 0.30322265625,
+        "expectedWord": 13530,
+        "ulpDistance": 1,
+        "x": 426,
+        "y": 228
+      },
+      {
+        "actualValue": 0.1298828125,
+        "actualWord": 12328,
+        "channel": 0,
+        "expectedValue": 0.1297607421875,
+        "expectedWord": 12327,
+        "ulpDistance": 1,
+        "x": 319,
+        "y": 229
+      },
+      {
+        "actualValue": 0.2017822265625,
+        "actualWord": 12917,
+        "channel": 0,
+        "expectedValue": 0.201904296875,
+        "expectedWord": 12918,
+        "ulpDistance": 1,
+        "x": 321,
+        "y": 229
+      },
+      {
+        "actualValue": 0.23388671875,
+        "actualWord": 13180,
+        "channel": 0,
+        "expectedValue": 0.2340087890625,
+        "expectedWord": 13181,
+        "ulpDistance": 1,
+        "x": 322,
+        "y": 229
+      },
+      {
+        "actualValue": 0.27587890625,
+        "actualWord": 13418,
+        "channel": 0,
+        "expectedValue": 0.275634765625,
+        "expectedWord": 13417,
+        "ulpDistance": 1,
+        "x": 324,
+        "y": 229
+      },
+      {
+        "actualValue": 0.287353515625,
+        "actualWord": 13465,
+        "channel": 0,
+        "expectedValue": 0.287109375,
+        "expectedWord": 13464,
+        "ulpDistance": 1,
+        "x": 325,
+        "y": 229
+      },
+      {
+        "actualValue": 0.2763671875,
+        "actualWord": 13420,
+        "channel": 0,
+        "expectedValue": 0.276123046875,
+        "expectedWord": 13419,
+        "ulpDistance": 1,
+        "x": 329,
+        "y": 229
+      },
+      {
+        "actualValue": 0.208984375,
+        "actualWord": 12976,
+        "channel": 0,
+        "expectedValue": 0.2091064453125,
+        "expectedWord": 12977,
+        "ulpDistance": 1,
+        "x": 332,
+        "y": 229
+      },
+      {
+        "actualValue": 0.17333984375,
+        "actualWord": 12684,
+        "channel": 0,
+        "expectedValue": 0.173583984375,
+        "expectedWord": 12686,
+        "ulpDistance": 2,
+        "x": 333,
+        "y": 229
+      },
+      {
+        "actualValue": 0.125732421875,
+        "actualWord": 12294,
+        "channel": 0,
+        "expectedValue": 0.1256103515625,
+        "expectedWord": 12293,
+        "ulpDistance": 1,
+        "x": 335,
+        "y": 229
+      },
+      {
+        "actualValue": 0.372802734375,
+        "actualWord": 13815,
+        "channel": 0,
+        "expectedValue": 0.37255859375,
+        "expectedWord": 13814,
+        "ulpDistance": 1,
+        "x": 423,
+        "y": 229
+      },
+      {
+        "actualValue": 0.2279052734375,
+        "actualWord": 13131,
+        "channel": 0,
+        "expectedValue": 0.2276611328125,
+        "expectedWord": 13129,
+        "ulpDistance": 2,
+        "x": 426,
+        "y": 229
+      },
+      {
+        "actualValue": 0.130126953125,
+        "actualWord": 12330,
+        "channel": 0,
+        "expectedValue": 0.1300048828125,
+        "expectedWord": 12329,
+        "ulpDistance": 1,
+        "x": 320,
+        "y": 230
+      },
+      {
+        "actualValue": 0.125244140625,
+        "actualWord": 12290,
+        "channel": 0,
+        "expectedValue": 0.1253662109375,
+        "expectedWord": 12291,
+        "ulpDistance": 1,
+        "x": 322,
+        "y": 230
+      },
+      {
+        "actualValue": 0.1529541015625,
+        "actualWord": 12517,
+        "channel": 0,
+        "expectedValue": 0.153076171875,
+        "expectedWord": 12518,
+        "ulpDistance": 1,
+        "x": 324,
+        "y": 230
+      },
+      {
+        "actualValue": 0.172119140625,
+        "actualWord": 12674,
+        "channel": 0,
+        "expectedValue": 0.1722412109375,
+        "expectedWord": 12675,
+        "ulpDistance": 1,
+        "x": 327,
+        "y": 230
+      },
+      {
+        "actualValue": 0.16650390625,
+        "actualWord": 12628,
+        "channel": 0,
+        "expectedValue": 0.1666259765625,
+        "expectedWord": 12629,
+        "ulpDistance": 1,
+        "x": 328,
+        "y": 230
+      },
+      {
+        "actualValue": 0.1551513671875,
+        "actualWord": 12535,
+        "channel": 0,
+        "expectedValue": 0.1552734375,
+        "expectedWord": 12536,
+        "ulpDistance": 1,
+        "x": 329,
+        "y": 230
+      },
+      {
+        "actualValue": 0.1380615234375,
+        "actualWord": 12395,
+        "channel": 0,
+        "expectedValue": 0.13818359375,
+        "expectedWord": 12396,
+        "ulpDistance": 1,
+        "x": 330,
+        "y": 230
+      },
+      {
+        "actualValue": 0.123779296875,
+        "actualWord": 12268,
+        "channel": 0,
+        "expectedValue": 0.1239013671875,
+        "expectedWord": 12270,
+        "ulpDistance": 2,
+        "x": 331,
+        "y": 230
+      },
+      {
+        "actualValue": 0.1241455078125,
+        "actualWord": 12274,
+        "channel": 0,
+        "expectedValue": 0.124267578125,
+        "expectedWord": 12276,
+        "ulpDistance": 2,
+        "x": 332,
+        "y": 230
+      },
+      {
+        "actualValue": 0.126220703125,
+        "actualWord": 12298,
+        "channel": 0,
+        "expectedValue": 0.1260986328125,
+        "expectedWord": 12297,
+        "ulpDistance": 1,
+        "x": 334,
+        "y": 230
+      },
+      {
+        "actualValue": 0.2108154296875,
+        "actualWord": 12991,
+        "channel": 0,
+        "expectedValue": 0.2109375,
+        "expectedWord": 12992,
+        "ulpDistance": 1,
+        "x": 396,
+        "y": 230
+      },
+      {
+        "actualValue": 0.2578125,
+        "actualWord": 13344,
+        "channel": 0,
+        "expectedValue": 0.258056640625,
+        "expectedWord": 13345,
+        "ulpDistance": 1,
+        "x": 397,
+        "y": 230
+      },
+      {
+        "actualValue": 0.33447265625,
+        "actualWord": 13658,
+        "channel": 0,
+        "expectedValue": 0.334228515625,
+        "expectedWord": 13657,
+        "ulpDistance": 1,
+        "x": 422,
+        "y": 230
+      },
+      {
+        "actualValue": 0.1494140625,
+        "actualWord": 12488,
+        "channel": 0,
+        "expectedValue": 0.149169921875,
+        "expectedWord": 12486,
+        "ulpDistance": 2,
+        "x": 426,
+        "y": 230
+      },
+      {
+        "actualValue": 0.2408447265625,
+        "actualWord": 13237,
+        "channel": 0,
+        "expectedValue": 0.24072265625,
+        "expectedWord": 13236,
+        "ulpDistance": 1,
+        "x": 318,
+        "y": 231
+      },
+      {
+        "actualValue": 0.1246337890625,
+        "actualWord": 12282,
+        "channel": 0,
+        "expectedValue": 0.12481689453125,
+        "expectedWord": 12285,
+        "ulpDistance": 3,
+        "x": 325,
+        "y": 231
+      },
+      {
+        "actualValue": 0.12432861328125,
+        "actualWord": 12277,
+        "channel": 0,
+        "expectedValue": 0.12445068359375,
+        "expectedWord": 12279,
+        "ulpDistance": 2,
+        "x": 326,
+        "y": 231
+      },
+      {
+        "actualValue": 0.1241455078125,
+        "actualWord": 12274,
+        "channel": 0,
+        "expectedValue": 0.124267578125,
+        "expectedWord": 12276,
+        "ulpDistance": 2,
+        "x": 327,
+        "y": 231
+      },
+      {
+        "actualValue": 0.1241455078125,
+        "actualWord": 12274,
+        "channel": 0,
+        "expectedValue": 0.124267578125,
+        "expectedWord": 12276,
+        "ulpDistance": 2,
+        "x": 328,
+        "y": 231
+      },
+      {
+        "actualValue": 0.12420654296875,
+        "actualWord": 12275,
+        "channel": 0,
+        "expectedValue": 0.12432861328125,
+        "expectedWord": 12277,
+        "ulpDistance": 2,
+        "x": 329,
+        "y": 231
+      },
+      {
+        "actualValue": 0.1275634765625,
+        "actualWord": 12309,
+        "channel": 0,
+        "expectedValue": 0.12744140625,
+        "expectedWord": 12308,
+        "ulpDistance": 1,
+        "x": 333,
+        "y": 231
+      },
+      {
+        "actualValue": 0.1375732421875,
+        "actualWord": 12391,
+        "channel": 0,
+        "expectedValue": 0.1373291015625,
+        "expectedWord": 12389,
+        "ulpDistance": 2,
+        "x": 395,
+        "y": 231
+      },
+      {
+        "actualValue": 0.177734375,
+        "actualWord": 12720,
+        "channel": 0,
+        "expectedValue": 0.1778564453125,
+        "expectedWord": 12721,
+        "ulpDistance": 1,
+        "x": 397,
+        "y": 231
+      },
+      {
+        "actualValue": 0.25830078125,
+        "actualWord": 13346,
+        "channel": 0,
+        "expectedValue": 0.258056640625,
+        "expectedWord": 13345,
+        "ulpDistance": 1,
+        "x": 399,
+        "y": 231
+      },
+      {
+        "actualValue": 0.2166748046875,
+        "actualWord": 13039,
+        "channel": 0,
+        "expectedValue": 0.2169189453125,
+        "expectedWord": 13041,
+        "ulpDistance": 2,
+        "x": 423,
+        "y": 231
+      },
+      {
+        "actualValue": 0.17236328125,
+        "actualWord": 12676,
+        "channel": 0,
+        "expectedValue": 0.1724853515625,
+        "expectedWord": 12677,
+        "ulpDistance": 1,
+        "x": 424,
+        "y": 231
+      },
+      {
+        "actualValue": 0.149169921875,
+        "actualWord": 12486,
+        "channel": 0,
+        "expectedValue": 0.1490478515625,
+        "expectedWord": 12485,
+        "ulpDistance": 1,
+        "x": 426,
+        "y": 231
+      },
+      {
+        "actualValue": 0.13134765625,
+        "actualWord": 12340,
+        "channel": 0,
+        "expectedValue": 0.1312255859375,
+        "expectedWord": 12339,
+        "ulpDistance": 1,
+        "x": 323,
+        "y": 232
+      },
+      {
+        "actualValue": 0.1285400390625,
+        "actualWord": 12317,
+        "channel": 0,
+        "expectedValue": 0.12841796875,
+        "expectedWord": 12316,
+        "ulpDistance": 1,
+        "x": 324,
+        "y": 232
+      },
+      {
+        "actualValue": 0.1268310546875,
+        "actualWord": 12303,
+        "channel": 0,
+        "expectedValue": 0.126708984375,
+        "expectedWord": 12302,
+        "ulpDistance": 1,
+        "x": 330,
+        "y": 232
+      },
+      {
+        "actualValue": 0.1282958984375,
+        "actualWord": 12315,
+        "channel": 0,
+        "expectedValue": 0.128173828125,
+        "expectedWord": 12314,
+        "ulpDistance": 1,
+        "x": 331,
+        "y": 232
+      },
+      {
+        "actualValue": 0.131103515625,
+        "actualWord": 12338,
+        "channel": 0,
+        "expectedValue": 0.1309814453125,
+        "expectedWord": 12337,
+        "ulpDistance": 1,
+        "x": 332,
+        "y": 232
+      },
+      {
+        "actualValue": 0.1488037109375,
+        "actualWord": 12483,
+        "channel": 0,
+        "expectedValue": 0.1485595703125,
+        "expectedWord": 12481,
+        "ulpDistance": 2,
+        "x": 395,
+        "y": 232
+      },
+      {
+        "actualValue": 0.127685546875,
+        "actualWord": 12310,
+        "channel": 0,
+        "expectedValue": 0.1278076171875,
+        "expectedWord": 12311,
+        "ulpDistance": 1,
+        "x": 397,
+        "y": 232
+      },
+      {
+        "actualValue": 0.137451171875,
+        "actualWord": 12390,
+        "channel": 0,
+        "expectedValue": 0.1375732421875,
+        "expectedWord": 12391,
+        "ulpDistance": 1,
+        "x": 398,
+        "y": 232
+      },
+      {
+        "actualValue": 0.2108154296875,
+        "actualWord": 12991,
+        "channel": 0,
+        "expectedValue": 0.210693359375,
+        "expectedWord": 12990,
+        "ulpDistance": 1,
+        "x": 400,
+        "y": 232
+      },
+      {
+        "actualValue": 0.209228515625,
+        "actualWord": 12978,
+        "channel": 0,
+        "expectedValue": 0.208984375,
+        "expectedWord": 12976,
+        "ulpDistance": 2,
+        "x": 421,
+        "y": 232
+      },
+      {
+        "actualValue": 0.1732177734375,
+        "actualWord": 12683,
+        "channel": 0,
+        "expectedValue": 0.17333984375,
+        "expectedWord": 12684,
+        "ulpDistance": 1,
+        "x": 422,
+        "y": 232
+      },
+      {
+        "actualValue": 0.1328125,
+        "actualWord": 12352,
+        "channel": 0,
+        "expectedValue": 0.1329345703125,
+        "expectedWord": 12353,
+        "ulpDistance": 1,
+        "x": 423,
+        "y": 232
+      },
+      {
+        "actualValue": 0.142578125,
+        "actualWord": 12432,
+        "channel": 0,
+        "expectedValue": 0.142333984375,
+        "expectedWord": 12430,
+        "ulpDistance": 2,
+        "x": 425,
+        "y": 232
+      },
+      {
+        "actualValue": 0.1671142578125,
+        "actualWord": 12633,
+        "channel": 0,
+        "expectedValue": 0.1669921875,
+        "expectedWord": 12632,
+        "ulpDistance": 1,
+        "x": 322,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1358642578125,
+        "actualWord": 12377,
+        "channel": 0,
+        "expectedValue": 0.1357421875,
+        "expectedWord": 12376,
+        "ulpDistance": 1,
+        "x": 325,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1324462890625,
+        "actualWord": 12349,
+        "channel": 0,
+        "expectedValue": 0.13232421875,
+        "expectedWord": 12348,
+        "ulpDistance": 1,
+        "x": 327,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1324462890625,
+        "actualWord": 12349,
+        "channel": 0,
+        "expectedValue": 0.13232421875,
+        "expectedWord": 12348,
+        "ulpDistance": 1,
+        "x": 328,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1334228515625,
+        "actualWord": 12357,
+        "channel": 0,
+        "expectedValue": 0.13330078125,
+        "expectedWord": 12356,
+        "ulpDistance": 1,
+        "x": 329,
+        "y": 233
+      },
+      {
+        "actualValue": 0.14404296875,
+        "actualWord": 12444,
+        "channel": 0,
+        "expectedValue": 0.1439208984375,
+        "expectedWord": 12443,
+        "ulpDistance": 1,
+        "x": 396,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1270751953125,
+        "actualWord": 12305,
+        "channel": 0,
+        "expectedValue": 0.127197265625,
+        "expectedWord": 12306,
+        "ulpDistance": 1,
+        "x": 398,
+        "y": 233
+      },
+      {
+        "actualValue": 0.12420654296875,
+        "actualWord": 12275,
+        "channel": 0,
+        "expectedValue": 0.12432861328125,
+        "expectedWord": 12277,
+        "ulpDistance": 2,
+        "x": 399,
+        "y": 233
+      },
+      {
+        "actualValue": 0.15771484375,
+        "actualWord": 12556,
+        "channel": 0,
+        "expectedValue": 0.157470703125,
+        "expectedWord": 12554,
+        "ulpDistance": 2,
+        "x": 401,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1558837890625,
+        "actualWord": 12541,
+        "channel": 0,
+        "expectedValue": 0.1556396484375,
+        "expectedWord": 12539,
+        "ulpDistance": 2,
+        "x": 420,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1259765625,
+        "actualWord": 12296,
+        "channel": 0,
+        "expectedValue": 0.1260986328125,
+        "expectedWord": 12297,
+        "ulpDistance": 1,
+        "x": 422,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1304931640625,
+        "actualWord": 12333,
+        "channel": 0,
+        "expectedValue": 0.130615234375,
+        "expectedWord": 12334,
+        "ulpDistance": 1,
+        "x": 423,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1593017578125,
+        "actualWord": 12569,
+        "channel": 0,
+        "expectedValue": 0.1591796875,
+        "expectedWord": 12568,
+        "ulpDistance": 1,
+        "x": 425,
+        "y": 233
+      },
+      {
+        "actualValue": 0.1890869140625,
+        "actualWord": 12813,
+        "channel": 0,
+        "expectedValue": 0.18896484375,
+        "expectedWord": 12812,
+        "ulpDistance": 1,
+        "x": 324,
+        "y": 234
+      },
+      {
+        "actualValue": 0.164306640625,
+        "actualWord": 12610,
+        "channel": 0,
+        "expectedValue": 0.1641845703125,
+        "expectedWord": 12609,
+        "ulpDistance": 1,
+        "x": 396,
+        "y": 234
+      },
+      {
+        "actualValue": 0.1324462890625,
+        "actualWord": 12349,
+        "channel": 0,
+        "expectedValue": 0.132568359375,
+        "expectedWord": 12350,
+        "ulpDistance": 1,
+        "x": 398,
+        "y": 234
+      },
+      {
+        "actualValue": 0.127197265625,
+        "actualWord": 12306,
+        "channel": 0,
+        "expectedValue": 0.1273193359375,
+        "expectedWord": 12307,
+        "ulpDistance": 1,
+        "x": 399,
+        "y": 234
+      },
+      {
+        "actualValue": 0.12445068359375,
+        "actualWord": 12279,
+        "channel": 0,
+        "expectedValue": 0.1246337890625,
+        "expectedWord": 12282,
+        "ulpDistance": 3,
+        "x": 400,
+        "y": 234
+      },
+      {
+        "actualValue": 0.1226806640625,
+        "actualWord": 12250,
+        "channel": 0,
+        "expectedValue": 0.1224365234375,
+        "expectedWord": 12246,
+        "ulpDistance": 4,
+        "x": 402,
+        "y": 234
+      },
+      {
+        "actualValue": 0.12213134765625,
+        "actualWord": 12241,
+        "channel": 0,
+        "expectedValue": 0.12188720703125,
+        "expectedWord": 12237,
+        "ulpDistance": 4,
+        "x": 403,
+        "y": 234
+      },
+      {
+        "actualValue": 0.1224365234375,
+        "actualWord": 12246,
+        "channel": 0,
+        "expectedValue": 0.12225341796875,
+        "expectedWord": 12243,
+        "ulpDistance": 3,
+        "x": 418,
+        "y": 234
+      },
+      {
+        "actualValue": 0.1260986328125,
+        "actualWord": 12297,
+        "channel": 0,
+        "expectedValue": 0.1263427734375,
+        "expectedWord": 12299,
+        "ulpDistance": 2,
+        "x": 421,
+        "y": 234
+      },
+      {
+        "actualValue": 0.13037109375,
+        "actualWord": 12332,
+        "channel": 0,
+        "expectedValue": 0.1304931640625,
+        "expectedWord": 12333,
+        "ulpDistance": 1,
+        "x": 422,
+        "y": 234
+      },
+      {
+        "actualValue": 0.1551513671875,
+        "actualWord": 12535,
+        "channel": 0,
+        "expectedValue": 0.155029296875,
+        "expectedWord": 12534,
+        "ulpDistance": 1,
+        "x": 424,
+        "y": 234
+      },
+      {
+        "actualValue": 0.3310546875,
+        "actualWord": 13644,
+        "channel": 0,
+        "expectedValue": 0.330810546875,
+        "expectedWord": 13643,
+        "ulpDistance": 1,
+        "x": 328,
+        "y": 235
+      },
+      {
+        "actualValue": 0.1629638671875,
+        "actualWord": 12599,
+        "channel": 0,
+        "expectedValue": 0.162841796875,
+        "expectedWord": 12598,
+        "ulpDistance": 1,
+        "x": 397,
+        "y": 235
+      },
+      {
+        "actualValue": 0.1331787109375,
+        "actualWord": 12355,
+        "channel": 0,
+        "expectedValue": 0.1334228515625,
+        "expectedWord": 12357,
+        "ulpDistance": 2,
+        "x": 399,
+        "y": 235
+      },
+      {
+        "actualValue": 0.1280517578125,
+        "actualWord": 12313,
+        "channel": 0,
+        "expectedValue": 0.128173828125,
+        "expectedWord": 12314,
+        "ulpDistance": 1,
+        "x": 400,
+        "y": 235
+      },
+      {
+        "actualValue": 0.125244140625,
+        "actualWord": 12290,
+        "channel": 0,
+        "expectedValue": 0.1253662109375,
+        "expectedWord": 12291,
+        "ulpDistance": 1,
+        "x": 401,
+        "y": 235
+      },
+      {
+        "actualValue": 0.12255859375,
+        "actualWord": 12248,
+        "channel": 0,
+        "expectedValue": 0.122314453125,
+        "expectedWord": 12244,
+        "ulpDistance": 4,
+        "x": 404,
+        "y": 235
+      },
+      {
+        "actualValue": 0.1221923828125,
+        "actualWord": 12242,
+        "channel": 0,
+        "expectedValue": 0.1219482421875,
+        "expectedWord": 12238,
+        "ulpDistance": 4,
+        "x": 405,
+        "y": 235
+      },
+      {
+        "actualValue": 0.1224365234375,
+        "actualWord": 12246,
+        "channel": 0,
+        "expectedValue": 0.1221923828125,
+        "expectedWord": 12242,
+        "ulpDistance": 4,
+        "x": 416,
+        "y": 235
+      },
+      {
+        "actualValue": 0.1229248046875,
+        "actualWord": 12254,
+        "channel": 0,
+        "expectedValue": 0.12274169921875,
+        "expectedWord": 12251,
+        "ulpDistance": 3,
+        "x": 417,
+        "y": 235
+      },
+      {
+        "actualValue": 0.126953125,
+        "actualWord": 12304,
+        "channel": 0,
+        "expectedValue": 0.127197265625,
+        "expectedWord": 12306,
+        "ulpDistance": 2,
+        "x": 420,
+        "y": 235
+      },
+      {
+        "actualValue": 0.1312255859375,
+        "actualWord": 12339,
+        "channel": 0,
+        "expectedValue": 0.1314697265625,
+        "expectedWord": 12341,
+        "ulpDistance": 2,
+        "x": 421,
+        "y": 235
+      },
+      {
+        "actualValue": 0.19140625,
+        "actualWord": 12832,
+        "channel": 0,
+        "expectedValue": 0.191162109375,
+        "expectedWord": 12830,
+        "ulpDistance": 2,
+        "x": 424,
+        "y": 235
+      },
+      {
+        "actualValue": 0.2161865234375,
+        "actualWord": 13035,
+        "channel": 0,
+        "expectedValue": 0.2159423828125,
+        "expectedWord": 13033,
+        "ulpDistance": 2,
+        "x": 397,
+        "y": 236
+      },
+      {
+        "actualValue": 0.135498046875,
+        "actualWord": 12374,
+        "channel": 0,
+        "expectedValue": 0.1357421875,
+        "expectedWord": 12376,
+        "ulpDistance": 2,
+        "x": 400,
+        "y": 236
+      },
+      {
+        "actualValue": 0.1298828125,
+        "actualWord": 12328,
+        "channel": 0,
+        "expectedValue": 0.1300048828125,
+        "expectedWord": 12329,
+        "ulpDistance": 1,
+        "x": 401,
+        "y": 236
+      },
+      {
+        "actualValue": 0.1265869140625,
+        "actualWord": 12301,
+        "channel": 0,
+        "expectedValue": 0.1268310546875,
+        "expectedWord": 12303,
+        "ulpDistance": 2,
+        "x": 402,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12469482421875,
+        "actualWord": 12283,
+        "channel": 0,
+        "expectedValue": 0.1248779296875,
+        "expectedWord": 12286,
+        "ulpDistance": 3,
+        "x": 403,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12286376953125,
+        "actualWord": 12253,
+        "channel": 0,
+        "expectedValue": 0.1226806640625,
+        "expectedWord": 12250,
+        "ulpDistance": 3,
+        "x": 406,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12255859375,
+        "actualWord": 12248,
+        "channel": 0,
+        "expectedValue": 0.12237548828125,
+        "expectedWord": 12245,
+        "ulpDistance": 3,
+        "x": 407,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12237548828125,
+        "actualWord": 12245,
+        "channel": 0,
+        "expectedValue": 0.12213134765625,
+        "expectedWord": 12241,
+        "ulpDistance": 4,
+        "x": 408,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12225341796875,
+        "actualWord": 12243,
+        "channel": 0,
+        "expectedValue": 0.1220703125,
+        "expectedWord": 12240,
+        "ulpDistance": 3,
+        "x": 409,
+        "y": 236
+      },
+      {
+        "actualValue": 0.1221923828125,
+        "actualWord": 12242,
+        "channel": 0,
+        "expectedValue": 0.12200927734375,
+        "expectedWord": 12239,
+        "ulpDistance": 3,
+        "x": 410,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12225341796875,
+        "actualWord": 12243,
+        "channel": 0,
+        "expectedValue": 0.12200927734375,
+        "expectedWord": 12239,
+        "ulpDistance": 4,
+        "x": 411,
+        "y": 236
+      },
+      {
+        "actualValue": 0.122314453125,
+        "actualWord": 12244,
+        "channel": 0,
+        "expectedValue": 0.12213134765625,
+        "expectedWord": 12241,
+        "ulpDistance": 3,
+        "x": 412,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12249755859375,
+        "actualWord": 12247,
+        "channel": 0,
+        "expectedValue": 0.12225341796875,
+        "expectedWord": 12243,
+        "ulpDistance": 4,
+        "x": 413,
+        "y": 236
+      },
+      {
+        "actualValue": 0.12274169921875,
+        "actualWord": 12251,
+        "channel": 0,
+        "expectedValue": 0.12255859375,
+        "expectedWord": 12248,
+        "ulpDistance": 3,
+        "x": 414,
+        "y": 236
+      },
+      {
+        "actualValue": 0.1231689453125,
+        "actualWord": 12258,
+        "channel": 0,
+        "expectedValue": 0.12298583984375,
+        "expectedWord": 12255,
+        "ulpDistance": 3,
+        "x": 415,
+        "y": 236
+      },
+      {
+        "actualValue": 0.1259765625,
+        "actualWord": 12296,
+        "channel": 0,
+        "expectedValue": 0.1260986328125,
+        "expectedWord": 12297,
+        "ulpDistance": 1,
+        "x": 418,
+        "y": 236
+      },
+      {
+        "actualValue": 0.128662109375,
+        "actualWord": 12318,
+        "channel": 0,
+        "expectedValue": 0.12890625,
+        "expectedWord": 12320,
+        "ulpDistance": 2,
+        "x": 419,
+        "y": 236
+      },
+      {
+        "actualValue": 0.1334228515625,
+        "actualWord": 12357,
+        "channel": 0,
+        "expectedValue": 0.133544921875,
+        "expectedWord": 12358,
+        "ulpDistance": 1,
+        "x": 420,
+        "y": 236
+      },
+      {
+        "actualValue": 0.141845703125,
+        "actualWord": 12426,
+        "channel": 0,
+        "expectedValue": 0.14208984375,
+        "expectedWord": 12428,
+        "ulpDistance": 2,
+        "x": 421,
+        "y": 236
+      },
+      {
+        "actualValue": 0.194580078125,
+        "actualWord": 12858,
+        "channel": 0,
+        "expectedValue": 0.1943359375,
+        "expectedWord": 12856,
+        "ulpDistance": 2,
+        "x": 423,
+        "y": 236
+      },
+      {
+        "actualValue": 0.233154296875,
+        "actualWord": 13174,
+        "channel": 0,
+        "expectedValue": 0.23291015625,
+        "expectedWord": 13172,
+        "ulpDistance": 2,
+        "x": 398,
+        "y": 237
+      },
+      {
+        "actualValue": 0.14013671875,
+        "actualWord": 12412,
+        "channel": 0,
+        "expectedValue": 0.1402587890625,
+        "expectedWord": 12413,
+        "ulpDistance": 1,
+        "x": 401,
+        "y": 237
+      },
+      {
+        "actualValue": 0.13330078125,
+        "actualWord": 12356,
+        "channel": 0,
+        "expectedValue": 0.133544921875,
+        "expectedWord": 12358,
+        "ulpDistance": 2,
+        "x": 402,
+        "y": 237
+      },
+      {
+        "actualValue": 0.12939453125,
+        "actualWord": 12324,
+        "channel": 0,
+        "expectedValue": 0.1295166015625,
+        "expectedWord": 12325,
+        "ulpDistance": 1,
+        "x": 403,
+        "y": 237
+      },
+      {
+        "actualValue": 0.1268310546875,
+        "actualWord": 12303,
+        "channel": 0,
+        "expectedValue": 0.1270751953125,
+        "expectedWord": 12305,
+        "ulpDistance": 2,
+        "x": 404,
+        "y": 237
+      },
+      {
+        "actualValue": 0.1253662109375,
+        "actualWord": 12291,
+        "channel": 0,
+        "expectedValue": 0.12548828125,
+        "expectedWord": 12292,
+        "ulpDistance": 1,
+        "x": 405,
+        "y": 237
+      },
+      {
+        "actualValue": 0.1263427734375,
+        "actualWord": 12299,
+        "channel": 0,
+        "expectedValue": 0.12646484375,
+        "expectedWord": 12300,
+        "ulpDistance": 1,
+        "x": 416,
+        "y": 237
+      },
+      {
+        "actualValue": 0.12841796875,
+        "actualWord": 12316,
+        "channel": 0,
+        "expectedValue": 0.128662109375,
+        "expectedWord": 12318,
+        "ulpDistance": 2,
+        "x": 417,
+        "y": 237
+      },
+      {
+        "actualValue": 0.1319580078125,
+        "actualWord": 12345,
+        "channel": 0,
+        "expectedValue": 0.132080078125,
+        "expectedWord": 12346,
+        "ulpDistance": 1,
+        "x": 418,
+        "y": 237
+      },
+      {
+        "actualValue": 0.1375732421875,
+        "actualWord": 12391,
+        "channel": 0,
+        "expectedValue": 0.1376953125,
+        "expectedWord": 12392,
+        "ulpDistance": 1,
+        "x": 419,
+        "y": 237
+      },
+      {
+        "actualValue": 0.208251953125,
+        "actualWord": 12970,
+        "channel": 0,
+        "expectedValue": 0.2080078125,
+        "expectedWord": 12968,
+        "ulpDistance": 2,
+        "x": 422,
+        "y": 237
+      },
+      {
+        "actualValue": 0.279052734375,
+        "actualWord": 13431,
+        "channel": 0,
+        "expectedValue": 0.278564453125,
+        "expectedWord": 13429,
+        "ulpDistance": 2,
+        "x": 399,
+        "y": 238
+      },
+      {
+        "actualValue": 0.1488037109375,
+        "actualWord": 12483,
+        "channel": 0,
+        "expectedValue": 0.14892578125,
+        "expectedWord": 12484,
+        "ulpDistance": 1,
+        "x": 402,
+        "y": 238
+      },
+      {
+        "actualValue": 0.139892578125,
+        "actualWord": 12410,
+        "channel": 0,
+        "expectedValue": 0.1400146484375,
+        "expectedWord": 12411,
+        "ulpDistance": 1,
+        "x": 403,
+        "y": 238
+      },
+      {
+        "actualValue": 0.134521484375,
+        "actualWord": 12366,
+        "channel": 0,
+        "expectedValue": 0.1346435546875,
+        "expectedWord": 12367,
+        "ulpDistance": 1,
+        "x": 404,
+        "y": 238
+      },
+      {
+        "actualValue": 0.131103515625,
+        "actualWord": 12338,
+        "channel": 0,
+        "expectedValue": 0.1312255859375,
+        "expectedWord": 12339,
+        "ulpDistance": 1,
+        "x": 405,
+        "y": 238
+      },
+      {
+        "actualValue": 0.12890625,
+        "actualWord": 12320,
+        "channel": 0,
+        "expectedValue": 0.129150390625,
+        "expectedWord": 12322,
+        "ulpDistance": 2,
+        "x": 406,
+        "y": 238
+      },
+      {
+        "actualValue": 0.1275634765625,
+        "actualWord": 12309,
+        "channel": 0,
+        "expectedValue": 0.127685546875,
+        "expectedWord": 12310,
+        "ulpDistance": 1,
+        "x": 407,
+        "y": 238
+      },
+      {
+        "actualValue": 0.126708984375,
+        "actualWord": 12302,
+        "channel": 0,
+        "expectedValue": 0.1268310546875,
+        "expectedWord": 12303,
+        "ulpDistance": 1,
+        "x": 408,
+        "y": 238
+      },
+      {
+        "actualValue": 0.126220703125,
+        "actualWord": 12298,
+        "channel": 0,
+        "expectedValue": 0.1263427734375,
+        "expectedWord": 12299,
+        "ulpDistance": 1,
+        "x": 409,
+        "y": 238
+      },
+      {
+        "actualValue": 0.1259765625,
+        "actualWord": 12296,
+        "channel": 0,
+        "expectedValue": 0.126220703125,
+        "expectedWord": 12298,
+        "ulpDistance": 2,
+        "x": 410,
+        "y": 238
+      },
+      {
+        "actualValue": 0.1260986328125,
+        "actualWord": 12297,
+        "channel": 0,
+        "expectedValue": 0.126220703125,
+        "expectedWord": 12298,
+        "ulpDistance": 1,
+        "x": 411,
+        "y": 238
+      },
+      {
+        "actualValue": 0.12646484375,
+        "actualWord": 12300,
+        "channel": 0,
+        "expectedValue": 0.126708984375,
+        "expectedWord": 12302,
+        "ulpDistance": 2,
+        "x": 412,
+        "y": 238
+      },
+      {
+        "actualValue": 0.1273193359375,
+        "actualWord": 12307,
+        "channel": 0,
+        "expectedValue": 0.12744140625,
+        "expectedWord": 12308,
+        "ulpDistance": 1,
+        "x": 413,
+        "y": 238
+      },
+      {
+        "actualValue": 0.12841796875,
+        "actualWord": 12316,
+        "channel": 0,
+        "expectedValue": 0.128662109375,
+        "expectedWord": 12318,
+        "ulpDistance": 2,
+        "x": 414,
+        "y": 238
+      },
+      {
+        "actualValue": 0.13037109375,
+        "actualWord": 12332,
+        "channel": 0,
+        "expectedValue": 0.1304931640625,
+        "expectedWord": 12333,
+        "ulpDistance": 1,
+        "x": 415,
+        "y": 238
+      },
+      {
+        "actualValue": 0.13330078125,
+        "actualWord": 12356,
+        "channel": 0,
+        "expectedValue": 0.1334228515625,
+        "expectedWord": 12357,
+        "ulpDistance": 1,
+        "x": 416,
+        "y": 238
+      },
+      {
+        "actualValue": 0.137939453125,
+        "actualWord": 12394,
+        "channel": 0,
+        "expectedValue": 0.1380615234375,
+        "expectedWord": 12395,
+        "ulpDistance": 1,
+        "x": 417,
+        "y": 238
+      },
+      {
+        "actualValue": 0.1455078125,
+        "actualWord": 12456,
+        "channel": 0,
+        "expectedValue": 0.145751953125,
+        "expectedWord": 12458,
+        "ulpDistance": 2,
+        "x": 418,
+        "y": 238
+      },
+      {
+        "actualValue": 0.24169921875,
+        "actualWord": 13244,
+        "channel": 0,
+        "expectedValue": 0.241455078125,
+        "expectedWord": 13242,
+        "ulpDistance": 2,
+        "x": 421,
+        "y": 238
+      },
+      {
+        "actualValue": 0.242919921875,
+        "actualWord": 13254,
+        "channel": 0,
+        "expectedValue": 0.24267578125,
+        "expectedWord": 13252,
+        "ulpDistance": 2,
+        "x": 401,
+        "y": 239
+      },
+      {
+        "actualValue": 0.153076171875,
+        "actualWord": 12518,
+        "channel": 0,
+        "expectedValue": 0.1531982421875,
+        "expectedWord": 12519,
+        "ulpDistance": 1,
+        "x": 404,
+        "y": 239
+      },
+      {
+        "actualValue": 0.14501953125,
+        "actualWord": 12452,
+        "channel": 0,
+        "expectedValue": 0.1451416015625,
+        "expectedWord": 12453,
+        "ulpDistance": 1,
+        "x": 405,
+        "y": 239
+      },
+      {
+        "actualValue": 0.1400146484375,
+        "actualWord": 12411,
+        "channel": 0,
+        "expectedValue": 0.14013671875,
+        "expectedWord": 12412,
+        "ulpDistance": 1,
+        "x": 406,
+        "y": 239
+      },
+      {
+        "actualValue": 0.13671875,
+        "actualWord": 12384,
+        "channel": 0,
+        "expectedValue": 0.136962890625,
+        "expectedWord": 12386,
+        "ulpDistance": 2,
+        "x": 407,
+        "y": 239
+      },
+      {
+        "actualValue": 0.134765625,
+        "actualWord": 12368,
+        "channel": 0,
+        "expectedValue": 0.135009765625,
+        "expectedWord": 12370,
+        "ulpDistance": 2,
+        "x": 408,
+        "y": 239
+      },
+      {
+        "actualValue": 0.1336669921875,
+        "actualWord": 12359,
+        "channel": 0,
+        "expectedValue": 0.1339111328125,
+        "expectedWord": 12361,
+        "ulpDistance": 2,
+        "x": 409,
+        "y": 239
+      },
+      {
+        "actualValue": 0.13330078125,
+        "actualWord": 12356,
+        "channel": 0,
+        "expectedValue": 0.1334228515625,
+        "expectedWord": 12357,
+        "ulpDistance": 1,
+        "x": 410,
+        "y": 239
+      },
+      {
+        "actualValue": 0.133544921875,
+        "actualWord": 12358,
+        "channel": 0,
+        "expectedValue": 0.1336669921875,
+        "expectedWord": 12359,
+        "ulpDistance": 1,
+        "x": 411,
+        "y": 239
+      },
+      {
+        "actualValue": 0.1343994140625,
+        "actualWord": 12365,
+        "channel": 0,
+        "expectedValue": 0.134521484375,
+        "expectedWord": 12366,
+        "ulpDistance": 1,
+        "x": 412,
+        "y": 239
+      },
+      {
+        "actualValue": 0.1361083984375,
+        "actualWord": 12379,
+        "channel": 0,
+        "expectedValue": 0.13623046875,
+        "expectedWord": 12380,
+        "ulpDistance": 1,
+        "x": 413,
+        "y": 239
+      },
+      {
+        "actualValue": 0.138916015625,
+        "actualWord": 12402,
+        "channel": 0,
+        "expectedValue": 0.1390380859375,
+        "expectedWord": 12403,
+        "ulpDistance": 1,
+        "x": 414,
+        "y": 239
+      },
+      {
+        "actualValue": 0.1431884765625,
+        "actualWord": 12437,
+        "channel": 0,
+        "expectedValue": 0.143310546875,
+        "expectedWord": 12438,
+        "ulpDistance": 1,
+        "x": 415,
+        "y": 239
+      },
+      {
+        "actualValue": 0.150146484375,
+        "actualWord": 12494,
+        "channel": 0,
+        "expectedValue": 0.1502685546875,
+        "expectedWord": 12495,
+        "ulpDistance": 1,
+        "x": 416,
+        "y": 239
+      },
+      {
+        "actualValue": 0.342529296875,
+        "actualWord": 13691,
+        "channel": 0,
+        "expectedValue": 0.342041015625,
+        "expectedWord": 13689,
+        "ulpDistance": 2,
+        "x": 420,
+        "y": 239
+      },
+      {
+        "actualValue": 0.26025390625,
+        "actualWord": 13354,
+        "channel": 0,
+        "expectedValue": 0.260009765625,
+        "expectedWord": 13353,
+        "ulpDistance": 1,
+        "x": 403,
+        "y": 240
+      },
+      {
+        "actualValue": 0.1607666015625,
+        "actualWord": 12581,
+        "channel": 0,
+        "expectedValue": 0.160888671875,
+        "expectedWord": 12582,
+        "ulpDistance": 1,
+        "x": 407,
+        "y": 240
+      },
+      {
+        "actualValue": 0.155517578125,
+        "actualWord": 12538,
+        "channel": 0,
+        "expectedValue": 0.15576171875,
+        "expectedWord": 12540,
+        "ulpDistance": 2,
+        "x": 408,
+        "y": 240
+      },
+      {
+        "actualValue": 0.1527099609375,
+        "actualWord": 12515,
+        "channel": 0,
+        "expectedValue": 0.15283203125,
+        "expectedWord": 12516,
+        "ulpDistance": 1,
+        "x": 409,
+        "y": 240
+      },
+      {
+        "actualValue": 0.151611328125,
+        "actualWord": 12506,
+        "channel": 0,
+        "expectedValue": 0.15185546875,
+        "expectedWord": 12508,
+        "ulpDistance": 2,
+        "x": 410,
+        "y": 240
+      },
+      {
+        "actualValue": 0.1522216796875,
+        "actualWord": 12511,
+        "channel": 0,
+        "expectedValue": 0.15234375,
+        "expectedWord": 12512,
+        "ulpDistance": 1,
+        "x": 411,
+        "y": 240
+      },
+      {
+        "actualValue": 0.154541015625,
+        "actualWord": 12530,
+        "channel": 0,
+        "expectedValue": 0.1546630859375,
+        "expectedWord": 12531,
+        "ulpDistance": 1,
+        "x": 412,
+        "y": 240
+      },
+      {
+        "actualValue": 0.1588134765625,
+        "actualWord": 12565,
+        "channel": 0,
+        "expectedValue": 0.1590576171875,
+        "expectedWord": 12567,
+        "ulpDistance": 2,
+        "x": 413,
+        "y": 240
+      },
+      {
+        "actualValue": 0.1661376953125,
+        "actualWord": 12625,
+        "channel": 0,
+        "expectedValue": 0.1663818359375,
+        "expectedWord": 12627,
+        "ulpDistance": 2,
+        "x": 414,
+        "y": 240
+      },
+      {
+        "actualValue": 0.353759765625,
+        "actualWord": 13737,
+        "channel": 0,
+        "expectedValue": 0.353515625,
+        "expectedWord": 13736,
+        "ulpDistance": 1,
+        "x": 418,
+        "y": 240
+      },
+      {
+        "actualValue": 0.233154296875,
+        "actualWord": 13174,
+        "channel": 2,
+        "expectedValue": 0.2332763671875,
+        "expectedWord": 13175,
+        "ulpDistance": 1,
+        "x": 206,
+        "y": 241
+      },
+      {
+        "actualValue": 0.5634765625,
+        "actualWord": 14466,
+        "channel": 0,
+        "expectedValue": 0.56396484375,
+        "expectedWord": 14467,
+        "ulpDistance": 1,
+        "x": 235,
+        "y": 241
+      },
+      {
+        "actualValue": 0.42431640625,
+        "actualWord": 14026,
+        "channel": 0,
+        "expectedValue": 0.423828125,
+        "expectedWord": 14024,
+        "ulpDistance": 2,
+        "x": 405,
+        "y": 241
+      },
+      {
+        "actualValue": 0.28857421875,
+        "actualWord": 13470,
+        "channel": 0,
+        "expectedValue": 0.2880859375,
+        "expectedWord": 13468,
+        "ulpDistance": 2,
+        "x": 406,
+        "y": 241
+      },
+      {
+        "actualValue": 0.3544921875,
+        "actualWord": 13740,
+        "channel": 0,
+        "expectedValue": 0.354248046875,
+        "expectedWord": 13739,
+        "ulpDistance": 1,
+        "x": 415,
+        "y": 241
+      },
+      {
+        "actualValue": 0.59375,
+        "actualWord": 14528,
+        "channel": 0,
+        "expectedValue": 0.59326171875,
+        "expectedWord": 14527,
+        "ulpDistance": 1,
+        "x": 206,
+        "y": 243
+      },
+      {
+        "actualValue": 0.248779296875,
+        "actualWord": 13302,
+        "channel": 0,
+        "expectedValue": 0.24853515625,
+        "expectedWord": 13300,
+        "ulpDistance": 2,
+        "x": 554,
+        "y": 243
+      },
+      {
+        "actualValue": 0.2491455078125,
+        "actualWord": 13305,
+        "channel": 0,
+        "expectedValue": 0.2490234375,
+        "expectedWord": 13304,
+        "ulpDistance": 1,
+        "x": 555,
+        "y": 243
+      },
+      {
+        "actualValue": 0.349609375,
+        "actualWord": 13720,
+        "channel": 0,
+        "expectedValue": 0.349365234375,
+        "expectedWord": 13719,
+        "ulpDistance": 1,
+        "x": 556,
+        "y": 243
+      },
+      {
+        "actualValue": 0.7548828125,
+        "actualWord": 14858,
+        "channel": 0,
+        "expectedValue": 0.75537109375,
+        "expectedWord": 14859,
+        "ulpDistance": 1,
+        "x": 596,
+        "y": 244
+      },
+      {
+        "actualValue": 0.4375,
+        "actualWord": 14080,
+        "channel": 2,
+        "expectedValue": 0.437744140625,
+        "expectedWord": 14081,
+        "ulpDistance": 1,
+        "x": 543,
+        "y": 245
+      },
+      {
+        "actualValue": 0.6904296875,
+        "actualWord": 14726,
+        "channel": 0,
+        "expectedValue": 0.69091796875,
+        "expectedWord": 14727,
+        "ulpDistance": 1,
+        "x": 596,
+        "y": 245
+      },
+      {
+        "actualValue": 0.1199951171875,
+        "actualWord": 12206,
+        "channel": 0,
+        "expectedValue": 0.12017822265625,
+        "expectedWord": 12209,
+        "ulpDistance": 3,
+        "x": 555,
+        "y": 246
+      },
+      {
+        "actualValue": 0.166259765625,
+        "actualWord": 12626,
+        "channel": 0,
+        "expectedValue": 0.1663818359375,
+        "expectedWord": 12627,
+        "ulpDistance": 1,
+        "x": 556,
+        "y": 246
+      },
+      {
+        "actualValue": 0.42724609375,
+        "actualWord": 14038,
+        "channel": 0,
+        "expectedValue": 0.427490234375,
+        "expectedWord": 14039,
+        "ulpDistance": 1,
+        "x": 598,
+        "y": 246
+      },
+      {
+        "actualValue": 0.1343994140625,
+        "actualWord": 12365,
+        "channel": 0,
+        "expectedValue": 0.134521484375,
+        "expectedWord": 12366,
+        "ulpDistance": 1,
+        "x": 555,
+        "y": 247
+      },
+      {
+        "actualValue": 0.09759521484375,
+        "actualWord": 11839,
+        "channel": 0,
+        "expectedValue": 0.09771728515625,
+        "expectedWord": 11841,
+        "ulpDistance": 2,
+        "x": 556,
+        "y": 247
+      },
+      {
+        "actualValue": 0.4541015625,
+        "actualWord": 14148,
+        "channel": 0,
+        "expectedValue": 0.454345703125,
+        "expectedWord": 14149,
+        "ulpDistance": 1,
+        "x": 597,
+        "y": 247
+      },
+      {
+        "actualValue": 0.4033203125,
+        "actualWord": 13940,
+        "channel": 0,
+        "expectedValue": 0.403564453125,
+        "expectedWord": 13941,
+        "ulpDistance": 1,
+        "x": 598,
+        "y": 247
+      },
+      {
+        "actualValue": 0.158447265625,
+        "actualWord": 12562,
+        "channel": 0,
+        "expectedValue": 0.15869140625,
+        "expectedWord": 12564,
+        "ulpDistance": 2,
+        "x": 555,
+        "y": 248
+      },
+      {
+        "actualValue": 0.08734130859375,
+        "actualWord": 11671,
+        "channel": 0,
+        "expectedValue": 0.08746337890625,
+        "expectedWord": 11673,
+        "ulpDistance": 2,
+        "x": 556,
+        "y": 248
+      },
+      {
+        "actualValue": 0.381103515625,
+        "actualWord": 13849,
+        "channel": 0,
+        "expectedValue": 0.38134765625,
+        "expectedWord": 13850,
+        "ulpDistance": 1,
+        "x": 597,
+        "y": 248
+      },
+      {
+        "actualValue": 0.2022705078125,
+        "actualWord": 12921,
+        "channel": 0,
+        "expectedValue": 0.2025146484375,
+        "expectedWord": 12923,
+        "ulpDistance": 2,
+        "x": 555,
+        "y": 249
+      },
+      {
+        "actualValue": 0.09942626953125,
+        "actualWord": 11869,
+        "channel": 0,
+        "expectedValue": 0.09954833984375,
+        "expectedWord": 11871,
+        "ulpDistance": 2,
+        "x": 556,
+        "y": 249
+      },
+      {
+        "actualValue": 0.313232421875,
+        "actualWord": 13571,
+        "channel": 0,
+        "expectedValue": 0.3134765625,
+        "expectedWord": 13572,
+        "ulpDistance": 1,
+        "x": 597,
+        "y": 249
+      },
+      {
+        "actualValue": 0.31005859375,
+        "actualWord": 13558,
+        "channel": 0,
+        "expectedValue": 0.310302734375,
+        "expectedWord": 13559,
+        "ulpDistance": 1,
+        "x": 555,
+        "y": 250
+      },
+      {
+        "actualValue": 0.27685546875,
+        "actualWord": 13422,
+        "channel": 0,
+        "expectedValue": 0.277099609375,
+        "expectedWord": 13423,
+        "ulpDistance": 1,
+        "x": 597,
+        "y": 250
+      },
+      {
+        "actualValue": 0.486083984375,
+        "actualWord": 14279,
+        "channel": 0,
+        "expectedValue": 0.486328125,
+        "expectedWord": 14280,
+        "ulpDistance": 1,
+        "x": 523,
+        "y": 251
+      },
+      {
+        "actualValue": 0.46923828125,
+        "actualWord": 14210,
+        "channel": 0,
+        "expectedValue": 0.469482421875,
+        "expectedWord": 14211,
+        "ulpDistance": 1,
+        "x": 523,
+        "y": 252
+      },
+      {
+        "actualValue": 0.2333984375,
+        "actualWord": 13176,
+        "channel": 0,
+        "expectedValue": 0.233642578125,
+        "expectedWord": 13178,
+        "ulpDistance": 2,
+        "x": 556,
+        "y": 252
+      },
+      {
+        "actualValue": 0.447021484375,
+        "actualWord": 14119,
+        "channel": 0,
+        "expectedValue": 0.447265625,
+        "expectedWord": 14120,
+        "ulpDistance": 1,
+        "x": 523,
+        "y": 253
+      },
+      {
+        "actualValue": 0.08880615234375,
+        "actualWord": 11695,
+        "channel": 0,
+        "expectedValue": 0.088623046875,
+        "expectedWord": 11692,
+        "ulpDistance": 3,
+        "x": 558,
+        "y": 253
+      },
+      {
+        "actualValue": 0.14453125,
+        "actualWord": 12448,
+        "channel": 0,
+        "expectedValue": 0.144287109375,
+        "expectedWord": 12446,
+        "ulpDistance": 2,
+        "x": 595,
+        "y": 253
+      },
+      {
+        "actualValue": 0.4150390625,
+        "actualWord": 13988,
+        "channel": 0,
+        "expectedValue": 0.415283203125,
+        "expectedWord": 13989,
+        "ulpDistance": 1,
+        "x": 523,
+        "y": 254
+      },
+      {
+        "actualValue": 0.529296875,
+        "actualWord": 14396,
+        "channel": 0,
+        "expectedValue": 0.52978515625,
+        "expectedWord": 14397,
+        "ulpDistance": 1,
+        "x": 524,
+        "y": 254
+      },
+      {
+        "actualValue": 0.116943359375,
+        "actualWord": 12156,
+        "channel": 0,
+        "expectedValue": 0.11676025390625,
+        "expectedWord": 12153,
+        "ulpDistance": 3,
+        "x": 558,
+        "y": 254
+      },
+      {
+        "actualValue": 0.37255859375,
+        "actualWord": 13814,
+        "channel": 0,
+        "expectedValue": 0.372802734375,
+        "expectedWord": 13815,
+        "ulpDistance": 1,
+        "x": 523,
+        "y": 255
+      },
+      {
+        "actualValue": 0.481689453125,
+        "actualWord": 14261,
+        "channel": 0,
+        "expectedValue": 0.48193359375,
+        "expectedWord": 14262,
+        "ulpDistance": 1,
+        "x": 524,
+        "y": 255
+      },
+      {
+        "actualValue": 0.65478515625,
+        "actualWord": 14653,
+        "channel": 0,
+        "expectedValue": 0.6552734375,
+        "expectedWord": 14654,
+        "ulpDistance": 1,
+        "x": 526,
+        "y": 255
+      },
+      {
+        "actualValue": 0.1785888671875,
+        "actualWord": 12727,
+        "channel": 0,
+        "expectedValue": 0.17822265625,
+        "expectedWord": 12724,
+        "ulpDistance": 3,
+        "x": 558,
+        "y": 255
+      },
+      {
+        "actualValue": 0.1761474609375,
+        "actualWord": 12707,
+        "channel": 0,
+        "expectedValue": 0.17578125,
+        "expectedWord": 12704,
+        "ulpDistance": 3,
+        "x": 594,
+        "y": 255
+      },
+      {
+        "actualValue": 0.7197265625,
+        "actualWord": 14786,
+        "channel": 0,
+        "expectedValue": 0.71923828125,
+        "expectedWord": 14785,
+        "ulpDistance": 1,
+        "x": 528,
+        "y": 256
+      },
+      {
+        "actualValue": 0.1492919921875,
+        "actualWord": 12487,
+        "channel": 0,
+        "expectedValue": 0.1490478515625,
+        "expectedWord": 12485,
+        "ulpDistance": 2,
+        "x": 559,
+        "y": 256
+      },
+      {
+        "actualValue": 0.3671875,
+        "actualWord": 13792,
+        "channel": 0,
+        "expectedValue": 0.36669921875,
+        "expectedWord": 13790,
+        "ulpDistance": 2,
+        "x": 524,
+        "y": 257
+      },
+      {
+        "actualValue": 0.458984375,
+        "actualWord": 14168,
+        "channel": 0,
+        "expectedValue": 0.458740234375,
+        "expectedWord": 14167,
+        "ulpDistance": 1,
+        "x": 525,
+        "y": 257
+      },
+      {
+        "actualValue": 0.31298828125,
+        "actualWord": 13570,
+        "channel": 0,
+        "expectedValue": 0.3125,
+        "expectedWord": 13568,
+        "ulpDistance": 2,
+        "x": 559,
+        "y": 257
+      },
+      {
+        "actualValue": 0.318359375,
+        "actualWord": 13592,
+        "channel": 0,
+        "expectedValue": 0.31787109375,
+        "expectedWord": 13590,
+        "ulpDistance": 2,
+        "x": 593,
+        "y": 257
+      },
+      {
+        "actualValue": 0.224609375,
+        "actualWord": 13104,
+        "channel": 0,
+        "expectedValue": 0.22412109375,
+        "expectedWord": 13100,
+        "ulpDistance": 4,
+        "x": 523,
+        "y": 258
+      },
+      {
+        "actualValue": 0.300048828125,
+        "actualWord": 13517,
+        "channel": 0,
+        "expectedValue": 0.299560546875,
+        "expectedWord": 13515,
+        "ulpDistance": 2,
+        "x": 524,
+        "y": 258
+      },
+      {
+        "actualValue": 0.280517578125,
+        "actualWord": 13437,
+        "channel": 0,
+        "expectedValue": 0.280029296875,
+        "expectedWord": 13435,
+        "ulpDistance": 2,
+        "x": 560,
+        "y": 258
+      },
+      {
+        "actualValue": 0.29150390625,
+        "actualWord": 13482,
+        "channel": 0,
+        "expectedValue": 0.291015625,
+        "expectedWord": 13480,
+        "ulpDistance": 2,
+        "x": 592,
+        "y": 258
+      },
+      {
+        "actualValue": 0.245361328125,
+        "actualWord": 13274,
+        "channel": 0,
+        "expectedValue": 0.244873046875,
+        "expectedWord": 13270,
+        "ulpDistance": 4,
+        "x": 523,
+        "y": 259
+      },
+      {
+        "actualValue": 0.396240234375,
+        "actualWord": 13911,
+        "channel": 0,
+        "expectedValue": 0.3955078125,
+        "expectedWord": 13908,
+        "ulpDistance": 3,
+        "x": 554,
+        "y": 259
+      },
+      {
+        "actualValue": 0.29541015625,
+        "actualWord": 13498,
+        "channel": 0,
+        "expectedValue": 0.294921875,
+        "expectedWord": 13496,
+        "ulpDistance": 2,
+        "x": 561,
+        "y": 259
+      },
+      {
+        "actualValue": 0.293212890625,
+        "actualWord": 13489,
+        "channel": 0,
+        "expectedValue": 0.292724609375,
+        "expectedWord": 13487,
+        "ulpDistance": 2,
+        "x": 523,
+        "y": 260
+      },
+      {
+        "actualValue": 0.39501953125,
+        "actualWord": 13906,
+        "channel": 0,
+        "expectedValue": 0.394287109375,
+        "expectedWord": 13903,
+        "ulpDistance": 3,
+        "x": 562,
+        "y": 260
+      },
+      {
+        "actualValue": 0.494873046875,
+        "actualWord": 14315,
+        "channel": 0,
+        "expectedValue": 0.4951171875,
+        "expectedWord": 14316,
+        "ulpDistance": 1,
+        "x": 449,
+        "y": 272
+      },
+      {
+        "actualValue": 0.4912109375,
+        "actualWord": 14300,
+        "channel": 0,
+        "expectedValue": 0.49072265625,
+        "expectedWord": 14298,
+        "ulpDistance": 2,
+        "x": 434,
+        "y": 273
+      },
+      {
+        "actualValue": 0.486083984375,
+        "actualWord": 14279,
+        "channel": 0,
+        "expectedValue": 0.486328125,
+        "expectedWord": 14280,
+        "ulpDistance": 1,
+        "x": 452,
+        "y": 273
+      },
+      {
+        "actualValue": 0.454833984375,
+        "actualWord": 14151,
+        "channel": 0,
+        "expectedValue": 0.45458984375,
+        "expectedWord": 14150,
+        "ulpDistance": 1,
+        "x": 457,
+        "y": 276
+      },
+      {
+        "actualValue": 0.427978515625,
+        "actualWord": 14041,
+        "channel": 0,
+        "expectedValue": 0.42822265625,
+        "expectedWord": 14042,
+        "ulpDistance": 1,
+        "x": 428,
+        "y": 277
+      },
+      {
+        "actualValue": 0.414794921875,
+        "actualWord": 13987,
+        "channel": 0,
+        "expectedValue": 0.4150390625,
+        "expectedWord": 13988,
+        "ulpDistance": 1,
+        "x": 427,
+        "y": 278
+      },
+      {
+        "actualValue": 0.396240234375,
+        "actualWord": 13911,
+        "channel": 0,
+        "expectedValue": 0.39599609375,
+        "expectedWord": 13910,
+        "ulpDistance": 1,
+        "x": 425,
+        "y": 280
+      },
+      {
+        "actualValue": 0.3955078125,
+        "actualWord": 13908,
+        "channel": 1,
+        "expectedValue": 0.395751953125,
+        "expectedWord": 13909,
+        "ulpDistance": 1,
+        "x": 442,
+        "y": 283
+      },
+      {
+        "actualValue": 0.381591796875,
+        "actualWord": 13851,
+        "channel": 0,
+        "expectedValue": 0.3818359375,
+        "expectedWord": 13852,
+        "ulpDistance": 1,
+        "x": 463,
+        "y": 283
+      },
+      {
+        "actualValue": 0.34033203125,
+        "actualWord": 13682,
+        "channel": 0,
+        "expectedValue": 0.340087890625,
+        "expectedWord": 13681,
+        "ulpDistance": 1,
+        "x": 423,
+        "y": 284
+      },
+      {
+        "actualValue": 1.087890625,
+        "actualWord": 15450,
+        "channel": 0,
+        "expectedValue": 1.0888671875,
+        "expectedWord": 15451,
+        "ulpDistance": 1,
+        "x": 389,
+        "y": 285
+      },
+      {
+        "actualValue": 1.0751953125,
+        "actualWord": 15437,
+        "channel": 0,
+        "expectedValue": 1.076171875,
+        "expectedWord": 15438,
+        "ulpDistance": 1,
+        "x": 390,
+        "y": 285
+      },
+      {
+        "actualValue": 0.35986328125,
+        "actualWord": 13762,
+        "channel": 0,
+        "expectedValue": 0.359619140625,
+        "expectedWord": 13761,
+        "ulpDistance": 1,
+        "x": 464,
+        "y": 285
+      },
+      {
+        "actualValue": 1.0673828125,
+        "actualWord": 15429,
+        "channel": 0,
+        "expectedValue": 1.068359375,
+        "expectedWord": 15430,
+        "ulpDistance": 1,
+        "x": 382,
+        "y": 286
+      },
+      {
+        "actualValue": 1.228515625,
+        "actualWord": 15594,
+        "channel": 0,
+        "expectedValue": 1.2294921875,
+        "expectedWord": 15595,
+        "ulpDistance": 1,
+        "x": 384,
+        "y": 286
+      },
+      {
+        "actualValue": 0.350341796875,
+        "actualWord": 13723,
+        "channel": 0,
+        "expectedValue": 0.3505859375,
+        "expectedWord": 13724,
+        "ulpDistance": 1,
+        "x": 464,
+        "y": 286
+      },
+      {
+        "actualValue": 1.001953125,
+        "actualWord": 15362,
+        "channel": 0,
+        "expectedValue": 1.0009765625,
+        "expectedWord": 15361,
+        "ulpDistance": 1,
+        "x": 379,
+        "y": 287
+      },
+      {
+        "actualValue": 1.095703125,
+        "actualWord": 15458,
+        "channel": 0,
+        "expectedValue": 1.0947265625,
+        "expectedWord": 15457,
+        "ulpDistance": 1,
+        "x": 400,
+        "y": 288
+      },
+      {
+        "actualValue": 0.66162109375,
+        "actualWord": 14667,
+        "channel": 0,
+        "expectedValue": 0.662109375,
+        "expectedWord": 14668,
+        "ulpDistance": 1,
+        "x": 617,
+        "y": 290
+      },
+      {
+        "actualValue": 0.8896484375,
+        "actualWord": 15134,
+        "channel": 0,
+        "expectedValue": 0.89013671875,
+        "expectedWord": 15135,
+        "ulpDistance": 1,
+        "x": 644,
+        "y": 290
+      },
+      {
+        "actualValue": 0.228759765625,
+        "actualWord": 13138,
+        "channel": 0,
+        "expectedValue": 0.2286376953125,
+        "expectedWord": 13137,
+        "ulpDistance": 1,
+        "x": 409,
+        "y": 385
+      },
+      {
+        "actualValue": 0.405517578125,
+        "actualWord": 13949,
+        "channel": 1,
+        "expectedValue": 0.40576171875,
+        "expectedWord": 13950,
+        "ulpDistance": 1,
+        "x": 459,
+        "y": 396
+      },
+      {
+        "actualValue": 0.311767578125,
+        "actualWord": 13565,
+        "channel": 2,
+        "expectedValue": 0.31201171875,
+        "expectedWord": 13566,
+        "ulpDistance": 1,
+        "x": 400,
+        "y": 402
+      },
+      {
+        "actualValue": 0.89599609375,
+        "actualWord": 15147,
+        "channel": 0,
+        "expectedValue": 0.8955078125,
+        "expectedWord": 15146,
+        "ulpDistance": 1,
+        "x": 744,
+        "y": 418
+      },
+      {
+        "actualValue": 0.6201171875,
+        "actualWord": 14582,
+        "channel": 0,
+        "expectedValue": 0.61962890625,
+        "expectedWord": 14581,
+        "ulpDistance": 1,
+        "x": 714,
+        "y": 428
+      },
+      {
+        "actualValue": 0.75927734375,
+        "actualWord": 14867,
+        "channel": 2,
+        "expectedValue": 0.7587890625,
+        "expectedWord": 14866,
+        "ulpDistance": 1,
+        "x": 755,
+        "y": 440
+      },
+      {
+        "actualValue": 0.994140625,
+        "actualWord": 15348,
+        "channel": 0,
+        "expectedValue": 0.99462890625,
+        "expectedWord": 15349,
+        "ulpDistance": 1,
+        "x": 517,
+        "y": 443
+      },
+      {
+        "actualValue": 0.4814453125,
+        "actualWord": 14260,
+        "channel": 0,
+        "expectedValue": 0.481201171875,
+        "expectedWord": 14259,
+        "ulpDistance": 1,
+        "x": 735,
+        "y": 454
+      }
+    ],
+    "nonfiniteActualHalfWords": 0,
+    "nonfiniteExpectedHalfWords": 0,
+    "totalHalfWords": 1761968,
+    "truncated": false
+  },
+  "expectedOutputSha256": "32880dbe71405dc0dcee203671aba94757452d1df01205d7c33d36e71d3e4b3a",
+  "repeat": 0,
+  "scope": "Cross-backend output diagnosis; no tolerance or performance acceptance"
+}

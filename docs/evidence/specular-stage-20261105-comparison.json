@@ -1,0 +1,1564 @@
+{
+  "scope": "Selected native backend checkpoints, not a browser oracle or performance acceptance",
+  "aBackend": "Vulkan",
+  "bBackend": "Dx12",
+  "referenceOutputsPreserved": true,
+  "aOutputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+  "bOutputSha256": "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340",
+  "points": [
+    {
+      "pointIndex": 5,
+      "x": 0,
+      "y": 0,
+      "firstDivergentStage": "specularPrepare",
+      "stages": [
+        {
+          "stageIndex": 0,
+          "stageId": "specularPrepare",
+          "semanticWords": 1,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 6,
+              "path": "base.mixFactor",
+              "kind": "Float",
+              "aWord": 1039633361,
+              "bWord": 1039633365,
+              "a": 0.1208721473813057,
+              "b": 0.12087217718362808
+            }
+          ]
+        },
+        {
+          "stageIndex": 1,
+          "stageId": "specularExpand",
+          "semanticWords": 1,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 6,
+              "path": "base.mixFactor",
+              "kind": "Float",
+              "aWord": 1039633361,
+              "bWord": 1039633365,
+              "a": 0.1208721473813057,
+              "b": 0.12087217718362808
+            }
+          ]
+        },
+        {
+          "stageIndex": 2,
+          "stageId": "specularLighting",
+          "semanticWords": 1,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 6,
+              "path": "base.mixFactor",
+              "kind": "Float",
+              "aWord": 1039633361,
+              "bWord": 1039633365,
+              "a": 0.1208721473813057,
+              "b": 0.12087217718362808
+            }
+          ]
+        },
+        {
+          "stageIndex": 3,
+          "stageId": "specularSolarLighting",
+          "semanticWords": 1,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 6,
+              "path": "base.mixFactor",
+              "kind": "Float",
+              "aWord": 1039633361,
+              "bWord": 1039633365,
+              "a": 0.1208721473813057,
+              "b": 0.12087217718362808
+            }
+          ]
+        },
+        {
+          "stageIndex": 4,
+          "stageId": "specularCompose",
+          "semanticWords": 1,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 6,
+              "path": "base.mixFactor",
+              "kind": "Float",
+              "aWord": 1039633361,
+              "bWord": 1039633365,
+              "a": 0.1208721473813057,
+              "b": 0.12087217718362808
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pointIndex": 0,
+      "x": 448,
+      "y": 157,
+      "firstDivergentStage": "specularSolarLighting",
+      "stages": [
+        {
+          "stageIndex": 0,
+          "stageId": "specularPrepare",
+          "semanticWords": 0,
+          "paddingWords": 0,
+          "fields": []
+        },
+        {
+          "stageIndex": 1,
+          "stageId": "specularExpand",
+          "semanticWords": 0,
+          "paddingWords": 0,
+          "fields": []
+        },
+        {
+          "stageIndex": 2,
+          "stageId": "specularLighting",
+          "semanticWords": 0,
+          "paddingWords": 0,
+          "fields": []
+        },
+        {
+          "stageIndex": 3,
+          "stageId": "specularSolarLighting",
+          "semanticWords": 3,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 92,
+              "path": "leaf.color.x",
+              "kind": "Float",
+              "aWord": 1053927965,
+              "bWord": 1067785839,
+              "a": 0.40950098633766174,
+              "b": 1.2899912595748901
+            },
+            {
+              "word": 93,
+              "path": "leaf.color.y",
+              "kind": "Float",
+              "aWord": 1054697610,
+              "bWord": 1067381189,
+              "a": 0.4324381947517395,
+              "b": 1.2417532205581665
+            },
+            {
+              "word": 94,
+              "path": "leaf.color.z",
+              "kind": "Float",
+              "aWord": 1056170500,
+              "bWord": 1066622890,
+              "a": 0.47633373737335205,
+              "b": 1.1513569355010986
+            }
+          ]
+        },
+        {
+          "stageIndex": 4,
+          "stageId": "specularCompose",
+          "semanticWords": 3,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 92,
+              "path": "leaf.color.x",
+              "kind": "Float",
+              "aWord": 1053927965,
+              "bWord": 1067785839,
+              "a": 0.40950098633766174,
+              "b": 1.2899912595748901
+            },
+            {
+              "word": 93,
+              "path": "leaf.color.y",
+              "kind": "Float",
+              "aWord": 1054697610,
+              "bWord": 1067381189,
+              "a": 0.4324381947517395,
+              "b": 1.2417532205581665
+            },
+            {
+              "word": 94,
+              "path": "leaf.color.z",
+              "kind": "Float",
+              "aWord": 1056170500,
+              "bWord": 1066622890,
+              "a": 0.47633373737335205,
+              "b": 1.1513569355010986
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pointIndex": 2,
+      "x": 409,
+      "y": 220,
+      "firstDivergentStage": "specularPrepare",
+      "stages": [
+        {
+          "stageIndex": 0,
+          "stageId": "specularPrepare",
+          "semanticWords": 3,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            }
+          ]
+        },
+        {
+          "stageIndex": 1,
+          "stageId": "specularExpand",
+          "semanticWords": 6,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            }
+          ]
+        },
+        {
+          "stageIndex": 2,
+          "stageId": "specularLighting",
+          "semanticWords": 6,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            }
+          ]
+        },
+        {
+          "stageIndex": 3,
+          "stageId": "specularSolarLighting",
+          "semanticWords": 9,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            },
+            {
+              "word": 92,
+              "path": "leaf.color.x",
+              "kind": "Float",
+              "aWord": 1033064266,
+              "bWord": 1048918655,
+              "a": 0.07192857563495636,
+              "b": 0.26021191477775574
+            },
+            {
+              "word": 93,
+              "path": "leaf.color.y",
+              "kind": "Float",
+              "aWord": 1038435568,
+              "bWord": 1049904455,
+              "a": 0.11194789409637451,
+              "b": 0.2895910441875458
+            }
+          ]
+        },
+        {
+          "stageIndex": 4,
+          "stageId": "specularCompose",
+          "semanticWords": 9,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1040798075,
+              "bWord": 1040798074,
+              "a": 0.13409988582134247,
+              "b": 0.13409987092018127
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3198176766,
+              "bWord": 3198176765,
+              "a": -0.3130950331687927,
+              "b": -0.31309500336647034
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1064350056,
+              "bWord": 1064350054,
+              "a": 0.9402070045471191,
+              "b": 0.9402068853378296
+            },
+            {
+              "word": 92,
+              "path": "leaf.color.x",
+              "kind": "Float",
+              "aWord": 1033064266,
+              "bWord": 1048918655,
+              "a": 0.07192857563495636,
+              "b": 0.26021191477775574
+            },
+            {
+              "word": 93,
+              "path": "leaf.color.y",
+              "kind": "Float",
+              "aWord": 1038435568,
+              "bWord": 1049904455,
+              "a": 0.11194789409637451,
+              "b": 0.2895910441875458
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pointIndex": 3,
+      "x": 424,
+      "y": 210,
+      "firstDivergentStage": "specularPrepare",
+      "stages": [
+        {
+          "stageIndex": 0,
+          "stageId": "specularPrepare",
+          "semanticWords": 5,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 14,
+              "path": "base.rd.z",
+              "kind": "Float",
+              "aWord": 3211005393,
+              "bWord": 3211005394,
+              "a": -0.8908358216285706,
+              "b": -0.8908358812332153
+            },
+            {
+              "word": 18,
+              "path": "base.reflOrigin.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 3194237350,
+              "bWord": 3194237349,
+              "a": -0.2228456437587738,
+              "b": -0.2228456288576126
+            }
+          ]
+        },
+        {
+          "stageIndex": 1,
+          "stageId": "specularExpand",
+          "semanticWords": 9,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 14,
+              "path": "base.rd.z",
+              "kind": "Float",
+              "aWord": 3211005393,
+              "bWord": 3211005394,
+              "a": -0.8908358216285706,
+              "b": -0.8908358812332153
+            },
+            {
+              "word": 18,
+              "path": "base.reflOrigin.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 3194237350,
+              "bWord": 3194237349,
+              "a": -0.2228456437587738,
+              "b": -0.2228456288576126
+            },
+            {
+              "word": 54,
+              "path": "leaf.ro.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            }
+          ]
+        },
+        {
+          "stageIndex": 2,
+          "stageId": "specularLighting",
+          "semanticWords": 9,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 14,
+              "path": "base.rd.z",
+              "kind": "Float",
+              "aWord": 3211005393,
+              "bWord": 3211005394,
+              "a": -0.8908358216285706,
+              "b": -0.8908358812332153
+            },
+            {
+              "word": 18,
+              "path": "base.reflOrigin.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 3194237350,
+              "bWord": 3194237349,
+              "a": -0.2228456437587738,
+              "b": -0.2228456288576126
+            },
+            {
+              "word": 54,
+              "path": "leaf.ro.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            }
+          ]
+        },
+        {
+          "stageIndex": 3,
+          "stageId": "specularSolarLighting",
+          "semanticWords": 12,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 14,
+              "path": "base.rd.z",
+              "kind": "Float",
+              "aWord": 3211005393,
+              "bWord": 3211005394,
+              "a": -0.8908358216285706,
+              "b": -0.8908358812332153
+            },
+            {
+              "word": 18,
+              "path": "base.reflOrigin.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 3194237350,
+              "bWord": 3194237349,
+              "a": -0.2228456437587738,
+              "b": -0.2228456288576126
+            },
+            {
+              "word": 54,
+              "path": "leaf.ro.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            }
+          ]
+        },
+        {
+          "stageIndex": 4,
+          "stageId": "specularCompose",
+          "semanticWords": 12,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 14,
+              "path": "base.rd.z",
+              "kind": "Float",
+              "aWord": 3211005393,
+              "bWord": 3211005394,
+              "a": -0.8908358216285706,
+              "b": -0.8908358812332153
+            },
+            {
+              "word": 18,
+              "path": "base.reflOrigin.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 3194237350,
+              "bWord": 3194237349,
+              "a": -0.2228456437587738,
+              "b": -0.2228456288576126
+            },
+            {
+              "word": 54,
+              "path": "leaf.ro.z",
+              "kind": "Float",
+              "aWord": 3256129445,
+              "bWord": 3256129446,
+              "a": -37.14809036254883,
+              "b": -37.148094177246094
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3207260362,
+              "bWord": 3207260363,
+              "a": -0.6676145792007446,
+              "b": -0.6676146388053894
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1060494090,
+              "bWord": 1060494091,
+              "a": 0.7103735208511353,
+              "b": 0.71037358045578
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pointIndex": 4,
+      "x": 540,
+      "y": 153,
+      "firstDivergentStage": "specularPrepare",
+      "stages": [
+        {
+          "stageIndex": 0,
+          "stageId": "specularPrepare",
+          "semanticWords": 3,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            }
+          ]
+        },
+        {
+          "stageIndex": 1,
+          "stageId": "specularExpand",
+          "semanticWords": 7,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 60,
+              "path": "leaf.hit.t",
+              "kind": "Float",
+              "aWord": 1099168223,
+              "bWord": 1099168218,
+              "a": 16.497007369995117,
+              "b": 16.496997833251953
+            }
+          ]
+        },
+        {
+          "stageIndex": 2,
+          "stageId": "specularLighting",
+          "semanticWords": 7,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 60,
+              "path": "leaf.hit.t",
+              "kind": "Float",
+              "aWord": 1099168223,
+              "bWord": 1099168218,
+              "a": 16.497007369995117,
+              "b": 16.496997833251953
+            }
+          ]
+        },
+        {
+          "stageIndex": 3,
+          "stageId": "specularSolarLighting",
+          "semanticWords": 7,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 60,
+              "path": "leaf.hit.t",
+              "kind": "Float",
+              "aWord": 1099168223,
+              "bWord": 1099168218,
+              "a": 16.497007369995117,
+              "b": 16.496997833251953
+            }
+          ]
+        },
+        {
+          "stageIndex": 4,
+          "stageId": "specularCompose",
+          "semanticWords": 7,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 3210979598,
+              "bWord": 3210979597,
+              "a": -0.8892983198165894,
+              "b": -0.8892982602119446
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 3202510538,
+              "bWord": 3202510536,
+              "a": -0.4422515034675598,
+              "b": -0.44225144386291504
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1039040828,
+              "bWord": 1039040818,
+              "a": 0.11645743250846863,
+              "b": 0.11645735800266266
+            },
+            {
+              "word": 60,
+              "path": "leaf.hit.t",
+              "kind": "Float",
+              "aWord": 1099168223,
+              "bWord": 1099168218,
+              "a": 16.497007369995117,
+              "b": 16.496997833251953
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pointIndex": 1,
+      "x": 388,
+      "y": 293,
+      "firstDivergentStage": "specularPrepare",
+      "stages": [
+        {
+          "stageIndex": 0,
+          "stageId": "specularPrepare",
+          "semanticWords": 3,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            }
+          ]
+        },
+        {
+          "stageIndex": 1,
+          "stageId": "specularExpand",
+          "semanticWords": 6,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            }
+          ]
+        },
+        {
+          "stageIndex": 2,
+          "stageId": "specularLighting",
+          "semanticWords": 6,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            }
+          ]
+        },
+        {
+          "stageIndex": 3,
+          "stageId": "specularSolarLighting",
+          "semanticWords": 9,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            },
+            {
+              "word": 92,
+              "path": "leaf.color.x",
+              "kind": "Float",
+              "aWord": 1033818709,
+              "bWord": 1063310207,
+              "a": 0.07754961401224136,
+              "b": 0.878227174282074
+            },
+            {
+              "word": 93,
+              "path": "leaf.color.y",
+              "kind": "Float",
+              "aWord": 1039115868,
+              "bWord": 1061104152,
+              "a": 0.11701652407646179,
+              "b": 0.7467360496520996
+            }
+          ]
+        },
+        {
+          "stageIndex": 4,
+          "stageId": "specularCompose",
+          "semanticWords": 9,
+          "paddingWords": 0,
+          "fields": [
+            {
+              "word": 20,
+              "path": "base.reflDir.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 21,
+              "path": "base.reflDir.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 22,
+              "path": "base.reflDir.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            },
+            {
+              "word": 56,
+              "path": "leaf.rd.x",
+              "kind": "Float",
+              "aWord": 1028674758,
+              "bWord": 1028674759,
+              "a": 0.05086209625005722,
+              "b": 0.05086209997534752
+            },
+            {
+              "word": 57,
+              "path": "leaf.rd.y",
+              "kind": "Float",
+              "aWord": 1063333902,
+              "bWord": 1063333903,
+              "a": 0.8796395063400269,
+              "b": 0.8796395659446716
+            },
+            {
+              "word": 58,
+              "path": "leaf.rd.z",
+              "kind": "Float",
+              "aWord": 1056055724,
+              "bWord": 1056055728,
+              "a": 0.47291314601898193,
+              "b": 0.4729132652282715
+            },
+            {
+              "word": 92,
+              "path": "leaf.color.x",
+              "kind": "Float",
+              "aWord": 1033818709,
+              "bWord": 1063310207,
+              "a": 0.07754961401224136,
+              "b": 0.878227174282074
+            },
+            {
+              "word": 93,
+              "path": "leaf.color.y",
+              "kind": "Float",
+              "aWord": 1039115868,
+              "bWord": 1061104152,
+              "a": 0.11701652407646179,
+              "b": 0.7467360496520996
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

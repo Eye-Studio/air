@@ -1,5 +1,38 @@
 # Current Agent Handoff
 
+## Latest: Selected Backend Checkpoints Executed / SKY MISS Localized
+
+2026-11-05 continuation PROGRESS. Previous user-facing upload deferral was
+NO PROGRESS; this continuation revalidated actual files/logs and completed the
+pending diagnostic milestone. Implementation in mobile-install-preflight,
+branch codex/fine-parent-domain-trace-20261104. Receipt:
+docs/specular-stage-checkpoints-2026-11-05.md and five tracked evidence JSONs.
+No shader/default/game window/browser/security/public-runtime changes.
+
+Pure JS planner/decoder + independently admitted Rust copies; all-stage Naga
+record ABI. Six points/five stages/30 records/11520 bytes. Actual Vulkan/DXC
+two restored repeats each stable; whole-output hashes preserved independently
+against each uninstrumented backend. Latest omission control rejects unwritten
+record; subsequent latest-binary positive recovers original Vulkan output.
+Full Node terminal 3447 total/3392PASS/55skip/0fail73979.7841ms; Rust38PASS.
+Curie read-only final review: no remaining findings in the three corrected
+inventory/identity/all-stage-ABI checks. Cursor breaker/no paid retries.
+
+Worst448,157 has IDENTICAL semantic records through Prepare/Expand/local;
+first Solar leaf.color divergence. Expanded leaf HIT.T=-1: SKY MISS, NOT surface
+shading/shadow queries. Exact ray/color in receipt. Other selected rays diverge
+already Prepare; 0,0 is NOT inactive control. NEXT distinguish sky atmosphere/
+stars/Sun/orbital glow on this exact captured closure. sin-based starHash is only
+a source hypothesis, not proven cause. DX12 still323browserworddiffs vs Vulkan460;
+neither is browser oracle. No performance acceptance/tolerance relaxation.
+
+Diagnostic DX12 now reuses existing native DXC policy; game already did so.
+Old owned FXC probe stopped explicitly at334s, not crash. No controlled cold
+compiler speedup claim. Browser runtime checkpoint hook still absent. Full goal
+ACTIVE, enabled Earth GPU/NVIDIA startup and original parity/game/world/mobile/
+VR/store gates remain OPEN. Microsoft signin unavailable; do not reask/poll.
+
+
 ## Latest: Windows Static CRT Release Actually Built And Staged
 
 2026-11-04 afterfd2d471b6 actualmobile-install-preflight. New explicitMSVCtarget/

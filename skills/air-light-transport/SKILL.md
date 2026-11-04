@@ -11,6 +11,13 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Backend checkpoint successor: docs/specular-stage-checkpoints-2026-11-05.md.
+Actual worst448,157 is a reflected MISS: identical semantic Prepare/Expand/local
+records, first color difference in Solar SKY closure. Do not blame surface shadow
+queries or treat DX12 as browser oracle (323 half-word differences remain).
+Separate sky components on this exact ray next; sin-based starHash is only a
+source hypothesis. Other selected points diverge already in Prepare.
+
 Local spatial-group broadphase CLOSED/COST_REJECT:
 docs/specular-box-bounds-2026-11-04.md. Captured13OBBs/one certifiedsphereguard,
 all144fullGPUoutputs exact but median-0.6734%gain/p95worse, fixed5%gateFAIL.

@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "kind": "specular-stage-probe-plan",
+  "recordStride": 384,
+  "points": [
+    {
+      "x": 448,
+      "y": 157
+    },
+    {
+      "x": 388,
+      "y": 293
+    },
+    {
+      "x": 409,
+      "y": 220
+    },
+    {
+      "x": 424,
+      "y": 210
+    },
+    {
+      "x": 540,
+      "y": 153
+    },
+    {
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "stageIds": [
+    "specularPrepare",
+    "specularExpand",
+    "specularLighting",
+    "specularSolarLighting",
+    "specularCompose"
+  ],
+  "totalBytes": 11520,
+  "copies": [
+    {
+      "tileIndex": 0,
+      "stageIndex": 0,
+      "pointIndex": 5,
+      "sourceOffset": 0,
+      "destinationOffset": 0,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 0,
+      "stageIndex": 1,
+      "pointIndex": 5,
+      "sourceOffset": 0,
+      "destinationOffset": 384,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 0,
+      "stageIndex": 2,
+      "pointIndex": 5,
+      "sourceOffset": 0,
+      "destinationOffset": 768,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 0,
+      "stageIndex": 3,
+      "pointIndex": 5,
+      "sourceOffset": 0,
+      "destinationOffset": 1152,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 0,
+      "stageIndex": 4,
+      "pointIndex": 5,
+      "sourceOffset": 0,
+      "destinationOffset": 1536,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 0,
+      "pointIndex": 0,
+      "sourceOffset": 15507456,
+      "destinationOffset": 1920,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 0,
+      "pointIndex": 2,
+      "sourceOffset": 21685632,
+      "destinationOffset": 2304,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 0,
+      "pointIndex": 3,
+      "sourceOffset": 20708352,
+      "destinationOffset": 2688,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 1,
+      "pointIndex": 0,
+      "sourceOffset": 15507456,
+      "destinationOffset": 3072,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 1,
+      "pointIndex": 2,
+      "sourceOffset": 21685632,
+      "destinationOffset": 3456,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 1,
+      "pointIndex": 3,
+      "sourceOffset": 20708352,
+      "destinationOffset": 3840,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 2,
+      "pointIndex": 0,
+      "sourceOffset": 15507456,
+      "destinationOffset": 4224,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 2,
+      "pointIndex": 2,
+      "sourceOffset": 21685632,
+      "destinationOffset": 4608,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 2,
+      "pointIndex": 3,
+      "sourceOffset": 20708352,
+      "destinationOffset": 4992,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 3,
+      "pointIndex": 0,
+      "sourceOffset": 15507456,
+      "destinationOffset": 5376,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 3,
+      "pointIndex": 2,
+      "sourceOffset": 21685632,
+      "destinationOffset": 5760,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 3,
+      "pointIndex": 3,
+      "sourceOffset": 20708352,
+      "destinationOffset": 6144,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 4,
+      "pointIndex": 0,
+      "sourceOffset": 15507456,
+      "destinationOffset": 6528,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 4,
+      "pointIndex": 2,
+      "sourceOffset": 21685632,
+      "destinationOffset": 6912,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 1,
+      "stageIndex": 4,
+      "pointIndex": 3,
+      "sourceOffset": 20708352,
+      "destinationOffset": 7296,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 2,
+      "stageIndex": 0,
+      "pointIndex": 4,
+      "sourceOffset": 15051264,
+      "destinationOffset": 7680,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 2,
+      "stageIndex": 1,
+      "pointIndex": 4,
+      "sourceOffset": 15051264,
+      "destinationOffset": 8064,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 2,
+      "stageIndex": 2,
+      "pointIndex": 4,
+      "sourceOffset": 15051264,
+      "destinationOffset": 8448,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 2,
+      "stageIndex": 3,
+      "pointIndex": 4,
+      "sourceOffset": 15051264,
+      "destinationOffset": 8832,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 2,
+      "stageIndex": 4,
+      "pointIndex": 4,
+      "sourceOffset": 15051264,
+      "destinationOffset": 9216,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 5,
+      "stageIndex": 0,
+      "pointIndex": 1,
+      "sourceOffset": 3687936,
+      "destinationOffset": 9600,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 5,
+      "stageIndex": 1,
+      "pointIndex": 1,
+      "sourceOffset": 3687936,
+      "destinationOffset": 9984,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 5,
+      "stageIndex": 2,
+      "pointIndex": 1,
+      "sourceOffset": 3687936,
+      "destinationOffset": 10368,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 5,
+      "stageIndex": 3,
+      "pointIndex": 1,
+      "sourceOffset": 3687936,
+      "destinationOffset": 10752,
+      "byteLength": 384
+    },
+    {
+      "tileIndex": 5,
+      "stageIndex": 4,
+      "pointIndex": 1,
+      "sourceOffset": 3687936,
+      "destinationOffset": 11136,
+      "byteLength": 384
+    }
+  ]
+}

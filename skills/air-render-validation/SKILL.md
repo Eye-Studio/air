@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Latest checkpoints: docs/specular-stage-checkpoints-2026-11-05.md. Retain original
+plan and demand every requested record; do not infer inventory from surviving
+records. Compare semantic ABI from EVERY captured stage. Require same-backend
+uninstrumented whole-output hashes, report backend identities, and poisoned-copy
+negative plus recovered positive. Split pass boundaries invalidate timing use.
+Vulkan/DXC selected records executed, but browser runtime hook remains absent.
+
 Cross-backend successor: docs/specular-output-differences-2026-11-05.md. Native
 dump-differences retains bounded complete-word summaries; exact gate still fails.
 460words include22>=32ULP across422primarysphere pixels, not proven simple rounding.

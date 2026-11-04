@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Specular selected stage checkpoints: rhi/specular-stage-probe.mjs,
+native/src/bin/specular-replay/stage_probe.rs and tools/compare-specular-stage-probes.mjs.
+Receipt docs/specular-stage-checkpoints-2026-11-05.md: actual Vulkan/DXC copies
+preserve whole outputs; worst point first differs on Solar SKY MISS, not surface
+shading. Other rays differ already in Prepare. Original-plan inventory/all-stage
+Naga ABI/sentinel negative control required. Neither backend equals browser;
+not a cost improvement. Browser checkpoint hook is not implemented.
+
 Cross-backend Specular diagnosis: native/src/bin/specular-replay/output_diagnostics.rs,
 dump-differences CLI and tools/analyze-specular-output-differences.mjs. Receipt
 docs/specular-output-differences-2026-11-05.md: both nativeoutputs identical yet

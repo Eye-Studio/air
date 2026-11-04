@@ -3,6 +3,12 @@
 mod capture_io;
 #[path = "specular-replay/output_diagnostics.rs"]
 mod output_diagnostics;
+#[path = "specular-replay/stage_probe.rs"]
+mod stage_probe;
+#[path = "../gfx/dxc_discovery.rs"]
+mod dxc_discovery;
+#[path = "../gfx/instance.rs"]
+mod instance_policy;
 
 // Exercise the exact vendor admission helpers without copying their logic.
 #[cfg(test)]
@@ -12,7 +18,7 @@ mod air_pipeline_ir;
 use capture_io::Capture;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::{collections::HashMap, error::Error, io::Write, num::NonZeroU64, path::{Path, PathBuf}, time::Instant};
+use std::{collections::HashMap, error::Error, io::{Read, Write}, num::NonZeroU64, path::{Path, PathBuf}, time::Instant};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 fn n(v: &Value) -> Result<u32> {
     Ok(u32::try_from(v.as_u64().ok_or("Expected u32")?)?)
@@ -205,9 +211,9 @@ fn profile_query_count(stages: usize, tiles: usize, enabled: bool) -> Result<u32
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let diagnostic_directory = output_directory(&args)?;
-    if args.len() < 2 || args.len() > 4 {
+    if args.len() < 2 || args.len() > 5 {
         return Err(
-            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY]"
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY|probe-stages PLAN_JSON NEW_ABSOLUTE_DIRECTORY]"
                 .into(),
         );
     }
@@ -218,6 +224,23 @@ fn main() -> Result<()> {
         _ => return Err("Unknown backend".into()),
     };
     let control = args.get(2).map(String::as_str);
+    let omit_probe_copy = control == Some("probe-stages-omit-copy");
+    let probe_plan = if control == Some("probe-stages") || omit_probe_copy {
+        let mut text = String::new();
+        std::fs::File::open(&args[3])?.take(1024 * 1024 + 1).read_to_string(&mut text)?;
+        if text.len() > 1024 * 1024 { return Err("Probe request exceeds 1 MiB".into()); }
+        Some(stage_probe::admit(&c.metadata, &serde_json::from_str(&text)?)?)
+    } else { None };
+    let probe_layout = probe_plan.as_ref().map(|plan| stage_probe::word_layout(
+        c.metadata["manifest"]["stages"][0]["code"].as_str().ok_or("Captured probe source missing")?, plan.stride,
+    )).transpose()?;
+    if let (Some(plan), Some(layout)) = (&probe_plan, &probe_layout) {
+        for stage in c.metadata["manifest"]["stages"].as_array().ok_or("Missing probe stages")? {
+            if stage_probe::word_layout(stage["code"].as_str().ok_or("Probe source missing")?, plan.stride)? != *layout {
+                return Err("Captured stage record layouts differ".into());
+            }
+        }
+    }
     let mutate_input = control == Some("mutate-input");
     let profile_stages = control == Some("profile-stages");
     let compile_stats = control == Some("compile-expand-stats");
@@ -251,10 +274,16 @@ fn main() -> Result<()> {
         // Exclusive directory creation prevents silently overwriting earlier evidence.
         std::fs::create_dir(directory)?;
     }
-    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+    let descriptor = wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
-    });
+    };
+    let setup = instance_policy::configure_descriptor(descriptor)?;
+    if backend == wgpu::Backends::DX12 {
+        println!("{}", json!({"operation":"compiler-policy","note":setup.compiler_note,
+            "legacyFallback":setup.legacy_fallback}));
+    }
+    let instance = wgpu::Instance::new(&setup.descriptor);
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,
@@ -270,7 +299,7 @@ fn main() -> Result<()> {
     if !adapter.features().contains(required) {
         return Err("Missing storage texture feature".into());
     }
-    let timestamps = adapter.features().contains(wgpu::Features::TIMESTAMP_QUERY);
+    let timestamps = probe_plan.is_none() && adapter.features().contains(wgpu::Features::TIMESTAMP_QUERY);
     if timestamps {
         required |= wgpu::Features::TIMESTAMP_QUERY;
     }
@@ -305,15 +334,11 @@ fn main() -> Result<()> {
             if d["offset"] != 0 {
                 return Err("Replay buffer subranges are not implemented".into());
             }
-            let usage = if id == "group0:0" || id == "group2:1" {
-                wgpu::BufferUsages::UNIFORM
-            } else {
-                wgpu::BufferUsages::STORAGE
-            };
+            let usage = replay_buffer_usage(id, probe_plan.is_some());
             Resource::Buffer(device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some(id),
                 size: d["size"].as_u64().ok_or("Buffer size")?,
-                usage: usage | wgpu::BufferUsages::COPY_DST,
+                usage,
                 mapped_at_creation: false,
             }))
         } else {
@@ -498,6 +523,10 @@ fn main() -> Result<()> {
     let poison = 0x7e01u16
         .to_le_bytes()
         .repeat(width as usize * height as usize * 4);
+    let probe_readback = probe_plan.as_ref().map(|plan| device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("selected-stage-records"), size: plan.total_bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false,
+    }));
     let mut failed = false;
     for repeat in 0..2 {
         device.push_error_scope(wgpu::ErrorFilter::Validation);
@@ -548,6 +577,29 @@ fn main() -> Result<()> {
             output_texture.size(),
         );
         let mut encoder = device.create_command_encoder(&Default::default());
+        if let (Some(plan), Some(readback)) = (&probe_plan, &probe_readback) {
+            queue.write_buffer(readback, 0, &0xdeadbeefu32.to_le_bytes().repeat(plan.total_bytes as usize / 4));
+            let Resource::Buffer(scratch) = &resources["group2:0"] else { return Err("Probe scratch buffer missing".into()); };
+            // Diagnostic-only pass boundaries permit copies before the tile scratch is reused.
+            for (tile_index, tile) in tiles.iter().enumerate() {
+                for (index, stage) in stages.iter().enumerate() {
+                    {
+                        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                            label: Some("stage-checkpoint-only"), timestamp_writes: None,
+                        });
+                        pass.set_pipeline(&pipelines[index]);
+                        pass.set_bind_group(0, &scene, &[]);
+                        pass.set_bind_group(1, &effects, &[]);
+                        pass.set_bind_group(2, &transport_groups[index], &[n(&tile["dynamicOffset"])?]);
+                        pass.dispatch_workgroups(n(&tile["workgroupsX"])?, n(&tile["workgroupsY"])?, n(&stage["workgroupsZ"])?);
+                    }
+                    for (copy_index, copy) in plan.copies.iter().enumerate().filter(|(_,copy)| copy.tile_index == tile_index && copy.stage_index == index) {
+                        if omit_probe_copy && copy_index == 0 { continue; }
+                        encoder.copy_buffer_to_buffer(scratch, copy.source_offset, readback, copy.destination_offset, plan.stride);
+                    }
+                }
+            }
+        } else {
         {
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                 label: Some("exact-captured-specular"),
@@ -586,6 +638,7 @@ fn main() -> Result<()> {
                     }
                 }
             }
+        }
         }
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
@@ -687,10 +740,21 @@ fn main() -> Result<()> {
         readback.unmap();
         if let (Some(directory), Some(actual)) = (&diagnostic_directory, diagnostic_bytes) {
             let differences = output_diagnostics::analyze_rgba16(expected, &actual, width, height)?;
-            let report = json!({"scope":"Cross-backend output diagnosis; no tolerance or performance acceptance",
+            let mut report = json!({"scope":"Cross-backend output diagnosis; no tolerance or performance acceptance",
                 "repeat":repeat,"adapter":info.name,"backend":format!("{:?}",info.backend),
                 "capture":args[0],"expectedOutputSha256":format!("{:x}",Sha256::digest(expected)),
                 "actualOutputSha256":format!("{:x}",Sha256::digest(&actual)),"differences":differences});
+            if let (Some(plan), Some(buffer)) = (&probe_plan, &probe_readback) {
+                let (tx, rx) = std::sync::mpsc::channel();
+                buffer.slice(..).map_async(wgpu::MapMode::Read, move |result| { let _ = tx.send(result); });
+                device.poll(wgpu::Maintain::Wait); rx.recv()??;
+                let mapped = buffer.slice(..).get_mapped_range();
+                let records = plan.decode(&mapped);
+                drop(mapped); buffer.unmap();
+                report["stageProbes"] = records?;
+                report["stageProbeWordLayout"] = probe_layout.as_ref().unwrap().clone();
+                report["diagnosticPassBoundaries"] = json!(true);
+            }
             let path = directory.join(format!("repeat-{repeat}.json"));
             let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path)?;
             file.write_all(serde_json::to_string_pretty(&report)?.as_bytes())?;
@@ -711,6 +775,11 @@ fn main() -> Result<()> {
 }
 
 fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
+    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy")) {
+        let directory = args.get(4).filter(|_| args.len() == 5).map(PathBuf::from)
+            .filter(|path| path.is_absolute()).ok_or("probe-stages requires PLAN_JSON and NEW_ABSOLUTE_DIRECTORY")?;
+        return Ok(Some(directory));
+    }
     if args.get(2).map(String::as_str) == Some("dump-differences") {
         let directory = args.get(3).filter(|_| args.len() == 4)
             .map(PathBuf::from).ok_or("dump-differences requires one new absolute directory")?;
@@ -723,6 +792,14 @@ fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
         return Err("Extra replay arguments are not supported".into());
     }
     Ok(None)
+}
+
+fn replay_buffer_usage(id: &str, probe: bool) -> wgpu::BufferUsages {
+    let base = if id == "group0:0" || id == "group2:1" { wgpu::BufferUsages::UNIFORM }
+        else { wgpu::BufferUsages::STORAGE };
+    base | wgpu::BufferUsages::COPY_DST | if probe && id == "group2:0" {
+        wgpu::BufferUsages::COPY_SRC
+    } else { wgpu::BufferUsages::empty() }
 }
 
 #[cfg(test)]
@@ -748,5 +825,13 @@ mod profile_tests {
         let absolute = std::env::temp_dir().join("air-replay-diagnostic");
         let valid = vec!["capture".into(), "vulkan".into(), "dump-differences".into(), absolute.to_string_lossy().into_owned()];
         assert_eq!(output_directory(&valid).unwrap(), Some(absolute));
+    }
+    #[test]
+    fn checkpoint_usage_is_opt_in_and_only_for_the_actual_scratch_source() {
+        assert!(!replay_buffer_usage("group2:0",false).contains(wgpu::BufferUsages::COPY_SRC));
+        assert!(replay_buffer_usage("group2:0",true).contains(wgpu::BufferUsages::COPY_SRC));
+        for id in ["group0:0","group0:1","group2:1"] {
+            assert_eq!(replay_buffer_usage(id,false), replay_buffer_usage(id,true));
+        }
     }
 }
