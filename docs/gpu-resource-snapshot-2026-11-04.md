@@ -1,5 +1,11 @@
 # Immutable Diagnostic GPU Resource Snapshot
 
+Source-owner successor: docs/scene-resource-capture-2026-11-04.md now adds an
+explicit false-default copy capability/accessors and passes actual25-resource
+owner readback. The dated missing-COPY_SRC audit below explains the predecessor;
+ordinary mode intentionally still has original usages. Full selected-frame/
+shader-bank/tile/submission/replay gates remain open.
+
 ## Implementation
 
 `rhi/gpu-resource-snapshot.mjs` is a diagnostic ESM owner, not loaded by ordinary

@@ -2,6 +2,13 @@
 
 ## Full Specular Capture Boundary
 
+Source-owner successor: docs/scene-resource-capture-2026-11-04.md. Explicit
+false-default COPY_SRC/accessor plumbing now passes real25resource38.86MB
+readback including GPU-written character tail/current relief/GPU Lab mips.
+Not a full game-frame capture/replay or an optimization; still need exact
+source-bank, frame/view, tile/group2 and submission/abort controller before
+profiling/cost claims. Ordinary usages unchanged.
+
 `docs/specular-resource-closure-2026-11-04.md`: static Naga per-entry reflection
 now establishes five-stage resource closure (8/20/9/12/11 bindings) with exact
 shared source hashes. Existing root/atmosphere/native-primary probes are NOT

@@ -279,6 +279,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
+    captureReadback = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
@@ -291,6 +292,7 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof captureReadback !== 'boolean') throw TypeError('captureReadback must be boolean');
     if (typeof fineParentDomain !== 'boolean' || fineParentDomain && (!globalRelief || !worldGeometry)) throw TypeError('Fine parent domain capability');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
@@ -430,7 +432,7 @@ async function createWebGPURHI(canvas, {
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | (captureReadback ? GPUBufferUsage.COPY_SRC : 0),
     }));
     // 52 f32: legacy 48 + viewRect (minXY, maxExclusiveXY). Dual snapshot buffers
     // so stereo/compare can write each view once before submit (no overwrite bug).
@@ -448,10 +450,11 @@ async function createWebGPURHI(canvas, {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     let overlayViews = [];
-    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief });
+    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief, captureReadback });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
+      captureReadback,
       groundTextureURL,
       nightTextureURL,
       labTextureURLs,
@@ -652,6 +655,7 @@ async function createWebGPURHI(canvas, {
 
     targets = createWebGPUFrameTargets({
       primaryReadback: primaryHitDiagnostics,
+      captureReadback,
       device,
       context,
       canvas,
@@ -754,8 +758,19 @@ async function createWebGPURHI(canvas, {
         {outputPassId,outputOnly:true,viewWidth,viewHeight});
       frame.proCharacterOutput=null;return true;
     }
+    function captureBindings(viewSlot) {
+      if (!captureReadback || disposed) throw Error('Renderer capture capability unavailable');
+      if (!Number.isSafeInteger(viewSlot) || viewSlot < 0 || viewSlot >= uniformBuffers.length) throw RangeError('Capture view slot');
+      return Object.freeze({ viewSlot, targetGeneration: targets.state.generation,
+        resources: Object.freeze([
+          Object.freeze({ id: 'group0:0', kind: 'buffer', buffer: uniformBuffers[viewSlot], offset: 0, size: uniformBufferSize }),
+          ...sceneBuffers.getCaptureResources(), ...sceneTextures.getCaptureResources(), ...targets.getCaptureResources(),
+        ]), sampler: sceneTextures.getCaptureSampler() });
+    }
     return {
       backend: 'webgpu',
+      // Descriptors only, not a submitted-frame or selected-source certificate.
+      getCaptureBindings: captureBindings,
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();

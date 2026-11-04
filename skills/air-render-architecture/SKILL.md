@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Opt-in source-owner readback: docs/scene-resource-capture-2026-11-04.md.
+captureReadback=false is validated/forwarded byRHI; scene buffers inclrelief
+replacement, alltexturemips, group1hit1/2/3/litColor and threeviewuniforms add
+COPY_SRC ONLYtrue. Accessors retain actualhandles/defaultviews/samplerinput and
+selectedslot; disposed/disabledreject. Actual25resource38.86MB GPUcopy gate PASS
+inclGPUwrittencharacter tail/reliefcommitrollback/Labmips. NOT actualgameframe/
+fullSpecularreplay/FPS. Stillneed singleframe/sourcebank/tile/submission owner.
+
 Windows package rehearsal: docs/windows-demo-package-2026-11-04.md. Stage via
 tools/native-demo-package.mjs using complete actual release/Jolt Cargo JSONL;
 16runtime assets derived from cooked/authored/generated references, hashes and

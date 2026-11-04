@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "actual resource owners, not a game frame or Specular replay",
+  "resources": 25,
+  "stagingBytes": 38859264,
+  "gpuWrittenCharacterTail": "PASS",
+  "currentReliefCommitRollback": "PASS",
+  "labGeneratedMipLevels": 12,
+  "uniformWords": "PASS",
+  "freshFrameTargets": 7,
+  "samplerDescriptor": {
+    "addressModeU": "repeat", "addressModeV": "repeat", "magFilter": "linear",
+    "minFilter": "linear", "mipmapFilter": "linear", "maxAnisotropy": 8
+  },
+  "errors": [],
+  "retired": true,
+  "sourceSha256": {
+    "rhi/webgpu.js": "1525f59c69d2da61a33f08ea81c250c3529d45a4ccd40f97f65f00fb662a4da0",
+    "rhi/webgpu-scene-buffers.js": "67fa552bc0784d127f884c39c84415d0017afd49b50125ad4a1b7cdaac4df785",
+    "rhi/webgpu-textures.js": "95c86bd8b43c41b465d6963dd6c409e74a1ae5e7197c77ab1adf437f6393b9c7",
+    "rhi/webgpu-frame-targets.js": "855f15acb303d4d60cf38c575f46e0bd926539d9a418a769e00412da8bee26da",
+    "tests/scene-resource-capture-runner.mjs": "06e52300697e4bc6b8d1b346b98f2c6316981fdc968e1c65a7ab7630c5655d77"
+  },
+  "url": "https://localhost:4173/tests/scene-resource-capture-20261104-v1/?real=1",
+  "consoleWarningsAndErrors": []
+}

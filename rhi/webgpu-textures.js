@@ -10,11 +10,11 @@
     ];
   }
 
-  function createTextureFromBitmap(device, bitmap, placeholder, format = 'rgba8unorm', flipY = false) {
+  function createTextureFromBitmap(device, bitmap, placeholder, format = 'rgba8unorm', flipY = false, extraUsage = 0) {
     const texture = device.createTexture({
       size: bitmap ? [bitmap.width, bitmap.height] : [1, 1],
       format,
-      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT | extraUsage,
     });
     if (bitmap) {
       device.queue.copyExternalImageToTexture(
@@ -33,10 +33,10 @@
     return texture;
   }
 
-  function createLabMaterialTexture(device, bitmap, placeholder, format = 'rgba8unorm', flipY = false) {
+  function createLabMaterialTexture(device, bitmap, placeholder, format = 'rgba8unorm', flipY = false, extraUsage = 0) {
     if (!bitmap) {
       return {
-        texture: createTextureFromBitmap(device, null, placeholder, format),
+        texture: createTextureFromBitmap(device, null, placeholder, format, false, extraUsage),
         width: 1,
         height: 1,
         mipLevelCount: 1,
@@ -49,7 +49,7 @@
       size: [width, height],
       mipLevelCount,
       format,
-      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT | extraUsage,
     });
     device.queue.copyExternalImageToTexture(
       { source: bitmap, flipY },
@@ -210,13 +210,13 @@
     }
   }
 
-  function createTerrainTexture(device, surfaceImagery) {
+  function createTerrainTexture(device, surfaceImagery, extraUsage = 0) {
     const size = surfaceImagery ? 1024 : 1;
     const texture = device.createTexture({
       size: [size, size],
       mipLevelCount: surfaceImagery ? 11 : undefined,
       format: 'rgba8unorm-srgb',
-      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT | extraUsage,
     });
     const terrainPlaceholder = new Uint8Array(size * size * 4);
     for (let i = 0; i < size * size; i++) {
@@ -244,9 +244,12 @@
       onStage,
       signal,
       surfaceImagery = false,
+      captureReadback = false,
     } = options;
     if (typeof surfaceImagery !== 'boolean') throw TypeError('surfaceImagery must be boolean');
-    const sampler = device.createSampler({
+    if (typeof captureReadback !== 'boolean') throw TypeError('captureReadback must be boolean');
+    const extraUsage = captureReadback ? GPUTextureUsage.COPY_SRC : 0;
+    const samplerDescriptor = Object.freeze({
       addressModeU: 'repeat',
       addressModeV: 'repeat',
       magFilter: 'linear',
@@ -254,6 +257,7 @@
       mipmapFilter: 'linear',
       maxAnisotropy: 8,
     });
+    const sampler = device.createSampler(samplerDescriptor);
     const loaded = await Promise.allSettled([
       loadBitmap(device, limitBitmapForTexture, groundTextureURL, 'Ground',{signal}),
       loadBitmap(device, limitBitmapForTexture, nightTextureURL, 'Night',{signal}),
@@ -274,11 +278,11 @@
     const [groundBitmap,nightBitmap,labFloorBitmap,labWallBitmap,labCeilingBitmap,
       charColorBitmap,charNormalBitmap,charMetallicBitmap,charRoughBitmap]=loaded.map(result=>result.value);
     onStage?.('Uploading textures');
-    const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]), 'rgba8unorm-srgb');
-    const nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]));
-    const labFloor = createLabMaterialTexture(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]));
-    const labWall = createLabMaterialTexture(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]));
-    const labCeiling = createLabMaterialTexture(device, labCeilingBitmap, new Uint8Array([250, 250, 252, 255]));
+    const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]), 'rgba8unorm-srgb', false, extraUsage);
+    const nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]), 'rgba8unorm', false, extraUsage);
+    const labFloor = createLabMaterialTexture(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]), 'rgba8unorm', false, extraUsage);
+    const labWall = createLabMaterialTexture(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]), 'rgba8unorm', false, extraUsage);
+    const labCeiling = createLabMaterialTexture(device, labCeilingBitmap, new Uint8Array([250, 250, 252, 255]), 'rgba8unorm', false, extraUsage);
     await generateLabMipChains(device, [labFloor, labWall, labCeiling], 'rgba8unorm');
     const labFloorTexture = labFloor.texture;
     const labWallTexture = labWall.texture;
@@ -289,11 +293,12 @@
       new Uint8Array([140, 140, 140, 255]),
       'rgba8unorm-srgb',
       true,
+      extraUsage,
     );
-    const characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]), 'rgba8unorm', true);
-    const characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]), 'rgba8unorm', true);
-    const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]), 'rgba8unorm', true);
-    const terrainTexture = createTerrainTexture(device, surfaceImagery);
+    const characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]), 'rgba8unorm', true, extraUsage);
+    const characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]), 'rgba8unorm', true, extraUsage);
+    const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]), 'rgba8unorm', true, extraUsage);
+    const terrainTexture = createTerrainTexture(device, surfaceImagery, extraUsage);
     const terrainTileUniform = [0, 0, 0, 0];
     let imageryDisposed = false;
     let imageryGeneration = 0;
@@ -325,6 +330,18 @@
     }
 
     return {
+      getCaptureResources() {
+        if (!captureReadback || imageryDisposed) throw Error('Scene texture capture unavailable');
+        return [[3, groundTexture], [4, nightTexture], [5, terrainTexture], [8, characterColorTexture],
+          [9, characterNormalTexture], [10, characterMetallicTexture], [11, characterRoughnessTexture],
+          [13, labFloorTexture], [14, labWallTexture], [15, labCeilingTexture]]
+          .map(([binding, texture]) => Object.freeze({ id: `group0:${binding}`, kind: 'texture', texture,
+            viewDescriptor: Object.freeze({}) }));
+      },
+      getCaptureSampler() {
+        if (!captureReadback || imageryDisposed) throw Error('Scene sampler capture unavailable');
+        return Object.freeze({ id: 'group0:2', sampler, descriptor: samplerDescriptor });
+      },
       sampler,
       groundTexture,
       nightTexture,

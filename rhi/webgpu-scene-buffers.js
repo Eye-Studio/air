@@ -23,7 +23,12 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, captureReadback = false }) {
+    if (typeof captureReadback !== 'boolean') {
+      throw new TypeError('EngineWebGPUSceneBuffers: captureReadback must be boolean');
+    }
+    const sceneBufferUsage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
+      | (captureReadback ? GPUBufferUsage.COPY_SRC : 0);
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -43,24 +48,24 @@
     const characterData = new Float32Array(shadowBvhOffset);
     const sphereBuffer = device.createBuffer({
       size: sphereData.byteLength,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: sceneBufferUsage,
     });
     const boxBuffer = device.createBuffer({
       size: boxData.byteLength,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: sceneBufferUsage,
     });
     const lineLightBuffer = device.createBuffer({
       size: lineLightData.byteLength,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: sceneBufferUsage,
     });
     const characterBuffer = device.createBuffer({
       size: maxCharFloats * Float32Array.BYTES_PER_ELEMENT,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: sceneBufferUsage,
     });
     // Fixed bounded terrain capacity (~1.1 MiB). Bind-group owns this buffer handle.
     let terrainBuffer = device.createBuffer({
       size: terrainApi.CAPACITY_BYTES,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: sceneBufferUsage,
       label: 'terrain-patch',
     });
     const disabledTerrain = terrainApi.packDisabled();
@@ -68,14 +73,14 @@
     // Separate water-surface packet (128 bytes / binding 17). Not terrain slots.
     let waterBuffer = device.createBuffer({
       size: waterApi.CAPACITY_BYTES,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: sceneBufferUsage,
       label: 'water-surface',
     });
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
     let globalReliefBuffer = device.createBuffer({
       size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 2 * (40 + 1025 * 1025)) * 4 : 64,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: sceneBufferUsage,
       label: 'global-relief',
     });
     device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
@@ -173,7 +178,7 @@
       const previous = globalReliefBuffer;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
-        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+        usage: sceneBufferUsage,
         label: 'global-relief-candidate' });
       try { device.queue.writeBuffer(candidate, 0, packet); }
       catch (error) { candidate.destroy(); throw error; }
@@ -367,6 +372,18 @@
       boxBuffer,
       lineLightBuffer,
       characterBuffer,
+      getCaptureResources() {
+        if (!captureReadback || reliefDisposed) {
+          throw new Error('EngineWebGPUSceneBuffers: capture unavailable (disabled or disposed)');
+        }
+        return [
+          [1, sphereBuffer], [6, boxBuffer], [7, characterBuffer],
+          [12, lineLightBuffer], [16, terrainBuffer], [17, waterBuffer],
+          [18, globalReliefBuffer],
+        ].map(([binding, buffer]) => ({
+          id: `group0:${binding}`, kind: 'buffer', buffer, offset: 0, size: buffer.size,
+        }));
+      },
       getCharacterShadowRefitOutput() {
         return { outputBuffer: characterBuffer, outputBaseFloats: shadowBvhOffset,
           outputFloatCapacity: maxCharFloats };

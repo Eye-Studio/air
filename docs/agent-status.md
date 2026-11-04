@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Actual Scene Owner Capture Capability
+
+2026-11-04 PROGRESS afterd3f826c73 actualmobile-install-preflight/branch.
+captureReadback=false validated/forwarded in RHI ->scene buffers inclrelief
+transactions, allscene textures/mips, framehit1/2/3/litColor and3viewuniforms.
+DefaultGPUusagesunchanged; noURLquery/publicactivation/readbackdefault. Fresh
+owner accessors holdactualhandles/defaultviewdescriptors/samplercreationinput;
+disabled/disposed/uninitializedreject. RHIgetCaptureBindings(viewSlot) checks
+0..2 exact496Buniform+generation, metadataNOTsubmittedframecertificate.
+OneboundedCodexscene-bufferworkerEuler6tests reviewed/CLOSED; coordinatorrest.
+16focusedPASS/finalfull3129/3078PASS/51skip/0fail57815.6369ms. npmrunbuildPASS
+webstep119.1s/appa9a7937d32/character4fbd40f7bb/stylesbe87a848e6 (localchanges
+on d3f8 build,NOTpublishedrevision). NoCargo/WGSLmath/native/defaultchanges.
+RealAmpere existingChrome1570324723/browser4+HTTPS16564 exclusiveQA
+/tests/scene-resource-capture-20261104-v1/?real=1 PASS25resources38859264stagingB,
+realownerbuffer+texture+framefactories; GPUwrittentail/currentreliefcommitrollback/
+12Labmiplevels/uniformwords/7freshframetargets PASS; errors/warns0/ALLretired.
+QAuniformbufferseparate,RHIslotroutingmocktestindependent; notfullRHI/gameframe.
+Receipt+trackedJSON docs/scene-resource-capture-2026-11-04.md+sourcehashes.
+NEXT selectedoneframecontroller needs EXACTcompiledsourcebank/layout/viewserial,
+PREspecular+POSTfxTemp sameencoder, group2tileparams/order/depth andreal
+submit/abort/closeownership; thenunchangedreplay/canonicaloutput/omission/errors.
+Nohalf-wiredobserver/extraGPUcostnormalmode, noFPSclaim orblindshadertrial.
+Nsightlicenseanswerstillpending/noinstall/noquestionrepeat. Nativepackage
+PID12132 previousMENUuntouched; ROOTonlyhandoff/public73860c6dunchanged/goalACTIVE.
+
 ## Latest: Real GPU Immutable Resource Snapshot Gate
 
 2026-11-04 PROGRESS afterd120a8410 actualmobile-install-preflight/branch.

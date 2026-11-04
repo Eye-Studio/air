@@ -13,8 +13,11 @@
       blitUniformBuffer,
       primaryReadback = false,
       fxTempReadback = false,
+      captureReadback = false,
     } = options;
     if (typeof fxTempReadback !== 'boolean') throw TypeError('fxTempReadback must be boolean');
+    if (typeof captureReadback !== 'boolean') throw TypeError('captureReadback must be boolean');
+    const captureUsage = captureReadback ? GPUTextureUsage.COPY_SRC : 0;
     // Snapshot buffers: one per stereo/compare view (avoids same-buffer write-before-submit).
     const postBuffers = Array.isArray(postUniformBuffers)
       ? postUniformBuffers
@@ -208,11 +211,11 @@
       });
       gbufHit0 = createProStorageTexture(width, height, 'rgba32float', true, GPUTextureUsage.COPY_SRC);
       gbufHit1 = createProStorageTexture(width, height, 'rgba16float', true,
-        primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
+        primaryReadback ? GPUTextureUsage.COPY_SRC : captureUsage);
       gbufHit2 = createProStorageTexture(width, height, 'rgba16float', true,
-        primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
-      gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
-      litColorTexture = createProStorageTexture(width, height, 'rgba16float');
+        primaryReadback ? GPUTextureUsage.COPY_SRC : captureUsage);
+      gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true, captureUsage);
+      litColorTexture = createProStorageTexture(width, height, 'rgba16float', false, captureUsage);
       fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true);
       characterDepthTexture = device.createTexture({
         size: [width, height], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT,
@@ -296,6 +299,12 @@
     }
 
     return {
+      getCaptureResources() {
+        if (!captureReadback || !fxTempReadbackReady || !gbufHit0 || !litColorTexture || !fxTempTexture) throw Error('Frame capture unavailable');
+        return [[0, gbufHit0], [1, gbufHit1], [2, gbufHit2], [3, gbufHit3], [4, litColorTexture],
+          [8, fxScratchTexture], [9, fxTempTexture]].map(([binding, texture]) => Object.freeze({
+            id: `group1:${binding}`, kind: 'texture', texture, viewDescriptor: Object.freeze({}) }));
+      },
       requestAerialComparison() {
         aerialComparison ||= window.EngineWebGPUAerialComparison.create({ device,
           createFieldOwner: () => window.EngineWebGPUAerialField.create({ device }),

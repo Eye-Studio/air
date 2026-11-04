@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Production resource owner capture</title>
+<style>body{font:15px monospace;background:#182024;color:#e5e3d9;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Actual resource owners</h1><p>No game frame or Specular replay. Checks real GPU allocation, copy, mips and GPU-written character bytes.</p>
+<button id="run">Run</button><pre id="result">idle</pre>
+<script src="gpu-packet.js"></script><script src="water-gpu-packet.js"></script><script src="mipmap.js"></script>
+<script src="webgpu-scene-buffers.js"></script><script src="webgpu-textures.js"></script><script src="webgpu-frame-targets.js"></script>
+<script type="module">
+import { run } from './scene-resource-capture-runner.mjs';
+const button=document.querySelector('#run'), output=document.querySelector('#result');
+button.onclick=async()=>{button.disabled=true;output.textContent='running';try{output.textContent=JSON.stringify(await run(),null,2)}
+catch(error){output.textContent=JSON.stringify({status:'FAIL',error:String(error)},null,2)}};
+if(new URLSearchParams(location.search).get('real')==='1')button.click();
+</script>

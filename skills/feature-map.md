@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Actual resource-owner access: docs/scene-resource-capture-2026-11-04.md.
+Explicitfalse-default captureReadback threads through RHI/scene buffers/textures/
+frame targets/uniforms; default usages unchanged. RealAmpere25resources38.86MB,
+GPUtail/currentrelief/mips/framezero PASS/errors0. Sixteenfocused testsPASS;
+not a real game-frame capture, replay or performance change. Submission/tile/
+selectedsource-bank controller stillOPEN.
+
 Bounded same-encoder GPU bytes: docs/gpu-resource-snapshot-2026-11-04.md.
 Diagnostic owner+realAmpere5resource/24mip-layer1168byte original/cleared snapshots
 pass/errors0/retired. Ordinary pipeline unchanged; full actual source-owner
