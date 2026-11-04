@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Specular resource closure: docs/specular-resource-closure-2026-11-04.md.
+wgsl-validate --reflect uses Naga transitive per-entry global usage, not regex.
+tools/inspect-specular-resources.mjs records five shared dry-Earth stages with
+source hashes; query-only resources still need descriptors. Debug type strings
+are not ABI; Naga24 buffer atomics are READ|WRITE, not ATOMIC. Static closure is
+not an actual selected-bank capture, GPU replay or performance evidence. Existing
+root/atmosphere fixtures do not close the full Specular resource set.
+
 Mobile/XR release inventory2026-11-04: docs/mobile-and-xr-readiness.md.
 Clean main has no Android Gradle/iOS Xcode host or optional OpenXR feature;
 primary dirty XR implementation is NOT included by cloning main. Native

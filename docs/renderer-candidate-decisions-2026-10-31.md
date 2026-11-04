@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Full Specular Capture Boundary
+
+`docs/specular-resource-closure-2026-11-04.md`: static Naga per-entry reflection
+now establishes five-stage resource closure (8/20/9/12/11 bindings) with exact
+shared source hashes. Existing root/atmosphere/native-primary probes are NOT
+full Specular replay. No shader candidate, runtime/default/FPS change or hardware
+profile. Next performance gate remains actual expensive-pass profiling, pending
+the existing profiler license/install answer; no closed-method retries.
+
 ## Fixed Software Coherence Ordering Cost Rejected
 
 `docs/secondary-coherence-2026-11-04.md`: fixed8cosinex4span policy, identical

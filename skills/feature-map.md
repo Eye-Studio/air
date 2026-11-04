@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Exact static Specular binding inventory: docs/specular-resource-closure-2026-11-04.md.
+native wgsl-validate --reflect +tools/inspect-specular-resources.mjs report Naga
+per-entry transitive uses and source hashes across five unmodified shared stages.
+Eight focused tests PASS; not a runtime resource capture, GPU replay or FPS fix.
+Full replay needs same-frame bytes/textures/descriptors/tile-major ordering.
+
 Software secondary ordering CLOSED/COST_REJECT: docs/secondary-coherence-2026-11-04.md.
 All5052inverse geometry/query bits exact;320dispatches individually checked;
 component+33.92% despite better warp query proxy. No runtime/source/default

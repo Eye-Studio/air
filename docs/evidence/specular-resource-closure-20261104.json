@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 1,
+  "kind": "specular-static-resource-closure",
+  "runtimeCapture": false,
+  "gpuExecuted": false,
+  "usageSemantics": "Naga 24 GlobalUse flags",
+  "parameters": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "globalRelief": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "cloudTransport": false,
+    "reliefSourceCapability": "single-point-v3",
+    "reliefDirectionalBounds": true,
+    "solarParentDirectionalBounds": true,
+    "pointSampleFusion": true
+  },
+  "modules": [
+    {
+      "file": "specular-prepare.wgsl",
+      "sourceBytes": 20077,
+      "sourceSha256": "8b1678a710abf8872bed17c81887a941a025733fe1a762a36404c89b8d3a119d",
+      "entryPoints": [
+        {
+          "name": "specularMain",
+          "resources": [
+            {
+              "addressSpace": "Uniform",
+              "binding": 0,
+              "group": 0,
+              "name": "u",
+              "type": "Struct { members: [StructMember { name: Some(\"resolutionEyeTime\"), ty: [4], binding: None, offset: 0 }, StructMember { name: Some(\"camPosFov\"), ty: [4], binding: None, offset: 16 }, StructMember { name: Some(\"camAnglesApertureFocus\"), ty: [4], binding: None, offset: 32 }, StructMember { name: Some(\"flags0\"), ty: [4], binding: None, offset: 48 }, StructMember { name: Some(\"flags1\"), ty: [4], binding: None, offset: 64 }, StructMember { name: Some(\"flags2\"), ty: [4], binding: None, offset: 80 }, StructMember { name: Some(\"params0\"), ty: [4], binding: None, offset: 96 }, StructMember { name: Some(\"lightColor\"), ty: [4], binding: None, offset: 112 }, StructMember { name: Some(\"playerLightPosIntensity\"), ty: [4], binding: None, offset: 128 }, StructMember { name: Some(\"playerLightColor\"), ty: [4], binding: None, offset: 144 }, StructMember { name: Some(\"sunDirIntensity\"), ty: [4], binding: None, offset: 160 }, StructMember { name: Some(\"atmosphereParams\"), ty: [4], binding: None, offset: 176 }, StructMember { name: Some(\"atmosphereColor\"), ty: [4], binding: None, offset: 192 }, StructMember { name: Some(\"renderParams\"), ty: [4], binding: None, offset: 208 }, StructMember { name: Some(\"bodyCenterRadius\"), ty: [4], binding: None, offset: 224 }, StructMember { name: Some(\"renderOriginPad\"), ty: [4], binding: None, offset: 240 }, StructMember { name: Some(\"cloudLayer\"), ty: [4], binding: None, offset: 256 }, StructMember { name: Some(\"terrainTile\"), ty: [4], binding: None, offset: 272 }, StructMember { name: Some(\"cameraForward\"), ty: [4], binding: None, offset: 288 }, StructMember { name: Some(\"cameraRight\"), ty: [4], binding: None, offset: 304 }, StructMember { name: Some(\"cameraUp\"), ty: [4], binding: None, offset: 320 }, StructMember { name: Some(\"characterShadow\"), ty: [4], binding: None, offset: 336 }, StructMember { name: Some(\"characterParams\"), ty: [4], binding: None, offset: 352 }, StructMember { name: Some(\"playerLightBeam\"), ty: [4], binding: None, offset: 368 }, StructMember { name: Some(\"labMaterialParams\"), ty: [4], binding: None, offset: 384 }, StructMember { name: Some(\"orbitalFrame\"), ty: [4], binding: None, offset: 400 }, StructMember { name: Some(\"orbitalDetail\"), ty: [4], binding: None, offset: 416 }, StructMember { name: Some(\"prevCamPosFov\"), ty: [4], binding: None, offset: 432 }, StructMember { name: Some(\"prevCamForward\"), ty: [4], binding: None, offset: 448 }, StructMember { name: Some(\"prevCamRight\"), ty: [4], binding: None, offset: 464 }, StructMember { name: Some(\"prevCamUp\"), ty: [4], binding: None, offset: 480 }], span: 496 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 0,
+              "group": 1,
+              "name": "gbufHit0",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba32Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 1,
+              "group": 1,
+              "name": "gbufHit1",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 2,
+              "group": 1,
+              "name": "gbufHit2",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 3,
+              "group": 1,
+              "name": "gbufHit3",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 4,
+              "group": 1,
+              "name": "litColor",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD | STORE) }",
+              "binding": 0,
+              "group": 2,
+              "name": "specularStageRecords",
+              "type": "Array { base: [41], size: Dynamic, stride: 384 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": false,
+                "write": true
+              }
+            },
+            {
+              "addressSpace": "Uniform",
+              "binding": 1,
+              "group": 2,
+              "name": "glassTile",
+              "type": "Struct { members: [StructMember { name: Some(\"origin\"), ty: [1], binding: None, offset: 0 }, StructMember { name: Some(\"extent\"), ty: [1], binding: None, offset: 8 }], span: 16 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            }
+          ],
+          "stage": "compute",
+          "workgroupSize": [
+            8,
+            8,
+            1
+          ]
+        }
+      ],
+      "schemaVersion": 1
+    },
+    {
+      "file": "specular-expand.wgsl",
+      "sourceBytes": 109768,
+      "sourceSha256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+      "entryPoints": [
+        {
+          "name": "specularMain",
+          "resources": [
+            {
+              "addressSpace": "Uniform",
+              "binding": 0,
+              "group": 0,
+              "name": "u",
+              "type": "Struct { members: [StructMember { name: Some(\"resolutionEyeTime\"), ty: [4], binding: None, offset: 0 }, StructMember { name: Some(\"camPosFov\"), ty: [4], binding: None, offset: 16 }, StructMember { name: Some(\"camAnglesApertureFocus\"), ty: [4], binding: None, offset: 32 }, StructMember { name: Some(\"flags0\"), ty: [4], binding: None, offset: 48 }, StructMember { name: Some(\"flags1\"), ty: [4], binding: None, offset: 64 }, StructMember { name: Some(\"flags2\"), ty: [4], binding: None, offset: 80 }, StructMember { name: Some(\"params0\"), ty: [4], binding: None, offset: 96 }, StructMember { name: Some(\"lightColor\"), ty: [4], binding: None, offset: 112 }, StructMember { name: Some(\"playerLightPosIntensity\"), ty: [4], binding: None, offset: 128 }, StructMember { name: Some(\"playerLightColor\"), ty: [4], binding: None, offset: 144 }, StructMember { name: Some(\"sunDirIntensity\"), ty: [4], binding: None, offset: 160 }, StructMember { name: Some(\"atmosphereParams\"), ty: [4], binding: None, offset: 176 }, StructMember { name: Some(\"atmosphereColor\"), ty: [4], binding: None, offset: 192 }, StructMember { name: Some(\"renderParams\"), ty: [4], binding: None, offset: 208 }, StructMember { name: Some(\"bodyCenterRadius\"), ty: [4], binding: None, offset: 224 }, StructMember { name: Some(\"renderOriginPad\"), ty: [4], binding: None, offset: 240 }, StructMember { name: Some(\"cloudLayer\"), ty: [4], binding: None, offset: 256 }, StructMember { name: Some(\"terrainTile\"), ty: [4], binding: None, offset: 272 }, StructMember { name: Some(\"cameraForward\"), ty: [4], binding: None, offset: 288 }, StructMember { name: Some(\"cameraRight\"), ty: [4], binding: None, offset: 304 }, StructMember { name: Some(\"cameraUp\"), ty: [4], binding: None, offset: 320 }, StructMember { name: Some(\"characterShadow\"), ty: [4], binding: None, offset: 336 }, StructMember { name: Some(\"characterParams\"), ty: [4], binding: None, offset: 352 }, StructMember { name: Some(\"playerLightBeam\"), ty: [4], binding: None, offset: 368 }, StructMember { name: Some(\"labMaterialParams\"), ty: [4], binding: None, offset: 384 }, StructMember { name: Some(\"orbitalFrame\"), ty: [4], binding: None, offset: 400 }, StructMember { name: Some(\"orbitalDetail\"), ty: [4], binding: None, offset: 416 }, StructMember { name: Some(\"prevCamPosFov\"), ty: [4], binding: None, offset: 432 }, StructMember { name: Some(\"prevCamForward\"), ty: [4], binding: None, offset: 448 }, StructMember { name: Some(\"prevCamRight\"), ty: [4], binding: None, offset: 464 }, StructMember { name: Some(\"prevCamUp\"), ty: [4], binding: None, offset: 480 }], span: 496 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 1,
+              "group": 0,
+              "name": "spheres",
+              "type": "Array { base: [11], size: Constant(32), stride: 64 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 2,
+              "group": 0,
+              "name": "groundSampler",
+              "type": "Sampler { comparison: false }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 3,
+              "group": 0,
+              "name": "groundTexture",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 5,
+              "group": 0,
+              "name": "terrainTexture",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 6,
+              "group": 0,
+              "name": "boxes",
+              "type": "Array { base: [12], size: Dynamic, stride: 96 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 7,
+              "group": 0,
+              "name": "characterTris",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 8,
+              "group": 0,
+              "name": "characterColorMap",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 9,
+              "group": 0,
+              "name": "characterNormalMap",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 11,
+              "group": 0,
+              "name": "characterRoughnessMap",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 12,
+              "group": 0,
+              "name": "lineLights",
+              "type": "Array { base: [10], size: Dynamic, stride: 48 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 13,
+              "group": 0,
+              "name": "labFloorTexture",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 14,
+              "group": 0,
+              "name": "labWallTexture",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 15,
+              "group": 0,
+              "name": "labCeilingTexture",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 16,
+              "group": 0,
+              "name": "terrainPatch",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 17,
+              "group": 0,
+              "name": "waterSurface",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 18,
+              "group": 0,
+              "name": "globalRelief",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 0,
+              "group": 1,
+              "name": "gbufHit0",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba32Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": false,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD | STORE) }",
+              "binding": 0,
+              "group": 2,
+              "name": "specularStageRecords",
+              "type": "Array { base: [42], size: Dynamic, stride: 384 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": true
+              }
+            },
+            {
+              "addressSpace": "Uniform",
+              "binding": 1,
+              "group": 2,
+              "name": "glassTile",
+              "type": "Struct { members: [StructMember { name: Some(\"origin\"), ty: [1], binding: None, offset: 0 }, StructMember { name: Some(\"extent\"), ty: [1], binding: None, offset: 8 }], span: 16 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            }
+          ],
+          "stage": "compute",
+          "workgroupSize": [
+            8,
+            8,
+            1
+          ]
+        }
+      ],
+      "schemaVersion": 1
+    },
+    {
+      "file": "specular-lighting.wgsl",
+      "sourceBytes": 75834,
+      "sourceSha256": "5354b9912c6897d5142152bc2bd9b8e7a01faea11fc76c66b3260939230f336f",
+      "entryPoints": [
+        {
+          "name": "specularMain",
+          "resources": [
+            {
+              "addressSpace": "Uniform",
+              "binding": 0,
+              "group": 0,
+              "name": "u",
+              "type": "Struct { members: [StructMember { name: Some(\"resolutionEyeTime\"), ty: [4], binding: None, offset: 0 }, StructMember { name: Some(\"camPosFov\"), ty: [4], binding: None, offset: 16 }, StructMember { name: Some(\"camAnglesApertureFocus\"), ty: [4], binding: None, offset: 32 }, StructMember { name: Some(\"flags0\"), ty: [4], binding: None, offset: 48 }, StructMember { name: Some(\"flags1\"), ty: [4], binding: None, offset: 64 }, StructMember { name: Some(\"flags2\"), ty: [4], binding: None, offset: 80 }, StructMember { name: Some(\"params0\"), ty: [4], binding: None, offset: 96 }, StructMember { name: Some(\"lightColor\"), ty: [4], binding: None, offset: 112 }, StructMember { name: Some(\"playerLightPosIntensity\"), ty: [4], binding: None, offset: 128 }, StructMember { name: Some(\"playerLightColor\"), ty: [4], binding: None, offset: 144 }, StructMember { name: Some(\"sunDirIntensity\"), ty: [4], binding: None, offset: 160 }, StructMember { name: Some(\"atmosphereParams\"), ty: [4], binding: None, offset: 176 }, StructMember { name: Some(\"atmosphereColor\"), ty: [4], binding: None, offset: 192 }, StructMember { name: Some(\"renderParams\"), ty: [4], binding: None, offset: 208 }, StructMember { name: Some(\"bodyCenterRadius\"), ty: [4], binding: None, offset: 224 }, StructMember { name: Some(\"renderOriginPad\"), ty: [4], binding: None, offset: 240 }, StructMember { name: Some(\"cloudLayer\"), ty: [4], binding: None, offset: 256 }, StructMember { name: Some(\"terrainTile\"), ty: [4], binding: None, offset: 272 }, StructMember { name: Some(\"cameraForward\"), ty: [4], binding: None, offset: 288 }, StructMember { name: Some(\"cameraRight\"), ty: [4], binding: None, offset: 304 }, StructMember { name: Some(\"cameraUp\"), ty: [4], binding: None, offset: 320 }, StructMember { name: Some(\"characterShadow\"), ty: [4], binding: None, offset: 336 }, StructMember { name: Some(\"characterParams\"), ty: [4], binding: None, offset: 352 }, StructMember { name: Some(\"playerLightBeam\"), ty: [4], binding: None, offset: 368 }, StructMember { name: Some(\"labMaterialParams\"), ty: [4], binding: None, offset: 384 }, StructMember { name: Some(\"orbitalFrame\"), ty: [4], binding: None, offset: 400 }, StructMember { name: Some(\"orbitalDetail\"), ty: [4], binding: None, offset: 416 }, StructMember { name: Some(\"prevCamPosFov\"), ty: [4], binding: None, offset: 432 }, StructMember { name: Some(\"prevCamForward\"), ty: [4], binding: None, offset: 448 }, StructMember { name: Some(\"prevCamRight\"), ty: [4], binding: None, offset: 464 }, StructMember { name: Some(\"prevCamUp\"), ty: [4], binding: None, offset: 480 }], span: 496 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 1,
+              "group": 0,
+              "name": "spheres",
+              "type": "Array { base: [11], size: Constant(32), stride: 64 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 6,
+              "group": 0,
+              "name": "boxes",
+              "type": "Array { base: [12], size: Dynamic, stride: 96 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 7,
+              "group": 0,
+              "name": "characterTris",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 16,
+              "group": 0,
+              "name": "terrainPatch",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 18,
+              "group": 0,
+              "name": "globalRelief",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 0,
+              "group": 1,
+              "name": "gbufHit0",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba32Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": false,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD | STORE) }",
+              "binding": 0,
+              "group": 2,
+              "name": "specularStageRecords",
+              "type": "Array { base: [41], size: Dynamic, stride: 384 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": true
+              }
+            },
+            {
+              "addressSpace": "Uniform",
+              "binding": 1,
+              "group": 2,
+              "name": "glassTile",
+              "type": "Struct { members: [StructMember { name: Some(\"origin\"), ty: [1], binding: None, offset: 0 }, StructMember { name: Some(\"extent\"), ty: [1], binding: None, offset: 8 }], span: 16 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            }
+          ],
+          "stage": "compute",
+          "workgroupSize": [
+            8,
+            8,
+            1
+          ]
+        }
+      ],
+      "schemaVersion": 1
+    },
+    {
+      "file": "specular-solar-lighting.wgsl",
+      "sourceBytes": 92414,
+      "sourceSha256": "c72709de61d354eedd70f015393a5535e57b81eb3db4fb82f7c2f7f071124c1f",
+      "entryPoints": [
+        {
+          "name": "specularMain",
+          "resources": [
+            {
+              "addressSpace": "Uniform",
+              "binding": 0,
+              "group": 0,
+              "name": "u",
+              "type": "Struct { members: [StructMember { name: Some(\"resolutionEyeTime\"), ty: [4], binding: None, offset: 0 }, StructMember { name: Some(\"camPosFov\"), ty: [4], binding: None, offset: 16 }, StructMember { name: Some(\"camAnglesApertureFocus\"), ty: [4], binding: None, offset: 32 }, StructMember { name: Some(\"flags0\"), ty: [4], binding: None, offset: 48 }, StructMember { name: Some(\"flags1\"), ty: [4], binding: None, offset: 64 }, StructMember { name: Some(\"flags2\"), ty: [4], binding: None, offset: 80 }, StructMember { name: Some(\"params0\"), ty: [4], binding: None, offset: 96 }, StructMember { name: Some(\"lightColor\"), ty: [4], binding: None, offset: 112 }, StructMember { name: Some(\"playerLightPosIntensity\"), ty: [4], binding: None, offset: 128 }, StructMember { name: Some(\"playerLightColor\"), ty: [4], binding: None, offset: 144 }, StructMember { name: Some(\"sunDirIntensity\"), ty: [4], binding: None, offset: 160 }, StructMember { name: Some(\"atmosphereParams\"), ty: [4], binding: None, offset: 176 }, StructMember { name: Some(\"atmosphereColor\"), ty: [4], binding: None, offset: 192 }, StructMember { name: Some(\"renderParams\"), ty: [4], binding: None, offset: 208 }, StructMember { name: Some(\"bodyCenterRadius\"), ty: [4], binding: None, offset: 224 }, StructMember { name: Some(\"renderOriginPad\"), ty: [4], binding: None, offset: 240 }, StructMember { name: Some(\"cloudLayer\"), ty: [4], binding: None, offset: 256 }, StructMember { name: Some(\"terrainTile\"), ty: [4], binding: None, offset: 272 }, StructMember { name: Some(\"cameraForward\"), ty: [4], binding: None, offset: 288 }, StructMember { name: Some(\"cameraRight\"), ty: [4], binding: None, offset: 304 }, StructMember { name: Some(\"cameraUp\"), ty: [4], binding: None, offset: 320 }, StructMember { name: Some(\"characterShadow\"), ty: [4], binding: None, offset: 336 }, StructMember { name: Some(\"characterParams\"), ty: [4], binding: None, offset: 352 }, StructMember { name: Some(\"playerLightBeam\"), ty: [4], binding: None, offset: 368 }, StructMember { name: Some(\"labMaterialParams\"), ty: [4], binding: None, offset: 384 }, StructMember { name: Some(\"orbitalFrame\"), ty: [4], binding: None, offset: 400 }, StructMember { name: Some(\"orbitalDetail\"), ty: [4], binding: None, offset: 416 }, StructMember { name: Some(\"prevCamPosFov\"), ty: [4], binding: None, offset: 432 }, StructMember { name: Some(\"prevCamForward\"), ty: [4], binding: None, offset: 448 }, StructMember { name: Some(\"prevCamRight\"), ty: [4], binding: None, offset: 464 }, StructMember { name: Some(\"prevCamUp\"), ty: [4], binding: None, offset: 480 }], span: 496 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 1,
+              "group": 0,
+              "name": "spheres",
+              "type": "Array { base: [11], size: Constant(32), stride: 64 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 2,
+              "group": 0,
+              "name": "groundSampler",
+              "type": "Sampler { comparison: false }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 4,
+              "group": 0,
+              "name": "nightTexture",
+              "type": "Image { dim: D2, arrayed: false, class: Sampled { kind: Float, multi: false } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 6,
+              "group": 0,
+              "name": "boxes",
+              "type": "Array { base: [12], size: Dynamic, stride: 96 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 7,
+              "group": 0,
+              "name": "characterTris",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 16,
+              "group": 0,
+              "name": "terrainPatch",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 17,
+              "group": 0,
+              "name": "waterSurface",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 18,
+              "group": 0,
+              "name": "globalRelief",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 0,
+              "group": 1,
+              "name": "gbufHit0",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba32Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": false,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD | STORE) }",
+              "binding": 0,
+              "group": 2,
+              "name": "specularStageRecords",
+              "type": "Array { base: [41], size: Dynamic, stride: 384 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": true
+              }
+            },
+            {
+              "addressSpace": "Uniform",
+              "binding": 1,
+              "group": 2,
+              "name": "glassTile",
+              "type": "Struct { members: [StructMember { name: Some(\"origin\"), ty: [1], binding: None, offset: 0 }, StructMember { name: Some(\"extent\"), ty: [1], binding: None, offset: 8 }], span: 16 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            }
+          ],
+          "stage": "compute",
+          "workgroupSize": [
+            8,
+            8,
+            1
+          ]
+        }
+      ],
+      "schemaVersion": 1
+    },
+    {
+      "file": "specular-compose.wgsl",
+      "sourceBytes": 21910,
+      "sourceSha256": "d337a1ca19d61f34a7cc6b1c739e8fb093e97031134a72842b1429f335717d57",
+      "entryPoints": [
+        {
+          "name": "specularMain",
+          "resources": [
+            {
+              "addressSpace": "Uniform",
+              "binding": 0,
+              "group": 0,
+              "name": "u",
+              "type": "Struct { members: [StructMember { name: Some(\"resolutionEyeTime\"), ty: [4], binding: None, offset: 0 }, StructMember { name: Some(\"camPosFov\"), ty: [4], binding: None, offset: 16 }, StructMember { name: Some(\"camAnglesApertureFocus\"), ty: [4], binding: None, offset: 32 }, StructMember { name: Some(\"flags0\"), ty: [4], binding: None, offset: 48 }, StructMember { name: Some(\"flags1\"), ty: [4], binding: None, offset: 64 }, StructMember { name: Some(\"flags2\"), ty: [4], binding: None, offset: 80 }, StructMember { name: Some(\"params0\"), ty: [4], binding: None, offset: 96 }, StructMember { name: Some(\"lightColor\"), ty: [4], binding: None, offset: 112 }, StructMember { name: Some(\"playerLightPosIntensity\"), ty: [4], binding: None, offset: 128 }, StructMember { name: Some(\"playerLightColor\"), ty: [4], binding: None, offset: 144 }, StructMember { name: Some(\"sunDirIntensity\"), ty: [4], binding: None, offset: 160 }, StructMember { name: Some(\"atmosphereParams\"), ty: [4], binding: None, offset: 176 }, StructMember { name: Some(\"atmosphereColor\"), ty: [4], binding: None, offset: 192 }, StructMember { name: Some(\"renderParams\"), ty: [4], binding: None, offset: 208 }, StructMember { name: Some(\"bodyCenterRadius\"), ty: [4], binding: None, offset: 224 }, StructMember { name: Some(\"renderOriginPad\"), ty: [4], binding: None, offset: 240 }, StructMember { name: Some(\"cloudLayer\"), ty: [4], binding: None, offset: 256 }, StructMember { name: Some(\"terrainTile\"), ty: [4], binding: None, offset: 272 }, StructMember { name: Some(\"cameraForward\"), ty: [4], binding: None, offset: 288 }, StructMember { name: Some(\"cameraRight\"), ty: [4], binding: None, offset: 304 }, StructMember { name: Some(\"cameraUp\"), ty: [4], binding: None, offset: 320 }, StructMember { name: Some(\"characterShadow\"), ty: [4], binding: None, offset: 336 }, StructMember { name: Some(\"characterParams\"), ty: [4], binding: None, offset: 352 }, StructMember { name: Some(\"playerLightBeam\"), ty: [4], binding: None, offset: 368 }, StructMember { name: Some(\"labMaterialParams\"), ty: [4], binding: None, offset: 384 }, StructMember { name: Some(\"orbitalFrame\"), ty: [4], binding: None, offset: 400 }, StructMember { name: Some(\"orbitalDetail\"), ty: [4], binding: None, offset: 416 }, StructMember { name: Some(\"prevCamPosFov\"), ty: [4], binding: None, offset: 432 }, StructMember { name: Some(\"prevCamForward\"), ty: [4], binding: None, offset: 448 }, StructMember { name: Some(\"prevCamRight\"), ty: [4], binding: None, offset: 464 }, StructMember { name: Some(\"prevCamUp\"), ty: [4], binding: None, offset: 480 }], span: 496 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 17,
+              "group": 0,
+              "name": "waterSurface",
+              "type": "Array { base: [3], size: Dynamic, stride: 4 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 0,
+              "group": 1,
+              "name": "gbufHit0",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba32Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 1,
+              "group": 1,
+              "name": "gbufHit1",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 2,
+              "group": 1,
+              "name": "gbufHit2",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 3,
+              "group": 1,
+              "name": "gbufHit3",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 4,
+              "group": 1,
+              "name": "litColor",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 8,
+              "group": 1,
+              "name": "fxScratch",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(LOAD) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Handle",
+              "binding": 9,
+              "group": 1,
+              "name": "fxTemp",
+              "type": "Image { dim: D2, arrayed: false, class: Storage { format: Rgba16Float, access: StorageAccess(STORE) } }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": false,
+                "write": true
+              }
+            },
+            {
+              "addressSpace": "Storage { access: StorageAccess(LOAD) }",
+              "binding": 0,
+              "group": 2,
+              "name": "specularStageRecords",
+              "type": "Array { base: [41], size: Dynamic, stride: 384 }",
+              "usage": {
+                "atomic": false,
+                "query": true,
+                "read": true,
+                "write": false
+              }
+            },
+            {
+              "addressSpace": "Uniform",
+              "binding": 1,
+              "group": 2,
+              "name": "glassTile",
+              "type": "Struct { members: [StructMember { name: Some(\"origin\"), ty: [1], binding: None, offset: 0 }, StructMember { name: Some(\"extent\"), ty: [1], binding: None, offset: 8 }], span: 16 }",
+              "usage": {
+                "atomic": false,
+                "query": false,
+                "read": true,
+                "write": false
+              }
+            }
+          ],
+          "stage": "compute",
+          "workgroupSize": [
+            8,
+            8,
+            1
+          ]
+        }
+      ],
+      "schemaVersion": 1
+    }
+  ]
+}

@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Full Specular Resource Closure, Not A Replay
+
+2026-11-04 PROGRESS after76eb3cdf7 in actualmobile-install-preflight/branch.
+native wgsl-validate --reflect now emits Naga24 transitive per-entry bound uses;
+default PASS unchanged/unknownargs fail. Existing shared loader+production
+builder inventory tools/inspect-specular-resources.mjs has five unchanged dry
+Earth source hashes and closures8/20/9/12/11; tracked JSON evidence. Types are
+diagnostic NOT ABI, buffer atomics READ|WRITE (ATOMIC imageonly). Query-only
+textures need descriptor. Root/atmosphere captures and nativeprimaryoracle are
+NOT complete Specular replay; actual selectedbank/bytes/mips/views/samplers/
+offsets/prepassimages/tilemajororder/output stillmissing. Receipt
+docs/specular-resource-closure-2026-11-04.md. Cargooffline hostbuild11.88sPASS,
+8focusedPASS/full3105/3067PASS/38skip/0fail52354.2878ms, serialized. Onebounded
+Codex testworkerErdos CLOSED; coordinator reviewfixedNaga atomicexpectation.
+No GPU/image/FPS/default/public/nativeparity change; no shader math/retry.
+Nsight approval STILLPENDING/noexecution/settingschange/repeatedquestion.
+Next actualhardwarefullpassprofile, not anotherpartialfixture/closedmethod.
+ExistingHTTPS16564KEEP/Chrome1570324723 untouched/no extraUI/backgroundjobs.
+Public73860c6d/fullgoalACTIVE; ROOT onlyhandoff/otherdirtyuserworkpreserved.
+
 ## Latest: Software Ordering CLOSED; Hardware Profiler Prepared, License Pending
 
 2026-11-04 PROGRESS same mobile-install-preflight/branch afterea884afb3.
