@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Browser shadow producer demand: engine/render/reflection-demand.js and
+env/browser/app.js. Explicit ray-shadowsOFF avoids full BVH preparation; path
+GI and unknown policy retain. Receipt docs/character-shadow-demand-release-2026-11-05.md;
+tests include CPU/GPU packet ON/OFF/ON, no shader/geometry/quality reduction.
+
 LOD image successor8205d78d: centralcandidateindex links isolatedsource/receipt/
 actualGPUprojection. Publishedcanonicalbound fixes L0limb26->0; preservednormal
 policy passesfront5+L0limb, L1limb remains44masks/10.60775degP95 rejected. RawHIT

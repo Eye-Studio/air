@@ -2630,12 +2630,24 @@ function render(timeMs) {
   let cpuRayMeshMs = 0;
   if (showCharacterLayer && characterLayer) {
     const cpuBeforeShadowBvh = framePerf ? performance.now() : 0;
-    if (rhi?.characterGpuRefit) {
-      characterShadowGpu = characterLayer.getShadowGpuInput();
-      if (framePerf) cpuShadowGpuInputMs = performance.now() - cpuBeforeShadowBvh;
-    } else {
-      characterShadowBvh = characterLayer.buildShadowBvh();
-      if (framePerf) cpuShadowBvhMs = performance.now() - cpuBeforeShadowBvh;
+    // Lights are packed later: zero conservatively retains all path-GI consumers.
+    const shadowNeeded = !window.EngineReflectionDemand?.needsCharacterShadow
+      || window.EngineReflectionDemand.needsCharacterShadow({
+        enableShadows: enableShadows ? 1 : 0,
+        renderSolverMode: rhi?.backend === 'webgpu' && renderSolverMode > 0 ? 1 : 0,
+        lineLightCount: 0,
+      });
+    if (shadowNeeded) {
+      if (rhi?.characterGpuRefit) {
+        characterShadowGpu = characterLayer.getShadowGpuInput();
+        if (framePerf) cpuShadowGpuInputMs = performance.now() - cpuBeforeShadowBvh;
+      } else {
+        characterShadowBvh = characterLayer.buildShadowBvh();
+        if (framePerf) cpuShadowBvhMs = performance.now() - cpuBeforeShadowBvh;
+      }
+    } else if (framePerf) {
+      cpuShadowBvhMs = 0;
+      cpuShadowGpuInputMs = 0;
     }
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;

@@ -7,6 +7,11 @@
     return count < 1;
   }
 
+  function needsCharacterShadow(frame) {
+    // Indirect sunlight visibility still uses the BVH with global shadows off.
+    return !(Math.fround(frame.enableShadows) < 0.5) || needsIndirect(frame);
+  }
+
   function needsSpecular(frame, { primaryWater = true, forceGlossy = false, forceIndirect = false } = {}) {
     if ([primaryWater, forceGlossy, forceIndirect].some(value => typeof value !== 'boolean')) {
       throw new TypeError('Specular capabilities must be boolean');
@@ -39,5 +44,5 @@
     }
     return result;
   }
-  window.EngineReflectionDemand = Object.freeze({ needsIndirect, needsSpecular, foldColorPasses });
+  window.EngineReflectionDemand = Object.freeze({ needsIndirect, needsCharacterShadow, needsSpecular, foldColorPasses });
 })();

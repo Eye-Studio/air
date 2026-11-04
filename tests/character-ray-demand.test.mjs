@@ -9,14 +9,19 @@ const end = source.indexOf('  const centers = new Float32Array', begin);
 assert.ok(begin > 0 && end > begin);
 const block = source.slice(begin, end);
 
-function execute({ rayVisible = false, gpu = false, shown = true, perf = false } = {}) {
+const demandWindow = {};
+new Function('window', readFileSync(new URL('../engine/render/reflection-demand.js', import.meta.url), 'utf8'))(demandWindow);
+
+function execute({ rayVisible = false, gpu = false, shown = true, perf = false,
+  shadows = true, solver = 0, demand = true } = {}) {
   const calls = { bvh: 0, gpu: 0, subset: 0, estimate: 0, profile: 0 };
   const bvh = {}, gpuInput = {}, subset = {}, sphere = {}, capsules = {};
   let ticks = 0;
   const normalize3 = v => { const n = Math.hypot(v.x, v.y, v.z); return { x: v.x / n, y: v.y / n, z: v.z / n }; };
   const context = {
     characterInRayScene: rayVisible, showCharacterLayer: shown,
-    rhi: { characterGpuRefit: gpu }, framePerf: perf,
+    rhi: { backend: 'webgpu', characterGpuRefit: gpu }, framePerf: perf,
+    enableShadows: shadows, renderSolverMode: solver,
     performance: { now() { assert.ok(perf); return ++ticks; } },
     characterLayer: {
       buildShadowBvh() { calls.bvh++; return bvh; },
@@ -25,7 +30,8 @@ function execute({ rayVisible = false, gpu = false, shown = true, perf = false }
       getPhysicsProfile() { calls.profile++; return { height: 1.78 }; },
       buildRayMesh() { calls.subset++; return subset; },
     },
-    window: { EngineCharacterRayLod: { estimateScreenPixels() { calls.estimate++; return 200; } } },
+    window: { EngineReflectionDemand: demand ? demandWindow.EngineReflectionDemand : undefined,
+      EngineCharacterRayLod: { estimateScreenPixels() { calls.estimate++; return 200; } } },
     player: { pos: { x: 10, y: 0, z: 0 }, radius: .5 }, renderOrigin: { x: 0, y: 0, z: 0 },
     playerUp: { x: 0, y: 1, z: 0 }, playerCtrl: { facingForward: { x: 0, y: 0, z: 1 } },
     effectiveFov: 55, renderHeight: 720,
@@ -72,4 +78,36 @@ test('hidden actors do not schedule either shadow producer or legacy subset', ()
   assert.equal(x.result.characterTris, null);
   assert.equal(x.result.characterShadowBvh, null);
   assert.equal(x.result.characterShadowGpu, null);
+});
+
+test('disabled ray shadows skip both full producers but retain sphere/capsules and ray subset demand', () => {
+  for (const gpu of [false, true]) for (const perf of [false, true]) {
+    const x = execute({ gpu, perf, shadows: false, rayVisible: true });
+    assert.equal(x.calls.bvh, 0);
+    assert.equal(x.calls.gpu, 0);
+    assert.equal(x.calls.subset, 1);
+    assert.equal(x.result.characterShadowBvh, null);
+    assert.equal(x.result.characterShadowGpu, null);
+    assert.equal(x.result.characterShadow, x.sphere);
+    assert.equal(x.result.characterShadowCapsules, x.capsules);
+    if (perf) {
+      assert.equal(x.result.cpuShadowBvhMs, 0);
+      assert.equal(x.result.cpuShadowGpuInputMs, 0);
+    }
+  }
+});
+
+test('path GI and unavailable policy retain exact CPU or GPU producers', () => {
+  for (const gpu of [false, true]) {
+    for (const options of [{ solver: 1 }, { demand: false }]) {
+      const x = execute({ shadows: false, gpu, ...options });
+      assert.equal(x.calls.bvh, gpu ? 0 : 1);
+      assert.equal(x.calls.gpu, gpu ? 1 : 0);
+      assert.equal(x.result.characterShadowBvh, gpu ? null : x.bvh);
+      assert.equal(x.result.characterShadowGpu, gpu ? x.gpuInput : null);
+    }
+    const restored = execute({ shadows: true, gpu });
+    assert.equal(restored.calls.bvh, gpu ? 0 : 1);
+    assert.equal(restored.calls.gpu, gpu ? 1 : 0);
+  }
 });

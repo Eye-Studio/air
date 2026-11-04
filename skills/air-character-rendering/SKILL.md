@@ -5,6 +5,14 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Browser shadow producer demand: docs/character-shadow-demand-release-2026-11-05.md.
+Global shadows OFF alone is insufficient: path indirect sun visibility still
+uses the real mesh BVH. Shared reflection-demand predicate + conservative zero
+early light count retains all path frames; missing policy retains work. Skip
+CPU/GPU producer only on proven unused ray frames, reset packet metadata and
+rebuild current pose on ON. Sequential CPU/GPU ON/OFF/ON pack test prevents stale
+negative node tags. No enabled-default/native/FPS gain is implied.
+
 Ray-subset demand: docs/character-ray-demand-2026-11-04.md. Ordinary browser
 raster actor does not consume the legacy ray subset; gate its construction on
 characterInRayScene, preserving full CPU/GPU shadow preparation. Actual host and
