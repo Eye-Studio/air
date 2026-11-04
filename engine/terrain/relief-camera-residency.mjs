@@ -11,11 +11,15 @@ const keyOf = detail => detail ? `${detail.x}/${detail.y}` : null;
  * Optional transaction.isReady() may initiate catch-up, but must not publish.
  * False retains the prepared transaction for a later publish() readiness check.
  * whenIdle() drains preparation/retirement, not source acquisition.
+ * Optional synchronous packGpu(field, {radius}) packs newly acquired fields;
+ * restoring the already-published primary always reuses its exact packet.
  */
 export function createReliefCameraResidency({ initial, radius, load, disposeLoader, retryLoader,
-  pointDetail = !!initial.relief.pointField, protectPrimary = true }) {
+  pointDetail = !!initial.relief.pointField, protectPrimary = true,
+  packGpu = (field, options) => field.gpuPacket(options.radius) }) {
   if (typeof pointDetail !== 'boolean') throw TypeError('Camera point relief policy');
   if (typeof protectPrimary !== 'boolean') throw TypeError('Camera primary protection policy');
+  if (typeof packGpu !== 'function') throw TypeError('Camera relief GPU packer required');
   let primary = initial, residentKey = null, desiredKey = null;
   let loading = null, pending = null, ready = null;
   let generation = 0, disposed = false, error = null, failedKey;
@@ -65,8 +69,13 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
         if (disposed || job.generation !== generation) return;
         const composed = protectPrimary ? composeReliefInterests(job.primary.overview,
           job.primary.relief, field, { radius }) : field;
+        const packet = packGpu(composed, { radius });
+        if (!(packet instanceof Float32Array)
+          || typeof SharedArrayBuffer !== 'undefined' && packet.buffer instanceof SharedArrayBuffer) {
+          throw TypeError('Camera relief GPU packer must return an unshared Float32Array');
+        }
         ready = { key: job.key, primary: job.primary, generation: job.generation,
-          field: composed, packet: composed.gpuPacket(radius) };
+          field: composed, packet };
       } catch (failure) {
         if (!disposed && job.generation === generation && !job.controller.signal.aborted) {
           error = String(failure?.message || failure); failedKey = job.key;

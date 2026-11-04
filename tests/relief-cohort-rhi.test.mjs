@@ -9,7 +9,7 @@ const deferred = () => { let resolve; const promise = new Promise(r => { resolve
 function fixture(capability = 'overview-v1') {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
-  const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
+  const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null, fineParentDomain: false,
     reliefSourcePolicy: capability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },

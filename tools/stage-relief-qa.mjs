@@ -12,6 +12,8 @@ const files = ['tests/global-relief-gpu.html', 'tests/global-relief-oblique-gpu.
   'engine/terrain/point-relief-loader.mjs', 'engine/terrain/relief-view-query.mjs',
   'engine/terrain/point-relief-demand.mjs', 'engine/terrain/point-height-field.mjs', 'engine/terrain/copernicus-source.mjs',
   'engine/terrain/global-relief.mjs', 'engine/terrain/fine-relief.mjs',
+  'engine/terrain/fine-parent-representation.mjs', 'engine/terrain/fine-relief-layout.mjs',
+  'engine/terrain/fine-parent-trace-contract.mjs', 'engine/terrain/fine-parent-trace-bounds.mjs',
   'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs',
   'engine/terrain/relief-interests.mjs', 'engine/terrain/relief-camera-residency.mjs',
   'engine/terrain/relief-migration.mjs'];

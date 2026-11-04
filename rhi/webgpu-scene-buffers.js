@@ -134,13 +134,21 @@
       }
       const coarseSize = 16 + 2160 * 1080;
       const descriptor = coarseSize + 602 * 602;
-      const fine = packet instanceof Float32Array && (packet.length === descriptor || packet.length === descriptor + 7 + 602 * 602)
+      const extended = packet instanceof Float32Array && packet[0] === 1 && packet[15] !== 0;
+      if (extended) {
+        const admit = window.EngineFineParentTraceBounds?.assertFineParentTraceTrailer;
+        if (typeof admit !== 'function') throw RangeError('Global relief GPU packet: fine parent trace bridge required');
+        admit(packet, { offset: packet[15] });
+      }
+      const fine = packet instanceof Float32Array && (packet.length === descriptor || packet.length === descriptor + 7 + 602 * 602
+          || extended && packet.length === descriptor + 16)
         && packet[9] === coarseSize && packet[10] === 602
         && Number.isInteger(packet[11]) && packet[11] >= 0 && packet[11] < 72
         && Number.isInteger(packet[12]) && packet[12] >= 1 && packet[12] <= 33
         && packet[13] === .5 && packet[14] === 10800;
-      const single = packet instanceof Float32Array && packet[0] === 1 && packet[15] === 0
-        && (packet.length === coarseSize && packet[9] === 0 || fine && packet.length === descriptor);
+      const single = packet instanceof Float32Array && packet[0] === 1
+        && (packet[15] === 0 && (packet.length === coarseSize && packet[9] === 0 || fine && packet.length === descriptor)
+          || extended && fine && packet[15] === descriptor && packet.length === descriptor + 16);
       const dual = fine && packet[0] === 2 && packet[15] === descriptor && packet.length === descriptor + 7 + 602 * 602
         && packet[descriptor] === descriptor + 7 && packet[descriptor + 1] === 602
         && Number.isInteger(packet[descriptor + 2]) && packet[descriptor + 2] >= 0 && packet[descriptor + 2] < 72

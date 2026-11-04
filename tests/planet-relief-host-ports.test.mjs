@@ -171,7 +171,12 @@ test('transitive shared imports stay in engine and QA overlay lists the complete
     .matchAll(/['"]((?:engine|env)\/[^'"]+\.[mc]?js)['"]/g), match => match[1]));
   const browserEntries = ['env/browser/global-relief.mjs', 'env/browser/fine-relief.mjs',
     'env/browser/point-relief.mjs'];
-  for (const file of importClosure(browserEntries)) {
+  const browserClosure = importClosure(browserEntries);
+  for (const file of ['fine-parent-representation.mjs', 'fine-relief-layout.mjs',
+    'fine-parent-trace-contract.mjs', 'fine-parent-trace-bounds.mjs']) {
+    assert.ok(browserClosure.has(`engine/terrain/${file}`), `Missing fine parent dependency: ${file}`);
+  }
+  for (const file of browserClosure) {
     assert.ok(staged.has(file), `QA overlay missing transitive source: ${file}`);
   }
   for (const file of entries) assert.ok(closure.has(file) && staged.has(file), file);

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Application integration successor: docs/fine-parent-domain-integration-2026-11-04.md.
+Render-only producer/stream/residency + shared RHI admission + matching static
+banks implemented opt-in/defaultOFF. Actual 130 final modules NagaPASS including
+fused directional Solar branch. Scene compile/image/FPS/native/public gates
+remain separate; do not treat old single-v1 numerical receipt as these gates.
+
 Opt-in fine-parent trace domain: docs/fine-parent-domain-2026-11-04.md +contract
 andGPUprojection. CPUmetadata/commonWGSL, singlev1 only, defaultOFF. Actual317rays
 24/24recovered/no163hitloss,32.66%fewerqueries; stalelegacycontrol3804words exact.

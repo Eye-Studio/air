@@ -23,6 +23,14 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
     && params.get('lazyPrimaryTransmission') === '1';
 }
 
+function shouldUseFineParentDomain({ globalRelief, hostname, search }) {
+  const params = new URLSearchParams(search);
+  return globalRelief === true
+    && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && params.getAll('framePerf').length === 1 && params.get('framePerf') === '1'
+    && params.getAll('fineParentDomain').length === 1 && params.get('fineParentDomain') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -124,6 +132,9 @@ try {
     scene: ACTIVE_SCENE, rocketMission,
   });
 } catch (error) { authoredSceneLocationError = error; }
+// One immutable policy owns both packet production and every consumer bank.
+const fineParentDomain = shouldUseFineParentDomain({ globalRelief: planetReliefPolicy.global,
+  hostname: location.hostname, search: location.search });
 const worldConfig = ACTIVE_SCENE === 'lab-room'
   ? window.EngineBodies.createLabRoomWorld()
   : window.EngineBodies.createDefaultWorld({ spawn: authoredSceneLocation });
@@ -1030,11 +1041,13 @@ function ensurePlanetReliefStreams() {
   // Remote view detail does not depend on the local actor/Jolt chunk stream.
   if (!planetCameraRelief) planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
     initial: globalReliefPayload, radius: gravityBody.radius,
+    fineParentDomain,
     pointDetail: planetReliefPolicy.point, protectPrimary: sceneMode !== 'orbit',
     fetch: window.fetch.bind(window), crypto: window.crypto });
   // Rocket's launch/contact frame is immutable for the mission lifetime.
   if (ACTIVE_SCENE === 'earth' && terrainStream && !rocketMission && !planetReliefStream) {
     planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
+      fineParentDomain,
       body: { center: gravityBody.center, radius: gravityBody.radius },
       initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
       pointDetail: planetReliefPolicy.point,
@@ -1170,6 +1183,7 @@ async function prepareGameplayScene() {
       try {
         if (planetReliefPolicy.global) {
           const payload = await window.EngineGlobalRelief.load({
+            fineParentDomain,
             radius: gravityBody.radius, signal: sceneLifetime.signal,
               detail: planetReliefPolicy.fine
                 ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
@@ -1705,6 +1719,7 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     globalRelief: planetReliefPolicy.global,
+    fineParentDomain,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,
     cooperativeAtmosphere: new URLSearchParams(location.search).get('framePerf') === '1'
@@ -3813,7 +3828,8 @@ async function boot() {
         onError(error) { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error?.message ?? error}`; },
       });
       (globalReliefPayload ? Promise.resolve(globalReliefPayload)
-        : window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal })).then(result => {
+        : window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal,
+          fineParentDomain })).then(result => {
         if (sceneClosed) return;
         initialReliefPublication.stage(result);
       }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });

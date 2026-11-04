@@ -14,10 +14,10 @@ vm.createContext(policy);
 vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
 
 async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room',
-  precisionQA = false, framePerfEnabled = false, adaptive = false } = {}) {
+  precisionQA = false, framePerfEnabled = false, adaptive = false, fineParentDomain = false } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
-    primaryHitDiagnostics: false, precisionQA, framePerfEnabled, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
+    primaryHitDiagnostics: false, precisionQA, framePerfEnabled, fineParentDomain, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
     enableStereo:false, graphicsCompare:{state:{enabled:false}},
     adaptiveAtmosphereCheckbox:{checked:adaptive},
     globalReliefPayload: null,
@@ -49,6 +49,11 @@ test('actual browser init passes persisted actor GPU choice as typed RHI capabil
     assert.equal(options.characterGpuRefit, requested === 'gpu');
     assert.match(status.textContent, requested === 'gpu' ? /GPU/ : /CPU/);
   }
+});
+
+test('actual browser init forwards the static fine parent domain option', async () => {
+  assert.equal((await start({ sceneMode: 'earth' })).options.fineParentDomain, false);
+  assert.equal((await start({ sceneMode: 'earth', fineParentDomain: true })).options.fineParentDomain, true);
 });
 
 test('adaptive atmosphere remains explicit and scoped to ordinary Earth',async()=>{

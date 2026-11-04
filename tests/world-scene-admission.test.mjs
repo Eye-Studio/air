@@ -42,7 +42,7 @@ test('RHI and all Pro shader families receive the same world capability', () => 
   assert.match(rhi, /typeof worldGeometry !== 'boolean'/);
   assert.match(pipelines, /typeof worldGeometry !== 'boolean'/);
   assert.match(rhi, /createWebGPUProRenderPipelines\(device, \{[\s\S]*?worldGeometry,/);
-  assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability,\s*pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'\s*&& primaryWater === false && bank.cloudTransport === false \}\)/);
+  assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability,\s*fineParentDomain,\s*pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'\s*&& primaryWater === false && bank.cloudTransport === false \}\)/);
   assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{\s*maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief,/);
 });
 

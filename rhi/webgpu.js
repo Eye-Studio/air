@@ -275,6 +275,7 @@
 async function createWebGPURHI(canvas, {
     maxSpheres, maxBoxes = 32, maxLineLights = 8,
     reliefSourceCapability = 'full',
+    fineParentDomain = false,
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
@@ -289,6 +290,7 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof fineParentDomain !== 'boolean' || fineParentDomain && (!globalRelief || !worldGeometry)) throw TypeError('Fine parent domain capability');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -464,6 +466,7 @@ async function createWebGPURHI(canvas, {
       progressiveCore,
       lazyPrimaryTransmission,
       reliefSourceCapability,
+      fineParentDomain,
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,
@@ -718,6 +721,7 @@ async function createWebGPURHI(canvas, {
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
+        if (!fineParentDomain && window.EngineFineParentTraceBounds?.hasFineParentTraceHint(packet)) throw Error('Fine parent packet requires a prepared matching consumer');
         if (proPipelines.reliefSourceCapability === 'overview-v1') {
           window.EngineReliefSourceCapability.assertOverviewReliefPacket(packet);
         } else if (proPipelines.reliefSourceCapability === 'single-point-v3') {
@@ -730,6 +734,7 @@ async function createWebGPURHI(canvas, {
       },
       prepareGlobalRelief(packet, { signal: preparationSignal } = {}) {
         mutableRigidResources();
+        if (!fineParentDomain && window.EngineFineParentTraceBounds?.hasFineParentTraceHint(packet)) throw Error('Fine parent packet requires a prepared matching consumer');
         preparationSignal?.throwIfAborted();
         const makeTransaction = (owned, sourceTransaction = null, deferred = false) => {
           let transaction = null, previous = null, candidate = null, closed = false, committed = false;

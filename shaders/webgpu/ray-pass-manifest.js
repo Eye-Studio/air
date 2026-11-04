@@ -418,7 +418,7 @@
   function finalizeStageGraph(transport, params) {
     validateReliefSourceCapability(params);
     const specialized = ['overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(params?.reliefSourceCapability);
-    if (params?.pruneStageFunctions === false) return specialized ? { ...transport,
+    if (params?.pruneStageFunctions === false) return specialized || params?.fineParentDomain === true ? { ...transport,
       files: Object.fromEntries(Object.entries(transport.files).map(([file, source]) =>
         [file, finalizePointSampleFusion(applyReliefSourceCapability(source, params), params)])) } : transport;
     const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
@@ -428,6 +428,8 @@
   }
 
   function validateReliefSourceCapability(params) {
+    if (params?.fineParentDomain !== undefined && typeof params.fineParentDomain !== 'boolean') throw TypeError('Fine parent domain must be boolean');
+    if (params?.fineParentDomain === true && (params.globalRelief !== true || params.worldGeometry !== true)) throw TypeError('Fine parent domain requires world relief');
     if (params?.pointParentElision !== undefined && typeof params.pointParentElision !== 'boolean') {
       throw TypeError('Point parent elision must be boolean');
     }
@@ -443,12 +445,20 @@
   }
 
   function finalizePointSampleFusion(source, params) {
-    if (params?.pointSampleFusion !== true || !source.includes('fn globalReliefTraceSample(')) return source;
-    const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
-    const range = window.EngineWgslModuleSelector?.functionRange;
-    if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
-    // Continuation and directional rewrites must finish before pinned function fusion.
-    return fuse(source, range, { parentElision: params.pointParentElision !== false });
+    let result = source;
+    if (params?.pointSampleFusion === true && source.includes('fn globalReliefTraceSample(')) {
+      const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
+      const range = window.EngineWgslModuleSelector?.functionRange;
+      if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
+      result = fuse(source, range, { parentElision: params.pointParentElision !== false });
+    }
+    // Pinned canonical specialization/fusion must precede optional domain routing.
+    if (params?.fineParentDomain === true && result.includes('fn globalReliefHeaderOk(')) {
+      const apply = window.EngineFineParentTraceBounds?.applyFineParentTraceBounds;
+      if (typeof apply !== 'function') throw Error('Shared fine parent domain generator missing');
+      result = apply(result, { enabled: true, capability: params.reliefSourceCapability ?? 'full' });
+    }
+    return result;
   }
 
   function applyReliefSourceCapability(source, params) {

@@ -18,7 +18,7 @@ function host() {
   let resolveRhi;
   const pending = new Promise(resolve => { resolveRhi = resolve; });
   const context = {
-    primaryHitDiagnostics: false, ACTIVE_SCENE: 'lab-room',
+    primaryHitDiagnostics: false, fineParentDomain: false, ACTIVE_SCENE: 'lab-room',
     initialReliefPublication: null,
     skyWavefrontRequested: false,
     scope: { closed: false },

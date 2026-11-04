@@ -1,4 +1,4 @@
-import { FINE_SIZE } from './fine-relief.mjs';
+import { FINE_SIZE } from './fine-relief-layout.mjs';
 import {
   FINE_PARENT_TRACE_TAG, FINE_PARENT_TRACE_VERSION, FINE_PARENT_TRACE_WORDS,
   FINE_PARENT_TRACE_DISTANCE_GUARD,
@@ -31,13 +31,13 @@ function validHeader(packet) {
  * them: the eventual producer must supply its own canonical fine/global pair.
  * Header extrema are trusted producer summaries; no redundant height scan.
  */
-export function appendFineParentTraceBounds(packet, parent, { radius } = {}) {
+function append(packet, parent, { radius } = {}, summaryOnly = false, metadataOnly = false) {
   if (!validHeader(packet) || !validHeader(parent)
     || !Number.isFinite(radius) || radius < 100000 || !Number.isFinite(Math.fround(radius))) {
     throw new RangeError('fine parent trace header/radius');
   }
   const offset = 16 + parent[2] * parent[3];
-  if (parent.length !== offset || parent.subarray(9, 16).some(value => value !== 0)
+  if (parent.length !== (summaryOnly ? 16 : offset) || parent.subarray(9, 16).some(value => value !== 0)
     || packet.length !== offset + FINE_SIZE ** 2
     || packet[2] !== parent[2] || packet[3] !== parent[3]
     || packet[7] !== parent[7] || packet[8] !== parent[8]
@@ -78,11 +78,26 @@ export function appendFineParentTraceBounds(packet, parent, { radius } = {}) {
   const planes = [Math.cos(west), -Math.sin(west), -Math.cos(east), Math.sin(east)].map(Math.fround);
   const southSine = outward(Math.sin((80 - packet[12] * 5) * Math.PI / 180), false);
   const northSine = outward(Math.sin((90 - packet[12] * 5) * Math.PI / 180), true);
+  const metadata = new Float32Array([FINE_PARENT_TRACE_TAG, FINE_PARENT_TRACE_VERSION, parentBound, supportRadius,
+    ...packedCenter, minimumRadius, ...planes, southSine, northSine, 0, 0]);
+  if (metadataOnly) return metadata;
   const result = new Float32Array(packet.length + FINE_PARENT_TRACE_WORDS);
   // Byte copying preserves even payload bits and signed zeros in existing data.
   new Uint8Array(result.buffer).set(new Uint8Array(packet.buffer, packet.byteOffset, packet.byteLength));
   result[15] = packet.length;
-  result.set([FINE_PARENT_TRACE_TAG, FINE_PARENT_TRACE_VERSION, parentBound, supportRadius,
-    ...packedCenter, minimumRadius, ...planes, southSine, northSine, 0, 0], packet.length);
+  result.set(metadata, packet.length);
   return result;
+}
+
+export function appendFineParentTraceBounds(packet, parent, options) {
+  return append(packet, parent, options);
+}
+
+/** Owned fine producers retain only this 64-byte summary, not duplicate heights. */
+export function appendFineParentTraceBoundsFromHeader(packet, parentHeader, options) {
+  return append(packet, parentHeader, options, true);
+}
+
+export function createFineParentTraceMetadata(packet, parentHeader, options) {
+  return append(packet, parentHeader, options, true, true);
 }

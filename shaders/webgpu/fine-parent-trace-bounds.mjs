@@ -14,25 +14,34 @@ function traceFunction(source) {
   return { start, end, body: source.slice(start, end) };
 }
 
-/** Experimental single-v1 root-domain routing. No bindings or default changes. */
-export function applyFineParentTraceBounds(source, { enabled = false } = {}) {
+/** Optional parent-domain routing, after pinned specialization/fusion. */
+export function applyFineParentTraceBounds(source, { enabled = false, capability = 'full' } = {}) {
   if (typeof source !== 'string' || typeof enabled !== 'boolean') throw TypeError('Shader source and explicit boolean required');
   if (!enabled) return source;
+  if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)) throw TypeError('Fine parent source capability');
+  if (capability === 'overview-v1') return source;
   if (source.includes('fn fineParentDomainTraceSample(')) throw Error('Fine parent bounds already installed');
-  const { start, end, body } = traceFunction(source);
+  const trace = source.includes('fn globalReliefTraceSample(') ? traceFunction(source) : null;
+  const { start, end, body } = trace ?? {};
   const anchor = '  return vec4f(globalReliefField(pos), globalRelief[6], 1e30, 0.0);';
-  if (body.split(anchor).length !== 2) throw Error('Canonical fallback anchor differs');
+  if (trace && body.split(anchor).length !== 2) throw Error('Canonical fallback anchor differs');
   const headerAnchor = '  if (parentVersion == 1.0) { return cameraPointer == 0.0 && (version < 3.0 || parentEnd == need + 602u * 602u); }';
-  if (source.split(headerAnchor).length !== 2) throw Error('Canonical parent header anchor differs');
+  const specialized = capability !== 'full';
+  const pointHeaderAnchor = 'if (parentVersion != 1.0 || cameraPointer != 0.0)';
+  const pointTailAnchor = '  return parentEnd == need + 602u * 602u;\n}';
+  if (specialized ? source.split(pointHeaderAnchor).length !== 2 || source.split(pointTailAnchor).length !== 2
+    : source.split(headerAnchor).length !== 2) throw Error('Canonical parent header anchor differs');
   const helper = `// Optional single-v1 fine child root-support sphere; normal/height sampling stays canonical.
-fn fineParentDomainTraceSample(pos: vec3f) -> vec4f {
+fn fineParentDomainTraceSample(pos: vec3f, parentPointer: f32) -> vec4f {
   if (arrayLength(&globalRelief) < 16u) { return vec4f(0.0); }
-  if (globalRelief[0] != 1.0 || globalRelief[1] != 1.0 || globalRelief[10] != 602.0) { return vec4f(0.0); }
+  if ((globalRelief[0] != 1.0 && globalRelief[0] != 3.0 && globalRelief[0] != 4.0)
+      || globalRelief[1] != 1.0 || globalRelief[10] != 602.0) { return vec4f(0.0); }
+  if (globalRelief[0] >= 3.0 && globalRelief[u32(globalRelief[15])] != 1.0) { return vec4f(0.0); }
   let offset = globalRelief[9];
   if (!(offset >= 16.0 && offset <= 16777215.0 && offset == floor(offset))) { return vec4f(0.0); }
   let d = u32(offset) + 602u * 602u;
   if (d + ${FINE_PARENT_TRACE_WORDS}u > arrayLength(&globalRelief)) { return vec4f(0.0); }
-  if (globalRelief[15] != f32(d)) { return vec4f(0.0); }
+  if (parentPointer != f32(d)) { return vec4f(0.0); }
   if (globalRelief[d] != ${FINE_PARENT_TRACE_TAG}.0 || globalRelief[d + 1u] != ${FINE_PARENT_TRACE_VERSION}.0) { return vec4f(0.0); }
   let parentL = globalRelief[d + 2u];
   let supportRadius = globalRelief[d + 3u];
@@ -70,16 +79,45 @@ fn fineParentDomainTraceSample(pos: vec3f) -> vec4f {
 }
 
 `;
-  const routed = body.replace(anchor, `  if (globalRelief[0] == 1.0) {
-    let parent = fineParentDomainTraceSample(pos);
+  let result = source;
+  if (trace) {
+  let routed = body.replace(anchor, `  if (globalRelief[0] == 1.0) {
+    let parent = fineParentDomainTraceSample(pos, globalRelief[15]);
     if (parent.w > 0.5) { return vec4f(parent.xyz, 0.0); }
   }
 ${anchor}`);
-  const result = source.slice(0, start) + helper + routed + source.slice(end);
+  const outside = 'return vec4f(globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y),\n        globalRelief[u32(globalRelief[15]) + 3u], distance, 0.0);';
+  const directional = `let parentField = globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y);
+      let parentBound = globalRelief[u32(globalRelief[15]) + 3u];
+      let localERP = parentERPDirectionalTrace(pos, rd, ll, parentField, parentBound, tangentSpeed, distance);
+      if (localERP.x > 0.0) {
+        return vec4f(parentField, min(parentBound, localERP.x), min(distance, localERP.y), 1.0);
+      }
+      return vec4f(parentField, parentBound, distance, 0.0);`;
+  const ordinaryCount = routed.split(outside).length - 1;
+  const directionalCount = routed.split(directional).length - 1;
+  const expected = source.includes('// pointSampleFusion:') ? 2 : 1;
+  if (!(ordinaryCount === expected && directionalCount === 0
+    || ordinaryCount === 0 && directionalCount === expected
+      && source.includes('fn parentERPDirectionalTrace('))) throw Error('Point parent inactive-support anchor differs');
+  const inactiveParent = directionalCount ? directional : outside;
+  routed = routed.replaceAll(inactiveParent, `let parentDomain = fineParentDomainTraceSample(pos, globalRelief[u32(globalRelief[15]) + 1u]);
+      if (parentDomain.w > 0.5) { return vec4f(parentDomain.x, parentDomain.y, min(parentDomain.z, distance), 0.0); }
+      ${inactiveParent}`);
+  result = source.slice(0, start) + helper + routed + source.slice(end);
+  }
+  if (specialized) {
+    return result.replace(pointHeaderAnchor, 'if (parentVersion != 1.0 || (cameraPointer != 0.0 && globalRelief[9] == 0.0))')
+      .replace(pointTailAnchor, `  let fineEnd = need + 602u * 602u;
+  return (cameraPointer == 0.0 && parentEnd == fineEnd)
+    || (cameraPointer == f32(fineEnd) && parentEnd == fineEnd + ${FINE_PARENT_TRACE_WORDS}u);
+}`);
+  }
   return result.replace(headerAnchor, `  if (parentVersion == 1.0) {
     let legacy = cameraPointer == 0.0 && (version < 3.0 || parentEnd == need + 602u * 602u);
     // A bad/absent optional trailer falls back to the still-valid canonical heights.
-    let hinted = version == 1.0 && cameraPointer == f32(need + 602u * 602u);
+    let hinted = cameraPointer == f32(need + 602u * 602u)
+      && (version == 1.0 || parentEnd == need + 602u * 602u + ${FINE_PARENT_TRACE_WORDS}u);
     return legacy || hinted;
   }`);
 }

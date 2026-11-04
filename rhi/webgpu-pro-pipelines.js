@@ -256,6 +256,8 @@
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { reliefSourceCapability = 'full' } = options;
+    const { fineParentDomain = false } = options;
+    if (typeof fineParentDomain !== 'boolean' || fineParentDomain && (!globalRelief || !worldGeometry)) throw TypeError('Fine parent domain capability');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) {
       throw TypeError('Relief source capability requires a compatible world');
@@ -364,6 +366,7 @@
       const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
+        fineParentDomain,
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
@@ -490,6 +493,7 @@
         if (fieldStage && !bank.aerialFieldGraph) {
           if (bank.cloudTransport || bank.reliefSourceCapability !== 'full') throw Error('Aerial field source requires full clear bank');
           const source = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry: true,
+            fineParentDomain,
             primaryWater: false, lineLighting, globalRelief, cloudTransport: false,
             primarySkyDeferred: false, pruneStageFunctions: false });
           const graph = window.EngineAerialField.build(source);
@@ -500,6 +504,7 @@
         const code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
+          fineParentDomain,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',

@@ -1,3 +1,16 @@
+import { assertFineParentTraceTrailer } from './fine-parent-trace-admission.mjs';
+
+function fineParentEnd(p, d, need, hasFine) {
+  const end = need + (hasFine ? 602 ** 2 : 0), pointer = p[d + 1];
+  if (pointer !== 0) {
+    if (!hasFine || p[d] !== 1 || pointer !== end || d !== end + 16) {
+      throw RangeError('Fine parent trace descriptor link');
+    }
+    assertFineParentTraceTrailer(p, { offset: pointer, limit: d, parentBound: p[d + 3] });
+  } else if (d !== end) throw RangeError('Unexpected parent payload');
+  return end;
+}
+
 /** Packet schema admission, not a renderer generation/publication owner.
  * Call against owned bytes; this descriptor does not make a mutable array safe
  * for a later upload. Bounds/Lipschitz certification still belongs to the
@@ -44,19 +57,20 @@ export function assertSinglePointReliefPacket(p) {
   const hasFine=p[9]!==0;
   if(hasFine){
     if(p[9]!==need||p[10]!==602||!integer(p[11],0,71)||!integer(p[12],1,33)
-        ||p[13]!==.5||p[14]!==10800||d!==need+602*602) throw RangeError('Single primary fine layer');
+        ||p[13]!==.5||p[14]!==10800) throw RangeError('Single primary fine layer');
   }else{
     if(d!==need) throw RangeError('Unexpected parent payload');
     for(let i=9;i<15;i++) if(p[i]!==0) throw RangeError('Absent fine metadata');
   }
+  const parentEnd = fineParentEnd(p,d,need,hasFine);
   const width=p[d+11],height=p[d+15];
   if(!integer(width,3,1025)||!integer(height,3,1025)||p.length!==d+40+width*height
-      ||p[d]!==1||p[d+1]!==0||p[d+2]!==d+40||!Number.isFinite(p[d+3])||p[d+3]<1||p[d+3]>bound
+      ||p[d]!==1||p[d+2]!==d+40||!Number.isFinite(p[d+3])||p[d+3]<1||p[d+3]>bound
       ||p[d+32]!==1||p[d+33]!==3855||!Number.isFinite(p[d+36])||p[d+36]<=0) throw RangeError('Single point descriptor/payload contract');
   for(const at of [34,35,37,38,39]) if(p[d+at]!==0) throw RangeError('Camera/summary/reserved metadata unsupported');
   for(let i=d+4;i<d+34;i++) if(!Number.isFinite(p[i])) throw RangeError('Nonfinite point frame');
   const elevation=(from,to)=>{for(let i=from;i<to;i++) if(!Number.isFinite(p[i])||p[i]<min||p[i]>max) throw RangeError('Elevation outside declared envelope');};
-  elevation(16,d);elevation(d+40,p.length);
+  elevation(16,parentEnd);elevation(d+40,p.length);
   return Object.freeze({kind:'single-point-v3/parent-v1',width:w,height:h,hasFine,pointWidth:width,pointHeight:height,descriptorOffset:d,floatCount:p.length});
 }
 
@@ -87,13 +101,14 @@ export function assertPointPairReliefPacket(p) {
   if (!integer(d, need, p.length - 40)) throw RangeError('Actor descriptor offset');
   if (hasFine) {
     if (p[9] !== need || p[10] !== 602 || !integer(p[11], 0, 71) || !integer(p[12], 1, 33)
-        || p[13] !== .5 || p[14] !== 10800 || d !== need + 602 * 602) {
+        || p[13] !== .5 || p[14] !== 10800) {
       throw RangeError('Single primary fine layer');
     }
   } else {
     if (d !== need) throw RangeError('Unexpected parent payload');
     for (let i = 9; i < 15; i++) if (p[i] !== 0) throw RangeError('Absent fine metadata');
   }
+  const parentEnd = fineParentEnd(p, d, need, hasFine);
   function elevations(from, to, lo, hi) {
     for (let i = from; i < to; i++) if (!Number.isFinite(p[i]) || p[i] < lo || p[i] > hi) {
       throw RangeError('Elevation outside declared envelope');
@@ -104,7 +119,7 @@ export function assertPointPairReliefPacket(p) {
     for (let i = offset; i < offset + 40; i++) if (!Number.isFinite(p[i])) throw RangeError('Nonfinite point descriptor');
     const w = p[offset + 11], h = p[offset + 15], parentBound = p[offset + 3];
     if (!integer(w, 3, 1025) || !integer(h, 3, 1025)
-        || p[offset] !== 1 || p[offset + 1] !== 0 || p[offset + 2] !== offset + 40
+        || p[offset] !== 1 || p[offset + 1] !== p[d + 1] || p[offset + 2] !== offset + 40
         || parentBound < 1 || parentBound > bound || p[offset + 32] !== 1 || p[offset + 33] !== 3855
         || p[offset + 34] !== 0 || p[offset + 35] !== 0 || p[offset + 36] <= 0) {
       throw RangeError('Point descriptor/payload contract');
@@ -123,7 +138,7 @@ export function assertPointPairReliefPacket(p) {
       || p[c + 37] !== 0 || p[c + 38] !== 0 || p[c + 39] !== 0) {
     throw RangeError('Camera link/reserved metadata or exact logical length');
   }
-  elevations(16, d, minimum, maximum);
+  elevations(16, parentEnd, minimum, maximum);
   return Object.freeze({ kind: 'point-pair-v3-v4/parent-v1', version: 4, pointCount: 2,
     width, height, hasFine, pointWidth: actor.width, pointHeight: actor.height,
     cameraPointWidth: camera.width, cameraPointHeight: camera.height,

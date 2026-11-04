@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Parent-domain application integration: docs/fine-parent-domain-integration-2026-11-04.md.
+Shared render-only packing now feeds initial/actor/camera publication and static
+consumer banks; defaultOFF/loopback opt-in. 130 real final modules NagaPASS,
+not image/FPS/native acceptance. Solar ERP fallback differs from ordinary
+inactive-point fallback: preserve both exact variants after directional/fusion
+rewrites. Physical field/default packet stay canonical; dual-fine stays legacy.
+
 Fine-parent domain CANDIDATE: docs/fine-parent-domain-2026-11-04.md andcontract.
 Singlev1 root-support sphere+longitudeplanes+latitudecones retainparentL outside
 childdomain andcapentry, not a scalar/budget workaround. Actual317GPUrays recover

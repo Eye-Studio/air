@@ -41,7 +41,7 @@ test('geographic retry reconstructs missing camera and actor streams after regio
   let listener, failRegional = true;
   const button = { disabled: false };
   const scope = vm.createContext({
-    sceneClosed: false, sceneMode: 'earth', ACTIVE_SCENE: 'earth', rocketMission: false,
+    sceneClosed: false, sceneMode: 'earth', ACTIVE_SCENE: 'earth', rocketMission: false, fineParentDomain: false,
     listenScene: (target, ...args) => target.addEventListener(...args),
     globalReliefPayload: { overview: {}, relief: {} }, planetReliefPolicy: { fine: true, point: true },
     gravityBody: { center: {}, radius: 6371000 }, terrainPatch: {}, terrainStream: null,

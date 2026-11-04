@@ -1,7 +1,9 @@
 import { decodeReliefTile, TILE_SIZE, TILE_CELLS } from './relief-tile.mjs';
 import { isOwnedGlobalRelief, globalReliefHeightRange } from './global-relief.mjs';
+import { FINE_SIZE } from './fine-relief-layout.mjs';
+import { createFineParentTraceMetadata } from './fine-parent-trace-bounds.mjs';
 
-export const FINE_SIZE = TILE_CELLS * 2 + 2;
+export { FINE_SIZE };
 const BLEND = .5;
 const wrap = value => ((value % 360) + 360) % 360;
 const smooth = value => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
@@ -91,9 +93,26 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
     const fine = row(iy) * (1 - fy) + row(iy + 1) * fy;
     return coarse + (fine - coarse) * weight;
   }
+  const parentHeader = parent.slice(0, 16);
+  let domainMetadata = null;
+  function fineParentTraceMetadata(bodyRadius) {
+    if (bodyRadius !== radius) throw RangeError('fine relief radius changed');
+    if (!isOwnedGlobalRelief(base)) throw TypeError('Fine parent domain requires owned global source');
+    domainMetadata ??= createFineParentTraceMetadata(packet, parentHeader, { radius });
+    return Object.freeze({ offset: packet.length, words: domainMetadata.slice() });
+  }
   return Object.freeze({ ...base, sampleHeight, detail: Object.freeze({ x, y, size: FINE_SIZE, blendDegrees: BLEND }),
-    gpuPacket(bodyRadius) {
+    fineParentTraceMetadata,
+    gpuPacket(bodyRadius, options) {
       if (bodyRadius !== radius) throw RangeError('fine relief radius changed');
+      const fineParentDomain = options?.fineParentDomain === undefined ? false : options.fineParentDomain;
+      if (typeof fineParentDomain !== 'boolean') throw TypeError('Fine parent domain policy');
+      if (fineParentDomain) {
+        const metadata = fineParentTraceMetadata(bodyRadius);
+        const result = new Float32Array(packet.length + metadata.words.length);
+        result.set(packet); result[15] = packet.length; result.set(metadata.words, packet.length);
+        return result;
+      }
       return packet.slice();
     } });
 }

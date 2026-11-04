@@ -19,7 +19,7 @@ test('Rocket keeps the mission primary immutable while Earth retains transaction
   for (const rocketMission of [false, true]) {
     const calls = [];
     const scope = vm.createContext({
-      rocketMission, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
+      rocketMission, fineParentDomain: false, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
       globalReliefPayload: { overview: {}, relief: {} },
       planetReliefPolicy: { fine: true, point: true }, gravityBody: { center: {}, radius: 6371000 },
       terrainPatch: {}, terrainStream: {}, planetReliefStream: null, planetCameraRelief: null,
@@ -37,13 +37,13 @@ test('Rocket keeps the mission primary immutable while Earth retains transaction
   }
 });
 
-async function host({ sceneMode = 'orbit', existing = null, closed = false, rejected = false } = {}) {
+async function host({ sceneMode = 'orbit', existing = null, closed = false, rejected = false, fineParentDomain = false } = {}) {
   const payload = { packet: new Float32Array([1]), source: 'verified fixture', overview: {}, relief: {} };
   const calls = [], elements = [];
   const camera = {};
   const scope = vm.createContext({
     planetReliefPolicy: { global: true, fine: true, point: true },
-    sceneMode, ACTIVE_SCENE: sceneMode, rocketMission: false, terrainStream: null,
+    sceneMode, fineParentDomain, ACTIVE_SCENE: sceneMode, rocketMission: false, terrainStream: null,
     planetReliefStream: null, globalReliefPayload: sceneMode === 'earth' ? payload : null,
     planetCameraRelief: existing, initialReliefPublication: null, sceneClosed: closed, forceResetAccumulation: false,
     sceneLifetime: new AbortController(), gravityBody: { radius: 6371000 },
@@ -81,7 +81,16 @@ test('ordinary Orbit adopts the planetary payload and starts unprotected camera 
   assert.equal(options.initial, payload);
   assert.equal(options.protectPrimary, false);
   assert.equal(options.pointDetail, true);
+  assert.equal(options.fineParentDomain, false);
+  assert.equal(calls.find(call => call[0] === 'load')[1].fineParentDomain, false);
   assert.equal(calls.find(call => call[0] === 'imagery')[1].detailPack, 'detail pack');
+});
+
+test('planetary load and camera stream receive the same enabled fine parent option', async () => {
+  const { calls } = await host({ fineParentDomain: true });
+  for (const name of ['load', 'camera']) {
+    assert.equal(calls.find(call => call[0] === name)[1].fineParentDomain, true);
+  }
 });
 
 test('Earth/Rocket retain the existing protected camera owner and detailed photo pack', async () => {
@@ -105,7 +114,7 @@ test('closed scenes and failed planetary loads do not publish packets or create 
 test('camera owner survives unavailable regional chunks and actor ownership is recovered later', () => {
   const calls = [];
   const scope = vm.createContext({
-    rocketMission: false, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
+    rocketMission: false, fineParentDomain: false, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
     globalReliefPayload: { overview: {}, relief: {} },
     planetReliefPolicy: { fine: true, point: true }, gravityBody: { center: {}, radius: 6371000 },
     terrainPatch: {}, terrainStream: null, planetReliefStream: null, planetCameraRelief: null,
@@ -130,7 +139,7 @@ test('a failed camera constructor is recoverable without discarding the resident
   let fails = true;
   const payload = { overview: {}, relief: {} }, stream = {};
   const scope = vm.createContext({
-    rocketMission: false, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
+    rocketMission: false, fineParentDomain: false, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
     globalReliefPayload: payload, planetReliefPolicy: { fine: true, point: true },
     gravityBody: { center: {}, radius: 6371000 }, terrainPatch: {}, terrainStream: stream,
     planetReliefStream: null, planetCameraRelief: null,
