@@ -5,6 +5,19 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Lazy per-root scalar context CLOSED: docs/point-root-invariants-2026-11-04.md.
+Actual5052rays/62178samples BOTH, initializer5052, all4geometry words exact and
+320timed dispatches individually poisoned/checked;1.363968->1.359872ms(-0.30%)
+fails5%value gate. No rootcontext/eagerframe/pointer/inline rescue or coldscene
+without new compiler/bottleneck evidence. Not default/native/FPS. Potential
+input-only software ray ordering is distinct from closed sky split/body fission,
+but needs actual GPU and total bin/gather/scatter cost, not SER assumptions.
+Prepared fixed policy: docs/secondary-ray-coherence-contract.md, pure offline
+tools/secondary-ray-order.mjs.8cosinex4sphere-span buckets, stable bijection,
+all32record bytes unchanged,9focused PASS; actual5052CPU permutation/hashes
+only. GPUvalue NOTRUN; require>=15%component saving and per-ray inverse-mapped
+geometry/query equality before considering any runtime sorting work.
+
 Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
 180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
 Reconciled decision index now includes LATER4331fusedsky/c628demandquality/

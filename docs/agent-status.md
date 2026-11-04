@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Latest: Root Scalar Hoist CLOSED; Coherence Permutation Prepared
+
+2026-11-04 PROGRESS same mobile-install-preflight/branch afterb71c1634a.
+New tools-only lazy four-scalar context perROOT (NOTsky/framecache/4x4summary).
+Actual5052captured frame75 rays currentownedfinebound, both3947hits1105misses,
+all4geometry words bitexact/62178queriesEACH/initializer5052onceperroot. Four
+kernelNaga+GPU PASS. Counterfree16AB/BAx8 after4warmup pairs; EACH320dispatches
+separatepoisoned output+validation againstnumericcontrol:1616640rows checked.
+1.363968->1.359872ms(-0.30%) fails5%gate: CLOSED/COST_REJECT. No tuning/eager/
+frame/pointer/cold-scene retry withoutnew evidence. No engine/default/public
+source changed. Full3079total/3037PASS/42skip/0fail57746.2807ms,3focused PASS.
+That full suite precedes the separate ordering helper; its9focused tests were
+then independently rerun by coordinator (no new combined full-suite claim).
+Receipt docs/point-root-invariants-2026-11-04.md +fullcompactGPUprojectionJSON,
+source/input hashes+32rawtimes retained; rawgeometrywords comparednotdurable.
+No web rebuild/Cargo: tools/tests/docs only. SameChrome1570324723/browser4 now
+COMPLETE at /tests/point-root-invariants-qa-20261104-v1, allGPUresources retired.
+One bounded shader audit worker CLOSED; independent performance worker then
+implemented ONLYtools/secondary-ray-order.mjs +9focusedtests CLOSED. CPUactual
+5052input-only stable32bucket permutationprepared; bytes preserved/hashes and
+histogram in docs/secondary-ray-coherence-contract.md. GPU sorting/order/cost
+NOT RUN. No oracle query count in key, no alternate keys tried. Not hardwareSER.
+NEXT GPUvalue gate FIXED8cosinex4spanbucket policy vsUNMODIFIEDcanonicalroot,
+inverse map ALLgeometry/perrayquerycounts, >=15%componentgain required, every
+timeddispatch independentlypoisoned/checked. Onlyifpasses considerTOTALGPU bin/
+gather/scatter/transportcost; don't retry closedbodyfission or skysplit. No
+newheavyordinarycoldscene yet. Stablepublic73860c6d unchanged; fullgoal ACTIVE.
+Cursorproviderbreaker respected/no paidretry/newserver/tab/window/process.
+
 ## Latest: Sparse CPU Normals And Actual GPU Admission Accepted
 
 2026-11-04 PROGRESS same mobile-install-preflight/branch after4e7d9b3f3.

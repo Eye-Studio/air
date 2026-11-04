@@ -1,0 +1,33 @@
+{
+  "state":"complete","ok":true,"scope":"5052 actual secondary roots; not whole transport/FPS",
+  "url":"https://localhost:4173/tests/point-root-invariants-qa-20261104-v1/",
+  "hashes":{
+    "uniforms.bin":"e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "rays.bin":"d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+    "relief.bin":"f89ef1f8b3cc797479832525602dba328d461ed1ec1dfa5bbe100b48ca41b3e4",
+    "control-numeric.wgsl":"afe7f143ce046c82281bada22d6b0c1faf53a941f8db4cb7285575fdd65d5654",
+    "candidate-numeric.wgsl":"b137686071e7d5c1d01e5a7f76d9533258af30cb3e0b74a0fff9d4d580d400e4",
+    "control-timing.wgsl":"dc93cdd93c5ddff9e5ee244f82b8a80aba357d7a1a940e0f0edb9c169cfe1334",
+    "candidate-timing.wgsl":"fb5f20cdcc871f07ef30758d31a2926ac4cde0fecb896627484dfadfc20f59b8"
+  },
+  "numeric":[
+    {"rows":5052,"hits":3947,"misses":1105,"queries":62178,"initializations":0},
+    {"rows":5052,"hits":3947,"misses":1105,"queries":62178,"initializations":5052}
+  ],
+  "geometryWordsExact":true,
+  "rawGeometryWordsDurablyRetained":false,
+  "timing":{
+    "samples":16,"batch":8,"warmupPairs":4,
+    "rawMs":[
+      [12.45184,11.337728,11.730944,9.8304,11.075584,10.223616,11.730944,9.895936,11.272192,9.437184,11.206656,9.50272,11.14112,9.764864,10.747904,9.437184],
+      [11.599872,12.845056,10.027008,11.534336,10.223616,11.14112,9.699328,15.72864,9.437184,10.878976,9.437184,11.206656,10.48576,11.075584,9.764864,10.878976]
+    ],
+    "checkedDispatches":320,"checkedRows":1616640,"pair":20,
+    "perDispatchMs":[1.3639679999999998,1.359872],"ratio":0.9969969969969971
+  },
+  "gate":{"allGeometryWordsExact":true,"everyTimedDispatchChecked":true,"minBatchMs":2,"maxCostRatio":0.95},
+  "adapter":{"vendor":"nvidia","architecture":"ampere"},
+  "capturePins":{"relief.bin":"13691c932b8f4b8846a9dcc481e84d13737f4647918d53488b89388cad878bbe","uniforms.bin":"e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d","rays.bin":"d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd"},
+  "changedCanonicalWords":[{"index":2695223,"before":1.3990265130996704,"after":1.1448009014129639}],
+  "errors":[],"validationErrors":[],"uncapturedErrors":[],"deviceLosses":[],"retired":true,"decision":"COST_REJECT"
+}

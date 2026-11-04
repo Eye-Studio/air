@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Lazy root scalar context CLOSED/COST_REJECT: docs/point-root-invariants-2026-11-04.md.
+Actual5052rays bitexact/62178samples BOTH;320separately checked timed dispatches
+give only0.30%component change versus5%gate. No production source/default/FPS
+change. Don't replay/retune it; prospective software scheduling remains unrun.
+Fixed software-order preparation: docs/secondary-ray-coherence-contract.md;
+actual5052CPU byte-preserving permutation+9tests, NO GPU sorting/cost result.
+
 CPU normal demand +real GPU admission: docs/character-cpu-normal-demand-2026-11-04.md.
 All exact positions/contacts retained, GPU mode CPU normals reduced to headlamp;
 12authored poses bitexact, helper-only cost-31.28%. Actual finite overflow and

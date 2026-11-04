@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Lazy Per-Root Scalar Context Cost Rejected
+
+`docs/point-root-invariants-2026-11-04.md`: new four-scalar function-local lazy
+metadata, not sky/header cache/4x4 summaries. Actual5052secondary roots all4
+geometry words exact,62178samples BOTH,5052initializations. Counter-free paired
+16AB/BAx8 dispatches all separately poisoned/checked (320dispatches/1616640rows).
+1.363968->1.359872ms(-0.30%), required5%: CLOSED/COST_REJECT. No runtime/default/
+public change, cold scene or unchanged/eager/frame/inline/pointer rescue without
+new bottleneck evidence. Full source/input hashes and32durations tracked. Next
+potential software coherence ordering is a different method, NOT yet GPU-run
+or accepted; must include scheduling overhead before any runtime claim.
+
 ## Parent Domain Does Not Accelerate Ordinary Secondary Rays
 
 `docs/fine-parent-secondary-cost-2026-11-04.md`: NEW actual5052ALL frame75 rays,
