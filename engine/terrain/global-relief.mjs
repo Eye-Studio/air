@@ -1,5 +1,8 @@
 const magic = 'AIRDEM01';
 const headerBytes = 32;
+const ownedFields = new WeakSet();
+
+export const isOwnedGlobalRelief = field => ownedFields.has(field);
 
 /** Geographic pixel-area grid. EGM2008 orthometric heights, not GPS ellipsoid altitude. */
 export function decodeGlobalRelief(bytes) {
@@ -67,8 +70,10 @@ export function decodeGlobalRelief(bytes) {
     packet.set(elevations, 16);
     return packet;
   }
-  return Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: 3855,
+  const field = Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: 3855,
     coverage: 'global', sampleHeight, gpuPacket });
+  ownedFields.add(field);
+  return field;
 }
 
 export function encodeGlobalRelief(width, height, elevations) {

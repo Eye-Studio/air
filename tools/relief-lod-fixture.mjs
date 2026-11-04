@@ -60,7 +60,7 @@ export async function loadReliefLodSource({ x = 37, y = 8 } = {}) {
     throw Error('Unexpected actual fine-field packet');
   }
   const source = { width: size, height: size, heights: packet.slice(offset) };
-  return { source, radius, x, y, provenance: {
+  return { source, base, field, tileBytes, radius, x, y, provenance: {
     sourceWidth: size, sourceHeight: size, sourceHeightSha256: sha(encode(source.heights)),
     manifestSha256: sha(manifestBytes), parentSha256: sha(parentBytes), sources,
   } };

@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Canonical parent/fine LOD adapter: docs/fine-relief-render-lod-2026-11-04.md.
+Owned actualfine/rawSHA+ownedglobalparent, sameweight/halfsample mapping;
+render-only NOgpuPacket, L0bitexact, weightederror+unscaledF64seamguard. Parent/
+finepacketSHA+explicitgeo separate equalrawbytes/differentparents. Prepcoalesces
+2digests/immutablefield andretries failures, no duplicatearrays cached.118LOD/fine
++16globaltestsPASS; actual29052old-modulecanonical comparisons/packetbyteexact.
+CPUonly NOT rawcover->blendedcover authorization, normal/GPUgeo/root/RHI/FPS proof.
+Next parent-aware region envelopes/sharedGPUblend, not repeated rawsampler gate.
+
 Complete RAW-region cover: docs/relief-lod-cover-2026-11-04.md. Ownedone-source
 uniformlevel, spherefrustum+maxerror/minmaxheight CPUsummarytree, strictwhole-
 cover budget fallback, not oldGPUroot traversal.106CPUtests/independent14cover

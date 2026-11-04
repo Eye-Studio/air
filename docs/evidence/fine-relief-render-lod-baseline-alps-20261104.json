@@ -1,0 +1,103 @@
+{
+  "schema": "air-fine-render-lod-blend-v1",
+  "status": "CPU-blend-only-not-runtime-admitted",
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "canonicalPacketBefore": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "baselineCommit": "ae8f179d2c97d3ee3697661c956f7df9cf25b7cf",
+  "baselineSourceSha256": "fd45f05e7d7018464fd2fbbe1e637f3bb0c6491d15b3ef6bc4854429ea2bedc0",
+  "baselinePacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "baselineExactSamples": 29052,
+  "levels": [
+    {
+      "levelIndex": 0,
+      "width": 602,
+      "height": 602,
+      "samples": 7263,
+      "outsideParent": 581,
+      "weighted": 6682,
+      "maximumDifferenceM": 0,
+      "maximumBoundM": 0,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "artifactSha256": "606cdcfc44680609dd63c3530cda8bcdb7384581e2d89a241d76323add7ffa80",
+      "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+      "blendRoundoffM": 5.730965146888423e-10
+    },
+    {
+      "levelIndex": 1,
+      "width": 302,
+      "height": 302,
+      "samples": 7263,
+      "outsideParent": 581,
+      "weighted": 6682,
+      "maximumDifferenceM": 483.57844429477336,
+      "maximumBoundM": 584.8854453647631,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "artifactSha256": "83de7853c4319199fa8d2d3b4e1dbee42de0109894fd434d7382de40edd3fe30",
+      "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+      "blendRoundoffM": 5.730965146888423e-10
+    },
+    {
+      "levelIndex": 5,
+      "width": 20,
+      "height": 20,
+      "samples": 7263,
+      "outsideParent": 581,
+      "weighted": 6682,
+      "maximumDifferenceM": 2010.1568339647447,
+      "maximumBoundM": 2615.476694271449,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "artifactSha256": "b2549e744eca66ef47431bc0b3910071f1126188547a6b0df9258a8909d073c1",
+      "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+      "blendRoundoffM": 5.730965146888423e-10
+    },
+    {
+      "levelIndex": 10,
+      "width": 2,
+      "height": 2,
+      "samples": 7263,
+      "outsideParent": 581,
+      "weighted": 6682,
+      "maximumDifferenceM": 4141.033317072523,
+      "maximumBoundM": 4902.565784640025,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "artifactSha256": "088acbeb056856bcda1bf94f65a14a7271324a0c4c3cddda6887d847496a2245",
+      "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+      "blendRoundoffM": 5.730965146888423e-10
+    }
+  ],
+  "limits": [
+    "No WGSL geographic blend/root/normal or GPU frame proof",
+    "Canonical physics/raster/shadow source not replaced",
+    "Point/dual-window composition and RHI upload remain open",
+    "Sampled F64 bounds with engineering guards, not formal interval proof or FPS result"
+  ],
+  "canonicalPacketAfter": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+}

@@ -4,6 +4,19 @@ export const FINE_SIZE = TILE_CELLS * 2 + 2;
 const BLEND = .5;
 const wrap = value => ((value % 360) + 360) % 360;
 const smooth = value => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
+const ownedSources = new WeakMap();
+
+export function fineReliefBlendWeight(east, south) {
+  if (east >= 10 || south <= 0 || south >= 10) return 0;
+  return smooth(Math.min(east, 10 - east) / BLEND) * smooth(Math.min(south, 10 - south) / BLEND);
+}
+
+/** Defensive raw-source snapshot for explicit render preparation, never contact replacement. */
+export function fineReliefSourceSnapshot(field) {
+  const source = ownedSources.get(field);
+  if (!source) throw TypeError('Owned canonical fine relief required');
+  return Object.freeze({ ...source, width: FINE_SIZE, height: FINE_SIZE, heights: source.heights.slice() });
+}
 
 /** Fixed geographic residency, independent of camera-relative render origins. */
 export function fineReliefPlan(lat, lon) {
@@ -64,8 +77,7 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
   function sampleHeight(lat, lon) {
     const coarse = base.sampleHeight(lat, lon);
     const east = wrap(lon + 180 - x * 5), south = 90 - y * 5 - lat;
-    if (east >= 10 || south <= 0 || south >= 10) return coarse;
-    const weight = smooth(Math.min(east, 10 - east) / BLEND) * smooth(Math.min(south, 10 - south) / BLEND);
+    const weight = fineReliefBlendWeight(east, south);
     if (!weight) return coarse;
     const gx = east * 60 + .5, gy = south * 60 + .5;
     const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
@@ -73,9 +85,12 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
     const fine = row(iy) * (1 - fy) + row(iy + 1) * fy;
     return coarse + (fine - coarse) * weight;
   }
-  return Object.freeze({ ...base, sampleHeight, detail: Object.freeze({ x, y, size: FINE_SIZE, blendDegrees: BLEND }),
+  const field = Object.freeze({ ...base, sampleHeight, detail: Object.freeze({ x, y, size: FINE_SIZE, blendDegrees: BLEND }),
     gpuPacket(bodyRadius) {
       if (bodyRadius !== radius) throw RangeError('fine relief radius changed');
       return packet.slice();
     } });
+  ownedSources.set(field, { base, x, y, radius, minimum, maximum,
+    parentMinimum: parent[4], parentMaximum: parent[5], heights: values });
+  return field;
 }

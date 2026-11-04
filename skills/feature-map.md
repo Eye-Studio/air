@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Canonical parent/fine render-LOD blend: docs/fine-relief-render-lod-2026-11-04.md;
+engine/terrain/fine-relief-render-lod.mjs +ownedsource/weight helpers in fine-relief.
+ActualrawSHA/parentpacketidentity, weightedbound/F64seamguard, no GPUpacket export.
+118LOD/fine+16globalchecks/29052actualbaselinecomparisons; CPUonly/notgameFPS.
+
 Complete uniform raw-region LOD cover: docs/relief-lod-cover-2026-11-04.md;
 engine/terrain/relief-lod-cover.mjs +classifyReliefPatch in projection module,
 tools/relief-lod-cover-fixture.mjs.106CPUtests/exhaustiveactual22801cells gate;
