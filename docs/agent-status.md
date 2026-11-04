@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Latest: Actual Android APK / Emulator Lab Checkpoint
+
+2026-11-04 afterf80d47479. Thin Gradle NativeActivity host pins AGP8.13.0/
+Gradle8.13/SDK36/buildTools36.1.0/NDK28.2.13676358/API29, defaultARM64/selectx86.
+Shared air_native release+native-jolt, exact vendored Jolt crate/build patch;
+native bridge uses same vendored headers and Android SSEbaseline, no registry
+scan. cc-rs shell escaped paths, bindgen NDK resource-dir, API29 dynamic libs
+before base static libc fixed real cross-link failures. No physics bypass.
+Actualx86 linkPASS, APKassemble73s. Gradle precreates outputdirs; fixed outer
+declared host vs builder-owned payload, retained ownership/no-link cleanup.
+First APK SIGSEGV in ranchu ResourceTracker::on_vkQueueSubmit reproduced;
+HAL now passes matching ignored zero values for current binary acquire/relay
+waits, retaining timeline signals. Future timeline waits need real waitvalues.
+CorrectedAPKassemble67s, v2debugsignature/16KiBZIPalignmentPASS/installPASS.
+APK90538064B SHA bff930b0b9160f1a4bd613736eaf821cb80aa7581d4d37c5e21b8039cb21da5b.
+ActualAndroid16x86 emulator menu+Lab+HOME/hotresume samePID5328 images inspected,
+Jolt3144->10138steps; actual private manifest hash matches previous16assetpack.
+HUD16-17FPS1080x2400 NOT phone/controlledperformance acceptance. Legacy native
+menu still needs requesteddesign. Emulator2cores2GiB stopped aftertest.
+WindowscheckPASS18.94s/54warnings. Focused23PASS. Fullinitial1FAILobsolete
+androidProject=false test; corrected inventory expectedtrue/acceptedfalse.
+Final3312total/3257PASS/55skip/0FAIL57386.4433ms afterCargo terminal.
+Gauss bounded Gradlereview, Sartre mobile/store docs, Jason Vulkanreview all
+CLOSED; no paidCursorretry (breaker). Receipt+images+JSON:
+docs/android-gradle-host-2026-11-04.md /docs/evidence/android-native-2026-11-04/.
+ARM64link/APK/device/touch/controller/full lifecycle/thermal/FPS/iOS/XR/stores
+remainOPEN. EarthGPU priority/fullgoal ACTIVE; no browser shader/runtime/public
+deployment/FPS change. No nativewindow/serverrestart or securitysetting change.
+
 ## Latest: Verified Packaged Android Asset Mount
 
 2026-11-04 after83f8a54d. APK namespace air-runtime/manifest.json +assets/,

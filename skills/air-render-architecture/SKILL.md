@@ -5,6 +5,19 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Android thin Gradle host candidate: docs/android-gradle-host-2026-11-04.md.
+Single native library, pinned toolchain, actual optimized Jolt build; no copied
+game/WGSL. Target-aware vendored Jolt headers/ISA must match the C++ bridge.
+Actual x86_64/Jolt APK installed and rendered Lab in Android16 emulator, with
+HOME/hot resume in same process. Not ARM64/device/input/FPS/design-parity gates.
+cc-rs flags require shell parsing for quoted paths; NDK API shared stubs must
+precede base-directory static libc during linkage. No mobile/FPS readiness claim.
+Gradle precreates declared output dirs: declare outer host only, let builder
+create its marked payload child. Vulkan timeline submits supply ignored zero
+values matching all current binary acquire/relay waits, avoiding reproduced
+GFXStream null-array crash without disabling timeline synchronization. Future
+timeline waits require REAL values, not zeros. Keep full array alive through submit.
+
 APK resource host: docs/android-packaged-assets-2026-11-04.md. Keep canonical
 asset IDs/existing native loaders; Android AssetManager streams an exact hashed
 manifest into private storage and installs an immutable root before App. Manifest

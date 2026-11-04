@@ -1,5 +1,17 @@
 # Air Feature And Implementation Map
 
+Android Gradle host candidate: `platform/android/` and
+`tools/build-android-native.mjs`, exact vendored Jolt build patch and shared
+headers in `native/vendor/joltc-sys/` / `native/build.rs`. Receipt:
+`docs/android-gradle-host-2026-11-04.md`. Actual x86_64/Jolt link/APK/install,
+AssetManager manifest hash and menu/Lab/HOME-resume images verified on Android16
+emulator.23focused tests and Windows check pass; no ARM64/device/FPS acceptance.
+Keep target compiler flags shell-escaped and API shared-library search before
+the NDK base library directory; never bypass physics to obtain a package.
+Vendor HAL submits explicit ignored values for all current binary waits to avoid
+reproduced GFXStream null-array dereference; actual future timeline waits need
+their real values. Gradle outer output and builder-owned payload are separate.
+
 Android APK inputs and private resource mount:
 `tools/android-assets-package.mjs` reuses nativeRuntimeAssets; host adapters in
 `native/src/platform/{android_assets,packaged_assets,assets}.rs`. Bounded manifest/

@@ -7,7 +7,9 @@ still false pending dependency/rights/clean-machine/parity/store gates. Do not
 read the dated unchecked baseline below as current code truth.
 
 Checked 2026-11-04. Preparation checklist only; every unchecked gate is OPEN.
-No account creation, upload, publication, build, certification or SDK download was performed.
+No account creation, upload, publication, build, certification or SDK download
+was performed for this checklist reconciliation. Referenced successor records
+describe their own earlier builds/toolchain work, not store acceptance.
 Official documentation establishes a route, not this game's runtime acceptance.
 
 ## Gate 0: Scope, Ownership And Rights
@@ -19,8 +21,21 @@ Official documentation establishes a route, not this game's runtime acceptance.
 - [ ] Review content/age disclosures, privacy, network dependencies and demo save-data policy.
 - [ ] Do not advertise Android/iOS native installs, XR modes or PlayStation support from this checklist.
 
-Current repository has no packaged Android/iOS/XR host. The description in
-`native/Cargo.toml` is not platform support evidence; the native host uses wgpu 24.
+Android host source now exists in `platform/android/`: a NativeActivity Gradle
+application consuming the shared `air_native` library in `native/src/lib.rs`.
+`docs/android-gradle-host-2026-11-04.md` records pinned toolchain/configuration
+and successful Gradle task enumeration, with corrected native linking still
+pending at that checkpoint. Packaged asset adapter/staging source also exists;
+configuration and host CPU checks are not linked-library/APK/device acceptance.
+Release variants are disabled and debug signing is not publisher signing.
+
+No accepted Android install, iOS host/IPA or XR route is established here.
+`docs/mobile-and-xr-readiness.md` retains the three independent XR gates;
+the historical PC/SteamVR/Pico summary failed its sustained visible-HMD gate,
+and Android host source does not establish standalone OpenXR or non-Steam
+streaming. The description in `native/Cargo.toml` alone is not platform support
+evidence; the shared native host uses wgpu 24. All original unchecked gates below
+remain open, including rights, clean-machine delivery and store approval.
 
 ## Gate 1: Portable Artifact Before Store Delivery
 

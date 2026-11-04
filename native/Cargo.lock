@@ -1358,8 +1358,6 @@ dependencies = [
 [[package]]
 name = "joltc-sys"
 version = "0.3.1+Jolt-5.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "846f2354e51c0a8214e687fc22a676e8cae894fd2ea647d3e5bb511583c4b297"
 dependencies = [
  "anyhow",
  "bindgen",

@@ -1266,10 +1266,15 @@ impl crate::Queue for Queue {
             .signal_semaphores(&signal_semaphores);
 
         let mut vk_timeline_info;
+        let binary_wait_values;
 
         if self.device.private_caps.timeline_semaphores {
-            vk_timeline_info =
-                vk::TimelineSemaphoreSubmitInfo::default().signal_semaphore_values(&signal_values);
+            // These waits are binary; values are ignored by Vulkan. Supplying the
+            // full array also avoids old Android GFXStream null-array dereferences.
+            binary_wait_values = vec![0; wait_semaphores.len()];
+            vk_timeline_info = vk::TimelineSemaphoreSubmitInfo::default()
+                .wait_semaphore_values(&binary_wait_values)
+                .signal_semaphore_values(&signal_values);
             vk_info = vk_info.push_next(&mut vk_timeline_info);
         }
 

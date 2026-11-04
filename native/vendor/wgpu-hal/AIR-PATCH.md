@@ -3,6 +3,15 @@
 Unmodified source: crates.io wgpu-hal 24.0.4, with its original MIT/Apache
 licenses and upstream revision in `.cargo_vcs_info.json`.
 
+Vulkan submission compatibility2026-11-04: `src/vulkan/mod.rs` supplies one
+ignored zero wait value for every binary wait semaphore when the timeline
+submit extension is present. All current queue waits are binary acquire/relay
+semaphores; timeline signal values remain unchanged. Old Android GFXStream
+dereferenced the absent wait array on first surface submission. This retains
+timeline synchronization rather than disabling it or changing driver settings.
+Vulkan permits these ignored values; emulator acceptance is recorded separately
+in docs/android-gradle-host-2026-11-04.md. No performance improvement claimed.
+
 Default runtime implementation delta: `src/dx12/command.rs`, `transition_textures`.
 When old/new D3D12 states are both UNORDERED_ACCESS, emit the UAV barrier for
 all tracked storage transitions, not only `TextureUses::STORAGE_READ_WRITE`.

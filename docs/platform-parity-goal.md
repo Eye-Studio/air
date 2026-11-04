@@ -1,5 +1,13 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-04 Android host successor: docs/android-gradle-host-2026-11-04.md.
+Actual x86_64/Jolt library and debug APK built, signature/alignment checked,
+installed in Android16 emulator; menu/Lab and same-process HOME/resume images
+inspected. First-frame GFXStream null wait-array crash reproduced and corrected
+without disabling timeline synchronization. Not ARM64/physical-device/input,
+performance/design/browser parity, iOS, XR or store acceptance. Original full
+goal and Earth GPU performance remain OPEN.
+
 2026-11-04 APK asset groundwork: docs/android-packaged-assets-2026-11-04.md.
 Allowlisted inputs/AssetManager adapter and verified private mount implemented,
 actual16file host extraction/reuse +both Android Rust ABI checks pass. Packaging,
