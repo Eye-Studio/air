@@ -318,6 +318,7 @@ async function createCharacterSystem() {
   let rasterBounds = null;
   let shadowBvh = null;
   let shadowGpuPlan = null;
+  let skinGpuSource = null;
   const prevPositions = new Float32Array(vertexCount * 3);
   const normals = new Float32Array(vertexCount * 3);
   const uvAttr = skinnedMesh.geometry.attributes.uv;
@@ -725,6 +726,15 @@ async function createCharacterSystem() {
     buildShadowBvh() {
       shadowBvh ??= createCharacterShadowBvh(positions, indices);
       return shadowBvh.refit(positions, uvs, modelMatrix);
+    },
+    getSkinGpuInput() {
+      skinGpuSource ??= Object.freeze({ skinData, boneCount: skinnedMesh.skeleton.bones.length, uvs });
+      return { source: skinGpuSource, pose: {
+        boneMatrices: skinnedMesh.skeleton.boneMatrices,
+        bindMatrixInverse: skinnedMesh.bindMatrixInverse.elements,
+        matrixWorld: skinnedMesh.matrixWorld.elements,
+        vertexCount,
+      }, previousPositions: prevPositions };
     },
     getShadowGpuInput() {
       shadowBvh ??= createCharacterShadowBvh(positions, indices);

@@ -1,5 +1,37 @@
 # Current Agent Handoff
 
+## Latest: Shared Skeletal Pose Consumers Integrated, Default OFF
+
+2026-11-04 PROGRESS mobile-install-preflight branch
+codex/fine-parent-domain-trace-20261104, building on0d5ebe31 owner contract.
+Actual demand-created rhi/character-skin-pose.mjs owner feeds BOTH raster eyes
+and full BVH refit from one branded device+encoder publication. CPU current
+pose uploads omitted, refit posed upload omitted; CPU bake/contact/headlamp/
+bounds/history and refit pack/arithmetic preflight STILL ACTIVE. No FPS claim.
+Checked common WGSL status reduced with refit status before display; async
+rejection/reset/CPU retry, abort, submit and disposal wired. Fence rejection
+retains resources for explicit retry; preflight getter reentry guarded. Shared
+native export compiles, but NO native consumer/runtime parity. Exact loopback
+framePerf=1+characterGpuSkinning=1 only, defaults unchanged. Two narrow Codex
+test workers completed/CLOSED; Cursor breaker respected, no paid retry.
+Actual sameChrome1570324723/browser4 v1 mono+stereo/run/basic image and menu exit
+PASS/errors0; automatic animation/stereoOFF restored. Final v2 mono skin/refit
+active/errors0; CPU diagnostic OFF restored uploads/no skin stage, ON restored.
+Private v2 app07fd983b73/character7b504db65e/stylesbe87a848e6 under existing
+HTTPS16564/tests/character-skin-integration-20261104-v2, ordinary entrypoint intact.
+Final GPU reentry69actorframes/68skinpasses/upload0/errors0, then menu exit
+PASS; no live scene GPU owner remains. RAF~1008ms makes costs UNQUALIFIED.
+Full final3073total/3031PASS/
+42skip/0fail52266.9194ms; focused58PASS plus5RHI retirement tests. Checked and
+unchecked explicitNagaPASS, offline native7.81s/52warnings PASS, finalbuild103.2s.
+Checks serialized against native shader generation. Receipt:
+docs/character-gpu-pose-integration-2026-11-04.md +owner contract.
+NEXT actual invalid-output GPU status/admission injection and final temporal/
+multiview image/paired foreground cost gates, then exact CPU-bake removal with
+contact/headlamp/fallback authority. NOT another authored-core replay, default
+or public promotion. Planet secondary-ray GPU cost remains separate/open.
+Stable public73860c6d unchanged; full world/water/platform/game goal ACTIVE.
+
 ## Latest: Hierarchical Fine-Parent Candidate Recovers24Rays
 
 2026-11-04 PROGRESS branchcodex/fine-parent-domain-trace-20261104 in clean

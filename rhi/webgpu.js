@@ -285,6 +285,7 @@ async function createWebGPURHI(canvas, {
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
+    characterGpuSkinning = false, onCharacterSkinFallback = null,
     initialSpecular = true, initialGlossy = true, forceGlossy = false,
     initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
@@ -313,6 +314,8 @@ async function createWebGPURHI(canvas, {
     if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     if (typeof characterGpuRefit !== 'boolean') throw new TypeError('Character GPU refit capability must be boolean');
+    if (typeof characterGpuSkinning !== 'boolean' || characterGpuSkinning && !characterGpuRefit) throw new TypeError('GPU skinning requires GPU character refit');
+    if (onCharacterSkinFallback !== null && typeof onCharacterSkinFallback !== 'function') throw new TypeError('Character skin fallback listener must be a function');
     if (typeof characterMappedUploads !== 'boolean' || typeof characterUploadAdmission !== 'boolean') throw new TypeError('Character upload capabilities must be boolean');
     if (characterUploadAdmission && !characterMappedUploads) throw new Error('Upload admission requires mapped character uploads');
     let uploadAdmissionEnabled = characterUploadAdmission;
@@ -350,6 +353,19 @@ async function createWebGPURHI(canvas, {
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
+    let skinPass = null, skinStatusMonitor = null, skinPublication = null;
+    let skinEnabled = characterGpuSkinning, skinFailure = null;
+    function disableSkin(error) {
+      if (!skinEnabled) return;
+      skinEnabled = false;
+      skinFailure = String(error?.message ?? error);
+      onCharacterSkinFallback?.();
+    }
+    function abortSkin(activeEncoder) {
+      if (skinPublication) skinPass.abort(activeEncoder);
+      skinPublication = null;
+      skinStatusMonitor?.abort(activeEncoder);
+    }
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
@@ -649,7 +665,7 @@ async function createWebGPURHI(canvas, {
     });
 
     const characterPass = window.EngineCharacterPass
-      ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat, {mappedUploads: characterMappedUploads})
+      ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat, {mappedUploads: characterMappedUploads, gpuSkinning: characterGpuSkinning})
       : null;
     if (characterPass?.setTextureViews) {
       characterPass.setTextureViews({
@@ -687,6 +703,7 @@ async function createWebGPURHI(canvas, {
             if (disposed || refitFailure !== null) return;
             refitEnabled = false;
             refitFailure = String(error?.message ?? error);
+            disableSkin(error);
             console.warn('Character GPU status rejected; using full-mesh CPU shadows:', refitFailure);
             onCharacterShadowFallback?.();
           } });
@@ -702,7 +719,28 @@ async function createWebGPURHI(canvas, {
         checkOpen();
         refitEnabled = false;
         refitFailure = String(error?.message ?? error);
+        disableSkin(error);
         console.warn('Character GPU refit unavailable; using full-mesh CPU shadows:', refitFailure);
+      }
+    }
+
+    if (skinEnabled) {
+      try {
+        if (!window.EngineCharacterSkinPose || !refitPass) throw new Error('Character skin modules or refit unavailable');
+        await onStage('Character skeletal GPU pose', async () => {
+          skinPass = await window.EngineCharacterSkinPose.create(device);
+          checkOpen();
+          skinStatusMonitor = window.EngineCharacterShadowGpu.createStatusMonitor(device, {
+            onFailure(error) { if (!disposed) disableSkin(error); },
+          });
+        });
+      } catch (error) {
+        await skinPass?.dispose();
+        await skinStatusMonitor?.dispose();
+        skinPass = skinStatusMonitor = null;
+        checkOpen();
+        disableSkin(error);
+        console.warn('Character skeletal GPU pose unavailable; using CPU pose:', skinFailure);
       }
     }
 
@@ -806,6 +844,8 @@ async function createWebGPURHI(canvas, {
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
+      get characterGpuSkinning() { return !!skinPass && skinEnabled && refitEnabled; },
+      get characterGpuSkinningFailure() { return skinFailure; },
       prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
       getAerialFieldStatus() { return Object.freeze({ selection: lastAerialSelection, automatic: adaptiveAerialOwner.getStatus() }); },
       setAdaptiveAerialFieldEnabled(enabled) { mutableRigidResources(); adaptiveAerialOwner.setRequested(enabled); },
@@ -865,6 +905,7 @@ async function createWebGPURHI(canvas, {
         const transmissionStopped = transmissionObserver?.close();
         characterPass?.abort?.(encoder);
         characterPass?.dispose?.();
+        abortSkin(encoder);
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
@@ -884,6 +925,8 @@ async function createWebGPURHI(canvas, {
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
           await refitPass?.dispose();
           await refitStatusMonitor?.dispose();
+          await skinStatusMonitor?.dispose();
+          await skinPass?.dispose();
           await frameAdmission?.dispose();
           // Failed borrowed-resource retirement keeps the lease for explicit retry.
           try {
@@ -947,10 +990,33 @@ async function createWebGPURHI(canvas, {
         if (frame) frame.characterShadow = scene.characterShadow || null;
         const input = scene.characterShadowGpu;
         if (input && (!refitPass || !refitEnabled || scene.characterShadowBvh)) throw new Error('Conflicting character shadow producer');
+        if (scene.characterSkinGpu) {
+          if (!skinPass || !skinEnabled || !input || skinPublication) throw new Error('Conflicting character skin producer');
+          try {
+            skinPublication = skinPass.encode(encoder, scene.characterSkinGpu);
+            const skin = window.EngineCharacterSkinPose.read(skinPublication, { device, encoder });
+            skinStatusMonitor.encode(encoder, skin.status);
+          } catch (error) {
+            // encode may have failed after recording partial commands, before publication.
+            try { skinPass.abort(encoder); } catch { /* Preserve the encode failure. */ }
+            skinPublication = null;
+            skinStatusMonitor?.abort(encoder);
+            disableSkin(error);
+            gpuTimer?.cancelActive();
+            characterPass?.abort?.(encoder);
+            abortTransmissionSample();
+            encoder = null;
+            frame = null;
+            const retry = new Error('Character GPU skin failed; retry next frame with CPU pose', { cause: error });
+            retry.code = 'AIR_CHARACTER_SKIN_RETRY_CPU';
+            throw retry;
+          }
+        }
         if (scene.characterShadowBvh && refitPass && refitFailure === null) refitPass.invalidateOutput(sceneBuffers.getCharacterShadowRefitOutput().outputBuffer);
         let gpuPlan = null;
         if (input) {
           const snapshot = { ...input, ...sceneBuffers.getCharacterShadowRefitOutput() };
+          if (skinPublication) snapshot.gpuSkinPublication = skinPublication;
           refitPending = true;
           try {
             refitPublication = refitPass.encode(encoder, snapshot);
@@ -959,6 +1025,8 @@ async function createWebGPURHI(canvas, {
           catch (error) {
             try { refitPass.abort(encoder); } catch { /* Preserve original encode failure. */ }
             refitStatusMonitor?.abort(encoder);
+            abortSkin(encoder);
+            disableSkin(error);
             refitPending = false;
             refitPublication = null;
             refitEnabled = false;
@@ -1267,7 +1335,7 @@ async function createWebGPURHI(canvas, {
           encoder,
           targets.state.sceneTextureView,
           targets.state.focusTextureView,
-          drawState,
+          skinPublication ? { ...drawState, gpuSkinPublication: skinPublication } : drawState,
           viewport,
           lighting,
           shadow,
@@ -1307,6 +1375,8 @@ async function createWebGPURHI(canvas, {
           frameAdmission.begin(encoder);
           if (refitPublication) refitPass.reduceStatus(encoder, refitPublication, frameAdmission);
           else frameAdmission.reduceBuffer(encoder, emptyStatus);
+          if (skinPublication) frameAdmission.reduceBuffer(encoder,
+            window.EngineCharacterSkinPose.read(skinPublication, { device, encoder }).status);
         }
 
         postUniformData[0] = tw;
@@ -1441,7 +1511,15 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) {
+          targets.abortAerialComparison?.(error); abortTransmissionSample();
+          exposureMeter?.abort(encoder); characterPass?.abort?.(encoder);
+          abortSkin(encoder);
+          if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); }
+          refitPending = false; refitPublication = null;
+          encoder = null; frame = null;
+          throw error;
+        }
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1464,6 +1542,9 @@ async function createWebGPURHI(canvas, {
         characterPass?.afterSubmit?.(encoder);
         if (refitPublication) refitPass.afterSubmit(encoder);
         refitStatusMonitor?.afterSubmit(encoder);
+        if (skinPublication) skinPass.afterSubmit(encoder);
+        skinStatusMonitor?.afterSubmit(encoder);
+        skinPublication = null;
         refitPending = false;
         refitPublication = null;
         encoder = null;
@@ -1483,6 +1564,8 @@ async function createWebGPURHI(canvas, {
         await exposureMeter?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();
+        await skinStatusMonitor?.dispose();
+        await skinPass?.dispose();
         await frameAdmission?.dispose();
         emptyStatus?.destroy();
         gpuTimer?.dispose();

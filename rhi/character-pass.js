@@ -31,8 +31,9 @@
     return texture;
   }
 
-  async function createWebGPUPass(device, format, { mappedUploads = false } = {}) {
+  async function createWebGPUPass(device, format, { mappedUploads = false, gpuSkinning = false } = {}) {
     if (typeof mappedUploads !== 'boolean') throw new TypeError('mappedUploads must be boolean');
+    if (typeof gpuSkinning !== 'boolean') throw new TypeError('gpuSkinning must be boolean');
     const uploadPool = mappedUploads ? window.EngineMappedUploadPool.createMappedUploadPool(device, {
       onFailure: error => console.warn('[WebGPU] mapped character uploads disabled:', String(error?.message ?? error)),
     }) : null;
@@ -236,8 +237,10 @@
       }
     }
 
-    function bindVertexStreams(pass, count = vertexBuffers.length) {
-      for (let slot = 0; slot < count; slot++) pass.setVertexBuffer(slot, vertexBuffers[slot]);
+    function bindVertexStreams(pass, count = vertexBuffers.length, skin = null) {
+      for (let slot = 0; slot < count; slot++) pass.setVertexBuffer(slot,
+        skin && slot === 0 ? skin.positions : skin && slot === 1 ? skin.normals
+          : skin && slot === 3 ? skin.previousPositions : vertexBuffers[slot]);
     }
 
     return {
@@ -247,6 +250,7 @@
         frameMappedDraws = 0;
       },
       canStageFrame() {
+        if (gpuSkinning) return true;
         if (!uploadPool || !ready || !indexCount) return true;
         const count = gpuRemap ? vertexCount : sourceVertexCount;
         if (!(count > 0)) return true;
@@ -270,6 +274,16 @@
       },
       async uploadMesh(mesh) {
         await ensurePipeline();
+        if (gpuSkinning && mesh.gpuRemap) {
+          const sourceCount = mesh.sourceVertexCount;
+          if (!Number.isSafeInteger(sourceCount) || sourceCount < 1) throw RangeError('Skin source vertex count');
+          const sourceIndices = Uint32Array.from(mesh.indices, i => {
+            const sourceIndex = mesh.gpuRemap[i];
+            if (!Number.isSafeInteger(sourceIndex) || sourceIndex < 0 || sourceIndex >= sourceCount) throw RangeError('Skin source topology');
+            return sourceIndex;
+          });
+          mesh = { ...mesh, gpuRemap: null, vertexCount: sourceCount, indices: sourceIndices };
+        }
         gpuRemap = mesh.gpuRemap || null;
         sourceVertexCount = mesh.sourceVertexCount || mesh.vertexCount;
         vertexCount = mesh.vertexCount;
@@ -340,6 +354,11 @@
       },
       draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView, timings = null) {
         if (!ready || !indexCount || !pipeline || !lighting) return;
+        const skin = drawState.gpuSkinPublication
+          ? window.EngineCharacterSkinPose.read(drawState.gpuSkinPublication, { device, encoder }) : null;
+        if (skin && (!gpuSkinning || skin.vertexCount !== sourceVertexCount || !staticUvs)) {
+          throw Error('Character skin publication requires matching full static-UV topology');
+        }
         if (!characterDepthView) throw new Error('Character surface requires its own depth attachment');
         if (uploadPool && frameMappedUploadAllowed && frameMappedDraws++ !== 0) {
           throw new Error('Mapped character upload experiment requires a single view');
@@ -427,20 +446,22 @@
         if (timings) timings['bind-group'] = (timings['bind-group'] || 0) + performance.now() - uniformStart;
         if (!bindGroup) return;
 
-        const remap = drawState.gpuRemap || gpuRemap;
-        const compactCount = drawState.gpuVertexCount || vertexCount;
+        const remap = gpuSkinning ? null : drawState.gpuRemap || gpuRemap;
+        const compactCount = gpuSkinning ? sourceVertexCount : drawState.gpuVertexCount || vertexCount;
         const uploadStart = timings ? performance.now() : 0;
         if (timings && uploadPool) {
           timings['upload-write'] ??= 0;
           timings['upload-stage-copy'] ??= 0;
         }
-        uploadVertexStream(0, drawState.positions, remap, compactCount, timings, encoder);
-        uploadVertexStream(1, drawState.normals, remap, compactCount, timings, encoder);
+        if (!skin) {
+          uploadVertexStream(0, drawState.positions, remap, compactCount, timings, encoder);
+          uploadVertexStream(1, drawState.normals, remap, compactCount, timings, encoder);
+        }
         const usesStaticUvs = staticUvs && drawState.uvs === staticUvs
           && remap === staticUvRemap && compactCount === staticUvCount;
         if (!usesStaticUvs || !staticUvReady) uploadVertexStream(2, drawState.uvs, remap, compactCount, timings, encoder);
         staticUvReady = !!usesStaticUvs;
-        uploadVertexStream(3, drawState.prevPositions || drawState.positions, remap, compactCount, timings, encoder);
+        if (!skin) uploadVertexStream(3, drawState.prevPositions || drawState.positions, remap, compactCount, timings, encoder);
         if (timings) timings.upload = (timings.upload || 0) + performance.now() - uploadStart;
 
         if (!proTargets && shadowPipeline && shadowList.length) {
@@ -470,7 +491,7 @@
             shadowPass.setBindGroup(0, shadowBindGroup);
             shadowPass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
             shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
-            bindVertexStreams(shadowPass, 1);
+            bindVertexStreams(shadowPass, 1, skin);
             shadowPass.setIndexBuffer(indexBuffer, indexFormat);
             shadowPass.drawIndexed(indexCount);
             shadowPass.end();
@@ -497,7 +518,7 @@
         pass.setBindGroup(0, bindGroup);
         pass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
         pass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
-        bindVertexStreams(pass);
+        bindVertexStreams(pass, vertexBuffers.length, skin);
         pass.setIndexBuffer(indexBuffer, indexFormat);
         pass.drawIndexed(indexCount);
         pass.end();

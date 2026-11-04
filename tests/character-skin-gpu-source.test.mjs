@@ -23,6 +23,16 @@ test('shared pose shader retains affine order, immutable mask and tightly packed
 test('actual shared pose source validates with an explicit Naga host', t => {
   const host = process.env.AIR_WGSL_VALIDATE;
   if (!host || !existsSync(host)) return t.skip('Explicit Naga host unavailable; not GPU evidence');
-  const r = spawnSync(host, [], { input: createCharacterSkinWGSL(), encoding: 'utf8', timeout: 30000 });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
+  for (const validateOutput of [false, true]) {
+    const r = spawnSync(host, [], { input: createCharacterSkinWGSL({validateOutput}), encoding: 'utf8', timeout: 30000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+  }
+});
+test('checked owner variant marks invalid positions/normals and indices without changing the default source', () => {
+  const code = createCharacterSkinWGSL({validateOutput:true});
+  assert.match(code, /@binding\(5\).*skinStatus/);
+  assert.match(code, /atomicOr\(&skinStatus,1u\)/);
+  assert.match(code, /atomicOr\(&skinStatus,2u\)/);
+  assert.doesNotMatch(createCharacterSkinWGSL(), /skinStatus/);
+  assert.throws(() => createCharacterSkinWGSL({validateOutput:1}), TypeError);
 });

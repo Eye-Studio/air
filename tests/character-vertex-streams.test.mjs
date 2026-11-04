@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createCharacterSkinPoseOwner, readCharacterSkinPose } from '../rhi/character-skin-pose.mjs';
 
 const components = [3, 3, 2, 3];
 const fields = ['positions', 'normals', 'uvs', 'prevPositions'];
@@ -29,7 +30,7 @@ function mesh(count, extra = {}) {
   return { vertexCount: count, indexCount: 3, indices: new Uint16Array([0, 1, 2]), ...extra };
 }
 
-async function fixture(pool = null) {
+async function fixture(pool = null, gpuSkinning = false) {
   const pipelines = [], buffers = [], writes = [], renders = [], allocations = [];
   let clock = 0;
   class TrackedFloat32Array extends Float32Array {
@@ -39,6 +40,13 @@ async function fixture(pool = null) {
     }
   }
   const device = {
+    limits: { maxComputeWorkgroupSizeX:64, maxComputeInvocationsPerWorkgroup:64,
+      maxStorageBuffersPerShaderStage:8, maxUniformBuffersPerShaderStage:12,
+      maxBindingsPerBindGroup:16, maxBindGroups:4, maxUniformBufferBindingSize:65536,
+      maxBufferSize:268435456, maxStorageBufferBindingSize:134217728,
+      maxComputeWorkgroupsPerDimension:65535 },
+    pushErrorScope() {}, async popErrorScope() { return null; },
+    async createComputePipelineAsync(value) { return value; },
     createSampler: () => ({}), createBindGroupLayout: () => ({}),
     createPipelineLayout: () => ({}), createBindGroup: () => ({}),
     createBuffer(descriptor) {
@@ -49,7 +57,7 @@ async function fixture(pool = null) {
     createTexture: () => ({ createView: () => ({}) }),
     createShaderModule: () => ({ getCompilationInfo: async () => ({ messages: [] }) }),
     createRenderPipelineAsync: async descriptor => { pipelines.push(descriptor); return descriptor; },
-    queue: { writeBuffer(buffer, offset, data, dataOffset = 0, size) {
+    queue: { async onSubmittedWorkDone() {}, writeBuffer(buffer, offset, data, dataOffset = 0, size) {
       assert.equal(buffer.destroyed, 0, 'never write a retired buffer');
       const typed = ArrayBuffer.isView(data);
       const unit = typed ? (data.BYTES_PER_ELEMENT || 1) : 1;
@@ -62,6 +70,7 @@ async function fixture(pool = null) {
     } },
   };
   const window = { EngineCharacterShaders: { surface: 'surface-fixture', shadow: 'shadow-fixture' } };
+  window.EngineCharacterSkinPose = { read: readCharacterSkinPose };
   if (pool) window.EngineMappedUploadPool = {createMappedUploadPool:()=>pool};
   vm.runInNewContext(readFileSync(new URL('../rhi/character-pass.js', import.meta.url), 'utf8'), {
     window, Float32Array: TrackedFloat32Array, Uint16Array, Uint32Array, performance: {now: () => clock},
@@ -69,9 +78,11 @@ async function fixture(pool = null) {
     GPUBufferUsage: { VERTEX: 1, INDEX: 2, COPY_DST: 4, UNIFORM: 8 },
     GPUTextureUsage: { TEXTURE_BINDING: 1, RENDER_ATTACHMENT: 2 },
   });
-  const pass = await window.EngineCharacterPass.createWebGPUPass(device, 'rgba8unorm', {mappedUploads:!!pool});
+  const pass = await window.EngineCharacterPass.createWebGPUPass(device, 'rgba8unorm', {mappedUploads:!!pool,gpuSkinning});
   pass.setTextureViews({ color: {}, normal: {}, metallic: {}, roughness: {} });
-  const encoder = { beginRenderPass(descriptor) {
+  const encoder = { beginComputePass() {
+    return { setPipeline() {}, setBindGroup() {}, dispatchWorkgroups() {}, end() {} };
+  }, beginRenderPass(descriptor) {
     const render = { descriptor, vertices: [], indices: null, draws: [] };
     renders.push(render);
     return {
@@ -85,7 +96,7 @@ async function fixture(pool = null) {
       drawIndexed(count) { render.draws.push(count); }, end() {},
     };
   } };
-  return { pass, pipelines, buffers, writes, renders, allocations, encoder,
+  return { pass, pipelines, buffers, writes, renders, allocations, encoder, device,
     vertexWrites: () => writes.filter(write => write.buffer.usage === 5),
     draw(state, { pro = false, shadow = null, timings = null, mappedUploadAllowed = false, resetFrame = true } = {}) {
       if(resetFrame) pass.beginFrame({mappedUploadAllowed});
@@ -95,6 +106,57 @@ async function fixture(pool = null) {
     },
   };
 }
+
+function skinInput(state) {
+  const n = state.positions.length / 3;
+  return {
+    source: { boneCount:1, uvs:state.uvs,
+      skinData: { vertexCount:n, bindPositions:state.positions, bindNormals:state.normals,
+        skinIndices:new Uint16Array(n * 4), skinWeights:Float32Array.from({length:n * 4}, (_, i) => i % 4 === 0 ? 1 : 0) } },
+    pose: { vertexCount:n, boneMatrices:identity, bindMatrixInverse:identity, matrixWorld:identity },
+    previousPositions:state.prevPositions,
+  };
+}
+
+test('GPU pose binds the same streams for both eyes and shadow, skips current CPU uploads, and preserves CPU fallback', async () => {
+  const f = await fixture(null, true), state = pose(3);
+  const owner = await createCharacterSkinPoseOwner(f.device);
+  await f.pass.uploadMesh(mesh(3, {staticUvs:true,uvs:state.uvs}));
+  const token = owner.encode(f.encoder, skinInput(state));
+  const streams = readCharacterSkinPose(token, {device:f.device,encoder:f.encoder});
+  const baseline = f.vertexWrites().length;
+  f.draw({...state,gpuSkinPublication:token},{shadow:{opacity:.5}});
+  f.draw({...state,gpuSkinPublication:token},{pro:true,resetFrame:false});
+  assert.equal(f.vertexWrites().length, baseline, 'no CPU current/normal/previous pose writes per eye');
+  for (const render of f.renders) {
+    assert.equal(render.vertices[0][1], streams.positions);
+    if (render.vertices.length > 1) {
+      assert.equal(render.vertices[1][1], streams.normals);
+      assert.equal(render.vertices[3][1], streams.previousPositions);
+    }
+  }
+  owner.afterSubmit(f.encoder);
+  const writes = f.writes.length;
+  assert.throws(() => f.draw({...state,gpuSkinPublication:token}), /stale or foreign/);
+  assert.equal(f.writes.length, writes, 'invalid publication rejected before uniforms');
+  f.draw(state);
+  assert.equal(f.vertexWrites().length, baseline + 3, 'fallback restores all CPU dynamic streams');
+  f.pass.dispose();
+  assert.equal(streams.positions.destroyed, 0, 'raster does not own borrowed pose');
+  await owner.dispose();
+  assert.equal(streams.positions.destroyed, 1);
+});
+
+test('GPU topology expands compact indices to original source vertices for GPU and CPU fallback', async () => {
+  const f = await fixture(null, true), state = pose(4);
+  await f.pass.uploadMesh(mesh(3, {sourceVertexCount:4,gpuRemap:new Uint32Array([3,1,2]),staticUvs:true,uvs:state.uvs}));
+  const indexWrite = f.writes.find(write => write.buffer.usage === 6);
+  assert.deepEqual(Array.from(new Uint32Array(indexWrite.bytes.buffer)), [3,1,2]);
+  f.draw(state);
+  assert.equal(f.renders[0].vertices[0][1].size, 4 * 12);
+  assertPayload(f.vertexWrites().at(-3), bits(state.positions));
+  f.pass.dispose();
+});
 
 test('mapped upload experiment preserves snapshots, fallback and submission ownership; multiview stays direct', async()=>{
   const staged=[],submitted=[],aborted=[];let accept=true,disposed=0,admission='ready';

@@ -251,6 +251,7 @@ if (typeof characterSurface !== 'string' || !characterSurface) {
 // Exact shared surface factory bytes; no native Y rewrite or shader fork.
 writeFileSync(join(outDir, 'character.wgsl'), characterSurface);
 writeFileSync(join(outDir, 'character-skin.wgsl'), createCharacterSkinWGSL());
+writeFileSync(join(outDir, 'character-skin-checked.wgsl'), createCharacterSkinWGSL({validateOutput:true}));
 writeFileSync(join(outDir, 'rigid-pro.wgsl'), RIGID_PRO_SURFACE_WGSL);
 writeFileSync(join(outDir, 'rocket-plume.wgsl'), createRocketPlumeWGSL({metricDepth:true}));
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);

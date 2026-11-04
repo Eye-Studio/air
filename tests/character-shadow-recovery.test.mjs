@@ -18,6 +18,8 @@ async function prepare({ fail, abort = false, cleanupFails = false, requested = 
     if (cleanupFails) throw Error('cleanup failed');
   } });
   const context = {
+    skinEnabled: false, skinPass: null, skinStatusMonitor: null, skinFailure: null,
+    disableSkin() {},
     wantCharacterGpuRefit: requested, refitPass: null, frameAdmission: null, emptyStatus: null, refitStatusMonitor: null,
     disposed: false, onCharacterShadowFallback: () => events.push('notify:cpu'),
     checkOpen: () => lifetime.signal.throwIfAborted(),
@@ -106,6 +108,8 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
   const methods = source.slice(source.indexOf('      setScene(scene) {'), source.indexOf('      drawView(view) {'));
   const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
   const context = {
+    skinEnabled: false, skinPass: null, skinPublication: null, skinFailure: null,
+    abortSkin() {}, disableSkin() {},
     disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
     adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),refitPass: {
       encode() { events.push(partial ? 'encode:partial' : 'encode:preflight'); throw Error('refit rejected'); },
@@ -165,6 +169,56 @@ test('preflight and partial encode failure discard the encoder and permit a full
   }
 });
 
+test('shared GPU skin encodes once before refit and forwards one publication, not raw buffers', () => {
+  const {context, api, events} = frameHost(false);
+  const token = Object.freeze({}), status = {};
+  context.skinEnabled = true;
+  context.skinPass = {encode(encoder, input) {
+    assert.equal(encoder, context.encoder); assert.equal(input.pose, 'pose');
+    events.push('skin:encode'); return token;
+  }};
+  context.window = {EngineCharacterSkinPose:{read(value, bindings) {
+    assert.equal(value,token); assert.equal(bindings.device,context.device);
+    assert.equal(bindings.encoder,context.encoder); return {status};
+  }}};
+  context.skinStatusMonitor = {encode(encoder, buffer) {
+    assert.equal(encoder,context.encoder); assert.equal(buffer,status); events.push('skin:observe');
+  }};
+  context.refitPass.encode = (encoder, input) => {
+    assert.equal(encoder,context.encoder); assert.equal(input.gpuSkinPublication,token);
+    events.push('refit:encode'); return {};
+  };
+  context.refitPass.observeStatus = () => events.push('refit:observe');
+  api.beginFrame({});
+  api.setScene({characterSkinGpu:{pose:'pose'},characterShadowGpu:{plan:{}}});
+  assert.deepEqual(events.slice(-5), ['skin:encode','skin:observe','refit:encode','refit:observe','upload:other']);
+  assert.equal(context.skinPublication,token);
+  assert.throws(() => api.setScene({characterSkinGpu:{},characterShadowGpu:{}}), /Conflicting character skin/);
+});
+
+test('partial GPU skin failure drops the unsubmitted frame and resets fallback before next CPU frame', () => {
+  const {context, api, events} = frameHost(false);
+  context.skinEnabled = true;
+  context.skinPass = {
+    encode() { events.push('skin:partial'); throw Error('skin rejected'); },
+    abort(encoder) { assert.equal(encoder,context.encoder); events.push('skin:abort'); },
+  };
+  context.skinStatusMonitor = {abort() { events.push('skin:monitor-abort'); }};
+  context.disableSkin = error => {
+    assert.equal(error.message,'skin rejected'); context.skinEnabled = false; events.push('skin:reset');
+  };
+  api.beginFrame({});
+  assert.throws(() => api.setScene({characterSkinGpu:{},characterShadowGpu:{}}), error =>
+    error.code === 'AIR_CHARACTER_SKIN_RETRY_CPU' && error.cause.message === 'skin rejected');
+  assert.equal(context.encoder,null); assert.equal(context.frame,null);
+  assert.equal(context.skinPublication,null); assert.equal(context.refitPending,false);
+  assert.deepEqual(events.slice(-5), ['skin:partial','skin:abort','skin:monitor-abort','skin:reset','timer:cancel']);
+  context.refitPass.encode = () => ({});
+  context.refitPass.observeStatus = () => {};
+  api.beginFrame({});
+  api.setScene({characterShadowGpu:{}});
+});
+
 test('lazy observation is aborted with the discarded refit encoder, not left for a later submission', () => {
   for (const partial of [false, true]) {
     const { context, api, events } = frameHost(partial, { lazyTransmission: true });
@@ -183,7 +237,7 @@ test('host recovery discards rigid packet and does not commit motion or swallow 
   const begin = app.indexOf('  let presentTiming;');
   const finish = app.indexOf('  if (!skipSceneRender && characterDraw', begin);
   assert.ok(begin > 0 && finish > begin);
-  for (const code of ['AIR_CHARACTER_REFIT_RETRY_CPU', 'UNRELATED']) {
+  for (const code of ['AIR_CHARACTER_REFIT_RETRY_CPU', 'AIR_CHARACTER_SKIN_RETRY_CPU', 'UNRELATED']) {
     const events = [], context = {
       framePacket: { render: { rigidDraw: { discard: () => events.push('discard'), commit: () => events.push('commit') } } },
       window: { EnginePresenter: { presentFrame: () => { const error = Error('failed'); error.code = code; throw error; } } },

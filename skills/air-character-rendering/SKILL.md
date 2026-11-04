@@ -5,14 +5,24 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Shared GPU pose consumer candidate: docs/character-gpu-pose-integration-2026-11-04.md.
+Owner/raster/refit now share one branded device+encoder pose, opt-in loopback
+only. Both GPU statuses reduce before display; abort drops unsubmitted work,
+retirement fence failure retains buffers for retry. Actual mono/stereo run
+and menu exit basic checks pass/errors0; current CPU uploads absent. CPU full
+bake/contact/headlamp/bounds/history and refit pack/preflight STILL run. No FPS,
+native consumer/default/public claim. Next status-injection/temporal/paired cost
+gates, not another standalone authored kernel replay.
+
 Shared skeletal GPU core: docs/character-gpu-skin-2026-11-04.md +ABI contract.
 Existing GPU refit is NOT skinning; CPU bake and duplicate pose uploads remain.
 New defensive bind/mask/pose packer+single shared WGSL/native export pass actual
 idle/run/jump65,691vertices each and threshold/zero-normal control: maxposition
 0.718um/normal2.23e-7/errors0. Exact JS threshold mask avoids F32(1e-4) inclusion
-bug. Not RHI/game/contact/history/native runtime/FPS/default admission. NEXT
-demand-created shared pose owner and consumers, preserve CPU foot/headlamp/
-bounds fallback and accepted-presentation history; don't redo standalone poses.
+bug. Core alone is not RHI/game/contact/history/native runtime/FPS/default
+admission. The consumer candidate above supersedes its old NEXT owner work;
+preserve CPU foot/headlamp/bounds fallback and accepted-presentation history.
+Do not redo standalone poses.
 
 Ray-subset demand: docs/character-ray-demand-2026-11-04.md. Ordinary browser
 raster actor does not consume the legacy ray subset; gate its construction on

@@ -1,6 +1,7 @@
 /** Shared skeletal deformation; body placement and presented history stay outside. */
-export function createCharacterSkinWGSL() {
-  return `
+export function createCharacterSkinWGSL({ validateOutput = false } = {}) {
+  if (typeof validateOutput !== 'boolean') throw TypeError('Character skin output validation capability');
+  const source = `
 struct SkinBindVertex {
   position:vec3f, mask:u32,
   normal:vec4f, indices:vec4u, weights:vec4f,
@@ -44,4 +45,10 @@ fn skinMain(@builtin(global_invocation_id) id:vec3u) {
   skinNormals[at]=n.x;skinNormals[at+1u]=n.y;skinNormals[at+2u]=n.z;
 }
 `;
+  if (!validateOutput) return source;
+  return source.replace('fn skinPoint(', '@group(0) @binding(5) var<storage,read_write> skinStatus:atomic<u32>;\nfn skinPoint(')
+    .replace('if(index>=skinPose.boneCount || index>=arrayLength(&skinBones)) {return;}',
+      'if(index>=skinPose.boneCount || index>=arrayLength(&skinBones)) {atomicOr(&skinStatus,2u);return;}')
+    .replace('  skinPositions[at]=p.x;', `  if(!all(abs(p)<=vec3f(1e30)) || !all(abs(n)<=vec3f(1.0001))) {atomicOr(&skinStatus,1u);}
+  skinPositions[at]=p.x;`);
 }

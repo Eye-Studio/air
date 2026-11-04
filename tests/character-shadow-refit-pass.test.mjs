@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCharacterShadowBvh } from '../engine/character/shadow-bvh.mjs';
 import { createCharacterShadowGpuPlan } from '../engine/character/shadow-gpu-plan.mjs';
+import { createCharacterSkinPoseOwner, readCharacterSkinPose } from '../rhi/character-skin-pose.mjs';
 import {
   createCharacterShadowRefitPass,
   isCharacterShadowRefitPublication,
@@ -60,6 +61,10 @@ function mockDevice({ fenceError = false, limits = {} } = {}) {
       maxStorageBufferBindingSize: 134217728,
       maxBufferSize: 268435456,
       maxComputeWorkgroupsPerDimension: 65535,
+      maxComputeWorkgroupSizeX: 256,
+      maxComputeInvocationsPerWorkgroup: 256,
+      maxBindingsPerBindGroup: 1000,
+      maxBindGroups: 4,
       ...limits,
     },
     pushErrorScope(kind) { scopes.push(kind); },
@@ -81,8 +86,8 @@ function mockDevice({ fenceError = false, limits = {} } = {}) {
     createBindGroup(desc) { groups.push(desc); return desc; },
     createBuffer({ size, usage, label }) {
       const buffer = {
-        size, usage, label, destroyed: false,
-        destroy() { buffer.destroyed = true; },
+        size, usage, label, destroyed: false, destroyCalls: 0,
+        destroy() { buffer.destroyed = true; buffer.destroyCalls++; },
       };
       allocations.push(buffer);
       return buffer;
@@ -133,6 +138,113 @@ function mockDevice({ fenceError = false, limits = {} } = {}) {
 async function readyPass(m = mockDevice()) {
   const pass = await createCharacterShadowRefitPass(m.device, { source: SOURCE });
   return { m, pass };
+}
+
+function skinInput(vertexCount = 4) {
+  const { positions, uvs, model } = planFixture();
+  const skinWeights = new Float32Array(vertexCount * 4);
+  const bindNormals = new Float32Array(vertexCount * 3);
+  for (let i = 0; i < vertexCount; i++) {
+    skinWeights[i * 4] = 1;
+    bindNormals[i * 3 + 1] = 1;
+  }
+  return {
+    source: {
+      boneCount: 1,
+      uvs: uvs.slice(0, vertexCount * 2),
+      skinData: {
+        vertexCount,
+        bindPositions: positions.slice(0, vertexCount * 3),
+        bindNormals,
+        skinIndices: new Uint32Array(vertexCount * 4),
+        skinWeights,
+      },
+    },
+    pose: { vertexCount, boneMatrices: model, bindMatrixInverse: model, matrixWorld: model },
+    previousPositions: positions.slice(0, vertexCount * 3),
+  };
+}
+
+test('refit borrows real skin pose bindings without uploads and only the owner destroys them', async () => {
+  const { m, pass } = await readyPass();
+  const owner = await createCharacterSkinPoseOwner(m.device);
+  const fixture = planFixture();
+  const input = skinInput();
+  const output = m.device.createBuffer({ size: fixture.packetFloats * 4, usage: STORAGE | COPY_DST });
+  let borrowed;
+  for (let frame = 0; frame < 2; frame++) {
+    const encoder = m.encoder();
+    const gpuSkinPublication = owner.encode(encoder, input);
+    const buffers = readCharacterSkinPose(gpuSkinPublication, { device: m.device, encoder });
+    if (borrowed) assert.equal(buffers.pose, borrowed.pose, 'owner reuses pose across submitted frames');
+    borrowed = buffers;
+    const writesBefore = m.writes.length;
+    const publication = pass.encode(encoder, {
+      ...fixture, gpuSkinPublication, outputBuffer: output,
+      outputBaseFloats: 0, outputFloatCapacity: fixture.packetFloats,
+    });
+    assert.ok(isCharacterShadowRefitPublication(publication));
+    const groups = [...new Set(encoder.id.passes.at(-1).commands
+      .filter(command => command.op === 'bind').map(command => command.group))];
+    assert.equal(groups.length, 1 + fixture.plan.levels.length);
+    for (const group of groups) {
+      assert.equal(group.layout, pass.sharedBGL);
+      assert.equal(group.entries.find(entry => entry.binding === 1).resource.buffer, buffers.pose);
+    }
+    const writes = m.writes.slice(writesBefore);
+    const ownerBuffers = m.allocations.filter(buffer => buffer.label?.startsWith('character skin '));
+    assert.ok(writes.length > 0, 'refit still uploads its own uniforms/topology');
+    assert.ok(writes.every(write => !ownerBuffers.includes(write.buffer)), 'refit never writes owner buffers');
+    assert.equal(m.allocations.some(buffer => buffer.label === 'character-shadow-refit-pose'), false);
+    pass.afterSubmit(encoder);
+    owner.afterSubmit(encoder);
+  }
+  const owned = m.allocations.filter(buffer => buffer.label?.startsWith('character skin '));
+  const refitOwned = m.allocations.filter(buffer => buffer.label?.startsWith('character-shadow-refit'));
+  const releaseRefit = m.pending();
+  const refitDisposal = pass.dispose();
+  await Promise.resolve();
+  assert.ok(refitOwned.every(buffer => buffer.destroyCalls === 0));
+  releaseRefit();
+  await refitDisposal;
+  assert.ok(refitOwned.every(buffer => buffer.destroyCalls === 1));
+  assert.ok(owned.every(buffer => buffer.destroyCalls === 0));
+  assert.equal(borrowed.pose.destroyed, false);
+  const releaseOwner = m.pending();
+  const ownerDisposal = owner.dispose();
+  assert.equal(owner.dispose(), ownerDisposal, 'owner disposal is idempotent');
+  assert.ok(owned.every(buffer => buffer.destroyCalls === 0), 'borrowed buffers survive until owner drain');
+  releaseOwner();
+  await ownerDisposal;
+  assert.ok(owned.every(buffer => buffer.destroyCalls === 1));
+  assert.equal(output.destroyCalls, 0);
+});
+
+for (const invalid of ['vertex count', 'foreign device', 'foreign encoder', 'forged', 'submitted', 'aborted', 'disposed']) {
+  test(`refit rejects ${invalid} skin publication before GPU side effects`, async () => {
+    const { m, pass } = await readyPass();
+    const skinMock = invalid === 'foreign device' ? mockDevice() : m;
+    const owner = await createCharacterSkinPoseOwner(skinMock.device);
+    const fixture = planFixture();
+    const output = m.device.createBuffer({ size: fixture.packetFloats * 4, usage: STORAGE | COPY_DST });
+    const skinEncoder = skinMock.encoder();
+    let gpuSkinPublication = owner.encode(skinEncoder, skinInput(invalid === 'vertex count' ? 3 : 4));
+    const encoder = invalid === 'foreign encoder' ? m.encoder() : skinEncoder;
+    if (invalid === 'forged') gpuSkinPublication = Object.freeze(Object.create(null));
+    if (invalid === 'submitted') owner.afterSubmit(skinEncoder);
+    if (invalid === 'aborted') owner.abort(skinEncoder);
+    if (invalid === 'disposed') await owner.dispose();
+    const events = () => [m.writes.length, m.allocations.length, m.groups.length, m.passes.length];
+    const before = events();
+    assert.throws(() => pass.encode(encoder, {
+      ...fixture, gpuSkinPublication, outputBuffer: output,
+      outputBaseFloats: 0, outputFloatCapacity: fixture.packetFloats,
+    }), invalid === 'vertex count' ? /external pose topology mismatch/ : /Invalid, stale or foreign/);
+    assert.deepEqual(events(), before);
+    await pass.dispose();
+    await owner.dispose();
+    assert.equal(output.destroyCalls, 0);
+  });
 }
 
 test('failed initialization drains all sibling compilers before rejecting', async () => {

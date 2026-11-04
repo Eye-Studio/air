@@ -3,6 +3,7 @@
  * Encoded status must be reduced through the host's frame admission before display.
  */
 import { validateCharacterShadowGpuRefitDispatch } from '../engine/character/shadow-gpu-plan.mjs';
+import { readCharacterSkinPose } from './character-skin-pose.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const ENTRIES = Object.freeze([
@@ -178,7 +179,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     });
   }
 
-  function resourcesFor(plan, outputBuffer, outputBaseFloats) {
+  function resourcesFor(plan, outputBuffer, outputBaseFloats, externalPose = null) {
     let byOutput = planCaches.get(plan);
     if (!byOutput) {
       byOutput = new WeakMap();
@@ -189,7 +190,9 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       byBase = new Map();
       byOutput.set(outputBuffer, byBase);
     }
-    let resources = byBase.get(outputBaseFloats);
+    let byPose = byBase.get(outputBaseFloats);
+    if (!byPose) { byPose = new Map(); byBase.set(outputBaseFloats, byPose); }
+    let resources = byPose.get(externalPose);
     if (resources) return resources;
 
     const poseBytes = plan.vertexCount * 5 * 4;
@@ -201,7 +204,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       fail('plan metadata/topology shape', RangeError);
     }
 
-    const pose = alloc('character-shadow-refit-pose', poseBytes, usage.STORAGE | usage.COPY_DST);
+    const pose = externalPose ?? alloc('character-shadow-refit-pose', poseBytes, usage.STORAGE | usage.COPY_DST);
     const transformed = alloc('character-shadow-refit-transformed', transformedBytes, usage.STORAGE | usage.COPY_DST);
     const metadataBuffer = alloc('character-shadow-refit-metadata', metadataBytes, usage.STORAGE | usage.COPY_DST);
     const status = alloc('character-shadow-refit-status', 4, usage.STORAGE | usage.COPY_DST | usage.COPY_SRC);
@@ -230,7 +233,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       levelGroups,
       topology,
     };
-    byBase.set(outputBaseFloats, resources);
+    byPose.set(externalPose, resources);
     return resources;
   }
 
@@ -243,6 +246,10 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     try {
     if (!encoder || typeof encoder.beginComputePass !== 'function') fail('encoder', TypeError);
     const { plan, positions, uvs, model, outputBuffer, outputBaseFloats, outputFloatCapacity } = input;
+    const external = input.gpuSkinPublication
+      ? readCharacterSkinPose(input.gpuSkinPublication, { device, encoder }) : null;
+    if (external && (external.vertexCount !== plan?.vertexCount
+      || external.pose.size !== plan.vertexCount * 20)) fail('external pose topology mismatch', RangeError);
 
     if (!outputBuffer || !Number.isSafeInteger(outputBuffer.size) || outputBuffer.size % 4 !== 0) {
       fail('outputBuffer.size required', RangeError);
@@ -284,7 +291,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
 
       encodedEncoders.add(encoder);
       inFlight = encoder;
-      const resources = resourcesFor(plan, outputBuffer, outputBaseFloats);
+      const resources = resourcesFor(plan, outputBuffer, outputBaseFloats, external?.pose ?? null);
       let owners = outputOwners.get(outputBuffer);
       if (!owners) { owners = new Map(); outputOwners.set(outputBuffer, owners); }
       const end = outputBaseFloats + plan.triangleOffset + plan.triCount * 16;
@@ -296,7 +303,8 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
         if (base < end && outputBaseFloats < owner.end) owners.delete(base);
       }
       owners.set(outputBaseFloats, { resources, end });
-      device.queue.writeBuffer(resources.pose, 0, pose);
+      // CPU preflight remains until contact/fallback ownership moves off the CPU.
+      if (!external) device.queue.writeBuffer(resources.pose, 0, pose);
       device.queue.writeBuffer(resources.bodyUniform, 0, bodyBytes);
       for (let i = 0; i < resources.levelUniforms.length; i++) {
         device.queue.writeBuffer(resources.levelUniforms[i], 0, levelBytes[i]);

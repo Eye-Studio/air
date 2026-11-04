@@ -12,6 +12,7 @@ import {createInitialReliefPublication} from '../../engine/terrain/initial-relie
 import {chooseReliefSourcePolicy} from './relief-source-policy.mjs';
 import {applyFineParentTraceBounds} from '../../shaders/webgpu/fine-parent-trace-bounds.mjs';
 import {assertFineParentTraceTrailer,hasFineParentTraceHint} from '../../engine/terrain/fine-parent-trace-admission.mjs';
+import {createCharacterSkinPoseOwner,readCharacterSkinPose} from '../../rhi/character-skin-pose.mjs';
 import {chooseAerialField} from '../../engine/render/aerial-field-policy.mjs';
 import {estimateAerialBodyCoverage} from '../../engine/render/aerial-body-coverage.mjs';
 import {createAdaptiveAerial} from '../../rhi/adaptive-aerial.mjs';
@@ -45,6 +46,7 @@ window.EngineReliefSourceCapability=Object.freeze({assertOverviewReliefPacket,as
 window.EngineInitialReliefPublication=Object.freeze({create:createInitialReliefPublication});
 window.EngineReliefSourcePolicy=Object.freeze({choose:chooseReliefSourcePolicy});
 window.EngineFineParentTraceBounds=Object.freeze({applyFineParentTraceBounds,assertFineParentTraceTrailer,hasFineParentTraceHint});
+window.EngineCharacterSkinPose=Object.freeze({create:createCharacterSkinPoseOwner,read:readCharacterSkinPose});
 window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField,estimateBodyCoverage:estimateAerialBodyCoverage});
 window.EngineAdaptiveAerial=Object.freeze({create:createAdaptiveAerial});
 window.EngineHDRPairStats=Object.freeze({analyze:analyzeHdrPair});

@@ -118,6 +118,7 @@ function sceneHost(lineLighting) {
   assert.ok(start > 0 && end > start);
   const context = {
     disposed: false, encoder: {}, frame: { characterShadow: 'untouched' }, lineLighting,
+    skinPublication: null,
     refitEnabled: true, refitFailure: null, refitPending: false, refitPublication: null,
     refitStatusMonitor: {},
     refitPass: {

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared pose consumers: docs/character-gpu-pose-integration-2026-11-04.md.
+Loopback-only RHI owner feeds raster/refit, avoids duplicate current GPU uploads,
+preserves CPU contact/history/preflight. Mock ownership/fallback checks and
+actual mono/stereo basic images/errors0 pass; no FPS/native/public admission.
+See current handoff for final suite. Previous core NEXT below is superseded.
+
 Actual skeletal GPU core: docs/character-gpu-skin-2026-11-04.md. Existing BVH
 refit never removed CPU skinning. Shared bind/pose packer+WGSL/native export now
 pass197076authored/control vertex-normal records, max0.718um position/errors0.

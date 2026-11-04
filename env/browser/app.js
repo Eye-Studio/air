@@ -31,6 +31,13 @@ function shouldUseFineParentDomain({ globalRelief, hostname, search }) {
     && params.getAll('fineParentDomain').length === 1 && params.get('fineParentDomain') === '1';
 }
 
+function shouldUseCharacterGpuSkinning({hostname,search,hasCharacter}) {
+  const p = new URLSearchParams(search);
+  return hasCharacter === true && ['localhost','127.0.0.1','[::1]'].includes(hostname)
+    && p.getAll('framePerf').length === 1 && p.get('framePerf') === '1'
+    && p.getAll('characterGpuSkinning').length === 1 && p.get('characterGpuSkinning') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -1675,6 +1682,8 @@ function setBootLoaderVisible(visible) {
 
 async function initRHI() {
   if (sceneClosed) return;
+  const requestSkin = shouldUseCharacterGpuSkinning({hostname:location.hostname,
+    search:location.search,hasCharacter:!rocketMission});
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
@@ -1727,10 +1736,15 @@ async function initRHI() {
       && (sceneMode !== 'lab-room' || forceWorldGeometry)
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     lineLighting: sceneObjects.some(object => object.type === 'lineLight'),
+    characterGpuSkinning: requestSkin,
+    onCharacterSkinFallback() {
+      forceResetAccumulation = true;
+      playerCtrl.characterLayer?.resetMotionCorrespondence?.();
+    },
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,
       hasCharacter: !rocketMission,
-      override: new URLSearchParams(location.search).get('characterGpuRefit') === '1' ? true
+      override: requestSkin || new URLSearchParams(location.search).get('characterGpuRefit') === '1' ? true
         : new URLSearchParams(location.search).get('characterGpuRefit') === '0' ? false : null,
     }),
     onCharacterShadowFallback() {
@@ -2640,10 +2654,12 @@ function render(timeMs) {
   let characterTris = null;
   let characterShadowBvh = null;
   let characterShadowGpu = null;
+  let characterSkinGpu = null;
   let cpuShadowBvhMs;
   let cpuShadowGpuInputMs;
   let cpuRayMeshMs = 0;
   if (showCharacterLayer && characterLayer) {
+    if (rhi?.characterGpuSkinning) characterSkinGpu = characterLayer.getSkinGpuInput();
     const cpuBeforeShadowBvh = framePerf ? performance.now() : 0;
     if (rhi?.characterGpuRefit) {
       characterShadowGpu = characterLayer.getShadowGpuInput();
@@ -3311,6 +3327,7 @@ function render(timeMs) {
     characterShadowCapsules,
     characterShadowBvh,
     characterShadowGpu,
+    characterSkinGpu,
     characterTris,
     terrainPatch: terrainPatch?.patches?.[0] || terrainPatch,
     terrainPatches: terrainPatch?.patches,
@@ -3468,7 +3485,7 @@ function render(timeMs) {
   });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
-    if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
+    if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU' || error?.code === 'AIR_CHARACTER_SKIN_RETRY_CPU') {
       forceResetAccumulation = true;
       updateCharacterShadowBackendStatus();
       console.warn(error.message, error.cause);

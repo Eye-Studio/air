@@ -8,7 +8,7 @@ requested. This is not full CPU skin removal or default admission.
 ## Owner API
 
 `rhi/character-skin-pose.mjs` exports async
-`createCharacterSkinPoseOwner(device,{source=createCharacterSkinWGSL()}={})` and
+`createCharacterSkinPoseOwner(device,{source=createCharacterSkinWGSL({validateOutput:true})}={})` and
 `readCharacterSkinPose(publication,{device,encoder})`.
 
 Owner methods: `encode(encoder,input)` -> opaque publication,
@@ -24,9 +24,13 @@ Input `{source,pose,previousPositions}`:
   Existing skinMain writes ONLY its first3*N floats. This buffer is both raster
   XYZ vertex stream and refit's existing XYZ-then-UV storage input.
 - Normals are a separate3*N-float STORAGE|VERTEX buffer; previousPositions is
-  separate3*N-float VERTEX buffer. Current position buffer also COPY_SRC.
+  separate3*N-float VERTEX buffer. Current position and normal buffers also COPY_SRC.
+- The checked shader adds binding5 atomic status. Allocate4B STORAGE|COPY_DST|
+  COPY_SRC, reset before each skin dispatch, expose it for the existing frame
+  admission reduction. Bad positions/normals/indices MUST NOT reach display.
+  Requires at least5 storage buffers per stage, matching refit capability.
 - `readCharacterSkinPose` returns frozen `{positions,normals,previousPositions,
-  pose,vertexCount}` GPU buffers, positions===pose, only for a genuine live
+  pose,status,vertexCount}` GPU buffers, positions===pose, only for a genuine live
   publication on matching device+encoder. No raw/foreign/stale token admission.
 
 Validate limits, source/palette/UV/previous shapes and all finite/affine inputs
@@ -42,9 +46,13 @@ No GPU readback in this owner. Tests are mock lifecycle/ABI checks, not GPU proo
 Coordinator owns index.js, app/modules, RHI/refit/raster integration. Worker owns
 only pose owner module and tests. Raster must preserve source topology (no
 compact-remap indexing into unremapped GPU arrays). Refits borrow pose storage,
-never destroy it, and skip their CPU pack/write. Existing legacy path unchanged.
+never destroy it, and skip their CPU posed-buffer write. CPU pack/preflight is
+still retained for the existing arithmetic/contact/fallback contract. Legacy
+path is unchanged.
 RHI consumes the publication before submission, then invalidates its CPU token
 after submit or abort; queue-ordered buffers stay alive until drained disposal.
+Rejected retirement fences retain buffers and allow explicit retirement retry;
+they never prove borrowed GPU work completed. Preflight getters cannot reenter.
 
 Loopback framePerf+characterGpuSkinning explicit opt-in/defaultOFF. Preserve
 CPU fallback and reset correspondence on failed optional skin preparation.
