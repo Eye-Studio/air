@@ -31,6 +31,10 @@ The child worst-slope no longer applies over unrelated global-parent space.
   except pointer15, ownership limitations, legacy/default and stale-tail cases.
 - Four coordinator source tests: disabled source exact; sampling/field/normals
   exact; malformed assembly shapes reject; explicit source/bound/read guards.
+- Final committed-source full suite:2971tests,2933pass,38skip,0fail,
+  141998.8826ms (`node --test --test-concurrency=2 tests/*.test.mjs`). The earlier
+  run also had zero failures, but header authorization changed while it ran;
+  this final run started AFTER the complete source checkpoint82376e8eb.
 - Actual candidate BEFORE/AFTER WGSL validates with native Naga. The validator
   was built offline in16.91s. This is not native application execution/parity.
 - Same existing Chrome tab/HTTPS4173:317actual GPU rays (24captured false misses,
@@ -64,7 +68,11 @@ must prepare the matching consumer FIRST and publish packet+consumer bank
 atomically, with rollback/history invalidation. A producer-only rollout can
 make the planet disappear; the pointer/header failure above demonstrates why.
 
-Next integrate the root-domain contract into the actual producer/consumer
-ownership path with these guards, then matched full-scene cost/image gates.
+Next integrate the root-domain contract into actual owned producer/RHI validation
+and atomic consumer-bank publication. Extend point-v3/paired-v4 parent handling
+only OUTSIDE their own point supports, cap both domains, and keep unsupported
+dual-fine sources on the full canonical path. Never bypass an active point
+field just because it lies outside the fine child's domain. Then matched
+full-scene cost/image gates, not another unchanged317ray benchmark.
 Reuse the saved24rays,317controls and stale-tail control; do not repeat unchanged
 trials as new optimization. Public73860c6d remains the stable runtime.

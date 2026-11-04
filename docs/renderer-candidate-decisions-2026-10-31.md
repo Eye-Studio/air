@@ -1,5 +1,18 @@
 # Renderer Candidate Decisions
 
+## Fine Parent Root-Domain Candidate
+
+`docs/fine-parent-domain-2026-11-04.md`: actual owned-data metadata+shared WGSL
+singlev1 root-domain routing. Materialnewalgorithm: parentfield+parentL outside
+guarded sphere/longitudeplanes/latitudecones; capchildentry. Not rejectedcelltree,
+Solar split or moresteps. Firstsphere-only21/24FAIL retained; finalv3 recovers
+24/24 in317rays, lost0/163,queries9121->6142. Defaultsourceexact, noheightchanges.
+Currentheader15 pointer preventsstaletrailerauthorization; sameenabledpipeline
+3804words exactcontrol. ActualNaga+GPU and final2933NodePASS/38skip. No ordinary
+producer/RHI/sourcebank/point-dual/native/FPS admission. Oldshaderrejectsnewpointer:
+atomicproducer+consumer publication mandatory. Next realownershipintegration and
+matchedscenequality/cost, not unchanged317ray replay or defaultenable bydiagnostic.
+
 ##24-Ray Classification Successor, Isolatedb7bc5d82
 
 [Updated receipt](https://github.com/Eye-Studio/air/blob/b7bc5d82/docs/selected-lod-fixed-bound-2026-11-04.md)

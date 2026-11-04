@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Fine-parent domain CANDIDATE: docs/fine-parent-domain-2026-11-04.md andcontract.
+Singlev1 root-support sphere+longitudeplanes+latitudecones retainparentL outside
+childdomain andcapentry, not a scalar/budget workaround. Actual317GPUrays recover
+24/24misses,lost0/163hits,queries9121->6142(-32.66%),errors0. Header15 authorizes
+current16wordtrailer;3804bit samepipeline stale-legacycontrol exact. DefaultsOFF,
+heightwords unchanged; no RHI/point-dual/sceneFPS/native admission. Need atomic
+ownedpacket+consumer publication FIRST (legacy shader rejectsnewpointer), then
+proper nestedpoint bounds and fullscenequality/cost. Do not replay unchanged317.
+
 Isolatedb7bc5d82 follow-up CLASSIFIES first24of44capturedL1masks: sameGPUsource,
 each193queries/exhausted, positivefieldatselectedhit thennegative5kmfarther.
 Centraldecisionindex links actualreceipt/JSON. NoCPUoracle/all44proof/rootfix.

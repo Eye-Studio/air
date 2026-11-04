@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Opt-in fine-parent trace domain: docs/fine-parent-domain-2026-11-04.md +contract
+andGPUprojection. CPUmetadata/commonWGSL, singlev1 only, defaultOFF. Actual317rays
+24/24recovered/no163hitloss,32.66%fewerqueries; stalelegacycontrol3804words exact.
+Final2933NodePASS/38skip +Naga/kernelGPU, not app/native/FPS. Producer/RHI/atomic
+consumer-bank publication/nestedpoint/dual source gates remainOPEN.
+
 LOD image successor8205d78d: centralcandidateindex links isolatedsource/receipt/
 actualGPUprojection. Publishedcanonicalbound fixes L0limb26->0; preservednormal
 policy passesfront5+L0limb, L1limb remains44masks/10.60775degP95 rejected. RawHIT

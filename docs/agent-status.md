@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Hierarchical Fine-Parent Candidate Recovers24Rays
+
+2026-11-04 PROGRESS branchcodex/fine-parent-domain-trace-20261104 in clean
+mobile-install-preflight. Sourcecheckpoint82376e8eb; metadata contract2837/c2fd/
+faab refinements recorded. SharedCPUhelper+WGSLtransform optin/OFF default; sphere
+pluslonplanes/latcones routesCOARSEparentfield/L outsidechilddomain withentrycap.
+No blanketbudgetraise/heightchanges. V3 onlyheader15 pointerchangesoldwords,
+authorizingcurrent16wordtrailer; no implicitpoint/dual registration. Firstsphere
+21/24FAIL andpointer/headerfail retained inreceipt, notaccepted/hidden.
+Actualfinal317GPUrays:24/24recovered,lost0/163oldhits,queries9121->6142,
+maxretainedtDelta18m/rootfield14.885m,errors0. Sameenabledpipeline stalelegacyvs
+cleanlegacy3804wordsBITEXACT. CPU9tests529200containment/556875angulardistance;
+coordinator4source tests; Naga before/after actualkernels PASS. Finalfullsuite
+2971total/2933PASS/38skip/0fail141998.8826ms, startedafter823commit. Onebounded
+CodexworkerCLOSED; no newCursorpaidretry. No ordinarybuild/nativegame/FPS/default
+orpublicpromotion. Stablepublic73860c6d unchanged. Allownedtest/buildhandles
+terminal; HTTPS16564KEEP, samegroundTab finishedQA/device destroyed.
+NEXT actualownedproducer/RHIvalidator+matchingconsumerbank ATOMICpublication
+(oldshaderrejectsnewpointer), nestedpointv3/v4 onlyoutsidepoint supports withboth
+caps, unsupporteddualfine canonicalfallback, then matchedscenequality/cost. Do
+not repeat unchanged317rays asnewoptimization. Receipt docs/fine-parent-domain-
+2026-11-04.md +contract+exactGPUprojection. FulloriginalgoalACTIVE.
+
 ## Latest:24 L1 Mask Rays Confirm Canonical Work Exhaustion
 
 2026-11-04 PROGRESS isolatedb7bc5d82 pushed SAME researchbranch/worktree asbelow.
