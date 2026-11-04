@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "kind": "useful-ground-specular-attribution",
+  "capture": {
+    "file": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+    "sha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+    "fileBytes": 433945096
+  },
+  "sources": [
+    {
+      "path": "native/src/bin/specular-replay.rs",
+      "sha256": "57ce4108c602ef87a38b9e50c10d842f934a09efba4ac26c6657b0359c269b5e"
+    },
+    {
+      "path": "tools/inspect-specular-capture.mjs",
+      "sha256": "215160015585e310489814feb468131fde6501d4ba396dfca5f65fa0ff14555f"
+    }
+  ],
+  "exeSha256": "8d80c14c655632db95ad7f1421635615867c089cfc03759e9d70e149525daf1a",
+  "normal": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060 Ti",
+      "backend": "Vulkan",
+      "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+      "mutateInput": false,
+      "omit": null,
+      "profileStages": false
+    },
+    {
+      "compileWallMs": 12.4546,
+      "stage": "specularPrepare"
+    },
+    {
+      "compileWallMs": 2220.8465,
+      "stage": "specularExpand"
+    },
+    {
+      "compileWallMs": 7645.922600000001,
+      "stage": "specularLighting"
+    },
+    {
+      "compileWallMs": 22507.2486,
+      "stage": "specularSolarLighting"
+    },
+    {
+      "compileWallMs": 16.3724,
+      "stage": "specularCompose"
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 13495,
+        "channel": 0,
+        "expected": 13496,
+        "x": 540,
+        "y": 153
+      },
+      "gpuDispatchMs": 48.639872,
+      "maxAbsoluteError": 0.087890625,
+      "mismatchedHalfWords": 460,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 0,
+      "stageDispatchMs": null
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 13495,
+        "channel": 0,
+        "expected": 13496,
+        "x": 540,
+        "y": 153
+      },
+      "gpuDispatchMs": 22.328416,
+      "maxAbsoluteError": 0.087890625,
+      "mismatchedHalfWords": 460,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 1,
+      "stageDispatchMs": null
+    }
+  ],
+  "profile": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060 Ti",
+      "backend": "Vulkan",
+      "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+      "mutateInput": false,
+      "omit": null,
+      "profileStages": true
+    },
+    {
+      "compileWallMs": 12.6829,
+      "stage": "specularPrepare"
+    },
+    {
+      "compileWallMs": 203.3567,
+      "stage": "specularExpand"
+    },
+    {
+      "compileWallMs": 107.3659,
+      "stage": "specularLighting"
+    },
+    {
+      "compileWallMs": 156.55949999999999,
+      "stage": "specularSolarLighting"
+    },
+    {
+      "compileWallMs": 14.098899999999999,
+      "stage": "specularCompose"
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 13495,
+        "channel": 0,
+        "expected": 13496,
+        "x": 540,
+        "y": 153
+      },
+      "gpuDispatchMs": 23.371296,
+      "maxAbsoluteError": 0.087890625,
+      "mismatchedHalfWords": 460,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 0,
+      "stageDispatchMs": [
+        {
+          "id": "specularPrepare",
+          "ms": 1.4131200000000002
+        },
+        {
+          "id": "specularExpand",
+          "ms": 10.67008
+        },
+        {
+          "id": "specularLighting",
+          "ms": 0.18739200000000003
+        },
+        {
+          "id": "specularSolarLighting",
+          "ms": 10.600448
+        },
+        {
+          "id": "specularCompose",
+          "ms": 0.44543999999999995
+        }
+      ]
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 13495,
+        "channel": 0,
+        "expected": 13496,
+        "x": 540,
+        "y": 153
+      },
+      "gpuDispatchMs": 21.774496,
+      "maxAbsoluteError": 0.087890625,
+      "mismatchedHalfWords": 460,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 1,
+      "stageDispatchMs": [
+        {
+          "id": "specularPrepare",
+          "ms": 1.4018560000000004
+        },
+        {
+          "id": "specularExpand",
+          "ms": 8.544255999999997
+        },
+        {
+          "id": "specularLighting",
+          "ms": 0.18329600000000004
+        },
+        {
+          "id": "specularSolarLighting",
+          "ms": 11.148287999999999
+        },
+        {
+          "id": "specularCompose",
+          "ms": 0.441344
+        }
+      ]
+    }
+  ],
+  "omitSolar": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060 Ti",
+      "backend": "Vulkan",
+      "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+      "mutateInput": false,
+      "omit": "specularSolarLighting",
+      "profileStages": false
+    },
+    {
+      "compileWallMs": 12.4233,
+      "stage": "specularPrepare"
+    },
+    {
+      "compileWallMs": 201.28009999999998,
+      "stage": "specularExpand"
+    },
+    {
+      "compileWallMs": 108.3725,
+      "stage": "specularLighting"
+    },
+    {
+      "compileWallMs": 156.8512,
+      "stage": "specularSolarLighting"
+    },
+    {
+      "compileWallMs": 14.0937,
+      "stage": "specularCompose"
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 13145,
+        "channel": 0,
+        "expected": 14358,
+        "x": 529,
+        "y": 138
+      },
+      "gpuDispatchMs": 10.556704,
+      "maxAbsoluteError": 31.0751953125,
+      "mismatchedHalfWords": 80892,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 0,
+      "stageDispatchMs": null
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 13145,
+        "channel": 0,
+        "expected": 14358,
+        "x": 529,
+        "y": 138
+      },
+      "gpuDispatchMs": 10.62208,
+      "maxAbsoluteError": 31.0751953125,
+      "mismatchedHalfWords": 80892,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 1,
+      "stageDispatchMs": null
+    }
+  ],
+  "omitExpand": [
+    {
+      "adapter": "NVIDIA GeForce RTX 3060 Ti",
+      "backend": "Vulkan",
+      "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+      "mutateInput": false,
+      "omit": "specularExpand",
+      "profileStages": false
+    },
+    {
+      "compileWallMs": 12.4686,
+      "stage": "specularPrepare"
+    },
+    {
+      "compileWallMs": 203.9562,
+      "stage": "specularExpand"
+    },
+    {
+      "compileWallMs": 109.3211,
+      "stage": "specularLighting"
+    },
+    {
+      "compileWallMs": 158.6583,
+      "stage": "specularSolarLighting"
+    },
+    {
+      "compileWallMs": 14.267800000000001,
+      "stage": "specularCompose"
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 14382,
+        "channel": 0,
+        "expected": 13861,
+        "x": 531,
+        "y": 138
+      },
+      "gpuDispatchMs": 10.627616,
+      "maxAbsoluteError": 31.0283203125,
+      "mismatchedHalfWords": 44237,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 0,
+      "stageDispatchMs": null
+    },
+    {
+      "exact": false,
+      "firstMismatch": {
+        "actual": 14382,
+        "channel": 0,
+        "expected": 13861,
+        "x": 531,
+        "y": 138
+      },
+      "gpuDispatchMs": 10.845984,
+      "maxAbsoluteError": 31.0283203125,
+      "mismatchedHalfWords": 44237,
+      "nonfiniteHalfWords": 0,
+      "performanceAccepted": false,
+      "repeat": 1,
+      "stageDispatchMs": null
+    }
+  ],
+  "acceptance": {
+    "browserToVulkanExact": false,
+    "reason": "460 half words differ on both repeats; tolerance unchanged",
+    "productionPromotion": false,
+    "performanceAccepted": false
+  }
+}

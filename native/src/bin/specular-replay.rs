@@ -182,10 +182,25 @@ fn half(v: u16) -> f32 {
         _ => sign * (1.0 + f as f32 / 1024.0) * 2f32.powi(e as i32 - 15),
     }
 }
+fn profile_query_count(stages: usize, tiles: usize, enabled: bool) -> Result<u32> {
+    if !enabled {
+        return Ok(2);
+    }
+    let count = stages
+        .checked_mul(tiles)
+        .and_then(|n| n.checked_mul(2))
+        .and_then(|n| n.checked_add(2))
+        .filter(|n| *n <= 8192)
+        .ok_or("Profile exceeds query budget")?;
+    Ok(count as u32)
+}
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() < 2 || args.len() > 3 {
-        return Err("Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input]".into());
+        return Err(
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages]"
+                .into(),
+        );
     }
     let c = capture_io::load(Path::new(&args[0]))?;
     let backend = match args[1].as_str() {
@@ -195,10 +210,15 @@ fn main() -> Result<()> {
     };
     let control = args.get(2).map(String::as_str);
     let mutate_input = control == Some("mutate-input");
-    let omit = control.filter(|_| !mutate_input);
+    let profile_stages = control == Some("profile-stages");
+    let omit = control.filter(|_| !mutate_input && !profile_stages);
     let stages = c.metadata["manifest"]["stages"]
         .as_array()
         .ok_or("Missing stages")?;
+    let tiles = c.metadata["transport"]["plan"]["tiles"]
+        .as_array()
+        .ok_or("Missing tiles")?;
+    let query_count = profile_query_count(stages.len(), tiles.len(), profile_stages)?;
     if omit.is_some_and(|id| !stages.iter().any(|stage| stage["id"].as_str() == Some(id))) {
         return Err("Unknown omitted stage".into());
     }
@@ -223,7 +243,7 @@ fn main() -> Result<()> {
     let info = adapter.get_info();
     println!(
         "{}",
-        json!({"adapter":info.name,"backend":format!("{:?}",info.backend),"capture":args[0],"omit":omit,"mutateInput":mutate_input})
+        json!({"adapter":info.name,"backend":format!("{:?}",info.backend),"capture":args[0],"omit":omit,"mutateInput":mutate_input,"profileStages":profile_stages})
     );
     let mut required = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
     if !adapter.features().contains(required) {
@@ -232,6 +252,14 @@ fn main() -> Result<()> {
     let timestamps = adapter.features().contains(wgpu::Features::TIMESTAMP_QUERY);
     if timestamps {
         required |= wgpu::Features::TIMESTAMP_QUERY;
+    }
+    if profile_stages {
+        let feature =
+            wgpu::Features::TIMESTAMP_QUERY | wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES;
+        if !adapter.features().contains(feature) {
+            return Err("Adapter cannot profile inside the original grouped pass".into());
+        }
+        required |= feature;
     }
     let (device, queue) = pollster::block_on(adapter.request_device(
         &wgpu::DeviceDescriptor {
@@ -413,9 +441,10 @@ fn main() -> Result<()> {
     let height = n(&c.metadata["frame"]["targetHeight"])?;
     let row = (width * 8).div_ceil(256) * 256;
     let image_bytes = row as u64 * height as u64;
+    let timestamp_bytes = query_count as u64 * 8;
     let readback = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("replay-output"),
-        size: image_bytes + 16,
+        size: image_bytes + timestamp_bytes,
         usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         mapped_at_creation: false,
     });
@@ -423,13 +452,13 @@ fn main() -> Result<()> {
         device.create_query_set(&wgpu::QuerySetDescriptor {
             label: Some("whole-captured-specular"),
             ty: wgpu::QueryType::Timestamp,
-            count: 2,
+            count: query_count,
         })
     });
     let resolved = timestamps.then(|| {
         device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("captured-timestamps"),
-            size: 16,
+            size: timestamp_bytes,
             usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
             mapped_at_creation: false,
         })
@@ -498,10 +527,7 @@ fn main() -> Result<()> {
                     }
                 }),
             });
-            for tile in c.metadata["transport"]["plan"]["tiles"]
-                .as_array()
-                .ok_or("Missing tiles")?
-            {
+            for (tile_index, tile) in tiles.iter().enumerate() {
                 for (index, stage) in stages.iter().enumerate() {
                     if stage["id"].as_str() == omit {
                         continue;
@@ -510,11 +536,22 @@ fn main() -> Result<()> {
                     pass.set_bind_group(0, &scene, &[]);
                     pass.set_bind_group(1, &effects, &[]);
                     pass.set_bind_group(2, &transport_groups[index], &[n(&tile["dynamicOffset"])?]);
+                    let pair = if profile_stages {
+                        2 + ((tile_index * stages.len() + index) * 2) as u32
+                    } else {
+                        0
+                    };
+                    if profile_stages {
+                        pass.write_timestamp(query.as_ref().unwrap(), pair);
+                    }
                     pass.dispatch_workgroups(
                         n(&tile["workgroupsX"])?,
                         n(&tile["workgroupsY"])?,
                         n(&stage["workgroupsZ"])?,
                     );
+                    if profile_stages {
+                        pass.write_timestamp(query.as_ref().unwrap(), pair + 1);
+                    }
                 }
             }
         }
@@ -536,8 +573,8 @@ fn main() -> Result<()> {
             output_texture.size(),
         );
         if let (Some(query), Some(resolved)) = (&query, &resolved) {
-            encoder.resolve_query_set(query, 0..2, resolved, 0);
-            encoder.copy_buffer_to_buffer(resolved, 0, &readback, image_bytes, 16);
+            encoder.resolve_query_set(query, 0..query_count, resolved, 0);
+            encoder.copy_buffer_to_buffer(resolved, 0, &readback, image_bytes, timestamp_bytes);
         }
         queue.submit([encoder.finish()]);
         let (tx, rx) = std::sync::mpsc::channel();
@@ -591,11 +628,27 @@ fn main() -> Result<()> {
         } else {
             None
         };
+        let mut stage_sums = vec![0.0; stages.len()];
+        if profile_stages {
+            for tile_index in 0..tiles.len() {
+                for (index, sum) in stage_sums.iter_mut().enumerate() {
+                    let byte =
+                        image_bytes as usize + (2 + (tile_index * stages.len() + index) * 2) * 8;
+                    let start = u64::from_le_bytes(mapped[byte..byte + 8].try_into()?);
+                    let end = u64::from_le_bytes(mapped[byte + 8..byte + 16].try_into()?);
+                    *sum += end
+                        .checked_sub(start)
+                        .ok_or("Invalid stage timestamp order")? as f64
+                        * queue.get_timestamp_period() as f64
+                        / 1e6;
+                }
+            }
+        }
         drop(mapped);
         readback.unmap();
         println!(
             "{}",
-            json!({"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"performanceAccepted":false})
+            json!({"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
         );
         failed |= mismatch != 0 || nonfinite != 0;
     }
@@ -604,4 +657,19 @@ fn main() -> Result<()> {
         return Err("Replay output is not bit-exact; no tolerance was silently applied".into());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod profile_tests {
+    use super::*;
+    #[test]
+    fn query_budget_is_checked_before_gpu_creation() {
+        assert_eq!(profile_query_count(5, 12, true).unwrap(), 122);
+        assert_eq!(
+            profile_query_count(usize::MAX, usize::MAX, false).unwrap(),
+            2
+        );
+        assert!(profile_query_count(usize::MAX, 12, true).is_err());
+        assert!(profile_query_count(5, 1000, true).is_err());
+    }
 }

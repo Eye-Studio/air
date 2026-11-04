@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Usefulground successor: docs/specular-ground-attribution-2026-11-04.md. Browser
+frame217 changes28828RGBpixels; RGB contribution checks exclude distancealpha.
+Vulkanreplay FAILS460halfwords despite prioroverviewPASS; do NOT loosen tolerance
+or call samecounts/firstdifference roundingproof. Grouped stageprofile preserves
+pass/order andattributes Expand/Solarcost, but isnotacceptedoptimization/FPS.
+Next same-backend browserreplay with full source/resources/poison/drain contract.
+
 Full captured pass replay: docs/specular-native-replay-2026-11-04.md.
 native specular-replay uses captured layouts/WGSL/resources/tile parameters;
 restoreinputs/NaNpoisonoutput/two repeats/full-half-word compare. ActualVulkan

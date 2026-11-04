@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Useful Ground Frame / Expand And Solar Attribution
+
+2026-11-04 PROGRESS afterd1c64e952 actualmobile-install-preflight/branch.
+SAMEChrome4/1570324723+HTTPS16564 privatev2 reviewedappf39e493984/character173cd941e2
+ordinaryEarth geoLat22.99973/lon0/height370/pitch-45/geoSun1; nofreezephysics.
+Captureframe217 full788x559/27resources/12tiles/single-point-v3/cloudOFF saved
+Downloads/ground-specular-frame-217.airspc433945096B, SHA7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596.
+CPUadmissionPASS/finiteoutput/GPUerrors0/28828RGBpixelsvsactual litColor changed.
+Inspector nowcomparesRGBonly (notdistancealpha); sceneimagehouse+sphereschecked,
+returnedSAMEtabMENU BEFOREnativeprofiling. OldnativepackageMENUuntouched.
+VulkanFULLreplay FAILS460of1761968words BOTH/maxabs.087890625/nonfinite0, first
+540,153/R13495vs13496; tolerance0UNCHANGED/causeUNVERIFIED/noacceptedreplay.
+Newprofile-stages mode122queriesINSIDEONEgroupedpass, no tile/dispatch/source
+change. Actualattribution Expand10.670/8.544ms, Solar10.600/11.148; local.187/.183,
+Prepare1.413/1.402,Compose.445/.441. Whole23.371/21.774ms; NOTFPS/speedupacceptance.
+OmitSolar80892worddiff/max31.075;OmitExpand44237/max31.028 BOTHexit1, realpaths.
+NativeRust6PASS/.02s; inventory3PASS; fullNode3204/3152PASS/52skip/0fail63922.3559ms
+afterCargo. No browserbuild/public/default/productionshaderchange. Onebounded
+CodexcompileclosureauditFaradayCLOSED/noedits; source Solar nestedbodyqueries,
+driverinlininghypothesisUNPROVEN/unexecuted/no oldtrialretry. Receipt+hashJSON
+docs/specular-ground-attribution-2026-11-04.md. NoGPUprocessleftlive.
+NEXT SELECTED implementloopbackbrowserAIRSPC01 replay owner usingexisting
+decoder/semanticadmission, exactcompiledsources/layouts/resources/tilebytes,
+restore/NaNpoison/fullreadback/drain. Samebackendgate separatesVulkanmismatch;
+doNOTloosenqualityorrepeatinactiveoverview. FullgoalACTIVE/Nsightpending/noinstall.
+
 ## Latest: Exact Full Captured-Pass Vulkan Replay
 
 2026-11-04 PROGRESS afterecd5e1416 actualmobile-install-preflight/branch.

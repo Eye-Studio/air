@@ -5,6 +5,32 @@ import { decodeSpecularCapture } from '../rhi/specular-capture-file.mjs';
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+function half(word) {
+  const sign = word & 0x8000 ? -1 : 1, exponent = word >>> 10 & 31, fraction = word & 1023;
+  return exponent === 0 ? sign * fraction * 2 ** -24 : exponent === 31
+    ? fraction ? NaN : sign * Infinity : sign * (1 + fraction / 1024) * 2 ** (exponent - 15);
+}
+function compareRgb(output, input) {
+  if (!output || !input || output.descriptor.format !== 'rgba16float' || input.descriptor.format !== 'rgba16float'
+    || output.parts.length !== input.parts.length || output.parts.some((part, i) => part.bytes.length !== input.parts[i].bytes.length)) return null;
+  let differingPixels = 0, differingRgbValues = 0, nonfiniteRgbValues = 0, maxAbsoluteRgbError = 0;
+  for (const [index, part] of output.parts.entries()) {
+    const a = new DataView(part.bytes.buffer, part.bytes.byteOffset, part.bytes.length);
+    const bytes = input.parts[index].bytes, b = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    for (let offset = 0; offset < a.byteLength; offset += 8) {
+      let different = false;
+      for (let channel = 0; channel < 3; channel++) {
+        const aw = a.getUint16(offset + channel * 2, true), bw = b.getUint16(offset + channel * 2, true);
+        if (aw !== bw) { different = true; differingRgbValues++; }
+        const af = half(aw), bf = half(bw);
+        if (!Number.isFinite(af) || !Number.isFinite(bf)) nonfiniteRgbValues++;
+        else maxAbsoluteRgbError = Math.max(maxAbsoluteRgbError, Math.abs(af - bf));
+      }
+      if (different) differingPixels++;
+    }
+  }
+  return { differingPixels, differingRgbValues, nonfiniteRgbValues, maxAbsoluteRgbError };
+}
 
 export function inspectSpecularCapture(bytes, { semantic = false } = {}) {
   const capture = decodeSpecularCapture(bytes);
@@ -36,6 +62,7 @@ export function inspectSpecularCapture(bytes, { semantic = false } = {}) {
     inputs: capture.inputs.map(resource), output: capture.output.map(resource),
     validationErrors: capture.validationErrors, nonFiniteHalfWords,
     semanticAdmission,
+    outputVsLitColorRgb: compareRgb(output, capture.inputs.find(entry => entry.id === 'group1:4')),
     outputEqualsIncoming: Boolean(incoming && output && incoming.parts.length === output.parts.length
       && incoming.parts.every((part, index) => Buffer.from(part.bytes).equals(output.parts[index].bytes))),
     limits: semantic ? 'CPU semantic preflight only; not WGSL validation, GPU replay or a performance measurement.'
@@ -53,5 +80,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     outputs: report.output.length, tiles: report.transport.plan.tiles.length,
     nonFiniteHalfWords: report.nonFiniteHalfWords, outputEqualsIncoming: report.outputEqualsIncoming,
     semanticAdmission: report.semanticAdmission,
+    outputVsLitColorRgb: report.outputVsLitColorRgb,
     output: output ?? null, limits: report.limits }, null, 2));
 }

@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Useful reflected ground capture +attribution:
+docs/specular-ground-attribution-2026-11-04.md. Actualframe217/788x559/27resources,
+single-point-v3,28828RGBpixels changed vs litColor. Capturedtiles/resources pass
+CPUadmission; Vulkanexactness FAILS460halfwords, unchangedzero tolerance. Grouped
+internal timestamp pairs localize Expand8.5-10.7/Solar10.6-11.1ms; stageomissions
+change44237/80892words. NOT optimization/FPSpromotion. Next same-backend browser
+replay, not silently accepting cross-backend output or repeating empty overview.
+
 Actual unchanged browser-frame Vulkan replay:
 docs/specular-native-replay-2026-11-04.md. specular-replay bin restores captured
 WGSL/layouts/27resources/12tiles, poisons output and compares every half word.

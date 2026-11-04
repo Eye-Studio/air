@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Useful Ground Attribution / Replay Exactness Open
+
+docs/specular-ground-attribution-2026-11-04.md supersedes the empty-overview NEXT.
+Actualframe217 has28828changedRGBpixels; Expand/Solaromission controls change
+44237/80892halfwords. Grouped internal queries attribute8.5-10.7/10.6-11.1ms.
+Vulkan exactness FAILS460halfwords; priororbitalPASS doesnot generalize. No
+tolerancechange/sourcecandidate/promotion. Next same-backend browser replay;
+doNOT accept another optimization or repeat inactive overview as its gate.
+
 ## Actual Full-Pass Replay Witness
 
 Successors to the capture-boundary NEXT paragraphs below:
