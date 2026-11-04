@@ -1,5 +1,24 @@
 # Fine Parent Trace Domain Candidate
 
+## Version3 Current-Payload Authorization
+
+VERSION2 GPU317ray gate PASSED:24/24misses recovered,0lost/163oldhits,
+queries9121->6142, maxretainedt delta18m, maxactualcanonicalrootfield14.885m,
+errors0. This is not image/FPS/native/default admission.
+
+Independent review identified a real integration risk: production buffers have
+extra capacity. A shorter later v1 upload can leave a valid old trailer in that
+capacity. VERSION3 keeps the16word shape/geometry but explicitly sets v1
+HEADER15 to the CURRENT trailer offset (old legacy header15 remains0). The
+shader requires header15==computed fine-array end before reading the trailer.
+All other existing words and ALL heights are bit-identical. Source producer
+must validate/write the complete extended payload; ordinary legacy uploads
+authorize no trailer regardless of leftover allocation bytes. Test cleanlegacy
+versus oversizedlegacy-with-stale-valid-trailer on the SAME enabled GPU pipeline.
+This supersedes the earlier all-header-prefix-identical candidate invariant;
+the default producer and disabled WGSL remain unchanged. Point/dual integration
+and normal RHI validation remain explicit separate gates, not inferred support.
+
 ## Version2 Domain Refinement
 
 Initial sphere-only VERSION1/12word GPU trial317rays recovered21/24 oldfalse

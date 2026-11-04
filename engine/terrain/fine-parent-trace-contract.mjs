@@ -1,6 +1,6 @@
-/** Optional trailer after the v1 fine height array; never replaces height words. */
+/** Optional trailer after v1 fine heights; header15 points at this current payload. */
 export const FINE_PARENT_TRACE_TAG = 8388607;
-export const FINE_PARENT_TRACE_VERSION = 2;
+export const FINE_PARENT_TRACE_VERSION = 3;
 export const FINE_PARENT_TRACE_WORDS = 16;
 export const FINE_PARENT_TRACE_DISTANCE_GUARD = 1 / 32768;
 export const FINE_PARENT_TRACE_SLOTS = Object.freeze({
