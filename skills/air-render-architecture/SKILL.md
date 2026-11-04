@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Windows package rehearsal: docs/windows-demo-package-2026-11-04.md. Stage via
+tools/native-demo-package.mjs using complete actual release/Jolt Cargo JSONL;
+16runtime assets derived from cooked/authored/generated references, hashes and
+no recursive source copy. Head identifies staging, not binary source attestation.
+Actual Vulkan Lab window loaded; one119FPS HUD !=sustained performance. VC DLL/
+dynamicDXC/rights/clean-machine/menu+scene parity remainOPEN; publicationReady
+must stayfalse. No vendor binaries/store upload implied by local staging.
+
 Native resources: docs/native-resource-mount-2026-11-04.md. Host-layer
 native/src/platform/assets.rs selects AIR_RESOURCE_ROOT (absolute/fail closed),
 exe sibling assets, macOS Resources then debug-only source fallback. Texture

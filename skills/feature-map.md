@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual Windows release staging: docs/windows-demo-package-2026-11-04.md.
+Complete optimized/Jolt Cargo artifact report ->16runtime assets+EXE/notices,
+21files80907000B with hashes; Vulkan Lab window loaded. Five focused tests and
+full3110/3059PASS/51skip/0fail. NOT a certified/cleared/store/native-parity demo;
+publicationReady:false, dependencies/rights/cleanmachine/allscene gatesOPEN.
+
 Portable native filesystem mount: docs/native-resource-mount-2026-11-04.md.
 native/src/platform/assets.rs +game reader integration; eleven native tests and
 actual relocated CPU texture bytes match. Explicit errors do not borrow source;

@@ -1,0 +1,44 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35228.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\Users\f-sai\dev\gl\.air-agents\native-source-cargo-target-20261017\release\gl-native.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Image has the following dependencies:
+
+    kernel32.dll
+    ntdll.dll
+    oleaut32.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    bcryptprimitives.dll
+    SHLWAPI.dll
+    KERNEL32.dll
+    USER32.dll
+    SHELL32.dll
+    GDI32.dll
+    ADVAPI32.dll
+    imm32.dll
+    opengl32.dll
+    d3dcompiler_47.dll
+    ole32.dll
+    dwmapi.dll
+    uxtheme.dll
+    MSVCP140.dll
+    VCRUNTIME140.dll
+    VCRUNTIME140_1.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+
+  Summary
+
+       31000 .data
+       3F000 .pdata
+      928000 .rdata
+        7000 .reloc
+      8FB000 .text

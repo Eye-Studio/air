@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Actual Optimized Windows Package And Window Checks
+
+2026-11-04 PROGRESS afterfb149fab2, actualmobile-install-preflight/branch.
+Release/Jolt build terminalSUCCESS2m13s. tools/native-demo-package.mjs requires
+completeCargoJSONL/oneactualsamecheckoutreleaseopt3nodebug/nativeljoltartifact/
+matchinggeneratedmission/Windowsx64PE;16runtimeassets+EXE+existingnotices,
+21files80907000B beforemanifest. Actualignoredpackage
+.air-agents/release-validation/windows-demo-package-20261104-v1/GROUND.exe
+19304960B/SHAfc14106b9714851db8eeb293db5cb2535f4cfac15aa0b59c454cc42af060a9c3.
+Trackedmanifest+dumpbinimports in docs/evidence, receipt
+docs/windows-demo-package-2026-11-04.md. Oneboundedread-onlyCodexworkerclosure
+auditCLOSED.5focusedPASS/full3110/3059PASS/51skip/0fail66675.7881ms afterCargo.
+ActualCUA+sky launchedPACKAGE window1282x832 VulkanRTX3060Ti; Labactor/floor/
+reflections/shadows andALLvisiblechecklistOK (HUD119FPSsingleobservationonly).
+Rocketmesh/atlas/world/checklistsOK/HUD146atrest; flight/stages/orbitNOTtested,
+UIexplicitstageunavailable. MreturnedMENU, samePID12132/window242943882 STILL
+OPENpurposefully/windowed, noheavyscene. Onetransientsnapshotfailed/samePIDlive/
+refreshconfirmedmenu/NOrestart. Chromeexistinguntouched/HTTPS16564KEEP.
+NOerrorlogcapture/sustainedFPS/cleanmachine/nativewebparity/storeacceptance.
+MenuisOLD/notFigmaparity,glasssceneabsent; VCimportsMSVCP140/VCRUNTIME140/
+VCRUNTIME140_1, DXCdynamicpairnotstaged; assetrightsuncleared(publicationReadyfalse).
+No binaries/vendorDLL/store/publicupload; no shader/runtime source/defaultchange.
+Nsightinstalllicenseanswerstillpending/noquestionrepeat/noexecution/closedtrial.
+ROOTonlyhandoffpreserved/fullgoalACTIVE/public73860c6dunchanged.
+
 ## Latest: Portable Native Filesystem Resource Mount
 
 2026-11-04 PROGRESS after8cea48ff5, actualmobile-install-preflight/branch.

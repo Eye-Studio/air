@@ -1,5 +1,11 @@
 # Demo Store Readiness
 
+Successor2026-11-04: docs/windows-demo-package-2026-11-04.md records an actual
+optimized/Jolt Windows artifact +16-asset allowlisted staging, hashes and Lab
+window observation. The runtime path blocker is fixed; package publication is
+still false pending dependency/rights/clean-machine/parity/store gates. Do not
+read the dated unchecked baseline below as current code truth.
+
 Checked 2026-11-04. Preparation checklist only; every unchecked gate is OPEN.
 No account creation, upload, publication, build, certification or SDK download was performed.
 Official documentation establishes a route, not this game's runtime acceptance.
@@ -19,8 +25,8 @@ Current repository has no packaged Android/iOS/XR host. The description in
 ## Gate 1: Portable Artifact Before Store Delivery
 
 - [ ] Remove development-checkout assumptions before accepting a release package.
-- [ ] BLOCKER: `native/src/gfx/textures.rs::project_root()` resolves from compile-time
-  `CARGO_MANIFEST_DIR`; runtime texture/character/rigid consumers use that root.
+- [x] Runtime compile-machine root removed: platform resource mount now selects
+  installed assets; release has no checkout fallback (see successor evidence).
 - [ ] Audit other runtime asset paths, including `native/src/rocket.rs` and
   `native/src/scene/rigid_asset.rs`; use a validated installed asset root, not the build machine.
 - [ ] Stage an allowlisted executable, required runtime libraries, assets and licenses with hashes.
