@@ -1,5 +1,18 @@
 # Canonical Fine Relief: Local Parent Bound
 
+## Current Outcome
+
+Published runtime `73860c6d124d715b7d0459ed3d3eb5d48fd50e3f` is verified.
+Deploy `41779050144`: build-push job126406113486 and deploy job126407330242
+both SUCCESS. Trusted independent `verify-web-release.mjs` checked public
+revision, landing/game HTML, five bundle bodies and all four declared UI assets.
+Public build time 2026-11-04T05:27:21.891Z; app.b7532ba180.js,
+character.4a2db084e1.js, styles.be87a848e6.css. Public ordinary game menu was
+opened in the SAME existing tab and had zero observed console errors.
+This supersedes pending delivery notes below. No extra deployment/Telegram test
+was run. This is delivery/menu acceptance plus the separate local GPU/image
+gates, not measured public scene FPS, native runtime or full-goal completion.
+
 ## Implementation
 
 Commits `4d1db05b8` and `635e30738` change the canonical shared source, not the
@@ -122,6 +135,15 @@ and the QA's requested-reflection barrier. No materially new speedup candidate
 was established beyond previously closed experiments; do not repeat those
 splits merely to reduce source length. Shared builder is also used by native.
 This remains a serious open compilation/performance issue, not a solved one.
+
+Source-review detail: `shaders/webgpu/ray-pass-manifest.js` assembles tiled
+Specular, splits local/Solar, optionally compacts dry records and prunes reachable
+helpers. The Solar MISS closure retains sky integration, 12 sun-optical-depth
+samples and their body-occlusion/relief queries; HIT retains directional shadows,
+atmospheric sun color and night/city tail. Scalar visibility already avoids
+normal reconstruction. This is source reachability, not measured attribution
+of compiler-internal time. Native consumes this same manifest through
+`native/tools/assemble-shaders.mjs` and `native/src/gfx/pro_transport.rs`.
 
 ## Promotion And Delivery
 

@@ -5,6 +5,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Canonical local-bound FIX PUBLISHED73860c6d1: Deploy41779050144 SUCCESS; trusted
+public revision/HTML/bundle/UI bytes and ordinarymenu/errors0 verified. Receipt
+docs/fine-relief-local-bound-2026-11-04.md supersedes pendingpromotion notes below.
+Actual293ray recovery is not wholeplanetLOD/FPS/native parity acceptance.
+
 Local-bound startup successor: same fixeddaylight compile completed, actual
 house/ground/reflected-sphere image inspected, Jolt/photos/atmosphere/reflections
 active and consoleerrors0. Bounded image sanity only; no FPS/all-world/native

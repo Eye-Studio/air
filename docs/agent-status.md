@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Latest: Local-Parent Bound Fix Published And Verified
+
+2026-11-04 PROGRESS runtime73860c6d1 PUBLIC verified. Deploy41779050144 SUCCESS;
+build126406113486/deploy126407330242 success. Trusted verify-web-release checks
+revision+landing/gameHTML+5bundles+4UIassets; publicbuilt05:27:21.891Z,
+appb7532ba180/character4a2db084e1/stylesbe87a848e6. ExistinggroundTab now public
+/ground/menu/errors0, no scene/compiler running. LocalordinaryHTTPS4173 also
+updated to checked635e30738dirtyartifact(codeidentical; laterdocs only). Details
+docs/fine-relief-local-bound-2026-11-04.md andactual293rayGPUjson. Source/tests/
+build/native/localdaylight image gates describedbelow; no publicFPS/native
+runtime parity claim. No newtab/server/Telegramtests. Both narrowagents CLOSED.
+FullgoalACTIVE. NEXT actual planetaryLOD/source-normal/transition+framecost work
+must reuse central closed-decision index, not rerun old Solar split/header/LUT
+experiments. Public compilation/performance stillOPEN (Solar112s/P8~1Hz run).
+
 ## Latest: Main Promoted, Deployment Building
 
 2026-11-04 PROGRESS main73860c6d1 contains lean sourcefix+tests+receipts only,
