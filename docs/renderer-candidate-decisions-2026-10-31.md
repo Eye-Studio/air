@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## World LOD Prefix: No Value Beyond Existing Shell
+
+[Candidateb1fd156af receipt](https://github.com/Eye-Studio/air/blob/b1fd156af/docs/relief-lod-world-caller-2026-11-04.md)
+binds selected CPU LOD to actual private canonical packetSHA/source epochs and
+composes global residual, selected-field slope and query intervals before
+canonical fallback. Independent review fixes and3159tests3125pass/34skip/0fail.
+Actual Alpine ETOPO108domains:63nonzero prefixes, ZERO farther than existing
+canonical outer-shell exclusion. VALUE REJECTED for this unchanged whole-field
+prefix composition. No GPU benchmark/default/runtime promotion justified.
+Next distinct LOD must reduce work inside shell, not replay the passed
+source/query/sampler gates or this ineffective prefix wrapper. Isolated only.
+
 ## Actual World Source And Query Ownership
 
 [895d2f3af frame producer](https://github.com/Eye-Studio/air/blob/895d2f3af20d3e8b8c57261f9f31c42d93a648e5/docs/relief-world-frame-2026-11-04.md)

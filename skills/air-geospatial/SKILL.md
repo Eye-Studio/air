@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Whole-field prefix caller b1fd156af is VALUE REJECTED: central candidate index
+links receipt and actual108domain ETOPO evidence (63advance/0beyond shell).
+Do not enable/benchmark/retry the unchanged global-allowance prefix method.
+Opt-in private v1 packet capture, canonicalSHA/epoch binding and canonical
+fallback exist only in isolated research. Next actual LOD must reduce field
+work INSIDE shell with selected shader/packet and refinement/quality/cost gates.
+
 World/query producer CANDIDATES895d2f3af and0468e3670 are linked in
 docs/renderer-candidate-decisions-2026-10-31.md, not implemented in this main
 tree. Actual uploads/epochs/per-eye radial heights feed source-owned engineering

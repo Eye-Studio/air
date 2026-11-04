@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: World Prefix Caller Value Gate Rejected
+
+2026-11-04 prior0468turnPROGRESS; currentb1fd156afPROGRESS changes next action.
+Candidate codex/relief-lod-pyramid-20261104 in same geographic-handedness tree
+has opt-in private v1 source capture, actual packetSHA/epoch association, LOD
+global residual +same selected-field L, ray/world intervals, domain/competition
+caps and canonical fallback caller. Laplace scoped implementation/review CLOSED;
+two real domain/singleton defects fixed, private write-source race fixed.
+Full3159tests3125pass/34skip/0fail148991.2781ms; final17focused1076.6352ms.
+
+ACTUAL ETOPO Alpine108domains, L0/1/5/10 and10/50/200km, nine directions:
+63nonzero prefixes but ZERO beyond existing canonical outer-shell exclusion.
+This whole-field global-allowance PREFIX composition is VALUE REJECTED.
+Do NOT enable, GPU benchmark, retime, or retry unchanged wrapper. No GPU/native/
+build/image/FPS/runtime/public claim. Receipt and tracked evidence in candidate
+docs/relief-lod-world-caller-2026-11-04.md. Main remains knowledge-only.
+
+NEXT DISTINCT: render LOD must reduce field work INSIDE canonical shell with
+actual selected packet/shader contract and bounded refinement/transition, not
+restart source/query/prefix arithmetic gates. Contact/point/dual fields preserved.
+Last verified ordinary LAN/publicfaa980c0; this turn no deployment. All owned
+handles terminal, HTTPS16564KEEP. ROOTdirty preserved. FullgoalACTIVE incl
+mobile/VR/stores; Cursor breaker unchanged/no paid retries.
+
 ## Latest: Actual World Frame And Query Producers
 
 2026-11-04 previous turn PROGRESS895d2f3af; this turn PROGRESS0468e3670 pushed

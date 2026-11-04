@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Whole-field LOD prefix method VALUE REJECTED in isolatedb1fd156af:
+docs/renderer-candidate-decisions-2026-10-31.md links source/receipt/evidence.
+Exact opt-in source capture and canonical fallback work, but actual108domains
+give ZERO prefix beyond existing shell. No default/GPU timing/public promotion.
+Future actual LOD must save field work inside shell, not repeat this wrapper.
+
 Actual world-frame/query producers are ISOLATED candidates, not main runtime:
 docs/renderer-candidate-decisions-2026-10-31.md links895d2f3af/0468e3670 source
 and receipts. Owned real uploads/epochs/per-eye height plus explicit point/ray
