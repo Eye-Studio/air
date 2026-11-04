@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+DXC source policy: docs/windows-dxc-header-policy-2026-11-05.md. Screen BOTH
+DLL PE headers against host architecture without loading; invalid/partial
+exe-sibling pairs error, absent pairs permit SDK search, invalid SDK candidates
+skip without mixing members. Propagate Result before fallback. StaticDxc is
+unsupported by current Cargo features: return error, never enter HAL panic.
+Header/static-CRT checks are not loadability/security/runtime acceptance.
+The staged November4 static-CRT EXE was Defender-quarantined; do not relaunch
+another copy or claim a complete Windows package from the historical manifest.
+
 Windows static-CRT demo: docs/windows-static-crt-demo-2026-11-04.md. Explicit
 MSVC target keeps crt-static off hostproc-macros; Jolt/bridge matchCargo feature.
 CMake MSVC-dependent options mustfollowproject(), and Cargo watchesCMake/Cpp

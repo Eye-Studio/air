@@ -39,8 +39,7 @@ fn configure(
             return Ok(("FXC (explicit WGPU_DX12_COMPILER)".into(), false));
         }
         Some("staticdxc") => {
-            descriptor.backend_options.dx12.shader_compiler = wgpu::Dx12Compiler::StaticDxc;
-            return Ok(("Static DXC (explicit WGPU_DX12_COMPILER)".into(), false));
+            return Err("WGPU_DX12_COMPILER=staticdxc is not supported by this build; use dxc, dynamicdxc, fxc, or Vulkan".into());
         }
         Some("dxc" | "dynamicdxc") | None => {}
         Some(_) => {
@@ -49,15 +48,21 @@ fn configure(
     }
     if let Some(directory) = directory {
         return Ok((
-            use_pair(descriptor, dxc_discovery::required_pair(directory)?)?,
+            use_pair(
+                descriptor,
+                dxc_discovery::required_pair(directory, architecture)?,
+            )?,
             false,
         ));
     }
-    if let Some(pair) = dxc_discovery::discover(exe_directory, None, architecture).or_else(|| {
-        sdk_bins
-            .iter()
-            .find_map(|sdk| dxc_discovery::discover(exe_directory, Some(sdk), architecture))
-    }) {
+    let mut pair = dxc_discovery::discover(exe_directory, None, architecture)?;
+    for sdk in sdk_bins {
+        if pair.is_some() {
+            break;
+        }
+        pair = dxc_discovery::discover(exe_directory, Some(sdk), architecture)?;
+    }
+    if let Some(pair) = pair {
         return Ok((use_pair(descriptor, pair)?, false));
     }
     if explicit.is_some() {
@@ -134,6 +139,19 @@ pub(crate) fn configure_descriptor(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Header-only fixtures: deliberately not loadable DLLs.
+    fn x64_dll_header() -> Vec<u8> {
+        let mut bytes = vec![0u8; 64 + 24 + 240];
+        bytes[..2].copy_from_slice(b"MZ");
+        bytes[60..64].copy_from_slice(&64u32.to_le_bytes());
+        bytes[64..68].copy_from_slice(b"PE\0\0");
+        bytes[68..70].copy_from_slice(&0x8664u16.to_le_bytes());
+        bytes[84..86].copy_from_slice(&240u16.to_le_bytes());
+        bytes[86..88].copy_from_slice(&0x2000u16.to_le_bytes());
+        bytes[88..90].copy_from_slice(&0x20bu16.to_le_bytes());
+        bytes
+    }
     #[test]
     fn later_sdk_root_is_used_but_explicit_directory_stays_strict() {
         let temporary = std::env::temp_dir().canonicalize().unwrap();
@@ -149,7 +167,7 @@ mod tests {
         let directory = sdk.join("10.0.26100.0/x64");
         std::fs::create_dir_all(&directory).unwrap();
         for file in ["dxcompiler.dll", "dxil.dll"] {
-            std::fs::write(directory.join(file), b"discovery-only fixture").unwrap();
+            std::fs::write(directory.join(file), x64_dll_header()).unwrap();
         }
         let roots = [root.join("stale-sdk"), sdk];
         let mut descriptor = wgpu::InstanceDescriptor::default();
@@ -188,13 +206,18 @@ mod tests {
             "x64"
         )
         .is_err());
+        let exe = root.join("exe");
+        std::fs::create_dir_all(&exe).unwrap();
+        std::fs::write(exe.join("dxcompiler.dll"), x64_dll_header()).unwrap();
+        let error = configure(&mut descriptor, None, None, &exe, &roots, "x64").unwrap_err();
+        assert!(error.contains("dxil.dll"), "{error}");
         let resolved = root.canonicalize().unwrap();
         assert!(resolved.starts_with(&temporary) && resolved != temporary);
         std::fs::remove_dir_all(resolved).unwrap();
     }
     #[test]
     fn explicit_compilers_preserve_backend_flags_and_override_discovery() {
-        for (name, static_dxc) in [("FxC", false), ("StaticDxc", true)] {
+        for name in ["FxC"] {
             let mut descriptor = wgpu::InstanceDescriptor {
                 backends: wgpu::Backends::VULKAN | wgpu::Backends::DX12,
                 ..Default::default()
@@ -214,18 +237,34 @@ mod tests {
             assert_eq!(descriptor.backends, original);
             assert_eq!(descriptor.flags, flags);
             assert!(note.contains("explicit"));
-            if static_dxc {
-                assert!(matches!(
-                    descriptor.backend_options.dx12.shader_compiler,
-                    wgpu::Dx12Compiler::StaticDxc
-                ));
-            } else {
-                assert!(matches!(
-                    descriptor.backend_options.dx12.shader_compiler,
-                    wgpu::Dx12Compiler::Fxc
-                ));
-            }
+            assert!(matches!(
+                descriptor.backend_options.dx12.shader_compiler,
+                wgpu::Dx12Compiler::Fxc
+            ));
         }
+    }
+    #[test]
+    fn unsupported_static_dxc_errors_without_mutating_descriptor() {
+        let mut descriptor = wgpu::InstanceDescriptor::default();
+        descriptor.backend_options.dx12.shader_compiler = wgpu::Dx12Compiler::Fxc;
+        let original = descriptor.backends;
+        let flags = descriptor.flags;
+        let error = configure(
+            &mut descriptor,
+            Some("StaticDxc"),
+            None,
+            Path::new("missing"),
+            &[],
+            "x64",
+        )
+        .unwrap_err();
+        assert!(error.contains("not supported by this build"), "{error}");
+        assert_eq!(descriptor.backends, original);
+        assert_eq!(descriptor.flags, flags);
+        assert!(matches!(
+            descriptor.backend_options.dx12.shader_compiler,
+            wgpu::Dx12Compiler::Fxc
+        ));
     }
     #[test]
     fn missing_auto_pair_falls_back_but_explicit_dxc_does_not() {

@@ -1,5 +1,14 @@
 # Windows Demo: Static VC Runtime Artifact
 
+## Subsequent Runtime Blocker
+
+The staged EXE was quarantined by Defender on November 4 at 23:49 +03;
+the package is now incomplete and the attempted launch failed. Detection is
+not confirmed as a false positive. No bypass or protection change was made.
+See `docs/windows-dxc-header-policy-2026-11-05.md` for the exact event/hash and
+the separate source-level DXC validation work. Results below are historical
+build and static-inspection evidence, not current runtime acceptance.
+
 ## Actual Result
 
 Final optimized/native-Jolt Windows x64 build completed2m29s. Staged at

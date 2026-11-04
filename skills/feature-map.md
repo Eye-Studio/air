@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+DXC discovery: native/src/gfx/{dxc_discovery,instance}.rs. Bounded PE header
+architecture checks on both DLLs, strict packaged pairs, SDK candidate skipping,
+explicit unsupported-static error. Receipt docs/windows-dxc-header-policy-2026-11-05.md:
+53 Rust tests pass/24 GPU ignored; no loader/GPU/FPS acceptance. Also records
+Defender quarantine of the prior staged EXE: Windows package currently incomplete.
+
 Windows portable dependency step: tools/{build-windows-demo,windows-pe-dependencies,
 windows-runtime-policy,native-demo-package}.mjs, JoltC CMake/runtime cache fixes.
 Receipt docs/windows-static-crt-demo-2026-11-04.md: real staticCRT/Jolt EXE,
