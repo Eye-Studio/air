@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Analytic LOD Normal: Scoped Vulkan Gate Passed
+
+[Candidate79d28579 receipt](https://github.com/Eye-Studio/air/blob/79d28579cffa29d7d4ee950080717d043edab1cc/docs/fine-relief-lod-normal-2026-11-04.md)
+adds analytic parent/fine derivatives (including polar fades and blend product
+term), radial normal and independent F64 parametric-cross reference.181tests;
+RTX3060TiVulkan4levels x3components x165queries pass, two malformed cases pass;
+reversed slope150/omitted blend15 failures required. Max component difference
+4.232e-5 is not a certificate/FPS claim. Exact poles invalid; knot/near-pole
+fallback, geographicF32/root/error/RHI and actual frame acceptance remain open.
+No production normal/default/packet/deployment changes. Do not replay this gate.
+
 ## Real Global Parent And Fine LOD: Scoped Vulkan Gate Passed
 
 [Candidate cf2d28187 receipt](https://github.com/Eye-Studio/air/blob/cf2d28187d5ea5484bdc07910dae544f69a777ff/docs/fine-relief-lod-real-parent-2026-11-04.md)

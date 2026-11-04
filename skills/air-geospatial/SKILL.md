@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Analytic LOD normals candidate79d28579: decision-index receipt points to
+docs/fine-relief-lod-normal-2026-11-04.md. Parent cap/fine/blend product gradients,
+Air radial normal and independent F64 tangent-cross oracle.181tests; actual
+Vulkan4levels x3components x165queriesPASS, sign/blend mutantsFAIL. Exact poles
+invalid; grid-coordinate one-sided knots. No production/default/FPS admission.
+Next F32/root/error/RHI gates, not repeat raw/parent/normal checks unchanged.
+
 Actual global-parent GPU composition cf2d28187: latest decision-index receipt
 docs/fine-relief-lod-real-parent-2026-11-04.md. Extracted shared canonical coarse
 helper, byte-identical production WGSL9017bf42..b97a; disabledv5 wrapper now

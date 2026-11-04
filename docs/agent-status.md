@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Analytic LOD Normals
+
+Candidate79d28579cffa29d7d4ee950080717d043edab1cc pushed LOD branch, same
+geographic-handedness-release worktree. Analytic parent/fine cap/blend-product
+gradient +Air radial normal; exact poles invalid, grid-coordinate one-sided
+knots. Independent Descartes owned F64 tangent-cross oracle/10tests, CLOSED.
+181CPUchecks PASS. RTX3060TiVulkan4levels x3components x165queries PASS/noerrors,
+truncated/NaNparentPASS, reversedslope150FAIL/omittedblend15FAIL required. Max
+componentdifference4.232e-5 notcertificate/FPS. Receipt candidate
+docs/fine-relief-lod-normal-2026-11-04.md plus trackedJSON. No app/default/runtime
+or deploy change; stillfaa980c0. Next geographicF32/error/root/RHI and actualframe
+admission; pole/knot fallback open. All jobs terminal, HTTPS16564KEEP, goalACTIVE.
+
 ## Latest: Actual Global Parent GPU Composition
 
 2026-11-04 candidate cf2d28187d5ea5484bdc07910dae544f69a777ff pushed LOD branch,
