@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Actual LOD Trace Bounds: CPU Geometry Gate Passed
+
+[Candidate68e5c296 receipt](https://github.com/Eye-Studio/air/blob/68e5c296a0c599020d030231ddcf41b0b3d1b2a5/docs/fine-relief-lod-trace-bounds-2026-11-04.md)
+derives actual-level fine slope/extrema, parent rescaling at mixed inner radius
+and blend-product contrast from closed local parent support. Whole-parent radial
+extrema retained.187tests/163604actualCPUpositions pass; L0~1.8604/L10~1.2638 are
+scalar bounds, not iteration/FPS gains. UpwardF32scalar is not GPU certification;
+domain is ray segments outside inner ball, not arbitrary endpoint pairs through
+it. No root/default/packet/RHI/deploy. Legacy parent-component observation does
+not prove the canonical TOTAL bound fails. Next F32uncertainty/firstcrossing.
+
 ## Analytic LOD Normal: Scoped Vulkan Gate Passed
 
 [Candidate79d28579 receipt](https://github.com/Eye-Studio/air/blob/79d28579cffa29d7d4ee950080717d043edab1cc/docs/fine-relief-lod-normal-2026-11-04.md)

@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Data-Derived LOD Trace Bounds
+
+Candidate68e5c296a0c599020d030231ddcf41b0b3d1b2a5 pushed LOD branch, same
+geographic-handedness-release worktree. fineReliefLodTraceBounds owned/cached
+CPU bounds use actualcoarse data, mixed-inner parent rescale, localblendcontrast,
+wholeglobal radiallimits.187tests PASS;163604actualpositions enclosed. L0~1.8604
+toL10~1.2638 scalar, NOTFPS. F32upwardscalar NOT GPUerrorproof. Conditional ray
+segment domain r>=inner, no globalendpointpair certificate. IndependentBohr6tests
+CLOSED; canonical total-bound bug unproven. Receipt candidate
+docs/fine-relief-lod-trace-bounds-2026-11-04.md. No root/default/packet/RHI/runtime
+or deploy change; stillfaa980c0. NextF32uncertainty/firstcrossing and fullruntime
+gates. Allownedjobs terminal; HTTPS16564KEEP; ROOTdirty preserved; goalACTIVE.
+
 ## Latest: Analytic LOD Normals
 
 Candidate79d28579cffa29d7d4ee950080717d043edab1cc pushed LOD branch, same

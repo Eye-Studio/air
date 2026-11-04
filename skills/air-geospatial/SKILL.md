@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual-level trace bounds candidate68e5c296: decision-index receipt points to
+docs/fine-relief-lod-trace-bounds-2026-11-04.md. Parent rescaled to mixed inner
+radius, actualfine slopes, local closed-support blend contrast, wholeparent
+radial extrema.187tests/163604actualCPUpositionsPASS. F32 scalar upward rounding
+is NOT full GPU error certification. Bound is conditional outside-ball segments;
+no arbitrary endpoint-pair/global/root/default/FPS admission. Next F32/root/RHI.
+
 Analytic LOD normals candidate79d28579: decision-index receipt points to
 docs/fine-relief-lod-normal-2026-11-04.md. Parent cap/fine/blend product gradients,
 Air radial normal and independent F64 tangent-cross oracle.181tests; actual
