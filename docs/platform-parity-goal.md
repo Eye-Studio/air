@@ -1,5 +1,12 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-04 native host checkpoint: docs/shared-native-host-2026-11-04.md.
+Single Rust App/library now feeds thin desktop and Android activity entries;
+Windows binary links, actual ARM64 Android cargo check passes, both Android
+Rust targets installed. Not .so linking/APK/IPA/asset/touch/mobile lifecycle/GPU
+or platform parity acceptance. Earth FPS and all original acceptance gates stay
+open; this is native host groundwork, not completion of one-source gameplay.
+
 User addition2026-11-04: prepare installable Android and iPhone applications,
 Mac clone/build handoff, Android emulator diagnostics, and demo releases for
 VK Play, Steam and PlayStation. Preserve three independent VR routes: PC via

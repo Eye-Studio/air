@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native host boundary: docs/shared-native-host-2026-11-04.md. Single App/game/RHI
+modules now in native/src/lib.rs, desktop main thin; AndroidApp from winit's
+activity re-export enters same loop. rlib/cdylib; Android-only matching feature.
+Suspend drops UI/renderer/surface/window and clears input, no-window pauses,
+resume reloads GPU scene without actor/camera reset. Actual ARM64 cargo check
+and Windows link pass; CPU/source tests do NOT prove mobile surface/GPU runtime.
+NDK/link/packaging/APK assets/touch/device/iOS host remain open. Browser gameplay
+parity and one-source full-engine goal are not completed by this native refactor.
+
 Internal-representation successor:
 docs/vulkan-internal-representations-2026-11-04.md. Extra exact1 process selector
 is immutable per device and requires stats selection; only selected pipeline

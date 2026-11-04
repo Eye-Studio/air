@@ -8,7 +8,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function sourceReadiness(base = root) {
   const cargo = readFileSync(join(base, 'native/Cargo.toml'), 'utf8');
+  const libraryPath = join(base, 'native/src/lib.rs');
+  const library = existsSync(libraryPath) ? readFileSync(libraryPath, 'utf8') : '';
   return {
+    sharedNativeLibrary: /\[lib\][\s\S]*?name\s*=\s*"air_native"/.test(cargo)
+      && library.includes('fn run_event_loop('),
+    androidRustEntrypoint: library.includes('pub fn android_main(')
+      && library.includes('.with_android_app(app)'),
     androidProject: existsSync(join(base, 'platform/android/settings.gradle.kts')),
     iosProject: existsSync(join(base, 'platform/ios/Ground.xcodeproj/project.pbxproj')),
     openXrFeature: /^xr\s*=\s*\[/m.test(cargo),

@@ -1,5 +1,13 @@
 # Mobile And XR Readiness - 2026-11-04
 
+Successor host refactor: docs/shared-native-host-2026-11-04.md. Existing native
+App moved to one Rust library, thin Windows entry and winit Android entry share
+the event loop/game/render modules. Actual ARM64 Android offline cargo check
+passes; Windows binary links and two CPU lifecycle tests pass. Both Android
+Rust targets are now installed. This is NOT a linked Android library/APK/IPA,
+packaged asset provider, real mobile lifecycle/image/performance or XR acceptance.
+Earlier missing-library/targets findings below are the dated baseline.
+
 Successor resource work: docs/native-resource-mount-2026-11-04.md. Runtime
 texture/astronaut/rocket loads now use a shared filesystem mount (explicit root,
 executable sibling, macOS Resources; source fallback debug-only). Actual relocated
@@ -14,7 +22,7 @@ native/Cargo.toml is a description, not an existing Android application target.
 ## Clone On Mac
 
 ```sh
-git clone --branch codex/mobile-install-preflight-20261104 https://github.com/Eye-Studio/air.git
+git clone --branch codex/fine-parent-domain-trace-20261104 https://github.com/Eye-Studio/air.git
 cd air
 node tools/mobile-preflight.mjs
 node --test tests/mobile-preflight.test.mjs
@@ -36,8 +44,8 @@ wrapper under the name of the native engine port.
 Keep scenes/gameplay/physics/shared WGSL in their existing layers. Add thin
 platform hosts, not a second game or platform-specific shader copies.
 
-- Android: application/activity + Rust library entrypoint; winit Android
-  activity integration; pinned SDK/NDK/Gradle; arm64 target; packaged asset
+- Android: Rust library/activity entry and arm64 cargo check now exist (successor
+  above). Still require packaged application/activity; pinned SDK/NDK/Gradle; asset
   access; pause/resume/surface recreation; touch/controller input; keystore.
 - iPhone: Xcode application host, Rust static library + narrow C ABI, Metal
   surface/lifecycle, arm64 device + Apple-Silicon simulator targets; bundled

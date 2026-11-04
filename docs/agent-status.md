@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Shared Native Library / Actual ARM64 Android Check
+
+2026-11-04 after65fad418. Original native App/modules moved to src/lib.rs;
+main.rs thin air_native::run(). Cargo rlib/cdylib; Android-only matching winit
+NativeActivity uses re-exported AndroidApp/same loop, no scene/WGSL duplicates.
+Suspend retires UI/GPU/window/input, keeps scene/player/rocket/camera/settings/
+pending; no-window pauses; resume reloads GPU scene without respawn/reset.
+Windows offline checkPASS, actual gl-native linkPASS15.81s/54warnings; final2
+App CPU lifecycle testsPASS build5.27s. Source7NodechecksPASS. Official rustup
+targets aarch64-linux-android/x86_64-linux-android nowINSTALLED, oldtargetspreserved.
+ACTUAL ARM64 Android offline cargo check --lib PASS34.86s/65warnings. Not .so
+link/APK/emulator/device/GPU/lifecycle/perf acceptance. NDK/cmdline-tools/Gradle/
+Android project absent; no SDK licenses accepted/install or emulator startup.
+Final Node3284/3229PASS/55skip/0fail60478.1565ms AFTER allCargo terminal. Preflight
+reports library+Rustentry separately/installReadyfalse. One Codex Hume inventory,
+5source-tests and lifecycle review CLOSED; no paidCursorretry. Receipt
+docs/shared-native-host-2026-11-04.md. Browser/nativewindows/server untouched;
+no publicdeploy/FPSfix. FullgoalACTIVE: current Earth secondaryGPUperformance
+stillfirstrenderpriority, allworld/water/mobile/XR/store/paritygatesremainOPEN.
+
 ## Latest: Driver Internal Representation Query Unavailable
 
 2026-11-04 after4a40ae269. Default-off HAL IR probe on exact original frame217

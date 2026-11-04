@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const desktop = read('../native/src/main.rs');
+const library = read('../native/src/lib.rs');
+const cargo = read('../native/Cargo.toml');
+const count = (source, pattern) => [...source.matchAll(pattern)].length;
+const section = (name) => {
+  const heading = `[${name}]`;
+  const start = cargo.indexOf(heading);
+  assert.notEqual(start, -1, `missing Cargo section ${heading}`);
+  return cargo.slice(start + heading.length).split(/^\s*\[/m)[0];
+};
+
+test('desktop host only invokes the shared native library', () => {
+  assert.match(desktop, /^\s*fn main\(\)\s*\{\s*air_native::run\(\);\s*\}\s*$/);
+  assert.doesNotMatch(desktop, /\b(?:mod|struct|impl|include|include_str|include_bytes)\b/);
+});
+
+test('library owns one App and one shared event loop, not platform game copies', () => {
+  assert.equal(count(library, /\bstruct App\s*\{/g), 1);
+  assert.equal(count(library, /\bimpl ApplicationHandler for App\s*\{/g), 1);
+  assert.equal(count(library, /\bfn run_event_loop\s*\(/g), 1);
+  const sharedLoop = library.match(/fn run_event_loop\(event_loop: EventLoop<\(\)>\)\s*\{([^}]+)\}/)?.[1];
+  assert.ok(sharedLoop, 'shared event loop body must exist');
+  assert.equal(count(sharedLoop, /\bApp::new\(\)/g), 1);
+  assert.equal(count(library, /\.run_app\(/g), 1);
+  assert.match(library, /fn run_event_loop\(event_loop: EventLoop<\(\)>\)\s*\{[^}]*App::new\(\);\s*event_loop\.run_app\(&mut app\)/);
+  for (const module of ['gfx', 'scene', 'physics', 'character', 'rocket']) {
+    assert.equal(count(library, new RegExp(`^mod ${module};`, 'gm')), 1);
+  }
+  const hosts = library.slice(library.indexOf('pub fn run()')).split(/#\[cfg\(test\)\]/)[0];
+  assert.doesNotMatch(hosts, /\b(?:mod|struct|impl|include|include_str|include_bytes)\b|\.wgsl\b/);
+  assert.doesNotMatch(library, /^mod\s+(?:android|desktop)_(?:scene|shaders?|game)\b/m);
+});
+
+test('desktop and Android entrypoints feed the same event loop implementation', () => {
+  assert.match(library, /#\[cfg\(not\(target_os = "android"\)\)\]\s*pub fn run\(\)\s*\{\s*run_event_loop\(EventLoop::new\(\)\.expect\("[^"]*"\)\);\s*\}/);
+  assert.match(library, /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{\s*use winit::platform::android::EventLoopBuilderExtAndroid;\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop\);\s*\}/);
+  assert.equal(count(library, /\bfn android_main\s*\(/g), 1);
+  assert.equal(count(library, /\brun_event_loop\(/g), 3);
+  assert.doesNotMatch(library, /\bandroid_activity::/);
+});
+
+test('Cargo exposes the shared library and enables matching winit activity only on Android', () => {
+  const lib = section('lib');
+  assert.match(lib, /^name\s*=\s*"air_native"\s*$/m);
+  assert.match(lib, /^crate-type\s*=\s*\["rlib",\s*"cdylib"\]\s*$/m);
+  const dependencies = section('dependencies');
+  const version = dependencies.match(/^winit\s*=\s*"([^"]+)"\s*$/m)?.[1];
+  assert.ok(version, 'shared winit version must be explicit');
+  const android = section('target.\'cfg(target_os = "android")\'.dependencies');
+  const activity = android.match(/^winit\s*=\s*\{\s*version\s*=\s*"([^"]+)",\s*features\s*=\s*\["android-native-activity"\]\s*\}\s*$/m);
+  assert.ok(activity, 'Android target must enable winit native activity');
+  assert.equal(activity[1], version);
+  assert.equal(count(cargo, /"android-native-activity"/g), 1);
+  assert.doesNotMatch(cargo, /^\s*android[-_]activity\s*=|package\s*=\s*"android-activity"|^\s*\[\s*[^\]\r\n]*android[-_]activity[^\]\r\n]*\]/m);
+});
+
+test('windowed startup regression continues to inspect the shared implementation', () => {
+  const windowed = read('./native-windowed-startup.test.mjs');
+  assert.match(windowed, /new URL\(['"]\.\.\/native\/src\/lib\.rs['"],\s*import\.meta\.url\)/);
+  assert.doesNotMatch(windowed, /native\/src\/main\.rs/);
+});

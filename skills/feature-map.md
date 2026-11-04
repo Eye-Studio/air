@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Shared native hosts: `native/src/lib.rs` owns the existing App and modules;
+`native/src/main.rs` is a thin desktop call. Android entry uses matching winit
+activity re-export and same event loop; Cargo rlib/cdylib, no game/shader copies.
+Suspension retires GPU/window/input while preserving gameplay state, resume
+reloads GPU state. Receipt `docs/shared-native-host-2026-11-04.md`: Windows
+binary links, actual ARM64 Android cargo checkPASS,2CPU lifecycle/7Node tests.
+NOT linked .so/APK, real surface lifecycle, assets/touch/device/FPS/XR acceptance.
+
 Vulkan internal representations: optional same-device HAL probe in
 `native/vendor/wgpu-hal/src/vulkan/{adapter,device,air_pipeline_ir}.rs`;
 exact1 process selector only with valid stats selection. DefaultOFF, bounded
