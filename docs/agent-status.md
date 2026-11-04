@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Latest: Main Promoted, Deployment Building
+
+2026-11-04 PROGRESS main73860c6d1 contains lean sourcefix+tests+receipts only,
+not researchLOD. Confirmed Deploy41779050144 inprogress, build-push126406113486
+at Buildfrontendimage. world-data-check skipped. Poll SAMErun/jobs; no retries
+or Telegram tests. Need terminalCI and trustedpublicmanifest/bundles. Lastpublic
+confirmedfaa980c0 remains until checked. LocalordinaryHTTPS4173 now checked
+635e30738artifact(dirty=true logs/docs), exacthashedbundles promoted unchanged;
+priorHTML/manifest backedup in ROOTdist/tests/before-fine-bound-promotion-20261104.
+SamegroundTab now ordinary/ground/menu after successful QAexit; no scene/compiler
+running in that tab. Daylight finalimage/console0 sanity PASSED below. NoFPS
+or shadercompilefix claim; specularSolar112250ms. Specialist closed/no newuntried
+candidate. FullgoalACTIVE inclwholeEarthperformance/LOD/mobile/native/VR/stores.
+
 ## Latest: Final Daylight Startup Sanity Gate Passed
 
 2026-11-04 PROGRESS: SAME pending compile finished without restart. Fixed

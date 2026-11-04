@@ -122,3 +122,21 @@ and the QA's requested-reflection barrier. No materially new speedup candidate
 was established beyond previously closed experiments; do not repeat those
 splits merely to reduce source length. Shared builder is also used by native.
 This remains a serious open compilation/performance issue, not a solved one.
+
+## Promotion And Delivery
+
+Source was fast-forwarded to main at
+`73860c6d124d715b7d0459ed3d3eb5d48fd50e3f`, without importing the experimental
+LOD tree. Deploy run `41779050144` is confirmed in progress; build-push job
+`126406113486` is building the frontend image. No manual retry or extra Telegram
+test was sent. Do not call this public delivery until that run and actual public
+HTTPS provenance/assets are checked.
+
+Local HTTPS ordinary entrypoint now serves the already checked artifact
+`635e30738229d6a4e4838a12dea0d2ccbab43e25`, dirty=true, with exact bundles
+app.99f2c38171.js / character.4a2db084e1.js / styles.be87a848e6.css. Those are
+the unchanged built runtime sources in promoted73860; later changes are evidence
+and skills. Prior local HTML/manifest were saved under
+`ROOT/dist/tests/before-fine-bound-promotion-20261104/`; no server restart or
+asset rewrite was needed. Existing Chrome tab returned to ordinary `/ground/`
+menu successfully, with no new console errors. The QA scene is no longer running.
