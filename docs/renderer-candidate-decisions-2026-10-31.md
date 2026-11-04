@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+##24-Ray Classification Successor, Isolatedb7bc5d82
+
+[Updated receipt](https://github.com/Eye-Studio/air/blob/b7bc5d82/docs/selected-lod-fixed-bound-2026-11-04.md)
+and trackedGPUjson classify FIRST24of44 L1mask disagreements. Same2b58599e
+packet/5c835b57world/85eeac5ekernel, only24rays dispatched: all193queries and
+exhausted, positivefield13.44..14.82m atselectedhit/negative117.78..212.91m5km
+farther. Errors0/completion+poison checks. Not CPUoracle/all44proof/rootfix/FPS.
+Remaining20unknown; separateROI normalP95=10.60775deg stillrejectsL1grazing.
+NEXT conservative sharedroot/source-domain boundownership, not falsemask
+imitation, blanketbudgetraise or unchanged24ray/7image replay. Supersedes the
+NEXT24rayclassification instruction immediately below. No mainruntime change.
+
 ## Fixed-Bound LOD Image Gate, Isolated8205d78d
 
 [Receipt](https://github.com/Eye-Studio/air/blob/8205d78d/docs/selected-lod-fixed-bound-2026-11-04.md)

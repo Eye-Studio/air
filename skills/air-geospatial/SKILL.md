@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Isolatedb7bc5d82 follow-up CLASSIFIES first24of44capturedL1masks: sameGPUsource,
+each193queries/exhausted, positivefieldatselectedhit thennegative5kmfarther.
+Centraldecisionindex links actualreceipt/JSON. NoCPUoracle/all44proof/rootfix.
+Next sharedconservative root/source-domain bounds/ownership; don'tforceLOD to
+imitatefalsemisses or replay unchanged24rays/7frames. ROIgrazingquality OPEN.
+
 Isolated LOD successor8205d78d is indexed in central candidate decisions:
 publishedbound/unchangedWGSL, rawHITcoverage+reshade oracle. Actualfront5+L0limb
 pass(source normals), L1limb44outsideROI masks/10.60775degP95 stillreject.24new
