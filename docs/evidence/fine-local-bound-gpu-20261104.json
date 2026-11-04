@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "scope": "actual legacy shader, source-bound-only change; not whole-frame FPS or all-world proof",
+  "errors": [],
+  "fixture": {
+    "source": [
+      {"file":"37/8.airtile","sha256":"4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"},
+      {"file":"38/8.airtile","sha256":"1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"},
+      {"file":"37/9.airtile","sha256":"83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"},
+      {"file":"38/9.airtile","sha256":"69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"}
+    ],
+    "manifestSha256":"d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "cases":293,
+    "witnessCount":4,
+    "beforeSha256":"7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+    "afterSha256":"2b58599e32c8809185b68192b77a98bfb0b542c03a35914b0428bae7e00933a9",
+    "beforeL":2.1411027908325195,
+    "afterL":1.8607951402664185,
+    "shaderSha256":"c1125e6449d753acd2ef77ecd9d5267860b880aa9455f370434a5696a685844f",
+    "fieldHeightBytesUnchanged":true,
+    "maxSteps":192
+  },
+  "witnesses":[
+    {"index":0,"before":-1,"after":14884078,"oldQueries":193,"newQueries":169,"rootField":14.3206787109375,"interiorField":-211.117431640625},
+    {"index":1,"before":-1,"after":14825079,"oldQueries":193,"newQueries":169,"rootField":14.614471435546875,"interiorField":-204.4869842529297},
+    {"index":2,"before":-1,"after":14824238,"oldQueries":193,"newQueries":169,"rootField":14.250762939453125,"interiorField":-199.7769317626953},
+    {"index":3,"before":-1,"after":14644066,"oldQueries":193,"newQueries":170,"rootField":13.71630859375,"interiorField":-348.75}
+  ],
+  "cases":293,
+  "lostHits":0,
+  "addedHits":4,
+  "oldQueries":4884,
+  "newQueries":4709,
+  "maxMutualRootParameterDelta":10
+}

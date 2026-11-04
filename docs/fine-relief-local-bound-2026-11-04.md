@@ -51,6 +51,8 @@ factories with diagnostic query counting, not a replacement intersection model.
 
 Observed in the existing Chrome tab at
 `https://localhost:4173/tests/fine-local-bound-20261104/`:
+The observed report is transcribed in
+`docs/evidence/fine-local-bound-gpu-20261104.json` with its exact fixture hashes.
 
 | Check | Result |
 | --- | --- |
