@@ -1,5 +1,20 @@
 # Renderer Candidate Decisions
 
+## Enabled-Shadow CPU Packing: Component Passed, Integration Open
+
+[Research eade65b7 receipt](https://github.com/Eye-Studio/air/blob/eade65b7fc323fdd7305812b148d6830919b968c/docs/character-shadow-geometry-cpu-2026-11-05.md):
+full shadow BVH readers use node0..7/triangle0..8, not UV9..14. Separate legacy
+ray/material prefix DOES use UV. Isolated pinned-current CPU source omits unused
+UV checks/stores/UV-alias scratch, retains all actual geometry/topology bits.
+Corrected actual5authored-pose benchmark60warmup/240AB-BA pairs: median
+4.61905->3.80050ms(-17.72%),p955.28172->5.22488ms, fixed5%/p95gatePASS;
+592498000geometry-word comparisons. Initial report GC-confounded and retained,
+NOT accepted; corrected raw samples/quantiles checked independently.
+No production/native/shader/FPS change. Next deliberate one-source geometry-only
+producer API must preserve GENERIC mutable-UV/output-alias refit semantics and
+pass its OWN cost plus runtime/frame gates. Do not inject generated candidate
+JS into game or rerun this completed stripped-source benchmark unchanged.
+
 ## Fine Parent Domain0706b25d: New Root Recovery Candidate
 
 [Receipt/source](https://github.com/Eye-Studio/air/blob/0706b25d/docs/fine-parent-domain-2026-11-04.md)

@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Enabled-shadow CPU candidate eade65b7 is indexed in renderer-candidate-decisions.
+Corrected CPUcomponent17.72%median lower on5realposes; shadowBVHUVunused but
+legacy materialUVrequired. Not integrated/FPS. Generic UV mutation/alias API
+must survive a separate geometry-only producer integration +actual cost gate.
+
 Browser shadow producer demand: docs/character-shadow-demand-release-2026-11-05.md.
 Public b6324d952/CI41917076866 SUCCESS; trusted bytes +actual Earth ON/OFF/ON
 checked/errors0. OFF BVH0ms does not imply enabled-default GPU/FPS target met.
