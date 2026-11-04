@@ -1,0 +1,985 @@
+{
+  "status": "engineering-profile-not-GPU-certified-or-runtime-admitted",
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "scope": "normalized F32 input height sampling only, no direction/atan2/radial/root error included",
+  "canonicalPacketSha256Before": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "canonicalPacketSha256After": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+  "recordedGpuEvidenceReused": true,
+  "newGpuExecution": false,
+  "levels": [
+    {
+      "budget": {
+        "model": "fine-relief-lod-sampling-budget-engineering-v1",
+        "runtimeAdmitted": false,
+        "gpuErrorCertified": false,
+        "scope": "normalized-f32-geographic-height-sampler",
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "606cdcfc44680609dd63c3530cda8bcdb7384581e2d89a241d76323add7ffa80",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 0,
+        "latitudeErrorDeg": 0,
+        "longitudeErrorDeg": 0,
+        "coordinateLatitudeErrorDeg": 0.0006866481271672331,
+        "coordinateLongitudeErrorDeg": 0.0027465925086689325,
+        "coordinateHeightErrorM": 597.9605106480274,
+        "arithmeticHeightErrorM": 0.3076811959262712,
+        "heightErrorBudgetM": 598.2681918439877
+      },
+      "reusedGpuEvidence": {
+        "evidence": "fine-relief-lod-real-parent-sampling-20261104.json",
+        "fixture": "level-0.json",
+        "packetSha256": "b05489d204db1b76f17accd5c5b78623a0c3d92f51a7e7f071c8ba1b683aae11",
+        "shaderSha256": "6c8db1eadacf8c1120b122f4385c24eafee2601ca7799ef06bb9d48d6a4d7406",
+        "count": 266,
+        "maximumObservedErrorM": 0.05504067242145538,
+        "newGpuExecution": false
+      }
+    },
+    {
+      "budget": {
+        "model": "fine-relief-lod-sampling-budget-engineering-v1",
+        "runtimeAdmitted": false,
+        "gpuErrorCertified": false,
+        "scope": "normalized-f32-geographic-height-sampler",
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "83de7853c4319199fa8d2d3b4e1dbee42de0109894fd434d7382de40edd3fe30",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 1,
+        "latitudeErrorDeg": 0,
+        "longitudeErrorDeg": 0,
+        "coordinateLatitudeErrorDeg": 0.0006866481271672331,
+        "coordinateLongitudeErrorDeg": 0.0027465925086689325,
+        "coordinateHeightErrorM": 415.03209859235193,
+        "arithmeticHeightErrorM": 0.3076811959262712,
+        "heightErrorBudgetM": 415.33977978830177
+      },
+      "reusedGpuEvidence": {
+        "evidence": "fine-relief-lod-real-parent-sampling-20261104.json",
+        "fixture": "level-1.json",
+        "packetSha256": "cf0d23f0fb0dfbf92be9c756a102669b069bc66dde7fec6bf14814d48d6ec817",
+        "shaderSha256": "6c8db1eadacf8c1120b122f4385c24eafee2601ca7799ef06bb9d48d6a4d7406",
+        "count": 266,
+        "maximumObservedErrorM": 0.05504067242145538,
+        "newGpuExecution": false
+      }
+    },
+    {
+      "budget": {
+        "model": "fine-relief-lod-sampling-budget-engineering-v1",
+        "runtimeAdmitted": false,
+        "gpuErrorCertified": false,
+        "scope": "normalized-f32-geographic-height-sampler",
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "33f96f32db254decbd4b86a20be0070e2d3d355afce93693920a5c5d96970081",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 2,
+        "latitudeErrorDeg": 0,
+        "longitudeErrorDeg": 0,
+        "coordinateLatitudeErrorDeg": 0.0006866481271672331,
+        "coordinateLongitudeErrorDeg": 0.0027465925086689325,
+        "coordinateHeightErrorM": 339.82974223009165,
+        "arithmeticHeightErrorM": 0.3076811959262712,
+        "heightErrorBudgetM": 340.13742342603723
+      },
+      "reusedGpuEvidence": null
+    },
+    {
+      "budget": {
+        "model": "fine-relief-lod-sampling-budget-engineering-v1",
+        "runtimeAdmitted": false,
+        "gpuErrorCertified": false,
+        "scope": "normalized-f32-geographic-height-sampler",
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "b2549e744eca66ef47431bc0b3910071f1126188547a6b0df9258a8909d073c1",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 5,
+        "latitudeErrorDeg": 0,
+        "longitudeErrorDeg": 0,
+        "coordinateLatitudeErrorDeg": 0.0006866481271672331,
+        "coordinateLongitudeErrorDeg": 0.0027465925086689325,
+        "coordinateHeightErrorM": 317.37112367295987,
+        "arithmeticHeightErrorM": 0.3076811959262712,
+        "heightErrorBudgetM": 317.6788048689042
+      },
+      "reusedGpuEvidence": {
+        "evidence": "fine-relief-lod-real-parent-sampling-20261104.json",
+        "fixture": "level-5.json",
+        "packetSha256": "4614a7591ed43960ace58dbb335cd62021739fff233da03053ecf2ac9d11a54c",
+        "shaderSha256": "6c8db1eadacf8c1120b122f4385c24eafee2601ca7799ef06bb9d48d6a4d7406",
+        "count": 266,
+        "maximumObservedErrorM": 0.05504067242145538,
+        "newGpuExecution": false
+      }
+    },
+    {
+      "budget": {
+        "model": "fine-relief-lod-sampling-budget-engineering-v1",
+        "runtimeAdmitted": false,
+        "gpuErrorCertified": false,
+        "scope": "normalized-f32-geographic-height-sampler",
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9",
+        "artifactSha256": "088acbeb056856bcda1bf94f65a14a7271324a0c4c3cddda6887d847496a2245",
+        "geography": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855
+        },
+        "levelIndex": 10,
+        "latitudeErrorDeg": 0,
+        "longitudeErrorDeg": 0,
+        "coordinateLatitudeErrorDeg": 0.0006866481271672331,
+        "coordinateLongitudeErrorDeg": 0.0027465925086689325,
+        "coordinateHeightErrorM": 294.54505754001724,
+        "arithmeticHeightErrorM": 0.3076811959262712,
+        "heightErrorBudgetM": 294.85273873596026
+      },
+      "reusedGpuEvidence": {
+        "evidence": "fine-relief-lod-real-parent-sampling-20261104.json",
+        "fixture": "level-10.json",
+        "packetSha256": "b0ea0d95e417e6fce676b0bf37f90a317772c44357d339e4de485455da12a9b4",
+        "shaderSha256": "6c8db1eadacf8c1120b122f4385c24eafee2601ca7799ef06bb9d48d6a4d7406",
+        "count": 266,
+        "maximumObservedErrorM": 0.05504067242145538,
+        "newGpuExecution": false
+      }
+    }
+  ],
+  "plans": [
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 10000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 66,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 831801.3496902419
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1448.3068017172498
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 162.52177381938452
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 22.608142991326705
+          }
+        ]
+      },
+      "numeric": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 65,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2768173.946442033
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2039.7832118987967
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 293.90487983189365
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 128.54749136992243
+          }
+        ]
+      }
+    },
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 200000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 56,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 117.45077262248837
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.3793105898712477
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.4139756318648993
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.0764574876303057
+          }
+        ]
+      },
+      "numeric": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 55,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 125.0845936171906
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 5.153144773069092
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 3.9983144302549576
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 3.670246914735094
+          }
+        ]
+      }
+    },
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 2000000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 16,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.7717820197908667
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1623976171821804
+          }
+        ],
+        "levelIndex": 2,
+        "potentiallyVisibleCellsUpperBound": 22801,
+        "pixelErrorBound": 0.8103865798442774
+      },
+      "numeric": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 39,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.9394406023192095
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.3287423164762062
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 0.9247549440252
+          }
+        ],
+        "levelIndex": 1,
+        "potentiallyVisibleCellsUpperBound": 90601,
+        "pixelErrorBound": 0.6698164931071834
+      }
+    },
+    {
+      "lat": 46,
+      "lon": 9,
+      "altitudeM": 20000000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.25461963771074086
+      },
+      "numeric": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.2699411003803017
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 10000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 47,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1010769.1514638715
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 635.6709737032821
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 5.262561268680376
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.2585974965555633
+          }
+        ]
+      },
+      "numeric": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 46,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 3363768.2361658826
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 963.7038981542674
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 87.71214924923763
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 85.82407055007472
+          }
+        ]
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 200000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 56,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 141.53206808736346
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.688006865469849
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1140897467407267
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 0.9119994125953109
+          }
+        ]
+      },
+      "numeric": {
+        "kind": "canonical",
+        "reason": "no-level-within-budget",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 52,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 150.73482057730806
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 4.764842786539977
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.011230491003701
+          },
+          {
+            "levelIndex": 1,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.448184666114958
+          }
+        ]
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 2000000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 16,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 2.8695913889748192
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.1633636987792935
+          }
+        ],
+        "levelIndex": 2,
+        "potentiallyVisibleCellsUpperBound": 22801,
+        "pixelErrorBound": 0.8389831287805787
+      },
+      "numeric": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 39,
+        "rejectedLevels": [
+          {
+            "levelIndex": 10,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 3.043199832979484
+          },
+          {
+            "levelIndex": 5,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 1.329847098958114
+          },
+          {
+            "levelIndex": 2,
+            "reason": "pixel-budget",
+            "pixelErrorBound": 0.9285006508228147
+          }
+        ],
+        "levelIndex": 1,
+        "potentiallyVisibleCellsUpperBound": 90601,
+        "pixelErrorBound": 0.6934634562909401
+      }
+    },
+    {
+      "lat": 45,
+      "lon": 5.25,
+      "altitudeM": 20000000,
+      "errorBudgetPx": 0.9,
+      "ideal": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "geometryModel": "blended-fine-relief-lod-region-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.2547266747613056
+      },
+      "numeric": {
+        "kind": "selected",
+        "reason": "all-potentially-visible-cells-bounded",
+        "runtimeAdmitted": false,
+        "numericContext": {
+          "model": "fine-relief-lod-sampling-budget-engineering-v1",
+          "runtimeAdmitted": false,
+          "gpuErrorCertified": false,
+          "latitudeErrorDeg": 0,
+          "longitudeErrorDeg": 0,
+          "levels": [
+            {
+              "levelIndex": 0,
+              "heightErrorBudgetM": 598.2681918439877
+            },
+            {
+              "levelIndex": 1,
+              "heightErrorBudgetM": 415.33977978830177
+            },
+            {
+              "levelIndex": 2,
+              "heightErrorBudgetM": 340.13742342603723
+            },
+            {
+              "levelIndex": 5,
+              "heightErrorBudgetM": 317.6788048689042
+            },
+            {
+              "levelIndex": 10,
+              "heightErrorBudgetM": 294.85273873596026
+            }
+          ]
+        },
+        "geometryModel": "blended-fine-relief-lod-region-sampling-budget-v1",
+        "geometryContext": {
+          "x": 37,
+          "y": 8,
+          "radius": 6371000,
+          "verticalCrs": 3855,
+          "canonicalPacketSha256": "7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9"
+        },
+        "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+        "checkedBounds": 1,
+        "rejectedLevels": [],
+        "levelIndex": 10,
+        "potentiallyVisibleCellsUpperBound": 1,
+        "pixelErrorBound": 0.27005459208679217
+      }
+    }
+  ]
+}

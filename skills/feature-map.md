@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Sampling uncertainty in cover planning: `docs/fine-relief-lod-sampling-budget-2026-11-04.md`.
+Explicit input errors, owned engineering height allowance, perlevel error/range
+inflation and whole-frustum maxlevel guard.195tests; previousVulkan reused by
+exacthash, not new GPU evidence. No universal GPU/root/RHI/default/FPS admission.
+
 Actual-level trace bounds: `docs/fine-relief-lod-trace-bounds-2026-11-04.md`.
 Owned CPU field-gradient preparation, mixed-inner parent rescale, local blend
 contrast and outward F32 scalar.187tests/163604actualpositions; no GPU error,

@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Sampling-error planning: docs/fine-relief-lod-sampling-budget-2026-11-04.md.
+Owned engineering budget requires explicit coordinate errors; normalizedF32
+height samplerONLY, not direction/atan2/radial/root or universal WGSL certificate.
+Opt-inregion adds perlevel allowance to errors AND ranges, wholefrustum usesmax
+alllevels inclL0; immutable numericContext followsplan.195tests/7296syntheticF32
+checks; exacthash-matched earlierVulkan evidence reusedNOT rerun. Actual.9px/2Mm
+testviews chooseL1 vsidealL2; no game/default/FPS admission. Unknown backend/world
+error cannot be silentlyzeroed. Next whole-ray error/root/context acceptance.
+
 Render-LOD trace preparation: docs/fine-relief-lod-trace-bounds-2026-11-04.md.
 Owned/cached actual-level extrema/slopes, parent rescale to mixed inner radius,
 closed-support local contrast for blend product term, whole-parent radial limits.

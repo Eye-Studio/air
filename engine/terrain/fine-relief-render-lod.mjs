@@ -162,6 +162,36 @@ export function fineReliefLodTraceBounds(render) {
   return data.traceBounds;
 }
 
+/** Explicit engineering allowance for the height sampler, NOT whole-world GPU certification. */
+export function fineReliefLodSamplingBudget(render, { latitudeErrorDeg, longitudeErrorDeg } = {}) {
+  const data = ownedViews.get(render);
+  if (!data) throw TypeError('Owned fine render LOD required');
+  if (![latitudeErrorDeg, longitudeErrorDeg].every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1)) {
+    throw RangeError('Explicit geographic coordinate errors in degrees required');
+  }
+  const last = data.samplingBudget;
+  if (last && last.latitudeErrorDeg === latitudeErrorDeg && last.longitudeErrorDeg === longitudeErrorDeg) return last;
+  const bounds = fineReliefLodTraceBounds(render), unit = 2 ** -23;
+  const gamma = count => count * unit / (1 - count * unit);
+  // Deliberately broad engineering allowances; coverage of all permitted backend errors is unproven.
+  // WGSL reassociation is permitted: this profile is not a universal compiler proof.
+  const coordinateLatitudeErrorDeg = latitudeErrorDeg + gamma(32) * 180;
+  const coordinateLongitudeErrorDeg = longitudeErrorDeg + gamma(32) * 720;
+  const coordinateHeightErrorM = bounds.tangentSlopeUpperBound * bounds.minimumRadiusM
+    * ((coordinateLatitudeErrorDeg + coordinateLongitudeErrorDeg) * Math.PI / 180);
+  const arithmeticHeightErrorM = gamma(64) * 4 * Math.max(1,
+    Math.abs(bounds.minimumHeightM), Math.abs(bounds.maximumHeightM)) + 2 ** -126;
+  const heightErrorBudgetM = (coordinateHeightErrorM + arithmeticHeightErrorM) * (1 + 256 * Number.EPSILON);
+  if (!Number.isFinite(heightErrorBudgetM)) throw RangeError('Sampling error budget overflow');
+  data.samplingBudget = Object.freeze({ model: 'fine-relief-lod-sampling-budget-engineering-v1',
+    runtimeAdmitted: false, gpuErrorCertified: false, scope: 'normalized-f32-geographic-height-sampler',
+    sourceGeneration: render.sourceGeneration, canonicalPacketSha256: render.canonicalPacketSha256,
+    artifactSha256: render.artifactSha256, geography: render.geography, levelIndex: render.levelIndex,
+    latitudeErrorDeg, longitudeErrorDeg, coordinateLatitudeErrorDeg, coordinateLongitudeErrorDeg,
+    coordinateHeightErrorM, arithmeticHeightErrorM, heightErrorBudgetM });
+  return data.samplingBudget;
+}
+
 /** Explicit preparation step: parent-aware closed-cell envelopes for an owned CPU view. */
 export function fineReliefLodCellBounds(render) {
   const data = ownedViews.get(render);

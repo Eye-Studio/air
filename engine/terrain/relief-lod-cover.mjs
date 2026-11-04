@@ -1,6 +1,6 @@
 import { isOwnedReliefLodAsset } from './relief-lod-asset.mjs';
 import { sphericalReliefBounds, classifyReliefPatch, projectReliefLodError } from './relief-lod-projection.mjs';
-import { createFineReliefRenderLod, fineReliefLodCellBounds } from './fine-relief-render-lod.mjs';
+import { createFineReliefRenderLod, fineReliefLodCellBounds, fineReliefLodSamplingBudget } from './fine-relief-render-lod.mjs';
 import { fineReliefSourceSnapshot, FINE_SIZE } from './fine-relief.mjs';
 
 const ownedRegions = new WeakMap();
@@ -52,11 +52,12 @@ function createRegion({ assets, sourceGeneration, frameId, sourceKey, radius,
       errors: proof.cellErrorBoundsM, ranges: proof.cellHeightBoundsM };
   });
   for (const level of levels) level.summaries = summarize(level);
-  const envelope = levels.length ? levels[0].ranges : context.wholeRange ?? first.heights;
+  const envelope = context.wholeRange ?? (levels.length ? levels[0].ranges : first.heights);
   let low = Infinity, high = -Infinity;
   for (const n of envelope) { low = Math.min(low, n); high = Math.max(high, n); }
   const whole = sphericalReliefBounds({ ...identity, ...geography, heightMin: low, heightMax: high });
   const region = Object.freeze({ model: context.model ?? 'raw-relief-lod-region-v1',
+    ...(context.numericContext ? { numericContext: context.numericContext } : {}),
     geometryContext: context.geometryContext ?? null, geodeticModel, sourceGeneration, frameId, sourceKey,
     levels: Object.freeze(sorted.map(asset => Object.freeze({ levelIndex: asset.levelIndex,
       width: asset.width, height: asset.height, artifactSha256: asset.artifactSha256 }))) });
@@ -70,7 +71,12 @@ export function createReliefLodRegion(options) {
 }
 
 /** Parent-aware SINGLE fine-window CPU model; no point/dual-window or GPU admission. */
-export async function createFineReliefLodRegion(canonical, assets, { frameId, sourceKey } = {}) {
+export async function createFineReliefLodRegion(canonical, assets, { frameId, sourceKey, samplingError } = {}) {
+  const samplingInput = samplingError === undefined ? null : {
+    latitudeErrorDeg: samplingError?.latitudeErrorDeg, longitudeErrorDeg: samplingError?.longitudeErrorDeg };
+  if (samplingInput && !Object.values(samplingInput).every(n => finite(n) && n >= 0 && n <= 1)) {
+    throw RangeError('Explicit geographic sampling errors in degrees required');
+  }
   if (!Array.isArray(assets) || !assets.length || !assets.every(isOwnedReliefLodAsset)
     || !assets.some(a => a.levelIndex === 0)) throw TypeError('Owned assets including canonical L0 required');
   const snapshot = [...assets];
@@ -78,16 +84,30 @@ export async function createFineReliefLodRegion(canonical, assets, { frameId, so
   const first = views[0], geo = first.geography, extent = (FINE_SIZE - 1) / 60;
   const west = geo.x * 5 - 180 - .5 / 60, north = 90 - geo.y * 5 + .5 / 60;
   const certificates = new Map(snapshot.map((a, i) => [a, views[i]]));
+  const budgets = samplingInput ? new Map(snapshot.map((a, i) => [a, fineReliefLodSamplingBudget(views[i], samplingInput)])) : null;
   let wholeRange = null;
-  if (!snapshot.some(a => a.levelIndex > 0)) {
-    const source = fineReliefSourceSnapshot(canonical), guard = first.blendRoundoffM;
+  if (budgets || !snapshot.some(a => a.levelIndex > 0)) {
+    const source = fineReliefSourceSnapshot(canonical), guard = first.blendRoundoffM
+      + (budgets ? Math.max(...[...budgets.values()].map(b => b.heightErrorBudgetM)) : 0);
     wholeRange = [Math.min(source.minimum, source.parentMinimum) - guard,
       Math.max(source.maximum, source.parentMaximum) + guard];
   }
   return createRegion({ assets: snapshot, sourceGeneration: first.sourceGeneration, frameId, sourceKey,
     radius: geo.radius, south: north - extent, north, west, longitudeSpan: extent },
-  asset => fineReliefLodCellBounds(certificates.get(asset)), {
-    model: 'blended-fine-relief-lod-region-v1', wholeRange,
+  asset => {
+    const proof = fineReliefLodCellBounds(certificates.get(asset));
+    if (!budgets) return proof;
+    const error = budgets.get(asset).heightErrorBudgetM, errors = proof.cellErrorBoundsM, ranges = proof.cellHeightBoundsM;
+    for (let i = 0; i < errors.length; i++) {
+      errors[i] += error; ranges[2 * i] -= error; ranges[2 * i + 1] += error;
+    }
+    return { cellErrorBoundsM: errors, cellHeightBoundsM: ranges };
+  }, {
+    model: budgets ? 'blended-fine-relief-lod-region-sampling-budget-v1' : 'blended-fine-relief-lod-region-v1', wholeRange,
+    numericContext: budgets ? Object.freeze({ model: 'fine-relief-lod-sampling-budget-engineering-v1',
+      runtimeAdmitted: false, gpuErrorCertified: false, ...samplingInput,
+      levels: Object.freeze(views.map((v, i) => Object.freeze({ levelIndex: v.levelIndex,
+        heightErrorBudgetM: budgets.get(snapshot[i]).heightErrorBudgetM }))) }) : null,
     geometryContext: Object.freeze({ ...geo, canonicalPacketSha256: first.canonicalPacketSha256 }),
   });
 }
@@ -101,6 +121,7 @@ export function planReliefLodRegion(region, { camera, errorBudgetPx = 1, maxChec
   let checkedBounds = 0;
   const rejected = [];
   const result = (kind, reason, extra = {}) => Object.freeze({ kind, reason, runtimeAdmitted: false,
+    ...(region.numericContext ? { numericContext: region.numericContext } : {}),
     geometryModel: region.model, geometryContext: region.geometryContext,
     sourceGeneration: region.sourceGeneration, checkedBounds,
     rejectedLevels: Object.freeze([...rejected]), ...extra });
