@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Constructor-Flag Geometry API Closed / Cost Rejected
+
+Research37940882 on codex/fine-parent-domain-trace-20261104:
+docs/character-shadow-geometry-api-2026-11-05.md. Deliberate shared-body API
+preserves geometry/UV generic contracts but actual median4.247->4.3329ms fails
+fixed5%gate despite lowerp95/all592498000geometrywords exact. Ordinaryengine
+restoredbyteexact; rejected API/archive+frozenoracle+raw240/240 retained.
+3413tests/3358PASS55skip0fail. NOTproduction/FPS, no default/publicchange.
+CLOSED/no unchanged/inline/renaming/branchplacement rescue. Stripped-source
+17.72%below is NOT thisAPI result; any new specialization needs material
+implementation difference and its own gate. Runtime eval/injection forbidden.
+
 ## Enabled-Shadow CPU Packing: Component Passed, Integration Open
 
 [Research eade65b7 receipt](https://github.com/Eye-Studio/air/blob/eade65b7fc323fdd7305812b148d6830919b968c/docs/character-shadow-geometry-cpu-2026-11-05.md):

@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Successor37940882: shared-body constructor-flag geometry API failed actualCPU
+mediangate4.247->4.3329ms; ordinaryengine restored. See renderer decision index.
+Do not borrow stripped17.72%gain, promote archive, or retry branch/inline/name
+variants. GenericUV/alias API remains intact; actualspecializationstillOPEN.
+
 Enabled-shadow CPU candidate eade65b7 is indexed in renderer-candidate-decisions.
 Corrected CPUcomponent17.72%median lower on5realposes; shadowBVHUVunused but
 legacy materialUVrequired. Not integrated/FPS. Generic UV mutation/alias API
