@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Native background admission: native/src/frame_pacing.rs +lib.rs, receipt
+docs/native-frame-pacing-2026-11-05.md. Foreground unchanged, background30Hz
+simulation/10Hzrender, hiddenzero redraw; guard OS callbacks and coalesce resize.
+13Rust/3host tests+offlinecheck, NOT live GPU/contention/native/mobile acceptance.
+Defender submission authorization/sign-in: docs/windows-defender-submission-2026-11-05.md;
+exact original EXE hash verified, nothing uploaded yet, quarantine unchanged.
+
 Live shadow geometry gate FAIL: docs/character-shadow-live-ab-2026-11-05.md.
 Same-owner raw ABBA240/arm: CPU shadow4.1->3.6ms, CPUtotal8.9->8.5ms, GPUflat;
 scene-interval p95+9.66% fails predeclared5% tolerance. No default/public promotion

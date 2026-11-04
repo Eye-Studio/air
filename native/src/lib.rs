@@ -1,6 +1,7 @@
 mod camera;
 mod character;
 mod constants;
+mod frame_pacing;
 mod gfx;
 mod input;
 mod math;
@@ -43,6 +44,11 @@ enum AppMode {
 
 struct App {
     window: Option<Arc<Window>>,
+    frame_pacing: frame_pacing::FramePacing,
+    window_focused: bool,
+    window_occluded: bool,
+    window_size: [u32; 2],
+    pending_resize: bool,
     gpu: Option<gfx::GpuRenderer>,
     ui: Option<ui::UiLayer>,
     input: InputState,
@@ -69,6 +75,11 @@ impl App {
         self.ui = None;
         self.gpu = None;
         self.window = None;
+        self.frame_pacing = frame_pacing::FramePacing::default();
+        self.window_focused = false;
+        self.window_occluded = true;
+        self.window_size = [0, 0];
+        self.pending_resize = false;
         self.last_frame = Instant::now();
     }
 
@@ -76,6 +87,11 @@ impl App {
         let now = Instant::now();
         Self {
             window: None,
+            frame_pacing: frame_pacing::FramePacing::default(),
+            window_focused: false,
+            window_occluded: true,
+            window_size: [0, 0],
+            pending_resize: false,
             gpu: None,
             ui: None,
             input: InputState::default(),
@@ -270,7 +286,9 @@ impl App {
         }
         self.last_frame = now;
 
-        self.poll_ray_warmup();
+        if !self.window_occluded && self.window_size.iter().all(|size| *size > 0) {
+            self.poll_ray_warmup();
+        }
 
         if self.mode == AppMode::Playing {
             if self.input.take_camera_toggle() && !self.settings_open {
@@ -409,12 +427,25 @@ impl App {
             self.input.apply_pointer(window);
             self.input.end_frame();
         }
-
-        // Keep event loop alive during compile — main thread never blocks.
-        event_loop.set_control_flow(ControlFlow::Poll);
     }
 
     fn render_frame(&mut self, event_loop: &ActiveEventLoop) {
+        // OS-initiated redraws must obey the same budget as scheduled requests.
+        let drawable = !self.window_occluded && self.window_size.iter().all(|size| *size > 0);
+        if !self.frame_pacing.allow_redraw(
+            Instant::now(),
+            self.window_focused,
+            drawable,
+            self.window.is_some(),
+        ) {
+            return;
+        }
+        if self.pending_resize {
+            if let Some(gpu) = self.gpu.as_mut() {
+                gpu.resize(self.window_size[0], self.window_size[1], &self.settings);
+                self.pending_resize = false;
+            }
+        }
         self.apply_mouse_from_input();
         let elapsed = self.start.elapsed().as_secs_f32();
         let draw_scene = self.mode == AppMode::Playing;
@@ -729,6 +760,12 @@ impl ApplicationHandler for App {
         let (gpu, ui) = pollster::block_on(gfx::GpuRenderer::new(window.clone()))
             .expect("failed to initialize GPU");
 
+        let size = window.inner_size();
+        self.window_size = [size.width, size.height];
+        self.pending_resize = false;
+        self.window_focused = window.has_focus();
+        self.window_occluded = false;
+        self.frame_pacing = frame_pacing::FramePacing::default();
         self.window = Some(window);
         self.gpu = Some(gpu);
         self.ui = Some(ui);
@@ -765,6 +802,15 @@ impl ApplicationHandler for App {
         _window_id: WindowId,
         event: WindowEvent,
     ) {
+        match &event {
+            WindowEvent::Focused(focused) => self.window_focused = *focused,
+            WindowEvent::Occluded(occluded) => self.window_occluded = *occluded,
+            WindowEvent::Resized(size) => {
+                self.window_size = [size.width, size.height];
+                self.pending_resize = true;
+            }
+            _ => {}
+        }
         if let WindowEvent::Touch(touch) = &event {
             if let Some(window) = &self.window {
                 let scale = window.scale_factor();
@@ -829,9 +875,6 @@ impl ApplicationHandler for App {
                     let scale = window.scale_factor();
                     self.input.resize_touch([f64::from(size.width) / scale, f64::from(size.height) / scale]);
                 }
-                if let Some(gpu) = self.gpu.as_mut() {
-                    gpu.resize(size.width, size.height, &self.settings);
-                }
             }
             WindowEvent::ScaleFactorChanged { .. } => {
                 self.input.reset_touch();
@@ -848,10 +891,25 @@ impl ApplicationHandler for App {
             event_loop.set_control_flow(ControlFlow::Wait);
             return;
         }
-        self.update_frame(event_loop);
-        if let Some(window) = &self.window {
-            window.request_redraw();
+        let drawable = !self.window_occluded && self.window_size.iter().all(|size| *size > 0);
+        let decision = self.frame_pacing.next_tick(
+            Instant::now(),
+            self.window_focused,
+            drawable,
+            true,
+        );
+        if decision.update {
+            self.update_frame(event_loop);
         }
+        if decision.redraw {
+            if let Some(window) = &self.window {
+                window.request_redraw();
+            }
+        }
+        event_loop.set_control_flow(match decision.next_deadline {
+            Some(deadline) => ControlFlow::WaitUntil(deadline),
+            None => ControlFlow::Poll,
+        });
     }
 
     fn device_event(

@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native pacing: docs/native-frame-pacing-2026-11-05.md. Pure frame_pacing policy
+separates background simulation/redraw; guard unsolicited render callbacks too.
+Defer GPU resize to admitted frame; hidden ticks must not enqueue warmup work.
+Keep real physics delta/lifecycle and immediate foreground restore. Unit/compiler
+evidence is not live FPS/contention proof; future XR must use compositor activity,
+not desktop mirror focus. Original native process unchanged pending runtime gate.
+
 DXC source policy: docs/windows-dxc-header-policy-2026-11-05.md. Screen BOTH
 DLL PE headers against host architecture without loading; invalid/partial
 exe-sibling pairs error, absent pairs permit SDK search, invalid SDK candidates
