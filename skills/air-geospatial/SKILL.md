@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Isolated0706b25d fine-parent domain candidate is indexed centrally. SharedCPU/
+WGSL optional root-support sphere+lonplanes+latcones; actual317rays24/24recovered,
+lost0/163hits,32.66%fewerqueries,errors0. V3currentheader15 pointer avoidsstale
+tail:3804samepipelinewords exact. Final2933NodePASS/38skip/Naga. Notmain/default/
+point-dual/native/FPS. Legacyshader rejectsnewpointer: atomicownedproducer+RHI+
+consumerbankpublication FIRST, nestedpoint/caps, thenactualscenequality/cost.
+
 Isolatedb7bc5d82 follow-up CLASSIFIES first24of44capturedL1masks: sameGPUsource,
 each193queries/exhausted, positivefieldatselectedhit thennegative5kmfarther.
 Centraldecisionindex links actualreceipt/JSON. NoCPUoracle/all44proof/rootfix.

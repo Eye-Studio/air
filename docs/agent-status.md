@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Fine Parent Domain Candidate0706b25d
+
+2026-11-04 PROGRESS pushed codex/fine-parent-domain-trace-20261104 at0706b25d
+in mobile-install-preflight worktree; current sourcecheckpoint82376e8e plus
+contract2837/c2fd/faab. Mainruntime NOTmodified; thisindex isknowledge only.
+SharedCPUmetadata/WGSL optional v1fine root-domain sphere+lonplanes+latcones,
+parentfield/L outsidechild withentrycap. Actual317GPUrays24/24 recovered,
+lost0/163,queries9121->6142(-32.66%), maxretainedt18m/rootresidual14.885m/errors0.
+V3header15 currenttrailerpointer preventsstaleallocation activation; sameenabled
+pipeline3804legacyclean/stalewords exact. Allheightwords/defaultproducer/default
+WGSL unchanged; no ordinary RHI/point-dual/native/FPS admission. CPU9tests incl
+529200containment/556875angulardistance +4source tests; NagaactualbeforeafterPASS.
+Finalfullsuite2971total/2933PASS/38skip/0fail141998.8826ms aftersourcecheckpoint;
+alltest/build handles terminal, oneboundedCodexworkerCLOSED. No Cursorretry.
+NEXT actualownedproducer/RHIvalidator+matchingconsumerbank ATOMICpublication
+(legacyshader rejectsnewpointer), nestedpointv3/v4 onlyoutsidepoint supports/
+bothcaps, unsupporteddualfinecanonicalfallback, then matchedscenequality/cost.
+Do not repeat unchanged317rays. Receipt/contract/evidence linkedcentralindex.
+Stablepublic73860c6d unchanged. SamegroundTab finishedGPUQA/devicedestroyed;
+intentionalHTTPS16564KEEP; fulloriginalgoalACTIVE. Resume prototypebranch for
+implementation; source/module integration is NOT already on main.
+
 ## Latest:24 L1 Mask Rays Confirm Canonical Work Exhaustion
 
 2026-11-04 PROGRESS isolatedb7bc5d82 pushed SAME researchbranch/worktree asbelow.

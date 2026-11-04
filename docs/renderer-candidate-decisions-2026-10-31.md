@@ -1,5 +1,20 @@
 # Renderer Candidate Decisions
 
+## Fine Parent Domain0706b25d: New Root Recovery Candidate
+
+[Receipt/source](https://github.com/Eye-Studio/air/blob/0706b25d/docs/fine-parent-domain-2026-11-04.md)
+and contract/evidence: separate sharedCPU/WGSL optin candidate, notmainruntime.
+Coarseparentfield+parentL outside guarded child sphere/lonplanes/latcones with
+entrycap; no stepbudgetraise/heightchange or rejectedcelltree/Solar split.
+Actual317rays recover24/24,lose0/163hits,queries9121->6142(-32.66%),errors0.
+V3 header15 authorizes16wordtrailer; sameenabledpipeline legacyclean/staletail
+3804words BITEXACT. Before/afteractualNaga and final2933NodePASS/38skip.
+Sphere-only21/24FAIL andpointer/headerfail retained; no gate relaxation.
+NO default/RHI/point-dual/native/sceneFPS admission. Legacyshaderrejectsnewpointer:
+next actualownedproducer/RHIvalidation+matchingconsumerbank atomicpublication,
+nestedpointbounds onlyoutsidepoint supports/bothcaps, unsupporteddualfine stays
+canonical, then matchedscenequality/cost. Do not replay unchanged317asnewwork.
+
 ##24-Ray Classification Successor, Isolatedb7bc5d82
 
 [Updated receipt](https://github.com/Eye-Studio/air/blob/b7bc5d82/docs/selected-lod-fixed-bound-2026-11-04.md)
