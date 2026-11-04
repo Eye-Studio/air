@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Conditional Interval Advance
+
+Candidate6e4a8cae122758809e14d1886136c1a3dda0c698 pushed LOD branch, same
+geographic-handedness-release worktree. CPU+bindingfreeGPU primitive consumes
+radialHEIGHT interval/same-targetL/speed/domain; positive-lowerfield only,
+inside/touch/FTZ uncertain, neverhit/miss.206tests incl2400analytic rootcases.
+RTX3060TiVulkan841input distance/status PASS; abs121/missingspeed612 FAIL. Probe
+explicitfloat advance schema added; legacy150PASS. Hypatia9tests CLOSED.
+Receipt candidate docs/relief-lod-advance-2026-11-04.md. No runtime/default/RHI/
+deploy; faa980c0 public+LAN. NEXT actualworld errorproducer +ownedsource caller/
+unsupportedfallback, not more unchanged isolated gates. Allhandles terminal,
+HTTPS16564KEEP; ROOTdirtypreserved; fullgoalACTIVE.
+
 ## Latest: Sampling Uncertainty In Cover Planning
 
 Candidate296080da6ecbcb01a9edce7c40304ee62437d3d4 pushed LOD branch, same

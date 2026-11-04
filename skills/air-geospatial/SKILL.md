@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Conditional advance candidate6e4a8cae: decision-index receipt links
+docs/relief-lod-advance-2026-11-04.md. CPU/GPU positive-lower-field progress with
+explicit radialHEIGHT/same-targetL/speed/domain. NEVERhit/miss; inside/touch/FTZ
+uncertain.206tests/2400analyticcases, actualVulkan841inputs PASS/twomutantsFAIL.
+Not upstream/actualterrain/root/RHI/FPS admission. Next ownedworld-error producer
+andcaller withfallback; do not replay closed monotone/raw/normal experiments.
+
 Sampling-budget planning candidate296080da: decision-index receipt links
 docs/fine-relief-lod-sampling-budget-2026-11-04.md. Explicit coordinate errors,
 engineering normalizedF32height allowance, opt-in perlevelerror/range inflation,

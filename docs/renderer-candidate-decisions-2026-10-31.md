@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Conditional Forward Step: Scoped Vulkan Gate Passed
+
+[Candidate6e4a8cae receipt](https://github.com/Eye-Studio/air/blob/6e4a8cae122758809e14d1886136c1a3dda0c698/docs/relief-lod-advance-2026-11-04.md)
+adds CPU/binding-free WGSL positive-lower-field progress, explicit radialHEIGHT/
+same-targetL/speed/domain inputs. Inside/touch/FTZ uncertain, NEVERhit/miss.
+206tests incl2400analytic sphere/plane cases; realVulkan841distance/status inputs
+pass, abs-inside121 and missing-speed612 failures required. Not wholeworld error,
+actualterrain/root/RHI/default/FPS admission or closedmonotone-root retry. Next
+actualworld error producers +source/generation-owned caller with unsupported
+fallback, not more unchanged isolated sampler/normal/root experiments. No deploy.
+
 ## Sampling Uncertainty In LOD Plans: Engineering Profile Only
 
 [Candidate296080da receipt](https://github.com/Eye-Studio/air/blob/296080da6ecbcb01a9edce7c40304ee62437d3d4/docs/fine-relief-lod-sampling-budget-2026-11-04.md)
