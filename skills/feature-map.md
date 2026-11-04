@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Isolated receiver queue: `rhi/specular-receiver-queue.mjs` and replay owner/API/UI,
+explicit ?candidate=receiver-queue only. Receipt docs/specular-receiver-queue-2026-11-04.md:
+144GPUoutputs exact, full overhead costgateFAIL/CLOSED. Never production-enabled.
+Do not infer a missing per-pixel eligibility guard: original already has it.
+
 iOS host source: `platform/ios/`, `tools/build-ios-native.mjs`, Rust `air_ios_main`
 and shared mobile root in `native/src/platform/assets.rs`. Neutral asset staging:
 `tools/native-runtime-assets-package.mjs`; Android wrapper preserves payload/API.

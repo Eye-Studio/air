@@ -5,19 +5,21 @@ import { summarizeSpecularReplayCost } from '../rhi/specular-replay-cost.mjs';
 const element = id => document.getElementById(id);
 const fileInput = element('capture'), status = element('status'), results = element('results');
 const buttons = Object.fromEntries(['load', 'staged', 'twice', 'sustained', 'expand', 'solar', 'compose', 'mutate', 'close', 'candidate', 'benchmark', 'counters', 'counter-control']
-  .map(id => [id, element(id)]));
+  .concat(['queue-run','queue-control']).map(id => [id, element(id)]));
 const candidateQuery = new URLSearchParams(location.search).getAll('candidate');
 const boxBoundsCandidate = candidateQuery[0] === 'box-bounds';
 const queryRetriesCandidate = candidateQuery[0] === 'query-retries';
+const receiverQueueCandidate = candidateQuery[0] === 'receiver-queue';
 const queryCountersCandidate = candidateQuery[0] === 'query-counters' || queryRetriesCandidate;
-const candidateId = queryCountersCandidate ? candidateQuery[0] : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
+const candidateId = queryCountersCandidate || receiverQueueCandidate ? candidateQuery[0] : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
 if (boxBoundsCandidate) buttons.candidate.textContent = 'Prepare box broadphase';
 if (queryCountersCandidate) buttons.candidate.textContent = 'Prepare query counters';
+if (receiverQueueCandidate) buttons.candidate.textContent = 'Prepare receiver queue';
 const allowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['http:', 'https:'].includes(location.protocol)
   && new URLSearchParams(location.search).getAll('real').length === 1
   && new URLSearchParams(location.search).get('real') === '1'
-  && candidateQuery.length <= 1 && (candidateQuery.length === 0 || boxBoundsCandidate || queryCountersCandidate);
+  && candidateQuery.length <= 1 && (candidateQuery.length === 0 || boxBoundsCandidate || queryCountersCandidate || receiverQueueCandidate);
 const MAX_FILE_BYTES = 1024 ** 3 + 16 * 1024 ** 2;
 const limitNames = [
   'maxTextureDimension1D', 'maxTextureDimension2D', 'maxTextureDimension3D', 'maxTextureArrayLayers',
@@ -52,6 +54,7 @@ function refresh() {
     if (id === 'benchmark' && (!candidateReady || queryCountersCandidate)) button.disabled = true;
     if (id === 'sustained' && queryCountersCandidate) button.disabled = true;
     if (['counters', 'counter-control'].includes(id) && (!queryCountersCandidate || !candidateReady)) button.disabled = true;
+    if (['queue-run','queue-control'].includes(id) && (!receiverQueueCandidate || !candidateReady)) button.disabled = true;
   }
 }
 async function release() {
@@ -193,9 +196,17 @@ for (const [id, omitStage] of [['expand', 'specularExpand'], ['solar', 'specular
 buttons.close.addEventListener('click', () => action('Close replay', async () => {
   await release(); log({ operation: 'close', state: 'closed' });
 }));
-buttons.candidate.addEventListener('click', () => action(queryCountersCandidate ? 'Prepare query counters' : boxBoundsCandidate ? 'Prepare box broadphase' : 'Prepare body-query ordering', async () => {
+buttons.candidate.addEventListener('click', () => action(receiverQueueCandidate ? 'Prepare receiver queue' : queryCountersCandidate ? 'Prepare query counters' : boxBoundsCandidate ? 'Prepare box broadphase' : 'Prepare body-query ordering', async () => {
   if (candidateReady) throw Error('Candidate already compiled');
   const source = loadedCapture.manifest.stages.find(stage => stage.id === 'specularExpand').code;
+  if (receiverQueueCandidate) {
+    const { createSpecularReceiverQueue } = await import('../rhi/specular-receiver-queue.mjs');
+    const plan = createSpecularReceiverQueue(source, {capacity:loadedCapture.transport.plan.capacity});
+    await owner.compileReceiverQueueVariant(candidateId,{...plan,stageId:'specularExpand'});
+    candidateReady=true;
+    log({operation:'receiver-queue-ready',capacity:plan.capacity,method:'GPU active-pixel queue; original Expand body and ray math; scan/reset/finalize included in cost'});
+    return;
+  }
   if (queryCountersCandidate) {
     const { instrumentSpecularQueries } = await import('../rhi/specular-query-counters.mjs');
     const plan = instrumentSpecularQueries(source, {
@@ -233,6 +244,13 @@ buttons['counter-control'].addEventListener('click', () => action('Counter write
     return;
   }
   throw Error('Missing counter writes were not detected');
+}));
+for (const id of ['queue-run','queue-control']) buttons[id].addEventListener('click',()=>action(buttons[id].textContent,async()=>{
+  if (!receiverQueueCandidate || !candidateReady) throw Error('Explicit compiled receiver queue required');
+  const negative=id==='queue-control';
+  const result=compact(await checkedRun({variant:candidateId,...(negative?{omitReceiverStage:'scan'}:{})}));
+  log({operation:negative?'receiver-queue-control':'receiver-queue',negativeControl:negative,result});
+  if (negative?result.exact:!result.exact) throw Error(negative?'Missing receiver scan was not detected':'Receiver queue changed the complete output');
 }));
 buttons.benchmark.addEventListener('click', () => action('Benchmark A/B', async () => {
   if (queryCountersCandidate) throw Error('Instrumentation is not a performance candidate');

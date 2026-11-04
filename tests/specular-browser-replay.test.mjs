@@ -7,7 +7,7 @@ import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs'
 import { SPECULAR_QUERY_CHANNELS, SPECULAR_RETRY_CHANNELS } from '../rhi/specular-query-counters.mjs';
 
 const constants = {
-  GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, QUERY_RESOLVE: 512 },
+  GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, INDIRECT:256, QUERY_RESOLVE: 512 },
   GPUTextureUsage: { COPY_SRC: 1, COPY_DST: 2, TEXTURE_BINDING: 4, STORAGE_BINDING: 8 },
   GPUMapMode: { READ: 1 },
 };
@@ -120,6 +120,8 @@ function mockDevice({ failCompile = null, mapGate = null, counterWriter = null, 
               const target = counterGroup.entries[0].resource.buffer;
               copies.push(() => counterWriter(target));
             }
+          }, dispatchWorkgroupsIndirect(buffer, indirectOffset) {
+            dispatches.push({stage:pipeline.label,offset,indirect:buffer,indirectOffset});
           }, end() { if (frameWriter) copies.push(() => frameWriter(allocations)); } };
         },
         clearBuffer(target) {
@@ -640,6 +642,64 @@ test('close drains all batch readbacks and busy rejects additional work', async 
   assert.ok(mock.allocations.some(r => !r.destroyed));
   gate.resolve(); await rejected; await closing;
   assert.ok(mock.allocations.every(r => r.destroyed));
+});
+
+function receiverFixture() {
+  const capture=fixture(), [expand,solar,compose]=capture.manifest.stages;
+  capture.inputs.push(texture('group1:0',3,2));
+  capture.views.push({id:'group1:0',descriptor:{}});
+  capture.manifest.stages=[{...structuredClone(expand),id:'Prepare'},expand,
+    {...structuredClone(solar),id:'Lighting'},solar,compose];
+  for (const stage of capture.manifest.stages) stage.bindGroups[1].entries.push({binding:0,visibility:4,texture:{}});
+  capture.transport.schedule=capture.manifest.stages.map(s=>({id:s.id,readonly:s.readonly,depth:s.workgroupsZ}));
+  return capture;
+}
+function receiverPlan(capture) {
+  const capacity=capture.transport.plan.capacity;
+  return {stageId:'Expand',capacity,queueBytes:capacity*8,metadataBytes:16,indirectBytes:12,
+    code:'@compute @workgroup_size(64) fn main() {}',resetEntryPoint:'airReceiverReset',scanEntryPoint:'airReceiverScan',finalizeEntryPoint:'airReceiverFinalize'};
+}
+function receiverDevice(options) {
+  const mock=mockDevice(options);
+  Object.assign(mock.device.limits,{maxComputeWorkgroupSizeX:256,maxComputeWorkgroupSizeY:256,maxComputeInvocationsPerWorkgroup:256,maxComputeWorkgroupStorageSize:16384});
+  return mock;
+}
+test('receiver queue preserves tile-major Prepare/Compose and includes reset/scan/finalize before indirect Expand',async()=>{
+  const capture=receiverFixture(),mock=receiverDevice();
+  const owner=await createSpecularBrowserReplay({device:mock.device,capture});
+  try {
+    await owner.compileReceiverQueueVariant('receiver',receiverPlan(capture));
+    assert.equal(mock.pipelines.find(p=>p.label==='receiver-expand').layout.bindGroupLayouts[3].descriptor.entries.length,2);
+    assert.deepEqual(mock.pipelines.find(p=>p.label==='receiver-scan').layout.bindGroupLayouts[0].descriptor.entries.map(e=>[e.binding,e.buffer.type]),[[0,'uniform']]);
+    const result=await owner.run({variant:'receiver'});
+    assert.equal(result.exact,false,'mock does not execute WGSL');
+    for(const [index,tile] of capture.transport.plan.tiles.entries()) {
+      const calls=mock.dispatches.slice(index*8,index*8+8);
+      assert.deepEqual(calls.map(c=>c.stage),['Prepare','receiver-reset','receiver-scan','receiver-finalize','receiver-expand','Lighting','Solar','Compose']);
+      assert.ok(calls.every(c=>c.offset===tile.dynamicOffset));
+      assert.equal(calls[4].indirectOffset,0);
+      assert.equal(calls[4].indirect.label,'receiver-indirect');
+    }
+    await assert.rejects(owner.run({omitReceiverStage:'scan'}),/Unknown receiver queue control/);
+    mock.dispatches.length=0;
+    await owner.run({variant:'receiver',omitReceiverStage:'scan'});
+    assert.equal(mock.dispatches.some(c=>c.stage==='receiver-scan'),false);
+    assert.equal(mock.dispatches.filter(c=>c.stage==='receiver-reset').length,capture.transport.plan.tiles.length);
+  }finally{await owner.close();}
+  assert.ok(mock.allocations.every(r=>r.destroyed));
+});
+test('queue admission and failed pipeline leave no partial variant or buffer leak',async()=>{
+  const capture=receiverFixture(),mock=receiverDevice({failCompile:'receiver-scan'});
+  const owner=await createSpecularBrowserReplay({device:mock.device,capture});
+  try {
+    const plan=receiverPlan(capture),before=mock.allocations.length;
+    await assert.rejects(owner.compileReceiverQueueVariant('bad',{...plan,capacity:0}),/admission/);
+    assert.equal(mock.allocations.length,before);
+    await assert.rejects(owner.compileReceiverQueueVariant('receiver',plan),/injected compile failure/);
+    assert.ok(mock.allocations.slice(before).every(r=>r.destroyed));
+    await assert.rejects(owner.run({variant:'receiver'}),/Unknown replay variant/);
+    await owner.run();
+  }finally{await owner.close();}
 });
 
 test('comparison rejects invalid types, partial RGBA pixels, extents and widths', () => {

@@ -189,6 +189,27 @@ test('counter write control accepts only the explicit missing-coverage error', a
   }
 });
 
+test('receiver queue controls are explicit and preserve full-output and negative-control gates',async()=>{
+  const ui=harness(undefined,'?real=1&candidate=receiver-queue');
+  assert.equal(ui.element('candidate').textContent,'Prepare receiver queue');
+  assert.equal(ui.gpuAccesses,0);
+  assert.equal(ui.element('queue-run').disabled,true);
+  const calls=[];
+  ui.hooks.setOwnerDevice({async run(options){calls.push(options);return {exact:options.omitReceiverStage!=='scan'};}},{});
+  ui.hooks.setCandidateReady(true);
+  assert.equal(ui.element('queue-run').disabled,false);
+  ui.element('queue-run').emit('click');await ui.hooks.active;
+  assert.equal(calls[0].variant,'receiver-queue');
+  ui.element('queue-control').emit('click');await ui.hooks.active;
+  assert.equal(calls[1].omitReceiverStage,'scan');
+  assert.equal(ui.element('status').textContent.includes('ERROR'),false);
+  const normal=harness();
+  normal.hooks.setOwnerDevice({},{});normal.hooks.setCandidateReady(true);
+  assert.equal(normal.element('queue-run').disabled,true);
+  normal.element('queue-run').emit('click');await normal.hooks.active;
+  assert.match(normal.element('status').textContent,/Explicit compiled receiver queue required/);
+});
+
 test('retry attribution is an explicit diagnostic mode with no performance admission', async () => {
   const ui = harness(undefined, '?real=1&candidate=query-retries');
   assert.equal(ui.gpuAccesses, 0);

@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Active Receiver Queue Closed / Cost Rejected
+
+docs/specular-receiver-queue-2026-11-04.md. New GPU per-pixel eligibility queue,
+same original Expand body via64x1 mapped gids; Prepare/Compose unchanged and
+scan/reset/finalize included. Actual frame217 all144outputs exact, scanomission
+44232differences.64intervals/arm median28.540928->29.229056ms,p9537.3817344->
+48.66048;5%/p95gateFAIL. CLOSED/no queue prefix/block/shape/atomic/ordering rescue
+withoutmaterialnewbottleneckevidence. Not proof alladmissionfails/hardwarecause.
+TransitiveproPixelCoord->frameuniform layout regression fixed BEFOREGPUqueue
+compile; no ordinary/default/native/public/FPSchange. Fullgoal/EarthGPUOPEN.
+
 ## Actual Retry Count Does Not Justify Solver Retuning
 
 docs/specular-march-retry-2026-11-04.md. Actual same-browser frame217, two

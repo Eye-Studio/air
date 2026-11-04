@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Active Receiver Queue Cost Rejected
+
+2026-11-04 after8b2009a11 actualmobile-install-preflight. New GPUactivepixel
+queue maps64x1 lanesback toORIGINALgid/unchangedExpandbody. Prepare/remaining
+stages unchanged;reset/scan/finalizeincluded timestamps. Cap65536/3ownedbuffers,
+overflowdensefallback/same-tilelifetime. Boolehelper/tests+audit initiallymissed
+TRANSITIVEviewuniformdependency; coordinatorcaught/fixed BEFOREqueueGPUcompile,
+workeraddedclosuretest/CLOSED. v1onlyrefs/closed; v2actualqueue onChrome4/
+tab1570324723 HTTPS16564. TWOrefs exact, queue+recoveryexact, omitScan44232word
+diffs. All144warmup/measuredoutputs exact;64each median28.540928->29.229056ms/
+p9537.3817344->48.66048;gain-2.411%/fixed5%gateFAIL. CLOSED/no queueprefix/block/
+shape/atomic/orderingrescuewithoutmaterialnewbottleneckevidence. No alladmission
+failure/hardwarecause/FPSclaim. P8/210MHz adjacentobservationonly. Mutate3diffs,
+TWOpostrefs exact/errors0/Closefinished. Raw64+64independentquantilesrecompute
+exact. Final3374/3319PASS/55skip/0fail58466.3634ms; focused49PASS540.497ms.
+No production/default/nativeABI/publicchange. Receipt docs/specular-receiver-
+queue-2026-11-04.md +rawJSON/ledger/skillsupdated. NoCursorpaidretry/provider
+breaker. FullgoalACTIVE/EarthGPUOPEN. PreserveHTTPS16564/Windowsgame/original
+Downloads capture; workersclosed. Temporary v1/v2copies removedafterhash/Close.
+
 ## Latest: iOS Thin Host Source / Shared Asset Stager
 
 2026-11-04 afterb72853fb4 actualmobile-install-preflight. platform/ios thinObjCmain,

@@ -248,10 +248,74 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
         const attempt = work.finally(() => { if (pending === attempt) pending = null; });
         pending = attempt; return attempt;
       },
-      run({ omitStage = null, mutateLitColor = false, variant = 'reference' } = {}) {
+      compileReceiverQueueVariant(name, plan) {
+        if (closed || pending) return Promise.reject(Error('Replay is closed or busy'));
+        const index = stages.findIndex(stage => stage.id === plan?.stageId);
+        const storageCount = index < 0 ? Infinity : stages[index].bindGroups.flatMap(group => group.entries)
+          .filter(entry => ['storage', 'read-only-storage'].includes(entry.buffer?.type)).length;
+        if (!/^[a-z][a-z0-9-]{0,40}$/.test(name) || variants.has(name) || !plan
+          || index !== 1 || stages.length !== 5 || typeof plan.code !== 'string' || !plan.code.trim()
+          || plan.capacity !== capture.transport.plan.capacity || !Number.isSafeInteger(plan.capacity)
+          || plan.capacity < 1 || plan.queueBytes !== plan.capacity * 8 || plan.metadataBytes !== 16 || plan.indirectBytes !== 12
+          || capture.transport.plan.tiles.some(tile => tile.width * tile.height > plan.capacity)
+          || plan.resetEntryPoint !== 'airReceiverReset' || plan.scanEntryPoint !== 'airReceiverScan'
+          || plan.finalizeEntryPoint !== 'airReceiverFinalize'
+          || !(device.limits.maxBindGroups >= 4) || !(device.limits.maxStorageBuffersPerShaderStage >= storageCount + 2)
+          || !(device.limits.maxStorageBufferBindingSize >= plan.queueBytes) || !(device.limits.maxBufferSize >= plan.queueBytes)
+          || !(device.limits.maxComputeWorkgroupSizeX >= 64) || !(device.limits.maxComputeWorkgroupSizeY >= 8)
+          || !(device.limits.maxComputeInvocationsPerWorkgroup >= 64) || !(device.limits.maxComputeWorkgroupStorageSize >= 1024)) {
+          return Promise.reject(Error('Receiver queue source/ABI/capacity/device admission failed'));
+        }
+        const options = { ...plan };
+        const work = Promise.resolve().then(async () => {
+          if (closed) throw Error('Replay closed before queue compilation');
+          const buffers = []; let published = false;
+          device.pushErrorScope('validation'); scopeOpen = true;
+          try {
+            const metadata = device.createBuffer({label:`${name}-metadata`,size:16,usage:GPUBufferUsage.STORAGE}); buffers.push(metadata);
+            const queue = device.createBuffer({label:`${name}-pixels`,size:options.queueBytes,usage:GPUBufferUsage.STORAGE}); buffers.push(queue);
+            const indirect = device.createBuffer({label:`${name}-indirect`,size:12,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.INDIRECT}); buffers.push(indirect);
+            const entries = buffers.map((buffer,binding) => ({binding,visibility:4,buffer:{type:'storage',minBindingSize:buffer.size}}));
+            const mainLayout = device.createBindGroupLayout({entries:entries.slice(0,2)});
+            const helperLayout = device.createBindGroupLayout({entries});
+            const bind = layout => device.createBindGroup({layout,entries:buffers.slice(0,layout===mainLayout?2:3)
+              .map((buffer,binding)=>({binding,resource:{buffer}}))});
+            const mainGroup = bind(mainLayout), helperGroup = bind(helperLayout);
+            const frameEntry = stages[index].bindGroups[0].entries.find(entry=>entry.binding===0 && entry.buffer?.type==='uniform');
+            if (!frameEntry) throw Error('Receiver scan requires captured view uniform binding');
+            const frameLayout = device.createBindGroupLayout({entries:[frameEntry]});
+            const textureEntry = stages[index].bindGroups[1].entries.find(entry=>entry.binding===0);
+            if (!textureEntry) throw Error('Receiver scan requires captured gbufHit0 binding');
+            const textureLayout = device.createBindGroupLayout({entries:[textureEntry]});
+            const helperGroups = [bindGroup(frameLayout,{entries:[frameEntry]},0),bindGroup(textureLayout,{entries:[textureEntry]},1),groups[index],helperGroup];
+            const mainPipelineLayout = device.createPipelineLayout({bindGroupLayouts:[...bindLayouts[index],mainLayout]});
+            const helperPipelineLayout = device.createPipelineLayout({bindGroupLayouts:[frameLayout,textureLayout,bindLayouts[index][2],helperLayout]});
+            const module = device.createShaderModule({label:`${name}-source`,code:options.code});
+            const next = [...pipelines], helpers = {};
+            for (const [id,entryPoint] of [['expand',stages[index].entryPoint],['reset',options.resetEntryPoint],['scan',options.scanEntryPoint],['finalize',options.finalizeEntryPoint]]) {
+              const start = performance.now(); onCompile({id,variant:name,state:'compiling'});
+              const pipeline = await device.createComputePipelineAsync({label:`${name}-${id}`,layout:id==='expand'?mainPipelineLayout:helperPipelineLayout,
+                compute:{module,entryPoint}});
+              if (id==='expand') next[index]=pipeline; else helpers[id]=pipeline;
+              onCompile({id,variant:name,state:'ready',milliseconds:performance.now()-start});
+            }
+            await popScope(); if (closed) throw Error('Replay closed during queue compilation');
+            owned.push(...buffers);
+            variants.set(name,{pipelines:next,workgroupSizes:{},receiverQueue:{index,mainGroup,helperGroups,helpers,indirect}});
+            published = true;
+          } finally {
+            if (!published) for (const buffer of buffers) buffer.destroy();
+            await Promise.allSettled([popScope()]);
+          }
+        });
+        const attempt = work.finally(()=>{if(pending===attempt)pending=null;});
+        pending=attempt; return attempt;
+      },
+      run({ omitStage = null, mutateLitColor = false, variant = 'reference', omitReceiverStage = null } = {}) {
         if (closed || pending) return Promise.reject(Error('Replay is closed or busy'));
         if (!variants.has(variant)) return Promise.reject(Error('Unknown replay variant'));
         const selected = variants.get(variant);
+        if (omitReceiverStage !== null && (!selected.receiverQueue || omitReceiverStage !== 'scan')) return Promise.reject(Error('Unknown receiver queue control'));
         if (omitStage !== null && !stages.some(stage => stage.id === omitStage)) return Promise.reject(Error('Unknown omitted stage'));
         if (typeof mutateLitColor !== 'boolean') return Promise.reject(Error('Mutation flag must be boolean'));
         const work = (async () => {
@@ -275,12 +339,24 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
             try {
               for (const tile of capture.transport.plan.tiles) for (const [index, stage] of stages.entries()) {
                 if (stage.id === omitStage) continue;
+                const receiver = selected.receiverQueue?.index === index ? selected.receiverQueue : null;
+                if (receiver) {
+                  for (const helper of ['reset','scan','finalize']) {
+                    if (helper===omitReceiverStage) continue;
+                    pass.setPipeline(receiver.helpers[helper]);
+                    for (const [group,binding] of receiver.helperGroups.entries()) pass.setBindGroup(group,binding,group===2?[tile.dynamicOffset]:[]);
+                    pass.dispatchWorkgroups(helper==='scan'?tile.workgroupsX:1,helper==='scan'?tile.workgroupsY:1,1);
+                  }
+                }
                 pass.setPipeline(selected.pipelines[index]); pass.setBindGroup(0, scene); pass.setBindGroup(1, effects);
                 pass.setBindGroup(2, groups[index], [tile.dynamicOffset]);
                 if (selected.queryCounters?.stageIndex === index) pass.setBindGroup(3, selected.queryCounters.group);
-                const size=selected.workgroupSizes[stage.id];
-                pass.dispatchWorkgroups(size?Math.ceil(tile.width/size[0]):tile.workgroupsX,
-                  size?Math.ceil(tile.height/size[1]):tile.workgroupsY,stage.workgroupsZ);
+                if (receiver) { pass.setBindGroup(3,receiver.mainGroup); pass.dispatchWorkgroupsIndirect(receiver.indirect,0); pass.setBindGroup(3,null); }
+                else {
+                  const size=selected.workgroupSizes[stage.id];
+                  pass.dispatchWorkgroups(size?Math.ceil(tile.width/size[0]):tile.workgroupsX,
+                    size?Math.ceil(tile.height/size[1]):tile.workgroupsY,stage.workgroupsZ);
+                }
                 if (selected.queryCounters?.stageIndex === index) pass.setBindGroup(3, null);
               }
             } finally { pass.end(); }

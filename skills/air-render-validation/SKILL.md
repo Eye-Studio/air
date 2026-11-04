@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Receiver queue cost rejection: docs/specular-receiver-queue-2026-11-04.md.
+Every144GPUoutputs exact but median-2.411%gain/p95worse; CLOSED, no same-workload
+queue/prefix/shape rescue withoutnewbottleneckevidence. Helpers need TRANSITIVE
+view uniform via proPixelCoord even when entry text names only hit0/scratch.
+Mock/source checks missed this; actual layouts and GPU gates stay independent.
+
 Sustained reference: docs/specular-sustained-reference-2026-11-04.md. runBatch
 requires resident reset/timestamps and copies EVERY output before next frame,
 single-submit then maps; bounded64MiB/2..8frames, query indices and per-frame
