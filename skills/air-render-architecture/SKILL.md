@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Windows static-CRT demo: docs/windows-static-crt-demo-2026-11-04.md. Explicit
+MSVC target keeps crt-static off hostproc-macros; Jolt/bridge matchCargo feature.
+CMake MSVC-dependent options mustfollowproject(), and Cargo watchesCMake/Cpp
+source. Actualrelease+PE/dumpbinzeroVCimports !=cleanmachine/DXC/backend/FPS.
+Neutralasset inventorymustnot transitivelyimportWindows packager/policy onmobile.
+
 iOS thin source host: docs/ios-native-host-2026-11-04.md, platform/ios/README.md.
 Main-thread C ABI enters existing App BEFORE UIKit; winit owns UIApplicationMain.
 Cargo rustc --crate-type staticlib is host-only override, not global outputchange.

@@ -2,7 +2,7 @@ import { copyFile, lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/p
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assetId, nativeRuntimeAssets } from './native-demo-package.mjs';
+import { assetId, nativeRuntimeAssets } from './native-runtime-asset-inventory.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');

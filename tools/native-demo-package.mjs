@@ -3,36 +3,13 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inspectWindowsImports } from './windows-pe-dependencies.mjs';
+import { classifyWindowsImports } from './windows-runtime-policy.mjs';
+import { assetId, nativeRuntimeAssets } from './native-runtime-asset-inventory.mjs';
+
+export { assetId, nativeRuntimeAssets };
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export function assetId(value) {
-  if (typeof value !== 'string' || !value.startsWith('assets/') || /[\\:\0]/.test(value)
-    || value.split('/').some(part => !part || part === '.' || part === '..')) throw Error('Invalid runtime asset identifier');
-  return value;
-}
-
-export function nativeRuntimeAssets(character, materials, rocket) {
-  if (character?.version !== 5) throw Error('Expected cooked character v5');
-  const base = 'assets/character/baked-v5/';
-  const blob = value => {
-    if (typeof value !== 'string' || value.includes('/')) throw Error('Invalid cooked blob filename');
-    return assetId(base + value);
-  };
-  const files = [
-    'assets/earth_bmng_august_16384.jpg', 'assets/earth_black_marble_8192.jpg',
-    'assets/lab/floor_smoked_oak.png', 'assets/lab/wall_plaster.jpg', base + 'manifest.json',
-    ...['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].map(key => blob(character.mesh?.attributes?.[key]?.file)),
-    blob(character.mesh?.indices?.file),
-    ...['color', 'normal', 'metallic', 'roughness'].map(key => {
-      const name = materials?.[key];
-      if (typeof name !== 'string' || name.includes('/')) throw Error('Invalid material filename');
-      return assetId('assets/character/textures/' + name);
-    }),
-    assetId(rocket?.render?.mesh), assetId(rocket?.render?.texture),
-  ];
-  return [...new Set(files)].sort();
-}
-
 export function nativeReleaseArtifact(messages, manifestPath) {
   const finished = messages.filter(m => m.reason === 'build-finished').at(-1);
   if (finished?.success !== true) throw Error('Cargo report is incomplete or build failed');
@@ -59,7 +36,8 @@ export function assertWindowsX64(bytes) {
   }
 }
 
-export async function stageNativeDemo({ cargoReport, destination, sourceRoot = root }) {
+export async function stageNativeDemo({ cargoReport, destination, sourceRoot = root, requireStaticCrt = false }) {
+  if(typeof requireStaticCrt!=='boolean') throw Error('Static CRT requirement must be boolean');
   sourceRoot = await realpath(sourceRoot);
   const messages = (await readFile(cargoReport, 'utf8')).trim().split(/\r?\n/).map(line => JSON.parse(line));
   const { artifact, generated } = nativeReleaseArtifact(messages, path.join(sourceRoot, 'native/Cargo.toml'));
@@ -85,16 +63,21 @@ export async function stageNativeDemo({ cargoReport, destination, sourceRoot = r
   }
   destination = path.resolve(destination);
   await mkdir(destination); // Existing destinations fail; no merge, overwrite or recursive deletion.
-  const entries = [];
+  const entries = []; let stagedExecutableBytes = null;
   for (const entry of sourceFiles) {
     const target = path.join(destination, entry.target);
     await mkdir(path.dirname(target), { recursive: true });
     await copyFile(entry.source, target);
     const bytes = await readFile(target);
+    if(entry.kind==='executable') stagedExecutableBytes=bytes;
     entries.push({ path: entry.target, kind: entry.kind, bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex') });
   }
+  const imports=inspectWindowsImports(stagedExecutableBytes);
+  const dependencyAudit=classifyWindowsImports(imports);
+  if(requireStaticCrt && !dependencyAudit.staticVcImportsAbsent) throw Error('Static CRT package still imports a VC runtime DLL');
   const manifest = { schemaVersion: 1, kind: 'ground-windows-demo-staging', publicationReady: false,
+    dependencyAudit:{...dependencyAudit,normalImports:imports.imports,delayImports:imports.delayImports},
     stagingRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8' }).trim(),
     sourceIdentity: 'Staging HEAD only; not embedded binary source attestation',
     cargoReportSha256: createHash('sha256').update(await readFile(cargoReport)).digest('hex'),
@@ -108,8 +91,8 @@ export async function stageNativeDemo({ cargoReport, destination, sourceRoot = r
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.length !== 4) throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory>');
-  const manifest = await stageNativeDemo({ cargoReport: process.argv[2], destination: process.argv[3] });
+  if (process.argv.length !== 4 && !(process.argv.length===5 && process.argv[4]==='--require-static-crt')) throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt]');
+  const manifest = await stageNativeDemo({ cargoReport: process.argv[2], destination: process.argv[3],requireStaticCrt:process.argv[4]==='--require-static-crt' });
   console.log(JSON.stringify({ files: manifest.entries.length, bytes: manifest.entries.reduce((n, e) => n + e.bytes, 0),
     publicationReady: manifest.publicationReady, openGates: manifest.openGates }, null, 2));
 }

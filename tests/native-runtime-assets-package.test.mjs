@@ -4,9 +4,20 @@ import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { nativeRuntimeAssets } from '../tools/native-demo-package.mjs';
+import { assetId, nativeRuntimeAssets } from '../tools/native-demo-package.mjs';
+import * as inventory from '../tools/native-runtime-asset-inventory.mjs';
 import { portableAssetId, validateAssetInventory, stageNativeRuntimeAssets } from '../tools/native-runtime-assets-package.mjs';
 import * as android from '../tools/android-assets-package.mjs';
+
+test('common asset staging imports neutral inventory, not Windows demo or PE policy', async () => {
+  assert.equal(assetId, inventory.assetId);
+  assert.equal(nativeRuntimeAssets, inventory.nativeRuntimeAssets);
+  const common = await readFile(new URL('../tools/native-runtime-assets-package.mjs', import.meta.url), 'utf8');
+  assert.match(common, /import \{ assetId, nativeRuntimeAssets \} from '\.\/native-runtime-asset-inventory\.mjs'/);
+  assert.doesNotMatch(common, /native-demo-package|windows-pe-dependencies|windows-runtime-policy/);
+  const neutral = await readFile(new URL('../tools/native-runtime-asset-inventory.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(neutral, /\bimport\b|native-demo-package|windows-pe-dependencies|windows-runtime-policy/);
+});
 
 async function fixture(t) {
   const parent = await mkdtemp(path.join(tmpdir(), 'air-native-assets-'));

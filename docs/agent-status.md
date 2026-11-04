@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Windows Static CRT Release Actually Built And Staged
+
+2026-11-04 afterfd2d471b6 actualmobile-install-preflight. New explicitMSVCtarget/
+release/nativeJolt/staticCRT builder and boundedPE normal/delay importpolicy.
+JoltCargoCRTflag alignsCmake/cc; fixed dependentMSVCoption BEFOREproject bug and
+missingCargo vendorCpp/Cmakewatch. v1bindgenmissingstdint;v2CppendingMDlinkfail;
+v3staleCargoCmakecache;v4finalbuildSUCCESS2m29s/CMakecacheON/flagsendingMT.
+No cargo clean. ExplicitSDKINCLUDE14.44/26100+libclang18; finalearlyheader/tool
+checks tighten sourceonly. ActualnewGROUND.exe19718144B SHA15cbf88f09c605f27182
+b7902662be88ae3042108e673b7c3c80b333a09e6ae3. Stage21files81320184B at
+.air-agents/release-validation/windows-demo-static-crt-20261104-v1 withrequired
+staticgate. PEparser+independentdumpbinzeroVCimports/delayempty/16OScontract
+names/unknown0; ALL21filehashesreverified. Manifestpublicationfalse/sourceDirty
+true/stagingHEADnotbinaryattestation. DynamicDXC/driver/rights/cleanmachine/
+gameimage/parity/storegatesOPEN; no newEXElaunch orupload. No EarthFPSfix.
+RamanujanPEparser/tests/review+neutralinventoryextraction completed/CLOSED.
+FoundHOSTenv/debugDLLgapsfixed; neutralassetstage noWindowspolicydependency,
+oldnativeDemoAPIreexports preserved. Initialfullsuiteoneover-specificEHscguard
+testfixedwithoutdroppingtargetisolation. Final3395/3340PASS/55skip/0fail
+59825.9742ms; focused39PASS292.2144ms. Receipt docs/windows-static-crt-demo-
+2026-11-04.md+exactmanifestJSON/skills updated. FullgoalACTIVE/EarthGPUOPEN.
+NoCursorpaidretry/providerbreaker; preserveHTTPS16564/oldWindowswindow/original
+capture. No liveworkers/builds. Source/artifact/license/parity allremainseparate.
+
 ## Latest: Active Receiver Queue Cost Rejected
 
 2026-11-04 after8b2009a11 actualmobile-install-preflight. New GPUactivepixel

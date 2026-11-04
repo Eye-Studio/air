@@ -12,7 +12,13 @@ const bridge = native.slice(native.indexOf('fn build_jolt_player_settings('), na
 test('MSVC exception flag follows Cargo target OS and environment, never Windows host cfg', () => {
   assert.match(build, /let target_os = env::var\("CARGO_CFG_TARGET_OS"\).unwrap\(\)/);
   assert.match(build, /let target_env = env::var\("CARGO_CFG_TARGET_ENV"\).unwrap_or_default\(\)/);
-  assert.match(build, /if target_os == "windows" && target_env == "msvc" \{\s+config.cxxflag\("\/EHsc"\);\s+\}/);
+  const start=build.indexOf('if target_os == "windows" && target_env == "msvc" {');
+  const android=build.indexOf('if target_os == "android" {');
+  assert.ok(start>=0 && android>start);
+  const windows=build.slice(start,android).trim();
+  assert.match(windows,/^if target_os == "windows" && target_env == "msvc" \{\s+config.cxxflag\("\/EHsc"\);/);
+  assert.match(windows,/config\.static_crt\(static_crt\);/);
+  assert.match(windows,/\n    \}$/);
   assert.doesNotMatch(source, /cfg!\(windows\)|cfg!\(target_os|env::consts::OS|env::consts::ARCH/);
   assert.equal((source.match(/\/EHsc/g) ?? []).length, 1);
 });

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Windows portable dependency step: tools/{build-windows-demo,windows-pe-dependencies,
+windows-runtime-policy,native-demo-package}.mjs, JoltC CMake/runtime cache fixes.
+Receipt docs/windows-static-crt-demo-2026-11-04.md: real staticCRT/Jolt EXE,
+PE+dumpbin noVCimports,21files hashed; no cleanmachine/game/store readiness.
+Neutral assetId/runtime allowlist now tools/native-runtime-asset-inventory.mjs.
+
 Isolated receiver queue: `rhi/specular-receiver-queue.mjs` and replay owner/API/UI,
 explicit ?candidate=receiver-queue only. Receipt docs/specular-receiver-queue-2026-11-04.md:
 144GPUoutputs exact, full overhead costgateFAIL/CLOSED. Never production-enabled.

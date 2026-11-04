@@ -4,6 +4,8 @@ use std::path::Path;
 use anyhow::Context;
 
 fn main() {
+    // CMake and C++ edits must invalidate Cargo's build-script cache too.
+    println!("cargo:rerun-if-changed=JoltC");
     let flags = build_flags();
 
     build_joltc();
@@ -20,8 +22,7 @@ fn build_joltc() {
     // profile (which the cmake crate will sometimes pick by default) causes
     // Jolt/JoltC to be linked against the debug CRT, causing linker issues.
     //
-    // Forcing Jolt and JoltC to be compiled with the non-debug CRT (/MT)
-    // doesn't change enough about the build to work.
+    // Static versus DLL CRT linkage is selected from Cargo target features below.
     //
     // As a nice side effect, this ensures that we build with a known
     // configuration instead of accidentally enabling or disabling extra
@@ -35,6 +36,11 @@ fn build_joltc() {
     let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     if target_os == "windows" && target_env == "msvc" {
         config.cxxflag("/EHsc");
+        let static_crt = env::var("CARGO_CFG_TARGET_FEATURE")
+            .unwrap_or_default().split(',').any(|feature| feature == "crt-static");
+        // Match Rust and the shared C++ bridge instead of mixing /MT and /MD.
+        config.static_crt(static_crt);
+        config.define("USE_STATIC_MSVC_RUNTIME_LIBRARY", if static_crt { "ON" } else { "OFF" });
     }
 
     if target_os == "android" {

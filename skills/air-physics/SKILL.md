@@ -3,6 +3,11 @@ name: air-physics
 description: "Implement or validate Air Jolt WASM/native physics, restitution contacts, large-world rebasing, solver lifecycle and orbital-shell collision. Use for actual solver parity, not renderer shadows."
 ---
 
+Windows Jolt CRT/build dependency contract: docs/windows-static-crt-demo-2026-11-04.md.
+MSVC-dependent CMake options followproject(); Rust/Jolt/bridge mustmatchcrt-static.
+Cargo watchesvendoredCMake/Cpp, notonlybindgenheaders. Actualrelease/staticPE
+importschecked; this doesnotprove cleanmachinephysics/runtime/platformparity.
+
 # Air Physics
 
 Scene disposal: docs/physics-scene-disposal-2026-10-29.md. Facade dispose

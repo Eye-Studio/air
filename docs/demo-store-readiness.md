@@ -1,5 +1,12 @@
 # Demo Store Readiness
 
+Static-runtime successor: `docs/windows-static-crt-demo-2026-11-04.md`. Actual
+optimized/Jolt EXE and21file staging now have zero normal/delay VC runtime imports,
+verified by bounded parser and independent dumpbin. No clean-machine/runtime/
+store/DXC/rights acceptance follows. The earlier package's VC imports below are
+historical, not the new artifact's state. iOS host source also now exists; see
+`docs/ios-native-host-2026-11-04.md`, still no iOS compile/install acceptance.
+
 Successor2026-11-04: docs/windows-demo-package-2026-11-04.md records an actual
 optimized/Jolt Windows artifact +16-asset allowlisted staging, hashes and Lab
 window observation. The runtime path blocker is fixed; package publication is
