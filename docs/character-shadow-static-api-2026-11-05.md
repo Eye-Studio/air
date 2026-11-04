@@ -59,6 +59,16 @@ The other local scene was stopped in its menu before testing. Its earlier
 
 ## Open Gates
 
+Same foreground tab subsequently loaded ordinary Earth with terrain/Jolt resident,
+atmosphere READY and reflections eventually READY. After 120 reflection samples,
+GPU-frame median 28.02 ms/p95 30.17 ms; Specular median 15.73 ms/p95 17.10 ms,
+CPU-total median 9.00 ms and shadow BVH 3.50 ms. No error logs. This is a night
+actor/sky view, NOT the useful reflected-ground workload or matched A/B; an Up
+camera input also produced an actor-occluded image. Do not promote these images
+as visual acceptance or the HUD FPS as a demonstrated sustained frame rate.
+Earth's GPU problem remains unresolved. Both scenes stopped in menus and the
+original public URL was restored in tab1570325110; no new tabs/server/native launch.
+
 No paired whole-frame A/B, Earth performance acceptance, all-light/pose visual
 regression, GPU-fallback lifecycle, native parity or public deployment yet.
 The loopback-only candidate must not be described as a shipped FPS improvement.
