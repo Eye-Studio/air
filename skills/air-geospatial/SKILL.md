@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Blended LOD cover candidate 9efa3baf1: see the latest decision-index link to
+docs/fine-relief-lod-envelopes-2026-11-04.md on the candidate branch. Owned
+global support ranges and parent-aware closed-cell height/error/weight bounds
+feed the bounded whole-region CPU planner. 148 tests and 1,023,876 real-source
+sample-cell checks pass; canonical packet unchanged. CPU-only, not GPU/root/
+normal/RHI/FPS admission. Compare geometry context, not just raw fine SHA.
+Next shared geographic GPU blend; do not repeat closed raw sampler gates.
+
 Parent/fineCPUadapter505597f4 indexedcentraldecisions. Ownedfine+globalparent,
 sameblend; rawweightedresidual+F64seamfloor, L0exact/NOgpuPacket. ParentpacketSHA
 +geo needed beyondrawfineSHA.118+16tests/29052actualoldcanonicalcomparisons PASS;

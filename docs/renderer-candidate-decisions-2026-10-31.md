@@ -1,5 +1,18 @@
 # Renderer Candidate Decisions
 
+## Parent-Aware Blended LOD Cover: CPU Gate Passed
+
+[Candidate 9efa3baf1 receipt](https://github.com/Eye-Studio/air/blob/9efa3baf1464275d2c1c16704b0a5d59ca8e347c/docs/fine-relief-lod-envelopes-2026-11-04.md)
+adds owned global support ranges, closed-cell parent/fine blend envelopes and
+the bounded whole-region planner for that actual CPU surface. 148 tests pass.
+Actual Alps evidence covers 1,023,876 sample-cell pairs; all blended ranges
+hold, including 40,313 incidences outside raw-only ranges. These are not unique
+points or evidence of a production bug. Canonical packet bytes are unchanged.
+Geometry context includes the canonical parent packet identity. No GPU
+geographic blend, normal/root/RHI, FPS or runtime admission; no deployment.
+Next: shared geographic GPU ABI and real backend sampling, not another raw
+sampler or CPU-cover replay.
+
 ## Canonical Parent/Fine LOD Blend: CPU Adapter Passed
 
 [Candidate505597f4 receipt](https://github.com/Eye-Studio/air/blob/505597f4/docs/fine-relief-render-lod-2026-11-04.md)

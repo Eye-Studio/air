@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Blended Terrain LOD Envelopes
+
+2026-11-04 candidate 9efa3baf1464275d2c1c16704b0a5d59ca8e347c pushed to
+codex/relief-lod-pyramid-20261104. Parent-aware global support ranges and
+closed-cell weight/height/error envelopes now feed the bounded complete-cover
+planner. 148 CPU tests; 1,023,876 actual Alps sample-cell pairs pass. Canonical
+packet SHA remains 7360b98eec7e427f386068ecc49e114c4cfc7cccb6a37557fa5f8e742c7bc3c9.
+Receipt: candidate docs/fine-relief-lod-envelopes-2026-11-04.md; decision index
+links exact commit. No app/default/public/LAN change, no FPS or GPU geographic
+blend acceptance. Runtime remains faa980c0. Next shared GPU geographic ABI,
+normal/root/RHI gates. Full goal active; Cursor breaker unchanged. Keep HTTPS
+server PID16564. ROOT dirty source preserved; no new UI or terminal windows.
+
 ## Latest: Canonical Parent/Fine CPU Blend Adapter
 
 2026-11-04 candidate505597f4 PUSHEDLODbranch. Actualfine/rawSHA+ownedglobalparent,
