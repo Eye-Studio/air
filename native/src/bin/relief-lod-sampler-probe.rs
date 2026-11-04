@@ -71,7 +71,7 @@ fn number(value: &Value, key: &str) -> ProbeResult<f64> {
         .ok_or_else(|| format!("{key} must be finite numeric"))
 }
 
-fn validate_abi(module: &naga::Module) -> ProbeResult<()> {
+fn validate_abi(module: &naga::Module, float_packet: bool) -> ProbeResult<()> {
     let mut seen = [false; 3];
     for (_, global) in module.global_variables.iter() {
         let Some(binding) = &global.binding else {
@@ -99,7 +99,11 @@ fn validate_abi(module: &naga::Module) -> ProbeResult<()> {
         };
         let expected = if index == 0 {
             naga::TypeInner::Scalar(naga::Scalar {
-                kind: naga::ScalarKind::Uint,
+                kind: if float_packet {
+                    naga::ScalarKind::Float
+                } else {
+                    naga::ScalarKind::Uint
+                },
                 width: 4,
             })
         } else {
@@ -112,7 +116,9 @@ fn validate_abi(module: &naga::Module) -> ProbeResult<()> {
             }
         };
         if module.types[*base].inner != expected || *stride != if index == 0 { 4 } else { 8 } {
-            return Err("binding 0 must be array<u32>; bindings 1/2 array<vec2f>".into());
+            return Err(
+                "binding 0 scalar type must match fixture schema; bindings 1/2 array<vec2f>".into(),
+            );
         }
         seen[index] = true;
     }
@@ -160,7 +166,8 @@ fn run(report: &mut Value) -> ProbeResult<()> {
     let parent = path.parent().ok_or("fixture has no parent")?;
     let fixture: Value = serde_json::from_slice(&read_bounded(&path, 1024 * 1024)?)
         .map_err(|e| bounded(format!("fixture JSON: {e}")))?;
-    if fixture["schema"] != "air-relief-lod-sampler-probe-v1" {
+    let float_packet = fixture["schema"] == "air-fine-relief-lod-sampling-probe-v1";
+    if !float_packet && fixture["schema"] != "air-relief-lod-sampler-probe-v1" {
         return Err("unsupported fixture schema".into());
     }
     let rows = fixture["expected"]
@@ -197,7 +204,11 @@ fn run(report: &mut Value) -> ProbeResult<()> {
     .map_err(|_| "shader must be UTF-8")?;
     let packet = read_bounded(
         &referenced(parent, &fixture, "packetFile")?,
-        8 * 1024 * 1024,
+        if float_packet {
+            64 * 1024 * 1024
+        } else {
+            8 * 1024 * 1024
+        },
     )?;
     let queries = read_bounded(&referenced(parent, &fixture, "queriesFile")?, 64 * 1024)?;
     if packet.is_empty() || packet.len() % 4 != 0 {
@@ -216,7 +227,7 @@ fn run(report: &mut Value) -> ProbeResult<()> {
     )
     .validate(&module)
     .map_err(|e| bounded(format!("Naga: {e}")))?;
-    validate_abi(&module)?;
+    validate_abi(&module, float_packet)?;
     if !module.entry_points.iter().any(|e| {
         e.name == "cs" && e.stage == naga::ShaderStage::Compute && e.workgroup_size == [64, 1, 1]
     }) {

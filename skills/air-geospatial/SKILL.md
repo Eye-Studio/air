@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Geographic fine GPU sampling: docs/fine-relief-lod-geographic-sampling-2026-11-04.md.
+Owned render view exports explicit disabled v5 float sampling packet, not live
+binding18/traversal. Binding-free shared fine helper takes canonical GLOBAL
+parent height and NORMALIZED longitude; L0 keeps direct cell arithmetic.
+155 CPU tests; RTX3060Ti Vulkan four actual fine levels + six corrupt cases
+pass, omitted-store149/149fails. Max observed CPU difference .003396m, not GPU
+error certificate/FPS. Constant supplied parent only; next share actual parent
+GPU sampler then root/normal/RHI. Never inherit canonical L for coarse sampling.
+
 Parent-aware envelopes/cover: docs/fine-relief-lod-envelopes-2026-11-04.md.
 Ownedglobal support-texel ranges/polewrap/cappedglobalfallback; blendedclosed-cell
 height/error/weight ranges andSAMEboundedcoverplanner withactualwindow/parent

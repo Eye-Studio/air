@@ -74,6 +74,31 @@ export async function createFineReliefRenderLod(canonical, asset) {
   return render;
 }
 
+/** Sampling-only versioned packet. Disabled header deliberately denies legacy root use. */
+export function createFineReliefLodSamplingPacket(render) {
+  const data = ownedViews.get(render);
+  if (!data) throw TypeError('Owned fine render LOD required');
+  const { source, asset } = data;
+  const parent = source.base.gpuPacket(source.radius);
+  const parentCount = parent[2] * parent[3];
+  if (parent[0] !== 1 || parent[9] !== 0 || parent[15] !== 0 || parent.length !== 16 + parentCount) {
+    throw Error('Single owned global parent required');
+  }
+  const descriptor = parent.length, offset = descriptor + 8;
+  const heights = asset.heights;
+  const packet = new Float32Array(offset + heights.length);
+  packet.set(parent);
+  // Bounds/Lipschitz for tracing must be certified separately, not inherited.
+  packet.set([5, 0, parent[2], parent[3], 0, 0, 0, parent[7], parent[8],
+    offset, asset.width, source.x, source.y, .5, 10800, descriptor]);
+  packet.set([1, asset.width, asset.height, offset, asset.levelIndex, 601, 60, .5], descriptor);
+  packet.set(heights, offset);
+  return Object.freeze({ abi: 'air-fine-relief-lod-sampling-v1', runtimeAdmitted: false,
+    sourceGeneration: render.sourceGeneration, canonicalPacketSha256: render.canonicalPacketSha256,
+    artifactSha256: render.artifactSha256, geography: render.geography, levelIndex: asset.levelIndex,
+    get words() { return packet.slice(); } });
+}
+
 /** Explicit preparation step: parent-aware closed-cell envelopes for an owned CPU view. */
 export function fineReliefLodCellBounds(render) {
   const data = ownedViews.get(render);

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Geographic fine LOD sampling: `docs/fine-relief-lod-geographic-sampling-2026-11-04.md`.
+Source-owned disabled sampling packet, binding-free geographic fine helper,
+independent packet tests and real Vulkan readback. Actual global-parent GPU
+composition, normals/root, RHI publication and FPS remain open; no app default
+or deployment change.
+
 Parent-aware closed-cell height/weight/error envelopes and cover:
 docs/fine-relief-lod-envelopes-2026-11-04.md; globalReliefHeightRange,
 fineReliefLodCellBounds, createFineReliefLodRegion and matching source fixture.
