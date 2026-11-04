@@ -1,0 +1,30 @@
+{
+  "kind": "diagnostic-only",
+  "frame": 217,
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "width": 788,
+  "height": 559,
+  "pixelCount": 440492,
+  "counterRuns": 2,
+  "counterOutputsExact": true,
+  "completeSummariesIdentical": true,
+  "completionMarkersValidated": 440492,
+  "channels": [
+    {"name":"bodyQueryCalls","total":28853,"nonzero":28853,"max":1},
+    {"name":"globalDistanceCalls","total":28853,"nonzero":28853,"max":1},
+    {"name":"pointHeightSamples","total":452136,"nonzero":28853,"max":435},
+    {"name":"coarseHeightSamples","total":139963,"nonzero":10238,"max":266},
+    {"name":"globalMarchIterations","total":486807,"nonzero":28853,"max":540},
+    {"name":"localObbQueries","total":375089,"nonzero":28853,"max":13},
+    {"name":"orbitalQueries","total":57706,"nonzero":28853,"max":2}
+  ],
+  "initialReferencesExact": 2,
+  "missingWriteControl": {"code":"AIR_QUERY_COUNTER_COVERAGE","missing":440492},
+  "mutationMismatchedHalfWords": 3,
+  "restoredReferencesExact": 2,
+  "consoleErrors": 0,
+  "closeFinished": true,
+  "performanceComparable": false,
+  "productionChanged": false,
+  "fullTests": {"tests":3339,"pass":3284,"skip":55,"fail":0,"milliseconds":57518.0925}
+}

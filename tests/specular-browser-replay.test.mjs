@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createSpecularBrowserReplay, compareSpecularOutput } from '../rhi/specular-browser-replay.mjs';
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
+import { SPECULAR_QUERY_CHANNELS } from '../rhi/specular-query-counters.mjs';
 
 const constants = {
   GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, QUERY_RESOLVE: 512 },
@@ -60,7 +61,7 @@ function deferred() {
 
 // Only byte transfer and lifecycle are emulated. Dispatch records commands,
 // deliberately leaving poisoned output untouched; this is not a shader oracle.
-function mockDevice({ failCompile = null, mapGate = null } = {}) {
+function mockDevice({ failCompile = null, mapGate = null, counterWriter = null } = {}) {
   const allocations = [], layouts = [], bindGroups = [], pipelines = [], writes = [], dispatches = [], events = [];
   let submissions = 0;
   function allocation(descriptor, extra = {}) {
@@ -72,7 +73,8 @@ function mockDevice({ failCompile = null, mapGate = null } = {}) {
     return object;
   }
   const device = {
-    limits: { maxBufferSize: 1024 * 1024 },
+    limits: { maxBufferSize: 1024 * 1024, maxStorageBufferBindingSize: 1024 * 1024,
+      maxBindGroups: 4, maxStorageBuffersPerShaderStage: 8 },
     pushErrorScope(type) { events.push(`push:${type}`); },
     async popErrorScope() { events.push('pop'); return null; },
     createBuffer(d) {
@@ -105,10 +107,20 @@ function mockDevice({ failCompile = null, mapGate = null } = {}) {
       const copies = [];
       return {
         beginComputePass() {
-          let pipeline, offset;
+          let pipeline, offset, counterGroup;
           return { setPipeline(p) { pipeline = p; }, setBindGroup(index, group, offsets) {
             if (index === 2) offset = offsets[0];
-          }, dispatchWorkgroups(x, y, z) { dispatches.push({ stage: pipeline.label, offset, x, y, z }); }, end() {} };
+            if (index === 3) counterGroup = group;
+          }, dispatchWorkgroups(x, y, z) {
+            dispatches.push({ stage: pipeline.label, offset, x, y, z });
+            if (counterGroup && counterWriter) {
+              const target = counterGroup.entries[0].resource.buffer;
+              copies.push(() => counterWriter(target));
+            }
+          }, end() {} };
+        },
+        clearBuffer(target) {
+          copies.push(() => { target.data.fill(0); events.push(`clear:${target.label}`); });
         },
         copyTextureToBuffer(source, destination, size) {
           assert.equal(destination.bytesPerRow % 256, 0);
@@ -410,6 +422,68 @@ test('comparison counts NaN/infinity even for bit-identical words and distinguis
   assert.equal(signs.firstMismatch.channel, 0);
   assert.equal(compareSpecularOutput(halves([1, 0, 0, 0]), halves([0, 0, 0, 0]), 1).maxAbsoluteError, 2 ** -24);
 });
+function queryPlan() {
+  return { stageId: 'Expand', wordsPerPixel: 8, channels: [...SPECULAR_QUERY_CHANNELS] };
+}
+
+test('query variants clear and read every counter record without claiming mocked shader correctness', async () => {
+  const capture = fixture();
+  // Test pattern only; no WGSL execution is emulated. Other words require clear.
+  const mock = mockDevice({ counterWriter(target) {
+    const view = new DataView(target.data.buffer);
+    for (let pixel = 0; pixel < 6; pixel++) {
+      view.setUint32(pixel * 32, 0x41515259, true);
+      view.setUint32(pixel * 32 + 4, pixel + 2, true);
+    }
+  } });
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture });
+  try {
+    const plan = queryPlan();
+    await owner.compileVariant('query-counts', { Expand: capture.manifest.stages[0].code }, {}, plan);
+    plan.channels[0] = 'mutated';
+    const counter = mock.allocations.find(value => value.label === 'query-counts-query-counters');
+    assert.equal(counter.size, 6 * 32);
+    assert.equal(mock.pipelines.at(-1).layout.bindGroupLayouts.length, 4);
+    for (let repeat = 0; repeat < 2; repeat++) {
+      counter.data.fill(0xff);
+      const result = await owner.run({ variant: 'query-counts' });
+      assert.equal(result.exact, false, 'mock leaves original output poisoned, not a shader oracle');
+      assert.equal(result.instrumentationOnly, true);
+      assert.equal(result.performanceComparable, false);
+      assert.equal(result.queryCounters.pixelCount, 6);
+      assert.equal(result.queryCounters.channels[0].total, 27);
+      assert.equal(result.queryCounters.channels[0].max, 7);
+      assert.equal(result.queryCounters.channels[1].total, 0);
+    }
+    assert.equal(mock.events.filter(value => value === 'clear:query-counts-query-counters').length, 2);
+    await assert.rejects(owner.run({ variant: 'query-counts', omitStage: 'Expand' }),
+      error => error.code === 'AIR_QUERY_COUNTER_COVERAGE');
+    assert.equal((await owner.run({ variant: 'query-counts' })).queryCounters.channels[0].total, 27);
+  } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(value => value.destroyed));
+});
+
+test('query resource admission is bounded and failed compilation does not publish or leak its buffer', async () => {
+  const capture = fixture(), mock = mockDevice({ failCompile: 'query-fail-Expand' });
+  const owner = await createSpecularBrowserReplay({ device: mock.device, capture });
+  try {
+    const initial = mock.allocations.length;
+    for (const invalid of [{ ...queryPlan(), wordsPerPixel: 16 }, { ...queryPlan(), channels: Array(7).fill('bad') },
+      { ...queryPlan(), stageId: 'unknown' }]) {
+      await assert.rejects(owner.compileVariant('invalid', { Expand: capture.manifest.stages[0].code }, {}, invalid), /Query counters/);
+    }
+    assert.equal(mock.allocations.length, initial);
+    mock.device.limits.maxBindGroups = 3;
+    await assert.rejects(owner.compileVariant('limits', { Expand: capture.manifest.stages[0].code }, {}, queryPlan()), /Query counters/);
+    mock.device.limits.maxBindGroups = 4;
+    await assert.rejects(owner.compileVariant('query-fail', { Expand: capture.manifest.stages[0].code }, {}, queryPlan()), /injected compile failure/);
+    assert.ok(mock.allocations.find(value => value.label === 'query-fail-query-counters').destroyed);
+    await assert.rejects(owner.run({ variant: 'query-fail' }), /Unknown replay variant/);
+    await owner.run();
+  } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(value => value.destroyed));
+});
+
 test('comparison rejects invalid types, partial RGBA pixels, extents and widths', () => {
   for (const args of [[[], new Uint8Array(8), 1], [new Uint8Array(8), new Uint8Array(16), 1],
     [new Uint8Array(6), new Uint8Array(6), 1], [new Uint8Array(8), new Uint8Array(8), 0],

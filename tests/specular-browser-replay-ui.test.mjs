@@ -12,7 +12,8 @@ globalThis.hooks = {
   action, checkedRun, failDevice, lifetime,
   get active() { return active; },
   get closing() { return closing; },
-  setOwnerDevice(nextOwner, nextDevice) { owner = nextOwner; device = nextDevice; refresh(); }
+  setOwnerDevice(nextOwner, nextDevice) { owner = nextOwner; device = nextDevice; refresh(); },
+  setCandidateReady(value) { candidateReady = value; refresh(); }
 };`;
 
 function deferred() {
@@ -75,6 +76,40 @@ test('box preparation status names the selected experiment even on admission err
   await ui.hooks.active;
   assert.match(ui.element('status').textContent, /^Prepare box broadphase: ERROR:/);
   assert.equal(ui.gpuAccesses, 0);
+});
+
+test('query counters require explicit opt-in and cannot enter the performance benchmark', async () => {
+  const ui = harness(undefined, '?real=1&candidate=query-counters');
+  assert.equal(ui.element('candidate').textContent, 'Prepare query counters');
+  assert.equal(ui.gpuAccesses, 0);
+  let calls = 0;
+  ui.hooks.setOwnerDevice({ run() { calls++; } }, {});
+  ui.hooks.setCandidateReady(true);
+  assert.equal(ui.element('counters').disabled, false);
+  assert.equal(ui.element('benchmark').disabled, true);
+  ui.element('benchmark').emit('click');
+  await ui.hooks.active;
+  assert.match(ui.element('status').textContent, /Instrumentation is not a performance candidate/);
+  assert.equal(calls, 0);
+  const normal = harness();
+  normal.hooks.setOwnerDevice({}, {});
+  normal.hooks.setCandidateReady(true);
+  assert.equal(normal.element('counters').disabled, true);
+});
+
+test('counter write control accepts only the explicit missing-coverage error', async () => {
+  for (const code of ['AIR_QUERY_COUNTER_COVERAGE', 'other']) {
+    const ui = harness(undefined, '?real=1&candidate=query-counters');
+    ui.hooks.setOwnerDevice({ async run(options) {
+      assert.equal(options.variant, 'query-counters');
+      assert.equal(options.omitStage, 'specularExpand');
+      throw Object.assign(Error('Missing writes'), { code });
+    } }, {});
+    ui.hooks.setCandidateReady(true);
+    ui.element('counter-control').emit('click');
+    await ui.hooks.active;
+    assert.equal(ui.element('results').textContent.includes('"negativeControl":true'), code === 'AIR_QUERY_COUNTER_COVERAGE');
+  }
 });
 
 test('retired-device faults are ignored; current-device fault stays latched and blocks runs', async () => {

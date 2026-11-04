@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual query attribution: `rhi/specular-query-counters.mjs`, variant buffer owner
+in `rhi/specular-browser-replay.mjs`, explicit QA query-counters mode. Receipt
+`docs/specular-query-counters-2026-11-04.md`: two exact GPU outputs/identical
+counts, all completion markers checked, omitted-write/mutation/recovery controls.
+No production change or performance gain; counts do not establish runtime cost.
+
 Box spatial-group diagnostic CLOSED/COST_REJECT: `rhi/specular-box-bounds.mjs`
 and tests, explicit loopback replay ?candidate=box-bounds. Conservative certificate
 in detached box0word21, same inputs for both arms; originalgeometry/body preserved.

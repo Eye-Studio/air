@@ -3,6 +3,12 @@ name: air-light-transport
 description: "Implement or debug lighting, real character shadows, analytic area-light visibility, reflections, refraction, intersections, and ray/path transport in Eye-Studio/air WGSL shaders."
 ---
 
+Measured query frequencies: docs/specular-query-counters-2026-11-04.md.
+Actual frame217 diagnostic yields repeated exact outputs and identical counts;
+486807 march iterations,452136 point and139963 coarse samples. This is not a
+cost attribution or permission to loosen terrain certification/tolerances.
+Keep production paths uninstrumented; counter-free timing gates still required.
+
 # Air Light Transport
 
 Local spatial-group broadphase CLOSED/COST_REJECT:

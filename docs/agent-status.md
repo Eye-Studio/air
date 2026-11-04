@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Actual GPU Query Attribution Accepted
+
+2026-11-04 after fdf2b5484. Diagnostic-only counter owner/helper/UI implemented;
+actual Chrome4/tab1570324723 reused on HTTPS16564. Frame217 two initial refs,
+two instrumented runs and two post-control refs ALL full-F16 exact. Counter
+summaries identical; all440492 completion markers validated. Active28853pixels:
+486807march iterations(max540),452136point samples(max435),139963coarse(max266),
+375089OBB=13/active,57706orbital=2/active. OmitExpand=>440492missing coverage;
+next run recovered. Mutate litColor=>3mismatches; console errors0; closefinished.
+No production shader/default/nativeABI/public/FPS change. Counts !=cost and
+instrumented timings NOT comparison. Full3339/3284PASS/55skip/0fail57518.0925ms;
+final focused37PASS523.8443ms. Hooke helper/tests +read-only owner review done,
+no findings; next scoped review says minimal missing rejected-overrelax count
+at global-relief.js certification-failure retry branch. No closedtrialretries.
+Receipt docs/specular-query-counters-2026-11-04.md +bounded JSON; canonical
+validation/featuremap updated. No Cursor paidretry/providerbreaker. Fullgoal
+ACTIVE/EarthGPUOPEN. Preserve Windowsgame/HTTPSserver/originalDownloads capture.
+
 ## Latest: Box Group Broadphase Closed / Cost Rejected
 
 2026-11-04 aftera931506d3. Actual13box house/frame217 now tested with ONE

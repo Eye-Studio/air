@@ -4,17 +4,19 @@ import { summarizeSpecularReplayCost } from '../rhi/specular-replay-cost.mjs';
 
 const element = id => document.getElementById(id);
 const fileInput = element('capture'), status = element('status'), results = element('results');
-const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar', 'compose', 'mutate', 'close', 'candidate', 'benchmark']
+const buttons = Object.fromEntries(['load', 'staged', 'twice', 'expand', 'solar', 'compose', 'mutate', 'close', 'candidate', 'benchmark', 'counters', 'counter-control']
   .map(id => [id, element(id)]));
 const candidateQuery = new URLSearchParams(location.search).getAll('candidate');
 const boxBoundsCandidate = candidateQuery[0] === 'box-bounds';
-const candidateId = boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
+const queryCountersCandidate = candidateQuery[0] === 'query-counters';
+const candidateId = queryCountersCandidate ? 'query-counters' : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
 if (boxBoundsCandidate) buttons.candidate.textContent = 'Prepare box broadphase';
+if (queryCountersCandidate) buttons.candidate.textContent = 'Prepare query counters';
 const allowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['http:', 'https:'].includes(location.protocol)
   && new URLSearchParams(location.search).getAll('real').length === 1
   && new URLSearchParams(location.search).get('real') === '1'
-  && candidateQuery.length <= 1 && (candidateQuery.length === 0 || boxBoundsCandidate);
+  && candidateQuery.length <= 1 && (candidateQuery.length === 0 || boxBoundsCandidate || queryCountersCandidate);
 const MAX_FILE_BYTES = 1024 ** 3 + 16 * 1024 ** 2;
 const limitNames = [
   'maxTextureDimension1D', 'maxTextureDimension2D', 'maxTextureDimension3D', 'maxTextureArrayLayers',
@@ -46,7 +48,8 @@ function refresh() {
     button.disabled = !allowed || busy || leaving || (id === 'load'
       ? !fileInput.files?.length : id === 'staged' ? false : !owner)
       || Boolean(gpuFailure && !['load', 'staged', 'close'].includes(id));
-    if (id === 'benchmark' && !candidateReady) button.disabled = true;
+    if (id === 'benchmark' && (!candidateReady || queryCountersCandidate)) button.disabled = true;
+    if (['counters', 'counter-control'].includes(id) && (!queryCountersCandidate || !candidateReady)) button.disabled = true;
   }
 }
 async function release() {
@@ -180,9 +183,20 @@ for (const [id, omitStage] of [['expand', 'specularExpand'], ['solar', 'specular
 buttons.close.addEventListener('click', () => action('Close replay', async () => {
   await release(); log({ operation: 'close', state: 'closed' });
 }));
-buttons.candidate.addEventListener('click', () => action(boxBoundsCandidate ? 'Prepare box broadphase' : 'Prepare body-query ordering', async () => {
+buttons.candidate.addEventListener('click', () => action(queryCountersCandidate ? 'Prepare query counters' : boxBoundsCandidate ? 'Prepare box broadphase' : 'Prepare body-query ordering', async () => {
   if (candidateReady) throw Error('Candidate already compiled');
   const source = loadedCapture.manifest.stages.find(stage => stage.id === 'specularExpand').code;
+  if (queryCountersCandidate) {
+    const { instrumentSpecularQueries } = await import('../rhi/specular-query-counters.mjs');
+    const plan = instrumentSpecularQueries(source, {
+      width: loadedCapture.output[0].descriptor.width, height: loadedCapture.output[0].descriptor.height });
+    await owner.compileVariant(candidateId, { specularExpand: plan.code }, {}, {
+      stageId: 'specularExpand', wordsPerPixel: plan.wordsPerPixel, channels: plan.channels });
+    candidateReady = true;
+    log({ operation: 'query-counter-compile', channels: plan.channels, instrumentationOnly: true,
+      note: 'Per-invocation private counts; no ordinary frame-time comparison' });
+    return;
+  }
   const changed = boxBoundsCandidate
     ? (await import('../rhi/specular-box-bounds.mjs')).boxBoundsExpand(source)
     : (await import('../rhi/specular-body-query-order.mjs')).bodyQueryBeforeLocals(source);
@@ -192,7 +206,25 @@ buttons.candidate.addEventListener('click', () => action(boxBoundsCandidate ? 'P
     ? 'Conservative certified box broadphase; admitted OBB/body queries unchanged'
     : 'Expand body query before local Hit accumulation; original body application/ties/endpoints and dispatch' });
 }));
+buttons.counters.addEventListener('click', () => action('Measure query counts', async () => {
+  if (!queryCountersCandidate || !candidateReady) throw Error('Explicit compiled query counters required');
+  const result = compact(await checkedRun({ variant: candidateId }));
+  log({ operation: 'query-counters', result });
+  if (!result.exact) throw Error('Instrumented complete output differs from the captured reference');
+}));
+buttons['counter-control'].addEventListener('click', () => action('Counter write control', async () => {
+  if (!queryCountersCandidate || !candidateReady) throw Error('Explicit compiled query counters required');
+  try {
+    await checkedRun({ variant: candidateId, omitStage: 'specularExpand' });
+  } catch (error) {
+    if (error.code !== 'AIR_QUERY_COUNTER_COVERAGE') throw error;
+    log({ operation: 'query-counter-write-control', negativeControl: true, rejected: true, message: errorMessage(error) });
+    return;
+  }
+  throw Error('Missing counter writes were not detected');
+}));
 buttons.benchmark.addEventListener('click', () => action('Benchmark A/B', async () => {
+  if (queryCountersCandidate) throw Error('Instrumentation is not a performance candidate');
   const a = [], b = [], observations = [];
   // Fixed before the run: no source/tile/quality retuning after results.
   for (let block = -2; block < 16; block++) {

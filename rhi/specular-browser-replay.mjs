@@ -1,5 +1,6 @@
 import { validateSpecularCapture } from './specular-capture-validation.mjs';
 import { createResourceSnapshot } from './gpu-resource-snapshot.mjs';
+import { SPECULAR_QUERY_CHANNELS, summarizeSpecularQueries } from './specular-query-counters.mjs';
 
 const texelBytes = { rgba8unorm: 4, 'rgba8unorm-srgb': 4, rgba16float: 8, rgba32float: 16, r32float: 4 };
 function half(word) {
@@ -44,9 +45,9 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
   }
   const stages = capture.manifest.stages;
   if (stages.some(stage => JSON.stringify(stage.bindGroups.slice(0, 2)) !== JSON.stringify(stages[0].bindGroups.slice(0, 2)))) throw Error('Captured shared layouts differ');
-  const owned = [], resources = new Map(), pipelines = [], groups = [], pipelineLayouts = [], variants = new Map();
+  const owned = [], resources = new Map(), pipelines = [], groups = [], pipelineLayouts = [], bindLayouts = [], variants = new Map();
   let closed = false, pending = null, scopeOpen = false;
-  const destroy = () => { for (const resource of owned.splice(0)) resource.destroy(); resources.clear(); pipelines.length = 0; groups.length = 0; pipelineLayouts.length = 0; variants.clear(); };
+  const destroy = () => { for (const resource of owned.splice(0)) resource.destroy(); resources.clear(); pipelines.length = 0; groups.length = 0; pipelineLayouts.length = 0; bindLayouts.length = 0; variants.clear(); };
   async function popScope() {
     if (!scopeOpen) return;
     scopeOpen = false;
@@ -99,7 +100,9 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
     for (const stage of stages) {
       const transportLayout = device.createBindGroupLayout(stage.bindGroups[2]);
       groups.push(bindGroup(transportLayout, stage.bindGroups[2], 2));
-      const layout = device.createPipelineLayout({ bindGroupLayouts: [sceneLayout, effectsLayout, transportLayout] });
+      const layouts = [sceneLayout, effectsLayout, transportLayout];
+      bindLayouts.push(layouts);
+      const layout = device.createPipelineLayout({ bindGroupLayouts: layouts });
       pipelineLayouts.push(layout);
       onCompile({ id: stage.id, state: 'compiling' });
       const start = performance.now();
@@ -161,11 +164,30 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
       device.queue.submit([encoder.finish()]); await device.queue.onSubmittedWorkDone(); await popScope();
     }
     return Object.freeze({
-      compileVariant(name, overrides, workgroupSizes = {}) {
+      compileVariant(name, overrides, workgroupSizes = {}, counterOptions = null) {
         if (closed || pending) return Promise.reject(Error('Replay is closed or busy'));
         if (typeof name !== 'string' || !/^[a-z][a-z0-9-]{0,40}$/.test(name) || variants.has(name) || !overrides || typeof overrides !== 'object'
           || !Object.keys(overrides).length || Object.entries(overrides).some(([id, code]) => !stages.some(s => s.id === id) || typeof code !== 'string' || !code.trim())) return Promise.reject(Error('Unique variant with known stage sources required'));
         const sources = { ...overrides };
+        let counterPlan = null;
+        if (counterOptions !== null) {
+          const stageIndex = stages.findIndex(stage => stage.id === counterOptions?.stageId);
+          const bytes = width * output.descriptor.height * 32;
+          const storageCount = stageIndex < 0 ? Infinity : stages[stageIndex].bindGroups
+            .flatMap(group => group.entries).filter(entry => ['storage', 'read-only-storage'].includes(entry.buffer?.type)).length;
+          if (!counterOptions || Object.keys(counterOptions).sort().join(',') !== 'channels,stageId,wordsPerPixel'
+            || stageIndex < 0 || !Object.hasOwn(sources, counterOptions.stageId) || counterOptions.wordsPerPixel !== 8
+            || !Array.isArray(counterOptions.channels) || counterOptions.channels.length !== 7
+            || new Set(counterOptions.channels).size !== 7
+            || !counterOptions.channels.every(value => typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(value))
+            || !counterOptions.channels.every((value, index) => value === SPECULAR_QUERY_CHANNELS[index])
+            || !(device.limits.maxBindGroups >= 4) || !(device.limits.maxStorageBuffersPerShaderStage > storageCount)
+            || !(device.limits.maxStorageBufferBindingSize >= bytes) || !(device.limits.maxBufferSize >= bytes)
+            || !Number.isSafeInteger(bytes) || bytes + expected.length + (query ? 16 : 0) > 64 * 1024 * 1024) {
+            return Promise.reject(Error('Query counters require a bounded eight-word record and supported fourth bind group'));
+          }
+          counterPlan = { stageIndex, bytes, channels: [...counterOptions.channels] };
+        }
         const declarations = code => [...code.matchAll(/@compute\s+@workgroup_size\(\s*(\d+)(?:\s*,\s*(\d+))?(?:\s*,\s*(\d+))?\s*\)/g)];
         if (!workgroupSizes || typeof workgroupSizes!=='object' || Array.isArray(workgroupSizes)) return Promise.reject(Error('Workgroup size map required'));
         const sizes = {};
@@ -188,20 +210,39 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
         const work = Promise.resolve().then(async () => {
           if (closed) throw Error('Replay closed before variant compilation');
           device.pushErrorScope('validation'); scopeOpen = true;
+          let counterBuffer = null, published = false;
           try {
             const next = [...pipelines];
+            let counterGroup = null, counterLayout = null;
+            if (counterPlan) {
+              counterBuffer = device.createBuffer({ label: `${name}-query-counters`, size: counterPlan.bytes,
+                usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+              counterLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4,
+                buffer: { type: 'storage', minBindingSize: counterPlan.bytes } }] });
+              counterGroup = device.createBindGroup({ layout: counterLayout,
+                entries: [{ binding: 0, resource: { buffer: counterBuffer } }] });
+            }
             for (const [index, stage] of stages.entries()) if (Object.hasOwn(sources, stage.id)) {
               onCompile({ id: stage.id, variant: name, state: 'compiling' });
               const start = performance.now();
               const module = device.createShaderModule({ label: `${name}-${stage.id}`, code: sources[stage.id] });
-              next[index] = await device.createComputePipelineAsync({ label: `${name}-${stage.id}`, layout: pipelineLayouts[index],
+              const layout = counterPlan?.stageIndex === index
+                ? device.createPipelineLayout({ bindGroupLayouts: [...bindLayouts[index], counterLayout] })
+                : pipelineLayouts[index];
+              next[index] = await device.createComputePipelineAsync({ label: `${name}-${stage.id}`, layout,
                 compute: { module, entryPoint: stage.entryPoint } });
               onCompile({ id: stage.id, variant: name, state: 'ready', milliseconds: performance.now() - start });
             }
             await popScope();
             if (closed) throw Error('Replay closed during variant compilation');
-            variants.set(name, { pipelines:next,workgroupSizes:sizes });
-          } finally { await Promise.allSettled([popScope()]); }
+            if (counterBuffer) owned.push(counterBuffer);
+            variants.set(name, { pipelines:next,workgroupSizes:sizes,
+              queryCounters: counterPlan ? { ...counterPlan, buffer: counterBuffer, group: counterGroup } : null });
+            published = true;
+          } finally {
+            if (counterBuffer && !published) counterBuffer.destroy();
+            await Promise.allSettled([popScope()]);
+          }
         });
         const attempt = work.finally(() => { if (pending === attempt) pending = null; });
         pending = attempt; return attempt;
@@ -218,6 +259,7 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
           try {
             const encoder = device.createCommandEncoder({ label: 'exact-captured-specular' });
             restore(encoder);
+            if (selected.queryCounters) encoder.clearBuffer(selected.queryCounters.buffer);
             if (mutateLitColor) {
               const input = resources.get('group1:4')?.texture;
               if (!input || input.format !== 'rgba16float') throw Error('Mutation requires litColor RGBA16F');
@@ -234,13 +276,17 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
                 if (stage.id === omitStage) continue;
                 pass.setPipeline(selected.pipelines[index]); pass.setBindGroup(0, scene); pass.setBindGroup(1, effects);
                 pass.setBindGroup(2, groups[index], [tile.dynamicOffset]);
+                if (selected.queryCounters?.stageIndex === index) pass.setBindGroup(3, selected.queryCounters.group);
                 const size=selected.workgroupSizes[stage.id];
                 pass.dispatchWorkgroups(size?Math.ceil(tile.width/size[0]):tile.workgroupsX,
                   size?Math.ceil(tile.height/size[1]):tile.workgroupsY,stage.workgroupsZ);
+                if (selected.queryCounters?.stageIndex === index) pass.setBindGroup(3, null);
               }
             } finally { pass.end(); }
             const readbacks = [{ id: output.id, kind: 'texture', texture: outputTexture }];
             if (query) { encoder.resolveQuerySet(query, 0, 2, resolved, 0); readbacks.push({ id: 'replay-timestamps', kind: 'buffer', buffer: resolved, size: 16 }); }
+            if (selected.queryCounters) readbacks.push({ id: 'query-counters', kind: 'buffer',
+              buffer: selected.queryCounters.buffer, size: selected.queryCounters.bytes });
             snapshot = createResourceSnapshot({ device, resources: readbacks, maxBytes: 64 * 1024 * 1024 });
             snapshot.encode(encoder); device.queue.submit([encoder.finish()]);
             const [mapped, validation] = await Promise.allSettled([snapshot.submitted(), popScope()]);
@@ -256,7 +302,13 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
               if (end < begin) throw Error('Invalid GPU timestamp order');
               gpuMilliseconds = Number(end - begin) / 1e6;
             }
-            return { ...compareSpecularOutput(outputBytes, expected, width), outputBytes, gpuMilliseconds };
+            let queryCounters = null;
+            if (selected.queryCounters) {
+              const bytes = mapped.value.find(resource => resource.id === 'query-counters').parts[0].bytes;
+              queryCounters = summarizeSpecularQueries(bytes, width, output.descriptor.height, selected.queryCounters.channels);
+            }
+            return { ...compareSpecularOutput(outputBytes, expected, width), outputBytes, gpuMilliseconds,
+              ...(queryCounters ? { queryCounters, instrumentationOnly: true, performanceComparable: false } : {}) };
           } finally {
             await Promise.allSettled([snapshot?.close(), popScope()]);
           }

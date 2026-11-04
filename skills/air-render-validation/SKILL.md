@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Query attribution: docs/specular-query-counters-2026-11-04.md. Diagnostic-only
+group3 records require per-run clear, full completion/saturation validation,
+exact full output and omitted-write/recovery controls. Actual frame217 twice
+exact/identical counts; 486807 march iterations and 452136 point samples.
+Counts are frequencies, not cost; instrumented timing must not enter A/B gates.
+
 Body-query scheduling successor: docs/specular-body-query-order-2026-11-04.md.
 Same-owner144outputs exact, cost gate FAIL/median-0.58%gain+p95worse: CLOSED,
 no ordering/inline rescue. CPUsource safety and static96registers do not predict
