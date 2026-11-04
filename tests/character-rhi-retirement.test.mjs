@@ -20,6 +20,7 @@ function fixture(failingOwner) {
   });
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
+    specularCapture: null,
     abortSkin() {}, skinPass:owner('skin'), skinStatusMonitor:owner('skin-monitor'),
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,

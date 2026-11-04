@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Submitted Full Specular Frame And Semantic Admission
+
+2026-11-04 PROGRESS after9ecce547: one-frame controller/compiled successful bank
+retention/real tile boundaries +submission/map/abort/drain lifecycle implemented.
+Loopback-only explicit QA, defaultnormalrenderingunchanged. ActualexistingChrome4/
+1570324723 andHTTPS16564 privatev1 compiled/completed; savedframe582 full788x559,
+26inputs+fxTemp/12tiles/433940241B atDownloads/ground-specular-frame-582.airspc,
+SHA577dbfb2361a33e0699a333f712e4ea95ff1861bf44cb55acf63189ac9af80e1.
+Validationerrors0/finiteF16; outputequalsincoming overview, NOT reflected-path
+coverage/replay/FPS. Downloadobserver timedout but actualfileconfirmed/decoded;
+no retrydownload/restart. ReturnedSAMEtabMENU aftercapture; nativeuntouched.
+Livev1 appdecc0043ac/characterb45de84345 predates two reviewedhostracefixes;
+reviewedbuild appf39e493984/character173cd941e2 PASS118.6s, sameWGSL/layouts.
+SeparateCodexreviewplanCurie+CLOSE; semanticvalidatorworkerLagrange+CLOSE;
+Cursorbreakerunchanged/no paidretry. SemanticCPU admission validatesallparts/
+views/layouts/packedtiles/coverage; inventoryCLI realfilePASS,52focused inclsmoke
+PASS. Finalfull3203/3151PASS/52skip/0fail58134.7811ms. Receipt+trackedhashJSON
+docs/specular-frame-capture-2026-11-04.md. NoCargo/public/default/FPSpromotion.
+NEXT fullunchangedreplay usingCAPTURED256tiles (nativeplanner128NOTequivalent),
+exactcompiledWGSL/layouts/resources, group2:1 derivedbindingrange16+offset,
+poisonoutput/restoreinputs/repeat/fullcompare/omissioncontrols. Needgroundview
+withactualreflectedcontribution. Aliasidentities/device limits/GPUreplayOPEN.
+Nsightlicensepending/noinstall/noquestionrepeat. FulloriginalgoalACTIVE.
+
 ## Latest: Actual Scene Owner Capture Capability
 
 2026-11-04 PROGRESS afterd3f826c73 actualmobile-install-preflight/branch.

@@ -246,6 +246,8 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
+    const { captureReadback = false } = options;
+    if (typeof captureReadback !== 'boolean') throw TypeError('captureReadback must be boolean');
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
@@ -307,6 +309,7 @@
 
     const bankKey = (capability, enabled) => `${capability}/${enabled ? 'clouds' : 'clear'}`;
     const makeBank = (enabled, capability = reliefSourceCapability) => ({ reliefSourceCapability: capability,
+      ...(captureReadback ? { specularCapture: new Map() } : {}),
       cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, compilePriorities: new Map(), paused: false });
     const banks = new Map();
     const bankFor = (capability, enabled) => {
@@ -513,13 +516,20 @@
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        const bindGroups = pipelineCache || captureReadback && owner?.[0] === 'specular'
+          ? pipelineGroupDescriptors(passId) : null;
+        // Snapshot the submitted leaf, never a later reassembly of its source bank.
+        const capture = captureReadback && owner?.[0] === 'specular' ? JSON.parse(JSON.stringify({
+          id: stage.id, file: stage.file, readonly: Boolean(stage.readonly), workgroupsZ: stage.workgroupsZ ?? 1,
+          code, entryPoint, bindGroups,
+        })) : null;
         let pipeline;
         if (pipelineCache) {
           // Cache owns module diagnostics and pipeline creation; hits do neither again.
           pipeline = await report(passLabel(passId, 'pipeline'), () => {
             requireBankOpen(bank);
             return pipelineCache.getCompute(device, { code, entryPoint,
-              bindGroups: pipelineGroupDescriptors(passId), assertOpen: () => requireBankOpen(bank) });
+              bindGroups, assertOpen: () => requireBankOpen(bank) });
           });
         } else {
         const module = await report(passLabel(passId, 'shader'), async () => {
@@ -544,6 +554,7 @@
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
         pipelines[passId] = pipeline;
+        if (capture) bank.specularCapture.set(passId, capture);
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
       }, { isBackground: () => !compilerPriorityIsForeground(priority) && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability) });
@@ -895,7 +906,29 @@
         || activeBank.reliefSourceCapability === 'point-pair-v3-v4');
     }
 
+    function getSpecularCaptureManifest() {
+      if (!captureReadback) throw Error('Specular capture readback is disabled');
+      requireBankOpen(activeBank);
+      const graph = activeBank.transportGraphs.specular;
+      if (!graph || specularStages.some(stage => !activeBank.pipelines[stage.id]
+          || !activeBank.specularCapture.has(stage.id))) throw Error('Specular capture is incomplete');
+      const manifest = JSON.parse(JSON.stringify({ schemaVersion: 1,
+        bank: { reliefSourceCapability: activeBank.reliefSourceCapability, cloudTransport: activeBank.cloudTransport },
+        recordStride: graph.manifest.bytesPerPixel,
+        stages: specularStages.map(stage => activeBank.specularCapture.get(stage.id)),
+      }));
+      const freeze = value => {
+        if (value && typeof value === 'object') {
+          for (const child of Object.values(value)) freeze(child);
+          Object.freeze(value);
+        }
+        return value;
+      };
+      return freeze(manifest);
+    }
+
     return {
+      getSpecularCaptureManifest,
       get pipelines() { return pipelines; },
       canUseAerialFieldSource,
       async prepareAerialField() {
@@ -1043,6 +1076,7 @@
         if (!transportGraphs.specular || !pipelines.specular) throw new Error('Specular transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
           stages: specularStages, label: 'specular',
+          captureReadback,
           recordStride: transportGraphs.specular.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlossyTransportResources(targetWidth, targetHeight) {

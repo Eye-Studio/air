@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Submitted Specular capture: docs/specular-frame-capture-2026-11-04.md. Diagnostic
+only successful-source bank retention +real boundary/submit/map/drain, group2
+scratch/parameter bytes and actual tile plan. Default no copies/source retention.
+Do not regenerate native tile policy for replay or bind wholeparameterbuffer:
+current group2:1 is size16 +dynamic offset. File lacks allocation alias metadata;
+future shared allocations require it. Actual capture != replay/performance gate.
+
 Opt-in source-owner readback: docs/scene-resource-capture-2026-11-04.md.
 captureReadback=false is validated/forwarded byRHI; scene buffers inclrelief
 replacement, alltexturemips, group1hit1/2/3/litColor and threeviewuniforms add

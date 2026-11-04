@@ -464,7 +464,7 @@
           if (passId === 'specular') {
             specularTransport ||= proPipelines.createSpecularTransportResources(targetWidth, targetHeight);
             specularTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
-              viewWidth, viewHeight, currentViewSlot);
+              viewWidth, viewHeight, currentViewSlot, { captureBoundary: proPassOptions.captureSpecularBoundary });
             continue;
           }
           if (passId === 'glossyCopy' || passId === 'indirectCopy') {

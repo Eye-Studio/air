@@ -22,7 +22,9 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
+    captureReadback = false,
     preferredTileEdge = preferredTileEdgeRequested(recordStride) }) {
+    if (typeof captureReadback !== 'boolean') throw TypeError('Transport captureReadback must be boolean');
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
     const schedule = stages.map(stage => {
@@ -34,7 +36,8 @@
     });
     const api = window.EngineGlassTransportPlan;
     const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
-    const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
+    const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes,
+      usage: GPUBufferUsage.STORAGE | (captureReadback ? GPUBufferUsage.COPY_SRC : 0) });
     const snapshots = new Map();
     const retired = [];
     const profileStages = stageProfilingRequested(label);
@@ -45,7 +48,8 @@
       const plan = api.createPlan({ viewWidth: width, viewHeight: height, targetWidth, targetHeight, recordStride,
         limits: device.limits, tileWidth: base.tiles[0].width, tileHeight: base.tiles[0].height });
       if (plan.scratchBytes > base.scratchBytes) throw new Error(`${label} view exceeds scratch capacity`);
-      const parameters = device.createBuffer({ label: `${label}-tile-parameters`, size: plan.parameterBytes, usage: GPUBufferUsage.UNIFORM, mappedAtCreation: true });
+      const parameters = device.createBuffer({ label: `${label}-tile-parameters`, size: plan.parameterBytes,
+        usage: GPUBufferUsage.UNIFORM | (captureReadback ? GPUBufferUsage.COPY_SRC : 0), mappedAtCreation: true });
       new Uint8Array(parameters.getMappedRange()).set(api.packParameters(plan));
       parameters.unmap();
       const groups = {};
@@ -69,6 +73,8 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        if (options.captureBoundary !== undefined && (!captureReadback || typeof options.captureBoundary !== 'function')) throw TypeError('Transport capture capability required');
+        if (options.captureBoundary && options.prepareIndirect !== undefined) throw Error('Indirect transport capture is not supported');
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -85,6 +91,14 @@
         let sharedBindingsSet = false;
         let boundGroup2;
         let boundOffset;
+        const capture = options.captureBoundary ? Object.freeze({ plan: view.plan,
+          passGrouping: profileStages ? 'stage-per-dispatch' : 'grouped',
+          schedule: Object.freeze(schedule.map(stage => Object.freeze({ ...stage }))),
+          resources: Object.freeze([
+            Object.freeze({ id: 'group2:0', kind: 'buffer', buffer: scratch, offset: 0, size: scratch.size }),
+            Object.freeze({ id: 'group2:1', kind: 'buffer', buffer: view.parameters, offset: 0, size: view.parameters.size }),
+          ]) }) : null;
+        options.captureBoundary?.('before', capture);
         try {
         groupedPass = profileStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
         for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of schedule) {
@@ -114,6 +128,7 @@
           } finally { if (profileStages) pass.end(); }
         }
         } finally { try { groupedPass?.end(); } finally { admission?.finish(); } }
+        options.captureBoundary?.('after', capture);
       },
       dispose() {
         if (disposed) return;

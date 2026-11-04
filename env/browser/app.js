@@ -1713,6 +1713,7 @@ async function initRHI() {
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
+    captureReadback: window.EngineSpecularCaptureQA?.enabled(location) === true,
     groundTextureURL,
     nightTextureURL,
     labTextureURLs,
@@ -3919,6 +3920,7 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
+    window.EngineSpecularCaptureQA?.attach({ location, signal: sceneLifetime.signal, rhi });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;

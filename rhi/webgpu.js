@@ -351,6 +351,8 @@ async function createWebGPURHI(canvas, {
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
     let primaryReadback = null;
+    let specularCapture = null, captureFrameSerial = 0;
+    let capturePreparation = null;
     let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
@@ -477,6 +479,7 @@ async function createWebGPURHI(canvas, {
       maxSpheres,
       sceneBuffers,
       sceneTextures,
+      captureReadback,
       onStage,
       signal,
       primaryTransmission,
@@ -917,6 +920,7 @@ async function createWebGPURHI(canvas, {
         lease?.onDeviceLost(null);
         rigidLifetime.abort();
         abortTransmissionSample();
+        const captureStopped = specularCapture?.close();
         const transmissionStopped = transmissionObserver?.close();
         characterPass?.abort?.(encoder);
         characterPass?.dispose?.();
@@ -932,7 +936,7 @@ async function createWebGPURHI(canvas, {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([captureStopped, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -988,6 +992,24 @@ async function createWebGPURHI(canvas, {
         if (!primaryReadback) return Promise.reject(Error('Primary hit diagnostics are disabled'));
         return primaryReadback.request();
       },
+      async requestSpecularCapture({ maxBytes = 512 * 1024 * 1024 } = {}) {
+        if (!captureReadback || disposed || encoder) return Promise.reject(Error('Specular capture requires an enabled idle renderer'));
+        if (!proPipelines.isCoreReady() || !proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular: false }))
+          return Promise.reject(Error('Specular pipelines are not ready'));
+        if (!window.EngineSpecularFrameCapture) return Promise.reject(Error('Specular capture module unavailable'));
+        if (capturePreparation) return capturePreparation;
+        if (specularCapture && ['requested','encoding','encoded','mapping'].includes(specularCapture.getStatus().state)) return specularCapture.request();
+        const work = (async () => {
+          await specularCapture?.close();
+          if (disposed || encoder) throw Error('Renderer retired during capture preparation');
+          specularCapture = window.EngineSpecularFrameCapture.create({ device, maxBytes });
+          return specularCapture.request();
+        })();
+        const attempt = work.finally(() => { if (capturePreparation === attempt) capturePreparation = null; });
+        capturePreparation = attempt;
+        return attempt;
+      },
+      getSpecularCaptureStatus() { return specularCapture?.getStatus() ?? { state: captureReadback ? 'idle' : 'disabled', error: null }; },
       resize(canvasWidth, canvasHeight, renderWidth, renderHeight) {
         context.configure({ device, format, alphaMode: 'opaque' });
         targets.ensurePostTextures(renderWidth || canvasWidth || canvas.width, renderHeight || canvasHeight || canvas.height);
@@ -1084,6 +1106,8 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (specularCapture?.requested) frame.skipSceneRender = false;
+        if (captureReadback) captureFrameSerial++;
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
@@ -1159,6 +1183,7 @@ async function createWebGPURHI(canvas, {
           width: view.width || targets.state.targetWidth,
           height: view.height || targets.state.targetHeight,
         });
+        if (overlayViews.length > 1) specularCapture?.cancel(Error('Specular capture requires exactly one mono view'), encoder);
         writeWebGPUUniforms({
           device,
           viewCameraBasis,
@@ -1228,6 +1253,14 @@ async function createWebGPURHI(canvas, {
             skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
             skipSpecular: !specularRequested,
+            captureSpecularBoundary: specularCapture?.requested ? (phase, transport) => {
+              if (phase === 'before') specularCapture.before({ encoder, transport,
+                manifest: proPipelines.getSpecularCaptureManifest(), bindings: captureBindings(viewSlot),
+                frame: { serial: captureFrameSerial, viewSlot, viewWidth, viewHeight,
+                  viewOffsetX: Math.trunc(Math.fround(view.eyeOffsetX)), targetWidth: targets.state.targetWidth,
+                  targetHeight: targets.state.targetHeight } });
+              else specularCapture.after({ encoder, transport });
+            } : undefined,
             afterPrimaryTrace: transmissionSampleEncoder === encoder ? dimensions => {
               try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
@@ -1527,6 +1560,7 @@ async function createWebGPURHI(canvas, {
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
         catch (error) {
+          void specularCapture?.abort(encoder, error);
           targets.abortAerialComparison?.(error); abortTransmissionSample();
           exposureMeter?.abort(encoder); characterPass?.abort?.(encoder);
           abortSkin(encoder);
@@ -1536,6 +1570,7 @@ async function createWebGPURHI(canvas, {
           throw error;
         }
         targets.afterAerialComparisonSubmit?.();
+        specularCapture?.submitted(encoder).catch(error => console.warn('Specular capture failed:', error));
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
           transmissionObserver.afterSubmit(encoder).catch(error => {
@@ -1574,6 +1609,7 @@ async function createWebGPURHI(canvas, {
       lease?.onDeviceLost(null);
       try {
       await primaryReadback?.close();
+      await specularCapture?.close();
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
         await exposureMeter?.dispose();

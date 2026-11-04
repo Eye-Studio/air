@@ -16,6 +16,8 @@ import {createCharacterSkinPoseOwner,readCharacterSkinPose} from '../../rhi/char
 import {chooseAerialField} from '../../engine/render/aerial-field-policy.mjs';
 import {estimateAerialBodyCoverage} from '../../engine/render/aerial-body-coverage.mjs';
 import {createAdaptiveAerial} from '../../rhi/adaptive-aerial.mjs';
+import {createSpecularFrameCapture} from '../../rhi/specular-frame-capture.mjs';
+import {specularCaptureEnabled,attachSpecularCaptureQA} from './specular-capture-qa.mjs';
 import {analyzeHdrPair} from '../../engine/render/hdr-pair-error.mjs';
 import '../../rhi/webgpu-aerial-comparison.js';
 import {attachAerialComparisonQA} from './aerial-comparison-qa.mjs';
@@ -49,6 +51,8 @@ window.EngineFineParentTraceBounds=Object.freeze({applyFineParentTraceBounds,ass
 window.EngineCharacterSkinPose=Object.freeze({create:createCharacterSkinPoseOwner,read:readCharacterSkinPose});
 window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField,estimateBodyCoverage:estimateAerialBodyCoverage});
 window.EngineAdaptiveAerial=Object.freeze({create:createAdaptiveAerial});
+window.EngineSpecularFrameCapture=Object.freeze({create:createSpecularFrameCapture});
+window.EngineSpecularCaptureQA=Object.freeze({enabled:specularCaptureEnabled,attach:attachSpecularCaptureQA});
 window.EngineHDRPairStats=Object.freeze({analyze:analyzeHdrPair});
 window.EngineAerialComparisonQA=Object.freeze({attach:attachAerialComparisonQA});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});

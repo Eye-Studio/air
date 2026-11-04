@@ -108,6 +108,7 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
   const methods = source.slice(source.indexOf('      setScene(scene) {'), source.indexOf('      drawView(view) {'));
   const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
   const context = {
+    specularCapture: null, captureReadback: false, captureFrameSerial: 0,
     skinEnabled: false, skinPass: null, skinPublication: null, skinFailure: null,
     abortSkin() {}, disableSkin() {},
     disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,

@@ -24,6 +24,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
   let finishAerial;
   const aerialPending=new Promise(resolve=>{finishAerial=resolve;});
+  let finishCapture, captureCloses = 0;
+  const capturePending = new Promise(resolve => { finishCapture = resolve; });
   const finishes = {};
   const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
     promise: new Promise((resolve, reject) => { finishes[name] = name === firstJob ? resolve : reject; }),
@@ -32,6 +34,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
+    specularCapture: { close() { captureCloses++; return capturePending; } },
     abortSkin() {}, skinPass:null, skinStatusMonitor:null,
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
@@ -59,6 +62,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   };
   vm.runInNewContext(`let disposed = false, disposePromise = null, refitPending = false, refitPublication = null, encoder = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
   const first = context.rhi.dispose();
+  assert.equal(captureCloses, 1);
   assert.equal(characterAborts,1);assert.equal(characterDisposals,1);
   assert.equal(context.rhi.dispose(), first);
   assert.equal(context.isDisposed(), true);
@@ -84,6 +88,9 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   assert.deepEqual(events,['stop'],'paired HDR maps must retire before borrowed resources');
   finishAerial();
   await tick();
+  assert.deepEqual(events, ['stop'], 'Specular capture must drain before borrowed resources');
+  finishCapture();
+  await tick();
   assert.deepEqual(events, ['stop'], 'sky resources remain live while the compiler still owns the device');
   finishCompiler();
   await tick();
@@ -94,6 +101,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const sky = source.includes('proPipelines.disposeSkyFrame();') ? ['sky'] : [];
   assert.deepEqual(events, ['stop', 'gpu:wait', ...sky, 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
+  assert.equal(captureCloses, 1);
   assert.equal(events.filter(name => name === 'device').length, 1);
   assert.equal(events.filter(name => name === 'sky').length, sky.length);
 });
@@ -105,6 +113,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
   const events = [], sampled = {};
   const resource = name => ({ dispose() { events.push(name); }, destroy() { events.push(name); } });
   const context = {
+    specularCapture: null,
     abortSkin() {}, skinPass:null, skinStatusMonitor:null,
     lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
     transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
@@ -144,6 +153,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const events = [];
   const resource = { dispose() {}, destroy() {} };
   const context = {
+    specularCapture: null,
     abortSkin() {}, skinPass:null, skinStatusMonitor:null,
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,

@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual full Specular capture: docs/specular-frame-capture-2026-11-04.md.
+Loopback request -> PRE26actual resources +POSTfxTemp, exact compiled bank/layouts,
+12captured tiles/group2 bytes, real submit/map/drain. Saved433940241B with hashes,
+errors0. Overview output equals incoming: NOT reflected-contribution/omission
+coverage, replay or performance acceptance. Native128-edge planner cannot replace
+captured256-edge plan; bind group2:1 range16 with recorded dynamic offsets. Use
+semantic resource admission and poisoned-output full unchanged replay next.
+
 Serialize Cargo/native shader generation against full Node suites containing
 generated-directory isolation snapshots. The2026-11-04 skin-core initial run
 failed2guards from concurrent Cargo writes; terminal Cargo then unchanged-suite

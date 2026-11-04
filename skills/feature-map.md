@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Actual one-frame Specular source/resources: docs/specular-frame-capture-2026-11-04.md.
+Explicit loopback-only request captures exact successful bank/layouts, PRE26
+resources including group2 and POSTfxTemp, tile order/depth, submitted lifecycle.
+Real full788x559 Earth overview saved433940241B/12tiles/errors0; file/source/part
+hash inventory tracked. Output equals incoming in this view, so reflected-path
+coverage and full unchanged replay/performance remainOPEN. Two host race fixes
+have unit reproducers; livev1 predates them. Do not claim GPU replay/FPS from this.
+
 Actual resource-owner access: docs/scene-resource-capture-2026-11-04.md.
 Explicitfalse-default captureReadback threads through RHI/scene buffers/textures/
 frame targets/uniforms; default usages unchanged. RealAmpere25resources38.86MB,
