@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+World/query producer CANDIDATES895d2f3af and0468e3670 are linked in
+docs/renderer-candidate-decisions-2026-10-31.md, not implemented in this main
+tree. Actual uploads/epochs/per-eye radial heights feed source-owned engineering
+query bounds; explicit upstream ray errors and ro+rd*t cancellation are separate
+from host quantization.51tests/actualGPU46+2/error0; omitted ray-error22fails.
+No universal GPU certificate/root admission/FPS. Next actual LOD/source-owned
+root caller and scene cost, not repeating closed numeric/sampler trials.
+
 Conditional advance candidate6e4a8cae: decision-index receipt links
 docs/relief-lod-advance-2026-11-04.md. CPU/GPU positive-lower-field progress with
 explicit radialHEIGHT/same-targetL/speed/domain. NEVERhit/miss; inside/touch/FTZ

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual world-frame/query producers are ISOLATED candidates, not main runtime:
+docs/renderer-candidate-decisions-2026-10-31.md links895d2f3af/0468e3670 source
+and receipts. Owned real uploads/epochs/per-eye height plus explicit point/ray
+error propagation. ActualGPU46+2 and22 failing omission controls; engineering
+only, not root/FPS/native admission. Do not silently assume module exists here.
+
 Mobile/XR/demo preparation: docs/mobile-and-xr-readiness.md and
 docs/demo-store-readiness.md; tools/mobile-preflight.mjs inventories environment
 without installing/signing and fails closed for native installability.

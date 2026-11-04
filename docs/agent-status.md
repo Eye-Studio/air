@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Actual World Frame And Query Producers
+
+2026-11-04 previous turn PROGRESS895d2f3af; this turn PROGRESS0468e3670 pushed
+codex/relief-lod-pyramid-20261104 in geographic-handedness-release candidate.
+895 owns real browser uniform/data/shader epochs and correct per-eye radial
+height; full3123tests3089pass/34skip/0fail, webbuild128.6s, actualGPU12checks.
+0468 adds shared CPU world-query interval model and explicit ro+rd*t error
+propagation tied to that actual owner, not a new runtime root. Independent
+Poincare audit/tests/review CLOSED.51affectedtests PASS/1052CPU samples. Actual
+production WGSL functions on WebGPU:48cases46compared/2unsupported axes/errors0;
+omitting ray arithmetic allowance fails22. Broad engineering profile only,
+NOT universal WGSL certificate. Max radial observed1.095442m vs allowance162.435m
+in extreme cancellation fixture; NOT terrain displacement/FPS.
+
+Receipts candidate docs/relief-world-frame-2026-11-04.md and
+docs/relief-world-query-2026-11-04.md, indexed below. No ordinary runtime/default
+or deploy; public+LANfaa980c0. NEXT owned selected LOD/published source association
+and bounded first-crossing caller, then roots/competition/images/movingframecost.
+Do NOT rerun already passed sampler/normal/query arithmetic as performance work.
+Cursor breaker unchanged/no paid retries; all owned handles terminal except
+intentional HTTPS16564KEEP. ROOTdirty preserved. FullgoalACTIVE inclmobile/VR/stores.
+
 ## Latest: Conditional Interval Advance
 
 Candidate6e4a8cae122758809e14d1886136c1a3dda0c698 pushed LOD branch, same

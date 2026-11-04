@@ -1,5 +1,20 @@
 # Renderer Candidate Decisions
 
+## Actual World Source And Query Ownership
+
+[895d2f3af frame producer](https://github.com/Eye-Studio/air/blob/895d2f3af20d3e8b8c57261f9f31c42d93a648e5/docs/relief-world-frame-2026-11-04.md)
+owns real browser upload geometry, data/shader epochs and per-eye heights.
+Full tests3089pass/34skip/0fail, build and actualGPU12checks pass. This is an
+isolated candidate, NOT main browser/native parity or public FPS acceptance.
+
+[0468e3670 query producer](https://github.com/Eye-Studio/air/blob/0468e3670/docs/relief-world-query-2026-11-04.md)
+mirrors active stable radial/direction/geography expressions and derives
+ro+rd*t position error from explicit caller input errors.51tests/1052CPU
+samples, actualWebGPU46+2/error0; omitted-ray-error control fails22. Engineering
+envelopes, NOT universal WGSL certification or runtime root admission. No ordinary
+shader/default/public change. NEXT actual selected LOD/source association and
+bounded root caller/competition/images/full cost, not repeating passed gates.
+
 ## Conditional Forward Step: Scoped Vulkan Gate Passed
 
 [Candidate6e4a8cae receipt](https://github.com/Eye-Studio/air/blob/6e4a8cae122758809e14d1886136c1a3dda0c698/docs/relief-lod-advance-2026-11-04.md)
