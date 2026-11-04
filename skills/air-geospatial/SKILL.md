@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Source-owned asset/sampler continuation: docs/relief-lod-sampler-2026-11-04.md.
+ALODv1 LE F32heights/F64errors+envelopes, trustedartifact+originalSHA decode,
+Buffer-safe preawaitcopy/L0payloaddigest/owned GPU export. Shared normalizedWGSL
+ABI is NOT existingbinding18/geographicblend. RTX3060TiVulkan4reallevels+3bad
+packets150eachPASS; omittedstore150/150fails; maxsampleerror.0004883m vsF32oracle.
+85CPUtestsPASS. NaN floatingguards failedonactualGPU: use verified exponentbits
+for this external-inputsampler. Not formalGPUerror/root/normal/wholecover/FPS
+or nativegame/browser admission. Next visiblecover/sourcegeometryintegration.
+
 Patch support continuation: docs/relief-lod-spherical-patch-2026-11-04.md.
 Explicit spherical-patch method analytically bounds camera-axis support of the
 owned sphere domain; defaultAABB unchanged, cloned domains failclosed.35CPUtests

@@ -1,0 +1,37 @@
+{
+  "adapterInfo": {
+    "backend": "Vulkan",
+    "device": 9353,
+    "deviceType": "DiscreteGpu",
+    "driver": "NVIDIA",
+    "driverInfo": "617.42",
+    "name": "NVIDIA GeForce RTX 3060 Ti",
+    "vendor": 4318
+  },
+  "count": 150,
+  "errors": [
+    {
+      "expectedHeight": 0,
+      "expectedValid": 0,
+      "height": "NaN",
+      "index": 147,
+      "tolerance": 0,
+      "valid": "1.0"
+    },
+    {
+      "failure": "GPU readback comparison or uncaptured GPU error failed"
+    }
+  ],
+  "maxError": 0.000244140625,
+  "mismatchCount": 1,
+  "ok": false,
+  "schema": "air-relief-lod-sampler-probe-result-v1",
+  "timingKind": "host-wall-clock-ms-not-GPU-timestamps-or-FPS",
+  "timingsMs": {
+    "adapterDeviceAndPipeline": 242.6179,
+    "dispatchCopyAndMap": 0.8421000000000001,
+    "inputAndNaga": 31.2459,
+    "totalIncludingCleanup": 291.7127
+  },
+  "uncapturedErrorCount": 0
+}

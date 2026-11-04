@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+LOD source-owned serialization and actual GPU sampling:
+docs/relief-lod-sampler-2026-11-04.md; engine/terrain/relief-lod-asset.mjs,
+shaders/webgpu/relief-lod-sampler.mjs, native/src/bin/relief-lod-sampler-probe.rs,
+tools/relief-lod-sampler-fixture.mjs and record-relief-lod-sampler.mjs.
+85CPUtests/7positive+1negativeactualVulkanreadbacks; NOT ordinarygame/FPS.
+
 Sphere-patch directional support: docs/relief-lod-spherical-patch-2026-11-04.md.
 Owned analytic camera-axis volume removes false lowalt AABB refusals without
 changing default.35CPUtests/pinned18view comparison; no runtime/FPS admission.

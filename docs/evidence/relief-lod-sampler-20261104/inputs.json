@@ -1,0 +1,99 @@
+{
+  "schema": "air-relief-lod-sampler-inputs-v1",
+  "status": "generated-not-GPU-accepted",
+  "provenance": {
+    "sourceWidth": 602,
+    "sourceHeight": 602,
+    "sourceHeightSha256": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+    "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+    "parentSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sources": [
+      {
+        "file": "37/8.airtile",
+        "bytes": 364848,
+        "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+      },
+      {
+        "file": "38/8.airtile",
+        "bytes": 364848,
+        "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+      },
+      {
+        "file": "37/9.airtile",
+        "bytes": 364848,
+        "sha256": "83fcbd3a2470a15c59cc8f841df0155314a66e4cd5051f5b5302e89abcb414e2"
+      },
+      {
+        "file": "38/9.airtile",
+        "bytes": 364848,
+        "sha256": "69e0ee4250e5dea4096402e8d0cc372a26fa60804d84435848408c09d83f2d3f"
+      }
+    ]
+  },
+  "shaderSha256": "53345f4bf19f2321cd7dc59b9f477115791c1f0537f60eca0f0cf40bc626faf5",
+  "queriesSha256": "c0a2f1252565ca2d8606f435a07853d86e75dd0890b7d9a2b68b13e124b317e5",
+  "queryCount": 150,
+  "reference": "explicit-f32-operation-bilinear-with-local-roundoff-tolerance",
+  "cases": [
+    {
+      "fixture": "level-0.json",
+      "width": 602,
+      "height": 602,
+      "artifactSha256": "606cdcfc44680609dd63c3530cda8bcdb7384581e2d89a241d76323add7ffa80",
+      "packetSha256": "c42094c0a5d072d861a96996a3188f7a484ef14b83a162b58140b39ab3231650",
+      "packetBytes": 1449680,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "expectedCount": 150
+    },
+    {
+      "fixture": "bad-abi.json",
+      "packetSha256": "04aa17a5325f9f9c201776865190b2a8817c56f8c2a975dd60273e938bf6ee85",
+      "expectedCount": 150
+    },
+    {
+      "fixture": "truncated.json",
+      "packetSha256": "63d0ce9c8e5db783e1da941e20186b7780ca614e5e7be58e695ef3c39d6f165b",
+      "expectedCount": 150
+    },
+    {
+      "fixture": "level-1.json",
+      "width": 302,
+      "height": 302,
+      "artifactSha256": "83de7853c4319199fa8d2d3b4e1dbee42de0109894fd434d7382de40edd3fe30",
+      "packetSha256": "35bbf3cef0a057d90e72a2e6ec65bb7e9f5574e60b968dc9b37a7ab6dbf1e832",
+      "packetBytes": 364880,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "expectedCount": 150
+    },
+    {
+      "fixture": "level-5.json",
+      "width": 20,
+      "height": 20,
+      "artifactSha256": "b2549e744eca66ef47431bc0b3910071f1126188547a6b0df9258a8909d073c1",
+      "packetSha256": "003174d92dafd4d155c17ddea9b4bbba6e9980391112a9f371e709c657231197",
+      "packetBytes": 1664,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "expectedCount": 150
+    },
+    {
+      "fixture": "level-10.json",
+      "width": 2,
+      "height": 2,
+      "artifactSha256": "088acbeb056856bcda1bf94f65a14a7271324a0c4c3cddda6887d847496a2245",
+      "packetSha256": "96b1666152f853aac864c5c8c62f49852739dc0e9afbd25b74ee3c0baede6aa1",
+      "packetBytes": 80,
+      "sourceGeneration": "e5415aca57a2fc04fe8e1a67d8b7d34f709317020bdec2f10d5067eeed008419",
+      "expectedCount": 150
+    },
+    {
+      "fixture": "nan-height.json",
+      "packetSha256": "9e9b0d7577a4972610754085c29cdacda3ef0f22303733171f55fef2d30c4dd6",
+      "expectedCount": 150
+    }
+  ],
+  "negativeControl": {
+    "fixture": "omitted-store.json",
+    "shaderSha256": "4329aec8ccc86a80d2f4918f5ec19e5211633c09604eaf3e9fd428e938f0567a",
+    "mustFail": true
+  }
+}
