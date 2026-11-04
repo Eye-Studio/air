@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Live successor: docs/character-shadow-live-ab-2026-11-05.md. Static API passes
+component cost, but actual same-owner Lab ABBA fails whole-frame tail gate
+(scene interval p95+9.66%, tolerance5%). Default remains OFF; no unchanged retry
+or broad FPS/native/public claim. Raw source/evidence and local A/B retained.
+
 Static shadow-only refit successor: docs/character-shadow-static-api-2026-11-05.md.
 Build-time pinned specialization produces ordinary ESM; freshness is checked
 before build. Keep canonical mutable-UV refit and GPU topology ownership intact.

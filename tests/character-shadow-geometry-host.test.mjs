@@ -42,3 +42,49 @@ test('character system retains separate lazy generic and geometry packet owners'
   assert.throws(()=>api.buildShadowBvh({geometryOnly:1}),TypeError);
   assert.match(source,/getShadowGpuInput\(\) \{\s*shadowBvh \?\?= createCharacterShadowBvh/);
 });
+
+test('same-owner local A/B toggle resets samples and captures detached raw data', () => {
+  const start = app.indexOf('  if (characterShadowGeometryQA && framePerf) {');
+  const end = app.indexOf('  if (framePerf && rhi.characterGpuRefit)', start);
+  assert.ok(start >= 0 && end > start);
+  const nodes = [], events = new Map();
+  const document = { body: { append(node) { nodes.push(node); } }, createElement(tag) {
+    return { tag, style: {}, children: [], append(...children) { this.children.push(...children); } };
+  }, createTextNode(text) { return { text }; } };
+  let resets = 0;
+  const snapshot = { documentFocused: true, visibilityState: 'visible', sceneFrameCount: 240,
+    cpuShadowBvh: { count: 120, median: 3 }, gpuFrame: { count: 120 }, samples: { cpuTotal: [9,10] } };
+  const context = { document, characterShadowGeometryQA: true, characterShadowGeometry: true,
+    rhi: { characterGpuRefit: false }, forceResetAccumulation: false,
+    framePerf: { resetPresentationSamples() { resets++; }, snapshot(doc, raw) {
+      assert.equal(doc, document); assert.equal(raw, true); return snapshot;
+    } }, listenScene(node, type, callback) { events.set(node, { type, callback }); } };
+  vm.runInNewContext(app.slice(start, end), context);
+  assert.equal(nodes.length, 1);
+  const [label, capture, report, download] = nodes[0].children;
+  assert.equal(download.hidden, true);
+  const toggle = label.children[0];
+  assert.equal(toggle.checked, true);
+  events.get(capture).callback();
+  let result = JSON.parse(report.textContent);
+  assert.equal(result.variant, 'geometry'); assert.equal(result.usable, true);
+  assert.deepEqual(result.snapshot.samples.cpuTotal, [9,10]);
+  assert.equal(download.hidden, false);
+  assert.equal(download.download, 'shadow-geometry-ab.json');
+  assert.equal(JSON.parse(decodeURIComponent(download.href.split(',')[1]))[0].variant, 'geometry');
+  toggle.checked = false; events.get(toggle).callback();
+  assert.equal(context.characterShadowGeometry, false);
+  assert.equal(context.forceResetAccumulation, true); assert.equal(resets, 1);
+  events.get(capture).callback(); result = JSON.parse(report.textContent);
+  assert.equal(result.variant, 'generic'); assert.equal(result.capture, 2);
+  context.rhi.characterGpuRefit = true;
+  events.get(capture).callback(); assert.equal(JSON.parse(report.textContent).usable, false);
+  context.rhi.characterGpuRefit = false; snapshot.documentFocused = false;
+  events.get(capture).callback(); assert.equal(JSON.parse(report.textContent).usable, false);
+  snapshot.documentFocused = true; snapshot.sceneFrameCount = 239;
+  events.get(capture).callback(); assert.equal(JSON.parse(report.textContent).usable, false);
+  for (let i = 0; i < 10; i++) events.get(capture).callback();
+  const saved = JSON.parse(decodeURIComponent(download.href.split(',')[1]));
+  assert.equal(saved.length, 8); assert.equal(saved.at(-1).capture, 15);
+  assert.match(app,/document\.getElementById\('characterShadowGeometryQA'\)\?\.remove\(\)/);
+});

@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Live CPU-shadow gate: docs/character-shadow-live-ab-2026-11-05.md. Explicit
+snapshot(document,true) returns detached chronological bounded raw samples;
+default snapshots remain summaries. Same-owner ABBA improves CPU kernel but
+fails scene-interval tail gate; do not waive/retime. Async GPU/CPU rings are
+independent distributions, NOT frame-paired or additive latency. Actual file
+download may complete despite observation timeout: inspect it, never recapture
+solely because the observer timed out. CUA browser4 then unavailable; no bypass.
+
 Receiver queue cost rejection: docs/specular-receiver-queue-2026-11-04.md.
 Every144GPUoutputs exact but median-2.411%gain/p95worse; CLOSED, no same-workload
 queue/prefix/shape rescue withoutnewbottleneckevidence. Helpers need TRANSITIVE

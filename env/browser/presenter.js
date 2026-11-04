@@ -50,6 +50,10 @@
       get count() {
         return count;
       },
+      samples() {
+        const start = count === size ? write : 0;
+        return Array.from({ length: count }, (_, i) => values[(start + i) % size]);
+      },
       summarize() {
         if (count <= 0) return { count: 0, median: NaN, p95: NaN };
         // All occupied slots are a valid multiset (order does not matter for percentiles).
@@ -210,12 +214,18 @@
       return doc?.visibilityState || (typeof document !== 'undefined' ? document.visibilityState : 'unknown');
     }
 
-    function snapshot(doc) {
+    function snapshot(doc, includeSamples = false) {
       if (disposed) return disposedSnapshot;
       const observedDoc = doc || (typeof document !== 'undefined' ? document : null);
       return {
         visibilityState: visibilityState(doc),
         documentFocused: typeof observedDoc?.hasFocus === 'function' ? observedDoc.hasFocus() : null,
+        ...(includeSamples === true ? { samples: {
+          rafInterval: rafInterval.samples(), cpuTotal: cpuTotal.samples(),
+          cpuShadowBvh: cpuShadowBvh.samples(), gpuFrame: gpuFrame.samples(),
+          sceneInterval: sceneInterval.samples(),
+          gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.samples()])),
+        } } : {}),
         rafInterval: rafInterval.summarize(),
         cpuTotal: cpuTotal.summarize(),
         cpuSim: cpuSim.summarize(),

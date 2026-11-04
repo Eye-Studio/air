@@ -65,7 +65,8 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
-const characterShadowGeometry = shouldUseCharacterShadowGeometry({ hostname: location.hostname, search: location.search });
+const characterShadowGeometryQA = shouldUseCharacterShadowGeometry({ hostname: location.hostname, search: location.search });
+let characterShadowGeometry = characterShadowGeometryQA;
 const followCameraQAParams = new URLSearchParams(location.search);
 const followCameraQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && followCameraQAParams.getAll('framePerf').length === 1 && framePerfEnabled
@@ -226,6 +227,7 @@ listenScene(window, 'air:return-to-menu', () => {
   document.getElementById('renderStartupStatus')?.remove();
   document.getElementById('characterGpuRefitAB')?.closest('label')?.remove();
   document.getElementById('uploadAdmissionLabel')?.remove();
+  document.getElementById('characterShadowGeometryQA')?.remove();
   setBootLoaderVisible(false);
   audioLayer.dispose();
   framePerf?.dispose?.();
@@ -1797,6 +1799,42 @@ async function initRHI() {
   updateCharacterShadowBackendStatus();
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');
+  if (characterShadowGeometryQA && framePerf) {
+    const panel = document.createElement('section'); panel.id = 'characterShadowGeometryQA';
+    panel.style.cssText = 'position:fixed;right:12px;top:170px;z-index:45;background:#17232a;color:#eee;padding:8px;font:12px monospace;max-width:36rem';
+    const label = document.createElement('label');
+    const toggle = document.createElement('input'); toggle.type = 'checkbox'; toggle.checked = characterShadowGeometry;
+    toggle.id = 'characterShadowGeometryAB';
+    label.append(toggle, document.createTextNode(' Shadow geometry-only CPU (local A/B)'));
+    const capture = document.createElement('button'); capture.textContent = 'Capture shadow A/B samples';
+    const report = document.createElement('pre'); report.id = 'characterShadowGeometryReport';
+    report.style.cssText = 'max-height:12rem;overflow:auto;white-space:pre-wrap';
+    const download = document.createElement('a'); download.textContent = 'Download captured shadow A/B samples';
+    download.download = 'shadow-geometry-ab.json'; download.hidden = true;
+    const captures = [];
+    let captured = 0;
+    listenScene(toggle, 'change', () => {
+      characterShadowGeometry = toggle.checked;
+      framePerf.resetPresentationSamples();
+      forceResetAccumulation = true;
+    });
+    listenScene(capture, 'click', () => {
+      const snapshot = framePerf.snapshot(document, true);
+      const usable = !rhi.characterGpuRefit && snapshot.documentFocused === true
+        && snapshot.visibilityState === 'visible' && snapshot.sceneFrameCount >= 240
+        && snapshot.cpuShadowBvh.count === 120 && snapshot.cpuShadowBvh.median > 0
+        && snapshot.gpuFrame.count === 120;
+      report.textContent = JSON.stringify({ scope: 'same-owner rolling samples; not an automatic acceptance gate',
+        capture: ++captured, variant: characterShadowGeometry ? 'geometry' : 'generic', usable,
+        reason: usable ? null : 'Need CPU shadows enabled, foreground and >=240 rendered frames after switching',
+        snapshot });
+      captures.push(JSON.parse(report.textContent));
+      if (captures.length > 8) captures.shift();
+      download.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(captures));
+      download.hidden = false;
+    });
+    panel.append(label, capture, report, download); document.body.append(panel);
+  }
   if (framePerf && rhi.characterGpuRefit) {
     const label = document.createElement('label');
     label.style.cssText = 'position:fixed;right:12px;top:128px;z-index:40;background:#17232a;color:#eee;padding:8px;font:12px monospace';

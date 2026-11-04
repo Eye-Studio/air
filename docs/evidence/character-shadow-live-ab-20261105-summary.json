@@ -1,0 +1,126 @@
+{
+  "scope": "Same-owner fixed Lab; 240 samples per arm; not Earth/native/overall goal acceptance",
+  "order": [
+    "generic",
+    "geometry",
+    "geometry",
+    "generic"
+  ],
+  "blocks": [
+    {
+      "capture": 1,
+      "variant": "generic",
+      "frames": 3053,
+      "charRaster": 3053,
+      "charCulled": 0,
+      "passes": [
+        "pro-trace",
+        "direct-tiled-light-transport",
+        "specular-tiled-light-transport",
+        "pro-atmosphere",
+        "pro-output",
+        "beginRenderPass",
+        "post-pass-0",
+        "post-tile-max-0",
+        "post-tile-neighbor-0"
+      ]
+    },
+    {
+      "capture": 2,
+      "variant": "geometry",
+      "frames": 3789,
+      "charRaster": 3789,
+      "charCulled": 0,
+      "passes": [
+        "pro-trace",
+        "direct-tiled-light-transport",
+        "specular-tiled-light-transport",
+        "pro-atmosphere",
+        "pro-output",
+        "beginRenderPass",
+        "post-pass-0",
+        "post-tile-max-0",
+        "post-tile-neighbor-0"
+      ]
+    },
+    {
+      "capture": 3,
+      "variant": "geometry",
+      "frames": 7678,
+      "charRaster": 7678,
+      "charCulled": 0,
+      "passes": [
+        "pro-trace",
+        "direct-tiled-light-transport",
+        "specular-tiled-light-transport",
+        "pro-atmosphere",
+        "pro-output",
+        "beginRenderPass",
+        "post-pass-0",
+        "post-tile-max-0",
+        "post-tile-neighbor-0"
+      ]
+    },
+    {
+      "capture": 4,
+      "variant": "generic",
+      "frames": 3776,
+      "charRaster": 3776,
+      "charCulled": 0,
+      "passes": [
+        "pro-trace",
+        "direct-tiled-light-transport",
+        "specular-tiled-light-transport",
+        "pro-atmosphere",
+        "pro-output",
+        "beginRenderPass",
+        "post-pass-0",
+        "post-tile-max-0",
+        "post-tile-neighbor-0"
+      ]
+    }
+  ],
+  "metrics": {
+    "cpuShadowBvh": {
+      "genericMedian": 4.100000023841858,
+      "geometryMedian": 3.600000023841858,
+      "medianReductionPercent": 12.195121880303814,
+      "genericP95": 5.199999928474426,
+      "geometryP95": 4.919999980926507,
+      "p95RegressionPercent": -5.384614449986456
+    },
+    "cpuTotal": {
+      "genericMedian": 8.899999976158142,
+      "geometryMedian": 8.5,
+      "medianReductionPercent": 4.494381766625688,
+      "genericP95": 11.19999993443489,
+      "geometryP95": 11.705000048875807,
+      "p95RegressionPercent": 4.508929619617865
+    },
+    "gpuFrame": {
+      "genericMedian": 7.471104,
+      "geometryMedian": 7.471104,
+      "medianReductionPercent": 0,
+      "genericP95": 7.933132799999999,
+      "geometryP95": 7.929856,
+      "p95RegressionPercent": -0.04130524576620212
+    },
+    "sceneInterval": {
+      "genericMedian": 9.899999976158142,
+      "geometryMedian": 9.5,
+      "medianReductionPercent": 4.04040380930757,
+      "genericP95": 12.314999955892558,
+      "geometryP95": 13.50500000119209,
+      "p95RegressionPercent": 9.663012988726273
+    }
+  },
+  "gate": {
+    "shadowMedianAtLeast5Percent": true,
+    "wholeFrameNonRegression": {
+      "cpuTotal": true,
+      "gpuFrame": true,
+      "sceneInterval": false
+    },
+    "passed": false
+  }
+}

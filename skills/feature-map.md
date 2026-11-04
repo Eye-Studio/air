@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Live shadow geometry gate FAIL: docs/character-shadow-live-ab-2026-11-05.md.
+Same-owner raw ABBA240/arm: CPU shadow4.1->3.6ms, CPUtotal8.9->8.5ms, GPUflat;
+scene-interval p95+9.66% fails predeclared5% tolerance. No default/public promotion
+or unchanged retry. Loopback A/B/export and chronological optional raw rings:
+env/browser/app.js,presenter.js. Final3376PASS/55skip; raw+summary retained.
+
 Static geometry-only shadow API: tools/generate-character-shadow-geometry.mjs
 and engine/character/shadow-geometry.generated.mjs, from pinned canonical refit.
 Receipt docs/character-shadow-static-api-2026-11-05.md: actual CPU component gate

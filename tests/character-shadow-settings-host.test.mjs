@@ -17,7 +17,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
   precisionQA = false, framePerfEnabled = false, adaptive = false, fineParentDomain = false } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
-    primaryHitDiagnostics: false, precisionQA, framePerfEnabled, fineParentDomain, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
+    primaryHitDiagnostics: false, precisionQA, framePerfEnabled, fineParentDomain, characterShadowGeometryQA: false, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
     enableStereo:false, graphicsCompare:{state:{enabled:false}},
     adaptiveAtmosphereCheckbox:{checked:adaptive},
     globalReliefPayload: null,
