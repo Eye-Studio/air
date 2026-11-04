@@ -1,4 +1,5 @@
 (function () {
+  const root = typeof window === 'undefined' ? globalThis : window;
   function createRayIntersectionsWGSL({worldGeometry=true,globalRelief=false}={}) {
     if(typeof worldGeometry!=='boolean')throw TypeError('intersection worldGeometry must be boolean');
     if(typeof globalRelief!=='boolean')throw TypeError('intersection globalRelief must be boolean');
@@ -1225,7 +1226,7 @@ ${sphere}
       if (!source.includes(distanceAnchor)) throw Error('Gravity body distance wrapper anchor');
       source = source.replace(distanceAnchor,
         distanceBody + 'fn intersectGravityBody(ro: vec3f, rd: vec3f) -> f32 {\n  return intersectGravityBodyDistanceHit(ro, rd).t;\n}');
-      source = window.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL() + source;
+      source = root.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL() + source;
     }
     if(worldGeometry)return source;
     // Mirror existing constant-radius early returns before dependency pruning.
@@ -1244,6 +1245,6 @@ ${sphere}
     return local;
   }
 
-  window.EngineShaderChunks = window.EngineShaderChunks || {};
-  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRayIntersectionsWGSL });
+  root.EngineShaderChunks = root.EngineShaderChunks || {};
+  root.EngineShaderChunks.webgpuRay = Object.assign(root.EngineShaderChunks.webgpuRay || {}, { createRayIntersectionsWGSL });
 })();

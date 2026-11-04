@@ -1,7 +1,8 @@
 import './global-relief.js';
 
 /** Binding-free fine-layer sampler; caller supplies the canonical global height. */
-export function createFineReliefLodSamplingWGSL({ storageName = 'globalRelief', prefix = 'fineLod' } = {}) {
+export function createFineReliefLodSamplingWGSL({ storageName = 'globalRelief', prefix = 'fineLod', headerValidated = false } = {}) {
+  if (typeof headerValidated !== 'boolean') throw TypeError('Explicit header validation policy required');
   for (const name of [storageName, prefix]) {
     if (typeof name !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) throw TypeError('WGSL identifier');
   }
@@ -43,7 +44,7 @@ fn ${prefix}HeaderOk() -> bool {
 // (height, valid). An invalid result must fall back, never mean zero terrain.
 fn ${prefix}Sample(latLon: vec2f, parent: f32) -> vec2f {
   if (!${prefix}Finite(latLon.x) || !${prefix}Finite(latLon.y) || !${prefix}Finite(parent)
-    || abs(latLon.x) > 90.0 || abs(latLon.y) > 180.0 || !${prefix}HeaderOk()) { return vec2f(0.0); }
+    || abs(latLon.x) > 90.0 || abs(latLon.y) > 180.0${headerValidated ? '' : ` || !${prefix}HeaderOk()`}) { return vec2f(0.0); }
   var east = latLon.y + 180.0 - ${storageName}[11] * 5.0;
   east = east - 360.0 * floor(east / 360.0);
   let coordinate = vec2f(east, 90.0 - ${storageName}[12] * 5.0 - latLon.x);
@@ -71,7 +72,7 @@ fn ${prefix}Sample(latLon: vec2f, parent: f32) -> vec2f {
 /** Complete parent/fine sampling; production coarse formulas have one shared source. */
 export function createFineReliefLodGeographicSamplingWGSL(options = {}) {
   const fine = createFineReliefLodSamplingWGSL(options);
-  const { storageName = 'globalRelief', prefix = 'fineLod' } = options;
+  const { storageName = 'globalRelief', prefix = 'fineLod', headerValidated = false } = options;
   const coarse = globalThis.EngineShaderChunks.webgpuRay.createGlobalReliefCoarseHeightWGSL({
     storageName, prefix: `${prefix}Parent`, readFunction: `${prefix}ParentRead`, headerExpression: '16' });
   return fine + `
@@ -81,7 +82,7 @@ fn ${prefix}ParentRead(index: i32) -> f32 {
 ${coarse}
 fn ${prefix}GeographicSample(latLon: vec2f) -> vec2f {
   if (!${prefix}Finite(latLon.x) || !${prefix}Finite(latLon.y)
-    || abs(latLon.x) > 90.0 || abs(latLon.y) > 180.0 || !${prefix}HeaderOk()) { return vec2f(0.0); }
+    || abs(latLon.x) > 90.0 || abs(latLon.y) > 180.0${headerValidated ? '' : ` || !${prefix}HeaderOk()`}) { return vec2f(0.0); }
   let parent = ${prefix}ParentCoarseHeight(latLon.x, latLon.y);
   if (!${prefix}Finite(parent)) { return vec2f(0.0); }
   return ${prefix}Sample(latLon, parent);

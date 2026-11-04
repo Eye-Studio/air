@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Selected-field LOD research: docs/selected-lod-trace-2026-11-04.md. Binding-free
+WGSL reuses active stable world/shell factories, explicit unsupported/exhausted
+statuses and physical nonunit-ray tolerance. Packet header validated once per
+trace, never assume unchecked sampler is safe standalone. Actual roots/counts
+pass, but no ordinary bank, point/dual, normals/HDR, total-cost or native admission.
+
 Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
 180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
 Reconciled decision index now includes LATER4331fusedsky/c628demandquality/

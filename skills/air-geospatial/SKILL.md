@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Selected-field GPU tracer: docs/selected-lod-trace-2026-11-04.md. Actual coarse
+height field inside shell, SAME-level L and rounded radial-domain rescale;
+separate config, disabled v5 unchanged.4levels17424GPU records,9fallback/6miss
+witnesses pass; L1 field evaluations38.811%lower in2Mm ETOPO fixture. Timing
+unqualified/too short, no FPS/image/normal/native/default admission. Next actual
+normal/HDR/transition and point/dual source integration, not unchanged retiming.
+
 World-prefix caller gate CLOSED: docs/relief-lod-world-caller-2026-11-04.md.
 Actual selected LOD/sourceSHA/epoch association and canonical fallback exist
 only experimentally. Whole-field residual must be constant over a skipped

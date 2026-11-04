@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Selected LOD trace experiment: docs/selected-lod-trace-2026-11-04.md. Separate
+owned16-F32 config and unchanged disabled sampling bytes; no new production
+binding. Radius100000..2^40 exactF32, outward extents, rescaled slope for widened
+rounded inner-radius domain. Shared registry now works without window with
+three pinned default-WGSL SHA guards. ActualGPU roots/counts pass, not an active
+source bank, point/dual parity, full images/frame cost or portable native claim.
+
 Opt-in exact canonical source capture and rejected prefix caller:
 docs/relief-lod-world-caller-2026-11-04.md. Capture private validated bytes used
 by writeBuffer, not original racing input; default has no source copy. Bind

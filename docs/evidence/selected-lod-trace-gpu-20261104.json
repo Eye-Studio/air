@@ -1,0 +1,68 @@
+{
+  "scope": "instrumented selected-field intersection component, not game/frame/normal/image acceptance",
+  "fixture": "fine-lod-trace-complete-20261104",
+  "canonicalShaderSha256": "fddf3370f7c5a9dd9b0c5fccefd45525333911e3c454a536b06b0000979f4d14",
+  "selectedShaderSha256": "239b8ecb01fc90be61ab10980a90a182794a5f6866e8dfea60aa8869acae5589",
+  "ok": true,
+  "errors": [],
+  "uniqueRays": 1089,
+  "repetitions": 16,
+  "raysPerDispatch": 17424,
+  "distanceUnit": "ray parameter; direction speeds .5,1,2",
+  "boundaryFallbacks": 9,
+  "robustMisses": 6,
+  "canonicalFieldQueries": 534240,
+  "canonicalMaxRootParameterError": 12.95670734718442,
+  "canonicalObservedCompileMs": 39.199999928474426,
+  "selectedObservedCompileMs": 349,
+  "compileTimingLimit": "not a portable cold-start guarantee; previous shader variants existed in driver cache",
+  "timestampAvailable": true,
+  "timingGate": "diagnostic only: selected dispatches shorter than preregistered 2ms minimum; no qualified speedup claim",
+  "levels": [
+    {
+      "levelIndex": 0,
+      "maxRootParameterError": 5.950520756654441,
+      "fieldQueries": 449440,
+      "maxCanonicalParameterDelta": 7.5,
+      "canonicalHeightErrorM": 0,
+      "globalHeightProjectionPx": 0,
+      "canonicalBeforeMs": 0.720896,
+      "selectedMs": 0.458752,
+      "canonicalAfterMs": 0.720896,
+      "rounds": 9,
+      "componentGainQualified": false
+    },
+    {
+      "levelIndex": 1,
+      "maxRootParameterError": 6.147732122801244,
+      "fieldQueries": 326896,
+      "maxCanonicalParameterDelta": 518,
+      "canonicalHeightErrorM": 771.3076471905557,
+      "globalHeightProjectionPx": 0.3965549324112512,
+      "canonicalBeforeMs": 0.720896,
+      "selectedMs": 0.32768,
+      "canonicalAfterMs": 0.720896,
+      "rounds": 9,
+      "componentGainQualified": false
+    },
+    {
+      "levelIndex": 5,
+      "maxRootParameterError": 5.800163452513516,
+      "fieldQueries": 266192,
+      "maxCanonicalParameterDelta": 2709.25,
+      "canonicalHeightErrorM": 2615.476694271449,
+      "globalHeightProjectionPx": 1.3447036179375211
+    },
+    {
+      "levelIndex": 10,
+      "maxRootParameterError": 5.8624129286035895,
+      "fieldQueries": 255408,
+      "maxCanonicalParameterDelta": 6719.75,
+      "canonicalHeightErrorM": 4902.565784640025,
+      "globalHeightProjectionPx": 2.5205722391720675
+    }
+  ],
+  "runtimeAdmitted": false,
+  "rootAdmitted": false,
+  "gpuErrorCertified": false
+}

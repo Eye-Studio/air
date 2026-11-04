@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Actual selected-field LOD GPU tracing: docs/selected-lod-trace-2026-11-04.md.
+Owned separate trace config +binding-free small WGSL, selected slope/height,
+checked header once, shared stable world math. ActualGPU4levels17424records,
+9uncertain/6robust misses and every-dispatch readback pass; L1 field calls
+326896 vs534240 canonical. Not whole-frame speed, normals/images/transitions,
+point/dual/native/default/public admission. Don't rerun the rejected prefix.
+
 Owned selected-LOD caller VALUE REJECTED: docs/relief-lod-world-caller-2026-11-04.md.
 Opt-in exact v1 source capture, canonical SHA association, selected-field/global
 residual prefix and canonical fallback. Actual ETOPO108cases/63nonzero but ZERO
