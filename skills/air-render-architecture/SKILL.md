@@ -5,6 +5,20 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Default-off static Vulkan executable diagnostics:
+docs/vulkan-executable-statistics-2026-11-04.md. One patched wgpu-hal24 crate,
+optional feature/dependency, device-scoped exact selector/support negotiation,
+only selected compute pipeline CAPTURE_STATISTICS and immediate typed query.
+Imported raw devices/default builds stay disabled. Compile-only replay uses
+captured source/layouts, dispatches0; no second renderer, driver/security change
+or Nsight installation. Raw anomalous counters remain uninterpreted.
+
+Resident replay reset: docs/specular-workgroup32-2026-11-04.md. Explicit mode
+owns GPU canonical input backups (extra434MB diagnostic memory), restores all
+bytes before mutation/poison, waits initial submission and drains close. Atomic
+variant publication includes declaration-checked per-stage workgroup metadata.
+8x4variant exact but COST_REJECT; ordinary shader/pass defaults remain unchanged.
+
 Diagnostic variant/timestamp successor: docs/specular-narrow-expand-2026-11-04.md.
 Sameowner explicit timestamp-query +namedpipelineoverrides share actual GPU
 resources/layouts; atomicpublish, compilefailure rollback and close drain tested.

@@ -15,6 +15,107 @@ use std::{
     sync::Arc,
 };
 
+#[cfg(feature = "air-pipeline-statistics")]
+pub(super) fn air_pipeline_statistics_error(label: Option<&str>, phase: &str, error: &str) {
+    eprintln!("AIR_PIPELINE_STATISTICS {}", serde_json::json!({
+        "pipelineLabel": label, "status": "error", "phase": phase, "error": error,
+    }));
+}
+
+#[cfg(feature = "air-pipeline-statistics")]
+impl super::Device {
+    unsafe fn air_report_pipeline_statistics(
+        &self,
+        raw: vk::Pipeline,
+        label: &str,
+    ) -> Result<(), String> {
+        use serde_json::{json, Value};
+
+        fn text(chars: &[std::os::raw::c_char]) -> String {
+            let bytes: Vec<u8> = chars.iter().take_while(|&&c| c != 0).map(|&c| c as u8).collect();
+            String::from_utf8_lossy(&bytes).into_owned()
+        }
+
+        let api = khr::pipeline_executable_properties::Device::new(
+            &self.shared.instance.raw, &self.shared.raw,
+        );
+        let mut errors = Vec::new();
+        let mut executables = Vec::new();
+        let info = vk::PipelineInfoKHR::default().pipeline(raw);
+        match unsafe { api.get_pipeline_executable_properties(&info) } {
+            Err(error) => errors.push(format!("get_pipeline_executable_properties: {error:?}")),
+            Ok(properties) => {
+                if properties.is_empty() {
+                    errors.push("No executable properties returned".into());
+                }
+                for (index, property) in properties.iter().enumerate() {
+                    let info = vk::PipelineExecutableInfoKHR::default()
+                        .pipeline(raw).executable_index(index as u32);
+                    let mut statistics = Vec::new();
+                    let mut executable_error = None;
+                    match unsafe { api.get_pipeline_executable_statistics(&info) } {
+                        Err(error) => {
+                            let message = format!("executable {index} statistics: {error:?}");
+                            errors.push(message.clone());
+                            executable_error = Some(message);
+                        }
+                        Ok(values) => {
+                            if values.is_empty() {
+                                let message = format!("executable {index}: no statistics returned");
+                                errors.push(message.clone());
+                                executable_error = Some(message);
+                            }
+                            for statistic in values {
+                                let mut error = None;
+                                // Read only the union member selected by the driver's format.
+                                let (format, value) = match statistic.format {
+                                    vk::PipelineExecutableStatisticFormatKHR::BOOL32 =>
+                                        ("BOOL32", json!(unsafe { statistic.value.b32 } != vk::FALSE)),
+                                    vk::PipelineExecutableStatisticFormatKHR::INT64 =>
+                                        ("INT64", json!(unsafe { statistic.value.i64 })),
+                                    vk::PipelineExecutableStatisticFormatKHR::UINT64 =>
+                                        ("UINT64", json!(unsafe { statistic.value.u64 })),
+                                    vk::PipelineExecutableStatisticFormatKHR::FLOAT64 => {
+                                        let value = unsafe { statistic.value.f64 };
+                                        if value.is_finite() {
+                                            ("FLOAT64", json!(value))
+                                        } else {
+                                            error = Some(format!("Nonfinite FLOAT64: {value}"));
+                                            ("FLOAT64", Value::Null)
+                                        }
+                                    }
+                                    _ => {
+                                        error = Some("Unknown statistic format".into());
+                                        ("UNKNOWN", Value::Null)
+                                    }
+                                };
+                                if let Some(message) = &error {
+                                    errors.push(format!("executable {index} statistic {}: {message}", text(&statistic.name)));
+                                }
+                                statistics.push(json!({
+                                    "name": text(&statistic.name), "description": text(&statistic.description),
+                                    "format": format, "formatRaw": statistic.format.as_raw(),
+                                    "value": value, "error": error,
+                                }));
+                            }
+                        }
+                    }
+                    executables.push(json!({
+                        "index": index, "name": text(&property.name),
+                        "description": text(&property.description), "subgroupSize": property.subgroup_size,
+                        "statistics": statistics, "error": executable_error,
+                    }));
+                }
+            }
+        }
+        eprintln!("AIR_PIPELINE_STATISTICS {}", json!({
+            "pipelineLabel": label, "status": if errors.is_empty() { "ok" } else { "error" },
+            "executables": executables, "errors": errors,
+        }));
+        if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
+    }
+}
+
 impl super::DeviceShared {
     /// Set the name of `object` to `name`.
     ///
@@ -2121,17 +2222,33 @@ impl crate::Device for super::Device {
             super::PipelineCache,
         >,
     ) -> Result<super::ComputePipeline, crate::PipelineError> {
+        #[cfg(feature = "air-pipeline-statistics")]
+        let air_statistics = self.air_pipeline_statistics_label
+            .filter(|label| desc.label == Some(*label));
         let compiled = self.compile_stage(
             &desc.stage,
             naga::ShaderStage::Compute,
             &desc.layout.binding_arrays,
-        )?;
-
+        ).map_err(|error| {
+            #[cfg(feature = "air-pipeline-statistics")]
+            if let Some(label) = air_statistics {
+                air_pipeline_statistics_error(Some(label), "pipeline-lowering", &format!("{error:?}"));
+            }
+            error
+        })?;
         let vk_infos = [{
             vk::ComputePipelineCreateInfo::default()
                 .layout(desc.layout.raw)
                 .stage(compiled.create_info)
         }];
+        #[cfg(feature = "air-pipeline-statistics")]
+        let vk_infos = {
+            let mut infos = vk_infos;
+            if air_statistics.is_some() {
+                infos[0].flags |= vk::PipelineCreateFlags::CAPTURE_STATISTICS_KHR;
+            }
+            infos
+        };
 
         let pipeline_cache = desc
             .cache
@@ -2144,7 +2261,21 @@ impl crate::Device for super::Device {
                 self.shared
                     .raw
                     .create_compute_pipelines(pipeline_cache, &vk_infos, None)
-                    .map_err(|(_, e)| super::map_pipeline_err(e))
+                    .map_err(|(_partial, e)| {
+                        #[cfg(feature = "air-pipeline-statistics")]
+                        if let Some(label) = air_statistics {
+                            for pipeline in _partial {
+                                if pipeline != vk::Pipeline::null() {
+                                    self.shared.raw.destroy_pipeline(pipeline, None);
+                                }
+                            }
+                            if let Some(module) = compiled.temp_raw_module {
+                                self.shared.raw.destroy_shader_module(module, None);
+                            }
+                            air_pipeline_statistics_error(Some(label), "pipeline-create", &format!("{e:?}"));
+                        }
+                        super::map_pipeline_err(e)
+                    })
             }?
         };
 
@@ -2155,6 +2286,14 @@ impl crate::Device for super::Device {
 
         if let Some(raw_module) = compiled.temp_raw_module {
             unsafe { self.shared.raw.destroy_shader_module(raw_module, None) };
+        }
+
+        #[cfg(feature = "air-pipeline-statistics")]
+        if let Some(label) = air_statistics {
+            if let Err(error) = unsafe { self.air_report_pipeline_statistics(raw, label) } {
+                unsafe { self.shared.raw.destroy_pipeline(raw, None) };
+                return Err(crate::PipelineError::Linkage(wgt::ShaderStages::COMPUTE, error));
+            }
         }
 
         self.counters.compute_pipelines.add(1);

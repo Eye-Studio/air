@@ -1,5 +1,22 @@
 # Air Feature And Implementation Map
 
+GPU-resident diagnostic reset and workgroup metadata:
+`rhi/specular-browser-replay.mjs`, `rhi/specular-expand-workgroup.mjs`;
+receipt `docs/specular-workgroup32-2026-11-04.md`. One upload plus owned canonical
+GPU copies of all inputs/mips/layers; per-run restore/mutation/poison precedes
+the original timed pass. Explicit false-default mode, extra memory diagnostic
+only. Changed entry size requires matching validated per-stage dispatch metadata.
+Actual144outputs exact but0%median gain: candidate CLOSED/COST_REJECT, no game
+shader/default/public change. Failure fixes and copy-address coverage unit-tested.
+
+Optional native static executable statistics:
+`native/vendor/wgpu-hal/src/vulkan/{adapter,device}.rs` and
+`native/src/bin/specular-replay.rs`; feature `vulkan-executable-statistics`.
+DefaultOFF, exact process selector, original captured Expand only/no dispatch.
+Receipt `docs/vulkan-executable-statistics-2026-11-04.md` includes actual driver
+report, anomalous raw local-memory value, failure gates and reproduction.
+No Nsight installation, dynamic occupancy diagnosis or performance acceptance.
+
 Narrow entry loads COST_REJECT: docs/specular-narrow-expand-2026-11-04.md.
 Actualsameowner activeground:144outputsbitexact,64GPUintervalseach; median
 21.987->27.296ms/p95worse. No production/default/publicpromotion or retry.

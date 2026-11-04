@@ -1,5 +1,20 @@
 # Renderer Candidate Decisions
 
+## Expand 32-Thread Scheduling Closed / Cost Rejected
+
+`docs/specular-workgroup32-2026-11-04.md`: ONLY entry workgroup8x8->8x4,
+matching per-stage dispatch, exact same device/resources and GPU-resident reset.
+144full outputs bit-exact;64measured intervals per arm. Type7median28.704768ms
+BOTH, p9548.9095168->47.497216: required5%median gate FAIL. CLOSED/COST_REJECT.
+No shape sweep/cold retry or production promotion. Do not compare absolute
+costs with prior CPU-streaming harness. Default replay reset remains unchanged.
+
+`docs/vulkan-executable-statistics-2026-11-04.md`: actual opt-in compile-only
+Vulkan report,96registers/342912binary bytes/5376shared bytes. Raw local-memory
+counter68719476736 is anomalous/uninterpreted, NOT proof of spills. Feature
+defaultOFF, original captured WGSL unchanged, no dispatch/FPS improvement claim.
+Static metadata does not prove dynamic bottlenecks or Chrome/Metal equivalence.
+
 ## Narrow Expand Aggregate Loads Closed / Cost Gate Rejected
 
 docs/specular-narrow-expand-2026-11-04.md: three entry-field loads instead of

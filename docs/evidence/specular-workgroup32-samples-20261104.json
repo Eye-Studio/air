@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "kind": "same-owner-gpu-resident-expand-workgroup32-cost",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "quality": {
+    "runs": 144,
+    "allOutputsExact": true,
+    "nonfiniteHalfWords": 0
+  },
+  "liveSummary": {
+    "referenceMedian": 28.704768,
+    "candidateMedian": 28.704768,
+    "referenceP95": 48.909516799999956,
+    "candidateP95": 47.49721599999993,
+    "acceptedComponent": false
+  },
+  "rows": [
+    {
+      "block": 0,
+      "reference": [
+        27.8528,
+        41.680896,
+        42.336256,
+        25.165824
+      ],
+      "candidate": [
+        24.444928,
+        24.182784,
+        24.444928,
+        23.461888
+      ]
+    },
+    {
+      "block": 1,
+      "reference": [
+        23.986176,
+        23.527424,
+        24.641536,
+        33.554432
+      ],
+      "candidate": [
+        24.576,
+        23.92064,
+        24.444928,
+        23.59296
+      ]
+    },
+    {
+      "block": 2,
+      "reference": [
+        34.996224,
+        34.144256,
+        35.06176,
+        32.11264
+      ],
+      "candidate": [
+        32.636928,
+        32.309248,
+        33.357824,
+        32.374784
+      ]
+    },
+    {
+      "block": 3,
+      "reference": [
+        27.656192,
+        27.52512,
+        28.770304,
+        27.918336
+      ],
+      "candidate": [
+        32.833536,
+        49.414144,
+        30.277632,
+        28.770304
+      ]
+    },
+    {
+      "block": 4,
+      "reference": [
+        28.442624,
+        29.032448,
+        28.377088,
+        27.918336
+      ],
+      "candidate": [
+        30.343168,
+        50.659328,
+        28.704768,
+        27.983872
+      ]
+    },
+    {
+      "block": 5,
+      "reference": [
+        28.377088,
+        27.328512,
+        26.86976,
+        27.8528
+      ],
+      "candidate": [
+        28.770304,
+        27.19744,
+        28.114944,
+        29.16352
+      ]
+    },
+    {
+      "block": 6,
+      "reference": [
+        27.394048,
+        27.066368,
+        50.069504,
+        28.311552
+      ],
+      "candidate": [
+        27.787264,
+        30.081024,
+        28.377088,
+        30.736384
+      ]
+    },
+    {
+      "block": 7,
+      "reference": [
+        29.294592,
+        28.639232,
+        28.311552,
+        51.642368
+      ],
+      "candidate": [
+        28.442624,
+        27.394048,
+        28.704768,
+        28.901376
+      ]
+    },
+    {
+      "block": 8,
+      "reference": [
+        29.425664,
+        30.081024,
+        28.311552,
+        27.983872
+      ],
+      "candidate": [
+        29.622272,
+        28.83584,
+        29.294592,
+        29.753344
+      ]
+    },
+    {
+      "block": 9,
+      "reference": [
+        30.343168,
+        29.753344,
+        30.47424,
+        31.719424
+      ],
+      "candidate": [
+        27.590656,
+        28.18048,
+        27.787264,
+        52.887552
+      ]
+    },
+    {
+      "block": 10,
+      "reference": [
+        31.195136,
+        30.867456,
+        30.867456,
+        29.294592
+      ],
+      "candidate": [
+        32.309248,
+        31.391744,
+        30.47424,
+        55.508992
+      ]
+    },
+    {
+      "block": 11,
+      "reference": [
+        52.494336,
+        26.279936,
+        27.52512,
+        27.000832
+      ],
+      "candidate": [
+        34.668544,
+        35.520512,
+        35.06176,
+        36.634624
+      ]
+    },
+    {
+      "block": 12,
+      "reference": [
+        26.673152,
+        25.755648,
+        26.2144,
+        27.721728
+      ],
+      "candidate": [
+        26.54208,
+        25.952256,
+        25.165824,
+        26.411008
+      ]
+    },
+    {
+      "block": 13,
+      "reference": [
+        34.07872,
+        35.127296,
+        35.38944,
+        36.37248
+      ],
+      "candidate": [
+        26.935296,
+        32.44032,
+        33.226752,
+        34.603008
+      ]
+    },
+    {
+      "block": 14,
+      "reference": [
+        35.782656,
+        36.831232,
+        34.275328,
+        56.03328
+      ],
+      "candidate": [
+        27.000832,
+        27.787264,
+        27.328512,
+        27.52512
+      ]
+    },
+    {
+      "block": 15,
+      "reference": [
+        28.311552,
+        27.19744,
+        27.459584,
+        29.622272
+      ],
+      "candidate": [
+        27.394048,
+        26.607616,
+        28.18048,
+        27.066368
+      ]
+    }
+  ],
+  "summary": {
+    "reference": {
+      "n": 64,
+      "median": 28.704768,
+      "p95": 48.909516799999956
+    },
+    "candidate": {
+      "n": 64,
+      "median": 28.704768,
+      "p95": 47.49721599999993
+    },
+    "gain": 0,
+    "estimator": "Type7 interpolated quantiles; even median averages central pair",
+    "gate": ">=5% median lower; p95 no worse; every output must separately be exact",
+    "acceptedComponent": false
+  },
+  "sources": [
+    {
+      "path": "rhi/specular-browser-replay.mjs",
+      "finalSha256": "590525759f2a64f8c3b3991b17027ba275d48a0855e1782c68aa80a93e8df308",
+      "liveSha256": "48d326d65e11cb931ec9471c6f290af2f51478f0c853a1906858861944cdbc79"
+    },
+    {
+      "path": "rhi/specular-expand-workgroup.mjs",
+      "finalSha256": "e1551ec34b7c1299c1c227bbc3f70fe4cb5edbe7b7380aa912162fd720b60960",
+      "liveSha256": "e1551ec34b7c1299c1c227bbc3f70fe4cb5edbe7b7380aa912162fd720b60960"
+    },
+    {
+      "path": "tests/specular-browser-replay-runner.mjs",
+      "finalSha256": "626e8a95a3fa22bbd9c9c49d1dacb2e70f40a19f25cbe52bd0011c375f9d83b7",
+      "liveSha256": "626e8a95a3fa22bbd9c9c49d1dacb2e70f40a19f25cbe52bd0011c375f9d83b7"
+    }
+  ]
+}

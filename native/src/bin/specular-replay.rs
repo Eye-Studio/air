@@ -198,7 +198,7 @@ fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() < 2 || args.len() > 3 {
         return Err(
-            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages]"
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats]"
                 .into(),
         );
     }
@@ -211,7 +211,15 @@ fn main() -> Result<()> {
     let control = args.get(2).map(String::as_str);
     let mutate_input = control == Some("mutate-input");
     let profile_stages = control == Some("profile-stages");
-    let omit = control.filter(|_| !mutate_input && !profile_stages);
+    let compile_stats = control == Some("compile-expand-stats");
+    if compile_stats
+        && (!cfg!(feature = "vulkan-executable-statistics")
+            || backend != wgpu::Backends::VULKAN
+            || std::env::var("AIR_VK_PIPELINE_EXECUTABLE_STATS").as_deref() != Ok("specularExpand"))
+    {
+        return Err("Compile statistics requires Vulkan, the diagnostic build feature and explicit process selection".into());
+    }
+    let omit = control.filter(|_| !mutate_input && !profile_stages && !compile_stats);
     let stages = c.metadata["manifest"]["stages"]
         .as_array()
         .ok_or("Missing stages")?;
@@ -386,6 +394,9 @@ fn main() -> Result<()> {
     let mut pipelines = Vec::new();
     let mut transport_groups = Vec::new();
     for stage in stages {
+        if compile_stats && stage["id"] != "specularExpand" {
+            continue;
+        }
         if stage["bindGroups"][0] != stages[0]["bindGroups"][0]
             || stage["bindGroups"][1] != stages[0]["bindGroups"][1]
         {
@@ -428,6 +439,14 @@ fn main() -> Result<()> {
     device.poll(wgpu::Maintain::Wait);
     if let Some(error) = pollster::block_on(device.pop_error_scope()) {
         return Err(error.into());
+    }
+    if compile_stats {
+        println!(
+            "{}",
+            json!({"operation":"compile-expand-stats","pipelineValidation":"passed","dispatches":0,
+            "note":"Inspect AIR_PIPELINE_STATISTICS record; compilation success alone does not prove statistics availability"})
+        );
+        return Ok(());
     }
     let output = &c.metadata["output"][0];
     if output["descriptor"]["format"] != "rgba16float" {

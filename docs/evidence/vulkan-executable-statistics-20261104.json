@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "kind": "actual-vulkan-pipeline-executable-statistics",
+  "capability": {
+    "tool": "existing Windows system32 vulkaninfo.exe --text",
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "driver": "NVIDIA 617.42",
+    "extensionRevision": 1,
+    "pipelineExecutableInfo": true
+  },
+  "sourceSha256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+  "statistics": {
+    "errors": [],
+    "executables": [
+      {
+        "description": "Compute Shader",
+        "error": null,
+        "index": 0,
+        "name": "CS",
+        "statistics": [
+          {
+            "description": "Number of temporary registers used by this shader stage",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Register Count",
+            "value": 96
+          },
+          {
+            "description": "Size in bytes of the executable for this stage",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Binary Size",
+            "value": 342912
+          },
+          {
+            "description": "Size in bytes required for the shader stack",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Stack Size",
+            "value": 0
+          },
+          {
+            "description": "Size in bytes required per-thread for local memory",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Local Memory Size",
+            "value": 68719476736
+          },
+          {
+            "description": "Size in bytes used for shared memory",
+            "error": null,
+            "format": "UINT64",
+            "formatRaw": 2,
+            "name": "Shared Memory Size",
+            "value": 5376
+          }
+        ],
+        "subgroupSize": 32
+      }
+    ],
+    "pipelineLabel": "specularExpand",
+    "status": "ok"
+  },
+  "invalidSelector": {
+    "error": "Invalid AIR_VK_PIPELINE_EXECUTABLE_STATS: Ok(\"invalid-for-validation\")",
+    "phase": "device-request",
+    "pipelineLabel": null,
+    "status": "error"
+  },
+  "sources": [
+    {
+      "path": "native/Cargo.toml",
+      "sha256": "110f75cf028d8c9c9dfadb3752da572ca79ab5c52d2c1adae1d17d1ced858bf3"
+    },
+    {
+      "path": "native/src/bin/specular-replay.rs",
+      "sha256": "0a545e40db7bbe591f3525c7b212b8f3de3aeba42aaf5dac59147053de6b00f6"
+    },
+    {
+      "path": "native/vendor/wgpu-hal/Cargo.toml",
+      "sha256": "8f3d5f9ddb6f12b78861067b8977385a64cda22916070c6dc8274249a9013775"
+    },
+    {
+      "path": "native/vendor/wgpu-hal/src/vulkan/mod.rs",
+      "sha256": "e08c82efe188e133d0ab3e355e7779f9c6b81939ad9fcd1d5e3c38ab2222aa3d"
+    },
+    {
+      "path": "native/vendor/wgpu-hal/src/vulkan/adapter.rs",
+      "sha256": "e99392261cb268ba1e27b8cb2f93d829229d65187fcdcfa559b9bb5bfd42a044"
+    },
+    {
+      "path": "native/vendor/wgpu-hal/src/vulkan/device.rs",
+      "sha256": "dea5e885e8547947ad1795735558bbdc1a07e14e135fdac64d8f48114af0573c"
+    }
+  ],
+  "anomalies": [
+    {
+      "counter": "Local Memory Size",
+      "reported": 68719476736,
+      "interpretation": "Implausible per-thread value; retain raw, do not truncate or infer spilling"
+    }
+  ],
+  "limits": [
+    "Compile metadata only; no shader dispatch/runtime counters",
+    "Vulkan stats do not prove Chrome/D3D12 or Metal occupancy",
+    "No driver/settings/install/counter-permission changes"
+  ]
+}

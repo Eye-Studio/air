@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Workgroup Cost Rejected / Actual Vulkan Static Statistics
+
+2026-11-04 actual mobile-install-preflight / codex/fine-parent-domain-trace-20261104.
+Checkpoint pending. Expanded diagnostics only; NO production WGSL/default/public
+promotion or FPS fix. Same Chrome4/tab1570324723 +HTTPS16564 resident-reset replay:
+8x8->8x4 Expand with matching dispatch, ALL144outputs bitexact,64measured each,
+Type7median28.704768ms BOTH/p9548.9095168->47.497216. Required5%gain FAIL.
+CLOSED/COST_REJECT/no shape sweep. Source/live hashes and128samples retained in
+docs/specular-workgroup32-2026-11-04.md +evidence JSON. Owner visibly closed;
+staged capture duplicate SHA verified and removed, original Downloads217 KEEP.
+Final owner failure fixes separately tested. Node3260/3206PASS/54skip/0fail,
+57611.4875ms after all Cargo generation terminal. Prior paid Cursor breaker stays.
+
+New DEFAULT-OFF native feature vulkan-executable-statistics uses patched existing
+wgpu-hal24, exact process selector and captured original Expand only. Actual
+compile-only Vulkan exit0/dispatches0:96registers/342912binary/5376shared bytes.
+Raw local-memory68719476736 implausible/uninterpreted: NOT proven spills/occupancy.
+Invalid selector rejects; feature-on check/6CPUtests and feature-off gl-native
+check PASS. No install/EULA/security/counter/driver change, native game untouched.
+Receipt docs/vulkan-executable-statistics-2026-11-04.md. Nsight answer stillpending.
+Current narrow Codex Euclid read-only audit: body-query scheduling before local
+Hit accumulation, preserving original application/ties/bodyDistance. UNRUN
+hypothesis, not clipping/caching; wait for audit before implementing. No duplicate
+closed-method retry. Full goal ACTIVE/native460word/mobile/XR/store/world gatesOPEN.
+
 ## Latest: Actual Full-Pass Narrow-Load Candidate Cost Rejected
 
 2026-11-04 PROGRESS after54f210d65 actualmobile-install-preflight/branch.

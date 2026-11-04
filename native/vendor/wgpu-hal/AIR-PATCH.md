@@ -3,12 +3,24 @@
 Unmodified source: crates.io wgpu-hal 24.0.4, with its original MIT/Apache
 licenses and upstream revision in `.cargo_vcs_info.json`.
 
-Only implementation delta: `src/dx12/command.rs`, `transition_textures`.
+Default runtime implementation delta: `src/dx12/command.rs`, `transition_textures`.
 When old/new D3D12 states are both UNORDERED_ACCESS, emit the UAV barrier for
 all tracked storage transitions, not only `TextureUses::STORAGE_READ_WRITE`.
 wgpu-core tracks write-only to read-only texture dependencies, but both map
 to UAV in this backend, so the former branch silently discarded the barrier.
-No shader, public API, Vulkan/Metal code, polling or submission policy changed.
+That D3D12 correction changes no shader, public API, Vulkan/Metal behavior,
+polling or submission policy.
+
+Additional diagnostic-only patch2026-11-04: optional `air-pipeline-statistics`
+Cargo feature in the active normalized manifest. Default OFF; original upstream
+Cargo.toml.orig remains a provenance copy. Vulkan adapter/device/mod code enables
+VK_KHR_pipeline_executable_properties only for explicit process-local
+AIR_VK_PIPELINE_EXECUTABLE_STATS=specularExpand selection. Existing device features,
+extensions and actual lowering are preserved; only selected pipeline statistics
+are captured, with explicit missing/error reporting. No ordinary game flags or
+global counter/driver/security settings change. Native opt-in feature/compile-only
+probe and actual acceptance/limits: docs/vulkan-executable-statistics-2026-11-04.md.
+The raw local-memory counter is anomalous; do not claim a spill/occupancy diagnosis.
 
 Reproduce with the ignored `native_storage_image_chain_gpu` and
 `native_planet_atmosphere_gpu` tests in `src/gfx/atmosphere_gpu_tests.rs`.

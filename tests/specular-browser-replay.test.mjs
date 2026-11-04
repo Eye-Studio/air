@@ -128,6 +128,11 @@ function mockDevice({ failCompile = null, mapGate = null } = {}) {
         copyBufferToBuffer(source, sourceOffset, destination, offset, size) {
           copies.push(()=>destination.data.set(source.data.subarray(sourceOffset,sourceOffset+size),offset));
         },
+        copyTextureToTexture(source, destination, size) {
+          copies.push(()=>{ for(let row=0;row<size[1];row++) destination.texture.data.set(
+            source.texture.data.subarray(row*source.texture.width*8,row*source.texture.width*8+size[0]*8),
+            row*destination.texture.width*8); });
+        },
         finish() { return copies; },
       };
     },
@@ -142,6 +147,7 @@ function mockDevice({ failCompile = null, mapGate = null } = {}) {
         writes.push({ kind: 'texture', target, bytes: bytes.slice() });
       },
       submit(commands) { submissions++; for (const command of commands) for (const copy of command) copy(); },
+      async onSubmittedWorkDone() {},
     },
   };
   return { device, allocations, layouts, bindGroups, pipelines, writes, dispatches, events, get submissions() { return submissions; } };
@@ -312,6 +318,73 @@ test('explicit timing resolves submitted timestamps alongside the full poisoned 
     assert.ok(mock.allocations.some(r=>(r.usage & GPUBufferUsage.QUERY_RESOLVE)!==0));
   } finally { await owner.close(); }
   assert.ok(mock.allocations.every(r=>r.destroyed));
+});
+
+test('GPU resident canonical restore uploads once, restores all inputs and recovers after mutation', async () => {
+  const capture=fixture(), mock=mockDevice();
+  const owner=await createSpecularBrowserReplay({device:mock.device,capture,gpuResidentRestore:true});
+  try {
+    const writes=mock.writes.length;
+    assert.equal(mock.submissions,1,'explicit resident creation snapshots uploaded inputs');
+    for(const input of capture.inputs) mock.allocations.find(r=>r.label===input.id).data.fill(0xff);
+    await owner.run();
+    for(const input of capture.inputs) assert.deepEqual(mock.allocations.find(r=>r.label===input.id).data,input.parts[0].bytes);
+    await owner.run({mutateLitColor:true});
+    assert.deepEqual(mock.allocations.find(r=>r.label==='group1:4').data.slice(0,8),new Uint8Array(8));
+    await owner.run();
+    assert.deepEqual(mock.allocations.find(r=>r.label==='group1:4').data,capture.inputs.find(r=>r.id==='group1:4').parts[0].bytes);
+    assert.equal(mock.writes.length,writes,'no CPU uploads in any resident replay');
+  } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(r=>r.destroyed));
+});
+
+test('candidate workgroup declaration must match dispatch metadata and preserves partial tile coverage', async () => {
+  const mock=mockDevice();Object.assign(mock.device.limits,{maxComputeWorkgroupSizeX:256,maxComputeWorkgroupSizeY:256,maxComputeInvocationsPerWorkgroup:256});
+  const capture=fixture(), owner=await createSpecularBrowserReplay({device:mock.device,capture});
+  try {
+    const code='@compute @workgroup_size(8, 4)\nfn main() {}';
+    await assert.rejects(owner.compileVariant('omitted',{Expand:code}),/dispatch metadata/);
+    await assert.rejects(owner.compileVariant('wrong',{Expand:code},{Expand:[8,8]}),/mismatch/);
+    await assert.rejects(owner.compileVariant('large',{Expand:code},{Expand:[1024,4]}),/device limit/);
+    await owner.compileVariant('small',{Expand:code},{Expand:[8,4]});
+    await owner.run({variant:'small'});
+    assert.deepEqual(mock.dispatches.filter(d=>d.stage==='small-Expand').map(d=>[d.x,d.y]),
+      capture.transport.plan.tiles.map(t=>[Math.ceil(t.width/8),Math.ceil(t.height/4)]));
+    assert.deepEqual(mock.dispatches.filter(d=>d.stage==='Solar').map(d=>[d.x,d.y]),
+      capture.transport.plan.tiles.map(t=>[t.workgroupsX,t.workgroupsY]));
+  } finally { await owner.close(); }
+});
+
+test('resident initialization failure registers the poison allocation before creating the next texture', async () => {
+  const mock=mockDevice(), create=mock.device.createTexture;
+  mock.device.createTexture=d=>{ if(d.label==='canonical-input-mutation') throw Error('injected second texture failure'); return create(d); };
+  await assert.rejects(createSpecularBrowserReplay({device:mock.device,capture:fixture(),gpuResidentRestore:true}),/second texture/);
+  assert.ok(mock.allocations.some(r=>r.label==='canonical-output-poison'));
+  assert.ok(mock.allocations.every(r=>r.destroyed));
+});
+
+test('resident copies encode every mip and layer in both directions', async () => {
+  const capture=fixture(), parts=[];
+  for(let mip=0;mip<2;mip++) for(let layer=0;layer<2;layer++) {
+    const width=2>>mip,height=2>>mip;parts.push({mip,layer,width,height,bytes:new Uint8Array(width*height*8).fill(5+mip+layer)});
+  }
+  capture.inputs.push({id:'group0:3',descriptor:{kind:'texture',width:2,height:2,layers:2,mipLevelCount:2,format:'rgba16float'},parts});
+  capture.views.push({id:'group0:3',descriptor:{}});
+  for(const stage of capture.manifest.stages) stage.bindGroups[0].entries.push({binding:3,visibility:4,texture:{viewDimension:'2d-array'}});
+  const mock=mockDevice(), create=mock.device.createCommandEncoder, copies=[];
+  mock.device.createCommandEncoder=(...args)=>{
+    const encoder=create(...args), copy=encoder.copyTextureToTexture;
+    encoder.copyTextureToTexture=(a,b,size)=>{
+      if([a.texture.label,b.texture.label].includes('group0:3')) copies.push({from:a.texture.label,to:b.texture.label,mip:a.mipLevel,origin:a.origin,destMip:b.mipLevel,destOrigin:b.origin,size});
+      else copy(a,b,size);
+    };return encoder;
+  };
+  const owner=await createSpecularBrowserReplay({device:mock.device,capture,gpuResidentRestore:true});
+  try { await owner.run(); } finally { await owner.close(); }
+  assert.equal(copies.length,8);
+  for(const [i,part] of parts.entries()) for(const [start,from,to] of [[0,'group0:3','canonical-group0:3'],[4,'canonical-group0:3','group0:3']]) {
+    assert.deepEqual(copies[start+i],{from,to,mip:part.mip,origin:[0,0,part.layer],destMip:part.mip,destOrigin:[0,0,part.layer],size:[part.width,part.height,1]});
+  }
 });
 test('comparison checks alpha and every pixel, including nonzero byte offsets', () => {
   const expected = halves(Array(16).fill(0x3c00), 6);

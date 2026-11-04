@@ -2075,6 +2075,9 @@ impl super::Adapter {
 
         let device = super::Device {
             shared,
+            // Raw-device imports cannot attest that the diagnostic feature was enabled.
+            #[cfg(feature = "air-pipeline-statistics")]
+            air_pipeline_statistics_label: None,
             mem_allocator: Mutex::new(mem_allocator),
             desc_allocator: Mutex::new(desc_allocator),
             valid_ash_memory_types,
@@ -2097,7 +2100,62 @@ impl crate::Adapter for super::Adapter {
         _limits: &wgt::Limits,
         memory_hints: &wgt::MemoryHints,
     ) -> Result<crate::OpenDevice<super::Api>, crate::DeviceError> {
+        #[cfg(feature = "air-pipeline-statistics")]
+        let air_pipeline_statistics_label = {
+            match std::env::var("AIR_VK_PIPELINE_EXECUTABLE_STATS") {
+                Err(std::env::VarError::NotPresent) => None,
+                Ok(value) if value == "specularExpand" => Some("specularExpand"),
+                value => {
+                    super::device::air_pipeline_statistics_error(
+                        None, "device-request", &format!("Invalid AIR_VK_PIPELINE_EXECUTABLE_STATS: {value:?}"),
+                    );
+                    return Err(crate::DeviceError::ResourceCreationFailed);
+                }
+            }
+        };
         let enabled_extensions = self.required_device_extensions(features);
+        #[cfg(feature = "air-pipeline-statistics")]
+        let enabled_extensions = {
+            let mut extensions = enabled_extensions;
+            if air_pipeline_statistics_label.is_some() {
+                let name = khr::pipeline_executable_properties::NAME;
+                let supported = unsafe { self.instance.raw.enumerate_device_extension_properties(self.raw) }
+                    .map_err(|error| {
+                        super::device::air_pipeline_statistics_error(
+                            air_pipeline_statistics_label, "device-support", &format!("Extension enumeration failed: {error:?}"),
+                        );
+                        crate::DeviceError::ResourceCreationFailed
+                    })?;
+                if !supported.iter().any(|extension| extension.extension_name_as_c_str().ok() == Some(name)) {
+                    super::device::air_pipeline_statistics_error(
+                        air_pipeline_statistics_label, "device-support", "VK_KHR_pipeline_executable_properties is unsupported",
+                    );
+                    return Err(crate::DeviceError::ResourceCreationFailed);
+                }
+                let mut executable = vk::PhysicalDevicePipelineExecutablePropertiesFeaturesKHR::default();
+                let mut queried = vk::PhysicalDeviceFeatures2::default().push_next(&mut executable);
+                if let Some(api) = &self.instance.get_physical_device_properties {
+                    unsafe { api.get_physical_device_features2(self.raw, &mut queried) };
+                } else if self.instance.instance_api_version >= vk::API_VERSION_1_1 {
+                    unsafe { self.instance.raw.get_physical_device_features2(self.raw, &mut queried) };
+                } else {
+                    super::device::air_pipeline_statistics_error(
+                        air_pipeline_statistics_label, "device-support", "No physical-device features2 query API",
+                    );
+                    return Err(crate::DeviceError::ResourceCreationFailed);
+                }
+                if executable.pipeline_executable_info != vk::TRUE {
+                    super::device::air_pipeline_statistics_error(
+                        air_pipeline_statistics_label, "device-support", "pipelineExecutableInfo is unsupported",
+                    );
+                    return Err(crate::DeviceError::ResourceCreationFailed);
+                }
+                if !extensions.contains(&name) {
+                    extensions.push(name);
+                }
+            }
+            extensions
+        };
         let mut enabled_phd_features = self.physical_device_features(&enabled_extensions, features);
 
         let family_index = 0; //TODO
@@ -2118,13 +2176,30 @@ impl crate::Adapter for super::Adapter {
             .queue_create_infos(&family_infos)
             .enabled_extension_names(&str_pointers);
         let info = enabled_phd_features.add_to_device_create(pre_info);
+        #[cfg(feature = "air-pipeline-statistics")]
+        let mut air_executable_features = vk::PhysicalDevicePipelineExecutablePropertiesFeaturesKHR::default()
+            .pipeline_executable_info(true);
+        #[cfg(feature = "air-pipeline-statistics")]
+        let info = if air_pipeline_statistics_label.is_some() {
+            info.push_next(&mut air_executable_features)
+        } else {
+            info
+        };
         let raw_device = {
             profiling::scope!("vkCreateDevice");
             unsafe {
                 self.instance
                     .raw
                     .create_device(self.raw, &info, None)
-                    .map_err(map_err)?
+                    .map_err(|error| {
+                        #[cfg(feature = "air-pipeline-statistics")]
+                        if air_pipeline_statistics_label.is_some() {
+                            super::device::air_pipeline_statistics_error(
+                                air_pipeline_statistics_label, "device-create", &format!("{error:?}"),
+                            );
+                        }
+                        map_err(error)
+                    })?
             }
         };
         fn map_err(err: vk::Result) -> crate::DeviceError {
@@ -2138,7 +2213,7 @@ impl crate::Adapter for super::Adapter {
             }
         }
 
-        unsafe {
+        let opened = unsafe {
             self.device_from_raw(
                 raw_device,
                 None,
@@ -2148,7 +2223,22 @@ impl crate::Adapter for super::Adapter {
                 family_info.queue_family_index,
                 0,
             )
-        }
+        }.map_err(|error| {
+            #[cfg(feature = "air-pipeline-statistics")]
+            if air_pipeline_statistics_label.is_some() {
+                super::device::air_pipeline_statistics_error(
+                    air_pipeline_statistics_label, "device-wrap", &format!("{error:?}"),
+                );
+            }
+            error
+        })?;
+        #[cfg(feature = "air-pipeline-statistics")]
+        let opened = {
+            let mut opened = opened;
+            opened.device.air_pipeline_statistics_label = air_pipeline_statistics_label;
+            opened
+        };
+        Ok(opened)
     }
 
     unsafe fn texture_format_capabilities(

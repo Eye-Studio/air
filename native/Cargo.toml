@@ -21,6 +21,8 @@ cc = "1"
 # Optional real Jolt Physics backend (joltc-sys). Off by default so gl-native
 # stays buildable without CMake/libclang. Not the game/settings default yet.
 native-jolt = ["dep:joltc-sys"]
+# Diagnostic only: requires an explicit process-local pipeline selection as well.
+vulkan-executable-statistics = ["dep:wgpu-hal", "wgpu-hal/vulkan", "wgpu-hal/air-pipeline-statistics"]
 
 [patch.crates-io]
 # wgpu 24 DX12 omits UAV barriers for write-only -> read-only storage textures.
@@ -44,6 +46,7 @@ log = "0.4"
 pollster = "0.4"
 serde_json = "1"
 wgpu = { version = "24", features = ["spirv"] }
+wgpu-hal = { version = "=24.0.4", optional = true, default-features = false }
 serde = { version = "1", features = ["derive"] }
 winit = "0.30"
 

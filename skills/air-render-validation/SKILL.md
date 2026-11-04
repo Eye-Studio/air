@@ -3,6 +3,20 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+GPU-resident replay successor: docs/specular-workgroup32-2026-11-04.md.
+Explicit mode copies every captured input/mip/layer once into owned GPU backups,
+then restores before each timed pass; no per-run CPU upload. Workgroup variant
+metadata must match source declaration/device limits and cover every tile pixel.
+Actual144full outputs exact, but8x4candidate0%median gain: CLOSED/COST_REJECT.
+Do not compare timings across old CPU-streaming/new resident harnesses or sweep
+shapes after failure. Final3260tests/3206PASS/54skip/0fail57611.4875ms.
+
+Static driver statistics: docs/vulkan-executable-statistics-2026-11-04.md.
+Opt-in Vulkan compile-only report is NOT dynamic profiling or image/FPS proof.
+Keep declared types and raw anomalous counters; never reinterpret implausible
+local memory as proven spills. Feature-off native check and feature-on6CPUtests
+passed separately; no native game restart or platform acceptance implied.
+
 Same-owner cost successor: docs/specular-narrow-expand-2026-11-04.md. Explicit
 timestamp-query/namedpipeline variants reuseexactresources/layouts and every
 samplefull-output-gated.16AB/BAx4sample arms +2warmupblocks; preserve rawsamples,

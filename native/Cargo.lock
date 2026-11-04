@@ -916,6 +916,7 @@ dependencies = [
  "serde",
  "serde_json",
  "wgpu",
+ "wgpu-hal",
  "winit",
 ]
 
@@ -3104,6 +3105,7 @@ dependencies = [
  "raw-window-handle",
  "renderdoc-sys",
  "rustc-hash 1.1.0",
+ "serde_json",
  "smallvec",
  "thiserror 2.0.18",
  "wasm-bindgen",

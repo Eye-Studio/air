@@ -118,7 +118,7 @@ async function load(file = fileInput.files?.[0]) {
     if (typeof device.createComputePipelineAsync !== 'function') throw Error('createComputePipelineAsync required');
     const { createSpecularBrowserReplay } = await import('../rhi/specular-browser-replay.mjs');
     if (leaving) return;
-    owner = await createSpecularBrowserReplay({ device, capture, timestamps: true, onCompile(stage, state) {
+    owner = await createSpecularBrowserReplay({ device, capture, timestamps: true, gpuResidentRestore:true, onCompile(stage, state) {
       const entry = typeof stage === 'object' && stage !== null ? stage : { stage, state };
       status.textContent = `Compile ${entry.id ?? entry.stage ?? entry.name ?? '?'}: ${entry.state ?? '?'}`;
       log({ compile: entry });
@@ -167,19 +167,19 @@ for (const [id, omitStage] of [['expand', 'specularExpand'], ['solar', 'specular
 buttons.close.addEventListener('click', () => action('Close replay', async () => {
   await release(); log({ operation: 'close', state: 'closed' });
 }));
-buttons.candidate.addEventListener('click', () => action('Prepare narrow Expand', async () => {
+buttons.candidate.addEventListener('click', () => action('Prepare 32-thread Expand', async () => {
   if (candidateReady) throw Error('Candidate already compiled');
-  const { narrowSpecularExpandLoads } = await import('../rhi/specular-expand-narrow-loads.mjs');
+  const { expandWorkgroup32 } = await import('../rhi/specular-expand-workgroup.mjs');
   const source = loadedCapture.manifest.stages.find(stage => stage.id === 'specularExpand').code;
-  await owner.compileVariant('narrow-expand', { specularExpand: narrowSpecularExpandLoads(source) });
+  await owner.compileVariant('expand-32', { specularExpand: expandWorkgroup32(source) }, {specularExpand:[8,4]});
   candidateReady = true;
-  log({ operation: 'candidate', state: 'ready', method: 'three entry field loads; original bindings/resources/dispatches' });
+  log({ operation: 'candidate', state: 'ready', method: 'Expand 8x4 group; ceil dispatch preserves every global pixel; original math/bindings' });
 }));
 buttons.benchmark.addEventListener('click', () => action('Benchmark A/B', async () => {
   const a = [], b = [], observations = [];
   // Fixed before the run: no source/tile/quality retuning after results.
   for (let block = -2; block < 16; block++) {
-    const order = block % 2 === 0 ? ['reference', 'narrow-expand'] : ['narrow-expand', 'reference'];
+    const order = block % 2 === 0 ? ['reference', 'expand-32'] : ['expand-32', 'reference'];
     for (const variant of order) for (let sample = 0; sample < 4; sample++) {
       if (leaving) throw Error('Benchmark retired');
       const result = compact(await checkedRun({ variant }));

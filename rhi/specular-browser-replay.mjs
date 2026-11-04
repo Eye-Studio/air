@@ -28,9 +28,10 @@ export function compareSpecularOutput(actual, expected, width) {
 }
 
 /** Diagnostic owner. Caller retains immutable decoded input bytes until close(). */
-export async function createSpecularBrowserReplay({ device, capture, onCompile = () => {}, timestamps = false }) {
+export async function createSpecularBrowserReplay({ device, capture, onCompile = () => {}, timestamps = false, gpuResidentRestore = false }) {
   validateSpecularCapture(capture);
   if (typeof timestamps !== 'boolean' || timestamps && !device.features?.has('timestamp-query')) throw Error('Explicit supported timestamp capability required');
+  if (typeof gpuResidentRestore !== 'boolean') throw Error('Resident restore flag must be boolean');
   const clone = value => JSON.parse(JSON.stringify(value));
   const detach = ({ parts, ...resource }) => ({ ...clone(resource),
     parts: parts.map(({ bytes, ...part }) => ({ ...clone(part), bytes })) });
@@ -61,7 +62,7 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
     for (const resource of [...capture.inputs, ...capture.output]) {
       const d = resource.descriptor;
       if (d.kind === 'buffer') {
-        let usage = GPUBufferUsage.COPY_DST;
+        let usage = GPUBufferUsage.COPY_DST | (gpuResidentRestore ? GPUBufferUsage.COPY_SRC : 0);
         for (const stage of stages) for (const [group, layout] of stage.bindGroups.entries()) {
           for (const entry of layout.entries) if (`group${group}:${entry.binding}` === resource.id && entry.buffer) {
             usage |= entry.buffer.type === 'uniform' || entry.buffer.type === undefined ? GPUBufferUsage.UNIFORM : GPUBufferUsage.STORAGE;
@@ -107,13 +108,25 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
         compute: { module, entryPoint: stage.entryPoint } }));
       onCompile({ id: stage.id, state: 'ready', milliseconds: performance.now() - start });
     }
-    variants.set('reference', pipelines);
+    variants.set('reference', { pipelines, workgroupSizes: {} });
     await popScope();
     const output = capture.output[0], expected = output.parts[0].bytes.slice();
     const outputTexture = resources.get(output.id).texture, width = output.descriptor.width;
     const poison = new Uint8Array(expected.length), poisonView = new DataView(poison.buffer);
     for (let byte = 0; byte < poison.length; byte += 2) poisonView.setUint16(byte, 0x7e01, true);
-    function restore() {
+    const canonical = [];
+    let poisonTexture = null, zeroTexture = null;
+    function copyInput(encoder, input, from, to) {
+      if (input.descriptor.kind === 'buffer') encoder.copyBufferToBuffer(from.buffer, 0, to.buffer, 0, input.descriptor.size);
+      else for (const part of input.parts) encoder.copyTextureToTexture(
+        { texture: from.texture, mipLevel: part.mip, origin: [0,0,part.layer] },
+        { texture: to.texture, mipLevel: part.mip, origin: [0,0,part.layer] }, [part.width,part.height,1]);
+    }
+    function restore(encoder) {
+      if (gpuResidentRestore && canonical.length) {
+        for (const item of canonical) copyInput(encoder, item.input, item.backup, resources.get(item.input.id));
+        return;
+      }
       for (const input of capture.inputs) {
         const r = resources.get(input.id);
         for (const part of input.parts) {
@@ -123,12 +136,55 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
         }
       }
     }
+    if (gpuResidentRestore) {
+      device.pushErrorScope('validation'); scopeOpen = true;
+      restore();
+      const encoder = device.createCommandEncoder({ label:'capture-canonical-gpu-inputs' });
+      for (const input of capture.inputs) {
+        const d=input.descriptor; let backup;
+        if (d.kind==='buffer') {
+          backup={ buffer:device.createBuffer({ label:`canonical-${input.id}`,size:d.size,usage:GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST }) };
+          owned.push(backup.buffer);
+        } else {
+          backup={ texture:device.createTexture({ label:`canonical-${input.id}`,size:[d.width,d.height,d.layers],
+            format:d.format,dimension:'2d',sampleCount:1,mipLevelCount:d.mipLevelCount,usage:GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST }) };
+          owned.push(backup.texture);
+        }
+        copyInput(encoder,input,resources.get(input.id),backup); canonical.push({input,backup});
+      }
+      poisonTexture=device.createTexture({ label:'canonical-output-poison',size:[width,output.descriptor.height,1],format:'rgba16float',usage:GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST });
+      owned.push(poisonTexture);
+      zeroTexture=device.createTexture({ label:'canonical-input-mutation',size:[1,1,1],format:'rgba16float',usage:GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST });
+      owned.push(zeroTexture);
+      device.queue.writeTexture({texture:poisonTexture},poison,{bytesPerRow:width*8,rowsPerImage:output.descriptor.height},[width,output.descriptor.height,1]);
+      device.queue.writeTexture({texture:zeroTexture},new Uint8Array(8),{bytesPerRow:8,rowsPerImage:1},[1,1,1]);
+      device.queue.submit([encoder.finish()]); await device.queue.onSubmittedWorkDone(); await popScope();
+    }
     return Object.freeze({
-      compileVariant(name, overrides) {
+      compileVariant(name, overrides, workgroupSizes = {}) {
         if (closed || pending) return Promise.reject(Error('Replay is closed or busy'));
         if (typeof name !== 'string' || !/^[a-z][a-z0-9-]{0,40}$/.test(name) || variants.has(name) || !overrides || typeof overrides !== 'object'
           || !Object.keys(overrides).length || Object.entries(overrides).some(([id, code]) => !stages.some(s => s.id === id) || typeof code !== 'string' || !code.trim())) return Promise.reject(Error('Unique variant with known stage sources required'));
         const sources = { ...overrides };
+        const declarations = code => [...code.matchAll(/@compute\s+@workgroup_size\(\s*(\d+)(?:\s*,\s*(\d+))?(?:\s*,\s*(\d+))?\s*\)/g)];
+        if (!workgroupSizes || typeof workgroupSizes!=='object' || Array.isArray(workgroupSizes)) return Promise.reject(Error('Workgroup size map required'));
+        const sizes = {};
+        for (const [id, size] of Object.entries(workgroupSizes)) {
+          const match = typeof sources[id]==='string' ? declarations(sources[id]) : [];
+          if (!Object.hasOwn(sources,id) || !Array.isArray(size) || size.length!==2 || !size.every(v=>Number.isSafeInteger(v)&&v>0)
+            || !['maxComputeWorkgroupSizeX','maxComputeWorkgroupSizeY','maxComputeInvocationsPerWorkgroup'].every(key=>Number.isFinite(device.limits[key])&&device.limits[key]>0)
+            || size[0]>device.limits.maxComputeWorkgroupSizeX || size[1]>device.limits.maxComputeWorkgroupSizeY
+            || size[0]*size[1]>device.limits.maxComputeInvocationsPerWorkgroup || match.length!==1
+            || Number(match[0][1])!==size[0] || Number(match[0][2]??1)!==size[1] || Number(match[0][3]??1)!==1) return Promise.reject(Error('Workgroup size/source mismatch or device limit'));
+          sizes[id]=[...size];
+        }
+        for (const [id, source] of Object.entries(sources)) {
+          const before=declarations(stages.find(stage=>stage.id===id).code), after=declarations(source);
+          if (after.length>1 || before.length===1 && after.length===1
+            && [1,2,3].some(i=>Number(before[0][i]??1)!==Number(after[0][i]??1)) && !Object.hasOwn(sizes,id)) {
+            return Promise.reject(Error('Changed workgroup declaration requires matching dispatch metadata'));
+          }
+        }
         const work = Promise.resolve().then(async () => {
           if (closed) throw Error('Replay closed before variant compilation');
           device.pushErrorScope('validation'); scopeOpen = true;
@@ -144,7 +200,7 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
             }
             await popScope();
             if (closed) throw Error('Replay closed during variant compilation');
-            variants.set(name, next);
+            variants.set(name, { pipelines:next,workgroupSizes:sizes });
           } finally { await Promise.allSettled([popScope()]); }
         });
         const attempt = work.finally(() => { if (pending === attempt) pending = null; });
@@ -160,23 +216,27 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
           let snapshot = null;
           device.pushErrorScope('validation'); scopeOpen = true;
           try {
-            restore();
+            const encoder = device.createCommandEncoder({ label: 'exact-captured-specular' });
+            restore(encoder);
             if (mutateLitColor) {
               const input = resources.get('group1:4')?.texture;
               if (!input || input.format !== 'rgba16float') throw Error('Mutation requires litColor RGBA16F');
-              device.queue.writeTexture({ texture: input }, new Uint8Array(8), { bytesPerRow: 8, rowsPerImage: 1 }, [1, 1, 1]);
+              if (gpuResidentRestore) encoder.copyTextureToTexture({texture:zeroTexture},{texture:input},[1,1,1]);
+              else device.queue.writeTexture({ texture: input }, new Uint8Array(8), { bytesPerRow: 8, rowsPerImage: 1 }, [1, 1, 1]);
             }
-            device.queue.writeTexture({ texture: outputTexture }, poison,
+            if (gpuResidentRestore) encoder.copyTextureToTexture({texture:poisonTexture},{texture:outputTexture},[width,output.descriptor.height,1]);
+            else device.queue.writeTexture({ texture: outputTexture }, poison,
               { bytesPerRow: width * 8, rowsPerImage: output.descriptor.height }, [width, output.descriptor.height, 1]);
-            const encoder = device.createCommandEncoder({ label: 'exact-captured-specular' });
             const pass = encoder.beginComputePass({ label: 'original-grouped-specular', ...(query ? {
               timestampWrites: { querySet: query, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {}) });
             try {
               for (const tile of capture.transport.plan.tiles) for (const [index, stage] of stages.entries()) {
                 if (stage.id === omitStage) continue;
-                pass.setPipeline(selected[index]); pass.setBindGroup(0, scene); pass.setBindGroup(1, effects);
+                pass.setPipeline(selected.pipelines[index]); pass.setBindGroup(0, scene); pass.setBindGroup(1, effects);
                 pass.setBindGroup(2, groups[index], [tile.dynamicOffset]);
-                pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.workgroupsZ);
+                const size=selected.workgroupSizes[stage.id];
+                pass.dispatchWorkgroups(size?Math.ceil(tile.width/size[0]):tile.workgroupsX,
+                  size?Math.ceil(tile.height/size[1]):tile.workgroupsY,stage.workgroupsZ);
               }
             } finally { pass.end(); }
             const readbacks = [{ id: output.id, kind: 'texture', texture: outputTexture }];
