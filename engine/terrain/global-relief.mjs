@@ -1,5 +1,8 @@
 const magic = 'AIRDEM01';
 const headerBytes = 32;
+const ownedFields = new WeakMap();
+
+export const isOwnedGlobalRelief = field => ownedFields.has(field);
 
 /** Geographic pixel-area grid. EGM2008 orthometric heights, not GPS ellipsoid altitude. */
 export function decodeGlobalRelief(bytes) {
@@ -12,10 +15,12 @@ export function decodeGlobalRelief(bytes) {
   if (width < 2 || width > 4320 || height < 2 || height > 2160 || width !== height * 2
     || bytes.byteLength !== headerBytes + width * height * 4) throw new RangeError('global relief dimensions');
   const elevations = new Float32Array(width * height);
+  let sourceMinimum = Infinity, sourceMaximum = -Infinity;
   for (let i = 0; i < elevations.length; i++) {
     const value = view.getFloat32(headerBytes + i * 4, true);
     if (!Number.isFinite(value) || value < -12000 || value > 10000) throw new RangeError('global relief elevation');
     elevations[i] = value;
+    sourceMinimum = Math.min(sourceMinimum, value); sourceMaximum = Math.max(sourceMaximum, value);
   }
   let northPole = 0, southPole = 0;
   for (let x = 0; x < width; x++) {
@@ -67,8 +72,47 @@ export function decodeGlobalRelief(bytes) {
     packet.set(elevations, 16);
     return packet;
   }
-  return Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: 3855,
+  const field = Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: 3855,
     coverage: 'global', sampleHeight, gpuPacket });
+  ownedFields.set(field, { width, height, elevations, northPole, southPole,
+    minimum: Math.min(sourceMinimum, northPole, southPole), maximum: Math.max(sourceMaximum, northPole, southPole) });
+  return field;
+}
+
+/** Conservative support-texel range; bounded preparation work, not per-ray IO. */
+export function globalReliefHeightRange(field, { south, north, west, longitudeSpan, maxSupportCells = 4096 } = {}) {
+  const data = ownedFields.get(field);
+  if (!data) throw TypeError('Owned decoded global relief required');
+  if (![south, north, west, longitudeSpan].every(n => typeof n === 'number' && Number.isFinite(n))
+    || south < -90 || north > 90 || south > north || longitudeSpan < 0 || longitudeSpan > 360
+    || Math.abs(west) > 1e9 || Math.abs(west + longitudeSpan) > 1e9
+    || !Number.isInteger(maxSupportCells) || maxSupportCells < 1 || maxSupportCells > 4320 * 2160) {
+    throw RangeError('Invalid geographic height-range domain/budget');
+  }
+  const { width, height } = data;
+  const normalized = ((west + 180) % 360 + 360) % 360;
+  const start = normalized / 360 * width - .5, end = start + longitudeSpan / 360 * width;
+  const gxGuard = 64 * Number.EPSILON * Math.max(1, width, Math.abs(west) * width / 360,
+    Math.abs(west + longitudeSpan) * width / 360);
+  const gyGuard = 64 * Number.EPSILON * height * 90;
+  const y0 = (90 - north) / 180 * height - .5, y1 = (90 - south) / 180 * height - .5;
+  const ix = Math.floor(start - gxGuard), columns = Math.min(width, Math.floor(end + gxGuard) + 2 - ix);
+  const top = Math.max(0, Math.min(height - 1, Math.floor(y0 - gyGuard)));
+  const bottom = Math.max(0, Math.min(height - 1, Math.floor(y1 + gyGuard) + 1));
+  const count = columns * (bottom - top + 1);
+  let minimum = Infinity, maximum = -Infinity, scope = 'local-support', supportCells = count;
+  if (count > maxSupportCells) {
+    minimum = data.minimum; maximum = data.maximum; scope = 'global-fallback'; supportCells = 0;
+  } else {
+    for (let y = top; y <= bottom; y++) for (let i = 0; i < columns; i++) {
+      const x = ((ix + i) % width + width) % width, value = data.elevations[y * width + x];
+      minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);
+    }
+    if (y0 < 0) { minimum = Math.min(minimum, data.northPole); maximum = Math.max(maximum, data.northPole); }
+    if (y1 > height - 1) { minimum = Math.min(minimum, data.southPole); maximum = Math.max(maximum, data.southPole); }
+  }
+  const paddingM = 64 * Number.EPSILON * Math.max(1, Math.abs(minimum), Math.abs(maximum));
+  return Object.freeze({ minimum: minimum - paddingM, maximum: maximum + paddingM, paddingM, supportCells, scope });
 }
 
 export function encodeGlobalRelief(width, height, elevations) {
