@@ -5,6 +5,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Parent/fineCPUadapter505597f4 indexedcentraldecisions. Ownedfine+globalparent,
+sameblend; rawweightedresidual+F64seamfloor, L0exact/NOgpuPacket. ParentpacketSHA
++geo needed beyondrawfineSHA.118+16tests/29052actualoldcanonicalcomparisons PASS;
+not actualblendedcover/GPUgeo/root/RHI/FPS proof. Next parent-aware envelopes.
+
 Raw-regioncompletecover candidateae8f179d indexedcentraldecisions. UniformLOD,
 ownedsource, spherefrustum, boundedCPUsummarytree;106tests/exhaustive22801actual
 cells0unsafe. Wholefield2MmL2, NOTcentre-onlyL6..8. No oldGPUrootretry, no FPS

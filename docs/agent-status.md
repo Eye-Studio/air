@@ -1,5 +1,14 @@
 # Current Agent Handoff
 
+## Latest: Canonical Parent/Fine CPU Blend Adapter
+
+2026-11-04 candidate505597f4 PUSHEDLODbranch. Actualfine/rawSHA+ownedglobalparent,
+sameblend/halfsample, render-only NOgpuPacket. L0exact;weightedresidual+F64seamguard.
+ParentpacketSHA+explicitgeo/cachedidentityprep.118LOD/fine+16globaltestsPASS;
+29052actualcanonical samples/wholepacket bitexactvspinnedpre-editmodule. Source
+candidateNOTmain/runtime; no GPUgeo/RHI/FPS/deployclaim. Next parent-aware blended
+regionenvelopes/sharedGPUABI,notrepeatingrawsampler. FullgoalACTIVE/publicfaa980c0.
+
 ## Latest: Complete Raw LOD Cover Prepared Privately
 
 2026-11-04 candidateae8f179d PUSHEDLODbranch. Ownedfullrawregionuniformlevel,

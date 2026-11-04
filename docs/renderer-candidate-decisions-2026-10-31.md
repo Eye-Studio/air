@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Canonical Parent/Fine LOD Blend: CPU Adapter Passed
+
+[Candidate505597f4 receipt](https://github.com/Eye-Studio/air/blob/505597f4/docs/fine-relief-render-lod-2026-11-04.md)
+binds actual ownedfine/rawSHA +ownedglobalparent, sameweight/halfsamplegeometry.
+SeparateCPUrender-onlyview deliberatelyNOgpuPacket. L0exact, weight-scalederror
++independentF64seamguard. CanonicalpacketSHA+geo identifyparentcontext;equalraw
+finebytes over differentparents don'talias. Cached2digests/source,retryonfailure.
+118LOD/fine+16globaltestsPASS;29052actualcanonical samples/packet bitexactvs
+pinnedpre-editfine module. NOT actualblendedcover/normal/GPUgeo/root/RHI/FPS
+admission. Next parent-aware region envelopes/sharedgeographicGPUABI. No deploy.
+
 ## Complete Raw-Region LOD Cover: CPU Gate Passed
 
 [Candidateae8f179d receipt](https://github.com/Eye-Studio/air/blob/ae8f179d/docs/relief-lod-cover-2026-11-04.md)
