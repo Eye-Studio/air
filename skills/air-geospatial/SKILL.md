@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+LOD projection continuation: docs/relief-lod-projection-2026-11-04.md. Closed-cell
+height envelopes include original+coarse extrema; F64 sphere AABB then whole-
+volume perspective displacement handles nearplane/frame/source mismatch.
+27CPUtestsPASS incl independent underflow/layout regressions. Actual pinned
+Alps18proposals show L0/L1/L5 at200km for different terrain; NOT completecover,
+blend/f32/root/normal/GPU/native/runtime admission. Nearcamera AABB is loose:
+canonical fallback, not permission to remove detail. Matching generation labels
+are not authenticated IO. No current game/FPS/default change.
+
 LOD representation candidate: docs/relief-lod-pyramid-2026-11-04.md on
 codex/relief-lod-pyramid-20261104, NOT default/main integration. Continuous
 bilinear residuals need BOTH source+coarse knots;602 grids are not nested.

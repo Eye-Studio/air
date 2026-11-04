@@ -27,11 +27,12 @@ export function sampleReliefLod(level, u, v) {
   return value;
 }
 
-function publish(grid, statistics, cellErrors) {
+function publish(grid, statistics, cellErrors, cellHeights) {
   // Typed arrays cannot be frozen: expose snapshots, never the authoritative field.
   const level = Object.freeze({ width: grid.width, height: grid.height, model: MODEL,
     ...statistics, get heights() { return grid.heights.slice(); },
-    get cellErrorBoundsM() { return cellErrors.slice(); } });
+    get cellErrorBoundsM() { return cellErrors.slice(); },
+    get cellHeightBoundsM() { return cellHeights.slice(); } });
   privateLevels.set(level, grid);
   return level;
 }
@@ -45,6 +46,11 @@ function knots(a, b) {
 function residual(source, coarse) {
   const xs = knots(source.width, coarse.width), ys = knots(source.height, coarse.height);
   const cellErrors = new Float64Array((coarse.width - 1) * (coarse.height - 1));
+  const cellHeights = new Float64Array(cellErrors.length * 2);
+  for (let i = 0; i < cellErrors.length; i++) {
+    cellHeights[2 * i] = Infinity;
+    cellHeights[2 * i + 1] = -Infinity;
+  }
   const incident = (coordinate, count) => {
     const scaled = coordinate * (count - 1), guard = 8 * Number.EPSILON * count;
     return [Math.max(0, Math.min(count - 2, Math.floor(scaled - guard))),
@@ -56,16 +62,27 @@ function residual(source, coarse) {
   // Their difference is bilinear on each overlay cell. Absolute extrema occur
   // at overlay corners, including coarse knots NOT present in an even source grid.
   for (let j = 0; j < ys.length; j++) for (let i = 0; i < xs.length; i++) {
-    const difference = Math.abs(sample(source, xs[i], ys[j]) - sample(coarse, xs[i], ys[j]));
+    const original = sample(source, xs[i], ys[j]), approximation = sample(coarse, xs[i], ys[j]);
+    const difference = Math.abs(original - approximation);
     maximum = Math.max(maximum, difference);
     // A knot on a coarse edge contributes to BOTH closed neighboring cells.
     for (let cy = rows[j][0]; cy <= rows[j][1]; cy++) for (let cx = columns[i][0]; cx <= columns[i][1]; cx++) {
       const index = cy * (coarse.width - 1) + cx;
       cellErrors[index] = Math.max(cellErrors[index], difference);
+      cellHeights[2 * index] = Math.min(cellHeights[2 * index], original, approximation);
+      cellHeights[2 * index + 1] = Math.max(cellHeights[2 * index + 1], original, approximation);
     }
     if (!i || !j || i === xs.length - 1 || j === ys.length - 1) boundary = Math.max(boundary, difference);
   }
-  return { maximum, boundary, cellErrors };
+  return { maximum, boundary, cellErrors, cellHeights };
+}
+
+function padHeights(bounds, margin) {
+  for (let i = 0; i < bounds.length; i += 2) {
+    bounds[i] -= margin;
+    bounds[i + 1] += margin;
+  }
+  return bounds;
 }
 
 /**
@@ -83,8 +100,10 @@ export function buildReliefLodPyramid(input, { maxLevels = 16 } = {}) {
     maximumHeight = Math.max(maximumHeight, Math.abs(value));
   }
   const margin = 128 * Number.EPSILON * Math.max(source.width, source.height) * maximumHeight;
+  const originalBounds = residual(source, source);
   const levels = [publish(source, { errorBoundM: 0, measuredResidualM: 0,
-    roundoffMarginM: 0, boundaryErrorBoundM: 0 }, new Float64Array((source.width - 1) * (source.height - 1)))];
+    roundoffMarginM: 0, boundaryErrorBoundM: 0, heightBoundsPaddingM: margin },
+  originalBounds.cellErrors, padHeights(originalBounds.cellHeights, margin))];
   let previous = source;
   while (levels.length < maxLevels && (previous.width > 2 || previous.height > 2)) {
     const width = Math.ceil((previous.width - 1) / 2) + 1;
@@ -99,7 +118,8 @@ export function buildReliefLodPyramid(input, { maxLevels = 16 } = {}) {
       measuredResidualM: error.maximum, roundoffMarginM: margin,
       errorBoundM: Math.max(last.errorBoundM, error.maximum + margin),
       boundaryErrorBoundM: Math.max(last.boundaryErrorBoundM, error.boundary + margin),
-    }, error.cellErrors));
+      heightBoundsPaddingM: margin,
+    }, error.cellErrors, padHeights(error.cellHeights, margin)));
     previous = coarse;
   }
   return Object.freeze(levels);

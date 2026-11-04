@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Offline relief cell volumes/projected displacement:
+docs/relief-lod-projection-2026-11-04.md. engine/terrain/relief-lod-projection.mjs,
+extended relief-lod-pyramid.mjs and tools/relief-lod-view-fixture.mjs. Actual
+source-pinned18view proposals +27CPUtests; NOT runtime LOD/FPS acceptance.
+
 Actual multiresolution field candidate:
 docs/relief-lod-pyramid-2026-11-04.md. Platform-neutral offline bilinear pyramid
 with original-relative global/local residuals and owned arrays, real pinned Alps

@@ -33,7 +33,7 @@ async function newOutput(directory) {
   return absolute;
 }
 
-export async function runReliefLodFixture({ x = 37, y = 8, out } = {}) {
+export async function loadReliefLodSource({ x = 37, y = 8 } = {}) {
   if (!Number.isInteger(x) || x < 0 || x > 71 || !Number.isInteger(y) || y < 1 || y > 33) {
     throw RangeError('Fine relief window address');
   }
@@ -60,14 +60,21 @@ export async function runReliefLodFixture({ x = 37, y = 8, out } = {}) {
     throw Error('Unexpected actual fine-field packet');
   }
   const source = { width: size, height: size, heights: packet.slice(offset) };
+  return { source, radius, x, y, provenance: {
+    sourceWidth: size, sourceHeight: size, sourceHeightSha256: sha(encode(source.heights)),
+    manifestSha256: sha(manifestBytes), parentSha256: sha(parentBytes), sources,
+  } };
+}
+
+export async function runReliefLodFixture({ x = 37, y = 8, out } = {}) {
+  const { source, provenance } = await loadReliefLodSource({ x, y });
   const started = performance.now(), levels = buildReliefLodPyramid(source);
   const elapsedMs = performance.now() - started;
   const directory = await newOutput(out);
   const report = {
     format: 'air-relief-lod-experiment-v1', status: 'offline-model-only-not-runtime-admitted',
     units: 'metres', verticalCrs: 3855, byteOrder: 'little-endian', x, y,
-    sourceWidth: size, sourceHeight: size, sourceHeightSha256: sha(encode(source.heights)),
-    manifestSha256: sha(manifestBytes), parentSha256: sha(parentBytes), sources, elapsedMs,
+    ...provenance, elapsedMs,
     limits: ['No WGSL-f32/coordinate/root/normal certificate', 'No blend or neighbor seam admission',
       'No physics, renderer, native-host, public default or FPS change'], levels: [],
   };

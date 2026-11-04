@@ -119,9 +119,44 @@ function certify(source, options) {
     }
     assert.ok(level.boundaryErrorBoundM <= level.errorBoundM);
     certifyCells(source, level);
+    certifyHeightCells(source, level);
   }
   assert.deepEqual(source.heights, saved, 'construction/sampling must not mutate source');
   return levels;
+}
+
+function certifyHeightCells(source, level) {
+  const coarse = { width: level.width, height: level.height, heights: level.heights };
+  const bounds = level.cellHeightBoundsM, nx = level.width - 1, ny = level.height - 1;
+  const padding = level.heightBoundsPaddingM;
+  assert.ok(bounds instanceof Float64Array);
+  assert.equal(bounds.length, 2 * nx * ny);
+  assert.ok(Number.isFinite(padding) && padding > 0, 'including L0, height bounds need engineering padding');
+  const insideKnots = (count, lo, hi) => [lo, hi, ...Array.from({ length: count }, (_, i) => i / (count - 1))
+    .filter(t => t > lo && t < hi)];
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const lo = bounds[2 * (y * nx + x)], hi = bounds[2 * (y * nx + x) + 1];
+    assert.ok(Number.isFinite(lo) && Number.isFinite(hi) && lo <= hi);
+    let exactMin = Infinity, exactMax = -Infinity;
+    // Closed cells independently include both incident edges, including nonnested knots.
+    for (const v of insideKnots(source.height, y / ny, (y + 1) / ny)) {
+      for (const u of insideKnots(source.width, x / nx, (x + 1) / nx)) {
+        for (const field of [source, coarse]) {
+          const h = oracleSample(field, u, v);
+          exactMin = Math.min(exactMin, h); exactMax = Math.max(exactMax, h);
+        }
+      }
+    }
+    const tolerance = 32 * Number.EPSILON * Math.max(1, Math.abs(exactMin), Math.abs(exactMax));
+    close(lo, exactMin - padding, tolerance, `height cell ${x},${y} min`);
+    close(hi, exactMax + padding, tolerance, `height cell ${x},${y} max`);
+    for (const fy of [0, .13, .5, .87, 1]) for (const fx of [0, .19, .5, .93, 1]) {
+      for (const field of [source, coarse]) {
+        const h = oracleSample(field, (x + fx) / nx, (y + fy) / ny);
+        assert.ok(h >= lo && h <= hi, `height cell ${x},${y} excludes ${h}`);
+      }
+    }
+  }
 }
 
 test('analytic planes and bilinear saddles preserve normalized coordinates/endpoints', () => {
@@ -261,6 +296,27 @@ test('plain grids sample independently without published-level identity', () => 
   }
   plain.heights.fill(17);
   assert.equal(sampleReliefLod(plain, .27, .63), 17);
+});
+
+test('height envelopes include unsampled source peaks and defend ownership at every level', () => {
+  const source = grid(10, 8, (_u, _v, i) => i === 22 ? 9000 : i === 57 ? -7000 : 13);
+  const original = { ...source, heights: source.heights.slice() };
+  const levels = buildReliefLodPyramid(source);
+  const saved = levels.map(level => level.cellHeightBoundsM);
+  source.heights.fill(NaN);
+  levels.forEach((level, i) => {
+    certifyHeightCells(original, level);
+    assert.notEqual(level.cellHeightBoundsM.buffer, level.cellHeightBoundsM.buffer);
+    level.cellHeightBoundsM.fill(NaN);
+    saved[i].fill(Infinity);
+    assert.ok(level.cellHeightBoundsM.every(Number.isFinite));
+    assert.throws(() => { level.heightBoundsPaddingM = 0; }, TypeError);
+    certifyHeightCells(original, level);
+  });
+  const final = levels.at(-1);
+  assert.ok(final.cellHeightBoundsM[0] < -7000);
+  assert.ok(final.cellHeightBoundsM[1] > 9000);
+  assert.ok(Math.max(...final.heights) < 9000, 'fixture needs a peak absent from coarse samples');
 });
 
 test('invalid dimensions, data, options and normalized sample coordinates reject', () => {
