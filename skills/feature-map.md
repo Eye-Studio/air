@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Body-query scheduling trial CLOSED/COST_REJECT:
+`rhi/specular-body-query-order.mjs`, `tests/specular-body-query-order.test.mjs`,
+receipt `docs/specular-body-query-order-2026-11-04.md`. Only read-only query moved,
+body application/ties/endpoints/raw distance retained. Actual144outputs exact,
+median28.148->28.312ms/p95worse. No production promotion or unchanged retry.
+Full suite3224PASS/55skip/0fail. Static register count is not a speedup predictor.
+
 GPU-resident diagnostic reset and workgroup metadata:
 `rhi/specular-browser-replay.mjs`, `rhi/specular-expand-workgroup.mjs`;
 receipt `docs/specular-workgroup32-2026-11-04.md`. One upload plus owned canonical

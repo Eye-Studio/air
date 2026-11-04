@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Body Query Before Local Accumulation Closed / Cost Rejected
+
+`docs/specular-body-query-order-2026-11-04.md`: only unconditional immutable
+bodyHit query moved before local Hit accumulation; original application/ties/
+full endpoints/bodyDistance preserved. Same-device full144outputs exact,64cost
+intervals each; median28.147712->28.311552/p9535.1830016->50.6494976ms. Fixed5%
+median/p95 gate FAIL. CLOSED/COST_REJECT; no reorder/tBody/material/inline rescue
+or unchanged retry. No production/default/public promotion or FPS claim.
+96static Vulkan registers did not predict an observed gain; no proven driver
+cause/dynamic occupancy diagnosis. UI cost flag alone never waives controls.
+
 ## Expand 32-Thread Scheduling Closed / Cost Rejected
 
 `docs/specular-workgroup32-2026-11-04.md`: ONLY entry workgroup8x8->8x4,

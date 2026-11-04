@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Body-query scheduling successor: docs/specular-body-query-order-2026-11-04.md.
+Same-owner144outputs exact, cost gate FAIL/median-0.58%gain+p95worse: CLOSED,
+no ordering/inline rescue. CPUsource safety and static96registers do not predict
+GPU gain. Retain separate initial-reference/mutation/restoration evidence;
+the harness acceptedComponent field covers statistical cost only, not controls.
+
 GPU-resident replay successor: docs/specular-workgroup32-2026-11-04.md.
 Explicit mode copies every captured input/mip/layer once into owned GPU backups,
 then restores before each timed pass; no per-run CPU upload. Workgroup variant

@@ -167,19 +167,19 @@ for (const [id, omitStage] of [['expand', 'specularExpand'], ['solar', 'specular
 buttons.close.addEventListener('click', () => action('Close replay', async () => {
   await release(); log({ operation: 'close', state: 'closed' });
 }));
-buttons.candidate.addEventListener('click', () => action('Prepare 32-thread Expand', async () => {
+buttons.candidate.addEventListener('click', () => action('Prepare body-query ordering', async () => {
   if (candidateReady) throw Error('Candidate already compiled');
-  const { expandWorkgroup32 } = await import('../rhi/specular-expand-workgroup.mjs');
+  const { bodyQueryBeforeLocals } = await import('../rhi/specular-body-query-order.mjs');
   const source = loadedCapture.manifest.stages.find(stage => stage.id === 'specularExpand').code;
-  await owner.compileVariant('expand-32', { specularExpand: expandWorkgroup32(source) }, {specularExpand:[8,4]});
+  await owner.compileVariant('body-query-first', { specularExpand: bodyQueryBeforeLocals(source) });
   candidateReady = true;
-  log({ operation: 'candidate', state: 'ready', method: 'Expand 8x4 group; ceil dispatch preserves every global pixel; original math/bindings' });
+  log({ operation: 'candidate', state: 'ready', method: 'Expand body query before local Hit accumulation; original body application/ties/endpoints and dispatch' });
 }));
 buttons.benchmark.addEventListener('click', () => action('Benchmark A/B', async () => {
   const a = [], b = [], observations = [];
   // Fixed before the run: no source/tile/quality retuning after results.
   for (let block = -2; block < 16; block++) {
-    const order = block % 2 === 0 ? ['reference', 'expand-32'] : ['expand-32', 'reference'];
+    const order = block % 2 === 0 ? ['reference', 'body-query-first'] : ['body-query-first', 'reference'];
     for (const variant of order) for (let sample = 0; sample < 4; sample++) {
       if (leaving) throw Error('Benchmark retired');
       const result = compact(await checkedRun({ variant }));

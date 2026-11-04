@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Body Query Ordering Closed / Cost Rejected
+
+2026-11-04 after585e338755 COMMITTED/PUSHED diagnostics checkpoint. NEW bodyHit
+query-before-localHit accumulation, original application/ties/endpoints/raw
+bodyDistance unchanged. Codex Euclid audit+transform/tests+review CLOSED. Source
+transform19PASS actualframe217; full3279/3224PASS/55skip/0fail59349.0557ms.
+Same Chrome4/tab1570324723/HTTPS16564 private specular-body-order-20261104-v1:
+TWOinitialexact, ALL144benchmarkoutputs exact/253723392halfwords,64intervals
+each. Median28.147712->28.311552/p9535.1830016->50.6494976ms: fixed5%gateFAIL,
+CLOSED/COST_REJECT/no reorder/tBody/material/inline rescue. Mutation3words/max
+.583984375 thenTWOrestoredexact;errors0/Closefinished. StagedduplicateSHAverified
+removed/originalDownloads217KEEP. Receipt+raw128samples/source hashes tracked.
+No productionWGSL/default/public/FPSfix/deploy. Static96registers not dynamic
+bottleneck proof. No paid Cursor retry. GoalACTIVE/fulloriginalgatesOPEN.
+NEXT must be materiallydifferent actual expensive-pass intervention/profile,
+not more scheduling/rootcache/shape retuning; check central decision ledger.
+Native460wordfailure/Nsightpending/allplatform/world/watergates remainOPEN.
+
 ## Latest: Workgroup Cost Rejected / Actual Vulkan Static Statistics
 
 2026-11-04 actual mobile-install-preflight / codex/fine-parent-domain-trace-20261104.
