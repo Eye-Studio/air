@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
+import { createCharacterSkinWGSL } from '../../shaders/webgpu/character-skin.mjs';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
@@ -249,6 +250,7 @@ if (typeof characterSurface !== 'string' || !characterSurface) {
 }
 // Exact shared surface factory bytes; no native Y rewrite or shader fork.
 writeFileSync(join(outDir, 'character.wgsl'), characterSurface);
+writeFileSync(join(outDir, 'character-skin.wgsl'), createCharacterSkinWGSL());
 writeFileSync(join(outDir, 'rigid-pro.wgsl'), RIGID_PRO_SURFACE_WGSL);
 writeFileSync(join(outDir, 'rocket-plume.wgsl'), createRocketPlumeWGSL({metricDepth:true}));
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);

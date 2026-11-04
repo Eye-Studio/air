@@ -1,0 +1,34 @@
+{
+  "scope":"Actual NVIDIA authored skeletal position/normal parity, not game/RHI/contact/history/FPS acceptance",
+  "url":"https://localhost:4173/tests/character-skin-qa-20261104-authored-v1/",
+  "shaderSha256":"caa84cc74757b98e15384cac1e61cd1fe91301d67e49ba84aa1aacfba1349aa0",
+  "bindSha256":"7813a8a0d51ef3c7fc738af0c827e03d44b0181b8fb0e483f6ae6de22a4f8364",
+  "tolerances":{"positionMetres":0.0001,"normalVector":0.0001},
+  "state":"complete","ok":true,
+  "uncapturedErrors":0,"validationErrors":0,"compilationErrors":0,"deviceLosses":0,
+  "cases":[
+    {"name":"idle","vertices":65691,"maxPositionMetres":7.159151201910766e-7,"maxNormalVectorError":2.2302015940987711e-7,"hostMatrixRounding":{"maxPos":2.407356265396403e-7,"maxNorm":0}},
+    {"name":"run","vertices":65691,"maxPositionMetres":7.160314188441016e-7,"maxNormalVectorError":2.149076029934877e-7,"hostMatrixRounding":{"maxPos":2.421152116249788e-7,"maxNorm":0}},
+    {"name":"jump","vertices":65691,"maxPositionMetres":7.183534379717081e-7,"maxNormalVectorError":2.1648392417680676e-7,"hostMatrixRounding":{"maxPos":2.4755668231600746e-7,"maxNorm":0}},
+    {"name":"threshold","vertices":3,"maxPositionMetres":0,"maxNormalVectorError":0,"hostMatrixRounding":null}
+  ],
+  "inputs":{
+    "idle-bones.bin":"478a85e0c9fac6119f6c1e8dfedea4ae7b5ebd6ed8dcf20530f1a887e4867d98",
+    "run-bones.bin":"a0eeaed4e7c238b0a35388e1a1032933fe0f2bfa46e0e8207514a6d6ad8802c6",
+    "jump-bones.bin":"77018810f33e77587b485ec68e3b76d443ef2e9fb06e8e06ba3161761eacdef3",
+    "shared-authored-pose.bin":"e3fa19119e0cc2ed4d2aaebcdb0f111c57c743d78016c5b3235204880f1c95a2",
+    "idle-positions.bin":"fe7659a8fefd54d897e6094e183e9dbfd436c4b6b855f8cc6c7087c752a8c7f9",
+    "idle-normals.bin":"b0a228ee8bb783e24b33f48107cd2a341a446fa1730d4d43120821032b61f372",
+    "run-positions.bin":"09b0c60a32e54b3173c0c6a2848e16d31644f7e889013f44a4631b91466e4788",
+    "run-normals.bin":"3a7c531a3bee91b14b18b460345be8433a359e9b3529f4ccc61622586959d634",
+    "jump-positions.bin":"e4b16cef54e101cce6390208f75fa8535e56aa1001e9532f121f797909a80508",
+    "jump-normals.bin":"42572e461a0640b5f4daa0541033f5aebea8f6ac70da3217e7b08cb5447d24ac",
+    "threshold-bind.bin":"a5f4bcee3acc71b280a9da64f623139a18663bb229a4d814a2e35f295072f17a",
+    "threshold-bones.bin":"5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376",
+    "threshold-pose.bin":"b4789275dd882aad87120d4c375e206cd3aa15b2789afd840ac7d0c77e2f1de1",
+    "threshold-positions.bin":"cf73f436a2e0e0f35eae79a58e9279349b8302b5198b7902c686dcf213a64209",
+    "threshold-normals.bin":"bbd5ddef0849cb42a59638794fdb5aba4702078c6ed0606aab8a56d5cacf02ec"
+  },
+  "errors":[],"adapter":{"vendor":"nvidia","architecture":"ampere"},
+  "retention":"Aggregate full-readback error projection; not all vertex readbacks stored"
+}

@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><title>Air Skeletal Pose GPU Parity</title>
+<style>body{font:14px/1.5 monospace;background:#17252b;color:#d8e4e0;margin:24px}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Shared Skeletal Pose Parity</h1><p>Authored CPU/GPU geometry only. No game, motion, contact, shadow or FPS acceptance.</p>
+<button id="run">Run Authored Pose GPU Check</button><p id="status">Idle</p><pre id="report">{"state":"idle","ok":false}</pre>
+<script type="module">
+const button=document.querySelector('#run'),status=document.querySelector('#status'),out=document.querySelector('#report');
+const check=(ok,message)=>{if(!ok)throw Error(message);};
+const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+button.addEventListener('click',async()=>{
+ button.disabled=true;const r={state:'running',ok:false,uncapturedErrors:0,validationErrors:0,compilationErrors:0,deviceLosses:0,cases:[],errors:[]};
+ const publish=()=>{out.textContent=JSON.stringify(r);};publish();
+ let device,retiring=false,scope=false;const resources=[],maps=new Set();
+ try{
+  const response=await fetch('fixture.json');check(response.ok,'fixture');const f=await response.json();r.fixture=f;
+  const cache=new Map();const get=async name=>{
+   if(cache.has(name))return cache.get(name);
+   const res=await fetch(name);check(res.ok,name);const b=await res.arrayBuffer();check(await sha(b)===f.files[name],'hash '+name);cache.set(name,b);return b;
+  };
+  const adapter=await navigator.gpu?.requestAdapter();check(adapter,'adapter');r.adapter=adapter.info?{vendor:adapter.info.vendor,architecture:adapter.info.architecture}:{};
+  device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>{r.uncapturedErrors++;r.errors.push(e.error.message);});
+  device.lost.then(info=>{if(!retiring){r.deviceLosses++;r.errors.push(info.message);}});
+  device.pushErrorScope('validation');scope=true;
+  status.textContent='Compiling shared skinMain';
+  const module=device.createShaderModule({code:new TextDecoder().decode(await get('skin.wgsl'))});
+  const info=await module.getCompilationInfo(),errors=info.messages.filter(m=>m.type==='error');r.compilationErrors=errors.length;
+  check(!errors.length,errors.map(e=>e.message).join('\n'));
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'skinMain'}});
+  const keep=b=>(resources.push(b),b);
+  const upload=(data,usage)=>{const b=keep(device.createBuffer({size:data.byteLength,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(b,0,data);return b;};
+  for(const c of f.cases){
+   status.textContent='Checking '+c.name;
+   const local=[];const add=b=>(local.push(b),b);
+   try{
+    const bind=add(upload(await get(c.bind),GPUBufferUsage.STORAGE));
+    const bones=add(upload(await get(c.name+'-bones.bin'),GPUBufferUsage.STORAGE));
+    const uniform=add(upload(await get(c.name+'-pose.bin'),GPUBufferUsage.UNIFORM));
+    const poison=new Float32Array(c.vertices*3).fill(NaN),size=poison.byteLength;
+    const positions=add(upload(poison,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC));
+    const normals=add(upload(poison,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC));
+    const read=add(keep(device.createBuffer({size:size*2,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})));
+    const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[bind,bones,uniform,positions,normals].map((buffer,binding)=>({binding,resource:{buffer}}))});
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(c.vertices/64));pass.end();
+    encoder.copyBufferToBuffer(positions,0,read,0,size);encoder.copyBufferToBuffer(normals,0,read,size,size);device.queue.submit([encoder.finish()]);
+    const pending=read.mapAsync(GPUMapMode.READ);maps.add(pending);try{await pending;}finally{maps.delete(pending);}
+    const actual=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+    const expectedP=new Float32Array(await get(c.name+'-positions.bin')),expectedN=new Float32Array(await get(c.name+'-normals.bin'));
+    check(expectedP.length===c.vertices*3&&expectedN.length===expectedP.length,'oracle extent');
+    let position=0,normal=0;
+    for(let i=0;i<c.vertices;i++){
+     const at=i*3;for(let j=0;j<3;j++)check(Number.isFinite(actual[at+j])&&Number.isFinite(actual[size/4+at+j]),'poison/nonfinite '+c.name+':'+i);
+     position=Math.max(position,Math.hypot(...[0,1,2].map(j=>actual[at+j]-expectedP[at+j])));
+     normal=Math.max(normal,Math.hypot(...[0,1,2].map(j=>actual[size/4+at+j]-expectedN[at+j])));
+    }
+    r.cases.push({name:c.name,vertices:c.vertices,maxPositionMetres:position,maxNormalVectorError:normal,hostMatrixRounding:c.hostMatrixRounding??null});publish();
+    check(position<=f.tolerances.position&&normal<=f.tolerances.normal,'pose tolerance '+c.name);
+   }finally{
+    await device.queue.onSubmittedWorkDone().catch(()=>{});
+    for(const b of local){if(b.mapState==='mapped')b.unmap();b.destroy();resources.splice(resources.indexOf(b),1);}
+   }
+  }
+  await device.queue.onSubmittedWorkDone();r.ok=true;
+ }catch(e){r.errors.push(String(e.stack||e));}
+ finally{
+  await Promise.allSettled([...maps]);
+  if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});if(scope){const e=await device.popErrorScope().catch(e=>e);if(e){r.validationErrors++;r.errors.push(String(e.message||e));}}}
+  for(const b of resources){if(b.mapState==='mapped')b.unmap();b.destroy();}
+  retiring=true;device?.destroy();if(r.errors.length||r.validationErrors||r.uncapturedErrors||r.compilationErrors||r.deviceLosses)r.ok=false;
+  r.state='complete';status.textContent=r.ok?'PASS: authored geometry parity only':'FAIL: inspect report';publish();
+ }
+},{once:true});
+</script>

@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Serialize Cargo/native shader generation against full Node suites containing
+generated-directory isolation snapshots. The2026-11-04 skin-core initial run
+failed2guards from concurrent Cargo writes; terminal Cargo then unchanged-suite
+rerun passed. Do not weaken snapshots or misdiagnose this race as shader failure.
+Receipt: docs/character-gpu-skin-2026-11-04.md.
+
 Research caller capture f23347a8b: docs/ordinary-earth-cost-2026-11-03.md links
 full branch receipt. Per-tile observation before scratch reuse, separate tiny
 read-only counter pass, submit-before-map, cancel/drain creation and maps before

@@ -5,6 +5,15 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Shared skeletal GPU core: docs/character-gpu-skin-2026-11-04.md +ABI contract.
+Existing GPU refit is NOT skinning; CPU bake and duplicate pose uploads remain.
+New defensive bind/mask/pose packer+single shared WGSL/native export pass actual
+idle/run/jump65,691vertices each and threshold/zero-normal control: maxposition
+0.718um/normal2.23e-7/errors0. Exact JS threshold mask avoids F32(1e-4) inclusion
+bug. Not RHI/game/contact/history/native runtime/FPS/default admission. NEXT
+demand-created shared pose owner and consumers, preserve CPU foot/headlamp/
+bounds fallback and accepted-presentation history; don't redo standalone poses.
+
 Ray-subset demand: docs/character-ray-demand-2026-11-04.md. Ordinary browser
 raster actor does not consume the legacy ray subset; gate its construction on
 characterInRayScene, preserving full CPU/GPU shadow preparation. Actual host and

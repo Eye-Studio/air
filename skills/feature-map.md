@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual skeletal GPU core: docs/character-gpu-skin-2026-11-04.md. Existing BVH
+refit never removed CPU skinning. Shared bind/pose packer+WGSL/native export now
+pass197076authored/control vertex-normal records, max0.718um position/errors0.
+CPU bake/uploads and RHI consumers/history/contact integration remain OPEN;
+not FPS improvement/default/native game parity. Next shared pose resource owner.
+
 Ordinary secondary domain cost REJECTED: docs/fine-parent-secondary-cost-2026-11-04.md.
 5052authentic rays, current owned bound, queries62178each/domainpath0, bitexact
 roots;1.392640->1.507328ms(+8.235%),errors0. Not FPS improvement/default admission.
