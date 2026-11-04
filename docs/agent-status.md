@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Sampling Uncertainty In Cover Planning
+
+Candidate296080da6ecbcb01a9edce7c40304ee62437d3d4 pushed LOD branch, same
+geographic-handedness-release worktree. Explicit engineering sampling budget,
+opt-in samplingError region, perlevelerror/range inflation, wholefrustum maxALL
+levels inclL0, immutable numericContext propagated.195tests/7296syntheticF32.
+Actual.9px/2Mm planning nowL1 vsidealL2. Exacthash oldVulkan readback reused, no
+newGPUrun. Profile NOT universalproof; excludes direction/atan2/radial/root.
+IndependentHuygens5tests+integrationreview CLOSED. Receiptcandidate
+docs/fine-relief-lod-sampling-budget-2026-11-04.md. No shader/runtime/default/
+deploy; public+LANstillfaa980c0. Next completeerror/root/RHI or canonicalunknown
+fallback; alljobs terminal; HTTPS16564KEEP; ROOTdirtypreserved; goalACTIVE.
+
 ## Latest: Data-Derived LOD Trace Bounds
 
 Candidate68e5c296a0c599020d030231ddcf41b0b3d1b2a5 pushed LOD branch, same

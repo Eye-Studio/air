@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Sampling-budget planning candidate296080da: decision-index receipt links
+docs/fine-relief-lod-sampling-budget-2026-11-04.md. Explicit coordinate errors,
+engineering normalizedF32height allowance, opt-in perlevelerror/range inflation,
+wholefrustum maxALLlevels inclL0, immutable numericContext.195tests. Previous
+Vulkan evidence reused by exacthash, NOT new GPUrun. WGSL rounding/reassociation
+means this is NOT universalcertificate; world/atan2/radial/root errors excluded.
+No livegame/default/FPS admission. Next whole-ray error/root/RHI or fallback.
+
 Actual-level trace bounds candidate68e5c296: decision-index receipt points to
 docs/fine-relief-lod-trace-bounds-2026-11-04.md. Parent rescaled to mixed inner
 radius, actualfine slopes, local closed-support blend contrast, wholeparent

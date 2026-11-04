@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Sampling Uncertainty In LOD Plans: Engineering Profile Only
+
+[Candidate296080da receipt](https://github.com/Eye-Studio/air/blob/296080da6ecbcb01a9edce7c40304ee62437d3d4/docs/fine-relief-lod-sampling-budget-2026-11-04.md)
+adds explicit normalized-F32 sampler allowance and opt-in numeric cover model.
+Perlevel errors/ranges inflate, wholefrustum uses maxALLlevels inclL0, immutable
+numericContext follows results.195tests/7296synthetic nearestF32 comparisons.
+Exactsource/packet/shader hashes reuse oldVulkan evidence, NOT newGPU execution.
+Actual.9px/2Mm views selectL1 vsidealL2; no game/default/FPS/deploy. WGSL allows
+rounding/division/reassociation variation: policy is NOT universal GPUproof and
+excludes worlddirection/atan2/radial/root errors. Next complete error/root/RHI
+admission or explicit canonical/unknown fallback, not another sampler replay.
+
 ## Actual LOD Trace Bounds: CPU Geometry Gate Passed
 
 [Candidate68e5c296 receipt](https://github.com/Eye-Studio/air/blob/68e5c296a0c599020d030231ddcf41b0b3d1b2a5/docs/fine-relief-lod-trace-bounds-2026-11-04.md)
