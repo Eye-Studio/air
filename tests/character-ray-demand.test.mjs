@@ -21,7 +21,7 @@ function execute({ rayVisible = false, gpu = false, skin = false, shown = true, 
   const context = {
     characterInRayScene: rayVisible, showCharacterLayer: shown,
     rhi: { backend: 'webgpu', characterGpuRefit: gpu, characterGpuSkinning: skin }, framePerf: perf,
-    enableShadows: shadows, renderSolverMode: solver,
+    enableShadows: shadows, renderSolverMode: solver, characterShadowGeometry: false,
     performance: { now() { assert.ok(perf); return ++ticks; } },
     characterLayer: {
       buildShadowBvh() { calls.bvh++; return bvh; },

@@ -3,6 +3,7 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { prepareCharacterModel } from './prepare-model.mjs';
 import { prepareBindSkinData, skinVertices } from './skinning.mjs';
 import { createCharacterShadowBvh } from './shadow-bvh.mjs';
+import { createCharacterShadowGeometryBvh } from './shadow-geometry.generated.mjs';
 import { createCharacterShadowGpuPlan } from './shadow-gpu-plan.mjs';
 import materialTextures from './material-textures.json' with { type: 'json' };
 
@@ -318,6 +319,7 @@ async function createCharacterSystem() {
   const positions = new Float32Array(vertexCount * 3);
   let rasterBounds = null;
   let shadowBvh = null;
+  let shadowGeometryBvh = null;
   let shadowGpuPlan = null;
   let skinGpuSource = null;
   const prevPositions = new Float32Array(vertexCount * 3);
@@ -726,7 +728,12 @@ async function createCharacterSystem() {
         positions[i + 1] + normals[i + 1] * 0.07,
         positions[i + 2] + normals[i + 2] * 0.07);
     },
-    buildShadowBvh() {
+    buildShadowBvh({ geometryOnly = false } = {}) {
+      if (typeof geometryOnly !== 'boolean') throw new TypeError('Shadow geometry demand must be boolean');
+      if (geometryOnly) {
+        shadowGeometryBvh ??= createCharacterShadowGeometryBvh(positions, indices);
+        return shadowGeometryBvh.refitPositions(positions, modelMatrix);
+      }
       shadowBvh ??= createCharacterShadowBvh(positions, indices);
       return shadowBvh.refit(positions, uvs, modelMatrix);
     },

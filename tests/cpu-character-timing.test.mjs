@@ -59,7 +59,7 @@ test('app measures actual BVH and ray mesh calls only in opt-in diagnostics', ()
   const block = source.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.match(block, /const cpuBeforeShadowBvh = framePerf \? performance\.now\(\) : 0;/);
-  assert.match(block, /if \(rhi\?\.characterGpuRefit\) \{\s+characterShadowGpu = characterLayer\.getShadowGpuInput\(\);\s+if \(framePerf\) cpuShadowGpuInputMs = performance\.now\(\) - cpuBeforeShadowBvh;\s+\} else \{\s+characterShadowBvh = characterLayer\.buildShadowBvh\(\);\s+if \(framePerf\) cpuShadowBvhMs = performance\.now\(\) - cpuBeforeShadowBvh;/);
+  assert.match(block, /if \(rhi\?\.characterGpuRefit\) \{\s+characterShadowGpu = characterLayer\.getShadowGpuInput\(\);\s+if \(framePerf\) cpuShadowGpuInputMs = performance\.now\(\) - cpuBeforeShadowBvh;\s+\} else \{\s+characterShadowBvh = characterLayer\.buildShadowBvh\(\{ geometryOnly: characterShadowGeometry \}\);\s+if \(framePerf\) cpuShadowBvhMs = performance\.now\(\) - cpuBeforeShadowBvh;/);
   assert.match(block, /const cpuBeforeRayMesh = framePerf \? performance\.now\(\) : 0;\s+characterTris = characterLayer\.buildRayMesh/);
   assert.match(block, /if \(framePerf\) cpuRayMeshMs = performance\.now\(\) - cpuBeforeRayMesh;/);
   assert.match(source, /shadowBvhMs: cpuShadowBvhMs,\s+shadowGpuInputMs: cpuShadowGpuInputMs,\s+rayMeshMs: cpuRayMeshMs,/);

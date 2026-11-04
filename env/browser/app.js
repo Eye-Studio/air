@@ -38,6 +38,13 @@ function shouldUseCharacterGpuSkinning({hostname,search,hasCharacter}) {
     && p.getAll('characterGpuSkinning').length === 1 && p.get('characterGpuSkinning') === '1';
 }
 
+function shouldUseCharacterShadowGeometry({hostname, search}) {
+  const params = new URLSearchParams(search);
+  return ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && params.getAll('framePerf').length === 1 && params.get('framePerf') === '1'
+    && params.getAll('characterShadowGeometry').length === 1 && params.get('characterShadowGeometry') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -58,6 +65,7 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const characterShadowGeometry = shouldUseCharacterShadowGeometry({ hostname: location.hostname, search: location.search });
 const followCameraQAParams = new URLSearchParams(location.search);
 const followCameraQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && followCameraQAParams.getAll('framePerf').length === 1 && framePerfEnabled
@@ -2675,7 +2683,7 @@ function render(timeMs) {
         characterShadowGpu = characterLayer.getShadowGpuInput();
         if (framePerf) cpuShadowGpuInputMs = performance.now() - cpuBeforeShadowBvh;
       } else {
-        characterShadowBvh = characterLayer.buildShadowBvh();
+        characterShadowBvh = characterLayer.buildShadowBvh({ geometryOnly: characterShadowGeometry });
         if (framePerf) cpuShadowBvhMs = performance.now() - cpuBeforeShadowBvh;
       }
     } else if (framePerf) {

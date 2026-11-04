@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Static geometry-only shadow API: tools/generate-character-shadow-geometry.mjs
+and engine/character/shadow-geometry.generated.mjs, from pinned canonical refit.
+Receipt docs/character-shadow-static-api-2026-11-05.md: actual CPU component gate
+PASS6.17%, full3373PASS/55skip, local Lab smoke; loopback opt-in/defaultOFF.
+No whole-frame A/B, Earth/native/public acceptance. Generic mutable UV stays.
+
 Geometry-only constructor-flag API cost REJECTED; ordinary engine reverted.
 Receipt docs/character-shadow-geometry-api-2026-11-05.md, exact archived source
 tools/candidates/character-shadow-geometry-api-rejected.mjs, frozen pre-API oracle

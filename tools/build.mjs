@@ -12,6 +12,7 @@ import { verifyBmngReleasePack } from './bmng-release-pack.mjs';
 import { prepareBmngPyramidRelease } from './prepare-bmng-pyramid-release.mjs';
 import { createBmngCompatibility } from './bmng-compatibility.mjs';
 import { copyWebRuntimeInput } from './copy-web-runtime-input.mjs';
+import { generateCharacterShadowGeometry } from './generate-character-shadow-geometry.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -159,6 +160,7 @@ async function copyIfExists(from, to, required = false) {
 }
 
 async function main() {
+  await generateCharacterShadowGeometry({ check: true });
   const started = Date.now();
   const provenance = readBuildRevision(root);
   const steps = [

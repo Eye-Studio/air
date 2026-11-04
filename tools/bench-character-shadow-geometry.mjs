@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { createCharacterShadowBvh } from './fixtures/character-shadow-bvh-eade65b7.mjs';
 import { createCharacterShadowGeometryBvh } from './candidates/character-shadow-geometry-api-rejected.mjs';
+import { createCharacterShadowGeometryBvh as createStaticGeometryBvh } from '../engine/character/shadow-geometry.generated.mjs';
 import { makeAuthoredRefitFixture } from './character-refit-fixture.mjs';
 import {
   REFERENCE_SHA256, geometryOnlyShadowSource, compareShadowGeometry,
@@ -19,10 +20,13 @@ const { createCharacterShadowBvh: createCandidate } = await import(
   `data:text/javascript;base64,${Buffer.from(transformed).toString('base64')}`
 );
 const apiMode = process.argv.includes('--api');
-if (process.argv.slice(2).some(arg => arg !== '--api') || process.argv.filter(arg => arg === '--api').length > 1) {
-  throw Error('Only one optional --api mode is supported');
+const staticMode = process.argv.includes('--static-api');
+if (process.argv.slice(2).length > 1 || process.argv.slice(2).some(arg => !['--api', '--static-api'].includes(arg))) {
+  throw Error('Only one optional --api or --static-api mode is supported');
 }
-const apiSource = readFileSync(new URL('./candidates/character-shadow-geometry-api-rejected.mjs', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const explicitApi = apiMode || staticMode;
+const apiSource = readFileSync(new URL(staticMode ? '../engine/character/shadow-geometry.generated.mjs'
+  : './candidates/character-shadow-geometry-api-rejected.mjs', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 function restore(values, negativeZeros = []) {
   const result = Float32Array.from(values);
@@ -74,8 +78,8 @@ const frames = fixture.cases.map(c => {
   };
 });
 const reference = createCharacterShadowBvh(frames[0].positions, indices);
-const candidate = (apiMode ? createCharacterShadowGeometryBvh : createCandidate)(frames[0].positions, indices);
-const refitCandidate = frame => apiMode
+const candidate = (staticMode ? createStaticGeometryBvh : apiMode ? createCharacterShadowGeometryBvh : createCandidate)(frames[0].positions, indices);
+const refitCandidate = frame => explicitApi
   ? candidate.refitPositions(frame.positions, frame.model)
   : candidate.refit(frame.positions, undefined, frame.model);
 assert.equal(reference.nodeCount, fixture.nodeCount);
@@ -106,7 +110,7 @@ for (let pair = 0; pair < warmupPairs + measuredPairs; pair++) {
     const packet = packets[name];
     const uvs = name === 'reference' ? frame.uvs : undefined;
     const start = performance.now();
-    if (name === 'candidate' && apiMode) refitCandidate(frame);
+    if (name === 'candidate' && explicitApi) refitCandidate(frame);
     else packet.refit(frame.positions, uvs, frame.model);
     const elapsed = performance.now() - start;
     if (measured) timings[name].push(elapsed);
@@ -127,9 +131,10 @@ const medianReductionPercent = (1 - optimized.medianMs / baseline.medianMs) * 10
 console.log(JSON.stringify({
   scope: 'CPU refit calls only; no skinning/upload/GPU/browser/native/FPS claim',
   reference: 'Frozen pre-API canonical eade65b7 factory; not historical d4 fixture',
-  candidateMethod: apiMode ? 'rejected geometry-only API (closure-constant mode; never production-enabled)' : 'isolated stripped-source candidate',
+  candidateMethod: staticMode ? 'static build-time specialized explicit geometry-only API (no runtime source evaluation)'
+    : apiMode ? 'rejected geometry-only API (closure-constant mode; never production-enabled)' : 'isolated stripped-source candidate',
   hashes: {
-    referenceSourceNormalizedLF: hash(source), candidateSourceNormalizedLF: hash(apiMode ? apiSource : transformed),
+    referenceSourceNormalizedLF: hash(source), candidateSourceNormalizedLF: hash(explicitApi ? apiSource : transformed),
     candidateTransform: hash(readFileSync(new URL('./candidates/character-shadow-geometry.mjs', import.meta.url))),
     indices: hash(bytes(indices)),
     cases: frames.map(frame => ({ name: frame.name, pose: hash(bytes(frame.pose)),

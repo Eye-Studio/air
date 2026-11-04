@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Static shadow-only refit successor: docs/character-shadow-static-api-2026-11-05.md.
+Build-time pinned specialization produces ordinary ESM; freshness is checked
+before build. Keep canonical mutable-UV refit and GPU topology ownership intact.
+Separate lazy packets preserve provenance but both requested can retain 2x12MB.
+Actual CPU component gate6.17%PASS is NOT whole-frame/FPS/native acceptance;
+browser remains strict loopback opt-in/defaultOFF until broader gates pass.
+
 Geometry-only constructor-flag API COST_REJECTED:
 docs/character-shadow-geometry-api-2026-11-05.md. Actualmedian4.247->4.3329ms
 fails5%gate despite lowerp95/allgeometryexact. Ordinaryengine restoredbyteexact;
