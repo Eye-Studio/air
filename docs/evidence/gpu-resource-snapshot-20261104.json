@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "actual GPU copies, not production Specular capture",
+  "resources": 5,
+  "textureSubresources": 24,
+  "checkedBytes": 1168,
+  "stagingBytesPerSnapshot": 16640,
+  "sameFrameMutation": "PASS",
+  "errors": [],
+  "adapter": { "vendor": "nvidia", "architecture": "ampere" },
+  "retired": true,
+  "ownerSha256": "71b70db2470ea0183f6e9b7b8c3145fd31465ce47bde3483e3e5f2128c67fac3",
+  "runnerSha256": "2f1c9936b06f8325533002c8a92f16c0f49e1eb301ba95a1900dd4feaf54ee65",
+  "htmlSha256": "431f0a1469653025fdc9482bc49d2c21da26f7fafe2770efe676af1e0370d5e2",
+  "url": "https://localhost:4173/tests/gpu-resource-snapshot-20261104-v1/?real=1",
+  "consoleWarningsAndErrors": []
+}

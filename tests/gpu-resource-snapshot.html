@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>GPU resource snapshot witness</title>
+<style>body{font:15px monospace;background:#171c20;color:#e1e6df;padding:24px}button{padding:12px}pre{white-space:pre-wrap}</style>
+<h1>Bounded GPU byte snapshot</h1><p>Resource copy correctness only. No scene, shader-performance or full Specular replay claim.</p>
+<button id="run">Run</button><pre id="result">idle</pre>
+<script type="module">
+import { run } from './gpu-resource-snapshot-runner.mjs';
+const button=document.querySelector('#run'), output=document.querySelector('#result');
+button.onclick=async()=>{button.disabled=true;output.textContent='running';
+  try { output.textContent=JSON.stringify(await run(),null,2); }
+  catch(error){output.textContent=JSON.stringify({status:'FAIL',error:String(error)},null,2);}
+};
+if(new URLSearchParams(location.search).get('real')==='1')button.click();
+</script>

@@ -101,6 +101,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Immutable byte snapshots: docs/gpu-resource-snapshot-2026-11-04.md. Diagnostic
+rhi/gpu-resource-snapshot.mjs validates budget/usage/ranges/mips/layers and copies
+at an exact encoder point; submitted-after-real-submit maps one buffer, strips
+padding, owns output bytes, drains maps before retirement. Borrowed handles never
+destroyed. RealAmpere5resources/24subresources1168bytes+sameframeclears PASS,
+errors0. NOT full Specular capture/replay/FPS: actual owners still need explicit
+QA COPY_SRC/handle+view+sampler/source identity plumbing. Default remainsunused.
+
 Actual skeletal owner/admission negative gate2026-11-04:
 docs/character-cpu-normal-demand-2026-11-04.md +tracked GPU projection. Use actual
 owner/admission factories, finite f32 overflow in positions AND normals, poison

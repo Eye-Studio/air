@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Real GPU Immutable Resource Snapshot Gate
+
+2026-11-04 PROGRESS afterd120a8410 actualmobile-install-preflight/branch.
+Diagnosticrhi/gpu-resource-snapshot.mjs one-shotbudgetedbuffer/texturebyteowner,
+range/mip/layer/COPY_SRC/format preflight, exactencoderpositioncopy, submit/map/
+unpad/ownedbytes, drainpendingmapbeforeclose/borrowedresourcesNEVERdestroyed.
+Notloadedbyordinaryapp/noGPUusageflags/default/shadermathchanges. RealAmpere
+sameChrome1570324723/browser4 existingHTTPS16564 exclusiveQA
+/tests/gpu-resource-snapshot-20261104-v1/?real=1 PASS5resources24mip-layers1168
+exactbytes16640stagingBperowner; sameencoderlaterclears preservefirstcapture/
+secondallzero. Validation+consoleerrors/warns0/allresourcesdeviceretired. Final
+stagedownerhash71b70db2/sourceexact; runner2f1c9936/html431f0a14. Receipt+JSON
+docs/gpu-resource-snapshot-2026-11-04.md. SameboundedCodexworker auditedONLY
+group0copyavailability then7mocktests reviewed/PASS/CLOSED; full3117/3066PASS/
+51skip/0fail58483.9837ms. NoCargo/build/prod/FPSclaim/no newserver/tab/window.
+NEXT fullrealSpecular capture integration: actual scene buffers/uniforms/textures
+ALLlackCOPY_SRC; characterGPUrefittail/terrain/reliefmipsCPUarenotauthoritative,
+need explicitQAcreation+replacementflags/handles/views/sampler/selectedview
+snapshot thenPREspecularandPOSTfxTemp sameencoder, unchangedWGSL/layout/tile
+ordering/depth+closure/output/errors. HelperGPUwitness !=fullpasscapture/replay/
+hardwareprofile. Nsightlicenseanswerstillpending/noinstall/closedtrialretries.
+NativepackagewindowPID12132 previousleftMENUuntouched; previousLab/Rocket
+packagechecksseparate/public73860c6dunchanged/fullgoalACTIVE/ROOTonlyhandoff.
+
 ## Latest: Actual Optimized Windows Package And Window Checks
 
 2026-11-04 PROGRESS afterfb149fab2, actualmobile-install-preflight/branch.

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Bounded same-encoder GPU bytes: docs/gpu-resource-snapshot-2026-11-04.md.
+Diagnostic owner+realAmpere5resource/24mip-layer1168byte original/cleared snapshots
+pass/errors0/retired. Ordinary pipeline unchanged; full actual source-owner
+COPY_SRC/accessors/selectedview identity and Specular capture/replay gatesOPEN.
+
 Actual Windows release staging: docs/windows-demo-package-2026-11-04.md.
 Complete optimized/Jolt Cargo artifact report ->16runtime assets+EXE/notices,
 21files80907000B with hashes; Vulkan Lab window loaded. Five focused tests and
