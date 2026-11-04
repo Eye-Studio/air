@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+LOD image successor8205d78d: centralcandidateindex links isolatedsource/receipt/
+actualGPUprojection. Publishedcanonicalbound fixes L0limb26->0; preservednormal
+policy passesfront5+L0limb, L1limb remains44masks/10.60775degP95 rejected. RawHIT
+coverage/reshade guards strengthened,18testsPASS. Not mainLOD/FPS/native quality.
+
 Published canonical fine-bound73860c6d1: Deploy41779050144 SUCCESS; independent
 public HTTPS manifest/HTML/bundles/UI and ordinarymenu/errors0 verified. See
 docs/fine-relief-local-bound-2026-11-04.md for exact method/293rayGPU receipt and

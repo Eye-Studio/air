@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Latest: LOD Updated Baseline, No Default Admission
+
+2026-11-04 PROGRESS isolated8205d78d pushed branchcodex/relief-lod-fixed-bound-image-20261104
+in existinggeographic-handedness worktree. Publishedboundf318bbcc mirrorsmain;
+actualpacket2b58599e/4WGSLhashesunchanged. NewmetricguardsrawHITcoverage/ROI
+exhaustion/exactreshadegeometry,18PASS, one narrowworkerCLOSED. Actual7x480x270x3
+GPUimages/errors0 inspected: source normals passfront5+L0limb(mask26->0); L1limb
+44outsideROImasks/ROI P95normal10.60775deg stillREJECTED, all50ROIhitsselected.
+24canonicalmiss/selectedhit outsideROI pixels tracked; NOTyetloop/fieldclassified.
+NEXT exact24ray canonicalcounter/field probes, no unchanged7image rerun, then
+grazing-aware geometry/normaldomain andacceptedsourcebank transitions. Central
+candidateindex/skills link receipt. Main/public73860c6d remainruntimeunchanged.
+No newfullsuite/build/native/FPS/deploy. SamegroundTab on finishedGPUQA(device
+destroyed), intentionalHTTPS16564KEEP. FulloriginalgoalACTIVE.
+
 ## Latest: Local-Parent Bound Fix Published And Verified
 
 2026-11-04 PROGRESS runtime73860c6d1 PUBLIC verified. Deploy41779050144 SUCCESS;

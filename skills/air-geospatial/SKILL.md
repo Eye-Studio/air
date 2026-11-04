@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Isolated LOD successor8205d78d is indexed in central candidate decisions:
+publishedbound/unchangedWGSL, rawHITcoverage+reshade oracle. Actualfront5+L0limb
+pass(source normals), L1limb44outsideROI masks/10.60775degP95 stillreject.24new
+rays captured but unclassified. Next scopedloop/fieldclassification andgrazing
+domain, not repeatedunchangedimages or defaultLOD. This is not main runtime.
+
 Canonical local-bound FIX PUBLISHED73860c6d1: Deploy41779050144 SUCCESS; trusted
 public revision/HTML/bundle/UI bytes and ordinarymenu/errors0 verified. Receipt
 docs/fine-relief-local-bound-2026-11-04.md supersedes pendingpromotion notes below.

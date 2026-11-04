@@ -1,5 +1,18 @@
 # Renderer Candidate Decisions
 
+## Fixed-Bound LOD Image Gate, Isolated8205d78d
+
+[Receipt](https://github.com/Eye-Studio/air/blob/8205d78d/docs/selected-lod-fixed-bound-2026-11-04.md)
+and its trackedGPUprojection use published2b58599e source, unchanged4WGSL hashes,
+and stricter raw/HIT/reshade guards. Same actual7x480x270x3 images: preserved
+normals passfront5+L0limb; canonicalL0 masks26->0. L1limb remainsREJECTED:
+44outsideROImask disagreements andROI P95normal10.60775deg despite50/50ROIhits.
+24newcanonicalmiss/selectedhit pixels captured but notyetloop/fieldclassified.
+No runtimeLOD/FPS/native/temporal admission. NEXT classify thosecaptured rays
+without unchanged7image replay, then grazing-aware geometry/normal domain and
+sourcebank transitions. Do not force newhits to reproduce unclassified misses.
+Oracle18tests pass, workerclosed; no newordinarybuild/fullsuite/native/deploy.
+
 ## Canonical Local-Parent Bound Implemented
 
 `docs/fine-relief-local-bound-2026-11-04.md` supersedes the NEXT bound-source
