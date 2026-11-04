@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest Runtime Follow-Up: Same Compiler Still Pending
+
+2026-11-04 PROGRESS on this continuation: webbuild93.9s/nativecheck18.90s PASS,
+independent narrow reviewer closed/no concrete findings, pushed8ff70640 and
+ee349f91 evidence checkpoint. New branch remains ahead ofmain; no main/deploy.
+Receipt now has exact tracked293rayGPUjson. Normal Earth core/reflections ready,
+Jolt/relief/photos active, errors0; stored dark/house-intersecting view not image
+acceptance. Same existing groundTab now built fixed daylight?qa=planet-shadows
+&framePerf=1&gpuPassPerf=1: 71%phase17/24, reflectionwarmup182.9s/errors0.
+Confirmed live pendingcompile; DO NOT restart same handle. Need its final
+image/console gate then selective main fast-forward/deploy. No measuredFPS;
+automated~1Hz and actual3060TiP8/210MHz. No newtab/server. FullgoalACTIVE.
+
 ## Latest: Canonical Fine Local-Parent Bound Source Fix
 
 2026-11-04 PROGRESS in clean mobile-install-preflight worktree, branch

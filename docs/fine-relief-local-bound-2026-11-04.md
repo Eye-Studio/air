@@ -78,3 +78,26 @@ tracer tolerance; 5 km farther, field values are -199.78 to -348.75 m. The
 3.58% query reduction on this bounded workload is not a frame-time/FPS claim.
 Ordinary scene images, full-frame cost, native runtime and public delivery
 remain separate acceptance gates.
+
+## Normal Build Runtime Observation
+
+The existing HTTPS server and Chrome tab were reused. Only new content-hashed
+bundles and a private copied built HTML entrypoint were added to ROOT/dist;
+ordinary `/ground/` and its manifest remain unchanged. Normal Earth boot reached
+canonical-core-ready, reflection=ready, active Jolt collider, fine/point relief
+and photographic atlas, with zero observed console errors. The stored camera
+view was dark and intersected nearby house geometry: this is not accepted
+visual-quality evidence. No source-level shader delta was introduced here.
+
+The same tab now runs the built app's fixed daylight view at
+`https://localhost:4173/tests/fine-local-bound-scene-20261104/?qa=planet-shadows&framePerf=1&gpuPassPerf=1`.
+Latest observation: 71%, boot phase 17/24, reflection pipeline warmup 182.9 s,
+zero console errors. This is a confirmed live pending compilation, not a final
+image, failure, or reason to restart. This QA view disables normal progressive
+core loading. Ordinary automated frames ran around 1 Hz; an independent
+`nvidia-smi` sample showed RTX 3060 Ti P8 / 210 MHz. No target FPS or whole-scene
+performance improvement is claimed from this run. Resume the same live tab.
+
+Source/checks/observed GPU result are pushed to
+`codex/fine-relief-local-bound-20261104`. Main/public promotion is not done.
+Last confirmed public runtime remains `faa980c0`, Deploy 41740012742 success.
