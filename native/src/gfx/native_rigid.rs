@@ -29,15 +29,15 @@ impl NativeRigid {
         spec: &Render,
         progress: &super::shader_progress::ShaderProgress,
     ) -> Result<Self, String> {
-        let root = super::textures::project_root();
-        let mesh = RigidMeshAsset::load(&root.join(&spec.mesh))?;
+        let assets = crate::platform::assets::discover()?;
+        let mesh = RigidMeshAsset::load(&assets.resolve(&spec.mesh)?)?;
         let pass = RigidPass::new(device, &mesh).await?;
         progress.start("rocketPlume");
         let plume = match super::rocket_plume::PlumePass::new(device).await {
             Ok(pass) => {progress.ready("rocketPlume");pass},
             Err(error) => {progress.failed("rocketPlume");return Err(error)},
         };
-        let mut pixels = image::open(root.join(&spec.texture))
+        let mut pixels = image::open(assets.resolve(&spec.texture)?)
             .map_err(|e| e.to_string())?
             .into_rgba8();
         if pixels.width() > device.limits().max_texture_dimension_2d

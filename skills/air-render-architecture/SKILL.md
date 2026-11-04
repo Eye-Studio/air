@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native resources: docs/native-resource-mount-2026-11-04.md. Host-layer
+native/src/platform/assets.rs selects AIR_RESOURCE_ROOT (absolute/fail closed),
+exe sibling assets, macOS Resources then debug-only source fallback. Texture
+warmup/character/rigid rocket/contact readers share this policy. Eleven tests
+and relocated real CPU texture fingerprint pass, not complete package/mobile/
+GPU/FPS proof. Keep compile-time includes distinct from runtime filesystem IO.
+
 Specular resource closure: docs/specular-resource-closure-2026-11-04.md.
 wgsl-validate --reflect uses Naga transitive per-entry global usage, not regex.
 tools/inspect-specular-resources.mjs records five shared dry-Earth stages with

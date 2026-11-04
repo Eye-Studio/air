@@ -1,5 +1,7 @@
 //! CPU-only probe of the ordinary decoded texture path; never opens a window.
 #![allow(dead_code)]
+#[path = "../platform/mod.rs"]
+mod platform;
 #[path = "../gfx/textures.rs"]
 mod textures;
 
@@ -8,8 +10,10 @@ fn main() {
     let scene = std::env::args().nth(1).unwrap_or_else(|| "world".into());
     assert!(matches!(scene.as_str(), "world" | "lab"));
     let start = std::time::Instant::now();
+    let root = textures::resource_root().expect("native resource mount");
+    println!("Resource root: {}", root.display());
     let decoded = textures::DecodedSceneTextures::load_for_scene(
-        &textures::project_root(),
+        &root,
         4096,
         if scene == "world" {
             textures::SceneTextureRequirements::WORLD

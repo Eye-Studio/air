@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Portable Native Filesystem Resource Mount
+
+2026-11-04 PROGRESS after8cea48ff5, actualmobile-install-preflight/branch.
+native/src/platform/assets.rs replaces runtime compile-machine roots with
+absoluteAIR_RESOURCE_ROOT/failclosed, exe-sibling assets, macOSResources then
+debug-only source fallback. Texturewarmup(falliblefailedUI), astronautmesh,
+rigidrocketmesh/atlas and actualJoltrocketcontact readers integrated. Test/oracle
+and compile-time includes untouched.11boundedCodexworker tests reviewed/PASS
+bothrustc+actualgl-nativetesttarget/128filtered; workerMillCLOSED. Fourbincheck
+2.95sPASS; initialnative-joltplainPATHfailedCMake, existingtoolchainconfigured
+check12.50sPASS/noinstall. ActualrelocatedCPUtextureprobe fromunrelatedcwd:
+81787544RGBAbytes/fingerprint8d95c16d1dfc8aa3 BOTH, siblingmountselected;
+badexplicitrootexit101/nohiddenfallback. GeneratedevidenceJSON+receipt
+docs/native-resource-mount-2026-11-04.md. FullNode3105/3054PASS/51skip/0fail
+58639.604ms serializedafterCargo, noexplicitNagaenv. NoWGSL/GPU/gamewindow/
+FPS/public/defaultchange. Filesystemprovider !=APK/IPA/archiveassetprovider/
+completepackage/releasegameimage/Macvalidation. ThosefullgoalgatesOPEN.
+ExistingHTTPS16564KEEP/Chromeuntouched/noextraprocessleftlive. Nsight
+license/installanswerstillPENDING; noextraquestion/execution/closedshadertrial.
+ROOTonlyhandoff/otherdirtyuserworkpreserved/public73860c6dunchanged/goalACTIVE.
+
 ## Latest: Full Specular Resource Closure, Not A Replay
 
 2026-11-04 PROGRESS after76eb3cdf7 in actualmobile-install-preflight/branch.

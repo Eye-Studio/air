@@ -5,6 +5,7 @@ mod gfx;
 mod input;
 mod math;
 mod physics;
+mod platform;
 mod player;
 mod rocket;
 mod scene;

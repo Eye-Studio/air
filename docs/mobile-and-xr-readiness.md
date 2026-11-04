@@ -1,5 +1,12 @@
 # Mobile And XR Readiness - 2026-11-04
 
+Successor resource work: docs/native-resource-mount-2026-11-04.md. Runtime
+texture/astronaut/rocket loads now use a shared filesystem mount (explicit root,
+executable sibling, macOS Resources; source fallback debug-only). Actual relocated
+CPU texture probe and11tests pass. This is NOT an APK/IPA, complete asset package,
+Mac/device image/FPS or archive-backed mobile provider. Older path blocker below
+describes the baseline, not the current implementation.
+
 This is preparation, not an accepted mobile/VR release. Based on clean
 origin/main256561f0f; the last deployed runtime is faa980c0. The Android name in
 native/Cargo.toml is a description, not an existing Android application target.
@@ -35,10 +42,10 @@ platform hosts, not a second game or platform-specific shader copies.
 - iPhone: Xcode application host, Rust static library + narrow C ABI, Metal
   surface/lifecycle, arm64 device + Apple-Silicon simulator targets; bundled
   resources; safe-area/touch UI; background/resume; Team/bundle ID/signing.
-- Audit all filesystem loads before packaging: native/src/gfx/textures.rs
-  project_root() and rocket/character readers use CARGO_MANIFEST_DIR. A portable
-  asset provider must replace these development-machine paths. Copying an EXE
-  or changing the Cargo target alone will not solve this.
+- Filesystem runtime mounts now replace the baseline CARGO_MANIFEST_DIR loads
+  for textures/rocket/character; see successor above. Finish package completeness,
+  mobile archive/bundle host access and relocated release gameplay validation.
+  Copying only an EXE or changing the Cargo target is still not sufficient.
 - Keep world f64, bounded camera-relative GPU data and per-scene shader demand.
   Hardware/storage limits, texture memory and thermal budgets need real-device
   gates; a desktop GPU or emulator cannot certify iPhone/Pico performance.

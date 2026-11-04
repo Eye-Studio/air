@@ -15,6 +15,8 @@ mod scene;
 pub mod scene_buffers;
 #[path = "../settings.rs"]
 mod settings;
+#[path = "../platform/mod.rs"]
+mod platform;
 #[path = "../gfx/textures.rs"]
 pub mod textures;
 mod gfx {

@@ -24,8 +24,8 @@ pub struct NativeCharacter {
 
 impl NativeCharacter {
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
-        let mesh =
-            Character::load(&super::textures::project_root().join("assets/character/baked-v5"))?;
+        let assets = crate::platform::assets::discover()?;
+        let mesh = Character::load(&assets.resolve("assets/character/baked-v5")?)?;
         let mut pose = Pose::new(&mesh);
         pose.sample(&mesh, "idle", 0., true)?;
         let (mut positions, mut normals) = (Vec::new(), Vec::new());

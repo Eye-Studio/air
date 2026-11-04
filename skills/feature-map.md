@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Portable native filesystem mount: docs/native-resource-mount-2026-11-04.md.
+native/src/platform/assets.rs +game reader integration; eleven native tests and
+actual relocated CPU texture bytes match. Explicit errors do not borrow source;
+release excludes dev fallback. Mobile archive host/full packaging/game image,
+signing and device performance remain OPEN.
+
 Exact static Specular binding inventory: docs/specular-resource-closure-2026-11-04.md.
 native wgsl-validate --reflect +tools/inspect-specular-resources.mjs report Naga
 per-entry transitive uses and source hashes across five unmodified shared stages.
