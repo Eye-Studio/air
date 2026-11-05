@@ -268,6 +268,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Shared-edge oracle correction: docs/terrain-analytic-coverage-2026-11-05.md.
+Exact dyadic nearest sets distinguish legitimate edge normals from wrong owners;
+no tolerance expansion. Original SINGLE-owner reject remains separate. Poison
+controls must preserve restored equality or that check can mask dead validators.
+Nsight setup/counter refusal: docs/nsight-install-profile-2026-11-05.md; vendor
+layer enabled per process only. No hardware metrics yet; no silent elevation or
+global counter access. User's one-time admin permission still pending.
+
 Perspective raster ownership: docs/indexed-terrain-hit-2026-11-05.md. Actual
 Float32 uploaded-triangle ray oracle, reversed winding/raised/restored controls.
 Plane distance corrects interpolation snapping but NOT adjacent-triangle owner:

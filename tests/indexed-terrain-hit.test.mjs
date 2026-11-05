@@ -25,7 +25,7 @@ test('indexed terrain candidate stages pass Naga', { skip: !validator || !exists
   assert.equal(result.status, 0, result.stdout + result.stderr + String(result.error ?? ''));
 });
 
-test('strict perspective hit oracle rejects actual snapped triangle-boundary normals', async () => {
+test('retains the original single-winner normal rejection separately from edge-set geometry', async () => {
   const fixture = await createIndexedTerrainHitFixture();
   const load = name => gunzipSync(readFileSync(new URL(
     `../docs/evidence/indexed-terrain-hit-${name}-20261105.json.gz`, import.meta.url)));

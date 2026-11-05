@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Analytic triangle coverage: docs/terrain-analytic-coverage-2026-11-05.md.
+Expanded quads +EXACT canonical scalar triangle function remove local holes;
+real Vulkan nearest-SET geometry gate PASS, NOT canonical F32 owner or FPS.
+Single-winner F64 normal rejection at shared edge was nonunique; exact dyadic
+oracle does not epsilon-expand edges. Keep globals/bodyDistance/near/stereo/cost
+gates distinct. No production use; old indexed probe report remains byte-exact.
+
 Perspective indexed hit screen: docs/indexed-terrain-hit-2026-11-05.md.
 Camera-relative pro-ray-projection covers eye/jitter/Y; GPU fragment reconstructs
 the exact pixel ray and plane distance, NOT interpolated length. Actual Vulkan

@@ -1,6 +1,23 @@
 # Renderer Candidate Decisions
 
+## Analytic Expanded Coverage: Local Nearest-Set Gate Only
+
+docs/terrain-analytic-coverage-2026-11-05.md. Distinct expanded quad +canonical
+scalar triangle source (no copied guard) fixes5holes from strict vector test.
+Exact BigInt dyadic oracle handles actual nonunique shared edges without epsilon
+expansion. ActualRTX3060Ti3072pixels:0holes/0fail/96ties/restoredexact; allowances
+unchanged. Original F64 singleowner reject STILLpresent, canonicalF32 tie/global/
+bodyDistance/near/stereo/game/cost OPEN. No promotion or FPSclaim. Old indexed
+updatedprobe report ENTIREexact. Do not repeat depth-policy-only/strict-vector
+trial or interpret nearest-set component acceptance as world integration.
+
 ## Perspective Indexed Hit: Triangle-Boundary Normal Gate Failed
+
+FOLLOW-UP: first pixel15,12 is an ideal-ray exact shared-edge tie (triangles70/71,
+same20.089439344040866m). F64 oracle chose70 by iteration, GPU normal matches71.
+Strict rejection remains, but it is NOT isolated proof of snapped-coverage error.
+Do not retune geometry to satisfy an arbitrary nonunique normal; independently
+establish geometric nearest-set membership AND required canonical F32 tie policy.
 
 docs/indexed-terrain-hit-2026-11-05.md. Real8x8crop/3072Vulkanpixels. Original
 interpolated-distance candidate fails1e-4m; successor camera-relative projection

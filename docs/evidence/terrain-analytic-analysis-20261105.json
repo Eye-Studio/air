@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "scope": "Local perspective geometric nearest-set only; not canonical f32 ownership or game performance",
+  "planSha256": "495d2f5c9245d107466fbf7e5e0ca73fffa3eac412558df6b77666d704454a54",
+  "reportSha256": "78bc8bf03d9a4f825de648e0e89bb7ae731cff1729ff5b4b85a11135bb30dece",
+  "probeExeSha256": "7c160625e8956a605ebb5a761952947f8cea666347fa523854d098c55726cd59",
+  "sourceSha256": {
+    "native/src/bin/indexed-terrain-probe.rs": "304941cb9e9c0e8adf781fa720be7cb5e8083229dd4fffa07c8bf23f26b88d44",
+    "shaders/webgpu/terrain-analytic-coverage.mjs": "a8216401f47c2469beb45aad446794217a6729c550bfd3544af04f3965b604b9",
+    "rhi/pro-ray-projection.mjs": "8937323ee576fcd284465765c12afdeec23edb28d1e8e1baa7404ba8eb3e3a28",
+    "tools/terrain-analytic-fixture.mjs": "48f0906a765610e8a9615ef74193d07d7565112fa6a35b7c31480e42769950cf",
+    "tools/terrain-triangle-oracle.mjs": "f33c9f66fdec5d666ff4ebba26d082da5477b32d422b543f6e8f7424b46329cf"
+  },
+  "oldIndexedReportSha256": "6e84aae4a0cbd7727d6bae9d8672a04b1db2399865aa84a2c3f2ea69ffb2a9ea",
+  "oldIndexedReportExact": true,
+  "geometry": {
+    "geometricNearestSetPass": true,
+    "invalidHits": 0,
+    "failures": 0,
+    "tiePixels": 96,
+    "maxDistanceError": 0.000004802161548411732,
+    "maxNormalError": 1.1469190863472425e-7,
+    "restoredExact": true,
+    "canonicalF32OwnershipAccepted": false
+  }
+}

@@ -1,5 +1,19 @@
 # Perspective Indexed Terrain Hit Screen
 
+## Follow-Up: Shared-Edge Oracle Ambiguity
+
+Later analytic-coverage inspection (same date) establishes that the first
+rejection at pixel15,12 is an EXACT shared-edge tie for the ideal F64 ray:
+triangles70 and71 both meet at distance20.089439344040866m. The old oracle picks
+70 solely by iteration order; GPU normal matches71 within7.25e-8. Thus the
+normal rejection is real under the original gate but is NOT proof of bad raster
+coverage or a physically wrong normal. Earlier statements below identifying
+snapping as the cause were an inference, not an isolated diagnosis. Keep them
+as historical reasoning, not an established cause. Original thresholds and
+rejected evidence remain unchanged. A geometric nearest-set oracle and canonical
+F32 guard/tie parity are distinct requirements; neither may be assumed from the
+single-winner F64 comparison. See successor terrain-analytic-coverage receipt.
+
 ## Decision
 
 NOT accepted for game integration. Real RTX3060Ti/Vulkan617.42 execution

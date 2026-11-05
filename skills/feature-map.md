@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Analytic local coverage: shaders/webgpu/terrain-analytic-coverage.mjs +test-only
+native indexed-terrain-probe analytic flag; tools/terrain-analytic-fixture.mjs
+and exact dyadic terrain-triangle-oracle.mjs. Receipt terrain-analytic-coverage-
+2026-11-05.md: real nearest-set geometryPASS; global/game/FPS stillOPEN. Nsight
+installed/session connected, counters refused; separate nsight-install-profile
+receipt, no security changes/usable trace yet.
+
 Perspective indexed hit screen: rhi/pro-ray-projection.mjs, separate unused
 shaders/webgpu/terrain-indexed-hit.mjs, tools/indexed-terrain-hit-fixture.mjs and
 two tests. docs/indexed-terrain-hit-2026-11-05.md retains realVulkan normal-gate

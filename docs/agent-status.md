@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Analytic Coverage Geometry And Nsight Counter Gate
+
+Read docs/terrain-analytic-coverage-2026-11-05.md. Distinct expanded quads +EXACT
+canonical scalar triangle function: actualRTX3060Ti/Vulkan real8x8crop geometry
+nearestSETPASS0holes/0fail/96ties, distance4.802e-6m/normal1.147e-7/restoredexact.
+ExactdyadicBigInt oracle proves earlier singlewinner normalreject was nonunique
+edge, NOT isolated snappingdiagnosis. Originalstrictreject remains; canonicalF32
+tie/bodyDistance/global/material/near/stereo/game/cost OPEN. Strictvector left
+5holes; depthpolicy-only didNOTfix. Do not repeat those trials. Old indexedmode
+updatedprobe report ENTIREbyteexact.14Rusttests/buildPASS/full3619NodePASS24skip
+0fail216.0645s; finalpostreviewcontrols20PASS. CarsonCLOSED/allownedjobs terminal.
+
+User personally installed Nsight2026.3.1; no longer waitingEULA. Receipt
+nsight-install-profile-2026-11-05.md. InitialQtcrash then noAPI detection; explicit
+vendor perprocess Vulkanlayer enable established realreplay connection. Actual
+counter-access denial; no usabletrace. Async permission for ONE-TIMEadmin
+profiling/UAC userhandoff PENDING; doNOTchangeglobalcounter/security policy.
+Owned failed replay stoppedafterhostfailure, no leftoverreplay. VendorGUI17480
+wasrunning butCUA exposed no window, not repeatedlyrestarted. OriginalGROUND/
+browser/server untouched. No main/deploy/FPSfix claim; originalfullgoalACTIVE.
+
 ## Latest: Perspective Indexed Hit Rejected At Triangle Boundaries
 
 Read docs/indexed-terrain-hit-2026-11-05.md before more raster work. Added shared
