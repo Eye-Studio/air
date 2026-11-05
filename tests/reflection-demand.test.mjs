@@ -5,7 +5,19 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const window = {};
 new Function('window', read('engine/render/reflection-demand.js'))(window);
-const { needsIndirect, needsCharacterShadow, needsSpecular, foldColorPasses } = window.EngineReflectionDemand;
+const { needsGlossy, needsIndirect, needsCharacterShadow, needsSpecular, foldColorPasses } = window.EngineReflectionDemand;
+
+test('glossy demand is shared with native export and preserves packed thresholds', () => {
+  for (const reflections of [undefined, NaN, Infinity, -Infinity, 0, .49999997, .4999999999, .5, 1]) {
+    for (const blur of [undefined, NaN, Infinity, -Infinity, 0, .49999997, .4999999999, .5, 1]) {
+      const frame = { enableReflections: reflections, reflectionBlurMethod: blur };
+      assert.equal(needsGlossy(frame), !(Math.fround(reflections) < .5 || Math.fround(blur) < .5));
+      assert.equal(needsGlossy(frame, { forceGlossy: true }), true);
+    }
+  }
+  assert.throws(() => needsGlossy({}, { forceGlossy: null }), TypeError);
+  assert.match(read('rhi/webgpu.js'), /glossyRequested = window\.EngineReflectionDemand\.needsGlossy\(frame, \{ forceGlossy \}\)/);
+});
 
 test('character shadow demand matches packed global shadows or indirect demand', () => {
   assert.match(read('rhi/webgpu.js'), /const uniformData = new Float32Array\(uniformBufferSize \/ 4\)/);

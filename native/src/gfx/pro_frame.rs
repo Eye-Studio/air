@@ -81,16 +81,101 @@ impl OptionalPasses {
 }
 #[derive(Clone, Copy, Default)]
 pub struct FrameOptions {
+    pub skip_specular: bool,
     pub glossy: bool,
     pub indirect: bool,
     pub dof: bool,
 }
 impl FrameOptions {
     pub fn from_frame(f: &FrameState) -> Self {
+        mod shared { include!(concat!(env!("OUT_DIR"), "/reflection-demand.rs")); }
+        let count = f.line_light_count + 0.5;
+        // Unknown WGSL i32 conversions retain the consumer conservatively.
+        let indirect = f.render_solver_mode > 0.5
+            && (!count.is_finite() || count < -2147483648.0 || count >= 2147483648.0 || count.trunc() < 1.0);
+        let facts = usize::from(!(f.enable_reflections < 0.5))
+            | usize::from(!(f.reflection_blur_method < 0.5)) << 1
+            | usize::from(indirect) << 2;
+        let mask = shared::MASKS[facts];
         Self {
-            glossy: !(f.enable_reflections < 0.5 || f.reflection_blur_method < 0.5),
-            indirect: f.render_solver_mode > 0.5 && (f.line_light_count + 0.5) < 1.0,
+            skip_specular: mask & 4 == 0,
+            glossy: mask & 1 != 0,
+            indirect: mask & 2 != 0,
             dof: f.dof_mode > 0.5 && f.aperture > 0.0001,
+        }
+    }
+    fn encode_specular(self, primary_water: bool) -> bool {
+        !self.skip_specular || primary_water || self.glossy || self.indirect
+    }
+    pub fn needs_reflection_pipelines(self, profile: ShaderProfile) -> bool {
+        let caps = profile.capabilities();
+        // World profiles also own primary Glass, independent of reflections.
+        caps.world_geometry || self.encode_specular(caps.primary_water)
+    }
+}
+
+#[cfg(test)]
+mod reflection_demand_tests {
+    use super::*;
+
+    #[test]
+    fn all_shared_feature_combinations_roundtrip_through_frame_packing() {
+        mod shared { include!(concat!(env!("OUT_DIR"), "/reflection-demand.rs")); }
+        for facts in 0..16 {
+            let frame = FrameState {
+                enable_reflections: if facts & 1 != 0 { 1. } else { 0. },
+                reflection_blur_method: if facts & 2 != 0 { 1. } else { 0. },
+                render_solver_mode: if facts & 4 != 0 { 1. } else { 0. },
+                line_light_count: 0.,
+                ..Default::default()
+            };
+            let options = FrameOptions::from_frame(&frame);
+            let mask = shared::MASKS[facts];
+            assert_eq!(options.glossy, mask & 1 != 0);
+            assert_eq!(options.indirect, mask & 2 != 0);
+            assert_eq!(options.encode_specular(facts & 8 != 0), mask & 4 != 0);
+        }
+    }
+
+    #[test]
+    fn dry_off_bypasses_specular_but_gi_and_water_retain_it() {
+        let mut frame = FrameState::default();
+        frame.enable_reflections = 0.;
+        frame.render_solver_mode = 0.;
+        frame.reflection_blur_method = 0.;
+        let off = FrameOptions::from_frame(&frame);
+        assert!(!off.encode_specular(false));
+        assert!(off.encode_specular(true));
+        assert!(!off.needs_reflection_pipelines(ShaderProfile::Lab));
+        assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDry));
+        assert!(off.needs_reflection_pipelines(ShaderProfile::WorldWater));
+        frame.render_solver_mode = 1.;
+        frame.line_light_count = 0.;
+        let gi = FrameOptions::from_frame(&frame);
+        assert!(gi.indirect && gi.encode_specular(false));
+        assert!(gi.needs_reflection_pipelines(ShaderProfile::Lab));
+        assert!(FrameOptions::default().encode_specular(false));
+    }
+
+    #[test]
+    fn packed_boundaries_and_unknown_count_domains_are_conservative() {
+        let mut frame = FrameState::default();
+        frame.reflection_blur_method = 0.5;
+        frame.render_solver_mode = 0.;
+        for value in [0.5, 1., f32::NAN, f32::INFINITY] {
+            frame.enable_reflections = value;
+            let options = FrameOptions::from_frame(&frame);
+            assert!(options.glossy && options.encode_specular(false));
+        }
+        frame.enable_reflections = 0.;
+        frame.render_solver_mode = 1.;
+        for count in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 2147483648., -2147483904.] {
+            frame.line_light_count = count;
+            assert!(FrameOptions::from_frame(&frame).indirect);
+        }
+        for (count, expected) in [(0.49999997, false), (0., true), (0.5, false), (1., false), (-1.6, true)] {
+            frame.line_light_count = count;
+            assert_eq!(FrameOptions::from_frame(&frame).indirect, expected, "{count}");
         }
     }
 }
@@ -159,6 +244,7 @@ struct ReflectionTargets {
     indirect_specular: Option<ProImageBindings>,
     indirect_glossy: Option<ProImageBindings>,
     atmosphere_specular: ProImageBindings,
+    atmosphere_glass: ProImageBindings,
     atmosphere_glossy: Option<ProImageBindings>,
     atmosphere_indirect: Option<ProImageBindings>,
 }
@@ -352,6 +438,8 @@ impl ProFrameGraph {
             let atmosphere_specular =
                 self.atmosphere
                     .bind(device, &primary, &[(9, specular.output()), (5, &fx)])?;
+            let atmosphere_glass = self.atmosphere
+                .bind(device, &primary, &[(9, glass_image), (5, &fx)])?;
             let atmosphere_glossy = glossy
                 .as_ref()
                 .map(|g| {
@@ -371,6 +459,7 @@ impl ProFrameGraph {
                 indirect_specular,
                 indirect_glossy,
                 atmosphere_specular,
+                atmosphere_glass,
                 atmosphere_glossy,
                 atmosphere_indirect,
             })
@@ -501,11 +590,14 @@ impl ProFrameGraph {
             if let Some(p) = profile {
                 p.stamp(encoder, 3);
             }
-            specular_pass.encode(device, encoder, view, &mut r.specular)?;
+            let use_specular = options.encode_specular(self.profile.capabilities().primary_water);
+            if use_specular {
+                specular_pass.encode(device, encoder, view, &mut r.specular)?;
+            }
             if let Some(p) = profile {
                 p.stamp(encoder, 4);
             }
-            atmosphere = &r.atmosphere_specular;
+            atmosphere = if use_specular { &r.atmosphere_specular } else { &r.atmosphere_glass };
             let use_gloss = options.glossy && self.glossy.is_some() && r.glossy.is_some();
             if use_gloss {
                 self.glossy.as_ref().unwrap().encode(

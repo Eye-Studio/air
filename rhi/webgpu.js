@@ -1171,8 +1171,7 @@ async function createWebGPURHI(canvas, {
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
         frame.rigidComposed=false;
         // Match the f32 uniform comparisons, including conservative NaN behavior.
-        glossyRequested = forceGlossy || !(Math.fround(frame.enableReflections) < 0.5
-          || Math.fround(frame.reflectionBlurMethod) < 0.5);
+        glossyRequested = window.EngineReflectionDemand.needsGlossy(frame, { forceGlossy });
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
         specularRequested = glossyRequested || indirectRequested || window.EngineReflectionDemand.needsSpecular(frame, { primaryWater, forceGlossy, forceIndirect });
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);

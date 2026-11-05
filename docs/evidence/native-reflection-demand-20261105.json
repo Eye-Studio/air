@@ -1,0 +1,33 @@
+{
+  "scope": "Actual native Vulkan Lab fixture; not desktop game/Earth FPS or WorldDry Glass acceptance",
+  "backend": "Vulkan",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "driver": "617.42",
+  "rawLogSha256": "171297f166c84cecb8942f6d440a71a631fe8b5a2d84be276dbf6a07729cf3c1",
+  "testResult": "1 passed, 0 failed, 6.03 seconds",
+  "cases": [
+    "full OFF reference",
+    "bypassed OFF twice with unchanged poisoned Specular output",
+    "ON recovers original full RGBA16F frame"
+  ],
+  "imageBytesPerFrame": 936,
+  "poisonHalfWords": 468,
+  "followupExistingActorChecks": {
+    "actorPixels": 149,
+    "silhouetteChanges": 149,
+    "fullBvhFloorShadowChanges": 1218,
+    "focusMotionPixels": 150
+  },
+  "sources": {
+    "engine/render/reflection-demand.js": "7852a0cacbfee67c310367cd5f9e33ac6a837a2f5962e6050fc86c327757b127",
+    "native/tools/export-reflection-demand.mjs": "af10c521062a7883305d46436186f30429342606cd8534e3deb7ad03ce2d4711",
+    "native/src/gfx/pro_frame.rs": "61e7039e9007d849842030b08afea25a807e2f54009f17345187ae55977f8751",
+    "native/src/gfx/renderer.rs": "eb3b0c3166d8523d53ff831663331b0c7d9e58cb49ccf1a7a3bb817fa4729588",
+    "native/src/gfx/pro_frame_gpu_tests.rs": "08827664998669ddc4c0fe926f8878405e177a99a4c46db13e041cffbe82f622"
+  },
+  "limits": [
+    "No measured timing gain or cold-start claim",
+    "WorldDry actual Glass and water-specific image acceptance remain open",
+    "Final source additionally adds CPU truth-table test and repairs unrelated roof-test position; production gate is unchanged from GPU run"
+  ]
+}

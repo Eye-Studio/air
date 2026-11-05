@@ -265,8 +265,11 @@ test('base failure is preserved and cannot admit optional work', async () => {
 });
 
 test('requested mode matches f32 shader eligibility instead of f64 thresholds', () => {
-  const expression = rhi.match(/glossyRequested = (forceGlossy \|\| [\s\S]*?);\r?\n\s*indirectRequested =/)[1];
-  const requested = new Function('frame', 'forceGlossy', `return ${expression}`);
+  const expression = rhi.match(/glossyRequested = (window\.EngineReflectionDemand\.needsGlossy\(frame, \{ forceGlossy \}\));\r?\n\s*indirectRequested =/)[1];
+  const window = {};
+  new Function('window', readFileSync(new URL('../engine/render/reflection-demand.js', import.meta.url), 'utf8'))(window);
+  const requestedWithPolicy = new Function('window', 'frame', 'forceGlossy', `return ${expression}`);
+  const requested = (frame, forceGlossy) => requestedWithPolicy(window, frame, forceGlossy);
   for (const [enable, blur] of [[0, 2], [1, 0], [1, 1], [0.4999999999, 1], [NaN, 1], [1, NaN]]) {
     const expected = !(Math.fround(enable) < 0.5 || Math.fround(blur) < 0.5);
     assert.equal(requested({ enableReflections: enable, reflectionBlurMethod: blur }, false), expected);

@@ -1,0 +1,83 @@
+# Native Reflection Demand
+
+Status: research implementation in mobile-install-preflight, NOT promoted to
+main or the published Windows application. Public web runtime remains b9548fb2.
+
+## Findings And Implementation
+
+Independent read-only platform audit found that native Glossy/Indirect had
+dispatch gates, but a published Specular family ran every frame even for dry,
+explicitly OFF, non-GI frames. Scheduling also omitted the GI dependency when
+reflections were OFF in Lab. This is a native parity finding, NOT the cause of
+the browser Earth slowdown.
+
+`engine/render/reflection-demand.js` now owns the existing Glossy predicate as
+`needsGlossy`; browser drawView calls it with unchanged f32 thresholds/force
+semantics. `native/tools/export-reflection-demand.mjs` executes this canonical
+policy and exports the sixteen feature-fact combinations into Cargo OUT_DIR.
+`native/build.rs` tracks both sources and regenerates the table before compile.
+No hand-maintained Rust decision table, shader fork or new setting is introduced.
+
+`native/src/gfx/pro_frame.rs::FrameOptions` packs f32 eligibility facts, retaining
+undefined i32 count-conversion domains conservatively. Its `skip_specular` flag
+is false by default for existing explicit graph callers. Production OFF frames
+can skip the entire transport encode, but water/GI/Glossy consumers always
+retain it. Timestamp slots3..6 remain written, even when no dispatch occupies
+the corresponding span.
+
+Glass remains independent: world profiles still schedule the existing combined
+Glass/Specular preparation because primary transmission must not disappear when
+reflections are OFF. When bypassing Specular, atmosphere reads current Glass
+output (or Direct in Lab), never a stale Specular texture. This change does NOT
+yet split native Glass and Specular compilation into independent jobs.
+
+`renderer.rs::schedule_optional` uses the same FrameOptions dependency decision;
+path-mode GI in reflection-OFF Lab now requests its prerequisite family. Native
+shader source and layouts remain unchanged; one extra atmosphere bind group
+selects an existing color texture, not a new image or GPU pass.
+
+## Actual Verification
+
+`docs/evidence/native-reflection-demand-20261105.json` links the raw Vulkan
+test log and source hashes. Actual RTX3060Ti/driver617.42, one headless fixture:
+
+- Full OFF pipeline supplies the reference. Two bypassed OFF frames each match
+  all936 output bytes while468 poisoned Specular half-words remain untouched.
+- ON restores the original reflected frame byte-for-byte and replaces poisoned
+  output with finite values. GPU validation scopes pass.
+- Existing native authored Lab checks also pass:149actor pixels/silhouette
+  changes,1218full-BVH floor-shadow changes,150actor motion-focus pixels.
+
+This is numerical GPU acceptance of Lab bypass/recovery, NOT inspection of the
+running Windows game, browser/Earth FPS, startup speed, native WorldDry Glass
+or water image parity. Source guards cover mandatory Glass/water dependencies;
+their new WorldDry bypass color path still needs an actual scene GPU gate.
+The original desktop window/HTTPS server were not restarted or duplicated.
+
+Focused Node policy/export/lifecycle checks:22PASS. Native final regular library
+suite:174PASS/0FAIL/24ignored; includes all16 shared fact combinations, float
+thresholds, NaN/infinite and out-of-range count domains. Ignored GPU tests are
+not counted as executed by that regular suite; the explicit Vulkan test above
+was run separately (1PASS/6.03s). Independent validator reported no actionable
+source correctness findings; it did not perform GPU acceptance.
+Final full Node suite:3563total/3508PASS/55SKIP/0FAIL in58.136s.
+Web build PASS120.2s (research dirty revision18246a488, app9aa9375231,
+character4d8992f8c8; NOT a deployable main-release provenance claim). Assembly
+validator PASS; final offline gl-native check PASS16.58s/56existing warnings.
+
+Two verification repairs are explicit: the initial added GPU fixture moved the
+non-Copy previous-camera field; it now supplies its intended None explicitly.
+The first full Rust suite found an unchanged roof test incorrectly assuming
+the DEM player spawn was below the house. The test now derives its under-roof
+point and clear-sky control from the authored house bounds, preserving strict
+zero/clear/night assertions; no production visibility code changed. The first
+full Node suite also exposed its old inline-Glossy-expression extractor; it
+now executes the real call with the canonical policy, retaining f32 edge cases.
+
+## Limits And Next Gates
+
+No measured FPS gain, browser Earth fix or public deployment follows from this
+patch. WorldDry Glass bypass, water retention and the native application still
+need live scene checks before broad native acceptance. Primary Earth performance,
+NVIDIA startup and all original cross-platform goals remain open. Defender
+submission remains deferred; no quarantine/exclusion/security changes were made.

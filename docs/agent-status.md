@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Native Specular Demand Candidate / Actual Vulkan Lab
+
+PROGRESS: native publishedSpecular ran even dryOFF; GI prerequisite scheduling
+also missedreflectionOFFLab. NewcanonicalJS needsGlossy +Cargoexport16feature
+masks; FrameOptions gatesentireSpecularencode, retainswater/GI/Glossy/Glass and
+routesbypassatmosphere tocurrentGlass/Direct. Defaultconservative/APIpreserved.
+ActualNVIDIA3060Ti/Vulkan617.42 headlessLab OFF/OFF/ON: full936Bidentity,468poison
+halfwordsuntouchedwhileOFF, originalONrecovery; existing149actor/1218shadow/
+150motionfocuschecksPASS/errorscopesclear. NotWindowsgame/WorldDryGlass/water/
+EarthFPS/startupacceptance. Receipt docs/native-reflection-demand-2026-11-05.md
+andrawGPUlog+projection. CandidateNOTmain/public; publicb954unchanged.
+FinalNode3508PASS55skip/58.136s; regularRust174PASS24ignored/17.78s; explicitGPU
+1PASS/6.03s; build120.2s/app9aa9375231; assembly/nativecheck16.58sPASS. Fixture
+partialmovefixed; stalehousevisibilitytest nowanchorsauthoredgeometry, notDEM
+spawn; inlineGlossytest nowexecutescanonicalcall. No productionvisibility/WGSL
+changes. Descartes/MaxwellreviewsCLOSED/Cursorbreakerunchanged. Allownedjobs
+terminal, originalnative/HTTPS/security untouched. NextnativegateactualWorldDry
+Glassbypass/waterretention beforepromotion; primarybrowserEarthGPU stillOPEN.
+FulloriginalgoalACTIVE/unshrunk. DefenderNOTuploaded/userunavailable/noreprompt.
+
 ## Latest: Local-Bound Hypothesis Reconciled / Origin Screen
 
 PROGRESS: independentMeitnerhistoryreview confirms3x3local signedderivative

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Native reflection-demand parity candidate (notmain): engine/render/reflection-demand.js,
+native/tools/export-reflection-demand.mjs ->CargoOUT_DIR table; pro_frame.rs,
+renderer.rs. Receipt docs/native-reflection-demand-2026-11-05.md. DryOFF Specular
+encode skipped, GI scheduling dependency restored, Glass/Direct atmosphereowner
+preserved. ActualLabVulkan poison/full936B OFF/ON identity PASS; notEarthFPS or
+WorldDryGlass/water/nativegameacceptance; no publicdeployment.
+
 Point local-domain opportunity census: tools/survey-point-origin-domains.mjs,
 tests/point-origin-domain-survey.test.mjs; receipt
 docs/point-origin-domain-survey-2026-11-05.md. Existing3x3signedbounds alreadyship;

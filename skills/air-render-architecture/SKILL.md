@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native reflection demand candidate (notmain): docs/native-reflection-demand-2026-11-05.md.
+Cargo exports16feature masks from canonical JS reflection-demand, browser uses
+same needsGlossy. FrameOptions skips dry/OFF/nonGI Specular; water/consumers retain,
+world stillprepares mandatoryGlass. Bypass atmosphere readsGlass/Direct, notstale
+Specular. ActualVulkanLab OFF/OFF/ON poison+936B equality/recoveryPASS; NOTWorldDry
+Glass/water/game/EarthFPS acceptance. Combinednative compilation remainsunsplit.
+
 DXC internals and closed terminal-inline screen: docs/dxc-internals-2026-11-05.md.
 Exact cfg-gated HLSL/argv export +Compile/Validate scopes preserve policy. Tools-
 only Solar source injection must validate recursive resource types, entry IO,
