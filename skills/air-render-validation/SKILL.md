@@ -15,6 +15,11 @@ DXC/driver separation. Preserve cache keys, misses, errors and retirement;
 diagnostic callbacks (including rejected promises) must not break valid work.
 Old whole-pass times and loaded compiler DLLs do not establish per-phase causes.
 
+Native successor: docs/dx12-compile-phases-2026-11-05.md. Require feature/env OFF
+control silence, six complete ordered records and original full-output/record
+identity. Early aborted scopes must never become ready. DEBUG descriptor flags
+are not a captured compiler argument vector or evidence about Chrome's compiler.
+
 Sky return-selection controls: docs/specular-sky-components-2026-11-05.md.
 Require repeat0/1 identities, original semantic checkpoints as well as whole
 output recovery, all earlier/non-color words unchanged, source identities and

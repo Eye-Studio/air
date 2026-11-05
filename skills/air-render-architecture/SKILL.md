@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional native compiler attribution: docs/dx12-compile-phases-2026-11-05.md.
+Default-out HAL feature +exactshaderselection scopes lowering/DXC-or-FXC wrapper/
+pipeline-state API without changing inputs/flags. NativeDEBUG policy and Naga
+cannot stand in for ChromeTint/release; compiler wrapper includes validation.
+Actual OFF/ON full-output+record identity required before interpreting times.
+
 Native pacing: docs/native-frame-pacing-2026-11-05.md. Pure frame_pacing policy
 separates background simulation/redraw; guard unsolicited render callbacks too.
 Defer GPU resize to admitted frame; hidden ticks must not enqueue warmup work.

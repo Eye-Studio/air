@@ -142,6 +142,7 @@ version = "0.2.1"
 
 [features]
 air-pipeline-statistics = ["dep:serde_json"]
+air-compile-timing = ["dep:serde_json"]
 device_lost_panic = []
 dx12 = [
     "dep:bit-set",

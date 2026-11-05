@@ -1,0 +1,20 @@
+{
+  "scope": "Native Naga/DXC/D3D12 API walls; not Chrome Tint, a cold benchmark or a speedup",
+  "disabledControlSilent": true,
+  "outputsAndSemanticRecordsPreserved": true,
+  "policy": {
+    "debugShaderCompilation": true,
+    "instanceFlags": "InstanceFlags(DEBUG | VALIDATION)",
+    "legacyFallback": false,
+    "note": "DXC (\\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxcompiler.dll; \\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxil.dll)",
+    "operation": "compiler-policy"
+  },
+  "phaseMilliseconds": {
+    "hlsl-lowering": 8.9342,
+    "hlsl-compiler-dxc": 11699.2029,
+    "driver-pipeline-state": 107.62389999999999
+  },
+  "enclosingStageMilliseconds": 11879.484400000001,
+  "otherEnclosingMilliseconds": 63.723400000000765,
+  "actualOutputSha256": "17322b46cfd944e2ccf5767654b6c47e91bece3d535fc75f2301628826f61dbc"
+}

@@ -27,6 +27,8 @@ cc = "1"
 native-jolt = ["dep:joltc-sys"]
 # Diagnostic only: requires an explicit process-local pipeline selection as well.
 vulkan-executable-statistics = ["dep:wgpu-hal", "wgpu-hal/vulkan", "wgpu-hal/air-pipeline-statistics"]
+# Diagnostic only; requires explicit process-local selected shader name too.
+dx12-compile-timing = ["dep:wgpu-hal", "wgpu-hal/dx12", "wgpu-hal/air-compile-timing"]
 
 [patch.crates-io]
 # wgpu 24 DX12 omits UAV barriers for write-only -> read-only storage textures.

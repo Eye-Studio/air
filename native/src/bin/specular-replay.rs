@@ -16,6 +16,9 @@ mod instance_policy;
 #[cfg(test)]
 #[path = "../../vendor/wgpu-hal/src/vulkan/air_pipeline_ir.rs"]
 mod air_pipeline_ir;
+#[cfg(test)]
+#[path = "../../vendor/wgpu-hal/src/dx12/air_compile_timing.rs"]
+mod air_compile_timing;
 
 use capture_io::Capture;
 use serde_json::{json, Value};
@@ -302,7 +305,8 @@ fn main() -> Result<()> {
     let setup = instance_policy::configure_descriptor(descriptor)?;
     if backend == wgpu::Backends::DX12 {
         println!("{}", json!({"operation":"compiler-policy","note":setup.compiler_note,
-            "legacyFallback":setup.legacy_fallback}));
+            "legacyFallback":setup.legacy_fallback,"instanceFlags":format!("{:?}",setup.descriptor.flags),
+            "debugShaderCompilation":setup.descriptor.flags.contains(wgpu::InstanceFlags::DEBUG)}));
     }
     let instance = wgpu::Instance::new(&setup.descriptor);
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {

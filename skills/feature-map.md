@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Native DX12 compilation scopes: optional dx12-compile-timing/air-compile-timing,
+vendor dx12/device.rs +air_compile_timing.rs, receipt
+docs/dx12-compile-phases-2026-11-05.md. Actual unchanged capturedSolar: Naga8.93ms,
+DXC-wrapper11699.20ms, driverAPI107.62ms; OFFsilent/ON6events/alloutputs+records
+preserved. DEBUG descriptor, not Chrome/release/cold attribution or FPS gain.
+
 Browser compiler API phases: rhi/webgpu-pipeline-cache.js optional onCompilePhase
 and pro owner console records, docs/pipeline-compile-phases-2026-11-05.md.
 Cache identity unchanged; module-validation vs pipeline-creation are API walls,

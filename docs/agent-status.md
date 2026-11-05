@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Latest: Native Solar Cost Localized To DXC Wrapper / Same Image Preserved
+
+2026-11-05 continuation PROGRESS; preceding421083610 alsoPROGRESS. Actual
+mobile-install-preflight branchcodex/fine-parent-domain-trace-20261104. Receipt
+docs/dx12-compile-phases-2026-11-05.md +compactrawlogs/reports/analysis. Newnative
+feature dx12-compile-timing ->HALair-compile-timing, DEFAULT OFF/cfg hooksremoved;
+also exactenv AIR_DX12_COMPILE_PHASES=specularSolarLighting. No shader, compiler
+flags, validation, sync or cachepolicy change. Halley owned helper+3puretests;
+coordinatorCargo/backendscopes/integration. Review2analyzergapsfixed/finalnofindings.
+
+Actual one owned sequential featurebinary envOFFthenON, samecapturedframe217+
+sharedintegerhashcandidate planv2, two restoredrepeats each. OFF0events/ON6complete;
+ALLfulloutputs+rawrecords+layout/sourceidentity matchpriorDXcandidate17322b46...
+(fullhashreceipt). Oldbrowserexactgate stillfails430words/exit1, no relaxation.
+NagaHLSL8.9342ms, DXCwrapper11699.2029ms, D3D12PSOAPI107.6239ms;
+outer11879.4844ms, other63.7234ms. DXCwrapper includesresult+explicitDXILvalidation,
+NOToptimizer-only. Driverwallincludesdescriptor/accessors, notdriverinternal.
+DEBUG|VALIDATION descriptor reported; sourceconditionallydebug/skipopts, notactual
+argument-vector telemetry. NOT ChromeTint/release/cold or a speedup conclusion.
+
+Featureon44RustPASS/buildactualGPU PASSqualitypreservation; defaultoffgl-native
+check10.91s/56existingwarnings, replay44PASS. LatestfullNode3465/3410PASS55skip
+0fail57717.5375ms. Nodeactualanalysisrevalidatedaftermandatoryidentity/profile
+controlhardening; noGPUrerunneeded. No build/GPU sessionslive (33314/33670/83226/
+19974terminal); Cursorbreaker/no paidretry. SDKdxc.exe-help verified supports
+-ftime-report/-ftime-trace/-Fc. NEXT compiler-internal source/IR attribution with
+exact selectedHLSL/matchedargs ifneeded, NOT more generic wall timers, Naga
+micro-optimization or unsupportedNVIDIAblame. No internaltrace/exportdoneyet.
+
+Same Chrome3/tab1570325110 wasverifiedfinished thenreturnedordinaryMENU before
+run, toremoveourQAload. DoNOTclaimcurrentEarthFPSfromoldrollingmetrics. Native
+window/Microsoftsignin not touched/restarted, HTTPSnochanges. FullgoalACTIVE;
+primaryEarthGPU/startup/alloriginalparity/water/geography/mobile/VR/storegatesOPEN.
+No publicdeployment/FPSfix. Exactcapture433MBstilllocal/unchanged.
+
+
 ## Latest: Actual Earth Compiler Bottleneck Is Pipeline API Wall
 
 2026-11-05 PROGRESS; previous sharedhash5ac4ff837 alsoPROGRESS. Actual branch

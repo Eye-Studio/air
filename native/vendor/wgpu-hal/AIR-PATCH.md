@@ -1,5 +1,14 @@
 # Air Local Patch
 
+Optional DX12 API-wall attribution2026-11-05: feature `air-compile-timing` plus
+exact AIR_DX12_COMPILE_PHASES=specularSolarLighting gates HLSL lowering, actual
+DXC/FXC wrapper and CreateComputePipelineState scopes. Default compiled OUT;
+no shader, compiler flags, validation, synchronization or cache-policy change.
+Unfinished scopes emit aborted; failed scopes are not accepted. Native mapping,
+actual OFF/ON identical-output evidence and debug-vs-Chrome limits:
+docs/dx12-compile-phases-2026-11-05.md in repo root. API walls are not internal
+compiler/driver profiling or a startup/FPS improvement.
+
 Unmodified source: crates.io wgpu-hal 24.0.4, with its original MIT/Apache
 licenses and upstream revision in `.cargo_vcs_info.json`.
 

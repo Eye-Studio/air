@@ -260,6 +260,11 @@ impl super::Device {
     ) -> Result<super::CompiledShader, crate::PipelineError> {
         use naga::back::hlsl;
 
+        #[cfg(feature = "air-compile-timing")]
+        let lowering_timer = if naga_stage == naga::ShaderStage::Compute {
+            super::air_compile_timing::start(stage.module.raw_name.as_deref().and_then(|name| name.to_str().ok()), "hlsl-lowering")
+        } else { None };
+
         let frag_ep = fragment_stage
             .map(|fs_stage| {
                 hlsl::FragmentEntryPoint::new(&fs_stage.module.naga.module, fs_stage.entry_point)
@@ -318,6 +323,14 @@ impl super::Device {
             .map_err(|e| crate::PipelineError::Linkage(stage_bit, format!("{e}")))?;
 
         let source_name = stage.module.raw_name.as_deref();
+        #[cfg(feature = "air-compile-timing")]
+        if let Some(timer) = lowering_timer { timer.finish(true); }
+
+        #[cfg(feature = "air-compile-timing")]
+        let compiler_timer = if naga_stage == naga::ShaderStage::Compute {
+            super::air_compile_timing::start(source_name.and_then(|name| name.to_str().ok()),
+                if self.dxc_container.is_some() { "hlsl-compiler-dxc" } else { "hlsl-compiler-fxc" })
+        } else { None };
 
         // Compile with DXC if available, otherwise fall back to FXC
         let result = if let Some(ref dxc_container) = self.dxc_container {
@@ -340,6 +353,9 @@ impl super::Device {
                 &full_stage,
             )
         };
+
+        #[cfg(feature = "air-compile-timing")]
+        if let Some(timer) = compiler_timer { timer.finish(result.is_ok()); }
 
         let log_level = if result.is_ok() {
             log::Level::Info
@@ -1700,6 +1716,10 @@ impl crate::Device for super::Device {
         let blob_cs =
             self.load_shader(&desc.stage, desc.layout, naga::ShaderStage::Compute, None)?;
 
+        #[cfg(feature = "air-compile-timing")]
+        let driver_timer = super::air_compile_timing::start(
+            desc.stage.module.raw_name.as_deref().and_then(|name| name.to_str().ok()), "driver-pipeline-state");
+
         let pair = {
             profiling::scope!("ID3D12Device::CreateComputePipelineState");
             unsafe {
@@ -1716,6 +1736,9 @@ impl crate::Device for super::Device {
                 )
             }
         };
+
+        #[cfg(feature = "air-compile-timing")]
+        if let Some(timer) = driver_timer { timer.finish(pair.is_ok()); }
 
         unsafe { blob_cs.destroy() };
 
