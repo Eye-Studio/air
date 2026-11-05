@@ -5,6 +5,8 @@ mod capture_io;
 mod output_diagnostics;
 #[path = "specular-replay/stage_probe.rs"]
 mod stage_probe;
+#[path = "specular-replay/sky_probe.rs"]
+mod sky_probe;
 #[path = "../gfx/dxc_discovery.rs"]
 mod dxc_discovery;
 #[path = "../gfx/instance.rs"]
@@ -224,8 +226,9 @@ fn main() -> Result<()> {
         _ => return Err("Unknown backend".into()),
     };
     let control = args.get(2).map(String::as_str);
+    let sky_component = control.and_then(sky_probe::component);
     let omit_probe_copy = control == Some("probe-stages-omit-copy");
-    let probe_plan = if control == Some("probe-stages") || omit_probe_copy {
+    let probe_plan = if control == Some("probe-stages") || omit_probe_copy || sky_component.is_some() {
         let mut text = String::new();
         std::fs::File::open(&args[3])?.take(1024 * 1024 + 1).read_to_string(&mut text)?;
         if text.len() > 1024 * 1024 { return Err("Probe request exceeds 1 MiB".into()); }
@@ -255,6 +258,14 @@ fn main() -> Result<()> {
     let stages = c.metadata["manifest"]["stages"]
         .as_array()
         .ok_or("Missing stages")?;
+    if let Some(component) = sky_component {
+        if c.metadata["manifest"]["bank"]["cloudTransport"] != false {
+            return Err("Four-component sky diagnosis requires explicitly disabled clouds".into());
+        }
+        let solar = stages.iter().filter(|stage| stage["id"] == "specularSolarLighting").collect::<Vec<_>>();
+        if solar.len() != 1 { return Err("One captured Solar stage required for sky diagnosis".into()); }
+        sky_probe::select(s(&solar[0]["code"])?, component)?;
+    }
     let tiles = c.metadata["transport"]["plan"]["tiles"]
         .as_array()
         .ok_or("Missing tiles")?;
@@ -431,6 +442,7 @@ fn main() -> Result<()> {
     )?;
     let mut pipelines = Vec::new();
     let mut transport_groups = Vec::new();
+    let mut sky_shader_identity = Value::Null;
     for stage in stages {
         if compile_stats && stage["id"] != "specularExpand" {
             continue;
@@ -454,9 +466,17 @@ fn main() -> Result<()> {
             push_constant_ranges: &[],
         });
         let start = Instant::now();
+        let original_code = s(&stage["code"])?;
+        let diagnostic_code = if stage["id"] == "specularSolarLighting" {
+            sky_component.map(|component| sky_probe::select(original_code, component)).transpose()?
+        } else { None };
+        if let Some(code) = &diagnostic_code {
+            sky_shader_identity = json!({"originalSha256":format!("{:x}",Sha256::digest(original_code.as_bytes())),
+                "diagnosticSha256":format!("{:x}",Sha256::digest(code.as_bytes()))});
+        }
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some(s(&stage["id"])?),
-            source: wgpu::ShaderSource::Wgsl(s(&stage["code"])?.into()),
+            source: wgpu::ShaderSource::Wgsl(diagnostic_code.as_deref().unwrap_or(original_code).into()),
         });
         pipelines.push(
             device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
@@ -744,6 +764,12 @@ fn main() -> Result<()> {
                 "repeat":repeat,"adapter":info.name,"backend":format!("{:?}",info.backend),
                 "capture":args[0],"expectedOutputSha256":format!("{:x}",Sha256::digest(expected)),
                 "actualOutputSha256":format!("{:x}",Sha256::digest(&actual)),"differences":differences});
+            if let Some(component) = sky_component {
+                report["skyComponentDiagnostic"] = json!({"component":component,
+                    "modifiedStage":"specularSolarLighting", "productionShaderChanged":false,
+                    "shaderIdentity":sky_shader_identity,
+                    "note":"Component return selection can change compiler context; not an unchanged-output or performance gate"});
+            }
             if let (Some(plan), Some(buffer)) = (&probe_plan, &probe_readback) {
                 let (tx, rx) = std::sync::mpsc::channel();
                 buffer.slice(..).map_async(wgpu::MapMode::Read, move |result| { let _ = tx.send(result); });
@@ -775,7 +801,8 @@ fn main() -> Result<()> {
 }
 
 fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
-    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy")) {
+    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy"))
+        || args.get(2).is_some_and(|control| sky_probe::component(control).is_some()) {
         let directory = args.get(4).filter(|_| args.len() == 5).map(PathBuf::from)
             .filter(|path| path.is_absolute()).ok_or("probe-stages requires PLAN_JSON and NEW_ABSOLUTE_DIRECTORY")?;
         return Ok(Some(directory));

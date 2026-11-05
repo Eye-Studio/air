@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Sky return-selection controls: docs/specular-sky-components-2026-11-05.md.
+Require repeat0/1 identities, original semantic checkpoints as well as whole
+output recovery, all earlier/non-color words unchanged, source identities and
+explicit cloudTransport=false. Four-term sums are approximate f64, not WGSL f32.
+Component localization does not eliminate compiler-context confounds.
+
 Latest checkpoints: docs/specular-stage-checkpoints-2026-11-05.md. Retain original
 plan and demand every requested record; do not infer inventory from surviving
 records. Compare semantic ABI from EVERY captured stage. Require same-backend

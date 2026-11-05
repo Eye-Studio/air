@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Reflected-sky component localization: native/src/bin/specular-replay/sky_probe.rs
+and tools/analyze-specular-sky-components.mjs, receipt
+docs/specular-sky-components-2026-11-05.md. Twelve actual Vulkan/DXC runs,24reports,
+original full-output AND semantic-record recovery, complete inventory/identity.
+Worst MISS448,157: Vulkan stars0, DX12 stars~0.88/0.81/0.68; atmosphere agrees
+within~6e-8, Sun/ring0. Stars contribution localized, NOT yet starHash-only cause.
+Explicit clear-bank admission; return changes may alter compiler context.
+
 Specular selected stage checkpoints: rhi/specular-stage-probe.mjs,
 native/src/bin/specular-replay/stage_probe.rs and tools/compare-specular-stage-probes.mjs.
 Receipt docs/specular-stage-checkpoints-2026-11-05.md: actual Vulkan/DXC copies

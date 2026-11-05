@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Dominant Sky Difference Localized To Stars Contribution
+
+2026-11-05 continuation PROGRESS; preceding checkpoint commit0d2d826cd was
+PROGRESS too. Actual implementation mobile-install-preflight branch
+codex/fine-parent-domain-trace-20261104. Read docs/specular-sky-components-2026-11-05.md.
+New sky_probe.rs selector + analyzer +tests, diagnostic ONLY/no game WGSL/default.
+One sequential owned process completed12runs/24reports onVulkan/DXC:
+full-before/stars/atmosphere/sun/ring/full-after, each2restores. All exit1 because
+original browser zero gate remains. Native game/server/browser/security untouched.
+
+Worst reflected MISS448,157: Vulkanstars[0,0,0], DX12stars[.880490303,.809314907,
+.675023198]; atmos agree within~6e-8, Sun/ring0. Full outputs AND original semantic
+checkpoints recover before/after, stable0/1 repeats, all earlier/non-color words
+preserved, complete original plan/source identities. Compact24recordreports and
+reproducible derived analysis tracked. Stars contribution localized, NOT yet
+starHash-only proof; return selection may change compiler context. NEXT controlled
+deterministic hash candidate/full-sum-preserving stars observation, not atmosphere
+rewrites or unchanged cost trials. Other rays first divergePrepare, remaindistinct.
+
+Hypatia read-only method/integration review caught4gaps, allfixed/finalnofindings;
+agent closed after review. Cursor breaker persists/no paid retry. Clear cloudBank
+admission guard added after actualruns; actual frame217bankfalse independently
+checked. Rust40PASS; focused13PASS; fullNode3449/3394PASS55skip0fail75743.1345ms.
+Latest inline-manifest CLI also executed ontrackedcompactevidence. No production
+visual/FPS fix/deployment; goalACTIVE and primaryEarthGPU/startup/alloriginalgatesOPEN.
+
+
 ## Latest: Selected Backend Checkpoints Executed / SKY MISS Localized
 
 2026-11-05 continuation PROGRESS. Previous user-facing upload deferral was

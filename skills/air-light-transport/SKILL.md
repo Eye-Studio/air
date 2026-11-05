@@ -11,6 +11,13 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Sky component successor: docs/specular-sky-components-2026-11-05.md. Actual
+Vulkan/DXC full/each-component/full controls localize worst MISS discrepancy to
+stars, not atmosphere (within~6e-8). Original output+semantic checkpoints recover.
+Do not jump from return-selection evidence to starHash-only causation: compiler
+context changes remain possible. Next preserve full-sum observation or narrowly
+test deterministic hashing. Never loosen the existing replay exactness gate.
+
 Backend checkpoint successor: docs/specular-stage-checkpoints-2026-11-05.md.
 Actual worst448,157 is a reflected MISS: identical semantic Prepare/Expand/local
 records, first color difference in Solar SKY closure. Do not blame surface shadow
