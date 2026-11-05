@@ -2645,6 +2645,36 @@ function render(timeMs) {
     z: headlamp.dir.z,
   };
 
+  const localPropMaxDist = sceneMode === 'lab-room'
+    ? window.EngineSceneLabRoom.RENDER_DIST
+    : window.EngineRing.LOCAL_PROP_RENDER_DIST;
+  const lineLightP0 = new Float32Array(MAX_LINE_LIGHTS * 3);
+  const lineLightP1 = new Float32Array(MAX_LINE_LIGHTS * 3);
+  const lineLightMeta = new Float32Array(MAX_LINE_LIGHTS * 2);
+  const lineLightColors = new Float32Array(MAX_LINE_LIGHTS * 3);
+  let lineLightOutIndex = 0;
+  for (const obj of sceneObjects) {
+    if (obj.type !== 'lineLight' || lineLightOutIndex >= MAX_LINE_LIGHTS) continue;
+    const objDist = Math.hypot(
+      0.5 * (obj.p0.x + obj.p1.x) - renderOrigin.x,
+      0.5 * (obj.p0.y + obj.p1.y) - renderOrigin.y,
+      0.5 * (obj.p0.z + obj.p1.z) - renderOrigin.z
+    );
+    if (objDist > localPropMaxDist) continue;
+    lineLightP0[lineLightOutIndex * 3 + 0] = obj.p0.x - renderOrigin.x;
+    lineLightP0[lineLightOutIndex * 3 + 1] = obj.p0.y - renderOrigin.y;
+    lineLightP0[lineLightOutIndex * 3 + 2] = obj.p0.z - renderOrigin.z;
+    lineLightP1[lineLightOutIndex * 3 + 0] = obj.p1.x - renderOrigin.x;
+    lineLightP1[lineLightOutIndex * 3 + 1] = obj.p1.y - renderOrigin.y;
+    lineLightP1[lineLightOutIndex * 3 + 2] = obj.p1.z - renderOrigin.z;
+    lineLightMeta[lineLightOutIndex * 2 + 0] = obj.radius;
+    lineLightMeta[lineLightOutIndex * 2 + 1] = obj.emission;
+    lineLightColors[lineLightOutIndex * 3 + 0] = obj.color.r;
+    lineLightColors[lineLightOutIndex * 3 + 1] = obj.color.g;
+    lineLightColors[lineLightOutIndex * 3 + 2] = obj.color.b;
+    lineLightOutIndex++;
+  }
+
   let characterInRayScene = false;
   let characterDraw = null;
   let characterShadow = null;
@@ -2657,12 +2687,12 @@ function render(timeMs) {
   let cpuRayMeshMs = 0;
   if (showCharacterLayer && characterLayer) {
     const cpuBeforeShadowBvh = framePerf ? performance.now() : 0;
-    // Lights are packed later: zero conservatively retains all path-GI consumers.
+    // Use the same packed light count as the shader, including range/cap limits.
     const shadowNeeded = !window.EngineReflectionDemand?.needsCharacterShadow
       || window.EngineReflectionDemand.needsCharacterShadow({
         enableShadows: enableShadows ? 1 : 0,
         renderSolverMode: rhi?.backend === 'webgpu' && renderSolverMode > 0 ? 1 : 0,
-        lineLightCount: 0,
+        lineLightCount: lineLightOutIndex,
       });
     if (shadowNeeded) {
       if (rhi?.characterGpuRefit) {
@@ -2754,14 +2784,6 @@ function render(timeMs) {
   const boxHalves = new Float32Array(MAX_BOXES * 3);
   const boxColors = new Float32Array(MAX_BOXES * 3);
   const boxMaterials = new Float32Array(MAX_BOXES * 3);
-  const lineLightP0 = new Float32Array(MAX_LINE_LIGHTS * 3);
-  const lineLightP1 = new Float32Array(MAX_LINE_LIGHTS * 3);
-  const lineLightMeta = new Float32Array(MAX_LINE_LIGHTS * 2);
-  const lineLightColors = new Float32Array(MAX_LINE_LIGHTS * 3);
-
-  const localPropMaxDist = sceneMode === 'lab-room'
-    ? window.EngineSceneLabRoom.RENDER_DIST
-    : window.EngineRing.LOCAL_PROP_RENDER_DIST;
   let outIndex = 0;
   for (let i = 0; i < spheres.length; i++) {
     if (hidePlayerSphere && i === PLAYER_INDEX) continue;
@@ -2847,29 +2869,6 @@ function render(timeMs) {
     boxMaterials[boxOutIndex * 3 + 2] = obj.materialType || 0;
     boxOutIndex++;
   }
-  let lineLightOutIndex = 0;
-  for (const obj of sceneObjects) {
-    if (obj.type !== 'lineLight' || lineLightOutIndex >= MAX_LINE_LIGHTS) continue;
-    const objDist = Math.hypot(
-      0.5 * (obj.p0.x + obj.p1.x) - renderOrigin.x,
-      0.5 * (obj.p0.y + obj.p1.y) - renderOrigin.y,
-      0.5 * (obj.p0.z + obj.p1.z) - renderOrigin.z
-    );
-    if (objDist > localPropMaxDist) continue;
-    lineLightP0[lineLightOutIndex * 3 + 0] = obj.p0.x - renderOrigin.x;
-    lineLightP0[lineLightOutIndex * 3 + 1] = obj.p0.y - renderOrigin.y;
-    lineLightP0[lineLightOutIndex * 3 + 2] = obj.p0.z - renderOrigin.z;
-    lineLightP1[lineLightOutIndex * 3 + 0] = obj.p1.x - renderOrigin.x;
-    lineLightP1[lineLightOutIndex * 3 + 1] = obj.p1.y - renderOrigin.y;
-    lineLightP1[lineLightOutIndex * 3 + 2] = obj.p1.z - renderOrigin.z;
-    lineLightMeta[lineLightOutIndex * 2 + 0] = obj.radius;
-    lineLightMeta[lineLightOutIndex * 2 + 1] = obj.emission;
-    lineLightColors[lineLightOutIndex * 3 + 0] = obj.color.r;
-    lineLightColors[lineLightOutIndex * 3 + 1] = obj.color.g;
-    lineLightColors[lineLightOutIndex * 3 + 2] = obj.color.b;
-    lineLightOutIndex++;
-  }
-
   if (showCharacterLayer && characterLayer) {
     const isLab = sceneMode === 'lab-room';
     const charW = renderWidth;

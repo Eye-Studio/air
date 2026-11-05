@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Packed-line admission: docs/packed-light-shadow-demand-2026-11-05.md. Pack actual
+line arrays BEFORE character shadow demand; never pass a conservative literal0
+when the real count is available. ShadowsOFF/pathON/packedlights>0 has no GI
+consumer. Preserve shadowsON, zero-lightGI and unknown-policy fallback. Host VM
+calls/array equality are not a GPU-image/FPS claim. No shader change required.
+
 Browser preparation: docs/character-pro-only-2026-11-05.md. Ordinary RHI sets
 internalproOnly:true: prepare existingfsPro only, not unusedlegacy surface/shadow.
 SameWGSL/MRT/depth/inputs; requireProtargets BEFOREuploads. Descriptor equality,
