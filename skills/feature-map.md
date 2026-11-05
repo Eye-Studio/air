@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Browser compiler attribution: tools/windows-pss-preflight.{ps1,cs},
+tools/stage-pipeline-cpu-qa.mjs, tests/pipeline-cpu-compile.html and
+tools/analyze-pipeline-cpu-overlap.mjs. Receipt:
+docs/windows-pss-compile-attribution-2026-11-05.md. Compile-only DXC module
+observations, not a runtime optimization or complete compiler-pass profile.
+
 Body-informed orbital interval diagnostic: rhi/specular-orbital-body-bound.mjs,
 tools/survey-orbital-body-bound.mjs, tools/stage-orbital-body-bound-replay.mjs;
 explicit replay ?candidate=orbital-body-bound. Receipt orbital-body-bound-

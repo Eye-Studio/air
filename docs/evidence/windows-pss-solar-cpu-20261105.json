@@ -1,0 +1,1827 @@
+{
+  "Status": "CONTEXT_SERIES_OBSERVED",
+  "Scope": "Active-thread instruction module observations; NOT CPU-time percentages, call stacks or GPU hardware utilization",
+  "ProcessId": 22648,
+  "Captures": 222,
+  "IntervalMilliseconds": 200,
+  "StartUtc": "2026-11-05T08:25:57.0302102Z",
+  "EndUtc": "2026-11-05T08:26:42.0445902Z",
+  "ErrorType": null,
+  "ProcessCpuDelta100ns": 236875000,
+  "MaximumProbeWallMilliseconds": 19.2638,
+  "Epochs": [
+    {
+      "Utc": "2026-11-05T08:25:57.0411052Z",
+      "ElapsedMilliseconds": 10.8705,
+      "ProbeWallMilliseconds": 10.7967,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:57.2526324Z",
+      "ElapsedMilliseconds": 222.3948,
+      "ProbeWallMilliseconds": 8.17,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:57.4576199Z",
+      "ElapsedMilliseconds": 427.3829,
+      "ProbeWallMilliseconds": 8.4036,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:57.6617127Z",
+      "ElapsedMilliseconds": 631.4758,
+      "ProbeWallMilliseconds": 8.6134,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:57.8649884Z",
+      "ElapsedMilliseconds": 834.7523,
+      "ProbeWallMilliseconds": 9.5447,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:58.0675246Z",
+      "ElapsedMilliseconds": 1037.2877,
+      "ProbeWallMilliseconds": 8.8444,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:58.2684701Z",
+      "ElapsedMilliseconds": 1238.2329,
+      "ProbeWallMilliseconds": 8.1596,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:58.4715014Z",
+      "ElapsedMilliseconds": 1441.2639,
+      "ProbeWallMilliseconds": 8.0578,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:58.6747823Z",
+      "ElapsedMilliseconds": 1644.5445,
+      "ProbeWallMilliseconds": 8.318,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:58.8816081Z",
+      "ElapsedMilliseconds": 1851.3703,
+      "ProbeWallMilliseconds": 10.758,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:59.0831090Z",
+      "ElapsedMilliseconds": 2052.8766,
+      "ProbeWallMilliseconds": 8.2162,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:59.2887638Z",
+      "ElapsedMilliseconds": 2258.5265,
+      "ProbeWallMilliseconds": 10.2733,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:59.4964308Z",
+      "ElapsedMilliseconds": 2466.194,
+      "ProbeWallMilliseconds": 14.2903,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:59.6938684Z",
+      "ElapsedMilliseconds": 2663.6309,
+      "ProbeWallMilliseconds": 7.9894,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:25:59.9068150Z",
+      "ElapsedMilliseconds": 2876.5771,
+      "ProbeWallMilliseconds": 19.2638,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:00.1000803Z",
+      "ElapsedMilliseconds": 3069.8426,
+      "ProbeWallMilliseconds": 8.2778,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:00.3055872Z",
+      "ElapsedMilliseconds": 3275.3498,
+      "ProbeWallMilliseconds": 8.1898,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:00.5103498Z",
+      "ElapsedMilliseconds": 3480.1119,
+      "ProbeWallMilliseconds": 7.8346,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:00.7130269Z",
+      "ElapsedMilliseconds": 3682.7895,
+      "ProbeWallMilliseconds": 8.1159,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:00.9167962Z",
+      "ElapsedMilliseconds": 3886.559,
+      "ProbeWallMilliseconds": 8.1135,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:01.1212707Z",
+      "ElapsedMilliseconds": 4091.0377,
+      "ProbeWallMilliseconds": 9.4274,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:01.3221809Z",
+      "ElapsedMilliseconds": 4291.9437,
+      "ProbeWallMilliseconds": 7.9352,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:01.5263640Z",
+      "ElapsedMilliseconds": 4496.1264,
+      "ProbeWallMilliseconds": 9.0306,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:01.7280935Z",
+      "ElapsedMilliseconds": 4697.8556,
+      "ProbeWallMilliseconds": 8.6876,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:01.9327619Z",
+      "ElapsedMilliseconds": 4902.5252,
+      "ProbeWallMilliseconds": 11.1166,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:02.1322221Z",
+      "ElapsedMilliseconds": 5101.9866,
+      "ProbeWallMilliseconds": 8.5603,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:02.3378640Z",
+      "ElapsedMilliseconds": 5307.6271,
+      "ProbeWallMilliseconds": 8.0233,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:02.5420817Z",
+      "ElapsedMilliseconds": 5511.8473,
+      "ProbeWallMilliseconds": 8.2524,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:02.7463564Z",
+      "ElapsedMilliseconds": 5716.1182,
+      "ProbeWallMilliseconds": 7.9256,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:02.9511696Z",
+      "ElapsedMilliseconds": 5920.9313,
+      "ProbeWallMilliseconds": 7.9981,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:03.1529989Z",
+      "ElapsedMilliseconds": 6122.7614,
+      "ProbeWallMilliseconds": 8.7699,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:03.3544484Z",
+      "ElapsedMilliseconds": 6324.2087,
+      "ProbeWallMilliseconds": 8.3557,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:03.5577428Z",
+      "ElapsedMilliseconds": 6527.503,
+      "ProbeWallMilliseconds": 8.4547,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:03.7603284Z",
+      "ElapsedMilliseconds": 6730.0886,
+      "ProbeWallMilliseconds": 7.8712,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:03.9623642Z",
+      "ElapsedMilliseconds": 6932.1246,
+      "ProbeWallMilliseconds": 7.9565,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:04.1649296Z",
+      "ElapsedMilliseconds": 7134.6898,
+      "ProbeWallMilliseconds": 7.9877,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:04.3676934Z",
+      "ElapsedMilliseconds": 7337.4597,
+      "ProbeWallMilliseconds": 7.994,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:04.5735629Z",
+      "ElapsedMilliseconds": 7543.3235,
+      "ProbeWallMilliseconds": 8.5333,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:04.7785405Z",
+      "ElapsedMilliseconds": 7748.3007,
+      "ProbeWallMilliseconds": 8.4028,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:04.9842385Z",
+      "ElapsedMilliseconds": 7953.9986,
+      "ProbeWallMilliseconds": 7.8642,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:05.1884577Z",
+      "ElapsedMilliseconds": 8158.2176,
+      "ProbeWallMilliseconds": 8.1301,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:05.3935118Z",
+      "ElapsedMilliseconds": 8363.2719,
+      "ProbeWallMilliseconds": 7.9277,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:05.5958156Z",
+      "ElapsedMilliseconds": 8565.5757,
+      "ProbeWallMilliseconds": 8.015,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:05.7987522Z",
+      "ElapsedMilliseconds": 8768.5124,
+      "ProbeWallMilliseconds": 8.1786,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:06.0003466Z",
+      "ElapsedMilliseconds": 8970.1069,
+      "ProbeWallMilliseconds": 8.1508,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:06.2017243Z",
+      "ElapsedMilliseconds": 9171.4847,
+      "ProbeWallMilliseconds": 8.1111,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:06.4058209Z",
+      "ElapsedMilliseconds": 9375.5809,
+      "ProbeWallMilliseconds": 7.8918,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:06.6115453Z",
+      "ElapsedMilliseconds": 9581.3055,
+      "ProbeWallMilliseconds": 9.6674,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:06.8137332Z",
+      "ElapsedMilliseconds": 9783.4934,
+      "ProbeWallMilliseconds": 7.9957,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:07.0154571Z",
+      "ElapsedMilliseconds": 9985.2172,
+      "ProbeWallMilliseconds": 8.1825,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:07.2165078Z",
+      "ElapsedMilliseconds": 10186.268,
+      "ProbeWallMilliseconds": 8.1339,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:07.4198867Z",
+      "ElapsedMilliseconds": 10389.6468,
+      "ProbeWallMilliseconds": 8.2428,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:07.6253847Z",
+      "ElapsedMilliseconds": 10595.1446,
+      "ProbeWallMilliseconds": 8.5946,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:07.8278075Z",
+      "ElapsedMilliseconds": 10797.5676,
+      "ProbeWallMilliseconds": 9.2403,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:08.0297186Z",
+      "ElapsedMilliseconds": 10999.4786,
+      "ProbeWallMilliseconds": 8.7269,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:08.2325544Z",
+      "ElapsedMilliseconds": 11202.3146,
+      "ProbeWallMilliseconds": 11.2727,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:08.4338091Z",
+      "ElapsedMilliseconds": 11403.5694,
+      "ProbeWallMilliseconds": 8.4248,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:08.6376342Z",
+      "ElapsedMilliseconds": 11607.4002,
+      "ProbeWallMilliseconds": 9.6027,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:08.8394493Z",
+      "ElapsedMilliseconds": 11809.2087,
+      "ProbeWallMilliseconds": 8.0431,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:09.0425004Z",
+      "ElapsedMilliseconds": 12012.2599,
+      "ProbeWallMilliseconds": 8.2072,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:09.2467593Z",
+      "ElapsedMilliseconds": 12216.5195,
+      "ProbeWallMilliseconds": 8.3191,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:09.4519139Z",
+      "ElapsedMilliseconds": 12421.6735,
+      "ProbeWallMilliseconds": 10.8275,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:09.6584799Z",
+      "ElapsedMilliseconds": 12628.2397,
+      "ProbeWallMilliseconds": 11.0601,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:09.8569256Z",
+      "ElapsedMilliseconds": 12826.685,
+      "ProbeWallMilliseconds": 8.2153,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:10.0618353Z",
+      "ElapsedMilliseconds": 13031.5947,
+      "ProbeWallMilliseconds": 7.6942,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:10.2640143Z",
+      "ElapsedMilliseconds": 13233.7739,
+      "ProbeWallMilliseconds": 8.0706,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:10.4696479Z",
+      "ElapsedMilliseconds": 13439.4074,
+      "ProbeWallMilliseconds": 8.3585,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:10.6792735Z",
+      "ElapsedMilliseconds": 13649.0333,
+      "ProbeWallMilliseconds": 16.1295,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:10.8738685Z",
+      "ElapsedMilliseconds": 13843.6279,
+      "ProbeWallMilliseconds": 8.1049,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:11.0776649Z",
+      "ElapsedMilliseconds": 14047.4243,
+      "ProbeWallMilliseconds": 8.0338,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:11.2807121Z",
+      "ElapsedMilliseconds": 14250.4716,
+      "ProbeWallMilliseconds": 8.173,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:11.4836545Z",
+      "ElapsedMilliseconds": 14453.4147,
+      "ProbeWallMilliseconds": 9.0823,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:11.6860913Z",
+      "ElapsedMilliseconds": 14655.8508,
+      "ProbeWallMilliseconds": 9.7959,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:11.8868399Z",
+      "ElapsedMilliseconds": 14856.5993,
+      "ProbeWallMilliseconds": 7.871,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:12.0912841Z",
+      "ElapsedMilliseconds": 15061.0436,
+      "ProbeWallMilliseconds": 7.899,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:12.2924605Z",
+      "ElapsedMilliseconds": 15262.2201,
+      "ProbeWallMilliseconds": 8.0058,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:12.4964562Z",
+      "ElapsedMilliseconds": 15466.2161,
+      "ProbeWallMilliseconds": 9.1349,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:12.7019167Z",
+      "ElapsedMilliseconds": 15671.6763,
+      "ProbeWallMilliseconds": 13.1638,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:12.9012945Z",
+      "ElapsedMilliseconds": 15871.0538,
+      "ProbeWallMilliseconds": 7.8973,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:13.1054105Z",
+      "ElapsedMilliseconds": 16075.1699,
+      "ProbeWallMilliseconds": 8.3418,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:13.3098066Z",
+      "ElapsedMilliseconds": 16279.566,
+      "ProbeWallMilliseconds": 8.063,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:13.5122036Z",
+      "ElapsedMilliseconds": 16481.9631,
+      "ProbeWallMilliseconds": 7.7717,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:13.7149728Z",
+      "ElapsedMilliseconds": 16684.7324,
+      "ProbeWallMilliseconds": 9.1011,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:13.9193802Z",
+      "ElapsedMilliseconds": 16889.1397,
+      "ProbeWallMilliseconds": 9.7115,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:14.1194512Z",
+      "ElapsedMilliseconds": 17089.2107,
+      "ProbeWallMilliseconds": 7.9409,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:14.3225162Z",
+      "ElapsedMilliseconds": 17292.2756,
+      "ProbeWallMilliseconds": 8.3237,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:14.5289733Z",
+      "ElapsedMilliseconds": 17498.7327,
+      "ProbeWallMilliseconds": 12.8202,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:14.7246228Z",
+      "ElapsedMilliseconds": 17694.3822,
+      "ProbeWallMilliseconds": 7.9557,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:14.9292808Z",
+      "ElapsedMilliseconds": 17899.0402,
+      "ProbeWallMilliseconds": 8.2788,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:15.1297312Z",
+      "ElapsedMilliseconds": 18099.4908,
+      "ProbeWallMilliseconds": 7.7732,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:15.3335900Z",
+      "ElapsedMilliseconds": 18303.3496,
+      "ProbeWallMilliseconds": 8.3114,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:15.5331429Z",
+      "ElapsedMilliseconds": 18502.9024,
+      "ProbeWallMilliseconds": 7.8963,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:15.7366650Z",
+      "ElapsedMilliseconds": 18706.4247,
+      "ProbeWallMilliseconds": 9.124,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:15.9389873Z",
+      "ElapsedMilliseconds": 18908.7468,
+      "ProbeWallMilliseconds": 8.0033,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:16.1415165Z",
+      "ElapsedMilliseconds": 19111.276,
+      "ProbeWallMilliseconds": 8.3301,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:16.3456440Z",
+      "ElapsedMilliseconds": 19315.4034,
+      "ProbeWallMilliseconds": 9.3701,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:16.5473469Z",
+      "ElapsedMilliseconds": 19517.1064,
+      "ProbeWallMilliseconds": 8.5125,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:16.7484544Z",
+      "ElapsedMilliseconds": 19718.2138,
+      "ProbeWallMilliseconds": 8.5327,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:16.9502728Z",
+      "ElapsedMilliseconds": 19920.0322,
+      "ProbeWallMilliseconds": 8.1468,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:17.1596929Z",
+      "ElapsedMilliseconds": 20129.4524,
+      "ProbeWallMilliseconds": 13.6187,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:17.3569949Z",
+      "ElapsedMilliseconds": 20326.7544,
+      "ProbeWallMilliseconds": 8.3745,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:17.5588382Z",
+      "ElapsedMilliseconds": 20528.5978,
+      "ProbeWallMilliseconds": 7.8205,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:17.7619732Z",
+      "ElapsedMilliseconds": 20731.7327,
+      "ProbeWallMilliseconds": 8.2484,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:17.9666915Z",
+      "ElapsedMilliseconds": 20936.4513,
+      "ProbeWallMilliseconds": 9.3184,
+      "ProcessCpu100ns": 808894687500,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:18.1686889Z",
+      "ElapsedMilliseconds": 21138.4483,
+      "ProbeWallMilliseconds": 7.8215,
+      "ProcessCpu100ns": 808894843750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:18.3722844Z",
+      "ElapsedMilliseconds": 21342.0438,
+      "ProbeWallMilliseconds": 7.9455,
+      "ProcessCpu100ns": 808894843750,
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:26:18.5800989Z",
+      "ElapsedMilliseconds": 21549.8584,
+      "ProbeWallMilliseconds": 8.3779,
+      "ProcessCpu100ns": 808895312500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 2
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:18.7837541Z",
+      "ElapsedMilliseconds": 21753.5139,
+      "ProbeWallMilliseconds": 8.4015,
+      "ProcessCpu100ns": 808896875000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 4
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:18.9848150Z",
+      "ElapsedMilliseconds": 21954.5746,
+      "ProbeWallMilliseconds": 8.1647,
+      "ProcessCpu100ns": 808898906250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:19.1872185Z",
+      "ElapsedMilliseconds": 22156.9781,
+      "ProbeWallMilliseconds": 8.0778,
+      "ProcessCpu100ns": 808901093750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:19.3942074Z",
+      "ElapsedMilliseconds": 22363.9669,
+      "ProbeWallMilliseconds": 10.9441,
+      "ProcessCpu100ns": 808903125000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:19.5972087Z",
+      "ElapsedMilliseconds": 22566.9681,
+      "ProbeWallMilliseconds": 9.5956,
+      "ProcessCpu100ns": 808905156250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:19.7976688Z",
+      "ElapsedMilliseconds": 22767.4283,
+      "ProbeWallMilliseconds": 9.2821,
+      "ProcessCpu100ns": 808907187500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:20.0002520Z",
+      "ElapsedMilliseconds": 22970.0116,
+      "ProbeWallMilliseconds": 8.3674,
+      "ProcessCpu100ns": 808909218750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:20.2018465Z",
+      "ElapsedMilliseconds": 23171.6061,
+      "ProbeWallMilliseconds": 7.8254,
+      "ProcessCpu100ns": 808911250000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:20.4074350Z",
+      "ElapsedMilliseconds": 23377.1945,
+      "ProbeWallMilliseconds": 8.2293,
+      "ProcessCpu100ns": 808913281250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:20.6094147Z",
+      "ElapsedMilliseconds": 23579.1743,
+      "ProbeWallMilliseconds": 7.8377,
+      "ProcessCpu100ns": 808915312500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1,
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:20.8151449Z",
+      "ElapsedMilliseconds": 23784.9044,
+      "ProbeWallMilliseconds": 8.2341,
+      "ProcessCpu100ns": 808917500000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:21.0189014Z",
+      "ElapsedMilliseconds": 23988.6609,
+      "ProbeWallMilliseconds": 9.9314,
+      "ProcessCpu100ns": 808919531250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:21.2190262Z",
+      "ElapsedMilliseconds": 24188.786,
+      "ProbeWallMilliseconds": 8.776,
+      "ProcessCpu100ns": 808921562500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:21.4226952Z",
+      "ElapsedMilliseconds": 24392.4547,
+      "ProbeWallMilliseconds": 8.1483,
+      "ProcessCpu100ns": 808923750000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:21.6242158Z",
+      "ElapsedMilliseconds": 24593.9752,
+      "ProbeWallMilliseconds": 7.9143,
+      "ProcessCpu100ns": 808925625000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:21.8268990Z",
+      "ElapsedMilliseconds": 24796.6586,
+      "ProbeWallMilliseconds": 9.2842,
+      "ProcessCpu100ns": 808927812500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:22.0271224Z",
+      "ElapsedMilliseconds": 24996.8823,
+      "ProbeWallMilliseconds": 7.8001,
+      "ProcessCpu100ns": 808929843750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:22.2308489Z",
+      "ElapsedMilliseconds": 25200.6084,
+      "ProbeWallMilliseconds": 9.3995,
+      "ProcessCpu100ns": 808932031250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "KERNEL32.DLL": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:22.4323613Z",
+      "ElapsedMilliseconds": 25402.1208,
+      "ProbeWallMilliseconds": 8.5386,
+      "ProcessCpu100ns": 808934062500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:22.6325984Z",
+      "ElapsedMilliseconds": 25602.3579,
+      "ProbeWallMilliseconds": 7.9746,
+      "ProcessCpu100ns": 808935937500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:22.8429798Z",
+      "ElapsedMilliseconds": 25812.7398,
+      "ProbeWallMilliseconds": 16.3047,
+      "ProcessCpu100ns": 808937968750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:23.0387909Z",
+      "ElapsedMilliseconds": 26008.5503,
+      "ProbeWallMilliseconds": 10.2904,
+      "ProcessCpu100ns": 808939843750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:23.2402271Z",
+      "ElapsedMilliseconds": 26209.9867,
+      "ProbeWallMilliseconds": 8.1726,
+      "ProcessCpu100ns": 808942031250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:23.4399931Z",
+      "ElapsedMilliseconds": 26409.7526,
+      "ProbeWallMilliseconds": 8.1154,
+      "ProcessCpu100ns": 808944062500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:23.6454906Z",
+      "ElapsedMilliseconds": 26615.25,
+      "ProbeWallMilliseconds": 9.9845,
+      "ProcessCpu100ns": 808946093750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:23.8469216Z",
+      "ElapsedMilliseconds": 26816.6813,
+      "ProbeWallMilliseconds": 8.3993,
+      "ProcessCpu100ns": 808948125000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:24.0502565Z",
+      "ElapsedMilliseconds": 27020.0162,
+      "ProbeWallMilliseconds": 8.202,
+      "ProcessCpu100ns": 808950156250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:24.2557926Z",
+      "ElapsedMilliseconds": 27225.5522,
+      "ProbeWallMilliseconds": 8.3212,
+      "ProcessCpu100ns": 808952187500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:24.4578008Z",
+      "ElapsedMilliseconds": 27427.5603,
+      "ProbeWallMilliseconds": 7.8507,
+      "ProcessCpu100ns": 808954218750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:24.6628473Z",
+      "ElapsedMilliseconds": 27632.6073,
+      "ProbeWallMilliseconds": 9.7728,
+      "ProcessCpu100ns": 808956250000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:24.8642685Z",
+      "ElapsedMilliseconds": 27834.028,
+      "ProbeWallMilliseconds": 8.0753,
+      "ProcessCpu100ns": 808958281250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:25.0699270Z",
+      "ElapsedMilliseconds": 28039.6868,
+      "ProbeWallMilliseconds": 8.9185,
+      "ProcessCpu100ns": 808960625000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:25.2721946Z",
+      "ElapsedMilliseconds": 28241.9545,
+      "ProbeWallMilliseconds": 8.4196,
+      "ProcessCpu100ns": 808962500000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:25.4741264Z",
+      "ElapsedMilliseconds": 28443.8862,
+      "ProbeWallMilliseconds": 7.9435,
+      "ProcessCpu100ns": 808964687500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:25.6827882Z",
+      "ElapsedMilliseconds": 28652.5478,
+      "ProbeWallMilliseconds": 11.0672,
+      "ProcessCpu100ns": 808966875000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:25.8856846Z",
+      "ElapsedMilliseconds": 28855.4442,
+      "ProbeWallMilliseconds": 8.5888,
+      "ProcessCpu100ns": 808969062500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:26.0870303Z",
+      "ElapsedMilliseconds": 29056.7901,
+      "ProbeWallMilliseconds": 8.1591,
+      "ProcessCpu100ns": 808971250000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:26.2890241Z",
+      "ElapsedMilliseconds": 29258.7838,
+      "ProbeWallMilliseconds": 7.8106,
+      "ProcessCpu100ns": 808973281250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:26.4965571Z",
+      "ElapsedMilliseconds": 29466.3168,
+      "ProbeWallMilliseconds": 9.3985,
+      "ProcessCpu100ns": 808975468750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:26.6996322Z",
+      "ElapsedMilliseconds": 29669.3926,
+      "ProbeWallMilliseconds": 8.1049,
+      "ProcessCpu100ns": 808977500000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:26.9059138Z",
+      "ElapsedMilliseconds": 29875.6735,
+      "ProbeWallMilliseconds": 10.0076,
+      "ProcessCpu100ns": 808979375000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:27.1067500Z",
+      "ElapsedMilliseconds": 30076.5098,
+      "ProbeWallMilliseconds": 8.054,
+      "ProcessCpu100ns": 808981406250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:27.3097046Z",
+      "ElapsedMilliseconds": 30279.4641,
+      "ProbeWallMilliseconds": 8.0565,
+      "ProcessCpu100ns": 808983437500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:27.5123300Z",
+      "ElapsedMilliseconds": 30482.0901,
+      "ProbeWallMilliseconds": 8.6045,
+      "ProcessCpu100ns": 808985468750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:27.7233063Z",
+      "ElapsedMilliseconds": 30693.0661,
+      "ProbeWallMilliseconds": 16.0203,
+      "ProcessCpu100ns": 808987500000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:27.9176793Z",
+      "ElapsedMilliseconds": 30887.4389,
+      "ProbeWallMilliseconds": 7.7534,
+      "ProcessCpu100ns": 808989531250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:28.1205152Z",
+      "ElapsedMilliseconds": 31090.2748,
+      "ProbeWallMilliseconds": 8.627,
+      "ProcessCpu100ns": 808991562500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:28.3286803Z",
+      "ElapsedMilliseconds": 31298.4401,
+      "ProbeWallMilliseconds": 14.4877,
+      "ProcessCpu100ns": 808993437500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:28.5250390Z",
+      "ElapsedMilliseconds": 31494.7984,
+      "ProbeWallMilliseconds": 9.8117,
+      "ProcessCpu100ns": 808995468750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:28.7236814Z",
+      "ElapsedMilliseconds": 31693.4411,
+      "ProbeWallMilliseconds": 7.6612,
+      "ProcessCpu100ns": 808997343750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:28.9302497Z",
+      "ElapsedMilliseconds": 31900.0093,
+      "ProbeWallMilliseconds": 12.4561,
+      "ProcessCpu100ns": 808999375000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:29.1298400Z",
+      "ElapsedMilliseconds": 32099.5995,
+      "ProbeWallMilliseconds": 8.0093,
+      "ProcessCpu100ns": 809001406250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:29.3344624Z",
+      "ElapsedMilliseconds": 32304.2219,
+      "ProbeWallMilliseconds": 8.2962,
+      "ProcessCpu100ns": 809003437500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:29.5362987Z",
+      "ElapsedMilliseconds": 32506.0583,
+      "ProbeWallMilliseconds": 8.213,
+      "ProcessCpu100ns": 809005468750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:29.7397083Z",
+      "ElapsedMilliseconds": 32709.4686,
+      "ProbeWallMilliseconds": 8.473,
+      "ProcessCpu100ns": 809007500000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:29.9468456Z",
+      "ElapsedMilliseconds": 32916.6055,
+      "ProbeWallMilliseconds": 12.0278,
+      "ProcessCpu100ns": 809009375000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:30.1472603Z",
+      "ElapsedMilliseconds": 33117.0199,
+      "ProbeWallMilliseconds": 8.6258,
+      "ProcessCpu100ns": 809011406250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:30.3508378Z",
+      "ElapsedMilliseconds": 33320.5975,
+      "ProbeWallMilliseconds": 10.7478,
+      "ProcessCpu100ns": 809013437500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:30.5524364Z",
+      "ElapsedMilliseconds": 33522.1959,
+      "ProbeWallMilliseconds": 9.2048,
+      "ProcessCpu100ns": 809015468750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:30.7554832Z",
+      "ElapsedMilliseconds": 33725.2425,
+      "ProbeWallMilliseconds": 7.7919,
+      "ProcessCpu100ns": 809017656250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 2
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:30.9584795Z",
+      "ElapsedMilliseconds": 33928.2389,
+      "ProbeWallMilliseconds": 7.6617,
+      "ProcessCpu100ns": 809019687500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:31.1671771Z",
+      "ElapsedMilliseconds": 34136.937,
+      "ProbeWallMilliseconds": 12.7692,
+      "ProcessCpu100ns": 809021562500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:31.3652762Z",
+      "ElapsedMilliseconds": 34335.0358,
+      "ProbeWallMilliseconds": 7.8785,
+      "ProcessCpu100ns": 809023593750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:31.5710985Z",
+      "ElapsedMilliseconds": 34540.858,
+      "ProbeWallMilliseconds": 11.0266,
+      "ProcessCpu100ns": 809025468750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:31.7705422Z",
+      "ElapsedMilliseconds": 34740.3019,
+      "ProbeWallMilliseconds": 8.7489,
+      "ProcessCpu100ns": 809027500000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:31.9751170Z",
+      "ElapsedMilliseconds": 34944.8766,
+      "ProbeWallMilliseconds": 8.6474,
+      "ProcessCpu100ns": 809029531250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:32.1761436Z",
+      "ElapsedMilliseconds": 35145.9039,
+      "ProbeWallMilliseconds": 8.2682,
+      "ProcessCpu100ns": 809031562500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:32.3795319Z",
+      "ElapsedMilliseconds": 35349.2913,
+      "ProbeWallMilliseconds": 8.4539,
+      "ProcessCpu100ns": 809033750000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:32.5842825Z",
+      "ElapsedMilliseconds": 35554.042,
+      "ProbeWallMilliseconds": 9.1532,
+      "ProcessCpu100ns": 809035937500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:32.7879101Z",
+      "ElapsedMilliseconds": 35757.6696,
+      "ProbeWallMilliseconds": 8.391,
+      "ProcessCpu100ns": 809037968750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:32.9905710Z",
+      "ElapsedMilliseconds": 35960.3304,
+      "ProbeWallMilliseconds": 7.9062,
+      "ProcessCpu100ns": 809040156250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:33.1953288Z",
+      "ElapsedMilliseconds": 36165.0885,
+      "ProbeWallMilliseconds": 8.5641,
+      "ProcessCpu100ns": 809042187500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:33.3954719Z",
+      "ElapsedMilliseconds": 36365.2314,
+      "ProbeWallMilliseconds": 7.7511,
+      "ProcessCpu100ns": 809044062500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:33.6012750Z",
+      "ElapsedMilliseconds": 36571.0347,
+      "ProbeWallMilliseconds": 9.6241,
+      "ProcessCpu100ns": 809046093750,
+      "ActiveThreadInstructionModules": {
+        "KERNEL32.DLL": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:33.8046152Z",
+      "ElapsedMilliseconds": 36774.3749,
+      "ProbeWallMilliseconds": 7.8577,
+      "ProcessCpu100ns": 809048437500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:34.0096740Z",
+      "ElapsedMilliseconds": 36979.4334,
+      "ProbeWallMilliseconds": 8.2571,
+      "ProcessCpu100ns": 809050468750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:34.2167702Z",
+      "ElapsedMilliseconds": 37186.5298,
+      "ProbeWallMilliseconds": 10.3488,
+      "ProcessCpu100ns": 809052656250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:34.4195956Z",
+      "ElapsedMilliseconds": 37389.3551,
+      "ProbeWallMilliseconds": 8.1777,
+      "ProcessCpu100ns": 809054687500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:34.6238341Z",
+      "ElapsedMilliseconds": 37593.5934,
+      "ProbeWallMilliseconds": 8.4021,
+      "ProcessCpu100ns": 809056718750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:34.8259160Z",
+      "ElapsedMilliseconds": 37795.6758,
+      "ProbeWallMilliseconds": 8.4464,
+      "ProcessCpu100ns": 809058750000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:35.0289470Z",
+      "ElapsedMilliseconds": 37998.7064,
+      "ProbeWallMilliseconds": 8.0604,
+      "ProcessCpu100ns": 809060937500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:35.2346864Z",
+      "ElapsedMilliseconds": 38204.4461,
+      "ProbeWallMilliseconds": 9.7206,
+      "ProcessCpu100ns": 809063125000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:35.4486819Z",
+      "ElapsedMilliseconds": 38418.4415,
+      "ProbeWallMilliseconds": 8.2389,
+      "ProcessCpu100ns": 809065312500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:35.6532646Z",
+      "ElapsedMilliseconds": 38623.0243,
+      "ProbeWallMilliseconds": 8.9077,
+      "ProcessCpu100ns": 809067343750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:35.8542316Z",
+      "ElapsedMilliseconds": 38823.9924,
+      "ProbeWallMilliseconds": 7.8727,
+      "ProcessCpu100ns": 809069375000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:36.0592684Z",
+      "ElapsedMilliseconds": 39029.0288,
+      "ProbeWallMilliseconds": 8.138,
+      "ProcessCpu100ns": 809071406250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:36.2637930Z",
+      "ElapsedMilliseconds": 39233.5528,
+      "ProbeWallMilliseconds": 7.9495,
+      "ProcessCpu100ns": 809073437500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:36.4683855Z",
+      "ElapsedMilliseconds": 39438.145,
+      "ProbeWallMilliseconds": 8.0281,
+      "ProcessCpu100ns": 809075625000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1,
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:36.6726285Z",
+      "ElapsedMilliseconds": 39642.3879,
+      "ProbeWallMilliseconds": 8.0287,
+      "ProcessCpu100ns": 809077656250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:36.8757969Z",
+      "ElapsedMilliseconds": 39845.5564,
+      "ProbeWallMilliseconds": 8.8104,
+      "ProcessCpu100ns": 809079687500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:37.0843976Z",
+      "ElapsedMilliseconds": 40054.1574,
+      "ProbeWallMilliseconds": 15.5457,
+      "ProcessCpu100ns": 809081718750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:37.2805814Z",
+      "ElapsedMilliseconds": 40250.3409,
+      "ProbeWallMilliseconds": 7.8354,
+      "ProcessCpu100ns": 809083750000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:37.4849867Z",
+      "ElapsedMilliseconds": 40454.7462,
+      "ProbeWallMilliseconds": 8.2429,
+      "ProcessCpu100ns": 809085781250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:37.6867772Z",
+      "ElapsedMilliseconds": 40656.5368,
+      "ProbeWallMilliseconds": 8.4235,
+      "ProcessCpu100ns": 809087968750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:37.8879791Z",
+      "ElapsedMilliseconds": 40857.7387,
+      "ProbeWallMilliseconds": 8.7353,
+      "ProcessCpu100ns": 809090000000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:38.0907576Z",
+      "ElapsedMilliseconds": 41060.517,
+      "ProbeWallMilliseconds": 8.1157,
+      "ProcessCpu100ns": 809092187500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:38.2936493Z",
+      "ElapsedMilliseconds": 41263.4095,
+      "ProbeWallMilliseconds": 8.1088,
+      "ProcessCpu100ns": 809094218750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:38.4989014Z",
+      "ElapsedMilliseconds": 41468.661,
+      "ProbeWallMilliseconds": 10.1735,
+      "ProcessCpu100ns": 809096250000,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:38.7015518Z",
+      "ElapsedMilliseconds": 41671.3113,
+      "ProbeWallMilliseconds": 8.3279,
+      "ProcessCpu100ns": 809098281250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:38.9048568Z",
+      "ElapsedMilliseconds": 41874.617,
+      "ProbeWallMilliseconds": 8.4478,
+      "ProcessCpu100ns": 809100468750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:39.1075939Z",
+      "ElapsedMilliseconds": 42077.3535,
+      "ProbeWallMilliseconds": 8.0514,
+      "ProcessCpu100ns": 809102500000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:39.3134464Z",
+      "ElapsedMilliseconds": 42283.2061,
+      "ProbeWallMilliseconds": 9.4738,
+      "ProcessCpu100ns": 809104531250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:39.5155056Z",
+      "ElapsedMilliseconds": 42485.265,
+      "ProbeWallMilliseconds": 7.9038,
+      "ProcessCpu100ns": 809106718750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:39.7217448Z",
+      "ElapsedMilliseconds": 42691.5043,
+      "ProbeWallMilliseconds": 8.4896,
+      "ProcessCpu100ns": 809108750000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:39.9285277Z",
+      "ElapsedMilliseconds": 42898.287,
+      "ProbeWallMilliseconds": 9.7135,
+      "ProcessCpu100ns": 809110781250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:40.1306242Z",
+      "ElapsedMilliseconds": 43100.3838,
+      "ProbeWallMilliseconds": 7.8055,
+      "ProcessCpu100ns": 809112812500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:40.3350836Z",
+      "ElapsedMilliseconds": 43304.8433,
+      "ProbeWallMilliseconds": 7.9141,
+      "ProcessCpu100ns": 809114843750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:40.5385575Z",
+      "ElapsedMilliseconds": 43508.3171,
+      "ProbeWallMilliseconds": 8.0803,
+      "ProcessCpu100ns": 809116875000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:40.7427852Z",
+      "ElapsedMilliseconds": 43712.5452,
+      "ProbeWallMilliseconds": 7.9973,
+      "ProcessCpu100ns": 809119062500,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:40.9500029Z",
+      "ElapsedMilliseconds": 43919.7625,
+      "ProbeWallMilliseconds": 9.2074,
+      "ProcessCpu100ns": 809121093750,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:41.1539880Z",
+      "ElapsedMilliseconds": 44123.7476,
+      "ProbeWallMilliseconds": 8.1187,
+      "ProcessCpu100ns": 809123281250,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:41.3596742Z",
+      "ElapsedMilliseconds": 44329.4339,
+      "ProbeWallMilliseconds": 7.9289,
+      "ProcessCpu100ns": 809125468750,
+      "ActiveThreadInstructionModules": {
+        "ntdll.dll": 1,
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:41.5651181Z",
+      "ElapsedMilliseconds": 44534.8777,
+      "ProbeWallMilliseconds": 9.8167,
+      "ProcessCpu100ns": 809127500000,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:41.7688560Z",
+      "ElapsedMilliseconds": 44738.6157,
+      "ProbeWallMilliseconds": 8.0171,
+      "ProcessCpu100ns": 809129531250,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    },
+    {
+      "Utc": "2026-11-05T08:26:41.9728857Z",
+      "ElapsedMilliseconds": 44942.6452,
+      "ProbeWallMilliseconds": 7.6745,
+      "ProcessCpu100ns": 809131562500,
+      "ActiveThreadInstructionModules": {
+        "dxcompiler.dll": 1
+      }
+    }
+  ]
+}

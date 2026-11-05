@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Browser compiler CPU attribution: docs/windows-pss-compile-attribution-2026-11-05.md.
+PSS observes active-thread instruction modules, NOT CPU-time percentages or
+specific compiler passes. Bind source/layout, process creation, phase clocks and
+fully contained CPU-delta intervals. Keep pre-hardening source capsules and
+provisional module labels distinct from current endpoint-inventory controls.
+Actual20.6ms validation/30.1635s pipeline; ~6.9s tail unobserved. No FPS fix.
+
 Orbital body-bound trial: docs/orbital-body-bound-2026-11-05.md. Raw DOM NDJSON
 retains all128owned intervals, source/capture snapshot, mutation and restored
 outputs. Rebuild candidate source independently before interpreting a claimed

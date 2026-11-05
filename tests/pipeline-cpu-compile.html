@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Captured pipeline CPU attribution</title>
+<style>body{background:#182328;color:#e4ece7;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Unchanged captured Solar pipeline</h1><p>Compile only. No GPU dispatch, scene rendering or cache reset.</p>
+<button id="run">Compile unchanged pipeline</button><pre id="report">Not started</pre>
+<script type="module">
+document.querySelector('#run').onclick=async()=>{
+ document.querySelector('#run').disabled=true;
+ const report={state:'starting',ok:false,retired:false,phases:[],errors:[],validationErrors:[],uncapturedErrors:[],deviceLosses:[]};
+ const publish=()=>document.querySelector('#report').textContent=JSON.stringify(report,null,2);
+ const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ let device,scoped=false,retiring=false;publish();
+ async function phase(name,fn){const event={name,startUtc:new Date().toISOString()};report.phases.push(event);report.state=name;publish();const start=performance.now();try{return await fn();}finally{event.wallMs=performance.now()-start;event.endUtc=new Date().toISOString();publish();}}
+ try{
+  const f=await(await fetch('fixture.json',{cache:'no-store'})).json();report.fixture=f;
+  if(f.schema!==1||f.stageId!=='specularSolarLighting')throw Error('Fixture identity');
+  const response=await fetch('source.wgsl',{cache:'no-store'});if(!response.ok)throw Error('WGSL HTTP');
+  const bytes=await response.arrayBuffer();report.sourceSha256=await hash(bytes);if(report.sourceSha256!==f.sourceSha256)throw Error('WGSL hash');
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No adapter');
+  report.adapter={vendor:adapter.info?.vendor,architecture:adapter.info?.architecture};
+  const requiredLimits={};for(const key of ['maxStorageBuffersPerShaderStage','maxSampledTexturesPerShaderStage','maxStorageTexturesPerShaderStage','maxUniformBuffersPerShaderStage','maxBindingsPerBindGroup'])requiredLimits[key]=adapter.limits[key];
+  device=await adapter.requestDevice({requiredLimits});
+  device.addEventListener('uncapturederror',e=>report.uncapturedErrors.push(e.error.message));
+  device.lost.then(info=>{if(!retiring)report.deviceLosses.push({reason:info.reason,message:info.message});});
+  device.pushErrorScope('validation');scoped=true;
+  const layouts=f.bindGroups.map(d=>device.createBindGroupLayout(d));
+  const layout=device.createPipelineLayout({bindGroupLayouts:layouts});
+  const module=await phase('module-validation',async()=>{const m=device.createShaderModule({code:new TextDecoder().decode(bytes)}),info=await m.getCompilationInfo();if(info.messages.some(x=>x.type==='error'))throw Error(info.messages.map(x=>x.message).join(';'));return m;});
+  await phase('pipeline-creation',()=>device.createComputePipelineAsync({layout,compute:{module,entryPoint:f.entryPoint}}));
+  report.ok=true;
+ }catch(error){report.errors.push(String(error.stack||error));}
+ finally{
+  try{if(scoped){const error=await device.popErrorScope();if(error)report.validationErrors.push(error.message);}}
+  catch(error){report.errors.push(String(error));report.ok=false;}
+  finally{
+   if(report.validationErrors.length||report.uncapturedErrors.length||report.deviceLosses.length)report.ok=false;
+   retiring=true;device?.destroy();report.retired=true;report.state='complete';publish();
+  }
+ }
+};
+</script>

@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const source = readFileSync(new URL('../tools/windows-pss-preflight.cs', import.meta.url), 'utf8');
+const wrapper = readFileSync(new URL('../tools/windows-pss-preflight.ps1', import.meta.url), 'utf8');
+test('PSS diagnostics retain exact AMD64 ABI, minimal explicit rights and owned snapshot flags', () => {
+  assert.match(source, /OpenProcess\(0x0400, false/);
+  assert.match(source, /PssCaptureSnapshot\(process, 0x00000180, 0x00100001/);
+  assert.match(source, /Marshal\.SizeOf\(typeof\(ThreadEntry\)\) != 120/);
+  assert.match(source, /"ContextRecord"\)\.ToInt32\(\) != 112/);
+  assert.match(source, /ReadInt64\(entry\.ContextRecord, 248\)/);
+  assert.doesNotMatch(source, /extern.*(?:SuspendThread|ResumeThread|WriteProcessMemory|AdjustTokenPrivileges)/);
+  assert.match(source, /if \(report\.MarkerCreated\).*PssWalkMarkerFree/);
+  assert.match(source, /if \(report\.SnapshotCreated\).*PssFreeSnapshot\(GetCurrentProcess\(\), snapshot\)/);
+  assert.match(source, /ModuleInventoryStable.*modules\.Count/);
+  assert.match(source, /<module-inventory-unstable>/);
+});
+test('host admission binds GPU role and creation identity, refuses overwrite and caps recording', () => {
+  assert.match(wrapper, /--type=gpu-process/);
+  assert.match(wrapper, /\[decimal\]\$creation - \[decimal\]\$cimCreation/);
+  assert.match(wrapper, /\$confirmed\.StartTime/);
+  assert.match(wrapper, /FileMode\]::CreateNew/);
+  assert.match(source, /Time\(creation\) != expectedCreationFileTime/);
+  assert.match(source, /series\.Captures < 600/);
+  assert.match(source, /series\.Captures < 2.*INSUFFICIENT_CONTEXT_SAMPLES/);
+  assert.match(source, /thread\.ThreadId == witness && thread\.CreationFileTime == witnessCreation/);
+  assert.match(source, /ProcessCpuReadStartUtc/);
+  assert.match(source, /CaptureStartUtc/);
+  assert.match(source, /wall > 100/);
+  assert.match(source, /finally \{ Volatile\.Write\(ref stop, 1\); report\.WorkerStopped = worker\.Join\(1000\); \}/);
+});

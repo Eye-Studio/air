@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Browser DXC Attribution: Diagnostic Only
+
+Read windows-pss-compile-attribution-2026-11-05.md. Unchanged Solar validation
+20.6ms/pipeline30163.5ms. PSS sees100DXC module observations in114aligned CPU
+intervals/~23.2s; tail6.921s missing, labels provisional. No pass-level, exclusive
+causation, cold compile or FPS claim. No unchanged repeat to fill the tail.
+Next shader work needs a distinct representation hypothesis plus quality/cost
+acceptance, not another phase-only logger, cache reset or renamed closed fission.
+
 ## Body-Informed Orbital Interval Exclusion: Cost Rejected
 
 docs/orbital-body-bound-2026-11-05.md. Distinct from old local-hit slabguard/

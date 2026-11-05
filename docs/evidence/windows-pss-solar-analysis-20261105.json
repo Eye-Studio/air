@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "sourceSha256": "c72709de61d354eedd70f015393a5535e57b81eb3db4fb82f7c2f7f071124c1f",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "processId": 22648,
+  "moduleValidationMs": 20.600000023841858,
+  "pipelineCreationMs": 30163.5,
+  "profileStartUtc": "2026-11-05T08:25:57.0302102Z",
+  "profileEndUtc": "2026-11-05T08:26:42.0445902Z",
+  "eligibleIntervals": 114,
+  "fullyObservedSpanMs": 23197.401611328125,
+  "processCpuSecondsInAlignedIntervals": 23.46875,
+  "uncoveredHeadMs": 45.598388671875,
+  "uncoveredTailMs": 6921,
+  "activeThreadInstructionModuleObservations": {
+    "dxcompiler.dll": 100,
+    "ntdll.dll": 38,
+    "KERNEL32.DLL": 2
+  },
+  "moduleMappingPolicy": "legacy-single-inventory; labels provisional",
+  "scope": "Instruction-module samples in aligned API intervals; not CPU-time percentages, exact compiler pass attribution, GPU utilization or FPS",
+  "limits": [
+    "Unobserved phase head/tail and compiler subprocesses are not attributed",
+    "A previously active thread can be parked at snapshot time; ntdll/win32u observations do not prove compiler work",
+    "PSS sampling perturbs timing; this is not a controlled cold compilation comparison"
+  ]
+}

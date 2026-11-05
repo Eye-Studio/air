@@ -1,0 +1,73 @@
+{
+  "Status": "CONTEXT_SERIES_OBSERVED",
+  "Scope": "Active-thread instruction module observations; NOT CPU-time percentages, call stacks or GPU hardware utilization",
+  "ModuleMappingPolicy": "best-effort-matching-endpoint-inventories",
+  "ProcessId": 22648,
+  "Captures": 5,
+  "IntervalMilliseconds": 200,
+  "StartUtc": "2026-11-05T08:54:04.6644946Z",
+  "EndUtc": "2026-11-05T08:54:05.6724107Z",
+  "ErrorType": null,
+  "ProcessCpuDelta100ns": 0,
+  "WitnessActiveSamples": 0,
+  "WitnessUnparkedSamples": 0,
+  "WitnessCpuDelta100ns": 0,
+  "MaximumProbeWallMilliseconds": 19.6771,
+  "Epochs": [
+    {
+      "Utc": "2026-11-05T08:54:04.6842726Z",
+      "ElapsedMilliseconds": 19.7505,
+      "ProbeWallMilliseconds": 19.6771,
+      "ProcessCpu100ns": 809205781250,
+      "ProcessCpuReadStartUtc": "2026-11-05T08:54:04.6659761Z",
+      "ProcessCpuReadEndUtc": "2026-11-05T08:54:04.6661194Z",
+      "CaptureStartUtc": "2026-11-05T08:54:04.6739861Z",
+      "CaptureEndUtc": "2026-11-05T08:54:04.6763311Z",
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:54:04.8904275Z",
+      "ElapsedMilliseconds": 225.9045,
+      "ProbeWallMilliseconds": 17.2723,
+      "ProcessCpu100ns": 809205781250,
+      "ProcessCpuReadStartUtc": "2026-11-05T08:54:04.8732212Z",
+      "ProcessCpuReadEndUtc": "2026-11-05T08:54:04.8732380Z",
+      "CaptureStartUtc": "2026-11-05T08:54:04.8819941Z",
+      "CaptureEndUtc": "2026-11-05T08:54:04.8829614Z",
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:54:05.0936738Z",
+      "ElapsedMilliseconds": 429.1517,
+      "ProbeWallMilliseconds": 15.9313,
+      "ProcessCpu100ns": 809205781250,
+      "ProcessCpuReadStartUtc": "2026-11-05T08:54:05.0777778Z",
+      "ProcessCpuReadEndUtc": "2026-11-05T08:54:05.0777952Z",
+      "CaptureStartUtc": "2026-11-05T08:54:05.0854396Z",
+      "CaptureEndUtc": "2026-11-05T08:54:05.0865162Z",
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:54:05.2962676Z",
+      "ElapsedMilliseconds": 631.7448,
+      "ProbeWallMilliseconds": 15.5183,
+      "ProcessCpu100ns": 809205781250,
+      "ProcessCpuReadStartUtc": "2026-11-05T08:54:05.2807843Z",
+      "ProcessCpuReadEndUtc": "2026-11-05T08:54:05.2808030Z",
+      "CaptureStartUtc": "2026-11-05T08:54:05.2880875Z",
+      "CaptureEndUtc": "2026-11-05T08:54:05.2893187Z",
+      "ActiveThreadInstructionModules": {}
+    },
+    {
+      "Utc": "2026-11-05T08:54:05.5024511Z",
+      "ElapsedMilliseconds": 837.9285,
+      "ProbeWallMilliseconds": 17.4324,
+      "ProcessCpu100ns": 809205781250,
+      "ProcessCpuReadStartUtc": "2026-11-05T08:54:05.4850558Z",
+      "ProcessCpuReadEndUtc": "2026-11-05T08:54:05.4850718Z",
+      "CaptureStartUtc": "2026-11-05T08:54:05.4918740Z",
+      "CaptureEndUtc": "2026-11-05T08:54:05.4929079Z",
+      "ActiveThreadInstructionModules": {}
+    }
+  ]
+}

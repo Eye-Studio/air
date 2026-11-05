@@ -1,0 +1,245 @@
+{
+  "Status": "SNAPSHOT_OBSERVED",
+  "Baseline": {
+    "Status": "SNAPSHOT_OBSERVED",
+    "Scope": "One thread-context snapshot; not a CPU-time or GPU hardware profile",
+    "ProcessId": 15748,
+    "ThreadCount": 33,
+    "ContextCount": 32,
+    "CaptureError": 0,
+    "WalkError": 0,
+    "MarkerFreeError": 0,
+    "SnapshotFreeError": 0,
+    "ProcessClosed": true,
+    "SnapshotCreated": true,
+    "MarkerCreated": true,
+    "CaptureMilliseconds": 0.6698,
+    "ModuleInventoryStable": true,
+    "ModuleMappingErrorType": null,
+    "WitnessContextObserved": false,
+    "WitnessModule": null,
+    "WitnessCpu100ns": 0,
+    "ProcessCpu100ns": 9843750,
+    "ProcessCpuReadStartUtc": "2026-11-05T08:54:02.4169691Z",
+    "ProcessCpuReadEndUtc": "2026-11-05T08:54:02.4171137Z",
+    "CaptureStartUtc": "2026-11-05T08:54:02.4270837Z",
+    "CaptureEndUtc": "2026-11-05T08:54:02.4277464Z",
+    "InstructionModules": {
+      "ntdll.dll": 32
+    }
+  },
+  "Busy": {
+    "Status": "SNAPSHOT_OBSERVED",
+    "Scope": "One thread-context snapshot; not a CPU-time or GPU hardware profile",
+    "ProcessId": 15748,
+    "ThreadCount": 34,
+    "ContextCount": 33,
+    "CaptureError": 0,
+    "WalkError": 0,
+    "MarkerFreeError": 0,
+    "SnapshotFreeError": 0,
+    "ProcessClosed": true,
+    "SnapshotCreated": true,
+    "MarkerCreated": true,
+    "CaptureMilliseconds": 0.4045,
+    "ModuleInventoryStable": true,
+    "ModuleMappingErrorType": null,
+    "WitnessContextObserved": true,
+    "WitnessModule": "<unmapped-or-JIT>",
+    "WitnessCpu100ns": 1093750,
+    "ProcessCpu100ns": 11093750,
+    "ProcessCpuReadStartUtc": "2026-11-05T08:54:02.5412424Z",
+    "ProcessCpuReadEndUtc": "2026-11-05T08:54:02.5412537Z",
+    "CaptureStartUtc": "2026-11-05T08:54:02.5506054Z",
+    "CaptureEndUtc": "2026-11-05T08:54:02.5510057Z",
+    "InstructionModules": {
+      "ntdll.dll": 32,
+      "<unmapped-or-JIT>": 1
+    }
+  },
+  "Recovered": {
+    "Status": "SNAPSHOT_OBSERVED",
+    "Scope": "One thread-context snapshot; not a CPU-time or GPU hardware profile",
+    "ProcessId": 15748,
+    "ThreadCount": 34,
+    "ContextCount": 32,
+    "CaptureError": 0,
+    "WalkError": 0,
+    "MarkerFreeError": 0,
+    "SnapshotFreeError": 0,
+    "ProcessClosed": true,
+    "SnapshotCreated": true,
+    "MarkerCreated": true,
+    "CaptureMilliseconds": 0.4227,
+    "ModuleInventoryStable": true,
+    "ModuleMappingErrorType": null,
+    "WitnessContextObserved": false,
+    "WitnessModule": null,
+    "WitnessCpu100ns": 0,
+    "ProcessCpu100ns": 23906250,
+    "ProcessCpuReadStartUtc": "2026-11-05T08:54:03.5706816Z",
+    "ProcessCpuReadEndUtc": "2026-11-05T08:54:03.5706850Z",
+    "CaptureStartUtc": "2026-11-05T08:54:03.5800556Z",
+    "CaptureEndUtc": "2026-11-05T08:54:03.5804752Z",
+    "InstructionModules": {
+      "ntdll.dll": 32
+    }
+  },
+  "ActiveSeries": {
+    "Status": "CONTEXT_SERIES_OBSERVED",
+    "Scope": "Active-thread instruction module observations; NOT CPU-time percentages, call stacks or GPU hardware utilization",
+    "ModuleMappingPolicy": "best-effort-matching-endpoint-inventories",
+    "ProcessId": 15748,
+    "Captures": 10,
+    "IntervalMilliseconds": 100,
+    "StartUtc": "2026-11-05T08:54:02.5611645Z",
+    "EndUtc": "2026-11-05T08:54:03.5704358Z",
+    "ErrorType": null,
+    "ProcessCpuDelta100ns": 12031250,
+    "WitnessActiveSamples": 9,
+    "WitnessUnparkedSamples": 9,
+    "WitnessCpuDelta100ns": 9531250,
+    "MaximumProbeWallMilliseconds": 29.5195,
+    "Epochs": [
+      {
+        "Utc": "2026-11-05T08:54:02.5801166Z",
+        "ElapsedMilliseconds": 18.9372,
+        "ProbeWallMilliseconds": 18.8113,
+        "ProcessCpu100ns": 11406250,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:02.5611947Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:02.5611979Z",
+        "CaptureStartUtc": "2026-11-05T08:54:02.5703185Z",
+        "CaptureEndUtc": "2026-11-05T08:54:02.5707408Z",
+        "ActiveThreadInstructionModules": {}
+      },
+      {
+        "Utc": "2026-11-05T08:54:02.6867850Z",
+        "ElapsedMilliseconds": 125.606,
+        "ProbeWallMilliseconds": 19.1578,
+        "ProcessCpu100ns": 12812500,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:02.6676506Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:02.6676693Z",
+        "CaptureStartUtc": "2026-11-05T08:54:02.6769659Z",
+        "CaptureEndUtc": "2026-11-05T08:54:02.6774087Z",
+        "ActiveThreadInstructionModules": {
+          "ntdll.dll": 1,
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:02.8050333Z",
+        "ElapsedMilliseconds": 243.8535,
+        "ProbeWallMilliseconds": 29.5195,
+        "ProcessCpu100ns": 14218750,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:02.7755560Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:02.7755732Z",
+        "CaptureStartUtc": "2026-11-05T08:54:02.7952768Z",
+        "CaptureEndUtc": "2026-11-05T08:54:02.7957884Z",
+        "ActiveThreadInstructionModules": {
+          "ntdll.dll": 2,
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:02.9025331Z",
+        "ElapsedMilliseconds": 341.3529,
+        "ProbeWallMilliseconds": 19.018,
+        "ProcessCpu100ns": 15625000,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:02.8835673Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:02.8835776Z",
+        "CaptureStartUtc": "2026-11-05T08:54:02.8928669Z",
+        "CaptureEndUtc": "2026-11-05T08:54:02.8932836Z",
+        "ActiveThreadInstructionModules": {
+          "ntdll.dll": 1,
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:03.0135063Z",
+        "ElapsedMilliseconds": 452.3281,
+        "ProbeWallMilliseconds": 20.0111,
+        "ProcessCpu100ns": 16875000,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:02.9935199Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:02.9935305Z",
+        "CaptureStartUtc": "2026-11-05T08:54:03.0029141Z",
+        "CaptureEndUtc": "2026-11-05T08:54:03.0033875Z",
+        "ActiveThreadInstructionModules": {
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:03.1214309Z",
+        "ElapsedMilliseconds": 560.2525,
+        "ProbeWallMilliseconds": 19.2444,
+        "ProcessCpu100ns": 18281250,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:03.1022260Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:03.1022383Z",
+        "CaptureStartUtc": "2026-11-05T08:54:03.1115441Z",
+        "CaptureEndUtc": "2026-11-05T08:54:03.1121156Z",
+        "ActiveThreadInstructionModules": {
+          "coreclr.dll": 1,
+          "ntdll.dll": 1,
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:03.2304512Z",
+        "ElapsedMilliseconds": 669.2718,
+        "ProbeWallMilliseconds": 19.3292,
+        "ProcessCpu100ns": 19531250,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:03.2111746Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:03.2111855Z",
+        "CaptureStartUtc": "2026-11-05T08:54:03.2206637Z",
+        "CaptureEndUtc": "2026-11-05T08:54:03.2211275Z",
+        "ActiveThreadInstructionModules": {
+          "ntdll.dll": 1,
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:03.3387164Z",
+        "ElapsedMilliseconds": 777.5386,
+        "ProbeWallMilliseconds": 18.9334,
+        "ProcessCpu100ns": 20937500,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:03.3198095Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:03.3198210Z",
+        "CaptureStartUtc": "2026-11-05T08:54:03.3290490Z",
+        "CaptureEndUtc": "2026-11-05T08:54:03.3295552Z",
+        "ActiveThreadInstructionModules": {
+          "ntdll.dll": 2,
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:03.4479464Z",
+        "ElapsedMilliseconds": 886.766,
+        "ProbeWallMilliseconds": 19.1943,
+        "ProcessCpu100ns": 22187500,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:03.4287774Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:03.4287884Z",
+        "CaptureStartUtc": "2026-11-05T08:54:03.4382568Z",
+        "CaptureEndUtc": "2026-11-05T08:54:03.4386644Z",
+        "ActiveThreadInstructionModules": {
+          "ntdll.dll": 1,
+          "<unmapped-or-JIT>": 1
+        }
+      },
+      {
+        "Utc": "2026-11-05T08:54:03.5581345Z",
+        "ElapsedMilliseconds": 996.9548,
+        "ProbeWallMilliseconds": 19.3215,
+        "ProcessCpu100ns": 23437500,
+        "ProcessCpuReadStartUtc": "2026-11-05T08:54:03.5388376Z",
+        "ProcessCpuReadEndUtc": "2026-11-05T08:54:03.5388462Z",
+        "CaptureStartUtc": "2026-11-05T08:54:03.5481783Z",
+        "CaptureEndUtc": "2026-11-05T08:54:03.5485880Z",
+        "ActiveThreadInstructionModules": {
+          "ntdll.dll": 1,
+          "<unmapped-or-JIT>": 1
+        }
+      }
+    ]
+  },
+  "WorkerStopped": true,
+  "Scope": "Owned busy-thread context/control and cleanup, not real shader attribution"
+}

@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Actual Browser Compiler CPU Attribution
+
+Read docs/windows-pss-compile-attribution-2026-11-05.md. New PSS source/tools+
+retained actual unchanged Solar compile:20.6ms validation/30163.5ms pipeline.
+114fully-contained intervals/~23.2s show100DXCmodule observations, NOT CPU-time
+percentages/pass attribution; tail6921ms absent/legacy labels provisional.
+Exact capture-tool capsule retained separately from hardened current code.
+Final owned witness+existingChrome controls/cleanup PASS,5focused and3532full
+NodePASS55skip0fail. Reanalysis exact/no repeat GPU compile. GoodallCLOSED;
+no live workers/jobs, no runtime/default/deploy/native/server/securitychange.
+No Microsoft upload/user cannot sign in. Nsight consent still pending; do not
+install/changeprofilingpermissions. FullgoalACTIVE/EarthFPS+startupstillOPEN.
+
 ## Latest: Body-Informed Orbital Bound Cost Gate
 
 Read docs/orbital-body-bound-2026-11-05.md. New data dependency uses admitted

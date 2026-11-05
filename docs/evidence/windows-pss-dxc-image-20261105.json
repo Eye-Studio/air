@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "processId": 22648,
+  "processStartUtc": "2026-10-29T13:58:15.8807564Z",
+  "module": "dxcompiler.dll",
+  "fileVersion": "1.9.2609.0",
+  "sha256": "97fa805d24f7279bdda799da689f631f6418396586ef00bc279b276e85fa1124",
+  "scope": "Read-only metadata for current loaded-image file; not a sampled stack or proof of exclusive phase ownership"
+}

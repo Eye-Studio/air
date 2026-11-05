@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "sourceCapsuleSha256": "22f93b2f5d42760e9e09f76e5941d34c388380db12e48e4318eb3a8c888d87df",
+  "sourceGzipSha256": "366b139ecd34378169e3d1e65aa463b87ad8dbc9f31305a6c9ad05e6d939b487",
+  "sourceHashes": {
+    "tools/windows-pss-preflight.cs": "820937b933456107654292907deb4b202a80eb6d7f669193bba6adcbaba5193b",
+    "tools/windows-pss-preflight.ps1": "b2fbf1e9ae51226e83585f6b2728e3e6e18b76f01c1f47e378fe02254da7a0d7",
+    "tests/pipeline-cpu-compile.html": "c2dad694983966af1514d10acefab5469055c0664b0987c29d08243cb79658b1",
+    "tools/stage-pipeline-cpu-qa.mjs": "a744a8b65c1a5e1f4ec8cae9c96931465720227d0caa287342583ae46a9521d7"
+  },
+  "compileReportSha256": "a79739622d3463d27580976af6ea7d7e530c305fbca404f5d783fb71945e791a",
+  "stagingSha256": "7c07150b4f035e24dd2fc4b2e7effd87c1b74ddbef08e8f9b87cb02151c33e2c"
+}
