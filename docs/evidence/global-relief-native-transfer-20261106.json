@@ -54,6 +54,23 @@
     "allNativeTargetsPassed": true,
     "allNativeTargetsSeconds": 12.81
   },
+  "release": {
+    "revision": "6b49f382ce2ef5d8f6018fd486e5aef7ec6895f2",
+    "workflowRun": 42131085418,
+    "conclusion": "success",
+    "address": "https://airengine.tech/",
+    "builtAt": "2026-11-05T23:43:26.152Z",
+    "app": "app.e29d1b9f7c.js",
+    "character": "character.30d8fba61a.js",
+    "css": "styles.be87a848e6.css",
+    "verifiedBundles": 5,
+    "verifiedUiAssets": 4,
+    "httpsVerifierExitCode": 0,
+    "preflightRun": 42130498856,
+    "retentionRun": 42130805125,
+    "removedOldUnusedTags": 2,
+    "freeKiBAfterRetention": 21189076
+  },
   "limits": {
     "sourceAuthentication": "Requires trusted outer source authority; payload digest alone is not source authentication",
     "nativeProductionBinding18": false,
