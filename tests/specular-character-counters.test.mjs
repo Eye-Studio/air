@@ -13,7 +13,8 @@ test('character counters reject source drift and invalid extent before instrumen
 });
 test('actual actor lighting transforms preserve original code except explicit count sites',{skip:!file},()=>{
   const bytes=readFileSync(file),hash=createHash('sha256').update(bytes).digest('hex');
-  assert.equal(hash,'7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf');
+  assert.ok(['7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf',
+    '1fa2dd96acfa8af2ab63c49033f46f88ab248b2e872045329b30b4a060e4909d'].includes(hash));
   const c=decodeSpecularCapture(bytes);
   for(const stageId of ['specularLighting','specularSolarLighting']) {
     const original=c.manifest.stages.find(s=>s.id===stageId).code;

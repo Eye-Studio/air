@@ -873,6 +873,12 @@ new method and fresh scene cost/quality evidence, not a renamed retry.
 
 ## Unfinished Work
 
+Active actor Specular712 attribution: docs/character-specular-active-capture-2026-11-05.md.
+Positive reflected RGB; Solar17211queries stop at root/no leaf tests. Deep Solar
+actor traversal is not the hotspot in THIS input. Expand baseline only; counters
+unfinished. No new optimizer/default/FPS acceptance or hardware trace. Do not
+repeat inactive186 or draft traversal rewrites without actual execution evidence.
+
 The shared source-aligned geometry/worker prototypes are NOT production primary
 hits. Error bounds alone do not certify grazing first-root/normal/material/mask
 ownership; integrate only with actual nearest-hit and full-frame quality/cost

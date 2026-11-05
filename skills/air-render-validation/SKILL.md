@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Active actor frame712: docs/character-specular-active-capture-2026-11-05.md.
+Positive reflectedRGB227672pixels; Solar17211queries/17211rootvisits/no leaves.
+Do not rewrite deep Solar BVH traversal for this input. Expand baseline exact,
+but counter dispatch NOT run before browser ownership was lost. Saved input
+available; require current window ownership before resuming. Temporary NVIDIA
+counter access approved but NOT changed; current Computer Use denies automated
+access/security-setting changes. No hardware trace/FPS/default acceptance.
+
 Actor Specular frame186: docs/character-specular-capture-2026-11-05.md. FullBVH
 bound does NOT prove work: actual darkhouse haszero reflectedRGB and zero Solar
 BVH/caller counts. Fulloutput exact/marker omission+recovery checked. Default
