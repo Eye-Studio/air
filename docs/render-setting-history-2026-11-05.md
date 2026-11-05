@@ -46,3 +46,11 @@ ten newest tags/all container image IDs/volumes preserved. No threshold lowered.
 The user said they WILL enable NVIDIA counters manually, not that it is done:
 do not retry Nsight until an actual access-state change is confirmed. Automated
 security/access changes remain prohibited by the current Computer Use tool.
+
+## Delivered
+
+Runtime7f84e1b86e7a4cacdc6a811723c4d56c14e6aea4 published; Deploy42105901667
+attempt1 SUCCESS. Independent HTTPS verifier confirms exact revision, new
+app.79d8b4a29f.js, five bundle contents and four UI assets. Both CI/release summary
+and complete public verification JSON are tracked. No new shader/runtime-GPU or
+browser-image/FPS check was performed. The full original goal remains open.

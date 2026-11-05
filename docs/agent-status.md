@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Appearance Setting Cuts Published
+
+Runtime7f84e1b86e7a4cacdc6a811723c4d56c14e6aea4 LIVE/app.79d8b4a29f.js. CI
+42105901667attempt1SUCCESS; independentHTTPS revision/5bundles/4UIassetsPASS.
+docs/render-setting-history-2026-11-05.md +release/public JSON evidence.
+listenRenderSetting wraps existing scene listener for29explicit appearance
+controls, forceResetAccumulation BEFORE callback +lastRayCamState=null. Actual
+motionCut/reset/scheduler ->realrender +postword9 reset; no alpha/shader/default
+changes. Physics/input/continuous exposureNOTwrapped. Abort/DOMthis/event/closed
+registration preserved. ActualVM4focusedPASS; full2944PASS58skip0fail70.170s.
+Initial4controlpatch expanded after readonlyreview found distance/radiance/post
+omissions; finalreview noissue/workerclosed. No GPU/image/FPS acceptance claimed.
+Preflight42105540088 usedUNCHANGEDboundedretention, removed2oldunusedlocaltags,
+kept10newest/allcontainerimages/no volumes; available21285684KiB>20971520guard.
+No deploymentfailure/retry thisrelease, no testbotmessages. No ownedjobsleft.
+User says WILLenable NVIDIAcounteraccess manually, NOT confirmeddone. Don'tretry
+Nsight fromthatpromise; no automatedaccess/security changes permitted byCU.
+BrowserURLpolicy stillblocked; no UIbypass attempted. FullgoalACTIVE/EarthFPS/
+NVIDIAstartup/nativeVR/allplatformsOPEN. Next actualhardware/caller evidence or
+independent outstandinggoalwork, not another closedmicro/cellcache/refittrial.
+Research611306eb3/bf4fe7c7e remainsisolated; neverwholemerge. Current main later
+docs-onlyHEAD than runtime7f84e1b8 doesnotimplynewruntime. Neverstage/reset original
+dirty rocket-world-release checkout. Current managedrelease remains usable.
+
 ## Latest: Packed-Light Shadow Demand Published
 
 Runtime32155a30f5ce041d7fc4b2efc7cec59263a44851 LIVE, app.a29a9511d4. Deploy
