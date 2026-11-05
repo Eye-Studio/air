@@ -1,5 +1,43 @@
 # Current Agent Handoff
 
+## Latest: Shared Integer Star Hash Implemented / Live Startup Still Fails
+
+2026-11-05 continuation PROGRESS, preceding ee8e554a5 also PROGRESS. Actual
+mobile-install-preflight branchcodex/fine-parent-domain-trace-20261104. Receipt
+docs/integer-star-hash-2026-11-05.md. Shared ray-stars.js now normalizes signedzero,
+u32 mixes float32 bits, emits upper24 fraction; no sinhash. Intentional newstar
+pattern, same stars/seeds/brightness/visibility policy, no backendfork.
+
+Actual full-sum captured Solar replacement changes ONLY starHash, not skyreturn.
+Vulkan/DXC full-before/candidate/full-after two restores each. Worst448,157 delta
+~.88->5.96e-8; earlier words inclpadding and later non-color semantics unchanged.
+Original outputs+records recover. Exact browsergate still fails (oldstarpattern
+not newgolden), no tolerance/cost acceptance. Source-bound plan includes original
+Solar; Node independently reconstructs actualsourcehashes, nativeNaga validates
+singlepurefunction+functionboundary. Latestguard positiveVulkan recheck matches
+earliercandidateexactly. Compact12reports+source+analysis tracked; no433MBcapture.
+Archimedes owned only7CPU/sourcegoldentests, read-onlyreview caught3gaps allfixed;
+finalhistorical-projectionreview nofindings. Cursorbreaker/no paidretry.
+
+Build174.6s PASS +assembly +nativecheck10.01s/56existingwarnings; Rust41PASS.
+Fullsuiteinitial9historicalSHAfailures FIXED preservingALLoldpins via exact
+mutation-tested hashhistoryprojection; latest3459/3404PASS55skip0fail77871.3797ms.
+No publicpromotion, shaderfix only candidatebranch until livequality gate passes.
+
+Browserconnection NOW restored. ExistingChrome3/tab1570325110 selected/reused,
+newcandidateQA https://localhost:4173/tests/star-hash-20261105-v1/index.html?scene=orbit&framePerf=1&gpuPassPerf=1
+withapp.17008e73f3.js (fullSHAreceipt). Onlyuniqueapp+QAHTML staged on existing
+HTTPS16564 server root rocket-world-release/gl/dist, ordinaryindex untouched.
+Clicked realOrbit menu; coreboot>82s. Actual interimimage gray withastronaut,
+NOT visualPASS. Runtimeerrors[] then; CPU/HUDfpsnot fullsceneacceptance.
+Latestactualconsole glassPrepare109151ms,Expand22545ms,Lighting70179ms then
+glassSolarLighting STILLcompiling. Tabresponsive/live, NOrestart. NEXT poll SAME
+tab logs/DOM/image until fullpassready or actualterminalfailure; don'tclaim stopped
+becauseobservationtime. Return to primary NVIDIA startup/EarthGPU after this
+bounded portability fix, no more unbounded star experiments. Nativewindow242943882
+andMicrosoftsignin untouched. FullgoalACTIVE/alloriginalgatesOPEN.
+
+
 ## Latest: Dominant Sky Difference Localized To Stars Contribution
 
 2026-11-05 continuation PROGRESS; preceding checkpoint commit0d2d826cd was

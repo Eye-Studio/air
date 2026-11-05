@@ -228,11 +228,18 @@ fn main() -> Result<()> {
     let control = args.get(2).map(String::as_str);
     let sky_component = control.and_then(sky_probe::component);
     let omit_probe_copy = control == Some("probe-stages-omit-copy");
+    let mut sky_hash_candidate = None;
+    let mut sky_original_source = None;
     let probe_plan = if control == Some("probe-stages") || omit_probe_copy || sky_component.is_some() {
         let mut text = String::new();
         std::fs::File::open(&args[3])?.take(1024 * 1024 + 1).read_to_string(&mut text)?;
         if text.len() > 1024 * 1024 { return Err("Probe request exceeds 1 MiB".into()); }
-        Some(stage_probe::admit(&c.metadata, &serde_json::from_str(&text)?)?)
+        let request: Value = serde_json::from_str(&text)?;
+        if sky_component == Some("candidate") {
+            sky_hash_candidate = Some(request["skyHashCandidate"].as_str().ok_or("Candidate hash source required")?.to_owned());
+            sky_original_source = Some(request["skyOriginalSource"].as_str().ok_or("Candidate original source required")?.to_owned());
+        }
+        Some(stage_probe::admit(&c.metadata, &request)?)
     } else { None };
     let probe_layout = probe_plan.as_ref().map(|plan| stage_probe::word_layout(
         c.metadata["manifest"]["stages"][0]["code"].as_str().ok_or("Captured probe source missing")?, plan.stride,
@@ -264,7 +271,10 @@ fn main() -> Result<()> {
         }
         let solar = stages.iter().filter(|stage| stage["id"] == "specularSolarLighting").collect::<Vec<_>>();
         if solar.len() != 1 { return Err("One captured Solar stage required for sky diagnosis".into()); }
-        sky_probe::select(s(&solar[0]["code"])?, component)?;
+        if component == "candidate" {
+            if sky_original_source.as_deref() != solar[0]["code"].as_str() { return Err("Candidate plan original Solar source differs".into()); }
+            sky_probe::select_candidate(s(&solar[0]["code"])?, sky_hash_candidate.as_deref().unwrap())?;
+        } else { sky_probe::select(s(&solar[0]["code"])?, component)?; }
     }
     let tiles = c.metadata["transport"]["plan"]["tiles"]
         .as_array()
@@ -468,7 +478,9 @@ fn main() -> Result<()> {
         let start = Instant::now();
         let original_code = s(&stage["code"])?;
         let diagnostic_code = if stage["id"] == "specularSolarLighting" {
-            sky_component.map(|component| sky_probe::select(original_code, component)).transpose()?
+            sky_component.map(|component| if component == "candidate" {
+                sky_probe::select_candidate(original_code,sky_hash_candidate.as_deref().unwrap())
+            } else { sky_probe::select(original_code, component) }).transpose()?
         } else { None };
         if let Some(code) = &diagnostic_code {
             sky_shader_identity = json!({"originalSha256":format!("{:x}",Sha256::digest(original_code.as_bytes())),

@@ -11,6 +11,12 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Integer star hash successor: docs/integer-star-hash-2026-11-05.md. Shared stars
+use normalized-zero float32 bitcasts and u32 mixing, upper24 fraction conversion.
+Captured full-sum Vulkan/DXC injection changes ONLY hash; large selected delta
+~.88 reduces to5.96e-8. Star distribution changes intentionally. Do not infer
+whole-image exactness, ray/atmosphere equivalence or FPS from this witness.
+
 Sky component successor: docs/specular-sky-components-2026-11-05.md. Actual
 Vulkan/DXC full/each-component/full controls localize worst MISS discrepancy to
 stars, not atmosphere (within~6e-8). Original output+semantic checkpoints recover.

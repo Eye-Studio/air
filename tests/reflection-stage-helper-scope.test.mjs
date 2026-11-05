@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {restoreStarHashHistory} from './helpers/star-hash-history.mjs';
 import { restoreSolarEnergyHistory } from './helpers/solar-energy-history.mjs';
 import { restoreSolarZeroVisibilityHistory } from '../tools/solar-zero-visibility-fixture.mjs';
 import { restoreSceneBodyQueryHistory } from './helpers/scene-body-query-history.mjs';
@@ -209,7 +210,7 @@ for (const kind of ['specular', 'glossy']) {
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
         .replace(boundedHeadlampEdge,oldHeadlampEdge);
-      assert.equal(createHash('sha256').update(restoreSkyBodyReuseHistory(restorePlanetImageryHistory(restoreOrbitalDimensionHistory(restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection,true)),true)))).digest('hex'), projectionHashes[file]);
+      assert.equal(createHash('sha256').update(restoreStarHashHistory(restoreSkyBodyReuseHistory(restorePlanetImageryHistory(restoreOrbitalDimensionHistory(restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection,true)),true))))).digest('hex'), projectionHashes[file]);
     });
   }
 }

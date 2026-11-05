@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared integer star hash: shaders/webgpu/ray-stars.js, tests/star-hash.test.mjs;
+receipt docs/integer-star-hash-2026-11-05.md. Full-sum captured Vulkan/DXC candidate
+replaces ONLY hash: worst reflected Solar delta~.88 ->5.96e-8, original output+
+records recover, earlier/non-color invariants. New star pattern intentional;
+not universal exactness/FPS evidence. Source-bound plan/tool+Naga purity guards;
+historical SHA pins retained via exact independently tested projection.
+
 Reflected-sky component localization: native/src/bin/specular-replay/sky_probe.rs
 and tools/analyze-specular-sky-components.mjs, receipt
 docs/specular-sky-components-2026-11-05.md. Twelve actual Vulkan/DXC runs,24reports,
