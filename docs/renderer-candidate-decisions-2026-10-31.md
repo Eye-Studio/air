@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Constant Subset Prefix: Existing First Step Already Farther
+
+docs/primary-first-step-screen-2026-11-05.md supersedes the opportunity-only
+screen below. ActualNVIDIA canonical first-step observer: all1103200primary
+samples/all5AAphases, ZERO proposedprefixes beyond evenconservative endpoint.
+Existingconservative12.074..28.377m, attempted18.106..38.563m vsCPU7.01..7.86m.
+Poisonedmissinggroup rejected/phase0exactrecovery/errors0/resourcesretired.
+CLOSED unchangedconstantprefix integration/costtrial/leafbudgetrescue. Notall
+subset/rootmethods rejection, acceptednextendpoints orFPSproof. No runtime/deploy.
+
 ## View-Qualified Point Prefix: Opportunity, Not Yet Value
 
 docs/point-view-prefix-screen-2026-11-05.md. Reuses existing79ac/c2ee source

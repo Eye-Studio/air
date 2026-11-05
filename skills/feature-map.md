@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Primary first-step observer: tools/stage-primary-first-step.mjs,
+tests/helpers/primary-first-step-runner.mjs, tests/primary-first-step-gpu.html;
+docs/primary-first-step-screen-2026-11-05.md. Actual1103200samples, ZEROconstant
+prefixes beyond existingconservative step. Closedunchanged composition, noFPSfix.
+
 Primary subset prefix: tools/survey-point-view-prefix.mjs and
 docs/point-view-prefix-screen-2026-11-05.md; pinned all-leaf evidence.
 Reuses79ac/c2ee index;220640pixels have positive continuous-only prefix.

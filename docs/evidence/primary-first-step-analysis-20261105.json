@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "uniquePhaseRows": 1103200,
+  "runs": [
+    {
+      "phase": 0,
+      "rows": 220640,
+      "beyondConservative": 0,
+      "beyondAttempted": 0,
+      "initialAccepted": 0,
+      "invalid": 0,
+      "conservativeRange": [
+        12.078771591186523,
+        28.34199333190918
+      ],
+      "attemptedRange": [
+        18.113157272338867,
+        38.56310272216797
+      ]
+    },
+    {
+      "phase": 1,
+      "rows": 220640,
+      "beyondConservative": 0,
+      "beyondAttempted": 0,
+      "initialAccepted": 0,
+      "invalid": 0,
+      "conservativeRange": [
+        12.083520889282227,
+        28.36934471130371
+      ],
+      "attemptedRange": [
+        18.120281219482422,
+        38.56310272216797
+      ]
+    },
+    {
+      "phase": 2,
+      "rows": 220640,
+      "beyondConservative": 0,
+      "beyondAttempted": 0,
+      "initialAccepted": 0,
+      "invalid": 0,
+      "conservativeRange": [
+        12.083520889282227,
+        28.376705169677734
+      ],
+      "attemptedRange": [
+        18.120281219482422,
+        38.56310272216797
+      ]
+    },
+    {
+      "phase": 3,
+      "rows": 220640,
+      "beyondConservative": 0,
+      "beyondAttempted": 0,
+      "initialAccepted": 0,
+      "invalid": 0,
+      "conservativeRange": [
+        12.074031829833984,
+        28.3073673248291
+      ],
+      "attemptedRange": [
+        18.106046676635742,
+        38.56310272216797
+      ]
+    },
+    {
+      "phase": 4,
+      "rows": 220640,
+      "beyondConservative": 0,
+      "beyondAttempted": 0,
+      "initialAccepted": 0,
+      "invalid": 0,
+      "conservativeRange": [
+        12.0740327835083,
+        28.314708709716797
+      ],
+      "attemptedRange": [
+        18.106048583984375,
+        38.56310272216797
+      ]
+    },
+    {
+      "phase": 0,
+      "omit": true,
+      "correctlyRejected": true
+    },
+    {
+      "phase": 0,
+      "rows": 220640,
+      "beyondConservative": 0,
+      "beyondAttempted": 0,
+      "initialAccepted": 0,
+      "invalid": 0,
+      "conservativeRange": [
+        12.078771591186523,
+        28.34199333190918
+      ],
+      "attemptedRange": [
+        18.113157272338867,
+        38.56310272216797
+      ]
+    }
+  ],
+  "decision": "PREFIX_ADDS_NO_FIRST_STEP_REACH",
+  "scope": "Observed initial step reach, not accepted next endpoints, root identity, query savings or FPS"
+}

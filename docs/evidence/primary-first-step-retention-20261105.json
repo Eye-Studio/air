@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "rawBytes": 1757169,
+  "rawSha256": "1680872665fd2f9ef251cb40eb2e0037a6ad07ac5d59235f27cff52f1e85c786",
+  "gzipBytes": 471473,
+  "gzipSha256": "fb89329dd9526dafd5d2eabd3b4d8b87a9daed3679de3ea5785c241cb5942498",
+  "stagingSha256": "7cdb836aef7f4745ebc22afe1ff632b956965ef1f83dd090d7bdf21255d63170",
+  "sourceSha256Lf": {
+    "tools/stage-primary-first-step.mjs": "cb9bb160fa44611fcad343786c6e8fa82935c6c891881964b8e88c688d3ed216",
+    "tests/helpers/primary-first-step-runner.mjs": "1b797457d7e7af5ae87513e62e846502f9ec50f7e80eeda028f25823fac155ed",
+    "tests/primary-first-step-gpu.html": "2c69f43ae33655bab4986435bbd7608c0caa74a5ed7e225439479e1fb28f8c92"
+  }
+}

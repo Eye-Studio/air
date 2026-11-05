@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Primary first-step successor: docs/primary-first-step-screen-2026-11-05.md.
+Actual all1103200samples already stepfarther than CPUconstantprefix; no unchanged
+integration/trial/leafbudgetrescue. Conservative counterpart is hypothetical;
+overrelax acceptance needs nextTrace. Retain everygroup identity, poisonomission,
+phaseuniform/readback hashes and exactrecovery; no FPS inference from counts.
+
 Primary subset feasibility: docs/point-view-prefix-screen-2026-11-05.md.
 Use primary camera uniforms for coverage, not captured secondary rays.
 Positive CPU prefix is not saved queries: compare canonical local first steps

@@ -1,5 +1,10 @@
 # Primary View Subset Prefix Feasibility
 
+Successor: `primary-first-step-screen-2026-11-05.md` completes the missing value
+screen. Actual GPU first endpoints already exceed these prefixes for ALL
+1103200samples. This unchanged constant-prefix proposal is closed to runtime
+integration/cost trials; do not follow the historical NEXT below again.
+
 ## Actual Screen
 
 Independent read-only reviewer Schrodinger located existing source-bound and

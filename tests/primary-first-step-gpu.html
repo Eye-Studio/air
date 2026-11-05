@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Primary first-step observation</title>
+<style>body{background:#152126;color:#e4ede7;font:14px monospace;padding:24px}pre{white-space:pre-wrap}a{color:#a8e4ca}</style>
+<h1>Canonical primary first step</h1><p>No changed solver, full scene or FPS benchmark.</p>
+<button id="run">Run observation</button><a id="download" hidden>Download raw report</a><pre id="report">Not started</pre>
+<script type="module">
+import { runPrimaryFirstStep } from './runner.mjs';
+document.querySelector('#run').onclick=async()=>{
+ document.querySelector('#run').disabled=true;
+ await runPrimaryFirstStep(report=>{
+  document.querySelector('#report').textContent=report.state==='complete'?JSON.stringify(report):JSON.stringify({state:report.state,runs:report.runs.length,errors:report.errors});
+  if(report.state==='complete'){
+   const link=document.querySelector('#download');link.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));
+   link.download='primary-first-step-20261105.json';link.hidden=false;
+  }
+ });
+};
+</script>

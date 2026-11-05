@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+## Latest: Actual Primary First Step Closes Constant Prefix
+
+ActualNVIDIA/Chrome3same1570325110:1103200primary samples/all5AA; ZEROCPUconstant
+prefixes beyondconservative ORattemptedfirstendpoint. Existing12.074..28.377m
+conservative vs7.01..7.86mprefix. DoNOTintegrate/benchmark/leafbudgetrescue this
+unchangedcomposition. NOTallsubset/rootmethod rejection, acceptednextendpoint
+orFPSproof. Receiptprimary-first-step-screen-2026-11-05.md/rawgzip+sourcepins/
+independentreanalysis. Missinggrouppoison rejected/phase0exactrecovery/errors0/
+resourcesretired/publicMENU/errors0. AristotlereviewCLOSED. No newruntime/deploy/
+native/server/securitychanges. FinalNode3522PASS55skip0fail57.961s/allownedjobs
+terminal. FullgoalACTIVE/primaryEarthFPS+startupstillOPEN.
+
 ## Latest: Primary Subset Prefix Opportunity Screen
 
 Pinnedframe75 PRIMARYcamera/all5AAphases; reuse79ac/c2ee planner/index/sourcepins.
