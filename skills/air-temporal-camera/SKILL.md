@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Appearance control cuts: docs/render-setting-history-2026-11-05.md. Explicit
+render controls use listenRenderSetting, not generic input/physics listeners.
+Set forceResetAccumulation BEFORE callback; existing motionCutRequested capture
+forces a real render +post reset(word9), without changing alpha or shaders.
+Clear lastRayCamState. Preserve scene abort/closed registration and DOMreceiver.
+Host/scheduler/binding tests are not GPUimage/FPS or full framegen acceptance.
+
 Recovery successor: docs/admission-history-recovery-2026-11-05.md corrects the
 prior broad GPU-pose history claim. Existing GPU preparePost protects real-frame
 RGB. Generated shifts must honor reset; accepted generated frames must NOT clear

@@ -143,6 +143,13 @@ function listenScene(target, type, listener, options) {
   const flags = typeof options === 'boolean' ? { capture: options } : options;
   target?.addEventListener(type, listener, { ...flags, signal: sceneLifetime.signal });
 }
+function listenRenderSetting(target, type, listener, options) {
+  listenScene(target, type, function (event) {
+    forceResetAccumulation = true;
+    lastRayCamState = null;
+    return listener.call(this, event);
+  }, options);
+}
 let sceneFrameRequest = null;
 let sceneRenderTimer = null;
 function scheduleSceneFrame() {
@@ -523,22 +530,22 @@ listenScene(floorBounceSlider, 'input', () => {
 listenScene(objBounceSlider, 'input', () => {
   objBounceGlobal = parseFloat(objBounceSlider.value) / 100;
 });
-listenScene(reflectionMaxDistSlider, 'input', () => {
+listenRenderSetting(reflectionMaxDistSlider, 'input', () => {
   reflectionMaxDist = parseFloat(reflectionMaxDistSlider.value);
 });
-listenScene(enableSunCheckbox, 'change', () => {
+listenRenderSetting(enableSunCheckbox, 'change', () => {
   enableSun = enableSunCheckbox.checked;
 });
-listenScene(sunElevationSlider, 'input', () => {
+listenRenderSetting(sunElevationSlider, 'input', () => {
   sunElevation = parseFloat(sunElevationSlider.value);
 });
-listenScene(sunAzimuthSlider, 'input', () => {
+listenRenderSetting(sunAzimuthSlider, 'input', () => {
   sunAzimuth = parseFloat(sunAzimuthSlider.value);
 });
-listenScene(sunIntensitySlider, 'input', () => {
+listenRenderSetting(sunIntensitySlider, 'input', () => {
   sunIntensity = parseFloat(sunIntensitySlider.value);
 });
-listenScene(enableAtmosphereCheckbox, 'change', () => {
+listenRenderSetting(enableAtmosphereCheckbox, 'change', () => {
   enableAtmosphere = enableAtmosphereCheckbox.checked;
 });
 listenScene(adaptiveAtmosphereCheckbox, 'change', () => {
@@ -573,19 +580,19 @@ function updateAdaptiveAtmosphereStatus() {
   const title = automatic?.error ?? '';
   if (element.title !== title) element.title = title;
 }
-listenScene(atmosphereDensitySlider, 'input', () => {
+listenRenderSetting(atmosphereDensitySlider, 'input', () => {
   atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
 });
-listenScene(atmosphereThicknessSlider, 'input', () => {
+listenRenderSetting(atmosphereThicknessSlider, 'input', () => {
   atmosphereThickness = parseFloat(atmosphereThicknessSlider.value) / 100;
 });
-listenScene(atmosphereRSlider, 'input', () => {
+listenRenderSetting(atmosphereRSlider, 'input', () => {
   atmosphereColor.r = parseFloat(atmosphereRSlider.value) / 100;
 });
-listenScene(atmosphereGSlider, 'input', () => {
+listenRenderSetting(atmosphereGSlider, 'input', () => {
   atmosphereColor.g = parseFloat(atmosphereGSlider.value) / 100;
 });
-listenScene(atmosphereBSlider, 'input', () => {
+listenRenderSetting(atmosphereBSlider, 'input', () => {
   atmosphereColor.b = parseFloat(atmosphereBSlider.value) / 100;
 });
 listenScene(enableCloudLayerCheckbox, 'change', () => {
@@ -656,16 +663,16 @@ listenScene(googleMapsApiKeyInput, 'input', () => {
 listenScene(googleMapZoomSlider, 'input', () => {
   terrainProviderLayer.zoom = parseInt(googleMapZoomSlider.value, 10);
 });
-listenScene(lightIntensitySlider, 'input', () => {
+listenRenderSetting(lightIntensitySlider, 'input', () => {
   lightIntensity = parseFloat(lightIntensitySlider.value);
 });
-listenScene(lightRSlider, 'input', () => {
+listenRenderSetting(lightRSlider, 'input', () => {
   lightColor.r = parseFloat(lightRSlider.value) / 100;
 });
-listenScene(lightGSlider, 'input', () => {
+listenRenderSetting(lightGSlider, 'input', () => {
   lightColor.g = parseFloat(lightGSlider.value) / 100;
 });
-listenScene(lightBSlider, 'input', () => {
+listenRenderSetting(lightBSlider, 'input', () => {
   lightColor.b = parseFloat(lightBSlider.value) / 100;
 });
 listenScene(pixelScaleSlider, 'input', () => {
@@ -682,19 +689,19 @@ listenScene(temporalBlendSlider, 'input', () => {
   sphereMotionValid = false;
   motionHistory?.resetAll();
 });
-listenScene(motionBlurSlider, 'input', () => {
+listenRenderSetting(motionBlurSlider, 'input', () => {
   motionBlur = parseFloat(motionBlurSlider.value) / 100;
 });
-listenScene(glowStrengthSlider, 'input', () => {
+listenRenderSetting(glowStrengthSlider, 'input', () => {
   glowStrength = parseFloat(glowStrengthSlider.value) / 100;
 });
-listenScene(lensGhostsCheckbox, 'change', () => {
+listenRenderSetting(lensGhostsCheckbox, 'change', () => {
   lensGhosts = lensGhostsCheckbox.checked;
 });
-listenScene(lensStreakCheckbox, 'change', () => {
+listenRenderSetting(lensStreakCheckbox, 'change', () => {
   lensStreak = lensStreakCheckbox.checked;
 });
-listenScene(manualFocusDistSlider, 'input', () => {
+listenRenderSetting(manualFocusDistSlider, 'input', () => {
   manualFocusDist = parseFloat(manualFocusDistSlider.value);
 });
 listenScene(crosshairCheckbox, 'change', () => {
@@ -710,16 +717,16 @@ listenScene(shadowMethodSelect, 'change', () => {
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-listenScene(enableReflectionsCheckbox, 'change', () => {
+listenRenderSetting(enableReflectionsCheckbox, 'change', () => {
   enableReflections = enableReflectionsCheckbox.checked;
 });
-listenScene(enableSmartReflectionsCheckbox, 'change', () => {
+listenRenderSetting(enableSmartReflectionsCheckbox, 'change', () => {
   enableSmartReflections = enableSmartReflectionsCheckbox.checked;
 });
-listenScene(reflectionBlurMethodSelect, 'change', () => {
+listenRenderSetting(reflectionBlurMethodSelect, 'change', () => {
   reflectionBlurMethod = reflectionBlurMethodSelect.value === 'noise' ? 1 : (reflectionBlurMethodSelect.value === 'poisson' ? 2 : 0);
 });
-listenScene(enableReflectionShadowsCheckbox, 'change', () => {
+listenRenderSetting(enableReflectionShadowsCheckbox, 'change', () => {
   enableReflectionShadows = enableReflectionShadowsCheckbox.checked;
 });
 listenScene(dofModeSelect, 'change', async () => {
@@ -743,13 +750,13 @@ listenScene(dofNoiseResampleCheckbox, 'change', () => {
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-listenScene(ambientMethodSelect, 'change', () => {
+listenRenderSetting(ambientMethodSelect, 'change', () => {
   ambientMethod = ambientMethodSelect.value === 'flat' ? 1 : (ambientMethodSelect.value === 'hemi' ? 2 : 0);
 });
 listenScene(autoISOCheckbox, 'change', () => {
   autoISO = autoISOCheckbox.checked;
 });
-listenScene(enableAACheckbox, 'change', () => {
+listenRenderSetting(enableAACheckbox, 'change', () => {
   enableAA = enableAACheckbox.checked;
 });
 listenScene(autoFocusCheckbox, 'change', () => {
@@ -795,17 +802,17 @@ listenScene(renderSolverSelect, 'change', () => {
   lastRayFrameTimeMs = 0;
   lastRayCamState = null;
 });
-listenScene(computePostSelect, 'change', () => {
+listenRenderSetting(computePostSelect, 'change', () => {
   computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
 });
-listenScene(computeSharpnessSlider, 'input', () => {
+listenRenderSetting(computeSharpnessSlider, 'input', () => {
   computeSharpness = parseFloat(computeSharpnessSlider.value) / 100;
 });
 listenScene(webgpuUpscalerCheckbox, 'change', () => {
   webgpuUpscaler = webgpuUpscalerCheckbox.checked;
   resize();
 });
-listenScene(proceduralMipFilteringCheckbox, 'change', () => {
+listenRenderSetting(proceduralMipFilteringCheckbox, 'change', () => {
   proceduralMipFiltering = proceduralMipFilteringCheckbox.checked;
 });
 listenScene(webgpuFrameGenCheckbox, 'change', () => {

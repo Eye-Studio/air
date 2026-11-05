@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Appearance-setting cuts: env/browser/app.js::listenRenderSetting routes explicit
+reflection/light/atmosphere/post controls through scene-lifetime registration.
+ForceReset before callback -> motionCut/post-word9 and real-frame admission;
+lastRayCamState cleared, no alpha/shader/default change. Tests execute actual
+handlers/scheduler and verify abort/receiver/closed registration. Receipt
+docs/render-setting-history-2026-11-05.md; not GPUimage/FPS or fullframegen.
+
 Native reflection demand: engine/render/reflection-demand.js ->CargoOUT_DIR
 via native/tools/export-reflection-demand.mjs; gfx/pro_frame.rs +renderer.rs.
 Receipt docs/native-reflection-demand-main-2026-11-05.md. Actual currentcolor
