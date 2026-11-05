@@ -3,6 +3,16 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Current native counter-free profile: docs/native-earth-profile-2026-11-06.md.
+Actual Vulkan Earth/Lab fully-ready default astronaut views; GPU timestamps do
+not need Nsight hardware-counter access. Require base AND demanded optional
+ready logs, then stable final revision and discard transition batches. Labels
+omit camera/most settings. Receipt stores raw120-sample-window medians and log;
+median-of-medians is NOT whole-frame cost/FPS. Native Earth does not reproduce
+browser's expensive Specular workload; planetary capability parity is missing.
+CPU character ~6ms remains a lead, NOT acceptance of rejected GPU-skin trials.
+Atmosphere interval includes rigid/plume; CPU acquire includes rigid prepare.
+
 Main Android runtime smoke: docs/android-main-emulator-2026-11-06.md. Actual
 b3cf0fe70 x86_64 APK/ownedAVD Lab rendered,16shader rows ready, Jolt4135->14053
 after HOME/HOTresume in samePID; Free/menu buttons and private16asset hash match.

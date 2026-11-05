@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Counter-free native cost baseline: native/src/gfx/frame_profile.rs timestamps,
+renderer.rs labels and pro_frame.rs owner boundaries. Actual current Vulkan
+Earth/Lab readiness/default views, raw windows/log/hash and interpretation:
+docs/native-earth-profile-2026-11-06.md. Not native/browser capability parity,
+whole-frame median, a speedup or acceptance of prior GPU-skinning research.
+
 Disabled-feature CPU demand: env/browser/app.js autofocus guard and
 rhi/webgpu-scene-buffers.js absent-water state. Actual source/packer regression
 tests and invariants: docs/disabled-feature-demand-2026-11-06.md. No shader,

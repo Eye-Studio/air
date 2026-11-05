@@ -1,5 +1,12 @@
 # Native Frame Cost Attribution
 
+Current-main Earth/Lab successor: `docs/native-earth-profile-2026-11-06.md`.
+Actual counter-free Vulkan execution, later readiness/label gates and owner
+boundary clarifications supersede any assumption that this dated Orbit table
+describes current Earth or browser cost. Atmosphere's interval also contains
+rigid/plume work, CPU acquire includes rigid preparation. Do not label either
+as an isolated shader/surface-wait cost when Rocket is present.
+
 ## Implementation
 
 `native/src/gfx/frame_profile.rs` implements opt-in `AIR_FRAME_PROFILE=1`.

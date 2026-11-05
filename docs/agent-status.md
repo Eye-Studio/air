@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Current Native Earth/Lab Counter-Free Attribution
+
+Previous turn PROGRESS/public73647dad verified. Actual current1c8e nativeJolt
+dev opt2 buildPASS34.01s, ownedVulkan1280x800/640x400 RTX3060Ti appPID6728.
+AIR_FRAME_PROFILE existing timestamps=true; NO Nsight/security/counter change.
+Actual Earth initial exteriorhouse/ball/astronaut and Lab images inspected;
+base+optionalReflections ready, all expected rows ready, revision1 stable.
+Earth41/Lab19 CPU+GPU windows x120, raw+fullgziplog+LFpins/exeSHA:
+docs/evidence/native-earth-profile-20261106/acceptance.json; method
+docs/native-earth-profile-2026-11-06.md. Median-of-window-medians CPUcharacter
+5.980/5.947ms, encode5.238/3.999; GPUSpecular1.300/1.913, Direct2.733/2.495.
+NOT summed frame medians/FPS or A/B improvement. Native differentworlddata does
+NOTreproduce/exonerate expensivebrowserSpecular; nativeworld parityOPEN.
+No enginefailure match, retainpresentmodewarnings. Ownedapp exited, no original
+userwindow touched. Codexreadiness/boundaryreview workerclosed; Cursorbreaker
+unchanged. No sourcechange/deploy. Publicruntime73647dad stillcurrent. Fullgoal
+ACTIVE; NVIDIAmanualcounteraccess stillpromise only. Next actualbrowseruseful
+hotpath evidence or distinct exactCPUcharacter improvement, NOT unchanged
+closedGPUskin/refit/cache/terrain trials or another tiny demand cleanup.
+
 ## Latest: Disabled Feature CPU Work Removed
 
 PUBLISHED73647daddf3ff392ffb27ddf5d360077168f678e /app99874a8485.
