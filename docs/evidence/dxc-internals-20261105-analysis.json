@@ -1,0 +1,41 @@
+{
+  "scope": "Native nested COM API walls and exact emitted HLSL/request; not optimizer-only, Chrome, cold timing or speedup",
+  "disabledControlSilent": true,
+  "outputsAndSemanticRecordsPreserved": true,
+  "policy": {
+    "debugShaderCompilation": true,
+    "instanceFlags": "InstanceFlags(DEBUG | VALIDATION)",
+    "legacyFallback": false,
+    "note": "DXC (\\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxcompiler.dll; \\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxil.dll)",
+    "operation": "compiler-policy"
+  },
+  "phaseMilliseconds": {
+    "hlsl-lowering": 12.171700000000001,
+    "hlsl-compiler-dxc": 12625.2851,
+    "driver-pipeline-state": 101.8361
+  },
+  "enclosingStageMilliseconds": 12809.5534,
+  "otherEnclosingMilliseconds": 70.26050000000032,
+  "actualOutputSha256": "17322b46cfd944e2ccf5767654b6c47e91bece3d535fc75f2301628826f61dbc",
+  "nestedMilliseconds": {
+    "dxc-compile-api": 12476.697400000001,
+    "dxc-validate-api": 145.778
+  },
+  "otherCompilerWrapperMilliseconds": 2.8096999999979744,
+  "hlslSourceSha256": "85a93170c6a3d9c1e1c93b904b1441463948e9c2d0da73804a0cd5fcbebf2378",
+  "hlslSourceBytes": 138102,
+  "compilerArguments": [
+    "specularSolarLighting",
+    "-E",
+    "specularMain",
+    "-T",
+    "cs_6_7",
+    "-HV",
+    "2018",
+    "-no-warnings",
+    "-Ges",
+    "-Vd",
+    "-Zi",
+    "-Od"
+  ]
+}

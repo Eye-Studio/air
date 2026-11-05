@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Solar Terminal Inline: Enclosing Compile Screen Failed
+
+docs/dxc-internals-2026-11-05.md. New exact terminal-call body move +pure sky
+forwarder bypass, motivated by actual DXC always-inline52.1%pass-report. No math,
+constant-branch specialization, cache, dispatch or flag change. Four native
+outputs/complete checkpoints exact17322b46..., DXC11871->7362ms BUTdriverPSO
+101->12490ms, enclosing12198->20072ms. Initial>=20%reduction screenFAIL.
+Cache states unequal; not intrinsic cold-driver conclusion. CLOSED to ordinary
+integration/repeated warm rescue. Tools/explicit diagnostic only; no GPU/FPS or
+Chrome acceptance, no production deployment. Need a material new method/evidence,
+not boundary-count variations or cherry-picked compiler-only intervals.
+
 ## Active Receiver Queue Closed / Cost Rejected
 
 docs/specular-receiver-queue-2026-11-04.md. New GPU per-pixel eligibility queue,

@@ -226,6 +226,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+DXC successor: docs/dxc-internals-2026-11-05.md. Require10nested events, exact
+emitted HLSL/argv hashes and source-bound trace/report files. Nested pass traces
+overlap; never sum their function scopes. Terminal-inline preserved all native
+output/records but FAILED enclosing compile screen (12.2s->20.1s), with unequal
+cache states. No warm/cold substitution, DXC-only speedup claim or game promotion.
+
 Box-group trial CLOSED: docs/specular-box-bounds-2026-11-04.md. Metadata padding
 annotations fed BOTH arms only after immutable clone; two full reference images
 exact before candidate. All144warmup/measured outputs exact, raw64+64timings

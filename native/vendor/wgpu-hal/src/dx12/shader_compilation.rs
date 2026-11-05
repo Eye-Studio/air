@@ -260,6 +260,9 @@ pub(super) fn compile_dxc(
 
     let source_name = source_name.and_then(|cstr| cstr.to_str().ok());
 
+    #[cfg(feature = "air-compile-timing")]
+    let timing_shader = source_name;
+
     let source_name = source_name.map(OPCWSTR::new);
     let raw_ep = OPCWSTR::new(raw_ep);
     let full_stage = OPCWSTR::new(full_stage);
@@ -294,18 +297,33 @@ pub(super) fn compile_dxc(
         compile_args.push(Dxc::DXC_ARG_SKIP_OPTIMIZATIONS);
     }
 
+    #[cfg(feature = "air-compile-timing")]
+    if super::air_compile_timing::enabled(timing_shader)
+        && std::env::var_os("AIR_DX12_HLSL_DIRECTORY").is_some() {
+        let arguments = compile_args.iter().map(|argument| unsafe { argument.to_string() })
+            .collect::<std::result::Result<Vec<_>,_>>()
+            .map_err(|error| crate::PipelineError::Linkage(stage_bit,error.to_string()))?;
+        super::air_compile_artifacts::dump(timing_shader, source, &arguments)
+            .map_err(|error| crate::PipelineError::Linkage(stage_bit,error))?;
+    }
+
     let buffer = Dxc::DxcBuffer {
         Ptr: source.as_ptr().cast(),
         Size: source.len(),
         Encoding: Dxc::DXC_CP_UTF8.0,
     };
 
-    let compile_res: Dxc::IDxcResult = unsafe {
+    #[cfg(feature = "air-compile-timing")]
+    let compile_timer = super::air_compile_timing::start(timing_shader,"dxc-compile-api");
+    let compile_result: Result<Dxc::IDxcResult,crate::DeviceError> = unsafe {
         dxc_container
             .compiler
             .Compile(&buffer, Some(&compile_args), None)
     }
-    .into_device_result("Compile")?;
+    .into_device_result("Compile");
+    #[cfg(feature = "air-compile-timing")]
+    if let Some(timer)=compile_timer { timer.finish(compile_result.is_ok()); }
+    let compile_res=compile_result?;
 
     drop(compile_args);
     drop(source_name);
@@ -327,8 +345,13 @@ pub(super) fn compile_dxc(
 
     if let Some(validator) = &dxc_container.validator {
         let err_blob = {
-            let res = unsafe { validator.Validate(&blob, Dxc::DxcValidatorFlags_InPlaceEdit) }
-                .into_device_result("Validate")?;
+            #[cfg(feature = "air-compile-timing")]
+            let validate_timer=super::air_compile_timing::start(timing_shader,"dxc-validate-api");
+            let validation = unsafe { validator.Validate(&blob, Dxc::DxcValidatorFlags_InPlaceEdit) }
+                .into_device_result("Validate");
+            #[cfg(feature = "air-compile-timing")]
+            if let Some(timer)=validate_timer { timer.finish(validation.is_ok()); }
+            let res=validation?;
 
             unsafe { res.GetErrorBuffer() }.into_device_result("GetErrorBuffer")?
         };

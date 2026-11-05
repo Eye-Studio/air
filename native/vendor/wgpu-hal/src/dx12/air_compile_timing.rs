@@ -39,13 +39,18 @@ fn emit(phase: &'static str, state: State, elapsed: std::time::Duration) {
     let _ = writeln!(std::io::stderr().lock(), "{}", record);
 }
 
-/// Starts diagnostics only for the exact environment and shader selection.
-pub fn start(shader: Option<&str>, phase: &'static str) -> Option<Timer> {
+/// Checks the exact selection without starting a clock or emitting a record.
+pub fn enabled(shader: Option<&str>) -> bool {
     if shader != Some(SHADER) {
-        return None;
+        return false;
     }
     let setting = std::env::var_os(ENV);
-    if !selected(setting.as_deref(), shader) {
+    selected(setting.as_deref(), shader)
+}
+
+/// Starts diagnostics only for the exact environment and shader selection.
+pub fn start(shader: Option<&str>, phase: &'static str) -> Option<Timer> {
+    if !enabled(shader) {
         return None;
     }
     let timer = Timer {

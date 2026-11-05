@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+DXC internals and closed terminal-inline screen: docs/dxc-internals-2026-11-05.md.
+Exact cfg-gated HLSL/argv export +Compile/Validate scopes preserve policy. Tools-
+only Solar source injection must validate recursive resource types, entry IO,
+record ABI and reject override workgroups; arena handles are NOT type identity.
+Native debug inliner cost is not Chrome attribution; total PSO cost gates changes.
+
 Optional native compiler attribution: docs/dx12-compile-phases-2026-11-05.md.
 Default-out HAL feature +exactshaderselection scopes lowering/DXC-or-FXC wrapper/
 pipeline-state API without changing inputs/flags. NativeDEBUG policy and Naga

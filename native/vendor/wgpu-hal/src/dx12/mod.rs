@@ -36,6 +36,8 @@ Otherwise, we pass a range corresponding only to the current bind group.
 mod adapter;
 #[cfg(feature = "air-compile-timing")]
 mod air_compile_timing;
+#[cfg(feature = "air-compile-timing")]
+mod air_compile_artifacts;
 mod command;
 mod conv;
 mod descriptor;

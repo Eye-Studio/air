@@ -1,5 +1,45 @@
 # Current Agent Handoff
 
+## Latest: Exact DXC Profile / Terminal Inline Not Accepted
+
+2026-11-05 continuation PROGRESS: prior user-login-only response NO PROGRESS;
+revalidated real completed session50421, then changed source and executed a new
+bounded GPU trial. Full original goal ACTIVE/incomplete. Actual worktree remains
+mobile-install-preflight, branchcodex/fine-parent-domain-trace-20261104. ROOT is
+dirty/user-owned; only its short handoff may be updated, never stage it.
+
+Receipt docs/dxc-internals-2026-11-05.md supersedes NEXT in the older entry below.
+Exact native HLSL138102B +actualargv exported, CompileAPI12476.7ms, explicit
+Validate145.8ms; actual SDK standalone LLVM profile always-inline52.1% ofpass
+report, vector-elimination19.2%. NotChromeTint/release/cold/FPS evidence. Feature
+defaultOFF; compilerflags/validation unchanged. Rawsource/request/logs/trace/report
+and source-bound analyzers tracked. LargeDXIL/ASM/capture stay local.
+
+NEW tools-only terminal-inline removes2call boundaries withoutmath/branch changes.
+SourceSolar9382...->5ef6a372..., nativeexplicit probe-solar-source validates
+recursive resource/entry contracts +recordABI; rejects pendingarray/workgroup
+overrides. Independentreview found/fixed shallowtypes, entryIO, workgroupoverride
+gaps. Actualbaseline+candidate2restores each ALLfulloutput+records identical to
+prior17322b46cfd944e2ccf5767654b6c47e91bece3d535fc75f2301628826f61dbc.
+Oldbrowserexactgate still430words/exit1; notrelaxed. DXC11871->7362ms BUTdriverPSO
+101->12490ms, enclosing12198->20072ms: initial20%screenFAIL. Cacheunequal;
+NOT intrinsicdrivercost conclusion. CLOSED/no warmrescue/promotion/boundaryvariant
+retry withoutmaterialnewevidence. Notordinaryshader/FPSfix; no publicdeployment.
+
+52RustfeatureON +52defaultPASS, ordinarynativeofflinecheckPASS56existingwarnings;
+47focusedNodePASS; latestfull3512/3457PASS55skip0fail59800.305ms. Final independent
+analyzerreview nofindings. No build/test/GPU jobslive:17970/72508terminal0.
+Copernicus worker finished; close before new assignments. Cursorbreaker persists,
+no paidretry. SameChrome3/tab1570325110 leftMENU; originalnative242943882,
+HTTPS16564/capture/security/Microsoftsignin/Nsightapproval untouched. EXEnotuploaded;
+usercannotlogin, doNOTaskagain. No newserver/window/nativegameinstance.
+
+NEXT actualEarthGPU/ordinaryNVIDIAstartup remainpriority, notadditional generic
+timers. Recheckcandidate decisionindex before a new method. Native debug profile
+is not permission tochange Chromecompilerpolicy. Anyfuturecandidate needs actual
+wholeframecost+sourcequality and sharedbrowser/native integration; doNOTdeploy
+diagnostics as anFPSfix. Publicruntime lastknownb6324d952 (notrecheckedthisturn).
+
 ## Latest: Native Solar Cost Localized To DXC Wrapper / Same Image Preserved
 
 2026-11-05 continuation PROGRESS; preceding421083610 alsoPROGRESS. Actual

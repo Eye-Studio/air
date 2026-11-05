@@ -1,0 +1,144 @@
+{
+  "scope": "Standalone Naga HLSL debug-policy compiler profile; nested trace events overlap and must not be summed; not Chrome/FPS/cold evidence",
+  "sourceSha256": "85a93170c6a3d9c1e1c93b904b1441463948e9c2d0da73804a0cd5fcbebf2378",
+  "nativeArguments": [
+    "specularSolarLighting",
+    "-E",
+    "specularMain",
+    "-T",
+    "cs_6_7",
+    "-HV",
+    "2018",
+    "-no-warnings",
+    "-Ges",
+    "-Vd",
+    "-Zi",
+    "-Od"
+  ],
+  "processWallMilliseconds": 13176.3346,
+  "traceCompileMilliseconds": 12408.812,
+  "passReportWallMilliseconds": 10860.5,
+  "topPassRows": [
+    {
+      "name": "Inliner for always_inline functions",
+      "wallMilliseconds": 5659.900000000001,
+      "percentOfPassReport": 52.1
+    },
+    {
+      "name": "Dxil Eliminate Vector",
+      "wallMilliseconds": 2084,
+      "percentOfPassReport": 19.2
+    },
+    {
+      "name": "Dxil Conditional Mem2Reg",
+      "wallMilliseconds": 585.5,
+      "percentOfPassReport": 5.4
+    },
+    {
+      "name": "DXIL Remove Dead Blocks",
+      "wallMilliseconds": 453.5,
+      "percentOfPassReport": 4.2
+    },
+    {
+      "name": "Dxil Erase Dead Region",
+      "wallMilliseconds": 398.2,
+      "percentOfPassReport": 3.7
+    },
+    {
+      "name": "SROA Parameter HLSL",
+      "wallMilliseconds": 320,
+      "percentOfPassReport": 2.9
+    },
+    {
+      "name": "Bitcode Writer",
+      "wallMilliseconds": 183.2,
+      "percentOfPassReport": 1.7
+    },
+    {
+      "name": "Dead Code Elimination",
+      "wallMilliseconds": 110.39999999999999,
+      "percentOfPassReport": 1
+    },
+    {
+      "name": "Dead Code Elimination",
+      "wallMilliseconds": 94,
+      "percentOfPassReport": 0.9
+    },
+    {
+      "name": "DXIL Generator",
+      "wallMilliseconds": 93.60000000000001,
+      "percentOfPassReport": 0.9
+    }
+  ],
+  "topTraceEvents": [
+    {
+      "name": "RunFunctionPass",
+      "detail": "Dxil Eliminate Vector",
+      "wallMilliseconds": 2083.489
+    },
+    {
+      "name": "RunCallGraphSCCPass",
+      "detail": "Inliner for always_inline functions",
+      "wallMilliseconds": 1648.155
+    },
+    {
+      "name": "CGSCCPass-Function",
+      "detail": "specularMain",
+      "wallMilliseconds": 1648.145
+    },
+    {
+      "name": "RunCallGraphSCCPass",
+      "detail": "Inliner for always_inline functions",
+      "wallMilliseconds": 1559.466
+    },
+    {
+      "name": "CGSCCPass-Function",
+      "detail": "?specularSolarLight@@YA?AV?$vector@M$02@@USpecularContinuationLeaf@@_N@Z",
+      "wallMilliseconds": 1559.454
+    },
+    {
+      "name": "RunFunctionPass",
+      "detail": "Dxil Conditional Mem2Reg",
+      "wallMilliseconds": 586.727
+    },
+    {
+      "name": "RunCallGraphSCCPass",
+      "detail": "Inliner for always_inline functions",
+      "wallMilliseconds": 551.503
+    },
+    {
+      "name": "CGSCCPass-Function",
+      "detail": "?getSkyColor@@YA?AV?$vector@M$02@@V1@@Z",
+      "wallMilliseconds": 551.491
+    },
+    {
+      "name": "RunCallGraphSCCPass",
+      "detail": "Inliner for always_inline functions",
+      "wallMilliseconds": 509.871
+    },
+    {
+      "name": "CGSCCPass-Function",
+      "detail": "?getSkyColorInternal@@YA?AV?$vector@M$02@@V1@M@Z",
+      "wallMilliseconds": 509.86
+    },
+    {
+      "name": "RunFunctionPass",
+      "detail": "DXIL Remove Dead Blocks",
+      "wallMilliseconds": 453.187
+    },
+    {
+      "name": "RunFunctionPass",
+      "detail": "Dxil Erase Dead Region",
+      "wallMilliseconds": 399.058
+    }
+  ],
+  "artifactBytes": {
+    "specularSolarLighting": 138102,
+    "shader.dxil": 6319696,
+    "shader.asm": 42350638,
+    "dxc-time-trace.json": 25708,
+    "stdout.log": 8763,
+    "stderr.log": 0
+  },
+  "note": "DXIL/disassembly sizes include debug information; not an instruction-count or driver occupancy estimate"
+}

@@ -1,0 +1,11 @@
+import {readFile,writeFile,mkdir}from'node:fs/promises';
+import {isAbsolute,join}from'node:path';
+import {analyzeDxcInternals}from'./analyze-dxc-internals.mjs';
+const[inputPath,directory]=process.argv.slice(2);
+if(!directory||process.argv.length!==4||!isAbsolute(directory))throw Error('Usage: extract-dxc-hlsl.mjs INPUT_JSON NEW_ABSOLUTE_DIRECTORY');
+const input=JSON.parse(await readFile(inputPath,'utf8'));
+const admission=analyzeDxcInternals(input);
+await mkdir(directory);
+await writeFile(join(directory,'specularSolarLighting.hlsl'),input.hlslSource,{flag:'wx'});
+await writeFile(join(directory,'specularSolarLighting.request.json'),JSON.stringify(input.compilerRequest,null,2),{flag:'wx'});
+console.log(JSON.stringify({directory,sourceSha256:admission.hlslSourceSha256,sourceBytes:admission.hlslSourceBytes}));

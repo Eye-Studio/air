@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+DXC internals: vendor dx12/shader_compilation.rs +air_compile_artifacts.rs,
+tools/profile-dxc-hlsl.ps1 +analyze-dxc-internals.mjs +summarize-dxc-time-trace.mjs.
+Receipt docs/dxc-internals-2026-11-05.md: Compile12476.7ms/Validate145.8ms,
+exact HLSL/argv, standalone always-inline52.1%pass-report. Tools-only terminal
+inline +native probe-solar-source preserves all native words but total-cost
+screenFAIL12.2s->20.1s/cacheconfound; no runtime/default/public/FPS acceptance.
+
 Native DX12 compilation scopes: optional dx12-compile-timing/air-compile-timing,
 vendor dx12/device.rs +air_compile_timing.rs, receipt
 docs/dx12-compile-phases-2026-11-05.md. Actual unchanged capturedSolar: Naga8.93ms,

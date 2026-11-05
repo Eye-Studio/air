@@ -1,0 +1,34 @@
+{
+  "scope": "One source-bound DX12 debug screening pair; not cold/warm-controlled, Chrome, GPU cost or FPS acceptance",
+  "sourceHashes": {
+    "baseline": "9382a700fd9b6d4909245709044459e37496bf21d2380ff2b7fffbe548327a38",
+    "inline": "5ef6a3726f16a6a3884b47d5537b7264121de4a8b26bb81bb2e85e0169be75be"
+  },
+  "outputSha256": "17322b46cfd944e2ccf5767654b6c47e91bece3d535fc75f2301628826f61dbc",
+  "exactToPriorNative": true,
+  "compileWallMilliseconds": {
+    "baseline": 12198.627999999999,
+    "inline": 20072.2063
+  },
+  "phaseMilliseconds": {
+    "baseline": {
+      "hlsl-lowering": 8.8087,
+      "hlsl-compiler-dxc": 12024.1525,
+      "dxc-compile-api": 11871.5049,
+      "dxc-validate-api": 149.56040000000002,
+      "driver-pipeline-state": 101.62169999999999
+    },
+    "inline": {
+      "hlsl-lowering": 8.0296,
+      "hlsl-compiler-dxc": 7515.2993,
+      "dxc-compile-api": 7362.5579,
+      "dxc-validate-api": 149.4589,
+      "driver-pipeline-state": 12490.7468
+    }
+  },
+  "compileReductionFraction": -0.6454478569229263,
+  "initialScreenThreshold": 0.2,
+  "initialScreenPassed": false,
+  "productionAccepted": false,
+  "note": "Two restored image repetitions are not repeated compilation samples. Cache state differs; do not infer intrinsic driver cost or deploy this candidate."
+}

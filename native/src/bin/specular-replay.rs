@@ -7,6 +7,8 @@ mod output_diagnostics;
 mod stage_probe;
 #[path = "specular-replay/sky_probe.rs"]
 mod sky_probe;
+#[path = "specular-replay/solar_source.rs"]
+mod solar_source;
 #[path = "../gfx/dxc_discovery.rs"]
 mod dxc_discovery;
 #[path = "../gfx/instance.rs"]
@@ -19,6 +21,9 @@ mod air_pipeline_ir;
 #[cfg(test)]
 #[path = "../../vendor/wgpu-hal/src/dx12/air_compile_timing.rs"]
 mod air_compile_timing;
+#[cfg(test)]
+#[path = "../../vendor/wgpu-hal/src/dx12/air_compile_artifacts.rs"]
+mod air_compile_artifacts;
 
 use capture_io::Capture;
 use serde_json::{json, Value};
@@ -218,7 +223,7 @@ fn main() -> Result<()> {
     let diagnostic_directory = output_directory(&args)?;
     if args.len() < 2 || args.len() > 5 {
         return Err(
-            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY|probe-stages PLAN_JSON NEW_ABSOLUTE_DIRECTORY]"
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY|probe-stages PLAN_JSON NEW_ABSOLUTE_DIRECTORY|probe-solar-source PLAN_JSON NEW_ABSOLUTE_DIRECTORY]"
                 .into(),
         );
     }
@@ -230,14 +235,17 @@ fn main() -> Result<()> {
     };
     let control = args.get(2).map(String::as_str);
     let sky_component = control.and_then(sky_probe::component);
+    let solar_source_mode = control == Some("probe-solar-source");
+    let mut solar_source_request = None;
     let omit_probe_copy = control == Some("probe-stages-omit-copy");
     let mut sky_hash_candidate = None;
     let mut sky_original_source = None;
-    let probe_plan = if control == Some("probe-stages") || omit_probe_copy || sky_component.is_some() {
+    let probe_plan = if control == Some("probe-stages") || omit_probe_copy || sky_component.is_some() || solar_source_mode {
         let mut text = String::new();
         std::fs::File::open(&args[3])?.take(1024 * 1024 + 1).read_to_string(&mut text)?;
         if text.len() > 1024 * 1024 { return Err("Probe request exceeds 1 MiB".into()); }
         let request: Value = serde_json::from_str(&text)?;
+        if solar_source_mode { solar_source_request = Some(request.clone()); }
         if sky_component == Some("candidate") {
             sky_hash_candidate = Some(request["skyHashCandidate"].as_str().ok_or("Candidate hash source required")?.to_owned());
             sky_original_source = Some(request["skyOriginalSource"].as_str().ok_or("Candidate original source required")?.to_owned());
@@ -268,6 +276,11 @@ fn main() -> Result<()> {
     let stages = c.metadata["manifest"]["stages"]
         .as_array()
         .ok_or("Missing stages")?;
+    let solar_source_candidate = if let Some(request) = &solar_source_request {
+        let solar = stages.iter().filter(|stage| stage["id"] == "specularSolarLighting").collect::<Vec<_>>();
+        if solar.len() != 1 { return Err("Exactly one Solar stage required".into()); }
+        Some(solar_source::admit(s(&solar[0]["code"])?, request, probe_plan.as_ref().unwrap().stride)?)
+    } else { None };
     if let Some(component) = sky_component {
         if c.metadata["manifest"]["bank"]["cloudTransport"] != false {
             return Err("Four-component sky diagnosis requires explicitly disabled clouds".into());
@@ -294,6 +307,9 @@ fn main() -> Result<()> {
             return Err("Replay currently requires original default texture views".into());
         }
     }
+    let artifacts = std::env::var_os("AIR_DX12_HLSL_DIRECTORY").map(PathBuf::from);
+    admit_artifacts(artifacts.as_deref(),diagnostic_directory.as_deref(),backend==wgpu::Backends::DX12,
+        std::env::var("AIR_DX12_COMPILE_PHASES").as_deref()==Ok("specularSolarLighting"),cfg!(feature="dx12-compile-timing"))?;
     if let Some(directory) = &diagnostic_directory {
         // Exclusive directory creation prevents silently overwriting earlier evidence.
         std::fs::create_dir(directory)?;
@@ -481,7 +497,9 @@ fn main() -> Result<()> {
         });
         let start = Instant::now();
         let original_code = s(&stage["code"])?;
-        let diagnostic_code = if stage["id"] == "specularSolarLighting" {
+        let diagnostic_code = if stage["id"] == "specularSolarLighting" && solar_source_mode {
+            solar_source_candidate.clone()
+        } else if stage["id"] == "specularSolarLighting" {
             sky_component.map(|component| if component == "candidate" {
                 sky_probe::select_candidate(original_code,sky_hash_candidate.as_deref().unwrap())
             } else { sky_probe::select(original_code, component) }).transpose()?
@@ -786,6 +804,10 @@ fn main() -> Result<()> {
                     "shaderIdentity":sky_shader_identity,
                     "note":"Component return selection can change compiler context; not an unchanged-output or performance gate"});
             }
+            if let Some(candidate) = &solar_source_candidate {
+                report["shaderSourceCandidate"] = solar_source::identity(
+                    solar_source_request.as_ref().unwrap()["solarOriginalSource"].as_str().unwrap(), candidate);
+            }
             if let (Some(plan), Some(buffer)) = (&probe_plan, &probe_readback) {
                 let (tx, rx) = std::sync::mpsc::channel();
                 buffer.slice(..).map_async(wgpu::MapMode::Read, move |result| { let _ = tx.send(result); });
@@ -817,7 +839,7 @@ fn main() -> Result<()> {
 }
 
 fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
-    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy"))
+    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy" | "probe-solar-source"))
         || args.get(2).is_some_and(|control| sky_probe::component(control).is_some()) {
         let directory = args.get(4).filter(|_| args.len() == 5).map(PathBuf::from)
             .filter(|path| path.is_absolute()).ok_or("probe-stages requires PLAN_JSON and NEW_ABSOLUTE_DIRECTORY")?;
@@ -835,6 +857,15 @@ fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
         return Err("Extra replay arguments are not supported".into());
     }
     Ok(None)
+}
+
+fn admit_artifacts(requested: Option<&Path>, output: Option<&Path>, dx12: bool, selected: bool, enabled: bool) -> Result<()> {
+    if let Some(path)=requested {
+        if !path.is_absolute() || !dx12 || !selected || !enabled || Some(path)!=output {
+            return Err("HLSL export requires DX12 timing selection and the new diagnostic output directory".into());
+        }
+    }
+    Ok(())
 }
 
 fn replay_buffer_usage(id: &str, probe: bool) -> wgpu::BufferUsages {
@@ -865,6 +896,7 @@ mod profile_tests {
         assert!(output_directory(&args(&["capture", "vulkan", "dump-differences"])).is_err());
         assert!(output_directory(&args(&["capture", "vulkan", "dump-differences", "relative"])).is_err());
         assert!(output_directory(&args(&["capture", "vulkan", "profile-stages", "extra"])).is_err());
+        assert!(output_directory(&args(&["capture", "dx12", "probe-solar-source", "plan", "relative"])).is_err());
         let absolute = std::env::temp_dir().join("air-replay-diagnostic");
         let valid = vec!["capture".into(), "vulkan".into(), "dump-differences".into(), absolute.to_string_lossy().into_owned()];
         assert_eq!(output_directory(&valid).unwrap(), Some(absolute));
@@ -876,5 +908,16 @@ mod profile_tests {
         for id in ["group0:0","group0:1","group2:1"] {
             assert_eq!(replay_buffer_usage(id,false), replay_buffer_usage(id,true));
         }
+    }
+    #[test]
+    fn hlsl_export_is_bound_to_the_exclusive_diagnostic_directory() {
+        let path=std::env::temp_dir().join("air-artifact-test");
+        assert!(admit_artifacts(Some(&path),Some(&path),true,true,true).is_ok());
+        assert!(admit_artifacts(None,None,false,false,false).is_ok());
+        for (output,dx12,selected,enabled) in [(None,true,true,true),(Some(path.as_path()),false,true,true),
+            (Some(path.as_path()),true,false,true),(Some(path.as_path()),true,true,false)] {
+            assert!(admit_artifacts(Some(&path),output,dx12,selected,enabled).is_err());
+        }
+        assert!(admit_artifacts(Some(Path::new("relative")),Some(Path::new("relative")),true,true,true).is_err());
     }
 }
