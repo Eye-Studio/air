@@ -1,5 +1,13 @@
 # Renderer Candidate Decisions
 
+## Box Material Deferral: No Captured Material-Body Opportunity
+
+docs/box-material-opportunity-screen-2026-11-05.md. New pinned frame217 census:
+13activeboxes/allmatType0; exact Expand function returns before UV/differential/
+texture work. Solar lacks this function. No GPU candidate/run; not proof of zero
+OBB/branch/register/compiler cost or Lab behavior. Do not implement as a repeated
+material-body FPS/compile rescue without genuinely new workload evidence.
+
 ## Browser DXC Attribution: Diagnostic Only
 
 Read windows-pss-compile-attribution-2026-11-05.md. Unchanged Solar validation

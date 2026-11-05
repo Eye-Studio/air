@@ -11,6 +11,12 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Material opportunity screen: docs/box-material-opportunity-screen-2026-11-05.md.
+Pinned Earth frame217 has13boxes/allmaterial0: exact applyLabBoxMaterial exits
+before UV/differential/texture work; Solar has no such function. Do not spend a
+new shader trial on repeated material-body elimination for that capture. This
+does not measure OBB/branch/register/compiler cost or describe the Lab scene.
+
 Body-informed orbital exclusion: docs/orbital-body-bound-2026-11-05.md.
 Cloned exact torus rejects only original limits.x>admitted bodyHit.t; no shorter
 surviving brackets, hoop changes or ownership changes. Actual all144F16 outputs

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "expandSha256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+  "materialSha256": "fbde4b15a7fe095f43e787739be158230a13095347c33be0b4e0b2467a7a2477",
+  "uniformSha256": "7285741b890d249a56d545edfeea3e989a88b35b415c719361d660582ca0fc53",
+  "boxesSha256": "fb761b0d58cd1532a39c4876589a858cb7c9505b027a3ccda039653e7f6ced04",
+  "active": 13,
+  "materials": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "earlyReturnBoxes": 13,
+  "materialBodyEligibleBoxes": 0,
+  "scope": "Captured material-ID reachability only; no ray hit counts, GPU timing or FPS attribution",
+  "limits": "Does not prove box intersection, call/branch/register or compilation cost is zero; not a lab-scene census"
+}

@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+## Latest: Material Opportunity Rejected Before Shader Work
+
+Read docs/box-material-opportunity-screen-2026-11-05.md. New pinned frame217
+source/buffer census:13boxes/allmatType0; exact Expand applyLabBoxMaterial exits
+before UV/differentials/textures. Solar lacks function. DoNOTimplement material
+body deferral as this Earth's FPS/compile fix; not zero OBB/register/call cost or
+Lab claim. One focused Node testPASS, no fullsuite/runtimebuild/GPUrun. Confucius
+historyreviewCLOSED; prior body-scheduling also forbids materialrescue. No live
+workers/jobs, no newruntime/deploy/server/native/securitychange. Next inspect
+faithfully matched browser compiler representation; nativeNaga/debug profile
+isNOT Chrome LLVMpass attribution. FullgoalACTIVE/EarthFPS+startupstillOPEN.
+
 ## Latest: Actual Browser Compiler CPU Attribution
 
 Read docs/windows-pss-compile-attribution-2026-11-05.md. New PSS source/tools+

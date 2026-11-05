@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Captured material reachability: tools/survey-box-materials.mjs and
+tests/box-material-survey.test.mjs; receipt box-material-opportunity-screen-
+2026-11-05.md.13Earthboxes/allmaterial0; no texture-body opportunity, no GPU claim.
+
 Browser compiler attribution: tools/windows-pss-preflight.{ps1,cs},
 tools/stage-pipeline-cpu-qa.mjs, tests/pipeline-cpu-compile.html and
 tools/analyze-pipeline-cpu-overlap.mjs. Receipt:
