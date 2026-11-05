@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Combined GPU Pose Ordinary Earth Cost Gate FAILED
+
+Receipt ordinary-earth-skin-ab-2026-11-05.md. Caught stale NEXT: refit-onlyEarth
+alreadyCLOSED; didNOTrepeat it. Distinct existing skeletalGPU+rasterborrowing
+tested once CPU1/GPU/CPU2, sameowner normalpolicy/no precisionQA. Raw120each:
+CPU9.7/4.8/9.6ms; GPU24.052/24.052/19.333ms; interval38.85/31.65/34.10ms.
+CPU+interval PASS; fixedGPUmedian/p95guards FAIL vsCPU2. Controlsdrift~20%, NOT
+causal24%kernel regression. No default/promotion/unchangedwarmretry/waiver.
+Real skin/refit120each, noCPU-BVH/rasteruploads; bothCPUcontrols restore. Raw3gz/
+SHA/10LFsourcepins/buildinfo+rederivedanalysis retained. 12focusedPASS, final
+3746NodePASS24skip0fail64.302s/Naga enabled/build141.0s. New strictmanualordinary
+burst+rawdownload host diagnostic only; sceneabortcleanup tested. Worker source
+review foundnomovingtransformbug; added2exportVMtests/closed. NoCursorretry.
+Settingsrestored/QAoriginalMENU/native/server unchanged/alljobs terminal.
+NEXT no more defaultGPU or primarybbox unchangedcost retries. Movingmatched
+mono/stereo/HDR/fallbackquality stillOPEN; fullgoalEarthFPS/NVIDIAstartupOPEN.
+Actualperpassdrift is localizedSpecular10.781/10.453/6.095ms; Trace/Direct/
+aerialproducer stable, NOT uniformclock proof. NEXT exact samepose/model/view
+CPUvsGPU raster/HDR/depth/motion/shadow input capture, notanotherwarmcostrun.
+Existing Nsight permissions remain unchanged; hardware attribution remains a
+separate option, not a reason for another source rewrite. Neverstage/resetROOT.
+
 ## Latest: Published-Code Ordinary Earth / Scoped Hot-Pass Attribution
 
 Receipt public-earth-profile-2026-11-05.md +staging/summaryJSON. Newtools-only

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Ordinary GPU-pose cost gate: env/browser/app.js::shouldUseGpuBurstQA +raw
+download, tools/ordinary-skin-cost-analysis.mjs and actualevidence tests.
+docs/ordinary-earth-skin-ab-2026-11-05.md: CPUhalved but GPUguardfailed vsCPU2;
+no default/admission. Refit-only prior gate also closed; avoid stale NEXT retries.
+
 Ordinary public-code profiler: tools/stage-public-earth-profile.mjs and
 tests/helpers/public-earth-profile-download.mjs. Receipt
 docs/public-earth-profile-2026-11-05.md: actorreflection ON/OFF21.23/12.06ms,

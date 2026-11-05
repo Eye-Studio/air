@@ -1,5 +1,11 @@
 # Published Earth Code: Ordinary Frame Attribution
 
+NEXT CORRECTION: refit-only GPU default already FAILED its Earth cost gate;
+see earth-character-refit-cost-2026-11-01.md. Do not follow the historical
+GPU-BVH A/B suggestion below unchanged. GPU skeletal pose+raster stream reuse
+is a materially different existing candidate; it needs moving-image parity
+and ordinary Earth total-cost gates. No automatic/default promotion.
+
 ## Method
 
 `tools/stage-public-earth-profile.mjs` replays pinned public runtime

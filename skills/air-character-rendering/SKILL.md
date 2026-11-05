@@ -5,6 +5,18 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Combined GPU pose ordinary Earth gate: docs/ordinary-earth-skin-ab-2026-11-05.md.
+Actual CPU1/GPU/CPU2 raw120samples: CPU9.7/4.8/9.6ms,GPU24.052/24.052/19.333ms.
+Fixed GPU guards fail vsCPU2 despite lower CPU/interval. Controls drift~20%:
+not a causal24%kernel regression claim. No default/unchangedwarmretry/waiver.
+Moving exact model/eye/HDR/shadow/fallback image gates still OPEN.
+
+Refit-only Earth default is COST-CLOSED:
+docs/earth-character-refit-cost-2026-11-01.md. Do not revive it from3.9ms CPU
+label alone or stale public-profile NEXT. Existing skeletal GPU pose+raster
+stream sharing is distinct; ordinary moving mono/stereo/fallback image and
+totalCPU/GPU gates remain. No repeated authored-kernel test or default change.
+
 GPU pose foreground successor: docs/character-skin-foreground-screen-2026-11-05.md.
 Same-owner Lab GPU/CPU/GPU/CPU/GPU has visible120-sample cost opportunity, not
 Earth/default acceptance. The broad rejected-history blocker was corrected:

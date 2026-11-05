@@ -1,0 +1,113 @@
+{
+  "costGatePassed": false,
+  "gates": {
+    "cpuMedian": true,
+    "gpuMedian": false,
+    "gpuP95": false,
+    "intervalMedian": true,
+    "intervalP95": true
+  },
+  "arms": [
+    {
+      "arm": "cpu1",
+      "cpu": {
+        "median": 9.699999928474426,
+        "p95": 10.100000023841858,
+        "count": 120
+      },
+      "gpu": {
+        "median": 24.051712,
+        "p95": 25.431244799999998,
+        "count": 120
+      },
+      "interval": {
+        "median": 38.85000002384186,
+        "p95": 40.90999997854233,
+        "count": 120
+      },
+      "upload": {
+        "count": 120,
+        "median": 0.5,
+        "p95": 0.6999999344348907
+      },
+      "shadow": {
+        "median": 3.899999976158142,
+        "p95": 4.100000023841858,
+        "count": 120
+      }
+    },
+    {
+      "arm": "gpu",
+      "cpu": {
+        "median": 4.799999952316284,
+        "p95": 5.200000047683716,
+        "count": 120
+      },
+      "gpu": {
+        "median": 24.051712,
+        "p95": 25.6311296,
+        "count": 120
+      },
+      "interval": {
+        "median": 31.650000035762787,
+        "p95": 33.904999977350236,
+        "count": 120
+      },
+      "upload": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "shadow": {
+        "median": null,
+        "p95": null,
+        "count": 0
+      }
+    },
+    {
+      "arm": "cpu2",
+      "cpu": {
+        "median": 9.600000023841858,
+        "p95": 10.205000042915344,
+        "count": 120
+      },
+      "gpu": {
+        "median": 19.33312,
+        "p95": 20.4537856,
+        "count": 120
+      },
+      "interval": {
+        "median": 34.10000002384186,
+        "p95": 36.005000001192094,
+        "count": 120
+      },
+      "upload": {
+        "count": 120,
+        "median": 0.5,
+        "p95": 0.6000000238418579
+      },
+      "shadow": {
+        "median": 3.899999976158142,
+        "p95": 4.100000023841858,
+        "count": 120
+      }
+    }
+  ],
+  "movingImageAccepted": false,
+  "stereoAccepted": false,
+  "fallbackImageAccepted": false,
+  "defaultAccepted": false,
+  "foregroundFpsAccepted": false,
+  "sourceLfSha256": {
+    "env/browser/app.js": "f3e485e9aa7ea4b24078804d32659de880854de82f73853b12d3d1973eb4f604",
+    "env/browser/presenter.js": "0e34d270c70c93493e709750ab0d785dba39b0c821c795d5e591669859d4b6a5",
+    "engine/character/index.js": "92d7b0aa63da7ae95104fbaf4a094545624d3ff25c5d8512e083328cfc08cc99",
+    "engine/character/skinning.mjs": "97085ee36347834ecda35dffda4969cc8105c0801859d5f09d2e84a1011ef8eb",
+    "rhi/character-skin-pose.mjs": "5d53616215298f8bdfeb26fc1aa94cf1e6671d29939db5abb4bad24b4bcbcd5a",
+    "rhi/character-shadow-refit-pass.mjs": "a0661b9f07544b9f5f631fd356d79d6626f335e8344d9fda3f5c8d88d51ad0c0",
+    "rhi/character-pass.js": "8bdf028ac754398da6a799e6d46e7f95fd56fe0398f1edcd9cd762950db74e1a",
+    "rhi/webgpu.js": "5ba7655b692d9fd8a8a55ec0a71d787732b8c2af68b99e5f4832a95cf6916839",
+    "shaders/webgpu/character-skin.mjs": "c0fa8d533f1541d8352194a9746b4de1be5e05674d539e419d87804a4833fa06",
+    "tools/ordinary-skin-cost-analysis.mjs": "28470172899c8bfe3ccd3f1c21bb6e8304a07af15b4db5bcc192ae1145acbd7f"
+  }
+}

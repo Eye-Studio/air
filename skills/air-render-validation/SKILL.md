@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Ordinary manual burst now in host app: docs/ordinary-earth-skin-ab-2026-11-05.md.
+Strict loopback/unique flags/manual click without precisionQA; completed240
+frames export chronological core raw samples +local download, abort removes all.
+Raw export omits nested upload arrays: upload summary is execution witness only.
+GPU pose CPUgain does not waive fixedGPUguard; control drift is not causal proof.
+
 Ordinary published-code profiling: docs/public-earth-profile-2026-11-05.md.
 Precision QA changes renderer/source admission; do not generalize its cost to
 ordinary Earth. Pinned public replay tool changes only manual burst admission/

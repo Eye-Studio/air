@@ -45,6 +45,15 @@ function shouldUseCharacterShadowGeometry({hostname, search}) {
     && params.getAll('characterShadowGeometry').length === 1 && params.get('characterShadowGeometry') === '1';
 }
 
+function shouldUseGpuBurstQA({ precisionQA, hostname, search }) {
+  const params = new URLSearchParams(search);
+  const exact = (key, value) => params.getAll(key).length === 1 && params.get(key) === value;
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+      || !exact('framePerf', '1') || !exact('gpuBurst', '1')) return false;
+  // Ordinary scenes retain normal render/source admission and require a click.
+  return precisionQA || exact('gpuBurstStart', 'manual');
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -74,7 +83,7 @@ const followCameraQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hos
 let followCameraQASample = null, followCameraQAFrames = 0;
 let updateCorePreparation = null;
 let updateTransmissionPreparation = null;
-const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
+const gpuBurstQA = shouldUseGpuBurstQA({ precisionQA, hostname: location.hostname, search: location.search });
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 const GPU_BURST_FRAME_LIMIT = 240;
@@ -2082,8 +2091,13 @@ function render(timeMs) {
         if (framePerf) {
           const report = document.createElement('pre'); report.id = 'gpuBurstReport';
           report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
-          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
+          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document, true) });
           document.body.append(report);
+          const download = document.createElement('a'); download.id = 'gpuBurstDownload';
+          download.textContent = 'Download GPU frame samples'; download.download = 'gpu-burst.json';
+          download.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(report.textContent);
+          download.style.cssText = 'position:fixed;top:305px;right:12px;z-index:51;background:#111;color:#fff;padding:8px';
+          document.body.append(download);
         }
         const run = document.getElementById('gpuBurstRun');
         if (run) run.disabled = false;
@@ -3978,11 +3992,12 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
+    }
       if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
         sceneLifetime.signal.addEventListener('abort', () => {
-          for (const id of ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport']) document.getElementById(id)?.remove();
+          for (const id of ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport', 'gpuBurstDownload']) document.getElementById(id)?.remove();
         }, { once: true });
         status.style.cssText = 'position:fixed;top:100px;left:230px;background:#111d;color:#fff;padding:6px;font:12px monospace;z-index:50';
         status.textContent = gpuBurstManualQA ? 'GPU burst ready: manual start, not browser FPS' : 'GPU burst pending: diagnostic, not browser FPS'; document.body.append(status);
@@ -3993,12 +4008,12 @@ async function boot() {
             if (!gpuBurstStopped || sceneClosed) return;
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
             document.getElementById('gpuBurstReport')?.remove();
+            document.getElementById('gpuBurstDownload')?.remove();
             status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
           });
           document.body.append(run);
         }
       }
-    }
     if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
         prepare: () => rhi.prepareAerialField(),

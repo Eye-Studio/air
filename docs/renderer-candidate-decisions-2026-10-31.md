@@ -1,5 +1,25 @@
 # Renderer Candidate Decisions
 
+## Combined GPU Pose: Ordinary Earth Cost Admission Failed
+
+docs/ordinary-earth-skin-ab-2026-11-05.md. Distinct skeletal GPU+raster borrowing,
+not refit-only. Actual CPU1/GPU/CPU2 raw120each: CPU9.7/4.8/9.6ms; GPU24.052/
+24.052/19.333ms; interval38.85/31.65/34.10ms. CPU+interval pass, fixedGPU
+median/p95 guards FAIL vsCPU2. Controls drift~20%; not causal proof of24%kernel
+regression. No default/promotion/unchangedwarmretry/thresholdwaiver. Moving
+mono/stereo/HDR/fallback remains OPEN; no standalone kernel redo. New manual
+ordinaryburst does not turn on precisionQA; rawreports archived. FullgoalOPEN.
+
+## Refit-Only Earth Default Remains CLOSED
+
+earth-character-refit-cost-2026-11-01.md already rejects unchanged refit-only:
+CPU lower but GPU median+3.51..3.88% fails declared2%guard. The new ordinary
+profile's NEXT GPU-BVH suggestion was stale; do not repeat it. Existing GPU
+skeletal pose+raster stream borrowing additionally removes CPU normal work/
+pose uploads and is a DISTINCT candidate, not yet Earth/default accepted.
+Source review finds no new transform/history bug; moving matched mono/stereo
+image+fallback and total-cost gates remain, no standalone kernel redo.
+
 ## Ordinary Published Earth: Actor / Reflections Are Current Hot Path
 
 docs/public-earth-profile-2026-11-05.md. Pinned f5fc941 publicJS, only diagnostic
