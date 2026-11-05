@@ -2,6 +2,15 @@
 
 ## Latest: Disabled Feature CPU Work Removed
 
+PUBLISHED73647daddf3ff392ffb27ddf5d360077168f678e /app99874a8485.
+CI42123019028SUCCESS, diskguardPASS/no cleanup/retry. Independent trusted HTTPS
+revision/landing-game/fivebundles/fourUIassetsPASS. Receipt
+docs/evidence/disabled-feature-demand-release-20261106.json. No live own builds/
+workers/deploy jobs. Browser GPU/image/FPS still NOTverified, EarthGPU notfixed.
+Next actual useful exterior/caller/hardware evidence, not another closed
+terrain/cache/refit trial or an unchanged micro-audit. Await confirmed enabled
+NVIDIA access before Nsight; do not infer it from the promise. Fullgoal ACTIVE.
+
 Previous touch turn PROGRESS/main eeacda142. Current exact host demand changes:
 manual focus skips unused scene intersections; dry scenes retain initialized
 disabled water, removal clears once, every present packet still uploads.

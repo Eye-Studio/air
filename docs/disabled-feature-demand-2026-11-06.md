@@ -58,3 +58,12 @@ difference under physics_wasm. No fake placeholders or integrity-check bypass.
 The brief interrupted ETOPO partial download was removed. Deployment results
 must be read from the subsequent release receipt; a local build is not
 publication or visual/performance evidence.
+
+## Published Checkpoint
+
+Runtime 73647daddf3ff392ffb27ddf5d360077168f678e deployed successfully in run
+42123019028. Disk guard passed without cleanup/retry. Independent trusted HTTPS
+verification confirmed exact revision, landing/game references, all five bundle
+contents and four UI assets; app.99874a8485.js is the actual public build.
+Receipt: `docs/evidence/disabled-feature-demand-release-20261106.json`.
+No browser GPU image or frame-time acceptance is implied by this delivery.

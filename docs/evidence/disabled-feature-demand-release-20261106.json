@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "runtimeRevision": "73647daddf3ff392ffb27ddf5d360077168f678e",
+  "workflowRun": 42123019028,
+  "workflowConclusion": "success",
+  "runnerDiskGuard": "passed without cleanup or threshold change",
+  "release": {
+    "address": "https://airengine.tech/",
+    "builtAt": "2026-11-05T22:39:59.268Z",
+    "bundles": [
+      { "name": "landing.d91d546fd2.js", "bytes": 14603 },
+      { "name": "landing.00c6d53919.css", "bytes": 11554 },
+      { "name": "app.99874a8485.js", "bytes": 1817727 },
+      { "name": "character.cff0dc78bd.js", "bytes": 1025873 },
+      { "name": "styles.be87a848e6.css", "bytes": 10239 }
+    ],
+    "verifiedUiAssets": 4,
+    "verificationCommand": "node tools/verify-web-release.mjs https://airengine.tech/ 73647daddf3ff392ffb27ddf5d360077168f678e",
+    "verificationExitCode": 0
+  },
+  "checks": {
+    "focusedFocusTests": 3,
+    "focusedWaterTests": 7,
+    "fullNodePassed": 3030,
+    "fullNodeSkipped": 50,
+    "fullNodeFailed": 0,
+    "fullNodeDurationSeconds": 75.121,
+    "productionBuildPassed": true,
+    "productionBuildSeconds": 143.5
+  },
+  "limits": {
+    "browserGpuVisualVerified": false,
+    "frameTimeImprovementMeasured": false,
+    "earthGpuBottleneckResolved": false,
+    "nvidiaCounterAccessConfirmed": false,
+    "fullGoalComplete": false
+  }
+}
