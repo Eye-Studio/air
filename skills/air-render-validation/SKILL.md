@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native Expand712: docs/native-expand-query-counters-2026-11-05.md. Exact pinned
+tools-only Vulkan4run original/counter/wrongmarker/recovery, retained compressed
+raw records independently JSsummarized; samebackend imageexact, Chrome29784half
+words differ. Actual4.09Mglobalmarch/4.05Mfineheights,282154bodycalls. Unmodified
+stage samples Expand10.2..10.7/Solar9.2..9.6ms, not ordinaryFPS/costAB. No default.
+Do not repeat counter capture or closedroot/BVHtrials; use reviewedsummary+raw.
+Buffer.slice aliases memory: use independentcopy for control repair, preserve
+byteoffsets; tests cover offsets/nonmutation/exclusivepublication rollback.
+
 Active actor frame712: docs/character-specular-active-capture-2026-11-05.md.
 Positive reflectedRGB227672pixels; Solar17211queries/17211rootvisits/no leaves.
 Do not rewrite deep Solar BVH traversal for this input. Expand baseline exact,

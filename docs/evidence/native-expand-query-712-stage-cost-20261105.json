@@ -1,0 +1,17 @@
+{
+  "kind": "retained-native-profile-stages-observation",
+  "captureSha256": "1fa2dd96acfa8af2ab63c49033f46f88ab248b2e872045329b30b4a060e4909d",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "backend": "Vulkan",
+  "sourceChanged": false,
+  "profileProcessExitCode": 1,
+  "exitReason": "Captured Chrome output differs on Vulkan; no tolerance applied",
+  "mismatchedHalfWordsEachRepeat": 29784,
+  "nonfiniteHalfWordsEachRepeat": 0,
+  "repeats": [
+    { "wholeSpecularMs": 22.31664, "prepareMs": 1.0833920000000001, "expandMs": 10.73152, "localLightingMs": 0.36863999999999997, "solarMs": 9.592832, "composeMs": 0.48537600000000003 },
+    { "wholeSpecularMs": 21.416608, "prepareMs": 1.103872, "expandMs": 10.184704, "localLightingMs": 0.369664, "solarMs": 9.219072, "composeMs": 0.48025600000000007 }
+  ],
+  "performanceAccepted": false,
+  "limits": "Two timestamp-observed replay samples, not ordinary frame cost/FPS or an optimization A/B. No query counter instrumentation in these sources. Same input but not Chrome output equality."
+}

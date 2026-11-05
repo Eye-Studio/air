@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Native active Expand diagnostic: native/src/bin/specular-replay/query_probe.rs,
+specular-replay.rs query-counters, tools/prepare-native-query-counters.mjs and
+inspect-native-query-counters.mjs. Receipt native-expand-query-counters-2026-11-05.md:
+actualVulkan4run imageexact to nativebaseline/rawcounters retained+independentJS
+audit; Chrome29784halfwords differ.4.09Mglobalmarch; Expand+Solar timeowners.
+Not FPS/default/nativeparity. Originalinput/sourcepins,32B/fullpixel marker,
+exclusiveoutputs/rollback and no-mutation control invariants tested.
+
 Character Specular inventory/probe: tools/inspect-character-specular-capture.mjs,
 rhi/specular-character-counters.mjs +existingreplayQA. Receipt
 character-specular-capture-2026-11-05.md: actualframe186fullBVH, zero reflectedRGB

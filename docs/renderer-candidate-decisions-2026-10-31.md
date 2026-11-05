@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Active Expand712 Native Attribution, Not An Optimization
+
+docs/native-expand-query-counters-2026-11-05.md. Vulkan4run reference/counter/
+wrongmarker/recovery imagesexact to Vulkanbaseline; Chrome29784halfwords differ.
+Independent compressedraw records:282154bodycalls,4.09Mglobalmarch,4.05Mfineheight,
+3.67MlocalOBB. Unmodified stage samples Expand10.2..10.7ms/Solar9.2..9.6ms.
+Do not infer helper cost from callcount or rerun instrumentation; no FPS/default.
+Next genuinely distinct method must account for existing closed root/bounds/queue
+trials and retain first-hit/material/HDR/full-frame cost, not counters-only wins.
+
 ## Actual Actor Specular Frame186: Inactive Workload, Not Cost Admission
 
 docs/character-specular-capture-2026-11-05.md. New ordinary-source dark-house

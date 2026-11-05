@@ -9,6 +9,8 @@ mod stage_probe;
 mod sky_probe;
 #[path = "specular-replay/solar_source.rs"]
 mod solar_source;
+#[path = "specular-replay/query_probe.rs"]
+mod query_probe;
 #[path = "../gfx/dxc_discovery.rs"]
 mod dxc_discovery;
 #[path = "../gfx/instance.rs"]
@@ -223,7 +225,7 @@ fn main() -> Result<()> {
     let diagnostic_directory = output_directory(&args)?;
     if args.len() < 2 || args.len() > 5 {
         return Err(
-            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY|probe-stages PLAN_JSON NEW_ABSOLUTE_DIRECTORY|probe-solar-source PLAN_JSON NEW_ABSOLUTE_DIRECTORY]"
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY|probe-stages PLAN_JSON NEW_ABSOLUTE_DIRECTORY|probe-solar-source PLAN_JSON NEW_ABSOLUTE_DIRECTORY|query-counters REQUEST_JSON NEW_ABSOLUTE_DIRECTORY]"
                 .into(),
         );
     }
@@ -234,6 +236,15 @@ fn main() -> Result<()> {
         _ => return Err("Unknown backend".into()),
     };
     let control = args.get(2).map(String::as_str);
+    let query_mode = control == Some("query-counters");
+    let query_plan = if query_mode {
+        let mut text = String::new();
+        std::fs::File::open(&args[3])?.take(1024 * 1024 + 1).read_to_string(&mut text)?;
+        if text.len() > 1024 * 1024 { return Err("Counter request exceeds 1 MiB".into()); }
+        let request = serde_json::from_str::<Value>(&text)?;
+        query_probe::verify_capture(Path::new(&args[0]), &request)?;
+        Some(query_probe::admit(&c.metadata, &request)?)
+    } else { None };
     let sky_component = control.and_then(sky_probe::component);
     let solar_source_mode = control == Some("probe-solar-source");
     let mut solar_source_request = None;
@@ -332,6 +343,19 @@ fn main() -> Result<()> {
     }))
     .ok_or("No GPU adapter")?;
     let info = adapter.get_info();
+    if let Some(plan) = &query_plan {
+        let limits = adapter.limits();
+        let expand = stages.iter().find(|s| s["id"] == "specularExpand").unwrap();
+        let mut storage_count = 1;
+        for group in expand["bindGroups"].as_array().ok_or("Counter layouts missing")? {
+            storage_count += group["entries"].as_array().ok_or("Counter entries missing")?.iter()
+                .filter(|entry| matches!(entry["buffer"]["type"].as_str(), Some("storage" | "read-only-storage"))).count();
+        }
+        if limits.max_bind_groups < 4 || storage_count > limits.max_storage_buffers_per_shader_stage as usize
+            || plan.bytes > limits.max_storage_buffer_binding_size as u64 || plan.bytes > limits.max_buffer_size {
+            return Err("Counter group/storage limits exceeded".into());
+        }
+    }
     println!(
         "{}",
         json!({"adapter":info.name,"backend":format!("{:?}",info.backend),"capture":args[0],"omit":omit,"mutateInput":mutate_input,"profileStages":profile_stages})
@@ -473,6 +497,30 @@ fn main() -> Result<()> {
     let mut pipelines = Vec::new();
     let mut transport_groups = Vec::new();
     let mut sky_shader_identity = Value::Null;
+    let counter_resources = query_plan.as_ref().map(|plan| {
+        let storage = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("diagnostic-query-records"), size: plan.bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let readback = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("diagnostic-query-readback"), size: plan.bytes,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false,
+        });
+        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("diagnostic-query-layout"), entries: &[wgpu::BindGroupLayoutEntry {
+                binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Storage { read_only: false },
+                    has_dynamic_offset: false, min_binding_size: NonZeroU64::new(plan.bytes) }, count: None,
+            }],
+        });
+        let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("diagnostic-query-group"), layout: &layout,
+            entries: &[wgpu::BindGroupEntry { binding: 0, resource: storage.as_entire_binding() }],
+        });
+        (storage, readback, layout, group)
+    });
+    let mut counter_pipeline = None;
     for stage in stages {
         if compile_stats && stage["id"] != "specularExpand" {
             continue;
@@ -527,6 +575,24 @@ fn main() -> Result<()> {
             "{}",
             json!({"stage":stage["id"],"compileWallMs":start.elapsed().as_secs_f64()*1000.0})
         );
+        if stage["id"] == "specularExpand" {
+            if let (Some(plan), Some((_, _, counter_layout, _))) = (&query_plan, &counter_resources) {
+                let start = Instant::now();
+                let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                    label: Some("query-only-pipeline-layout"),
+                    bind_group_layouts: &[&scene_layout, &effect_layout, &transport, counter_layout], push_constant_ranges: &[],
+                });
+                let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("query-only-expand"), source: wgpu::ShaderSource::Wgsl(plan.code.as_str().into()),
+                });
+                counter_pipeline = Some(device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: Some("query-only-expand"), layout: Some(&layout), module: &module,
+                    entry_point: Some("specularMain"), compilation_options: Default::default(), cache: None,
+                }));
+                device.poll(wgpu::Maintain::Wait);
+                println!("{}", json!({"stage":"instrumentedExpand","compileWallMs":start.elapsed().as_secs_f64()*1000.0}));
+            }
+        }
     }
     device.poll(wgpu::Maintain::Wait);
     if let Some(error) = pollster::block_on(device.pop_error_scope()) {
@@ -582,7 +648,8 @@ fn main() -> Result<()> {
         usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false,
     }));
     let mut failed = false;
-    for repeat in 0..2 {
+    let mut same_backend_reference = None;
+    for repeat in 0..if query_mode { 4 } else { 2 } {
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         restore(&c, &queue, &resources)?;
         if mutate_input {
@@ -631,6 +698,7 @@ fn main() -> Result<()> {
             output_texture.size(),
         );
         let mut encoder = device.create_command_encoder(&Default::default());
+        if let Some((storage, _, _, _)) = &counter_resources { encoder.clear_buffer(storage, 0, None); }
         if let (Some(plan), Some(readback)) = (&probe_plan, &probe_readback) {
             queue.write_buffer(readback, 0, &0xdeadbeefu32.to_le_bytes().repeat(plan.total_bytes as usize / 4));
             let Resource::Buffer(scratch) = &resources["group2:0"] else { return Err("Probe scratch buffer missing".into()); };
@@ -670,10 +738,12 @@ fn main() -> Result<()> {
                     if stage["id"].as_str() == omit {
                         continue;
                     }
-                    pass.set_pipeline(&pipelines[index]);
+                    let instrumented = query_mode && repeat > 0 && stage["id"] == "specularExpand";
+                    pass.set_pipeline(if instrumented { counter_pipeline.as_ref().unwrap() } else { &pipelines[index] });
                     pass.set_bind_group(0, &scene, &[]);
                     pass.set_bind_group(1, &effects, &[]);
                     pass.set_bind_group(2, &transport_groups[index], &[n(&tile["dynamicOffset"])?]);
+                    if instrumented { pass.set_bind_group(3, &counter_resources.as_ref().unwrap().3, &[]); }
                     let pair = if profile_stages {
                         2 + ((tile_index * stages.len() + index) * 2) as u32
                     } else {
@@ -693,6 +763,11 @@ fn main() -> Result<()> {
                 }
             }
         }
+        }
+        if let Some((storage, readback, _, _)) = &counter_resources {
+            // Wrong-marker control changes only completion evidence, not the rendered image.
+            if repeat == 2 { encoder.clear_buffer(storage, 0, Some(4)); }
+            encoder.copy_buffer_to_buffer(storage, 0, readback, 0, query_plan.as_ref().unwrap().bytes);
         }
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
@@ -721,8 +796,10 @@ fn main() -> Result<()> {
             let _ = tx.send(r);
         });
         device.poll(wgpu::Maintain::Wait);
-        rx.recv()??;
-        if let Some(error) = pollster::block_on(device.pop_error_scope()) {
+        let mapping = rx.recv();
+        let validation = pollster::block_on(device.pop_error_scope());
+        mapping??;
+        if let Some(error) = validation {
             return Err(error.into());
         }
         let mapped = readback.slice(..).get_mapped_range();
@@ -792,12 +869,37 @@ fn main() -> Result<()> {
         });
         drop(mapped);
         readback.unmap();
+        if let Some((_, buffer, _, _)) = &counter_resources {
+            let (tx, rx) = std::sync::mpsc::channel();
+            buffer.slice(..).map_async(wgpu::MapMode::Read, move |result| { let _ = tx.send(result); });
+            device.poll(wgpu::Maintain::Wait); rx.recv()??;
+            let mapped = buffer.slice(..).get_mapped_range();
+            let raw = mapped.to_vec();
+            drop(mapped); buffer.unmap();
+            let path = diagnostic_directory.as_ref().unwrap().join(format!("query-{repeat}.bin"));
+            let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path)?;
+            file.write_all(&raw)?;
+            if repeat > 0 { query_probe::check_records(&raw, query_plan.as_ref().unwrap().bytes, repeat == 2)?; }
+            println!("{}", json!({"operation":"query-records","repeat":repeat,"raw":path,
+                "sha256":format!("{:x}",Sha256::digest(&raw)),"wrongMarkerControl":repeat==2}));
+        }
         if let (Some(directory), Some(actual)) = (&diagnostic_directory, diagnostic_bytes) {
+            let mut query_diagnostic = Value::Null;
+            if query_mode {
+                if repeat == 0 { same_backend_reference = Some(actual.clone()); }
+                let exact = same_backend_reference.as_ref() == Some(&actual);
+                failed |= !exact;
+                query_diagnostic = json!({"baselineOutputSha256":format!("{:x}",Sha256::digest(same_backend_reference.as_ref().unwrap())),
+                    "sameBackendExact":exact,"role":match repeat {0=>"reference",2=>"wrong-marker-control",3=>"recovery",_=>"counter"},
+                    "instrumented":repeat>0,"scope":"Same-device Vulkan image equivalence, not captured Chrome exactness or FPS"});
+                println!("{}", json!({"operation":"query-same-backend-image","repeat":repeat,"exact":exact}));
+            }
             let differences = output_diagnostics::analyze_rgba16(expected, &actual, width, height)?;
             let mut report = json!({"scope":"Cross-backend output diagnosis; no tolerance or performance acceptance",
                 "repeat":repeat,"adapter":info.name,"backend":format!("{:?}",info.backend),
                 "capture":args[0],"expectedOutputSha256":format!("{:x}",Sha256::digest(expected)),
                 "actualOutputSha256":format!("{:x}",Sha256::digest(&actual)),"differences":differences});
+            if query_mode { report["queryCounterDiagnostic"] = query_diagnostic; }
             if let Some(component) = sky_component {
                 report["skyComponentDiagnostic"] = json!({"component":component,
                     "modifiedStage":"specularSolarLighting", "productionShaderChanged":false,
@@ -829,7 +931,7 @@ fn main() -> Result<()> {
             "{}",
             json!({"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
         );
-        failed |= mismatch != 0 || nonfinite != 0;
+        failed |= nonfinite != 0 || (!query_mode && mismatch != 0);
     }
     device.poll(wgpu::Maintain::Wait);
     if failed {
@@ -839,7 +941,7 @@ fn main() -> Result<()> {
 }
 
 fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
-    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy" | "probe-solar-source"))
+    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy" | "probe-solar-source" | "query-counters"))
         || args.get(2).is_some_and(|control| sky_probe::component(control).is_some()) {
         let directory = args.get(4).filter(|_| args.len() == 5).map(PathBuf::from)
             .filter(|path| path.is_absolute()).ok_or("probe-stages requires PLAN_JSON and NEW_ABSOLUTE_DIRECTORY")?;
@@ -897,6 +999,8 @@ mod profile_tests {
         assert!(output_directory(&args(&["capture", "vulkan", "dump-differences", "relative"])).is_err());
         assert!(output_directory(&args(&["capture", "vulkan", "profile-stages", "extra"])).is_err());
         assert!(output_directory(&args(&["capture", "dx12", "probe-solar-source", "plan", "relative"])).is_err());
+        assert!(output_directory(&args(&["capture", "vulkan", "query-counters", "plan", "relative"])).is_err());
+        assert!(output_directory(&args(&["capture", "vulkan", "query-counters"])).is_err());
         let absolute = std::env::temp_dir().join("air-replay-diagnostic");
         let valid = vec!["capture".into(), "vulkan".into(), "dump-differences".into(), absolute.to_string_lossy().into_owned()];
         assert_eq!(output_directory(&valid).unwrap(), Some(absolute));
