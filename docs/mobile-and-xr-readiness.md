@@ -20,8 +20,10 @@ installability is unaccepted. It does not install SDKs, change signing/runtime,
 connect devices or download assets. JSON lists Xcode/SDK availability on Mac,
 Android SDK/NDK/AVDs and installed Rust targets. It is not a build command.
 
-There is currently NO iOS Xcode project, Android Gradle application, APK or IPA
-in this release branch. Cloning does not make `cargo run` an iPhone installer.
+There is currently NO iOS Xcode project or IPA in this release branch. Android
+now has a thin Gradle NativeActivity host and an actual ARM64 internal debug APK;
+see docs/android-host-main-2026-11-06.md for exact artifact and open runtime gates.
+Cloning does not make `cargo run` an iPhone installer.
 The browser route is https://airengine.tech/ground/; this is NOT native Metal,
 offline installation or a verified mobile/touch game. Do not ship a WebView
 wrapper under the name of the native engine port.
@@ -33,8 +35,9 @@ platform hosts, not a second game or platform-specific shader copies.
 
 - Android: shared Rust App/entrypoint, winit NativeActivity and AssetManager
   provider integrated2026-11-06; actual ARM64 library check passes. Still needs
-  application/manifest packaging, pinned SDK/NDK/Gradle, linking, signing,
   touch/controller input and actual pause/resume/image/thermal acceptance.
+  Thin Gradle host, native-Jolt ARM64 linking and debug APK packaging are now
+  integrated; publisher signing and physical-device execution remain open.
 - iPhone: Xcode application host, Rust static library + narrow C ABI, Metal
   surface/lifecycle, arm64 device + Apple-Silicon simulator targets; bundled
   resources; safe-area/touch UI; background/resume; Team/bundle ID/signing.

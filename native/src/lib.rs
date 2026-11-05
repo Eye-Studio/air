@@ -4,7 +4,7 @@ mod constants;
 mod gfx;
 mod input;
 mod math;
-mod physics;
+pub mod physics;
 mod platform;
 mod player;
 mod rocket;

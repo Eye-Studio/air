@@ -15,8 +15,9 @@ Official documentation establishes a route, not this game's runtime acceptance.
 - [ ] Review content/age disclosures, privacy, network dependencies and demo save-data policy.
 - [ ] Do not advertise Android/iOS native installs, XR modes or PlayStation support from this checklist.
 
-Current repository has no packaged Android/iOS/XR host. The description in
-`native/Cargo.toml` is not platform support evidence; the native host uses wgpu 24.
+Android has a thin NativeActivity host and an internal debug ARM64 APK, not
+accepted physical-device/store support. iOS/XR package gates remain open.
+The native host uses wgpu24; Cargo descriptions alone are not support evidence.
 
 ## Gate 1: Portable Artifact Before Store Delivery
 

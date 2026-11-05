@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "kind": "android-main-arm64-debug-apk",
+  "apk": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\release-validation\\android-main-20261106-arm64-v2\\GROUND-arm64-debug.apk",
+  "bytes": 87947862,
+  "sha256": "3ac8dfea242ba0d9ed2ff116dcb5932632d586fd43ffa1d7da96e42caa40ec4d",
+  "signature": "Verifies\r\nVerified using v1 scheme (JAR signing): false\r\nVerified using v2 scheme (APK Signature Scheme v2): true\r\nVerified using v3 scheme (APK Signature Scheme v3): false\r\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\r\nVerified using v4 scheme (APK Signature Scheme v4): false\r\nVerified for SourceStamp: false\r\nNumber of signers: 1",
+  "alignment": "16KiB ZIP alignment verified",
+  "packagedRuntime": [
+    "lib/arm64-v8a/libc++_shared.so",
+    "lib/arm64-v8a/libair_native.so"
+  ],
+  "packagedAssetEntries": 16,
+  "nativeBuild": {
+    "schemaVersion": 1,
+    "kind": "air-android-native-build",
+    "abi": "arm64-v8a",
+    "target": "aarch64-linux-android",
+    "ndkVersion": "28.2.13676358",
+    "api": 29,
+    "nativeJolt": true,
+    "librarySha256": "3a8efcf0fb8f21d2ece8682f49b348e76b51ef2f4cb8a4b0610f2e8214f4a48f",
+    "cppSha256": "ab4e6c71b96b851de45a8a9bd86369e7dbc2130a44b3b4520564be94847910f2",
+    "assetManifestSha256": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676",
+    "assetFiles": 16,
+    "apkBuilt": false,
+    "publicationReady": false
+  },
+  "apkInstalled": false,
+  "renderingVerified": false,
+  "physicalDeviceVerified": false,
+  "publicationReady": false
+}

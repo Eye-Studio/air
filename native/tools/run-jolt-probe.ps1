@@ -34,7 +34,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "gl-native cargo check failed: $LASTEXITCODE" }
 
         Write-Host "`n== adapter unit tests (native-jolt) =="
-        cargo test --offline --manifest-path .\Cargo.toml --features native-jolt --bin jolt-physics-probe -- --nocapture
+        cargo test --offline --manifest-path .\Cargo.toml --features native-jolt --lib physics:: -- --nocapture
         if ($LASTEXITCODE -ne 0) { throw "adapter unit tests failed: $LASTEXITCODE" }
 
         if (-not $AdapterTestsOnly -and -not $SkipRun) {

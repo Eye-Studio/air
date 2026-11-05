@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Android host: platform/android Gradle/NativeActivity ->tools/build-android-native.mjs
+->shared lib/asset package; pinned native/vendor/joltc-sys build/headers. Vulkan
+HAL binary-wait metadata compatibility in native/vendor/wgpu-hal/src/vulkan/mod.rs.
+Current methods/evidence/limits docs/android-host-main-2026-11-06.md; no copied
+game or shaders. No source/test/build result alone proves mobile/VR/FPS parity.
+
 Shared native entrypoint: native/src/lib.rs owns App and existing engine modules;
 main.rs thin desktop invocation; platform/android_assets.rs prepares common
 stream-verified assets before Android enters the same event loop. Source move

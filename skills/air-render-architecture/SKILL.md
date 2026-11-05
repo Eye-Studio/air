@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Android Gradle host: docs/android-host-main-2026-11-06.md. Code-free NativeActivity
+packages shared air_native cdylib + matching NDK libc++ + verified common assets.
+Pinned tools, opt3/nativeJolt/locked Cargo, real artifact/ELF admission and marked
+generated-only replacement; no manually dropped/stale SO acceptance. Debug-only
+not publisher/store signing. Vulkan binary waits supply live ignored zeros with
+timeline metadata; preserve timeline signal values and actual future wait values.
+No APK/runtime/image/performance claim without current artifact/device evidence.
+
 Shared native App: docs/shared-native-host-2026-11-06.md. lib.rs owns the one
 App/renderer/scenes/input/physics; main.rs only invokes air_native::run. Android
 entrypoint uses winit's matching AndroidApp, prepares verified package resources
@@ -46,10 +54,10 @@ Lakewater gates are separate from ordinaryapp/FPS/backendparity/publicdelivery.
 No newWGSL/default; combinednative Glass/Specular compilation remainsunsplit.
 
 Mobile/XR release inventory2026-11-04: docs/mobile-and-xr-readiness.md.
-Clean main has no Android Gradle/iOS Xcode host or optional OpenXR feature;
-shared Android Rust library/entrypoint exists, not an APK. The primary dirty
+Main has an Android NativeActivity Gradle host/internal ARM64 debug APK, not
+accepted mobile runtime; no iOS Xcode host or optional OpenXR feature. The primary dirty
 XR implementation is NOT included by cloning main. Native
-archive/mobile asset providers remain a portable-package gate. Keep platform
+mobile provider/device acceptance remains a portable-package gate. Keep platform
 activity/surface/asset/input lifecycles outside shared gameplay/WGSL. Run
 node tools/mobile-preflight.mjs (exit2 means not install-ready); the isolated
 tests/mobile-gpu-probe.html only tests one WebGPU pipeline, not game/FPS.

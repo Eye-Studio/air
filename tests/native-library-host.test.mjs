@@ -29,7 +29,7 @@ test('library owns one App and one shared event loop, not platform game copies',
   assert.equal(count(library, /\.run_app\(/g), 1);
   assert.match(library, /fn run_event_loop\(event_loop: EventLoop<\(\)>\)\s*\{[^}]*App::new\(\);\s*event_loop\.run_app\(&mut app\)/);
   for (const module of ['gfx', 'scene', 'physics', 'character', 'rocket']) {
-    assert.equal(count(library, new RegExp(`^mod ${module};`, 'gm')), 1);
+    assert.equal(count(library, new RegExp(`^(?:pub )?mod ${module};`, 'gm')), 1);
   }
   const hosts = library.slice(library.indexOf('pub fn run()')).split(/#\[cfg\(test\)\]/)[0];
   assert.doesNotMatch(hosts, /\b(?:mod|struct|impl|include|include_str|include_bytes)\b|\.wgsl\b/);
@@ -93,4 +93,11 @@ test('native test launcher targets the library instead of the empty desktop bina
   const launcher = read('../native/tools/run-native.ps1');
   assert.match(launcher, /elseif \(\$TestOnly\) \{ \$cargoArgs \+= '--lib' \}/);
   assert.match(launcher, /elseif \(\$TestOnly\) \{\s*& cargo test @cargoArgs/);
+});
+
+test('standalone Jolt probe uses shared physics and its runner retains actual unit tests', () => {
+  const probe = read('../native/src/bin/jolt-physics-probe.rs');
+  assert.match(probe, /use air_native::physics::jolt;/);
+  assert.doesNotMatch(probe, /#\[path\s*=|mod jolt;|mod ring_shell;/);
+  assert.match(read('../native/tools/run-jolt-probe.ps1'), /--lib physics:: -- --nocapture/);
 });

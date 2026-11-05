@@ -5,6 +5,12 @@ native/target/
 native/shaders/generated/
 dist/
 .air-agents/
+platform/android/.gradle/
+platform/android/build/
+platform/android/app/build/
+platform/android/local.properties
+platform/android/*.jks
+platform/android/*.keystore
 assets/world/terrain/
 assets/world/imagery/nasa-bmng-august/source/
 assets/world/imagery/nasa-bmng-august/tiles/

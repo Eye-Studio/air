@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Actual Main ARM64 Android APK
+
+Selective151fe1987 thinGradle/NativeActivity +coordinatorbuilder +pinnedJolt
+build-onlypatch +Vulkanbinarywaitarray, NOTlaterstaticCRT/touch/shaderresearch.
+GradleofflinepinnedSDK36/NDK28.2.13676358/JDK21/CMakeNinja; twojobs, SDKdownloadOFF,
+existingacceptedtools only. ActualARM64nativeJoltAPK: initial2m20/34tasks, final
+afterpublicsharedphysicsfix32s/5executed29uptodate. v2APK87947862bytes/SHA
+3ac8dfea242ba0d9ed2ff116dcb5932632d586fd43ffa1d7da96e42caa40ec4d. Receipt
+docs/evidence/android-main-arm64-package-20261106.json, localAPKinside
+.air-agents/release-validation/android-main-20261106-arm64-v2/. Signaturev2/
+16KiBZIPalignmentPASS; actualnative+C++runtime+16assets; NOTinstalled/rendered.
+sourcecomparison32byteexact526CRLF-equivalent/onlybuild.rscontentdelta+AIRPATCH;
+docs/evidence/joltc-vendor-main-20261106.json. NoJoltsolverchange. Windowsprobe
+caughtPREVIOUSlibraryextractionlinkregression: probe nowimportsair_native::physics,
+run-jolt-probe actualunits via--lib physics::. Actual20JoltunitPASS/.50s +real
+standaloneeightcasesALLPASS; noGPU/window. ScopedNode32PASS/workerclosed; fullNode
+3006PASS58SKIP0FAIL73.138s; nativeJoltalltargetscheckPASS30.39s. Method
+docs/android-host-main-2026-11-06.md. NativeMobileAcceptedfalse; no touch/emulator/
+phone/lifecycle/FPS/thermal/iOS/VR/storeacceptance. No webchange/deploy; public
+7f84e1b8 remains. NVIDIAmanualcounteraccess stillonlypromise, notconfirmed. Do
+notretryNsight fromthatpromise. FullgoalACTIVE, EarthFPSstillOPEN. Allownbuilds
+terminal; Gradle--no-daemon exited itsownedJava. Neverwholemerge researchbranch.
+
 ## Latest: Shared Native Library And Android Resource Entrypoint
 
 Actualcurrentmain App byteidentical83f8parent beforemove; appliedreviewed83

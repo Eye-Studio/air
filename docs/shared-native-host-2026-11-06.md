@@ -60,9 +60,9 @@ trigger web deployment; existing public runtime7f84e1b8 remains unchanged.
 
 ## Open Gates
 
-This is a real Rust Android entrypoint/library but NOT an Android Gradle app,
-linked Android .so, APK, installation or rendering result. Mobile Jolt is not
-enabled by the no-feature ARM64 check. Android host/manifest/linker/SDK packaging,
+This checkpoint established a Rust Android library, not installation or rendering.
+Subsequent native-Jolt ARM64 APK integration: docs/android-host-main-2026-11-06.md.
+Mobile Jolt was not enabled by this earlier no-feature ARM64 check. Android packaging,
 touch/controllers, actual resume/context loss, signing and GPU/thermal/FPS
 acceptance remain open. iOS needs the separate thin host/C ABI/signing/device
 gates. All three XR routes and store approvals remain independent. No web or

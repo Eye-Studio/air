@@ -32,6 +32,7 @@ native-jolt = ["dep:joltc-sys"]
 wgpu-hal = { path = "vendor/wgpu-hal" }
 # HLSL storage arrays may contain named structs, not only scalar/vector types.
 naga = { path = "vendor/naga" }
+joltc-sys = { path = "vendor/joltc-sys" }
 
 [dependencies]
 naga = { version = "24", features = ["wgsl-in"] }

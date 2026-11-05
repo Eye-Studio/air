@@ -4,10 +4,7 @@
 
 #![allow(dead_code)]
 
-#[path = "../physics/jolt.rs"]
-mod jolt;
-#[path = "../physics/ring_shell.rs"]
-mod ring_shell;
+use air_native::physics::jolt;
 
 use jolt::{
     sphere_obb_separation, OrientedBoxDesc, SceneDesc, SphereDesc, Vec3f64, JoltWorld,

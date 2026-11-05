@@ -192,33 +192,13 @@ fn main() {
 fn build_jolt_player_settings(manifest: &Path) {
     println!("cargo:rerun-if-changed=src/physics/player-settings.cpp");
     println!("cargo:rerun-if-changed=src/physics/rocket-contacts.cpp");
-    let home = env::var_os("CARGO_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(
-                env::var_os("USERPROFILE")
-                    .or_else(|| env::var_os("HOME"))
-                    .expect("Cargo home"),
-            )
-            .join(".cargo")
-        });
-    let mut roots = Vec::new();
-    for index in std::fs::read_dir(home.join("registry/src"))
-        .expect("Cargo registry")
-        .flatten()
-    {
-        let root = index
-            .path()
-            .join("joltc-sys-0.3.1+Jolt-5.0.0/JoltC/JoltPhysics");
-        if root.join("Jolt/Physics/PhysicsSystem.h").is_file() {
-            roots.push(root);
-        }
-    }
-    assert_eq!(
-        roots.len(),
-        1,
-        "Pinned Jolt header source must be unambiguous"
+    let jolt_headers = manifest.join("vendor/joltc-sys/JoltC/JoltPhysics");
+    assert!(
+        jolt_headers.join("Jolt/Physics/PhysicsSystem.h").is_file(),
+        "Pinned vendored Jolt header source is missing"
     );
+    println!("cargo:rerun-if-changed={}", jolt_headers.join("Jolt").display());
+    println!("cargo:rerun-if-changed=vendor/joltc-sys/build.rs");
     let target = env::var("TARGET").expect("Cargo target");
     let mut build = cc::Build::new();
     build
@@ -226,7 +206,7 @@ fn build_jolt_player_settings(manifest: &Path) {
         .std("c++17")
         .file(manifest.join("src/physics/player-settings.cpp"))
         .file(manifest.join("src/physics/rocket-contacts.cpp"))
-        .include(&roots[0])
+        .include(&jolt_headers)
         .define("NDEBUG", None)
         .define("JPH_DEBUG_RENDERER", None)
         .define("JPH_PROFILE_ENABLED", None)
@@ -235,20 +215,29 @@ fn build_jolt_player_settings(manifest: &Path) {
         build.flag("/EHsc");
     }
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64") {
-        for flag in [
-            "AVX2", "AVX", "SSE4_1", "SSE4_2", "LZCNT", "TZCNT", "F16C", "FMADD",
-        ] {
-            build.define(&format!("JPH_USE_{flag}"), None);
-        }
-        if target.ends_with("windows-msvc") {
-            build.flag("/arch:AVX2");
-        } else {
+        if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+            // Match vendored Jolt's Android baseline; optional AVX/BMI features stay off.
             build
-                .flag("-mavx2")
-                .flag("-mfma")
-                .flag("-mf16c")
-                .flag("-mlzcnt")
-                .flag("-mbmi");
+                .define("JPH_USE_SSE4_1", None)
+                .define("JPH_USE_SSE4_2", None)
+                .flag("-msse4.1")
+                .flag("-msse4.2");
+        } else {
+            for flag in [
+                "AVX2", "AVX", "SSE4_1", "SSE4_2", "LZCNT", "TZCNT", "F16C", "FMADD",
+            ] {
+                build.define(&format!("JPH_USE_{flag}"), None);
+            }
+            if target.ends_with("windows-msvc") {
+                build.flag("/arch:AVX2");
+            } else {
+                build
+                    .flag("-mavx2")
+                    .flag("-mfma")
+                    .flag("-mf16c")
+                    .flag("-mlzcnt")
+                    .flag("-mbmi");
+            }
         }
     }
     build.compile("air_jolt_player_settings");

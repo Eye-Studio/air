@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const settings = read('platform/android/settings.gradle.kts');
+const root = read('platform/android/build.gradle.kts');
+const properties = read('platform/android/gradle.properties');
+const app = read('platform/android/app/build.gradle.kts');
+const manifest = read('platform/android/app/src/main/AndroidManifest.xml');
+
+test('thin host pins the official AGP/Gradle pair and explicit Android toolchain', () => {
+  assert.match(root, /id\("com.android.application"\) version "8\.13\.0"/);
+  assert.match(root, /https:\/\/developer.android.com\/build\/releases\/agp-8-13-0-release-notes/);
+  assert.match(settings, /check\(gradle.gradleVersion == "8\.13"\)/);
+  assert.match(settings, /include\(":app"\)/);
+  for (const pin of ['compileSdk = 36', 'targetSdk = 36', 'minSdk = 29',
+    'buildToolsVersion = "36.1.0"', 'ndkVersion = "28.2.13676358"']) assert.ok(app.includes(pin), pin);
+  assert.match(properties, /android.builder.sdkDownload=false/);
+});
+
+test('NativeActivity metadata matches the generated library and shared runtime namespace', () => {
+  assert.match(manifest, /android:name="android.app.NativeActivity"/);
+  assert.match(manifest, /android:name="android.app.lib_name" android:value="air_native"/);
+  assert.match(app, /\$airAndroidAbi\/libair_native\.so/);
+  assert.match(app, /dir\("air-runtime"\)/);
+  assert.match(app, /resolve\("manifest.json"\)/);
+  assert.match(read('native/src/platform/android_assets.rs'), /format!\("air-runtime\/\{relative\}"\)/);
+});
+
+test('manifest is code-free, permission-free, Vulkan 1.1 required and launchable', () => {
+  assert.match(manifest, /android:hasCode="false"/);
+  assert.doesNotMatch(manifest, /uses-permission|WebView|INTERNET|EXTERNAL_STORAGE/i);
+  assert.doesNotMatch(app, /implementation\(|externalNativeBuild|WebView/);
+  assert.match(app, /java.setSrcDirs\(emptyList<String>\(\)\)/);
+  assert.match(manifest, /android.hardware.vulkan.version"\s+android:version="0x00401000" android:required="true"/);
+  for (const value of ['android:exported="true"', 'android:configChanges=',
+    'android.intent.action.MAIN', 'android.intent.category.LAUNCHER', 'Theme.Material.NoActionBar']) {
+    assert.ok(manifest.includes(value), value);
+  }
+});
+
+test('only the two supported ABIs can reach the coordinator Node builder', () => {
+  assert.match(app, /gradleProperty\("airAndroidAbi"\).orElse\("arm64-v8a"\)/);
+  assert.match(app, /require\(airAndroidAbi in setOf\("arm64-v8a", "x86_64"\)\)/);
+  assert.match(app, /ndk \{ abiFilters \+= airAndroidAbi \}/);
+  assert.match(app, /tasks.register<Exec>\("buildAirAndroidNative"\)/);
+  assert.match(app, /"node", rootProject.file\("\.\.\/\.\.\/tools\/build-android-native.mjs"\).absolutePath/);
+  assert.match(app, /"--output", ownedPayload.get\(\).asFile.absolutePath,\s+"--abi", airAndroidAbi/);
+});
+
+test('serial preBuild consumes only task-generated outputs and always invokes builder', () => {
+  assert.match(properties, /org.gradle.parallel=false/);
+  assert.match(properties, /org.gradle.workers.max=1/);
+  assert.match(app, /tasks.named\("preBuild"\) \{\s+dependsOn\(buildAirAndroidNative\)/);
+  assert.match(app, /val ownedPayload = generatedHost.map \{ it.dir\("payload"\) \}/);
+  assert.ok(app.includes('outputs.dir(generatedHost)'));
+  for (const [source, output] of [['jniLibs', 'generatedJni'], ['assets', 'generatedAssets']]) {
+    assert.ok(!app.includes(`outputs.dir(${output})`));
+    assert.ok(app.includes(`${source}.setSrcDirs(listOf(buildAirAndroidNative.map { ${output}.get().asFile }))`));
+  }
+  assert.match(app, /outputs.upToDateWhen \{ false \}/);
+  assert.match(app, /outputs.cacheIf \{ false \}/);
+  assert.doesNotMatch(app, /onlyIf|signingConfigs|System.getenv|src\/main\/jniLibs/);
+  assert.match(app, /withBuildType\("release"\)\) \{ it.enable = false \}/);
+});
+
+test('task fails closed for missing library, manifest or manifest-listed assets', () => {
+  assert.match(app, /doLast \{/);
+  assert.match(app, /check\(library.isFile && library.length\(\) > 0\)/);
+  assert.match(app, /check\(manifest.isFile\)/);
+  assert.match(app, /check\(files.isNotEmpty\(\)\)/);
+  assert.match(app, /files.forEach \{ entry ->/);
+  assert.match(app, /asset.toPath\(\).startsWith\(runtime.toPath\(\)\) && asset.isFile/);
+  assert.match(app, /Missing or escaping packaged asset/);
+});

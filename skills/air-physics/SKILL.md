@@ -5,6 +5,14 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Android Jolt build: docs/android-host-main-2026-11-06.md. Vendored joltc-sys0.3.1
+Jolt5.0.0 source/build-only patch: Cargo TARGET OS/env, Android NDK ABI/API/PIC/
+c++_shared, x86 optional ISA off with matching bridge SSE macros. native/build.rs
+uses vendored headers only; preserve ABI/features and desktop ISA policy. Source
+comparison permits CRLF->LF text only; no solver content delta. Compilation is
+not physical-device solver/runtime/performance acceptance. Do not import the
+later research Windows static-CRT patch as part of this Android change.
+
 Scene disposal: docs/physics-scene-disposal-2026-10-29.md. Facade dispose
 retires active + pending generation once, clears body/WASM references, rejects
 closed steps and gates every late import/factory publication. Browser close

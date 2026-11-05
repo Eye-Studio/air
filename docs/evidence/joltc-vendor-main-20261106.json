@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "joltc-vendor-source-comparison",
+  "version": "0.3.1+Jolt-5.0.0",
+  "byteMatchingFiles": 32,
+  "newlineEquivalentFiles": 526,
+  "normalization": "CRLF to LF for valid UTF-8 nonbinary files only",
+  "changed": [
+    "build.rs"
+  ],
+  "added": [
+    "AIR-PATCH.md"
+  ],
+  "sourceListSha256": "619035dc4f4c5afd3ff43bd3fb38a8b2f5d5af225b3b9dec93c38a4240ce68a2",
+  "runtimeExecuted": false
+}
