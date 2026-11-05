@@ -1,0 +1,263 @@
+{
+  "state": "complete",
+  "ok": true,
+  "retired": true,
+  "phases": [
+    {
+      "name": "module-validation",
+      "startUtc": "2026-11-05T09:42:45.210Z",
+      "wallMs": 22.799999952316284,
+      "endUtc": "2026-11-05T09:42:45.233Z"
+    },
+    {
+      "name": "pipeline-creation",
+      "startUtc": "2026-11-05T09:42:45.233Z",
+      "wallMs": 39974,
+      "endUtc": "2026-11-05T09:43:25.207Z"
+    }
+  ],
+  "errors": [],
+  "validationErrors": [],
+  "uncapturedErrors": [],
+  "deviceLosses": [],
+  "fixture": {
+    "schema": 1,
+    "stageId": "specularSolarLighting",
+    "entryPoint": "specularMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "sampler": {}
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 5,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 6,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 7,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 8,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 9,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 10,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 11,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 12,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 13,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 14,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 15,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 16,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 17,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 18,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba32float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 8,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 9,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "write-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "hasDynamicOffset": true,
+              "minBindingSize": 16
+            }
+          }
+        ]
+      }
+    ],
+    "sourceSha256": "267659f79d66329a5a4a60a88f69c6b83d0df18c0c4377889327d6de8967c924",
+    "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+    "htmlSha256": "28d454fd83e34b021fad48b6e7d8a11cb96eb82fb479770321bd1bd09b0048d8",
+    "candidate": "relief-single-exit",
+    "referenceSourceSha256": "c72709de61d354eedd70f015393a5535e57b81eb3db4fb82f7c2f7f071124c1f",
+    "scope": "Explicit candidate source with exact captured layouts; compile only, no output equivalence, dispatch, cache or FPS claim"
+  },
+  "sourceSha256": "267659f79d66329a5a4a60a88f69c6b83d0df18c0c4377889327d6de8967c924",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  }
+}

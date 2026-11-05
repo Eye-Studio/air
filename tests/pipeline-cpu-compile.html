@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Captured pipeline CPU attribution</title>
 <style>body{background:#182328;color:#e4ece7;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
-<h1>Unchanged captured Solar pipeline</h1><p>Compile only. No GPU dispatch, scene rendering or cache reset.</p>
-<button id="run">Compile unchanged pipeline</button><pre id="report">Not started</pre>
+<h1>Captured-layout Solar pipeline</h1><p>Explicit selected source. Compile only; no GPU dispatch, scene rendering or cache reset. The report identifies reference or candidate source.</p>
+<button id="run">Compile selected source</button><pre id="report">Not started</pre>
 <script type="module">
 document.querySelector('#run').onclick=async()=>{
  document.querySelector('#run').disabled=true;

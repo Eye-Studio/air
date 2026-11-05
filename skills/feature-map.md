@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Compiler control-flow candidate: tools/candidates/relief-single-exit.mjs,
+tests/relief-single-exit.test.mjs and explicit compiler-stager mode. Exact browser
+source policy +39974ms compile-only receipt browser-relief-single-exit-2026-11-05.md.
+Not promoted; no runtime/root/equality/FPS acceptance.
+
 Captured material reachability: tools/survey-box-materials.mjs and
 tests/box-material-survey.test.mjs; receipt box-material-opportunity-screen-
 2026-11-05.md.13Earthboxes/allmaterial0; no texture-body opportunity, no GPU claim.

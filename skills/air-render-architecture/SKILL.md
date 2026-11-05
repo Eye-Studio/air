@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Browser policy/single-exit screen: docs/browser-relief-single-exit-2026-11-05.md.
+LoadedChrome156.0.8078.73 pinsDawn0caf3649; normalcompute DXC sourcepolicyO3,
+nativeNaga/debugOd profile isNOT Chrome pass attribution. UnmodifiedTintCLI's
+DXC2021/synthesizedbindings areNOT browser HLSL. Capture-only root-loop rewrite
+compiled39974ms, no faststartup/dispatch/equality/FPS acceptance; notpromoted.
+
 Native reflection demand: docs/native-reflection-demand-2026-11-05.md.
 Selectivemainf5fc94157 nowindependentlypasses3GPU/107Rust/2963Node/build gates;
 Deploy41975502953SUCCESS/publicf5fc94157 exactHTTPS+same-tab menuverified.

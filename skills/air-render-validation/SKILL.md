@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Compiler representation screen: docs/browser-relief-single-exit-2026-11-05.md.
+Bind running loaded module version to Chromium DEPS/Dawn revision, not only an
+installed EXE. Source policy is not actual effective flags. Compile-only success
+does not prove changed root outputs/query counts; handwritten JS control models
+are not WGSL execution.39974ms candidate is not a faststartup fix; no warm rescue.
+
 Browser compiler CPU attribution: docs/windows-pss-compile-attribution-2026-11-05.md.
 PSS observes active-thread instruction modules, NOT CPU-time percentages or
 specific compiler passes. Bind source/layout, process creation, phase clocks and

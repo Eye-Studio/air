@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Root March Single-Exit Representation: No Fast-Startup Result
+
+docs/browser-relief-single-exit-2026-11-05.md. Distinct same-query/same-arithmetic
+root-loop state machine, no bound/quality/fission changes. Naga+actual NVIDIA
+pipelinePASS,22.8ms module/39974ms pipeline; no dispatch/output/query-count/FPS
+gate. NOTPROMOTED/no unchanged warm rescue.30163.5ms prior source is not a paired
+cold comparison. LoadedChrome156 pinsDawn0caf; sourcepolicy O3 vsnative debugOd
+is not actual Chrome argv/pass attribution; unmodifiedTintCLI is not equivalent.
+
 ## Box Material Deferral: No Captured Material-Body Opportunity
 
 docs/box-material-opportunity-screen-2026-11-05.md. New pinned frame217 census:

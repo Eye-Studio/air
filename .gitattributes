@@ -22,3 +22,6 @@ docs/evidence/orbital-body-bound-gpu-20261105.log -text
 docs/evidence/orbital-body-bound-staging-20261105.json text eol=lf
 docs/evidence/windows-pss-*-20261105.json -text whitespace=cr-at-eol
 docs/evidence/windows-pss-capture-sources-20261105.json.gz -text
+docs/evidence/browser-dawn-policy-20261105.json.gz -text
+docs/evidence/relief-single-exit-input-20261105.json.gz -text
+docs/evidence/relief-single-exit-compile-20261105.json -text

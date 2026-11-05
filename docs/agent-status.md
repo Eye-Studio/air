@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Latest: Browser Policy And Root Single-Exit Screen
+
+Read docs/browser-relief-single-exit-2026-11-05.md. LoadedChrome156.0.8078.73
+pinsDawn0caf3649: normalcompute sourcepolicyO3, nativeNaga/debugOd profile NOT
+Chrome pass attribution; unmodifiedTintCLI lacks actual bindings/options.
+No install/build/restart. Newtools-only root-loop single-exit representation:
+NagaPASS/3tests+65536abstractsequences; actual SAMEtab pipeline39974ms/module22.8.
+Complete/errors0/deviceRetiredtrue, NOT faststartup; no dispatch/root/fullimage/
+querycount/FPS acceptance. DoNOTpromote/repeatwarmrescue; prior30163.5ms is NOT
+controlledcoldcomparison. Exact rawreport/input+sourcecapsules and proofimage
+retained. FullNode3536PASS55skip0fail58.757s/handle8510terminal. RamanCLOSED;
+no live workers/jobs; publicMENU restored. No runtime/default/deploy/native/
+server/security changes. Fullgoal/EarthFPS/NVIDIAstartup remainACTIVE/OPEN.
+
 ## Latest: Material Opportunity Rejected Before Shader Work
 
 Read docs/box-material-opportunity-screen-2026-11-05.md. New pinned frame217
