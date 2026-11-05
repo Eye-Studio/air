@@ -268,6 +268,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Camera report binding: docs/terrain-primary-camera-2026-11-05.md. Shader digest
+alone cannot bind camera-only mutations; require native inputSha256 against the
+complete serialized submitted plan. Old unbound reports reject. All5phases and
+right-eye poison/leakage/restore controls need independent geometric checks;
+shared camera source is not driver-stage bit identity or body ownership proof.
+
 Shared-edge oracle correction: docs/terrain-analytic-coverage-2026-11-05.md.
 Exact dyadic nearest sets distinguish legitimate edge normals from wrong owners;
 no tolerance expansion. Original SINGLE-owner reject remains separate. Poison

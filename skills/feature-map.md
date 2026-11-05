@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Canonical analytic camera: optional shared-source assembly in terrain-analytic-
+coverage.mjs; fixture helpers terrain-canonical-camera.mjs /terrain-primary-camera-
+fixture.mjs, native probe camera_uniforms +inputSha256. Receipt terrain-primary-
+camera-2026-11-05.md +two tests/raw bound GPU reports. Not active game/FPS fix.
+
 Analytic local coverage: shaders/webgpu/terrain-analytic-coverage.mjs +test-only
 native indexed-terrain-probe analytic flag; tools/terrain-analytic-fixture.mjs
 and exact dyadic terrain-triangle-oracle.mjs. Receipt terrain-analytic-coverage-

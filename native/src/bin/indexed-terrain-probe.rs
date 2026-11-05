@@ -24,7 +24,11 @@ struct Plan {
 struct Variant { id: String, meshes: Vec<Mesh> }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Mesh { positions: Vec<f32>, indices: Vec<u32>, uniforms: Vec<f32> }
+struct Mesh {
+    positions: Vec<f32>, indices: Vec<u32>, uniforms: Vec<f32>,
+    #[serde(default)]
+    camera_uniforms: Option<Vec<f32>>,
+}
 fn require(ok: bool, message: &str) -> Result<()> {
     if !ok { return Err(message.into()); }
     Ok(())
@@ -112,6 +116,27 @@ fn validate(plan: &Plan) -> Result<()> {
     let module = naga::front::wgsl::parse_str(&plan.wgsl)?;
     naga::valid::Validator::new(naga::valid::ValidationFlags::all(),
         naga::valid::Capabilities::empty()).validate(&module)?;
+    let camera_size = module.global_variables.iter().find_map(|(_, variable)| {
+        if variable.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 2)
+            && variable.space == naga::AddressSpace::Uniform {
+            if let naga::TypeInner::Struct { span, .. } = module.types[variable.ty].inner {
+                return Some(span as usize);
+            }
+        }
+        None
+    });
+    for mesh in plan.variants.iter().flat_map(|v| &v.meshes) {
+        match (&mesh.camera_uniforms, camera_size) {
+            (None, None) => {},
+            (Some(data), Some(size)) => {
+                require(plan.analytic_coverage && size <= 16384 && size > 0
+                    && data.len().checked_mul(4) == Some(size)
+                    && data.iter().all(|v| v.is_finite() && v.abs() <= 1.0e12),
+                    "canonical camera uniform layout/data mismatch")?;
+            },
+            _ => return Err("canonical camera uniform binding/data mismatch".into()),
+        }
+    }
     Ok(())
 }
 type Faults = Arc<Mutex<Vec<String>>>;
@@ -183,6 +208,13 @@ fn render(plan: &Plan) -> Result<Value> {
                 has_dynamic_offset: false, min_binding_size: wgpu::BufferSize::new(48) }, count: None,
         });
     }
+    if plan.variants[0].meshes[0].camera_uniforms.is_some() {
+        layout_entries.push(wgpu::BindGroupLayoutEntry {
+            binding: 2, visibility: wgpu::ShaderStages::FRAGMENT,
+            ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                has_dynamic_offset: false, min_binding_size: None }, count: None,
+        });
+    }
     let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: None, entries: &layout_entries,
     });
@@ -247,18 +279,23 @@ fn render(plan: &Plan) -> Result<Value> {
             let triangles = packed_triangles.as_ref().map(|packed|
                 buffer(bytemuck::cast_slice(packed), wgpu::BufferUsages::STORAGE));
             let uniform = buffer(bytemuck::cast_slice(&mesh.uniforms), wgpu::BufferUsages::UNIFORM);
+            let camera = mesh.camera_uniforms.as_ref().map(|data|
+                buffer(bytemuck::cast_slice(data), wgpu::BufferUsages::UNIFORM));
             let mut entries = vec![wgpu::BindGroupEntry {
                 binding: 0, resource: uniform.as_entire_binding(),
             }];
             if let Some(triangles) = &triangles {
                 entries.push(wgpu::BindGroupEntry { binding: 1, resource: triangles.as_entire_binding() });
             }
+            if let Some(camera) = &camera {
+                entries.push(wgpu::BindGroupEntry { binding: 2, resource: camera.as_entire_binding() });
+            }
             let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: None, layout: &layout, entries: &entries,
             });
             // Retain all backing buffers through draw submission and readback.
             let viewport = [mesh.uniforms[16], mesh.uniforms[17], mesh.uniforms[18], mesh.uniforms[19]];
-            (vertices, indices, uniform, triangles, group, mesh.indices.len() as u32, viewport)
+            (vertices, indices, uniform, triangles, camera, group, mesh.indices.len() as u32, viewport)
         }).collect();
         let mut encoder = device.create_command_encoder(&Default::default());
         {
@@ -275,7 +312,7 @@ fn render(plan: &Plan) -> Result<Value> {
                 }), timestamp_writes: None, occlusion_query_set: None,
             });
             pass.set_pipeline(&pipeline);
-            for (vertices, indices, _, _, group, count, viewport) in &meshes {
+            for (vertices, indices, _, _, _, group, count, viewport) in &meshes {
                 pass.set_bind_group(0, group, &[]);
                 if plan.analytic_coverage {
                     // Supplied WGSL uses instance_index for the triangle and
@@ -348,7 +385,9 @@ fn run() -> Result<()> {
     // Reserve before GPU work; never overwrite a racing writer or publish a failed probe.
     let mut file = OpenOptions::new().write(true).create_new(true).open(&output)?;
     let result = (|| -> Result<()> {
-        let result = render(&plan)?;
+        let mut result = render(&plan)?;
+        // Bind readbacks to the exact bytes parsed, including camera/geometry.
+        result["inputSha256"] = json!(hash(&bytes));
         let bytes = serde_json::to_vec(&result)?;
         file.write_all(&bytes)?;
         file.sync_all()?;
@@ -385,6 +424,7 @@ mod tests {
             schema: 1, width: 8, height: 8, analytic_coverage,
             wgsl: "@compute @workgroup_size(1) fn testEntry() {}".into(),
             variants: vec![Variant { id: "test".into(), meshes: vec![Mesh {
+                camera_uniforms: None,
                 positions: vec![0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0],
                 indices: vec![0, 1, 2],
                 // Column-major: clip = (x, y, z/2, z), no camera translation.
@@ -546,6 +586,32 @@ mod tests {
             p.variants[0].meshes[0].uniforms.pop();
             assert!(validate(&p).is_err());
         }
+    }
+
+    #[test]
+    fn canonical_camera_uniforms_follow_naga_struct_size() {
+        let mut p = plan(true);
+        p.wgsl = "struct Camera { a: vec4f, b: vec4f, }; @group(0) @binding(2) var<uniform> camera: Camera; @compute @workgroup_size(1) fn testEntry() {}".into();
+        p.variants[0].meshes[0].camera_uniforms = Some(vec![0.0; 8]);
+        assert!(validate(&p).is_ok());
+        p.variants[0].meshes[0].camera_uniforms = Some(vec![0.0; 4]);
+        assert!(validate(&p).is_err());
+        p.variants[0].meshes[0].camera_uniforms = None;
+        assert!(validate(&p).is_err());
+    }
+
+    #[test]
+    fn camera_uniforms_reject_wrong_mode_nonfinite_and_absent_binding() {
+        let mut p = plan(true);
+        p.variants[0].meshes[0].camera_uniforms = Some(vec![0.0; 4]);
+        assert!(validate(&p).is_err());
+        p.wgsl = "struct Camera { a: vec4f, }; @group(0) @binding(2) var<uniform> camera: Camera; @compute @workgroup_size(1) fn testEntry() {}".into();
+        assert!(validate(&p).is_ok());
+        p.analytic_coverage = false;
+        assert!(validate(&p).is_err());
+        p.analytic_coverage = true;
+        p.variants[0].meshes[0].camera_uniforms.as_mut().unwrap()[0] = f32::NAN;
+        assert!(validate(&p).is_err());
     }
 
     #[test]

@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Shared Primary Camera And Input-Bound GPU Reports
+
+Read docs/terrain-primary-camera-2026-11-05.md. Analytic raster optional mode
+uses ACTUAL emitted proScreenUv/proCameraRay via closure selector, binding0->2
+only. Native optional camera_uniforms uses Naga Struct.span. ActualVulkan5phase/
+right-eye/moved+rolled real8x8crop:5376positive0holes0fail0outsidewrites; wrongeye
+768/768fail/restoredexact; metric5.031e-6m/normal1.147e-7. Originalsource default
+mode WGSL unchanged. New inputSha256 binds ALL read plan bytes: old UNBOUND
+camera reports reject, current regenerated bound reports have same8word hashes.
+Updated no-camera analytic probe words also exact.16Rusttests/build/14focused
+inclNaga/full3629NodePASS24skip0fail199.6265s; FaradayCLOSED/alljobs terminal.
+
+Still NOT ordinary rendergraph/global/bodyDistance/competingobjects/material/
+canonicalF32 DDA ties/legacy-native Y/Metal/wholeFPS. FullgoalACTIVE. No main/
+deploy/apprestart/server/security changes. Nsight one-timeadmin permission still
+PENDING, no counter-policy/elevation performed. Do not replay closed geometry
+or source approximation trials merely because no full-frame win is proven yet.
+
 ## Latest: Analytic Coverage Geometry And Nsight Counter Gate
 
 Read docs/terrain-analytic-coverage-2026-11-05.md. Distinct expanded quads +EXACT

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Canonical primary camera: docs/terrain-primary-camera-2026-11-05.md. Optional
+analytic factory uses ACTUAL selected proScreenUv/proCameraRay, one uniform
+binding relocation only. Naga Struct.span admits native camera payloads; reports
+bind exact input bytes, not just shader.5phase/right-eye/moved GPU geometryPASS;
+global/bodyDistance/competingobjects/material/game/fullcost stillOPEN. Not FPSfix.
+
 Analytic triangle coverage: docs/terrain-analytic-coverage-2026-11-05.md.
 Expanded quads +EXACT canonical scalar triangle function remove local holes;
 real Vulkan nearest-SET geometry gate PASS, NOT canonical F32 owner or FPS.

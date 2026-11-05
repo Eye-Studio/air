@@ -1,9 +1,9 @@
 // Explicit triangle candidates; not authoritative world/global visibility.
-export function createTerrainAnalyticCoverageWGSL(triangleIntersectionWGSL) {
+export function createTerrainAnalyticCoverageWGSL(triangleIntersectionWGSL, canonicalCameraWGSL = null) {
   if (typeof triangleIntersectionWGSL !== 'string'
       || !triangleIntersectionWGSL.startsWith('fn terrainIntersectTriangle('))
     throw TypeError('Canonical triangle intersection WGSL is required');
-  return `
+  const source = `
 ${triangleIntersectionWGSL}
 struct TerrainView { viewProjection: mat4x4f, viewport: vec4f, };
 @group(0) @binding(0) var<uniform> terrainView: TerrainView;
@@ -62,4 +62,13 @@ struct TriangleHit { @location(0) hit: vec4f, @builtin(frag_depth) depth: f32, }
   return out;
 }
 `;
+  if (canonicalCameraWGSL === null) return source;
+  if (typeof canonicalCameraWGSL !== 'string'
+      || canonicalCameraWGSL.split('fn terrainPrimaryPixelRay(').length !== 2)
+    throw TypeError('Closed canonical primary-camera WGSL is required');
+  const begin = source.indexOf('  let rowX = vec3f(matrix[0].x');
+  const end = source.indexOf('  let e1 = input.b - input.a;', begin);
+  if (begin < 0 || end < begin) throw Error('Analytic camera assembly drift');
+  return canonicalCameraWGSL + '\n' + source.slice(0, begin)
+    + '  let ray = terrainPrimaryPixelRay(vec2i(input.clip.xy));\n' + source.slice(end);
 }
