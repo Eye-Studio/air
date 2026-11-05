@@ -21,6 +21,8 @@ mod scene_buffers;
 mod shader_profile;
 #[path = "../settings.rs"]
 mod settings;
+#[path = "../platform/mod.rs"]
+mod platform;
 #[path = "../gfx/textures.rs"]
 mod textures;
 #[path = "../gfx/uniforms.rs"]

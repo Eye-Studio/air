@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Desktop Resource Mount Integrated
+
+Selective fb149fab2 port into managed packed-light-shadow-release/gl, not whole
+research merge. native/src/platform/assets.rs owns explicit absolute root,
+executable sibling, macOS Resources, debug-only checkout fallback. Production
+texture warmup/character/rigid rocket/contact readers use it; invalid explicit
+root fails instead of borrowing checkout. Shader/default/framegraph unchanged.
+Four-bin offline check22.49s/nativeJoltcheck20.38s; actualgl-native11unitPASS/132filtered; CPUprobe
+build11.51s and actualrelocatedtexturedecodePASS:81787544RGBAbytes/fingerprint
+8d95c16d1dfc8aa3, invalidroot101. Receipt includesEXE/texturehashes:
+docs/evidence/native-resource-mount-main-20261105.json; method/limits in
+docs/native-resource-mount-2026-11-05.md. FullNode2944PASS58SKIP0FAIL69.491s.
+ReadonlyCodexplatformreview no integrationblocker, closed. Cursorbreaker stays;
+no paidretry. Not completepackage/mobilehost/GPU/FPS/VR acceptance. Native-only
+paths do not deployweb; publishedruntime7f84e1b8 unchanged. NVIDIAcounteraccess
+still only WILLenable manually, not confirmed; no newNsight/securitychange.
+Fullgoal ACTIVE; next independent mobile/package integration or actualhardware
+profile when access is explicitly confirmed. Neverwholemerge research branch.
+
 ## Latest: Appearance Setting Cuts Published
 
 Runtime7f84e1b86e7a4cacdc6a811723c4d56c14e6aea4 LIVE/app.79d8b4a29f.js. CI

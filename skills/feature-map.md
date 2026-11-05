@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Desktop resource loading: native/src/platform/assets.rs owns explicit/package/
+macOS/debug-only discovery. gfx/ray_init.rs, native_character.rs, native_rigid.rs
+and rocket.rs use the same selected root; compile-time WGSL/config stays shared.
+Unit priority/path/error tests and tools/verify-native-resource-mount.mjs cover
+relocated CPU texture loading. See docs/native-resource-mount-2026-11-05.md for
+evidence and limits; not APK/IPA, full package, GPU or performance acceptance.
+
 Appearance-setting cuts: env/browser/app.js::listenRenderSetting routes explicit
 reflection/light/atmosphere/post controls through scene-lifetime registration.
 ForceReset before callback -> motionCut/post-word9 and real-frame admission;

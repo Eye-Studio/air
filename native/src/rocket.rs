@@ -49,11 +49,9 @@ impl GameRocket {
             authored.render.nozzles.clone(),
             nominal_thrust,
         ))?;
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .unwrap();
+        let assets = crate::platform::assets::discover()?;
         let packet: serde_json::Value = serde_json::from_slice(
-            &std::fs::read(root.join(&authored.render.mesh)).map_err(|e| e.to_string())?,
+            &assets.read(&authored.render.mesh)?,
         )
         .map_err(|e| e.to_string())?;
         let positions: Vec<f64> = serde_json::from_value(packet["meshes"][0]["positions"].clone())

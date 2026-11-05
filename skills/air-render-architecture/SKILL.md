@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Desktop resource mounts: docs/native-resource-mount-2026-11-05.md.
+Platform assets::discover selects explicit absolute AIR_RESOURCE_ROOT, executable
+sibling assets, macOS Resources, then debug-only checkout. Invalid explicit
+roots fail closed. Texture warmup propagates errors, character/rocket readers
+use the same mount. Release must not borrow the compile-time checkout. This is
+trusted filesystem selection, not an archive provider or symlink sandbox.
+Relocated CPU decoding is not a complete installed game or mobile/VR acceptance.
+
 Native reflection demand: docs/native-reflection-demand-main-2026-11-05.md.
 CanonicalJS needsGlossy +Cargoexport16featuremasks; nativeFrameOptions omits
 dryOFF/no-consumer Specular, retainswater/GI/Glossy andmandatoryprimaryGlass.
@@ -15,7 +23,7 @@ No newWGSL/default; combinednative Glass/Specular compilation remainsunsplit.
 Mobile/XR release inventory2026-11-04: docs/mobile-and-xr-readiness.md.
 Clean main has no Android Gradle/iOS Xcode host or optional OpenXR feature;
 primary dirty XR implementation is NOT included by cloning main. Native
-CARGO_MANIFEST_DIR asset loads are a portable-package blocker. Keep platform
+Archive/mobile asset providers remain a portable-package gate. Keep platform
 activity/surface/asset/input lifecycles outside shared gameplay/WGSL. Run
 node tools/mobile-preflight.mjs (exit2 means not install-ready); the isolated
 tests/mobile-gpu-probe.html only tests one WebGPU pipeline, not game/FPS.

@@ -579,7 +579,11 @@ fn upload_rgba_format(
 }
 
 pub fn project_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+    resource_root().expect("native resource mount")
+}
+
+pub fn resource_root() -> Result<PathBuf, String> {
+    Ok(crate::platform::assets::discover()?.root().to_path_buf())
 }
 
 #[cfg(test)]

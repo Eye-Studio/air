@@ -6,7 +6,7 @@ use super::{
     pro_frame::ProFrameGraph, shader_profile::ShaderProfile, shader_progress::ShaderProgress,
 };
 use crate::gfx::textures::{
-    project_root, DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
+    resource_root, DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
 };
 
 #[cfg(test)]
@@ -91,18 +91,15 @@ pub fn spawn_ray_warmup(
     progress: ShaderProgress,
 ) -> RayWarmupState {
     let (tx, rx) = mpsc::channel();
-    let root = project_root();
 
     thread::Builder::new()
         .name("ray-warmup".into())
         .spawn(move || {
             let result = (|| -> Result<RayWarmupResult, String> {
                 progress.start("textures");
-                let decoded = DecodedSceneTextures::load_for_scene(
-                    &root,
-                    max_texture_dim,
-                    request.textures(),
-                )
+                let decoded = resource_root().and_then(|root| {
+                    DecodedSceneTextures::load_for_scene(&root, max_texture_dim, request.textures())
+                })
                 .map_err(|e| {
                     progress.failed("textures");
                     format!("texture decode: {e}")

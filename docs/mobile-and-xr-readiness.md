@@ -35,10 +35,12 @@ platform hosts, not a second game or platform-specific shader copies.
 - iPhone: Xcode application host, Rust static library + narrow C ABI, Metal
   surface/lifecycle, arm64 device + Apple-Silicon simulator targets; bundled
   resources; safe-area/touch UI; background/resume; Team/bundle ID/signing.
-- Audit all filesystem loads before packaging: native/src/gfx/textures.rs
-  project_root() and rocket/character readers use CARGO_MANIFEST_DIR. A portable
-  asset provider must replace these development-machine paths. Copying an EXE
-  or changing the Cargo target alone will not solve this.
+- Desktop filesystem mount integrated2026-11-05: texture/character/rocket
+  readers select assets beside the executable, macOS bundle Resources or an
+  explicit AIR_RESOURCE_ROOT. Checkout fallback is debug-only. See
+  docs/native-resource-mount-2026-11-05.md. Android archive providers, complete
+  asset manifests and installed-game acceptance remain separate work;
+  copying an EXE or changing the Cargo target alone will not solve this.
 - Keep world f64, bounded camera-relative GPU data and per-scene shader demand.
   Hardware/storage limits, texture memory and thermal budgets need real-device
   gates; a desktop GPU or emulator cannot certify iPhone/Pico performance.
