@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "kind": "ground-windows-demo-staging",
+  "publicationReady": false,
+  "dependencyAudit": {
+    "machine": "x64",
+    "vcRuntimeNames": [
+      "msvcp140.dll",
+      "vcruntime140.dll",
+      "vcruntime140_1.dll"
+    ],
+    "systemContractNames": [
+      "advapi32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "bcryptprimitives.dll",
+      "d3dcompiler_47.dll",
+      "dwmapi.dll",
+      "gdi32.dll",
+      "imm32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "oleaut32.dll",
+      "opengl32.dll",
+      "shell32.dll",
+      "shlwapi.dll",
+      "user32.dll",
+      "uxtheme.dll"
+    ],
+    "unclassifiedNames": [],
+    "staticVcImportsAbsent": false,
+    "dynamicLoadsInspected": false,
+    "requiredSeparateChecks": [
+      "DXC dynamically loaded compiler pair",
+      "GPU driver and Vulkan/DX12 availability",
+      "Clean-machine OS import availability"
+    ],
+    "publicationReady": false,
+    "normalImports": [
+      "kernel32.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "bcryptprimitives.dll",
+      "SHLWAPI.dll",
+      "KERNEL32.dll",
+      "USER32.dll",
+      "SHELL32.dll",
+      "GDI32.dll",
+      "ADVAPI32.dll",
+      "imm32.dll",
+      "opengl32.dll",
+      "d3dcompiler_47.dll",
+      "ole32.dll",
+      "dwmapi.dll",
+      "uxtheme.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll"
+    ],
+    "delayImports": []
+  },
+  "stagingRevision": "53262e07d795590528e0fa887629ef62cd72c55a",
+  "sourceIdentity": "Staging HEAD only; not embedded binary source attestation",
+  "cargoReportSha256": "c71da18f5485f0bfb619edd2d474b8942faad4da96a89077ed018b53754b4938",
+  "sourceDirty": true,
+  "artifact": {
+    "target": "gl-native",
+    "features": [
+      "native-jolt"
+    ],
+    "profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    }
+  },
+  "openGates": [
+    "Third-party and asset redistribution rights",
+    "DXC/VC runtime dependency closure",
+    "Relocated release game image, input and lifecycle",
+    "Clean-machine install and sustained performance",
+    "Store owner approval and platform delivery"
+  ],
+  "entries": [
+    {
+      "path": "GROUND.exe",
+      "kind": "executable",
+      "bytes": 19306496,
+      "sha256": "3aac70791156861809195edd2d56b376b307b46b804eebb100ac9e8143883caa"
+    },
+    {
+      "path": "assets/character/baked-v5/indices.bin",
+      "kind": "asset",
+      "bytes": 1137600,
+      "sha256": "4b4cccdc0d23fc5ab46cf941260495d23e73bfdf262bb00a7f4df408e3d1dcd1"
+    },
+    {
+      "path": "assets/character/baked-v5/manifest.json",
+      "kind": "asset",
+      "bytes": 5449669,
+      "sha256": "9ea31e6dbfe87bec969358c6375d6bb20646dda0935a2fc48a1883ad5939bca4"
+    },
+    {
+      "path": "assets/character/baked-v5/normal.bin",
+      "kind": "asset",
+      "bytes": 788292,
+      "sha256": "010f33941aa8a31ecf9c8f08d629729959fd746910d9f03791df51aae7c8fe97"
+    },
+    {
+      "path": "assets/character/baked-v5/position.bin",
+      "kind": "asset",
+      "bytes": 788292,
+      "sha256": "b65e6a7640f1424c410b1f17632a37df47ec8febe35b7c6e9e70383ae589329e"
+    },
+    {
+      "path": "assets/character/baked-v5/skinIndex.bin",
+      "kind": "asset",
+      "bytes": 1051056,
+      "sha256": "72c75a85522dc82cfc9a1296f4fcd2cf0452ab6dade75d7d522aa7a27a464631"
+    },
+    {
+      "path": "assets/character/baked-v5/skinWeight.bin",
+      "kind": "asset",
+      "bytes": 1051056,
+      "sha256": "c62f5978c0894489d9bd3464a1982bf7a4988e385c608c85d08c8bef95186141"
+    },
+    {
+      "path": "assets/character/baked-v5/uv.bin",
+      "kind": "asset",
+      "bytes": 525528,
+      "sha256": "c77dcf8f7a9d409debd6ad5943f75c32f41fd9fae4bff41da2d0178ce1fda03a"
+    },
+    {
+      "path": "assets/character/textures/Normal.png",
+      "kind": "asset",
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    {
+      "path": "assets/character/textures/spacesuit_3d_model_metallic.PNG",
+      "kind": "asset",
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    {
+      "path": "assets/character/textures/spacesuit_3d_model_roughness.PNG",
+      "kind": "asset",
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    {
+      "path": "assets/earth_black_marble_8192.jpg",
+      "kind": "asset",
+      "bytes": 2486025,
+      "sha256": "79632fededd6cedb49a6bcff8dfa784875424f1ab1ab615a983bfc2153ac90f4"
+    },
+    {
+      "path": "assets/earth_bmng_august_16384.jpg",
+      "kind": "asset",
+      "bytes": 13518904,
+      "sha256": "79fb3bb224dc2f281cc9f25bb1f16697706cc00956cea445aed67a975507bf6d"
+    },
+    {
+      "path": "assets/lab/floor_smoked_oak.png",
+      "kind": "asset",
+      "bytes": 2065047,
+      "sha256": "2d4cb0de863222a4fa24c90dd332be6224e2813ac61e7407eba1a7a1a4a25f90"
+    },
+    {
+      "path": "assets/lab/wall_plaster.jpg",
+      "kind": "asset",
+      "bytes": 828790,
+      "sha256": "d3fe43282859ab7293ad41f2fa3c29f02df077e5bc326cf90a65cc588a4ac5a4"
+    },
+    {
+      "path": "assets/models/rocket/flight-mesh.json",
+      "kind": "asset",
+      "bytes": 4273095,
+      "sha256": "579f78eff2dfdb7e170e88aba6c9bf5b80d898166b92a70520d2284a2e6206bf"
+    },
+    {
+      "path": "assets/models/rocket/tripo_convert_c9d6735d-f4d1-4d25-98e6-b77bcef4dc24.fbm/tripo_rgb_d6b63b7f-db68-45e3-a299-1317a5c57829.png",
+      "kind": "asset",
+      "bytes": 17766766,
+      "sha256": "83eb216ab78289d150269533149ab598e22f91303578fd685d7400f3d9c9e9d9"
+    },
+    {
+      "path": "notices/assets/README.md",
+      "kind": "existing-provenance",
+      "bytes": 851,
+      "sha256": "456bdf872626006c90e45359360100aa042eb36d5b875d4e653e6b0c27166468"
+    },
+    {
+      "path": "notices/assets/models/rocket/README.md",
+      "kind": "existing-provenance",
+      "bytes": 1785,
+      "sha256": "07d0c058ce8b6472f6ed72686b8521ad43127849f7905bd33488ea62db8a9bb0"
+    },
+    {
+      "path": "notices/assets/ui/ground/oswald-license.txt",
+      "kind": "existing-provenance",
+      "bytes": 4483,
+      "sha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652"
+    },
+    {
+      "path": "notices/assets/ui/ground/inter-license.txt",
+      "kind": "existing-provenance",
+      "bytes": 4470,
+      "sha256": "f14f2b95a38f4f20cad4d27f7710593f37534c046641be0348da7c28365f4e39"
+    }
+  ]
+}

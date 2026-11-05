@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Windows demo staging: docs/windows-demo-package-2026-11-06.md. Use actual Cargo
+JSONL success + gl-native opt3/debugfalse/native-jolt artifact and matching
+generated rocket manifest. native-runtime-asset-inventory.mjs is the authored
+asset closure; never copy whole source/cache trees. Inspect normal/delay PE
+imports before output creation; optional static-CRT policy is not dynamic-load
+closure. Hash-check copied EXE against inspected bytes. Refuse existing output,
+retain publicationReady:false until rights/runtime/installed-game/store gates.
+
 Desktop resource mounts: docs/native-resource-mount-2026-11-05.md.
 Platform assets::discover selects explicit absolute AIR_RESOURCE_ROOT, executable
 sibling assets, macOS Resources, then debug-only checkout. Invalid explicit
@@ -23,7 +31,7 @@ No newWGSL/default; combinednative Glass/Specular compilation remainsunsplit.
 Mobile/XR release inventory2026-11-04: docs/mobile-and-xr-readiness.md.
 Clean main has no Android Gradle/iOS Xcode host or optional OpenXR feature;
 primary dirty XR implementation is NOT included by cloning main. Native
-Archive/mobile asset providers remain a portable-package gate. Keep platform
+archive/mobile asset providers remain a portable-package gate. Keep platform
 activity/surface/asset/input lifecycles outside shared gameplay/WGSL. Run
 node tools/mobile-preflight.mjs (exit2 means not install-ready); the isolated
 tests/mobile-gpu-probe.html only tests one WebGPU pipeline, not game/FPS.

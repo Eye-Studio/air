@@ -1,13 +1,15 @@
 # Mobile And XR Readiness - 2026-11-04
 
-This is preparation, not an accepted mobile/VR release. Based on clean
-origin/main256561f0f; the last deployed runtime is faa980c0. The Android name in
-native/Cargo.toml is a description, not an existing Android application target.
+This is preparation, not an accepted mobile/VR release. Initial inventory used
+origin/main256561f0f; subsequent desktop resource/staging integrations are linked
+below. For current web delivery use docs/agent-status.md, not this dated baseline.
+The Android name in native/Cargo.toml is a description, not an existing Android
+application target.
 
 ## Clone On Mac
 
 ```sh
-git clone --branch codex/mobile-install-preflight-20261104 https://github.com/Eye-Studio/air.git
+git clone --branch main https://github.com/Eye-Studio/air.git
 cd air
 node tools/mobile-preflight.mjs
 node --test tests/mobile-preflight.test.mjs

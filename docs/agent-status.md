@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Actual Windows Release Payload Staged
+
+Selective existing packaging tools from d120a8410/c5d37c4b5 integrated; NOTthe
+researchstaticCRT/vendor/mobile/shader changes. native-demo-package.mjs requires
+actualCargoopt3/debugfalse/nativeJolt game+matchinggeneratedrocket, authored
+16assetclosure/fournotices. Boundednormal/delayPEaudit BEFOREmkdir; EXEcopyhash
+mustmatchinspectedbytes; nooverwrite/sourcecachecopy/publicationclaim. Existing
+policy21testsPASS, independentCodexfilesystem5testsPASS/workerclosed; fullNode
+2970PASS58SKIP0FAIL71.995s. Actualreleasebuild2m04s,21files80908536bytes;
+.air-agents/release-validation/windows-demo-main-20261106-v1/GROUND.exe is
+19306496bytes/SHA3aac70791156861809195edd2d56b376b307b46b804eebb100ac9e8143883caa.
+Manifest docs/evidence/windows-demo-package-main-20261106.json and method
+docs/windows-demo-package-2026-11-06.md. Actualstagedroottexturetests2PASS17.30s.
+DynamicVCimports3 names; DXC/VCredistribution/runtime/rights/cleanmachine/GPU/
+input/storeacceptanceOPEN/publicationReadyfalse. No gamewindow/Defender/driver/
+counterchange or EXEsubmission. Mainclone instructions fixed from oldbranch.
+No webchange/deployment; publicruntime7f84e1b8 remains. NVIDIAcounteraccess still
+only WILLenable, not confirmed; no repeatedNsight. Allownedbuild/testhandles
+terminal. FullgoalACTIVE; pending hardwareFPS plus native/mobile/VR/water/world.
+
 ## Latest: Desktop Resource Mount Integrated
 
 Selective fb149fab2 port into managed packed-light-shadow-release/gl, not whole

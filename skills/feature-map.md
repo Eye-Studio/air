@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Windows demo staging: tools/native-demo-package.mjs + native-runtime-asset-
+inventory.mjs select actual optimized native-Jolt artifact, cooked character/
+material/rocket closure and existing notices. windows-pe-dependencies.mjs bounds
+normal/delay import parsing; windows-runtime-policy.mjs distinguishes VC/system/
+unknown names without claiming dynamic-loader closure. Receipt/method/limits:
+docs/windows-demo-package-2026-11-06.md. No source/cache distribution, no overwrite,
+publicationReady remains false; not store, clean-machine or FPS acceptance.
+
 Desktop resource loading: native/src/platform/assets.rs owns explicit/package/
 macOS/debug-only discovery. gfx/ray_init.rs, native_character.rs, native_rigid.rs
 and rocket.rs use the same selected root; compile-time WGSL/config stays shared.

@@ -1,7 +1,9 @@
 # Demo Store Readiness
 
-Checked 2026-11-04. Preparation checklist only; every unchecked gate is OPEN.
-No account creation, upload, publication, build, certification or SDK download was performed.
+Initial checklist2026-11-04; desktop resource/staging update2026-11-06.
+Every unchecked gate is OPEN. Native build/staging evidence is linked below;
+no store account creation, upload, publication, certification or SDK download
+was performed by this preparation.
 Official documentation establishes a route, not this game's runtime acceptance.
 
 ## Gate 0: Scope, Ownership And Rights
@@ -18,12 +20,15 @@ Current repository has no packaged Android/iOS/XR host. The description in
 
 ## Gate 1: Portable Artifact Before Store Delivery
 
-- [ ] Remove development-checkout assumptions before accepting a release package.
-- [ ] BLOCKER: `native/src/gfx/textures.rs::project_root()` resolves from compile-time
-  `CARGO_MANIFEST_DIR`; runtime texture/character/rigid consumers use that root.
-- [ ] Audit other runtime asset paths, including `native/src/rocket.rs` and
-  `native/src/scene/rigid_asset.rs`; use a validated installed asset root, not the build machine.
+- [x] Desktop resource discovery no longer depends on the source checkout in
+  release builds; textures/character/rigid/rocket readers use the platform mount.
+  Scope and CPU relocation evidence: `docs/native-resource-mount-2026-11-05.md`.
+  This is not clean-machine installed-game acceptance.
 - [ ] Stage an allowlisted executable, required runtime libraries, assets and licenses with hashes.
+  `tools/native-demo-package.mjs` stages optimized native-Jolt Cargo artifacts,
+  authored asset closure and existing notices, audits PE imports and records
+  hashes. It does not supply missing runtime DLLs or clear redistribution rights;
+  `publicationReady` remains false. See `docs/windows-demo-package-2026-11-06.md`.
 - [ ] Exclude source trees, credentials, SDKs, caches and developer-only files from distribution.
 - [ ] Install on a clean Windows machine without the checkout, Rust/Node or developer caches.
 - [ ] Test non-admin launch, paths with spaces/non-ASCII, arbitrary working directory and writable saves/logs.
