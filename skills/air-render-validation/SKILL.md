@@ -226,6 +226,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Adaptive atmosphere UI/status: docs/adaptive-atmosphere-status-2026-11-05.md.
+Published bank != current-view dispatch: require automatic.active AND
+selection.active. Scalar startup followed by field passes is not failed reuse.
+Primary MISS sky belongs to Direct or deferred Atmosphere, not both; ambient
+and reflected-sky evaluations are separate work. No FPS claim from status UI.
+
 Solar counters: docs/specular-solar-counters-2026-11-05.md. Same source/device,
 three identical complete summaries/full-F16 outputs; omitSolar rejects all440492
 markers and recovers; four original references exact. Instrumented work is not

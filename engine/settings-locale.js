@@ -1,5 +1,12 @@
 (function () {
   const entries = [
+    ['Atmosphere optimization: waiting for a suitable view.', 'Оптимизация атмосферы: ожидание подходящего ракурса.', 'Atmosphere optimization: waiting for a suitable view.'],
+    ['Atmosphere optimization: available in the Earth scene.', 'Оптимизация атмосферы доступна на сцене Земли.', 'Atmosphere optimization: available in the Earth scene.'],
+    ['Atmosphere optimization failed. Turn it off and on to retry.', 'Ошибка оптимизации атмосферы. Выключите и включите её для повтора.', 'Atmosphere optimization failed. Turn it off and on to retry.'],
+    ['Atmosphere optimization: off.', 'Оптимизация атмосферы выключена.', 'Atmosphere optimization: off.'],
+    ['Atmosphere optimization: preparing shaders; standard rendering continues.', 'Оптимизация атмосферы: готовятся шейдеры; стандартный расчёт продолжается.', 'Atmosphere optimization: preparing shaders; standard rendering continues.'],
+    ['Atmosphere optimization: active for this view.', 'Оптимизация атмосферы работает для текущего ракурса.', 'Atmosphere optimization: active for this view.'],
+    ['Atmosphere optimization: ready; standard rendering for this view.', 'Оптимизация атмосферы готова; для текущего ракурса используется стандартный расчёт.', 'Atmosphere optimization: ready; standard rendering for this view.'],
     ['Adaptive atmosphere', 'Адаптивная атмосфера', 'Adaptive atmosphere'],
     ['Prepare atmospheric reuse only for useful clear ground views; other views keep standard atmosphere.', 'Оптимизация атмосферы для ясных видов поверхности. В остальных ракурсах используется стандартный расчёт.', 'Prepare atmospheric reuse only for useful clear ground views; other views keep standard atmosphere.'],
     ['Retry geographic data', 'Повторить загрузку геоданных', 'Retry geographic data'],

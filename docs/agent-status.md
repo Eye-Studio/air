@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Actual Atmosphere Status / 2026-11-05
+
+PROGRESS: browser setting now distinguishes prepare/wait/off/error/ready from
+actual per-view field dispatch; RU/EN, changed-only DOM, no compiler/retry/policy
+change. Hubble Codex review found NO duplicate primary sky integration; worker
+19 actual-source/locale tests PASS, CLOSED. Cursor breaker unchanged/no paidretry.
+Research full3493PASS55skip, main full2955PASS34skip; both buildsPASS.
+Initial teardownVM missingfunction failure fixed by including realfunction.
+Research Earth >11000frames/core+reflectionready; RU/EN/off/fallback/recovery,
+errors0, restoredRU/bothcheckboxesON, returnedmenu. Receipt
+docs/adaptive-atmosphere-status-2026-11-05.md. NOT FPS/startup fix.
+Main-derived QA now SAME Chrome3/tab1570325110 loadingEarth at
+https://localhost:4173/ground/tests/adaptive-atmosphere-main-20261105-v1/index.html?framePerf=1&gpuPassPerf=1
+Do not restart live compiles. Main UI-only patch not yet committed/deployed.
+Existing native/HTTPS/Microsoftsecurity unchanged. FullgoalACTIVE/unshrunk.
+
 ## Latest: Real Pro-Only Character Preparation / Main Deployed
 
 2026-11-05 PROGRESS; precedingc8656f748alsoPROGRESS. OrdinaryRHIproOnly:true
