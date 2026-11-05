@@ -149,8 +149,11 @@
     let retryWait = 0;
     let deferredRebase = false;
     let boundaryWaits = 0;
+    let cleanupFailures = 0;
+    let cleanupError = null;
 
-    function publish({ physicsArgs, requiredPoints, renderOrigin, adapter, onPublish }) {
+    function publish({ physicsArgs, requiredPoints, renderOrigin, adapter, onPublish, prepareRender }) {
+      if (prepareRender != null && typeof prepareRender !== 'function') throw TypeError('Terrain render preparation callback');
       const candidate = stream.peekReady();
       if (!candidate || candidate.token === rejectedToken) return false;
       if (candidate.token !== retryToken) {
@@ -167,25 +170,58 @@
       // Let the ordinary step rebase first; do not publish into an obsolete world.
       if (deferredRebase) return false;
       // Async coverage is only a snapshot. Recheck the live actors at the safepoint.
-      let transaction;
+      let transaction, renderTransaction;
       let committed = false;
+      let physicsCommitAttempted = false;
+      let renderCommitAttempted = false;
       let validated = false;
       const previousPatch = physicsArgs.terrainPatch;
+      function renderCall(name) {
+        const result = renderTransaction[name]();
+        if (result && typeof result.then === 'function') {
+          Promise.resolve(result).catch(() => {});
+          throw TypeError(`Terrain render ${name} must be synchronous`);
+        }
+      }
+      cleanupError = null;
       try {
         for (const point of requiredPoints) {
           if (!candidate.patch.queryWorld(point)) throw new Error('live actor outside next terrain patch');
         }
         apis.EngineTerrainGpuPacket.packCollection(candidate.patch.patches || [candidate.patch], renderOrigin);
         validated = true;
+        // Optional resident-mesh publication joins the same synchronous safepoint.
+        // The adapter selects a stable mesh origin, NOT this camera's origin.
+        if (prepareRender) {
+          renderTransaction = prepareRender(candidate.patch, { previousPatch, renderOrigin });
+          if (!renderTransaction || typeof renderTransaction.then === 'function'
+              || !['commit', 'rollback', 'dispose'].every(name => typeof renderTransaction[name] === 'function'
+                && Object.prototype.toString.call(renderTransaction[name]) !== '[object AsyncFunction]')) {
+            if (renderTransaction && typeof renderTransaction.then === 'function') {
+              Promise.resolve(renderTransaction).then(value => value?.dispose?.()).catch(() => {});
+              renderTransaction = null;
+            }
+            throw TypeError('Terrain render preparation requires a synchronous transaction');
+          }
+        }
         transaction = adapter.prepareTerrainPatch({ ...physicsArgs, terrainPatch: candidate.patch });
+        physicsCommitAttempted = true;
         transaction.commit();
         committed = true;
+        if (renderTransaction) { renderCommitAttempted = true; renderCall('commit'); }
         onPublish(candidate.patch);
         stream.consumeReady(candidate.token);
+        error = null;
       } catch (failure) {
+        const failures = [failure];
+        if (renderCommitAttempted) {
+          try { renderCall('rollback'); } catch (error) { failures.push(error); }
+        }
+        if (physicsCommitAttempted) {
+          try { transaction.rollback(); } catch (error) { failures.push(error); }
+        }
         if (committed) {
-          transaction.rollback();
-          onPublish(previousPatch);
+          try { onPublish(previousPatch); } catch (error) { failures.push(error); }
         }
         if (!validated) {
           rejectedToken = candidate.token;
@@ -196,13 +232,20 @@
           retryWait = Math.min(240, 30 * 2 ** Math.min(3, retryAttempts));
           retryAttempts++;
         }
-        error = String(failure?.message || failure);
+        error = failures.map(value => String(value?.message || value)).join('; ');
         return false;
       } finally {
-        transaction?.dispose();
+        const failures = [];
+        try { if (typeof renderTransaction?.dispose === 'function') renderCall('dispose'); }
+        catch (failure) { failures.push(failure); }
+        try { transaction?.dispose(); } catch (failure) { failures.push(failure); }
+        if (failures.length) {
+          cleanupFailures += failures.length;
+          cleanupError = failures.map(value => String(value?.message || value)).join('; ');
+          error = [error, cleanupError].filter(Boolean).join('; ');
+        }
       }
       published++;
-      error = null;
       return true;
     }
 
@@ -225,7 +268,7 @@
         source: globalRelief ? 'global-egm2008' : 'regional-terrarium',
         ...(globalRelief ? { residentCount: 1, desiredCount: 1 } : {}),
         published, error: error || requestFailure || stream.stats().error,
-        retryAttempts, deferredRebase, boundaryWaits }),
+        retryAttempts, deferredRebase, boundaryWaits, cleanupFailures, cleanupError }),
       dispose() { stream.dispose(); tiles?.dispose(); },
     };
   }

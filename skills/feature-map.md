@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Runtime source-to-mesh bridge: rhi/runtime-terrain-mesh-source.mjs and terrain-
+source-publication.mjs, optionalprepareRender inenv/browser/terrain-stream.js.
+Receipt terrain-source-cohort-2026-11-05.md +realJoltevidence, mockedGPU. Bounded
+f64conversion/stableorigin/atomicphysics cohort, not active renderconsumer/FPS.
+
 Persistent terrain buffers: rhi/terrain-triangle-packet.mjs, terrain-mesh-residency
 andwebgpu-terrain-mesh-residency.mjs. Tests include actualbrowserGPU ownership
 readback: docs/terrain-mesh-owner-2026-11-05.md +v2sourceboundreceipt. Source/LOD/

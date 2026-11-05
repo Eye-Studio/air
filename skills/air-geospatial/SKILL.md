@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Runtime mesh source: docs/terrain-source-cohort-2026-11-05.md. Real geographic
+runtime heights aref64, NOTnecessarily exactf32. Measureconversion, rejectbudget
+overflow andincludeerror ineachvisualLODcertificate; nevermodifyphysics arrays.
+ExactXZlattice/frame/topology guards remain.20realJoltregionalpublications and
+sampledmesh/queryWorld parity at1e12 PASS; GPUallocations mocked, no globalsphere/
+photo/render/FPS acceptance. Stable patchorigin !=perframecamera renderOrigin.
+
 Boundary-locked successor: docs/boundary-locked-terrain-lod-2026-11-05.md.
 engine/terrain/boundary-locked-lod.mjs retains finest boundary segments across
 all visual LODs, fan-transition outer cells, complete indexed topology. Its

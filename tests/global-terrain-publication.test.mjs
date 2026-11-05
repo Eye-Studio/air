@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
+import { createTerrainMeshResidency } from '../rhi/terrain-mesh-residency.mjs';
+import { createTerrainSourcePublication } from '../rhi/terrain-source-publication.mjs';
 
 test('ordinary host atomically publishes real global meshes into Jolt beyond the old 4km lattice', async () => {
   const scope = vm.createContext({ window: {}, console, Math, AbortController,
@@ -30,6 +32,10 @@ test('ordinary host atomically publishes real global meshes into Jolt beyond the
   const stream = await apis.EngineBrowserTerrainStream.create({ apis, body,
     initialPatch: patch, globalRelief: relief,
     fetch: () => { throw Error('global near surface must not fetch regional tiles'); } });
+  let meshUploads = 0, maxSurfaceDifferenceMeters = 0, maxHeightConversionMeters = 0;
+  const meshPublication = createTerrainSourcePublication({ owner: createTerrainMeshResidency({ maxBytes: 16 * 1024 * 1024,
+    allocate(packet) { meshUploads++; return { data: packet.data.slice() }; }, destroy() {} }) });
+  const initialMesh = meshPublication.prepare(patch); initialMesh.commit(); initialMesh.dispose();
   const Jolt = await (await import('jolt-physics')).default();
   const adapter = apis.EngineJoltBody.createJoltBodyAdapter(Jolt);
   const player = { pos: { ...patch.frame.origin }, vel: { x: 0, y: 0, z: 0 },
@@ -60,6 +66,7 @@ test('ordinary host atomically publishes real global meshes into Jolt beyond the
       const before = adapter.getStats();
       assert.equal(stream.publish({ physicsArgs: args, requiredPoints,
         renderOrigin: player.pos, adapter,
+        prepareRender: (next, options) => meshPublication.prepare(next, options),
         onPublish(next) { patch = next; args.terrainPatch = next; } }), true);
       assert.equal(adapter.getStats().terrainSwapCount, before.terrainSwapCount + 1);
       assert.equal(patch.verticalDatum.input, 'egm2008-orthometric');
@@ -68,6 +75,24 @@ test('ordinary host atomically publishes real global meshes into Jolt beyond the
       assert.equal(next.terrainOwned, true);
       assert.equal(next.rebuilt, false, 'committed fingerprint avoids a second world rebuild');
       assert.equal(adapter.getStats().pendingTerrainTxn, false);
+      const lease = meshPublication.acquire();
+      assert.equal(lease.metadata.source, patch, 'rendering and Jolt use the same published source');
+      assert.deepEqual(lease.metadata.renderOrigin, [patch.frame.origin.x, patch.frame.origin.y, patch.frame.origin.z]);
+      const words = lease.resource.data;
+      for (let triangle = 0; triangle < lease.metadata.triangleCount; triangle += 127) {
+        const offset = triangle * 12;
+        const point = Object.fromEntries(['x','y','z'].map((axis, k) => [axis, lease.metadata.renderOrigin[k]
+          + (words[offset + k] + words[offset + 4 + k] + words[offset + 8 + k]) / 3]));
+        const sample = patch.queryWorld(point);
+        assert.ok(sample);
+        const distance = Math.hypot(point.x - sample.point.x, point.y - sample.point.y, point.z - sample.point.z);
+        assert.ok(distance <= lease.metadata.errorMeters + .001, `render/physics surface mismatch ${distance}`);
+        assert.ok(distance < .001, `absolute source/surface mismatch ${distance}`);
+        maxSurfaceDifferenceMeters = Math.max(maxSurfaceDifferenceMeters, distance);
+      }
+      for (let i = 1; i < patch.mesh.positions.length; i += 3) maxHeightConversionMeters = Math.max(maxHeightConversionMeters,
+        Math.abs(patch.mesh.positions[i] - Math.fround(patch.mesh.positions[i])));
+      lease.release(Promise.resolve()); await meshPublication.whenIdle();
       args.dt = 1 / 120; args.g = 9.81;
       for (let tick = 0; tick < 90; tick++) adapter.stepBody(args);
       const surface = patch.queryWorld(player.pos);
@@ -79,5 +104,8 @@ test('ordinary host atomically publishes real global meshes into Jolt beyond the
     }
     assert.equal(stream.stats().published, 20);
     assert.equal(stream.stats().source, 'global-egm2008');
-  } finally { stream.dispose(); adapter.destroy(); }
+    assert.equal(meshUploads, 21, 'one upload per published generation including initial source');
+    console.info('terrain-source-cohort-evidence', JSON.stringify({ publications: 20, meshUploads,
+      maxSurfaceDifferenceMeters, maxHeightConversionMeters, actualGpu: false }));
+  } finally { stream.dispose(); adapter.destroy(); meshPublication.dispose(); await meshPublication.whenIdle(); }
 });

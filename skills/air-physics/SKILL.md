@@ -10,6 +10,13 @@ importschecked; this doesnotprove cleanmachinephysics/runtime/platformparity.
 
 # Air Physics
 
+Terrain rendercohort: docs/terrain-source-cohort-2026-11-05.md. Optional ordinary
+stream prepareRender sync transaction publishes alongsideJolt/host state, rolls
+back BOTH onrender/host failure, attemptsrollback afterpartialphysicscommit.
+Committedfinalizationfailure reportscleanupError/count withoutpretending source
+wasnotconsumed. RealJolt20reanchors/contact +mockedGPUmeshparity PASS; no native/
+browserGPU/FPS parity. Rendering LOD mustneverreplace the authoritative grid.
+
 Scene disposal: docs/physics-scene-disposal-2026-10-29.md. Facade dispose
 retires active + pending generation once, clears body/WASM references, rejects
 closed steps and gates every late import/factory publication. Browser close

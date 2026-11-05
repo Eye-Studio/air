@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "command": "node --test tests/global-terrain-publication.test.mjs",
+  "sourceLfSha256": {
+    "rhi/runtime-terrain-mesh-source.mjs": "f3a1950faeb6ed0131f6f4cd2a56de60d07a5e65ccac8e1c09f2cfd5f6ae8040",
+    "rhi/terrain-source-publication.mjs": "c5c2d80b42ce2af7ef3a83c9b16f0e289811cb42d25a12018fa977912b613fa1",
+    "env/browser/terrain-stream.js": "571026bb481b5bbdee9dbf7c7f8d21394cd106d2f13826d922079c2ad5bc9190",
+    "tests/global-terrain-publication.test.mjs": "0380f53d35eb50185bdeb6af68f3165305eef508d2ac62f3057a4ee596518cfd",
+    "engine/terrain/boundary-locked-lod.mjs": "c1c1a26dd69c90c9cefcefe5a31b3effc0e2a6500985fc013d7238bf608fb928",
+    "rhi/indexed-terrain-mesh.mjs": "be3bcf1b35c9a66526578fef3bcd789071723be8a7bb61d6b2df03269076f572",
+    "rhi/terrain-mesh-residency.mjs": "f84651efe371ebe043946ff6df5851c692b14d9cf99f14ff309c5e89f23c9192",
+    "rhi/terrain-triangle-packet.mjs": "dafea04895851cd0f9269c5e981e8f4c9daf130b56134f0c57d7cb61c4441111"
+  },
+  "metrics": {
+    "publications": 20,
+    "meshUploads": 21,
+    "maxSurfaceDifferenceMeters": 0.0001741659107671366,
+    "maxHeightConversionMeters": 1.4733890718598985e-8,
+    "actualGpu": false
+  },
+  "actualJolt": true,
+  "mockedGpuAllocation": true,
+  "ordinaryBrowserRenderingAccepted": false,
+  "performanceAccepted": false
+}

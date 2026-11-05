@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Runtime Source / Mesh Publication: Real-Jolt Cohort Passed
+
+docs/terrain-source-cohort-2026-11-05.md. Actualruntime f64height conversion is
+measuredbounded/certified; exactXZframe/topology. Stableframeorigin sourcebridge
+andoptionalordinary prepareRender sync cohort joinJolt/host commitrollback.
+20regionalgenerations/21uploads, maxsampledsurface0.174166mm at1e12; GPUallocations
+MOCKED. Defaultapp doesNOTinstallcallback/prepass; no wholeworld/material/FPSgate.
+Next connectactualrenderconsumer, not redo sourceconversion/publication method.
+
 ## Resident Mesh Resource Owner: Browser GPU Lifetime Gate Passed
 
 docs/terrain-mesh-owner-2026-11-05.md. Sharedpacket/hostneutral transactionowner

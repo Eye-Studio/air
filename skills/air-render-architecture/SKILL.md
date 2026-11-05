@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Runtime sourcecohort: docs/terrain-source-cohort-2026-11-05.md. Source snapshot
+validates exactXZ/indices/frame andmeasures f64height conversion withbound added
+toLODcertificate. Sourcepublication keeps frameorigin, NOTapp cameraorigin, as
+meshkey. Optional terrain-stream prepareRender joinsphysics/host commit/rollback;
+syncmethodguards/finalizationerrors are explicit. RealJolt20publications PASS
+withmockedGPU, notordinaryapp/prepass/FPS/native gate. Next actual renderconsumer
+andworldhit competition, plus separate fine-relief sourcecohort; no default yet.
+
 Resident mesh lifetime: docs/terrain-mesh-owner-2026-11-05.md. Host-neutral owner
 keys source/revision/LOD/renderOrigin, packs48B/triangle, budgets active+prepared+
 retired bytes. Prepare !=publish; commit/rollback thenfinalize. Acquire framelease

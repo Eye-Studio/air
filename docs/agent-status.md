@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest: Runtime Source / Real-Jolt Publication Cohort
+
+Receipt docs/terrain-source-cohort-2026-11-05.md. Newruntimepatch adapter validates
+exactXZ/frame/indices, snapshots andbounds realf64heightconversion (actualsource
+failedinitialf32-onlyadmission). Addsconversion toLOD/packedsourcecertificate,
+leavesphysicsf64 intact. Sourcepublication usesstableframeorigin, never camera
+renderOrigin. Optionalordinaryterrain-stream prepareRender joinsphysics/host
+sync commit/rollback; partialphysicscommit/asyncmethods/finalization covered.
+ActualJolt/globalDEM20publications over6km at1e12,21mockGPUuploads, maxsampled
+surface0.174166mm andheightconversion1.4734e-8m.8normalizedsourcepins retained.
+21focused+receiptPASS/full3699NodePASS24skip0fail70.307s;proassemblyPASSonly.
+Codexworker sourceadapter/reviewclosed; allownedjobs terminal/noCursorretry.
+No actualGPU/browser/native/game/prepass/FPSclaim thisturn; game DOESNOTinstall
+callback yet. Next actualrenderconsumer/frameleases/worldhits/material +separate
+fine-relief cohort. No newflags/default/deploy. FullgoalACTIVE/EarthFPS and
+NVIDIAstartupOPEN. Originalgame/browser/server untouched/securityunchanged.
+
 ## Latest: Resident Terrain Mesh Owner / Actual Browser GPU
 
 Receipt docs/terrain-mesh-owner-2026-11-05.md. New shared trianglepacket (48B/tri)
