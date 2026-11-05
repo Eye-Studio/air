@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Published Status + Real Foreground GPU Pose Cost Screen
+
+2026-11-05 PROGRESS; priorUIturn alsoPROGRESS. Deploy41961730568 SUCCESS;
+runtimea356c99f7b8a68976354827a770a335b560309c8 exactHTTPS/5bundles/4UIassetsPASS,
+publicapp0bcb328ec5. SamepublicMenu/settings/RUstatus/errors0 thenMenu. Delivery
+JSONtracked; no rerun/cards. Latermain docs-onlyHEAD465d68574 notnewruntime.
+
+NEWexistingGPUskin+refit foregroundLab screen, sameownerGPU/CPU/GPU/CPU/GPU;
+visible/focus120samples, CPU4.3..4.4 vs9.5..10ms, present8.30..8.35 vs10.6..11.1,
+GPU7.73..7.93 vs7.41..7.47. 60kframes, errors0, actor/back/shadow inspected.
+DerivedsourceboundJSON + docs/character-skin-foreground-screen-2026-11-05.md.
+Rollingwindows/liveidle/noHDRorinputidentity, NOTformalEarth/default/VRFPSgate;
+doesNOTwaiveold2%Earthencoder guard. Actualrasteruploads0vs.50/.60ms.
+
+HarveyCodex independentreview found REAL source-level acceptancehistoryhole:
+hostcommits pose/model/camera/sphere/per-eye afterSUBMIT, but GPUmayrejectand
+retainpriorimage/history. Sampled250ms statusmonitor canmiss transientB; validC
+canconsumeBcorrespondencebeforefallbackreset. NOTinjectedGPUreproduction/fix.
+NEXTcombinedadmission owns acceptedcorrespondence without naiveper-frameCPU
+readbackstall; doNOTdefaultenable/disabletemporaleffects/repeatalreadydonekernel
+orunchangedforegroundscreen. Candidate staysOFF. PrimaryEarthGPU/startupOPEN.
+No runtimecode/tests/build changedthisturn. WorkerCLOSED/Cursorbreakerunchanged.
+SameChrome3/tab1570325110 PUBLICMENU now; noliveGPUscreen/jobs/newtabs/servers/
+nativeinstances/securitychanges. FullgoalACTIVE/unshrunk. ROOTdirtyneverstage.
+
 ## Latest: Actual Atmosphere Status / 2026-11-05
 
 PROGRESS: browser setting now distinguishes prepare/wait/off/error/ready from

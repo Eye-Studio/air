@@ -1,0 +1,141 @@
+{
+  "scope": "Derived read-only DOM observations; not raw per-frame timings or fixed-pose HDR acceptance",
+  "date": "2026-11-05",
+  "url": "https://localhost:4173/ground/tests/adaptive-atmosphere-status-20261105-v1/index.html?framePerf=1&gpuPassPerf=1&characterGpuSkinning=1",
+  "scene": "lab-room",
+  "browserTab": "1570325110",
+  "method": "same owner GPU/CPU/GPU/CPU/GPU through actual diagnostic checkbox; no reload between arms",
+  "sources": [
+    {
+      "path": "env/browser/app.js",
+      "sha256": "791232a1a7d42f8e2ae3e6c6f876da499c85b2445639101b9774179e5d3b6add"
+    },
+    {
+      "path": "engine/character/index.js",
+      "sha256": "ea77550f162f50511563e08c15c852ae9c8e70f7f1469ae870ebacf2f8371c40"
+    },
+    {
+      "path": "rhi/character-skin-pose.mjs",
+      "sha256": "5d53616215298f8bdfeb26fc1aa94cf1e6671d29939db5abb4bad24b4bcbcd5a"
+    },
+    {
+      "path": "rhi/character-pass.js",
+      "sha256": "cd8a01fee29f89bf48b2411717e64e350c0fad0277408612e5c61ea196784adb"
+    },
+    {
+      "path": "rhi/webgpu.js",
+      "sha256": "ebd23e91d59b554e8b612f29a2f726676c997a397376504989ebf7ad16dd0ab6"
+    },
+    {
+      "path": "rhi/character-shadow-status-monitor.mjs",
+      "sha256": "ff1344d1213e567f30f45de13cb2646487e2d48514c07a35b7f5cb4f35f4736f"
+    },
+    {
+      "path": "dist/app.630981fa5a.js",
+      "sha256": "630981fa5ac99a24844c28afb97ed40f12b79c74a0e3f6cd33e302d547af3f67"
+    }
+  ],
+  "samples": [
+    {
+      "variant": "gpu-1",
+      "sceneFrames": 21803,
+      "cpuMedianMs": 4.3,
+      "cpuP95Ms": 5.2,
+      "gpuMedianMs": 7.73,
+      "gpuP95Ms": 8.39,
+      "presentMedianMs": 8.35,
+      "presentP95Ms": 9.2,
+      "rasterUploadMedianMs": 0,
+      "windowSamples": 120,
+      "visibility": "visible",
+      "focused": true,
+      "foregroundSkips": 0,
+      "throttled": 0,
+      "backgroundSkips": 0,
+      "uploadBusy": 0
+    },
+    {
+      "variant": "cpu-1",
+      "sceneFrames": 25332,
+      "cpuMedianMs": 10,
+      "cpuP95Ms": 15.02,
+      "gpuMedianMs": 7.41,
+      "gpuP95Ms": 7.93,
+      "presentMedianMs": 11.1,
+      "presentP95Ms": 16.52,
+      "rasterUploadMedianMs": 0.6,
+      "windowSamples": 120,
+      "visibility": "visible",
+      "focused": true,
+      "foregroundSkips": 0,
+      "throttled": 0,
+      "backgroundSkips": 0,
+      "uploadBusy": 0
+    },
+    {
+      "variant": "gpu-2",
+      "sceneFrames": 35370,
+      "cpuMedianMs": 4.4,
+      "cpuP95Ms": 6.33,
+      "gpuMedianMs": 7.93,
+      "gpuP95Ms": 8.45,
+      "presentMedianMs": 8.3,
+      "presentP95Ms": 10.21,
+      "rasterUploadMedianMs": 0,
+      "windowSamples": 120,
+      "visibility": "visible",
+      "focused": true,
+      "foregroundSkips": 0,
+      "throttled": 0,
+      "backgroundSkips": 0,
+      "uploadBusy": 0
+    },
+    {
+      "variant": "cpu-2",
+      "sceneFrames": 42925,
+      "cpuMedianMs": 9.5,
+      "cpuP95Ms": 11.92,
+      "gpuMedianMs": 7.47,
+      "gpuP95Ms": 7.93,
+      "presentMedianMs": 10.6,
+      "presentP95Ms": 13.11,
+      "rasterUploadMedianMs": 0.5,
+      "windowSamples": 120,
+      "visibility": "visible",
+      "focused": true,
+      "foregroundSkips": 0,
+      "throttled": 0,
+      "backgroundSkips": 0,
+      "uploadBusy": 0
+    },
+    {
+      "variant": "gpu-3",
+      "sceneFrames": 60746,
+      "cpuMedianMs": 4.4,
+      "cpuP95Ms": 5.82,
+      "gpuMedianMs": 7.93,
+      "gpuP95Ms": 8.45,
+      "presentMedianMs": 8.3,
+      "presentP95Ms": 9.91,
+      "rasterUploadMedianMs": 0,
+      "windowSamples": 120,
+      "visibility": "visible",
+      "focused": true,
+      "foregroundSkips": 0,
+      "throttled": 0,
+      "backgroundSkips": 0,
+      "uploadBusy": 0
+    }
+  ],
+  "errors": [],
+  "imageObservation": "Opaque actor back, authored texture, floor shadow visible; not every pose or temporal equality",
+  "limits": [
+    "Live idle animation/physics and exposure not frozen",
+    "No input-buffer identity or HDR pair",
+    "Render extent and adapter identity not independently recorded for this run",
+    "Rolling windows, no raw samples or formal default-admission gate",
+    "Does not change or waive previous Earth GPU-refit 2 percent encoder guard",
+    "No Earth/native/VR or rejection-recovery validation"
+  ],
+  "decision": "Foreground Lab CPU/cadence opportunity exists; keep default OFF pending combined admission/history correctness and full acceptance"
+}

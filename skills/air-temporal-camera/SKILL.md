@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+GPU-pose history blocker: docs/character-skin-foreground-screen-2026-11-05.md.
+Queue submission != accepted presentation when GPU admission can reject. A
+sampled status monitor can miss a transient failure; eventual fallback reset
+does not prove next-frame correspondence. Pose/model/per-eye histories must
+share combined admission authority; no default promotion from error-free runs.
+
 Same-pixel motion history: docs/post-history-motion-2026-11-04.md. Candidate
 rejects >0.01px surface displacement and static receivers of shutter radiance.
 Actual bounded NVIDIA GPU oracle preserves single-frame RGB bitwise and removes

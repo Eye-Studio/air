@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+GPU pose foreground cost + admission/history blocker:
+docs/character-skin-foreground-screen-2026-11-05.md. CPU4.3..4.4 vs9.5..10ms
+in same-owner Lab rolling windows; GPU cost rises. Source-level transient reject
+can advance CPU correspondence before sampled notification. DefaultOFF/noFPSfix.
+
 Adaptive atmosphere status: env/browser/app.js + index.html + settings-locale.js,
 docs/adaptive-atmosphere-status-2026-11-05.md. Actual view selection AND published
 bank required for active; ready does not imply dispatch. No GPU/policy/FPS change.

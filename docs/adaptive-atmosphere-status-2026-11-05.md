@@ -65,3 +65,16 @@ off -> active, ready/fallback -> active, EN -> RU all passed; core and reflectio
 ready, console errors empty. Restored both atmosphere checkboxes ON and Russian,
 returned to menu. No new tab/server/native instance or security setting change.
 The long running compiler was allowed to finish, never restarted on timeout.
+
+## Public Delivery
+
+Runtime `a356c99f7b8a68976354827a770a335b560309c8`: deployment41961730568
+SUCCESS. Independent HTTPS verifier passed exact revision/clean manifest,
+HTML/five bundle contents/four declared UI asset hashes. Public app
+`0bcb328ec5`, character `4a2db084e1`, CSS `be87a848e6`. CI obfuscation differs
+from local build; matching exact bundle names across builds is not expected.
+Same Chrome tab public Menu -> Settings -> Light/atmosphere shows the Russian
+status; errors empty, returned Menu. This is menu/delivery smoke, NOT public
+Earth GPU/FPS acceptance. Receipt:
+`docs/evidence/adaptive-atmosphere-status-delivery-20261105.json`.
+No workflow retry, extra Telegram card, server/native restart or security change.
