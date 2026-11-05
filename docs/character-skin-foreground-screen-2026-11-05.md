@@ -1,5 +1,12 @@
 # GPU Pose: Foreground Cost Screen And History Blocker
 
+CORRECTION: the history-blocker conclusion below was too broad. Existing GPU
+preparePost already cuts ordinary real-frame RGB after rejection. The audit
+omitted that downstream consumer. Actual mono/stereo recovery passes; the real
+generated-shift/latch defects and fix are documented in
+`docs/admission-history-recovery-2026-11-05.md`. Do not follow the historical
+CPU acknowledgment/serialization suggestion as a required repair.
+
 ## Material Delta
 
 This is the existing GPU skeletal pose plus GPU refit candidate, NOT a retry

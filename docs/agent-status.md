@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Generated-Frame Admission Recovery / 2026-11-05
+
+PROGRESS: actual4-file productionfix; sharedpost shift honorsreset,16B GPUflag
+retainsreject acrossgeneratedframes, acceptedREALclears. Canonicalpostword5->
+flagword2 encoded4Bcopy, no newdispatch/readback/wait. Prior broadCPUhistory
+blocker CORRECTED: existingpreparePost alreadyprotects ordinaryreal RGB; doNOT
+addCPUackserialization/GPUhistoryrewritefor that nonbug.
+
+ActualNVIDIA/Ampere SAMEtab1570325110 finalv4 11series/50frames PASS,
+mono/stereo full1024F16words each vsoldpost; allnegativecontrol inventories
+contrast; errors0/retiredtrue. Rawdownload14996B SHA0f521d72... verified against
+source+stagehashes. v1fixturegeneratedafterSubmitbug corrected, v3 42frames,
+v2notrun. v4strengthens reference/gates, no repeatedunchangedtrial.
+Mainfull2960PASS34skip/build165.8s/app5a381a111d/charactercff0dc78bd;
+native19.25sPASS52warnings. Researchfull3500PASS55skip59.838s/native17.93sPASS.
+MenciusworkerCLOSED/reviewgapsfixed/no productionfinding; Cursorbreaker unchanged.
+MainactualLabGPUrefit+postadmission:28403real/7973generated/errors0, restoredFG OFF
+andMENU. No livejobs/scenes/newtabs/nativeinstances/securitychanges.
+Receipt docs/admission-history-recovery-2026-11-05.md. Mainselectiveport excludes
+privateGPUskinowner/fixtureimplementation; actualcorehashesmatch. CandidateGPUpose
+stilldefaultOFF; fullframegen/EarthFPS/NVIDIAstartup/nativeparity/fullgoalOPEN.
+Ready tocommit/push; publicruntimea356 remainsuntilnewCI/HTTPS verified.
+
 ## Latest: Published Status + Real Foreground GPU Pose Cost Screen
 
 2026-11-05 PROGRESS; priorUIturn alsoPROGRESS. Deploy41961730568 SUCCESS;

@@ -5,11 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
-GPU-pose history blocker: docs/character-skin-foreground-screen-2026-11-05.md.
-Queue submission != accepted presentation when GPU admission can reject. A
-sampled status monitor can miss a transient failure; eventual fallback reset
-does not prove next-frame correspondence. Pose/model/per-eye histories must
-share combined admission authority; no default promotion from error-free runs.
+Recovery successor: docs/admission-history-recovery-2026-11-05.md corrects the
+prior broad GPU-pose history claim. Existing GPU preparePost protects real-frame
+RGB. Generated shifts must honor reset; accepted generated frames must NOT clear
+the rejection latch before accepted real recovery. Private flag16B, canonical
+post-word5 ->flag-word2 GPU copy, no readback/wait/new dispatch. Actual50frames/
+mono/stereo/full motion references/negative controls pass; not FPS/full framegen.
 
 Same-pixel motion history: docs/post-history-motion-2026-11-04.md. Candidate
 rejects >0.01px surface displacement and static receivers of shutter radiance.

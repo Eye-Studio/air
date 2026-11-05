@@ -1,0 +1,29 @@
+{
+  "destination": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\dist\\tests\\admission-history-qa-20261105-v3",
+  "bundleBytes": 79418,
+  "bundleSha256": "e65efb2250b23bbd814ec60727a8bf75662cc75f54ad19d6b8a0c7d53a4d5fea",
+  "inputs": [
+    "shaders/webgpu/post.js",
+    "engine/character/skin-gpu-input.mjs",
+    "shaders/webgpu/character-skin.mjs",
+    "rhi/character-skin-pose.mjs",
+    "engine/water/frame-admission.mjs",
+    "engine/render/frame-buffer-admission-source.mjs",
+    "rhi/water-frame-admission-pass.mjs",
+    "tests/admission-history-sources.mjs",
+    "tests/admission-history-gpu.mjs"
+  ],
+  "inputSha256": {
+    "shaders/webgpu/post.js": "0d065068653b565f5ec0d61fc6b0c15c763c54c85d54a855431a3211a5ddfa2c",
+    "engine/character/skin-gpu-input.mjs": "acbf0e7944caf66921943b8ae38cac5f8eea53d06781cd6fc178e5cff249f7c3",
+    "shaders/webgpu/character-skin.mjs": "c0fa8d533f1541d8352194a9746b4de1be5e05674d539e419d87804a4833fa06",
+    "rhi/character-skin-pose.mjs": "5d53616215298f8bdfeb26fc1aa94cf1e6671d29939db5abb4bad24b4bcbcd5a",
+    "engine/water/frame-admission.mjs": "0d8c9798e1d3b80f17739d23e8ba8436263cc4a24d1dec3e4ed7799b932a799e",
+    "engine/render/frame-buffer-admission-source.mjs": "6d43ef3e4f5f15e20f57326a8271f5e4bb48ad348c68e295f8cc847181f4f60a",
+    "rhi/water-frame-admission-pass.mjs": "eeef9b4fbb4649b9944f712a519fca57c2a522ba31f4844c77143cd6dc137a75",
+    "tests/admission-history-sources.mjs": "259c4b75702b088ece542414d2878147598713468ae622f8519ef55316140243",
+    "tests/admission-history-gpu.mjs": "59f3d4d1e16b13db0f56bdedd19e62c7e6cc195adc33bb851d4e3d8c3316cbae"
+  },
+  "runtime": "NOT RUN",
+  "entrypoint": "untouched"
+}

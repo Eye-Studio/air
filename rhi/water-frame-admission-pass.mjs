@@ -20,7 +20,7 @@ export async function createWaterFrameAdmissionPass(device, {diagnostics=false,b
     {binding:2,visibility:compute,buffer:{type:'uniform',minBindingSize:16}},
   ]}):null;
   const composeLayout=device.createBindGroupLayout({entries:[
-    {binding:0,visibility:compute,buffer:{type:'storage',minBindingSize:8}},
+    {binding:0,visibility:compute,buffer:{type:'storage',minBindingSize:16}},
     ...[1,2,3].map(binding=>({binding,visibility:compute,texture:{sampleType:'unfilterable-float'}})),
     ...[4,5].map(binding=>({binding,visibility:compute,
       storageTexture:{access:'write-only',format:'rgba16float',viewDimension:'2d'}})),
@@ -42,7 +42,7 @@ export async function createWaterFrameAdmissionPass(device, {diagnostics=false,b
   const preparePostPipeline=await pipeline('preparePost',preparePostLayout);
   const diagnosticPipeline=diagnostics?await pipeline('diagnose',diagnosticLayout):null;
   const bufferPipeline=bufferStatus?await pipeline('bufferReduce',bufferLayout):null;
-  const flag=device.createBuffer({label:'water-frame-rejection',size:8,usage:128|8|4});
+  const flag=device.createBuffer({label:'water-frame-rejection',size:16,usage:128|8|4});
   let census=null;
   try {if(diagnostics)census=device.createBuffer({label:'water-frame-status-census',size:32,usage:128|8|4});}
   catch(error){flag.destroy();throw error;}
@@ -55,8 +55,15 @@ export async function createWaterFrameAdmissionPass(device, {diagnostics=false,b
     if(!frame||frame.composed)throw Error('water frame admission lifecycle');
     return frame;
   }
-  function begin(encoder) {
+  function begin(encoder,{postUniformBuffer=null}={}) {
     if(closing||frames.has(encoder))throw Error('water frame admission lifecycle');
+    if(postUniformBuffer!==null&&(postUniformBuffer.size!==208
+      ||(postUniformBuffer.usage&4)!==4||postUniformBuffer===flag))
+      throw RangeError('frame admission requires copyable post uniforms');
+    // Commands snapshot the real/generated field after all host UBO writes and
+    // before post can alter alpha/reset. No CPU readback or shared queue write.
+    if(postUniformBuffer)encoder.copyBufferToBuffer(postUniformBuffer,20,flag,8,4);
+    else encoder.clearBuffer(flag,8,4);
     encoder.clearBuffer(flag,0,4);frames.set(encoder,{count:0,pixels:0,composed:false});
     if(census)encoder.clearBuffer(census,0,32);
   }

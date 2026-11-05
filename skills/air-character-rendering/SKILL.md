@@ -7,9 +7,10 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 GPU pose foreground successor: docs/character-skin-foreground-screen-2026-11-05.md.
 Same-owner Lab GPU/CPU/GPU/CPU/GPU has visible120-sample cost opportunity, not
-Earth/default acceptance. Source review finds rejected-frame CPU history can
-advance before combined GPU admission; sampled250ms monitor is not an ack.
-Keep defaultOFF until accepted pose/model/per-eye history ownership is fixed.
+Earth/default acceptance. The broad rejected-history blocker was corrected:
+existing GPU preparePost protects real RGB. See admission-history-recovery-
+2026-11-05.md for actual generated-shift/latch fixes and50-frame GPU evidence.
+Keep GPU pose defaultOFF until remaining model/temporal/full-frame gates pass.
 
 Browser preparation: docs/character-pro-only-2026-11-05.md. Ordinary RHI sets
 internalproOnly:true: prepare existingfsPro only, not unusedlegacy surface/shadow.

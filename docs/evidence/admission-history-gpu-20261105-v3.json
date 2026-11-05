@@ -1,0 +1,613 @@
+{
+  "state": "complete",
+  "ok": true,
+  "scope": "Production post + combined GPU admission recovery; not game FPS",
+  "sources": {
+    "post": "9ec03b6e5620adeb52365fa0dc305d1c6a624c44ba1f5cf80b620b8f90cabaa6",
+    "compose": "8521ed7499178b5421695e46216f85ec2cff8880683fdd8f85f506f962dfddc4",
+    "oldPost": "653ca3873010a5ebe2680e4486294265210dcf9305ff9592b993887bd025c4bd",
+    "oldCompose": "11162a6192f47d13926a38bdaba8851ddf237bed641f85ae2fad44dd61df8931"
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "series": [
+    {
+      "name": "history-mono",
+      "kind": "history",
+      "views": 1,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        }
+      ],
+      "contrastFrames": [],
+      "ok": true
+    },
+    {
+      "name": "motion-mono",
+      "kind": "motion",
+      "views": 1,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 480
+        }
+      ],
+      "contrastFrames": [],
+      "ok": true
+    },
+    {
+      "name": "history-stereo",
+      "kind": "history",
+      "views": 2,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ],
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ],
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ],
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        }
+      ],
+      "contrastFrames": [],
+      "ok": true
+    },
+    {
+      "name": "motion-stereo",
+      "kind": "motion",
+      "views": 2,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ],
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ],
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ],
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 576
+        }
+      ],
+      "contrastFrames": [],
+      "ok": true
+    },
+    {
+      "name": "generated-recovery",
+      "kind": "generated",
+      "views": 1,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "G1",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "G2",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        }
+      ],
+      "contrastFrames": [],
+      "ok": true
+    },
+    {
+      "name": "history-omit-prepare",
+      "kind": "history",
+      "views": 1,
+      "omitPrepare": true,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        }
+      ],
+      "contrastFrames": [
+        "C"
+      ],
+      "ok": true
+    },
+    {
+      "name": "motion-omit-prepare",
+      "kind": "motion",
+      "views": 1,
+      "omitPrepare": true,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 480
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 480
+        }
+      ],
+      "contrastFrames": [
+        "C"
+      ],
+      "ok": true
+    },
+    {
+      "name": "generated-old-post",
+      "kind": "generated",
+      "views": 1,
+      "oldPost": true,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "G1",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 432
+        },
+        {
+          "name": "G2",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 480
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        }
+      ],
+      "contrastFrames": [
+        "G1",
+        "G2"
+      ],
+      "ok": true
+    },
+    {
+      "name": "generated-old-compose",
+      "kind": "generated",
+      "views": 1,
+      "oldCompose": true,
+      "frames": [
+        {
+          "name": "A",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        },
+        {
+          "name": "B",
+          "rejected": 1,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "G1",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              1,
+              1
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 384
+        },
+        {
+          "name": "G2",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 432
+        },
+        {
+          "name": "C",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 480
+        },
+        {
+          "name": "D",
+          "rejected": 0,
+          "postAlphaReset": [
+            [
+              0.25,
+              0
+            ]
+          ],
+          "rgbDifferencesFromCurrent": 0
+        }
+      ],
+      "contrastFrames": [
+        "G2",
+        "C"
+      ],
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "validationErrors": [],
+  "uncapturedErrors": [],
+  "deviceLosses": [],
+  "retired": true
+}

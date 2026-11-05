@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Air Admission History Recovery GPU QA</title>
+<style>body{font:14px/1.5 monospace;margin:24px;background:#17252b;color:#d8e4e0}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Admission History Recovery</h1>
+<p>Manual bounded offscreen recovery checks using production owners and post shader. Not game, visual, native or performance acceptance.</p>
+<button id="run">Run recovery GPU checks</button>
+<a id="download" download="admission-history-gpu.json" hidden>Download report</a>
+<pre id="report">{"state":"idle","ok":false}</pre>
+<script type="module" src="./admission-history-gpu.mjs"></script>
