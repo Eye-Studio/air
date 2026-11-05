@@ -54,6 +54,19 @@ match the previous production artifacts; no private GPU-pose implementation
 was promoted. Local build is dirty-base5439256 provenance, not a public release
 claim; CI must rebuild the final clean source revision.
 
+### Public Delivery
+
+Runtimef5fc94157fa56374d87fdf42c52638476e01f988 pushed to main;
+Deploy41975502953 SUCCESS. Independent trusted HTTPS verifier accepts exact
+revision/clean manifest, landing/game HTML,5bundle contents and4declared UI
+assets. Public builtAt2026-11-05T05:43:45.147Z/app8019e37a41/charactercff0dc78bd.
+Same existing Chrome3/tab1570325110 reloaded PUBLICMENU, its DOM references the
+new app and unchanged character bundle; captured error logs empty. Receipt
+`evidence/native-reflection-demand-delivery-20261105.json`. No new tab, second
+deployment or extra Telegram test card. This is delivery/menu acceptance, NOT
+public scene GPU/FPS or an updated Windows application binary. A subsequent
+docs-only main commit does not replace the runtime revision above.
+
 The unrelated stale roof test now constructs its under-roof point/clear control
 from authored house bounds instead of assuming DEM spawn lies under the house.
 Its strict blocked/clear/night assertions remain; production visibility is unchanged.
