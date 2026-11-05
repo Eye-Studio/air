@@ -5,12 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
-Research GPU-pose history audit471f0e56a:
-https://github.com/Eye-Studio/air/blob/471f0e56a/docs/character-skin-foreground-screen-2026-11-05.md
-Submission != accepted presentation under GPU admission. Sampled250ms failure
-telemetry can miss a transient reject; eventual fallback reset does not certify
-next-frame pose/model/per-eye correspondence. This is source-level research,
-not an injected runtime fix or permission to enable GPU pose by default.
+Recovery successor: docs/admission-history-recovery-2026-11-05.md corrects the
+prior broad GPU-pose history claim. Existing GPU preparePost protects real-frame
+RGB. Generated shifts must honor reset; accepted generated frames must NOT clear
+the rejection latch before accepted real recovery. Private flag16B, canonical
+post-word5 ->flag-word2 GPU copy, no readback/wait/new dispatch. Actual50frames/
+mono/stereo/full motion references/negative controls pass; not FPS/full framegen.
 
 Same-pixel motion history: docs/post-history-motion-2026-11-04.md. Candidate
 rejects >0.01px surface displacement and static receivers of shutter radiance.

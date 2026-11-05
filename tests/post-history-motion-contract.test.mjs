@@ -28,12 +28,20 @@ test('post uniform and resource ABI are unchanged by internal history safety', (
   assert.equal(bindings(candidate).length, 8);
 });
 
-test('shutter color integration helpers remain exact and synthetic-frame behavior is not replaced', () => {
+test('shutter helpers remain exact; synthetic prefix permits only the reset shift guard', () => {
   for (const name of ['clampShutterVel', 'shutterCovers', 'shutterTapAt', 'gatherShutterAxis', 'pathDenoiseColor']) {
     assert.equal(functionRange(candidate, name).text, functionRange(baseline, name).text, name);
   }
   const prefix = code => functionRange(code, 'postMain').text.split('  var color = center.rgb;')[0];
-  assert.equal(prefix(candidate), prefix(baseline), 'skipScene and its old image-shift path are unchanged');
+  const oldGuard = 'if (post.fgMode > 1.5) {';
+  const newGuard = 'if (post.fgMode > 1.5 && post.resetAccum < 0.5) {';
+  const original = prefix(baseline);
+  assert.equal(original.split(oldGuard).length, 2, 'Frozen prefix has exactly one old shift guard');
+  const expected = original.replace(oldGuard, newGuard);
+  assert.equal(prefix(candidate), expected, 'Only the explicit reset guard may change in the synthetic prefix');
+  assert.notEqual(prefix(candidate), original, 'The unguarded shift must not pass');
+  assert.notEqual(prefix(candidate).replace('round(post.motion)', 'floor(post.motion)'), expected,
+    'Unrelated synthetic-path edits are not whitelisted');
 });
 
 test('optional Naga validates both supported post storage formats',

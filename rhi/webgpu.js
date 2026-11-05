@@ -422,7 +422,7 @@ async function createWebGPURHI(canvas, {
     const postUniformData = new Float32Array(POST_UNIFORM_FLOATS);
     const postUniformBuffers = Array.from({ length: MAX_POST_VIEWS }, () => device.createBuffer({
       size: POST_UNIFORM_BYTES,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.STORAGE,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC | GPUBufferUsage.STORAGE,
     }));
     const blitUniformData = new Float32Array(8);
     const blitUniformBuffer = device.createBuffer({
@@ -1299,7 +1299,7 @@ async function createWebGPURHI(canvas, {
           ? overlayViews.slice(0, MAX_POST_VIEWS)
           : [{ x: 0, y: 0, width: tw, height: th }];
         if (frameAdmission) {
-          frameAdmission.begin(encoder);
+          frameAdmission.begin(encoder,{postUniformBuffer:postUniformBuffers[0]});
           if (refitPublication) refitPass.reduceStatus(encoder, refitPublication, frameAdmission);
           else frameAdmission.reduceBuffer(encoder, emptyStatus);
         }

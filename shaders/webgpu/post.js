@@ -430,7 +430,7 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
   let center = loadClamped(p);
   if (post.skipScene > 0.5) {
     var prevP = p;
-    if (post.fgMode > 1.5) {
+    if (post.fgMode > 1.5 && post.resetAccum < 0.5) {
       prevP = p - vec2i(round(post.motion));
     }
     let generated = loadPreviousClamped(prevP);

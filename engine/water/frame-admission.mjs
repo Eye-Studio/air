@@ -57,7 +57,7 @@ fn reduceMain(@builtin(global_invocation_id) id: vec3u,
   if(lane==0u&&bad[0]!=0u) {atomicOr(&rejected,1u);}
 }`,
   compose: `
-struct Admission {rejected:u32,previousRejected:u32}
+struct Admission {rejected:u32,previousRejected:u32,generatedBits:u32,reserved:u32}
 @group(0) @binding(0) var<storage,read_write> admission: Admission;
 @group(0) @binding(1) var candidate: texture_2d<f32>;
 @group(0) @binding(2) var previous: texture_2d<f32>;
@@ -78,6 +78,10 @@ fn composeMain(@builtin(global_invocation_id) id: vec3u) {
     let color=textureLoad(candidate,p,0);
     textureStore(output,p,color);textureStore(history,p,color);
   }
-  if(all(id.xy==vec2u(0u))) {admission.previousRejected=admission.rejected;}
+  // Generated presentation does not repair real-frame correspondence.
+  if(all(id.xy==vec2u(0u))) {
+    if(admission.rejected!=0u) {admission.previousRejected=1u;}
+    else if(admission.generatedBits==0u) {admission.previousRejected=0u;}
+  }
 }`,
 });
