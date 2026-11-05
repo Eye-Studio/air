@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Primary Prefix: Intrinsic Allowance And Whole-Window No-Op Screen
+
+docs/point-angle-portability-screen-2026-11-05.md. Shell/cone/stable entry are
+alreadyc2ee work; prefix-only canonicalhandoff appearsdistinct inboundedhistory.
+Newpinnedframe75: camera348.3086m BELOWwholepointmax366.5894m, so maximum-only
+outerentry cannotadvance initialprefix. DOES NOTtest view-qualifiedSUBSET maxima
+orclosec2ee/highaltitude methods. WGSL atan2 f32 allows4096ULP; newintrinsic-only
+tool projects .049177cells vsold8f64ULP1.789e-13 at5052origins/bothaxes. CPUf64
+arguments, notGPUerror/projection/root/costproof. No heavytrial/defaultpromotion.
+
 ## Point Local Slopes Already Exist / Narrower Origin Screen
 
 `docs/point-origin-domain-survey-2026-11-05.md`: existing16-node/3x3 signed

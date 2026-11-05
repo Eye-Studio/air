@@ -11,6 +11,12 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Primary prefix/angle portability: docs/point-angle-portability-screen-2026-11-05.md.
+WGSL4096f32ULP atan2 allowance !=old8f64ULP heuristic. Newintrinsic-only census
+isNOT aGPUargument/field certificate. Frame75wholepointmax366.589>camera348.309:
+wholewindowouterentry cannotadvance; view-qualifiedSUBSET variantNOTtested/closed.
+Canonicalhandoff stillneeds fullprefix/acceptancetolerance/source ownershipproof.
+
 Point-domain historical reconciliation and new origin census:
 docs/point-origin-domain-survey-2026-11-05.md. Local signed derivative stepping
 over3x3cells alreadyexists/ships; fusion retainsit. Authenticframe75 all5052

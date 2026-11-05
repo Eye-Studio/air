@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "scope": "WGSL intrinsic allowance at float64-projected captured origins; not a GPU argument/error certificate",
+  "specification": "https://www.w3.org/TR/2026/CRD-WGSL-20261026/#floating-point-accuracy",
+  "inputHashes": {
+    "canonical.bin": "f89ef1f8b3cc797479832525602dba328d461ed1ec1dfa5bbe100b48ca41b3e4",
+    "rays.bin": "d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d"
+  },
+  "sourceSha256Lf": {
+    "tools/wgsl-point-angle-allowance.mjs": "792e805a5865925eca4a0ad541d9b37b1a0b47f0f9937beaed3af4f3aceec2c9",
+    "tools/survey-point-angle-allowance.mjs": "4405105f03080f3280cb46f99b9b1f7b896665e9008bcaa989ebc584461855c1",
+    "tools/survey-point-origin-domains.mjs": "cc6b89302399bc37718864e5fbf57000ce338bd2102398f4717c654c40d74aba"
+  },
+  "count": 5052,
+  "axes": [
+    {
+      "axis": "longitude",
+      "supported": 5052,
+      "unsupported": 0,
+      "maxIntrinsicCells": 0.04917736351490025,
+      "maxEightF64UlpCells": 1.7890620625585218e-13,
+      "maxIntrinsicRadians": 2.384185791015625e-7
+    },
+    {
+      "axis": "latitude",
+      "supported": 5052,
+      "unsupported": 0,
+      "maxIntrinsicCells": 0.04917736351490025,
+      "maxEightF64UlpCells": 1.7890620625585218e-13,
+      "maxIntrinsicRadians": 2.384185791015625e-7
+    }
+  ],
+  "wholePointUpperShell": {
+    "cameraHeight": 348.3086242675781,
+    "upperHeight": 366.58941650390625,
+    "cameraOutsideUpperShell": false,
+    "scope": "Whole point-window maximum only; not a view-qualified subset bound or c2ee point-root cost gate"
+  },
+  "limits": [
+    "Intrinsic-only: excludes frame arithmetic, CPU libm, ray generation, interpolation and derivative errors",
+    "Not actual GPU error, trace iteration distribution, root/HDR equality or performance",
+    "Not authorization to replace geometry or enlarge a safe ray step"
+  ]
+}

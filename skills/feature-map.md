@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Point intrinsic allowance screen: tools/wgsl-point-angle-allowance.mjs +
+survey-point-angle-allowance.mjs; tests/wgsl-point-angle-allowance.test.mjs;
+docs/point-angle-portability-screen-2026-11-05.md. Actualpinned5052origin CPUf64
+arguments only; notGPU/fullprojection/FPSproof. Wholewindowouter-shell no-op
+doesNOTreject view-qualifiedsubset bounds. No newruntime/default/deployment.
+
 Native reflection-demand parity (selectivemainf5fc94157): engine/render/reflection-demand.js,
 native/tools/export-reflection-demand.mjs ->CargoOUT_DIR table; pro_frame.rs,
 renderer.rs. Receipt docs/native-reflection-demand-2026-11-05.md. DryOFF Specular

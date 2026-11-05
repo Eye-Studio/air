@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Primary Angle/Prefix Value Screen
+
+PROGRESS: readexisting c2ee/e5fd prerequisites, NOTreimplemented/rebenchmarked.
+NewWGSLspecintrinsic-only allowance tool +pinnedframe75 census: bothaxes5052
+CPUf64argument pairs permit .049177cells vsold8f64ULP1.789e-13 heuristic.
+NOTactualGPUerror/fullprojection/rootproof. Wholepointmax366.5894>camera348.3086:
+wholewindowupper-shell entry cannotadvanceinitialprefix. NOTview-qualifiedSUBSET
+screen/c2eerejection; doNOTgeneralize. 24focusedPASS/0fail, no runtime/GPU/build/
+default/deploy changes. Receipt docs/point-angle-portability-screen-2026-11-05.md
++source/input-boundJSON. MillboundedhistoryreviewsCLOSED: prefixhandoff andguarded
+small-anglepolynomial lacklocatedexactpriorclosure; polynomialNOTimplemented.
+NeedcompleteGPUarithmetic/tolerance+ownedprefix andactualnearhousevalue before
+promotinganything; no repeatold4km14.4%gate. Publicf5/CI419755SUCCESS unchanged.
+Alljobs/workers terminal; native/HTTPS/security unchanged. FullgoalACTIVE,
+primaryEarthFPS/NVIDIAstartup remainOPEN. No newframe shaderorqualityclaim.
+
 ## Latest: Native Demand Public Delivery Complete
 
 Runtimef5fc94157fa56374d87fdf42c52638476e01f988 LIVE. Deploy41975502953SUCCESS;
