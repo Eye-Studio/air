@@ -11,6 +11,12 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Body-informed orbital exclusion: docs/orbital-body-bound-2026-11-05.md.
+Cloned exact torus rejects only original limits.x>admitted bodyHit.t; no shorter
+surviving brackets, hoop changes or ownership changes. Actual all144F16 outputs
+exact but median gain0.625% fails5% gate. CLOSED/no placement/guard/warm rescue.
+Raw-root slab census is not actual admitted blocker or skipped GPU work.
+
 Point small-angle prototype: docs/point-small-angle-gpu-2026-11-05.md.
 Tools-only2-call guardedTaylor/defaultatan2fallback. Actual5052GPUroots:
 ONEdistanceword1.4648mm differs;62178queries/arm andallothergeometryequal.
@@ -21,7 +27,9 @@ bounded-error/fullHDRqualitycontract needed for anydifferent admission route.
 Primary prefix/angle portability: docs/point-angle-portability-screen-2026-11-05.md.
 WGSL4096f32ULP atan2 allowance !=old8f64ULP heuristic. Newintrinsic-only census
 isNOT aGPUargument/field certificate. Frame75wholepointmax366.589>camera348.309:
-wholewindowouterentry cannotadvance; view-qualifiedSUBSET variantNOTtested/closed.
+wholewindowouterentry cannotadvance. Successorprimary-first-step-screen-2026-11-05:
+actual1103200primarysamples already stepfarther than the constantSUBSETprefix;
+that composition isclosed, not everyview-qualified/rootmethod.
 Canonicalhandoff stillneeds fullprefix/acceptancetolerance/source ownershipproof.
 
 Point-domain historical reconciliation and new origin census:

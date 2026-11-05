@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Orbital body-bound trial: docs/orbital-body-bound-2026-11-05.md. Raw DOM NDJSON
+retains all128owned intervals, source/capture snapshot, mutation and restored
+outputs. Rebuild candidate source independently before interpreting a claimed
+cost gain; exact full output does not prove a guard executed or saved queries.
+Actual0.625% gain fails fixed5% gate; no unchanged retry/promotion.
+
 Primary first-step successor: docs/primary-first-step-screen-2026-11-05.md.
 Actual all1103200samples already stepfarther than CPUconstantprefix; no unchanged
 integration/trial/leafbudgetrescue. Conservative counterpart is hypothetical;

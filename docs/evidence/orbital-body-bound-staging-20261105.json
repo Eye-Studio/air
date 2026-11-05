@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "captureBytes": 433945096,
+  "referenceExpandSha256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+  "candidateExpandSha256": "fefbfca9011862790b1216e3e1be6d22740fea12ec548fdbcee990a1b6a67c83",
+  "sourceFiles": 13,
+  "sourceBytes": 109528,
+  "naga": "PASS; not GPU compilation or runtime acceptance",
+  "gate": {
+    "allOutputsExact": true,
+    "measuredIntervalsPerArm": 64,
+    "minimumMedianGain": 0.05,
+    "p95MustNotIncrease": true
+  },
+  "files": {
+    "tests/specular-browser-replay-runner.mjs": "344d92efc0509674280bb05969816778fa0c07924f234e649163f64a9b381de9",
+    "rhi/specular-body-query-order.mjs": "b877a6385f380d29d7fcef4d24654a89cd9a361bad8f6779edaa068a42057779",
+    "rhi/specular-orbital-body-bound.mjs": "aceffc95993809747c4a93227d3cfba6a431d1dbc96bbf6ca72bf34c5d59719f",
+    "rhi/specular-box-bounds.mjs": "fd70cad98c83441684f188fc19e4611f5dc77fce550b704b701b2be2f359637c",
+    "rhi/specular-query-counters.mjs": "11a0a0d05ab2aa1fd8c2486c14c3551c6e6a9bcab5c136613e5c13ca41dae6cb",
+    "rhi/specular-solar-counters.mjs": "817c4199bafa17e2a4aa1442b0e920ffb26b88ee4c91445feb12cab7b8e46052",
+    "rhi/specular-receiver-queue.mjs": "183fcbd71bda1541f502c5885bd85234d468a374c8588e70a1bb32316af43d47",
+    "rhi/specular-browser-replay.mjs": "70a615172e44c614e9bf39d86e24059106f4992a0b27921114e8ee32d1757f57",
+    "rhi/gpu-resource-snapshot.mjs": "71b70db2470ea0183f6e9b7b8c3145fd31465ce47bde3483e3e5f2128c67fac3",
+    "rhi/specular-capture-validation.mjs": "e60b063e50ff821902ff8106ba749d464072f5edf2d4995b53dcceefa7c950c2",
+    "rhi/specular-replay-cost.mjs": "412d054eb5472c2cd8c0cab4cfe091cf3825b00be8fdd3467c0e404b75ef85b7",
+    "rhi/specular-capture-file.mjs": "a22040919f7a6cffcd33ac873725058dd0501ad7a22b29fcfe968a906b4152e1",
+    "tests/specular-browser-replay.html": "50b5b5752025305ee6529b0c2e99413d5ad1420bec6498fc7e47dea35c14645c"
+  }
+}

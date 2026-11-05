@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Body-Informed Orbital Interval Exclusion: Cost Rejected
+
+docs/orbital-body-bound-2026-11-05.md. Distinct from old local-hit slabguard/
+reorder-only: actual admitted body root excludes cloned torus interval only
+when original computed limits.x>bodyT; all surviving brackets/hoops/ties remain.
+Actual frame217 all144fullF16 outputs exact,64intervals/arm: median20.97152->
+20.840448ms (0.625%), p9522.1118464->21.6825856ms. Fixed5%gateFAIL/CLOSED.
+No guard/placement/reorder/warm rescue or production promotion. Optimisticraw-
+root2078/5052census isNOT actual skipped work or timing attribution. Mutate3words/
+exactrestored originals/close/errors0 retained. Fullgoal/EarthFPSstillOPEN.
+
 ## Constant Subset Prefix: Existing First Step Already Farther
 
 docs/primary-first-step-screen-2026-11-05.md supersedes the opportunity-only

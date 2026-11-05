@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "scope": "CPU-f64 optimistic raw-root/slab opportunity; NOT actual admitted SceneTrace blockers or cost",
+  "inputHashes": {
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "rays": "d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+    "rootsReport": "ba4a55240ddfea0d4bd0dd906aca763fc926c52b0dfdbb7e7d0c998831b161f9",
+    "canonicalRootSource": "3259ebbb912584ec8747fff6d0426d8e0750ac521ae81f2150a736c18508ed0c"
+  },
+  "sourcePins": {
+    "orbitalLocalDirection": "c0c28376202746b93603ed1559f83b3b0576045aeb78f0b52f82c24b70d8404d",
+    "orbitalLocalPoint": "77c836ee0423a25c52bba3f823e2986308458bf8a5f9316be1015a01e8833386",
+    "orbitalRingTubeRadius": "f10d9eddd0a6c4e00473b69402da9b0b7c94292ae4791358d203d311a121e27d",
+    "intersectOrbitalTorus": "b9993452e00125d44881196e541f205e9f26a2533ddc036ad486b20a3cf2416c"
+  },
+  "counts": {
+    "rows": 5052,
+    "rawBodyHits": 3947,
+    "originalSlabRejects": 2742,
+    "originalSlabContinues": 2310,
+    "rawBodyCouldReject": 2078,
+    "supportedSurvivors": 0,
+    "unsupportedSurvivors": 232
+  },
+  "examples": [
+    {
+      "row": 50,
+      "rawBodyDistance": 327.2960510253906,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 6578557.955429319,
+      "slabExit": 6579218.62473301,
+      "padding": 4.7485397698460545,
+      "endpointY": 2489354.718491312
+    },
+    {
+      "row": 51,
+      "rawBodyDistance": 75.02044677734375,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 5694543.007834213,
+      "slabExit": 5695114.897577389,
+      "padding": 4.748366025438597,
+      "endpointY": 2489445.736788632
+    },
+    {
+      "row": 52,
+      "rawBodyDistance": 45.854286193847656,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 5022296.25713936,
+      "slabExit": 5022800.634708715,
+      "padding": 4.748346751384456,
+      "endpointY": 2489455.7652799585
+    },
+    {
+      "row": 53,
+      "rawBodyDistance": 30.25759506225586,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 4494697.183354334,
+      "slabExit": 4495148.5753791565,
+      "padding": 4.748335287767509,
+      "endpointY": 2489461.6954805967
+    },
+    {
+      "row": 54,
+      "rawBodyDistance": 22.324867248535156,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 4071382.011423814,
+      "slabExit": 4071790.8908935376,
+      "padding": 4.748329279990327,
+      "endpointY": 2489464.7614886253
+    },
+    {
+      "row": 55,
+      "rawBodyDistance": 17.489913940429688,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 3727089.1399002643,
+      "slabExit": 3727463.4428405697,
+      "padding": 4.74832544197298,
+      "endpointY": 2489466.6860075444
+    },
+    {
+      "row": 56,
+      "rawBodyDistance": 13.86688232421875,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 3442829.0246275547,
+      "slabExit": 3443174.779988497,
+      "padding": 4.748322196811884,
+      "endpointY": 2489468.294896342
+    },
+    {
+      "row": 57,
+      "rawBodyDistance": 11.698617935180664,
+      "originalSlabContinues": true,
+      "supported": true,
+      "rawBodyCouldReject": true,
+      "slabEntry": 3206622.2607155,
+      "slabExit": 3206944.294383469,
+      "padding": 4.748320301480282,
+      "endpointY": 2489469.1905658664
+    }
+  ],
+  "limits": [
+    "Raw terrain roots may be masked/replaced by actual body admission; never upload them as runtime blockers",
+    "Original cylinder/annulus bounds may reject rays still passing this slab census",
+    "No torus or hoop solves, actual GPU exclusions, whole output equivalence, cost or FPS measured",
+    "Do not shorten surviving orbital solver brackets or change strict hit ownership/ties",
+    "Historical local-hit slab guard c50149ccb was cost-rejected; only additional body-informed ownership is a new lead"
+  ]
+}

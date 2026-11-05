@@ -165,6 +165,15 @@ test('box broadphase is explicit and unknown or duplicate candidates remain bloc
   }
 });
 
+test('body-informed orbital bounds require exact opt-in and do not acquire GPU on startup', () => {
+  const ui = harness(undefined, '?real=1&candidate=orbital-body-bound');
+  assert.equal(ui.element('candidate').textContent, 'Prepare body-informed orbital bound');
+  assert.equal(ui.element('staged').disabled, false);
+  assert.equal(ui.gpuAccesses, 0);
+  const duplicate = harness(undefined, '?real=1&candidate=orbital-body-bound&candidate=orbital-body-bound');
+  assert.equal(duplicate.element('staged').disabled, true);
+});
+
 test('box preparation status names the selected experiment even on admission error', async () => {
   const ui = harness(undefined, '?real=1&candidate=box-bounds');
   ui.hooks.setOwnerDevice({}, {});

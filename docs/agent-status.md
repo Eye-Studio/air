@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Latest: Body-Informed Orbital Bound Cost Gate
+
+Read docs/orbital-body-bound-2026-11-05.md. New data dependency uses admitted
+body root and original torus interval start; no surviving bracket/hoop/tie
+changes. Actual sameChrome3/tab1570325110 frame217: all144fullF16outputs exact,
+64intervals/arm median20.97152->20.840448ms (0.625%) FAILS fixed5%gate. CLOSED:
+no guard/placement/reorder/warm rescue. Raw5052slab census2078 is optimistic,
+NOT actual skipped GPU work. Raw10993B log/source snapshot/independent source+
+statistics reconstruction retained. Mutation3words detected/two restored exact/
+close finished/publicMENU/errors0. FinalNode3527PASS55skip/57.606s; ArendtCLOSED,
+allownedjobs terminal. No newruntime/default/deploy/server/native/securitychange.
+Nsight install consent requested asynchronously; DO NOT install/accept license/
+change profiling permissions without the required approval. FullgoalACTIVE;
+primaryEarthFPS/NVIDIAstartup stillOPEN. ROOTdirtyneverstage/reset.
+
 ## Latest: Actual Primary First Step Closes Constant Prefix
 
 ActualNVIDIA/Chrome3same1570325110:1103200primary samples/all5AA; ZEROCPUconstant

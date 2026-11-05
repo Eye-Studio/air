@@ -8,20 +8,22 @@ const buttons = Object.fromEntries(['load', 'staged', 'twice', 'sustained', 'exp
   .concat(['queue-run','queue-control']).map(id => [id, element(id)]));
 const candidateQuery = new URLSearchParams(location.search).getAll('candidate');
 const boxBoundsCandidate = candidateQuery[0] === 'box-bounds';
+const orbitalBodyCandidate = candidateQuery[0] === 'orbital-body-bound';
 const queryRetriesCandidate = candidateQuery[0] === 'query-retries';
 const receiverQueueCandidate = candidateQuery[0] === 'receiver-queue';
 const solarCountersCandidate = candidateQuery[0] === 'solar-counters';
 const counterStageId = solarCountersCandidate ? 'specularSolarLighting' : 'specularExpand';
 const queryCountersCandidate = candidateQuery[0] === 'query-counters' || queryRetriesCandidate || solarCountersCandidate;
-const candidateId = queryCountersCandidate || receiverQueueCandidate ? candidateQuery[0] : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
+const candidateId = queryCountersCandidate || receiverQueueCandidate || orbitalBodyCandidate ? candidateQuery[0] : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
 if (boxBoundsCandidate) buttons.candidate.textContent = 'Prepare box broadphase';
+if (orbitalBodyCandidate) buttons.candidate.textContent = 'Prepare body-informed orbital bound';
 if (queryCountersCandidate) buttons.candidate.textContent = 'Prepare query counters';
 if (receiverQueueCandidate) buttons.candidate.textContent = 'Prepare receiver queue';
 const allowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['http:', 'https:'].includes(location.protocol)
   && new URLSearchParams(location.search).getAll('real').length === 1
   && new URLSearchParams(location.search).get('real') === '1'
-  && candidateQuery.length <= 1 && (candidateQuery.length === 0 || boxBoundsCandidate || queryCountersCandidate || receiverQueueCandidate);
+  && candidateQuery.length <= 1 && (candidateQuery.length === 0 || boxBoundsCandidate || orbitalBodyCandidate || queryCountersCandidate || receiverQueueCandidate);
 const MAX_FILE_BYTES = 1024 ** 3 + 16 * 1024 ** 2;
 const limitNames = [
   'maxTextureDimension1D', 'maxTextureDimension2D', 'maxTextureDimension3D', 'maxTextureArrayLayers',
@@ -225,12 +227,15 @@ buttons.candidate.addEventListener('click', () => action(receiverQueueCandidate 
   }
   const changed = boxBoundsCandidate
     ? (await import('../rhi/specular-box-bounds.mjs')).boxBoundsExpand(source)
-    : (await import('../rhi/specular-body-query-order.mjs')).bodyQueryBeforeLocals(source);
+    : orbitalBodyCandidate
+      ? (await import('../rhi/specular-orbital-body-bound.mjs')).orbitalBodyBoundExpand(source)
+      : (await import('../rhi/specular-body-query-order.mjs')).bodyQueryBeforeLocals(source);
   await owner.compileVariant(candidateId, { specularExpand: changed });
   candidateReady = true;
   log({ operation: 'candidate', state: 'ready', id: candidateId, method: boxBoundsCandidate
     ? 'Conservative certified box broadphase; admitted OBB/body queries unchanged'
-    : 'Expand body query before local Hit accumulation; original body application/ties/endpoints and dispatch' });
+    : orbitalBodyCandidate ? 'Actual admitted body endpoint rejects hidden tube intervals; hoops and surviving brackets/ties/bodyDistance unchanged'
+      : 'Expand body query before local Hit accumulation; original body application/ties/endpoints and dispatch' });
 }));
 buttons.counters.addEventListener('click', () => action('Measure query counts', async () => {
   if (!queryCountersCandidate || !candidateReady) throw Error('Explicit compiled query counters required');

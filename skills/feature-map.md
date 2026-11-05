@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Body-informed orbital interval diagnostic: rhi/specular-orbital-body-bound.mjs,
+tools/survey-orbital-body-bound.mjs, tools/stage-orbital-body-bound-replay.mjs;
+explicit replay ?candidate=orbital-body-bound. Receipt orbital-body-bound-
+2026-11-05.md: all144fulloutputs exact,0.625%componentgain fails5%/notpromoted.
+
 Primary first-step observer: tools/stage-primary-first-step.mjs,
 tests/helpers/primary-first-step-runner.mjs, tests/primary-first-step-gpu.html;
 docs/primary-first-step-screen-2026-11-05.md. Actual1103200samples, ZEROconstant
