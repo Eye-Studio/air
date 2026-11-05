@@ -2,8 +2,9 @@ import { createTerrainClippedVertexWGSL } from './terrain-clip-polygon.mjs';
 
 // Explicit triangle candidates; not authoritative world/global visibility.
 export function createTerrainAnalyticCoverageWGSL(triangleIntersectionWGSL, canonicalCameraWGSL = null, options = {}) {
-  const { clipDepth = false } = options;
+  const { clipDepth = false, residentOrigin = false } = options;
   if (typeof clipDepth !== 'boolean') throw TypeError('clipDepth must be boolean');
+  if (typeof residentOrigin !== 'boolean') throw TypeError('residentOrigin must be boolean');
   if (typeof triangleIntersectionWGSL !== 'string'
       || !triangleIntersectionWGSL.startsWith('fn terrainIntersectTriangle('))
     throw TypeError('Canonical triangle intersection WGSL is required');
@@ -70,6 +71,14 @@ struct TriangleHit { @location(0) hit: vec4f, @builtin(frag_depth) depth: f32, }
     const vertex = source.match(/@vertex fn terrainMeshVertex\([\s\S]*?^\}/m)?.[0];
     if (!vertex) throw Error('Analytic vertex assembly drift');
     source = source.replace(vertex, createTerrainClippedVertexWGSL());
+  }
+  if (residentOrigin) {
+    source = source.replace('viewport: vec4f, };', 'viewport: vec4f, cameraOffset: vec4f, };');
+    for (const index of ['triangle * 3u', 'triangle * 3u + 1u', 'triangle * 3u + 2u']) {
+      const fetch = `triangleVertices[${index}].xyz`;
+      if (source.split(fetch).length !== 2) throw Error('Resident vertex assembly drift');
+      source = source.replace(fetch, `${fetch} - terrainView.cameraOffset.xyz`);
+    }
   }
   if (canonicalCameraWGSL === null) return source;
   if (typeof canonicalCameraWGSL !== 'string'

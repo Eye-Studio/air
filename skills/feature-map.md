@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Resident terrain view: rhi/terrain-resident-view.mjs +optional residentOrigin
+analytic WGSL +native resident_origin probe. Receipt terrain-resident-origin-
+2026-11-05.md records actual movement geometryPASS/rebase wordsNOTexact, raw
+bound evidence and ordinary owner map. No allocation reuse/game/FPS acceptance.
+
 Clipped/reverse terrain candidate: terrain-clip-polygon.mjs, pro-ray-projection
 reverse mode, native probe clip_depth/reverse_depth; tools/terrain-depth-clip-
 fixture.mjs +test/evidence. Receipt terrain-depth-clip-2026-11-05.md: actual low

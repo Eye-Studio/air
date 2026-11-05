@@ -115,8 +115,8 @@ export function analyzeTerrainDepthClip(reports, fixture) {
     if (group.negative) negativeFailures[group.name] = groupFailures;
     else positiveFailures += groupFailures;
   }
-  const restoredExact = [['crossing', 'crossing-restored'], ['ground-reverse', 'ground-reverse-restored'],
-    ['large-near', 'large-restored']].every(([a, b]) => hashes.get(a) === hashes.get(b));
+  const restoredExact = (fixture.restorePairs ?? [['crossing', 'crossing-restored'], ['ground-reverse', 'ground-reverse-restored'],
+    ['large-near', 'large-restored']]).every(([a, b]) => hashes.has(a) && hashes.has(b) && hashes.get(a) === hashes.get(b));
   return { clipDepthGeometryPass: positiveFailures === 0 && outsideWrites === 0 && restoredExact
       && Object.values(negativeFailures).every(n => n > 0), positiveFailures, outsideWrites, restoredExact,
     expectedPixels, visiblePixels, negativeFailures, coverage, maxLocalDistanceError, maxLargeDistanceError,

@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Resident indexed terrain boundary: docs/terrain-resident-origin-2026-11-05.md.
+Explicit96byte view =projection/viewport +camera-minus-renderOrigin xyz/pad;
+subtract offset BEFOREclip/payload, leave projection camera-local. Offsetf32
+budget is NOTtotalprecision. Actualmovement geometryPASS/rebasewordsNOTexact.
+No allocationreuse/game/FPS gate. Receipt maps existing ordinary source owners
+and next bounded mesh generation/publication/retirement boundary; don't reupload
+all geometry on camera motion or reuse old-origin vertices after rebasing.
+
 Depth clipping/reverseZ: docs/terrain-depth-clip-2026-11-05.md. Explicit clipped
 vertex path handles camera/near/far crossings instead of refusing a whole mesh;
 original flat triangle payload is retained. Reverse projection supports infinite

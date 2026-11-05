@@ -1,0 +1,36 @@
+{
+  "probeExeSha256": "235d542aad876afb7e78299acf17088489f5ba1e9360a4680d81b1291335471e",
+  "sources": {
+    "rhi/terrain-resident-view.mjs": "48bef599f0028c5f07ccc98e80610ee1c1ac8209f39149fa7d21b3256fcbd06d",
+    "shaders/webgpu/terrain-analytic-coverage.mjs": "1f2827df62c6fb8ba15f9baa91852adbc7912503965cc7b10cea4b610a45448e",
+    "native/src/bin/indexed-terrain-probe.rs": "c1ad4bce6e282a4eb2774342a0fadb5d1ef835859f2480bcc34bfc12f40b2ad0",
+    "tools/terrain-resident-origin-fixture.mjs": "8fb722b5e0224f46c0c83f1a54ef51090ea4f7668467dc91cb85893f52000241",
+    "tools/terrain-depth-clip-fixture.mjs": "19a8c9b4b555ed4a251cff0c791b7576f3d47eca51138a97c08d2cb77ed62852"
+  },
+  "result": {
+    "clipDepthGeometryPass": false,
+    "positiveFailures": 0,
+    "outsideWrites": 0,
+    "restoredExact": false,
+    "expectedPixels": 1536,
+    "visiblePixels": 1024,
+    "negativeFailures": {
+      "offset-omitted": 256
+    },
+    "coverage": {
+      "origin-base": 256,
+      "origin-moved": 256,
+      "origin-rebased": 256,
+      "origin-restored": 256,
+      "offset-omitted": 256
+    },
+    "maxLocalDistanceError": 0.000009375760141594469,
+    "maxLargeDistanceError": 0,
+    "maxNormalError": 6.82882774776433e-7,
+    "ordinarySceneAccepted": false,
+    "residentOriginPass": false,
+    "movedChangesImage": true,
+    "movedKeepsGeometry": true,
+    "allocationReuseAccepted": false
+  }
+}

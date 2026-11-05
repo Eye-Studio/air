@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Resident-view evidence: docs/terrain-resident-origin-2026-11-05.md. Same submitted
+vertex bytes across camera motion do NOTprove residentGPUallocation/avoidedupload;
+probe uploads every variant. Geometric tolerance and wordexact rebasing are
+distinct gates:1024hits0geometryfail butrebasewordgateFALSE, retain that outcome.
+Offset quantizationbudget is not totalworldprecision or FPS evidence.
+
 Compiler representation screen: docs/browser-relief-single-exit-2026-11-05.md.
 Bind running loaded module version to Chromium DEPS/Dawn revision, not only an
 installed EXE. Source policy is not actual effective flags. Compile-only success

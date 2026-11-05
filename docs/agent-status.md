@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Resident Terrain View Contract (Research Only)
+
+Explicit96byte view keeps resident render-origin vertices and subtracts camera
+offset before clip/analytic payload. Defaultsource unchanged. Native probe has
+resident_origin layout/padding/mode guards; JS offset conversion budget fails
+closed/requiresrebase. ActualRTX3060Ti Vulkan1024hits0geometryfail/0eyeleaks,
+9.376e-6m/6.829e-7normal; movement keeps inputgeometry andchangesoutput,restore
+exact; rebase NOTwordexact so combined gateFALSE. Negativeoffset256fails.
+Evidence/owner audit: docs/terrain-resident-origin-2026-11-05.md. No allocation
+reuse/game/FPS acceptance; probe uploads eachvariant, no hidden residentclaim.
+19Rusttests/build +22focusedNode/Naga +full3654NodePASS24skip0fail64.980s.
+IndependentCodex auditclosed/allownedjobsterminal/noCursorretry. Next bounded
+source-generation/mesh residency/publication/retirement owner, not repeatmath.
+No deployment; EarthFPS/NVIDIAstartup remainOPEN/fullgoalACTIVE. Nsightone-time
+adminconsentpending/noUAC/securitychange. Originalgame/browser/server untouched.
+
 ## Latest: Clipped Terrain And Reverse-Z (Research Only)
 
 Read docs/terrain-depth-clip-2026-11-05.md. Found ordinary-integration blocker:

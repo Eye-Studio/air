@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Resident Terrain View: Geometry Passed, Exact Rebase Gate Open
+
+docs/terrain-resident-origin-2026-11-05.md. New explicit96byte offset uniform
+keeps camera-local projection/analytic query with render-origin-relative mesh.
+ActualVulkan1024hits0geometryfail/0eye-leaks, camera move changes output with
+sameinputvertices/restores exact; rebase within1e-4m/2e-4normal butNOTwordexact.
+Combined exactrestore gate remainsFALSE; omittedoffset negative256fails. No
+allocationreuse/game/globalbody/material/Metal/FPS acceptance. Audit maps ordinary
+source owner; next bounded generation/mesh publication, not repeated view math.
+
 ## Clipped Analytic Terrain / Reverse-Z: Scoped GPU Gate Passed
 
 docs/terrain-depth-clip-2026-11-05.md. Explicit homogeneous polygon clipping

@@ -22,6 +22,8 @@ struct Plan {
     clip_depth: bool,
     #[serde(default)]
     reverse_depth: bool,
+    #[serde(default)]
+    resident_origin: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -85,8 +87,10 @@ fn validate_analytic(mesh: &Mesh, width: u32, height: u32, clip_depth: bool, rev
         && f64::from(v[1]) + f64::from(v[3]) <= f64::from(height),
         "analytic viewport must be integral, positive-sized and inside target")?;
     for p in mesh.positions.chunks_exact(3) {
+        let offset = if m.len() == 24 { &m[20..23] } else { &[0.0; 3] };
+        let local: [f32; 3] = std::array::from_fn(|i| p[i] - offset[i]);
         let clip: [f32; 4] = std::array::from_fn(|row|
-            m[row] * p[0] + m[4 + row] * p[1] + m[8 + row] * p[2] + m[12 + row]);
+            m[row] * local[0] + m[4 + row] * local[1] + m[8 + row] * local[2] + m[12 + row]);
         require(clip.iter().all(|x| x.is_finite()) && (clip_depth || (clip[3] > 0.0
             && clip[2] >= 0.0 && clip[2] <= clip[3])),
             "analytic source vertex crosses camera, near or far plane")?;
@@ -107,6 +111,7 @@ fn validate(plan: &Plan) -> Result<()> {
     require(!plan.wgsl.is_empty() && plan.wgsl.len() <= 65536, "WGSL budget")?;
     require((1..=4).contains(&plan.variants.len()), "variant budget")?;
     require(!plan.clip_depth || plan.analytic_coverage, "depth clipping requires analytic coverage")?;
+    require(!plan.resident_origin || plan.analytic_coverage, "resident origin requires analytic coverage")?;
     let (mut positions, mut indices) = (0usize, 0usize);
     let mut ids = HashSet::new();
     for variant in &plan.variants {
@@ -120,7 +125,9 @@ fn validate(plan: &Plan) -> Result<()> {
             require(!mesh.positions.is_empty() && mesh.positions.len() % 3 == 0
                 && !mesh.indices.is_empty() && mesh.indices.len() % 3 == 0, "triangle divisibility")?;
             require(mesh.indices.iter().all(|&i| (i as usize) < mesh.positions.len() / 3), "index range")?;
-            require(mesh.uniforms.len() == 20, "uniforms must contain 20 floats")?;
+            require(mesh.uniforms.len() == if plan.resident_origin { 24 } else { 20 },
+                "uniforms must match the selected view layout (20 or 24 floats)")?;
+            require(!plan.resident_origin || mesh.uniforms[23] == 0.0, "resident view padding must be zero")?;
             // Deliberately generous test-space bound, not a world-coordinate policy.
             require(mesh.positions.iter().chain(&mesh.uniforms)
                 .all(|v| v.is_finite() && v.abs() <= 1.0e12), "nonfinite or unbounded float")?;
@@ -132,6 +139,18 @@ fn validate(plan: &Plan) -> Result<()> {
     let module = naga::front::wgsl::parse_str(&plan.wgsl)?;
     naga::valid::Validator::new(naga::valid::ValidationFlags::all(),
         naga::valid::Capabilities::empty()).validate(&module)?;
+    if plan.resident_origin {
+        let view_size = module.global_variables.iter().find_map(|(_, variable)| {
+            if variable.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 0)
+                && variable.space == naga::AddressSpace::Uniform {
+                if let naga::TypeInner::Struct { span, .. } = module.types[variable.ty].inner {
+                    return Some(span);
+                }
+            }
+            None
+        });
+        require(view_size == Some(96), "resident view WGSL layout must contain 96 bytes")?;
+    }
     let camera_size = module.global_variables.iter().find_map(|(_, variable)| {
         if variable.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 2)
             && variable.space == naga::AddressSpace::Uniform {
@@ -215,7 +234,7 @@ fn render(plan: &Plan) -> Result<Value> {
     let mut layout_entries = vec![wgpu::BindGroupLayoutEntry {
             binding: 0, visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
             ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
-                has_dynamic_offset: false, min_binding_size: wgpu::BufferSize::new(80) }, count: None,
+                has_dynamic_offset: false, min_binding_size: wgpu::BufferSize::new(if plan.resident_origin { 96 } else { 80 }) }, count: None,
         }];
     if plan.analytic_coverage {
         layout_entries.push(wgpu::BindGroupLayoutEntry {
@@ -439,6 +458,7 @@ mod tests {
     fn plan(analytic_coverage: bool) -> Plan {
         Plan {
             schema: 1, width: 8, height: 8, analytic_coverage, clip_depth: false, reverse_depth: false,
+            resident_origin: false,
             wgsl: "@compute @workgroup_size(1) fn testEntry() {}".into(),
             variants: vec![Variant { id: "test".into(), meshes: vec![Mesh {
                 camera_uniforms: None,
@@ -462,6 +482,25 @@ mod tests {
         })).unwrap();
         assert!(!p.analytic_coverage);
         assert!(validate(&p).is_ok());
+    }
+
+    #[test]
+    fn resident_view_requires_matching_layout_and_subtracts_camera_offset() {
+        let mut p = plan(true);
+        p.resident_origin = true;
+        assert!(validate(&p).is_err());
+        p.variants[0].meshes[0].uniforms.extend([64.0, 32.0, -16.0, 0.0]);
+        for vertex in p.variants[0].meshes[0].positions.chunks_exact_mut(3) {
+            for i in 0..3 { vertex[i] += [64.0, 32.0, -16.0][i]; }
+        }
+        assert!(validate(&p).unwrap_err().to_string().contains("96 bytes"));
+        p.wgsl = "struct View { matrix: mat4x4f, viewport: vec4f, offset: vec4f, }; @group(0) @binding(0) var<uniform> view: View; @compute @workgroup_size(1) fn testEntry() {}".into();
+        assert!(validate(&p).is_ok());
+        p.variants[0].meshes[0].uniforms[23] = 1.0;
+        assert!(validate(&p).is_err());
+        p.variants[0].meshes[0].uniforms[23] = 0.0;
+        p.analytic_coverage = false;
+        assert!(validate(&p).is_err());
     }
 
     #[test]
