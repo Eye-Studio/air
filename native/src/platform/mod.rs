@@ -2,3 +2,5 @@
 pub mod assets;
 #[cfg(any(target_os = "android", test))]
 pub mod packaged_assets;
+#[cfg(target_os = "android")]
+pub mod android_assets;

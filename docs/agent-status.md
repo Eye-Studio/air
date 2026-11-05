@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Shared Native Library And Android Resource Entrypoint
+
+Actualcurrentmain App byteidentical83f8parent beforemove; appliedreviewed83
+library/lifecycle extraction+alreadyverifiedAndroidAssetManager adapter only.
+main.rs3line air_native::run, lib.rs ONEApp/renderer/game modules. rlib/cdylib,
+Androidwinitactivitymatchingfeature ->prepareverifiedresources ->sameeventloop.
+NoShader/default/vendor/researchrenderer import. Retainedscene/camera/settings
+on suspension; noSurface noFrameupdate; realdevice lifecycle remainsOPEN.
+Nativeunit/GPUtestowner NOW--lib, NOT--bin gl-native; run-native-TestOnly fixed
+andsourceprotected. ActualWincheck2.00s/CPUlifecycle2PASS155filtered; actual
+AndroidARM64--libcheck25.96s includingAssetManager/installedroot, noJoltfeature.
+WindowsJoltlibrary+EXElink38.30sPASS; not launched. Node9focused/full2982PASS
+58SKIP0FAIL71.822s. IndependentCodexthree-testfileworkerclosed; noCursorretry.
+Method/limits docs/shared-native-host-2026-11-06.md. NoAPK/IPA/mobilelink/
+touch/ondevice/GPU/thermal/VR/storeacceptance. PriorWindowsstagedrelease remains
+earlier53262source, NOTthisdevlibrarylink. No installs/security/driver/counter
+change. No webruntimechange/deploy; public7f84e1b8. NVIDIAaccess STILLonlypromise
+toenable, notconfirmed. Allownedhandles terminal. FullgoalACTIVE; nextthin
+Androidhost/package or actualhardwareFPS evidence; neverwholemerge research.
+
 ## Latest: Shared Packaged Native Assets Verified
 
 Selectiveexisting f80/8b20/c5d37 assetfoundation, NOThosts/vendor/renderresearch.

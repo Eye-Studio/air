@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared native App: docs/shared-native-host-2026-11-06.md. lib.rs owns the one
+App/renderer/scenes/input/physics; main.rs only invokes air_native::run. Android
+entrypoint uses winit's matching AndroidApp, prepares verified package resources
+then the same event loop. No Android renderer/game/shader copies. Native unit
+and GPU tests now live in --lib, not --bin gl-native; run-native.ps1 -TestOnly
+must target --lib. Suspension releases surface owners/input, retains game state;
+real device lifecycle/image/thermal gates remain separate from CPU tests/checks.
+
 Shared native resource payloads: docs/shared-native-assets-2026-11-06.md.
 Neutral native-runtime-assets-package.mjs inventory ->manifest exact bytes/SHA
 ->platform/packaged_assets.rs streaming verification/private no-replace publish.
@@ -39,7 +47,8 @@ No newWGSL/default; combinednative Glass/Specular compilation remainsunsplit.
 
 Mobile/XR release inventory2026-11-04: docs/mobile-and-xr-readiness.md.
 Clean main has no Android Gradle/iOS Xcode host or optional OpenXR feature;
-primary dirty XR implementation is NOT included by cloning main. Native
+shared Android Rust library/entrypoint exists, not an APK. The primary dirty
+XR implementation is NOT included by cloning main. Native
 archive/mobile asset providers remain a portable-package gate. Keep platform
 activity/surface/asset/input lifecycles outside shared gameplay/WGSL. Run
 node tools/mobile-preflight.mjs (exit2 means not install-ready); the isolated

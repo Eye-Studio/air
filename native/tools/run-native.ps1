@@ -28,6 +28,7 @@ try {
     try {
         $cargoArgs = @('--offline', '--manifest-path', '.\Cargo.toml')
         if ($CheckOnly) { $cargoArgs += '--all-targets' }
+        elseif ($TestOnly) { $cargoArgs += '--lib' }
         else { $cargoArgs += @('--bin', 'gl-native') }
         if ($NoJolt) { $cargoArgs += '--no-default-features' }
         else { $cargoArgs += @('--features', 'native-jolt') }

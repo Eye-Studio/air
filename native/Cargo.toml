@@ -5,6 +5,10 @@ edition = "2021"
 description = "Native Windows/Android/Metal host for the gl engine (wgpu RHI)"
 build = "build.rs"
 
+[lib]
+name = "air_native"
+crate-type = ["rlib", "cdylib"]
+
 [[bin]]
 name = "wgsl-validate"
 path = "src/bin/wgsl-validate.rs"
@@ -50,6 +54,8 @@ winit = "0.30"
 
 [target.'cfg(target_os = "android")'.dependencies]
 libc = "0.2"
+# Consume AndroidApp through winit's matching activity re-export.
+winit = { version = "0.30", features = ["android-native-activity"] }
 
 [profile.release]
 lto = true

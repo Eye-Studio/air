@@ -29,7 +29,8 @@ normalization. Hash consistency is not publisher authenticity.
 `assets.rs` additionally has the shared Android/iOS installed-root handoff:
 mobile discover requires a prepared root, never an environment/build-machine
 fallback. Desktop selection is unchanged. The Android AssetManager adapter and
-actual host startup call are not integrated yet. iOS extraction is explicitly
+actual host startup call were subsequently integrated; see
+docs/shared-native-host-2026-11-06.md. iOS extraction is explicitly
 unsupported here; a bundle/provider route requires separate host verification.
 Do not claim shipping APK/IPA, signed archives or device lifecycle from this.
 
@@ -52,7 +53,7 @@ Reproduce with a NEW output/private directory, retaining the manifest unchanged:
 
 ```powershell
 node tools/android-assets-package.mjs <generated-rocket-mission.json> <new-staging-directory>
-cargo test --locked --offline --manifest-path native/Cargo.toml --bin gl-native platform::
+cargo test --locked --offline --manifest-path native/Cargo.toml --lib platform::
 cargo build --locked --offline --manifest-path native/Cargo.toml --bin asset-package-probe
 <target>/debug/asset-package-probe.exe <staging>/air-runtime <absolute-private-directory>
 node --test tests/native-runtime-assets-package.test.mjs

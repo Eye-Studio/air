@@ -27,6 +27,9 @@ remain joined directly under the selected root.
 
 ## Verification
 
+After the shared-library refactor2026-11-06, use `cargo test --lib` for the
+tests below; the former --bin gl-native ownership is historical evidence.
+
 Commands run serially with the existing Cargo target cache:
 
 ```powershell

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared native entrypoint: native/src/lib.rs owns App and existing engine modules;
+main.rs thin desktop invocation; platform/android_assets.rs prepares common
+stream-verified assets before Android enters the same event loop. Source move
+and CPU lifecycle/ARM64 check: docs/shared-native-host-2026-11-06.md. Unit/GPU
+test owner is now cargo --lib; run-native.ps1 -TestOnly updated accordingly.
+Not APK/IPA, actual device surface recreation or browser/native policy parity.
+
 Shared packaged assets: tools/native-runtime-assets-package.mjs neutral staging,
 android-assets-package.mjs thin wrapper; native/src/platform/packaged_assets.rs
 bounded stream/hash verification and atomic no-replace publication. assets.rs

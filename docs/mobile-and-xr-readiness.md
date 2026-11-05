@@ -3,8 +3,8 @@
 This is preparation, not an accepted mobile/VR release. Initial inventory used
 origin/main256561f0f; subsequent desktop resource/staging integrations are linked
 below. For current web delivery use docs/agent-status.md, not this dated baseline.
-The Android name in native/Cargo.toml is a description, not an existing Android
-application target.
+Android Rust library/entrypoint now exists (see shared-native-host below), but
+this is not an Android Gradle application or installable package.
 
 ## Clone On Mac
 
@@ -31,9 +31,10 @@ wrapper under the name of the native engine port.
 Keep scenes/gameplay/physics/shared WGSL in their existing layers. Add thin
 platform hosts, not a second game or platform-specific shader copies.
 
-- Android: application/activity + Rust library entrypoint; winit Android
-  activity integration; pinned SDK/NDK/Gradle; arm64 target; packaged asset
-  access; pause/resume/surface recreation; touch/controller input; keystore.
+- Android: shared Rust App/entrypoint, winit NativeActivity and AssetManager
+  provider integrated2026-11-06; actual ARM64 library check passes. Still needs
+  application/manifest packaging, pinned SDK/NDK/Gradle, linking, signing,
+  touch/controller input and actual pause/resume/image/thermal acceptance.
 - iPhone: Xcode application host, Rust static library + narrow C ABI, Metal
   surface/lifecycle, arm64 device + Apple-Silicon simulator targets; bundled
   resources; safe-area/touch UI; background/resume; Team/bundle ID/signing.
@@ -45,8 +46,9 @@ platform hosts, not a second game or platform-specific shader copies.
   copying an EXE or changing the Cargo target alone will not solve this.
 - Shared runtime payload and verified materialization integrated2026-11-06:
   docs/shared-native-assets-2026-11-06.md. Same16asset inventory, hashes and
-  installed-root policy; Android archive adapter/startup wiring, iOS bundle
-  verification and actual host/package/device gates are still open. CPU
+  installed-root policy. Android archive adapter/startup wiring added in
+  docs/shared-native-host-2026-11-06.md; iOS bundle verification and actual
+  host/package/device gates remain open. CPU
   extraction on Windows is not an Android or iPhone installation.
 - Keep world f64, bounded camera-relative GPU data and per-scene shader demand.
   Hardware/storage limits, texture memory and thermal budgets need real-device
