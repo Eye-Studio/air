@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bodyQueryBeforeLocals } from '../rhi/specular-body-query-order.mjs';
 import { orbitalBodyBoundExpand, ORBITAL_BODY_BOUND_GUARD } from '../rhi/specular-orbital-body-bound.mjs';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
 
-const file = readFileSync(new URL('../shaders/webgpu/ray-scene.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const file = (await loadRayTransport('specular')).ray.createRaySceneWGSL();
 const begin = file.indexOf('fn traceOpaqueSceneResult('), end = file.indexOf('\n}\n', begin) + 2;
 const scene = file.slice(begin, end);
 const intersections = readFileSync(new URL('../shaders/webgpu/ray-intersections.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n');

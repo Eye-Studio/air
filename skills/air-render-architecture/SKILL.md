@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared planet material: docs/gravity-material-sharing-2026-11-05.md.
+ray-scene exports one original material body plus an optional helper; complete
+production WGSL remains byte-identical. Caller owns positive metric hit,
+normalized matching ray/frame and actual winning visibility. No query/admission
+or renderer integration is implied. Indexed first-hit/bodyDistance/normal,
+stereo/jitter and whole-frame cost gates remain open; not an FPS fix.
+
 Actual indexed terrain Vulkan gate: docs/indexed-terrain-gpu-2026-11-05.md.
 Common regional integer-lattice packing +single shared depth WGSL +headless
 native probe verify cropped mixed-LOD coverage/depth. Not game first-hit/lighting/

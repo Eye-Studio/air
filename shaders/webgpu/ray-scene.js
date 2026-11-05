@@ -1,4 +1,59 @@
 (function () {
+  // Shared assembly body. Canonical ray output retains the exact original bytes.
+  function createGravityBodyMaterialBodyWGSL() {
+    return `    let pos = ro + rd * tBody;
+    let bodyN = normalize(pos - uBodyCenter());
+    let scale = 0.22;
+    let lon = atan2(bodyN.z, bodyN.x) * uGravityBodyRadius() * scale;
+    let lat = asin(clamp(bodyN.y, -1.0, 1.0)) * uGravityBodyRadius() * scale;
+    let cx = floor(lon);
+    let cz = floor(lat);
+    var checker = ((cx + cz) - 2.0 * floor((cx + cz) / 2.0));
+    if (checker < 0.0) { checker = checker + 2.0; }
+    checker = step(1.0, checker);
+    let darkAlbedo = 0.12;
+    let lightAlbedo = 0.86;
+    let mean = 0.5 * (darkAlbedo + lightAlbedo);
+    let sign = checker * 2.0 - 1.0;
+    let dist = length(pos - ro);
+    let fade = clamp((dist - 7.0) / (120.0 - 7.0), 0.0, 1.0);
+    let distContrast = mix(1.0, 0.45, fade);
+    let fovFootprint = tBody * scale * tan(radians(uFov()) * 0.5) * 2.0 / max(uResolution().y, 1.0);
+    let mipContrast = 1.0 - smoothstep(0.25, 0.95, fovFootprint);
+    let contrast = distContrast * mix(1.0, mipContrast, u.renderParams.x);
+    let amp = 0.5 * (lightAlbedo - darkAlbedo) * contrast;
+    let filtered = mean + sign * amp;
+    // Use the actual ray segment, not the camera's height above reference datum.
+    let photoFootprint = dist * tan(radians(uFov()) * 0.5) / max(uResolution().y, 1.0);
+    let groundTex = sampleGroundTexture(bodyN, photoFootprint);
+    hit.t = tBody;
+    // Terrain triangle normal when terrain owns the hit; else body-radial. Planet material retained.
+    hit.normal = select(bodyN, bodyHit.normal, bodyHit.isTerrain > 0.5);
+    hit.color = groundTex * 0.68;
+    if (length(groundTex) < 0.001) {
+      hit.color = vec3f(filtered);
+    }
+    hit.reflectivity = 0.0;
+    hit.roughness = 0.82;
+    hit.emission = 0.0;
+    hit.isGravityBody = 1.0;
+    hit.isCharacter = 0.0;
+    hit.isRing = 0.0;
+    hit.uv = vec2f(0.0);
+    hit.sphereId = -1.0;
+`;
+  }
+
+  // Admission/ownership is deliberately the caller's responsibility.
+  function createGravityBodyMaterialHelperWGSL() {
+    return `fn shadeGravityBodyHit(ro: vec3f, rd: vec3f, bodyHit: GravityBodyHit) -> Hit {
+  var hit = makeHit();
+  let tBody = bodyHit.t;
+${createGravityBodyMaterialBodyWGSL()}  return hit;
+}
+`;
+  }
+
   function createRaySceneWGSL() {
     return `
 fn sampleGroundTexture(normal: vec3f, footprint: f32) -> vec3f {
@@ -191,47 +246,7 @@ fn traceOpaqueSceneResult(ro: vec3f, rd: vec3f, skipRing: f32) -> SceneTraceResu
   let bodyHit = intersectGravityBodyHit(ro, rd);
   let tBody = bodyHit.t;
   if (tBody > 0.0 && uGravityBodyRadius() > 1.0 && (hit.t < 0.0 || tBody < hit.t)) {
-    let pos = ro + rd * tBody;
-    let bodyN = normalize(pos - uBodyCenter());
-    let scale = 0.22;
-    let lon = atan2(bodyN.z, bodyN.x) * uGravityBodyRadius() * scale;
-    let lat = asin(clamp(bodyN.y, -1.0, 1.0)) * uGravityBodyRadius() * scale;
-    let cx = floor(lon);
-    let cz = floor(lat);
-    var checker = ((cx + cz) - 2.0 * floor((cx + cz) / 2.0));
-    if (checker < 0.0) { checker = checker + 2.0; }
-    checker = step(1.0, checker);
-    let darkAlbedo = 0.12;
-    let lightAlbedo = 0.86;
-    let mean = 0.5 * (darkAlbedo + lightAlbedo);
-    let sign = checker * 2.0 - 1.0;
-    let dist = length(pos - ro);
-    let fade = clamp((dist - 7.0) / (120.0 - 7.0), 0.0, 1.0);
-    let distContrast = mix(1.0, 0.45, fade);
-    let fovFootprint = tBody * scale * tan(radians(uFov()) * 0.5) * 2.0 / max(uResolution().y, 1.0);
-    let mipContrast = 1.0 - smoothstep(0.25, 0.95, fovFootprint);
-    let contrast = distContrast * mix(1.0, mipContrast, u.renderParams.x);
-    let amp = 0.5 * (lightAlbedo - darkAlbedo) * contrast;
-    let filtered = mean + sign * amp;
-    // Use the actual ray segment, not the camera's height above reference datum.
-    let photoFootprint = dist * tan(radians(uFov()) * 0.5) / max(uResolution().y, 1.0);
-    let groundTex = sampleGroundTexture(bodyN, photoFootprint);
-    hit.t = tBody;
-    // Terrain triangle normal when terrain owns the hit; else body-radial. Planet material retained.
-    hit.normal = select(bodyN, bodyHit.normal, bodyHit.isTerrain > 0.5);
-    hit.color = groundTex * 0.68;
-    if (length(groundTex) < 0.001) {
-      hit.color = vec3f(filtered);
-    }
-    hit.reflectivity = 0.0;
-    hit.roughness = 0.82;
-    hit.emission = 0.0;
-    hit.isGravityBody = 1.0;
-    hit.isCharacter = 0.0;
-    hit.isRing = 0.0;
-    hit.uv = vec2f(0.0);
-    hit.sphereId = -1.0;
-  }
+${createGravityBodyMaterialBodyWGSL()}  }
   return SceneTraceResult(hit, tBody);
 }
 
@@ -264,5 +279,7 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};
-  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRaySceneWGSL });
+  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
+    createRaySceneWGSL, createGravityBodyMaterialBodyWGSL, createGravityBodyMaterialHelperWGSL,
+  });
 })();

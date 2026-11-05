@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { decodeSpecularCapture } from '../rhi/specular-capture-file.mjs';
 import { bodyQueryBeforeLocals } from '../rhi/specular-body-query-order.mjs';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
 
-const scene = readFileSync(new URL('../shaders/webgpu/ray-scene.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const scene = (await loadRayTransport('specular')).ray.createRaySceneWGSL();
 const start = scene.indexOf('fn traceOpaqueSceneResult(');
 const end = scene.indexOf('\n}\n', start) + 2;
 const canonical = scene.slice(start, end);

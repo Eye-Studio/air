@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Single-source planet material: shaders/webgpu/ray-scene.js exports the original
+body and optional admitted-hit helper. tests/gravity-body-material-sharing.test.mjs
+compares frozen original factory/pass graphs; receipt gravity-material-sharing-
+2026-11-05.md. Production WGSL exact; no active indexed renderer or FPS fix.
+
 Covered-prefix historical closure: docs/terrain-covered-prefix-history-2026-11-05.md
 links immutable October29wholegame/November2Vulkan receipts. Samepatch convex
 winning-prefix global-query elision is costclosed; no new shader/rerun thisturn.

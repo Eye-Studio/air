@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Latest: Planet Material Sharing (Byte-Identical Refactor)
+
+ray-scene now exposes one shared original material body +optional helper; actual
+production scene/passes/transportgraphs remain byteexact. Receipt gravity-material-
+sharing-2026-11-05.md; frozen original source+mutation/Naga gates. Research full
+3591PASS24skip/buildPASS; selective release2993PASS8skip/Cargo/buildPASS. No new
+GPU dispatch/image/FPS/deploy claim; indexed owner/Gbuffer/stereo/cost remainOPEN.
+Independent review Planck completed/no actionable findings, workerCLOSED.
+FullgoalACTIVE/EarthFPS+startupOPEN. Current ROOT handoff separately records
+official Nsight2026.3.1 EULA userhandoff; no license/security/driver change.
+
 ## Latest: Duplicate Prefix Hypothesis Stopped Before Implementation
 
 Read docs/terrain-covered-prefix-history-2026-11-05.md. Proposed canonical local
