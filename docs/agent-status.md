@@ -21,7 +21,10 @@ andMENU. No livejobs/scenes/newtabs/nativeinstances/securitychanges.
 Receipt docs/admission-history-recovery-2026-11-05.md. Mainselectiveport excludes
 privateGPUskinowner/fixtureimplementation; actualcorehashesmatch. CandidateGPUpose
 stilldefaultOFF; fullframegen/EarthFPS/NVIDIAstartup/nativeparity/fullgoalOPEN.
-Ready tocommit/push; publicruntimea356 remainsuntilnewCI/HTTPS verified.
+Main b9548fb2d5bf3b97bc12e369878d9d0771d47fa5 PUSHED;
+Deploy41968452062 verifiedIN_PROGRESS. Poll SAMErun, no rerun/extraTelegramcards.
+Research28f865bbf PUSHED includesfixture+rawv3/v4+staging. Mainselectiveonly.
+Publicruntimea356 remainsuntilnewCI/HTTPS verified. Alllocaljobs terminal.
 
 ## Latest: Actual Atmosphere Status Public Delivery Verified
 
