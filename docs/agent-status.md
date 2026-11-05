@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Shared Native Touch Verified In Emulator
+
+Selective a931506d3 touch-only port onto d9125b365, no shaders/defaults/vendor
+change. touch/input/camera/lib/UI share normal GamePlayer/Jolt; three probe
+module declarations fixed by one bounded Codex worker (closed). Cursor breaker
+unchanged; no paid retry. Rust touch23PASS, nativeJolt alltargetsPASS,
+fullNode3012PASS58SKIP0FAIL. Actual x86 and ARM64 optimized debug Jolt APKs
+assembled, v2 signature/16KiB alignmentPASS. Receipt/images/method:
+docs/native-touch-main-2026-11-06.md and
+docs/evidence/native-touch-main-20261106/acceptance.json.
+Owned emulator5580 actual Lab: walk8.5km/h ->release0, look, jump, Free ascent,
+settings open/Xclose verified. No matched engine failure log lines. Single
+contact only; physicalARM64/multitouch/landscape/iOS/sprint/rocket/UIdesign/FPS
+still OPEN. APKs/rawlogs .air-agents/release-validation/native-touch-main-20261106-v1/.
+Owned app/emulator31064/ADB stopped; no owned emulator/ADB/Java left. Fullgoal
+ACTIVE. No web deploy; public runtime7f84e1b8 unchanged. NVIDIA counter access
+still ONLY a promise to enable manually, not enabled confirmation. Do not retry
+Nsight or change security settings on that basis. Earth FPS remains priority.
+
 ## Latest: Current Main Android Emulator Runtime Observed
 
 Actualb3cf0fe70 x86_64APKbuild1m57s/5executed29uptodate;72106148bytes/SHA

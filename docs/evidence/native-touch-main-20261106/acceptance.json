@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "kind": "shared-native-touch-main",
+  "sourceBaseRevision": "d9125b365eaf46109743f8f7fd2f8ade2ea19498",
+  "integrationSource": "a931506d3 touch-only port plus probe wiring",
+  "sourceSnapshot": [
+    {
+      "path": "native/src/lib.rs",
+      "lfSha256": "9c4c1ea380c84aa947fd7094c76e7f874a7e671059c716f39d60f8db5eaa6b3c"
+    },
+    {
+      "path": "native/src/input.rs",
+      "lfSha256": "9b500a9a297f841f0ab399c9f6c1549712da7fde584882e231fe684b270a54b6"
+    },
+    {
+      "path": "native/src/camera.rs",
+      "lfSha256": "35f9754809c1ffaa73858d9e90039edc5d77d9bba795e7545350fb1ef6ae162b"
+    },
+    {
+      "path": "native/src/touch.rs",
+      "lfSha256": "6cdd69a0d86c71b99eb47724ea2793cc0164322d51add5bb19d02e51d0b829ec"
+    },
+    {
+      "path": "native/src/ui/mod.rs",
+      "lfSha256": "75cf36bcd5ad33a1a024434d33c777812aaa7f38934e47905f4b3a8ef822c222"
+    }
+  ],
+  "sourceAttestationLimit": "Working source snapshot, not an embedded binary attestation",
+  "packages": {
+    "x86_64": {
+      "bytes": 90565536,
+      "sha256": "90091916a8eb628076903aeccc075903984669278330fc2de060e98882f14a47",
+      "nativeBuild": {
+        "schemaVersion": 1,
+        "kind": "air-android-native-build",
+        "abi": "x86_64",
+        "target": "x86_64-linux-android",
+        "ndkVersion": "28.2.13676358",
+        "api": 29,
+        "nativeJolt": true,
+        "librarySha256": "14c49e2b485aef6fb84c95239dbbc02a4f835dbbde8497d0b7e1e3c42f4c05f1",
+        "cppSha256": "e4cd73c8a3607269f3be58d15c21f78bff112e27f9398d6261e5f965668f8746",
+        "assetManifestSha256": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676",
+        "assetFiles": 16,
+        "apkBuilt": false,
+        "publicationReady": false
+      }
+    },
+    "arm64": {
+      "bytes": 70835554,
+      "sha256": "66dfbd4e89a422b6c82be063f138739e28cf750639363929c42af507bb4e720c",
+      "nativeBuild": {
+        "schemaVersion": 1,
+        "kind": "air-android-native-build",
+        "abi": "arm64-v8a",
+        "target": "aarch64-linux-android",
+        "ndkVersion": "28.2.13676358",
+        "api": 29,
+        "nativeJolt": true,
+        "librarySha256": "fce43fff8b78c186d382708d697002a13ed8504c5298380600c3210a6412de76",
+        "cppSha256": "ab4e6c71b96b851de45a8a9bd86369e7dbc2130a44b3b4520564be94847910f2",
+        "assetManifestSha256": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676",
+        "assetFiles": 16,
+        "apkBuilt": false,
+        "publicationReady": false
+      }
+    }
+  },
+  "debugV2Signatures": true,
+  "zipAlignment16KiB": true,
+  "emulator": {
+    "avd": "Medium_Phone_API_36.1",
+    "serial": "emulator-5580",
+    "android": "16",
+    "surface": [
+      1080,
+      2400
+    ],
+    "cores": 2,
+    "memoryMiB": 2048,
+    "appPid": 3919,
+    "physicalDevice": false
+  },
+  "observed": {
+    "movementHeld": true,
+    "releaseStops": true,
+    "rightLook": true,
+    "jump": true,
+    "freeCameraAscent": true,
+    "settingsOpen": true,
+    "settingsTitlebarClose": true,
+    "heldMovementHudKmh": 8.5,
+    "cameraHeightBeforeJump": 0.28,
+    "cameraHeightAfterJumpTap": 0.7,
+    "freeHeightHeld": 1.23,
+    "freeHeightReleased": 2.36,
+    "settingsClosedHeight": 2.36
+  },
+  "engineFailureLines": [],
+  "logSha256": "567c1ed6b53454b948b760ab62c858d0dfb404b63c74a76974e05cbbbe5a21e0",
+  "images": [
+    {
+      "path": "movement-held.png",
+      "bytes": 1153102,
+      "sha256": "b8c562b81932de6c45a01a824f4ec74c6d874881996eaa0c6c90823400dd4b20"
+    },
+    {
+      "path": "look-released.png",
+      "bytes": 1108551,
+      "sha256": "74d876b67ae9f472836274be83e5df9cfa1816bbc81194ffec751f7dab64bb38"
+    },
+    {
+      "path": "jump-tap.png",
+      "bytes": 1078365,
+      "sha256": "5b156850198eaff23dc3482f3e5d892e124864ad0f7b66802f178c89194e1ff2"
+    },
+    {
+      "path": "free-ascent.png",
+      "bytes": 1116137,
+      "sha256": "a14e4b3bfba6617d619205ab705a613b367ce36d015dbaa6dd861135ae66e95b"
+    },
+    {
+      "path": "settings-open.png",
+      "bytes": 533573,
+      "sha256": "c309f877cf62d66469edac6dce417865f2c15ff1a85c4809266643f0db878008"
+    },
+    {
+      "path": "settings-closed.png",
+      "bytes": 968502,
+      "sha256": "7276022406926d0a153085db85e7a9f081f9b38de1521664983f3fcdd8fa9281"
+    }
+  ],
+  "actualMultitouchVerified": false,
+  "liveLandscapeVerified": false,
+  "physicalArm64Verified": false,
+  "rocketTouchAccepted": false,
+  "sustainedFpsAccepted": false,
+  "menuDesignParity": false,
+  "publicationReady": false
+}

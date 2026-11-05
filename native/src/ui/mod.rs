@@ -1,8 +1,92 @@
 use egui_wgpu::ScreenDescriptor;
 mod shader_checklist;
 pub use shader_checklist::draw_shader_checklist;
+use crate::touch::{TouchAffordances, TouchLayout, TouchZone};
 use winit::event::WindowEvent;
 use winit::window::Window;
+
+fn touch_zone_at(point: [f64; 2], viewport: [f64; 2], ui_obscured: bool) -> Option<TouchZone> {
+    let layout = TouchLayout::new(viewport)?;
+    if ui_obscured || !point.iter().chain(viewport.iter()).all(|n| n.is_finite())
+        || viewport[0] <= 0.0 || viewport[1] <= 0.0
+        || point[0] < 0.0 || point[0] > viewport[0]
+        || point[1] < layout.start_y || point[1] > layout.end_y
+    {
+        return None;
+    }
+    if point[0] < viewport[0] * 0.48 {
+        Some(TouchZone::Movement)
+    } else if point[0] > viewport[0] * 0.52 {
+        Some(TouchZone::Look)
+    } else {
+        None
+    }
+}
+
+pub fn gameplay_touch_zone(ctx: &egui::Context, point: [f64; 2], viewport: [f64; 2]) -> Option<TouchZone> {
+    let obscured = ctx.layer_id_at(egui::pos2(point[0] as f32, point[1] as f32))
+        .is_some_and(|layer| layer.order != egui::Order::Background);
+    touch_zone_at(point, viewport, obscured)
+}
+
+pub fn draw_touch_controls(ctx: &egui::Context, state: Option<TouchAffordances>) {
+    let screen = ctx.screen_rect();
+    let Some(layout) = TouchLayout::new([f64::from(screen.width()), f64::from(screen.height())]) else { return; };
+    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Background, egui::Id::new("touch_intents")));
+    let radius = state.map_or(layout.radius as f32, |s| s.movement_radius as f32);
+    for (contact, fraction, label) in [
+        (state.and_then(|s| s.movement), 0.22, "Ходьба"),
+        (state.and_then(|s| s.look), 0.78, "Обзор"),
+    ] {
+        let origin = contact.map_or(egui::pos2(screen.width() * fraction, layout.center_y as f32),
+            |c| egui::pos2(c.origin[0] as f32, c.origin[1] as f32));
+        painter.circle_stroke(origin, radius, egui::Stroke::new(1.5, egui::Color32::from_white_alpha(90)));
+        if let Some(contact) = contact {
+            let dx = contact.position[0] - contact.origin[0];
+            let dy = contact.position[1] - contact.origin[1];
+            let scale = (f64::from(radius) / dx.hypot(dy).max(1.0)).min(1.0);
+            painter.circle_filled(origin + egui::vec2((dx * scale) as f32, (dy * scale) as f32),
+                15.0, egui::Color32::from_rgba_unmultiplied(130, 205, 230, 150));
+        }
+        painter.text(origin + egui::vec2(0.0, radius + 13.0), egui::Align2::CENTER_CENTER,
+            label, egui::FontId::proportional(12.0), egui::Color32::from_white_alpha(150));
+    }
+}
+
+#[cfg(test)]
+mod touch_zone_tests {
+    use super::*;
+
+    #[test]
+    fn touch_zones_reserve_ui_and_match_logical_geometry() {
+        assert_eq!(touch_zone_at([80.0, 400.0], [400.0, 800.0], false), Some(TouchZone::Movement));
+        assert_eq!(touch_zone_at([320.0, 400.0], [400.0, 800.0], false), Some(TouchZone::Look));
+        for (point, obscured) in [([80.0, 400.0], true), ([200.0, 400.0], false),
+            ([80.0, 750.0], false), ([80.0, 40.0], false), ([f64::NAN, 400.0], false)] {
+            assert_eq!(touch_zone_at(point, [400.0, 800.0], obscured), None);
+        }
+    }
+
+    #[test]
+    fn actual_ui_area_owns_the_touch_start_position() {
+        let ctx = egui::Context::default();
+        let mut button = egui::Rect::NOTHING;
+        for _ in 0..2 {
+            let _ = ctx.run(egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 800.0))),
+                ..Default::default()
+            }, |ctx| {
+                egui::Area::new(egui::Id::new("touch_ui_owner"))
+                    .fixed_pos(egui::pos2(40.0, 400.0)).show(ctx, |ui| {
+                        button = ui.button("Menu").rect;
+                    });
+            });
+        }
+        let point = button.center();
+        assert_eq!(gameplay_touch_zone(&ctx, [f64::from(point.x), f64::from(point.y)], [400.0, 800.0]), None);
+        assert_eq!(gameplay_touch_zone(&ctx, [320.0, 600.0], [400.0, 800.0]), Some(TouchZone::Look));
+    }
+}
 
 pub struct UiLayer {
     pub ctx: egui::Context,
@@ -231,8 +315,10 @@ pub fn draw_settings(
     ctx: &egui::Context,
     settings: &mut crate::settings::Settings,
     actions: &mut UiActions,
+    open: &mut bool,
 ) {
     egui::Window::new("Настройки")
+        .open(open)
         .default_width(360.0)
         .default_height(520.0)
         .show(ctx, |ui| {
@@ -334,7 +420,7 @@ pub fn draw_settings(
         });
 }
 
-pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>) {
+pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>, actions: &mut UiActions) {
     egui::CentralPanel::default().show(ctx, |ui| {
         ui.vertical_centered(|ui| {
             ui.add_space(80.0);
@@ -351,6 +437,9 @@ pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>)
                     elapsed_secs
                 ));
                 ui.label("Esc — в меню (уже начатую компиляцию драйвера прервать нельзя)");
+            }
+            if ui.button("В меню").clicked() {
+                actions.back_to_menu = true;
             }
         });
     });

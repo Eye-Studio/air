@@ -8,6 +8,8 @@ mod camera;
 mod constants;
 #[path = "../input.rs"]
 mod input;
+#[path = "../touch.rs"]
+mod touch;
 #[path = "../math.rs"]
 mod math;
 #[path = "../scene/mod.rs"]

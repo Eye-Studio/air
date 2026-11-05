@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Shared native touch: native/src/touch.rs + input.rs + camera.rs, lib.rs event
+admission and ui/mod.rs pads/actions. Same player/Jolt path across hosts;
+frozen sequence ownership, independent keyboard/touch release, modal reset
+invariants. Methods/tests/actual Android gesture images and limits:
+docs/native-touch-main-2026-11-06.md and
+docs/evidence/native-touch-main-20261106/acceptance.json. Single-contact emulator
+acceptance only, not phone/multitouch/FPS or native menu design parity.
+
 Android main runtime evidence: docs/android-main-emulator-2026-11-06.md +
 docs/evidence/android-main-emulator-20261106/acceptance.json/images. Actual
 main APK/native-Jolt Lab/HOME-HOTresume/private assets/Free+menu button checks.

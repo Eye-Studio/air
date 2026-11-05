@@ -28,6 +28,14 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Shared native touch: docs/native-touch-main-2026-11-06.md. touch.rs pure
+logical-point reducer -> input.rs frozen role/sequence ownership -> existing
+GamePlayer/Jolt and camera paths; no separate mobile simulation. Admit before
+egui, drain look once before simulation, preserve ownership across modal reset
+but retire on focus loss. Actual Android emulator movement/look/jump/free
+ascent/settings verified; simultaneous fingers, landscape, physical ARM64,
+iOS, native menu design and performance remain separate open gates.
+
 Published camera e7cffe995: docs/follow-camera-release-2026-11-03.md.
 Rotate/clamp before boom/view/interest/autofocus; no late basis replacement.
 Height offset is height*.5-radius from BODY centre. Native build exports rig/
