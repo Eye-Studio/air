@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Selective Pro-Only Character Preparation Release
+
+2026-11-05 PROGRESS/fullgoalACTIVE. Releasebranchcodex/character-pro-only-release-20261105
+selectivelybasesd64f8f772. OrdinaryRHI internalproOnly:truepreparesONLYexistingfsPro,
+notunusedlegacyfsMain/projected-shadow:3renderpipelinerequests->1. NoWGSL,
+resource/vertex/MRT/depth/material/shadowproducer change. Standalonefactoryfalse
+compatibilityretained, notgloballegacydeletion/nativeparity/FPS/coldcompilefix.
+NoGPUskinning/starhash/terrainresearch ported. Receipt docs/character-pro-only-2026-11-05.md.
+
+8behavioral/sourceVMtests; descriptor+attachmentsidentical. Mainfull2970/2936PASS
+34skip0fail56.284s; webbuild169.9s app.bf2d67b206/character.4a2db084e1/CSSbe87;
+nativeofflinecheck24.01sPASS52existingwarnings. Initialstaleopaque-sourceboundary
+testfailurefixedwithoutweakeningopacityassertion; finalfullsuitePASS.
+ActualsameChrome3/tab1570325110/HTTPS16564 private/ground/tests/character-pro-only-
+20261105-v1:Earth2entries+Lab1,opaqueactor/visor/reflections/groundshadow observed,
+errors[]. Device1leases1/2/3; Earthrepeat19hits/noadditionalmisses, allSpecularready
+round0ms. Finalrelease33entries/33misses/19hits/0pending, tabMENU. Notbefore/afterFPS.
+Old/testsrouteintentionallyreloads; no evidencecanonicaldevicecacheisbroken.
+
+Publicationprepared; checkactualnewCI/publicrevision before claimingdeployment.
+Previoussuccessfulrun41917076866/publicruntimeb6324d952. Noextratelegramtestmessages.
+Currentresearchactualhandoff: C:/Users/f-sai/.codex/worktrees/mobile-install-preflight/docs/agent-status.md.
+ROOTdirty/user-ownedneverstage/reset. No liveworkers/tests/builds/GPUjobs. Original
+nativewindow/server/security/Microsoftupload/Nsightapproval unchanged. FullEarth
+GPU/startup/water/geography/native/mobile/XR/storegoal remainsOPEN.
+
 ## Latest: Fine Parent Domain Candidate0706b25d
 
 2026-11-04 PROGRESS pushed codex/fine-parent-domain-trace-20261104 at0706b25d

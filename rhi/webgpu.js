@@ -646,7 +646,7 @@ async function createWebGPURHI(canvas, {
     });
 
     const characterPass = window.EngineCharacterPass
-      ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat, {mappedUploads: characterMappedUploads})
+      ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat, {mappedUploads: characterMappedUploads, proOnly: true})
       : null;
     if (characterPass?.setTextureViews) {
       characterPass.setTextureViews({

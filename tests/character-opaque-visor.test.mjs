@@ -17,7 +17,10 @@ test('opaque fabric cannot sample the scene copy; only visor reflects',()=>{
   assert.match(lighting,/color \+= radiance \* fresnel \* visorMask/);
   assert.match(lighting,/diffuse \* \(1\.0 - visorMask \* 0\.98\)/);
   const host=readFileSync(new URL('../rhi/character-pass.js',import.meta.url),'utf8');
-  const pro=host.slice(host.indexOf('async function ensurePipeline'),host.indexOf('if (!shadowPipeline)'));
+  const begin=host.indexOf('async function ensurePipeline');
+  const end=host.indexOf('const shadowModule =',begin);
+  assert.ok(begin >= 0 && end > begin,'surface pipeline source boundary required');
+  const pro=host.slice(begin,end);
   assert.match(pro,/character-pro-hdr/);
   assert.doesNotMatch(pro,/blend:/,'opaque raster output must not alpha-blend the background');
 });

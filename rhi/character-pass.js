@@ -31,8 +31,9 @@
     return texture;
   }
 
-  async function createWebGPUPass(device, format, { mappedUploads = false } = {}) {
+  async function createWebGPUPass(device, format, { mappedUploads = false, proOnly = false } = {}) {
     if (typeof mappedUploads !== 'boolean') throw new TypeError('mappedUploads must be boolean');
+    if (typeof proOnly !== 'boolean') throw new TypeError('proOnly must be boolean');
     const uploadPool = mappedUploads ? window.EngineMappedUploadPool.createMappedUploadPool(device, {
       onFailure: error => console.warn('[WebGPU] mapped character uploads disabled:', String(error?.message ?? error)),
     }) : null;
@@ -101,7 +102,7 @@
     let externalMetallicView = null;
     let externalRoughnessView = null;
     async function ensurePipeline() {
-      if (!pipeline) {
+      if ((!proOnly && !pipeline) || !proPipeline) {
         const module = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
         const compilationInfo = await module.getCompilationInfo();
         for (const message of compilationInfo.messages) {
@@ -126,8 +127,8 @@
           primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'cw' },
           depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
         };
-        pipeline = await device.createRenderPipelineAsync(descriptor);
-        proPipeline = await device.createRenderPipelineAsync({
+        if (!proOnly && !pipeline) pipeline = await device.createRenderPipelineAsync(descriptor);
+        if (!proPipeline) proPipeline = await device.createRenderPipelineAsync({
           ...descriptor,
           label: 'character-pro-hdr',
           fragment: { module, entryPoint: 'fsPro', targets: [
@@ -135,7 +136,7 @@
           ] },
         });
       }
-      if (!shadowPipeline) {
+      if (!proOnly && !shadowPipeline) {
         const shadowModule = device.createShaderModule({ code: SHADOW_WGSL, label: 'character-shadow-pass' });
         const shadowInfo = await shadowModule.getCompilationInfo();
         for (const message of shadowInfo.messages) {
@@ -339,7 +340,8 @@
         focusTextureView = view;
       },
       draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView, timings = null) {
-        if (!ready || !indexCount || !pipeline || !lighting) return;
+        if (!ready || !indexCount || !(proOnly || proTargets ? proPipeline : pipeline) || !lighting) return;
+        if (proOnly && !proTargets) throw new Error('Pro-only character surface requires proTargets');
         if (!characterDepthView) throw new Error('Character surface requires its own depth attachment');
         if (uploadPool && frameMappedUploadAllowed && frameMappedDraws++ !== 0) {
           throw new Error('Mapped character upload experiment requires a single view');

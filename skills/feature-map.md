@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Character Pro-only preparation: rhi/character-pass.js +ordinary rhi/webgpu.js,
+docs/character-pro-only-2026-11-05.md. Game requests1ratherthan3renderpipelines,
+selectedfsPro descriptor unchanged; tests+actualEarth/Lab+device1lease1/2/3.
+NoWGSL/framecost/nativechange. Ground-route cache reuse !=disk cache or legacy
+/tests route reload. Standalonelegacy factory compatibility remains.
+
 Performance gate boundaries: docs/gpu-performance-next-gates-2026-11-05.md.
 Actual installed Vulkan device counter extension unavailable; no new query code.
 V5 analytic normal != active v3 packet/field/filter. Independent source audit,

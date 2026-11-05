@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Browser preparation: docs/character-pro-only-2026-11-05.md. Ordinary RHI sets
+internalproOnly:true: prepare existingfsPro only, not unusedlegacy surface/shadow.
+SameWGSL/MRT/depth/inputs; requireProtargets BEFOREuploads. Descriptor equality,
+retry, realEarth/Lab and same-device menu reentry checked. Not first-load/FPSgain
+or native parity; standalone factory compatibility remainsfalse/default.
+
 Successor37940882: shared-body constructor-flag geometry API failed actualCPU
 mediangate4.247->4.3329ms; ordinaryengine restored. See renderer decision index.
 Do not borrow stripped17.72%gain, promote archive, or retry branch/inline/name
