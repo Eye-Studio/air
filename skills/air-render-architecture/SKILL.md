@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Resident hitpass: docs/terrain-hit-pass-2026-11-05.md. ActualGPU clippedanalytic
+rgba32float normal/distance +reverseZ, bounded completion-gated target/uniform
+pool andsourceframeleases. Output read requiresissuing device+encodingencoder;
+allconsumers sameencoder, rejectoverlappingviews, failedfencesquarantine. Actual
+NVIDIA1600hits0fail/restoredexact/oneupload/pooled/drained, NOTordinaryconsumer/
+worldbodyDistance/material/FPS. Localcandidate cannotmask earlierglobalroots.
+
 Runtime sourcecohort: docs/terrain-source-cohort-2026-11-05.md. Source snapshot
 validates exactXZ/indices/frame andmeasures f64height conversion withbound added
 toLODcertificate. Sourcepublication keeps frameorigin, NOTapp cameraorigin, as

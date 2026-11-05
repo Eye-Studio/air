@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>Resident terrain hit pass GPU gate</title>
+<style>body{background:#182023;color:#d8eee4;font:15px monospace;padding:24px}pre{white-space:pre-wrap}a{color:#a8d8ff}</style>
+<h1>Resident Terrain Hit Pass GPU Gate</h1><pre id="result">Running...</pre><a id="download" hidden>Download raw report</a>
+<script type="module">
+import {createWebGPUTerrainMeshResidency} from '../rhi/webgpu-terrain-mesh-residency.mjs';
+import {createTerrainSourcePublication} from '../rhi/terrain-source-publication.mjs';
+import {createTerrainMeshHitPass,readTerrainMeshHitOutput} from '../rhi/terrain-mesh-hit-pass.mjs';
+const output=document.querySelector('#result'), download=document.querySelector('#download');
+const require=(ok,message)=>{if(!ok)throw Error(message);};
+const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+let device,source,pass,encoder;const buffers=[],errors=[];
+try{
+  const bytes=await(await fetch('../docs/evidence/terrain-hit-pass-input-20261105.json')).arrayBuffer();
+  const inputSha256=await sha(bytes),fixture=JSON.parse(new TextDecoder().decode(bytes));
+  const patch=fixture.patch;patch.mesh.positions=Float64Array.from(patch.mesh.positions);patch.mesh.indices=Uint32Array.from(patch.mesh.indices);
+  require(navigator.gpu,'WebGPU unavailable');const adapter=await navigator.gpu.requestAdapter();require(adapter,'No adapter');
+  device=await adapter.requestDevice();device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
+  device.pushErrorScope('validation');
+  source=createTerrainSourcePublication({owner:createWebGPUTerrainMeshResidency({device,maxBytes:4*1024*1024})});
+  const initial=source.prepare(patch);initial.commit();initial.dispose();
+  pass=await createTerrainMeshHitPass({device,wgsl:fixture.wgsl,cameraByteLength:fixture.cameraByteLength,maxBytes:1024*1024});
+  const reports=[];let wrongFrameRejected=false;
+  for(const viewIndex of [0,1,0]){
+    const cached=source.prepare(patch);require(cached.reused,'Source unexpectedly reuploaded');cached.commit();cached.dispose();
+    const view=fixture.views[viewIndex];encoder=device.createCommandEncoder();
+    const publication=pass.encode(encoder,source,{projectionOptions:view.projectionOptions,cameraUniforms:Float32Array.from(view.cameraUniforms)});
+    try{readTerrainMeshHitOutput(publication,{device,encoder:{}});}catch{wrongFrameRejected=true;}
+    const hit=readTerrainMeshHitOutput(publication,{device,encoder});
+    const readback=device.createBuffer({size:fixture.width*fixture.height*16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});buffers.push(readback);
+    encoder.copyTextureToBuffer({texture:hit.texture},{buffer:readback,bytesPerRow:fixture.width*16,rowsPerImage:fixture.height},[fixture.width,fixture.height]);
+    device.queue.submit([encoder.finish()]);const submitted=encoder;encoder=null;await pass.submitted(submitted);await source.whenIdle();
+    await readback.mapAsync(GPUMapMode.READ);const words=new Uint32Array(readback.getMappedRange()).slice();readback.unmap();
+    const data=new Float32Array(words.buffer);let failures=0,hits=0,empty=0,maxDistanceError=0,maxNormalError=0;
+    for(let i=0;i<view.expected.length;i++){
+      const nearest=view.expected[i],at=i*4;
+      if(!nearest){empty++;if(words.subarray(at,at+4).some(v=>v!==0))failures++;continue;}
+      hits++;const valid=data.subarray(at,at+4).every(Number.isFinite)&&data[at+3]>0;
+      const distanceError=valid?Math.abs(nearest[0].t-data[at+3]):Infinity;
+      const normalError=valid?Math.min(...nearest.map(h=>Math.hypot(...h.normal.map((v,k)=>v-data[at+k])))):Infinity;
+      maxDistanceError=Math.max(maxDistanceError,distanceError);maxNormalError=Math.max(maxNormalError,normalError);
+      if(distanceError>fixture.distanceAllowanceMeters||normalError>fixture.normalAllowance)failures++;
+    }
+    reports.push({viewIndex,words:Array.from(words),sha256:await sha(words),failures,hits,empty,maxDistanceError,maxNormalError});
+    require(failures===0,`View ${viewIndex}: ${failures} independent oracle failures`);
+  }
+  require(reports[0].sha256===reports[2].sha256,'Restored view differs');
+  require(wrongFrameRejected,'Wrong-frame publication accepted');
+  const stats=pass.stats(),meshStats=source.stats();
+  require(stats.targetAllocations===1&&stats.uniformAllocations===1,'Completed frame slots not reused');
+  require(meshStats.allocations===1&&meshStats.cacheHits===3,'Resident geometry upload was repeated');
+  const validation=await device.popErrorScope();require(!validation,validation?.message);require(errors.length===0,errors.join('; '));
+  pass.dispose();source.dispose();await pass.whenIdle();await source.whenIdle();
+  require(pass.stats().bytes===0&&source.stats().bytes===0,'Resources not drained');
+  const report={pass:true,inputSha256,adapter:{vendor:adapter.info?.vendor,architecture:adapter.info?.architecture},reports,
+    stats,meshStats:{allocations:meshStats.allocations,cacheHits:meshStats.cacheHits},
+    finalStats:{pass:pass.stats(),source:source.stats()},wrongFrameRejected,errors,
+    ordinarySceneAccepted:false,performanceAccepted:false};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));
+  download.href=url;download.download='terrain-hit-pass-report-20261105.json';download.hidden=false;
+  output.textContent=JSON.stringify({...report,reports:reports.map(({words,...summary})=>summary)},null,2);
+}catch(error){output.textContent=JSON.stringify({pass:false,error:String(error.stack??error),errors},null,2);}
+finally{
+  try{if(encoder)pass?.abort(encoder);pass?.dispose();source?.dispose();}catch{}
+  for(const buffer of buffers)buffer.destroy();device?.destroy();
+}
+</script>

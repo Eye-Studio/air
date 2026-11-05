@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Resident Terrain Hit Pass: Actual Browser GPU Component Passed
+
+docs/terrain-hit-pass-2026-11-05.md. Actualcanonicalcamera/clippedanalyticfragment
+onruntime geographicmesh:1600hits/704empty0fail,4.116e-6m/3.746e-7normal/restored
+exact. Geometry1upload/3cachehits, onecompletionpooledtarget/uniformpair, drained.
+Device+encoder outputlease, overlaprejection andfailedfencequarantine. NOTordinary
+consumer/worldobjects/rawbodyDistance/material/Metal/FPS acceptance; next consumer
+ownership, notunchangedproducer rerun orclosedglobalprefixskip revival.
+
 ## Runtime Source / Mesh Publication: Real-Jolt Cohort Passed
 
 docs/terrain-source-cohort-2026-11-05.md. Actualruntime f64height conversion is

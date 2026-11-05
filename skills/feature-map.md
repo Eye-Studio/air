@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Resident primary hitpass: rhi/terrain-mesh-hit-pass.mjs +existinganalytic WGSL;
+tools/terrain-hit-pass-fixture.mjs /analysis andbrowserGPUhtml/tests. Receipt
+terrain-hit-pass-2026-11-05.md retainsactualNVIDIA1600hit geometry/pooling/drain
+gate. Separatecandidate target, NOTworldnearest/bodyDistance/material/game/FPS.
+
 Runtime source-to-mesh bridge: rhi/runtime-terrain-mesh-source.mjs and terrain-
 source-publication.mjs, optionalprepareRender inenv/browser/terrain-stream.js.
 Receipt terrain-source-cohort-2026-11-05.md +realJoltevidence, mockedGPU. Bounded

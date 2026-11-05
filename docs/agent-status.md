@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest: Resident Terrain Hit Pass / Actual Browser GPU
+
+Receipt docs/terrain-hit-pass-2026-11-05.md. NewGPU renderpass usesexisting clipped/
+resident analyticWGSL +canonicalcamera, reverseZ, rgba32float normal/distance.
+Boundedcompletionpool targets+perviewuniforms, sourceframeleases andissuing-
+device/encoder-only outputpublication. Overlappingviews reject afterreviewfix.
+ActualChromeNVIDIA:1600hits/704empty0fail,4.116e-6m/3.746e-7normal/restoredexact;
+1geometryupload/3cachehits/onepooledtarget+uniformpair, finalbytes/resources0.
+Rawinput/reportgz+SHApins+12normalizedservedsourcepins retained. Download event
+timeout butactualfileverified; notrerunfromtimeout.6pass+3fixture+2evidencetests
+PASS/full3711NodePASS24skip0fail65.621s. Workerfixture/reviewclosed/alljobsterminal.
+QA tab backtopriormenu; game/server untouched; noCursorretry/securitychanges.
+NEXT actualprimaryconsumer mustpreserve ray-scene global/object competition,
+rawbodyDistance, water andsharedplanetmaterial/canonicalF32ties. Localcandidate
+NOTauthoritytoskipglobalroots. Noordinarygame/wholeFPS/native/Metal/VR/default/
+deploy acceptance. FullgoalACTIVE/EarthFPS+NVIDIAstartupOPEN; Nsightadminpending.
+
 ## Latest: Runtime Source / Real-Jolt Publication Cohort
 
 Receipt docs/terrain-source-cohort-2026-11-05.md. Newruntimepatch adapter validates

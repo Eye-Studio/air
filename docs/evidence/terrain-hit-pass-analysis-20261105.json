@@ -1,0 +1,29 @@
+{
+  "sourceLfSha256": {
+    "tests/terrain-mesh-hit-pass-gpu.html": "7b5ba1bb3656f87983a91598c768f13aa8f8fb5f88ed7188ca003647c59b4fa3",
+    "rhi/terrain-mesh-hit-pass.mjs": "01a56b4bce1bd70541c6fe0035e0365139d3f1951bc59ba471750f1d945e7482",
+    "rhi/terrain-resident-view.mjs": "48bef599f0028c5f07ccc98e80610ee1c1ac8209f39149fa7d21b3256fcbd06d",
+    "rhi/pro-ray-projection.mjs": "018d14062438ae0c90669a3e68bc81379562e2d0173d38ed0d879c73f10ad90a",
+    "rhi/terrain-source-publication.mjs": "c5c2d80b42ce2af7ef3a83c9b16f0e289811cb42d25a12018fa977912b613fa1",
+    "rhi/runtime-terrain-mesh-source.mjs": "f3a1950faeb6ed0131f6f4cd2a56de60d07a5e65ccac8e1c09f2cfd5f6ae8040",
+    "rhi/terrain-mesh-residency.mjs": "f84651efe371ebe043946ff6df5851c692b14d9cf99f14ff309c5e89f23c9192",
+    "rhi/terrain-triangle-packet.mjs": "dafea04895851cd0f9269c5e981e8f4c9daf130b56134f0c57d7cb61c4441111",
+    "rhi/webgpu-terrain-mesh-residency.mjs": "a6553cda2044b789cf19e3aef0fb73e25f717cd81da0875222c8067a31254d22",
+    "rhi/indexed-terrain-mesh.mjs": "be3bcf1b35c9a66526578fef3bcd789071723be8a7bb61d6b2df03269076f572",
+    "engine/terrain/boundary-locked-lod.mjs": "c1c1a26dd69c90c9cefcefe5a31b3effc0e2a6500985fc013d7238bf608fb928",
+    "engine/terrain/regular-grid-lod.mjs": "15f2355cfeb24385230dca4c8601eaa9f26bdd5f3fb321ea3b8892e7ff2be35e"
+  },
+  "analysis": {
+    "terrainHitPassAccepted": true,
+    "failures": 0,
+    "hits": 1600,
+    "empty": 704,
+    "maxDistanceError": 0.000004116131862019756,
+    "maxNormalError": 3.746270646886829e-7,
+    "restoredExact": true,
+    "pooled": true,
+    "drained": true,
+    "ordinarySceneAccepted": false,
+    "performanceAccepted": false
+  }
+}
