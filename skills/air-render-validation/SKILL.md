@@ -268,6 +268,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Near/far geometry: docs/terrain-depth-clip-2026-11-05.md. Filter an oracle's
+half-open ray interval BEFORE nearest selection. Positive low-camera/behind/
+finitefar/stereo/1000km controls need both distance and normal checks. Separate
+local1e-4m allowance from predeclared far Float32ULPs; do not claim far precision
+from a local tiny crop. Exact clip-boundary and ordinary game gates stay open.
+
 Camera report binding: docs/terrain-primary-camera-2026-11-05.md. Shader digest
 alone cannot bind camera-only mutations; require native inputSha256 against the
 complete serialized submitted plan. Old unbound reports reject. All5phases and

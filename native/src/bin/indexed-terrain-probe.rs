@@ -18,6 +18,10 @@ struct Plan {
     schema: u32, width: u32, height: u32, wgsl: String, variants: Vec<Variant>,
     #[serde(default)]
     analytic_coverage: bool,
+    #[serde(default)]
+    clip_depth: bool,
+    #[serde(default)]
+    reverse_depth: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,10 +38,11 @@ fn require(ok: bool, message: &str) -> Result<()> {
     Ok(())
 }
 fn hash(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
-fn depth_compare(analytic_coverage: bool) -> wgpu::CompareFunction {
-    if analytic_coverage { wgpu::CompareFunction::Less } else { wgpu::CompareFunction::LessEqual }
+fn depth_compare(analytic_coverage: bool, reverse_depth: bool) -> wgpu::CompareFunction {
+    if reverse_depth { wgpu::CompareFunction::Greater }
+    else if analytic_coverage { wgpu::CompareFunction::Less } else { wgpu::CompareFunction::LessEqual }
 }
-fn validate_analytic(mesh: &Mesh, width: u32, height: u32) -> Result<()> {
+fn validate_analytic(mesh: &Mesh, width: u32, height: u32, clip_depth: bool, reverse_depth: bool) -> Result<()> {
     let m = &mesh.uniforms;
     require(m[12] == 0.0 && m[13] == 0.0 && m[15] == 0.0,
         "analytic matrix must map the local camera origin to zero xyw")?;
@@ -65,6 +70,14 @@ fn validate_analytic(mesh: &Mesh, width: u32, height: u32) -> Result<()> {
         && up2 > RANK_EPSILON_SQUARED * dot(y, y)
         && dot(area, area) > RANK_EPSILON_SQUARED * right2 * up2,
         "analytic projection right/up rank is degenerate")?;
+    if clip_depth || reverse_depth {
+        let z = row(2);
+        let a = dot(z, w) / w2;
+        let residual = std::array::from_fn::<_, 3, _>(|i| z[i] - a * w[i]);
+        require((w2 - 1.0).abs() <= 1.0e-5 && dot(residual, residual) <= 1.0e-12 * dot(z, z)
+            && if reverse_depth { a <= 0.0 && m[14] > 0.0 } else { a >= 1.0 && m[14] < 0.0 },
+            "depth clipping requires a matching forward/reverse perspective matrix")?;
+    }
     let v = &m[16..20];
     require(v.iter().all(|x| x.is_finite() && x.fract() == 0.0)
         && v[0] >= 0.0 && v[1] >= 0.0 && v[2] > 0.0 && v[3] > 0.0
@@ -74,8 +87,8 @@ fn validate_analytic(mesh: &Mesh, width: u32, height: u32) -> Result<()> {
     for p in mesh.positions.chunks_exact(3) {
         let clip: [f32; 4] = std::array::from_fn(|row|
             m[row] * p[0] + m[4 + row] * p[1] + m[8 + row] * p[2] + m[12 + row]);
-        require(clip.iter().all(|x| x.is_finite()) && clip[3] > 0.0
-            && clip[2] >= 0.0 && clip[2] <= clip[3],
+        require(clip.iter().all(|x| x.is_finite()) && (clip_depth || (clip[3] > 0.0
+            && clip[2] >= 0.0 && clip[2] <= clip[3])),
             "analytic source vertex crosses camera, near or far plane")?;
     }
     Ok(())
@@ -93,6 +106,7 @@ fn validate(plan: &Plan) -> Result<()> {
         && u64::from(plan.width) * u64::from(plan.height) <= 131072, "dimension budget")?;
     require(!plan.wgsl.is_empty() && plan.wgsl.len() <= 65536, "WGSL budget")?;
     require((1..=4).contains(&plan.variants.len()), "variant budget")?;
+    require(!plan.clip_depth || plan.analytic_coverage, "depth clipping requires analytic coverage")?;
     let (mut positions, mut indices) = (0usize, 0usize);
     let mut ids = HashSet::new();
     for variant in &plan.variants {
@@ -110,7 +124,9 @@ fn validate(plan: &Plan) -> Result<()> {
             // Deliberately generous test-space bound, not a world-coordinate policy.
             require(mesh.positions.iter().chain(&mesh.uniforms)
                 .all(|v| v.is_finite() && v.abs() <= 1.0e12), "nonfinite or unbounded float")?;
-            if plan.analytic_coverage { validate_analytic(mesh, plan.width, plan.height)?; }
+            if plan.analytic_coverage {
+                validate_analytic(mesh, plan.width, plan.height, plan.clip_depth, plan.reverse_depth)?;
+            }
         }
     }
     let module = naga::front::wgsl::parse_str(&plan.wgsl)?;
@@ -240,7 +256,7 @@ fn render(plan: &Plan) -> Result<Value> {
         primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleList,
             front_face: wgpu::FrontFace::Ccw, cull_mode: None, ..Default::default() },
         depth_stencil: Some(wgpu::DepthStencilState { format: wgpu::TextureFormat::Depth32Float,
-            depth_write_enabled: true, depth_compare: depth_compare(plan.analytic_coverage),
+            depth_write_enabled: true, depth_compare: depth_compare(plan.analytic_coverage, plan.reverse_depth),
             stencil: Default::default(), bias: Default::default() }),
         multisample: wgpu::MultisampleState::default(), multiview: None, cache: None,
     });
@@ -307,7 +323,7 @@ fn render(plan: &Plan) -> Result<Value> {
                 })],
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                     view: &depth_view, depth_ops: Some(wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store,
+                        load: wgpu::LoadOp::Clear(if plan.reverse_depth { 0.0 } else { 1.0 }), store: wgpu::StoreOp::Store,
                     }), stencil_ops: None,
                 }), timestamp_writes: None, occlusion_query_set: None,
             });
@@ -411,17 +427,18 @@ mod tests {
 
     #[test]
     fn analytic_depth_policy_retains_first_equal_depth_draw() {
-        assert_eq!(depth_compare(true), wgpu::CompareFunction::Less);
+        assert_eq!(depth_compare(true, false), wgpu::CompareFunction::Less);
+        assert_eq!(depth_compare(true, true), wgpu::CompareFunction::Greater);
     }
 
     #[test]
     fn indexed_depth_policy_preserves_less_equal() {
-        assert_eq!(depth_compare(false), wgpu::CompareFunction::LessEqual);
+        assert_eq!(depth_compare(false, false), wgpu::CompareFunction::LessEqual);
     }
 
     fn plan(analytic_coverage: bool) -> Plan {
         Plan {
-            schema: 1, width: 8, height: 8, analytic_coverage,
+            schema: 1, width: 8, height: 8, analytic_coverage, clip_depth: false, reverse_depth: false,
             wgsl: "@compute @workgroup_size(1) fn testEntry() {}".into(),
             variants: vec![Variant { id: "test".into(), meshes: vec![Mesh {
                 camera_uniforms: None,
@@ -597,6 +614,42 @@ mod tests {
         p.variants[0].meshes[0].camera_uniforms = Some(vec![0.0; 4]);
         assert!(validate(&p).is_err());
         p.variants[0].meshes[0].camera_uniforms = None;
+        assert!(validate(&p).is_err());
+    }
+
+    #[test]
+    fn clipped_mode_accepts_near_camera_and_far_crossings_only_with_physical_projection() {
+        let mut p = plan(true);
+        p.variants[0].meshes[0].uniforms[10] = 100.0 / 99.0;
+        p.variants[0].meshes[0].uniforms[14] = -100.0 / 99.0;
+        p.variants[0].meshes[0].positions[2] = -1.0;
+        p.variants[0].meshes[0].positions[5] = 200.0;
+        assert!(validate(&p).is_err());
+        p.clip_depth = true;
+        assert!(validate(&p).is_ok());
+        p.variants[0].meshes[0].uniforms[2] = 0.25;
+        assert!(validate(&p).is_err());
+        p.variants[0].meshes[0].uniforms[2] = 0.0;
+        p.variants[0].meshes[0].uniforms[14] = 1.0;
+        assert!(validate(&p).is_err());
+        p.analytic_coverage = false;
+        assert!(validate(&p).is_err());
+    }
+
+    #[test]
+    fn clipped_reverse_infinite_projection_preserves_empty_and_crossing_inputs() {
+        let mut p = plan(true);
+        p.reverse_depth = true; p.clip_depth = true;
+        p.variants[0].meshes[0].uniforms[10] = 0.0;
+        p.variants[0].meshes[0].uniforms[14] = 1.0;
+        p.variants[0].meshes[0].positions[2] = -1.0;
+        assert!(validate(&p).is_ok());
+        p.clip_depth = false;
+        assert!(validate(&p).is_err());
+        p.clip_depth = true;
+        for i in [2, 5, 8] { p.variants[0].meshes[0].positions[i] = -1.0; }
+        assert!(validate(&p).is_ok());
+        p.reverse_depth = false;
         assert!(validate(&p).is_err());
     }
 

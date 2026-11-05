@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "scope": "Clipped analytic terrain candidate only; not ordinary game/FPS acceptance",
+  "probeExeSha256": "d0f5f6e6ac40c21b3fffe47c7a7208d751721f7d6c052a006958cdf5dad8e8ec",
+  "sourceSha256": {
+    "native/src/bin/indexed-terrain-probe.rs": "23d1355a9916ad30614008a1380515e03c601be10e0e8dbdebc54369b330d55e",
+    "rhi/pro-ray-projection.mjs": "018d14062438ae0c90669a3e68bc81379562e2d0173d38ed0d879c73f10ad90a",
+    "shaders/webgpu/terrain-analytic-coverage.mjs": "c47d401f24259d0fb592c03dedf1ec5dc0024ad26d5d0e87729cf0191f6b52f1",
+    "shaders/webgpu/terrain-clip-polygon.mjs": "c9d1d5d0a2c8aea97654b094c129ba12e031a8c355257cc75ac2156a0f6bd56a",
+    "tools/terrain-depth-clip-fixture.mjs": "9a6c5df96f99ac1dbe37de15f114e434b466648b90758b88892e72e4e7819279",
+    "tools/terrain-triangle-oracle.mjs": "9c1c02355406eac48ccbac88b7d464b17b94ed1d80bf1ccf6adf3092e88c3a2a"
+  },
+  "result": {
+    "clipDepthGeometryPass": true,
+    "positiveFailures": 0,
+    "outsideWrites": 0,
+    "restoredExact": true,
+    "expectedPixels": 6912,
+    "visiblePixels": 4704,
+    "negativeFailures": {
+      "unclipped-control": 768,
+      "forward-large-control": 752
+    },
+    "coverage": {
+      "crossing": 768,
+      "ground-far-cut": 352,
+      "behind": 0,
+      "crossing-restored": 768,
+      "ground-reverse": 256,
+      "crossing-reverse": 768,
+      "near-cut": 0,
+      "ground-reverse-restored": 256,
+      "uncut-crossing": 768,
+      "large-near": 768,
+      "large-restored": 768,
+      "large-forward": 768
+    },
+    "maxLocalDistanceError": 0.0000051611627132075455,
+    "maxLargeDistanceError": 0.189231718191877,
+    "maxNormalError": 1.1089638242453226e-7,
+    "ordinarySceneAccepted": false
+  }
+}

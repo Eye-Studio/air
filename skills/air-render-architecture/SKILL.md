@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Depth clipping/reverseZ: docs/terrain-depth-clip-2026-11-05.md. Explicit clipped
+vertex path handles camera/near/far crossings instead of refusing a whole mesh;
+original flat triangle payload is retained. Reverse projection supports infinite
+far with Greater/zero clear. Actual low-camera/1000km geometry gates PASS; old
+default words exact. Not ordinary integration/body ownership/FPS acceptance.
+
 Canonical primary camera: docs/terrain-primary-camera-2026-11-05.md. Optional
 analytic factory uses ACTUAL selected proScreenUv/proCameraRay, one uniform
 binding relocation only. Naga Struct.span admits native camera payloads; reports

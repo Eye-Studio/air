@@ -16,6 +16,8 @@ function vector(value, length, name) {
  * and shared native Pro compute, +1 native legacy fragment rewrite); near/far:
  * positive forward-axis distances, not metric ray lengths. Basis handedness is
  * not restricted: reflected bases match their rays but are not a culling contract.
+ * depthMode defaults to 'forward'. 'reverse' maps near to1 and far to0, and
+ * permits far=Infinity without subtracting nearly equal depth values.
  *
  * matrix is column-major Float32, WebGPU NDC z=[0,1]. It consumes ONLY local
  * camera-relative vertices: subtract returned origin from geometry in JS f64
@@ -30,7 +32,7 @@ function vector(value, length, name) {
  * library, browser globals, normalization repair, or integration dependency.
  */
 export function createProRayProjection({ camera, fovDegrees, view, coverageOffset,
-  rayYSign, near, far } = {}) {
+  rayYSign, near, far, depthMode = 'forward' } = {}) {
   const origin = vector(camera?.position, 3, 'camera.position');
   const right = vector(camera?.right, 3, 'camera.right');
   const up = vector(camera?.up, 3, 'camera.up');
@@ -46,7 +48,9 @@ export function createProRayProjection({ camera, fovDegrees, view, coverageOffse
   }
   if (!(Number.isFinite(fovDegrees) && fovDegrees > 0 && fovDegrees < 180)
       || (rayYSign !== -1 && rayYSign !== 1)
-      || !(Number.isFinite(near) && Number.isFinite(far) && near > 0 && far > near)) {
+      || !['forward', 'reverse'].includes(depthMode)
+      || !(Number.isFinite(near) && near > 0 && ((Number.isFinite(far) && far > near)
+        || (depthMode === 'reverse' && far === Infinity)))) {
     throw new RangeError('invalid fovDegrees, rayYSign or near/far');
   }
   const { width, height, eyeOffsetX, framebufferWidth, framebufferHeight } = view ?? {};
@@ -63,7 +67,9 @@ export function createProRayProjection({ camera, fovDegrees, view, coverageOffse
   const scale = Math.tan(fovDegrees * Math.PI / 360);
   const sx = 2 * height / (width * scale);
   const sy = -rayYSign * 2 / scale;
-  const depth = far / (far - near);
+  const reverse = depthMode === 'reverse';
+  const infinite = far === Infinity;
+  const depth = reverse ? (infinite ? 0 : near / (near - far)) : far / (far - near);
   const matrix = new Float32Array(16);
   for (let i = 0; i < 3; i++) {
     matrix[i * 4] = sx * right[i] - 2 * coverage[0] / width * forward[i];
@@ -71,8 +77,11 @@ export function createProRayProjection({ camera, fovDegrees, view, coverageOffse
     matrix[i * 4 + 2] = depth * forward[i];
     matrix[i * 4 + 3] = forward[i];
   }
-  matrix[14] = -near * depth;
-  if (!Array.from(matrix).every(Number.isFinite) || Math.fround(depth) <= 1
+  matrix[14] = reverse ? (infinite ? near : near * (far / (far - near))) : -near * depth;
+  const invalidDepth = reverse
+    ? Math.fround(near) < 2 ** -126 || matrix[14] <= 0 || (!infinite && Math.fround(depth) >= 0)
+    : Math.fround(depth) <= 1;
+  if (!Array.from(matrix).every(Number.isFinite) || invalidDepth
       || matrix[14] === 0 || Math.fround(sx) === 0 || Math.fround(sy) === 0) {
     throw new RangeError('projection is not representable with finite f32 depth/scale');
   }

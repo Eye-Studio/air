@@ -132,6 +132,31 @@ test('forward depth near/far is WebGPU [0,1], not normalized-ray distance', () =
   assert.deepEqual(p.viewport, { x: 0, y: 0, width: 753, height: 491, minDepth: 0, maxDepth: 1 });
 });
 
+test('reverse depth keeps identical rays and supports finite or infinite far', () => {
+  for (const far of [5000, Infinity]) {
+    const o = options(); o.depthMode = 'reverse'; o.far = far;
+    const p = createProRayProjection(o);
+    close(project(p, [0, 0, -o.near])[2], 1, 1e-6);
+    if (Number.isFinite(far)) close(project(p, [0, 0, -far])[2], 0, 1e-8);
+    else {
+      assert.equal(p.matrix[10], -0);
+      close(project(p, [0, 0, -1e9])[2], o.near / 1e9, 1e-17);
+    }
+    assert.ok(project(p, [0, 0, -o.near / 2])[2] > 1);
+    for (const pixel of [[137, 398], [0, 0], [752, 490]]) {
+      const point = pointOnRay(o, pixel, 27);
+      close(project(p, point)[0], pixel[0] + .5);
+      close(project(p, point)[1], pixel[1] + .5);
+    }
+  }
+  const o = options(); o.far = Infinity;
+  assert.throws(() => createProRayProjection(o));
+  o.depthMode = 'reverse'; o.near = 2 ** -140;
+  assert.throws(() => createProRayProjection(o));
+  o.near = .1; o.depthMode = 'unknown';
+  assert.throws(() => createProRayProjection(o));
+});
+
 test('rejects malformed/incoherent inputs instead of repairing them', () => {
   assert.throws(() => createProRayProjection());
   const mutations = [

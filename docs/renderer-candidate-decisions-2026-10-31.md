@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Clipped Analytic Terrain / Reverse-Z: Scoped GPU Gate Passed
+
+docs/terrain-depth-clip-2026-11-05.md. Explicit homogeneous polygon clipping
+handles mesh camera/near/far crossings; reverse projection uses Greater/zero
+clear and infinitefar. ActualVulkan6912positivepixels/4704hits:0fail/0outside/
+3restores exact, unclippednegative768wrong, forward1000km752wrong vsreverseall
+nearcorrect. Local1e-4m andpredeclared8metricULPfar gates separate. No ordinary
+integration/material/globalbody/clipboundary/Metal/FPS acceptance. Defaultsource
+and4oldprimaryGPUoutputs exact. Do not rebuild this prerequisite or call it a
+diagnosis of current ray-renderer performance. Next actual source/owner graph.
+
 ## Analytic Expanded Coverage: Local Nearest-Set Gate Only
 
 docs/terrain-analytic-coverage-2026-11-05.md. Distinct expanded quad +canonical

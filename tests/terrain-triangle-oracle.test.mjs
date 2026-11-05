@@ -30,6 +30,18 @@ test('nearer occluder wins over the entire farther nearest set', () => {
   assert.deepEqual(shoot(mesh), [{ sourceIndex: 2, normal: [0, 0, 1], t: 0.5 }]);
 });
 
+test('half-open interval filters BEFORE nearest selection, revealing a farther visible layer', () => {
+  const mesh = square();
+  mesh.positions.push(0, 0, .5, 1, 0, .5, 0, 1, .5); mesh.indices.push(4, 5, 6);
+  const query = interval => rayTriangleNearestSet(mesh, [.25, .25, 0], [0, 0, 1], interval);
+  assert.deepEqual(query({ minT: .75 }).map(h => h.t), [1]);
+  assert.deepEqual(query({ minT: .5, maxT: 1 }).map(h => h.t), [.5]);
+  assert.deepEqual(query({ minT: 1 }).map(h => h.t), [1]);
+  assert.deepEqual(query({ minT: .75, maxT: 1 }), []);
+  for (const interval of [{ minT: -1 }, { minT: NaN }, { maxT: 0 }, { minT: 1, maxT: 1 }])
+    assert.throws(() => query(interval));
+});
+
 test('ratio comparisons distinguish extremely close distances', () => {
   const mesh = { positions: [0, 0, 1 + Number.EPSILON, 1, 0, 1 + Number.EPSILON,
     0, 1, 1 + Number.EPSILON, 0, 0, 1, 1, 0, 1, 0, 1, 1], indices: [0, 1, 2, 3, 4, 5] };

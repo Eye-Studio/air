@@ -1,9 +1,13 @@
+import { createTerrainClippedVertexWGSL } from './terrain-clip-polygon.mjs';
+
 // Explicit triangle candidates; not authoritative world/global visibility.
-export function createTerrainAnalyticCoverageWGSL(triangleIntersectionWGSL, canonicalCameraWGSL = null) {
+export function createTerrainAnalyticCoverageWGSL(triangleIntersectionWGSL, canonicalCameraWGSL = null, options = {}) {
+  const { clipDepth = false } = options;
+  if (typeof clipDepth !== 'boolean') throw TypeError('clipDepth must be boolean');
   if (typeof triangleIntersectionWGSL !== 'string'
       || !triangleIntersectionWGSL.startsWith('fn terrainIntersectTriangle('))
     throw TypeError('Canonical triangle intersection WGSL is required');
-  const source = `
+  let source = `
 ${triangleIntersectionWGSL}
 struct TerrainView { viewProjection: mat4x4f, viewport: vec4f, };
 @group(0) @binding(0) var<uniform> terrainView: TerrainView;
@@ -62,6 +66,11 @@ struct TriangleHit { @location(0) hit: vec4f, @builtin(frag_depth) depth: f32, }
   return out;
 }
 `;
+  if (clipDepth) {
+    const vertex = source.match(/@vertex fn terrainMeshVertex\([\s\S]*?^\}/m)?.[0];
+    if (!vertex) throw Error('Analytic vertex assembly drift');
+    source = source.replace(vertex, createTerrainClippedVertexWGSL());
+  }
   if (canonicalCameraWGSL === null) return source;
   if (typeof canonicalCameraWGSL !== 'string'
       || canonicalCameraWGSL.split('fn terrainPrimaryPixelRay(').length !== 2)

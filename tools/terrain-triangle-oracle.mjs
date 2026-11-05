@@ -63,11 +63,16 @@ function windingNormal(e1, e2) {
  * Exact membership and nearest-set selection for the supplied IEEE754 values.
  * Returns [{sourceIndex, normal: [x,y,z], t}] in source triangle order.
  * Direction must be normalized (length within 1e-12); it is never renormalized.
- * Boundaries are closed, parallel/degenerate triangles have no isolated hit,
- * and t must be strictly positive. Approximate t can overflow to Infinity.
+ * Triangle boundaries are closed; optional [minT,maxT) is applied BEFORE nearest
+ * selection. Parallel/degenerate triangles have no isolated hit, t stays positive.
+ * Approximate t can overflow to Infinity or underflow to zero.
  * All inputs are copied per call: no mutable-mesh identity cache is trusted.
  */
-export function rayTriangleNearestSet(mesh, origin, direction) {
+export function rayTriangleNearestSet(mesh, origin, direction, interval = {}) {
+  const { minT = 0, maxT = Infinity } = interval;
+  if (!(typeof minT === 'number' && Number.isFinite(minT) && minT >= 0
+      && typeof maxT === 'number' && maxT > minT && (Number.isFinite(maxT) || maxT === Infinity)))
+    throw new RangeError('Valid half-open ray interval required');
   const positions = snapshot(mesh?.positions, 'positions', MAX_ORACLE_TRIANGLES * 9);
   const indices = snapshot(mesh?.indices, 'indices', MAX_ORACLE_TRIANGLES * 3);
   const o = snapshot(origin, 'origin', 3), d = snapshot(direction, 'direction', 3);
@@ -79,6 +84,13 @@ export function rayTriangleNearestSet(mesh, origin, direction) {
     throw new RangeError('Nondegenerate normalized direction required');
   }
   const pg = grid([...positions, ...o]), dg = grid(d);
+  const minimum = dyadic(minT), maximum = maxT === Infinity ? null : dyadic(maxT);
+  const compareBound = (n, denominator, bound) => {
+    if (bound.n === 0n) return n;
+    const shift = pg.exponent - dg.exponent - bound.e;
+    return shift >= 0 ? (n << BigInt(shift)) - denominator * bound.n
+      : n - ((denominator * bound.n) << BigInt(-shift));
+  };
   const point = i => pg.values.slice(i * 3, i * 3 + 3);
   const rayOrigin = pg.values.slice(positions.length), rayDirection = dg.values;
   let nearest = null, selected = [];
@@ -91,6 +103,8 @@ export function rayTriangleNearestSet(mesh, origin, direction) {
     const denominator = det * sign, u = dot(s, p) * sign,
       v = dot(rayDirection, q) * sign, numerator = dot(e2, q) * sign;
     if (u < 0n || v < 0n || u + v > denominator || numerator <= 0n) continue;
+    if (compareBound(numerator, denominator, minimum) < 0n
+        || (maximum && compareBound(numerator, denominator, maximum) >= 0n)) continue;
     const comparison = nearest === null ? -1n
       : numerator * nearest.denominator - nearest.numerator * denominator;
     if (comparison > 0n) continue;

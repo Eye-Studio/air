@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Clipped/reverse terrain candidate: terrain-clip-polygon.mjs, pro-ray-projection
+reverse mode, native probe clip_depth/reverse_depth; tools/terrain-depth-clip-
+fixture.mjs +test/evidence. Receipt terrain-depth-clip-2026-11-05.md: actual low
+camera and1000km nearest-surface gates PASS, NOT game integration or FPS fix.
+
 Canonical analytic camera: optional shared-source assembly in terrain-analytic-
 coverage.mjs; fixture helpers terrain-canonical-camera.mjs /terrain-primary-camera-
 fixture.mjs, native probe camera_uniforms +inputSha256. Receipt terrain-primary-

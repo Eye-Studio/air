@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest: Clipped Terrain And Reverse-Z (Research Only)
+
+Read docs/terrain-depth-clip-2026-11-05.md. Found ordinary-integration blocker:
+wholemesh refused anycamera/near/far crossing. New explicit homogeneous clip
+vertex +reverseZ/infinitefar path retains originaltriangle membership/payload.
+ActualVulkan5plans6912positivepixels/4704hits:0mismatch0outsidewrites/3restores
+exact. Oldunclippednegative768wrong; forwarddepth1000kmnegative752wrong vsreverse
+allnearcorrect. Local5.161e-6m/normal1.109e-7; far.189m withinPREDECLARED8f32ULPs,
+notmm-at1000kmclaim. Default primary camera4outputs+inputHash exactlyrestored.
+Oracle filtersinterval BEFOREnearest.18Rusttests/build/39focusedNaga/full3648
+NodePASS24skip0fail205.579s. KierkegaardCLOSED/alljobs terminal/no paidretry.
+
+Ordinarygraph/meshpublication+cache/renderorigin-vs-camera packing/global/object
+ownership/bodyDistance/material/clipboundaryrounding/F32ties/Metal/VR/fullcost
+OPEN; no main/deploy/FPSfix. FullgoalACTIVE. Nsight one-timeadminconsent pending,
+no elevation/security/counter/driver change. Originalapp/browser/server untouched.
+
 ## Latest: Shared Primary Camera And Input-Bound GPU Reports
 
 Read docs/terrain-primary-camera-2026-11-05.md. Analytic raster optional mode
