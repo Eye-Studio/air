@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Actual indexed terrain Vulkan gate: docs/indexed-terrain-gpu-2026-11-05.md.
+Common regional integer-lattice packing +single shared depth WGSL +headless
+native probe verify cropped mixed-LOD coverage/depth. Not game first-hit/lighting/
+Metal/browser/VR/FPS parity. Raster local depth alone is NOT permission to skip
+the global query: exclude any earlier unmasked root under exact ownership first.
+
 Indexed terrain seam preparation: docs/boundary-locked-terrain-lod-2026-11-05.md.
 Boundary-locked CPU meshes retain fine perimeter vertices while simplifying
 interiors; topology is NOT the regular two-triangle grid consumed by DDA/Jolt.

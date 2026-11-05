@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual indexed terrain depth gate: rhi/indexed-terrain-mesh.mjs,
+shaders/webgpu/terrain-indexed-depth.mjs, native/src/bin/indexed-terrain-probe.rs,
+tools/indexed-terrain-fixture.mjs. docs/indexed-terrain-gpu-2026-11-05.md retains
+real Vulkan0holes/256negativeholes/depthoracle+restoredword proof. Not game/FPSfix.
+
 Mixed-LOD mesh seam preparation: engine/terrain/boundary-locked-lod.mjs,
 tests/boundary-locked-lod.test.mjs; docs/boundary-locked-terrain-lod-2026-11-05.md.
 Complete indexed outer-cell fans/finest edge retention/position bounds; actual

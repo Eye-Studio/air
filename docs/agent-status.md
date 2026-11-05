@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Actual Indexed Terrain Vulkan Depth/Seam Gate
+
+Read docs/indexed-terrain-gpu-2026-11-05.md. Commonregional lattice pack/singleWGSL/
+headlessnativeprobe nowactualRTX3060TiVulkan:64cell realcrop+mirror, mixedLOD0holes,
+negativegap256expectedholes/coveredelsewhere, independentdepthmax8.50172e-8<=1e-6,
+unchangedleft/restoredfullwordexact/errors0. Initial non-dyadic projection FAILED
+oracle5.94e-6; retained separately, fixedprojection (not relaxedtolerance).
+Reviewblankgap/commonflatdepth falsePASSrisksfixed+rehashmutationtests. Rawplans/
+words/sourcecapsule/exec+sourcehashes/depthPNG retained. Offlineprobe build79s;
+twoactualGPUruns+preGPUrefusalcontrolsterminal; fullNode3556PASS55skip0fail58.461s/
+43961terminal/KantCLOSED. No game/default/nativewindow/server/browser/security/
+deploychange. NEXT indexedGPU first-hit ownership/frame-target integration;
+localrasterdepth alone cannot justify skipping earlierUNMASKEDglobalroots.
+Normal/material/reflect/shadow/perspective/stereo/backend/moving/wholecost gates
+remain. Fullgoal/EarthFPS/NVIDIAstartupOPEN. ROOTdirtyneverstage/reset.
+
 ## Latest: Boundary-Locked Indexed Terrain LOD
 
 Read docs/boundary-locked-terrain-lod-2026-11-05.md. New pure producer retains

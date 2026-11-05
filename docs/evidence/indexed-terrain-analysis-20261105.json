@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "analysis": {
+    "holes": 0,
+    "negativeHoles": 256,
+    "maxDepthDifference": 0.033942729234695435,
+    "tolerance": 0.06321570224243826,
+    "maxOracleError": 8.501719561682108e-8,
+    "shaderSha256": "d5db7bbd9f601a43bb0b74df998c7592147736074ec106abd00be85e14f9948c",
+    "scope": "Actual central64x64-cell crop plus mirrored neighbor; orthographic coverage/depth fixture, not whole planet/stereo/lighting/FPS",
+    "restoredExact": true
+  },
+  "adapter": {
+    "backend": "Vulkan",
+    "device": 9353,
+    "deviceType": "DiscreteGpu",
+    "driver": "NVIDIA",
+    "driverInfo": "617.42",
+    "name": "NVIDIA GeForce RTX 3060 Ti",
+    "vendor": 4318
+  },
+  "sourceHeightSha256": "6bb9185bc2d7adc8d80ffca412fb11d67104ffc1c9769bcdaa63b673d72297bd",
+  "planSha256": "d6b9b97dee37c63c6e2c0507847bc17a53758181f7f1e2c1ca1ee7fe9a475de6",
+  "reportSha256": "6e84aae4a0cbd7727d6bae9d8672a04b1db2399865aa84a2c3f2ea69ffb2a9ea",
+  "probeExeSha256": "695b0ced94e41643a69b96640d2d9999a99b690744b0f81f346ec8d76653b393",
+  "sources": {
+    "rhi/indexed-terrain-mesh.mjs": "be3bcf1b35c9a66526578fef3bcd789071723be8a7bb61d6b2df03269076f572",
+    "shaders/webgpu/terrain-indexed-depth.mjs": "d32720dd73b227707605511571a602c1ead2211e300caaf07bfa0029990c8f01",
+    "tools/indexed-terrain-fixture.mjs": "1d5bbe5d0ed63edb712670f01b6729f8d056a6be36492e401118c460484d260c",
+    "native/src/bin/indexed-terrain-probe.rs": "e185f98bca77a31aa700c718813c980d15a61447f7365c3e889376562ef5c6bc"
+  },
+  "limits": [
+    "Orthographic aligned crop, not whole planet/perspective/stereo/normal/shading/FPS acceptance",
+    "NativeVulkan only; browser blocked state not bypassed"
+  ]
+}

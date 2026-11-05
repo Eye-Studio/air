@@ -9,6 +9,12 @@ installed EXE. Source policy is not actual effective flags. Compile-only success
 does not prove changed root outputs/query counts; handwritten JS control models
 are not WGSL execution.39974ms candidate is not a faststartup fix; no warm rescue.
 
+Indexed terrain gate: docs/indexed-terrain-gpu-2026-11-05.md. Compare depth against
+independent source/triangle oracles, not only variants: common-mode flat output
+can pass relative comparisons. A negative gap needs correct covered surroundings,
+not merely many missing pixels. Pixel-aligned orthographic tests isolate subpixel
+snapping; they do not certify arbitrary perspective/shading or whole-world FPS.
+
 Browser compiler CPU attribution: docs/windows-pss-compile-attribution-2026-11-05.md.
 PSS observes active-thread instruction modules, NOT CPU-time percentages or
 specific compiler passes. Bind source/layout, process creation, phase clocks and

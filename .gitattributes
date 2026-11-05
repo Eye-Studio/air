@@ -31,3 +31,9 @@ docs/evidence/regular-grid-lod-frame217-20261105.json text eol=lf
 docs/evidence/regular-grid-lod-frame217-20261105.f32.gz -text
 engine/terrain/boundary-locked-lod.mjs text eol=lf
 docs/evidence/boundary-locked-lod-frame217-20261105.json text eol=lf
+rhi/indexed-terrain-mesh.mjs text eol=lf
+shaders/webgpu/terrain-indexed-depth.mjs text eol=lf
+tools/indexed-terrain-fixture.mjs text eol=lf
+native/src/bin/indexed-terrain-probe.rs text eol=lf
+docs/evidence/indexed-terrain-*-20261105.json.gz -text
+docs/evidence/indexed-terrain-analysis-20261105.json text eol=lf
