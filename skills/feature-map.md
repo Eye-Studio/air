@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Packed-light character demand: env/browser/app.js packs the original line arrays
+before needsCharacterShadow, using exact capped/range-filtered count. Receipt
+packed-light-shadow-demand-2026-11-05.md; VM tests execute packing+producer calls.
+ShadowsOFF/pathON/linespresent skips unusedBVH/refit, required dependencies retained.
+Historical ordinary-Earth cost sources now immutable gzip, unchanged original
+hashes; old failedGPUgate never applies to current app automatically.
+
 Research last-cell range cache: tools/point-cell-range-reuse.mjs,
 prepare-point-cell-range-replay.mjs, analyze-point-cell-range-replay.mjs and native
 point-cell-reuse diagnostic. Receipt point-cell-range-reuse-2026-11-05.md.

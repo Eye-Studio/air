@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Packed-light admission fix: docs/packed-light-shadow-demand-2026-11-05.md.
+Host must use authoritative packedlinecount BEFORE BVH/refit demand, not literal0.
+ShadowsOFF/pathON/packedlights>0 has no GIconsumer; preserve shadowsON, zero-light
+GI, unknownpolicy and researchGPUskin dependencies. Actualpacking+producerVM
+tests cover range/cap and buffers. Not EarthFPS/visual acceptance. Historical
+timing sources must stay archived/pinned, never rebound to currenteditedapp.
+
 Raster conditioning successor: docs/character-raster-conditioning-2026-11-05.md.
 Retained geometry14/26 failures fit same-triangle1/256px screen rounding;12open.
 Not hardware ownership/CPU parity/FPS proof. Pro hitnormal is geometric, not

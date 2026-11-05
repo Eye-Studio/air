@@ -12,11 +12,14 @@ const saved = JSON.parse(load('analysis-20261105.json'));
 const keys = ['cpu1', 'gpu', 'cpu2'];
 const bytes = keys.map(key => gunzipSync(load(key + '-20261105.json.gz')));
 const reports = bytes.map(value => JSON.parse(value));
+const historicalSources = JSON.parse(gunzipSync(load('sources-20261105.json.gz')));
 
 test('actual ordinary-Earth combined GPU pose does not pass the declared GPU cost guard', () => {
   keys.forEach((key, i) => assert.equal(sha(bytes[i]), pins[key]));
+  // Old cost evidence describes these exact archived sources, not today's app.
+  assert.deepEqual(Object.keys(historicalSources.sources).sort(), Object.keys(saved.sourceLfSha256).sort());
   for (const [path, hash] of Object.entries(saved.sourceLfSha256)) {
-    assert.equal(sha(readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n')), hash);
+    assert.equal(sha(historicalSources.sources[path]), hash);
   }
   const { sourceLfSha256, ...expected } = saved;
   const result = analyzeOrdinarySkinCost(reports);

@@ -13,15 +13,17 @@ const demandWindow = {};
 new Function('window', readFileSync(new URL('../engine/render/reflection-demand.js', import.meta.url), 'utf8'))(demandWindow);
 
 function execute({ rayVisible = false, gpu = false, skin = false, shown = true, perf = false,
-  shadows = true, solver = 0, demand = true } = {}) {
+  shadows = true, solver = 0, demand = true, lights = 0, packObjects = null,
+  scene = 'lab-room', limit = 2 } = {}) {
   const calls = { bvh: 0, gpu: 0, subset: 0, estimate: 0, profile: 0 };
   const bvh = {}, gpuInput = {}, subset = {}, sphere = {}, capsules = {};
   let ticks = 0;
   const normalize3 = v => { const n = Math.hypot(v.x, v.y, v.z); return { x: v.x / n, y: v.y / n, z: v.z / n }; };
   const context = {
+    sceneObjects: packObjects, sceneMode: scene, MAX_LINE_LIGHTS: limit,
     characterInRayScene: rayVisible, showCharacterLayer: shown,
     rhi: { backend: 'webgpu', characterGpuRefit: gpu, characterGpuSkinning: skin }, framePerf: perf,
-    enableShadows: shadows, renderSolverMode: solver, characterShadowGeometry: false,
+    enableShadows: shadows, renderSolverMode: solver, characterShadowGeometry: false, lineLightOutIndex: lights,
     performance: { now() { assert.ok(perf); return ++ticks; } },
     characterLayer: {
       buildShadowBvh() { calls.bvh++; return bvh; },
@@ -32,6 +34,7 @@ function execute({ rayVisible = false, gpu = false, skin = false, shown = true, 
       buildRayMesh() { calls.subset++; return subset; },
     },
     window: { EngineReflectionDemand: demand ? demandWindow.EngineReflectionDemand : undefined,
+      EngineSceneLabRoom: { RENDER_DIST: 100 }, EngineRing: { LOCAL_PROP_RENDER_DIST: 10 },
       EngineCharacterRayLod: { estimateScreenPixels() { calls.estimate++; return 200; } } },
     player: { pos: { x: 10, y: 0, z: 0 }, radius: .5 }, renderOrigin: { x: 0, y: 0, z: 0 },
     playerUp: { x: 0, y: 1, z: 0 }, playerCtrl: { facingForward: { x: 0, y: 0, z: 1 } },
@@ -41,9 +44,11 @@ function execute({ rayVisible = false, gpu = false, skin = false, shown = true, 
     dot3: (a, b) => a.x * b.x + a.y * b.y + a.z * b.z,
     cross3: (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }),
   };
-  const result = vm.runInNewContext(`(() => {${block}
+  const packing = packObjects ? source.slice(source.indexOf('  const localPropMaxDist ='), begin) : '';
+  const result = vm.runInNewContext(`(() => {${packing}${block}
     return { characterTris, characterShadowBvh, characterShadowGpu, characterShadow,
-      characterShadowCapsules, cpuRayMeshMs, cpuShadowBvhMs, cpuShadowGpuInputMs };
+      characterShadowCapsules, cpuRayMeshMs, cpuShadowBvhMs, cpuShadowGpuInputMs,
+      packed: ${packObjects ? '{ count: lineLightOutIndex, p0: Array.from(lineLightP0), p1: Array.from(lineLightP1), meta: Array.from(lineLightMeta), colors: Array.from(lineLightColors) }' : 'null'} };
   })()`, context);
   return { result, calls, bvh, gpuInput, subset, sphere, capsules };
 }
@@ -59,6 +64,27 @@ test('ordinary host keeps ray actor disabled and builds no unused subset or proj
     assert.equal(x.result.characterShadow, x.sphere);
     assert.equal(x.result.characterShadowCapsules, x.capsules);
     assert.equal(x.result.cpuRayMeshMs, 0);
+  }
+});
+
+test('actual reordered line packing supplies the capped in-range count before producer admission', () => {
+  const light = x => ({ type: 'lineLight', p0: { x, y: 1, z: 2 }, p1: { x, y: 3, z: 4 },
+    radius: .5, emission: 2, color: { r: .25, g: .5, b: .75 } });
+  for (const scene of ['lab-room', 'earth']) {
+    const packed = execute({ shadows: false, solver: 1, scene,
+      packObjects: [{ type: 'box' }, light(200), light(1), light(2), light(3)] });
+    assert.equal(packed.result.packed.count, 2);
+    assert.equal(packed.calls.bvh + packed.calls.gpu, 0);
+    assert.equal(packed.result.packed.p0.join(','), '1,1,2,2,1,2');
+    assert.equal(packed.result.packed.p1.join(','), '1,3,4,2,3,4');
+    assert.equal(packed.result.packed.meta.join(','), '0.5,2,0.5,2');
+    assert.equal(packed.result.packed.colors.join(','), '0.25,0.5,0.75,0.25,0.5,0.75');
+    const empty = execute({ shadows: false, solver: 1, scene, packObjects: [light(200)] });
+    assert.equal(empty.result.packed.count, 0);
+    assert.equal(empty.calls.bvh, 1);
+    const capped = execute({ shadows: false, solver: 1, scene, limit: 0, packObjects: [light(1)] });
+    assert.equal(capped.result.packed.count, 0);
+    assert.equal(capped.calls.bvh, 1);
   }
 });
 
@@ -105,4 +131,19 @@ test('path GI, shared GPU skin dependency and unavailable policy retain exact pr
   }
   const restored = execute({ shadows: true });
   assert.equal(restored.calls.bvh, 1);
+});
+
+test('packed line-light count removes only the unused path-GI shadow dependency', () => {
+  for (const gpu of [false, true]) for (const lights of [1, 2, 16]) {
+    const disabled = execute({ gpu, shadows: false, solver: 1, lights, perf: true });
+    assert.equal(disabled.calls.bvh + disabled.calls.gpu, 0);
+    assert.equal(disabled.result.characterShadowBvh, null);
+    assert.equal(disabled.result.characterShadowGpu, null);
+    for (const options of [{ shadows: true }, { gpu: true, skin: true }, { demand: false }]) {
+      const required = execute({ gpu, shadows: false, solver: 1, lights, ...options });
+      assert.equal(required.calls.bvh + required.calls.gpu, 1);
+    }
+  }
+  assert.equal(execute({ shadows: false, solver: 1, lights: 0 }).calls.bvh, 1);
+  assert.equal(execute({ shadows: true, solver: 1, lights: 2 }).calls.bvh, 1);
 });
