@@ -1,0 +1,21 @@
+{
+  "scope": "Observed API walls on existing Chrome tab; not a cold benchmark, driver attribution or FPS acceptance",
+  "url": "https://localhost:4173/tests/compile-phases-20261105-v1/index.html?framePerf=1&gpuPassPerf=1",
+  "bundle": "app.2ea5ebd051.js",
+  "scene": "earth",
+  "concurrentBuild": true,
+  "records": [
+    {"level":"info","message":"[WebGPU] compile-phase trace {\"phase\":\"module-validation\",\"state\":\"started\",\"wallMs\":null}","timestamp":"2026-11-05T00:43:05.609Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase trace {\"phase\":\"module-validation\",\"state\":\"ready\",\"wallMs\":224.89999997615814}","timestamp":"2026-11-05T00:43:05.834Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase trace {\"phase\":\"pipeline-creation\",\"state\":\"started\",\"wallMs\":null}","timestamp":"2026-11-05T00:43:05.834Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase trace {\"phase\":\"pipeline-creation\",\"state\":\"ready\",\"wallMs\":3900.7999999523163}","timestamp":"2026-11-05T00:43:09.736Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase directPrepare {\"phase\":\"module-validation\",\"state\":\"started\",\"wallMs\":null}","timestamp":"2026-11-05T00:43:10.983Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase directPrepare {\"phase\":\"module-validation\",\"state\":\"ready\",\"wallMs\":41.200000047683716}","timestamp":"2026-11-05T00:43:11.022Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase directPrepare {\"phase\":\"pipeline-creation\",\"state\":\"started\",\"wallMs\":null}","timestamp":"2026-11-05T00:43:11.022Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase directPrepare {\"phase\":\"pipeline-creation\",\"state\":\"ready\",\"wallMs\":17704.5}","timestamp":"2026-11-05T00:43:28.727Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase specularSolarLighting {\"phase\":\"module-validation\",\"state\":\"started\",\"wallMs\":null}","timestamp":"2026-11-05T00:44:18.029Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase specularSolarLighting {\"phase\":\"module-validation\",\"state\":\"ready\",\"wallMs\":38.300000071525574}","timestamp":"2026-11-05T00:44:18.068Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase specularSolarLighting {\"phase\":\"pipeline-creation\",\"state\":\"started\",\"wallMs\":null}","timestamp":"2026-11-05T00:44:18.068Z","url":"https://localhost:4173/app.2ea5ebd051.js"},
+    {"level":"info","message":"[WebGPU] compile-phase specularSolarLighting {\"phase\":\"pipeline-creation\",\"state\":\"ready\",\"wallMs\":75932.30000007153}","timestamp":"2026-11-05T00:45:34.002Z","url":"https://localhost:4173/app.2ea5ebd051.js"}
+  ]
+}

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Browser compiler API phases: rhi/webgpu-pipeline-cache.js optional onCompilePhase
+and pro owner console records, docs/pipeline-compile-phases-2026-11-05.md.
+Cache identity unchanged; module-validation vs pipeline-creation are API walls,
+not DXC vs driver attribution. Noobserver/noclock; observer rejection isolated.
+Actual old full Orbit completed (Solar211930ms), not a startup/FPS success.
+
 Shared integer star hash: shaders/webgpu/ray-stars.js, tests/star-hash.test.mjs;
 receipt docs/integer-star-hash-2026-11-05.md. Full-sum captured Vulkan/DXC candidate
 replaces ONLY hash: worst reflected Solar delta~.88 ->5.96e-8, original output+

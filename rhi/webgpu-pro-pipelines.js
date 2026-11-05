@@ -529,7 +529,8 @@
           pipeline = await report(passLabel(passId, 'pipeline'), () => {
             requireBankOpen(bank);
             return pipelineCache.getCompute(device, { code, entryPoint,
-              bindGroups, assertOpen: () => requireBankOpen(bank) });
+              bindGroups, assertOpen: () => requireBankOpen(bank),
+              onCompilePhase: event => console.info(`[WebGPU] compile-phase ${passId} ${JSON.stringify(event)}`) });
           });
         } else {
         const module = await report(passLabel(passId, 'shader'), async () => {

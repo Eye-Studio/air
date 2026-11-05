@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Latest: Actual Earth Compiler Bottleneck Is Pipeline API Wall
+
+2026-11-05 PROGRESS; previous sharedhash5ac4ff837 alsoPROGRESS. Actual branch
+mobile-install-preflight/codex/fine-parent-domain-trace-20261104. Receipt
+docs/pipeline-compile-phases-2026-11-05.md +12rawconsoleevents. New optional
+cache onCompilePhase (observer excludedkey, noobserver/noclock, frozen events,
+sync ANDasync diagnostic failures isolated), prologs module-validation vs
+pipeline-creation. APIwalls, NOT DXC/driver separation. NoWGSL/default/nativechange.
+Ampere source/review: Prepare has realinitialgeometryqueries/no misplacedsky;
+no newcandidate from109salone. Foundasyncobservergap, fixed/tested/finalnofindings.
+Cursorbreaker/no paidretry. No compiler/browser/securityflags changed.
+
+Original sameChrome3/tab1570325110 OrbitcompletedfullSpecular: Solar211930ms,
+Compose96ms; finalstars/limb/actor image, Glass~25.6 of~30.2GPUms observation
+overlappingbuild/notbenchmark. ReturnednormalMenu before newQA toreduceGPUload.
+Current SAMEtab URL https://localhost:4173/tests/compile-phases-20261105-v1/index.html?framePerf=1&gpuPassPerf=1
+loadedapp.2ea5ebd051.js, clickedEarth. Actual completepairs:
+Trace224.9msmodule/3900.8mspipeline; DirectPrepare41.2/17704.5;
+SpecularSolar38.3/75932.3. This localizes larger wallto pipelinecreation, notJS
+validation. No unsupportedFXCdiagnosis: Chrome156GPU22648loadedDXC1.9+FXC;
+presence not per-pipelineproof, officialChromedocsdefaultDXC. DoNOTforceflags.
+
+LatestEarth core+atmosphere+Specularready, aerialFieldResolveready, errors[].
+GPUrolling29.88ms/Specular17.07/Trace4.62/Direct3.83/aerial1.51+.79, CPU9.4;
+notcontrolledFPS/A-B/budgetacceptance. FineGLO30physicalterrainresident, WorldCover
+detailready, not proofactualphoto/globalquality. Same tab preserved for NEXT
+primaryEarthGPU/sourcepipeline attribution; no morestar investigations or old
+queryfission/headercache/reordering retries withoutnewmaterialdelta. Need split
+backendlowering/DXC/driver insidepipeline API beforeblamingindividualhelper.
+
+Finalsourcebuild161.1sPASS app.8b2c346c2d.js (not loadedoveractiveEarthQA);
+cache14/scenecombined40PASS; full3463/3408PASS55skip0fail74045.4712ms.
+No build/worker live afterterminal85565; native242943882/server16564 preserved.
+No publicdeployment/FPSfix; goalACTIVE/fullscope. Microsoftsigninunavailable.
+
+
 ## Latest: Shared Integer Star Hash Implemented / Live Startup Still Fails
 
 2026-11-05 continuation PROGRESS, preceding ee8e554a5 also PROGRESS. Actual

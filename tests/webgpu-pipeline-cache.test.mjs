@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../rhi/webgpu-pipeline-cache.js',import.meta.url),'utf8');
-function cache(capacity=2){const context={window:{}};vm.runInNewContext(source,context);return context.window.EngineWebGPUPipelineCache.create({capacity});}
+function cache(capacity=2,options={}){const context={window:{}};vm.runInNewContext(source,context);return context.window.EngineWebGPUPipelineCache.create({capacity,...options});}
 const request=(code='source',extra={})=>({code,entryPoint:'main',bindGroups:[{entries:[]}],...extra});
 function device(){
  let lose,finish,fail=false;const calls={layouts:0,modules:0,pipelines:0};
@@ -88,4 +88,38 @@ test('scene retirement during module validation cannot admit a new GPU pipeline'
  assert.equal(d.calls.pipelines,0);assert.equal(c.snapshot(d).entries,0);
  open=true;await c.getCompute(d,request('source'));
  assert.equal(d.calls.pipelines,1);
+});
+
+test('compile phase boundaries distinguish module validation from pipeline creation without cache-hit repeats',async()=>{
+ const stamps=[10,35,40,1040],events=[],c=cache(2,{now:()=>stamps.shift()}),d=device();
+ const onCompilePhase=event=>{assert.ok(Object.isFrozen(event));events.push({...event});};
+ const first=c.getCompute(d,request('source',{onCompilePhase}));
+ assert.equal(c.getCompute(d,request('source',{onCompilePhase})),first);
+ await first;await c.getCompute(d,request('source',{onCompilePhase}));
+ assert.deepEqual(events,[{phase:'module-validation',state:'started',wallMs:null},
+  {phase:'module-validation',state:'ready',wallMs:25},
+  {phase:'pipeline-creation',state:'started',wallMs:null},{phase:'pipeline-creation',state:'ready',wallMs:1000}]);
+ assert.equal(d.calls.modules,1);assert.equal(d.calls.pipelines,1);assert.equal(stamps.length,0);
+});
+test('phase failures remain failures and diagnostics cannot break a valid pipeline',async()=>{
+ const events=[],c=cache(2,{now:()=>NaN}),d=device();d.reject(true);
+ await assert.rejects(c.getCompute(d,request('source',{onCompilePhase:event=>events.push({...event})})),/pipeline rejected/);
+ assert.deepEqual(events.at(-1),{phase:'pipeline-creation',state:'error',wallMs:null});
+ assert.equal(c.snapshot(d).entries,0);d.reject(false);
+ await c.getCompute(d,request('source',{onCompilePhase(){throw Error('observer');}}));
+ assert.equal(c.snapshot(d).pending,0);
+ assert.throws(()=>c.getCompute(d,request('new',{onCompilePhase:true})),/observer/);
+ const moduleEvents=[],bad=device();bad.createShaderModule=()=>({getCompilationInfo:async()=>({messages:[{type:'error',message:'invalid WGSL'}]})});
+ await assert.rejects(c.getCompute(bad,request('source',{onCompilePhase:event=>moduleEvents.push({...event})})),/invalid WGSL/);
+ assert.equal(moduleEvents.at(-1).phase,'module-validation');assert.equal(moduleEvents.at(-1).state,'error');assert.equal(bad.calls.pipelines,0);
+});
+test('normal cache calls do not sample a diagnostic clock',async()=>{
+ let reads=0;const c=cache(2,{now:()=>{reads++;throw Error('unused clock');}}),d=device();
+ await c.getCompute(d,request());assert.equal(reads,0);
+});
+test('rejected async observers are observed without changing pipeline success',async()=>{
+ const c=cache(2,{now:()=>0}),d=device();let calls=0;
+ await c.getCompute(d,request('source',{async onCompilePhase(){calls++;throw Error('async diagnostic');}}));
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls,4);assert.equal(c.snapshot(d).pending,0);assert.equal(d.calls.pipelines,1);
 });

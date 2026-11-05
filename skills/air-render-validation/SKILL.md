@@ -9,6 +9,12 @@ only agree with each other. Preserve old historical SHA pins with an exact,
 mutation-tested whitelist, never regenerate unrelated goldens. Gray interim
 frames/partial pass inventory are not visual/FPS acceptance even without errors.
 
+Compiler API phases: docs/pipeline-compile-phases-2026-11-05.md. Per-request
+optional observer reports module+validation vs async pipeline-creation, NOT
+DXC/driver separation. Preserve cache keys, misses, errors and retirement;
+diagnostic callbacks (including rejected promises) must not break valid work.
+Old whole-pass times and loaded compiler DLLs do not establish per-phase causes.
+
 Sky return-selection controls: docs/specular-sky-components-2026-11-05.md.
 Require repeat0/1 identities, original semantic checkpoints as well as whole
 output recovery, all earlier/non-color words unchanged, source identities and
