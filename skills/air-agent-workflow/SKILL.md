@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Duplicate-method reconciliation: docs/terrain-covered-prefix-history-2026-11-05.md.
+Working indexes can omit closures preserved in ROOT/other committed branches.
+Before a new expensive trial, audit the MECHANISM (not just its label) against
+immutable receipts, especially whole-prefix terrain query elision. Promote
+specific closed facts into tracked canonical knowledge; do not import dirty ROOT
+wholesale, rerun old gates or treat a stricter predicate as a new optimization.
+
 Runner disk exhaustion: docs/runner-disk-recovery-2026-11-04.md. Deploy41733594701
 failed writing its own diagnostic log, not compiling WGSL. Manual GH-hosted
 diagnostics reuse existing SSH identity independently of the full runner. Scope

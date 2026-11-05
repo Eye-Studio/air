@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Covered-prefix historical closure: docs/terrain-covered-prefix-history-2026-11-05.md
+links immutable October29wholegame/November2Vulkan receipts. Samepatch convex
+winning-prefix global-query elision is costclosed; no new shader/rerun thisturn.
+
 Actual indexed terrain depth gate: rhi/indexed-terrain-mesh.mjs,
 shaders/webgpu/terrain-indexed-depth.mjs, native/src/bin/indexed-terrain-probe.rs,
 tools/indexed-terrain-fixture.mjs. docs/indexed-terrain-gpu-2026-11-05.md retains

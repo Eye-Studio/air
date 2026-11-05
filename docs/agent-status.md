@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Latest: Duplicate Prefix Hypothesis Stopped Before Implementation
+
+Read docs/terrain-covered-prefix-history-2026-11-05.md. Proposed canonical local
+trianglefirst/samepatch convex footprint+hemisphere prefix ->skipglobal is ALREADY
+closed, NOTnew: abaf0fec0c wholegame43.384832OFF/43.974656ON;20987eb450 actual3971
+rays exact/3840skips, isolated0.7414%gain. Workingledger missedexplicitrow; now
+trackedcanonicalclosure restored. DoNOTimplement/retime/portableproof/packing/
+stricterorigin/name rescue. No shader/GPU/build/runtime/deploy thisturn; Carver
+historyauditCLOSED. RawbodyDistance/strictlocaladmission/radiusthresholds matter.
+IndexedGPU producer remains distinct/unintegrated and needs actual frame-target/
+ownership+quality/wholecost gates, not old shortcut renamed. Fullgoal/EarthFPS/
+NVIDIAstartupOPEN. No browser/native/server/securitychange; ROOTdirtyuntouched
+excepthandoff/neverstage/reset.
+
 ## Latest: Actual Indexed Terrain Vulkan Depth/Seam Gate
 
 Read docs/indexed-terrain-gpu-2026-11-05.md. Commonregional lattice pack/singleWGSL/

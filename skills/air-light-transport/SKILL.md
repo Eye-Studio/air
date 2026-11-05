@@ -11,6 +11,13 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Explicit covered-prefix closure: docs/terrain-covered-prefix-history-2026-11-05.md.
+Canonical localqueryfirst +samepatch footprint/positive-halfspace closedsegment
+global-query elision ALREADY tested: wholegame no gain, successor3971rays exact/
+3840skips but0.7414%isolatedgain. No stricter-origin/name/packing/proof rescue.
+Raw bodyDistance, radius thresholds and strict local admission remain observable.
+Do not infer a new shader method from missing rows in another worktree's index.
+
 Material opportunity screen: docs/box-material-opportunity-screen-2026-11-05.md.
 Pinned Earth frame217 has13boxes/allmaterial0: exact applyLabBoxMaterial exits
 before UV/differential/texture work; Solar has no such function. Do not spend a

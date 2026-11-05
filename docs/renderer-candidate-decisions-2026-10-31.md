@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Whole Covered Prefix / Global Query Elision: Already Cost Closed
+
+docs/terrain-covered-prefix-history-2026-11-05.md restores a missing explicit
+closure from ROOT/history. SAME local aggregate queryfirst +ONEpatch closed
+winning-prefix mask certificate: October29wholegame43.384832OFF/43.974656ONms;
+November2actual3971Vulkanrays exact/3840skips, isolated1.687050->1.674542ms only
+0.7414%. CLOSED/no integration/portableproof/packing/unchangedretime. Origin-
+endpoint tightening/name changes are not new elimination methods. Immutable
+receipts abaf0fec0c and20987eb450 linked. Newindexed raster producer integration
+is a DISTINCT unaccepted pipeline, not authorization to repeat this shortcut.
+
 ## Root March Single-Exit Representation: No Fast-Startup Result
 
 docs/browser-relief-single-exit-2026-11-05.md. Distinct same-query/same-arithmetic
