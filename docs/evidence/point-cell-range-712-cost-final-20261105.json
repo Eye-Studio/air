@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "scope": "Captured complete Specular transport on Vulkan; not whole-game FPS, browser or deployment acceptance",
+  "baselineOutputSha256": "fbbe4dc82b6651c2a6505519a9e0964e03731c509ed084bc7952a83d5ad1c3b4",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-712.airspc",
+  "expectedOutputSha256": "6bf7ee2509320067b3cf62b8fbc2d1c8be7d7747ed73a9ea6cae7b4440cdb735",
+  "sourceProvenance": "Exact original/candidate source pins are enforced by native admission and retained request; individual timing reports do not contain shader bytes.",
+  "fullImagesChecked": 40,
+  "warmupRuns": 8,
+  "samplesPerArm": 16,
+  "rawMs": [
+    [
+      63.616736,
+      19.075936,
+      20.498304,
+      32.654752,
+      61.472192,
+      19.965664,
+      19.659648,
+      19.960992,
+      19.803616,
+      20.61168,
+      32.461216,
+      22.327616,
+      22.152256,
+      33.946752,
+      38.851552,
+      27.156032
+    ],
+    [
+      19.889696,
+      20.6664,
+      20.563744,
+      32.34304,
+      20.376352,
+      20.052288,
+      19.315456,
+      58.25232,
+      20.689088,
+      19.76496,
+      54.68832,
+      22.504,
+      20.652576,
+      21.680832,
+      26.878688,
+      27.331392
+    ]
+  ],
+  "medianMs": [
+    22.239936,
+    20.677744
+  ],
+  "p95Ms": [
+    62.008328,
+    55.579319999999996
+  ],
+  "medianRatio": 0.9297573518197175,
+  "p95Ratio": 0.896320249112345,
+  "pairedRatios": [
+    0.3126487973227674,
+    1.083375410779319,
+    1.0031924592395547,
+    0.9904543142756068,
+    0.33147267629564925,
+    1.0043386485919026,
+    0.9824924637511313,
+    2.9183078676650935,
+    1.0447126423780384,
+    0.9589203791248456,
+    1.6847280151181028,
+    1.0078998133970059,
+    0.9323012518454101,
+    0.6386717645328779,
+    0.6918304833742549,
+    1.0064574971777909
+  ],
+  "pairedMedianRatio": 0.9968233867575808,
+  "candidateWins": 8,
+  "interpretation": "The fixed aggregate gate alone does not establish a stable causal speedup; inspect adjacent pairs and dispersion before any promotion.",
+  "fixedGate": {
+    "maximumMedianRatio": 0.95,
+    "maximumP95Ratio": 1
+  },
+  "costGatePassed": true,
+  "productionAccepted": false
+}

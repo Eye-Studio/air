@@ -225,7 +225,7 @@ fn main() -> Result<()> {
     let diagnostic_directory = output_directory(&args)?;
     if args.len() < 2 || args.len() > 5 {
         return Err(
-            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY|probe-stages PLAN_JSON NEW_ABSOLUTE_DIRECTORY|probe-solar-source PLAN_JSON NEW_ABSOLUTE_DIRECTORY|query-counters REQUEST_JSON NEW_ABSOLUTE_DIRECTORY]"
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|compile-expand-stats|dump-differences NEW_ABSOLUTE_DIRECTORY|probe-stages PLAN_JSON NEW_ABSOLUTE_DIRECTORY|probe-solar-source PLAN_JSON NEW_ABSOLUTE_DIRECTORY|query-counters REQUEST_JSON NEW_ABSOLUTE_DIRECTORY|point-cell-reuse REQUEST_JSON NEW_ABSOLUTE_DIRECTORY]"
                 .into(),
         );
     }
@@ -237,6 +237,16 @@ fn main() -> Result<()> {
     };
     let control = args.get(2).map(String::as_str);
     let query_mode = control == Some("query-counters");
+    let cell_reuse_mode = control == Some("point-cell-reuse");
+    let comparison_mode = query_mode || cell_reuse_mode;
+    let cell_reuse_plan = if cell_reuse_mode {
+        let mut text = String::new();
+        std::fs::File::open(&args[3])?.take(1024 * 1024 + 1).read_to_string(&mut text)?;
+        if text.len() > 1024 * 1024 { return Err("Cell request exceeds 1 MiB".into()); }
+        let request = serde_json::from_str::<Value>(&text)?;
+        query_probe::verify_capture(Path::new(&args[0]), &request)?;
+        Some(query_probe::admit_cell_reuse(&c.metadata, &request)?)
+    } else { None };
     let query_plan = if query_mode {
         let mut text = String::new();
         std::fs::File::open(&args[3])?.take(1024 * 1024 + 1).read_to_string(&mut text)?;
@@ -576,11 +586,13 @@ fn main() -> Result<()> {
             json!({"stage":stage["id"],"compileWallMs":start.elapsed().as_secs_f64()*1000.0})
         );
         if stage["id"] == "specularExpand" {
-            if let (Some(plan), Some((_, _, counter_layout, _))) = (&query_plan, &counter_resources) {
+            if let Some(plan) = query_plan.as_ref().or(cell_reuse_plan.as_ref()) {
                 let start = Instant::now();
+                let mut layouts = vec![&scene_layout, &effect_layout, &transport];
+                if let Some((_, _, counter_layout, _)) = &counter_resources { layouts.push(counter_layout); }
                 let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
                     label: Some("query-only-pipeline-layout"),
-                    bind_group_layouts: &[&scene_layout, &effect_layout, &transport, counter_layout], push_constant_ranges: &[],
+                    bind_group_layouts: &layouts, push_constant_ranges: &[],
                 });
                 let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                     label: Some("query-only-expand"), source: wgpu::ShaderSource::Wgsl(plan.code.as_str().into()),
@@ -590,7 +602,7 @@ fn main() -> Result<()> {
                     entry_point: Some("specularMain"), compilation_options: Default::default(), cache: None,
                 }));
                 device.poll(wgpu::Maintain::Wait);
-                println!("{}", json!({"stage":"instrumentedExpand","compileWallMs":start.elapsed().as_secs_f64()*1000.0}));
+                println!("{}", json!({"stage":if cell_reuse_mode { "cellReuseExpand" } else { "instrumentedExpand" },"compileWallMs":start.elapsed().as_secs_f64()*1000.0}));
             }
         }
     }
@@ -649,7 +661,8 @@ fn main() -> Result<()> {
     }));
     let mut failed = false;
     let mut same_backend_reference = None;
-    for repeat in 0..if query_mode { 4 } else { 2 } {
+    for repeat in 0..if cell_reuse_mode { 40 } else if query_mode { 4 } else { 2 } {
+        let candidate_arm = if cell_reuse_mode { matches!(repeat % 4, 1 | 2) } else { query_mode && repeat > 0 };
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         restore(&c, &queue, &resources)?;
         if mutate_input {
@@ -738,12 +751,12 @@ fn main() -> Result<()> {
                     if stage["id"].as_str() == omit {
                         continue;
                     }
-                    let instrumented = query_mode && repeat > 0 && stage["id"] == "specularExpand";
+                    let instrumented = candidate_arm && stage["id"] == "specularExpand";
                     pass.set_pipeline(if instrumented { counter_pipeline.as_ref().unwrap() } else { &pipelines[index] });
                     pass.set_bind_group(0, &scene, &[]);
                     pass.set_bind_group(1, &effects, &[]);
                     pass.set_bind_group(2, &transport_groups[index], &[n(&tile["dynamicOffset"])?]);
-                    if instrumented { pass.set_bind_group(3, &counter_resources.as_ref().unwrap().3, &[]); }
+                    if instrumented && query_mode { pass.set_bind_group(3, &counter_resources.as_ref().unwrap().3, &[]); }
                     let pair = if profile_stages {
                         2 + ((tile_index * stages.len() + index) * 2) as u32
                     } else {
@@ -885,7 +898,7 @@ fn main() -> Result<()> {
         }
         if let (Some(directory), Some(actual)) = (&diagnostic_directory, diagnostic_bytes) {
             let mut query_diagnostic = Value::Null;
-            if query_mode {
+            if comparison_mode {
                 if repeat == 0 { same_backend_reference = Some(actual.clone()); }
                 let exact = same_backend_reference.as_ref() == Some(&actual);
                 failed |= !exact;
@@ -893,13 +906,19 @@ fn main() -> Result<()> {
                     "sameBackendExact":exact,"role":match repeat {0=>"reference",2=>"wrong-marker-control",3=>"recovery",_=>"counter"},
                     "instrumented":repeat>0,"scope":"Same-device Vulkan image equivalence, not captured Chrome exactness or FPS"});
                 println!("{}", json!({"operation":"query-same-backend-image","repeat":repeat,"exact":exact}));
+                if cell_reuse_mode {
+                    query_diagnostic = json!({"baselineOutputSha256":format!("{:x}",Sha256::digest(same_backend_reference.as_ref().unwrap())),
+                        "sameBackendExact":exact,"candidateArm":candidate_arm,"warmup":repeat<8,"gpuDispatchMs":gpu_ms,
+                        "sourceCounterFree":true,"performanceAccepted":false});
+                }
             }
-            let differences = output_diagnostics::analyze_rgba16(expected, &actual, width, height)?;
+            let mut differences = output_diagnostics::analyze_rgba16(expected, &actual, width, height)?;
+            if cell_reuse_mode { differences.as_object_mut().unwrap().remove("mismatches"); }
             let mut report = json!({"scope":"Cross-backend output diagnosis; no tolerance or performance acceptance",
                 "repeat":repeat,"adapter":info.name,"backend":format!("{:?}",info.backend),
                 "capture":args[0],"expectedOutputSha256":format!("{:x}",Sha256::digest(expected)),
                 "actualOutputSha256":format!("{:x}",Sha256::digest(&actual)),"differences":differences});
-            if query_mode { report["queryCounterDiagnostic"] = query_diagnostic; }
+            if comparison_mode { report["queryCounterDiagnostic"] = query_diagnostic; }
             if let Some(component) = sky_component {
                 report["skyComponentDiagnostic"] = json!({"component":component,
                     "modifiedStage":"specularSolarLighting", "productionShaderChanged":false,
@@ -926,12 +945,15 @@ fn main() -> Result<()> {
             file.write_all(serde_json::to_string_pretty(&report)?.as_bytes())?;
             file.write_all(b"\n")?;
             println!("{}", json!({"operation":"dump-differences","repeat":repeat,"report":path}));
+            if cell_reuse_mode && report["queryCounterDiagnostic"]["sameBackendExact"] != true {
+                return Err("Cell reuse changed the Vulkan image; failing report retained, no cost acceptance".into());
+            }
         }
         println!(
             "{}",
             json!({"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
         );
-        failed |= nonfinite != 0 || (!query_mode && mismatch != 0);
+        failed |= nonfinite != 0 || (!comparison_mode && mismatch != 0);
     }
     device.poll(wgpu::Maintain::Wait);
     if failed {
@@ -941,7 +963,7 @@ fn main() -> Result<()> {
 }
 
 fn output_directory(args: &[String]) -> Result<Option<PathBuf>> {
-    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy" | "probe-solar-source" | "query-counters"))
+    if matches!(args.get(2).map(String::as_str), Some("probe-stages" | "probe-stages-omit-copy" | "probe-solar-source" | "query-counters" | "point-cell-reuse"))
         || args.get(2).is_some_and(|control| sky_probe::component(control).is_some()) {
         let directory = args.get(4).filter(|_| args.len() == 5).map(PathBuf::from)
             .filter(|path| path.is_absolute()).ok_or("probe-stages requires PLAN_JSON and NEW_ABSOLUTE_DIRECTORY")?;

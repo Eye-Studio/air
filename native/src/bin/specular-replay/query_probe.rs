@@ -26,6 +26,25 @@ pub struct Plan {
     pub bytes: u64,
 }
 
+pub fn admit_cell_reuse(metadata: &Value, request: &Value) -> Result<Plan, String> {
+    let stages = metadata["manifest"]["stages"].as_array().ok_or("Expand stages missing")?;
+    let selected: Vec<_> = stages.iter().filter(|s| s["id"] == "specularExpand").collect();
+    if selected.len() != 1 || request["schemaVersion"] != 1 || request["stageId"] != "specularExpand" {
+        return Err("Cell reuse request identity differs".into());
+    }
+    let original = selected[0]["code"].as_str().ok_or("Expand source missing")?;
+    let hash = format!("{:x}", Sha256::digest(original.as_bytes()));
+    if hash != "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859" || request["originalSha256"] != hash {
+        return Err("Cell reuse original pin differs".into());
+    }
+    let code = request["code"].as_str().filter(|s| s.len() <= 256 * 1024).ok_or("Bounded cell source required")?;
+    let hash = format!("{:x}", Sha256::digest(code.as_bytes()));
+    if hash != "4a793343e7641b16f1e141acbc2d7984bdff75aeba3cd79f7b9dd4a7422493b6" || request["codeSha256"] != hash {
+        return Err("Cell reuse candidate pin differs".into());
+    }
+    Ok(Plan { code: code.into(), bytes: 0 })
+}
+
 pub fn admit(metadata: &Value, request: &Value) -> Result<Plan, String> {
     let width = metadata["frame"]["targetWidth"].as_u64().ok_or("Counter width missing")?;
     let height = metadata["frame"]["targetHeight"].as_u64().ok_or("Counter height missing")?;
@@ -121,6 +140,13 @@ mod tests {
         assert_eq!(plan.bytes, 788 * 559 * 32);
         request["width"] = serde_json::json!(789);
         assert!(admit(&captured.metadata, &request).is_err());
+        if let Ok(path) = std::env::var("AIR_POINT_CELL_REQUEST") {
+            let mut cell: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            verify_capture(std::path::Path::new(&capture), &cell).unwrap();
+            assert!(admit_cell_reuse(&captured.metadata, &cell).is_ok());
+            cell["codeSha256"] = serde_json::json!("bad");
+            assert!(admit_cell_reuse(&captured.metadata, &cell).is_err());
+        }
         request["width"] = serde_json::json!(788);
         request["code"] = serde_json::json!(request["code"].as_str().unwrap().replace("airQueryCounts[0]", "airQueryCounts[1]"));
         assert!(admit(&captured.metadata, &request).is_err());

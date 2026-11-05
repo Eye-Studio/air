@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Research last-cell range cache: tools/point-cell-range-reuse.mjs,
+prepare-point-cell-range-replay.mjs, analyze-point-cell-range-replay.mjs and native
+point-cell-reuse diagnostic. Receipt point-cell-range-reuse-2026-11-05.md.
+Function-local keydescriptor+cell/valid-after-reduction, no crossroot reuse.
+Actual40Vulkan imagesexact, pairedgain~.32%/8of16wins despite aggregate7%.
+Stablebenefitunproven/no default. Exactplan+rawreports+regression retained.
+
 Native active Expand diagnostic: native/src/bin/specular-replay/query_probe.rs,
 specular-replay.rs query-counters, tools/prepare-native-query-counters.mjs and
 inspect-native-query-counters.mjs. Receipt native-expand-query-counters-2026-11-05.md:

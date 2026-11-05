@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Root-Local Last-Cell Reduction Reuse: Stable Benefit Unproven
+
+docs/point-cell-range-reuse-2026-11-05.md. NEW function-local six-range-word cache
+keyed descriptor+cell, reset perroot; not old CPUsummarytable/four-scalarmetadata.
+Actual712Vulkan40fullimages exact to nativebaseline, Chrome29784halfwords differ.
+Aggregate median22.240->20.678ms/p9562.008->55.579 technically fixedgatePASS,
+BUT adjacentpairmedianratio.996823 and8/16wins: no stablecausal benefit accepted.
+NO default/promotion/FPS claim; no unchangedwarm/cold/cache-layout rescue.
+Cachehitfrequencyunmeasured. Request+40rawreports archived, independentcosttest.
+
 ## Active Expand712 Native Attribution, Not An Optimization
 
 docs/native-expand-query-counters-2026-11-05.md. Vulkan4run reference/counter/

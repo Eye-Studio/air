@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Last-cell range candidate: docs/point-cell-range-reuse-2026-11-05.md. Native40full
+outputs exact, aggregate~7%medianlower BUT adjacentpairratio.9968/8of16wins.
+StablegainUNPROVEN; do not promote/cherry-pickheadline/retryunchanged. Preserve
+rawpaireddata+dispersion, source/capture/adapteridentity. Cachehitsnotmeasured.
+Research-only root-local6range cache; no frame/rootstate reuse or geometryLOD.
+
 Native Expand712: docs/native-expand-query-counters-2026-11-05.md. Exact pinned
 tools-only Vulkan4run original/counter/wrongmarker/recovery, retained compressed
 raw records independently JSsummarized; samebackend imageexact, Chrome29784half
