@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Perspective Indexed Hit: Triangle-Boundary Normal Gate Failed
+
+docs/indexed-terrain-hit-2026-11-05.md. Real8x8crop/3072Vulkanpixels. Original
+interpolated-distance candidate fails1e-4m; successor camera-relative projection
++pixel-ray/triangle-plane distance reaches8.075e-6m, but42normal failures max
+0.00163269 exceed unchanged2e-4. Not integrated/no costtrial/no FPSfix. Hardware
+snapped coverage can choose adjacent triangle; orthographic depth pass is not
+perspective ownership. No unchangedrerun/tolerancerescue. Conservative/analytic
+coverage or explicit edge fallback is distinct/unimplemented and needs new gates.
+
 ## Whole Covered Prefix / Global Query Elision: Already Cost Closed
 
 docs/terrain-covered-prefix-history-2026-11-05.md restores a missing explicit

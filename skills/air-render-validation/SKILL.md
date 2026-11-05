@@ -268,6 +268,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Perspective raster ownership: docs/indexed-terrain-hit-2026-11-05.md. Actual
+Float32 uploaded-triangle ray oracle, reversed winding/raised/restored controls.
+Plane distance corrects interpolation snapping but NOT adjacent-triangle owner:
+42normal failures remain. Do not relax2e-4normal/1e-4m gates or call orthographic
+depth proof perspective acceptance. A frozen expected rejection is not GPU PASS.
+
 Adaptive atmosphere UI/status: docs/adaptive-atmosphere-status-2026-11-05.md.
 Published bank != current-view dispatch: require automatic.active AND
 selection.active. Scalar startup followed by field passes is not failed reuse.

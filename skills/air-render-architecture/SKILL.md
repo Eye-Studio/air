@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Perspective indexed hit screen: docs/indexed-terrain-hit-2026-11-05.md.
+Camera-relative pro-ray-projection covers eye/jitter/Y; GPU fragment reconstructs
+the exact pixel ray and plane distance, NOT interpolated length. Actual Vulkan
+distance gate passes but snapped triangle-boundary normals FAIL; unused/not
+game integration/FPS fix. One RGBA32 candidate texture with zero clear is NOT
+canonical hit0 or authority to skip global roots/bodyDistance competition.
+
 Shared planet material: docs/gravity-material-sharing-2026-11-05.md.
 ray-scene exports one original material body plus an optional helper; complete
 production WGSL remains byte-identical. Caller owns positive metric hit,

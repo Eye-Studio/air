@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Perspective Indexed Hit Rejected At Triangle Boundaries
+
+Read docs/indexed-terrain-hit-2026-11-05.md before more raster work. Added shared
+camera-relative Pro projection (all5phases/eye/Y/native rewrite tests) and unused
+flat-hit producer. ActualRTX3060Ti/Vulkan617.42 real8x8crop: original interpolated
+distance FAIL; corrected exact-pixel-ray/plane distance max8.075e-6m PASS, but
+42normal failures max0.00163269 FAIL unchanged2e-4 gate. Snapped coverage selects
+neighboring triangle. Raw original+successor plans/words retained; no promotion,
+unchangedrerun/tolerancerescue or costclaim. Full3603PASS24skip0fail198.2705s;
+19focused inclNagaPASS. Euler workerCLOSED; no live build/test/probe jobs. Need
+distinct conservative/analytic coverage or explicit edge fallback contract before
+new integration; orthographic proof insufficient. FullgoalACTIVE/FPS+startupOPEN.
+Materialsharing e9f05b5fa pushedresearch; no new main/deploy. Official Nsight MSI
+still at user EULA handoff; no license/security/driver/counter changes. ROOT and
+original browser/native/server untouched except separately documented handoff.
+
 ## Latest: Planet Material Sharing (Byte-Identical Refactor)
 
 ray-scene now exposes one shared original material body +optional helper; actual

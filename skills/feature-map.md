@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Perspective indexed hit screen: rhi/pro-ray-projection.mjs, separate unused
+shaders/webgpu/terrain-indexed-hit.mjs, tools/indexed-terrain-hit-fixture.mjs and
+two tests. docs/indexed-terrain-hit-2026-11-05.md retains realVulkan normal-gate
+failure despite accurate plane distance; no runtime/FPS promotion.
+
 Single-source planet material: shaders/webgpu/ray-scene.js exports the original
 body and optional admitted-hit helper. tests/gravity-body-material-sharing.test.mjs
 compares frozen original factory/pass graphs; receipt gravity-material-sharing-
