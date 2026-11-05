@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Geometry LOD foundation: docs/geometry-lod-foundation-2026-11-05.md.
+Generic selection belongs engine/render/geometry-lod.mjs; concrete dyadic planar
+triangle-grid certificates belong engine/terrain/regular-grid-lod.mjs. Same DEM
+source doesNOT make tangent triangle and angular bilinear surfaces identical.
+Position error is NOT a normal/seam/radial/GPU/physics certificate. No active
+renderer/default/native integration or FPS gain; preserve rollout gates.
+
 Ordinary secondary domain cost gate CLOSED: docs/fine-parent-secondary-cost-2026-11-04.md.
 Actual5052rays62178queries EACH/domainReturns0/rootwordsexact/errors0; paired
 counter-free1.392640->1.507328ms(+8.235%). Keep defaultOFF; not ordinary FPS fix.

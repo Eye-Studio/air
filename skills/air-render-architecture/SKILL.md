@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Geometry LOD planning: docs/geometry-lod-foundation-2026-11-05.md. Generic
+pure selection uses producer-certified metre errors and FINAL output pixels,
+all perspective views/eyes, near-plane fallback and hysteresis. Never infer
+complete LOD by dropping triangles or silently downsample collision meshes.
+Planar-grid producer is separate from world acquisition and graphics policy;
+modules are not yet active rendering/native/FPS acceptance.
+
 Browser policy/single-exit screen: docs/browser-relief-single-exit-2026-11-05.md.
 LoadedChrome156.0.8078.73 pinsDawn0caf3649; normalcompute DXC sourcepolicyO3,
 nativeNaga/debugOd profile isNOT Chrome pass attribution. UnmodifiedTintCLI's

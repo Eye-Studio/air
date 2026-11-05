@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Screen-Error Geometry LOD Foundation
+
+Read docs/geometry-lod-foundation-2026-11-05.md. New engine/render/geometry-lod.mjs
+uses final output pixels/allperspectiveeyes/offaxis+depth/nearplanefallback+
+hysteresis. Terrain regular-grid-lod.mjs produces COMPLETE dyadic triangle grids
+with symmetric positional bounds, NOT strideholes. Retainedactual256cell/4m
+grid:131072->32768triangles at<=.117652m; coarsest2tris<=1.097555m. No selected
+liveview/renderer/default/native/physics integration, no FPSclaim. Same DEM
+doesNOT make local triangle surface equal angular/bilinear global field. Need
+owned generation/transform binding, seams, collision independence, GPU/shading/
+nearest-hit/stereo and foreground cost gates BEFOREpromotion. Lorentz review
+found subnormalspacing/sparsearrays/projectionunderflow; allfixed+12focusedPASS.
+FullNode3548PASS55skip0fail58.574s/90974terminal. WorkerCLOSED/no livejobs; no
+browserattempt after priorURLpolicy stop, runtime/deploy/server/native/security
+unchanged. Fullgoal/EarthFPS/NVIDIAstartupACTIVE/OPEN. ROOTdirtyneverstage/reset.
+
 ## Latest: Browser Policy And Root Single-Exit Screen
 
 Read docs/browser-relief-single-exit-2026-11-05.md. LoadedChrome156.0.8078.73

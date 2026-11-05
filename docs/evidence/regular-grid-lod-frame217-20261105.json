@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "packetSha256": "f81d6cbf5ebaae2d17af06cf1dd4797ea0ec5f06b2584b7b614fdabe9b61914d",
+  "heightSha256": "6bb9185bc2d7adc8d80ffca412fb11d67104ffc1c9769bcdaa63b673d72297bd",
+  "cells": 256,
+  "spacing": 4,
+  "cookMs": 15.184900000000003,
+  "levels": [
+    {
+      "id": "stride-1",
+      "stride": 1,
+      "cells": 256,
+      "spacing": 4,
+      "triangleCount": 131072,
+      "errorMeters": 0,
+      "maximumVertexDeviation": 0
+    },
+    {
+      "id": "stride-2",
+      "stride": 2,
+      "cells": 128,
+      "spacing": 8,
+      "triangleCount": 32768,
+      "errorMeters": 0.11765164881947868,
+      "maximumVertexDeviation": 0.11765164881944656
+    },
+    {
+      "id": "stride-4",
+      "stride": 4,
+      "cells": 64,
+      "spacing": 16,
+      "triangleCount": 8192,
+      "errorMeters": 0.2351438472979092,
+      "maximumVertexDeviation": 0.23514384729787707
+    },
+    {
+      "id": "stride-8",
+      "stride": 8,
+      "cells": 32,
+      "spacing": 32,
+      "triangleCount": 2048,
+      "errorMeters": 0.431303257122668,
+      "maximumVertexDeviation": 0.43130325712263584
+    },
+    {
+      "id": "stride-16",
+      "stride": 16,
+      "cells": 16,
+      "spacing": 64,
+      "triangleCount": 512,
+      "errorMeters": 0.6688940403983318,
+      "maximumVertexDeviation": 0.6688940403982997
+    },
+    {
+      "id": "stride-32",
+      "stride": 32,
+      "cells": 8,
+      "spacing": 128,
+      "triangleCount": 128,
+      "errorMeters": 0.7752419491298818,
+      "maximumVertexDeviation": 0.7752419491298497
+    },
+    {
+      "id": "stride-64",
+      "stride": 64,
+      "cells": 4,
+      "spacing": 256,
+      "triangleCount": 32,
+      "errorMeters": 0.9225810545031302,
+      "maximumVertexDeviation": 0.9225810545030981
+    },
+    {
+      "id": "stride-128",
+      "stride": 128,
+      "cells": 2,
+      "spacing": 512,
+      "triangleCount": 8,
+      "errorMeters": 0.9225810545031302,
+      "maximumVertexDeviation": 0.9072178907226771
+    },
+    {
+      "id": "stride-256",
+      "stride": 256,
+      "cells": 1,
+      "spacing": 1024,
+      "triangleCount": 2,
+      "errorMeters": 1.0975549830182312,
+      "maximumVertexDeviation": 1.097554983018199
+    }
+  ],
+  "bounds": {
+    "center": {
+      "x": 0,
+      "y": -0.06044125556945801,
+      "z": 0
+    },
+    "radius": 724.0783375248985
+  },
+  "sourceHashes": {
+    "engine/render/geometry-lod.mjs": "a925c85e11f04ad4eb384701c2166f959eb6a4f19500499229ef7b2cde625133",
+    "engine/terrain/regular-grid-lod.mjs": "15f2355cfeb24385230dca4c8601eaa9f26bdd5f3fb321ea3b8892e7ff2be35e"
+  },
+  "scope": "Actual captured planar F32 height-grid positional certificates; not global radial field/GPU/physics/performance acceptance",
+  "captureScope": "Retained source grid from original frame217; final source recook, not original whole-frame replay"
+}

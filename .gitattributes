@@ -25,3 +25,7 @@ docs/evidence/windows-pss-capture-sources-20261105.json.gz -text
 docs/evidence/browser-dawn-policy-20261105.json.gz -text
 docs/evidence/relief-single-exit-input-20261105.json.gz -text
 docs/evidence/relief-single-exit-compile-20261105.json -text
+engine/render/geometry-lod.mjs text eol=lf
+engine/terrain/regular-grid-lod.mjs text eol=lf
+docs/evidence/regular-grid-lod-frame217-20261105.json text eol=lf
+docs/evidence/regular-grid-lod-frame217-20261105.f32.gz -text

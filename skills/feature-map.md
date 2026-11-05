@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Geometric LOD foundation: engine/render/geometry-lod.mjs (perspective budget/
+all eyes/hysteresis) +engine/terrain/regular-grid-lod.mjs (owned complete dyadic
+triangle grids/error bounds). docs/geometry-lod-foundation-2026-11-05.md +two
+focused tests/retained actual grid. No renderer/native/physics rollout or FPSfix.
+
 Compiler control-flow candidate: tools/candidates/relief-single-exit.mjs,
 tests/relief-single-exit.test.mjs and explicit compiler-stager mode. Exact browser
 source policy +39974ms compile-only receipt browser-relief-single-exit-2026-11-05.md.
