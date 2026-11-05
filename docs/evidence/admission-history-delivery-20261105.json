@@ -1,0 +1,14 @@
+{
+  "runtimeRevision": "b9548fb2d5bf3b97bc12e369878d9d0771d47fa5",
+  "deploymentRun": 41968452062,
+  "conclusion": "success",
+  "publicAddress": "https://airengine.tech/",
+  "verifier": "node tools/verify-web-release.mjs https://airengine.tech/ b9548fb2d5bf3b97bc12e369878d9d0771d47fa5",
+  "verification": "PASS: exact revision, clean manifest, HTML references, five bundle contents, four declared UI asset hashes",
+  "builtAt": "2026-11-05T04:35:51.140Z",
+  "app": "app.d2cfda8461.js",
+  "character": "character.cff0dc78bd.js",
+  "styles": "styles.be87a848e6.css",
+  "publicMenuSmoke": {"tab":"1570325110","errors":[],"finalState":"menu"},
+  "scope": "Production delivery and public menu only. Actual GPU recovery fixture and normal main-scene checks were local. Not Earth FPS, public scene GPU, native runtime, mobile or VR acceptance."
+}
