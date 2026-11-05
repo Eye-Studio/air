@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Selective Main Fix Pushed / Deployment Live
+
+Mainf5fc94157fa56374d87fdf42c52638476e01f988 PUSHED; Deploy41975502953 verified
+IN_PROGRESS. PollSAMErun, no rerun/cards. Publicb954untilnewCI/HTTPSverified.
+Cleanreleaseworktree reused HEADf5fc94157/trackedclean, ROOT/.air-agents/
+release-validation/shadow-demand-release-20261105 (notROOTdirtycheckout).
+SELECTIVE13source/testpaths frome8/762; no GPUskin/mobile/private shadermerge.
+ActualmainVulkan3GPUtests PASS/74.01s: LabOFF/OFF/ON, Orbit221Ringpixels/two1768B
+color+focus+Glass/poison/emitteromit+recovery; Lake10x6600B/retention/Beercontrols.
+MainfullNode2963PASS34skip/63.909s, regularRust107PASS25ignored/17.99s,
+build175.6s/appd330404cdf/charactercff0dc78bd, assembly/native18.63sPASS.
+Receiptmain docs/native-reflection-demand-main-2026-11-05.md/rawGPUlog+projection.
+Research762edd5a3PUSHED retains expandedfixture/evidence. Alllocaljobs/workers
+terminal/originalnative/HTTPS/securityunchanged. FullgoalACTIVE/unshrunk;
+primarybrowserEarthFPS/NVIDIAstartup/nativeapp+otherbackends remainOPEN.
+Initialmain --libcommandfailedbeforeexecution (mainbinaryhostintentionally
+preserved); corrected --bin gl-native tests actuallyexecuted. No secret/AVchange.
+
 ## Latest: Candidate Glass/Water GPU Gates Complete
 
 PROGRESS: same3060Ti/Vulkan WorldDry authenticOrbit221Ringpixels/shell248.4768m

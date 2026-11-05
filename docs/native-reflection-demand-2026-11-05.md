@@ -1,7 +1,10 @@
 # Native Reflection Demand
 
-Status: research implementation in mobile-install-preflight, NOT promoted to
-main or the published Windows application. Public web runtime remains b9548fb2.
+Status successor: implementation selectively ported to clean main as
+f5fc94157fa56374d87fdf42c52638476e01f988. Its three actual GPU gates,107regular
+native tests,2963Node tests and build passed independently. Deploy41975502953
+is IN_PROGRESS; public runtime remains b9548fb2 until CI/HTTPS acceptance.
+This does not update or accept the running Windows application.
 
 ## Findings And Implementation
 

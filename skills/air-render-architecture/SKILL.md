@@ -5,7 +5,9 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-Native reflection demand candidate (notmain): docs/native-reflection-demand-2026-11-05.md.
+Native reflection demand: docs/native-reflection-demand-2026-11-05.md.
+Selectivemainf5fc94157 nowindependentlypasses3GPU/107Rust/2963Node/build gates;
+Deploy41975502953IN_PROGRESS, notyetpublicdelivery. No privatebranchwholemerge.
 Cargo exports16feature masks from canonical JS reflection-demand, browser uses
 same needsGlossy. FrameOptions skips dry/OFF/nonGI Specular; water/consumers retain,
 world stillprepares mandatoryGlass. Bypass atmosphere readsGlass/Direct, notstale

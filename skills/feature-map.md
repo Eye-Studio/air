@@ -1,6 +1,6 @@
 # Air Feature And Implementation Map
 
-Native reflection-demand parity candidate (notmain): engine/render/reflection-demand.js,
+Native reflection-demand parity (selectivemainf5fc94157): engine/render/reflection-demand.js,
 native/tools/export-reflection-demand.mjs ->CargoOUT_DIR table; pro_frame.rs,
 renderer.rs. Receipt docs/native-reflection-demand-2026-11-05.md. DryOFF Specular
 encode skipped, GI scheduling dependency restored, Glass/Direct atmosphereowner
