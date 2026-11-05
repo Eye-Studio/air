@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Point Local Slopes Already Exist / Narrower Origin Screen
+
+`docs/point-origin-domain-survey-2026-11-05.md`: existing16-node/3x3 signed
+derivative stepping is implemented and its successor shipped3ff2ca6d2; do not
+rediscover it from an older NEXT. New CPUfloat64 authenticframe75 origin census:
+all5052inside support,3x3edgeguard admits5052, one-cell SAME0.125guard admits0.
+Origin-only, NOT later trace positions/GPU/f32/root/cost proof. No production
+patch/compilation or smaller-guard rescue justified by this screen. A materially
+different opportunity requires actual expensive-pass/iteration attribution.
+
 ## Complete Planet Mesh: Later Flat-Field Rejection Supersedes Early NEXT
 
 Research fcaf6d54e retains docs/planet-mesh-flat-field-rejection-2026-11-01.md.

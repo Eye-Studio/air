@@ -11,6 +11,12 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Point-domain historical reconciliation and new origin census:
+docs/point-origin-domain-survey-2026-11-05.md. Local signed derivative stepping
+over3x3cells alreadyexists/ships; fusion retainsit. Authenticframe75 all5052
+origins pass3x3edgeguard but ZERO passsinglecell withsame0.125margin. CPUfloat64
+origin-only, nottraceiteration/GPU/FPSproof; no blindshadertrial/guardshrink.
+
 Solar frequency successor: docs/specular-solar-counters-2026-11-05.md. Actual
 frame21713663sky/star calls, ZERO body-blocked sky; do not implement proposed
 blocked-star guard as its FPSfix. OpticalSun190960/rootiterations509968 are

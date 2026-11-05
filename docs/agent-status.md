@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Local-Bound Hypothesis Reconciled / Origin Screen
+
+PROGRESS: independentMeitnerhistoryreview confirms3x3local signedderivative
+bounds alreadyimplemented/shipped3ff2; no duplicateimplementation. Newtool
+survey-point-origin-domains.mjs pinsauthenticframe75 packet/rays and applies
+canonicalpointprojectionCPUfloat64. All5052origins inside/twocells; current3x3
+edgeguard admits5052, singlecell SAME0.125guard admits0. Notlateriterations/GPU/
+f32/root/FPSproof; no heavytrial/guardshrink justified. Receipt
+docs/point-origin-domain-survey-2026-11-05.md +rawprojectionJSON. Production,
+publicb954runtime, native/HTTPS/security unchanged. WorkerCLOSED/no livejobs.
+Defenderupload STILL NOTsent; usercannotlogin, doNOTaskagain/changeAV.
+PrimaryEarthGPU/NVIDIAstartup and fulloriginalgoalACTIVE/OPEN.
+
 ## Latest: Generated Recovery Published And Verified
 
 Runtimeb9548fb2d5bf3b97bc12e369878d9d0771d47fa5 LIVE;

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "scope": "CPU float64 origin-only census of authentic frame75 reflected rays",
+  "hashes": {
+    "canonical.bin": "f89ef1f8b3cc797479832525602dba328d461ed1ec1dfa5bbe100b48ca41b3e4",
+    "rays.bin": "d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd"
+  },
+  "descriptorOffset": 2695220,
+  "pointSize": [
+    513,
+    513
+  ],
+  "count": 5052,
+  "inside": 5052,
+  "outside": 0,
+  "coordinateRange": {
+    "min": [
+      142.91487728463153,
+      143.0903256886562
+    ],
+    "max": [
+      143.11255224486206,
+      143.23899026006043
+    ]
+  },
+  "guardCells": 0.125,
+  "singleCellAdmitted": 0,
+  "neighborhoodAdmitted": 5052,
+  "maxNearestCellEdge": 0.11255224486205861,
+  "cells": [
+    {
+      "cell": [
+        142,
+        143
+      ],
+      "count": 2971
+    },
+    {
+      "cell": [
+        143,
+        143
+      ],
+      "count": 2081
+    }
+  ],
+  "limitations": [
+    "Not GPU/f32 admission proof or trace-iteration distribution",
+    "Retains existing 0.125-cell guard; no smaller-domain derivative certificate",
+    "No field/root equivalence, safe-distance admission, timing, whole-frame or FPS claim"
+  ],
+  "sources": {
+    "tools/survey-point-origin-domains.mjs": "cc6b89302399bc37718864e5fbf57000ce338bd2102398f4717c654c40d74aba",
+    "shaders/webgpu/global-relief.js": "b9bf2951219821f2d8a46ccb39f6bbb215ef1810dfc8f0eefadc1e07350270e9"
+  }
+}

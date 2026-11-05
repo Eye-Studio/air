@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Point local-domain opportunity census: tools/survey-point-origin-domains.mjs,
+tests/point-origin-domain-survey.test.mjs; receipt
+docs/point-origin-domain-survey-2026-11-05.md. Existing3x3signedbounds alreadyship;
+newpinned5052origin census admits0singlecell vs5052currentedgeguard. CPUfloat64,
+origin-only/noGPU/FPSclaim; no newruntime/default/sourcepromotion.
+
 Generated-frame recovery: docs/admission-history-recovery-2026-11-05.md.
 Existing GPU reset already protects real-frame RGB; prior broad host-history
 blocker corrected. Actual generated shift/latch fixed without new dispatch or
