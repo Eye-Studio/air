@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest: Native Demand Clean Integration Verified
+
+PROGRESS: selective e8fc94707/762edd5a3 port on cleanmain5439256d5, NOTprivate
+branchmerge. SharedJS/Cargomasks gate dryOFF Specular, preserveGlass/water/GI
+andcurrentGlass/Direct atmosphereowner. Actual CLEANMAIN Vulkan3GPUtests PASS
+/74.01s: LabOFF/OFF/ON, Orbit221Ringpixels/two1768Bcolor+focus+Glass/poison/
+emitteromit+recovery; Lake10x6600B/Specularretention evenwetOFF/Beer+emittercontrols.
+Receipt docs/native-reflection-demand-main-2026-11-05.md +exactrawGPUlog+projection
+binds8hostsources+81availableWGSL hashes (notall81dispatched). Node2963PASS34skip,
+regularRust107PASS25ignored, build175.6s/appd330404cdf/charactercff0dc78bd/CSSbe87,
+assembly/nativecheck18.63sPASS. No newWGSL/settings/defaults; combinednative
+Glass/Specular compile remainsunsplit. Readyforpublication; CI/public mustbe
+verified separately. Publishedruntime stillb954untilnewdeliverygatespass.
+Allownedjobs/workers terminal; originalnative/HTTPS/security untouched.
+NOTnativeapp/Metal/DX12/FPS/startup/fullgoalcompletion. PrimarybrowserEarthGPU
+andoriginalscope ACTIVE/OPEN. DefenderNOTsubmitted/userunavailable/noreprompt.
+
 ## Latest: Generated Recovery Published And Verified
 
 Runtimeb9548fb2d5bf3b97bc12e369878d9d0771d47fa5 LIVE;

@@ -373,6 +373,41 @@ fn native_pro_frame_gpu() {
     );
     println!("Lab core/reflections: {changed}/117 changed pixels; center {:?} -> {:?}; foreign-owner and stale-revision admission passed", base[center], reflected[center]);
 
+    // OFF must omit Specular commands, not merely take a shader passthrough.
+    // Compare with the full pipeline under the same OFF uniforms, then recover ON.
+    let reflected_bytes = read_bytes(&device, &queue, &scene, 8);
+    let mut off_frame = FrameState { enable_reflections: 0., previous_camera: None, ..frame };
+    off_frame.render_solver_mode = 0.;
+    let off_view = graph.trace.capture_view(&device, &off_frame, &camera, &buffers, &textures).unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph.encode(&device, &mut encoder, &off_view, &mut reflected_targets, FrameOptions::default()).unwrap();
+    queue.submit([encoder.finish()]);
+    let off_reference = read_bytes(&device, &queue, &scene, 8);
+    finite_rgba(&off_reference, "full OFF reference");
+    let poison_specular = 0x7e01u16.to_le_bytes().repeat(13 * 9 * 4);
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    {
+        let image = reflected_targets.reflection.as_ref().unwrap().specular.output();
+        queue.write_texture(image.as_image_copy(), &poison_specular,
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(13 * 8), rows_per_image: Some(9) }, image.size());
+    }
+    for _ in 0..2 {
+        let mut encoder = device.create_command_encoder(&Default::default());
+        graph.encode(&device, &mut encoder, &off_view, &mut reflected_targets, FrameOptions::from_frame(&off_frame)).unwrap();
+        queue.submit([encoder.finish()]);
+        assert_eq!(read_bytes(&device, &queue, &scene, 8), off_reference, "Specular bypass must retain the full OFF output");
+        assert_eq!(read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8), poison_specular,
+            "OFF Specular output must remain untouched");
+    }
+    let on_view = graph.trace.capture_view(&device, &frame, &camera, &buffers, &textures).unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph.encode(&device, &mut encoder, &on_view, &mut reflected_targets, FrameOptions::from_frame(&frame)).unwrap();
+    queue.submit([encoder.finish()]);
+    assert_eq!(read_bytes(&device, &queue, &scene, 8), reflected_bytes, "ON must restore the original reflected frame");
+    finite_rgba(&read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8), "recovered Specular output");
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    println!("Specular demand OFF/OFF/ON: full OFF equality, untouched poison and original ON recovery passed");
+
     // Ordinary scene packet + native actor owner, not an isolated raster-only draw.
     let authored = crate::scene::ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
     let eye = authored.default_camera();

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Native reflection demand: engine/render/reflection-demand.js ->CargoOUT_DIR
+via native/tools/export-reflection-demand.mjs; gfx/pro_frame.rs +renderer.rs.
+Receipt docs/native-reflection-demand-main-2026-11-05.md. Actual currentcolor
+owner required when dryOFF bypasses Specular; water/GI/Glass staymandatory.
+No browserEarthFPS or whole-platform acceptance follows from scopedGPUgates.
+
 Generated-frame recovery: docs/admission-history-recovery-2026-11-05.md.
 Existing GPU reset already protects real-frame RGB; prior broad host-history
 blocker corrected. Actual generated shift/latch fixed without new dispatch or

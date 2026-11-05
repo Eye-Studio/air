@@ -171,15 +171,18 @@ mod tests {
         let ActiveScene::Planet(p) = &scene else {
             unreachable!()
         };
-        let center = p.render_origin.add(p.surface_player_center().unwrap());
-        let up = Vec3::body_up(center, p.body_center);
-        let point = center.add(up.scale(crate::scene::player_shape::HEIGHT * 0.55));
+        // The DEM spawn is not guaranteed to lie below the authored roof.
+        let house = &p.boxes[0];
+        let center = p.render_origin.add(vector(house.center));
+        let up = vector(house.axis_y);
+        let floor = center.sub(up.scale(house.half[1] as f64));
+        let point = floor.add(up.scale(crate::scene::player_shape::HEIGHT * 0.55));
         assert_eq!(
             sun_visibility(&scene, point, up, 0.00465),
             0.,
             "authored roof must occlude the actor"
         );
-        let outside = point.add(up.scale(10.));
+        let outside = center.add(up.scale(house.half[1] as f64 + 10.));
         assert!(sun_visibility(&scene, outside, up, 0.00465) > 0.999);
         assert_eq!(sun_visibility(&scene, outside, up.scale(-1.), 0.00465), 0.);
     }

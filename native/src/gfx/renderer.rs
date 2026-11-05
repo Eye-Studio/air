@@ -341,8 +341,7 @@ impl GpuRenderer {
             return;
         };
         let options = FrameOptions::from_frame(&self.frame_state);
-        let reflections = self.frame_state.enable_reflections > 0.5
-            || graph.profile.capabilities().world_geometry;
+        let reflections = options.needs_reflection_pipelines(graph.profile);
         let next = [
             (OptionalKind::Reflections, reflections),
             (

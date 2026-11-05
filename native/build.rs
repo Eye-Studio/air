@@ -9,6 +9,14 @@ fn main() {
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
+    for path in ["tools/export-reflection-demand.mjs", "../engine/render/reflection-demand.js"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let reflection_demand = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("reflection-demand.rs");
+    assert!(Command::new("node").arg("tools/export-reflection-demand.mjs").arg(reflection_demand)
+        .current_dir(manifest).status().expect("Node reflection demand exporter").success(),
+        "Shared reflection demand export failed");
     for path in ["tools/export-player-camera.mjs", "../engine/player.js", "../engine/world.js"] {
         println!("cargo:rerun-if-changed={path}");
     }

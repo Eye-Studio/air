@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native reflection demand: docs/native-reflection-demand-main-2026-11-05.md.
+CanonicalJS needsGlossy +Cargoexport16featuremasks; nativeFrameOptions omits
+dryOFF/no-consumer Specular, retainswater/GI/Glossy andmandatoryprimaryGlass.
+Bypassatmosphere readsGlass/Direct, neverstaleSpecular. Labpoison/OrbitGlass/
+Lakewater gates are separate from ordinaryapp/FPS/backendparity/publicdelivery.
+No newWGSL/default; combinednative Glass/Specular compilation remainsunsplit.
+
 Mobile/XR release inventory2026-11-04: docs/mobile-and-xr-readiness.md.
 Clean main has no Android Gradle/iOS Xcode host or optional OpenXR feature;
 primary dirty XR implementation is NOT included by cloning main. Native

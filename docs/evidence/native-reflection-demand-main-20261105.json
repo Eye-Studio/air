@@ -1,0 +1,171 @@
+{
+  "scope": "Actual clean-main-based native Vulkan Lab, authored Lake and Orbit demand gates; not Windows app/FPS",
+  "baseRevision": "5439256d524172d7c722f4d740ded1135910274d",
+  "selectedResearch": "762edd5a3",
+  "tests": 3,
+  "failed": 0,
+  "seconds": 74.01,
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "backend": "Vulkan",
+  "driver": "617.42",
+  "waterCases": [
+    {
+      "underwater": false,
+      "mode": "dry",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "wet",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "wet-no-reflections",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "no-absorption",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "no-emitter",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "dry",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "wet",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "wet-no-reflections",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "no-absorption",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "no-emitter",
+      "bytes": 6600
+    }
+  ],
+  "worldDry": {
+    "ringPixels": 221,
+    "bytesPerTexture": 1768,
+    "repeats": 2,
+    "SpecularPoisonUntouched": true,
+    "GlassPoisonOverwritten": true,
+    "emitterOmissionAndRecovery": true
+  },
+  "lab": {
+    "bytes": 936,
+    "offRepeats": 2,
+    "onRecovery": true
+  },
+  "rawLogSha256": "a3a47a150a5847e628b22651925b2b1d11ea2246e1cb14a955edf3081c177fcb",
+  "sourceSha256Lf": {
+    "engine/render/reflection-demand.js": "138b955b77ba19cd59290f198167e9cdb8df2801ac177eb51ec9c2a87d7e2755",
+    "native/tools/export-reflection-demand.mjs": "af10c521062a7883305d46436186f30429342606cd8534e3deb7ad03ce2d4711",
+    "native/build.rs": "1b7a4e68c6d59e568c8275bc1320860dcbb2da5b4db22f06369f82b62cd154ef",
+    "native/src/gfx/pro_frame.rs": "5f0177fefcd5fb3d8c553d4b82ec2a58aaf3574fe8df17c17262995b0a13adb5",
+    "native/src/gfx/renderer.rs": "207d13d6b2914c8acbf30585785d9b586d838e4e90a725eb51605316a48ca8a0",
+    "native/src/gfx/pro_frame_gpu_tests.rs": "6b3f2ff358ffffb8d3284fb0f93515411fd63204bb9c4a6185e8df4252fc7367",
+    "native/src/gfx/lake_optics_gpu_tests.rs": "fba4aaa7f42558c8dae3821d217404ff892afe12dda65c04468d7a3e12fcdcdb",
+    "native/src/gfx/reflection_demand_gpu_tests.rs": "e438818879e2843a2d6e091dd83a76d63582c7243fefbafef3235f01421356c7"
+  },
+  "availableProfileWgslSha256Lf": {
+    "ray-profiles/lab/direct-compose.wgsl": "c32a734895d3728503fef8e829cb145b9d4c305350b68b2806dd4a847eb0228f",
+    "ray-profiles/lab/direct-lighting.wgsl": "bf9494bf5ef1cced3413401c8821ec6dc32338bcfbbbbe6516e0e2519a5d0ec7",
+    "ray-profiles/lab/direct-prepare.wgsl": "465d32ada27142f6a56d4c371dfb4bb710ca6177c5f63d61b5ff9d135b42ded9",
+    "ray-profiles/lab/direct-solar-lighting.wgsl": "b121a9f51620751ab56e6b1ad4a93f6dc8993d70f4875e31802a00fdbd1b2f17",
+    "ray-profiles/lab/direct-solar-visibility.wgsl": "ff6bfa3d284adcbd36bd01f4630ff3d6049c4215067690aa5e6ea0f87b6d5a09",
+    "ray-profiles/lab/glass-compose.wgsl": "932ca96defc6b8e18bffed1a3faa0eeadc56d48e01459aac275592cb22efd862",
+    "ray-profiles/lab/glass-expand.wgsl": "85efdd1bf5d17b1fcb960830f5f1bd5ac46eb860b47c651ee3036f08bc2fc10a",
+    "ray-profiles/lab/glass-lighting.wgsl": "6519ad8d3b3b8245a9e35befd77e640b224b1541db5b10cec1195fe3409caa54",
+    "ray-profiles/lab/glass-prepare.wgsl": "7157e29e46555865238c0c7799d84513cdc0395b42525fd037c53427e386a509",
+    "ray-profiles/lab/glass-solar-lighting.wgsl": "bce4dda222d1bf5f54619478c4f53652c19bdc83e87b2ed5ba3a557a1b9753cf",
+    "ray-profiles/lab/glossy-center.wgsl": "02b732dbbc037e7ebc520de462f924f0bf110e3eddb61ed3893df2966b8b121c",
+    "ray-profiles/lab/glossy-compose.wgsl": "a4a540473ca743dc24ec90a0473b94f914d08decc40327da4fbf6f68e14223c1",
+    "ray-profiles/lab/glossy-expand.wgsl": "739854fe45ed7e3f052059b0a0bad54274c2b2f8b99f3ca51fc148225cc4a40b",
+    "ray-profiles/lab/glossy-lighting.wgsl": "d2dc4e9063a47593d3b8198e3a115988939c033a3dbf14fc939bd8b95fe6273a",
+    "ray-profiles/lab/glossy-prepare.wgsl": "3a29cc3c003e85996c53792efe07acc0f1d223c11de38dd053abd9fbeb468e7c",
+    "ray-profiles/lab/glossy-rays.wgsl": "2b3d735f68b1091f046f0d5b6c44e5b76fad2b5157937c45b3da8a802ccbf6ee",
+    "ray-profiles/lab/ray-atmosphere.wgsl": "de26d32f9eb3ab4bbe0d589b3106bb2cf3ea4b984d73d1c2b1d1771b3cb8bd77",
+    "ray-profiles/lab/ray-indirect.wgsl": "abe059ad60d57fe398aa58ef5c45f08cc9bc3006ef7949d4392d698f65559222",
+    "ray-profiles/lab/ray-output.wgsl": "6751f86a4f2319247d4e921f9e799110c28290cde90fef976d2af837ad1314ea",
+    "ray-profiles/lab/ray-outputDof.wgsl": "0409250802070aba5c57ac891c7b1fde795df5e016f87e713871c7a44eece2ec",
+    "ray-profiles/lab/ray-resolve.wgsl": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+    "ray-profiles/lab/ray-trace.wgsl": "af821b9087c81f12bcbf3b0c50ee9609cdc848691dbf948080dc375be3f2da5a",
+    "ray-profiles/lab/specular-compose.wgsl": "76d89aeb54f46d2aa3052a8d2b6fe41c3bc2b9dd7dabaafe4ebea1e3da12d685",
+    "ray-profiles/lab/specular-expand.wgsl": "155a26acc0f5709878febcc46a79c00c3bd92f9e2db76ee452ceb093bc11dc74",
+    "ray-profiles/lab/specular-lighting.wgsl": "c524108d2d146e531a44b23097c90350eafe9861d9ba3f440c11e82ecba34639",
+    "ray-profiles/lab/specular-prepare.wgsl": "36a3c38f13f8ab6b3437e325481e678724d8e5e186d2df9b3f47c854544ac2fc",
+    "ray-profiles/lab/specular-solar-lighting.wgsl": "adbedeed044cc9535f0505e0f10cd37260e711ff69b8557f5dc90de2e90c88a9",
+    "ray-profiles/world-dry/direct-compose.wgsl": "35b5b0be61c9d041d328c39344b1840e5604a023d5ee92f1aebcb9ef42dcd2fe",
+    "ray-profiles/world-dry/direct-lighting.wgsl": "95f46e141f0cc30ad8faff0c833323fb5305868f982cb3f3cb98a25e9f747298",
+    "ray-profiles/world-dry/direct-prepare.wgsl": "0ff97e9be86bf0528e3727a86ed529bbaa70a226c46db2c153411077a2667aaa",
+    "ray-profiles/world-dry/direct-solar-lighting.wgsl": "d1cf3f2d7e399616e3746e52ee90c1468a76243945bf100fe289e3170adcaddf",
+    "ray-profiles/world-dry/direct-solar-visibility.wgsl": "afeab7baed55c79e7d4fc0616286eb92641cda1be777ca2b4f78c672c2292357",
+    "ray-profiles/world-dry/glass-compose.wgsl": "ab45a4b648847d650834e326982eaab998cf11174df81d59052586951beaad26",
+    "ray-profiles/world-dry/glass-expand.wgsl": "508fabcb30645bec680021ec5abe066900a129e741c0789f3abf2435fa418a16",
+    "ray-profiles/world-dry/glass-lighting.wgsl": "4bdcbff0493b7481de9a07f14a2dd2288a89c93423c2ddbeca15cf0f228ace3a",
+    "ray-profiles/world-dry/glass-prepare.wgsl": "c0b6265dc7eb2cef9d3d12fa22c21aadd14c8a467b5177d54917e60b3f05180c",
+    "ray-profiles/world-dry/glass-solar-lighting.wgsl": "fb32c0405d7e52e25fff7261e4b3ad8a749ef63cc21ad7e3d5a9e586deb06017",
+    "ray-profiles/world-dry/glossy-center.wgsl": "11b8e9f74f8a0461332b15ac4faf2348b44780ff76610c3e7e5872da0a4c76c9",
+    "ray-profiles/world-dry/glossy-compose.wgsl": "a7b787d384023e4394ba815e96222bf39fe6abe42187bea0ec1cc6254263e101",
+    "ray-profiles/world-dry/glossy-expand.wgsl": "3a6ccd389124182fe52f7b6eb63f4b5209666e4f20311aadad58e6aa5cdcba24",
+    "ray-profiles/world-dry/glossy-lighting.wgsl": "fa03edf34ad0c77e8244d1d57fdbc643a198e186b976731432d5da656a5ce6ef",
+    "ray-profiles/world-dry/glossy-prepare.wgsl": "0cb20bcc7bddb6ad7fae63a707e9afbff72f1aacd41274b1a4477951dd809d40",
+    "ray-profiles/world-dry/glossy-rays.wgsl": "85d2df5eb850973e02051aadfb5f4aea7268f1c38750b835c7c475b43585115d",
+    "ray-profiles/world-dry/ray-atmosphere.wgsl": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c",
+    "ray-profiles/world-dry/ray-indirect.wgsl": "09cd0741c2588588be4a91e5f8801b01453bce03e152e84e82b8fedc74f49f75",
+    "ray-profiles/world-dry/ray-output.wgsl": "eb351144390db6eca2b5d495577d2ce370feaba773e9d4e8682bc125e9eb007c",
+    "ray-profiles/world-dry/ray-outputDof.wgsl": "502f10f6aa1966196732d5748d0bbecdbf925925d6bac0f75f6cea4b2ed1b444",
+    "ray-profiles/world-dry/ray-resolve.wgsl": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+    "ray-profiles/world-dry/ray-trace.wgsl": "ac6db0c9d5ff7adad9f0be49507d1ae111db93a04035b455eeb351aa10036b90",
+    "ray-profiles/world-dry/specular-compose.wgsl": "3a7159a2c71f32869ba979c3b42138e3ea91b778768ef3398debac2258ec5288",
+    "ray-profiles/world-dry/specular-expand.wgsl": "1bdd125f026f7540d1b8238db52c31c4ebd9e7e706a6b7572904b070f75afe01",
+    "ray-profiles/world-dry/specular-lighting.wgsl": "69d3b60f0ff130b4fc172afc74ad0edf0f222a4abd595f46aa4863233016f3c3",
+    "ray-profiles/world-dry/specular-prepare.wgsl": "0c3ad73edcb752dd8192977ed886ab454ca97119a2123b9df01e85641978f8a6",
+    "ray-profiles/world-dry/specular-solar-lighting.wgsl": "fae4f87151d0ea38a355fab61f1b1eb810e43421b27b234ef9703962ef39f6d7",
+    "ray-profiles/world-water/direct-compose.wgsl": "797d11aa607cfe40508a0c3bf7ee8f5cdae9f19bc873f0854801595cf4db8148",
+    "ray-profiles/world-water/direct-lighting.wgsl": "ffc3a3c29f2cdf8641cf4ac27625b4e5089a1f58cb00fdec0a8597ed6cc2d5b6",
+    "ray-profiles/world-water/direct-prepare.wgsl": "ef05e9a49e6ecda8483725a5c9e4a800869f32f4e26dfe0ebdee17dddd11db8b",
+    "ray-profiles/world-water/direct-solar-lighting.wgsl": "45d5de916a649df341f15a5a62494f11ddeadd4ab61228a9487cd43ed6ed99f0",
+    "ray-profiles/world-water/direct-solar-visibility.wgsl": "3fca4f82b41d7840e59d25f6ca266fddc0d68742047309add4c0489d3c7216b0",
+    "ray-profiles/world-water/glass-compose.wgsl": "eb95f0aedf5bea32e582eb644f7752c4e28b044d402d5748c1a7405d78712a08",
+    "ray-profiles/world-water/glass-expand.wgsl": "f76df2fd209bb2137ed23340187120f6bfcbc2b826dcb9f07471b018fef7a60e",
+    "ray-profiles/world-water/glass-lighting.wgsl": "0d95b90ff867fbab660608c56ffdfb06475a30b79c63236ce423217519f1de57",
+    "ray-profiles/world-water/glass-prepare.wgsl": "3cc279da3983205c1b97af47e5f3341e2ce4460e8a44ee3e8df34c72c3824701",
+    "ray-profiles/world-water/glass-solar-lighting.wgsl": "97734f1e502cc5764bccb623d28014003b183c9d1b5e8a42e21710c90b87ed76",
+    "ray-profiles/world-water/glossy-center.wgsl": "11b8e9f74f8a0461332b15ac4faf2348b44780ff76610c3e7e5872da0a4c76c9",
+    "ray-profiles/world-water/glossy-compose.wgsl": "a7b787d384023e4394ba815e96222bf39fe6abe42187bea0ec1cc6254263e101",
+    "ray-profiles/world-water/glossy-expand.wgsl": "3a6ccd389124182fe52f7b6eb63f4b5209666e4f20311aadad58e6aa5cdcba24",
+    "ray-profiles/world-water/glossy-lighting.wgsl": "fa03edf34ad0c77e8244d1d57fdbc643a198e186b976731432d5da656a5ce6ef",
+    "ray-profiles/world-water/glossy-prepare.wgsl": "0cb20bcc7bddb6ad7fae63a707e9afbff72f1aacd41274b1a4477951dd809d40",
+    "ray-profiles/world-water/glossy-rays.wgsl": "85d2df5eb850973e02051aadfb5f4aea7268f1c38750b835c7c475b43585115d",
+    "ray-profiles/world-water/ray-atmosphere.wgsl": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c",
+    "ray-profiles/world-water/ray-indirect.wgsl": "09cd0741c2588588be4a91e5f8801b01453bce03e152e84e82b8fedc74f49f75",
+    "ray-profiles/world-water/ray-output.wgsl": "eb351144390db6eca2b5d495577d2ce370feaba773e9d4e8682bc125e9eb007c",
+    "ray-profiles/world-water/ray-outputDof.wgsl": "502f10f6aa1966196732d5748d0bbecdbf925925d6bac0f75f6cea4b2ed1b444",
+    "ray-profiles/world-water/ray-resolve.wgsl": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+    "ray-profiles/world-water/ray-trace.wgsl": "ac6db0c9d5ff7adad9f0be49507d1ae111db93a04035b455eeb351aa10036b90",
+    "ray-profiles/world-water/specular-compose.wgsl": "116fc7660152e6222778e227a55d8093e16b670e0dea42cfe954a2837f67a684",
+    "ray-profiles/world-water/specular-expand.wgsl": "4ba109626ed9aa82355e6c8b8520b29ce369770834d86bfab6e31443706dfb93",
+    "ray-profiles/world-water/specular-lighting.wgsl": "886e1793a3e69d27ed4f56a666a0bbc79300d32f0a9b4aa491c7779476b2e239",
+    "ray-profiles/world-water/specular-prepare.wgsl": "22b28fffe2ab0855f26defe821cbb5ff6a753ffc2d6399251dd5eeaeefa93ab7",
+    "ray-profiles/world-water/specular-solar-lighting.wgsl": "22d93bdaa755f8535958403db6b80a525429d2285ac2d189d0c327f62eedb212"
+  },
+  "profileSourceScope": "Available generated native profile cohort (qualified source paths), not every listed entry dispatched"
+}

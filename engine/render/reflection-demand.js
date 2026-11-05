@@ -1,4 +1,9 @@
 (function () {
+  function needsGlossy(frame, { forceGlossy = false } = {}) {
+    if (typeof forceGlossy !== 'boolean') throw new TypeError('Glossy force must be boolean');
+    return forceGlossy || !(Math.fround(frame.enableReflections) < 0.5
+      || Math.fround(frame.reflectionBlurMethod) < 0.5);
+  }
   function needsIndirect(frame) {
     if (!(Math.fround(frame.renderSolverMode || 0) > 0.5)) return false;
     // Match uniform packing and the shader's f32 addition before i32 conversion.
@@ -44,5 +49,5 @@
     }
     return result;
   }
-  window.EngineReflectionDemand = Object.freeze({ needsIndirect, needsCharacterShadow, needsSpecular, foldColorPasses });
+  window.EngineReflectionDemand = Object.freeze({ needsGlossy, needsIndirect, needsCharacterShadow, needsSpecular, foldColorPasses });
 })();
