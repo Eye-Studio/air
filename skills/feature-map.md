@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Ordinary public-code profiler: tools/stage-public-earth-profile.mjs and
+tests/helpers/public-earth-profile-download.mjs. Receipt
+docs/public-earth-profile-2026-11-05.md: actorreflection ON/OFF21.23/12.06ms,
+CPU9.4/BVH3.9ms; actual v2 vs unit-only v3 download explicitly separate.
+
 Primary bbox producer COST-CLOSED: tools/terrain-primary-cost-fixture/analysis,
 tests/helpers/terrain-primary-cost-runner.mjs +GPUhtml/evidence tests. Receipt
 docs/terrain-primary-cost-2026-11-05.md: totalGPU~6xslower768x432/131072tri.

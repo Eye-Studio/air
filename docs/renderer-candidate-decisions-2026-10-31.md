@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Ordinary Published Earth: Actor / Reflections Are Current Hot Path
+
+docs/public-earth-profile-2026-11-05.md. Pinned f5fc941 publicJS, only diagnostic
+admission/control guard changed, no precisionQA. Actual240frame/120sample actor
+ON21.234ms GPU/OFF12.059ms, specular9.044ms; CPU9.4/BVH3.9ms. Restored20.316ms
+limited by possible test overlap. Downviews~7ms NOT actor/outdoor quality.
+No optimization/default/deploy accepted. Next scoped actor/specular work, not
+more cost-closed primary bbox work. Existing GPU BVH backend needs A/B, not
+automatic promotion. Idle1Hz/P8 profile is not foreground FPS.
+
 ## Primary Analytic Bbox Terrain Producer: COST-CLOSED
 
 docs/terrain-primary-cost-2026-11-05.md. Counter-free768x432/131072tri,NVIDIA,

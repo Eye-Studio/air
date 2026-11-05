@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Ordinary published-code profiling: docs/public-earth-profile-2026-11-05.md.
+Precision QA changes renderer/source admission; do not generalize its cost to
+ordinary Earth. Pinned public replay tool changes only manual burst admission/
+control guard, not precision state/shaders. Idle1Hz/P8 results are NOT FPS.
+Actor ON/OFF21.23/12.06ms identifies~9ms reflection cost; CPU~9.4/BVH3.9ms.
+Uniform downviews6.6..7ms are NOT outdoor/actor quality or fullgoal acceptance.
+
 Primary bbox producer COST-CLOSED: docs/terrain-primary-cost-2026-11-05.md.
 Counter-free total producer+Trace~6x baseline; raw3timestamps/21ABBApairs,
 materialbank/source hashes retained. Reject nonfinite derived metrics; rederive

@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Latest: Published-Code Ordinary Earth / Scoped Hot-Pass Attribution
+
+Receipt public-earth-profile-2026-11-05.md +staging/summaryJSON. Newtools-only
+publicf5fc941 code replay, two reversible diagnostic guards; no precisionQA/
+shader/default changes. Actual240frames/120samples actor ON21.234ms vs
+reflectionOFF12.059ms; specular9.044ms, CPU9.4/BVH3.9ms. ONrestored20.316ms
+(possible finaltests overlap, not clean paired acceptance). Downviews~7ms NOT
+actor/outdoor/qualityproof. v1 noUIguard fixed; actualv2 supported. v3DOMdownload
+helper unitONLY, notbrowseraccepted. ExistingQA menu/native/server untouched,
+settingsrestored, workersclosed/nopaidCursorretry. Final3738PASS24skip0fail66.684s.
+NEXT actual actorreflection hotpath +GPU-BVH CPU3.9ms A/B opportunity; ledger
+first/no closedshadertrialrepeat. No default/deploy/newFPSclaim. FullgoalACTIVE;
+EarthFPS/NVIDIAstartupOPEN. Neverstage/resetROOT/wholemergeresearch.
+
 ## Latest: Counter-Free Terrain Producer Total Cost FAILED
 
 Receipt docs/terrain-primary-cost-2026-11-05.md. Actual NVIDIA768x432/131072tri,

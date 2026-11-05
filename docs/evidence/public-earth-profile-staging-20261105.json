@@ -1,0 +1,32 @@
+{
+  "revision": "f5fc94157fa56374d87fdf42c52638476e01f988",
+  "builtAt": "2026-11-05T05:43:45.147Z",
+  "bundles": {
+    "admission": {
+      "old": "const _0x4ab6c8=_0x50e240&&_0x3631f0&&new URLSearchParams(location['search'])['get']('gpuBurst')==='1'",
+      "replacement": "const _0x4ab6c8=(_0x50e240&&_0x3631f0&&new URLSearchParams(location['search'])['get']('gpuBurst')==='1'||(()=>{const p=new URLSearchParams(location.search);return ['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&p.getAll('framePerf').length===1&&p.get('framePerf')==='1'&&p.getAll('gpuBurst').length===1&&p.get('gpuBurst')==='1'&&p.getAll('gpuBurstStart').length===1&&p.get('gpuBurstStart')==='manual'})())",
+      "bootOld": "if(_0x50e240&&(await _0x470ac4('Boot\\x20·\\x20reflection\\x20pipeline\\x20warmup',()=>_0x564ee2['ensureReflectionPasses']?.()),_0xdca3fd(),_0x4ab6c8))",
+      "bootReplacement": "if((_0x50e240&&(await _0x470ac4('Boot\\x20·\\x20reflection\\x20pipeline\\x20warmup',()=>_0x564ee2['ensureReflectionPasses']?.()),_0xdca3fd()),_0x4ab6c8))"
+    },
+    "app": {
+      "file": "app.8019e37a41.js",
+      "publicSha256": "8019e37a418d9f337ac49ee5703cbfa013940dc632e1587416ba2e2eec8f88ad",
+      "stagedSha256": "bfcb391b046f283a6082b98cc0d42009caf49c3fb4d5b5456fbfca594ad5b9eb",
+      "bytes": 1817336
+    },
+    "character": {
+      "file": "character.cff0dc78bd.js",
+      "publicSha256": "cff0dc78bd9590a86f4eb0fd92815a3761c9b1aefbf67e94b8a78a8c3444d795",
+      "stagedSha256": "cff0dc78bd9590a86f4eb0fd92815a3761c9b1aefbf67e94b8a78a8c3444d795",
+      "bytes": 1025873
+    },
+    "css": {
+      "file": "styles.be87a848e6.css",
+      "publicSha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "stagedSha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "bytes": 10239
+    }
+  },
+  "scope": "Published JS with only loopback manual burst admission changed; local host assets, not public data/FPS acceptance",
+  "hostBuild": "635e30738229d6a4e4838a12dea0d2ccbab43e25"
+}
