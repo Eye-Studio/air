@@ -11,9 +11,12 @@ Initial teardownVM missingfunction failure fixed by including realfunction.
 Research Earth >11000frames/core+reflectionready; RU/EN/off/fallback/recovery,
 errors0, restoredRU/bothcheckboxesON, returnedmenu. Receipt
 docs/adaptive-atmosphere-status-2026-11-05.md. NOT FPS/startup fix.
-Main-derived QA now SAME Chrome3/tab1570325110 loadingEarth at
+Main-derived QA completed SAME Chrome3/tab1570325110 Earth at
 https://localhost:4173/ground/tests/adaptive-atmosphere-main-20261105-v1/index.html?framePerf=1&gpuPassPerf=1
-Do not restart live compiles. Main UI-only patch not yet committed/deployed.
+Core/reflections+fieldready; RU/EN/off/active/fallback/recovery/errors0,
+restoredRU/ON/menu. No liveGPUcompile. Main a356c99f7b8a68976354827a770a335b560309c8
+PUSHED; Deploy41961730568 verified in_progress. Poll SAME run, no rerun/cards.
+Public f500 remains until exact new CI/HTTPS verified. Research checkpointf6b07f944.
 Existing native/HTTPS/Microsoftsecurity unchanged. FullgoalACTIVE/unshrunk.
 
 ## Latest: Real Pro-Only Character Preparation / Main Deployed

@@ -58,3 +58,10 @@ disabled) -> active -> RU active all observed through ordinary UI. Both checkbox
 and Russian language were restored, console errors empty, then returned to menu.
 VM tests cover error states; no real compiler failure was induced. This does
 not verify every camera pose, whole-planet quality, native UI, mobile or VR.
+
+The clean-main build was then loaded through the SAME tab at
+`/ground/tests/adaptive-atmosphere-main-20261105-v1/`. Actual preparing -> active,
+off -> active, ready/fallback -> active, EN -> RU all passed; core and reflections
+ready, console errors empty. Restored both atmosphere checkboxes ON and Russian,
+returned to menu. No new tab/server/native instance or security setting change.
+The long running compiler was allowed to finish, never restarted on timeout.
