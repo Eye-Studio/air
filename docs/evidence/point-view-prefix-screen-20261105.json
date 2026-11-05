@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "scope": "Pinned primary camera continuous-model feasibility, NOT GPU admission/FPS",
+  "sourceRevision": "79ac572ff1e1e49ec7e83eb4a7d50c671e8cc0cc",
+  "sourceHashes": {
+    "engine/terrain/point-view-qualification.mjs": "a3093c1d034fe83a646e2294bf9f45edfc68a392b4866f7b68a6d1e1a47afecd",
+    "engine/terrain/point-frame-segment.mjs": "f59747b7a6bf6b8314a79499893b468d89599701e2046f123991b2f7feed0738",
+    "engine/terrain/point-source-bounds.mjs": "25c59112daf0744b53b0edba691c48229bf7576fd1b7a1f59f53669c5aa13834",
+    "engine/terrain/primary-ray-envelope.mjs": "ef23e08a533b72e2c4e0dd62b3d00186e25218d7236c2f00a4ac22897c9af7bd",
+    "engine/terrain/point-view-plan-packet.mjs": "31ac951830b9edf2ecddc9d9ff7bf5adb02084aba8d3fef302467bba6e237e6b",
+    "engine/terrain/point-height-field.mjs": "d1d3383d361aee0e68fada0d2a93d50eee7462b49a7b7aa20677cf92e495c7e5"
+  },
+  "inputHashes": {
+    "canonical.bin": "f89ef1f8b3cc797479832525602dba328d461ed1ec1dfa5bbe100b48ca41b3e4",
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d"
+  },
+  "cameraHeight": 348.3086242675781,
+  "wholeWindowMaximum": 366.58941650390625,
+  "totalPixels": 440492,
+  "qualifiedPixels": 220640,
+  "inspections": 13,
+  "coveragePhases": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "leaves": [
+    {
+      "rectangle": {
+        "x0": 394,
+        "y0": 279,
+        "x1": 788,
+        "y1": 559
+      },
+      "status": "continuous-ray-bundle-candidate",
+      "sourceHeight": [
+        340.43524169921875,
+        342.029296875
+      ],
+      "tRange": [
+        0,
+        152.8727729675286
+      ],
+      "prefixScreen": {
+        "subsetMaximum": 342.029296875,
+        "clearance": 6.229327392578125,
+        "acceptance": 0.05,
+        "rateLower": -0.7928922146339843,
+        "continuousPrefixSupremumMeters": 7.85646179595005,
+        "limitation": "Strictly smaller t only; no GPU rounding certificate"
+      }
+    },
+    {
+      "rectangle": {
+        "x0": 591,
+        "y0": 139,
+        "x1": 788,
+        "y1": 279
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    },
+    {
+      "rectangle": {
+        "x0": 591,
+        "y0": 0,
+        "x1": 788,
+        "y1": 139
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    },
+    {
+      "rectangle": {
+        "x0": 394,
+        "y0": 139,
+        "x1": 591,
+        "y1": 279
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    },
+    {
+      "rectangle": {
+        "x0": 394,
+        "y0": 0,
+        "x1": 591,
+        "y1": 139
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    },
+    {
+      "rectangle": {
+        "x0": 0,
+        "y0": 279,
+        "x1": 394,
+        "y1": 559
+      },
+      "status": "continuous-ray-bundle-candidate",
+      "sourceHeight": [
+        340.43524169921875,
+        342.029296875
+      ],
+      "tRange": [
+        0,
+        132.1991393452003
+      ],
+      "prefixScreen": {
+        "subsetMaximum": 342.029296875,
+        "clearance": 6.229327392578125,
+        "acceptance": 0.05,
+        "rateLower": -0.888138239819092,
+        "continuousPrefixSupremumMeters": 7.01391643022487,
+        "limitation": "Strictly smaller t only; no GPU rounding certificate"
+      }
+    },
+    {
+      "rectangle": {
+        "x0": 197,
+        "y0": 139,
+        "x1": 394,
+        "y1": 279
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    },
+    {
+      "rectangle": {
+        "x0": 197,
+        "y0": 0,
+        "x1": 394,
+        "y1": 139
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    },
+    {
+      "rectangle": {
+        "x0": 0,
+        "y0": 139,
+        "x1": 197,
+        "y1": 279
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    },
+    {
+      "rectangle": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 197,
+        "y1": 139
+      },
+      "status": "fallback",
+      "reason": "not-inward-ray-bundle",
+      "prefixScreen": null
+    }
+  ],
+  "limits": [
+    "Existing eight-f64-ULP interval heuristic does not bound GPU f32 execution",
+    "No changed shader, field, sample density, default, GPU dispatch, runtime acceptance or performance claim",
+    "Subset bound only applies inside the inspected weight-one point core",
+    "Prefix supremum is not an inclusive safe endpoint or canonical solver handoff"
+  ]
+}

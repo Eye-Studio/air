@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Primary subset feasibility: docs/point-view-prefix-screen-2026-11-05.md.
+Use primary camera uniforms for coverage, not captured secondary rays.
+Positive CPU prefix is not saved queries: compare canonical local first steps
+before a trial. f64 heuristic, GPU-f32 certificate and root/HDR/cost are separate.
+
 Point-angle root gate: docs/point-small-angle-gpu-2026-11-05.md. Optional
 retainNumericWords in captured-secondary-runner storesBOTHfull outputs BEFORE
 strict comparisonthrows. Reconstructexpected fixture/source hashes separately;

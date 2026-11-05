@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Primary subset prefix: tools/survey-point-view-prefix.mjs and
+docs/point-view-prefix-screen-2026-11-05.md; pinned all-leaf evidence.
+Reuses79ac/c2ee index;220640pixels have positive continuous-only prefix.
+Actual canonicalfirststep comparison andGPU-f32/root/cost gates OPEN.
+
 Guarded point-angle prototype: tools/point-small-angle-candidate.mjs,
 stage-point-small-angle-qa.mjs, analyze-point-small-angle.mjs; privateGPUpage
 tests/point-small-angle-gpu.html. Receipt docs/point-small-angle-gpu-2026-11-05.md.

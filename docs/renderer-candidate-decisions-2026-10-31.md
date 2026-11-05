@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## View-Qualified Point Prefix: Opportunity, Not Yet Value
+
+docs/point-view-prefix-screen-2026-11-05.md. Reuses existing79ac/c2ee source
+index/planner; pinnedframe75 PRIMARYuniforms, all5AAphases,13inspections/10leaves.
+Two qualifiedbottomleaves cover220640/440492pixels; subsetmax342.0293m isBELOW
+camera348.3086m despite wholewindowmax366.5894m. Continuous strictprefixsuprema
+7.8565/7.0139m reserve.05m tolerance. NOTGPUf32/root/FPSproof. NEXT compareactual
+canonicalfirststeps BEFORE GPUtrial: localsteps/overrelax mayalreadyexclude asfar.
+No duplicateindex/fixed4km/roottrial.
+
 ## Guarded Point Taylor: Unchanged-Word Route Fails
 
 docs/point-small-angle-gpu-2026-11-05.md. Newdegree7 small-angle replacement of

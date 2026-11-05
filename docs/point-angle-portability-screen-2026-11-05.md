@@ -71,9 +71,13 @@ canonical acceptance tolerance (historical accepts can precede refined roots).
 Its value gate must use actual near-house/subset data, not only high-altitude
 or whole-window examples. Root/HDR/moving/total-cost acceptance remains open.
 
-The guarded small-angle degree7/9 polynomial idea has no located prior rejection
-in the bounded history audit. It is NOT implemented: it would change coordinate
-arithmetic and needs division/coefficient/f32/contraction/truncation/guard
-enclosures before any runtime use. Closed context/texture gates are separate.
+Successor: `point-small-angle-gpu-2026-11-05.md` records the subsequently
+implemented tools-only guarded degree7 polynomial and actual NVIDIA gate.
+Exactly one captured distance word differs by1.46484375mm; the predeclared
+unchanged-word gate failed and timing was not run. Do not implement or rerun
+this same proposal from this older screen. Degree9 was not tested, but changing
+degree or guard merely to hide that witness is not a justified new method.
+Portable composed-error, first-root, HDR and motion acceptance remain open;
+closed context/texture gates are separate. No production use is authorized.
 No production WGSL/default/source data changed, no new shader or setting added,
 and no deployment is justified by this tools-only screen. Publicf5 remains.

@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Latest: Primary Subset Prefix Opportunity Screen
+
+Pinnedframe75 PRIMARYcamera/all5AAphases; reuse79ac/c2ee planner/index/sourcepins.
+13inspections/10leaves:2bottomqualified220640/440492pixels; subsetmax342.0293m
+BELOWcamera348.3086m. Strictcontinuousprefixsuprema7.8565/7.0139m reserve.05m
+tolerance; NOTGPUf32/root/FPSproof. EightfocusedtestsPASS. SchrodingerCLOSED.
+NEXT compareACTUALcanonicalfirststeps beforeGPUtrial; localsteps/overrelax may
+alreadyexclude asfar. DoNOTrebuildindex/repeatfixed4km. Receiptpoint-view-prefix-
+screen-2026-11-05.md. PriorangleGPUevidencepusheda109fd598; no runtime/deploy,
+newserver/tab/native/securitychange. FullgoalACTIVE/primaryEarthFPSstillOPEN.
+
 ## Latest: Guarded Point Angle Actual GPU Gate
 
 PROGRESS: tools-only two-call degree7Taylor/guardedpositiveX/smallratio/original
