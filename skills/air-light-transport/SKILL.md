@@ -11,6 +11,13 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Point small-angle prototype: docs/point-small-angle-gpu-2026-11-05.md.
+Tools-only2-call guardedTaylor/defaultatan2fallback. Actual5052GPUroots:
+ONEdistanceword1.4648mm differs;62178queries/arm andallothergeometryequal.
+Strictunchanged-wordgateFAILED/timingNOTRUN; notFPS orvisualdegradationproof.
+Retainedrawbotharms precedevalidation. No default/tuning rescue; independent
+bounded-error/fullHDRqualitycontract needed for anydifferent admission route.
+
 Primary prefix/angle portability: docs/point-angle-portability-screen-2026-11-05.md.
 WGSL4096f32ULP atan2 allowance !=old8f64ULP heuristic. Newintrinsic-only census
 isNOT aGPUargument/field certificate. Frame75wholepointmax366.589>camera348.309:

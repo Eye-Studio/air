@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Point-angle root gate: docs/point-small-angle-gpu-2026-11-05.md. Optional
+retainNumericWords in captured-secondary-runner storesBOTHfull outputs BEFORE
+strict comparisonthrows. Reconstructexpected fixture/source hashes separately;
+analyzercatches incomplete/identity/miss/error/timing leaks. 1.4648mm onONEroot
+is a failed exact-route gate, not a measured visualregression orspeed result.
+
 Shared hash validation: docs/integer-star-hash-2026-11-05.md. Candidate report
 hashes must bind to independently reconstructed source+exact replacement, not
 only agree with each other. Preserve old historical SHA pins with an exact,

@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "kind": "secondary-coherence",
+  "method": "guarded-point-small-angle-degree7",
+  "scope": "Pinned frame75 canonical root with identity permutation; only two coordinate angles changed. Not full transport/FPS.",
+  "count": 5052,
+  "strideWords": 8,
+  "marker": 837891,
+  "entryPoint": "secondaryMain",
+  "retainNumericWords": true,
+  "gate": {
+    "minBatchMs": 2,
+    "maxCostRatio": 0.85,
+    "allGeometryWordsExact": true,
+    "everyTimedDispatchChecked": true
+  },
+  "limits": [
+    "CPU arithmetic screen is not portable GPU certification",
+    "No ordinary source/default/pipeline changes",
+    "Numeric differences abort timing; do not loosen this gate after seeing results"
+  ],
+  "files": {
+    "uniforms.bin": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief.bin": "f89ef1f8b3cc797479832525602dba328d461ed1ec1dfa5bbe100b48ca41b3e4",
+    "rays-control.bin": "d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+    "rays-candidate.bin": "d7d0a937a39a42e643d4084deda0d32bf3203944f7dbd7cf537271a73d801bcd",
+    "new-to-original.bin": "5df416d4ef606736a81a9c291dcd1c8a9413f431fbd2364a49e3fe4e07d9faf8",
+    "control-numeric.wgsl": "3259ebbb912584ec8747fff6d0426d8e0750ac521ae81f2150a736c18508ed0c",
+    "candidate-numeric.wgsl": "1ed9bff4a628a40ec17f22d1d1acfc8e5d13102760baf34ffa7e494613527f86",
+    "control-timing.wgsl": "dc93cdd93c5ddff9e5ee244f82b8a80aba357d7a1a940e0f0edb9c169cfe1334",
+    "candidate-timing.wgsl": "2b65a08a32f126d4a12cb5f27403a11d69990c3c58a17690bd71053eae1c5c13"
+  },
+  "runnerSha256": "aec15e16e10b8c8ad9511a4facbbfaa765748d51e1c746041bfbb19de3d11251",
+  "htmlSha256": "225a1813b0075112d6b650987426d600730b6aceb5c834777386aac0f11c4fe1"
+}

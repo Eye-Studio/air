@@ -1,0 +1,50 @@
+{
+  "decision": "NUMERIC_EXACT_GATE_REJECT",
+  "count": 5052,
+  "arms": [
+    {
+      "rows": 5052,
+      "hits": 3947,
+      "misses": 1105,
+      "queries": 62178,
+      "warpMaxQuerySum": 9403
+    },
+    {
+      "rows": 5052,
+      "hits": 3947,
+      "misses": 1105,
+      "queries": 62178,
+      "warpMaxQuerySum": 9403
+    }
+  ],
+  "changedRows": 1,
+  "componentWordDifferences": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "lostHits": 0,
+  "gainedHits": 0,
+  "queryRows": 0,
+  "maxDistanceDeltaMetres": 0.00146484375,
+  "examples": [
+    {
+      "row": 581,
+      "reference": 1358.4749755859375,
+      "candidate": 1358.4735107421875,
+      "deltaMetres": -0.00146484375,
+      "residuals": [
+        0.039825439453125,
+        0.039825439453125
+      ],
+      "queries": [
+        50,
+        50
+      ]
+    }
+  ],
+  "timing": "NOT_RUN; predeclared exactness gate failed",
+  "scope": "Not proof of worse visual accuracy, speed, a portable error certificate or first-root equivalence",
+  "followup": "No default promotion or gate relaxation. An intentional bounded-error route needs its own justified quality contract."
+}

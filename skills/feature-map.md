@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Guarded point-angle prototype: tools/point-small-angle-candidate.mjs,
+stage-point-small-angle-qa.mjs, analyze-point-small-angle.mjs; privateGPUpage
+tests/point-small-angle-gpu.html. Receipt docs/point-small-angle-gpu-2026-11-05.md.
+5052actualroots:1distanceword differs1.4648mm; strictgateFAIL/timingNOTRUN.
+No production wiring/default/deployment. Both complete rawoutputs retained.
+
 Point intrinsic allowance screen: tools/wgsl-point-angle-allowance.mjs +
 survey-point-angle-allowance.mjs; tests/wgsl-point-angle-allowance.test.mjs;
 docs/point-angle-portability-screen-2026-11-05.md. Actualpinned5052origin CPUf64

@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Air Point Small-Angle Root Gate</title>
+<style>body{background:#162628;color:#dbe9e3;font:14px/1.5 monospace;margin:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button,a{padding:10px;color:inherit}</style>
+<h1>Point Small-Angle: Captured Root Gate</h1>
+<p>Only two point-coordinate angles change. All root geometry and query words must remain exact before timing. No default, visual or FPS acceptance.</p>
+<button id="run">Run Bounded Root Comparison</button>
+<a id="download" hidden download="point-small-angle-root-20261105.json">Download raw GPU report</a>
+<pre id="report">{"state":"idle"}</pre>
+<script type="module">
+import {runCapturedSecondaryProbe} from './runner.mjs';
+const button=document.querySelector('#run'),report=document.querySelector('#report'),download=document.querySelector('#download');
+button.addEventListener('click',()=>{
+  button.disabled=true;
+  runCapturedSecondaryProbe(value=>{
+    report.textContent=JSON.stringify(value);
+    if(value.state==='complete'){
+      download.href=URL.createObjectURL(new Blob([report.textContent],{type:'application/json'}));
+      download.hidden=false;
+    }
+  }).catch(error=>report.textContent=JSON.stringify({state:'complete',ok:false,errors:[String(error.stack??error)]}));
+},{once:true});
+</script>

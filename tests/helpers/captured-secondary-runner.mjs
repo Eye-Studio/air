@@ -69,6 +69,7 @@ export async function runCapturedSecondaryProbe(publish=()=>{}) {
     const f=JSON.parse(new TextDecoder().decode(await fetchBytes('fixture.json')));report.fixture=f;
     assert(f.schema===2&&f.kind==='secondary-coherence'&&f.count===5052&&f.strideWords===8&&f.marker===837891&&f.entryPoint==='secondaryMain','Fixture ABI');
     assert(f.gate.minBatchMs===2&&f.gate.maxCostRatio===.85&&f.gate.allGeometryWordsExact===true&&f.gate.everyTimedDispatchChecked===true,'Fixed gate drift');
+    assert(f.retainNumericWords===undefined||typeof f.retainNumericWords==='boolean','Numeric retention flag');
     const names=['uniforms.bin','relief.bin','rays-control.bin','rays-candidate.bin','new-to-original.bin',
       'control-numeric.wgsl','candidate-numeric.wgsl','control-timing.wgsl','candidate-timing.wgsl'];
     const inputs=new Map();
@@ -118,6 +119,7 @@ export async function runCapturedSecondaryProbe(publish=()=>{}) {
       device.queue.writeBuffer(state.out,0,poison);const e=device.createCommandEncoder();dispatch(e,state,'numeric',1);
       e.copyBufferToBuffer(state.out,0,state.read,0,size);device.queue.submit([e.finish()]);
       const all=await map(state.read),words=new Uint32Array(all,0,size/4);
+      if(f.retainNumericWords===true)(report.numericWords??=[]).push(Array.from(words));
       const result=validateSecondaryRows(words,reference,state.index,f.count,f.marker,true,state.inverse);
       const canonical=secondaryCanonicalWords(words,f.count,state.inverse);
       result.geometrySha256=await sha(canonical.geometry);result.queriesSha256=await sha(canonical.queries);

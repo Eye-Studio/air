@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Guarded Point Angle Actual GPU Gate
+
+PROGRESS: tools-only two-call degree7Taylor/guardedpositiveX/smallratio/original
+atan2fallback, canonicalfactory/default UNCHANGED. NewactualNVIDIA/Ampere SAME
+tab1570325110 captured5052rays:3947hits1105misses/62178queries BOTH/allperraycounts
+equal; exactlyONEdistanceword row581 differs-0.00146484375m at1358.47m; residual/
+weight/altitudewords ALLexact. Predeclaredunchanged-wordgateFAIL, timingNOTRUN.
+Notvisualdegradationproof orspeed; no degree/guardrescue/gaterelaxation. Independent
+bounded-error/root/HDRqualitycontract required beforeanydifferent admission.
+Rawboth40,416wordarms retained BEFOREvalidator throws, downloaded547816B and
+trackedgzip122343B withraw/stage/sourcehashreceipts. Originalinputs additionally
+preservedROOT/.air-agents/qa-fixtures/captured-secondary-frame75 (5pins/11.8MB,
+nooverwrite) outsideephemeraldist. Receipt docs/point-small-angle-gpu-2026-11-05.md.
+FourNaga+fourChrome pipelines compiled; validation/uncaptured/loss0/retiredtrue.
+PeirceCodexreviewCLOSED; edge/nonpower/adjacenttestsadded, CPUscreenNOTGPUcert.
+FinalNode3518PASS55skip/58.442s; no runtimebuild/default/publicdeploychange.
+Samebrowser PUBLICMENU/errors0, alljobs/workers terminal/native/HTTPS/security
+untouched. Publicf5remains; primaryEarthFPS/NVIDIAstartup/fullgoalACTIVE/OPEN.
+
 ## Latest: Primary Angle/Prefix Value Screen
 
 PROGRESS: readexisting c2ee/e5fd prerequisites, NOTreimplemented/rebenchmarked.

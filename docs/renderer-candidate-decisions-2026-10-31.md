@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Guarded Point Taylor: Unchanged-Word Route Fails
+
+docs/point-small-angle-gpu-2026-11-05.md. Newdegree7 small-angle replacement of
+two point-coordinate atan2 calls, originalfallback outsideguard. ActualNVIDIA/
+Ampere5052rays:3947hits/1105misses/62178queries each, ONEdistanceword differs
+1.46484375mm atrow581; allothergeometry andperraycounts equal. Predeclared
+strictgateFAIL, timingNOTRUN/resourcesretired/errorscopesclear. No promotion/
+speedclaim/degree-or-guardrescue. Notproof ofvisualdegradation orimpossibility:
+an intentional bounded-error route needs independent justified fullquality
+contract, not post-hoc relaxation. CPU64u screen isNOTportableGPUcertificate.
+
 ## Primary Prefix: Intrinsic Allowance And Whole-Window No-Op Screen
 
 docs/point-angle-portability-screen-2026-11-05.md. Shell/cone/stable entry are

@@ -1,0 +1,15 @@
+{
+  "scope": "Numeric rejection; no timing or whole-frame/FPS acceptance",
+  "rawBytes": 547816,
+  "rawSha256": "ba4a55240ddfea0d4bd0dd906aca763fc926c52b0dfdbb7e7d0c998831b161f9",
+  "gzipBytes": 122343,
+  "gzipSha256": "810b75888578d321ac073ab6c4a60ddb566bb9e1b9689544eac08c0a4f3a74e9",
+  "stagingSha256": "88673af38e2e76c81e8212a8e05368b7c1f24fb5abb4711ee7bc649cb2c5a4a7",
+  "inputArchive": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/.air-agents/qa-fixtures/captured-secondary-frame75",
+  "sourceSha256Lf": {
+    "tools/point-small-angle-candidate.mjs": "8598345e9cbc7b94b1d0c7ab35ba7e5bd8edbc613dce4adcd18a62baa10aadc2",
+    "tools/stage-point-small-angle-qa.mjs": "599e8ec203e122a59c954784b39c43a4d38bd86c78244aaf2878d48fd21d4865",
+    "tools/analyze-point-small-angle.mjs": "a6b3fde637ed3e916961272b404abf6be05b17a7cf86e857b1a8f36ac5f6ceb7",
+    "tests/helpers/captured-secondary-runner.mjs": "aec15e16e10b8c8ad9511a4facbbfaa765748d51e1c746041bfbb19de3d11251"
+  }
+}
