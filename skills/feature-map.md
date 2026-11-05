@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Research GPU-pose foreground Lab and accepted-history audit: commit471f0e56a,
+docs/character-skin-foreground-screen-2026-11-05.md in THAT research tree.
+Not main code/default: CPU4.3..4.4 vs9.5..10ms rolling windows, GPU cost rises;
+combined-admission pose/model/per-eye ownership remains a correctness blocker.
+
 Adaptive atmosphere status: env/browser/app.js + index.html + settings-locale.js,
 docs/adaptive-atmosphere-status-2026-11-05.md. Actual view selection AND published
 bank required for active; ready does not imply dispatch. No GPU/policy/FPS change.

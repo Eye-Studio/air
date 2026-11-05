@@ -1,0 +1,25 @@
+{
+  "runtimeRevision": "a356c99f7b8a68976354827a770a335b560309c8",
+  "deploymentRun": 41961730568,
+  "conclusion": "success",
+  "jobs": [
+    { "id": 127029413946, "name": "build-push", "conclusion": "success" },
+    { "id": 127030710682, "name": "deploy", "conclusion": "success" }
+  ],
+  "publicAddress": "https://airengine.tech/",
+  "verifier": "node tools/verify-web-release.mjs https://airengine.tech/ a356c99f7b8a68976354827a770a335b560309c8",
+  "verification": "PASS: exact revision, clean manifest, HTML references, five bundle contents, four declared UI asset hashes",
+  "builtAt": "2026-11-05T03:30:48.289Z",
+  "app": "app.0bcb328ec5.js",
+  "character": "character.4a2db084e1.js",
+  "styles": "styles.be87a848e6.css",
+  "publicUiSmoke": {
+    "tab": "1570325110",
+    "url": "https://airengine.tech/ground/",
+    "menuSettings": true,
+    "localizedAtmosphereStatusPresent": true,
+    "consoleErrors": [],
+    "finalState": "menu"
+  },
+  "scope": "Delivery and menu/status smoke only. Actual Earth toggle/field checks were local main-derived. No public GPU scene/FPS, native, mobile or VR acceptance."
+}

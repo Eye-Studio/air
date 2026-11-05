@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Actual Atmosphere Status Public Delivery Verified
+
+Runtimea356c99f7b8a68976354827a770a335b560309c8 isLIVE; Deploy41961730568
+SUCCESS, exactHTTPSrevision/cleanmanifest/5bundles/4UIassetsPASS. Publicapp0bcb328ec5;
+sameChrome3/tab1570325110 publicMenu/settings/RUstatus/errors0 thenMenu.
+Receipt docs/evidence/adaptive-atmosphere-status-delivery-20261105.json.
+DoNOTrerunworkflow/sendextraTelegramcards. No publicGPU/FPSfix claimed.
+
+NewresearchONLY GPUskin+refit foregroundLab opportunity and source-level
+rejected-frame hosthistory hole retained in mobile-install-preflight handoff:
+research471f0e56a/docs/character-skin-foreground-screen-2026-11-05.md,
+PUSHED. Candidate NOTonmain/default. Maincanonicalskillpointsattheexactreceipt.
+This main continuation is delivery/docs only, no newcode/test/build. Primary
+EarthGPU/NVIDIAstartup andfulloriginalgoalremainOPEN. Native/HTTPS/security
+untouched, no liveworker/jobs/scenes. ROOTdirtyneverstage/reset.
+
 ## Latest: Actual Adaptive Atmosphere View Status
 
 2026-11-05 PROGRESS: localized setting status from existing RHI getter;
