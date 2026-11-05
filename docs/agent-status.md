@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest: Resident Terrain Mesh Owner / Actual Browser GPU
+
+Receipt docs/terrain-mesh-owner-2026-11-05.md. New shared trianglepacket (48B/tri)
+andhost-neutral source/revision/LOD/origin owner with commit/rollback/finalize,
+frameleases/completion fences, active+candidate+retired budget andquarantine.
+ActualWebGPUadapter storage-mapped upload; finalexistingChromeGPUgate nvidia/
+ampere PASS:5cachehits/2allocs, readsactiveA ANDrollback-retiredB payloads via
+compute beforecompletion, then2destroys/0bytes/0GPUerrors. Boundv2receipt checks
+four servedsourcefiles. No planetimage/FPS/native/ordinaryscene admission.
+Workerpacket12tests+review completed/closed; duplicatehandle/asyncdestroy guards
+added andactualGPUrepeated. 24focused+receiptPASS/full3679NodePASS24skip0fail
+63.297s. NoRustfileschanged/no nativebuildclaim. Allownedjobsterminal/noCursorretry.
+QA tab restored to priorlocalmenu; originalnativegame/server untouched. Next
+ordinary source-generation/physics/binding publication andactualframeleases,
+thenworld hit/material/cost gates. No deployment; fullgoalACTIVE/EarthFPS and
+NVIDIAstartupOPEN. Nsightone-timeadminconsent stillpending/no securitychanges.
+
 ## Latest: Resident Terrain View Contract (Research Only)
 
 Explicit96byte view keeps resident render-origin vertices and subtracts camera

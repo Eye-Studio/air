@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Resident ownership gate: docs/terrain-mesh-owner-2026-11-05.md andbrowserGPUhtml.
+Actualcompute readback from BOTHactive andretired-but-leased resources catches
+prematuredestroy; sourceidentitycache tests distinguish inputequality from real
+bufferreuse. Source-boundreceipt is notplanetFPS/native/game admission. Test
+duplicateadapterhandles/rejectedcompletion/asyncdestroy andkeep failedbytescharged.
+
 Resident-view evidence: docs/terrain-resident-origin-2026-11-05.md. Same submitted
 vertex bytes across camera motion do NOTprove residentGPUallocation/avoidedupload;
 probe uploads every variant. Geometric tolerance and wordexact rebasing are

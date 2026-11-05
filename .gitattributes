@@ -37,3 +37,9 @@ tools/indexed-terrain-fixture.mjs text eol=lf
 native/src/bin/indexed-terrain-probe.rs text eol=lf
 docs/evidence/indexed-terrain-*-20261105.json.gz -text
 docs/evidence/indexed-terrain-analysis-20261105.json text eol=lf
+# Source-bound resident mesh browser receipt must survive Windows checkouts.
+rhi/terrain-triangle-packet.mjs text eol=lf
+rhi/terrain-mesh-residency.mjs text eol=lf
+rhi/webgpu-terrain-mesh-residency.mjs text eol=lf
+tests/terrain-mesh-residency-gpu.html text eol=lf
+docs/evidence/terrain-mesh-owner-webgpu-20261105-v2.json text eol=lf

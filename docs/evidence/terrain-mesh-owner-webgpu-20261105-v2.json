@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "observation": "Second actual Chrome GPU run after duplicate-handle and async-adapter guards; #result text via CUA tab 1570324723; identical result counts/payload",
+  "url": "https://localhost:4173/tests/terrain-mesh-residency-20261105/tests/terrain-mesh-residency-gpu.html",
+  "sources": {
+    "rhi/terrain-triangle-packet.mjs": "dafea04895851cd0f9269c5e981e8f4c9daf130b56134f0c57d7cb61c4441111",
+    "rhi/terrain-mesh-residency.mjs": "f84651efe371ebe043946ff6df5851c692b14d9cf99f14ff309c5e89f23c9192",
+    "rhi/webgpu-terrain-mesh-residency.mjs": "a6553cda2044b789cf19e3aef0fb73e25f717cd81da0875222c8067a31254d22",
+    "tests/terrain-mesh-residency-gpu.html": "600b016cd3946d3b6ca4db4944c13ab5919a60aad9a79fa2664806daec0fc8c0"
+  },
+  "result": {
+    "pass": true,
+    "adapter": {
+      "vendor": "nvidia",
+      "architecture": "ampere",
+      "device": "",
+      "description": ""
+    },
+    "stats": {
+      "disposed": true,
+      "bytes": 0,
+      "maxBytes": 192,
+      "resources": 0,
+      "allocations": 2,
+      "destructions": 2,
+      "cacheHits": 5,
+      "pendingCompletions": 0,
+      "frameLeases": 0,
+      "failures": 0,
+      "active": null,
+      "preparing": false
+    },
+    "actual": [
+      0,
+      0,
+      -2,
+      1,
+      1,
+      0,
+      -2,
+      1,
+      0,
+      1,
+      -2,
+      1,
+      10,
+      0,
+      -2,
+      1,
+      11,
+      0,
+      -2,
+      1,
+      10,
+      1,
+      -2,
+      1
+    ],
+    "errors": [],
+    "ordinarySceneAccepted": false,
+    "performanceAccepted": false
+  }
+}

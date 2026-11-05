@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Persistent terrain buffers: rhi/terrain-triangle-packet.mjs, terrain-mesh-residency
+andwebgpu-terrain-mesh-residency.mjs. Tests include actualbrowserGPU ownership
+readback: docs/terrain-mesh-owner-2026-11-05.md +v2sourceboundreceipt. Source/LOD/
+origin cache, transactions, frameleases/budget/quarantine; notordinarygame/FPS.
+
 Resident terrain view: rhi/terrain-resident-view.mjs +optional residentOrigin
 analytic WGSL +native resident_origin probe. Receipt terrain-resident-origin-
 2026-11-05.md records actual movement geometryPASS/rebase wordsNOTexact, raw

@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Resident Mesh Resource Owner: Browser GPU Lifetime Gate Passed
+
+docs/terrain-mesh-owner-2026-11-05.md. Sharedpacket/hostneutral transactionowner
+plusWebGPUadapter: fivecachehits/2allocations, realcompute reads distinct active
+androllback-retired buffers BEFOREqueuecompletion; 2destructions/0bytes/errors.
+Sourceboundv2receipt, duplicatehandle/asyncdestroy reviewguards. NOTordinary
+source-generation/rendergraph/physics integration, nativeparity orFPSacceptance.
+Next integrate source publication andactualframeleases, not redo same lifetimegate.
+
 ## Resident Terrain View: Geometry Passed, Exact Rebase Gate Open
 
 docs/terrain-resident-origin-2026-11-05.md. New explicit96byte offset uniform

@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Resident mesh lifetime: docs/terrain-mesh-owner-2026-11-05.md. Host-neutral owner
+keys source/revision/LOD/renderOrigin, packs48B/triangle, budgets active+prepared+
+retired bytes. Prepare !=publish; commit/rollback thenfinalize. Acquire framelease
+BEFOREencoding; release with ALLconsumer submissioncompletion, reject/quarantine
+on failedfence. Samekey skipsupload; cameraonly updatesview. ActualbrowserGPU
+two distinct buffers/rollback/readback/fivecachehits/zeroleaksPASS, notordinary
+game/native/FPS gate. Source-interest change must explicitly discard candidate;
+ordinary transactionalsource/physics/binding connection is next, not implicit.
+
 Resident indexed terrain boundary: docs/terrain-resident-origin-2026-11-05.md.
 Explicit96byte view =projection/viewport +camera-minus-renderOrigin xyz/pad;
 subtract offset BEFOREclip/payload, leave projection camera-local. Offsetf32
