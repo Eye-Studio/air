@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Indexed terrain seam preparation: docs/boundary-locked-terrain-lod-2026-11-05.md.
+Boundary-locked CPU meshes retain fine perimeter vertices while simplifying
+interiors; topology is NOT the regular two-triangle grid consumed by DDA/Jolt.
+Do not route them through that adapter or assume independent F32 tile transforms
+preserve identical shared edges. Explicit GPU ownership/packing remains open.
+
 Geometry LOD planning: docs/geometry-lod-foundation-2026-11-05.md. Generic
 pure selection uses producer-certified metre errors and FINAL output pixels,
 all perspective views/eyes, near-plane fallback and hysteresis. Never infer

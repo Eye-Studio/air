@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Latest: Boundary-Locked Indexed Terrain LOD
+
+Read docs/boundary-locked-terrain-lod-2026-11-05.md. New pure producer retains
+allfinest outer segments atEVERYLOD; interior2tris/outerring source-centerfans.
+Explicit Float64indexed mesh/sourceIDs, NOT ordinary runtimepatch/DDA/Jolt packet.
+Residual-plane range +round/XZ allowances/cumulative certificates. Actualretained
+256cell/4m grid131072->34296tris at<=.117652m; coarsest1024tris<=2.251720m.
+5new/17focusedPASS; fullNode3553PASS55skip0fail59.431s/6382terminal. FermatCLOSED,
+source/mathreview no actionabledefect; max512/non-dyadic/negative/realgrid tests
+added aftersnapshot andcoordinatorPASS. Needexplicit indexedGPUterrain/coverage/
+depth/normal/shading/nearest-hit/shadow/reflection/stereo/native+FPS gates. Shared
+source/frame/edgepacking required; not crossframe/resolution seamfix ornewglobal
+authority. No active renderer/default/physics/native/deploy change; no browser
+attempt/securitybypass/newserver/window. Fullgoal/EarthFPS/NVIDIAstartupOPEN.
+
 ## Latest: Screen-Error Geometry LOD Foundation
 
 Read docs/geometry-lod-foundation-2026-11-05.md. New engine/render/geometry-lod.mjs

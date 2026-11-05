@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "sourceHeightSha256": "6bb9185bc2d7adc8d80ffca412fb11d67104ffc1c9769bcdaa63b673d72297bd",
+  "cells": 256,
+  "spacing": 4,
+  "prepareMs": 30.524099999999997,
+  "bounds": {
+    "center": {
+      "x": 0,
+      "y": -0.06044125556945801,
+      "z": 0
+    },
+    "radius": 724.0783375249276
+  },
+  "sourceSha256": "c1c1a26dd69c90c9cefcefe5a31b3effc0e2a6500985fc013d7238bf608fb928",
+  "levels": [
+    {
+      "id": "stride-1",
+      "stride": 1,
+      "cells": 256,
+      "triangleCount": 131072,
+      "errorMeters": 0,
+      "maximumBoundaryResidualRange": 0,
+      "vertexCount": 66049,
+      "returnedBytes": 3422236,
+      "positionsSha256": "9e2e14cee5bb6bad287ec49dc676ec9f7f0f53092af14e7e6c4c7f4a19591168",
+      "indicesSha256": "c9fdbcfb62cf170171da5847bb126a9b56a79871410b777819e4ec009fbd963a",
+      "sourceVertexIdsSha256": "613365d50d7090fac6be89648ae4f25ade1e8a52ec51f09c5b47bf82a1a190e0"
+    },
+    {
+      "id": "stride-2",
+      "stride": 2,
+      "cells": 128,
+      "triangleCount": 34296,
+      "errorMeters": 0.11765164884861093,
+      "maximumBoundaryResidualRange": 0.06065283715724945,
+      "vertexCount": 17661,
+      "returnedBytes": 906060,
+      "positionsSha256": "bc959fefae6409dd11c671cf9daf246cb2ddb082ba627aab67a0e4490ce1dad7",
+      "indicesSha256": "dc44b701ce8462dc2b67f3cd1efa9e2dba2f6d7b8969431e480d51fb290c4a1a",
+      "sourceVertexIdsSha256": "28362b1c2b7143d170245789fdd5898396ad3b8e8c56f63f1395adb6cea9bc3a"
+    },
+    {
+      "id": "stride-4",
+      "stride": 4,
+      "cells": 64,
+      "triangleCount": 9464,
+      "errorMeters": 0.24261097612916444,
+      "maximumBoundaryResidualRange": 0.24261097609996796,
+      "vertexCount": 5245,
+      "returnedBytes": 260428,
+      "positionsSha256": "e1310f39a001b796aadf35436f438695042e2266b2b8f72abf64f87cc966acdb",
+      "indicesSha256": "1240d76aa1051140df89c565387fc64c8a6c8c3803af23d6d2bb6ab348174f88",
+      "sourceVertexIdsSha256": "587f9c215f50eb81a259bbcc305013b5d2e3bd8304e3f19d6810ff8a1607ac16"
+    },
+    {
+      "id": "stride-8",
+      "stride": 8,
+      "cells": 32,
+      "triangleCount": 3192,
+      "errorMeters": 0.5927202236199282,
+      "maximumBoundaryResidualRange": 0.5927202235907316,
+      "vertexCount": 2109,
+      "returnedBytes": 97356,
+      "positionsSha256": "5b8e790387f39d3af43ba79e3771a76cb85d11b79d26ce4e99c497535516a956",
+      "indicesSha256": "a2ec1064b59de037b6b676cc532b765e4af149e46aebea89c3af22a76ac6b389",
+      "sourceVertexIdsSha256": "9ac91a0ebaa4417dfa0b0d96f5b85687c2f8555c01d5bfb07c37236010162a7d"
+    },
+    {
+      "id": "stride-16",
+      "stride": 16,
+      "cells": 16,
+      "triangleCount": 1592,
+      "errorMeters": 0.9642022499175272,
+      "maximumBoundaryResidualRange": 0.9642022498883307,
+      "vertexCount": 1309,
+      "returnedBytes": 55756,
+      "positionsSha256": "b71f6949f553a5059739258b8cc6b71a7cf57c5a96407c9cd717df28676a8d6e",
+      "indicesSha256": "ed3d979450e61c83f3ec64f11d2eec378b0d75a9eeff0a2037ecd75e68076098",
+      "sourceVertexIdsSha256": "183bf7eaad12d4ca7d798d468d2d6aa000d51678e3dbebde01685cc93db794e2"
+    },
+    {
+      "id": "stride-32",
+      "stride": 32,
+      "cells": 8,
+      "triangleCount": 1176,
+      "errorMeters": 1.2622585222417018,
+      "maximumBoundaryResidualRange": 1.2622585222125053,
+      "vertexCount": 1101,
+      "returnedBytes": 44940,
+      "positionsSha256": "5d6e2b58e994eaacbc484f98894b0e4a197ebb9ce22997106853858ccebf21d4",
+      "indicesSha256": "0c12090b7945646177a4826113b7f28091384e4d362d2cf2c9a85c0b1279a4e5",
+      "sourceVertexIdsSha256": "4c1e8ed31f7a8e2c10514e37f9a957ff64dd37e34d57a4edafbe5ce9c2a01d59"
+    },
+    {
+      "id": "stride-64",
+      "stride": 64,
+      "cells": 4,
+      "triangleCount": 1064,
+      "errorMeters": 1.4335701449600509,
+      "maximumBoundaryResidualRange": 1.4335701449308544,
+      "vertexCount": 1045,
+      "returnedBytes": 42028,
+      "positionsSha256": "3c2cce4b5d500e40a61fdf48fa9182807c4065ad8ab1b5f14ebb92a7f278da85",
+      "indicesSha256": "67fea866dcff70ec120af20fcc2b751e04178e49929ad0c2972292e7257e7f6d",
+      "sourceVertexIdsSha256": "a2c94aaecc9fc5059c6b6db38861c4f62971800c091cab2dd8f9ebc1781f2395"
+    },
+    {
+      "id": "stride-128",
+      "stride": 128,
+      "cells": 2,
+      "triangleCount": 1032,
+      "errorMeters": 1.6115091357206455,
+      "maximumBoundaryResidualRange": 1.611509135691449,
+      "vertexCount": 1029,
+      "returnedBytes": 41196,
+      "positionsSha256": "cd2e016db91632672fbb7f7e718ae648673fe0757aae3b16cb89deb2576ae2f2",
+      "indicesSha256": "b96c9afd5f5f52ed3b2a515be0e625bd684d620d3db072b5e3038453c5baf434",
+      "sourceVertexIdsSha256": "52f6a516600af16856cce0c81194a3f442e1196ab1276757b1d98c9dda7b1faa"
+    },
+    {
+      "id": "stride-256",
+      "stride": 256,
+      "cells": 1,
+      "triangleCount": 1024,
+      "errorMeters": 2.25171913133827,
+      "maximumBoundaryResidualRange": 2.2517191313090734,
+      "vertexCount": 1025,
+      "returnedBytes": 40988,
+      "positionsSha256": "c84edb77c72d5e2e6aa3c26649d6a7950966cdec8ebc68c7774c45d2a51ee164",
+      "indicesSha256": "5fa80ff0d59371b2b18e56bb718cb4342b0cf7843b4d36f6896a8be74a86d7bd",
+      "sourceVertexIdsSha256": "b1f448d8b6adecf09a9e75c6d2125c2cb05daf8df196a4b492e987ddf00ff296"
+    }
+  ],
+  "scope": "CPU complete indexed meshes with finest locked boundaries and positional certificates; not GPU/physics/radial/shading/seam-frame/runtime FPS acceptance"
+}

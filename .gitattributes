@@ -29,3 +29,5 @@ engine/render/geometry-lod.mjs text eol=lf
 engine/terrain/regular-grid-lod.mjs text eol=lf
 docs/evidence/regular-grid-lod-frame217-20261105.json text eol=lf
 docs/evidence/regular-grid-lod-frame217-20261105.f32.gz -text
+engine/terrain/boundary-locked-lod.mjs text eol=lf
+docs/evidence/boundary-locked-lod-frame217-20261105.json text eol=lf

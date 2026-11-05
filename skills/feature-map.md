@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Mixed-LOD mesh seam preparation: engine/terrain/boundary-locked-lod.mjs,
+tests/boundary-locked-lod.test.mjs; docs/boundary-locked-terrain-lod-2026-11-05.md.
+Complete indexed outer-cell fans/finest edge retention/position bounds; actual
+grid34296tris atstride2. Not regular DDA/Jolt data or renderer/FPS acceptance.
+
 Geometric LOD foundation: engine/render/geometry-lod.mjs (perspective budget/
 all eyes/hysteresis) +engine/terrain/regular-grid-lod.mjs (owned complete dyadic
 triangle grids/error bounds). docs/geometry-lod-foundation-2026-11-05.md +two

@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Boundary-locked successor: docs/boundary-locked-terrain-lod-2026-11-05.md.
+engine/terrain/boundary-locked-lod.mjs retains finest boundary segments across
+all visual LODs, fan-transition outer cells, complete indexed topology. Its
+stitched residual-range position certificate differs from the regular bound.
+NOT an ordinary runtime-patch/DDA/Jolt packet; requires shared source/frame and
+GPU edge packing, shading/coverage/native/FPS gates. No automatic rollout.
+
 Geometry LOD foundation: docs/geometry-lod-foundation-2026-11-05.md.
 Generic selection belongs engine/render/geometry-lod.mjs; concrete dyadic planar
 triangle-grid certificates belong engine/terrain/regular-grid-lod.mjs. Same DEM
