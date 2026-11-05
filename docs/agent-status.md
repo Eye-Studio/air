@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Packed-Light Shadow Demand Published
+
+Runtime32155a30f5ce041d7fc4b2efc7cec59263a44851 LIVE, app.a29a9511d4. Deploy
+42102250235 attempt2SUCCESS; independentHTTPS revision/5bundles/4UIassetsPASS.
+Receipt docs/evidence/packed-light-shadow-release-20261105.json and publicJSON.
+Fix: unchangedlinepacking BEFORE characterBVH/refit admission; actual count,
+not literal0. ShadowsOFF/pathON/packedlights>0 stopsunusedproducer; shadowsON/
+zero-lightGI/unknownpolicy preserved. ResearchGPUskin dependency retained there,
+NOTportedhere. No shader/default/approximation/cellcache/terraincandidate imported.
+Cleanrelease2940NodePASS58SKIP0FAIL75.487s/assemblyPASS; research3779PASS65SKIP/
+build132.8s. ElevenfocusedreleasePASS. Research611306eb3 has historicaltiming
+sourcearchive(hashunchanged), not currentcostacceptance. Independentworkerclosed.
+Attempt1diskguardfailedBEFOREbuild,free20840352KiB<20971520. Cache42102568625
+found0; diagnostics42102720314PASS; image-retention42102984068removedONEoldunused
+tag, retained10newest/allcontainerimages/no volumes. Free21149948KiB; guardNOT
+lowered; verified externalstatechange justified ONEretry, no repeatedbot tests.
+No ownjobsleft. HTTPS4173PID29792stilllistening. NoGPUcounter/security/UIchange.
+Browserpolicyblocked; runtimeimage/FPS NOTverified. MainHEAD docs-only later than
+runtime32155a3 doesnotmeannewdeployment. FullgoalACTIVE/EarthFPS/NVIDIAstartup/
+nativeVR/fullscopeOPEN. Do not claim this togglefix solves EarthdefaultFPS.
+NEXT actualhardware/caller evidence, no closedcache/refit/queue/source retries.
+Researchbf4fe7c7e last-cell reduction trial:40Vulkanexact, aggregate7%headline BUT
+pairedratio.9968/8of16wins => stablegainUNPROVEN/no promotion. Source/receipts live
+in mobile-install-preflight branch, not main; don't whole-merge it. OriginalROOT
+rocket-world-release remainsdirty: neverstage/reset it. Currentcleanmanagedrelease
+packed-light-shadow-release/gl may be used explicitly for further release work.
+
 ## Latest: Native Demand Runtime Published And Verified
 
 Runtimef5fc94157fa56374d87fdf42c52638476e01f988 LIVE. Deploy41975502953SUCCESS;

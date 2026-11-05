@@ -22,3 +22,13 @@ recorded separately. Current browser URL policy blocks live image acceptance.
 Clean main full suite2940PASS/58SKIP/0FAIL,75.487s; assembly check passes.
 Initial worktree runs lacked dependencies and ignored BMNG tiles; existing local
 stores were linked without altering tracked assets, then the full suite passed.
+
+Delivery: runtime32155a30f5ce041d7fc4b2efc7cec59263a44851 is published. Deploy
+42102250235 attempt1 failed BEFORE building because runner free disk was below
+20GiB. Existing scoped build-cache recovery found nothing; read-only diagnostics
+then existing scoped local-image retention removed ONE unused tag older than48h,
+kept ten newest tags and every container image, touched no volumes or containers.
+Free21149948KiB exceeds the unchanged20971520KiB guard. Attempt2 succeeded.
+Independent HTTPS verification proves exact runtime32155a3/new app.a29a9511d4,
+all five bundles and four UI assets. Receipt and complete public verifier result
+are tracked. No browser/GPU image/FPS acceptance is inferred from delivery.

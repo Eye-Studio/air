@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "runtimeRevision": "32155a30f5ce041d7fc4b2efc7cec59263a44851",
+  "researchRevision": "611306eb3",
+  "scope": "Packed-line host producer admission; not general Earth FPS, GPU image or native parity",
+  "checks": {
+    "researchNode": { "passed": 3779, "skipped": 65, "failed": 0, "durationSeconds": 105.711 },
+    "researchBuildSeconds": 132.8,
+    "cleanReleaseNode": { "passed": 2940, "skipped": 58, "failed": 0, "durationSeconds": 75.487 },
+    "cleanReleaseFocused": { "passed": 11, "failed": 0 },
+    "assembly": "passed; not shader compilation or execution"
+  },
+  "initialDeployment": {
+    "runId": 42102250235,
+    "attempt": 1,
+    "conclusion": "failure",
+    "failedStep": "Check runner disk headroom",
+    "availableKiB": 20840352,
+    "requiredKiB": 20971520,
+    "buildStarted": false
+  },
+  "storageRecovery": {
+    "unusedBuildCacheRunId": 42102568625,
+    "unusedBuildCacheConclusion": "failure; no eligible cache, reclaimed zero",
+    "readOnlyDiagnosticsRunId": 42102720314,
+    "readOnlyDiagnosticsConclusion": "success",
+    "scopedImageRetentionRunId": 42102984068,
+    "scopedImageRetentionConclusion": "success",
+    "removedLocalTags": 1,
+    "removedLocalTag": "ghcr.io/eye-studio/air-frontend:e7cffe995b8deb0811114d30b268ebd6cd01ade5",
+    "beforeAvailableKiB": 20830908,
+    "afterAvailableKiB": 21149948,
+    "protected": "All container image IDs, ten newest tags per repository, tags younger than48h; no force, no containers or volumes removed",
+    "diskThresholdChanged": false
+  },
+  "deployment": {
+    "runId": 42102250235,
+    "attempt": 2,
+    "status": "completed",
+    "conclusion": "success",
+    "deliveryVerified": true,
+    "publicVerifier": "docs/evidence/packed-light-shadow-public-20261105.json",
+    "publicApp": "app.a29a9511d4.js",
+    "scope": "Independent HTTPS revision, HTML, five bundle hashes and four UI assets; not a browser GPU/image/FPS test"
+  },
+  "previousPublicRuntime": "f5fc94157fa56374d87fdf42c52638476e01f988",
+  "browserVisualVerified": false,
+  "fpsImprovementClaimed": false
+}
