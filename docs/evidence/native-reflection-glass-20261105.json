@@ -1,0 +1,39 @@
+{
+  "scope": "Actual native Vulkan WorldDry Orbit primary Glass under Specular bypass; not FPS, native app or general optics quality",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "driver": "617.42",
+  "backend": "Vulkan",
+  "ringPrimaryPixels": 221,
+  "shellDistanceMetres": 248.4768,
+  "emitterNearDistanceMetres": 258,
+  "matchedBytesPerTexture": 1768,
+  "repeats": 2,
+  "textures": [
+    "color",
+    "focus",
+    "Glass"
+  ],
+  "specular": "Poison unchanged on both OFF frames",
+  "emitterControl": {
+    "present": [
+      1.4345703,
+      0.91845703,
+      0.45922852,
+      1
+    ],
+    "removed": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "fullRecovery": true,
+  "seconds": 16.56,
+  "rawLogSha256": "7480c78b02b22df6eb46fa5a9645bcc9ec96fa2c33a7e0494ba23c9e526b9c87",
+  "sources": {
+    "native/src/gfx/reflection_demand_gpu_tests.rs": "e438818879e2843a2d6e091dd83a76d63582c7243fefbafef3235f01421356c7",
+    "native/src/gfx/lake_optics_gpu_tests.rs": "44786c00a117e3055a4a5545bd2f47f1bef4ff452df0cf01cf6e1e5ea9e6af38",
+    "native/src/gfx/pro_frame.rs": "0151b8cbf34b87fb44cd3b529ae8c7153d7cc1fed9ea9023e6f4f8f00b895689"
+  }
+}

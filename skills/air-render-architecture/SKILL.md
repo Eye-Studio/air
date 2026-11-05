@@ -11,6 +11,9 @@ same needsGlossy. FrameOptions skips dry/OFF/nonGI Specular; water/consumers ret
 world stillprepares mandatoryGlass. Bypass atmosphere readsGlass/Direct, notstale
 Specular. ActualVulkanLab OFF/OFF/ON poison+936B equality/recoveryPASS; NOTWorldDry
 Glass/water/game/EarthFPS acceptance. Combinednative compilation remainsunsplit.
+Latercandidate gates nowPASS: actualWorldDry221Ringpixels/two1768B color+focus+
+Glassmatches/Specularpoisonuntouched/emitteromit+recovery; WorldWater10x6600B
+matches/poisonoverwritten evenOFF/Beer+emittercontrols. Cleanmain/app/FPSseparate.
 
 DXC internals and closed terminal-inline screen: docs/dxc-internals-2026-11-05.md.
 Exact cfg-gated HLSL/argv export +Compile/Validate scopes preserve policy. Tools-

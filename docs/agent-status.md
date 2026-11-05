@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Latest: Candidate Glass/Water GPU Gates Complete
+
+PROGRESS: same3060Ti/Vulkan WorldDry authenticOrbit221Ringpixels/shell248.4768m
+beforeemitternear258m; twoOFF all1768B color/focus/Glassmatches, Specularpoison
+untouched, emitteromit andfullrecoveryPASS/16.56s. Water10above/belowcases each
+6600Bmatchfullgraph/Specularpoisonoverwritten evenwetOFF/Beer+emittercontrolsPASS
+/52.92s. Receiptnative-reflection-demand-2026-11-05.md successor+rawlogs/projections.
+LinnaeusworkerwroteonlynewOrbitGPUtest/reviewed/registered/executed/CLOSED.
+No newproductionshader/default changes. Candidatee8nativefix cannowproceedto
+SELECTIVEcleanmainintegration/tests, NOTwholemergeprivatebranch. Existingclean
+releaseworktree HEAD5439256d5 verifiedtrackedclean; remote mainSAME5439256d5.
+Publicb954stillunchanged. AllGPUjobs89246/50703terminal; originalnative/HTTPS/
+securityuntouched. FullgoalACTIVE/primarybrowserEarthGPU+startupremainOPEN.
+
 ## Latest: Native Specular Demand Candidate / Actual Vulkan Lab
 
 PROGRESS: native publishedSpecular ran even dryOFF; GI prerequisite scheduling

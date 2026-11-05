@@ -222,7 +222,28 @@ fn native_lake_transmission_gpu() {
                 )
                 .unwrap();
             queue.submit([encoder.finish()]);
-            let pixels = finite_rgba(&read_bytes(&device, &queue, &color, 8), mode);
+            let reference = read_bytes(&device, &queue, &color, 8);
+            let pixels = finite_rgba(&reference, mode);
+            let options = FrameOptions::from_frame(&frame);
+            if mode == "wet-no-reflections" {
+                assert!(options.skip_specular && !options.glossy && !options.indirect,
+                    "Wet OFF must actually exercise the mandatory water retention guard");
+            }
+            let poison = 0x7e01u16.to_le_bytes().repeat((WIDTH * HEIGHT * 4) as usize);
+            {
+                let image = targets.reflection.as_ref().unwrap().specular.output();
+                queue.write_texture(image.as_image_copy(), &poison,
+                    wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(WIDTH * 8), rows_per_image: Some(HEIGHT) }, image.size());
+            }
+            let mut encoder = device.create_command_encoder(&Default::default());
+            buffers.encode_surface_rebase(&device, &mut encoder, [offset.x, offset.y, offset.z]).unwrap();
+            graph.encode(&device, &mut encoder, &captured, &mut targets, options).unwrap();
+            queue.submit([encoder.finish()]);
+            assert_eq!(read_bytes(&device, &queue, &color, 8), reference,
+                "Demand policy changed the complete {mode} image underwater={underwater}");
+            finite_rgba(&read_bytes(&device, &queue,
+                targets.reflection.as_ref().unwrap().specular.output(), 8), "retained water Specular");
+            println!("Water demand underwater={underwater} mode={mode}: all{} bytes match; Specular poison overwritten", reference.len());
             let center = pixels[(HEIGHT / 2 * WIDTH + WIDTH / 2) as usize];
             let hits = finite_rgba(
                 &read_bytes(&device, &queue, &targets.primary.textures()[2], 8),

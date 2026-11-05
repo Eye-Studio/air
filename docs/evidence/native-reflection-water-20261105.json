@@ -1,0 +1,62 @@
+{
+  "scope": "Actual Vulkan production Lake demand-policy equality, not FPS/new water-quality or native app acceptance",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "driver": "617.42",
+  "backend": "Vulkan",
+  "cases": [
+    {
+      "underwater": false,
+      "mode": "dry",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "wet",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "wet-no-reflections",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "no-absorption",
+      "bytes": 6600
+    },
+    {
+      "underwater": false,
+      "mode": "no-emitter",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "dry",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "wet",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "wet-no-reflections",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "no-absorption",
+      "bytes": 6600
+    },
+    {
+      "underwater": true,
+      "mode": "no-emitter",
+      "bytes": 6600
+    }
+  ],
+  "allImageBytesCompared": 66000,
+  "rawLogSha256": "a76151ccbdf2c0884955710b25a276382d1ef31a59da46fb8c7d1225e96d27be",
+  "seconds": 52.92,
+  "validation": "Existing whole-test validation scope passed; primary water flags and Beer/emitter omission controls passed"
+}
