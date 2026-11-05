@@ -77,7 +77,15 @@ over6900 observed raster frames, Specular pass present, console/GPU errors[].
 Final release: lease3/device1,33entries/33misses/19hits/0pending; same tab Menu.
 These rolling observations are not a before/after FPS comparison. Derived
 observations/source hashes: docs/evidence/character-pro-only-20261105.json.
-Selective main source commit f5005f155de525e88745b13b48252479ff3325d7 pushed.
-Actual deployment41957839221 is in_progress (not success/public acceptance yet).
-Do not rerun or send extra Telegram network-test messages while it is live.
+## Published Checkpoint
 
+Selective main source f5005f155de525e88745b13b48252479ff3325d7 published through
+actual deployment41957839221, completed SUCCESS. HTTPS verifier checked exact
+revision, landing/game HTML references, five bundle contents and four UI assets.
+Public app863a1377f3, character4a2db084e1, CSSbe87a848e6. Derived receipt:
+docs/evidence/character-pro-only-delivery-20261105.json.
+
+SAME Chrome tab ran ordinary public Lab: opaque actor/reflected spheres/ground
+shadow observed, five Specular stages ready, console/GPU errors[]. Returned Menu.
+Not a before/after FPS, cold-start, whole-world or native acceptance. Subsequent
+docs-only main commits do not replace runtimef500. No extra Telegram test card.

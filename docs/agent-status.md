@@ -1,6 +1,6 @@
 # Current Agent Handoff
 
-## Latest: Real Pro-Only Character Preparation / Main Deploy Live
+## Latest: Real Pro-Only Character Preparation / Main Deployed
 
 2026-11-05 PROGRESS; precedingc8656f748alsoPROGRESS. OrdinaryRHIproOnly:true
 skips2UNUSEDcharacter renderpipelines:fsMainlegacy +projectedshadow. Selected
@@ -21,11 +21,14 @@ Specularreadyround0ms; finalcache33entries/33misses/19hits/0pending,tabMENU.
 No FPS/cold/allposes/VRacceptance. Wrongold/testsQArouteintentionallyreloads;
 repeatedlease1NOTcanonicalcachebug. No64entrypressureorcachepolicyrewrite.
 
-Mainf5005f155de525e88745b13b48252479ff3325d7 PUSHED. VerifiednewCI41957839221
-in_progress, notdeploymentcomplete. NEXTpollSAMErun viaGitHubAPI usingexisting
-GitcredentialINMEMORY(no tokenprinting); ghnotinstalled. No paidCursorretry.
-DoNOTrestartsuccessful/activeworkfloworsendextraTelegramcards. Receipt
-docs/character-pro-only-2026-11-05.md +derivedJSONsourceidentities. FullgoalACTIVE;
+Mainf5005f155de525e88745b13b48252479ff3325d7 PUBLISHED. CI41957839221 SUCCESS;
+independentHTTPSrevision/HTML/fivebundles/fourUIassetsPASS,publicapp863a1377f3.
+SamebrowserordinarypublicLabactor/reflections/shadow/fiveSpecularready/errors0;
+returnedMenu. DeliveryJSONtracked. DoNOTrestartsuccessfulworkflow/sendextracards.
+GitHubAPIexistingGitcredentialINMEMORY(no tokenprinting); ghnotinstalled. Receipt
+docs/character-pro-only-2026-11-05.md +derivedJSONsourceidentities. Currentresearch
+checkpoint344d7c86ePUSHED; subsequentdocs-onlycommitsdonotreplacepublicruntimef500.
+FullgoalACTIVE; NEXTactualEarthGPU/firstNVIDIAstartupneedsnewbottleneckevidence;
 EarthGPU/NVIDIAfirststartup stillOPEN, not solvedbyunusedpipeline removal.
 
 AlsofoundlatermeshprototypealreadyintegratedthenREJECTED: flatfieldplanet
