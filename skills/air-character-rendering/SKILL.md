@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Raster conditioning successor: docs/character-raster-conditioning-2026-11-05.md.
+Retained geometry14/26 failures fit same-triangle1/256px screen rounding;12open.
+Not hardware ownership/CPU parity/FPS proof. Pro hitnormal is geometric, not
+normal-mapped. Preserve canonical gates/oracle. Reproduce offline inspector with
+originalFBX+validatedrawbanks; no GPU rerun needed. Depth arbitration remains a
+hypothesis, not a reason to tune near plane. Nsight counter gate documented.
+
 Authored raster isolation: docs/character-raster-pair-2026-11-05.md. Actual final
 NVIDIA V5 has26 canonical failed pixels despite <.72um vertex differences.
 Same GPU readback current vertices through CPU upload yield bit-exact24MRTbanks;

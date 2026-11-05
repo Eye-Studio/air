@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Offline character screen conditioning: tools/character-raster-conditioning.mjs
+and inspect-character-raster-conditioning.mjs +synthetic/retainedevidence tests.
+Receipt character-raster-conditioning-2026-11-05.md:14/26same-triangle quantization
+fits,12open. Nsight through-launch connects but counterpermissiondenied/no trace;
+pending approval, original GROUND/server unchanged. Not FPS/default acceptance.
+
 Authored raster causal pair: tools/character-raster-pair-{fixture,codec,analysis},
 tools/character-raster-vertex-analysis.mjs, tests/character-raster-pair-gpu.mjs
 and evidence test. docs/character-raster-pair-2026-11-05.md: final NVIDIA V5

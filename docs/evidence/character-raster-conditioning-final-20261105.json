@@ -1,0 +1,3081 @@
+{
+  "inputSha256": "d7514f0edc855d0e17ec3a8af30788f1bfd34765cfab2df2939687b51c63e88f",
+  "method": "Offline continuous / 8-bit screen-quantization hypothesis; not hardware primitive ownership",
+  "canonicalAccepted": false,
+  "performanceAccepted": false,
+  "rows": [
+    {
+      "layout": "mono",
+      "name": "idle",
+      "pixels": [
+        {
+          "x": 72,
+          "y": 63,
+          "cpu": [
+            -0.48428022861480713,
+            -0.39851489663124084,
+            0.7788828015327454,
+            4.102232456207275
+          ],
+          "gpu": [
+            -0.48491817712783813,
+            -0.3979586362838745,
+            0.778770387172699,
+            4.102202892303467
+          ],
+          "normalError": 0.0008538389003056861,
+          "distanceError": 0.00002956390380859375,
+          "matches": [
+            {
+              "triangle": 36970,
+              "indices": [
+                26672,
+                1542,
+                28784
+              ],
+              "subpixelBits": 8,
+              "score": 0.0000011035364373921498,
+              "cpuFit": {
+                "normal": 9.888722254967741e-8,
+                "distance": 7.977865728037159e-7
+              },
+              "gpuFit": {
+                "normal": 6.91355252163951e-8,
+                "distance": 1.377271168223615e-7
+              },
+              "altitude": 0.17314983365709286,
+              "normalMagnitude": 0.9984286204066158,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0008538640350285235,
+              "predictedDistanceDelta": 0.000030223963264575104
+            },
+            {
+              "triangle": 36970,
+              "indices": [
+                26672,
+                1542,
+                28784
+              ],
+              "subpixelBits": null,
+              "score": 0.0008835527209276517,
+              "cpuFit": {
+                "normal": 0.0005237403789716597,
+                "distance": 0.000019374275375128036
+              },
+              "gpuFit": {
+                "normal": 0.0003302695691350246,
+                "distance": 0.000010168497445839364
+              },
+              "altitude": 0.1710002622468612,
+              "normalMagnitude": 0.9984298459542058,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 3.721011204725149e-8,
+              "predictedDistanceDelta": 2.1130987626349906e-8
+            },
+            {
+              "triangle": 1005,
+              "indices": [
+                1403,
+                1410,
+                1409
+              ],
+              "subpixelBits": null,
+              "score": 3.9175740767928042,
+              "cpuFit": {
+                "normal": 1.9065075563557157,
+                "distance": 0.052262334420828616
+              },
+              "gpuFit": {
+                "normal": 1.9065123028077549,
+                "distance": 0.052291883208504863
+              },
+              "altitude": 0.15314281427726747,
+              "normalMagnitude": 1.0000791652498717,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 5.353574659712052e-7,
+              "predictedDistanceDelta": 1.5116132345838196e-8
+            },
+            {
+              "triangle": 1005,
+              "indices": [
+                1403,
+                1410,
+                1409
+              ],
+              "subpixelBits": 8,
+              "score": 3.9177361072498886,
+              "cpuFit": {
+                "normal": 1.9065856526450442,
+                "distance": 0.05226537973563694
+              },
+              "gpuFit": {
+                "normal": 1.9065901508937726,
+                "distance": 0.05229492397543467
+              },
+              "altitude": 0.1515965244997023,
+              "normalMagnitude": 1.000064248999393,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 1.8078000983658516e-8,
+              "predictedDistanceDelta": 1.966401086406222e-8
+            }
+          ]
+        },
+        {
+          "x": 59,
+          "y": 73,
+          "cpu": [
+            0.8179817795753479,
+            -0.3878358006477356,
+            0.42484012246131897,
+            3.947136402130127
+          ],
+          "gpu": [
+            0.8176043629646301,
+            -0.38839805126190186,
+            0.42505285143852234,
+            3.94710636138916
+          ],
+          "normalError": 0.0007098046695521376,
+          "distanceError": 0.000030040740966796875,
+          "matches": [
+            {
+              "triangle": 6917,
+              "indices": [
+                7009,
+                7008,
+                7012
+              ],
+              "subpixelBits": 8,
+              "score": 0.0007399673219181582,
+              "cpuFit": {
+                "normal": 1.7248285593864832e-7,
+                "distance": 1.838096683748347e-7
+              },
+              "gpuFit": {
+                "normal": 0.0007097621194954114,
+                "distance": 0.000029848909898433362
+              },
+              "altitude": 0.11436206703996436,
+              "normalMagnitude": 0.9990444469646197,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 3.045819525916303e-8,
+              "predictedDistanceDelta": 8.021399988678013e-9
+            },
+            {
+              "triangle": 6917,
+              "indices": [
+                7009,
+                7008,
+                7012
+              ],
+              "subpixelBits": null,
+              "score": 0.0010366137761710422,
+              "cpuFit": {
+                "normal": 0.0006489263393048534,
+                "distance": 0.00005145968597419781
+              },
+              "gpuFit": {
+                "normal": 0.00031467200729524476,
+                "distance": 0.00002155574359674617
+              },
+              "altitude": 0.11292519939400765,
+              "normalMagnitude": 0.9990438187703646,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000002365863092785258,
+              "predictedDistanceDelta": 1.367985893452328e-7
+            },
+            {
+              "triangle": 60936,
+              "indices": [
+                556,
+                555,
+                44526
+              ],
+              "subpixelBits": null,
+              "score": 2.395450462422441,
+              "cpuFit": {
+                "normal": 1.1087476230345599,
+                "distance": 0.08879960773843187
+              },
+              "gpuFit": {
+                "normal": 1.1090735063751134,
+                "distance": 0.08882972527433619
+              },
+              "altitude": 0.10001226161236666,
+              "normalMagnitude": 0.9957789547824608,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000023539977729621335,
+              "predictedDistanceDelta": 7.679493752021926e-8
+            },
+            {
+              "triangle": 60936,
+              "indices": [
+                556,
+                555,
+                44526
+              ],
+              "subpixelBits": 8,
+              "score": 2.398158008279304,
+              "cpuFit": {
+                "normal": 1.1100299143185954,
+                "distance": 0.08887227615019189
+              },
+              "gpuFit": {
+                "normal": 1.110353510606997,
+                "distance": 0.08890230720351955
+              },
+              "altitude": 0.0996462171701666,
+              "normalMagnitude": 0.9958133102848664,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 2.344125234766257e-8,
+              "predictedDistanceDelta": 9.687639135336212e-9
+            }
+          ]
+        },
+        {
+          "x": 71,
+          "y": 80,
+          "cpu": [
+            0.47187677025794983,
+            0.6032223105430603,
+            0.643004834651947,
+            3.912315607070923
+          ],
+          "gpu": [
+            0.4715316891670227,
+            0.6039779782295227,
+            0.6425483822822571,
+            3.9124019145965576
+          ],
+          "normalError": 0.0009478730808892382,
+          "distanceError": 0.00008630752563476562,
+          "matches": [
+            {
+              "triangle": 24864,
+              "indices": [
+                20190,
+                19387,
+                20187
+              ],
+              "subpixelBits": null,
+              "score": 0.0010269655648315712,
+              "cpuFit": {
+                "normal": 0.0005687497251198222,
+                "distance": 0.00004893336079536681
+              },
+              "gpuFit": {
+                "normal": 0.00037242919916493473,
+                "distance": 0.00003685327975144759
+              },
+              "altitude": 0.11370466726536924,
+              "normalMagnitude": 0.9989597601343535,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000006975692186538424,
+              "predictedDistanceDelta": 5.208850879512283e-7
+            },
+            {
+              "triangle": 24864,
+              "indices": [
+                20190,
+                19387,
+                20187
+              ],
+              "subpixelBits": 8,
+              "score": 0.001034964932994069,
+              "cpuFit": {
+                "normal": 7.294165339442391e-8,
+                "distance": 2.853251976908666e-7
+              },
+              "gpuFit": {
+                "normal": 0.0009479719069102215,
+                "distance": 0.00008663475923276209
+              },
+              "altitude": 0.11290648942424723,
+              "normalMagnitude": 0.9989730565571907,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 4.107438083576587e-8,
+              "predictedDistanceDelta": 4.190840030560139e-8
+            },
+            {
+              "triangle": 24867,
+              "indices": [
+                20187,
+                19387,
+                19388
+              ],
+              "subpixelBits": 8,
+              "score": 0.0012108652173069324,
+              "cpuFit": {
+                "normal": 0.0007535848690303093,
+                "distance": 4.10060001065915e-7
+              },
+              "gpuFit": {
+                "normal": 0.0003709307919997796,
+                "distance": 0.00008593949627577757
+              },
+              "altitude": 0.17562833744904865,
+              "normalMagnitude": 0.9989432181056753,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 4.1780547387251095e-8,
+              "predictedDistanceDelta": 4.203064207786156e-8
+            },
+            {
+              "triangle": 24867,
+              "indices": [
+                20187,
+                19387,
+                19388
+              ],
+              "subpixelBits": null,
+              "score": 0.001729733927147347,
+              "cpuFit": {
+                "normal": 0.0012542280699080995,
+                "distance": 0.000048915250286274414
+              },
+              "gpuFit": {
+                "normal": 0.00038971709340066853,
+                "distance": 0.000036873513552304615
+              },
+              "altitude": 0.17729428764806068,
+              "normalMagnitude": 0.9989320344799395,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.000003437214778771118,
+              "predictedDistanceDelta": 5.187617961865953e-7
+            }
+          ]
+        },
+        {
+          "x": 67,
+          "y": 88,
+          "cpu": [
+            0.5815860629081726,
+            0.6364353895187378,
+            0.5066633224487305,
+            3.98931622505188
+          ],
+          "gpu": [
+            0.5814072489738464,
+            0.6376582980155945,
+            0.5053290128707886,
+            3.9895081520080566
+          ],
+          "normalError": 0.0018187527772022699,
+          "distanceError": 0.0001919269561767578,
+          "matches": [
+            {
+              "triangle": 46878,
+              "indices": [
+                35511,
+                35138,
+                35508
+              ],
+              "subpixelBits": 8,
+              "score": 9.279885481014861e-7,
+              "cpuFit": {
+                "normal": 2.41705610464154e-7,
+                "distance": 2.4237559914652707e-7
+              },
+              "gpuFit": {
+                "normal": 7.917212934454422e-8,
+                "distance": 3.647352091462608e-7
+              },
+              "altitude": 0.10783085697025915,
+              "normalMagnitude": 0.9985646832124786,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0018189053506549185,
+              "predictedDistanceDelta": 0.00019180459656675808
+            },
+            {
+              "triangle": 46878,
+              "indices": [
+                35511,
+                35138,
+                35508
+              ],
+              "subpixelBits": null,
+              "score": 0.0020543534641533643,
+              "cpuFit": {
+                "normal": 0.0011827412805149116,
+                "distance": 0.00013473867632374237
+              },
+              "gpuFit": {
+                "normal": 0.000680175534867038,
+                "distance": 0.000056697972447672385
+              },
+              "altitude": 0.10722526648439046,
+              "normalMagnitude": 0.99859187943581,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000005251746013173296,
+              "predictedDistanceDelta": 4.903074053430601e-7
+            },
+            {
+              "triangle": 46879,
+              "indices": [
+                35508,
+                35510,
+                35511
+              ],
+              "subpixelBits": 8,
+              "score": 0.0021397460243971892,
+              "cpuFit": {
+                "normal": 0.0011311238958149625,
+                "distance": 0.00003202643292432583
+              },
+              "gpuFit": {
+                "normal": 0.000941233586291846,
+                "distance": 0.000035362109366054995
+              },
+              "altitude": 0.10783085697025915,
+              "normalMagnitude": 0.9985266938075422,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0017838733164324823,
+              "predictedDistanceDelta": 0.00019526263261848698
+            },
+            {
+              "triangle": 46879,
+              "indices": [
+                35508,
+                35510,
+                35511
+              ],
+              "subpixelBits": null,
+              "score": 0.0024461171118661594,
+              "cpuFit": {
+                "normal": 0.0017474528665827327,
+                "distance": 0.00016038920709648963
+              },
+              "gpuFit": {
+                "normal": 0.0005072214871834133,
+                "distance": 0.000031053551003523694
+              },
+              "altitude": 0.10757679451170829,
+              "normalMagnitude": 0.9985635093992946,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0000050426161362003604,
+              "predictedDistanceDelta": 4.841980767444909e-7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "mono",
+      "name": "run",
+      "pixels": []
+    },
+    {
+      "layout": "mono",
+      "name": "run-turn",
+      "pixels": [
+        {
+          "x": 59,
+          "y": 72,
+          "cpu": [
+            -0.6520285606384277,
+            0.15344001352787018,
+            0.7425058484077454,
+            3.873969554901123
+          ],
+          "gpu": [
+            -0.6520808935165405,
+            0.1531565636396408,
+            0.7425183653831482,
+            3.8739538192749023
+          ],
+          "normalError": 0.000288512120962094,
+          "distanceError": 0.000015735626220703125,
+          "matches": [
+            {
+              "triangle": 15341,
+              "indices": [
+                13591,
+                13597,
+                13598
+              ],
+              "subpixelBits": 8,
+              "score": 3.8877277201225106e-7,
+              "cpuFit": {
+                "normal": 7.647162100835777e-8,
+                "distance": 3.823486327547698e-8
+              },
+              "gpuFit": {
+                "normal": 5.0982963914705426e-8,
+                "distance": 2.2308332381371088e-7
+              },
+              "altitude": 0.17225856569609693,
+              "normalMagnitude": 0.999371664715207,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0002885039437724295,
+              "predictedDistanceDelta": 0.00001592047468124136
+            },
+            {
+              "triangle": 15341,
+              "indices": [
+                13591,
+                13597,
+                13598
+              ],
+              "subpixelBits": null,
+              "score": 0.0010785413859015136,
+              "cpuFit": {
+                "normal": 0.00044845445649580837,
+                "distance": 0.000046890893924622645
+              },
+              "gpuFit": {
+                "normal": 0.000552047759945785,
+                "distance": 0.00003114827553529764
+              },
+              "altitude": 0.17448745140172248,
+              "normalMagnitude": 0.9993700383674576,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 1.3309044916993447e-7,
+              "predictedDistanceDelta": 6.992168621877681e-9
+            },
+            {
+              "triangle": 15338,
+              "indices": [
+                13596,
+                13597,
+                13591
+              ],
+              "subpixelBits": 8,
+              "score": 0.00623926120605925,
+              "cpuFit": {
+                "normal": 0.0030739534903444403,
+                "distance": 0.00001503016129156265
+              },
+              "gpuFit": {
+                "normal": 0.003134749303065603,
+                "distance": 0.000015528251357643796
+              },
+              "altitude": 0.1253474521530838,
+              "normalMagnitude": 0.9996833548231981,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0003290719977252786,
+              "predictedDistanceDelta": 0.000016233716286784272
+            },
+            {
+              "triangle": 15338,
+              "indices": [
+                13596,
+                13597,
+                13591
+              ],
+              "subpixelBits": null,
+              "score": 0.007914863235662161,
+              "cpuFit": {
+                "normal": 0.003967082124295522,
+                "distance": 0.0000693710223371724
+              },
+              "gpuFit": {
+                "normal": 0.003824787589271646,
+                "distance": 0.00005362249975782163
+              },
+              "altitude": 0.12530380595978624,
+              "normalMagnitude": 0.9997359570735348,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 3.990334390023216e-7,
+              "predictedDistanceDelta": 1.2896358647651596e-8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "mono",
+      "name": "jump",
+      "pixels": [
+        {
+          "x": 75,
+          "y": 75,
+          "cpu": [
+            0.1354658454656601,
+            0.24562311172485352,
+            0.9598532319068909,
+            3.958543300628662
+          ],
+          "gpu": [
+            0.13492780923843384,
+            0.248001366853714,
+            0.9593173861503601,
+            3.958582878112793
+          ],
+          "normalError": 0.0024965398283526416,
+          "distanceError": 0.000039577484130859375,
+          "matches": [
+            {
+              "triangle": 1414,
+              "indices": [
+                1988,
+                1979,
+                1986
+              ],
+              "subpixelBits": 8,
+              "score": 5.857647851875245e-7,
+              "cpuFit": {
+                "normal": 7.130755288330103e-8,
+                "distance": 1.3805899534702348e-8
+              },
+              "gpuFit": {
+                "normal": 6.371639875787545e-8,
+                "distance": 4.3693493401164574e-7
+              },
+              "altitude": 0.13885581670937633,
+              "normalMagnitude": 0.9972668766340643,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0024965113871413098,
+              "predictedDistanceDelta": 0.00003912674329731303
+            },
+            {
+              "triangle": 1414,
+              "indices": [
+                1988,
+                1979,
+                1986
+              ],
+              "subpixelBits": null,
+              "score": 0.0025527145181509425,
+              "cpuFit": {
+                "normal": 0.0010608583076593793,
+                "distance": 0.00003098422773861742
+              },
+              "gpuFit": {
+                "normal": 0.0014523562348652075,
+                "distance": 0.000008515747887738456
+              },
+              "altitude": 0.1398679936698947,
+              "normalMagnitude": 0.9973152629033892,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000005241353855717536,
+              "predictedDistanceDelta": 7.750850450349844e-8
+            },
+            {
+              "triangle": 88735,
+              "indices": [
+                48312,
+                62713,
+                48307
+              ],
+              "subpixelBits": null,
+              "score": 4.258228770380713,
+              "cpuFit": {
+                "normal": 1.9495140078020603,
+                "distance": 0.1798224746942534
+              },
+              "gpuFit": {
+                "normal": 1.9491093813257412,
+                "distance": 0.1797829065586578
+              },
+              "altitude": 0.12653740952534992,
+              "normalMagnitude": 0.9974265732963576,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000011858710275872388,
+              "predictedDistanceDelta": 9.348535279229964e-9
+            },
+            {
+              "triangle": 88735,
+              "indices": [
+                48312,
+                62713,
+                48307
+              ],
+              "subpixelBits": 8,
+              "score": 4.258239224002963,
+              "cpuFit": {
+                "normal": 1.9495228593044307,
+                "distance": 0.1798188048000009
+              },
+              "gpuFit": {
+                "normal": 1.949118339423407,
+                "distance": 0.1797792204751243
+              },
+              "altitude": 0.12693511299386978,
+              "normalMagnitude": 0.9974277301312213,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 6.387640164914634e-9,
+              "predictedDistanceDelta": 6.840745747638266e-9
+            }
+          ]
+        },
+        {
+          "x": 77,
+          "y": 75,
+          "cpu": [
+            0.4269656240940094,
+            0.1717681735754013,
+            0.8878039717674255,
+            3.990111827850342
+          ],
+          "gpu": [
+            0.42646312713623047,
+            0.17278291285037994,
+            0.8878486156463623,
+            3.9901726245880127
+          ],
+          "normalError": 0.0011332219838530192,
+          "distanceError": 0.00006079673767089844,
+          "matches": [
+            {
+              "triangle": 70360,
+              "indices": [
+                51048,
+                48142,
+                51045
+              ],
+              "subpixelBits": 8,
+              "score": 0.0011940440942485877,
+              "cpuFit": {
+                "normal": 0.0011331082717115264,
+                "distance": 0.00006038681714004568
+              },
+              "gpuFit": {
+                "normal": 1.340631449016947e-7,
+                "distance": 4.1494225211380353e-7
+              },
+              "altitude": 0.14453125,
+              "normalMagnitude": 0.9996970665797107,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 7.097189510935994e-9,
+              "predictedDistanceDelta": 5.021721261044831e-9
+            },
+            {
+              "triangle": 70360,
+              "indices": [
+                51048,
+                48142,
+                51045
+              ],
+              "subpixelBits": null,
+              "score": 0.0011959885078638014,
+              "cpuFit": {
+                "normal": 0.0002424486993661832,
+                "distance": 0.00001098100327689977
+              },
+              "gpuFit": {
+                "normal": 0.0008927745430306737,
+                "distance": 0.000049784262190044615
+              },
+              "altitude": 0.14539885588083726,
+              "normalMagnitude": 0.9996690598758263,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.410403602344521e-7,
+              "predictedDistanceDelta": 3.14722039540527e-8
+            },
+            {
+              "triangle": 70363,
+              "indices": [
+                51045,
+                48142,
+                48140
+              ],
+              "subpixelBits": 8,
+              "score": 0.014536323698661082,
+              "cpuFit": {
+                "normal": 0.007557079213017435,
+                "distance": 0.0001353500882164127
+              },
+              "gpuFit": {
+                "normal": 0.006769345120943253,
+                "distance": 0.00007454927648398169
+              },
+              "altitude": 0.16459594302383226,
+              "normalMagnitude": 1.0004776975069705,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 7.556045764760368e-9,
+              "predictedDistanceDelta": 4.074061532577389e-9
+            },
+            {
+              "triangle": 70363,
+              "indices": [
+                51045,
+                48142,
+                48140
+              ],
+              "subpixelBits": null,
+              "score": 0.017625039879265444,
+              "cpuFit": {
+                "normal": 0.009093379737501338,
+                "distance": 0.00010369222382644594
+              },
+              "gpuFit": {
+                "normal": 0.00838506165569942,
+                "distance": 0.000042906262238240345
+              },
+              "altitude": 0.16156281075043355,
+              "normalMagnitude": 1.0007126572758123,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0000010982554319270104,
+              "predictedDistanceDelta": 1.0776082692842692e-8
+            }
+          ]
+        },
+        {
+          "x": 95,
+          "y": 99,
+          "cpu": [
+            0.9217085242271423,
+            0.2323639839887619,
+            0.31058061122894287,
+            3.943830728530884
+          ],
+          "gpu": [
+            0.9221818447113037,
+            0.2331719696521759,
+            0.3085635304450989,
+            3.9438529014587402
+          ],
+          "normalError": 0.002223845318713068,
+          "distanceError": 0.000022172927856445312,
+          "matches": [
+            {
+              "triangle": 37382,
+              "indices": [
+                29097,
+                29098,
+                29090
+              ],
+              "subpixelBits": 8,
+              "score": 0.0022530069445326696,
+              "cpuFit": {
+                "normal": 0.0000033655211423040916,
+                "distance": 6.840452737577607e-8
+              },
+              "gpuFit": {
+                "normal": 0.002227242462721453,
+                "distance": 0.00002233055614153656
+              },
+              "altitude": 0.015625,
+              "normalMagnitude": 0.992149022084976,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.0778504949719296e-8,
+              "predictedDistanceDelta": 8.922375771547308e-8
+            },
+            {
+              "triangle": 37382,
+              "indices": [
+                29097,
+                29098,
+                29090
+              ],
+              "subpixelBits": null,
+              "score": 0.023156857323466666,
+              "cpuFit": {
+                "normal": 0.012493440623654517,
+                "distance": 0.00013053655701256162
+              },
+              "gpuFit": {
+                "normal": 0.01042338078525791,
+                "distance": 0.00010949935754167583
+              },
+              "altitude": 0.014795574084579717,
+              "normalMagnitude": 0.9939437410955051,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.00012011306148773182,
+              "predictedDistanceDelta": 0.0000011357283855595313
+            },
+            {
+              "triangle": 37393,
+              "indices": [
+                29098,
+                29097,
+                29104
+              ],
+              "subpixelBits": null,
+              "score": 0.0962503759539315,
+              "cpuFit": {
+                "normal": 0.04874643829775305,
+                "distance": 0.0005182960715748308
+              },
+              "gpuFit": {
+                "normal": 0.046490297418178575,
+                "distance": 0.0004953441664250491
+              },
+              "altitude": 0.017130916170440658,
+              "normalMagnitude": 0.9968072227933287,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.00006225197094067485,
+              "predictedDistanceDelta": 7.789772933364247e-7
+            },
+            {
+              "triangle": 37393,
+              "indices": [
+                29098,
+                29097,
+                29104
+              ],
+              "subpixelBits": 8,
+              "score": 0.11193710036242724,
+              "cpuFit": {
+                "normal": 0.056476594577334185,
+                "distance": 0.0006021642203148936
+              },
+              "gpuFit": {
+                "normal": 0.05427843078827407,
+                "distance": 0.0005799107765041001
+              },
+              "altitude": 0.019765909718755713,
+              "normalMagnitude": 0.9966871896486659,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.096373222878155e-8,
+              "predictedDistanceDelta": 8.051595434821479e-8
+            }
+          ]
+        },
+        {
+          "x": 82,
+          "y": 100,
+          "cpu": [
+            -0.4507693946361542,
+            -0.5177120566368103,
+            0.7271734476089478,
+            3.877659559249878
+          ],
+          "gpu": [
+            -0.45109546184539795,
+            -0.5172396302223206,
+            0.7273072600364685,
+            3.877643585205078
+          ],
+          "normalError": 0.0005894169218903179,
+          "distanceError": 0.000015974044799804688,
+          "matches": [
+            {
+              "triangle": 30748,
+              "indices": [
+                24097,
+                24095,
+                24261
+              ],
+              "subpixelBits": null,
+              "score": 0.0006031041610182799,
+              "cpuFit": {
+                "normal": 0.00021798222407418965,
+                "distance": 0.000010207992959365697
+              },
+              "gpuFit": {
+                "normal": 0.0003692697642677897,
+                "distance": 0.000005644179716934872
+              },
+              "altitude": 0.22076816186580106,
+              "normalMagnitude": 0.9992558357354732,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000002343420758892386,
+              "predictedDistanceDelta": 1.218721235041187e-7
+            },
+            {
+              "triangle": 30748,
+              "indices": [
+                24097,
+                24095,
+                24261
+              ],
+              "subpixelBits": 8,
+              "score": 0.0006059757064905057,
+              "cpuFit": {
+                "normal": 0.000589521611926974,
+                "distance": 0.000016128032482409793
+              },
+              "gpuFit": {
+                "normal": 1.217175211820783e-7,
+                "distance": 2.0434455993978418e-7
+              },
+              "altitude": 0.22305905374440912,
+              "normalMagnitude": 0.9992586665819904,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.6138000100814466e-8,
+              "predictedDistanceDelta": 5.035687733467853e-8
+            },
+            {
+              "triangle": 28671,
+              "indices": [
+                22721,
+                22723,
+                21694
+              ],
+              "subpixelBits": 8,
+              "score": 4.261942166095525,
+              "cpuFit": {
+                "normal": 1.9809291114840482,
+                "distance": 0.15007270774600023
+              },
+              "gpuFit": {
+                "normal": 1.980851670462635,
+                "distance": 0.15008867640284151
+              },
+              "altitude": 0.10566670278568727,
+              "normalMagnitude": 1.001416983672609,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 1.780468537383258e-8,
+              "predictedDistanceDelta": 5.387958523783709e-9
+            },
+            {
+              "triangle": 28674,
+              "indices": [
+                21695,
+                21694,
+                22723
+              ],
+              "subpixelBits": 8,
+              "score": 4.262055245419919,
+              "cpuFit": {
+                "normal": 1.9811676484760878,
+                "distance": 0.14989048562862806
+              },
+              "gpuFit": {
+                "normal": 1.9810906552676428,
+                "distance": 0.14990645604756025
+              },
+              "altitude": 0.09301097972972973,
+              "normalMagnitude": 0.9949312247299756,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 2.288663187611247e-8,
+              "predictedDistanceDelta": 3.625867606160682e-9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "stereo",
+      "name": "idle",
+      "pixels": [
+        {
+          "x": 41,
+          "y": 63,
+          "cpu": [
+            -0.5039807558059692,
+            -0.44578856229782104,
+            0.7397810816764832,
+            4.102670192718506
+          ],
+          "gpu": [
+            -0.5048461556434631,
+            -0.4455137848854065,
+            0.739356517791748,
+            4.102645397186279
+          ],
+          "normalError": 0.0010023342742464035,
+          "distanceError": 0.0000247955322265625,
+          "matches": [
+            {
+              "triangle": 34046,
+              "indices": [
+                1542,
+                26672,
+                26675
+              ],
+              "subpixelBits": 8,
+              "score": 3.696884014186057e-7,
+              "cpuFit": {
+                "normal": 8.67743192280492e-8,
+                "distance": 9.044641835487255e-8
+              },
+              "gpuFit": {
+                "normal": 1.7955070477776585e-7,
+                "distance": 1.291695905791812e-8
+              },
+              "altitude": 0.12113943116235326,
+              "normalMagnitude": 0.9968599819403546,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0010022904347345562,
+              "predictedDistanceDelta": 0.000024873061685859454
+            },
+            {
+              "triangle": 34046,
+              "indices": [
+                1542,
+                26672,
+                26675
+              ],
+              "subpixelBits": null,
+              "score": 0.0012583413503939468,
+              "cpuFit": {
+                "normal": 0.0007642715130623714,
+                "distance": 0.00002201146397773357
+              },
+              "gpuFit": {
+                "normal": 0.00046933548338256784,
+                "distance": 0.0000027228899712739008
+              },
+              "altitude": 0.12244160207837221,
+              "normalMagnitude": 0.9968639947926177,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000001790169267564936,
+              "predictedDistanceDelta": 6.117827755502958e-8
+            },
+            {
+              "triangle": 1005,
+              "indices": [
+                1403,
+                1410,
+                1409
+              ],
+              "subpixelBits": 8,
+              "score": 3.8767645754376003,
+              "cpuFit": {
+                "normal": 1.883680628957908,
+                "distance": 0.05476691670637557
+              },
+              "gpuFit": {
+                "normal": 1.8835253445617568,
+                "distance": 0.05479168521156019
+              },
+              "altitude": 0.15103294858890928,
+              "normalMagnitude": 0.999264273067985,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 8.70406712634648e-9,
+              "predictedDistanceDelta": 2.7027041937799368e-8
+            },
+            {
+              "triangle": 1005,
+              "indices": [
+                1403,
+                1410,
+                1409
+              ],
+              "subpixelBits": null,
+              "score": 3.876938445330522,
+              "cpuFit": {
+                "normal": 1.8837679591689223,
+                "distance": 0.05476638031947356
+              },
+              "gpuFit": {
+                "normal": 1.8836129464180291,
+                "distance": 0.05479115942409685
+              },
+              "altitude": 0.15317926561355036,
+              "normalMagnitude": 0.9992593305266038,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000015155971196966486,
+              "predictedDistanceDelta": 1.6427603277691105e-8
+            }
+          ]
+        },
+        {
+          "x": 103,
+          "y": 63,
+          "cpu": [
+            -0.5118348598480225,
+            -0.35917899012565613,
+            0.780394434928894,
+            4.102153778076172
+          ],
+          "gpu": [
+            -0.5122196078300476,
+            -0.3588658273220062,
+            0.7802860736846924,
+            4.102143287658691
+          ],
+          "normalError": 0.0005077835272113714,
+          "distanceError": 0.00001049041748046875,
+          "matches": [
+            {
+              "triangle": 36967,
+              "indices": [
+                28782,
+                28784,
+                1542
+              ],
+              "subpixelBits": 8,
+              "score": 1.5390152785830844e-7,
+              "cpuFit": {
+                "normal": 8.230171892720275e-8,
+                "distance": 1.6326198171157102e-8
+              },
+              "gpuFit": {
+                "normal": 3.5368206324088175e-8,
+                "distance": 1.990540443586042e-8
+              },
+              "altitude": 0.14851048402214517,
+              "normalMagnitude": 0.9983796771527526,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0005078133038775972,
+              "predictedDistanceDelta": 0.000010526649083075768
+            },
+            {
+              "triangle": 36967,
+              "indices": [
+                28782,
+                28784,
+                1542
+              ],
+              "subpixelBits": null,
+              "score": 0.0005185538623496529,
+              "cpuFit": {
+                "normal": 0.0002069410373719952,
+                "distance": 0.0000023675536287015575
+              },
+              "gpuFit": {
+                "normal": 0.00030112915681118553,
+                "distance": 0.000008116114537770613
+              },
+              "altitude": 0.14696256175272315,
+              "normalMagnitude": 0.9983733514992758,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 1.2695415191801857e-7,
+              "predictedDistanceDelta": 6.749313996579076e-9
+            },
+            {
+              "triangle": 37493,
+              "indices": [
+                28839,
+                1409,
+                28834
+              ],
+              "subpixelBits": 8,
+              "score": 3.920834643143239,
+              "cpuFit": {
+                "normal": 1.910445398457428,
+                "distance": 0.04998049230142865
+              },
+              "gpuFit": {
+                "normal": 1.9104177767448076,
+                "distance": 0.049990975639574664
+              },
+              "altitude": 0.16204254028321907,
+              "normalMagnitude": 0.9948402994579557,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 7.635368470129562e-9,
+              "predictedDistanceDelta": 7.0793344519870516e-9
+            },
+            {
+              "triangle": 37493,
+              "indices": [
+                28839,
+                1409,
+                28834
+              ],
+              "subpixelBits": null,
+              "score": 3.920906341137994,
+              "cpuFit": {
+                "normal": 1.9104874062894739,
+                "distance": 0.04997419071882536
+              },
+              "gpuFit": {
+                "normal": 1.9104600796282678,
+                "distance": 0.04998466450142658
+              },
+              "altitude": 0.1610452301012708,
+              "normalMagnitude": 0.994774578381548,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000001602998279284404,
+              "predictedDistanceDelta": 1.6634879251853363e-8
+            }
+          ]
+        },
+        {
+          "x": 90,
+          "y": 73,
+          "cpu": [
+            0.7804296612739563,
+            -0.4029923975467682,
+            0.4780444800853729,
+            3.9431071281433105
+          ],
+          "gpu": [
+            0.7801463603973389,
+            -0.40341073274612427,
+            0.47815409302711487,
+            3.9430932998657227
+          ],
+          "normalError": 0.0005169900605522492,
+          "distanceError": 0.000013828277587890625,
+          "matches": [
+            {
+              "triangle": 17135,
+              "indices": [
+                15003,
+                7012,
+                7008
+              ],
+              "subpixelBits": 8,
+              "score": 0.0005309536082128215,
+              "cpuFit": {
+                "normal": 7.763301018273481e-8,
+                "distance": 6.911103023199416e-8
+              },
+              "gpuFit": {
+                "normal": 0.000516916846486149,
+                "distance": 0.00001389001768625775
+              },
+              "altitude": 0.09763320626620843,
+              "normalMagnitude": 0.9986883758920639,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 6.425321377115923e-8,
+              "predictedDistanceDelta": 7.37093186486959e-9
+            },
+            {
+              "triangle": 17135,
+              "indices": [
+                15003,
+                7012,
+                7008
+              ],
+              "subpixelBits": null,
+              "score": 0.0005654249267345055,
+              "cpuFit": {
+                "normal": 0.0003360539955799306,
+                "distance": 0.000015425193331974896
+              },
+              "gpuFit": {
+                "normal": 0.00021225491101203688,
+                "distance": 0.0000016908268105630953
+              },
+              "altitude": 0.09980965273440337,
+              "normalMagnitude": 0.9986918305325556,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000027148240316632754,
+              "predictedDistanceDelta": 9.391106647882452e-8
+            },
+            {
+              "triangle": 388,
+              "indices": [
+                555,
+                556,
+                553
+              ],
+              "subpixelBits": null,
+              "score": 2.748272523256892,
+              "cpuFit": {
+                "normal": 1.274584945657457,
+                "distance": 0.09945435570055228
+              },
+              "gpuFit": {
+                "normal": 1.2747649849590266,
+                "distance": 0.09946823693985607
+              },
+              "altitude": 0.1532791940388819,
+              "normalMagnitude": 0.9931017802895814,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000032928331111664136,
+              "predictedDistanceDelta": 5.296171590174481e-8
+            },
+            {
+              "triangle": 388,
+              "indices": [
+                555,
+                556,
+                553
+              ],
+              "subpixelBits": 8,
+              "score": 2.750366954049322,
+              "cpuFit": {
+                "normal": 1.2755980404527876,
+                "distance": 0.09948984688483353
+              },
+              "gpuFit": {
+                "normal": 1.2757754066238725,
+                "distance": 0.0995036600878283
+              },
+              "altitude": 0.15186620854456823,
+              "normalMagnitude": 0.9930292109456379,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 7.549025781240194e-8,
+              "predictedDistanceDelta": 1.507459312932724e-8
+            }
+          ]
+        },
+        {
+          "x": 36,
+          "y": 88,
+          "cpu": [
+            0.6026310920715332,
+            0.6498420238494873,
+            0.4631859362125397,
+            3.996415138244629
+          ],
+          "gpu": [
+            0.602565586566925,
+            0.6507675647735596,
+            0.4619700610637665,
+            3.996593713760376
+          ],
+          "normalError": 0.0015294670152280981,
+          "distanceError": 0.0001785755157470703,
+          "matches": [
+            {
+              "triangle": 46883,
+              "indices": [
+                35511,
+                35510,
+                35512
+              ],
+              "subpixelBits": 8,
+              "score": 7.123038162186841e-7,
+              "cpuFit": {
+                "normal": 7.259198120906068e-8,
+                "distance": 4.1546734719233314e-7
+              },
+              "gpuFit": {
+                "normal": 2.8179980965123176e-8,
+                "distance": 1.9606450685216714e-7
+              },
+              "altitude": 0.09548137543361296,
+              "normalMagnitude": 0.9987181472772844,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0015294330748619497,
+              "predictedDistanceDelta": 0.00017879491858741048
+            },
+            {
+              "triangle": 46883,
+              "indices": [
+                35511,
+                35510,
+                35512
+              ],
+              "subpixelBits": null,
+              "score": 0.0017045542528798556,
+              "cpuFit": {
+                "normal": 0.0012376214931409692,
+                "distance": 0.00014537596643249273
+              },
+              "gpuFit": {
+                "normal": 0.00028881722500020995,
+                "distance": 0.00003273956830618374
+              },
+              "altitude": 0.09646086837933056,
+              "normalMagnitude": 0.9987005528198324,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000042371132593718775,
+              "predictedDistanceDelta": 4.599810083938394e-7
+            },
+            {
+              "triangle": 51679,
+              "indices": [
+                36301,
+                35898,
+                36296
+              ],
+              "subpixelBits": 8,
+              "score": 1.2602088333188282,
+              "cpuFit": {
+                "normal": 0.54275112516237,
+                "distance": 0.08815672810811925
+              },
+              "gpuFit": {
+                "normal": 0.5413228298938033,
+                "distance": 0.08797815015453558
+              },
+              "altitude": 0.10710590120127837,
+              "normalMagnitude": 0.9985047215323429,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 3.3595271029903115e-9,
+              "predictedDistanceDelta": 2.4378365992561157e-9
+            },
+            {
+              "triangle": 51679,
+              "indices": [
+                36301,
+                35898,
+                36296
+              ],
+              "subpixelBits": null,
+              "score": 1.2630612278484123,
+              "cpuFit": {
+                "normal": 0.5439888074469934,
+                "distance": 0.08834548785156215
+              },
+              "gpuFit": {
+                "normal": 0.5425601412949568,
+                "distance": 0.08816679125490001
+              },
+              "altitude": 0.10958488008762121,
+              "normalMagnitude": 0.9984799766162806,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 8.123035640047504e-7,
+              "predictedDistanceDelta": 1.210809150720138e-7
+            }
+          ]
+        },
+        {
+          "x": 98,
+          "y": 88,
+          "cpu": [
+            0.5672038793563843,
+            0.6220176815986633,
+            0.5397903919219971,
+            3.983508586883545
+          ],
+          "gpu": [
+            0.567084550857544,
+            0.6226859092712402,
+            0.5391451120376587,
+            3.9835987091064453
+          ],
+          "normalError": 0.0009365648093777521,
+          "distanceError": 0.00009012222290039062,
+          "matches": [
+            {
+              "triangle": 46880,
+              "indices": [
+                35139,
+                35138,
+                35511
+              ],
+              "subpixelBits": 8,
+              "score": 7.078623768148499e-7,
+              "cpuFit": {
+                "normal": 5.8479372874511315e-8,
+                "distance": 1.839642913559203e-7
+              },
+              "gpuFit": {
+                "normal": 7.274785320064799e-8,
+                "distance": 3.926708593837702e-7
+              },
+              "altitude": 0.1385143472259768,
+              "normalMagnitude": 0.9985380719916706,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0009365431767026344,
+              "predictedDistanceDelta": 0.00008991351633236278
+            },
+            {
+              "triangle": 46880,
+              "indices": [
+                35139,
+                35138,
+                35511
+              ],
+              "subpixelBits": null,
+              "score": 0.001055253773236308,
+              "cpuFit": {
+                "normal": 0.0006271199042945444,
+                "distance": 0.0000708687596859825
+              },
+              "gpuFit": {
+                "normal": 0.0003386366320696366,
+                "distance": 0.000018628477186144465
+              },
+              "altitude": 0.13622829448372767,
+              "normalMagnitude": 0.998531744694846,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000007176062251821736,
+              "predictedDistanceDelta": 6.249860282636632e-7
+            },
+            {
+              "triangle": 51673,
+              "indices": [
+                36306,
+                35902,
+                36301
+              ],
+              "subpixelBits": 8,
+              "score": 1.6686436761666013,
+              "cpuFit": {
+                "normal": 0.721404323957737,
+                "distance": 0.11337328123272616
+              },
+              "gpuFit": {
+                "normal": 0.7205829999625369,
+                "distance": 0.11328307101360124
+              },
+              "altitude": 0.1276970023429435,
+              "normalMagnitude": 0.9993146388266679,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.990295573023638e-8,
+              "predictedDistanceDelta": 8.799622452926315e-8
+            },
+            {
+              "triangle": 51673,
+              "indices": [
+                36306,
+                35902,
+                36301
+              ],
+              "subpixelBits": null,
+              "score": 1.668762552770367,
+              "cpuFit": {
+                "normal": 0.7214520274389918,
+                "distance": 0.11338786065558715
+              },
+              "gpuFit": {
+                "normal": 0.7206259013801024,
+                "distance": 0.11329676329568539
+              },
+              "altitude": 0.1264460960242816,
+              "normalMagnitude": 0.9993054194615772,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000005431943146021284,
+              "predictedDistanceDelta": 9.751370013688643e-7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "stereo",
+      "name": "run",
+      "pixels": [
+        {
+          "x": 93,
+          "y": 78,
+          "cpu": [
+            0.7318852543830872,
+            0.07813341170549393,
+            0.6769335865974426,
+            3.936671495437622
+          ],
+          "gpu": [
+            0.7316333055496216,
+            0.07833555340766907,
+            0.6771826148033142,
+            3.9366695880889893
+          ],
+          "normalError": 0.0004078658232342431,
+          "distanceError": 0.0000019073486328125,
+          "matches": [
+            {
+              "triangle": 17044,
+              "indices": [
+                6911,
+                14927,
+                14931
+              ],
+              "subpixelBits": 8,
+              "score": 0.00041051092177075526,
+              "cpuFit": {
+                "normal": 0.0004079162254324464,
+                "distance": 0.0000022214104484774566
+              },
+              "gpuFit": {
+                "normal": 7.291112965545976e-8,
+                "distance": 3.0037476017596987e-7
+              },
+              "altitude": 0.04689616476824415,
+              "normalMagnitude": 0.9950723611199804,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 1.6002576592497345e-8,
+              "predictedDistanceDelta": 1.3687055488986744e-8
+            },
+            {
+              "triangle": 17044,
+              "indices": [
+                6911,
+                14927,
+                14931
+              ],
+              "subpixelBits": null,
+              "score": 0.006029637124035207,
+              "cpuFit": {
+                "normal": 0.002830717937590139,
+                "distance": 0.000014208490628053738
+              },
+              "gpuFit": {
+                "normal": 0.003168588229230348,
+                "distance": 0.000016122466586665496
+              },
+              "altitude": 0.04702884405808499,
+              "normalMagnitude": 0.9950203235660235,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000013246220697360012,
+              "predictedDistanceDelta": 6.627325799257733e-9
+            },
+            {
+              "triangle": 52636,
+              "indices": [
+                6914,
+                14926,
+                14927
+              ],
+              "subpixelBits": null,
+              "score": 0.2275803528712713,
+              "cpuFit": {
+                "normal": 0.11267313567961178,
+                "distance": 0.0009556074918664059
+              },
+              "gpuFit": {
+                "normal": 0.1129941181798114,
+                "distance": 0.0009574915199817013
+              },
+              "altitude": 0.08838064131030478,
+              "normalMagnitude": 1.000141063881486,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0000010626162936122415,
+              "predictedDistanceDelta": 2.3320517517078088e-8
+            },
+            {
+              "triangle": 52636,
+              "indices": [
+                6914,
+                14926,
+                14927
+              ],
+              "subpixelBits": 8,
+              "score": 0.2276417178964567,
+              "cpuFit": {
+                "normal": 0.11269727973664266,
+                "distance": 0.0009622877165189614
+              },
+              "gpuFit": {
+                "normal": 0.11301796637390583,
+                "distance": 0.0009641840693892512
+              },
+              "altitude": 0.0868793723176608,
+              "normalMagnitude": 1.000166849126703,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 1.2414302989434869e-8,
+              "predictedDistanceDelta": 1.0995762522725272e-8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "stereo",
+      "name": "run-turn",
+      "pixels": [
+        {
+          "x": 45,
+          "y": 41,
+          "cpu": [
+            0.1084890142083168,
+            -0.7518110275268555,
+            0.650392472743988,
+            3.707157850265503
+          ],
+          "gpu": [
+            0.10866884887218475,
+            -0.7504180669784546,
+            0.6519691944122314,
+            3.707184076309204
+          ],
+          "normalError": 0.0021115706985175876,
+          "distanceError": 0.000026226043701171875,
+          "matches": [
+            {
+              "triangle": 11989,
+              "indices": [
+                10979,
+                10981,
+                10980
+              ],
+              "subpixelBits": 8,
+              "score": 0.002137780943511194,
+              "cpuFit": {
+                "normal": 0.0021115253555218792,
+                "distance": 0.000026138128216501855
+              },
+              "gpuFit": {
+                "normal": 7.400038339216184e-8,
+                "distance": 4.34593894205193e-8
+              },
+              "altitude": 0.1526183560642645,
+              "normalMagnitude": 0.9950423686409119,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.973460373811072e-9,
+              "predictedDistanceDelta": 4.4456095249501004e-8
+            },
+            {
+              "triangle": 11989,
+              "indices": [
+                10979,
+                10981,
+                10980
+              ],
+              "subpixelBits": null,
+              "score": 0.0029383021424496418,
+              "cpuFit": {
+                "normal": 0.0015323762353994257,
+                "distance": 0.000055205718694661954
+              },
+              "gpuFit": {
+                "normal": 0.0013217948779993003,
+                "distance": 0.000028925310356253675
+              },
+              "altitude": 0.15312387208852685,
+              "normalMagnitude": 0.9950663192900846,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000002274741449123391,
+              "predictedDistanceDelta": 5.4364637236403723e-8
+            },
+            {
+              "triangle": 11988,
+              "indices": [
+                10980,
+                10976,
+                10979
+              ],
+              "subpixelBits": 8,
+              "score": 0.02287214766932653,
+              "cpuFit": {
+                "normal": 0.012163186639308305,
+                "distance": 0.00009309426249792807
+              },
+              "gpuFit": {
+                "normal": 0.010496597837574227,
+                "distance": 0.0001192689299460703
+              },
+              "altitude": 0.14842536648571067,
+              "normalMagnitude": 0.9964873280390553,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 1.0624920481890325e-8,
+              "predictedDistanceDelta": 5.137625302964466e-8
+            },
+            {
+              "triangle": 59626,
+              "indices": [
+                43522,
+                43523,
+                43524
+              ],
+              "subpixelBits": null,
+              "score": 2.2971742299123092,
+              "cpuFit": {
+                "normal": 1.1258550953074702,
+                "distance": 0.021986162003181153
+              },
+              "gpuFit": {
+                "normal": 1.12737292247458,
+                "distance": 0.02196005012707758
+              },
+              "altitude": 0.09245040587516642,
+              "normalMagnitude": 0.989285458589562,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000004420919768405922,
+              "predictedDistanceDelta": 1.1416759759796946e-7
+            }
+          ]
+        },
+        {
+          "x": 104,
+          "y": 46,
+          "cpu": [
+            -0.3464117646217346,
+            0.2284093201160431,
+            0.9098506569862366,
+            3.668306827545166
+          ],
+          "gpu": [
+            -0.34629401564598083,
+            0.22819450497627258,
+            0.9099492430686951,
+            3.6683077812194824
+          ],
+          "normalError": 0.00026406359313658036,
+          "distanceError": 9.5367431640625e-7,
+          "matches": [
+            {
+              "triangle": 12501,
+              "indices": [
+                11391,
+                11390,
+                11392
+              ],
+              "subpixelBits": 8,
+              "score": 0.0000010310967296757375,
+              "cpuFit": {
+                "normal": 8.10540499526437e-8,
+                "distance": 5.449331776929967e-7
+              },
+              "gpuFit": {
+                "normal": 4.8969278940046035e-8,
+                "distance": 3.561402230900512e-7
+              },
+              "altitude": 0.14930814498913075,
+              "normalMagnitude": 0.9986520294691887,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0002640929369643828,
+              "predictedDistanceDelta": 0.0000011424672710091954
+            },
+            {
+              "triangle": 12501,
+              "indices": [
+                11391,
+                11390,
+                11392
+              ],
+              "subpixelBits": null,
+              "score": 0.00046108483691069895,
+              "cpuFit": {
+                "normal": 0.00023724587079932192,
+                "distance": 0.000003243199188318613
+              },
+              "gpuFit": {
+                "normal": 0.00021826707585374965,
+                "distance": 0.0000023286910693087748
+              },
+              "altitude": 0.15077952505400882,
+              "normalMagnitude": 0.9986493452057179,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000001299147509440593,
+              "predictedDistanceDelta": 3.916619739641192e-8
+            },
+            {
+              "triangle": 4114,
+              "indices": [
+                4696,
+                4776,
+                4772
+              ],
+              "subpixelBits": 8,
+              "score": 4.160614857074927,
+              "cpuFit": {
+                "normal": 1.9249780743683556,
+                "distance": 0.1553593594770608
+              },
+              "gpuFit": {
+                "normal": 1.9249190158102119,
+                "distance": 0.1553584074192993
+              },
+              "altitude": 0.09477375987927988,
+              "normalMagnitude": 0.9962497211956284,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 7.750080788126399e-9,
+              "predictedDistanceDelta": 1.6165548899493842e-9
+            },
+            {
+              "triangle": 4114,
+              "indices": [
+                4696,
+                4776,
+                4772
+              ],
+              "subpixelBits": null,
+              "score": 4.162351038210552,
+              "cpuFit": {
+                "normal": 1.9258177235677596,
+                "distance": 0.15538746628402933
+              },
+              "gpuFit": {
+                "normal": 1.9257593233332226,
+                "distance": 0.1553865250255404
+              },
+              "altitude": 0.0946857024439194,
+              "normalMagnitude": 0.996093495819758,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000011597973993409349,
+              "predictedDistanceDelta": 1.2415827477241237e-8
+            }
+          ]
+        },
+        {
+          "x": 36,
+          "y": 59,
+          "cpu": [
+            -0.2311147153377533,
+            0.13736705482006073,
+            0.9631803035736084,
+            3.818937301635742
+          ],
+          "gpu": [
+            -0.23123030364513397,
+            0.13710597157478333,
+            0.9631896615028381,
+            3.818941831588745
+          ],
+          "normalError": 0.0002856793457833099,
+          "distanceError": 0.0000045299530029296875,
+          "matches": [
+            {
+              "triangle": 72396,
+              "indices": [
+                52448,
+                50183,
+                52445
+              ],
+              "subpixelBits": 8,
+              "score": 9.462620726853729e-7,
+              "cpuFit": {
+                "normal": 9.050657399556477e-8,
+                "distance": 4.45776575652701e-7
+              },
+              "gpuFit": {
+                "normal": 1.0927163729849652e-7,
+                "distance": 3.007072857386106e-7
+              },
+              "altitude": 0.16669015404375612,
+              "normalMagnitude": 0.9992121072758381,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.00028569515620854695,
+              "predictedDistanceDelta": 0.000003783469141538376
+            },
+            {
+              "triangle": 72396,
+              "indices": [
+                52448,
+                50183,
+                52445
+              ],
+              "subpixelBits": null,
+              "score": 0.0005199521934241742,
+              "cpuFit": {
+                "normal": 0.0003880219142837294,
+                "distance": 0.000008139511854299286
+              },
+              "gpuFit": {
+                "normal": 0.0001201335471611814,
+                "distance": 0.0000036572201249640557
+              },
+              "altitude": 0.1681701605741768,
+              "normalMagnitude": 0.999220990987975,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000012200795617114988,
+              "predictedDistanceDelta": 4.766127359445704e-8
+            },
+            {
+              "triangle": 72404,
+              "indices": [
+                50184,
+                50183,
+                52448
+              ],
+              "subpixelBits": null,
+              "score": 0.0033432009733028903,
+              "cpuFit": {
+                "normal": 0.0016065303993751919,
+                "distance": 0.000013328495553466269
+              },
+              "gpuFit": {
+                "normal": 0.0017055294359993507,
+                "distance": 0.00001781264237488145
+              },
+              "altitude": 0.1966275032335422,
+              "normalMagnitude": 0.9992869572860539,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0000011708820866524378,
+              "predictedDistanceDelta": 4.5806181514507216e-8
+            },
+            {
+              "triangle": 72404,
+              "indices": [
+                50184,
+                50183,
+                52448
+              ],
+              "subpixelBits": 8,
+              "score": 0.003782988066797579,
+              "cpuFit": {
+                "normal": 0.0018775429179977033,
+                "distance": 0.000022290393346224846
+              },
+              "gpuFit": {
+                "normal": 0.0018614479660832382,
+                "distance": 0.000021706789370412594
+              },
+              "altitude": 0.19657441924229374,
+              "normalMagnitude": 0.9992785376762048,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.00041179475364852043,
+              "predictedDistanceDelta": 0.00000511355697874194
+            }
+          ]
+        },
+        {
+          "x": 28,
+          "y": 72,
+          "cpu": [
+            -0.6351500153541565,
+            0.15820513665676117,
+            0.7560127973556519,
+            3.8709399700164795
+          ],
+          "gpu": [
+            -0.6351943612098694,
+            0.15797610580921173,
+            0.7560234665870667,
+            3.870927095413208
+          ],
+          "normalError": 0.00023352840629590457,
+          "distanceError": 0.000012874603271484375,
+          "matches": [
+            {
+              "triangle": 15341,
+              "indices": [
+                13591,
+                13597,
+                13598
+              ],
+              "subpixelBits": 8,
+              "score": 0.0000010236397573251003,
+              "cpuFit": {
+                "normal": 1.2965096636934563e-7,
+                "distance": 4.620411702127569e-7
+              },
+              "gpuFit": {
+                "normal": 9.91655939190344e-8,
+                "distance": 3.327820268239634e-7
+              },
+              "altitude": 0.17611736568274497,
+              "normalMagnitude": 0.9995160473174443,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.00023353608252663018,
+              "predictedDistanceDelta": 0.000012745344128095581
+            },
+            {
+              "triangle": 15341,
+              "indices": [
+                13591,
+                13597,
+                13598
+              ],
+              "subpixelBits": null,
+              "score": 0.0006855181078956412,
+              "cpuFit": {
+                "normal": 0.00031964727495920915,
+                "distance": 0.000039218096010706915
+              },
+              "gpuFit": {
+                "normal": 0.0003003183930068706,
+                "distance": 0.000026334343918854586
+              },
+              "altitude": 0.17542416569875863,
+              "normalMagnitude": 0.9995205404757339,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 2.794539705639364e-7,
+              "predictedDistanceDelta": 9.148820367954613e-9
+            },
+            {
+              "triangle": 380,
+              "indices": [
+                544,
+                545,
+                546
+              ],
+              "subpixelBits": null,
+              "score": 2.6980508351982206,
+              "cpuFit": {
+                "normal": 1.2244352591588419,
+                "distance": 0.12457722600874144
+              },
+              "gpuFit": {
+                "normal": 1.2244483657555145,
+                "distance": 0.12458998427512302
+              },
+              "altitude": 0.06844280882550587,
+              "normalMagnitude": 0.9982675493750364,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.00000876165601749193,
+              "predictedDistanceDelta": 1.1633688989931557e-7
+            },
+            {
+              "triangle": 380,
+              "indices": [
+                544,
+                545,
+                546
+              ],
+              "subpixelBits": 8,
+              "score": 2.698291276194416,
+              "cpuFit": {
+                "normal": 1.2245319771866754,
+                "distance": 0.12459824454657342
+              },
+              "gpuFit": {
+                "normal": 1.2245499516974714,
+                "distance": 0.12461110276369558
+              },
+              "altitude": 0.0707648785856791,
+              "normalMagnitude": 0.9982698068132825,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.766680069585049e-9,
+              "predictedDistanceDelta": 1.638614932630844e-8
+            }
+          ]
+        },
+        {
+          "x": 90,
+          "y": 72,
+          "cpu": [
+            -0.6762565970420837,
+            0.1599159836769104,
+            0.7190993428230286,
+            3.8773880004882812
+          ],
+          "gpu": [
+            -0.67628413438797,
+            0.15952974557876587,
+            0.7191592454910278,
+            3.8773694038391113
+          ],
+          "normalError": 0.00039182458257515303,
+          "distanceError": 0.000018596649169921875,
+          "matches": [
+            {
+              "triangle": 15338,
+              "indices": [
+                13596,
+                13597,
+                13591
+              ],
+              "subpixelBits": 8,
+              "score": 9.507615631537952e-7,
+              "cpuFit": {
+                "normal": 6.196220785852932e-8,
+                "distance": 1.993094107533011e-7
+              },
+              "gpuFit": {
+                "normal": 6.342323673245082e-8,
+                "distance": 6.260667078095139e-7
+              },
+              "altitude": 0.12293007456325014,
+              "normalMagnitude": 0.9983959665291133,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.00039181173721380676,
+              "predictedDistanceDelta": 0.00001942202528848469
+            },
+            {
+              "triangle": 15338,
+              "indices": [
+                13596,
+                13597,
+                13591
+              ],
+              "subpixelBits": null,
+              "score": 0.0005350791090417573,
+              "cpuFit": {
+                "normal": 0.00028694866272718225,
+                "distance": 0.000004388094511753593
+              },
+              "gpuFit": {
+                "normal": 0.0002295544112950399,
+                "distance": 0.000014187940507781605
+              },
+              "altitude": 0.12467528015807089,
+              "normalMagnitude": 0.9983970271606516,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 4.920533785288168e-7,
+              "predictedDistanceDelta": 2.0614150386677466e-8
+            },
+            {
+              "triangle": 62103,
+              "indices": [
+                45395,
+                548,
+                549
+              ],
+              "subpixelBits": null,
+              "score": 2.737490620758978,
+              "cpuFit": {
+                "normal": 1.2607355335212498,
+                "distance": 0.10795459979666644
+              },
+              "gpuFit": {
+                "normal": 1.2608273264166492,
+                "distance": 0.10797316102441279
+              },
+              "altitude": 0.11673115586389729,
+              "normalMagnitude": 0.9977010548459518,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000012860801509252686,
+              "predictedDistanceDelta": 3.542142357204625e-8
+            },
+            {
+              "triangle": 62103,
+              "indices": [
+                45395,
+                548,
+                549
+              ],
+              "subpixelBits": 8,
+              "score": 2.7383619294906207,
+              "cpuFit": {
+                "normal": 1.2612049042996083,
+                "distance": 0.10792097719727023
+              },
+              "gpuFit": {
+                "normal": 1.261296492726063,
+                "distance": 0.1079395552676794
+              },
+              "altitude": 0.11718238253018384,
+              "normalMagnitude": 0.997679918207666,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 1.6873504845338428e-8,
+              "predictedDistanceDelta": 1.8578760752063772e-8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "stereo",
+      "name": "jump",
+      "pixels": [
+        {
+          "x": 44,
+          "y": 75,
+          "cpu": [
+            0.16819456219673157,
+            0.18651612102985382,
+            0.9679474830627441,
+            3.9627132415771484
+          ],
+          "gpu": [
+            0.16806049644947052,
+            0.1871599555015564,
+            0.9678465127944946,
+            3.962724208831787
+          ],
+          "normalError": 0.0006653506193065249,
+          "distanceError": 0.000010967254638671875,
+          "matches": [
+            {
+              "triangle": 1414,
+              "indices": [
+                1988,
+                1979,
+                1986
+              ],
+              "subpixelBits": 8,
+              "score": 0.0000013818473827929279,
+              "cpuFit": {
+                "normal": 9.625012731792794e-8,
+                "distance": 4.1951833917863723e-7
+              },
+              "gpuFit": {
+                "normal": 1.5929107781825596e-7,
+                "distance": 7.067878384781068e-7
+              },
+              "altitude": 0.13986309412487669,
+              "normalMagnitude": 0.9979106297959566,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000665287503390689,
+              "predictedDistanceDelta": 0.000010679985139372405
+            },
+            {
+              "triangle": 1414,
+              "indices": [
+                1988,
+                1979,
+                1986
+              ],
+              "subpixelBits": null,
+              "score": 0.002589624762940364,
+              "cpuFit": {
+                "normal": 0.0016163796145216031,
+                "distance": 0.00001302439096040331
+              },
+              "gpuFit": {
+                "normal": 0.0009581093974217746,
+                "distance": 0.0000021113600365829654
+              },
+              "altitude": 0.13996624665471155,
+              "normalMagnitude": 0.9978614188833296,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000003044508499365896,
+              "predictedDistanceDelta": 5.422371485153121e-8
+            },
+            {
+              "triangle": 88737,
+              "indices": [
+                48312,
+                48313,
+                42271
+              ],
+              "subpixelBits": 8,
+              "score": 4.289060369499714,
+              "cpuFit": {
+                "normal": 1.9621259470099326,
+                "distance": 0.18244203404037673
+              },
+              "gpuFit": {
+                "normal": 1.9620613132118168,
+                "distance": 0.18243107523758795
+              },
+              "altitude": 0.13323479729729729,
+              "normalMagnitude": 1.0000885902256595,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 3.5903551004593666e-8,
+              "predictedDistanceDelta": 8.45184988662595e-9
+            },
+            {
+              "triangle": 66408,
+              "indices": [
+                48312,
+                48308,
+                48311
+              ],
+              "subpixelBits": 8,
+              "score": 4.289166764492766,
+              "cpuFit": {
+                "normal": 1.9621957861114256,
+                "distance": 0.1824256061130214
+              },
+              "gpuFit": {
+                "normal": 1.962130726781633,
+                "distance": 0.18241464548668596
+              },
+              "altitude": 0.13758005601132942,
+              "normalMagnitude": 0.9999278002765645,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 3.3845952015472316e-8,
+              "predictedDistanceDelta": 6.628303239608613e-9
+            }
+          ]
+        },
+        {
+          "x": 106,
+          "y": 75,
+          "cpu": [
+            -0.27842432260513306,
+            0.16887027025222778,
+            0.9454960227012634,
+            3.955014944076538
+          ],
+          "gpu": [
+            -0.27798864245414734,
+            0.17024822533130646,
+            0.9453770518302917,
+            3.9550485610961914
+          ],
+          "normalError": 0.0014500798123073826,
+          "distanceError": 0.00003361701965332031,
+          "matches": [
+            {
+              "triangle": 1403,
+              "indices": [
+                1971,
+                1970,
+                1973
+              ],
+              "subpixelBits": 8,
+              "score": 3.394042268817462e-7,
+              "cpuFit": {
+                "normal": 5.576031507643684e-8,
+                "distance": 7.051964745485861e-8
+              },
+              "gpuFit": {
+                "normal": 7.755431930263095e-8,
+                "distance": 1.3556994504781983e-7
+              },
+              "altitude": 0.09335223066111745,
+              "normalMagnitude": 0.9988125679586177,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0014501124428404838,
+              "predictedDistanceDelta": 0.00003355196935572735
+            },
+            {
+              "triangle": 1403,
+              "indices": [
+                1971,
+                1970,
+                1973
+              ],
+              "subpixelBits": null,
+              "score": 0.002742267243586814,
+              "cpuFit": {
+                "normal": 0.0016825598115811726,
+                "distance": 0.000006347868557909919
+              },
+              "gpuFit": {
+                "normal": 0.0010261480980711894,
+                "distance": 0.000027211465376542066
+              },
+              "altitude": 0.09219505512418957,
+              "normalMagnitude": 0.9988963586790347,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.0000026213930863263242,
+              "predictedDistanceDelta": 5.768571886832774e-8
+            },
+            {
+              "triangle": 82023,
+              "indices": [
+                58645,
+                58649,
+                58650
+              ],
+              "subpixelBits": 8,
+              "score": 0.6906867876589861,
+              "cpuFit": {
+                "normal": 0.3456580917451114,
+                "distance": 0.00023850304135875078
+              },
+              "gpuFit": {
+                "normal": 0.3445826016894227,
+                "distance": 0.00020759118309321423
+              },
+              "altitude": 0.12540603268082856,
+              "normalMagnitude": 0.9999885296065647,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0007546465149895952,
+              "predictedDistanceDelta": 0.00006452887791885686
+            },
+            {
+              "triangle": 82023,
+              "indices": [
+                58645,
+                58649,
+                58650
+              ],
+              "subpixelBits": null,
+              "score": 0.6912237822487202,
+              "cpuFit": {
+                "normal": 0.3459822988410675,
+                "distance": 0.00019749280258940516
+              },
+              "gpuFit": {
+                "normal": 0.3448129968066306,
+                "distance": 0.00023099379843261048
+              },
+              "altitude": 0.1269489912979403,
+              "normalMagnitude": 0.9999760202021807,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.0000014788542621865207,
+              "predictedDistanceDelta": 1.1602381011499574e-7
+            }
+          ]
+        },
+        {
+          "x": 105,
+          "y": 84,
+          "cpu": [
+            0.18198908865451813,
+            -0.10383956879377365,
+            0.9778022170066833,
+            3.914360523223877
+          ],
+          "gpu": [
+            0.1820976734161377,
+            -0.10353792458772659,
+            0.9778140187263489,
+            3.9143731594085693
+          ],
+          "normalError": 0.00032081015894887456,
+          "distanceError": 0.000012636184692382812,
+          "matches": [
+            {
+              "triangle": 56498,
+              "indices": [
+                41156,
+                41154,
+                41153
+              ],
+              "subpixelBits": null,
+              "score": 0.00033254199295267115,
+              "cpuFit": {
+                "normal": 0.00024660139017396046,
+                "distance": 0.000009428993682725206
+              },
+              "gpuFit": {
+                "normal": 0.00007331512748058819,
+                "distance": 0.0000031964816153973175
+              },
+              "altitude": 0.20028611609209157,
+              "normalMagnitude": 0.9999721016115716,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 8.93902941807722e-7,
+              "predictedDistanceDelta": 1.0709394260288718e-8
+            },
+            {
+              "triangle": 56498,
+              "indices": [
+                41156,
+                41154,
+                41153
+              ],
+              "subpixelBits": 8,
+              "score": 0.0003335021808428991,
+              "cpuFit": {
+                "normal": 0.0003207941493258823,
+                "distance": 0.00001251484399444891
+              },
+              "gpuFit": {
+                "normal": 4.214930641165017e-8,
+                "distance": 1.510382161562518e-7
+              },
+              "altitude": 0.2037542518098954,
+              "normalMagnitude": 0.9999707936068286,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 2.2582912443734028e-8,
+              "predictedDistanceDelta": 2.9697518222349117e-8
+            },
+            {
+              "triangle": 56495,
+              "indices": [
+                41153,
+                41154,
+                41151
+              ],
+              "subpixelBits": null,
+              "score": 0.00033681806527897603,
+              "cpuFit": {
+                "normal": 0.00023171456032494662,
+                "distance": 0.0000015372001693769732
+              },
+              "gpuFit": {
+                "normal": 0.00008939362951128071,
+                "distance": 0.000014172675273371738
+              },
+              "altitude": 0.1847816477718044,
+              "normalMagnitude": 1.0000029960060268,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 9.347243903263071e-7,
+              "predictedDistanceDelta": 7.095883880481324e-10
+            },
+            {
+              "triangle": 56495,
+              "indices": [
+                41153,
+                41154,
+                41151
+              ],
+              "subpixelBits": 8,
+              "score": 0.00034935110814659825,
+              "cpuFit": {
+                "normal": 0.0003226638183641287,
+                "distance": 0.000001670480735072033
+              },
+              "gpuFit": {
+                "normal": 0.000014019494702890063,
+                "distance": 0.000010997314344507458
+              },
+              "altitude": 0.18340876758414393,
+              "normalMagnitude": 1.0000042690741866,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 2.4427413389225503e-8,
+              "predictedDistanceDelta": 3.161038719667886e-8
+            }
+          ]
+        },
+        {
+          "x": 126,
+          "y": 99,
+          "cpu": [
+            0.7760140895843506,
+            0.16241629421710968,
+            0.609444797039032,
+            3.9316155910491943
+          ],
+          "gpu": [
+            0.7763393521308899,
+            0.16408862173557281,
+            0.608582079410553,
+            3.9316728115081787
+          ],
+          "normalError": 0.0019096483340339753,
+          "distanceError": 0.000057220458984375,
+          "matches": [
+            {
+              "triangle": 37379,
+              "indices": [
+                29092,
+                29093,
+                29090
+              ],
+              "subpixelBits": 8,
+              "score": 0.001967973260242394,
+              "cpuFit": {
+                "normal": 5.277419007538573e-7,
+                "distance": 1.0736222888496627e-7
+              },
+              "gpuFit": {
+                "normal": 0.001909911650871879,
+                "distance": 0.000057426505240876224
+              },
+              "altitude": 0.06694856937370015,
+              "normalMagnitude": 0.9986516681235457,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 4.5792520055256424e-8,
+              "predictedDistanceDelta": 9.868402761625816e-8
+            },
+            {
+              "triangle": 37379,
+              "indices": [
+                29092,
+                29093,
+                29090
+              ],
+              "subpixelBits": null,
+              "score": 0.005927069960493872,
+              "cpuFit": {
+                "normal": 0.003057040134257689,
+                "distance": 0.00008133063949467001
+              },
+              "gpuFit": {
+                "normal": 0.002764392074212526,
+                "distance": 0.000024307112528987318
+              },
+              "altitude": 0.06795645862599071,
+              "normalMagnitude": 0.9988719156361627,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000009590758182065424,
+              "predictedDistanceDelta": 1.9693201869230847e-7
+            },
+            {
+              "triangle": 37383,
+              "indices": [
+                29090,
+                29093,
+                29097
+              ],
+              "subpixelBits": null,
+              "score": 0.013713780408072793,
+              "cpuFit": {
+                "normal": 0.0060296831749788934,
+                "distance": 0.00004296717302665343
+              },
+              "gpuFit": {
+                "normal": 0.007541471299326996,
+                "distance": 0.00009965876074025104
+              },
+              "altitude": 0.023613770404185688,
+              "normalMagnitude": 1.001048865097654,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.00003313580698369592,
+              "predictedDistanceDelta": 5.288712707773868e-7
+            },
+            {
+              "triangle": 37383,
+              "indices": [
+                29090,
+                29093,
+                29097
+              ],
+              "subpixelBits": 8,
+              "score": 0.03514236697629124,
+              "cpuFit": {
+                "normal": 0.01665731258844384,
+                "distance": 0.00023053959976238048
+              },
+              "gpuFit": {
+                "normal": 0.0179666663651383,
+                "distance": 0.00028784842294671265
+              },
+              "altitude": 0.023461923155119427,
+              "normalMagnitude": 1.0028092367203287,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 5.670426396537736e-8,
+              "predictedDistanceDelta": 8.836419995716938e-8
+            }
+          ]
+        },
+        {
+          "x": 51,
+          "y": 100,
+          "cpu": [
+            -0.4523787796497345,
+            -0.5150076746940613,
+            0.7280938029289246,
+            3.8825533390045166
+          ],
+          "gpu": [
+            -0.4526810944080353,
+            -0.5145673155784607,
+            0.7282171845436096,
+            3.8825390338897705
+          ],
+          "normalError": 0.000548209254410469,
+          "distanceError": 0.00001430511474609375,
+          "matches": [
+            {
+              "triangle": 30748,
+              "indices": [
+                24097,
+                24095,
+                24261
+              ],
+              "subpixelBits": null,
+              "score": 0.0005600584154139495,
+              "cpuFit": {
+                "normal": 0.0001994396948362179,
+                "distance": 0.000005732463483898442
+              },
+              "gpuFit": {
+                "normal": 0.0003464351699854923,
+                "distance": 0.000008451087108340971
+              },
+              "altitude": 0.22146613723760156,
+              "normalMagnitude": 0.99934610405522,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000002336062880291,
+              "predictedDistanceDelta": 1.215641538543366e-7
+            },
+            {
+              "triangle": 30748,
+              "indices": [
+                24097,
+                24095,
+                24261
+              ],
+              "subpixelBits": 8,
+              "score": 0.0005636742969482976,
+              "cpuFit": {
+                "normal": 0.0005481970539276054,
+                "distance": 0.000014825844416144207
+              },
+              "gpuFit": {
+                "normal": 8.012908885568362e-8,
+                "distance": 5.712695156923076e-7
+              },
+              "altitude": 0.22232621031281788,
+              "normalMagnitude": 0.9993509810799053,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 6.050388326757631e-8,
+              "predictedDistanceDelta": 5.0539845641850434e-8
+            },
+            {
+              "triangle": 28674,
+              "indices": [
+                21695,
+                21694,
+                22723
+              ],
+              "subpixelBits": null,
+              "score": 4.262544727343531,
+              "cpuFit": {
+                "normal": 1.9828205934372694,
+                "distance": 0.14846188679577033
+              },
+              "gpuFit": {
+                "normal": 1.982786301766091,
+                "distance": 0.14847594534440045
+              },
+              "altitude": 0.0957196810663357,
+              "normalMagnitude": 0.9883121788181576,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000003873780117209242,
+              "predictedDistanceDelta": 2.465661159689603e-7
+            },
+            {
+              "triangle": 28674,
+              "indices": [
+                21695,
+                21694,
+                22723
+              ],
+              "subpixelBits": 8,
+              "score": 4.2626207024912866,
+              "cpuFit": {
+                "normal": 1.98285956703321,
+                "distance": 0.14846080725230681
+              },
+              "gpuFit": {
+                "normal": 1.9828252847117938,
+                "distance": 0.1484750434939759
+              },
+              "altitude": 0.0943139777646781,
+              "normalMagnitude": 0.9882694407206751,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 3.729183565414467e-8,
+              "predictedDistanceDelta": 6.887307701930467e-8
+            }
+          ]
+        },
+        {
+          "x": 113,
+          "y": 100,
+          "cpu": [
+            -0.449165016412735,
+            -0.5203942656517029,
+            0.726250946521759,
+            3.873034954071045
+          ],
+          "gpu": [
+            -0.4495181739330292,
+            -0.5198846459388733,
+            0.7263975143432617,
+            3.8730175495147705
+          ],
+          "normalError": 0.0006371142849951628,
+          "distanceError": 0.000017404556274414062,
+          "matches": [
+            {
+              "triangle": 30748,
+              "indices": [
+                24097,
+                24095,
+                24261
+              ],
+              "subpixelBits": null,
+              "score": 0.0006523609871825736,
+              "cpuFit": {
+                "normal": 0.00019050559983001516,
+                "distance": 0.000011018064073109457
+              },
+              "gpuFit": {
+                "normal": 0.00044457302213141993,
+                "distance": 0.000006264301148029006
+              },
+              "altitude": 0.22006926184201853,
+              "normalMagnitude": 0.9991756074083802,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 0.000002350814336023967,
+              "predictedDistanceDelta": 1.2219105327559987e-7
+            },
+            {
+              "triangle": 30748,
+              "indices": [
+                24097,
+                24095,
+                24261
+              ],
+              "subpixelBits": 8,
+              "score": 0.0006549696100422872,
+              "cpuFit": {
+                "normal": 0.0006371458189581771,
+                "distance": 0.00001756765450489084
+              },
+              "gpuFit": {
+                "normal": 4.2868379230452064e-8,
+                "distance": 2.13268199988903e-7
+              },
+              "altitude": 0.2209811271981209,
+              "normalMagnitude": 0.999177468119847,
+              "insideCpu": true,
+              "insideGpu": true,
+              "predictedNormalDelta": 5.265372136373362e-8,
+              "predictedDistanceDelta": 5.0169969512126045e-8
+            },
+            {
+              "triangle": 30513,
+              "indices": [
+                24096,
+                24095,
+                24097
+              ],
+              "subpixelBits": 8,
+              "score": 0.005971212004814062,
+              "cpuFit": {
+                "normal": 0.0027939089433662865,
+                "distance": 0.000009632797042691266
+              },
+              "gpuFit": {
+                "normal": 0.0031599506225886346,
+                "distance": 0.000007719641816450462
+              },
+              "altitude": 0.1715081210531694,
+              "normalMagnitude": 0.9992468175743738,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 5.018393786620426e-8,
+              "predictedDistanceDelta": 5.211741527233471e-8
+            },
+            {
+              "triangle": 30513,
+              "indices": [
+                24096,
+                24095,
+                24097
+              ],
+              "subpixelBits": null,
+              "score": 0.006876177604754704,
+              "cpuFit": {
+                "normal": 0.003215820442284998,
+                "distance": 0.0000018180680454449316
+              },
+              "gpuFit": {
+                "normal": 0.003643074535222167,
+                "distance": 0.000015464559202094108
+              },
+              "altitude": 0.17105138606500686,
+              "normalMagnitude": 0.9992493844940314,
+              "insideCpu": false,
+              "insideGpu": false,
+              "predictedNormalDelta": 0.000001835765821306545,
+              "predictedDistanceDelta": 1.2192902687502283e-7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reportSha256": "653dd3d4a8d588830b4823b06bf59166b4c5f7ce8c1d7fa100251a18b869e27e",
+  "summary": {
+    "geometryFailures": 26,
+    "closeQuantizationFits": 14,
+    "unresolved": 12,
+    "supportedAltitudeRange": [
+      0.09335223066111745,
+      0.17611736568274497
+    ]
+  }
+}

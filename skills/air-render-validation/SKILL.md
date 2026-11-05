@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Nsight2026.3.1 preflight: docs/character-raster-conditioning-2026-11-05.md.
+Existing arbitrary GROUND cannot attach; bounded through-Nsight Vulkan replay
+connected but explicit GPUcounteraccess denial produced NOtrace. Originalgame
+alive, no security/frequency changes. Await specific temporarypermission answer;
+restore originalsetting if approved, no unchangedlaunch retries. Offline screen
+rounding explains14/26geometryfailures only, not fullGPU/canonical/FPS acceptance.
+
 Authored raster pair: docs/character-raster-pair-2026-11-05.md. Retain raw MRT
 and vertex banks, validate per-eye nonvacuity and wrong current/history controls.
 Final NVIDIA V5 canonical26pixels/occlusion49<50 FAIL; same-current-stream24banks

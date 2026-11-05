@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Raster Conditioning Subset / Nsight Hardware Permission Boundary
+
+Receipt docs/character-raster-conditioning-2026-11-05.md. Previous turn PROGRESS.
+Offline originalFBX+validatedV5rawbanks:14/26failedgeometrypixels fit same-triangle
+1/256px rounding;12unresolved. No GPU rerun, no CPUoracle/tolerance/nearplanefix,
+not hardwareownership/canonical/world/Specularcost/FPS proof. SixfocusedPASS
+6.642s; no new fullsuite/build/runtimefix/deploy. Codex character read-onlysidecar
+completed/closed; Cursorbreakerunchanged/noretry. NsightCLI2026.3.1 confirmed.
+Existingnative12132 attachfailed but OSalive/window242943882responds. Distinct
+through-Nsight no-window capturedSpecular217 Vulkan replayconnected, then explicit
+GPU Performance Counters unavailable; NOtrace. Ownngfx/replay terminal. Clocks
+unaltered, no security/counter settingschanged. Asked user specifictemporary
+GPUcounterpermission+restore; answerpending. Do not repeat on unchangedstate.
+NEXT approvedhardwaretrace if permission granted, otherwise usefulcounter-free
+actualhotpath work; no endlessskinparity/timingrescue. Originalnative/server/QA
+unchanged. FullgoalACTIVE/EarthFPS/NVIDIAstartup/canonical/nativeVR allOPEN.
+Neverstage/resetROOT/wholemergeresearch; existingdirtyworkuntouched.
+
 ## Latest: Authored Raster Routing Isolated / Canonical Admission FAILED
 
 Receipt docs/character-raster-pair-2026-11-05.md. Actual final NVIDIA V5 same

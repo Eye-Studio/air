@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Raster Conditioning Subset / Nsight Counter Access
+
+docs/character-raster-conditioning-2026-11-05.md. Offline retained26geometry
+failures:14 fit same-triangle1/256px rounding,12unresolved; NOT hardware ownership,
+canonical acceptance or Specular-cost proof. No oracle/tolerance/near-plane fix.
+Nsight2026.3.1 actually launches/connects bounded Vulkan replay but GPU Trace
+fails explicitly at GPUcounterpermission. No trace, no settings change; original
+GROUND alive. Pending specific approval; no unchanged attach/launch retry.
+
 ## Authored GPU Pose Raster: Routing Isolated, Canonical Gate Failed
 
 docs/character-raster-pair-2026-11-05.md. Final actual NVIDIA V5, same raw as V4:
