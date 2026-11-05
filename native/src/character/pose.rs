@@ -226,6 +226,48 @@ impl Pose {
         Ok(())
     }
 
+    /// Share influence reads without changing either stream's arithmetic order.
+    pub fn positions_and_normals(
+        &self,
+        character: &Character,
+        positions: &mut Vec<[f32; 3]>,
+        normals: &mut Vec<[f32; 3]>,
+    ) {
+        assert_eq!(character.positions.len(), character.normals.len());
+        let count = character.positions.len() / 3;
+        positions.resize(count, [0.0; 3]);
+        normals.resize(count, [0.0; 3]);
+        for i in 0..count {
+            let p = &character.positions[i * 3..i * 3 + 3];
+            let n = &character.normals[i * 3..i * 3 + 3];
+            let mut point = [0.0; 3];
+            let mut normal = [0.0; 3];
+            for j in 0..4 {
+                let weight = character.skin_weights[i * 4 + j] as f64;
+                if weight == 0.0 {
+                    continue;
+                }
+                let m = &self.skin[character.skin_indices[i * 4 + j] as usize];
+                for r in 0..3 {
+                    point[r] += weight
+                        * (m[r] * p[0] as f64
+                            + m[4 + r] * p[1] as f64
+                            + m[8 + r] * p[2] as f64
+                            + m[12 + r]);
+                    normal[r] += weight
+                        * (m[r] * n[0] as f64 + m[4 + r] * n[1] as f64 + m[8 + r] * n[2] as f64);
+                }
+            }
+            positions[i] = point.map(|v| v as f32);
+            let length = normal.iter().map(|v| v * v).sum::<f64>().sqrt();
+            normals[i] = if length > 1e-20 {
+                normal.map(|v| (v / length) as f32)
+            } else {
+                [0.0; 3]
+            };
+        }
+    }
+
     pub fn positions(&self, character: &Character, output: &mut Vec<[f32; 3]>) {
         output.resize(character.positions.len() / 3, [0.0; 3]);
         for (i, out) in output.iter_mut().enumerate() {
@@ -275,6 +317,10 @@ impl Pose {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "pose_fusion_tests.rs"]
+mod fusion_tests;
 
 #[cfg(test)]
 mod tests {

@@ -1,0 +1,1225 @@
+{
+  "schemaVersion": 1,
+  "baseRevision": "cc0c0098fadee008e3c804ecf70a412b17b68676",
+  "backend": "Vulkan",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "surface": [
+    1280,
+    800
+  ],
+  "internal": [
+    640,
+    400
+  ],
+  "component": {
+    "arch": "x86_64",
+    "benchmark": "pose_positions_and_normals_full_actual_mesh",
+    "debug_assertions": true,
+    "fused_median_ns": 13624550,
+    "fused_ns": [
+      14393500,
+      13602200,
+      13388600,
+      13481100,
+      13479600,
+      13465800,
+      13641300,
+      13845900,
+      13994500,
+      14410800,
+      13937000,
+      13813900,
+      13684700,
+      13625200,
+      13742900,
+      13592200,
+      13556700,
+      13474300,
+      13435800,
+      13444200,
+      13623900,
+      16837000,
+      13635500,
+      13615700
+    ],
+    "fused_p95_ns": 14410800,
+    "invocations_per_window": 10,
+    "median_fused_over_reference": 0.8720772445929424,
+    "order": "even_reference_first_odd_fused_first",
+    "os": "windows",
+    "p95_fused_over_reference": 0.748364180220602,
+    "paired_fused_over_reference": [
+      0.9157801644058738,
+      0.8700563526228596,
+      0.6952805301094701,
+      0.855421457397396,
+      0.8437194862422072,
+      0.8670495666619448,
+      0.8831721244610186,
+      0.877133300391501,
+      0.9050489241852975,
+      0.9336322172696175,
+      0.8612283487922286,
+      0.8847974379503603,
+      0.8867857281716974,
+      0.86796323075061,
+      0.8781630201410898,
+      0.8773519748520232,
+      0.8805911010068204,
+      0.8738197146562905,
+      0.8740778328584254,
+      0.8685164249491263,
+      0.5812070458646713,
+      1.0799663893574851,
+      0.8459324147429416,
+      0.8570664215933126
+    ],
+    "paired_ratio_median": 0.8739487737573579,
+    "paired_ratio_p95": 0.9336322172696175,
+    "paired_windows": 24,
+    "pose_index": "(window * 10 + invocation) % 24",
+    "poses": [
+      [
+        {
+          "looping": true,
+          "name": "idle",
+          "seconds": 0,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "idle",
+          "seconds": 3.4779998588562013,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "idle",
+          "seconds": 7.613999691009522,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "running",
+          "seconds": 0,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "running",
+          "seconds": 0.2589999955892563,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "running",
+          "seconds": 0.5669999903440476,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "running2",
+          "seconds": 0,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "running2",
+          "seconds": 0.22816666960716248,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "running2",
+          "seconds": 0.4995000064373017,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "jumping",
+          "seconds": 0,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "jumping",
+          "seconds": 0.6968333303928376,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "jumping",
+          "seconds": 1.5254999935626985,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "runningJump",
+          "seconds": 0,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "runningJump",
+          "seconds": 0.37,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "runningJump",
+          "seconds": 0.81,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "falling",
+          "seconds": 0,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "falling",
+          "seconds": 1.665,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "falling",
+          "seconds": 3.645000000000001,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "falling",
+          "seconds": 5.1165,
+          "weight": 0
+        },
+        {
+          "looping": false,
+          "name": "idle",
+          "seconds": 5.762199766159058,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "falling",
+          "seconds": 5.1165,
+          "weight": 0.25
+        },
+        {
+          "looping": false,
+          "name": "idle",
+          "seconds": 5.762199766159058,
+          "weight": 0.75
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "falling",
+          "seconds": 5.1165,
+          "weight": 0.2
+        },
+        {
+          "looping": false,
+          "name": "idle",
+          "seconds": 5.762199766159058,
+          "weight": 0.3
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "falling",
+          "seconds": 5.1165,
+          "weight": 1.25
+        },
+        {
+          "looping": false,
+          "name": "idle",
+          "seconds": 5.762199766159058,
+          "weight": 0.75
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "idle",
+          "seconds": 10.687799566268922,
+          "weight": 0
+        },
+        {
+          "looping": false,
+          "name": "jumping",
+          "seconds": 1.154483328461647,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "looping": true,
+          "name": "idle",
+          "seconds": 10.687799566268922,
+          "weight": 0.25
+        },
+        {
+          "looping": false,
+          "name": "jumping",
+          "seconds": 1.154483328461647,
+          "weight": 0.75
+        }
+      ]
+    ],
+    "reference_median_ns": 15623100,
+    "reference_ns": [
+      15717200,
+      15633700,
+      19256400,
+      15759599.999999998,
+      15976400.000000002,
+      15530600,
+      15445800,
+      15785400.000000002,
+      15462700,
+      15435200,
+      16182700.000000002,
+      15612500,
+      15431800,
+      15697900,
+      15649600,
+      15492300,
+      15395000,
+      15420000,
+      15371400,
+      15479500,
+      23440700,
+      15590300,
+      16118899.999999998,
+      15886399.999999998
+    ],
+    "reference_p95_ns": 19256400,
+    "timing_unit": "ns_per_10_invocation_window",
+    "vertices": 65691,
+    "warmup_pairs": 4
+  },
+  "componentGate": {
+    "medianRatio": 0.8720772445929424,
+    "p95Ratio": 0.748364180220602,
+    "pairedWins": 23,
+    "passed": true
+  },
+  "profiles": [
+    {
+      "name": "reference-a1",
+      "optionalReadyLog": "[2026-11-05T23:01:06Z INFO  air_native::gfx::renderer] Shared Pro optional ready: Reflections profile=world-dry",
+      "logSha256": "9d202e7956f692790644354d5d99dbce66aefcd3a694f73989cddc5a7108f97b",
+      "windows": {
+        "CPU": [
+          {
+            "time": "2026-11-05T23:01:10Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.11270000000000001,
+              6.01155,
+              0.0735,
+              5.2383500000000005,
+              0.26044999999999996,
+              0.1789
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:12Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.10865,
+              5.94585,
+              0.07160000000000001,
+              5.2043,
+              0.2565,
+              0.17459999999999998
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:13Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.11185,
+              5.99695,
+              0.0743,
+              5.23335,
+              0.26255,
+              0.18335
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:15Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.11005,
+              5.9128,
+              0.07225,
+              5.21435,
+              0.25355,
+              0.18005
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:16Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.10855000000000001,
+              5.95245,
+              0.07264999999999999,
+              5.21425,
+              0.25425,
+              0.17970000000000003
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:18Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.10850000000000001,
+              6.009500000000001,
+              0.07415,
+              5.258050000000001,
+              0.25535,
+              0.1846
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:19Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.10905000000000001,
+              5.95525,
+              0.07294999999999999,
+              5.2331,
+              0.2577,
+              0.18075000000000002
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:21Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.11035,
+              5.9590499999999995,
+              0.07435,
+              5.235049999999999,
+              0.26044999999999996,
+              0.17885
+            ]
+          }
+        ],
+        "GPU": [
+          {
+            "time": "2026-11-05T23:01:10Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.751488,
+              0.34304,
+              1.299968,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.080896,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:12Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.568192,
+              0.34304,
+              1.283072,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.101376,
+              0.04608,
+              0.080896,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:13Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.8416,
+              0.34304,
+              1.302528,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.080896,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:15Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.703872,
+              0.34304,
+              1.2805119999999999,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.101376,
+              0.04608,
+              0.080896,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:16Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.711552,
+              0.34304,
+              1.268736,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.101376,
+              0.04608,
+              0.080896,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:18Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.551296,
+              0.34304,
+              1.270784,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.103424,
+              0.04608,
+              0.080896,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:19Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.640384,
+              0.34304,
+              1.272832,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.080896,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:01:21Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.652672,
+              0.34304,
+              1.284608,
+              0.001024,
+              0.001024,
+              0.658432,
+              0.1024,
+              0.045056,
+              0.080896,
+              0.00512
+            ]
+          }
+        ]
+      },
+      "engineErrors": [],
+      "cpuCharacterMedian": 5.95715,
+      "cpuCharacterP95": 6.01155,
+      "cpuEncodeMedian": 5.233225
+    },
+    {
+      "name": "fused-b",
+      "optionalReadyLog": "[2026-11-05T23:02:55Z INFO  air_native::gfx::renderer] Shared Pro optional ready: Reflections profile=world-dry",
+      "logSha256": "1ec899272648323fc4e93bc13cd6b50270f9035500d7396a4efa8b9f8e3ef3f5",
+      "windows": {
+        "CPU": [
+          {
+            "time": "2026-11-05T23:02:59Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0973,
+              5.6526499999999995,
+              0.07375,
+              5.1930499999999995,
+              0.26485000000000003,
+              0.1769
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:00Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0973,
+              5.71,
+              0.07455,
+              5.22195,
+              0.2631,
+              0.17935
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:02Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0986,
+              5.773,
+              0.07545000000000002,
+              5.25225,
+              0.26570000000000005,
+              0.18109999999999998
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:03Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0974,
+              5.69895,
+              0.0746,
+              5.24575,
+              0.25834999999999997,
+              0.17645
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:05Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.1013,
+              5.793100000000001,
+              0.07619999999999999,
+              5.2810500000000005,
+              0.26565000000000005,
+              0.1817
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:06Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0993,
+              5.71415,
+              0.07585,
+              5.2578,
+              0.26155,
+              0.18059999999999998
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:08Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.1008,
+              5.7508,
+              0.07735,
+              5.22075,
+              0.2641,
+              0.18175
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:09Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.10085,
+              5.722049999999999,
+              0.07485,
+              5.20805,
+              0.26244999999999996,
+              0.1807
+            ]
+          }
+        ],
+        "GPU": [
+          {
+            "time": "2026-11-05T23:02:59Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.6624,
+              0.34304,
+              2.0065280000000003,
+              0.001024,
+              0.001024,
+              0.6814720000000001,
+              0.103424,
+              0.04608,
+              0.082944,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:00Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.7617279999999997,
+              0.34304,
+              1.4740479999999998,
+              0.001024,
+              0.001024,
+              0.658432,
+              0.104448,
+              0.04608,
+              0.082944,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:02Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.8016639999999997,
+              0.34304,
+              1.436672,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.082944,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:03Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.227328,
+              2.7642879999999996,
+              0.34304,
+              1.431552,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:05Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.227328,
+              2.761728,
+              0.34304,
+              1.378816,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:06Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.227328,
+              2.776064,
+              0.34304,
+              1.3568,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.103424,
+              0.04608,
+              0.082944,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:08Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.22681600000000002,
+              2.7560960000000003,
+              0.34304,
+              1.334784,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.103424,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:03:09Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.227328,
+              2.84672,
+              0.34304,
+              1.31328,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          }
+        ]
+      },
+      "engineErrors": [],
+      "cpuCharacterMedian": 5.7181,
+      "cpuCharacterP95": 5.793100000000001,
+      "cpuEncodeMedian": 5.23385
+    },
+    {
+      "name": "reference-a2",
+      "optionalReadyLog": "[2026-11-05T23:04:43Z INFO  air_native::gfx::renderer] Shared Pro optional ready: Reflections profile=world-dry",
+      "logSha256": "4810acce0f1ec231a0debce7303c04442a9544e42828d9257837e6261078e033",
+      "windows": {
+        "CPU": [
+          {
+            "time": "2026-11-05T23:04:47Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0993,
+              6.0433,
+              0.07735,
+              5.2084,
+              0.27305,
+              0.1884
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:49Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0955,
+              5.9277,
+              0.07365,
+              5.1853,
+              0.26115,
+              0.18445
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:50Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.098,
+              5.90425,
+              0.07289999999999999,
+              5.195,
+              0.25520000000000004,
+              0.18320000000000003
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:52Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0993,
+              5.971550000000001,
+              0.07394999999999999,
+              5.22625,
+              0.26244999999999996,
+              0.18055
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:53Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.09885,
+              5.9818,
+              0.07535,
+              5.226100000000001,
+              0.261,
+              0.1867
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:55Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.09805,
+              5.9475999999999996,
+              0.0736,
+              5.22485,
+              0.26044999999999996,
+              0.18055
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:56Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.09565,
+              5.92495,
+              0.07205,
+              5.2168,
+              0.2561,
+              0.17845
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:58Z",
+            "kind": "CPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.0971,
+              5.9377,
+              0.0737,
+              5.2325,
+              0.24955,
+              0.18625
+            ]
+          }
+        ],
+        "GPU": [
+          {
+            "time": "2026-11-05T23:04:47Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.74944,
+              0.347136,
+              1.984,
+              0.001024,
+              0.001024,
+              0.677888,
+              0.103424,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:49Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.7919359999999998,
+              0.347136,
+              1.478656,
+              0.001024,
+              0.001024,
+              0.658432,
+              0.103424,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:50Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.657792,
+              0.347136,
+              1.435648,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:52Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.227328,
+              2.779136,
+              0.347136,
+              1.424384,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:53Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.227328,
+              2.7499520000000004,
+              0.347136,
+              1.371136,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:55Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.227328,
+              2.8288,
+              0.347136,
+              1.354752,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.103424,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:56Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.7484159999999997,
+              0.347136,
+              1.335296,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          },
+          {
+            "time": "2026-11-05T23:04:58Z",
+            "kind": "GPU",
+            "label": "Планета 640x400 warming=false reflections=true solver=Ray revision=1",
+            "n": 120,
+            "values": [
+              0.226304,
+              2.563072,
+              0.347136,
+              1.3091840000000001,
+              0.001024,
+              0.001024,
+              0.659456,
+              0.1024,
+              0.04608,
+              0.08192,
+              0.00512
+            ]
+          }
+        ]
+      },
+      "engineErrors": [],
+      "cpuCharacterMedian": 5.94265,
+      "cpuCharacterP95": 6.0433,
+      "cpuEncodeMedian": 5.220825
+    }
+  ],
+  "referenceExeSha256": "9abd2a39367338e1b5562fd2c5a23f84b73518192ba93f01c56a804b63e7e7e4",
+  "fusedExeSha256": "8a384cbf680e8b1474e3a5667c2995db1ff8b8d4e87c14637f1116eeb45730d9",
+  "sourceFiles": [
+    {
+      "path": "native/src/character/pose.rs",
+      "lfSha256": "43f62f81b3d01d04b2fd03ea67d3e5b93768222f5dbe84816ba03587ae92105f"
+    },
+    {
+      "path": "native/src/character/pose_fusion_tests.rs",
+      "lfSha256": "d1b048e118c13e943b87403b456bf8ff8cc2c2a390ce10bfe670074daae82627"
+    },
+    {
+      "path": "native/src/gfx/native_character.rs",
+      "lfSha256": "31568d44c9aab9898f6de25a8e5bb4af73ce772c71d32da169889bd6a8728d41"
+    }
+  ],
+  "selection": "First 2 final-revision windows discarded per CPU/GPU kind, then next8 retained; native defaults and camera untouched; no concurrent builds or tests",
+  "limits": "Group window medians, not total-frame median, FPS, browser gain or cross-device acceptance; live physics and clip phase not frozen; dev package opt2",
+  "checks": {
+    "fullMeshBitParity": true,
+    "rustLibrary": {
+      "passed": 190,
+      "ignored": 26,
+      "failed": 0
+    },
+    "allTargets": true,
+    "rustfmt": true,
+    "windowsBuildSeconds": 14.18
+  },
+  "cleanup": {
+    "ownedPids": [
+      33648,
+      31752,
+      26300
+    ],
+    "allExited": true
+  }
+}

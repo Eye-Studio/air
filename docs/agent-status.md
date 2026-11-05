@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Exact Native CPU Skin Fusion Accepted
+
+Previous nativecostturn PROGRESS. New distinct CPU-only method shares influence
+reads across positions/normals, identical f64 operation order/f32 outputs;
+native_character init+prepare now uses it, old APIs remain. No BVH/model/WGSL/
+history/default quality change. Independent Codex test/benchworker closed, no
+Cursor paid retry. Full65691vertex authored18+blended/time/zero edge cases bit
+exact; component24alternatingpairs x10:1.56231->1.362455ms (-12.79%), p95ratio
+.7484/23wins passes predeclared5%median/p95/18win gate. Actual native Earth
+Vulkan1280x800/640x400 defaults A1/B/A2: CPUchar5.95715/5.71810/5.94265ms,
+encode5.23323/5.23385/5.22083. Discard2then8finalwindowsx120 eachkind. Images
+inspected; no numericalMRT/wholeFPS claim, livephysics/phase notfrozen. No engine
+failurematch; presentmodewarnings retained. OwnedPIDs33648/31752/26300 allclosed.
+Nativebuild14.18sPASS/rustfmtPASS/fullRust190PASS26ignored/alltargets8.61sPASS.
+Method docs/native-cpu-skin-fusion-2026-11-06.md; receipt/raw3logs/source+EXESHA
+docs/evidence/native-cpu-skin-fusion-20261106/. Nodefull3042PASS38SKIP0FAIL88.315s;
+12prior skips execute now physicsWASM artifacts exist, total3080 unchanged.
+All owned jobs/workers terminal. Public73647dad
+unchanged/no webdeploy; oldAPKs not updated. Fullgoal ACTIVE/browserEarthGPU/
+NVIDIAstartup etc stillOPEN. NVIDIAcounteraccess stillpromise, no Nsight retry.
+
 ## Latest: Current Native Earth/Lab Counter-Free Attribution
 
 Previous turn PROGRESS/public73647dad verified. Actual current1c8e nativeJolt

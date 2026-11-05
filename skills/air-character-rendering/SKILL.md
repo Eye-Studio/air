@@ -5,6 +5,15 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Exact native CPU fusion: docs/native-cpu-skin-fusion-2026-11-06.md. Pose's
+positions_and_normals shares influence reads, preserves per-stream f64 order/
+f32 outputs and normal-zero branch; original standalone APIs remain. Full-mesh
+bit parity across authored/blended/edge cases, component12.79%/23of24 wins and
+actual native Earth A/B/A character-preparation~4%lower accepted. No BVH/model/
+shader/history change; not GPU-skinning acceptance, browser FPS or phone gain.
+Old APKs are not updated until rebuilt. Never replace exact oracle with a few
+sampled vertices or infer whole-frame performance from component medians.
+
 Packed-line admission: docs/packed-light-shadow-demand-2026-11-05.md. Pack actual
 line arrays BEFORE character shadow demand; never pass a conservative literal0
 when the real count is available. ShadowsOFF/pathON/packedlights>0 has no GI

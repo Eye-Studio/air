@@ -29,8 +29,7 @@ impl NativeCharacter {
         let mut pose = Pose::new(&mesh);
         pose.sample(&mesh, "idle", 0., true)?;
         let (mut positions, mut normals) = (Vec::new(), Vec::new());
-        pose.positions(&mesh, &mut positions);
-        pose.normals(&mesh, &mut normals);
+        pose.positions_and_normals(&mesh, &mut positions, &mut normals);
         let lo: [f32; 3] =
             std::array::from_fn(|i| positions.iter().map(|p| p[i]).fold(f32::INFINITY, f32::min));
         let hi: [f32; 3] = std::array::from_fn(|i| {
@@ -118,8 +117,8 @@ impl NativeCharacter {
         } else {
             self.pose.sample(&self.mesh, "idle", time, true)?;
         }
-        self.pose.positions(&self.mesh, &mut self.positions);
-        self.pose.normals(&self.mesh, &mut self.normals);
+        self.pose
+            .positions_and_normals(&self.mesh, &mut self.positions, &mut self.normals);
         if reset {
             self.previous_uniforms = None;
         }

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Native exact CPU skin fusion: native/src/character/pose.rs::positions_and_normals
+and gfx/native_character.rs use one influence walk for both vertex streams;
+original APIs retained. Independent full-mesh bit oracle/ignored paired bench:
+native/src/character/pose_fusion_tests.rs. Source/exe/raw-cost evidence and
+ordinary A/B/A limits: docs/native-cpu-skin-fusion-2026-11-06.md. Not browser,
+GPU-skinning, whole-frame FPS or already-rebuilt Android package acceptance.
+
 Counter-free native cost baseline: native/src/gfx/frame_profile.rs timestamps,
 renderer.rs labels and pro_frame.rs owner boundaries. Actual current Vulkan
 Earth/Lab readiness/default views, raw windows/log/hash and interpretation:
