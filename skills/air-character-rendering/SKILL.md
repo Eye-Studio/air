@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Browser preparation: docs/character-pro-only-2026-11-05.md. Ordinary RHI sets
+internalproOnly:true: prepare existingfsPro only, not unusedlegacy surface/shadow.
+SameWGSL/MRT/depth/inputs; requireProtargets BEFOREuploads. Descriptor equality,
+retry, realEarth/Lab and same-device menu reentry checked. Not first-load/FPSgain
+or native parity; standalone factory compatibility remainsfalse/default.
+
 Live successor: docs/character-shadow-live-ab-2026-11-05.md. Static API passes
 component cost, but actual same-owner Lab ABBA fails whole-frame tail gate
 (scene interval p95+9.66%, tolerance5%). Default remains OFF; no unchanged retry

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "scope": "Derived browser DOM/log/image observations plus source identities; no comparative FPS/cold-start acceptance",
+  "baseMain": "d64f8f77261f4f6494b81fced771e030aa97de63",
+  "rhiSha256": "09257092ce3ef7a700d110fc9291af902ce3ebbc8d7a5113a04a0f2d34419f00",
+  "passSha256": "e76e04357e9e4d162ef70d6aeecc63cd6ba4917001035e9c2feea9092d039cca",
+  "shaderSha256": "3b68ab74dc0be6ce96fdc9c5e59b6b814f87168e7eb29960fdfb60e60b1bb7ef",
+  "app": "app.bf2d67b206.js",
+  "appSha256": "bf2d67b2067baf953507071629bd54831800a49b24a142a32ae48c349bd6ff8f",
+  "character": "character.4a2db084e1.js",
+  "characterSha256": "4a2db084e1f652a4018700cec71977ad22377ad80b12de57aa9bfa10425d3fce",
+  "browser": "Chrome3",
+  "tab": "1570325110",
+  "qaUrl": "https://localhost:4173/ground/tests/character-pro-only-20261105-v1/index.html?framePerf=1&gpuPassPerf=1",
+  "earth": {
+    "opaqueActorAndBlackVisorObserved": true,
+    "observedCharacterRasterFrames": 3491,
+    "consoleErrors": []
+  },
+  "reentry": {
+    "sameDeviceId": 1,
+    "leases": [
+      1,
+      2,
+      3
+    ],
+    "earthRepeatCache": {
+      "entries": 19,
+      "hits": 19,
+      "misses": 19,
+      "pending": 0
+    },
+    "specularReadyRoundedMilliseconds": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "lab": {
+    "opaqueActorReflectionAndGroundShadowObserved": true,
+    "observedCharacterRasterFrames": 8044,
+    "consoleErrors": [],
+    "specularPassPresent": true
+  },
+  "finalCache": {
+    "deviceId": 1,
+    "lease": 3,
+    "entries": 33,
+    "hits": 19,
+    "misses": 33,
+    "pending": 0,
+    "retired": false
+  },
+  "finalMenu": true,
+  "tests": {
+    "total": 2970,
+    "passed": 2936,
+    "skipped": 34,
+    "failed": 0,
+    "milliseconds": 56284.1225
+  },
+  "buildSeconds": 169.9,
+  "nativeCheckSeconds": 24.01,
+  "limitations": [
+    "Not before/after FPS comparison",
+    "No first-load or cross-document cache guarantee",
+    "No all-pose/VR/cross-adapter acceptance",
+    "No native shader or gameplay parity change",
+    "Legacy /tests routes reload and are not canonical reentry witnesses"
+  ]
+}

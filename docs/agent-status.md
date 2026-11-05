@@ -1,5 +1,40 @@
 # Current Agent Handoff
 
+## Latest: Real Pro-Only Character Preparation / Main Deploy Live
+
+2026-11-05 PROGRESS; precedingc8656f748alsoPROGRESS. OrdinaryRHIproOnly:true
+skips2UNUSEDcharacter renderpipelines:fsMainlegacy +projectedshadow. Selected
+fsPro/MRT/depth/vertex/opacity/actualBVHshadows unchanged. Internalfactorydefault
+falseforstandalonetools; noWGSL/globallegacydeletion/native/FPSclaim.
+8tests inclactualRHIcallVM/descriptor+attachments equality/retry/missingtargets;
+oldopaque-visor testsourceboundaryfixed (firstFAILretained),opacitygateunchanged.
+Currentbranchwebbuild119.4s app.944de234cb; full3529/3474PASS55skip0fail67.649s.
+
+SelectivelyportedONLYthispatchontoactualorigin/main d64f8f772, existingrelease
+worktree ROOT/.air-agents/release-validation/shadow-demand-release-20261105 NOW
+branchcodex/character-pro-only-release-20261105. No researchGPUskin/starhash/terrain
+ports. Mainfull2970/2936PASS34skip0fail56.284s; build169.9s app.bf2d67b206 /
+character.4a2db084e1/CSSbe87; nativeoffline24.01sPASS52existingwarnings.
+Actualprivate/GROUNDpath sameChrome3/tab1570325110 Earth2+Lab1:actoropaque/visor/
+reflections/groundshadow observed,errors[]. Device1leases1/2/3,Earthrepeat19hits,
+Specularreadyround0ms; finalcache33entries/33misses/19hits/0pending,tabMENU.
+No FPS/cold/allposes/VRacceptance. Wrongold/testsQArouteintentionallyreloads;
+repeatedlease1NOTcanonicalcachebug. No64entrypressureorcachepolicyrewrite.
+
+Mainf5005f155de525e88745b13b48252479ff3325d7 PUSHED. VerifiednewCI41957839221
+in_progress, notdeploymentcomplete. NEXTpollSAMErun viaGitHubAPI usingexisting
+GitcredentialINMEMORY(no tokenprinting); ghnotinstalled. No paidCursorretry.
+DoNOTrestartsuccessful/activeworkfloworsendextraTelegramcards. Receipt
+docs/character-pro-only-2026-11-05.md +derivedJSONsourceidentities. FullgoalACTIVE;
+EarthGPU/NVIDIAfirststartup stillOPEN, not solvedbyunusedpipeline removal.
+
+AlsofoundlatermeshprototypealreadyintegratedthenREJECTED: flatfieldplanet
+chords21860.9148merror, notjustmissingbinding16aggregate. Currentindexreconciled;
+doNOTreimplementold102ray/aggregate/workerNEXT. Researchfcaf6d54e retainsreceipt.
+Boyleownedcharpass/newtests/read-onlyreviews, nowCLOSED. Jobs94433/27671/19641/
+1288/42404terminal. HTTPS16564/originalnative242943882/security/Microsoftupload/
+Nsightapprovalunchanged. ROOTdirty/user-ownedneverstage/resetit.
+
 ## Latest: Actual Solar Counts / Blocked-Star Hypothesis Closed
 
 2026-11-05 PROGRESS; prior1d9f6055d PROGRESS. Sameactual mobile-install-preflight

@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Complete Planet Mesh: Later Flat-Field Rejection Supersedes Early NEXT
+
+Research fcaf6d54e retains docs/planet-mesh-flat-field-rejection-2026-11-01.md.
+The earlier102ray numeric/aggregate/worker gates were followed by real host
+integration, then a canonical FLATfield counterexample:6371000m radius,
+cells16/maxLeaves512,189chunks/102518triangles, planar-chord deficit21860.9148m.
+Measured10.289ms exclusiveGPU is NOT quality-preserving. CLOSED ordinary/native/
+public promotion; do not reimplement aggregate/worker/host integration from the
+early planet-mesh-scene NEXT or raise caps as cure. Curved/source hierarchy later
+also reaches distinct numeric/cost failures; inspect that branch's latest ledger.
+
 ## Blocked-Star Guard: No Opportunities In Actual Solar Workload
 
 docs/specular-solar-counters-2026-11-05.md. Dynamic zero-contribution guard is

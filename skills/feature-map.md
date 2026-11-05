@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Character Pro-only preparation: rhi/character-pass.js +ordinary rhi/webgpu.js,
+docs/character-pro-only-2026-11-05.md. Game requests1ratherthan3renderpipelines,
+selectedfsPro descriptor unchanged; tests+actualEarth/Lab+device1lease1/2/3.
+NoWGSL/framecost/nativechange. Ground-route cache reuse !=disk cache or legacy
+/tests route reload. Standalonelegacy factory compatibility remains.
+
 Solar diagnostic: rhi/specular-solar-counters.mjs +existing browser replay owner,
 explicit candidate=solar-counters. Receipt docs/specular-solar-counters-2026-11-05.md.
 Three exact GPU runs/coverage control/recovery:13663sky,0blockedsky,190960opticalSun,
