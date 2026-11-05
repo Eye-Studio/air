@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Primary Analytic Bbox Terrain Producer: COST-CLOSED
+
+docs/terrain-primary-cost-2026-11-05.md. Counter-free768x432/131072tri,NVIDIA,
+21ABBApairs: baselineTrace .524/.459ms vs producer+Trace3.211/2.884ms,
+0positivepairs. About6x MORE expensive. Quality passes/materialbanks exact.
+Supersedes NEXT cost/integration guidance below and prior receipts. No game/
+default/deploy or unchanged warmrun/LOD/coverage retuning. Return to actual
+production hot-pass evidence; EarthFPS/NVIDIAstartup remain OPEN.
+
 ## Primary Local Terrain Consumer: Full Trace Quality/Call Gate Passed
 
 docs/terrain-primary-consumer-2026-11-05.md. Optional canonical-body specialization

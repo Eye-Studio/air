@@ -1,5 +1,9 @@
 # Resident Terrain Primary Hit Pass
 
+SUCCESSOR COST-CLOSED: terrain-primary-cost-2026-11-05.md. Combined analytic
+bbox producer+Trace~6x baseline at768x432/131072tri. Historical NEXT integration
+guidance superseded; component correctness is not game/FPS acceptance.
+
 ## Implemented GPU Pass
 
 `rhi/terrain-mesh-hit-pass.mjs:createTerrainMeshHitPass` compiles the existing

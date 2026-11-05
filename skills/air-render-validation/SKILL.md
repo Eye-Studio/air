@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Primary bbox producer COST-CLOSED: docs/terrain-primary-cost-2026-11-05.md.
+Counter-free total producer+Trace~6x baseline; raw3timestamps/21ABBApairs,
+materialbank/source hashes retained. Reject nonfinite derived metrics; rederive
+timestamps.65536ns quantum, uncontrolled compile times, NOT game/finepoint/FPS.
+
 Full Trace consumer gate: docs/terrain-primary-consumer-2026-11-05.md. Count actual
 local/global calls to reject always-fallback false passes; keep instrumentation
 out of timing. Compare raw bodyDistance independently of nearest-object t and

@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Terrain producer + Trace GPU cost</title>
+<style>body{background:#172024;color:#daeee5;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Counter-Free Terrain Producer + Trace Cost</h1><pre id="result">Loading...</pre><a id="download" hidden>Download raw report</a>
+<script type="module">
+import{runTerrainPrimaryCost}from'./helpers/terrain-primary-cost-runner.mjs';
+const output=document.querySelector('#result'),link=document.querySelector('#download');
+const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+try{
+  const input=await(await fetch('../docs/evidence/terrain-primary-cost-input-20261105.json')).arrayBuffer();
+  const global=await(await fetch('../docs/evidence/terrain-primary-global-20261105.f32')).arrayBuffer();
+  const report=await runTerrainPrimaryCost(JSON.parse(new TextDecoder().decode(input)),global,text=>{output.textContent=text;});
+  report.inputSha256=await sha(input);report.globalSha256=await sha(global);
+  const median=v=>[...v].sort((a,b)=>a-b)[Math.floor(v.length/2)];
+  const summary={...report,scenarios:report.scenarios.map(({quality,samples,...rest})=>({...rest,
+    baselineMedianMs:median(samples.filter(v=>!v.candidate).map(v=>v.totalMs)),candidateMedianMs:median(samples.filter(v=>v.candidate).map(v=>v.totalMs)),
+    prepassMedianMs:median(samples.filter(v=>v.candidate).map(v=>v.prepassMs)),qualityHashes:quality.map(q=>q.banks.map(b=>b.sha256))}))};
+  output.textContent=JSON.stringify(summary,null,2);
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));link.download='terrain-primary-cost-report-20261105.json';link.hidden=false;
+}catch(error){output.textContent=JSON.stringify({measurementCompleted:false,error:String(error.stack??error)},null,2);}
+</script>

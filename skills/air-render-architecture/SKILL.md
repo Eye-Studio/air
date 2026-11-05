@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Analytic bbox terrain producer COST-CLOSED: docs/terrain-primary-cost-2026-11-05.md.
+Counter-free768x432/131072tri total producer+Trace3.211/2.884ms vs .524/.459ms,
+0/21positivepairs. Supersedes NEXT integration below; no unchanged retuning.
+Return to current production hot-pass evidence, not more same-method trials.
+
 Primary terrain consumer candidate: docs/terrain-primary-consumer-2026-11-05.md.
 Specialize canonical Trace local-query input ONLY; retain global query/mask,
 raw bodyDistance, objects/material/water ordering. Coverage admission requires

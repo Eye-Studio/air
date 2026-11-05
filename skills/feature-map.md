@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Primary bbox producer COST-CLOSED: tools/terrain-primary-cost-fixture/analysis,
+tests/helpers/terrain-primary-cost-runner.mjs +GPUhtml/evidence tests. Receipt
+docs/terrain-primary-cost-2026-11-05.md: totalGPU~6xslower768x432/131072tri.
+Supersedes NEXT integration; no unchanged retuning or deployment.
+
 Primary consumer specialization: shaders/webgpu/terrain-primary-consumer.mjs and
 rhi/terrain-primary-admission.mjs. tools/terrain-primary-consumer-fixture/analysis,
 full browser GPU comparison and v4 receipts: terrain-primary-consumer-2026-11-05.md.

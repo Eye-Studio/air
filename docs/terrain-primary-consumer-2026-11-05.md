@@ -1,5 +1,9 @@
 # Primary Terrain Consumer Comparison
 
+SUCCESSOR COST FAILED: terrain-primary-cost-2026-11-05.md. Analytic bbox
+producer+Trace~6x slower at768x432/131072tri. Historical NEXT integration text
+below superseded; do not install/repeat this method. Call reduction is not speed.
+
 ## Actual Method
 
 `shaders/webgpu/terrain-primary-consumer.mjs` specializes the canonical Trace

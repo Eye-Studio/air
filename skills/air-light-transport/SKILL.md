@@ -11,6 +11,10 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Primary hint +analytic bbox producer COST-CLOSED:
+docs/terrain-primary-cost-2026-11-05.md. Quality passes but combined GPU~6x
+baseline at768x432/131072tri; no game/default integration or same-method retry.
+
 Primary local-query replacement: docs/terrain-primary-consumer-2026-11-05.md.
 Actual full Trace compares geometry/material/flags AND raw bodyDistance behind
 nearer sphere/box. Local768->128 calls with global768 unchanged; earlier global

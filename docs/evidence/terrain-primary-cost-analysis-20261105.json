@@ -1,0 +1,61 @@
+{
+  "componentCostGatePassed": false,
+  "objectMetadataChanged": true,
+  "scenarios": [
+    {
+      "mode": "ground",
+      "qualityPassed": true,
+      "materialBanksExact": true,
+      "geometryChanged": true,
+      "baselineMedianMs": 0.524288,
+      "candidateMedianMs": 3.211264,
+      "candidatePrepassMedianMs": 2.752512,
+      "gain": -5.125,
+      "pairedGain": -5.125,
+      "positivePairs": 0,
+      "baselineP95Ms": 0.524288,
+      "candidateP95Ms": 3.670016,
+      "cpuEncodeBaselineMedianMs": 0,
+      "cpuEncodeCandidateMedianMs": 0.20000004768371582,
+      "timestampQuantumUpperBoundMs": 0.065536,
+      "costPassed": false
+    },
+    {
+      "mode": "objects",
+      "qualityPassed": true,
+      "materialBanksExact": true,
+      "geometryChanged": true,
+      "baselineMedianMs": 0.458752,
+      "candidateMedianMs": 2.883584,
+      "candidatePrepassMedianMs": 2.424832,
+      "gain": -5.285714285714286,
+      "pairedGain": -5.285714285714286,
+      "positivePairs": 0,
+      "baselineP95Ms": 0.458752,
+      "candidateP95Ms": 3.670016,
+      "cpuEncodeBaselineMedianMs": 0,
+      "cpuEncodeCandidateMedianMs": 0.19999992847442627,
+      "timestampQuantumUpperBoundMs": 0.065536,
+      "costPassed": false
+    }
+  ],
+  "wholeFramePerformanceAccepted": false,
+  "ordinarySceneAccepted": false,
+  "sourceViewLifetimeAccepted": false,
+  "sourceLfSha256": {
+    "engine/terrain/boundary-locked-lod.mjs": "c1c1a26dd69c90c9cefcefe5a31b3effc0e2a6500985fc013d7238bf608fb928",
+    "engine/terrain/regular-grid-lod.mjs": "15f2355cfeb24385230dca4c8601eaa9f26bdd5f3fb321ea3b8892e7ff2be35e",
+    "rhi/indexed-terrain-mesh.mjs": "be3bcf1b35c9a66526578fef3bcd789071723be8a7bb61d6b2df03269076f572",
+    "rhi/pro-ray-projection.mjs": "018d14062438ae0c90669a3e68bc81379562e2d0173d38ed0d879c73f10ad90a",
+    "rhi/runtime-terrain-mesh-source.mjs": "f3a1950faeb6ed0131f6f4cd2a56de60d07a5e65ccac8e1c09f2cfd5f6ae8040",
+    "rhi/terrain-mesh-hit-pass.mjs": "01a56b4bce1bd70541c6fe0035e0365139d3f1951bc59ba471750f1d945e7482",
+    "rhi/terrain-mesh-residency.mjs": "f84651efe371ebe043946ff6df5851c692b14d9cf99f14ff309c5e89f23c9192",
+    "rhi/terrain-primary-admission.mjs": "1f569c9cf9572a1539e33b5379b061d1d9fd558cea0c29de24bfd0311b88377a",
+    "rhi/terrain-resident-view.mjs": "48bef599f0028c5f07ccc98e80610ee1c1ac8209f39149fa7d21b3256fcbd06d",
+    "rhi/terrain-source-publication.mjs": "c5c2d80b42ce2af7ef3a83c9b16f0e289811cb42d25a12018fa977912b613fa1",
+    "rhi/terrain-triangle-packet.mjs": "dafea04895851cd0f9269c5e981e8f4c9daf130b56134f0c57d7cb61c4441111",
+    "rhi/webgpu-terrain-mesh-residency.mjs": "a6553cda2044b789cf19e3aef0fb73e25f717cd81da0875222c8067a31254d22",
+    "tests/helpers/terrain-primary-cost-runner.mjs": "53ae32e8a2ec63139f5ec05c8f51b05691579ed85845da5860fec0d2e38f20b6",
+    "tests/terrain-primary-cost-gpu.html": "46a9dafde4fea604e782da0a2ed71a380bdfc3cbda8adfcac4ac13a0e019aeb9"
+  }
+}

@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Latest: Counter-Free Terrain Producer Total Cost FAILED
+
+Receipt docs/terrain-primary-cost-2026-11-05.md. Actual NVIDIA768x432/131072tri,
+21ABBApairs each: canonicalTrace .524/.459ms vs analyticbbox producer+Trace
+3.211/2.884ms, producer2.753/2.425ms,0positivepairs. METHOD COST-CLOSED; no game/
+default/deploy, no unchanged warmrun/LOD/coverage retuning. Supersedes old NEXT
+integration below. Quality0fail/materialbanks exact; hash-only pixel retention
+limits explicit. Raw3timestamps/input/reportgz/SHA +14servedLFsourcepins retained.
+8focusedPASS/full3733NodePASS24skip0fail64.569s/Naga enabled. Workerfixture+
+independentreview closed; nonfinite derivedmetric bug fixed/tested. Jobs terminal,
+QA restored to prior menu/native/server untouched/no paidCursorretry/security.
+NEXT current production hot-pass evidence +decision ledger, NOT same method.
+Overviewfixture notordinary finepoint/FPS/native/Metal/VR/startup acceptance.
+FullgoalACTIVE/EarthFPS+NVIDIAstartupOPEN. Neverstage/resetROOT/wholemergeresearch.
+
 ## Latest: Primary Terrain Consumer / Full Trace GPU Comparison
 
 Receipt: docs/terrain-primary-consumer-2026-11-05.md. Candidate specializes ONLY
