@@ -80,6 +80,9 @@ GPU litColor mutation detects3halfwords/maxabsolute.583984375; two restored
 originals are exact with zero nonfinite words. Close replay finished, console
 errors empty, existing tab returned to public menu/errors0. GPU resources are
 retired; native window/server/security remain untouched.
+After verifying both SHA identities, removed only the433945096B private staged
+capture copy. Original Downloads capture, source snapshot and tracked evidence
+remain. No recursive cleanup, existing server or other worktree was touched.
 
 Raw DOM NDJSON10993B is retained exactly in
 `evidence/orbital-body-bound-gpu-20261105.log`, SHA256
