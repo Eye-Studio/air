@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Native Demand Public Delivery Complete
+
+Runtimef5fc94157fa56374d87fdf42c52638476e01f988 LIVE. Deploy41975502953SUCCESS;
+independentHTTPSrevision/5bundles/4UIassetsPASS +sameChrome3/tab1570325110
+reloadedPUBLICMENU/app8019e37a41/charactercff0dc78bd/errors0. No rerun/cards.
+Main00343b092 docs-onlysuccessor storesdeliveryreceipt, notnewruntime. Actual
+cleanreleaseworktree HEAD00343b092/trackedclean. Readmain receipt
+docs/native-reflection-demand-main-2026-11-05.md; full3mainGPU/107Rust/2963Node/
+buildgates retained. Research890c17527 earlierhandoffnow superseded bySUCCESS.
+Alllocaljobs/workers terminal, originalnative/HTTPS/securityunchanged. Fullgoal
+ACTIVE/unshrunk; primarybrowserEarthFPS/NVIDIAstartup/nativeapp+backendparity
+remainOPEN. No unchangedterrain/sky/rootkernel retry. DefenderNOTsubmitted.
+
 ## Latest: Selective Main Fix Pushed / Deployment Live
 
 Mainf5fc94157fa56374d87fdf42c52638476e01f988 PUSHED; Deploy41975502953 verified
