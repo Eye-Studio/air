@@ -10,6 +10,7 @@ const startupPolicy = app.slice(app.indexOf('function shouldUseProgressiveCore('
 const lifecycle = app.slice(app.indexOf('let rhi = null;'), app.indexOf('let renderWidth = 1;'));
 const init = app.slice(app.indexOf('async function initRHI()'), app.indexOf('async function syncCharacterMeshToRHI()'));
 const cloudStatus = app.match(/function updateCloudTransportStatus\(\) \{[\s\S]*?\n\}/)[0];
+const aerialStatus = app.match(/function updateAdaptiveAtmosphereStatus\(\) \{[\s\S]*?\n\}/)[0];
 
 function host() {
   const listeners = new Map(), tasks = [], calls = [], cleanups = [];
@@ -48,7 +49,7 @@ function host() {
   context.window.EngineReliefSourcePolicy={choose:chooseReliefSourcePolicy};
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
-  vm.runInContext(`${startupPolicy}\n${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
+  vm.runInContext(`${startupPolicy}\n${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${aerialStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
     scheduleSceneFrame, scheduleSceneRenderTimer, listenScene,
     setPhysicsOwner(owner) { physicsEngine = owner; },
     setTerrainOwners(owner, child, camera = null) { planetReliefStream = owner; terrainStream = child; planetCameraRelief = camera; } };`, context);

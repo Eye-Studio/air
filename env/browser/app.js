@@ -548,6 +548,31 @@ listenScene(adaptiveAtmosphereCheckbox, 'change', () => {
   if (enabled && failed) rhi.retryAdaptiveAerialField().catch(error => console.warn('Adaptive atmosphere retry failed:', error));
   forceResetAccumulation = true;
 });
+function updateAdaptiveAtmosphereStatus() {
+  const element = document.getElementById('adaptiveAtmosphereStatus');
+  if (!element) return;
+  const status = rhi?.getAerialFieldStatus?.();
+  const automatic = status?.automatic;
+  // A published bank is not proof that this view actually dispatches it.
+  const key = ACTIVE_SCENE !== 'earth' || rocketMission
+    ? 'Atmosphere optimization: available in the Earth scene.'
+    : automatic?.state === 'error'
+      ? 'Atmosphere optimization failed. Turn it off and on to retry.'
+    : automatic?.requested === false
+      ? 'Atmosphere optimization: off.'
+    : automatic?.state === 'preparing'
+      ? 'Atmosphere optimization: preparing shaders; standard rendering continues.'
+    : automatic?.active && status?.selection?.active
+      ? 'Atmosphere optimization: active for this view.'
+    : automatic?.prepared
+      ? 'Atmosphere optimization: ready; standard rendering for this view.'
+      : 'Atmosphere optimization: waiting for a suitable view.';
+  const locale = window.EngineSettingsLocale;
+  const text = locale.translate(key, locale.getLanguage());
+  if (element.textContent !== text) element.textContent = text;
+  const title = automatic?.error ?? '';
+  if (element.title !== title) element.title = title;
+}
 listenScene(atmosphereDensitySlider, 'input', () => {
   atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
 });
@@ -1816,6 +1841,7 @@ listenScene(characterShadowBackendSelect, 'change', () => {
 });
 listenScene(document.getElementById('controls'), 'air:settings-language', updateCharacterShadowBackendStatus);
 listenScene(document.getElementById('controls'), 'air:settings-language', updateCloudTransportStatus);
+listenScene(document.getElementById('controls'), 'air:settings-language', updateAdaptiveAtmosphereStatus);
 
 async function syncCharacterMeshToRHI() {
   const layer = playerCtrl.characterLayer;
@@ -1960,6 +1986,7 @@ function syncFreeCameraAngles() {
 function render(timeMs) {
   if (sceneClosed) return;
   updateCloudTransportStatus();
+  updateAdaptiveAtmosphereStatus();
   initialReliefPublication?.publish();
   updateCorePreparation?.();
   updateTransmissionPreparation?.();

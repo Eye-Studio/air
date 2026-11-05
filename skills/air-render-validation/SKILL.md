@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Adaptive atmosphere UI/status: docs/adaptive-atmosphere-status-2026-11-05.md.
+Published bank != current-view dispatch: require automatic.active AND
+selection.active. Scalar startup followed by field passes is not failed reuse.
+Primary MISS sky belongs to Direct or deferred Atmosphere, not both; ambient
+and reflected-sky evaluations are separate work. No FPS claim from status UI.
+
 Research caller capture f23347a8b: docs/ordinary-earth-cost-2026-11-03.md links
 full branch receipt. Per-tile observation before scratch reuse, separate tiny
 read-only counter pass, submit-before-map, cancel/drain creation and maps before

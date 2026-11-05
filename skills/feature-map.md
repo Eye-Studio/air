@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Adaptive atmosphere status: env/browser/app.js + index.html + settings-locale.js,
+docs/adaptive-atmosphere-status-2026-11-05.md. Actual view selection AND published
+bank required for active; ready does not imply dispatch. No GPU/policy/FPS change.
+
 Character Pro-only preparation: rhi/character-pass.js +ordinary rhi/webgpu.js,
 docs/character-pro-only-2026-11-05.md. Game requests1ratherthan3renderpipelines,
 selectedfsPro descriptor unchanged; tests+actualEarth/Lab+device1lease1/2/3.

@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Actual Adaptive Atmosphere View Status
+
+2026-11-05 PROGRESS: localized setting status from existing RHI getter;
+published bank != per-view dispatch. Prepare/wait/off/error/ready/active explicit,
+no WGSL/policy/compiler/retry change. No duplicate primary sky source finding;
+separate ambient/secondary work remains. NOT EarthFPS/startup fix.
+19 independent Codex actual-source/locale tests; mainfull2955PASS34skip/buildPASS.
+Researchfull3493PASS55skip/buildPASS. Teardown VM repaired by realfunction include.
+Actual main Earth sameChrome3/tab1570325110 core/reflections+fieldready;
+RU/EN,off/active,ineligiblefallback/recovery/errors0. RestoredRU/ON andMENU.
+Receipt docs/adaptive-atmosphere-status-2026-11-05.md. WorkerHubbleCLOSED;
+Cursorbreaker/no paidretry; native/HTTPS/Microsoftsecurity untouched.
+Maincandidate ready to commit/push; public remains f500 until CI/HTTPS proves new.
+FullgoalACTIVE/unshrunk. NEXTrealEarthGPU/firstNVIDIAstartup stillOPEN;
+do not repeat closed sky-field/cache/cooperative/mesh trials from stale NEXTs.
+
 ## Latest: Selective Pro-Only Character Preparation Release
 
 2026-11-05 PROGRESS/fullgoalACTIVE. Releasebranchcodex/character-pro-only-release-20261105
