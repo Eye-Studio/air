@@ -95,7 +95,7 @@ test('sustained reference calls only the fixed eight-frame batch and logs its co
 });
 
 test('sustained reference rejects both query-counter diagnostic modes even on forced clicks', async () => {
-  for (const candidate of ['query-counters', 'query-retries']) {
+  for (const candidate of ['query-counters', 'query-retries', 'solar-counters']) {
     const ui = harness(undefined, `?real=1&candidate=${candidate}`);
     let calls = 0;
     ui.hooks.setOwnerDevice({ async runBatch() { calls++; } }, {});
@@ -106,6 +106,25 @@ test('sustained reference rejects both query-counter diagnostic modes even on fo
     assert.match(ui.element('status').textContent, /ERROR: Instrumentation/);
     assert.equal(ui.gpuAccesses, 0);
   }
+});
+
+test('Solar counters use Solar omission and never enter timing benchmark',async()=>{
+  const ui=harness(undefined,'?real=1&candidate=solar-counters');
+  const calls=[];
+  ui.hooks.setOwnerDevice({async run(options){
+    calls.push(options);
+    if(options.omitStage){const e=Error('Missing Solar counters');e.code='AIR_QUERY_COUNTER_COVERAGE';throw e;}
+    return{exact:true,instrumentationOnly:true,performanceComparable:false};
+  }},{});
+  ui.hooks.setCandidateReady(true);
+  assert.equal(ui.element('benchmark').disabled,true);
+  assert.equal(ui.element('sustained').disabled,true);
+  ui.element('counters').emit('click');await ui.hooks.active;
+  assert.equal(calls[0].variant,'solar-counters');
+  ui.element('counter-control').emit('click');await ui.hooks.active;
+  assert.equal(calls[1].omitStage,'specularSolarLighting');
+  assert.match(ui.element('results').textContent,/"rejected":true/);
+  assert.equal(ui.gpuAccesses,0);
 });
 
 test('sustained reference never accepts numeric failure or a GPU fault before or during the batch', async () => {

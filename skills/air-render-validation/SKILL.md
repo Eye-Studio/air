@@ -226,6 +226,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Solar counters: docs/specular-solar-counters-2026-11-05.md. Same source/device,
+three identical complete summaries/full-F16 outputs; omitSolar rejects all440492
+markers and recovers; four original references exact. Instrumented work is not
+performance comparable. Schema/mode selects Solar for override AND missing-write
+control, not Expand. No blocked-star opportunities here; stop that candidate.
+
 DXC successor: docs/dxc-internals-2026-11-05.md. Require10nested events, exact
 emitted HLSL/argv hashes and source-bound trace/report files. Nested pass traces
 overlap; never sum their function scopes. Terminal-inline preserved all native

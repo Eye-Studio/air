@@ -10,7 +10,9 @@ const candidateQuery = new URLSearchParams(location.search).getAll('candidate');
 const boxBoundsCandidate = candidateQuery[0] === 'box-bounds';
 const queryRetriesCandidate = candidateQuery[0] === 'query-retries';
 const receiverQueueCandidate = candidateQuery[0] === 'receiver-queue';
-const queryCountersCandidate = candidateQuery[0] === 'query-counters' || queryRetriesCandidate;
+const solarCountersCandidate = candidateQuery[0] === 'solar-counters';
+const counterStageId = solarCountersCandidate ? 'specularSolarLighting' : 'specularExpand';
+const queryCountersCandidate = candidateQuery[0] === 'query-counters' || queryRetriesCandidate || solarCountersCandidate;
 const candidateId = queryCountersCandidate || receiverQueueCandidate ? candidateQuery[0] : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
 if (boxBoundsCandidate) buttons.candidate.textContent = 'Prepare box broadphase';
 if (queryCountersCandidate) buttons.candidate.textContent = 'Prepare query counters';
@@ -198,7 +200,7 @@ buttons.close.addEventListener('click', () => action('Close replay', async () =>
 }));
 buttons.candidate.addEventListener('click', () => action(receiverQueueCandidate ? 'Prepare receiver queue' : queryCountersCandidate ? 'Prepare query counters' : boxBoundsCandidate ? 'Prepare box broadphase' : 'Prepare body-query ordering', async () => {
   if (candidateReady) throw Error('Candidate already compiled');
-  const source = loadedCapture.manifest.stages.find(stage => stage.id === 'specularExpand').code;
+  const source = loadedCapture.manifest.stages.find(stage => stage.id === counterStageId).code;
   if (receiverQueueCandidate) {
     const { createSpecularReceiverQueue } = await import('../rhi/specular-receiver-queue.mjs');
     const plan = createSpecularReceiverQueue(source, {capacity:loadedCapture.transport.plan.capacity});
@@ -208,12 +210,14 @@ buttons.candidate.addEventListener('click', () => action(receiverQueueCandidate 
     return;
   }
   if (queryCountersCandidate) {
-    const { instrumentSpecularQueries } = await import('../rhi/specular-query-counters.mjs');
-    const plan = instrumentSpecularQueries(source, {
+    const instrument = solarCountersCandidate
+      ? (await import('../rhi/specular-solar-counters.mjs')).instrumentSolarQueries
+      : (await import('../rhi/specular-query-counters.mjs')).instrumentSpecularQueries;
+    const plan = instrument(source, {
       width: loadedCapture.output[0].descriptor.width, height: loadedCapture.output[0].descriptor.height,
       ...(queryRetriesCandidate ? { profile: 'march-retry' } : {}) });
-    await owner.compileVariant(candidateId, { specularExpand: plan.code }, {}, {
-      stageId: 'specularExpand', wordsPerPixel: plan.wordsPerPixel, channels: plan.channels });
+    await owner.compileVariant(candidateId, { [counterStageId]: plan.code }, {}, {
+      stageId: counterStageId, wordsPerPixel: plan.wordsPerPixel, channels: plan.channels });
     candidateReady = true;
     log({ operation: 'query-counter-compile', channels: plan.channels, instrumentationOnly: true,
       note: 'Per-invocation private counts; no ordinary frame-time comparison' });
@@ -237,7 +241,7 @@ buttons.counters.addEventListener('click', () => action('Measure query counts', 
 buttons['counter-control'].addEventListener('click', () => action('Counter write control', async () => {
   if (!queryCountersCandidate || !candidateReady) throw Error('Explicit compiled query counters required');
   try {
-    await checkedRun({ variant: candidateId, omitStage: 'specularExpand' });
+    await checkedRun({ variant: candidateId, omitStage: counterStageId });
   } catch (error) {
     if (error.code !== 'AIR_QUERY_COUNTER_COVERAGE') throw error;
     log({ operation: 'query-counter-write-control', negativeControl: true, rejected: true, message: errorMessage(error) });

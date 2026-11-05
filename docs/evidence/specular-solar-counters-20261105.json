@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "scope": "Derived read-only browser DOM observations; frequencies only, no timing/FPS acceptance",
+  "browser": "Chrome3",
+  "tabId": "1570325110",
+  "url": "https://localhost:4173/tests/solar-query-counters-20261105-v1/tests/specular-browser-replay.html?real=1&candidate=solar-counters",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "captureBytes": 433945096,
+  "sourceSha256": "c72709de61d354eedd70f015393a5535e57b81eb3db4fb82f7c2f7f071124c1f",
+  "instrumentedSourceSha256": "1e683481046f5fc6a948110a70a76c1fc432c9ace8e55952f962896c1fc8df17",
+  "width": 788,
+  "height": 559,
+  "pixelCount": 440492,
+  "wordsPerPixel": 8,
+  "normalRuns": 4,
+  "allNormalExact": true,
+  "counterRuns": 3,
+  "allCounterExact": true,
+  "identicalSummaries": true,
+  "negativeControl": {
+    "omitStage": "specularSolarLighting",
+    "rejected": true,
+    "missingMarkers": 440492
+  },
+  "recoveredCounterAfterControl": true,
+  "consoleErrors": [],
+  "closeState": "finished",
+  "restoredMenu": true,
+  "originalSolarCompileMs": 30439.899999976158,
+  "instrumentedSolarCompileMs": 69357.29999995232,
+  "channels": [
+    {
+      "name": "skyCalls",
+      "total": 13663,
+      "nonzero": 13663,
+      "max": 1
+    },
+    {
+      "name": "bodyBlockedSkyCalls",
+      "total": 0,
+      "nonzero": 0,
+      "max": 0
+    },
+    {
+      "name": "starFieldCalls",
+      "total": 13663,
+      "nonzero": 13663,
+      "max": 1
+    },
+    {
+      "name": "atmosphereSegments",
+      "total": 13663,
+      "nonzero": 13663,
+      "max": 1
+    },
+    {
+      "name": "opticalSunQueries",
+      "total": 190960,
+      "nonzero": 27004,
+      "max": 13
+    },
+    {
+      "name": "globalMarchIterations",
+      "total": 509968,
+      "nonzero": 27004,
+      "max": 1045
+    },
+    {
+      "name": "pointHeightSamples",
+      "total": 447531,
+      "nonzero": 27004,
+      "max": 403
+    }
+  ],
+  "decision": "No occluded-star work exists in this captured workload; do not implement or benchmark this proposed guard as its performance fix.",
+  "limits": "Not all scenes/views/current-star-pattern evidence; compiler timings cache/load uncontrolled; original and instrumented profiles are not performance comparable."
+}

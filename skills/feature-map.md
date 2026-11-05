@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Solar diagnostic: rhi/specular-solar-counters.mjs +existing browser replay owner,
+explicit candidate=solar-counters. Receipt docs/specular-solar-counters-2026-11-05.md.
+Three exact GPU runs/coverage control/recovery:13663sky,0blockedsky,190960opticalSun,
+509968march iterations; no blocked-star guard/FPS/default/public promotion.
+
 DXC internals: vendor dx12/shader_compilation.rs +air_compile_artifacts.rs,
 tools/profile-dxc-hlsl.ps1 +analyze-dxc-internals.mjs +summarize-dxc-time-trace.mjs.
 Receipt docs/dxc-internals-2026-11-05.md: Compile12476.7ms/Validate145.8ms,

@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Blocked-Star Guard: No Opportunities In Actual Solar Workload
+
+docs/specular-solar-counters-2026-11-05.md. Dynamic zero-contribution guard is
+not a cache/falsebranch projection, but actual frame217 Solar has13663sky/star
+calls and ZERO body-blocked skycalls. Three counter runs full-F16 exact, identical
+summaries; missingSolar440492markers rejected/recovered; fourreference runs exact.
+CLOSED for this workload: no sourceguard/costtrial/predicate variation justified.
+Solar190960opticalSun entries/509968rootiterations/447531point samples are counts,
+not time/occupancy/FPS proof. Tools-only; no ordinary/public/default changes.
+
 ## Solar Terminal Inline: Enclosing Compile Screen Failed
 
 docs/dxc-internals-2026-11-05.md. New exact terminal-call body move +pure sky

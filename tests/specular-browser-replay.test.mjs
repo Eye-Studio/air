@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { createSpecularBrowserReplay, compareSpecularOutput } from '../rhi/specular-browser-replay.mjs';
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
 import { SPECULAR_QUERY_CHANNELS, SPECULAR_RETRY_CHANNELS } from '../rhi/specular-query-counters.mjs';
+import { SOLAR_QUERY_CHANNELS } from '../rhi/specular-solar-counters.mjs';
 
 const constants = {
   GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, INDIRECT:256, QUERY_RESOLVE: 512 },
@@ -515,6 +516,21 @@ test('retry profile keeps the same buffer ABI and rejects mixed channel schemas'
     await assert.rejects(owner.compileVariant('mixed-counts', { Expand: capture.manifest.stages[0].code }, {}, plan), /Query counters/);
     assert.equal(mock.allocations.length, initial);
   } finally { await owner.close(); }
+});
+
+test('Solar profile binds instrumentation to selected stage and rejects mixed channels', async () => {
+  const capture=fixture(), mock=mockDevice();
+  const owner=await createSpecularBrowserReplay({device:mock.device,capture});
+  try {
+    const plan={stageId:'Solar',wordsPerPixel:8,channels:[...SOLAR_QUERY_CHANNELS]};
+    await owner.compileVariant('solar-counts',{Solar:capture.manifest.stages[1].code},{},plan);
+    assert.equal(mock.pipelines.find(p=>p.label==='solar-counts-Solar').layout.bindGroupLayouts.length,4);
+    const initial=mock.allocations.length;
+    plan.channels[1]='globalDistanceCalls';
+    await assert.rejects(owner.compileVariant('solar-mixed',{Solar:capture.manifest.stages[1].code},{},plan),/Query counters/);
+    assert.equal(mock.allocations.length,initial);
+  } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(r=>r.destroyed));
 });
 
 test('sustained reference submits once, preserves and compares every poisoned frame, no CPU uploads', async () => {

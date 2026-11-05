@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Actual Solar Counts / Blocked-Star Hypothesis Closed
+
+2026-11-05 PROGRESS; prior1d9f6055d PROGRESS. Sameactual mobile-install-preflight
+branch. Receipt docs/specular-solar-counters-2026-11-05.md. Newtools-only pinned
+Solar counterhelper+existingowner/UI candidate=solar-counters; noordinaryshader,
+flags/defaults changed. Noether ownedhelper/tests +read-onlyreview; CLOSED.
+Cursorbreaker/no paidretry. FulloriginalgoalACTIVE; EarthFPSstillNOTfixed.
+
+ActualsameChrome3/tab1570325110/HTTPS16564. OrdinaryEarthqueuecompleted thenMENU;
+exclusiveSolarQAloadedoriginalframe217. FOURoriginal full-F16 references exact,
+THREEinstrumentedoutputs exact +complete identical summaries; omitSolar rejected
+all440492missingmarkers, recovered. Errors[]/Closereplayfinished/tabrestoredMENU.
+Capture originalunchanged; ONLYverified433MBgenerated stagedcopydeletedafterclose.
+No newtabs/servers/nativewindows, nosecuritychange/Microsoftupload/Nsightapproval.
+
+13663sky/star calls, ZERO body-blockedsky. GuardhypothesisCLOSED/noimplementation
+orbenchmark/predicatevariations justifiedforthisworkload. Solar190960opticalSun
+entries/509968globaliterations/447531point samples: frequenciesNOTcost/occupancy.
+Max1045sumsqueries, not1024rootbudgetbreach. OriginalSolar30.44s/instrumented69.36s
+compileobservations cache/loaduncontrolled, NOTspeedup/compilecomparison.
+DerivedDOMreceipt docs/evidence/specular-solar-counters-20261105.json (notverbatimlog).
+50focusedPASS/full3521/3466PASS55skip0fail62010.472ms;64490terminal0. No livejobs.
+No game/default/publicdeployment. NEXTrealEarthGPU/ordinaryNVIDIAstartup still
+priority; doNOTrepeatthiszero-opportunity guard or priorclosedmethods. Existing
+hardwareprofilerlicense/installapproval remainsunresolved, no bypass. Fullparity,
+water,geography,game,mobile,XR,storescope unchanged/open. OlderNEXTentries below
+arehistorical; currentnewcounterevidence supersedes source-onlystarhypothesis.
+
 ## Latest: Exact DXC Profile / Terminal Inline Not Accepted
 
 2026-11-05 continuation PROGRESS: prior user-login-only response NO PROGRESS;

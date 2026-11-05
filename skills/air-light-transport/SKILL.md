@@ -11,6 +11,11 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Solar frequency successor: docs/specular-solar-counters-2026-11-05.md. Actual
+frame21713663sky/star calls, ZERO body-blocked sky; do not implement proposed
+blocked-star guard as its FPSfix. OpticalSun190960/rootiterations509968 are
+frequencies, NOT cost. Max1045 sums multiple queries, not a per-root limit breach.
+
 Integer star hash successor: docs/integer-star-hash-2026-11-05.md. Shared stars
 use normalized-zero float32 bitcasts and u32 mixing, upper24 fraction conversion.
 Captured full-sum Vulkan/DXC injection changes ONLY hash; large selected delta
