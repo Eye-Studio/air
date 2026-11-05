@@ -1,0 +1,835 @@
+{
+  "raster": {
+    "rasterPairPassed": false,
+    "cases": [
+      {
+        "layout": "mono",
+        "name": "idle",
+        "parity": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 4,
+          "covered": 516,
+          "moving": 516,
+          "maximum": {
+            "hdr": 0.001708984375,
+            "distance": 0.0001919269561767578,
+            "normal": 0.0018187527772022699,
+            "motion": 0.0002442598051999225
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 4,
+              "covered": 516,
+              "moving": 516
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 516,
+          "moving": 516,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 516,
+              "moving": 516
+            }
+          ]
+        },
+        "exactFallback": true
+      },
+      {
+        "layout": "mono",
+        "name": "run",
+        "parity": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 407,
+          "moving": 407,
+          "maximum": {
+            "hdr": 0.0001220703125,
+            "distance": 7.152557373046875e-7,
+            "normal": 7.474755762850114e-7,
+            "motion": 0.00048828125
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 407,
+              "moving": 407
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 407,
+          "moving": 407,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 407,
+              "moving": 407
+            }
+          ]
+        },
+        "exactFallback": true
+      },
+      {
+        "layout": "mono",
+        "name": "run-turn",
+        "parity": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 1,
+          "covered": 467,
+          "moving": 467,
+          "maximum": {
+            "hdr": 0.000244140625,
+            "distance": 0.000015735626220703125,
+            "normal": 0.000288512120962094,
+            "motion": 0.00390625
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 1,
+              "covered": 467,
+              "moving": 467
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 467,
+          "moving": 467,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 467,
+              "moving": 467
+            }
+          ]
+        },
+        "exactFallback": true
+      },
+      {
+        "layout": "mono",
+        "name": "jump",
+        "parity": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 4,
+          "covered": 506,
+          "moving": 506,
+          "maximum": {
+            "hdr": 0.000732421875,
+            "distance": 0.00006079673767089844,
+            "normal": 0.0024965398283526416,
+            "motion": 0.00390625
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 4,
+              "covered": 506,
+              "moving": 506
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 506,
+          "moving": 506,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 506,
+              "moving": 506
+            }
+          ]
+        },
+        "exactFallback": true
+      },
+      {
+        "layout": "stereo",
+        "name": "idle",
+        "parity": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 5,
+          "covered": 1032,
+          "moving": 1032,
+          "maximum": {
+            "hdr": 0.000732421875,
+            "distance": 0.0001785755157470703,
+            "normal": 0.0015294670152280981,
+            "motion": 0.000244140625
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 2,
+              "covered": 527,
+              "moving": 527
+            },
+            {
+              "coverage": 0,
+              "failures": 3,
+              "covered": 505,
+              "moving": 505
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 1032,
+          "moving": 1032,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 527,
+              "moving": 527
+            },
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 505,
+              "moving": 505
+            }
+          ]
+        },
+        "exactFallback": true
+      },
+      {
+        "layout": "stereo",
+        "name": "run",
+        "parity": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 1,
+          "covered": 822,
+          "moving": 822,
+          "maximum": {
+            "hdr": 0.0001220703125,
+            "distance": 0.0000019073486328125,
+            "normal": 0.0004078658232342431,
+            "motion": 0.0009765625
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 421,
+              "moving": 421
+            },
+            {
+              "coverage": 0,
+              "failures": 1,
+              "covered": 401,
+              "moving": 401
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 822,
+          "moving": 822,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 421,
+              "moving": 421
+            },
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 401,
+              "moving": 401
+            }
+          ]
+        },
+        "exactFallback": true
+      },
+      {
+        "layout": "stereo",
+        "name": "run-turn",
+        "parity": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 5,
+          "covered": 933,
+          "moving": 933,
+          "maximum": {
+            "hdr": 0.0003662109375,
+            "distance": 0.000026226043701171875,
+            "normal": 0.0021115706985175876,
+            "motion": 0.00390625
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 3,
+              "covered": 475,
+              "moving": 475
+            },
+            {
+              "coverage": 0,
+              "failures": 2,
+              "covered": 458,
+              "moving": 458
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 933,
+          "moving": 933,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 475,
+              "moving": 475
+            },
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 458,
+              "moving": 458
+            }
+          ]
+        },
+        "exactFallback": true
+      },
+      {
+        "layout": "stereo",
+        "name": "jump",
+        "parity": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 6,
+          "covered": 1010,
+          "moving": 1010,
+          "maximum": {
+            "hdr": 0.000244140625,
+            "distance": 0.000057220458984375,
+            "normal": 0.0019096483340339753,
+            "motion": 0.015625
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 2,
+              "covered": 501,
+              "moving": 501
+            },
+            {
+              "coverage": 0,
+              "failures": 4,
+              "covered": 509,
+              "moving": 509
+            }
+          ]
+        },
+        "fallback": {
+          "passed": true,
+          "coverage": 0,
+          "failures": 0,
+          "covered": 1010,
+          "moving": 1010,
+          "maximum": {
+            "hdr": 0,
+            "distance": 0,
+            "normal": 0,
+            "motion": 0
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 501,
+              "moving": 501
+            },
+            {
+              "coverage": 0,
+              "failures": 0,
+              "covered": 509,
+              "moving": 509
+            }
+          ]
+        },
+        "exactFallback": true
+      }
+    ],
+    "controls": [
+      {
+        "control": "current",
+        "comparison": {
+          "passed": false,
+          "coverage": 993,
+          "failures": 436,
+          "covered": 436,
+          "moving": 436,
+          "maximum": {
+            "hdr": 0.2443695068359375,
+            "distance": 0.7978448867797852,
+            "normal": 1.988936746399633,
+            "motion": 8.483399336832289
+          },
+          "eyes": [
+            {
+              "coverage": 496,
+              "failures": 224,
+              "covered": 224,
+              "moving": 224
+            },
+            {
+              "coverage": 497,
+              "failures": 212,
+              "covered": 212,
+              "moving": 212
+            }
+          ]
+        },
+        "rejected": true
+      },
+      {
+        "control": "previous",
+        "comparison": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 933,
+          "covered": 933,
+          "moving": 933,
+          "maximum": {
+            "hdr": 0.0003662109375,
+            "distance": 0.000026226043701171875,
+            "normal": 0.0021115706985175876,
+            "motion": 8.25
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 475,
+              "covered": 475,
+              "moving": 475
+            },
+            {
+              "coverage": 0,
+              "failures": 458,
+              "covered": 458,
+              "moving": 458
+            }
+          ]
+        },
+        "rejected": true
+      },
+      {
+        "control": "previous-stream",
+        "comparison": {
+          "passed": false,
+          "coverage": 0,
+          "failures": 933,
+          "covered": 933,
+          "moving": 933,
+          "maximum": {
+            "hdr": 0.0003662109375,
+            "distance": 0.000026226043701171875,
+            "normal": 0.0021115706985175876,
+            "motion": 12.594969248239648
+          },
+          "eyes": [
+            {
+              "coverage": 0,
+              "failures": 475,
+              "covered": 475,
+              "moving": 475
+            },
+            {
+              "coverage": 0,
+              "failures": 458,
+              "covered": 458,
+              "moving": 458
+            }
+          ]
+        },
+        "rejected": true
+      }
+    ],
+    "occludedPixels": 49,
+    "occlusion": {
+      "passed": false,
+      "eyes": [
+        {
+          "removed": 15,
+          "retained": 475,
+          "failures": 0
+        },
+        {
+          "removed": 34,
+          "retained": 458,
+          "failures": 0
+        }
+      ]
+    },
+    "worldTransportAccepted": false,
+    "shadowAccepted": false,
+    "performanceAccepted": false,
+    "defaultAccepted": false
+  },
+  "vertices": {
+    "inputSha256": "d7514f0edc855d0e17ec3a8af30788f1bfd34765cfab2df2939687b51c63e88f",
+    "reference": "original CPU fixture arrays",
+    "cases": [
+      {
+        "name": "idle",
+        "vertexKey": "19b2b0a97692a81294c0b1dccca3a3cb27cfbc8308abdab2a406b4f99ab23291",
+        "vertices": 65691,
+        "positions": {
+          "maxL2": 7.167118719299941e-7,
+          "wordMismatches": 131303,
+          "vertexMismatches": 63453
+        },
+        "normals": {
+          "maxL2": 2.1542358837725164e-7,
+          "wordMismatches": 114575,
+          "vertexMismatches": 61068
+        }
+      },
+      {
+        "name": "run",
+        "vertexKey": "932c2e392a29aedb7d610acddc2a94dc9552fa7ba76544067ed239a476e3af9c",
+        "vertices": 65691,
+        "positions": {
+          "maxL2": 7.160314188441016e-7,
+          "wordMismatches": 130230,
+          "vertexMismatches": 63276
+        },
+        "normals": {
+          "maxL2": 2.1490760299348766e-7,
+          "wordMismatches": 115677,
+          "vertexMismatches": 61332
+        }
+      },
+      {
+        "name": "run-turn",
+        "vertexKey": "a5a45b88e98ab38ec77cd92ac60330e2d100761f4e0781bd4c79ed4e74f5dc53",
+        "vertices": 65691,
+        "positions": {
+          "maxL2": 7.164964246851985e-7,
+          "wordMismatches": 129690,
+          "vertexMismatches": 63292
+        },
+        "normals": {
+          "maxL2": 1.999200562387517e-7,
+          "wordMismatches": 115630,
+          "vertexMismatches": 61234
+        }
+      },
+      {
+        "name": "jump",
+        "vertexKey": "e183f3c2370c201488c8722dd8f988ec80cc515d01dde975d36cb87b4a38c394",
+        "vertices": 65691,
+        "positions": {
+          "maxL2": 7.183534379717082e-7,
+          "wordMismatches": 135309,
+          "vertexMismatches": 63787
+        },
+        "normals": {
+          "maxL2": 2.457562461863554e-7,
+          "wordMismatches": 116660,
+          "vertexMismatches": 61612
+        }
+      }
+    ],
+    "rasterAcceptance": false,
+    "worldAcceptance": false,
+    "defaultAcceptance": false
+  },
+  "sharedStreams": {
+    "inputSha256": "d7514f0edc855d0e17ec3a8af30788f1bfd34765cfab2df2939687b51c63e88f",
+    "cases": [
+      {
+        "layout": "mono",
+        "name": "idle",
+        "vertexKey": "19b2b0a97692a81294c0b1dccca3a3cb27cfbc8308abdab2a406b4f99ab23291",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "d1064af8b9bb5c33df8f73bf25de089b1ad150399d16cad771d1008cb53d958f",
+            "sharedCpuSha256": "d1064af8b9bb5c33df8f73bf25de089b1ad150399d16cad771d1008cb53d958f",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "7ea81f5baf18f60263dc3c3837ec0d0ddc969af6703b49115376c1b19b8b4658",
+            "sharedCpuSha256": "7ea81f5baf18f60263dc3c3837ec0d0ddc969af6703b49115376c1b19b8b4658",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "24eb81927c30017728c66300738c2c4ceaf722eea5d2ab09582c6738d66a796c",
+            "sharedCpuSha256": "24eb81927c30017728c66300738c2c4ceaf722eea5d2ab09582c6738d66a796c",
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      {
+        "layout": "mono",
+        "name": "run",
+        "vertexKey": "932c2e392a29aedb7d610acddc2a94dc9552fa7ba76544067ed239a476e3af9c",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "6bff380e9743adbcebb7e80c6c84910a59d70be7c49acaa62728ba3e269a4a40",
+            "sharedCpuSha256": "6bff380e9743adbcebb7e80c6c84910a59d70be7c49acaa62728ba3e269a4a40",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "01639b097fd45d466d0f6eedb186db12b5a724773f534282ac82359b753a27db",
+            "sharedCpuSha256": "01639b097fd45d466d0f6eedb186db12b5a724773f534282ac82359b753a27db",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "7a824d3a5727b7db33e7e86ee12f6cbe657187110059dd074107fd0584edd04d",
+            "sharedCpuSha256": "7a824d3a5727b7db33e7e86ee12f6cbe657187110059dd074107fd0584edd04d",
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      {
+        "layout": "mono",
+        "name": "run-turn",
+        "vertexKey": "a5a45b88e98ab38ec77cd92ac60330e2d100761f4e0781bd4c79ed4e74f5dc53",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "6d313b23972a4031da0cd27b1f4e9f02fc627e13208b3b9612a8772c5dcda38b",
+            "sharedCpuSha256": "6d313b23972a4031da0cd27b1f4e9f02fc627e13208b3b9612a8772c5dcda38b",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "a27f00ab26435accdd72bf0220909062047b98bacd7370adafd79a0f56b2b6a0",
+            "sharedCpuSha256": "a27f00ab26435accdd72bf0220909062047b98bacd7370adafd79a0f56b2b6a0",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "2f7cf1d168714f51b82de0e3eb0d65c49a64b7a0780664f2d0f796fbcc1ed0bc",
+            "sharedCpuSha256": "2f7cf1d168714f51b82de0e3eb0d65c49a64b7a0780664f2d0f796fbcc1ed0bc",
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      {
+        "layout": "mono",
+        "name": "jump",
+        "vertexKey": "e183f3c2370c201488c8722dd8f988ec80cc515d01dde975d36cb87b4a38c394",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "f25d0ca13c95b3abaefe601da756d94fc39385a203a1853001ca72dab8b78cf4",
+            "sharedCpuSha256": "f25d0ca13c95b3abaefe601da756d94fc39385a203a1853001ca72dab8b78cf4",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "9701b643f3b9a14c4bfb8689742771f24abd82153975883508f314159aab410e",
+            "sharedCpuSha256": "9701b643f3b9a14c4bfb8689742771f24abd82153975883508f314159aab410e",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "3f69d03e7bfea11ab2f0cf340cc0a25c68c251efc5363a22bcca362026a2e19f",
+            "sharedCpuSha256": "3f69d03e7bfea11ab2f0cf340cc0a25c68c251efc5363a22bcca362026a2e19f",
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      {
+        "layout": "stereo",
+        "name": "idle",
+        "vertexKey": "19b2b0a97692a81294c0b1dccca3a3cb27cfbc8308abdab2a406b4f99ab23291",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "c2bdfaf5d2ede612036f618d344cb4f14b1e421ac8918f72992f6ff7256794d0",
+            "sharedCpuSha256": "c2bdfaf5d2ede612036f618d344cb4f14b1e421ac8918f72992f6ff7256794d0",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "fff08c1675f7859baad8a07ac4ab0990e55d4cee07fb9cf288fddd065e49216c",
+            "sharedCpuSha256": "fff08c1675f7859baad8a07ac4ab0990e55d4cee07fb9cf288fddd065e49216c",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "2bf11497fcdd5006c6523be6d15397c3dd46a0156fadafa4c70b2360453e3b3f",
+            "sharedCpuSha256": "2bf11497fcdd5006c6523be6d15397c3dd46a0156fadafa4c70b2360453e3b3f",
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      {
+        "layout": "stereo",
+        "name": "run",
+        "vertexKey": "932c2e392a29aedb7d610acddc2a94dc9552fa7ba76544067ed239a476e3af9c",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "9d4bfd976f4e09fda8af5e383cd041161e9fe2f96e34bce956633e12aa0e8454",
+            "sharedCpuSha256": "9d4bfd976f4e09fda8af5e383cd041161e9fe2f96e34bce956633e12aa0e8454",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "ea8998c2641b3f7017aa5621fd669bb076b83e76326a84d2061984a8fd4f0cb9",
+            "sharedCpuSha256": "ea8998c2641b3f7017aa5621fd669bb076b83e76326a84d2061984a8fd4f0cb9",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "6d193ef2fa3b92af28f638ba009aa46d45153963437e368068870c3c3278106c",
+            "sharedCpuSha256": "6d193ef2fa3b92af28f638ba009aa46d45153963437e368068870c3c3278106c",
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      {
+        "layout": "stereo",
+        "name": "run-turn",
+        "vertexKey": "a5a45b88e98ab38ec77cd92ac60330e2d100761f4e0781bd4c79ed4e74f5dc53",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "c2add35f3cbb60a1e29bf49bd81f03be6fe3507d30ffa8a20bea5db0c6c28fe1",
+            "sharedCpuSha256": "c2add35f3cbb60a1e29bf49bd81f03be6fe3507d30ffa8a20bea5db0c6c28fe1",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "a5302e3e4eca687e5851b5daf5ddcd47e09587839ba461d717fd30b908d60e1c",
+            "sharedCpuSha256": "a5302e3e4eca687e5851b5daf5ddcd47e09587839ba461d717fd30b908d60e1c",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "85735c9228e52f80cdfbb6da58b34a1cb8f825e666ca75430689bc05a8b0d93e",
+            "sharedCpuSha256": "85735c9228e52f80cdfbb6da58b34a1cb8f825e666ca75430689bc05a8b0d93e",
+            "exact": true
+          }
+        ],
+        "exact": true
+      },
+      {
+        "layout": "stereo",
+        "name": "jump",
+        "vertexKey": "e183f3c2370c201488c8722dd8f988ec80cc515d01dde975d36cb87b4a38c394",
+        "banks": [
+          {
+            "format": "rgba16float",
+            "gpuSha256": "a288b8d498f8248864ea58524355fc89f632414c0984b66d00a85613b2698042",
+            "sharedCpuSha256": "a288b8d498f8248864ea58524355fc89f632414c0984b66d00a85613b2698042",
+            "exact": true
+          },
+          {
+            "format": "rgba32float",
+            "gpuSha256": "10b5acfec6afd03f5837aecdc7b83e43c8f1d67e8ba9e0e347e274080335b4e0",
+            "sharedCpuSha256": "10b5acfec6afd03f5837aecdc7b83e43c8f1d67e8ba9e0e347e274080335b4e0",
+            "exact": true
+          },
+          {
+            "format": "rgba16float",
+            "gpuSha256": "6f6df7b2441081d60742451d8cf80cb9c8ee1bca90da63414a641cf6e18dbe2b",
+            "sharedCpuSha256": "6f6df7b2441081d60742451d8cf80cb9c8ee1bca90da63414a641cf6e18dbe2b",
+            "exact": true
+          }
+        ],
+        "exact": true
+      }
+    ],
+    "sharedStreamsExact": true,
+    "scope": "Shared-current-stream raster dataflow isolation only; runner input substitution is not independently proven",
+    "canonicalCpuEquivalence": false,
+    "rasterAcceptance": false,
+    "defaultAccepted": false,
+    "worldAccepted": false,
+    "performanceAccepted": false
+  }
+}

@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Authored Raster Routing Isolated / Canonical Admission FAILED
+
+Receipt docs/character-raster-pair-2026-11-05.md. Actual final NVIDIA V5 same
+raw SHA as V4: canonical26failedpixels/zero coverage mismatch; occlusion49<50
+also FAIL. Same GPU readback current streams through CPU upload exact24MRTbanks
+8cases; CPUfallback exact8/8; three wrong-current/history controls reject.
+Vertex differences <.72um/normal2.46e-7; NOT canonical/world/default/FPS proof
+or explanation of ordinary Specular drift. Raw gzip/bundles/input regeneration/
+sourceLF+texturepins+three analyzers retained. Final3776NodePASS24skip0fail
+132.409s/Naga enabled. Worker bounded fixture/codec/analyzers/review completed;
+closed (handle absent), no Cursor retry. Cleanup error paths/falsy throws/bitmap
+retirement tested; final browser errors0/resources+device destroyed. Existing
+QA backMENU/native/HTTPS/security unchanged. Nsight2026.3.1 installed by user,
+confirmed on disk, NOT capture/counters acceptance. No deploy/default edits.
+NEXT offline failed-pixel primitive/barycentric conditioning using savedCPU/GPU
+vertices+indices+MRTs; not unchanged cost/refit/default retries. Original full
+goal ACTIVE, EarthFPS/NVIDIAstartup/canonical/world/nativeVR acceptance OPEN.
+Neverstage/resetROOT/wholemergeresearch; existing dirtywork untouched.
+
 ## Latest: Combined GPU Pose Ordinary Earth Cost Gate FAILED
 
 Receipt ordinary-earth-skin-ab-2026-11-05.md. Caught stale NEXT: refit-onlyEarth

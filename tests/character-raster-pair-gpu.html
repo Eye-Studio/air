@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Authored CPU/GPU Raster Pair</title>
+<style>body{background:#192127;color:#e9e3d5;font:14px monospace;padding:24px}button,a{padding:10px}pre{white-space:pre-wrap;max-width:1000px}</style>
+<h1>Authored CPU/GPU Raster Pair</h1><p>Production owners and shaders. No FPS or default admission.</p>
+<button id="run">Run bounded raster comparison</button><pre id="status">Idle; no GPU acquired</pre><a id="download" hidden>Download raw raster report</a>
+<script type="module">
+import {runCharacterRasterPair} from './runner.mjs';
+const button=document.querySelector('#run'), status=document.querySelector('#status');
+button.onclick=async()=>{button.disabled=true;try{const bytes=await(await fetch('./fixture.json')).arrayBuffer();const input=JSON.parse(new TextDecoder().decode(bytes));const report=await runCharacterRasterPair(input,text=>status.textContent=text);
+report.inputSha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+status.textContent=JSON.stringify({...report,vertexBanks:Object.keys(report.vertexBanks),rows:report.rows.map(({outputs,occlusionGeometry,sharedStreamCpuOutputs,...row})=>row)},null,2);
+const a=document.querySelector('#download');a.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));a.download='character-raster-pair.json';a.hidden=false;
+}catch(e){status.textContent=e.stack;}};
+</script>

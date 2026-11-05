@@ -1,0 +1,69 @@
+{
+  "inputSha256": "d7514f0edc855d0e17ec3a8af30788f1bfd34765cfab2df2939687b51c63e88f",
+  "reference": "original CPU fixture arrays",
+  "cases": [
+    {
+      "name": "idle",
+      "vertexKey": "19b2b0a97692a81294c0b1dccca3a3cb27cfbc8308abdab2a406b4f99ab23291",
+      "vertices": 65691,
+      "positions": {
+        "maxL2": 7.167118719299941e-7,
+        "wordMismatches": 131303,
+        "vertexMismatches": 63453
+      },
+      "normals": {
+        "maxL2": 2.1542358837725164e-7,
+        "wordMismatches": 114575,
+        "vertexMismatches": 61068
+      }
+    },
+    {
+      "name": "run",
+      "vertexKey": "932c2e392a29aedb7d610acddc2a94dc9552fa7ba76544067ed239a476e3af9c",
+      "vertices": 65691,
+      "positions": {
+        "maxL2": 7.160314188441016e-7,
+        "wordMismatches": 130230,
+        "vertexMismatches": 63276
+      },
+      "normals": {
+        "maxL2": 2.1490760299348766e-7,
+        "wordMismatches": 115677,
+        "vertexMismatches": 61332
+      }
+    },
+    {
+      "name": "run-turn",
+      "vertexKey": "a5a45b88e98ab38ec77cd92ac60330e2d100761f4e0781bd4c79ed4e74f5dc53",
+      "vertices": 65691,
+      "positions": {
+        "maxL2": 7.164964246851985e-7,
+        "wordMismatches": 129690,
+        "vertexMismatches": 63292
+      },
+      "normals": {
+        "maxL2": 1.999200562387517e-7,
+        "wordMismatches": 115630,
+        "vertexMismatches": 61234
+      }
+    },
+    {
+      "name": "jump",
+      "vertexKey": "e183f3c2370c201488c8722dd8f988ec80cc515d01dde975d36cb87b4a38c394",
+      "vertices": 65691,
+      "positions": {
+        "maxL2": 7.183534379717082e-7,
+        "wordMismatches": 135309,
+        "vertexMismatches": 63787
+      },
+      "normals": {
+        "maxL2": 2.457562461863554e-7,
+        "wordMismatches": 116660,
+        "vertexMismatches": 61612
+      }
+    }
+  ],
+  "rasterAcceptance": false,
+  "worldAcceptance": false,
+  "defaultAcceptance": false
+}

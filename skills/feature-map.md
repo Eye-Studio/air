@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Authored raster causal pair: tools/character-raster-pair-{fixture,codec,analysis},
+tools/character-raster-vertex-analysis.mjs, tests/character-raster-pair-gpu.mjs
+and evidence test. docs/character-raster-pair-2026-11-05.md: final NVIDIA V5
+canonical26pixels FAIL/occlusion49<50 FAIL; exact fallback and same-current-stream
+24MRT banks. Not world transport/FPS/default acceptance. Offline triangle next.
+
 Ordinary GPU-pose cost gate: env/browser/app.js::shouldUseGpuBurstQA +raw
 download, tools/ordinary-skin-cost-analysis.mjs and actualevidence tests.
 docs/ordinary-earth-skin-ab-2026-11-05.md: CPUhalved but GPUguardfailed vsCPU2;

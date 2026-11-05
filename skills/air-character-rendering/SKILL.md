@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Authored raster isolation: docs/character-raster-pair-2026-11-05.md. Actual final
+NVIDIA V5 has26 canonical failed pixels despite <.72um vertex differences.
+Same GPU readback current vertices through CPU upload yield bit-exact24MRTbanks;
+fallback exact8/8. Routing isolated, NOT canonical/world/default/FPS accepted.
+Occlusion49<50 remains failed. Preserve original CPU matrices/tolerances/history;
+next offline failed-pixel triangle conditioning, no unchanged cost retry.
+
 Combined GPU pose ordinary Earth gate: docs/ordinary-earth-skin-ab-2026-11-05.md.
 Actual CPU1/GPU/CPU2 raw120samples: CPU9.7/4.8/9.6ms,GPU24.052/24.052/19.333ms.
 Fixed GPU guards fail vsCPU2 despite lower CPU/interval. Controls drift~20%:

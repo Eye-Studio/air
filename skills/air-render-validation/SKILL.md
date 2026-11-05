@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Authored raster pair: docs/character-raster-pair-2026-11-05.md. Retain raw MRT
+and vertex banks, validate per-eye nonvacuity and wrong current/history controls.
+Final NVIDIA V5 canonical26pixels/occlusion49<50 FAIL; same-current-stream24banks
+and fallback exact. Do not mistake common-mode exactness for canonical image,
+world reflection/shadow or FPS acceptance. Current fixture regenerates from FBX;
+source-LF/bundle/input/report hashes bind actual final cleanup-tested code.
+
 Ordinary manual burst now in host app: docs/ordinary-earth-skin-ab-2026-11-05.md.
 Strict loopback/unique flags/manual click without precisionQA; completed240
 frames export chronological core raw samples +local download, abort removes all.

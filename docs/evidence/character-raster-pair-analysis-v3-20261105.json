@@ -1,0 +1,544 @@
+{
+  "rasterPairPassed": false,
+  "cases": [
+    {
+      "layout": "mono",
+      "name": "idle",
+      "parity": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 4,
+        "covered": 516,
+        "moving": 516,
+        "maximum": {
+          "hdr": 0.001708984375,
+          "distance": 0.0001919269561767578,
+          "normal": 0.0018187527772022699,
+          "motion": 0.0002442598051999225
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 4,
+            "covered": 516,
+            "moving": 516
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 516,
+        "moving": 516,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 516,
+            "moving": 516
+          }
+        ]
+      },
+      "exactFallback": true
+    },
+    {
+      "layout": "mono",
+      "name": "run",
+      "parity": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 407,
+        "moving": 407,
+        "maximum": {
+          "hdr": 0.0001220703125,
+          "distance": 7.152557373046875e-7,
+          "normal": 7.474755762850114e-7,
+          "motion": 0.00048828125
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 407,
+            "moving": 407
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 407,
+        "moving": 407,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 407,
+            "moving": 407
+          }
+        ]
+      },
+      "exactFallback": true
+    },
+    {
+      "layout": "mono",
+      "name": "run-turn",
+      "parity": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 1,
+        "covered": 467,
+        "moving": 467,
+        "maximum": {
+          "hdr": 0.000244140625,
+          "distance": 0.000015735626220703125,
+          "normal": 0.000288512120962094,
+          "motion": 0.00390625
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 1,
+            "covered": 467,
+            "moving": 467
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 467,
+        "moving": 467,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 467,
+            "moving": 467
+          }
+        ]
+      },
+      "exactFallback": true
+    },
+    {
+      "layout": "mono",
+      "name": "jump",
+      "parity": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 4,
+        "covered": 506,
+        "moving": 506,
+        "maximum": {
+          "hdr": 0.000732421875,
+          "distance": 0.00006079673767089844,
+          "normal": 0.0024965398283526416,
+          "motion": 0.00390625
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 4,
+            "covered": 506,
+            "moving": 506
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 506,
+        "moving": 506,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 506,
+            "moving": 506
+          }
+        ]
+      },
+      "exactFallback": true
+    },
+    {
+      "layout": "stereo",
+      "name": "idle",
+      "parity": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 5,
+        "covered": 1032,
+        "moving": 1032,
+        "maximum": {
+          "hdr": 0.000732421875,
+          "distance": 0.0001785755157470703,
+          "normal": 0.0015294670152280981,
+          "motion": 0.000244140625
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 2,
+            "covered": 527,
+            "moving": 527
+          },
+          {
+            "coverage": 0,
+            "failures": 3,
+            "covered": 505,
+            "moving": 505
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 1032,
+        "moving": 1032,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 527,
+            "moving": 527
+          },
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 505,
+            "moving": 505
+          }
+        ]
+      },
+      "exactFallback": true
+    },
+    {
+      "layout": "stereo",
+      "name": "run",
+      "parity": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 1,
+        "covered": 822,
+        "moving": 822,
+        "maximum": {
+          "hdr": 0.0001220703125,
+          "distance": 0.0000019073486328125,
+          "normal": 0.0004078658232342431,
+          "motion": 0.0009765625
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 421,
+            "moving": 421
+          },
+          {
+            "coverage": 0,
+            "failures": 1,
+            "covered": 401,
+            "moving": 401
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 822,
+        "moving": 822,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 421,
+            "moving": 421
+          },
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 401,
+            "moving": 401
+          }
+        ]
+      },
+      "exactFallback": true
+    },
+    {
+      "layout": "stereo",
+      "name": "run-turn",
+      "parity": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 5,
+        "covered": 933,
+        "moving": 933,
+        "maximum": {
+          "hdr": 0.0003662109375,
+          "distance": 0.000026226043701171875,
+          "normal": 0.0021115706985175876,
+          "motion": 0.00390625
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 3,
+            "covered": 475,
+            "moving": 475
+          },
+          {
+            "coverage": 0,
+            "failures": 2,
+            "covered": 458,
+            "moving": 458
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 933,
+        "moving": 933,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 475,
+            "moving": 475
+          },
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 458,
+            "moving": 458
+          }
+        ]
+      },
+      "exactFallback": true
+    },
+    {
+      "layout": "stereo",
+      "name": "jump",
+      "parity": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 6,
+        "covered": 1010,
+        "moving": 1010,
+        "maximum": {
+          "hdr": 0.000244140625,
+          "distance": 0.000057220458984375,
+          "normal": 0.0019096483340339753,
+          "motion": 0.015625
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 2,
+            "covered": 501,
+            "moving": 501
+          },
+          {
+            "coverage": 0,
+            "failures": 4,
+            "covered": 509,
+            "moving": 509
+          }
+        ]
+      },
+      "fallback": {
+        "passed": true,
+        "coverage": 0,
+        "failures": 0,
+        "covered": 1010,
+        "moving": 1010,
+        "maximum": {
+          "hdr": 0,
+          "distance": 0,
+          "normal": 0,
+          "motion": 0
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 501,
+            "moving": 501
+          },
+          {
+            "coverage": 0,
+            "failures": 0,
+            "covered": 509,
+            "moving": 509
+          }
+        ]
+      },
+      "exactFallback": true
+    }
+  ],
+  "controls": [
+    {
+      "control": "current",
+      "comparison": {
+        "passed": false,
+        "coverage": 993,
+        "failures": 436,
+        "covered": 436,
+        "moving": 436,
+        "maximum": {
+          "hdr": 0.2443695068359375,
+          "distance": 0.7978448867797852,
+          "normal": 1.988936746399633,
+          "motion": 8.483399336832289
+        },
+        "eyes": [
+          {
+            "coverage": 496,
+            "failures": 224,
+            "covered": 224,
+            "moving": 224
+          },
+          {
+            "coverage": 497,
+            "failures": 212,
+            "covered": 212,
+            "moving": 212
+          }
+        ]
+      },
+      "rejected": true
+    },
+    {
+      "control": "previous",
+      "comparison": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 933,
+        "covered": 933,
+        "moving": 933,
+        "maximum": {
+          "hdr": 0.0003662109375,
+          "distance": 0.000026226043701171875,
+          "normal": 0.0021115706985175876,
+          "motion": 8.25
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 475,
+            "covered": 475,
+            "moving": 475
+          },
+          {
+            "coverage": 0,
+            "failures": 458,
+            "covered": 458,
+            "moving": 458
+          }
+        ]
+      },
+      "rejected": true
+    },
+    {
+      "control": "previous-stream",
+      "comparison": {
+        "passed": false,
+        "coverage": 0,
+        "failures": 933,
+        "covered": 933,
+        "moving": 933,
+        "maximum": {
+          "hdr": 0.0003662109375,
+          "distance": 0.000026226043701171875,
+          "normal": 0.0021115706985175876,
+          "motion": 12.594969248239648
+        },
+        "eyes": [
+          {
+            "coverage": 0,
+            "failures": 475,
+            "covered": 475,
+            "moving": 475
+          },
+          {
+            "coverage": 0,
+            "failures": 458,
+            "covered": 458,
+            "moving": 458
+          }
+        ]
+      },
+      "rejected": true
+    }
+  ],
+  "occludedPixels": 49,
+  "occlusion": {
+    "passed": false,
+    "eyes": [
+      {
+        "removed": 15,
+        "retained": 475,
+        "failures": 0
+      },
+      {
+        "removed": 34,
+        "retained": 458,
+        "failures": 0
+      }
+    ]
+  },
+  "worldTransportAccepted": false,
+  "shadowAccepted": false,
+  "performanceAccepted": false,
+  "defaultAccepted": false
+}

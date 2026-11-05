@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Authored GPU Pose Raster: Routing Isolated, Canonical Gate Failed
+
+docs/character-raster-pair-2026-11-05.md. Final actual NVIDIA V5, same raw as V4:
+26 canonical failed pixels, zero coverage mismatch; occlusion49<50 also FAIL.
+CPU fallback exact8/8. GPU readback current streams uploaded through CPU raster
+give bit-exact24MRT banks8/8; source differences <.72um positions/2.46e-7 normals.
+This is stream-routing isolation, NOT canonical/world/FPS/default acceptance or
+explanation of Specular cost. Next offline failed-pixel triangle/conditioning
+analysis from retained data, not another unchanged cost/default/refit trial.
+
 ## Combined GPU Pose: Ordinary Earth Cost Admission Failed
 
 docs/ordinary-earth-skin-ab-2026-11-05.md. Distinct skeletal GPU+raster borrowing,

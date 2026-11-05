@@ -1,0 +1,27 @@
+{
+  "input": "d7514f0edc855d0e17ec3a8af30788f1bfd34765cfab2df2939687b51c63e88f",
+  "report": "653dd3d4a8d588830b4823b06bf59166b4c5f7ce8c1d7fa100251a18b869e27e",
+  "bundle": "fc8eca9b7c9d20b96447a6d7c236803bac4bf6ca18bef0d388e493ca476a6dda",
+  "sourceLfSha256": {
+    "tools/character-raster-pair-fixture.mjs": "3497fe6f17a11b942fcf6d3df700f8ee07eb46e5bf743a125d57103b02b3f1e6",
+    "tools/character-raster-pair-codec.mjs": "fef7aef3102327a2e9551c767778f7687aa95ac55b715f7b2fc52b341d62b867",
+    "tools/character-raster-pair-analysis.mjs": "4c79899802bb86e24d5dda54e5f109607077cf7da11c70001de7fb2fe57ab7ad",
+    "tools/character-raster-vertex-analysis.mjs": "2d1566d396cb2797a433283898fdd9cf7f32ef95580897752d12c23daf4b0bfa",
+    "tests/character-raster-pair-gpu.mjs": "a95ccc36a3755a95da82cd24bb798cbf1815be348b2322ec105eb718a83fc3d6",
+    "tests/helpers/character-raster-pair-retirement.mjs": "4b3e585c28ff1e4e20dea2a74a93135de66ed4e0df0d1d861dcfe156a1d6d37b",
+    "shaders/webgpu/ray-header.js": "1f71fdc0d35bcc63de19f4b5b1497541c762a4d4f758fbda42a3471f85042f5d",
+    "shaders/webgpu/character.js": "84a43f8ccb23e0e7f4c5b90ec44b51361b9afe816e83a776034fb5edac582a81",
+    "rhi/character-pass.js": "8bdf028ac754398da6a799e6d46e7f95fd56fe0398f1edcd9cd762950db74e1a",
+    "engine/character/skinning.mjs": "97085ee36347834ecda35dffda4969cc8105c0801859d5f09d2e84a1011ef8eb",
+    "engine/character/skin-gpu-input.mjs": "acbf0e7944caf66921943b8ae38cac5f8eea53d06781cd6fc178e5cff249f7c3",
+    "rhi/character-skin-pose.mjs": "5d53616215298f8bdfeb26fc1aa94cf1e6671d29939db5abb4bad24b4bcbcd5a",
+    "shaders/webgpu/character-skin.mjs": "c0fa8d533f1541d8352194a9746b4de1be5e05674d539e419d87804a4833fa06",
+    "engine/character/prepare-model.mjs": "cd4511ea3a10c0853fc910705710a4ab57d259f50ee4b80ab57444969c78513a",
+    "engine/character/material-textures.json": "37dc17e3e9e5da73eb730f8ecfe248a3968cc19aa38edb4a71870bc00a9d1aad"
+  },
+  "textureSha256": {
+    "Normal.png": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6",
+    "spacesuit_3d_model_metallic.PNG": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d",
+    "spacesuit_3d_model_roughness.PNG": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+  }
+}

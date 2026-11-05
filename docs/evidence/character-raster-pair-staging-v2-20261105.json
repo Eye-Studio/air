@@ -1,0 +1,19 @@
+{
+  "fixtureSha256": "d7514f0edc855d0e17ec3a8af30788f1bfd34765cfab2df2939687b51c63e88f",
+  "bundleSha256": "33cb5ab87990b942faa11eeefbf5594a4302d996a954f854134937f9cd18d190",
+  "htmlSha256": "6e23b143e3df4ed57b467ba52f1ea36896e55ce488d9bc15b41653f8178b0521",
+  "inputs": [
+    "shaders/webgpu/ray-header.js",
+    "shaders/webgpu/character.js",
+    "rhi/character-pass.js",
+    "engine/character/skin-gpu-input.mjs",
+    "shaders/webgpu/character-skin.mjs",
+    "rhi/character-skin-pose.mjs",
+    "tools/character-raster-pair-analysis.mjs",
+    "tools/character-raster-pair-codec.mjs",
+    "tests/character-raster-pair-gpu.mjs"
+  ],
+  "fixtureBytes": 16289905,
+  "ordinaryEntrypointUnchanged": true,
+  "gpuAcceptance": false
+}
