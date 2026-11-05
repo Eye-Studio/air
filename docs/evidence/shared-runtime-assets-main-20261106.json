@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "kind": "shared-native-runtime-assets-staging",
+  "manifest": {
+    "schemaVersion": 1,
+    "files": [
+      {
+        "path": "assets/character/baked-v5/indices.bin",
+        "bytes": 1137600,
+        "sha256": "4b4cccdc0d23fc5ab46cf941260495d23e73bfdf262bb00a7f4df408e3d1dcd1"
+      },
+      {
+        "path": "assets/character/baked-v5/manifest.json",
+        "bytes": 5449669,
+        "sha256": "9ea31e6dbfe87bec969358c6375d6bb20646dda0935a2fc48a1883ad5939bca4"
+      },
+      {
+        "path": "assets/character/baked-v5/normal.bin",
+        "bytes": 788292,
+        "sha256": "010f33941aa8a31ecf9c8f08d629729959fd746910d9f03791df51aae7c8fe97"
+      },
+      {
+        "path": "assets/character/baked-v5/position.bin",
+        "bytes": 788292,
+        "sha256": "b65e6a7640f1424c410b1f17632a37df47ec8febe35b7c6e9e70383ae589329e"
+      },
+      {
+        "path": "assets/character/baked-v5/skinIndex.bin",
+        "bytes": 1051056,
+        "sha256": "72c75a85522dc82cfc9a1296f4fcd2cf0452ab6dade75d7d522aa7a27a464631"
+      },
+      {
+        "path": "assets/character/baked-v5/skinWeight.bin",
+        "bytes": 1051056,
+        "sha256": "c62f5978c0894489d9bd3464a1982bf7a4988e385c608c85d08c8bef95186141"
+      },
+      {
+        "path": "assets/character/baked-v5/uv.bin",
+        "bytes": 525528,
+        "sha256": "c77dcf8f7a9d409debd6ad5943f75c32f41fd9fae4bff41da2d0178ce1fda03a"
+      },
+      {
+        "path": "assets/character/textures/Normal.png",
+        "bytes": 2786115,
+        "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+      },
+      {
+        "path": "assets/character/textures/spacesuit_3d_model_metallic.PNG",
+        "bytes": 4838537,
+        "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+      },
+      {
+        "path": "assets/character/textures/spacesuit_3d_model_roughness.PNG",
+        "bytes": 2235679,
+        "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+      },
+      {
+        "path": "assets/earth_black_marble_8192.jpg",
+        "bytes": 2486025,
+        "sha256": "79632fededd6cedb49a6bcff8dfa784875424f1ab1ab615a983bfc2153ac90f4"
+      },
+      {
+        "path": "assets/earth_bmng_august_16384.jpg",
+        "bytes": 13518904,
+        "sha256": "79fb3bb224dc2f281cc9f25bb1f16697706cc00956cea445aed67a975507bf6d"
+      },
+      {
+        "path": "assets/lab/floor_smoked_oak.png",
+        "bytes": 2065047,
+        "sha256": "2d4cb0de863222a4fa24c90dd332be6224e2813ac61e7407eba1a7a1a4a25f90"
+      },
+      {
+        "path": "assets/lab/wall_plaster.jpg",
+        "bytes": 828790,
+        "sha256": "d3fe43282859ab7293ad41f2fa3c29f02df077e5bc326cf90a65cc588a4ac5a4"
+      },
+      {
+        "path": "assets/models/rocket/flight-mesh.json",
+        "bytes": 4273095,
+        "sha256": "579f78eff2dfdb7e170e88aba6c9bf5b80d898166b92a70520d2284a2e6206bf"
+      },
+      {
+        "path": "assets/models/rocket/tripo_convert_c9d6735d-f4d1-4d25-98e6-b77bcef4dc24.fbm/tripo_rgb_d6b63b7f-db68-45e3-a299-1317a5c57829.png",
+        "bytes": 17766766,
+        "sha256": "83eb216ab78289d150269533149ab598e22f91303578fd685d7400f3d9c9e9d9"
+      }
+    ]
+  },
+  "manifestSha256": "965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676",
+  "bytes": 61590451,
+  "publicationReady": false,
+  "apkBuilt": false
+}

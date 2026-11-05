@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared native resource payloads: docs/shared-native-assets-2026-11-06.md.
+Neutral native-runtime-assets-package.mjs inventory ->manifest exact bytes/SHA
+->platform/packaged_assets.rs streaming verification/private no-replace publish.
+Keep limits/portable-ID/case-conflict/marker-last/hash checks aligned. Reuse
+rehashes files without reopening archive; never overwrite corrupt cache. Mobile
+assets::discover requires installed root, not environment/checkout fallback.
+Android host adapter/call, iOS bundle verification and actual APK/IPA remain open.
+Windows CPU materialization is not Android/iOS filesystem/runtime acceptance.
+
 Windows demo staging: docs/windows-demo-package-2026-11-06.md. Use actual Cargo
 JSONL success + gl-native opt3/debugfalse/native-jolt artifact and matching
 generated rocket manifest. native-runtime-asset-inventory.mjs is the authored

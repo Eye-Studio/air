@@ -43,6 +43,11 @@ platform hosts, not a second game or platform-specific shader copies.
   docs/native-resource-mount-2026-11-05.md. Android archive providers, complete
   asset manifests and installed-game acceptance remain separate work;
   copying an EXE or changing the Cargo target alone will not solve this.
+- Shared runtime payload and verified materialization integrated2026-11-06:
+  docs/shared-native-assets-2026-11-06.md. Same16asset inventory, hashes and
+  installed-root policy; Android archive adapter/startup wiring, iOS bundle
+  verification and actual host/package/device gates are still open. CPU
+  extraction on Windows is not an Android or iPhone installation.
 - Keep world f64, bounded camera-relative GPU data and per-scene shader demand.
   Hardware/storage limits, texture memory and thermal budgets need real-device
   gates; a desktop GPU or emulator cannot certify iPhone/Pico performance.

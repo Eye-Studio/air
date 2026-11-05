@@ -55,6 +55,17 @@ fn assert_root(selected: &AssetRoot, expected: &Path) {
 }
 
 #[test]
+fn mobile_packaged_mount_requires_an_explicit_valid_root() {
+    let tree = TempTree::new();
+    let root = tree.root("AirGround.app/air-runtime");
+    assert!(AssetRoot::packaged(None).is_err());
+    assert!(AssetRoot::packaged(Some(Path::new("relative/assets"))).is_err());
+    assert!(AssetRoot::packaged(Some(&tree.path("missing"))).is_err());
+    let selected = AssetRoot::packaged(Some(&root)).expect("explicit bundled root");
+    assert_root(&selected, &root);
+}
+
+#[test]
 fn explicit_absolute_root_wins_over_all_fallbacks() {
     let tree = TempTree::new();
     let explicit = tree.root("explicit");

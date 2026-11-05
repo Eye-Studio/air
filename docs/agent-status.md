@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Shared Packaged Native Assets Verified
+
+Selectiveexisting f80/8b20/c5d37 assetfoundation, NOThosts/vendor/renderresearch.
+NeutralNodeinventory ->16assets61590451bytes/exactmanifestSHA965ae3d60d833d424444536164b1756e27ad74f8c237f40743a2ec8cff616676.
+Ruststreamverification/privateexclusive/no-replacepublication/markerlast;
+actualCPUprobe16reads then verifiedreuseZEROarchiveopens, GPU0/APKfalse.
+Receipts docs/evidence/shared-runtime-assets{-materialized}-main-20261106.json;
+method docs/shared-native-assets-2026-11-06.md. Sameconsumertexturetests2PASS
+17.66s againstmaterializedroot; platform23PASS/132filtered; fullNode2975PASS
+58SKIP0FAIL74.666s; fivebinnativeJoltcheckPASS. ScopedNode5PASS; readonlyCodexcontractreviewclosed. NoCursor
+retry. Mobile assets::discover now requireshostinstalledroot, notenv/checkout;
+Androidadapter/startupcall/iOSbundleverification NOTintegrated. iOSextraction
+explicitlyunsupported, no APK/IPA/device/GPU/FPS/XR/storeacceptance. sha2pinned,
+libcAndroid-only; lockgeneratedoffline, no installs/security/driver/counterchange.
+No browser/shader/defaultchange/deploy; publicruntime7f84e1b8 unchanged.
+NVIDIAmanualaccess STILLonlywillenable, notconfirmeddone; no retryprofile from
+thatpromise. FullgoalACTIVE, actualEarthFPS/native/mobile/VR/water/worldOPEN.
+
 ## Latest: Actual Windows Release Payload Staged
 
 Selective existing packaging tools from d120a8410/c5d37c4b5 integrated; NOTthe

@@ -1,11 +1,35 @@
-//! Filesystem resource mount for desktop packages; mobile archive providers remain separate.
+//! Shared filesystem resource mount; Android archive extraction remains host-owned.
 use std::path::{Component, Path, PathBuf};
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+static PACKAGED_ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+pub fn install_packaged_root(root: PathBuf) -> Result<(), String> {
+    AssetRoot::select(Some(&root), &root, None)?;
+    if let Some(previous) = PACKAGED_ROOT.get() {
+        return if previous == &root {
+            Ok(())
+        } else {
+            Err("Packaged resource root already installed".into())
+        };
+    }
+    PACKAGED_ROOT
+        .set(root)
+        .map_err(|_| "Packaged resource root initialization raced".into())
+}
 
 pub struct AssetRoot {
     root: PathBuf,
 }
 
 impl AssetRoot {
+    #[cfg(any(target_os = "android", target_os = "ios", test))]
+    fn packaged(root: Option<&Path>) -> Result<Self, String> {
+        let root = root.ok_or("Mobile packaged resources were not prepared")?;
+        Self::select(Some(root), root, None)
+    }
+
     pub fn select(
         explicit: Option<&Path>,
         executable: &Path,
@@ -73,14 +97,22 @@ impl AssetRoot {
 }
 
 pub fn discover() -> Result<AssetRoot, String> {
-    let executable =
-        std::env::current_exe().map_err(|error| format!("Executable path: {error}"))?;
-    let explicit = std::env::var_os("AIR_RESOURCE_ROOT").map(PathBuf::from);
-    #[cfg(debug_assertions)]
-    let development = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join(".."));
-    #[cfg(not(debug_assertions))]
-    let development: Option<PathBuf> = None;
-    AssetRoot::select(explicit.as_deref(), &executable, development.as_deref())
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        // Mobile packages must not borrow an environment path or developer checkout.
+        return AssetRoot::packaged(PACKAGED_ROOT.get().map(PathBuf::as_path));
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let executable =
+            std::env::current_exe().map_err(|error| format!("Executable path: {error}"))?;
+        let explicit = std::env::var_os("AIR_RESOURCE_ROOT").map(PathBuf::from);
+        #[cfg(debug_assertions)]
+        let development = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join(".."));
+        #[cfg(not(debug_assertions))]
+        let development: Option<PathBuf> = None;
+        AssetRoot::select(explicit.as_deref(), &executable, development.as_deref())
+    }
 }
 
 #[cfg(test)]

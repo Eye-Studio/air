@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared packaged assets: tools/native-runtime-assets-package.mjs neutral staging,
+android-assets-package.mjs thin wrapper; native/src/platform/packaged_assets.rs
+bounded stream/hash verification and atomic no-replace publication. assets.rs
+mobile installed-root handoff, asset-package-probe.rs actual CPU witness. Method,
+real16asset receipt, reuse and limits: docs/shared-native-assets-2026-11-06.md.
+Host API/startup wiring and APK/IPA/device gates remain open; no web/FPS claim.
+
 Windows demo staging: tools/native-demo-package.mjs + native-runtime-asset-
 inventory.mjs select actual optimized native-Jolt artifact, cooked character/
 material/rocket closure and existing notices. windows-pe-dependencies.mjs bounds
