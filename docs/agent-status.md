@@ -19,8 +19,11 @@ errors[]. Device1leases1/2/3; Earthrepeat19hits/noadditionalmisses, allSpecularr
 round0ms. Finalrelease33entries/33misses/19hits/0pending, tabMENU. Notbefore/afterFPS.
 Old/testsrouteintentionallyreloads; no evidencecanonicaldevicecacheisbroken.
 
-Publicationprepared; checkactualnewCI/publicrevision before claimingdeployment.
-Previoussuccessfulrun41917076866/publicruntimeb6324d952. Noextratelegramtestmessages.
+Mainf5005f155de525e88745b13b48252479ff3325d7 PUBLISHED; CI41957839221 SUCCESS.
+IndependentHTTPSrevision/HTML/fivebundles/fourUIassetsPASS. Publicapp863a1377f3.
+SamebrowserordinarypublicLabactor/reflections/shadow/fiveSpecularready/errors0;
+returnedMenu. docs/evidence/character-pro-only-delivery-20261105.json. Noextracards.
+Laterdocs-onlymainHEAD isnotanewruntime; retainf500asactualpublishedrevision.
 Currentresearchactualhandoff: C:/Users/f-sai/.codex/worktrees/mobile-install-preflight/docs/agent-status.md.
 ROOTdirty/user-ownedneverstage/reset. No liveworkers/tests/builds/GPUjobs. Original
 nativewindow/server/security/Microsoftupload/Nsightapproval unchanged. FullEarth

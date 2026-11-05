@@ -77,5 +77,16 @@ over6900 observed raster frames, Specular pass present, console/GPU errors[].
 Final release: lease3/device1,33entries/33misses/19hits/0pending; same tab Menu.
 These rolling observations are not a before/after FPS comparison. Derived
 observations/source hashes: docs/evidence/character-pro-only-20261105.json.
-Public delivery remains pending at this source checkpoint.
+## Published Checkpoint
 
+Main source f5005f155de525e88745b13b48252479ff3325d7 published through actual
+deployment41957839221, completed SUCCESS. HTTPS verifier checked that exact
+revision, landing/game HTML references, all five named bundle contents and four
+UI assets. Public app863a1377f3 differs from local obfuscation output; character
+4a2db084e1 and CSSbe87a848e6 are unchanged. Receipt:
+docs/evidence/character-pro-only-delivery-20261105.json.
+
+SAME Chrome tab then opened ordinary public /ground/, ran Lab: opaque actor,
+reflected spheres and ground shadow observed; all five Specular stages ready,
+console/GPU errors[]. Returned Menu. Not a before/after FPS, cold-start, full-world
+or native acceptance. Subsequent docs-only commits do not replace runtimef500.
