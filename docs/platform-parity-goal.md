@@ -29,6 +29,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Current-main Android emulator smoke b3cf0fe70:
+docs/android-main-emulator-2026-11-06.md. Actual x86_64 Lab/native-Jolt/private
+asset installation and one HOME/HOTresume observed; Free/menu UI buttons work.
+Not physical ARM64, complete touch controls, design parity, controlled frame
+budget, iOS/XR/store or whole-native/browser parity. Original gates remain open.
+
 Public photo hierarchy322f1835:
 docs/planet-photo-release-322f1835-2026-10-28.md. Deploy40619050885 SUCCESS;
 exact public HTTPS files and CI data probes verified. All four dataset stages

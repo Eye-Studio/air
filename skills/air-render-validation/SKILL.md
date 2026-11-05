@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Main Android runtime smoke: docs/android-main-emulator-2026-11-06.md. Actual
+b3cf0fe70 x86_64 APK/ownedAVD Lab rendered,16shader rows ready, Jolt4135->14053
+after HOME/HOTresume in samePID; Free/menu buttons and private16asset hash match.
+Five inspected screenshots/receipt retained. HUD16/26/27 is NOT controlled
+benchmark/phoneFPS; native UI/parity/touch/other scenes remain open. Guest MESA/
+Bluetooth failures are retained separately, not mislabeled game crashes or
+an error-free whole log. Emulator/ADB owned cleanup verified; no physical device.
+
 Adaptive atmosphere UI/status: docs/adaptive-atmosphere-status-2026-11-05.md.
 Published bank != current-view dispatch: require automatic.active AND
 selection.active. Scalar startup followed by field passes is not failed reuse.

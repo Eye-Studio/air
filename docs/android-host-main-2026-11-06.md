@@ -1,5 +1,9 @@
 # Android NativeActivity Host
 
+Current-main emulator successor: docs/android-main-emulator-2026-11-06.md.
+Actual x86_64 Lab output, HOME/HOT resume and Jolt progression observed; this
+earlier ARM64 packaging receipt still does not establish physical-device support.
+
 ## Current Main Integration
 
 Selective integration from151fe1987: five Gradle/manifest files, the coordinator

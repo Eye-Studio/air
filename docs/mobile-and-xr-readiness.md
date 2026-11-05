@@ -66,6 +66,12 @@ Do not commit signing keys, Apple credentials or closed console SDKs.
 
 ## Android Emulator Witness
 
+Current-main successor2026-11-06: docs/android-main-emulator-2026-11-06.md.
+Actual x86_64 APK installed and rendered Lab,16shader rows ready, retained Jolt
+across HOME/HOTresume; emulator shut down afterward. Earlier inventory below
+is historical, not a statement that the current main game remains unlaunched.
+Physical ARM64/input/design/thermal/FPS gates are still open.
+
 Installed Android Studio + SDK platform-tools36.0.0. AVD
 Medium_Phone_API_36.1 booted with WHPX usable, 2cores/2048MiB. Android16,
 x86_64; package manager advertises Vulkan compute/level1. Android NDK is absent;

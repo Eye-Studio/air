@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Android main runtime evidence: docs/android-main-emulator-2026-11-06.md +
+docs/evidence/android-main-emulator-20261106/acceptance.json/images. Actual
+main APK/native-Jolt Lab/HOME-HOTresume/private assets/Free+menu button checks.
+Not controlled FPS/physical ARM64/touch gameplay/design parity; known portrait
+checklist overlap and legacy native menu retained as open findings.
+
 Android host: platform/android Gradle/NativeActivity ->tools/build-android-native.mjs
 ->shared lib/asset package; pinned native/vendor/joltc-sys build/headers. Vulkan
 HAL binary-wait metadata compatibility in native/vendor/wgpu-hal/src/vulkan/mod.rs.

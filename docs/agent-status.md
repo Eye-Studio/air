@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Current Main Android Emulator Runtime Observed
+
+Actualb3cf0fe70 x86_64APKbuild1m57s/5executed29uptodate;72106148bytes/SHA
+4b3c2401cb95853a434515431fea02a3eba328be9d3fc02f9d88df7cc0938031. Installed
+ONLYownedemulator-5580/MediumPhoneAPI36.1/Android16/WHPX2cores2048MiB/noSnapshot.
+VulkanGoldfishGFXStream RTX3060Ti/Rgba8Unorm1080x2400. Menu+Lab actualimage,
+all16shaderrowsready, Jolt4135 ->14053 after HOME/HOTresume samePID5345; Free
+button+returnMenu works. Installedprivate16assetmanifesthashmatchesbuild.
+HUD16/26/27 NOTbenchmark/phoneFPS; memPSS115289KiB excludeshostGPU. NativeUI
+legacy, portraitchecklistoverlap/menuoverlay OPEN, touchmovement NOTimplemented.
+No matchedenginepanic/validation/render/deviceLost lines; retainMESA/HWUIwarnings
+andBluetoothONLYcrashbuffer separately. Fiveinspectedimages+structuredreceipt
+docs/evidence/android-main-emulator-20261106/; methods/limits
+docs/android-main-emulator-2026-11-06.md. Rawlogs+exactx86APKretainedin
+.air-agents/release-validation/android-main-emulator-20261106-v1/.
+OwnedappforceStopped/emukill, PID27388gone/ADBdevicesempty; ownADBdaemon stopped,
+noemulator/ADB/Java left. No physicaldevice/Pico/Chrome/security/driver change.
+No sourcechange thisturn; docs-onlycommit/no webdeploy/public7f84e1b8 unchanged.
+FullgoalACTIVE/mobileacceptancefalse; nexttouchcontrols/nativeUI/physicalARM64/
+actualhardwareEarthFPS whencounteraccessconfirmed. StillONLYpromise toenable;
+no unchangedNsight retry. No paidworker/agent thissinglehardwareverification.
+
 ## Latest: Actual Main ARM64 Android APK
 
 Selective151fe1987 thinGradle/NativeActivity +coordinatorbuilder +pinnedJolt
