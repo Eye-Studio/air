@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Character Specular inventory/probe: tools/inspect-character-specular-capture.mjs,
+rhi/specular-character-counters.mjs +existingreplayQA. Receipt
+character-specular-capture-2026-11-05.md: actualframe186fullBVH, zero reflectedRGB
+and zeroSolarqueries/controlledcounterwrites; not costworkload. Defaultstager
+rejects inactivefile beforeallocation; next lit exteriornonvacuityfirst.
+
 Offline character screen conditioning: tools/character-raster-conditioning.mjs
 and inspect-character-raster-conditioning.mjs +synthetic/retainedevidence tests.
 Receipt character-raster-conditioning-2026-11-05.md:14/26same-triangle quantization

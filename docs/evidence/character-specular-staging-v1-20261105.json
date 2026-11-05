@@ -1,0 +1,24 @@
+{
+  "captureSha256": "7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf",
+  "captureBytes": 433945429,
+  "runnerSha256": "8a52ee9681d612b0ba20ac80db2905b56fc792186e613573b3a5b6bf8bc33463",
+  "htmlSha256": "1b12768d6a954c94165f80415cf22e549dca3b92ceade0c81f8e6a7436419634",
+  "inputs": [
+    "rhi/specular-capture-file.mjs",
+    "rhi/specular-capture-validation.mjs",
+    "rhi/specular-replay-cost.mjs",
+    "rhi/specular-box-bounds.mjs",
+    "rhi/gpu-resource-snapshot.mjs",
+    "rhi/specular-query-counters.mjs",
+    "rhi/specular-solar-counters.mjs",
+    "rhi/specular-character-counters.mjs",
+    "rhi/specular-browser-replay.mjs",
+    "rhi/specular-receiver-queue.mjs",
+    "rhi/specular-body-query-order.mjs",
+    "rhi/specular-orbital-body-bound.mjs",
+    "tests/specular-browser-replay-runner.mjs"
+  ],
+  "ordinaryEntrypointUnchanged": true,
+  "gpuAccepted": false,
+  "scope": "Exact actor frame186; per-stage character BVH counts, not hardware timing or performance candidate"
+}

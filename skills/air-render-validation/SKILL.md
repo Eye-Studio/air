@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actor Specular frame186: docs/character-specular-capture-2026-11-05.md. FullBVH
+bound does NOT prove work: actual darkhouse haszero reflectedRGB and zero Solar
+BVH/caller counts. Fulloutput exact/marker omission+recovery checked. Default
+stager refusesinactive; next visiblylit exterior +positiveRGB BEFORE paying for
+instrumentation/compilation. Countsummary is DOMretained, not rawcounterreplay;
+do not infer allactor cost, Local queries, hardware occupancy or FPS from it.
+
 Nsight2026.3.1 preflight: docs/character-raster-conditioning-2026-11-05.md.
 Existing arbitrary GROUND cannot attach; bounded through-Nsight Vulkan replay
 connected but explicit GPUcounteraccess denial produced NOtrace. Originalgame

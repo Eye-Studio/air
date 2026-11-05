@@ -2,6 +2,7 @@ import { validateSpecularCapture } from './specular-capture-validation.mjs';
 import { createResourceSnapshot } from './gpu-resource-snapshot.mjs';
 import { SPECULAR_QUERY_CHANNELS, SPECULAR_RETRY_CHANNELS, summarizeSpecularQueries } from './specular-query-counters.mjs';
 import { SOLAR_QUERY_CHANNELS } from './specular-solar-counters.mjs';
+import { CHARACTER_QUERY_CHANNELS } from './specular-character-counters.mjs';
 
 const texelBytes = { rgba8unorm: 4, 'rgba8unorm-srgb': 4, rgba16float: 8, rgba32float: 16, r32float: 4 };
 function half(word) {
@@ -181,7 +182,7 @@ export async function createSpecularBrowserReplay({ device, capture, onCompile =
             || !Array.isArray(counterOptions.channels) || counterOptions.channels.length !== 7
             || new Set(counterOptions.channels).size !== 7
             || !counterOptions.channels.every(value => typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(value))
-            || ![SPECULAR_QUERY_CHANNELS, SPECULAR_RETRY_CHANNELS, SOLAR_QUERY_CHANNELS].some(channels =>
+            || ![SPECULAR_QUERY_CHANNELS, SPECULAR_RETRY_CHANNELS, SOLAR_QUERY_CHANNELS, CHARACTER_QUERY_CHANNELS].some(channels =>
               counterOptions.channels.every((value, index) => value === channels[index]))
             || !(device.limits.maxBindGroups >= 4) || !(device.limits.maxStorageBuffersPerShaderStage > storageCount)
             || !(device.limits.maxStorageBufferBindingSize >= bytes) || !(device.limits.maxBufferSize >= bytes)

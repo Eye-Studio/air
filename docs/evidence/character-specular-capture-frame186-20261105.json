@@ -1,0 +1,2061 @@
+{
+  "schemaVersion": 1,
+  "kind": "specular-capture-inventory",
+  "fileBytes": 433945429,
+  "sha256": "7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf",
+  "frame": {
+    "serial": 186,
+    "viewSlot": 0,
+    "viewWidth": 788,
+    "viewHeight": 559,
+    "viewOffsetX": 0,
+    "targetWidth": 788,
+    "targetHeight": 559
+  },
+  "bank": {
+    "reliefSourceCapability": "single-point-v3",
+    "cloudTransport": false
+  },
+  "recordStride": 384,
+  "targetGeneration": 1,
+  "sampler": {
+    "id": "group0:2",
+    "descriptor": {
+      "addressModeU": "repeat",
+      "addressModeV": "repeat",
+      "magFilter": "linear",
+      "minFilter": "linear",
+      "mipmapFilter": "linear",
+      "maxAnisotropy": 8
+    }
+  },
+  "views": [
+    {
+      "id": "group0:3",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:4",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:5",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:8",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:9",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:10",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:11",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:13",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:14",
+      "descriptor": {}
+    },
+    {
+      "id": "group0:15",
+      "descriptor": {}
+    },
+    {
+      "id": "group1:0",
+      "descriptor": {}
+    },
+    {
+      "id": "group1:1",
+      "descriptor": {}
+    },
+    {
+      "id": "group1:2",
+      "descriptor": {}
+    },
+    {
+      "id": "group1:3",
+      "descriptor": {}
+    },
+    {
+      "id": "group1:4",
+      "descriptor": {}
+    },
+    {
+      "id": "group1:8",
+      "descriptor": {}
+    },
+    {
+      "id": "group1:9",
+      "descriptor": {}
+    }
+  ],
+  "transport": {
+    "plan": {
+      "width": 788,
+      "height": 559,
+      "offsetX": 0,
+      "targetWidth": 788,
+      "targetHeight": 559,
+      "recordStride": 384,
+      "capacity": 65536,
+      "scratchBytes": 25165824,
+      "parameterBytes": 3072,
+      "parameterStride": 256,
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "dynamicOffset": 0,
+          "workgroupsX": 32,
+          "workgroupsY": 32
+        },
+        {
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "dynamicOffset": 256,
+          "workgroupsX": 32,
+          "workgroupsY": 32
+        },
+        {
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "dynamicOffset": 512,
+          "workgroupsX": 32,
+          "workgroupsY": 32
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "width": 20,
+          "height": 256,
+          "dynamicOffset": 768,
+          "workgroupsX": 3,
+          "workgroupsY": 32
+        },
+        {
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256,
+          "dynamicOffset": 1024,
+          "workgroupsX": 32,
+          "workgroupsY": 32
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256,
+          "dynamicOffset": 1280,
+          "workgroupsX": 32,
+          "workgroupsY": 32
+        },
+        {
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256,
+          "dynamicOffset": 1536,
+          "workgroupsX": 32,
+          "workgroupsY": 32
+        },
+        {
+          "x": 768,
+          "y": 256,
+          "width": 20,
+          "height": 256,
+          "dynamicOffset": 1792,
+          "workgroupsX": 3,
+          "workgroupsY": 32
+        },
+        {
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 47,
+          "dynamicOffset": 2048,
+          "workgroupsX": 32,
+          "workgroupsY": 6
+        },
+        {
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 47,
+          "dynamicOffset": 2304,
+          "workgroupsX": 32,
+          "workgroupsY": 6
+        },
+        {
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 47,
+          "dynamicOffset": 2560,
+          "workgroupsX": 32,
+          "workgroupsY": 6
+        },
+        {
+          "x": 768,
+          "y": 512,
+          "width": 20,
+          "height": 47,
+          "dynamicOffset": 2816,
+          "workgroupsX": 3,
+          "workgroupsY": 6
+        }
+      ]
+    },
+    "schedule": [
+      {
+        "id": "specularPrepare",
+        "readonly": false,
+        "depth": 1
+      },
+      {
+        "id": "specularExpand",
+        "readonly": false,
+        "depth": 1
+      },
+      {
+        "id": "specularLighting",
+        "readonly": false,
+        "depth": 1
+      },
+      {
+        "id": "specularSolarLighting",
+        "readonly": false,
+        "depth": 1
+      },
+      {
+        "id": "specularCompose",
+        "readonly": true,
+        "depth": 1
+      }
+    ],
+    "passGrouping": "grouped"
+  },
+  "stages": [
+    {
+      "id": "specularPrepare",
+      "file": "specular-prepare.wgsl",
+      "readonly": false,
+      "workgroupsZ": 1,
+      "entryPoint": "specularMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "sampler": {}
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 10,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 11,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 12,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 13,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 14,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 15,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 17,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba32float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "write-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "hasDynamicOffset": true,
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "sourceBytes": 20077,
+      "sha256": "8b1678a710abf8872bed17c81887a941a025733fe1a762a36404c89b8d3a119d"
+    },
+    {
+      "id": "specularExpand",
+      "file": "specular-expand.wgsl",
+      "readonly": false,
+      "workgroupsZ": 1,
+      "entryPoint": "specularMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "sampler": {}
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 10,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 11,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 12,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 13,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 14,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 15,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 17,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba32float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "write-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "hasDynamicOffset": true,
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "sourceBytes": 109768,
+      "sha256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859"
+    },
+    {
+      "id": "specularLighting",
+      "file": "specular-lighting.wgsl",
+      "readonly": false,
+      "workgroupsZ": 1,
+      "entryPoint": "specularMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "sampler": {}
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 10,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 11,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 12,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 13,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 14,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 15,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 17,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba32float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "write-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "hasDynamicOffset": true,
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "sourceBytes": 75834,
+      "sha256": "5354b9912c6897d5142152bc2bd9b8e7a01faea11fc76c66b3260939230f336f"
+    },
+    {
+      "id": "specularSolarLighting",
+      "file": "specular-solar-lighting.wgsl",
+      "readonly": false,
+      "workgroupsZ": 1,
+      "entryPoint": "specularMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "sampler": {}
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 10,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 11,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 12,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 13,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 14,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 15,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 17,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba32float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "write-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "hasDynamicOffset": true,
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "sourceBytes": 92739,
+      "sha256": "9382a700fd9b6d4909245709044459e37496bf21d2380ff2b7fffbe548327a38"
+    },
+    {
+      "id": "specularCompose",
+      "file": "specular-compose.wgsl",
+      "readonly": true,
+      "workgroupsZ": 1,
+      "entryPoint": "specularMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "sampler": {}
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 10,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 11,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 12,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 13,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 14,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 15,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 17,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba32float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "write-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "hasDynamicOffset": true,
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "sourceBytes": 21910,
+      "sha256": "d337a1ca19d61f34a7cc6b1c739e8fb093e97031134a72842b1429f335717d57"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "group0:0",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 496
+      },
+      "parts": [
+        {
+          "offset": 0,
+          "byteLength": 496,
+          "sha256": "bac2f87a3518f500578ec57bb3ecc3a70d5188536ab02f2f2c5128c8b17ee46c"
+        }
+      ]
+    },
+    {
+      "id": "group0:1",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 2048
+      },
+      "parts": [
+        {
+          "offset": 496,
+          "byteLength": 2048,
+          "sha256": "627c5de9daaa73b6c5ab1a0e5c23915c163d8b5afbeea46aa85116379f62369c"
+        }
+      ]
+    },
+    {
+      "id": "group0:6",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 3072
+      },
+      "parts": [
+        {
+          "offset": 2544,
+          "byteLength": 3072,
+          "sha256": "e1cc7edf06c1403bc7ee21395f81ec356e951a9fc4855dc9ca6b586db579c4d5"
+        }
+      ]
+    },
+    {
+      "id": "group0:7",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 17302272
+      },
+      "parts": [
+        {
+          "offset": 5616,
+          "byteLength": 17302272,
+          "sha256": "2d4ea07552c53c5bb1898793d04b00582ae08c5ee2781db3a291b04ba0a464b4"
+        }
+      ]
+    },
+    {
+      "id": "group0:12",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 384
+      },
+      "parts": [
+        {
+          "offset": 17307888,
+          "byteLength": 384,
+          "sha256": "a1a4f5721c1c4610af7f71078f3a68c330536d679803b0e0507ee8dc10c5dfca"
+        }
+      ]
+    },
+    {
+      "id": "group0:16",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 1153432
+      },
+      "parts": [
+        {
+          "offset": 17308272,
+          "byteLength": 1153432,
+          "sha256": "76dfc9e28ebba189f003262ccdff98485dfbd19b940742531a587d58cfcb3474"
+        }
+      ]
+    },
+    {
+      "id": "group0:17",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 128
+      },
+      "parts": [
+        {
+          "offset": 18461704,
+          "byteLength": 128,
+          "sha256": "0a5ce74b495d9488ba5350788a133384808c351cfda6fecb5b45293b7c297ae9"
+        }
+      ]
+    },
+    {
+      "id": "group0:18",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 20635844
+      },
+      "parts": [
+        {
+          "offset": 18461832,
+          "byteLength": 20635844,
+          "sha256": "3fc059690ec2d5a1d1760f34bdb464564eeae3eaadf82a54589ef91ed1b13347"
+        }
+      ]
+    },
+    {
+      "id": "group0:3",
+      "descriptor": {
+        "kind": "texture",
+        "width": 8192,
+        "height": 4096,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm-srgb"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 8192,
+          "height": 4096,
+          "offset": 39097676,
+          "byteLength": 134217728,
+          "sha256": "d27843d6a1cf85b5c5db059a3c9f9aa41e269d63fc9e8931f0da74fdaecff23c"
+        }
+      ]
+    },
+    {
+      "id": "group0:4",
+      "descriptor": {
+        "kind": "texture",
+        "width": 8192,
+        "height": 4096,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 8192,
+          "height": 4096,
+          "offset": 173315404,
+          "byteLength": 134217728,
+          "sha256": "6362168fac0570318a9a0c6bea7669842db28cb30103cc868543a8717597cabf"
+        }
+      ]
+    },
+    {
+      "id": "group0:5",
+      "descriptor": {
+        "kind": "texture",
+        "width": 1024,
+        "height": 1024,
+        "layers": 1,
+        "mipLevelCount": 11,
+        "format": "rgba8unorm-srgb"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 1024,
+          "height": 1024,
+          "offset": 307533132,
+          "byteLength": 4194304,
+          "sha256": "a42c55baa5cecec67b85a9d41356a15159c90dd8d428959e8297cdb3be4eb7b4"
+        },
+        {
+          "mip": 1,
+          "layer": 0,
+          "width": 512,
+          "height": 512,
+          "offset": 311727436,
+          "byteLength": 1048576,
+          "sha256": "d310d0f37ce940c4f031b9621dd8d09a1392535f8106879c82c822f336d4c43a"
+        },
+        {
+          "mip": 2,
+          "layer": 0,
+          "width": 256,
+          "height": 256,
+          "offset": 312776012,
+          "byteLength": 262144,
+          "sha256": "3d41359c794a93b18ef03aec4a3182141b7ffad384a1f5f1288dd151da5db3b1"
+        },
+        {
+          "mip": 3,
+          "layer": 0,
+          "width": 128,
+          "height": 128,
+          "offset": 313038156,
+          "byteLength": 65536,
+          "sha256": "adfc8c5410c067892a3b02aac41758ac9a4150ee9a0534f567d6cab4c71a0614"
+        },
+        {
+          "mip": 4,
+          "layer": 0,
+          "width": 64,
+          "height": 64,
+          "offset": 313103692,
+          "byteLength": 16384,
+          "sha256": "9e5b172c10d775d9108897d0b8a50159cabacbc8f2d022f1860695ede7290bae"
+        },
+        {
+          "mip": 5,
+          "layer": 0,
+          "width": 32,
+          "height": 32,
+          "offset": 313120076,
+          "byteLength": 4096,
+          "sha256": "9f9cb0e80c39ef71d7236d00ffc55a7fa0414ebfad041090cdc5e1df3dc5206a"
+        },
+        {
+          "mip": 6,
+          "layer": 0,
+          "width": 16,
+          "height": 16,
+          "offset": 313124172,
+          "byteLength": 1024,
+          "sha256": "5df24e57413ece2e5ae52bda3ebbb5dfe6b01b27808517bf75408f6aa8f0e36b"
+        },
+        {
+          "mip": 7,
+          "layer": 0,
+          "width": 8,
+          "height": 8,
+          "offset": 313125196,
+          "byteLength": 256,
+          "sha256": "4cbc9a0d09c7d30e6da881b719f032477a5d98460c5bfea365e556bd91291a7c"
+        },
+        {
+          "mip": 8,
+          "layer": 0,
+          "width": 4,
+          "height": 4,
+          "offset": 313125452,
+          "byteLength": 64,
+          "sha256": "3d625d84a3bf6ceafcb26df0ab59b51e31cd1ef0349b896bbfb9468c69cbbec7"
+        },
+        {
+          "mip": 9,
+          "layer": 0,
+          "width": 2,
+          "height": 2,
+          "offset": 313125516,
+          "byteLength": 16,
+          "sha256": "2e89eadc88c031fe35215a9a5b29d1d74d4a9e03221ef1596bb5a3580c45d25d"
+        },
+        {
+          "mip": 10,
+          "layer": 0,
+          "width": 1,
+          "height": 1,
+          "offset": 313125532,
+          "byteLength": 4,
+          "sha256": "844ca8a08595a4bafe955466ea35e6d0ad455c1a72c2dbd7c199f38c07483939"
+        }
+      ]
+    },
+    {
+      "id": "group0:8",
+      "descriptor": {
+        "kind": "texture",
+        "width": 2048,
+        "height": 2048,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm-srgb"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 2048,
+          "height": 2048,
+          "offset": 313125536,
+          "byteLength": 16777216,
+          "sha256": "8f12b4c087008d6e54d0287a7493d9a72ee0890c46d34911912c5c1d675c3afd"
+        }
+      ]
+    },
+    {
+      "id": "group0:9",
+      "descriptor": {
+        "kind": "texture",
+        "width": 2048,
+        "height": 2048,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 2048,
+          "height": 2048,
+          "offset": 329902752,
+          "byteLength": 16777216,
+          "sha256": "207cb394308d2c48f8e054c2e28d65dc725dafe4cc7af93b34325eff6540e887"
+        }
+      ]
+    },
+    {
+      "id": "group0:10",
+      "descriptor": {
+        "kind": "texture",
+        "width": 2048,
+        "height": 2048,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 2048,
+          "height": 2048,
+          "offset": 346679968,
+          "byteLength": 16777216,
+          "sha256": "8f12b4c087008d6e54d0287a7493d9a72ee0890c46d34911912c5c1d675c3afd"
+        }
+      ]
+    },
+    {
+      "id": "group0:11",
+      "descriptor": {
+        "kind": "texture",
+        "width": 2048,
+        "height": 2048,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 2048,
+          "height": 2048,
+          "offset": 363457184,
+          "byteLength": 16777216,
+          "sha256": "7aaa1d3fa17f0684f278cc3b5904b5bc89d6cf56e9567216fba1581a4f353c84"
+        }
+      ]
+    },
+    {
+      "id": "group0:13",
+      "descriptor": {
+        "kind": "texture",
+        "width": 1,
+        "height": 1,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 1,
+          "height": 1,
+          "offset": 380234400,
+          "byteLength": 4,
+          "sha256": "e3f9ffd6300e3be98ee4857cc50e739831521f7e7dac521e95a01be2d4a5e01b"
+        }
+      ]
+    },
+    {
+      "id": "group0:14",
+      "descriptor": {
+        "kind": "texture",
+        "width": 1,
+        "height": 1,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 1,
+          "height": 1,
+          "offset": 380234404,
+          "byteLength": 4,
+          "sha256": "2df241d591a78948b9750b649f73fa8c3917c4a44de212bf91549a0e09e8f842"
+        }
+      ]
+    },
+    {
+      "id": "group0:15",
+      "descriptor": {
+        "kind": "texture",
+        "width": 1,
+        "height": 1,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba8unorm"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 1,
+          "height": 1,
+          "offset": 380234408,
+          "byteLength": 4,
+          "sha256": "bbe928aaaaa0157c5dced76a19b27492457783456f5bce38aee8cdf0fb6e07e6"
+        }
+      ]
+    },
+    {
+      "id": "group1:0",
+      "descriptor": {
+        "kind": "texture",
+        "width": 788,
+        "height": 559,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba32float"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 788,
+          "height": 559,
+          "offset": 380234412,
+          "byteLength": 7047872,
+          "sha256": "40ce78183fc7838e45150725db03608921c84cb694b2218f5a7b9f4017ac9ada"
+        }
+      ]
+    },
+    {
+      "id": "group1:1",
+      "descriptor": {
+        "kind": "texture",
+        "width": 788,
+        "height": 559,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba16float"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 788,
+          "height": 559,
+          "offset": 387282284,
+          "byteLength": 3523936,
+          "sha256": "50e04e0d487ed7acc8e450c2f02b2a9a87223bd830135419a63f260e94c7e58c"
+        }
+      ]
+    },
+    {
+      "id": "group1:2",
+      "descriptor": {
+        "kind": "texture",
+        "width": 788,
+        "height": 559,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba16float"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 788,
+          "height": 559,
+          "offset": 390806220,
+          "byteLength": 3523936,
+          "sha256": "2221411d38254d495edec346791b81387bb39c3f774094d242df62b3c443667e"
+        }
+      ]
+    },
+    {
+      "id": "group1:3",
+      "descriptor": {
+        "kind": "texture",
+        "width": 788,
+        "height": 559,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba16float"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 788,
+          "height": 559,
+          "offset": 394330156,
+          "byteLength": 3523936,
+          "sha256": "a78d8efe419d55a7fc7d07764a5be2d15995bdb6ce4740b186abd988910b3f7c"
+        }
+      ]
+    },
+    {
+      "id": "group1:4",
+      "descriptor": {
+        "kind": "texture",
+        "width": 788,
+        "height": 559,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba16float"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 788,
+          "height": 559,
+          "offset": 397854092,
+          "byteLength": 3523936,
+          "sha256": "d6a117fb7840d7aeb67d8b2c1c2753eb01ba2ab33b164087d8c767ffadf1e54f"
+        }
+      ]
+    },
+    {
+      "id": "group1:8",
+      "descriptor": {
+        "kind": "texture",
+        "width": 788,
+        "height": 559,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba16float"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 788,
+          "height": 559,
+          "offset": 401378028,
+          "byteLength": 3523936,
+          "sha256": "1e89f1106654705c0bef612af3208b304092ccf1141e1413e9cc500b7e037b67"
+        }
+      ]
+    },
+    {
+      "id": "group2:0",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 25165824
+      },
+      "parts": [
+        {
+          "offset": 404901964,
+          "byteLength": 25165824,
+          "sha256": "2003078123aae385443e34202d57b006ec25249591b148df7e41af8f966e3754"
+        }
+      ]
+    },
+    {
+      "id": "group2:1",
+      "descriptor": {
+        "kind": "buffer",
+        "offset": 0,
+        "size": 3072
+      },
+      "parts": [
+        {
+          "offset": 430067788,
+          "byteLength": 3072,
+          "sha256": "e9d53465010a54203fc3c75b29cc61bf945c0d8d1950795b39ff247c388810df"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "id": "group1:9",
+      "descriptor": {
+        "kind": "texture",
+        "width": 788,
+        "height": 559,
+        "layers": 1,
+        "mipLevelCount": 1,
+        "format": "rgba16float"
+      },
+      "parts": [
+        {
+          "mip": 0,
+          "layer": 0,
+          "width": 788,
+          "height": 559,
+          "offset": 430070860,
+          "byteLength": 3523936,
+          "sha256": "1e89f1106654705c0bef612af3208b304092ccf1141e1413e9cc500b7e037b67"
+        }
+      ]
+    }
+  ],
+  "validationErrors": [],
+  "nonFiniteHalfWords": 0,
+  "semanticAdmission": {
+    "schemaVersion": 1,
+    "resourceCount": 27,
+    "tileCount": 12,
+    "stageCount": 5,
+    "width": 788,
+    "height": 559,
+    "derivedContracts": {
+      "group2ParameterBindingSize": 16,
+      "source": "rhi/webgpu-glass-transport.js: snapshot bind group resource size (not captured metadata)"
+    }
+  },
+  "outputVsLitColorRgb": {
+    "differingPixels": 0,
+    "differingRgbValues": 0,
+    "nonfiniteRgbValues": 0,
+    "maxAbsoluteRgbError": 0
+  },
+  "outputEqualsIncoming": true,
+  "limits": "CPU semantic preflight only; not WGSL validation, GPU replay or a performance measurement."
+}

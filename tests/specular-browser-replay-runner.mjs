@@ -12,8 +12,9 @@ const orbitalBodyCandidate = candidateQuery[0] === 'orbital-body-bound';
 const queryRetriesCandidate = candidateQuery[0] === 'query-retries';
 const receiverQueueCandidate = candidateQuery[0] === 'receiver-queue';
 const solarCountersCandidate = candidateQuery[0] === 'solar-counters';
-const counterStageId = solarCountersCandidate ? 'specularSolarLighting' : 'specularExpand';
-const queryCountersCandidate = candidateQuery[0] === 'query-counters' || queryRetriesCandidate || solarCountersCandidate;
+const characterCountersCandidate = ['character-local','character-solar'].includes(candidateQuery[0]);
+const counterStageId = candidateQuery[0] === 'character-local' ? 'specularLighting' : solarCountersCandidate || candidateQuery[0] === 'character-solar' ? 'specularSolarLighting' : 'specularExpand';
+const queryCountersCandidate = candidateQuery[0] === 'query-counters' || queryRetriesCandidate || solarCountersCandidate || characterCountersCandidate;
 const candidateId = queryCountersCandidate || receiverQueueCandidate || orbitalBodyCandidate ? candidateQuery[0] : boxBoundsCandidate ? 'box-sphere-reject' : 'body-query-first';
 if (boxBoundsCandidate) buttons.candidate.textContent = 'Prepare box broadphase';
 if (orbitalBodyCandidate) buttons.candidate.textContent = 'Prepare body-informed orbital bound';
@@ -212,11 +213,13 @@ buttons.candidate.addEventListener('click', () => action(receiverQueueCandidate 
     return;
   }
   if (queryCountersCandidate) {
-    const instrument = solarCountersCandidate
+    const instrument = characterCountersCandidate
+      ? (await import('../rhi/specular-character-counters.mjs')).instrumentCharacterSpecularQueries
+      : solarCountersCandidate
       ? (await import('../rhi/specular-solar-counters.mjs')).instrumentSolarQueries
       : (await import('../rhi/specular-query-counters.mjs')).instrumentSpecularQueries;
     const plan = instrument(source, {
-      width: loadedCapture.output[0].descriptor.width, height: loadedCapture.output[0].descriptor.height,
+      width: loadedCapture.output[0].descriptor.width, height: loadedCapture.output[0].descriptor.height, stageId: counterStageId,
       ...(queryRetriesCandidate ? { profile: 'march-retry' } : {}) });
     await owner.compileVariant(candidateId, { [counterStageId]: plan.code }, {}, {
       stageId: counterStageId, wordsPerPixel: plan.wordsPerPixel, channels: plan.channels });

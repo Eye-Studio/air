@@ -1,0 +1,33 @@
+{
+  "kind": "manually-retained-DOM-numerical-observation",
+  "captureSha256": "7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf",
+  "stage": "specularSolarLighting",
+  "referenceRuns": [
+    { "exact": true, "mismatchedHalfWords": 0, "nonfiniteHalfWords": 0, "gpuMilliseconds": 6.815744 },
+    { "exact": true, "mismatchedHalfWords": 0, "nonfiniteHalfWords": 0, "gpuMilliseconds": 1.835008 }
+  ],
+  "counterRuns": [
+    { "exact": true, "mismatchedHalfWords": 0, "nonfiniteHalfWords": 0, "gpuMilliseconds": 61.210624, "allSevenChannelsZero": true, "completedPixels": 440492 },
+    { "exact": true, "mismatchedHalfWords": 0, "nonfiniteHalfWords": 0, "gpuMilliseconds": 56.03328, "allSevenChannelsZero": true, "completedPixels": 440492 }
+  ],
+  "channels": ["bvhQueries", "bvhNodeVisits", "bvhLeafTests", "bvhAcceptedHits", "bvhEarlyStops", "shadowBooleanCalls", "shadowDistanceCalls"],
+  "negativeControl": {
+    "omittedStage": "specularSolarLighting",
+    "rejected": true,
+    "missingCompletionMarkers": 440492,
+    "message": "Query counter coverage: 440492/440492 missing/wrong completion markers; first pixels 0,1,2,3,4,5,6,7"
+  },
+  "compileMilliseconds": {
+    "referencePrepare": 87.89999997615814,
+    "referenceExpand": 4288.300000071526,
+    "referenceLighting": 7557.100000023842,
+    "referenceSolarLighting": 30182.300000071526,
+    "referenceCompose": 51.89999997615814,
+    "instrumentedSolarLighting": 43501.5
+  },
+  "consoleErrors": [],
+  "closed": true,
+  "reflectedRgbDifferingPixels": 0,
+  "performanceAccepted": false,
+  "limits": "DOM summaries retained, not raw per-pixel counter bytes or an independent reanalysis of those bytes. Same captured output compared in full by owner. Inactive dark-house view; no active-reflection quality, ordinary FPS, speedup, native, VR or deployment acceptance. Instrumented timings must not be compared as optimization cost."
+}

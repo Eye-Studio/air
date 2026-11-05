@@ -11,6 +11,13 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Actual actor Specular workload qualification: character-specular-capture-
+2026-11-05.md. Frame186 hasfull94800triBVH/legacyray0 but ZERO reflectedRGB;
+actualSolarBVH queries0 withcompletion/omission/recovery controls. No traversal
+optimization/cost admission. Get lit exterior positiveRGB witness before more
+shader trials; oldactor ON/OFF not matched causal kernelproof. Probe Local path
+is Naga-only, not actualGPU accepted. Keep defaults/public unchanged.
+
 Primary hint +analytic bbox producer COST-CLOSED:
 docs/terrain-primary-cost-2026-11-05.md. Quality passes but combined GPU~6x
 baseline at768x432/131072tri; no game/default integration or same-method retry.

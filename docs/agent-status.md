@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Actual Actor Specular Frame186 / Inactive Workload Rejected
+
+Receipt docs/character-specular-capture-2026-11-05.md. Previous turnPROGRESS.
+New ordinary-skin-ab-v1 app1e5b/char4d899 source capture, no precisionQA; original
+publicprofileV2 lacks capturehook, exitedmenu. SameChrome3/tab1570324723 actual
+darkhouse actor; allready then ONE frame186/788x559/433945429bytes downloaded.
+RawDownloads SHA7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf.
+Actual fullBVH189599nodes/94800tri, primaryfalse/legacy0. Old217BVHabsent.
+New worker-owned inventory+27tests reviewed/closed; Cursorbreakerunchanged.
+New pinnedLocal/Solar7channelinstrumenter; bothNaga+bodyrecoveryPASS, onlySolar
+actualGPU. Fullreference2xexact; counter2xexact/zero7channels/440492markers;
+omitSolar rejects440492missing markers/recoveryPASS. DOMsummaries+captureinventory/
+servedrunnergzip+LFpins retained, not raw per-pixel counters. RGBcontributionZERO:
+NOT validactive-reflectioncost/imagegate; SolarBVH ruledout ONLY THISframe.
+No LocalGPU, shaderoptimization/default/deploy/FPS claim. Defaultstager now
+rejectsinactive BEFOREslot; explicit --inactive-negative-only repro only. Actual
+V1 predatesnewstagerguard; shader/runner tested unchanged. Allprobejobsclosed,
+owner/device retired/errors0/QAoriginalMENU/native/server/security unchanged.
+Full3811NodePASS24skip0fail128.740s withNaga+actualfixture, afterGPUclosed.
+NEXT lit exterior ordinaryactor view and positivecapturedRGB BEFORE moreprobe
+compile; actualnonzero querywitness beforetraversalrewrite. Do not repeatdarkhouse,
+closedrefit/queue/shape trials, or infer priorSpecularcost explained. Nsighttemp
+counterpermission answerpending/no settingschange. FullgoalACTIVE/EarthFPS/
+NVIDIAstartup/canonical/nativeVRallOPEN. Neverstage/resetROOT/wholemergeresearch.
+
 ## Latest: Raster Conditioning Subset / Nsight Hardware Permission Boundary
 
 Receipt docs/character-raster-conditioning-2026-11-05.md. Previous turn PROGRESS.

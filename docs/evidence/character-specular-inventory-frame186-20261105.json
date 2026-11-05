@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "kind": "character-specular-capture-inventory",
+  "frame": {
+    "serial": 186,
+    "viewSlot": 0,
+    "viewWidth": 788,
+    "viewHeight": 559,
+    "viewOffsetX": 0,
+    "targetWidth": 788,
+    "targetHeight": 559
+  },
+  "semanticAdmission": {
+    "schemaVersion": 1,
+    "resourceCount": 27,
+    "tileCount": 12,
+    "stageCount": 5,
+    "width": 788,
+    "height": 559,
+    "derivedContracts": {
+      "group2ParameterBindingSize": 16,
+      "source": "rhi/webgpu-glass-transport.js: snapshot bind group resource size (not captured metadata)"
+    }
+  },
+  "uniformOffsetsBytes": {
+    "cameraUp.w": 332,
+    "characterParams.x": 352,
+    "labMaterialParams.z": 392,
+    "labMaterialParams.w": 396
+  },
+  "characterPrimaryVisible": false,
+  "legacyTriCount": 0,
+  "capsuleCount": 0,
+  "shadowBvh": {
+    "nodeCount": 189599,
+    "nodeBaseFloats": 131264,
+    "triangleBaseFloats": 1648056,
+    "triCount": 94800
+  },
+  "resources": {
+    "uniform": {
+      "id": "group0:0",
+      "bindingOffsetBytes": 0,
+      "boundBytes": 496,
+      "sha256": "bac2f87a3518f500578ec57bb3ecc3a70d5188536ab02f2f2c5128c8b17ee46c"
+    },
+    "character": {
+      "id": "group0:7",
+      "bindingOffsetBytes": 0,
+      "boundBytes": 17302272,
+      "sha256": "2d4ea07552c53c5bb1898793d04b00582ae08c5ee2781db3a291b04ba0a464b4"
+    }
+  },
+  "stages": [
+    {
+      "id": "specularPrepare",
+      "sourceSha256": "8b1678a710abf8872bed17c81887a941a025733fe1a762a36404c89b8d3a119d",
+      "staticFunctionDeclarations": {
+        "uCharacterPrimaryVisible": false,
+        "characterTriCount": false,
+        "traceCharacter": false,
+        "characterBvhQuery": false,
+        "characterBvhHit": false,
+        "characterShadowHitDistance": false,
+        "characterShadowBlocked": false,
+        "characterBvhLineVisibility": false,
+        "characterBvhLineVisibilityFast": false
+      }
+    },
+    {
+      "id": "specularExpand",
+      "sourceSha256": "3034546d99c6162cc706614db77acdac041b7fbc26f6a3141a7079cd09e00859",
+      "staticFunctionDeclarations": {
+        "uCharacterPrimaryVisible": true,
+        "characterTriCount": true,
+        "traceCharacter": true,
+        "characterBvhQuery": false,
+        "characterBvhHit": false,
+        "characterShadowHitDistance": false,
+        "characterShadowBlocked": false,
+        "characterBvhLineVisibility": false,
+        "characterBvhLineVisibilityFast": false
+      }
+    },
+    {
+      "id": "specularLighting",
+      "sourceSha256": "5354b9912c6897d5142152bc2bd9b8e7a01faea11fc76c66b3260939230f336f",
+      "staticFunctionDeclarations": {
+        "uCharacterPrimaryVisible": false,
+        "characterTriCount": true,
+        "traceCharacter": false,
+        "characterBvhQuery": true,
+        "characterBvhHit": true,
+        "characterShadowHitDistance": true,
+        "characterShadowBlocked": true,
+        "characterBvhLineVisibility": false,
+        "characterBvhLineVisibilityFast": false
+      }
+    },
+    {
+      "id": "specularSolarLighting",
+      "sourceSha256": "9382a700fd9b6d4909245709044459e37496bf21d2380ff2b7fffbe548327a38",
+      "staticFunctionDeclarations": {
+        "uCharacterPrimaryVisible": false,
+        "characterTriCount": true,
+        "traceCharacter": false,
+        "characterBvhQuery": true,
+        "characterBvhHit": true,
+        "characterShadowHitDistance": true,
+        "characterShadowBlocked": true,
+        "characterBvhLineVisibility": false,
+        "characterBvhLineVisibilityFast": false
+      }
+    },
+    {
+      "id": "specularCompose",
+      "sourceSha256": "d337a1ca19d61f34a7cc6b1c739e8fb093e97031134a72842b1429f335717d57",
+      "staticFunctionDeclarations": {
+        "uCharacterPrimaryVisible": false,
+        "characterTriCount": false,
+        "traceCharacter": false,
+        "characterBvhQuery": false,
+        "characterBvhHit": false,
+        "characterShadowHitDistance": false,
+        "characterShadowBlocked": false,
+        "characterBvhLineVisibility": false,
+        "characterBvhLineVisibilityFast": false
+      }
+    }
+  ],
+  "limits": "CPU packet admission and static function declarations only; not runtime reachability, WGSL compilation, GPU execution, visual or measured-performance evidence.",
+  "fileBytes": 433945429,
+  "fileSha256": "7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf"
+}

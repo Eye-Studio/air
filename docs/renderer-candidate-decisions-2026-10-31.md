@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Actual Actor Specular Frame186: Inactive Workload, Not Cost Admission
+
+docs/character-specular-capture-2026-11-05.md. New ordinary-source dark-house
+actor frame186 includes189599node/94800triBVH but ZEROreflectedRGB contribution.
+SameChrome fullreference2xexact; Solar sevenBVH/caller counters allzero with
+440492completion records, omit-write control+recoveryPASS. Local GPU NOTrun.
+This rejects SolarBVH attribution in THISframe, not allactor/globalquerycost.
+Defaultstager now refusesinactivecapture; explicitnegative-onlyrepro permitted.
+NEXT visiblylit exterioractor capture, verifypositiveRGBcontribution BEFORE
+newinstrumentation/compile; no traversal/default/perf promotion or sameviewretry.
+
 ## Raster Conditioning Subset / Nsight Counter Access
 
 docs/character-raster-conditioning-2026-11-05.md. Offline retained26geometry

@@ -1,0 +1,19 @@
+{
+  "captureSha256": "7b042c189ce1a3f23de08eb65db8f40665eda849382920c22649ee2f6f6e04cf",
+  "runnerSha256": "8a52ee9681d612b0ba20ac80db2905b56fc792186e613573b3a5b6bf8bc33463",
+  "sourceLfSha256": {
+    "rhi/specular-capture-file.mjs": "a22040919f7a6cffcd33ac873725058dd0501ad7a22b29fcfe968a906b4152e1",
+    "rhi/specular-capture-validation.mjs": "e60b063e50ff821902ff8106ba749d464072f5edf2d4995b53dcceefa7c950c2",
+    "rhi/specular-replay-cost.mjs": "412d054eb5472c2cd8c0cab4cfe091cf3825b00be8fdd3467c0e404b75ef85b7",
+    "rhi/specular-box-bounds.mjs": "fd70cad98c83441684f188fc19e4611f5dc77fce550b704b701b2be2f359637c",
+    "rhi/gpu-resource-snapshot.mjs": "71b70db2470ea0183f6e9b7b8c3145fd31465ce47bde3483e3e5f2128c67fac3",
+    "rhi/specular-query-counters.mjs": "11a0a0d05ab2aa1fd8c2486c14c3551c6e6a9bcab5c136613e5c13ca41dae6cb",
+    "rhi/specular-solar-counters.mjs": "817c4199bafa17e2a4aa1442b0e920ffb26b88ee4c91445feb12cab7b8e46052",
+    "rhi/specular-character-counters.mjs": "62d042697de0f2aefe5e2c74bfbae7316556582ffde49bcc7987a3c0b7e1e471",
+    "rhi/specular-browser-replay.mjs": "b3fb2f3420352c520104f8eabdce6a455b2c0e1c6c48005847e5d49b92f5cd16",
+    "rhi/specular-receiver-queue.mjs": "183fcbd71bda1541f502c5885bd85234d468a374c8588e70a1bb32316af43d47",
+    "rhi/specular-body-query-order.mjs": "b877a6385f380d29d7fcef4d24654a89cd9a361bad8f6779edaa068a42057779",
+    "rhi/specular-orbital-body-bound.mjs": "aceffc95993809747c4a93227d3cfba6a431d1dbc96bbf6ca72bf34c5d59719f",
+    "tests/specular-browser-replay-runner.mjs": "789a4dcf1511f39994abb8a5223a8102abb50f6bc074f89a225751c55b787d03"
+  }
+}

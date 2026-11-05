@@ -6,6 +6,7 @@ import { createSpecularBrowserReplay, compareSpecularOutput } from '../rhi/specu
 import { validateSpecularCapture } from '../rhi/specular-capture-validation.mjs';
 import { SPECULAR_QUERY_CHANNELS, SPECULAR_RETRY_CHANNELS } from '../rhi/specular-query-counters.mjs';
 import { SOLAR_QUERY_CHANNELS } from '../rhi/specular-solar-counters.mjs';
+import { CHARACTER_QUERY_CHANNELS } from '../rhi/specular-character-counters.mjs';
 
 const constants = {
   GPUBufferUsage: { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, INDIRECT:256, QUERY_RESOLVE: 512 },
@@ -530,6 +531,20 @@ test('Solar profile binds instrumentation to selected stage and rejects mixed ch
     await assert.rejects(owner.compileVariant('solar-mixed',{Solar:capture.manifest.stages[1].code},{},plan),/Query counters/);
     assert.equal(mock.allocations.length,initial);
   } finally { await owner.close(); }
+  assert.ok(mock.allocations.every(r=>r.destroyed));
+});
+
+test('character counter channels bind only selected stage and reject mixed schema before allocation',async()=>{
+  const capture=fixture(),mock=mockDevice(),owner=await createSpecularBrowserReplay({device:mock.device,capture});
+  try {
+    const plan={stageId:'Solar',wordsPerPixel:8,channels:[...CHARACTER_QUERY_CHANNELS]};
+    await owner.compileVariant('character-counts',{Solar:capture.manifest.stages[1].code},{},plan);
+    assert.equal(mock.pipelines.find(p=>p.label==='character-counts-Solar').layout.bindGroupLayouts.length,4);
+    assert.equal(mock.pipelines.filter(p=>p.label.startsWith('character-counts-')).length,1);
+    const count=mock.allocations.length;plan.channels[0]='bodyQueryCalls';
+    await assert.rejects(owner.compileVariant('mixed-character',{Solar:capture.manifest.stages[1].code},{},plan),/Query counters/);
+    assert.equal(mock.allocations.length,count);
+  } finally {await owner.close();}
   assert.ok(mock.allocations.every(r=>r.destroyed));
 });
 
