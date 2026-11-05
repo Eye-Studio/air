@@ -73,6 +73,7 @@
     });
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
+    let waterAbsent = true;
     let globalReliefBuffer = device.createBuffer({
       size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 2 * (40 + 1025 * 1025)) * 4 : 64,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -350,8 +351,18 @@
           (data) => device.queue.writeBuffer(terrainBuffer, 0, data));
         terrainUploadMode = 'single';
       }
-      const waterPacket = waterApi.pack(scene.waterBodies ?? [], scene.renderOrigin);
-      device.queue.writeBuffer(waterBuffer, 0, waterPacket);
+      const waterBodies = scene.waterBodies;
+      const absent = waterBodies == null || (Array.isArray(waterBodies) && waterBodies.length === 0);
+      if (absent) {
+        if (!waterAbsent) {
+          device.queue.writeBuffer(waterBuffer, 0, disabledWater);
+          waterAbsent = true;
+        }
+      } else {
+        const waterPacket = waterApi.pack(waterBodies, scene.renderOrigin);
+        device.queue.writeBuffer(waterBuffer, 0, waterPacket);
+        waterAbsent = false;
+      }
     }
 
     return {

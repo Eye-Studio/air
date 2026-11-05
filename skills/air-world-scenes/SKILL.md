@@ -28,6 +28,11 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Manual-focus demand: docs/disabled-feature-demand-2026-11-06.md. Only automatic
+focus scans scene intersections; shared forward/character visibility preparation
+must remain outside the guard. Preserve re-enable smoothing, cap/hidden player,
+fallback and min distance. Actual block VM tests, not measured GPU/FPS evidence.
+
 Shared native touch: docs/native-touch-main-2026-11-06.md. touch.rs pure
 logical-point reducer -> input.rs frozen role/sequence ownership -> existing
 GamePlayer/Jolt and camera paths; no separate mobile simulation. Admit before

@@ -122,7 +122,9 @@ test('classic scene buffers preserve CPU packing and publish bounded GPU shadow 
     assert.equal(frame.characterCapsuleCount, -plan.nodeCount);
     assert.equal(frame.characterCapsuleOffset, shadowBase + plan.triangleOffset);
     assert.ok(frame.characterCapsuleOffset + plan.triCount * 16 <= output.outputFloatCapacity);
-    assert.equal(writes.length, 6, 'ordinary scene/terrain/water uploads remain');
+    assert.deepEqual(writes.map(write => write.buffer), [
+      api.sphereBuffer, api.boxBuffer, api.lineLightBuffer, api.characterBuffer, api.terrainBuffer,
+    ], 'ordinary scene/terrain uploads remain; initialized absent water needs no upload');
     const uploads = characterWrites();
     assert.equal(uploads.length, 1, 'GPU packet must not upload a CPU BVH');
     assert.equal(uploads[0].offset, 0);
@@ -164,7 +166,10 @@ test('classic scene buffers preserve CPU packing and publish bounded GPU shadow 
   api.setScene(frame, { ...scene, characterShadowBvh: cpuPacket });
   assert.equal(frame.characterCapsuleCount, -cpuPacket.nodeCount);
   assert.equal(frame.characterCapsuleOffset, shadowBase + cpuPacket.triangleOffset);
-  assert.equal(writes.length, 7);
+  assert.deepEqual(writes.map(write => write.buffer), [
+    api.sphereBuffer, api.boxBuffer, api.lineLightBuffer,
+    api.characterBuffer, api.characterBuffer, api.terrainBuffer,
+  ], 'CPU BVH adds a character upload without rewriting initialized absent water');
   const cpuUploads = characterWrites();
   assert.equal(cpuUploads.length, 2);
   assert.equal(cpuUploads[0].bytes, shadowBase * 4);

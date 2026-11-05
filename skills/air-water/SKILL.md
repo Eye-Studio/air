@@ -5,6 +5,13 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Absent water uploads: docs/disabled-feature-demand-2026-11-06.md. Scene-buffer
+owner initializes disabled data once; null/undefined/empty-array frames skip
+packing/writes, removal clears once. Every present descriptor still uploads,
+including disabled/mutated/rebased inputs; invalid non-arrays must not disappear
+into the fast path. Update absence state only after write success. CPU owner/
+packer tests do not prove GPU image, lake quality or Earth performance.
+
 Glass menu lifetime: docs/glass-menu-retirement-2026-10-29.md. Ordinary menu
 exit dispatches the same teardown event as other scenes, never a special Glass
 reload. Register host retirement before first await; next scene waits for late

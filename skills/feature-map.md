@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Disabled-feature CPU demand: env/browser/app.js autofocus guard and
+rhi/webgpu-scene-buffers.js absent-water state. Actual source/packer regression
+tests and invariants: docs/disabled-feature-demand-2026-11-06.md. No shader,
+quality or scene-content change, and no Earth-GPU/FPS acceptance claim.
+
 Shared native touch: native/src/touch.rs + input.rs + camera.rs, lib.rs event
 admission and ui/mod.rs pads/actions. Same player/Jolt path across hosts;
 frozen sequence ownership, independent keyboard/touch release, modal reset

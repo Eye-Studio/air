@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Disabled Feature CPU Work Removed
+
+Previous touch turn PROGRESS/main eeacda142. Current exact host demand changes:
+manual focus skips unused scene intersections; dry scenes retain initialized
+disabled water, removal clears once, every present packet still uploads.
+No WGSL/default/quality change. Three actual focus-block tests +seven real scene
+buffer/packer tests; stale character write-count expectations strengthened to
+exact buffer sequences. Final fullNode3030PASS50SKIP0FAIL/75.121s (8 prior data
+skips now execute with existing allowed ETOPO/BMNG pack junctions). Method:
+docs/disabled-feature-demand-2026-11-06.md. One bounded Codex audit/water worker
+closed, no Cursor retry. These SMALL CPU savings do NOT explain/resolve Earth
+GPU cost or prove FPS. Browser Use unavailable; no bypass/security change.
+NVIDIA counters still only promise, not enabled confirmation. Fullgoal ACTIVE.
+Production buildPASS143.5s/app8ea9cf25a9, localdirtyeeacda snapshot. Missing
+generated packs linked through existing allowed paths; WASM outputs copied
+after physics_wasm source diff0. Partial own download removed. No placeholders.
+Read later release receipt for actual publication; last proven public
+runtime before this step is7f84e1b8, not native/docs commits.
+
 ## Latest: Shared Native Touch Verified In Emulator
 
 Selective a931506d3 touch-only port onto d9125b365, no shaders/defaults/vendor

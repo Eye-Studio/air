@@ -2423,9 +2423,6 @@ function render(timeMs) {
   // ==== автофокус из viewCamPos ====
   const fwd = normalize3(renderBasis.forward);
 
-  const ro = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
-  let tMin = Infinity;
-
   const maxCount = Math.min(spheres.length, MAX_SPHERES);
   const { showCharacterLayer, hidePlayerSphere } = playerCtrl.getVisibilityFlags({
     cameraMode: precisionQA ? 'ball' : cameraMode,
@@ -2435,23 +2432,25 @@ function render(timeMs) {
   const characterLayer = playerCtrl.characterLayer;
   if (characterAnimUI) characterAnimUI.syncVisibility?.();
 
-  for (let i = 0; i < maxCount; i++) {
-    if (hidePlayerSphere && i === PLAYER_INDEX) continue;
-
-    const s = spheres[i];
-    const tS = intersectSphereJS(ro, fwd, s.pos, s.radius);
-    if (tS > 0 && tS < tMin) tMin = tS;
-  }
-  for (const obj of sceneObjects) {
-    if (obj.type !== 'box') continue;
-    const tB = intersectBoxJS(ro, fwd, obj);
-    if (tB > 0 && tB < tMin) tMin = tB;
-  }
-
-  const tP = intersectSphereJS(ro, fwd, gravityBody.center, gravityBody.radius);
-  if (tP > 0 && tP < tMin) tMin = tP;
-
   if (autoFocus) {
+    const ro = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
+    let tMin = Infinity;
+    for (let i = 0; i < maxCount; i++) {
+      if (hidePlayerSphere && i === PLAYER_INDEX) continue;
+
+      const s = spheres[i];
+      const tS = intersectSphereJS(ro, fwd, s.pos, s.radius);
+      if (tS > 0 && tS < tMin) tMin = tS;
+    }
+    for (const obj of sceneObjects) {
+      if (obj.type !== 'box') continue;
+      const tB = intersectBoxJS(ro, fwd, obj);
+      if (tB > 0 && tB < tMin) tMin = tB;
+    }
+
+    const tP = intersectSphereJS(ro, fwd, gravityBody.center, gravityBody.radius);
+    if (tP > 0 && tP < tMin) tMin = tP;
+
     let focusDistAuto = isFinite(tMin) ? tMin : 10.0;
     if (focusDistAuto < 0.5) focusDistAuto = 0.5;
 
