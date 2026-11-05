@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Latest: Primary Terrain Consumer / Full Trace GPU Comparison
+
+Receipt: docs/terrain-primary-consumer-2026-11-05.md. Candidate specializes ONLY
+local DDA query input; canonical global roots/masks, materials, object ordering,
+water body and raw bodyDistance remain. Host admission is coverage-only, with
+conservative near/infinite far and frozen revision source-validation cache.
+Actual NVIDIA v4 six-case full Trace: ground/objects local768->128, global768
+unchanged;400 object pixels,446 earlier-global wins. Geometry within1e-4m/
+2e-4normal, color0 difference; fallback and earlier-global banks word-exact.
+Diagnostic query counters prove active path, NOT timing. v4 raw input/report,
+global-packet hash and13 served-source LF pins retained. Earlier vacuous control
+exposed fixture uCameraHeight clearance-vs-datum bug; corrected/regression added,
+not a production camera fix.14 focused incl3Naga validations PASS; full3725Node
+PASS24skip0fail70.837s. Worker admission/review/cache closed; all jobs terminal.
+QA tab restored to prior menu; original game/server untouched, no Cursor retry.
+NEXT measure COUNTER-FREE TOTAL producer+Trace cost on representative resolution
+and source meshes before ordinary wiring. Then source/view lifetime binding,
+F32 edge/grazing, water/character and whole-scene gates. Do not repeat tiny
+instrumented quality gate as FPS proof or revive closed global-prefix skip.
+No game/default/native/Metal/VR/FPS/deploy acceptance. Full goal ACTIVE; Earth FPS
+and NVIDIA startup OPEN. Nsight one-time admin consent pending/security unchanged.
+
 ## Latest: Resident Terrain Hit Pass / Actual Browser GPU
 
 Receipt docs/terrain-hit-pass-2026-11-05.md. NewGPU renderpass usesexisting clipped/

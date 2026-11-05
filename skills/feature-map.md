@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Primary consumer specialization: shaders/webgpu/terrain-primary-consumer.mjs and
+rhi/terrain-primary-admission.mjs. tools/terrain-primary-consumer-fixture/analysis,
+full browser GPU comparison and v4 receipts: terrain-primary-consumer-2026-11-05.md.
+Local query replacement/global+objects/rawbody/material comparison; NOT game/FPS.
+
 Resident primary hitpass: rhi/terrain-mesh-hit-pass.mjs +existinganalytic WGSL;
 tools/terrain-hit-pass-fixture.mjs /analysis andbrowserGPUhtml/tests. Receipt
 terrain-hit-pass-2026-11-05.md retainsactualNVIDIA1600hit geometry/pooling/drain

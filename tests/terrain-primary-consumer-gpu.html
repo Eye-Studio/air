@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><title>Terrain primary consumer GPU comparison</title>
+<style>body{background:#172024;color:#daeee5;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Terrain Primary Consumer GPU Comparison</h1><pre id="result">Loading...</pre><a id="download" hidden>Download raw report</a>
+<script type="module">
+import{createWebGPUTerrainMeshResidency}from'../rhi/webgpu-terrain-mesh-residency.mjs';
+import{createTerrainSourcePublication}from'../rhi/terrain-source-publication.mjs';
+import{createTerrainMeshHitPass,readTerrainMeshHitOutput}from'../rhi/terrain-mesh-hit-pass.mjs';
+import{assessTerrainPrimaryAdmission}from'../rhi/terrain-primary-admission.mjs';
+const output=document.querySelector('#result'),download=document.querySelector('#download'),resources=[],errors=[];
+const require=(v,m)=>{if(!v)throw Error(m);};
+const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+let device,source,pass,encoder;
+try{
+  const bytes=await(await fetch('../docs/evidence/terrain-primary-consumer-input-20261105-v4.json')).arrayBuffer();
+  const inputSha256=await sha(bytes),f=JSON.parse(new TextDecoder().decode(bytes));
+  const globalBytes=await(await fetch('../docs/evidence/terrain-primary-global-20261105.f32')).arrayBuffer();
+  const globalSha256=await sha(globalBytes);
+  const adapter=await navigator.gpu.requestAdapter();require(adapter,'No adapter');device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+  const buffer=(data,uniform=false)=>{const b=device.createBuffer({size:data.byteLength,usage:(uniform?GPUBufferUsage.UNIFORM:GPUBufferUsage.STORAGE)|GPUBufferUsage.COPY_DST,mappedAtCreation:true});new Uint8Array(b.getMappedRange()).set(new Uint8Array(data.buffer,data.byteOffset,data.byteLength));b.unmap();resources.push(b);return b;};
+  const texture=(format,usage,width=f.width,height=f.height)=>{const t=device.createTexture({size:[width,height],format,usage});resources.push(t);return t;};
+  const sampled=texture('rgba8unorm',GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST,1,1);
+  device.queue.writeTexture({texture:sampled},new Uint8Array([94,152,79,255]),{bytesPerRow:4},[1,1]);
+  const sampler=device.createSampler({magFilter:'linear',minFilter:'linear'}),U=GPUShaderStage.COMPUTE;
+  const storageBindings=new Set([1,6,7,12,16,17,18]);
+  const sceneEntries=Array.from({length:19},(_,binding)=>binding===0?{binding,visibility:U,buffer:{type:'uniform'}}:
+    storageBindings.has(binding)?{binding,visibility:U,buffer:{type:'read-only-storage'}}:
+    binding===2?{binding,visibility:U,sampler:{type:'filtering'}}:{binding,visibility:U,texture:{sampleType:'float'}});
+  const sceneLayout=device.createBindGroupLayout({entries:sceneEntries});
+  const formats=['rgba32float','rgba16float','rgba16float','rgba32float'];
+  const targetLayout=device.createBindGroupLayout({entries:formats.map((format,binding)=>({binding,visibility:U,storageTexture:{access:'write-only',format}}))});
+  const hintLayout=device.createBindGroupLayout({entries:[{binding:0,visibility:U,texture:{sampleType:'unfilterable-float'}},{binding:1,visibility:U,buffer:{type:'uniform',minBindingSize:16}}]});
+  const emptyLayout=device.createBindGroupLayout({entries:[]}),counterLayout=device.createBindGroupLayout({entries:[{binding:0,visibility:U,buffer:{type:'storage',minBindingSize:8}}]});
+  const emptyGroup=device.createBindGroup({layout:emptyLayout,entries:[]});
+  async function pipeline(code,candidate){const module=device.createShaderModule({code});const info=await module.getCompilationInfo();require(!info.messages.some(m=>m.type==='error'),info.messages.map(m=>m.message).join('; '));return device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[sceneLayout,targetLayout,candidate?hintLayout:emptyLayout,counterLayout]}),compute:{module,entryPoint:'traceMain'}});}
+  output.textContent='Compiling canonical Trace...';const canonical=await pipeline(f.canonical,false);
+  output.textContent='Compiling terrain consumer Trace...';const candidate=await pipeline(f.candidate,true);
+  const frame=buffer(Float32Array.from(f.uniforms),true);
+  const sceneBuffers=new Map([[0,frame],[1,buffer(Float32Array.from(f.spheres))],[6,buffer(Float32Array.from(f.boxes))],
+    [7,buffer(new Float32Array(4))],[12,buffer(new Float32Array(12))],[16,buffer(Float32Array.from(f.terrain))],
+    [17,buffer(new Float32Array(32))],[18,buffer(new Float32Array(globalBytes))]]);
+  const sceneGroup=device.createBindGroup({layout:sceneLayout,entries:sceneEntries.map(({binding})=>({binding,resource:sceneBuffers.has(binding)?{buffer:sceneBuffers.get(binding)}:binding===2?sampler:sampled.createView()}))});
+  const patch=f.patch;patch.mesh.positions=Float64Array.from(patch.mesh.positions);patch.mesh.indices=Uint32Array.from(patch.mesh.indices);
+  source=createTerrainSourcePublication({owner:createWebGPUTerrainMeshResidency({device,maxBytes:4*1024*1024})});
+  const initial=source.prepare(patch);initial.commit();initial.dispose();
+  pass=await createTerrainMeshHitPass({device,wgsl:f.hitWGSL,cameraByteLength:f.cameraByteLength,maxBytes:1024*1024});
+  f.projectionOptions.far=Infinity;
+  const admission=assessTerrainPrimaryAdmission({projectionOptions:f.projectionOptions,meshMetadata:source.stats().active,scenePatch:patch});
+  require(admission.accepted,admission.reason);
+  const zeroHint=texture('rgba32float',GPUTextureUsage.TEXTURE_BINDING);
+  const cases=[];
+  const half=h=>{const s=h&32768?-1:1,e=(h>>10)&31,m=h&1023;return e===31?(m?NaN:s*Infinity):s*(e?2**(e-15)*(1+m/1024):2**-14*m/1024);};
+  for(const mode of ['ground','objects','disabled','empty','wrong-dimensions','earlier-global']){
+    const active=mode==='earlier-global'?f.earlierGlobal:f;
+    if(mode==='earlier-global'){
+      active.patch.mesh.positions=Float64Array.from(active.patch.mesh.positions);active.patch.mesh.indices=Uint32Array.from(active.patch.mesh.indices);
+      const transaction=source.prepare(active.patch);transaction.commit();transaction.dispose();active.projectionOptions.far=Infinity;
+      require(assessTerrainPrimaryAdmission({projectionOptions:active.projectionOptions,meshMetadata:source.stats().active,scenePatch:active.patch}).accepted,'Valley coverage not admitted');
+    }
+    output.textContent='Dispatching '+mode+'...';const uniforms=Float32Array.from(active.uniforms);
+    if(mode==='objects'){uniforms[f.fields.indexOf('params0')*4+3]=1;uniforms[f.fields.indexOf('lightColor')*4+3]=1;}
+    device.queue.writeBuffer(frame,0,uniforms);device.queue.writeBuffer(sceneBuffers.get(16),0,Float32Array.from(active.terrain));encoder=device.createCommandEncoder();
+    const publication=pass.encode(encoder,source,{projectionOptions:active.projectionOptions,cameraUniforms:Float32Array.from(active.cameraUniforms)});
+    const hit=readTerrainMeshHitOutput(publication,{device,encoder});
+    let hintReadback;
+    if(mode==='earlier-global'){hintReadback=device.createBuffer({size:f.width*f.height*16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});resources.push(hintReadback);encoder.copyTextureToBuffer({texture:hit.texture},{buffer:hintReadback,bytesPerRow:f.width*16,rowsPerImage:f.height},[f.width,f.height]);}
+    const header=buffer(new Uint32Array([mode==='disabled'?0:1,f.width+(mode==='wrong-dimensions'?1:0),f.height,1]),true);
+    const hints=device.createBindGroup({layout:hintLayout,entries:[{binding:0,resource:mode==='empty'?zeroHint.createView():hit.view},{binding:1,resource:{buffer:header}}]});
+    const readbacks=[];
+    for(const p of [canonical,candidate]){
+      const targets=formats.map(format=>texture(format,GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC));
+      const group=device.createBindGroup({layout:targetLayout,entries:targets.map((t,binding)=>({binding,resource:t.createView()}))});
+      const counter=device.createBuffer({size:8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC}),counterRead=device.createBuffer({size:8,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});resources.push(counter,counterRead);
+      const counts=device.createBindGroup({layout:counterLayout,entries:[{binding:0,resource:{buffer:counter}}]});
+      const compute=encoder.beginComputePass();compute.setPipeline(p);compute.setBindGroup(0,sceneGroup);compute.setBindGroup(1,group);compute.setBindGroup(2,p===candidate?hints:emptyGroup);compute.setBindGroup(3,counts);
+      compute.dispatchWorkgroups(Math.ceil(f.width/8),Math.ceil(f.height/8));compute.end();
+      encoder.copyBufferToBuffer(counter,0,counterRead,0,8);
+      readbacks.push({counter:counterRead,banks:targets.map((t,i)=>{const row=f.width*(formats[i]==='rgba32float'?16:8),b=device.createBuffer({size:row*f.height,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});resources.push(b);encoder.copyTextureToBuffer({texture:t},{buffer:b,bytesPerRow:row,rowsPerImage:f.height},[f.width,f.height]);return b;})});
+    }
+    device.queue.submit([encoder.finish()]);const submitted=encoder;encoder=null;await pass.submitted(submitted);await source.whenIdle();
+    const outputs=[],queryCounts=[];
+    for(const set of readbacks){const banks=[];for(const b of set.banks){await b.mapAsync(GPUMapMode.READ);const data=new Uint8Array(b.getMappedRange()).slice();b.unmap();banks.push({sha256:await sha(data),words:Array.from(new Uint32Array(data.buffer))});}outputs.push(banks);await set.counter.mapAsync(GPUMapMode.READ);const c=new Uint32Array(set.counter.getMappedRange());queryCounts.push({local:c[0],global:c[1]});set.counter.unmap();}
+    const decoded=outputs.map(banks=>banks.map((bank,i)=>{const words=Uint32Array.from(bank.words);return formats[i]==='rgba32float'?new Float32Array(words.buffer):Float32Array.from(new Uint16Array(words.buffer),half);}));
+    let hintWords=null,hintData;
+    if(hintReadback){await hintReadback.mapAsync(GPUMapMode.READ);const words=new Uint32Array(hintReadback.getMappedRange()).slice();hintReadback.unmap();hintWords=Array.from(words);hintData=new Float32Array(words.buffer);}
+    let failures=0,maxDistanceError=0,maxNormalError=0,maxColorError=0,bodyPixels=0,objectPixels=0,globalWinsPixels=0;
+    for(let i=0;i<f.width*f.height;i++){
+      const at=i*4,a=decoded[0],b=decoded[1];
+      const distance=Math.abs(a[0][at+3]-b[0][at+3]),normal=Math.hypot(...[0,1,2].map(k=>a[0][at+k]-b[0][at+k]));
+      const body=Math.abs(a[3][at+2]-b[3][at+2]),color=Math.max(...[0,1,2].map(k=>Math.abs(a[1][at+k]-b[1][at+k])));
+      maxDistanceError=Math.max(maxDistanceError,distance,body);maxNormalError=Math.max(maxNormalError,normal);maxColorError=Math.max(maxColorError,color);
+      if(a[2][at+2]===1)bodyPixels++;else if(a[0][at+3]>0)objectPixels++;
+      if(hintData?.[at+3]>0&&a[3][at+2]>0&&a[3][at+2]+1e-4<hintData[at+3])globalWinsPixels++;
+      if(!Number.isFinite(distance+normal+body+color)||distance>f.distanceAllowanceMeters||body>f.distanceAllowanceMeters||normal>f.normalAllowance||color>f.colorAllowance||a[2][at+2]!==b[2][at+2]||a[2][at+3]!==b[2][at+3])failures++;
+    }
+    const exact=outputs[0].every((bank,i)=>bank.sha256===outputs[1][i].sha256);
+    cases.push({mode,outputs,queryCounts,hintWords,failures,maxDistanceError,maxNormalError,maxColorError,bodyPixels,objectPixels,globalWinsPixels,exact});
+    require(failures===0,mode+': '+failures+' mismatched pixels');
+    require(queryCounts[0].global===queryCounts[1].global&&queryCounts[0].global===f.width*f.height,'Global query count changed');
+    if(['ground','objects'].includes(mode))require(queryCounts[1].local<queryCounts[0].local,'Hint never replaced local query');
+    if(['disabled','empty','wrong-dimensions'].includes(mode))require(exact,'Fallback must be word exact');
+    if(mode==='objects')require(objectPixels>0&&bodyPixels>0,'Object/planet coverage vacuous');
+    if(mode==='earlier-global')require(globalWinsPixels>0,'Earlier global-root control vacuous '+JSON.stringify({
+      bodyPixels,queryCounts,hintHits:hintData?Array.from(hintData).filter((v,i)=>i%4===3&&v>0).length:0,
+      hintRange:hintData?[Math.min(...Array.from(hintData).filter((v,i)=>i%4===3&&v>0)),Math.max(...Array.from(hintData).filter((v,i)=>i%4===3&&v>0))]:[],
+      bodyRange:[Math.min(...Array.from(decoded[0][3]).filter((v,i)=>i%4===2)),Math.max(...Array.from(decoded[0][3]).filter((v,i)=>i%4===2))]}));
+  }
+  const validation=await device.popErrorScope();require(!validation,validation?.message);require(!errors.length,errors.join('; '));
+  pass.dispose();source.dispose();await pass.whenIdle();await source.whenIdle();
+  const report={pass:true,inputSha256,globalSha256,adapter:{vendor:adapter.info?.vendor,architecture:adapter.info?.architecture},cases,errors,admission,ordinarySceneAccepted:false,performanceAccepted:false};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));download.href=url;download.download='terrain-primary-consumer-report-20261105-v4.json';download.hidden=false;
+  output.textContent=JSON.stringify({...report,cases:cases.map(({outputs,hintWords,...summary})=>summary)},null,2);
+}catch(error){output.textContent=JSON.stringify({pass:false,error:String(error.stack??error),errors},null,2);}
+finally{try{if(encoder)pass?.abort(encoder);pass?.dispose();source?.dispose();}catch{}for(const r of resources)r.destroy();device?.destroy();}
+</script>

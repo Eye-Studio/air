@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Primary terrain consumer candidate: docs/terrain-primary-consumer-2026-11-05.md.
+Specialize canonical Trace local-query input ONLY; retain global query/mask,
+raw bodyDistance, objects/material/water ordering. Coverage admission requires
+LOD0/same source/infinite reverse far/conservative near; frozen revision metadata
+caches source validation, not camera checks/freshness. Actual GPU counters and
+six quality cases pass; no ordinary bindings/F32-edge/water/native/FPS acceptance.
+NEXT counter-free TOTAL producer+consumer cost on representative meshes before
+game wiring; call reductions alone are not performance proof or global-skip proof.
+
 Resident hitpass: docs/terrain-hit-pass-2026-11-05.md. ActualGPU clippedanalytic
 rgba32float normal/distance +reverseZ, bounded completion-gated target/uniform
 pool andsourceframeleases. Output read requiresissuing device+encodingencoder;

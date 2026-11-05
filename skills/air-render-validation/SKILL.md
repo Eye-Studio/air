@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Full Trace consumer gate: docs/terrain-primary-consumer-2026-11-05.md. Count actual
+local/global calls to reject always-fallback false passes; keep instrumentation
+out of timing. Compare raw bodyDistance independently of nearest-object t and
+require nonvacuous earlier-global wins. uCameraHeight is datum/reference-radius
+height, NOT DEM clearance; an empty control exposed this fixture ABI mistake.
+Final v4 reports only; early vacuous attempts are not world-ordering acceptance.
+
 Resident hitpass: docs/terrain-hit-pass-2026-11-05.md. Actualbrowser raster+analytic
 fragment words compare againstindependent ORIGINALf64runtime triangles, notGPU
 packoutput. Keep fixed1e-4m/2e-4normal, expectedempty andoutsideeye checks. Poison

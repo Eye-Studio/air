@@ -11,6 +11,13 @@ Keep production paths uninstrumented; counter-free timing gates still required.
 
 # Air Light Transport
 
+Primary local-query replacement: docs/terrain-primary-consumer-2026-11-05.md.
+Actual full Trace compares geometry/material/flags AND raw bodyDistance behind
+nearer sphere/box. Local768->128 calls with global768 unchanged; earlier global
+root wins446 pixels. Counters are diagnostic only, never timing evidence. Header
+coverage is not source/view lifetime or F32-tie authority. Factory not installed;
+counter-free combined cost, water/character/edge and ordinary binding gates OPEN.
+
 Explicit covered-prefix closure: docs/terrain-covered-prefix-history-2026-11-05.md.
 Canonical localqueryfirst +samepatch footprint/positive-halfspace closedsegment
 global-query elision ALREADY tested: wholegame no gain, successor3971rays exact/

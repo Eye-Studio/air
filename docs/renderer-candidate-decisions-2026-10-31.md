@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Primary Local Terrain Consumer: Full Trace Quality/Call Gate Passed
+
+docs/terrain-primary-consumer-2026-11-05.md. Optional canonical-body specialization
+changes only local query source. Actual v4 NVIDIA six cases: local768->128 while
+global768 unchanged; sphere/box400 pixels, earlier-global446 wins, fixed quality
+gates pass and fallback banks exact. Diagnostic counters, NOT timing. Initial
+earlier-root control vacuous due fixture clearance/datum-height ABI error; fixed
+and regression added, not a production camera fix. No source/view lifetime,
+F32 ties/water/character/native/default/FPS admission. NEXT counter-free TOTAL
+producer+consumer cost at representative mesh/resolution before renderer wiring;
+do not repeat unchanged tiny call gate or closed global-prefix skip.
+
 ## Resident Terrain Hit Pass: Actual Browser GPU Component Passed
 
 docs/terrain-hit-pass-2026-11-05.md. Actualcanonicalcamera/clippedanalyticfragment
