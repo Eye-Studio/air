@@ -9,6 +9,14 @@ fn main() {
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
+    for path in ["tools/export-global-relief-contract.mjs", "../engine/terrain/global-relief-contract.mjs"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let relief_contract = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("global-relief-contract.rs");
+    assert!(Command::new("node").arg("tools/export-global-relief-contract.mjs").arg(relief_contract)
+        .current_dir(manifest).status().expect("Node global relief contract exporter").success(),
+        "Shared global relief contract export failed");
     for path in ["tools/export-reflection-demand.mjs", "../engine/render/reflection-demand.js"] {
         println!("cargo:rerun-if-changed={path}");
     }

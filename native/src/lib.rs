@@ -12,6 +12,7 @@ mod scene;
 mod settings;
 mod touch;
 mod ui;
+pub mod world;
 
 #[cfg(all(test, feature = "native-jolt"))]
 #[path = "scene/rocket_contact_tests.rs"]

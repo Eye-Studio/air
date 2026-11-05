@@ -1,5 +1,12 @@
 # Native Planet Data Consumer Gap
 
+2026-11-06 prerequisite: `docs/global-relief-native-transfer-2026-11-06.md`.
+Shared global producer -> explicit LE/hash/body transfer -> pure owned native
+world packet now executes on the complete pinned 2160x1080 source, word-exact.
+This does NOT close the production binding/profile, world owner, collision
+migration, detail acquisition or imagery gaps below. Do not activate a static
+packet as a substitute for those requirements or claim native world parity.
+
 ## Source Audit
 
 Independent Codex air_platform Hegel inspected current eea8eb34 without editing,

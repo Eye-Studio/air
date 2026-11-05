@@ -1,5 +1,7 @@
-const magic = 'AIRDEM01';
-const headerBytes = 32;
+import { GLOBAL_RELIEF_CONTRACT as contract } from './global-relief-contract.mjs';
+
+const magic = contract.SOURCE_MAGIC;
+const headerBytes = contract.SOURCE_HEADER_BYTES;
 const ownedFields = new WeakMap();
 
 export const isOwnedGlobalRelief = field => ownedFields.has(field);
@@ -9,16 +11,16 @@ export function decodeGlobalRelief(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < headerBytes) throw new RangeError('global relief bytes');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (String.fromCharCode(...bytes.subarray(0, 8)) !== magic || view.getUint32(8, true) !== 1
-    || view.getUint32(20, true) !== 3855 || view.getUint32(24, true) !== 0
+    || view.getUint32(20, true) !== contract.VERTICAL_CRS || view.getUint32(24, true) !== 0
     || view.getUint32(28, true) !== 0) throw new RangeError('global relief header/datum');
   const width = view.getUint32(12, true), height = view.getUint32(16, true);
-  if (width < 2 || width > 4320 || height < 2 || height > 2160 || width !== height * 2
+  if (width < 2 || width > contract.MAX_WIDTH || height < 2 || height > contract.MAX_HEIGHT || width !== height * 2
     || bytes.byteLength !== headerBytes + width * height * 4) throw new RangeError('global relief dimensions');
   const elevations = new Float32Array(width * height);
   let sourceMinimum = Infinity, sourceMaximum = -Infinity;
   for (let i = 0; i < elevations.length; i++) {
     const value = view.getFloat32(headerBytes + i * 4, true);
-    if (!Number.isFinite(value) || value < -12000 || value > 10000) throw new RangeError('global relief elevation');
+    if (!Number.isFinite(value) || value < contract.MIN_HEIGHT_M || value > contract.MAX_HEIGHT_M) throw new RangeError('global relief elevation');
     elevations[i] = value;
     sourceMinimum = Math.min(sourceMinimum, value); sourceMaximum = Math.max(sourceMaximum, value);
   }
@@ -44,7 +46,7 @@ export function decodeGlobalRelief(bytes) {
     return row(iy) * (1 - fy) + row(Math.min(height - 1, iy + 1)) * fy;
   }
   function gpuPacket(radius) {
-    if (!Number.isFinite(radius) || radius < 100000) throw new RangeError('global relief body radius');
+    if (!Number.isFinite(radius) || radius < contract.MIN_BODY_RADIUS_M) throw new RangeError('global relief body radius');
     let minimum = Infinity, maximum = -Infinity, northDerivative = 0, eastDerivative = 0;
     const dAngle = Math.PI / height;
     for (let y = 0; y < height; y++) {
@@ -67,12 +69,12 @@ export function decodeGlobalRelief(bytes) {
     const innerRadius = radius + minimum;
     if (innerRadius <= radius * 0.5) throw new RangeError('global relief radial domain');
     const lipschitz = Math.sqrt(1 + (northDerivative ** 2 + eastDerivative ** 2) / innerRadius ** 2) * 1.0001;
-    const packet = new Float32Array(16 + elevations.length);
-    packet.set([1, 1, width, height, minimum, maximum, lipschitz, northPole, southPole]);
-    packet.set(elevations, 16);
+    const packet = new Float32Array(contract.HEADER_FLOATS + elevations.length);
+    packet.set([contract.VERSION, 1, width, height, minimum, maximum, lipschitz, northPole, southPole]);
+    packet.set(elevations, contract.HEADER_FLOATS);
     return packet;
   }
-  const field = Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: 3855,
+  const field = Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: contract.VERTICAL_CRS,
     coverage: 'global', sampleHeight, gpuPacket });
   ownedFields.set(field, { width, height, elevations, northPole, southPole,
     minimum: Math.min(sourceMinimum, northPole, southPole), maximum: Math.max(sourceMaximum, northPole, southPole) });
@@ -86,7 +88,7 @@ export function globalReliefHeightRange(field, { south, north, west, longitudeSp
   if (![south, north, west, longitudeSpan].every(n => typeof n === 'number' && Number.isFinite(n))
     || south < -90 || north > 90 || south > north || longitudeSpan < 0 || longitudeSpan > 360
     || Math.abs(west) > 1e9 || Math.abs(west + longitudeSpan) > 1e9
-    || !Number.isInteger(maxSupportCells) || maxSupportCells < 1 || maxSupportCells > 4320 * 2160) {
+    || !Number.isInteger(maxSupportCells) || maxSupportCells < 1 || maxSupportCells > contract.MAX_WIDTH * contract.MAX_HEIGHT) {
     throw RangeError('Invalid geographic height-range domain/budget');
   }
   const { width, height } = data;
@@ -116,16 +118,16 @@ export function globalReliefHeightRange(field, { south, north, west, longitudeSp
 }
 
 export function encodeGlobalRelief(width, height, elevations) {
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || width > 4320
-    || height < 2 || height > 2160 || width !== 2 * height || elevations?.length !== width * height) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || width > contract.MAX_WIDTH
+    || height < 2 || height > contract.MAX_HEIGHT || width !== 2 * height || elevations?.length !== width * height) {
     throw new RangeError('global relief dimensions');
   }
   const bytes = new Uint8Array(headerBytes + width * height * 4), view = new DataView(bytes.buffer);
   bytes.set(Array.from(magic, char => char.charCodeAt(0)));
-  [1, width, height, 3855].forEach((value, i) => view.setUint32(8 + i * 4, value, true));
+  [1, width, height, contract.VERTICAL_CRS].forEach((value, i) => view.setUint32(8 + i * 4, value, true));
   for (let i = 0; i < elevations.length; i++) {
     const value = Math.fround(elevations[i]);
-    if (!Number.isFinite(value) || value < -12000 || value > 10000) throw new RangeError('global relief elevation');
+    if (!Number.isFinite(value) || value < contract.MIN_HEIGHT_M || value > contract.MAX_HEIGHT_M) throw new RangeError('global relief elevation');
     view.setFloat32(headerBytes + i * 4, value, true);
   }
   return bytes;

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Base global transfer: engine/terrain/global-relief-contract.mjs, shared existing
+global-relief.mjs producer ->tools/global-relief-transfer.mjs; native build
+export ->world/relief_packet.rs immutable admission. Actual full-source CPU
+witness global-relief-transfer-probe.rs and tests. Invariants/evidence/next
+production gaps: docs/global-relief-native-transfer-2026-11-06.md. No new sampler,
+local platform geometry, scene activation or completed native planetary parity.
+
 Native exact CPU skin fusion: native/src/character/pose.rs::positions_and_normals
 and gfx/native_character.rs use one influence walk for both vertex streams;
 original APIs retained. Independent full-mesh bit oracle/ignored paired bench:

@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Shared Base Global Relief Transfer Verified
+
+Previous CPUfusionturn PROGRESS/maince1532f3. Shared global-relief-contract.mjs
+now feeds unchanged existing JSgpuPacket +nativegeneratedconstants; tools global
+transfer serializesLEwords/manifest. New pureworld/relief_packet.rs owns validated
+immutablewords/dimensions/declaredsource+payloadidentity, no I/O/GPU/second sampler.
+Actual pinned9331232B ETOPO overview ->2332816words/9331264B SHA2ae6c8f2...
+ALLwords match pre-change JS. Actual nativeJolt probe fullroundtripPASS, corruption/
+next-representable-wrong-radius reject; final12RustunitPASS/alltargets12.81sPASS.
+FullNode3046PASS38SKIP0FAIL86.604s after caught QAclosure dependency fixed.
+Word0version/word1enabled/header16 pinned to actualWGSL, not inferred from ones.
+Bounded Codex admission/tests+producerreview workerCLOSED, noCursorretry. SourceSHA
+is DECLARED provenance, requires trustedouterauthority, not authenticatedbydigest.
+Method docs/global-relief-native-transfer-2026-11-06.md; trackedreceipt
+docs/evidence/global-relief-native-transfer-20261106.json. This is prerequisite,
+NOTproductionbinding18/profile/worldowner/Jolt/actor migration/detail/photo/GPU/
+FPSparity. Ordinarynative sceneactivation unchanged. No static local plate.
+Next ownedplanetarygeneration/Orbit consumer then collision-safeEarth adoption;
+do not enable global terrain atop oldfixedcollider. WebbuildPASS167.2s/localdirty
+ce1532/app0190252cb5/character30d8fba61a. Readonlypreflight42130498856SUCCESS
+free20555620KiB<20971520; unchangedboundedretention42130805125SUCCESS removed
+TWO oldunusedfrontendtags/keep10+allcontainerrefs, free21189076KiB. No threshold/
+volume/container/security change. Actualpublication stillneeds CI+HTTPS evidence.
+NVIDIAcounteraccess stillunconfirmed; BrowserUse unavailable, directory discovery
+yielded no localGPUtool; no security/URLpolicy bypass. Fullgoal ACTIVE/unshrunk.
+
 ## Latest: Exact Native CPU Skin Fusion Accepted
 
 Previous nativecostturn PROGRESS. New distinct CPU-only method shares influence

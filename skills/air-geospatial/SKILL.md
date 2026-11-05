@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Base native transfer: docs/global-relief-native-transfer-2026-11-06.md. Existing
+JS gpuPacket is the sole field producer; LE serializer and generated contract
+feed pure Rust world admission. Actual2332816word ETOPO source passes exact CPU
+roundtrip/body/hash controls. Version=word0, enabled=word1, header16; assert
+actual WGSL semantics, not two identical ones. Reject fine/point extensions,
+retain declared source identity, require trusted outer authority. NOT production
+binding18/world owner/Jolt migration/detail/photos/FPS; those remain required.
+
 Isolated0706b25d fine-parent domain candidate is indexed centrally. SharedCPU/
 WGSL optional root-support sphere+lonplanes+latcones; actual317rays24/24recovered,
 lost0/163hits,32.66%fewerqueries,errors0. V3currentheader15 pointer avoidsstale

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Base global world transfer: docs/global-relief-native-transfer-2026-11-06.md.
+Shared JS field producer -> LE/hash/radius manifest -> generated native contract
+and immutable world packet; full real source CPU roundtrip exact. This is NOT
+binding18/profile activation or collision parity. Admit owned generations and
+rollback CPU/Jolt/props/GPU together before enabling ordinary Earth geometry.
+
 Android Gradle host: docs/android-host-main-2026-11-06.md. Code-free NativeActivity
 packages shared air_native cdylib + matching NDK libc++ + verified common assets.
 Pinned tools, opt3/nativeJolt/locked Cargo, real artifact/ELF admission and marked

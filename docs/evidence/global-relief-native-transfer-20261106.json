@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "kind": "air-global-relief-base-transfer",
+  "encoding": "float32-le",
+  "verticalCrs": 3855,
+  "bodyRadius": 6371000,
+  "width": 2160,
+  "height": 1080,
+  "gpuVersion": 1,
+  "sourceBytes": 9331232,
+  "sourceSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+  "payloadBytes": 9331264,
+  "payloadSha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf",
+  "baselineWordEquality": true,
+  "exactWords": 2332816,
+  "sourceFile": "assets/world/terrain/global/relief-10min.airdem",
+  "gpuExecuted": false,
+  "baseRevision": "ce1532f310ff1c211aef75d52968280cd4769b5d",
+  "rustProbe": "PASS shared global field: 2332816 exact words, radius 6371000; wrong-radius and corruption rejected; GPU not executed",
+  "probeLogSha256": "e7965cbc0318984d06b01f01f1d21c84f8652314233ddbb5d14151f9d53345cb",
+  "probeExeSha256": "bf26bd39030780c59f43055c519b18607de8aed562e764952f42d2b6b4326239",
+  "sourceFiles": [
+    {
+      "path": "engine/terrain/global-relief-contract.mjs",
+      "lfSha256": "e923528616d2abecbb20a30f754d36f1e3bf76209663042c0a3527970bcf178e"
+    },
+    {
+      "path": "engine/terrain/global-relief.mjs",
+      "lfSha256": "d5cdc3dc16dfa896f7f4310a96d061060f3a3271a13bda66528bfe3481648931"
+    },
+    {
+      "path": "tools/global-relief-transfer.mjs",
+      "lfSha256": "1b75fc47397ac51e5d8bc93122f9b7e79c7b9731cc3778dd0cb0f14f467eb868"
+    },
+    {
+      "path": "native/tools/export-global-relief-contract.mjs",
+      "lfSha256": "ac5015d425af40f5ef03d05da53162f469eb653fd88ffd53d8d3faba26ff61be"
+    },
+    {
+      "path": "native/src/world/relief_packet.rs",
+      "lfSha256": "5b24703f2ccae958428c0a7f4ca394709fe027beba4ccb64f55799b6c88fdead"
+    },
+    {
+      "path": "native/src/bin/global-relief-transfer-probe.rs",
+      "lfSha256": "37af769b52b96376d6b604605cd9cc2c9921dc43911f8a760dbc9f07dc36603f"
+    }
+  ],
+  "checks": {
+    "rustUnitPassed": 12,
+    "nodePassed": 3046,
+    "nodeSkipped": 38,
+    "nodeFailed": 0,
+    "nodeDurationSeconds": 86.604,
+    "allNativeTargetsPassed": true,
+    "allNativeTargetsSeconds": 12.81
+  },
+  "limits": {
+    "sourceAuthentication": "Requires trusted outer source authority; payload digest alone is not source authentication",
+    "nativeProductionBinding18": false,
+    "worldOwnerIntegrated": false,
+    "actorCollisionMigration": false,
+    "finePointTransfer": false,
+    "photoParity": false,
+    "gpuExecuted": false,
+    "performanceFix": false
+  }
+}
