@@ -84,3 +84,12 @@ Final host counters:28403real/7973generated, console errors empty. Restored FG O
 and Menu. Existing native window/HTTPS preserved; no extra tabs or game instances.
 This is not Earth FPS/startup improvement, full optical/temporal quality, moving
 character image equivalence, native runtime, headset or mobile acceptance.
+
+## Delivery
+
+Runtimeb9548fb2d5bf3b97bc12e369878d9d0771d47fa5 published; deployment41968452062
+SUCCESS. Independent HTTPS revision/clean manifest/HTML/five bundles/four UI
+asset hashes verified. Public appd2cfda8461/charactercff0dc78bd/CSSbe87a848e6.
+Same browser tab public Menu loads, errors empty. Receipt:
+`docs/evidence/admission-history-delivery-20261105.json`. No workflow retry or
+extra Telegram cards. This delivery/menu check is not public scene FPS proof.

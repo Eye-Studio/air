@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Generated Recovery Published And Verified
+
+Runtimeb9548fb2d5bf3b97bc12e369878d9d0771d47fa5 LIVE;
+Deploy41968452062 SUCCESS, exactHTTPSrevision/5bundles/4UIassetsPASS.
+Publicappd2cfda8461/charactercff0dc78bd; SAMEtab1570325110 PUBLICMENU/errors0.
+Receipt docs/evidence/admission-history-delivery-20261105.json. No rerun/cards.
+Main1602c76d6 docs-onlysuccessor doesnotreplacepublishedruntime. GPU50frames/
+11series/full2048motionwords/controlinventory and mainLab FGwiring accepted;
+not publicGPU/FPS/native/mobile/VR acceptance. Corefix+tests sourceb954; research
+28f865bbf containsfullfixture/raw/staging (laterresearchdade7a189docs-only).
+Prior broadrealframehistoryblocker corrected; existingpreparePostalreadycutsRGB.
+Generated shift/latch repair needs no CPUackwait/newpipeline; doNOTrebuildthat
+nonbug. CandidateGPUskinningstillOFF; remainingactualmodel/temporal gatesOPEN.
+PrimaryEarthGPU/firstNVIDIAstartup/fullgoalOPEN; doNOTrepeatclosedshader/mesh
+trialsfromstaleNEXT. Allworkers/localjobs terminal, native/HTTPS/securityunchanged.
+
 ## Latest: Generated-Frame Admission Recovery / 2026-11-05
 
 PROGRESS: actual4-file productionfix; sharedpost shift honorsreset,16B GPUflag
