@@ -3,7 +3,17 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: actual per-query GPU counters preserve11463roots,
+Latest continuation PROGRESS: bounded adjoining-segment CPU numerical cover
+actually executed. Eight worst outward misses now fully numerically covered
+in15..27source queries vs433..513canonicalsteps; four positive-hit controls stay
+unresolved511queries. docs/relief-segment-cover-2026-11-06.md retains all leaves.
+Tightest field-minus-tolerance margin3.2mm; ALL canRejectRay/certificate flags
+remain false. Counts are NOT cost/speedup. No GPU/ordinary change or FPS fix.
+Next WGSL F32 observer/rounding envelope before GPU hierarchy/ALL-pass cost.
+16focused/407expanded CPU tests pass/0skip; ordinary pass assembly succeeds.
+Actual probe exit0; no GPU processes launched this continuation.
+
+Previous continuation: actual per-query GPU counters preserve11463roots,
 5719positive and controls.196625steps;178741(90.90%)on misses. Geometry audit:
 5740outward misses175310steps,4inward3431; not solely a thin horizon problem.
 docs/relief-query-counters-2026-11-06.md retains8readbacks+uniform/analysis.
@@ -84,10 +94,11 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: bounded adjoining-segment composed-height clearance for outward rays;
-whole path-to-global-max-shell boxes were actually tested and unresolved8/8.
-Existing numerical support is not certified to reject. Follow current query
-counter receipt; do not repeat closed local4x4/metadata/packing experiments.
+Next: bounded WGSL F32 field/position observer for retained adjoining intervals
+and separately justified error envelope (selected samples are not a certificate).
+Numerical adjoining coverage PASSES8misses/4hitcontrols; ordinary performance
+does not. Design amortized GPU source hierarchy/ownership only after this gate;
+never insert CPU per-ray queries in game. No local4x4/metadata/packing repeats.
 Generated-code/SASS resource attribution remains available, not a new blocker.
 Actual root-local context removed intended main-path repeats but failed cost.
 Do not repeat it or mistake initial28noncyclic sites for all actor metadata:

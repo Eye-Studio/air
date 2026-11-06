@@ -9,6 +9,9 @@ Actual per-ray work: docs/relief-query-counters-2026-11-06.md. Exact11463roots;
 90.90%of196625steps on misses, mostly outward. This is NOT GPU time. Worst
 grazing traces are not all work. Whole-path CPU support boxes unresolved8/8;
 next needs adjoining composed-source/rounding clearance, no local4x4 repeat.
+Adjoining numerical gate: docs/relief-segment-cover-2026-11-06.md. Eight miss
+covers pass15..27queries, four hits stay unresolved; NOT GPU/cost acceptance.
+Tightest margin3.2mm requires actual WGSL position/field/error validation next.
 
 Actor frame uniform is cost REJECTED: docs/relief-frame-uniform-2026-11-06.md.
 Exact positive roots/sky/probe controls pass, root+4.17%/sky+29.41% slower.

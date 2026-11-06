@@ -322,6 +322,10 @@ Per-query counters: docs/relief-query-counters-2026-11-06.md. Integer source-loo
 counts preserve every root; direction/omission and4record poison tail controls
 are separate. Packet utilization is only arithmetic, not GPU occupancy or FPS.
 Pinned-uniform f64 angle audit is descriptive, not rounded clearance proof.
+Adjoining numerical coverage: docs/relief-segment-cover-2026-11-06.md. Verify
+exact dyadic adjacency, all pending budget leaves, complete source/frame keys
+and positive-hit controls. Eight numerical miss covers do not certify GPU
+rounding;3.2mmminimum margin requires actual position/field observer next.
 
 Actor frame uniform QA: docs/relief-frame-uniform-2026-11-06.md. Eleven retained
 artifacts independently preserve raw packet/frame/probes,5719positive roots,

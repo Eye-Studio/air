@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Adjoining numerical ray coverage: tools/relief-segment-cover.mjs,
+probe-relief-segment-cover.mjs; docs/relief-segment-cover-2026-11-06.md. Actual
+8miss/4hit-control cohort retains closed interval leaves.3.2mmminimum margin;
+no GPU rejection, per-ray CPU production use, cost/FPS or platform acceptance.
+
 Per-query relief counters: tools/relief-query-counters.mjs, QA --query-counters;
 docs/relief-query-counters-2026-11-06.md. Fouru32 stats preserve exact roots;
 eight readbacks +pinned uniform expose outward-miss work. Packet arithmetic is
