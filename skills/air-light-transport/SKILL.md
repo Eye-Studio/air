@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Selected-hit work cost CLOSED: docs/terrain-selected-work-2026-11-06.md.
+Deferred normalafter mask is negligible; existingterrainqueryfirst+samecomponent
+closedprefix ownership only1.13..3.91%gain. Neither5%gate/activation; numericmask
+certificateOPEN. Don't repeat branch/margin variants. Inspect actual composed
+field intervals/pointframes/blends before hierarchical miss rejection.
+
 Nearestopaque cutoff partialgain, NOTadmitted:
 docs/specular-relief-nearest-2026-11-06.md. ActualVk3.81..6.69%gain fails5%
 firstcontrol;60nativeidentities not universalnumericproof. Dry `.hit`-only

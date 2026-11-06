@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Selectedterrain QA: specular-visible-relief-normal.mjs and
+specular-terrain-ownership.mjs share tools/dry-specular-capture.mjs immutable
+framing.23tests/Naga/100nativeoutputs, costNOTadmitted and numericlimits:
+docs/terrain-selected-work-2026-11-06.md. No productionimport.
+
 Nearestopaque QA: tools/specular-relief-nearest.mjs; only auditeddryExpand
 privatevisibilitylimit/pre-first-sample+loopcheckpoint. Sourcepin/samepayload/
 unchangedcanonicalstep/patch/mask. PartialVk gainNOTadmitted; numericgateopen:

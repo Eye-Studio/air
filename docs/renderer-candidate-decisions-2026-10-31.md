@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Deferred Normals And Owned Prefix: Not Admitted
+
+Actual A/B/A/C/A19.168384/19.009792/18.942800/18.728736/19.491616ms. B normal
+after mask negligible/regressesvsaftercontrol; C closedprefixownedterrain only
+1.13..3.91%gain, below5%.100UNIQUE nativeidentities/0nonfinite; originalbrowser
+diff remains. C numericmaskcertificateOPEN. Noactivation/DX12sweep/deploy;
+docs/terrain-selected-work-2026-11-06.md. Next needs conservative hierarchical
+ACTUALfield rejection for dominantmisswork, not more branch/margin variants.
+
 ## Nearest Opaque Relief Limit: Partial Gain, Not Admitted
 
 Actual dryExpand only, canonical stepping/maxT/masks/patches preserved. SameEXE

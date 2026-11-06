@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Two Selected-Hit Shortcuts Do Not Solve Miss Work
+
+Previous turn PROGRESS1d286d4 nearestcutoff partialgain/notadmitted. Thisturn
+tested TWO distinctQA candidates, neitheractivated: B deferrednormalaftermask
+and C singlequeryhoist+samepatchclosedprefix ownership. Sharedimmutablecapture
+framing in tools/dry-specular-capture.mjs. Source/root/math/ABI/payload preserved.
+ActualsameEXE95b09e92... Vulkan A/B/A/C/A med19.168384/19.009792/18.942800/
+18.728736/19.491616ms. B0.83%gain then0.35%regression/p95worse; C1.13..3.91%
+gain below5%bothcontrols. A1sharedliteralcontrol,100UNIQUE exactnativeoutputs6b...
+/0nonfinite/original460browserdiff/exit1. NoDX12matrix or blindbranch/marginsweep.
+Method,23tests/Naga0skips/limits: docs/terrain-selected-work-2026-11-06.md.
+IndependentCodexNoether sourceproofreview+tests; C portablefloatmaskcertificate
+stillOPEN. No claim eligibleprefixcount orSASSelimination. AllownGPUhandlesdone.
+NEXT beforeanothercandidate: inspectworld/provider extrema + exactactiverays;
+hierarchicalconservativebounds of ACTUALcomposedfield inclpointframes/blends,
+not rawheightminmaxalone. Dominantmisswork remains; no detail/budgetreduction.
+NoCursorpaidretry/productionbankchange/deployment. FullgoalACTIVE/publicsame.
+
 ## Latest: Nearest Opaque Cutoff Has Partial Gain, Not Admitted
 
 Previous turn PROGRESS57e915256 actual root counts identified missray costs.
