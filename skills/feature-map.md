@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rejected fixed R32Uint relief transport: tools/relief-texture-candidate.mjs,
+relief-texture-dawn-qa.mjs, verify-relief-texture-readback.mjs;
+docs/relief-texture-2026-11-06.md. Full5.16Mword +positive root/sky/control
+identity passes; GPU/compile cost worsen. Tools-only, no ordinary owner/source
+activation. Do not repeat unchanged texture format/width/helper variants.
+
 Recovered actual Dawn pass attribution: docs/nsight-dawn-pass-ranges-2026-11-06.md,
 tools/sky-query-color-dawn-qa.mjs beginSkyQueryPass opt-in groups;49namedrecords,
 signedPIX module observations and14exact readbacks. tests/nsight-dawn-ranges.test.mjs

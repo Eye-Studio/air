@@ -1,0 +1,270 @@
+{
+  "fieldBytes": 20635844,
+  "fieldSha256": "1a76f94b9a178bb843e4c7945ddbd12caf17963be0081d92b962599d6e82d54b",
+  "texture": {
+    "format": "r32uint",
+    "width": 1024,
+    "height": 5039,
+    "count": 5158961
+  },
+  "queries": 11463,
+  "positiveRoots": 5719,
+  "rootSha256": "0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36",
+  "colorSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "samples": [
+    {
+      "round": 10,
+      "name": "reference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 10,
+      "name": "textureReference",
+      "gpuMs": 1.572864
+    },
+    {
+      "round": 10,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 10,
+      "name": "textureRoot",
+      "gpuMs": 4.194304
+    },
+    {
+      "round": 11,
+      "name": "reference",
+      "gpuMs": 1.048576
+    },
+    {
+      "round": 11,
+      "name": "textureRoot",
+      "gpuMs": 4.194304
+    },
+    {
+      "round": 11,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 11,
+      "name": "textureReference",
+      "gpuMs": 1.6384
+    },
+    {
+      "round": 12,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 12,
+      "name": "textureRoot",
+      "gpuMs": 4.194304
+    },
+    {
+      "round": 12,
+      "name": "reference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 12,
+      "name": "textureReference",
+      "gpuMs": 1.572864
+    },
+    {
+      "round": 13,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 13,
+      "name": "textureReference",
+      "gpuMs": 1.572864
+    },
+    {
+      "round": 13,
+      "name": "reference",
+      "gpuMs": 1.179648
+    },
+    {
+      "round": 13,
+      "name": "textureRoot",
+      "gpuMs": 3.670016
+    },
+    {
+      "round": 14,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 14,
+      "name": "textureReference",
+      "gpuMs": 1.376256
+    },
+    {
+      "round": 14,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 14,
+      "name": "textureRoot",
+      "gpuMs": 3.670016
+    },
+    {
+      "round": 15,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 15,
+      "name": "textureRoot",
+      "gpuMs": 3.670016
+    },
+    {
+      "round": 15,
+      "name": "root",
+      "gpuMs": 2.818048
+    },
+    {
+      "round": 15,
+      "name": "textureReference",
+      "gpuMs": 1.376256
+    },
+    {
+      "round": 16,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 16,
+      "name": "textureRoot",
+      "gpuMs": 3.60448
+    },
+    {
+      "round": 16,
+      "name": "reference",
+      "gpuMs": 1.048576
+    },
+    {
+      "round": 16,
+      "name": "textureReference",
+      "gpuMs": 1.376256
+    },
+    {
+      "round": 17,
+      "name": "root",
+      "gpuMs": 2.818048
+    },
+    {
+      "round": 17,
+      "name": "textureReference",
+      "gpuMs": 1.441792
+    },
+    {
+      "round": 17,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 17,
+      "name": "textureRoot",
+      "gpuMs": 3.60448
+    },
+    {
+      "round": 18,
+      "name": "reference",
+      "gpuMs": 1.048576
+    },
+    {
+      "round": 18,
+      "name": "textureReference",
+      "gpuMs": 1.376256
+    },
+    {
+      "round": 18,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 18,
+      "name": "textureRoot",
+      "gpuMs": 3.60448
+    },
+    {
+      "round": 19,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 19,
+      "name": "textureRoot",
+      "gpuMs": 3.670016
+    },
+    {
+      "round": 19,
+      "name": "root",
+      "gpuMs": 2.818048
+    },
+    {
+      "round": 19,
+      "name": "textureReference",
+      "gpuMs": 1.441792
+    }
+  ],
+  "ok": true,
+  "errors": [],
+  "compileMs": {
+    "root": 1522.9756,
+    "reference": 10210.5699,
+    "textureRoot": 3476.6188999999995,
+    "textureReference": 23387.4241,
+    "textureProbe": 7.495699999999488
+  },
+  "artifacts": [
+    {
+      "name": "textureProbe.bin",
+      "bytes": 20635844,
+      "sha256": "1a76f94b9a178bb843e4c7945ddbd12caf17963be0081d92b962599d6e82d54b"
+    },
+    {
+      "name": "root.bin",
+      "bytes": 45852,
+      "sha256": "0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36"
+    },
+    {
+      "name": "textureRoot.bin",
+      "bytes": 45852,
+      "sha256": "0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36"
+    },
+    {
+      "name": "textureRoot-changed.bin",
+      "bytes": 45852,
+      "sha256": "1f74a1230f3ed7ed3c67d952bd47499640ce7cbf5784c52d339c45d98192bf9f"
+    },
+    {
+      "name": "textureRoot-omitted.bin",
+      "bytes": 45852,
+      "sha256": "f4a8cc0f15f64d6acc3723c04ff5a867fd4345321420030595f179a67a6457fd"
+    },
+    {
+      "name": "reference.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "textureReference.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "queries.bin",
+      "bytes": 366816,
+      "sha256": "0e5bf8313afa3be9d67baf5dfd1f285f56fcfed5f4af957571539c9cdfc0d82d"
+    }
+  ],
+  "timestamps": true,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

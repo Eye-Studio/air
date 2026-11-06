@@ -3,7 +3,15 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: Dawn hardware attribution RECOVERED. Adjacent
+Latest continuation PROGRESS: fixed R32Uint relief memory transport actually
+executed;5,158,961word roundtrip +11,463roots/5,719positive +sky colors exact,
+direction/omission controls pass. Cost FAIL root2.818ms/texture3.670ms;
+sky1.049ms/texture1.442ms; compilation also worse. No production activation.
+docs/relief-texture-2026-11-06.md +8retained artifacts;56focused/263expanded tests
+pass and ordinary pass assembly succeeds. Do not sweep unchanged
+width/format/helper variants. Guarded OOB semantics not proven across backends.
+
+Previous continuation: Dawn hardware attribution RECOVERED. Adjacent
 signedPIX DLL actually loaded (live module observations); parent11ranges,
 then explicit pass groups49ranges (11parents/38children). Numeric14artifacts
 identical,8WGSL sources unchanged. docs/nsight-dawn-pass-ranges-2026-11-06.md.
@@ -41,7 +49,10 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: generated-code/SASS or dependent memory/source-field traversal attribution.
+Next: generated-code/SASS or dependent metadata/source-field traversal attribution.
+Guarded integer-texture transport failed cost and compilation; do not repeat it
+unchanged or assume a different cache format solves latency. All original math,
+sample budgets and public runtime remain unchanged.
 Actual pass names/counters are available; do not repeat the marker-loader repair.
 Removing
 the first request-materialization boundary was TESTED and failed cost; no more

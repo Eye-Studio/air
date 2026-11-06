@@ -47,6 +47,23 @@ $FirstFused = $true; $Standalone = $true
 Invoke-Expression $fusedSwitch[0].Extent.Text
 Invoke-Expression $standaloneSwitch[0].Extent.Text
 $standalonePlan = [pscustomobject]@{ executable = $ngfx; arguments = @($arguments) }
+$modeGuard = @($ast.FindAll({ param($n)
+    $n -is [System.Management.Automation.Language.IfStatementAst] -and
+    $n.Extent.Text.Contains("throw 'Relief texture QA requires")
+}, $true))
+if ($modeGuard.Count -ne 1) { throw 'Expected one relief-mode guard' }
+$modeCases = @(@('normal', $false, $false, $false, $false, ''),
+    @('texture', $true, $true, $false, $false, 'queries.bin'),
+    @('profiler', $true, $false, $false, $false, 'queries.bin'),
+    @('labels', $true, $true, $true, $false, 'queries.bin'),
+    @('fused', $true, $true, $false, $true, 'queries.bin'),
+    @('missing-queries', $true, $true, $false, $false, ''),
+    @('orphan-queries', $false, $true, $false, $false, 'queries.bin')) | ForEach-Object {
+    $name, $ReliefTexture, $Standalone, $BackendLabels, $FirstFused, $RootQueries = $_
+    $rejected = $false
+    try { Invoke-Expression $modeGuard[0].Extent.Text } catch { $rejected = $true }
+    [pscustomobject]@{ name = $name; rejected = $rejected }
+}
 $reportKeys = @((Assignment 'report').FindAll({ param($n)
     $n -is [System.Management.Automation.Language.HashtableAst]
 }, $true)[0].KeyValuePairs | ForEach-Object { $_.Item1.Value })
@@ -228,7 +245,7 @@ try {
     if ($descendant) { $descendant.Dispose() }
     [IO.Directory]::Delete($safeDirectory, $true)
 }
-[pscustomobject]@{ flags = $flags; labelledFlags = $labelledFlags; standalonePlan = $standalonePlan; layout = $layout; jobConfiguration = [AirGuardLayoutProbe]::Configuration(); cases = @($cases);
+[pscustomobject]@{ flags = $flags; labelledFlags = $labelledFlags; standalonePlan = $standalonePlan; modeCases = @($modeCases); layout = $layout; jobConfiguration = [AirGuardLayoutProbe]::Configuration(); cases = @($cases);
     commands = $commands; methods = $methods; reportKeys = $reportKeys; native = $native } | ConvertTo-Json -Depth 8 -Compress
 `;
 
@@ -430,6 +447,15 @@ test('profiler arguments evaluate to bounded capture and unmodified host policy'
     expected.delete(flag);
   }
   assert.equal(expected.size + switches.size, 0, 'missing profiler policy');
+});
+
+test('texture diagnostic requires its own standalone mode and exact query input, without launching anything', options, () => {
+  assert.deepEqual(inspect().modeCases, [
+    { name: 'normal', rejected: false }, { name: 'texture', rejected: false },
+    { name: 'profiler', rejected: true }, { name: 'labels', rejected: true },
+    { name: 'fused', rejected: true }, { name: 'missing-queries', rejected: true },
+    { name: 'orphan-queries', rejected: true },
+  ]);
 });
 
 test('C# interop declarations match Windows x64 extended Job limit layout', options, () => {

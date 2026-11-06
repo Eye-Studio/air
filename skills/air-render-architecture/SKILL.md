@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Fixed integer-texture relief transport is cost REJECTED, not a production RHI:
+docs/relief-texture-2026-11-06.md. Binding18 R32Uint +binding19 logicalcount,
+5.16Mword readback and positive roots preserve bits, but GPU/compile cost worsen.
+No sampler/filtering/budget/ordinary owner change. Do not retry width/format
+spelling variants without new evidence; malformed/OOB native/Metal remain open.
+
 Current Dawn profiling: docs/nsight-dawn-pass-ranges-2026-11-06.md. Descriptor
 labels are not timing ranges; opt-in explicit groups recover named scopes after
 actual adjacent PIX loading. Preflight alone is not load proof. Sampled rates

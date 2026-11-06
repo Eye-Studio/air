@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Integer-texture relief QA: docs/relief-texture-2026-11-06.md. Full5.16Mword
+roundtrip and11,463roots/5,719positive +sky/control identity pass, but GPU and
+compiler costs FAIL. Retained8artifacts/independent pinned-byte mutants include
+exact -1miss (not merely negative, which admits -Inf). Source/helper OOB checks
+do not establish actual GPU malformed-packet or native/Metal parity.
+
 Dawn pass attribution is recovered: docs/nsight-dawn-pass-ranges-2026-11-06.md.
 Adjacent signed PIX was observed loaded; opt-in groups expose parent/child
 ranges. Preflight is not load evidence; sampled counters are not causal time,
