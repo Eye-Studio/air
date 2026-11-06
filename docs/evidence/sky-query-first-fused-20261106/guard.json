@@ -1,0 +1,13 @@
+{
+  "profilerExit": 0,
+  "failure": null,
+  "seconds": 26.1089034,
+  "runMode": "standalone-dawn-qa",
+  "cleanupErrors": [],
+  "clockPolicy": "unaltered",
+  "files": [],
+  "outputCapPolicy": "256MiB polled every 500ms plus preflight/final; not a filesystem quota",
+  "sourceAccepted": false,
+  "ordinarySceneAccepted": false,
+  "performanceAccepted": false
+}

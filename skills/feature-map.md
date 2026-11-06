@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+First gather/root fusion REJECTED: tools/sky-query-first-fused-candidate.mjs,
+verify-sky-query-first-fused-readback.mjs, optional QA --first-fused;
+docs/sky-query-first-fused-2026-11-06.md. Actual4pass1.573ms vsreference1.114ms;
+49tests/14retained artifacts, exactfirstroots/readiness/colors,2controls, but
+allfirst rootsMISS. No ordinary contract/activation; do not repeat unchanged.
+
 Current Dawn hardware attribution: native/tools/profile-dawn-sky.ps1,
 tools/sky-query-color-dawn-qa.mjs optional --backend-labels;
 docs/nsight-dawn-sky-2026-11-06.md. Two actual captures/numeric checks pass;

@@ -4,7 +4,9 @@ param(
     [Parameter(Mandatory = $true)][string]$RayDump,
     [Parameter(Mandatory = $true)][string]$DawnModule,
     [Parameter(Mandatory = $true)][string]$OutputDirectory,
-    [switch]$BackendLabels
+    [switch]$BackendLabels,
+    [switch]$FirstFused,
+    [switch]$Standalone
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'compile-memory.ps1')
@@ -165,7 +167,9 @@ public sealed class AirOwnedProfilerJob : IDisposable {
 '@
 }
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$ngfx = (Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Graphics 2026.3.1/host/windows-desktop-nomad-x64/ngfx.exe').Path
+$ngfx = if (-not $Standalone) {
+    (Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Graphics 2026.3.1/host/windows-desktop-nomad-x64/ngfx.exe').Path
+} else { $null }
 $node = (Get-Command node -CommandType Application | Select-Object -First 1).Source
 $targetArgs = @((Join-Path $repo 'tools/sky-query-color-dawn-qa.mjs'),
     (Resolve-Path -LiteralPath $Capture).Path, (Resolve-Path -LiteralPath $OriginalCapture).Path,
@@ -178,6 +182,7 @@ $trace = Join-Path $output 'trace'
 $null = New-Item -ItemType Directory -Path $qa, $trace
 $targetArgs += $qa
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
+if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,
     '--args', (($targetArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '),
     '--output-dir', $trace, '--no-timeout', '--start-after-submits', '1', '--limit-to-submits', '12',
@@ -185,6 +190,7 @@ $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $rep
     '--metric-set-name', 'Top-Level Triage', '--real-time-shader-profiler',
     '--pc-samples-per-pm-interval-per-sm', '4096', '--auto-export', '--set-gpu-clocks', 'unaltered',
     '--collect-screenshot', '0', '--disable-d3d12-debug-layer', '0')
+if ($Standalone) { $ngfx = $node; $arguments = $targetArgs }
 function Assert-AirProfilerCaps {
     if ($timer.Elapsed.TotalSeconds -gt 120) { throw 'Profiler wall cap.' }
     if ((Get-AirAvailablePhysicalMemory) -lt 4GB) { throw 'Profiler free-memory cap.' }
@@ -200,7 +206,7 @@ try {
     $process = $job.StartSuspended($ngfx, [string[]]$arguments, $repo, (Join-Path $output 'stdout.log'), (Join-Path $output 'stderr.log'))
     Assert-AirProfilerCaps
     $process.Resume()
-    Write-Output "Owned profiler pid=$($process.Id); job=6GiB wall=120s output=256MiB"
+    Write-Output "Owned diagnostic pid=$($process.Id); job=6GiB wall=120s output=256MiB"
     while (-not $process.WaitForExit(500)) {
         Assert-AirProfilerCaps
     }
@@ -222,6 +228,7 @@ try { $files = @(Get-ChildItem -LiteralPath $trace -File -Recurse | ForEach-Obje
     [pscustomobject]@{ name = [IO.Path]::GetRelativePath($trace, $_.FullName); bytes = $_.Length }
 }) } catch { $cleanupErrors.Add("Trace inventory: $($_.Exception.Message)") }
 $report = [pscustomobject]@{ profilerExit = $exitCode; failure = $failure; seconds = $timer.Elapsed.TotalSeconds;
+    runMode = $(if ($Standalone) { 'standalone-dawn-qa' } else { 'nsight-capture' });
     cleanupErrors = @($cleanupErrors); clockPolicy = 'unaltered'; files = $files;
     outputCapPolicy = '256MiB polled every 500ms plus preflight/final; not a filesystem quota';
     sourceAccepted = $false; ordinarySceneAccepted = $false; performanceAccepted = $false }

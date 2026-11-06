@@ -15,6 +15,7 @@ function Assignment($name) {
         $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and
         $n.Left.Extent.Text -eq ('$' + $name)
     }.GetNewClosure(), $true))
+    if ($name -eq 'arguments') { $nodes = @($nodes | Where-Object { $_.Right.Extent.Text.StartsWith('@(') }) }
     if ($nodes.Count -ne 1) { throw "Expected one assignment: $name" }
     return $nodes[0]
 }
@@ -31,6 +32,20 @@ $BackendLabels = $true
 Invoke-Expression $labelSwitch[0].Extent.Text
 Invoke-Expression (Assignment 'arguments').Extent.Text
 $labelledFlags = @($arguments)
+$fusedSwitch = @($ast.FindAll({ param($n)
+    $n -is [System.Management.Automation.Language.IfStatementAst] -and
+    $n.Clauses[0].Item1.Extent.Text -eq '$FirstFused'
+}, $true))
+$standaloneSwitch = @($ast.FindAll({ param($n)
+    $n -is [System.Management.Automation.Language.IfStatementAst] -and
+    $n.Clauses[0].Item1.Extent.Text -eq '$Standalone' -and
+    $n.Clauses[0].Item2.Extent.Text.Contains('$ngfx = $node')
+}, $true))
+if ($fusedSwitch.Count -ne 1 -or $standaloneSwitch.Count -ne 1) { throw 'Expected explicit fused/standalone switches' }
+$FirstFused = $true; $Standalone = $true
+Invoke-Expression $fusedSwitch[0].Extent.Text
+Invoke-Expression $standaloneSwitch[0].Extent.Text
+$standalonePlan = [pscustomobject]@{ executable = $ngfx; arguments = @($arguments) }
 $reportKeys = @((Assignment 'report').FindAll({ param($n)
     $n -is [System.Management.Automation.Language.HashtableAst]
 }, $true)[0].KeyValuePairs | ForEach-Object { $_.Item1.Value })
@@ -211,7 +226,7 @@ try {
     if ($descendant) { $descendant.Dispose() }
     [IO.Directory]::Delete($safeDirectory, $true)
 }
-[pscustomobject]@{ flags = $flags; labelledFlags = $labelledFlags; layout = $layout; jobConfiguration = [AirGuardLayoutProbe]::Configuration(); cases = @($cases);
+[pscustomobject]@{ flags = $flags; labelledFlags = $labelledFlags; standalonePlan = $standalonePlan; layout = $layout; jobConfiguration = [AirGuardLayoutProbe]::Configuration(); cases = @($cases);
     commands = $commands; methods = $methods; reportKeys = $reportKeys; native = $native } | ConvertTo-Json -Depth 8 -Compress
 `;
 
@@ -231,7 +246,10 @@ function inspect() {
 const options = { skip: process.platform !== 'win32' };
 
 test('profiler arguments evaluate to bounded capture and unmodified host policy', options, () => {
-  const { flags, labelledFlags } = inspect();
+  const { flags, labelledFlags, standalonePlan } = inspect();
+  assert.deepEqual(standalonePlan, { executable: 'C:/mock node.exe', arguments: [
+    'C:/mock target.mjs', 'C:/input with spaces', '--backend-labels', '--first-fused',
+  ] }, 'standalone must launch only the selected QA script, not the profiler');
   const labelledExpected = [...flags];
   labelledExpected[labelledExpected.indexOf('--args') + 1] += ' "--backend-labels"';
   assert.deepEqual(labelledFlags, labelledExpected, 'label switch must affect only target arguments');

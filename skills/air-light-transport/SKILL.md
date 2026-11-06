@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+First sky gather/root fusion CLOSED: docs/sky-query-first-fused-2026-11-06.md.
+Removing request materialization/pass boundary preserves exactroots/colors,
+but4pass1.573ms still loses to canonical1.114ms; allfirst rootsMISS. No ordinary
+activation or further unchanged fusion/context/layout sweeps. Tools-only factory
+preserves canonical functions and publishes readiness after result writes.
+
 Resolved secondary-sky graph: docs/sky-query-color-2026-11-06.md. Source clones
 preserve four-density/twelve-sample sequential scattering and distinct first/
 camera-Sun/volume-Sun roots. Numeric GPU colors pass, runtime cost FAILS; no

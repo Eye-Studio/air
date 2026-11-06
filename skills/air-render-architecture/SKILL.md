@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+First gather/root fusion cost REJECTED: docs/sky-query-first-fused-2026-11-06.md.
+QA-only direct pass produces roots+ready before volume on SAMEencoder; no generic
+batch completion certificate forged, retirement follows completed submission.
+No ordinary fused-result owner API was added for failed cost.49tests/14artifacts
+prove fixed allMISS consistency, not general roots/FPS/host parity. No activation.
+
 Current new-kernel profiling: docs/nsight-dawn-sky-2026-11-06.md. ActualDawn
 captures preserve exactcolor, but exports have0namedregimes; no per-stage cause
 claim. QA-only backend labels are opt-in; PIX PATH presence is not DLL-load proof.

@@ -3,7 +3,13 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: current Dawn Nsight captures exported; source
+Latest continuation PROGRESS: first gather/root materialization fusion actually
+executed, roots/readiness/colors bit-identical and2controls;14retained artifacts.
+Cost FAIL unchanged: reference1.114112ms/split1.572864/fused1.572864. No activation.
+49focused/200expanded tests pass; docs/sky-query-first-fused-2026-11-06.md. Fixture first roots
+are allMISS (0positive), NOT general root correctness. Do not repeat fusion.
+
+Earlier continuation: current Dawn Nsight captures exported; source
 labels + revised atomic Job/disk-log guard,13focused/136expanded tests pass. Both GPU runs retain
 exact colors/52artifact independent checks. HOWEVER named regimes0: cannot
 attribute whole-capture counters to kernels. docs/nsight-dawn-sky-2026-11-06.md.
@@ -26,15 +32,19 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: verify actual PIX loading/backend marker support OR generated-code/pipeline
-identity; label/PATH trial did not recover named records. Installed UI file-dialog
+Next: generated-code/pipeline identity or traversal cost attribution. Removing
+the first request-materialization boundary was TESTED and failed cost; no more
+producer/root-fusion, typed-origin/layout/dedup/compaction spelling sweeps.
+For hardware attribution verify actual PIX loading/backend marker support;
+the label/PATH trial did not recover named records. Installed UI file-dialog
 automation failed; no pipeline/source export. Owned UI and profiler now terminal.
 Continue generated-code/hardware attribution of standalone view root versus inlined
 canonical sky. Compact launch reduction is now TESTED and did not pass cost.
 Do not repeat it unchanged or claim historical native Nsight traces profile new
 Dawn kernels. Existing routes: docs/nsight-short-shaders-2026-11-06.md and
 docs/nsight-source-associations-2026-11-06.md. Keep exact color/ALLpass costs.
-Do NOT retry coherent packing/sharedSun: both failed despite real request-count
+Do NOT retry first producer/root fusion/coherent packing/sharedSun: all failed.
+The latter two failed despite real request-count
 reduction. Typed-origin kernel and old camera/header experiments also stay closed.
 Complete Solar opaque lighting/full-frame/ordinary integration remain pending
 AFTER component cost acceptance. Preserve view/camera-Sun/volume-Sun origins,

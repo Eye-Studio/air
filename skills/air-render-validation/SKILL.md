@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+First producer/root fusion: docs/sky-query-first-fused-2026-11-06.md. ActualGPU
+4pass graph,14retained artifacts/49tests, exact roots/readiness/colors +2controls.
+ALLfirst rootsMISS: no general positive-root coverage. CostFAIL reference1.114ms
+vsfused1.573ms (same as5pass split); do not repeat or activate. Offline checker
+tests rehashed source-direction/inactivebytes as well as roots/tags/colors.
+
 Current Dawn capture: docs/nsight-dawn-sky-2026-11-06.md. Two realD3D12 traces,
 exact52artifact checks, but named regime records0. Whole-capture counters are
 NOT kernel bottleneck/occupancy/FPS evidence. Backend-label +localPIX PATH trial

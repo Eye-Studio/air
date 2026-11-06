@@ -13,6 +13,7 @@ import { buildSkyQueryColorStage } from '../shaders/webgpu/sky-query-color-stage
 import { createBodyQueryBatch } from '../rhi/webgpu-body-query-batch.mjs';
 import { buildSkyQueryLayoutCandidate } from './sky-query-layout-candidate.mjs';
 import { buildSkyQueryCompactionCandidate } from './sky-query-compaction-candidate.mjs';
+import { buildSkyQueryFirstFusedCandidate } from './sky-query-first-fused-candidate.mjs';
 
 const check = (ok, message) => { if (!ok) throw Error(message); };
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -39,10 +40,19 @@ export function skyQueryQaModes() {
   };
 }
 
+export function skyQueryFirstFusedModes() {
+  const firstFused = { firstFused: 'fusedFirst', root: 'root', volume: 'volume', color: 'color' };
+  return { reference: { reference: true, color: 'reference' }, candidate: skyQueryQaModes().candidate,
+    firstFused, firstFusedOmit: { ...firstFused, firstFused: 'fusedFirstOmit' },
+    firstFusedBadVolume: { ...firstFused, volume: 'badVolume' } };
+}
+
 export async function main(args) {
-  check(args.length === 5 || (args.length === 6 && args[5] === '--backend-labels'),
-    'Usage: PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE EXISTING_ARTIFACT_DIR [--backend-labels]');
-  const backendLabels = args.length === 6;
+  const flags = args.slice(5);
+  check(args.length >= 5 && args.length <= 7 && new Set(flags).size === flags.length
+    && flags.every(flag => ['--backend-labels', '--first-fused'].includes(flag)),
+    'Usage: PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE EXISTING_ARTIFACT_DIR [--backend-labels] [--first-fused]');
+  const backendLabels = flags.includes('--backend-labels'), firstFused = flags.includes('--first-fused');
   const [publishedPath, originalPath, rayPath, modulePath, output] = args;
   parseArgs([publishedPath, 'd3d12', 'bodyQuery', modulePath]);
   check(isAbsolute(output) && (await stat(output)).isDirectory(), 'Existing output directory required');
@@ -76,9 +86,22 @@ export async function main(args) {
   stages.compactNoFinalize = { ...stages.compactFinalize, code: stages.compactFinalize.code.replace('  var count =', '  if (bodyQueryAdmission.tag != 0u) { return; }\n  var count =') };
   stages.compactOverflow = { ...stages.compactFirst, code: stages.compactFirst.code.replace('  bodyQueryRecordMap[recordIndex] = slot + 1u;',
     '  atomicStore(&bodyQueryCounter.overflow, 1u);\n  bodyQueryRecordMap[recordIndex] = slot + 1u;') };
-  check(stages.omitFirstRoot.code !== stages.root.code && stages.badVolume.code !== stages.volume.code, 'Controls must change source');
+  if (firstFused) {
+    stages.fusedFirst = buildSkyQueryFirstFusedCandidate(s.code, selector, s.bindGroups);
+    const body = selector.functionRange(stages.fusedFirst.code, stages.fusedFirst.entryPoint).text;
+    const control = body.replace(/^(fn [^{]+\{)\n/, '$1\n  if (bodyQueryAdmission.tag != 0u) { return; }\n');
+    check(control !== body, 'Fused omission must change the entry source');
+    stages.fusedFirstOmit = { ...stages.fusedFirst, code: stages.fusedFirst.code.replace(body, control) };
+    for (const name of Object.keys(stages)) {
+      if (!['first', 'root', 'volume', 'color', 'reference', 'badVolume', 'fusedFirst', 'fusedFirstOmit'].includes(name)) delete stages[name];
+    }
+  }
+  check((firstFused || stages.omitFirstRoot.code !== stages.root.code)
+    && stages.badVolume.code !== stages.volume.code, 'Controls must change source');
   const phase = (event, details = {}) => console.log(JSON.stringify({ event, ...details }));
   phase('fixture', { input: parsed.summary, code: Object.fromEntries(Object.entries(stages).map(([name, v]) => [name, { bytes: Buffer.byteLength(v.code), sha256: sha(v.code) }])) });
+  if (firstFused) await writeFile(join(output, 'stages.json'), JSON.stringify(Object.fromEntries(
+    Object.entries(stages).map(([name, stage]) => [name, { ...stage, sha256: sha(stage.code) }]))) + '\n', { flag: 'wx' });
   const api = await import(pathToFileURL(modulePath).href); Object.assign(globalThis, api.globals);
   return withDawnRuntime(api.create(skyQueryDawnOptions(backendLabels)), async gpu => {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' });
@@ -119,7 +142,7 @@ export async function main(args) {
       const bindGroups = (name, dependencies) => stages[name].bindGroups.slice(0, 3).map((g, i) => device.createBindGroup({ layout: pipelines[name].layouts[i],
         entries: g.entries.map(e => ({ binding: e.binding, resource: { buffer: (i === 1 ? dependencies : common).get(`group${i}:${e.binding}`) } })) }));
       const save = async (name, bytes) => { await writeFile(join(output, name), bytes, { flag: 'wx' }); artifacts.push({ name, bytes: bytes.length, sha256: sha(bytes) }); };
-      const configurations = skyQueryQaModes();
+      const configurations = firstFused ? skyQueryFirstFusedModes() : skyQueryQaModes();
       const run = async (mode, { retain = true, label = mode } = {}) => {
         phase('dispatch-start', { mode, label });
         const config = configurations[mode];
@@ -136,11 +159,12 @@ export async function main(args) {
         if (compact) { dependencies.set('group1:4', first.map); dependencies.set('group1:5', volume.map); }
         const encoder = device.createCommandEncoder({ label: `AirSkyQA/${label}` });
         encoder.pushDebugGroup(`AirSkyQA/${label}`);
-        const querySet = timestamps ? device.createQuerySet({ type: 'timestamp', count: config.reference ? 2 : compact ? 14 : 10 }) : null;
+        const querySet = timestamps ? device.createQuerySet({ type: 'timestamp', count: config.reference ? 2 : compact ? 14 : config.firstFused ? 8 : 10 }) : null;
         if (querySet) owned.push(querySet);
         let passCount = 0;
         const passNames = config.reference ? ['reference-color'] : compact
           ? ['first-gather', 'first-finalize', 'first-root', 'volume-gather', 'volume-finalize', 'volume-root', 'color']
+          : config.firstFused ? ['first-fused', 'volume-gather', 'volume-root', 'color']
           : ['first-gather', 'first-root', 'volume-gather', 'volume-root', 'color'];
         const ordered = { beginComputePass(d = {}) {
           const index = passCount++, begin = index * 2;
@@ -150,10 +174,23 @@ export async function main(args) {
         const options = name => ({ pipeline: pipelines[name].pipeline, sceneBindGroups: bindGroups(name, dependencies),
           device, identity, dynamicOffsets: [[], [], stages[name].bindGroups[2].entries.some(e => e.buffer?.hasDynamicOffset) ? [0] : []] });
         if (!config.reference) {
-          first.encodeProducer(ordered, { ...options(config.first), producerCount: records });
-          if (compact) first.encodeFinalize(ordered, options(config.firstFinalize));
-          first.encode(ordered, options(config.root));
-          volume.encodeProducer(ordered, { ...options(config.volume), producerCount: records, dependencies: [first] });
+          if (config.firstFused) {
+            // QA-only direct pass: no generic batch completion certificate is forged.
+            // The same encoder finishes these writes before the volume producer.
+            const opts = options(config.firstFused), pass = ordered.beginComputePass();
+            pass.setPipeline(opts.pipeline);
+            opts.sceneBindGroups.forEach((g, i) => pass.setBindGroup(i, g, opts.dynamicOffsets[i]));
+            pass.setBindGroup(3, device.createBindGroup({ layout: opts.pipeline.getBindGroupLayout(3), entries: [
+              { binding: 1, resource: { buffer: first.results } }, { binding: 2, resource: { buffer: first.ready } },
+              { binding: 3, resource: { buffer: first.admission } },
+            ] }));
+            pass.dispatchWorkgroups(Math.ceil(records / 64)); pass.end();
+          } else {
+            first.encodeProducer(ordered, { ...options(config.first), producerCount: records });
+            if (compact) first.encodeFinalize(ordered, options(config.firstFinalize));
+            first.encode(ordered, options(config.root));
+          }
+          volume.encodeProducer(ordered, { ...options(config.volume), producerCount: records, dependencies: config.firstFused ? [] : [first] });
           if (compact) volume.encodeFinalize(ordered, options(config.volumeFinalize));
           volume.encode(ordered, options('root'));
         }
@@ -170,6 +207,12 @@ export async function main(args) {
         const queryReadbacks = [];
         if (retain && ['candidate', 'coherent', 'sharedSun'].includes(mode)) for (const [suffix, input, size] of [
           ['first-requests', first.requests, first.byteSizes.requests],
+          ['first-ready', first.ready, first.byteSizes.ready], ['first-roots', first.results, first.byteSizes.results],
+        ]) {
+          const target = buffer(size, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
+          encoder.copyBufferToBuffer(input, 0, target, 0, size); queryReadbacks.push({ suffix, target });
+        }
+        if (retain && config.firstFused) for (const [suffix, input, size] of [
           ['first-ready', first.ready, first.byteSizes.ready], ['first-roots', first.results, first.byteSizes.results],
         ]) {
           const target = buffer(size, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
@@ -204,7 +247,30 @@ export async function main(args) {
         phase('dispatch-complete', { mode, label, gpuPassMs });
         return { bytes, gpuPassMs };
       };
+      const warmModes = async (referenceBytes, modes) => {
+        const warmed = [];
+        const orders = modes.flatMap((_, n) => {
+          const order = [...modes.slice(n), ...modes.slice(0, n)]; return [order, [...order].reverse()];
+        });
+        for (let round = 0; round < 20; round++) for (const mode of orders[round % orders.length]) {
+          const sample = await run(mode, { retain: false, label: `${mode}-${round}` });
+          check(sample.bytes.equals(referenceBytes), 'Repeated color output changed');
+          if (round >= 10) warmed.push({ round, mode, gpuPassMs: sample.gpuPassMs,
+            totalMs: sample.gpuPassMs?.reduce((sum, ms) => sum + ms, 0) ?? null });
+        }
+        return warmed;
+      };
       const reference = await run('reference'), actual = await run('candidate');
+      if (firstFused) {
+        const fused = await run('firstFused'), omitted = await run('firstFusedOmit'), bad = await run('firstFusedBadVolume');
+        check(fused.bytes.equals(reference.bytes) && actual.bytes.equals(reference.bytes), 'Fused first color numerical gate failed');
+        const poison = Buffer.alloc(records * 16); for (let at = 0; at < poison.length; at += 4) poison.writeUInt32LE(0x7fc0a111, at);
+        check(omitted.bytes.equals(poison) && bad.bytes.equals(poison), 'Fused first negative-control gate failed');
+        const warmed = await warmModes(reference.bytes, ['reference', 'candidate', 'firstFused']);
+        result = { records, skyRecords: parsed.skyRecordIndices.length, firstFused: true,
+          referenceSha256: sha(reference.bytes), actualSha256: sha(actual.bytes), firstFusedSha256: sha(fused.bytes), warmed,
+          warmupRounds: 10, measuredRounds: 10 };
+      } else {
       const omitted = await run('omitFirstRoot'), badVolume = await run('badVolume');
       const coherent = await run('coherent'), coherentOmit = await run('coherentOmit'), coherentBad = await run('coherentBadVolume');
       check(coherent.bytes.equals(reference.bytes) && coherentOmit.bytes.equals(omitted.bytes)
@@ -218,19 +284,7 @@ export async function main(args) {
         const control = await run(mode);
         check(control.bytes.equals(omitted.bytes), `Compact control failed: ${mode}`);
       }
-      const warmed = [];
-      const modes = ['reference', 'candidate', 'compact'];
-      const orders = modes.flatMap((_, n) => {
-        const order = [...modes.slice(n), ...modes.slice(0, n)]; return [order, [...order].reverse()];
-      });
-      for (let round = 0; round < 20; round++) {
-        for (const mode of orders[round % orders.length]) {
-          const sample = await run(mode, { retain: false, label: `${mode}-${round}` });
-          check(sample.bytes.equals(reference.bytes), 'Repeated color output changed');
-          if (round >= 10) warmed.push({ round, mode, gpuPassMs: sample.gpuPassMs,
-            totalMs: sample.gpuPassMs?.reduce((sum, ms) => sum + ms, 0) ?? null });
-        }
-      }
+      const warmed = await warmModes(reference.bytes, ['reference', 'candidate', 'compact']);
       const live = new Set(parsed.skyRecordIndices); let mismatchedWords = 0, nonfinite = 0, inactiveErrors = 0, poisonControls = 0, positiveComponents = 0;
       for (let i = 0; i < records * 4; i++) {
         if (reference.bytes.readUInt32LE(i * 4) !== actual.bytes.readUInt32LE(i * 4)) mismatchedWords++;
@@ -246,6 +300,7 @@ export async function main(args) {
         gpuPassMs: { reference: reference.gpuPassMs, candidate: actual.gpuPassMs } };
       check(mismatchedWords === 0 && nonfinite === 0 && inactiveErrors === 0 && positiveComponents > live.size
         && poisonControls === records * 4, 'Complete sky color numerical/control gate failed');
+      }
     } catch (error) { errors.push(String(error)); }
     finally {
       try { const e = await device.popErrorScope(); if (e) errors.push(e.message); } catch (e) { errors.push(String(e)); }

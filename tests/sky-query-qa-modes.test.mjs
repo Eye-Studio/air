@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skyQueryQaModes, skyQueryDawnOptions } from '../tools/sky-query-color-dawn-qa.mjs';
+import { skyQueryQaModes, skyQueryDawnOptions, skyQueryFirstFusedModes } from '../tools/sky-query-color-dawn-qa.mjs';
+
+test('first fused QA differs only at the intended root/volume control', () => {
+  const modes = skyQueryFirstFusedModes();
+  assert.deepEqual(Object.keys(modes), ['reference', 'candidate', 'firstFused', 'firstFusedOmit', 'firstFusedBadVolume']);
+  assert.deepEqual(modes.candidate, skyQueryQaModes().candidate);
+  assert.deepEqual(modes.firstFusedOmit, { ...modes.firstFused, firstFused: 'fusedFirstOmit' });
+  assert.deepEqual(modes.firstFusedBadVolume, { ...modes.firstFused, volume: 'badVolume' });
+  assert.equal(modes.firstFused.compact, undefined);
+});
 
 test('backend labels are opt-in and never alter shader optimization or validation', () => {
   assert.deepEqual(skyQueryDawnOptions(), ['backend=d3d12']);
