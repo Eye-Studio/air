@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+FrameState::apply_scene_settings is the ONE native scene/settings packing path;
+renderer delegates then ensures render size. Fixed full Orbit GPU fixture uses
+that same path and real scene/player/character/transport owners, not copied QA
+math. Invariants/actual Vulkan+DX12 quality and cost caveats:
+docs/native-orbit-fixed-frame-2026-11-06.md. Not browser/native parity completion.
+
 Ordinary native Orbit now uses WorldDryRelief, conditional read-only binding18
 and one immutable SceneBuffers snapshot across primary/transports/atomics.
 Separate generated global capability table, offside admission before cohort

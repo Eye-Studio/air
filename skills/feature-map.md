@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Fixed Orbit production graph replay: gfx/orbit_fixed_frame_gpu_tests.rs under
+pro_frame test owner; actual authored world/Jolt player/followcamera/character/
+relief/textures. Shared settings packing now uniforms.rs::apply_scene_settings.
+Every timed draw primary/HDR poison+identity checks; raw Vulkan/DX12 evidence and
+clean-cost limitations: docs/native-orbit-fixed-frame-2026-11-06.md.
+
 Native Orbit Glass stage cost: existing frame_profile.rs/pro_transport.rs
 inside-pass timestamps, actual8x120 windows after optional-ready, raw log and
 startup/camera/time caveats: docs/native-orbit-glass-cost-2026-11-06.md. Attribution

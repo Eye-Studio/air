@@ -119,6 +119,15 @@ still not GPU execution.
 
 # Air Render Validation
 
+Fixed authored full Orbit replay is now available:
+docs/native-orbit-fixed-frame-2026-11-06.md. Actual world/player/followcamera,
+textures/relief/pose/BVH/Reflections/character, same production settings packer.
+Every timed dispatch poisons+checks all4primary+HDR buffers, byte-stable20draws.
+CPU readbacks disturb clocks:16continuous reheat draws BEFORE poison+timed draw.
+Vulkan median18.5313ms (18.4719..19.2072), NOT FPS/improvement. DX12 qualityPASS,
+cost contaminated by CPU-suite overlap; not clean benchmark. Compare candidates
+to retained backend HDR/input hashes, not only candidate self-repeat identity.
+
 Ordinary native Orbit per-stage attribution completed:
 docs/native-orbit-glass-cost-2026-11-06.md. Eight120-frame windows after all
 Reflections ready: Prepare4.217/Expand5.058/Local1.096/Solar5.519/Compose3.133ms,

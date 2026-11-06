@@ -515,57 +515,7 @@ impl GpuRenderer {
     }
 
     pub fn apply_settings(&mut self, scene: &ActiveScene, settings: &Settings) {
-        if scene.use_lab_materials() {
-            self.frame_state.apply_lab_scene();
-        } else {
-            self.frame_state.apply_planet_scene();
-        }
-
-        self.frame_state.fov = settings.fov;
-        self.frame_state.aperture = settings.aperture;
-        self.frame_state.exposure = settings.exposure;
-        self.frame_state.focus_dist = settings.focus_dist;
-        self.frame_state.sun_intensity = settings.sun_intensity;
-        self.frame_state.enable_sun = if settings.enable_sun { 1.0 } else { 0.0 };
-        self.frame_state.apply_atmosphere_settings(settings);
-        self.frame_state.apply_solver_settings(settings);
-        self.frame_state.enable_reflections = if settings.enable_reflections {
-            1.0
-        } else {
-            0.0
-        };
-        self.frame_state.enable_shadows = if settings.enable_shadows { 1.0 } else { 0.0 };
-        self.frame_state.enable_smart_reflections = if settings.enable_smart_reflections {
-            1.0
-        } else {
-            0.0
-        };
-        self.frame_state.shadow_method = settings.shadow_method;
-        self.frame_state.ambient_method = settings.ambient_method;
-        self.frame_state.dof_mode = settings.dof_mode;
-        self.frame_state.dof_noise_resample = if settings.dof_noise_resample {
-            1.0
-        } else {
-            0.0
-        };
-        self.frame_state.compute_sharpness = settings.compute_sharpness;
-        self.frame_state.glow_strength = settings.glow_strength;
-        self.frame_state.reflection_max_dist = settings.reflection_max_dist;
-        self.frame_state.enable_lens_ghosts = if settings.enable_lens_ghosts {
-            1.0
-        } else {
-            0.0
-        };
-        self.frame_state.enable_lens_streak = if settings.enable_lens_streak {
-            1.0
-        } else {
-            0.0
-        };
-        self.frame_state.enable_aa = if settings.enable_aa { 1.0 } else { 0.0 };
-        self.frame_state.show_crosshair = if settings.show_crosshair { 1.0 } else { 0.0 };
-        self.frame_state.frame_alpha = settings.frame_alpha();
-        self.frame_state.motion_blur_amount = settings.motion_blur;
-        self.frame_state.gravity_body_radius = scene.gravity_body_radius();
+        self.frame_state.apply_scene_settings(scene, settings);
         self.ensure_render_size(settings);
     }
 

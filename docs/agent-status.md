@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Fixed Full Authored Orbit GPU Replay
+
+Previous attribution turn PROGRESS/newcostevidence. Current code refactors exact
+renderer settings body to FrameState::apply_scene_settings (one productionpath),
+adds2CPUtests +ignored real authored Orbit ProFrameGraph replay with actual Jolt
+player/followcamera/cookedpose/BVH/textures/globalrelief/defaultReflections.
+All4primary+HDR outputs poisoned+finite+byteidentity checked on EVERY4warmup+
+16timed draws. Actual249639ringpixels, fixed12.5time640x400; input/HDR hashes
+retained. CPUreadback idle caused timing swings;16continuous untimed reheats
+before poisoning/timed draw restore stable Vulkan18.531328ms (18.4719..19.2072).
+DX12same qualityPASS; its cost contaminated by briefly overlapping CPUunit suite,
+NOTcleanbenchmark/backendcomparison. Method/raw docs/native-orbit-fixed-frame-
+2026-11-06.md. Native209PASS29ignored18.72s/alltargets3.15s; targetedNode8PASS.
+No WGSL/default algorithm/browser/world-detailed/parity/FPS fix or deployment.
+Scoped CodexHubble packing extraction finished/CLOSED; no Cursorretry, no GPU
+process left. NEXT one exact dryGlass base-copy->indexedstorage candidate,
+actual retainedHDR/primary/input identity +wholeGPUA/B/A, no math/layout/LOD
+change; reject insufficient/noisy gain. Do NOT rerun unchangedfixture as work.
+Full original goal ACTIVE; NVIDIA counters still not confirmed enabled.
+
 ## Latest: Native Orbit Glass Attribution, Not An Optimization
 
 Previous turn PROGRESS:91342d416 pushed actual ordinary native relief integration.
