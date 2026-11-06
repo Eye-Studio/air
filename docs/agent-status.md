@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest: Sky Fusion Published And Exact Public Bytes Verified
+
+Deploy42232979283 terminalSUCCESS14:24:43UTC, build127943277060/deploy127945209046
+success. Public d582807f750fd6565d40e625ae3164017a0ac5eb independentlytrustedHTTPS
+verified: cleanbuilt14:23:10.362Z/app.799b00be8c.js1819570B/character.e339d0eda0.js/
+styles.be87a848e6.css; landing/game/fivebundles/fourUIassetsPASS. Actualterrain15/
+imagery19/pyramid22/detail26CACHED, prebuildreverify/front91.2s/headroomPASS.
+No cleanup/rerun/extraTelegram. PostbuilddiskspaceNOTmeasured. Receipt/rawselected
+CIlog/publicJSON: docs/sky-call-fusion-release-2026-11-06.md. NoBrowserUse/URLbypass/
+newpublicsceneFPS/startup/nativeparityclaim. FulloriginalgoalACTIVE.
+
+Earlier LiveDeliveryparagraph below is historicalTERMINAL now; do NOT repoll/
+restartsuccessfulCI or repeatoldpublicverify unchanged. NEXT sourceclosure/
+ordinaryGPU acceptance and remaining fullscope, not anotherunchangedmode/fusion
+experiment. Metadata-only main receipt update should not create newruntime.
+
 ## Live Delivery: Sky Fusion Selected Release
 
 PUBLISHEDmain d582807f750fd6565d40e625ae3164017a0ac5eb (parent217fdf9d/tree7c1bf52f).

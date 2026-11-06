@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Fusion delivery d582807f7: docs/sky-call-fusion-release-2026-11-06.md.
+Deploy42232979283 SUCCESS/exactpublicHTTPS verified; no repeateddeploy/Telegram.
+Measured DXC gain is not whole-scene browserFPS or universal startup acceptance.
+
 Exact static sky-call fusion: docs/specular-sky-call-fusion-2026-11-06.md.
 Shared lightingstagebuilder ONLYSpecularSolar consolidates wet/dry sky sites;
 actual branchread/callorder/math preserved. DXCbuildmode27.3..27.6%faster,
