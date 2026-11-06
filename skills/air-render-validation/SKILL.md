@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Retained browser Earth replay: docs/browser-specular-replay-2026-11-06.md.
+Opt-in native bin reuses captured WGSL/layouts/resources/tiles and production
+compiler selection, hashing original loaded bytes. Actual frame217 remains
+NON-EXACT: DX12/DXC323halfwords/max0.0009765625, Vulkan460/max0.087890625;
+both exit1, no tolerance. Compose omission detects all1761968NaNs. These are
+not FPS/optimization/parity acceptance. Dry Specular384B != dry Glass1104B.
+Do not repeat unchanged failure; diagnose divergence or regain approved browser
+verification. Compiler note, not legacyFallback:false alone, proves DXC.
+
 Current native counter-free profile: docs/native-earth-profile-2026-11-06.md.
 Actual Vulkan Earth/Lab fully-ready default astronaut views; GPU timestamps do
 not need Nsight hardware-counter access. Require base AND demanded optional

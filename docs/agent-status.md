@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Authentic Browser Earth Replay Restored, Divergence Still Open
+
+Prior turn was NO PROGRESS (manual-counter acknowledgement only). Current
+PROGRESS: restored only historical b72853fb4 replay/CPUloader into main, no
+production renderer/default changes. SHA hashes actual loadedheader+JSON+payload;
+18CPUtests/build/alltargets21.77sPASS. Reuses existing instance/DXC discovery
+after deliberately cancelling own obsolete FXC process25644; partiallog retained,
+not a timeout restart. Authentic active-ground frame217 SHA7ec4d923/full788x559/
+26inputs/12tiles/Specular384B reproduced RTX3060Ti. Actual DX12/DXC323mismatch/
+max0.0009765625; Vulkan460/max0.087890625; both repeats/noNaNs/exit1. Compose
+omission all1761968NaNs detected/exit1. Exactness NOT loosened, not FPS/speedup
+or currentpublic/parity acceptance. Method/rawlogs/exeidentity/provenance/limits:
+docs/browser-specular-replay-2026-11-06.md. CodexAristotle read-onlyreview finished/
+CLOSED; no Cursor retry. AllownedGPU/build handles terminal, no ownwindows.
+BrowserURL-policystop still stands, no alternateautomation/security/counter
+change. Public53394/app4441f33124 unchanged; no browserbuild/deploy requested by
+this diagnostic-only change. FullgoalACTIVE. NEXT explicit backend arithmetic/
+source divergence diagnosis or restored authorized browser verification; do NOT
+repeat these same failing runs or confuse Specular384B with Glass1104B.
+
 ## Latest: Fixed Authored Earth Coverage, Browser Workload Still Missing
 
 Prior goal turn stopped by CUA URL-confidence policy before navigation/no new

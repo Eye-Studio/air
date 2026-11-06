@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Retained browser Earth diagnostic: native/src/bin/specular-replay.rs and
+capture_io.rs restore captured sources/layouts/data/tile order with full-output
+poison/exactness checks and original-file SHA. Shared native compiler policy;
+18CPUtests plus actual DXC/Vulkan divergence/omission evidence and open limits:
+docs/browser-specular-replay-2026-11-06.md. NOT current public/browser FPS proof.
+
 Fixed Earth+Orbit fixture: orbit_fixed_frame_gpu_tests.rs::run_fixed_frame uses
 actual scene counts/localDEM/f64 surface rebase and per-draw GPU identity gates.
 Renderer/fixture share shader_profile.rs::for_scene. Native localDEM quality
