@@ -12,6 +12,10 @@ next needs adjoining composed-source/rounding clearance, no local4x4 repeat.
 Adjoining numerical gate: docs/relief-segment-cover-2026-11-06.md. Eight miss
 covers pass15..27queries, four hits stay unresolved; NOT GPU/cost acceptance.
 Tightest margin3.2mm requires actual WGSL position/field/error validation next.
+Selected WGSL gate: docs/relief-segment-observer-2026-11-07.md.5334positions/
+fields contained,610clear samples safe; actual errors reachcm/mm scales.
+Not a portable envelope. Next rounded coordinate/source-support bounds, not an
+arbitrary epsilon or production culling based on observed maxima.
 
 Actor frame uniform is cost REJECTED: docs/relief-frame-uniform-2026-11-06.md.
 Exact positive roots/sky/probe controls pass, root+4.17%/sky+29.41% slower.

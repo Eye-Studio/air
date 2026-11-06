@@ -326,6 +326,10 @@ Adjoining numerical coverage: docs/relief-segment-cover-2026-11-06.md. Verify
 exact dyadic adjacency, all pending budget leaves, complete source/frame keys
 and positive-hit controls. Eight numerical miss covers do not certify GPU
 rounding;3.2mmminimum margin requires actual position/field observer next.
+Observer receipt: docs/relief-segment-observer-2026-11-07.md. Actual5334F32
+position/field samples stay contained; changed-input, omission and tail controls
+pass. Independent model-error verification uses actual GPU positions, not CPU
+expected positions. Measured errors are not a portable all-points margin.
 
 Actor frame uniform QA: docs/relief-frame-uniform-2026-11-06.md. Eleven retained
 artifacts independently preserve raw packet/frame/probes,5719positive roots,

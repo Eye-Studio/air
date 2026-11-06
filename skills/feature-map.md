@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual WGSL field observer: tools/relief-segment-observer-stage.mjs,
+relief-segment-observer-cases.mjs, relief-segment-observer-dawn.mjs;
+docs/relief-segment-observer-2026-11-07.md.5334selected samples/controls pass,
+position and field errors measured separately; no universal envelope/cost/FPS.
+
 Adjoining numerical ray coverage: tools/relief-segment-cover.mjs,
 probe-relief-segment-cover.mjs; docs/relief-segment-cover-2026-11-06.md. Actual
 8miss/4hit-control cohort retains closed interval leaves.3.2mmminimum margin;

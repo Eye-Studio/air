@@ -59,6 +59,9 @@ $modeCases = @(@('normal', $false, $false, $false, $false, $false, $false, ''),
     @('counters', $false, $false, $false, $true, $false, $false, 'queries.bin'),
     @('counters-context', $false, $false, $true, $true, $false, $false, 'queries.bin'),
     @('counters-profiler', $false, $false, $false, $false, $false, $false, 'queries.bin'),
+    @('observer', $false, $false, $false, $true, $false, $false, 'queries.bin'),
+    @('observer-context', $false, $false, $true, $true, $false, $false, 'queries.bin'),
+    @('observer-profiler', $false, $false, $false, $false, $false, $false, 'queries.bin'),
     @('context-plus-frame', $false, $true, $true, $true, $false, $false, 'queries.bin'),
     @('context-profiler', $false, $false, $true, $false, $false, $false, 'queries.bin'),
     @('two-transports', $true, $true, $false, $true, $false, $false, 'queries.bin'),
@@ -69,6 +72,7 @@ $modeCases = @(@('normal', $false, $false, $false, $false, $false, $false, ''),
     @('orphan-queries', $false, $false, $false, $true, $false, $false, 'queries.bin')) | ForEach-Object {
     $name, $ReliefTexture, $ReliefFrame, $ReliefRootContext, $Standalone, $BackendLabels, $FirstFused, $RootQueries = $_
     $ReliefQueryCounters = $name.StartsWith('counters')
+    $ReliefSegmentObserver = $name.StartsWith('observer')
     $rejected = $false
     try { Invoke-Expression $modeGuard[0].Extent.Text } catch { $rejected = $true }
     [pscustomobject]@{ name = $name; rejected = $rejected }
@@ -464,6 +468,8 @@ test('relief diagnostics require one standalone transport and exact query input,
     { name: 'frame', rejected: false }, { name: 'context', rejected: false },
     { name: 'counters', rejected: false }, { name: 'counters-context', rejected: true },
     { name: 'counters-profiler', rejected: true },
+    { name: 'observer', rejected: false }, { name: 'observer-context', rejected: true },
+    { name: 'observer-profiler', rejected: true },
     { name: 'context-plus-frame', rejected: true }, { name: 'context-profiler', rejected: true },
     { name: 'two-transports', rejected: true },
     { name: 'profiler', rejected: true }, { name: 'labels', rejected: true },

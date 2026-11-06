@@ -1,0 +1,74 @@
+{
+  "ok": true,
+  "errors": [],
+  "samples": 5334,
+  "analysis": {
+    "samples": 5334,
+    "violations": 0,
+    "clearSamples": 610,
+    "clearUnsafe": 0,
+    "minimumClearMargin": 0.159930419921875,
+    "maximumLowViolation": 0,
+    "maximumHighViolation": 0,
+    "maximumPositionError": 0.011415138840675354,
+    "maximumModelFieldError": 0.007246426504025294,
+    "worst": [],
+    "sampledBoundsContained": true,
+    "sampledClearancePreserved": true,
+    "interpretation": "Selected F32 GPU samples only; not an all-points error bound, rejection certificate or cost gate",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "performanceAccepted": false,
+    "fullSceneAccepted": false
+  },
+  "changedFields": 5334,
+  "pipelineMs": 107.69329999999991,
+  "artifacts": [
+    {
+      "name": "inputs.bin",
+      "bytes": 170688,
+      "sha256": "dd2c40ee6d365e9ac4e7e43c0e0a27d357f530388754a72e1b8f22e267a47370"
+    },
+    {
+      "name": "cases.json",
+      "bytes": 1940808,
+      "sha256": "b8803d45d312cc6d705d7179aa8380132712b40cb12ca711d1ddcbb42c2c10ae"
+    },
+    {
+      "name": "stage.json",
+      "bytes": 21779,
+      "sha256": "68fcebb960e55af1120e746581f8e1da477e860e682d9fcf22e79716a49c5aef"
+    },
+    {
+      "name": "normal.bin",
+      "bytes": 85408,
+      "sha256": "8888c264cdab8a5b09ccc3a40db0d3f354fa851790483182e27024c735526ceb"
+    },
+    {
+      "name": "changed-inputs.bin",
+      "bytes": 170688,
+      "sha256": "c5b86debd406206d13eee0a71c83f070af80dc3390b0631273c1282039ad3574"
+    },
+    {
+      "name": "changed.bin",
+      "bytes": 85408,
+      "sha256": "987b2057905e885532e09b74d00ecdb73287d78a6198260b7dc20fb1af02df42"
+    },
+    {
+      "name": "omitted.bin",
+      "bytes": 85408,
+      "sha256": "f20c0675ed651da0f800c9ead8db8037ef31082ffe9fea00c671ea276058eb34"
+    }
+  ],
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "stageSha256": "ebe383ba16095f801e3d5fa6c7cf8b4015a7415d2bdeee58b7a9123886367e04",
+  "cohortSha256": "be15f6047752f60ccab71aa8f9ce4e7109fb98c0356246cec43a263deac15e8d",
+  "canRejectRay": false,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

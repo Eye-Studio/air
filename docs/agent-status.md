@@ -3,7 +3,19 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: bounded adjoining-segment CPU numerical cover
+Latest continuation PROGRESS: actual WGSL observer executed5334samples,0bound
+escapes/0unsafe among610clear samples,4hitrootcontrols within.05m. Position
+error max.011415m, field-vs-model atactualposition max.007246m; measured samples
+are NOT a portable error envelope. docs/relief-segment-observer-2026-11-07.md.
+Changed-input/allfieldchanges and omission/tail controls pass; child15692
+terminal. No timestamps/FPS/ordinary change. Next explicit rounded-operation
+coordinate/source-support envelope before GPU hierarchy/cost; no arbitrary
+epsilon or sample-budget reduction. WGSL builtin accuracy contract now linked.
+40focused/433expanded CPU tests pass/0skip, including independent reconstructed
+field/model error and all7artifact/negative-control checks. Ordinary pass assembly
+succeeds; no browser/full-frame/native/Metal or performance acceptance.
+
+Previous continuation: bounded adjoining-segment CPU numerical cover
 actually executed. Eight worst outward misses now fully numerically covered
 in15..27source queries vs433..513canonicalsteps; four positive-hit controls stay
 unresolved511queries. docs/relief-segment-cover-2026-11-06.md retains all leaves.
@@ -94,8 +106,8 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: bounded WGSL F32 field/position observer for retained adjoining intervals
-and separately justified error envelope (selected samples are not a certificate).
+Next: explicit rounded operation/coordinate support envelope. Actual WGSL
+selected-sample observer PASSES5334points, not all-points/native/Metal proof.
 Numerical adjoining coverage PASSES8misses/4hitcontrols; ordinary performance
 does not. Design amortized GPU source hierarchy/ownership only after this gate;
 never insert CPU per-ray queries in game. No local4x4/metadata/packing repeats.
