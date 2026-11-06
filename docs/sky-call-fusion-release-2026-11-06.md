@@ -69,3 +69,7 @@ JSON/clean-test log retained in docs/evidence/sky-call-fusion-release-20261106/.
 This confirms delivery, not ordinary Chrome/Dawn compile time, image/FPS or
 native/browser parity. Do not redeploy or repeat Telegram checks unchanged.
 Workflow: https://github.com/Eye-Studio/air/actions/runs/42232979283
+
+Metadata-only main412ef2af2c3c7a01d7456a8fe9746c1ab503f356 subsequently publishes
+this delivery record/evidence and minimal skill/handoff notes. Expected public
+runtime revision remainsd582, not that documentation commit; no new deploy.
