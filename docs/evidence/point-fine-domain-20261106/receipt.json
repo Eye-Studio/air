@@ -1,0 +1,81 @@
+{
+  "status": "CPU_SOURCE_FOUNDATION_PASS_RUNTIME_OFF",
+  "node": "v24.14.1",
+  "normalizedSourceSha256": {
+    "engine/terrain/fine-relief.mjs": "24780ddeb9ff9d8b3cb91d1acf75f7a90260eb6417e651157caf110e93d76a79",
+    "engine/terrain/point-fine-trace-contract.mjs": "062625f15daa54dc742b107cbbbb709de8c363676e216675ddedfa9e800a3ac0",
+    "engine/terrain/point-fine-trace-domain.mjs": "b9627568ef6801072a7c977d2683cc8f7e2ff0ea33f039cc6fbfc23171e97e08",
+    "shaders/webgpu/point-fine-trace-domain.mjs": "7b079925d82ef58542cfa883d61166bd13d796e0ed3c953de1dc6a13ee7996ad",
+    "tests/fine-relief.test.mjs": "0e05625a0ebeaf38d33552b52727afc44cbac0980c3f9de40e78cf2fc198f5c4",
+    "tests/point-fine-trace-domain.test.mjs": "0303aaa6204b0ee66b5c7afa579ec3a1e506990f79fc5110b9c0c7f4a0ed164d",
+    "tests/point-fine-trace-source.test.mjs": "0055625b128177718a1f218e491ce9d0d7d3da6819a936927859b33d80628291"
+  },
+  "scope": "Owned coarse/fine preparation + optional point-v3 root-domain metadata/consumer; NOT public FPS or GPU numeric acceptance",
+  "producer": {
+    "tag": 8388606,
+    "metadataVersion": 1,
+    "words": 16,
+    "authorization": "v3 descriptor d+37 = exact point payload end",
+    "changedExistingWords": [
+      "d+37"
+    ],
+    "requires": "exact owned fine field / radius / parent prefix",
+    "unsupported": [
+      "v4",
+      "parent-v2 / dual-fine",
+      "copied owner",
+      "SharedArrayBuffer"
+    ]
+  },
+  "checks": {
+    "ownedFineTests": {
+      "passed": 21
+    },
+    "pointDomainAndSourceTests": {
+      "passed": 13,
+      "skipped": 0,
+      "durationMs": 9323.563
+    },
+    "cpuContainmentWitnesses": 7744,
+    "naga": {
+      "modules": 63,
+      "gpuDispatches": 0,
+      "validatorBuiltOfflineSeconds": 15.48
+    },
+    "fullNode": {
+      "total": 3118,
+      "passed": 3079,
+      "skipped": 39,
+      "failed": 0,
+      "durationMs": 163519.3325
+    },
+    "webBuild": {
+      "passed": true,
+      "seconds": 149.3,
+      "revision": "59361e71e7d469c34e4c4179de948a52c69ef94e",
+      "dirty": true,
+      "app": "app.701eecdb1d.js",
+      "character": "character.e339d0eda0.js",
+      "styles": "styles.be87a848e6.css"
+    },
+    "cargoAllTargets": {
+      "passed": true,
+      "seconds": 13.86
+    }
+  },
+  "skillRefactor": {
+    "oldLines": 487,
+    "newLines": 104,
+    "allHistoricalTextPreserved": true,
+    "verification": "canonical old text equals archived block after CRLF normalization",
+    "hostCopiesUpdated": false
+  },
+  "open": [
+    "GPU F32 distance conservatism and actual root/image/coldcompile/cost gates",
+    "CPU/RHI admission and immutable packet+consumer bank publication",
+    "Explicit v4/dual-fine routing / canonical fallback",
+    "Native detailed world/collision/imagery parity",
+    "Browser GPU access remains unavailable; no workaround used"
+  ],
+  "productionActivation": false
+}

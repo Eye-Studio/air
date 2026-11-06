@@ -1,0 +1,16 @@
+[17%] Bundle 135 classic scripts
+[25%] Obfuscate app bundle
+[33%] Bundle module env/browser/modules.mjs
+[42%] Minify CSS
+[50%] Write production HTML
+[58%] Copy assets
+[67%] Copy shaders/compute
+[75%] Copy pkg
+[83%] Copy dzin.mp3
+[92%] Copy vendor/jolt-physics
+[100%] Clean pkg extras
+[100%] Build complete → dist (149.3s)
+  app.701eecdb1d.js
+  character.e339d0eda0.js
+  styles.be87a848e6.css
+  revision 59361e71e7d469c34e4c4179de948a52c69ef94e (local changes)

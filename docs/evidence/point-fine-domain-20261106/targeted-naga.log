@@ -1,0 +1,22 @@
+✔ contract frozen; default bytes unchanged; only d+37 changes, including signed zeros and subarray input (52.8361ms)
+✔ rebased frames survive verbatim; geometry remains body-relative (35.4093ms)
+✔ expanded point minimum drives outward radius and coarse slope rescaling (22.6634ms)
+✔ expanded radial domain exceeding the declared parent certificate rejects, never clamps (26.1076ms)
+✔ support contains full fine roots across dateline, polar windows and radius scales (274.3843ms)
+✔ unknown/copied ownership, radius mismatch and different owning parent reject without mutation (47.4408ms)
+✔ malformed packets, v4, dual fine, existing metadata and shared buffers fail atomically (71.6379ms)
+✔ full: opt-in routes every parent branch only; all other functions stay exact (779.5816ms)
+✔ single: opt-in routes every parent branch only; all other functions stay exact (696.372ms)
+✔ fused: opt-in routes every parent branch only; all other functions stay exact (759.7243ms)
+✔ source admission rejects malformed shape and nonexplicit options (129.2784ms)
+✔ shared metadata, stale-tail, point and unsupported-version guards remain explicit (0.329ms)
+✔ optional full/single/fused transport modules validate through Naga, not GPU execution (6765.2386ms)
+ℹ 63 final modules validated; no GPU pipeline or dispatch
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9323.563

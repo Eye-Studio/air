@@ -1,0 +1,3 @@
+warning: `gl-native` (bin "specular-replay" test) generated 1 warning
+warning: `gl-native` (bin "specular-replay") generated 1 warning (1 duplicate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.86s

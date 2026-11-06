@@ -5,6 +5,12 @@ private exact-field/radius certificate, unchanged legacy packet/sampling.
 Point schema/publication hazards and open gates:
 docs/point-fine-domain-preparation-2026-11-06.md.
 
+Point-v3 fine root-domain foundation: point-fine-trace-contract.mjs is the pure
+CPU/WGSL schema; point-fine-trace-domain.mjs appends authorized descriptor37 tail
+from the actual owned fine prefix; optional WGSL routes outside BOTH supports
+with mincap after final fusion. OFF/unregistered;63Naga modules/13targeted tests
+and fullsuite pass, NOT GPU root/performance or ordinary RHI admission. See above.
+
 Specular indexed-base research CLOSED/no gain: tool-only capture transform and
 independent source/payload tests; native replay bounded repeats/reheat/per-draw
 SHA with post-warmup restore. ActualA/B/A rejection, raw identities, final smoke

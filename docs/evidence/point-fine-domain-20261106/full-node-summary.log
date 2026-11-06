@@ -1,0 +1,12 @@
+✔ physical RGB stays B04/B03/B02 and preserves linear reflectance without gain (0.2385ms)
+✔ black visible nodata is transparent independently of NIR; dark partial zeros survive (0.1103ms)
+✔ known sRGB transfer values, toe, and display saturation (0.0931ms)
+✔ malformed pixels and invalid samples reject, including invalid NIR on nodata (0.5361ms)
+ℹ tests 3118
+ℹ suites 2
+ℹ pass 3079
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 39
+ℹ todo 0
+ℹ duration_ms 163519.3325

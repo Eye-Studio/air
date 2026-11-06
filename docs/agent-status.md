@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Owned Point/Fine Root-Domain Foundation, Still OFF
+
+Previous turn PROGRESS/0b4251ef rejectedcopycandidate. Current PROGRESS:
+59361e71 exposes private exactowned fine+coarse/radius scalar certificate;
+point-fine-trace-domain appender bindsactualparentbytes, widens minradius for
+point extrema, appends16F32/tag8388606/v1 afterpoints usingONLYv3descriptor37.
+Legacy sampling/packets/offsets/defaultshaders unchanged. Separatepurecontract
+feeds optionalsharedWGSL: outsideBOTH fine+point rootdomains/mincap, full1/
+single1/fused2parentbranches, allotherfunctions exact. OFF/unregistered; current
+CPU/RHI logicaladmission stillrejects extension; no ordinaryactivation/FPS claim.
+Fullmethod/schema/limits/next: docs/point-fine-domain-preparation-2026-11-06.md.
+Actual7744CPUcontainmentwitnesses,13targetedPASS,63finalDirect/Glass/Specular/
+Glossy Naga modulesPASS (NOT GPU dispatch). FullNode3079PASS39skip0fail163.519s;
+localwebbuild149.3s dirty59361e71 app701eecdb1d/character.e339d0eda0; alltargets
+13.86sPASS. Sourcehashes/compactrawlogs in docs/evidence/point-fine-domain-20261106/.
+CodexHelmholtz producer/tests+independentconsumerreview done; reusedfordocs-only
+geospatialskill487->104lines, entireoldtextarchived/normalizedGitparity+33links
+checked; finalhandleCLOSED. NoCursorretry/providerchange. NoGPU/window/browser
+automation/counter/security/driver changes or owned liveprocesses left.
+Publicruntime53394/app4441f33124 lastverified; localbuild!=publicrelease.
+FullgoalACTIVE. NEXT actualGPU numericaldistance/root/invalidhint/staletail/
+NaN/grazing/supporttransition gates, THEN ownedpoint producer+RHI admission+
+atomicmatchingconsumerbank, actualimage/coldcompile/wholeframecost beforeON.
+Do NOT claim oldisolated317rays or Naga proves thisnewv3 path fast/correct.
+
 ## Latest: Specular Base-Copy Hypothesis Rejected
 
 Previous turn PROGRESS/a3d58df3 restored authentic replay. Current PROGRESS:
