@@ -1,0 +1,257 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createBodyQueryBatch } from '../rhi/webgpu-body-query-batch.mjs';
+
+const usage = { STORAGE: 128, COPY_DST: 8, COPY_SRC: 4 };
+const identity = () => ({ snapshotKey: {}, viewKey: {}, frameIndex: 17 });
+function fixture({ failAllocation = 0, failUpload = 0, failBind = false, failDispatch = false } = {}) {
+  const buffers = [], writes = [], groups = [], calls = [];
+  let allocations = 0, uploads = 0;
+  const failure = Error('injected failure');
+  const device = {
+    limits: { maxStorageBufferBindingSize: 128 * 1024 * 1024,
+      maxBufferSize: 256 * 1024 * 1024, maxComputeWorkgroupsPerDimension: 65535 },
+    createBuffer(descriptor) {
+      if (++allocations === failAllocation) throw failure;
+      const buffer = { descriptor, destroyed: 0, destroy() { this.destroyed++; } };
+      buffers.push(buffer);
+      return buffer;
+    },
+    createBindGroup(descriptor) {
+      if (failBind) throw failure;
+      const group = { descriptor };
+      groups.push(group);
+      return group;
+    },
+    queue: {
+      writeBuffer(buffer, offset, data) {
+        if (++uploads === failUpload) throw failure;
+        writes.push({ buffer, offset, data, bytes: new Uint8Array(data.buffer, data.byteOffset, data.byteLength).slice() });
+      },
+      submit() { assert.fail('Owner must not submit'); },
+      onSubmittedWorkDone() { assert.fail('Owner must not obtain its own fence'); },
+    },
+  };
+  const layout = {};
+  const pipeline = { getBindGroupLayout(index) { assert.equal(index, 3); return layout; } };
+  const pass = {
+    setPipeline(value) { calls.push(['pipeline', value]); },
+    setBindGroup(...args) { calls.push(['bind', ...args]); },
+    dispatchWorkgroups(...args) { if (failDispatch) throw failure; calls.push(['dispatch', ...args]); },
+    end() { calls.push(['end']); },
+  };
+  const encoder = { beginComputePass() { calls.push(['begin']); return pass; } };
+  const sceneBindGroups = Array.from({ length: 3 }, () => ({ destroy() { assert.fail('Borrowed scene destroyed'); } }));
+  const id = identity();
+  const options = { device, identity: id, queryBytes: new Uint8Array(65 * 32), usage };
+  const encodeOptions = { device, identity: id, pipeline, sceneBindGroups };
+  return { device, buffers, writes, groups, calls, layout, encoder, options, encodeOptions, failure };
+}
+
+test('admits exact bounds, allocates only two buffers and poisons every result', async () => {
+  const f = fixture();
+  f.device.limits.maxStorageBufferBindingSize = 65 * 32;
+  f.device.limits.maxBufferSize = 65 * 32;
+  f.device.limits.maxComputeWorkgroupsPerDimension = 2;
+  const batch = createBodyQueryBatch({ ...f.options, budgetBytes: 65 * 36 });
+  assert.equal(batch.count, 65);
+  assert.deepEqual(batch.dispatch, { x: 2, y: 1, z: 1, queryBytes: 2080, resultBytes: 260 });
+  assert.deepEqual(batch.byteSizes, { requests: 2080, results: 260, total: 2340 });
+  assert.deepEqual(f.buffers.map(b => [b.descriptor.size, b.descriptor.usage]), [[2080, 136], [260, 140]]);
+  assert.equal(batch.requests, f.buffers[0]);
+  assert.equal(batch.results, f.buffers[1]);
+  assert.equal(f.writes.length, 2);
+  assert.equal(f.writes[1].buffer, batch.results);
+  assert.equal(f.writes[1].offset, 0);
+  assert.deepEqual([...new Uint32Array(f.writes[1].bytes.buffer)], Array(65).fill(0x7fc0a111));
+  await batch.dispose();
+});
+
+test('uploads detached exact subarray bytes, including signed zero, padding and NaN payloads', async () => {
+  const f = fixture();
+  const words = new Uint32Array([0xdeadbeef, 0x80000000, 0, 0x7fc12345, 0xffffffff,
+    0x3f800000, 0xbf800000, 0x7f800000, 0x12345678, 0xcafebabe]);
+  const queryBytes = new Uint8Array(words.buffer, 4, 32);
+  const expected = queryBytes.slice();
+  const batch = createBodyQueryBatch({ ...f.options, queryBytes });
+  queryBytes.fill(0);
+  assert.deepEqual(f.writes[0].bytes, expected);
+  assert.deepEqual(f.writes[0].data, expected);
+  assert.notEqual(f.writes[0].data.buffer, queryBytes.buffer);
+  assert.equal(f.writes[0].buffer, batch.requests);
+  assert.equal(f.writes[0].offset, 0);
+  await batch.dispose();
+});
+
+test('rejects malformed admission before any allocation or upload', () => {
+  const changes = [
+    { queryBytes: new Uint8Array() }, { queryBytes: new Uint8Array(33) },
+    { queryBytes: new Float32Array(8) }, { queryBytes: null },
+    ...[0, -1, NaN, Infinity, 1.5, Number.MAX_SAFE_INTEGER + 1, 2339].map(budgetBytes => ({ budgetBytes })),
+    ...[null, {}, { ...identity(), snapshotKey: null }, { ...identity(), snapshotKey: 'scene' },
+      { ...identity(), viewKey: 7 }, { ...identity(), viewKey: () => {} },
+      ...[-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1].map(frameIndex => ({ ...identity(), frameIndex }))]
+      .map(identity => ({ identity })),
+    { usage: null }, { usage: { ...usage, STORAGE: 0 } }, { usage: { ...usage, COPY_SRC: NaN } },
+  ];
+  for (const change of changes) {
+    const f = fixture();
+    assert.throws(() => createBodyQueryBatch({ ...f.options, ...change }));
+    assert.equal(f.buffers.length, 0);
+    assert.equal(f.writes.length, 0);
+  }
+});
+
+test('rejects each exceeded or missing device limit before allocation', () => {
+  for (const [name, value] of [
+    ['maxStorageBufferBindingSize', 2079], ['maxBufferSize', 2079],
+    ['maxComputeWorkgroupsPerDimension', 1],
+    ...['maxStorageBufferBindingSize', 'maxBufferSize', 'maxComputeWorkgroupsPerDimension']
+      .flatMap(name => [undefined, 0, -1, Infinity, 1.5].map(value => [name, value])),
+  ]) {
+    const f = fixture();
+    f.device.limits[name] = value;
+    assert.throws(() => createBodyQueryBatch(f.options), RangeError);
+    assert.equal(f.buffers.length, 0);
+  }
+});
+
+test('default 32 MiB budget is enforced before allocation', () => {
+  const f = fixture();
+  f.options.queryBytes = new Uint8Array((Math.floor(32 * 1024 * 1024 / 36) + 1) * 32);
+  assert.throws(() => createBodyQueryBatch(f.options), /budget/);
+  assert.equal(f.buffers.length, 0);
+});
+
+test('single-query frame zero accepts the default global usage flags', async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'GPUBufferUsage');
+  Object.defineProperty(globalThis, 'GPUBufferUsage', { configurable: true, value: usage });
+  try {
+    const f = fixture();
+    const batch = createBodyQueryBatch({ ...f.options, usage: undefined,
+      identity: { ...identity(), frameIndex: 0 }, queryBytes: new Uint8Array(32), budgetBytes: 36 });
+    assert.equal(batch.count, 1);
+    assert.equal(batch.dispatch.x, 1);
+    assert.deepEqual(batch.byteSizes, { requests: 32, results: 4, total: 36 });
+    assert.equal(Object.isFrozen(batch.dispatch), true);
+    assert.equal(Object.isFrozen(batch.byteSizes), true);
+    await batch.dispose();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'GPUBufferUsage', previous);
+    else delete globalThis.GPUBufferUsage;
+  }
+});
+
+test('identity values are captured rather than borrowing mutable identity container', async () => {
+  const f = fixture();
+  const batch = createBodyQueryBatch(f.options);
+  const original = { ...f.options.identity };
+  const current = { device: f.device, identity: original };
+  batch.assertCurrent(current);
+  for (const change of [{ device: {} }, { identity: { ...original, snapshotKey: {} } },
+    { identity: { ...original, viewKey: {} } }, { identity: { ...original, frameIndex: 18 } },
+    { identity: null }]) {
+    assert.throws(() => batch.assertCurrent({ ...current, ...change }));
+    assert.throws(() => batch.encode(f.encoder, { ...f.encodeOptions, ...change }));
+  }
+  assert.equal(f.calls.length, 0);
+  assert.equal(f.groups.length, 0);
+  f.options.identity.frameIndex++;
+  f.options.identity.snapshotKey = {};
+  batch.assertCurrent(current);
+  assert.throws(() => batch.assertCurrent({ device: f.device, identity: f.options.identity }));
+  await batch.dispose();
+});
+
+test('encodes caller groups 0..2, owned group 3 and bounded tail dispatch exactly once', async () => {
+  const f = fixture();
+  const batch = createBodyQueryBatch(f.options);
+  batch.encode(f.encoder, f.encodeOptions);
+  assert.deepEqual(f.groups[0].descriptor, { label: 'body-query-group3', layout: f.layout, entries: [
+    { binding: 0, resource: { buffer: batch.requests, offset: 0, size: 2080 } },
+    { binding: 1, resource: { buffer: batch.results, offset: 0, size: 260 } },
+  ] });
+  assert.deepEqual(f.calls, [['begin'], ['pipeline', f.encodeOptions.pipeline],
+    ...f.encodeOptions.sceneBindGroups.map((g, i) => ['bind', i, g]),
+    ['bind', 3, f.groups[0]], ['dispatch', 2, 1, 1], ['end']]);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /already encoded/);
+  assert.throws(() => batch.dispose(), /thenable/);
+  assert.throws(() => batch.dispose({}), /thenable/);
+  batch.assertCurrent(f.encodeOptions);
+  await batch.dispose(Promise.resolve());
+});
+
+test('invalid encode inputs and bind-group failures leave unencoded owner disposable', async () => {
+  for (const overrides of [{ pipeline: null }, { sceneBindGroups: [] },
+    { sceneBindGroups: [{}, null, {}] }, { sceneBindGroups: new Array(3) }]) {
+    const f = fixture();
+    const batch = createBodyQueryBatch(f.options);
+    assert.throws(() => batch.encode(f.encoder, { ...f.encodeOptions, ...overrides }), TypeError);
+    assert.equal(f.calls.length, 0);
+    await batch.dispose();
+  }
+  const f = fixture({ failBind: true });
+  const batch = createBodyQueryBatch(f.options);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), error => error === f.failure);
+  await batch.dispose();
+  assert.deepEqual(f.buffers.map(b => b.destroyed), [1, 1]);
+});
+
+test('all partial creation/upload failures clean up allocated resources and propagate', () => {
+  for (const options of [{ failAllocation: 1 }, { failAllocation: 2 }, { failUpload: 1 }, { failUpload: 2 }]) {
+    const f = fixture(options);
+    assert.throws(() => createBodyQueryBatch(f.options), error => error === f.failure);
+    assert.ok(f.buffers.every(buffer => buffer.destroyed === 1));
+  }
+});
+
+test('unencoded disposal destroys immediately, is idempotent and rejects further use', async () => {
+  const f = fixture();
+  const batch = createBodyQueryBatch(f.options);
+  const first = batch.dispose();
+  assert.deepEqual(f.buffers.map(b => b.destroyed), [1, 1]);
+  assert.equal(batch.dispose(), first);
+  assert.throws(() => batch.assertCurrent(f.encodeOptions), /disposed/);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /disposed/);
+  await first;
+});
+
+for (const rejected of [false, true]) {
+  test(`encoded disposal waits for ${rejected ? 'rejected' : 'resolved'} thenable and destroys exactly once`, async () => {
+    const f = fixture();
+    const batch = createBodyQueryBatch(f.options);
+    batch.encode(f.encoder, f.encodeOptions);
+    let settle;
+    const fence = { then(resolve, reject) { settle = rejected ? reject : resolve; } };
+    const disposed = batch.dispose(fence);
+    const observed = rejected ? assert.rejects(disposed, error => error === f.failure) : disposed;
+    assert.equal(batch.dispose(), disposed);
+    assert.deepEqual(f.buffers.map(b => b.destroyed), [0, 0]);
+    assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /disposed/);
+    await Promise.resolve();
+    settle(f.failure);
+    await observed;
+    assert.deepEqual(f.buffers.map(b => b.destroyed), [1, 1]);
+    assert.equal(batch.dispose(), disposed);
+  });
+}
+
+test('partial recording ends the pass and still requires a fence for disposal', async () => {
+  const f = fixture({ failDispatch: true });
+  const batch = createBodyQueryBatch(f.options);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), error => error === f.failure);
+  assert.deepEqual(f.calls.at(-1), ['end']);
+  assert.throws(() => batch.dispose(), /thenable/);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /already encoded/);
+  await batch.dispose(Promise.resolve());
+  assert.deepEqual(f.buffers.map(b => b.destroyed), [1, 1]);
+});
+
+test('throwing completion thenable propagates failure after destroying both buffers', async () => {
+  const f = fixture();
+  const batch = createBodyQueryBatch(f.options);
+  batch.encode(f.encoder, f.encodeOptions);
+  const disposal = batch.dispose({ then() { throw f.failure; } });
+  await assert.rejects(disposal, error => error === f.failure);
+  assert.deepEqual(f.buffers.map(b => b.destroyed), [1, 1]);
+});

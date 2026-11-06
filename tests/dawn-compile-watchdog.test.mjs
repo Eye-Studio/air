@@ -30,7 +30,7 @@ test('watchdog accepts compilation only, with exact stage and explicit hardware 
     '$records[1].adapterInfo.isFallbackAdapter -eq $false', '@($records[1].errors).Count -eq 0']) {
     assert.ok(source.includes(condition), condition);
   }
-  assert.match(source, /if \(\$outcome -ne 'compiled'\) \{ exit 1 \}/);
+  assert.match(source, /if \(\$outcome -notin @\('compiled', 'queries-verified'\)\) \{ exit 1 \}/);
 });
 
 test('PowerShell parser accepts watchdog', { skip: process.platform !== 'win32' }, () => {

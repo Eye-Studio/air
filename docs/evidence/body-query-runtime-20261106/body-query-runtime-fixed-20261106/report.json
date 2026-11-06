@@ -1,0 +1,45 @@
+﻿{
+    "stage":  "bodyQuery",
+    "backend":  "d3d12",
+    "outcome":  "queries-verified",
+    "limit":  null,
+    "processId":  33816,
+    "nodePath":  "C:\\Program Files\\nodejs\\node.exe",
+    "dumpShaders":  false,
+    "maxLogMiB":  16,
+    "exitCode":  0,
+    "failure":  null,
+    "durationSeconds":  4.2602221,
+    "timeoutSeconds":  120,
+    "maxWorkingSetMiB":  6144,
+    "minFreeMemoryMiB":  4096,
+    "compileOnly":  false,
+    "image":  false,
+    "fps":  null,
+    "samples":  [
+                    {
+                        "seconds":  1.0224982999999999,
+                        "workingSetBytes":  258019328,
+                        "privateBytes":  297078784,
+                        "freePhysicalBytes":  19300454400
+                    },
+                    {
+                        "seconds":  2.0488096,
+                        "workingSetBytes":  449028096,
+                        "privateBytes":  530030592,
+                        "freePhysicalBytes":  19084705792
+                    },
+                    {
+                        "seconds":  3.0673188,
+                        "workingSetBytes":  459378688,
+                        "privateBytes":  536784896,
+                        "freePhysicalBytes":  19076902912
+                    },
+                    {
+                        "seconds":  4.0865835,
+                        "workingSetBytes":  465092608,
+                        "privateBytes":  600145920,
+                        "freePhysicalBytes":  19065257984
+                    }
+                ]
+}

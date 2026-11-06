@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual selected-query gate: docs/body-query-runtime-2026-11-06.md. Exact byte
+packing vs independent raw384-record GPU reference:11,463matches/0nonfinite,
+changed and omitted controls, retained binary readbacks +offline tail checks.
+Not full Solar/image/FPS/native application acceptance; no tolerance waiver.
+
 DXC pass report: docs/dxc-pass-timing-2026-11-06.md. Same object; Jump Threading
 7.3585s/always_inline6.3819s, not source-cause/GPU proof. Strict parser preserves
 repeated rows. Root-only prototype compiles2.273s but does less work than Solar;

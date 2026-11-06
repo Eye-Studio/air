@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Body-query buffer lifecycle/execution: rhi/webgpu-body-query-batch.mjs;
+tools/body-query-dawn-qa.mjs +verify-body-query-readback.mjs, actual raw384 vs
+packed32 numerical/negative controls. docs/body-query-runtime-2026-11-06.md.
+Ordinary GPU producer/graph/image/cost and non-D3D12 host gates remain open.
+
 Independent body-query prototype: shaders/webgpu/body-query-stage.mjs; exact
 root +bounded32B/4B interface, Dawn/Naga compilation only, not ordinary graph.
 docs/body-query-stage-2026-11-06.md. Actual compiler pass parser/cause limits:

@@ -1,5 +1,9 @@
 # Shared Body Query Stage Prototype
 
+Follow-up: docs/body-query-runtime-2026-11-06.md adds a bounded buffer owner
+and actual selected-ray execution/negative controls. Ordinary graph/image/cost
+gates below are still open; compile-only statements describe this initial stage.
+
 ## Implemented Boundary
 
 `shaders/webgpu/body-query-stage.mjs` generates an explicit independent compute
@@ -58,8 +62,9 @@ whole-renderer speedup or accepted full shader-decomposition result.
 The final same module also passed actual native Naga CLI validation, stdout
 `PASS Naga; no GPU pipeline or dispatch executed`. Validator EXE SHA-256:
 dd22fd536c4fab560bf86a23289fc709a1c39e1594792e2fe281bd430d1976f0.
-No native Vulkan/Metal pipeline, query buffers, dispatch, numerical comparison,
-image/temporal/cost acceptance or ordinary frame integration has run yet.
+At this initial compiler checkpoint, no query buffers/dispatch/numerical comparison
+had run. The follow-up linked above now executes selected queries through Dawn.
+Native Vulkan/Metal, image/temporal/cost and ordinary frame integration remain open.
 
 ```powershell
 powershell -NoProfile -File native/tools/measure-dawn-compile.ps1 `
@@ -77,10 +82,10 @@ watchdog requires the correct entry/mode in both records before success.
 
 ## Remaining Integration Gates
 
-First implement actual bounded request/result resource ownership and GPU numeric
-comparison on captured f32 rays, preserving the current ray origins, biases and
-canonical root. A storage boundary may affect allowed fusion/rounding, so identical
-source alone cannot prove query results or final half-float images.
+Bounded request/result ownership and selected captured-f32 numerical comparison
+are now implemented in docs/body-query-runtime-2026-11-06.md. They preserve
+the current ray inputs and root, but do not prove all caller arithmetic or final
+half-float images. A storage boundary may affect allowed fusion/rounding.
 
 Next split producer dependencies: sky view-body clipping precedes generation of
 the twelve volume-Sun origins. Results must be current-query/current-view/body/

@@ -5,10 +5,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-Body-query prototype: shaders/webgpu/body-query-stage.mjs, docs/body-query-stage-2026-11-06.md.
-Shared exact root closure +32B requests/4B results; globals/layouts pruned to
-geometry-only. Actual Dawn/Naga compile passes, NOT dispatch/numeric/cost or
-ordinary graph activation. Next bounded owner and captured-f32 query comparison.
+Body-query prototype: docs/body-query-runtime-2026-11-06.md. Shared root closure,
+bounded WebGPU owner,32B/4B ABI;11,463captured rays match raw-record reference
+bitwise on Dawn/D3D12 with changed/omitted controls. NOT ordinary activation,
+Solar/image/cost/native-host parity. Next GPU producer/readiness/dependencies.
 
 Exact per-view camera context QA, NOT admitted/runtimeABI:
 docs/solar-relief-work-2026-11-06.md. Fresh384B reserved tail AFTER ordinary
