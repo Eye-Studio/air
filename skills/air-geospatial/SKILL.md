@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Rounded shader source support: docs/relief-geographic-support-2026-11-07.md.
+Tools-only parent1 coarse/fine coverage derives normalization/angular/grid and
+wrap uncertainty before querying source postings. Scoped positiveZ/interior
+domains; poles/uncertain floors stay unresolved. Not new geo assets, runtime
+streaming, complete-field or performance acceptance. Keep radial correlation.
+
 Use for real geographic data, planetary fields, GPS and celestial frames, not
 generic shading. Start with [feature routing](../feature-map.md) and the
 [central candidate decisions](../../docs/renderer-candidate-decisions-2026-10-31.md).

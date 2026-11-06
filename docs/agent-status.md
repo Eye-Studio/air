@@ -3,7 +3,19 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: rounded point source sampling+blend layer built;
+Latest continuation PROGRESS: rounded geographic mapping+parent1coarse/fine
+support implemented and CPU-replayed.5334point boxes allsupported;1128/1136leaf
+boxes supported,8angular unresolved. docs/relief-geographic-support-2026-11-07.md
+retains all rows/source pins. PositiveZ/interior scope; polar/floor uncertainty
+falls back. No actual newGPU/browser, runtime change/FPS or deploy. Keep separate
+point-source20unresolved count; compose intersected domains, not selected counts.
+Next actual canonicaldirection/latlon/parent observations, then rounded radial
+error+field composition, retaining radial correlation before hierarchy/cost.
+Paid Cursor breaker remains closed; independent Codex tests/review completed.
+129focused/related tests pass,0skip; actual log retained. Assembly succeeds.
+Old34historical audit-pin failures were not refreshed or falsely called green.
+
+Previous continuation: rounded point source sampling+blend layer built;
 actual48B WGSL observer22756terminal/exit0/19.305s, errors/cleanup0.
 docs/relief-point-sample-envelope-2026-11-07.md retains actual7artifacts+CPUreport
 and separate refined reanalysis.5334normal+5334changed heights/weights contained;

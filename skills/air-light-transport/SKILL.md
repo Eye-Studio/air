@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rounded parent geography: docs/relief-geographic-support-2026-11-07.md.
+Normalize/asin/degrees and coarse/fine support propagate WGSL operation errors;
+CPU5334points+1128of1136leaves supported,8angular unresolved. Parent widths are
+source+mapping uncertainty, not final radial-field errors. PositiveZ/interior
+domain only; polar/uncertain floor cases fall back, parent2not admitted. Next
+actual parent observations+rounded radial/final composition; no clearance/FPS.
+
 Rounded point sample layer: docs/relief-point-sample-envelope-2026-11-07.md.
 Keep mix weights correlated; smoothstep output is not silently clamped. Include
 all posting neighbors/outside branches and negative-subnormal comparison/floor

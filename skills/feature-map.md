@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rounded geographic parent branch: tools/relief-geographic-ops.mjs,
+relief-geography-envelope.mjs, relief-parent-sample-envelope.mjs;
+docs/relief-geographic-support-2026-11-07.md. CPU5334points/1128of1136leaves
+supported; scoped angular/polar domains and no final field/GPU/FPS acceptance.
+
 Rounded point sampling: tools/relief-f32-blend.mjs,
 relief-point-sample-envelope.mjs, relief-point-sample-observer.mjs;
 docs/relief-point-sample-envelope-2026-11-07.md. Actual5334x2samples contained,
