@@ -5,34 +5,35 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Current new-kernel profiling: docs/nsight-dawn-sky-2026-11-06.md. ActualDawn
+captures preserve exactcolor, but exports have0namedregimes; no per-stage cause
+claim. QA-only backend labels are opt-in; PIX PATH presence is not DLL-load proof.
+No production graph or optimization/validation flag change. AtomicJob launcher
+has explicit handle inheritance/disk logs; polled output cap is not disk quota.
+
 GPU compact owner/indirect execution: docs/sky-query-compaction-2026-11-06.md.
 Optional counter/map/16Bargs buffers, same-encoder producer/finalize/root order,
 fenced retirement, GPU-only dispatch count and per-record reduction maps.
-Actual80/954groups and exact colors/controls pass; GPU cost STILL FAILS. No
-ordinary activation/native-host parity. `dispatch` property remains capacity.
+Actual indirect80/954groups, numeric/4negative controls and198focused tests pass;
+seven-pass GPU cost FAILS (mixed medians reference1.540ms/compact2.228ms).
+No ordinary activation/full-scene/FPS/native-host/Metal acceptance. `dispatch`
+property remains capacity. Coordinator owns new-kernel code/hardware attribution;
+historical native Nsight traces are not profiles of these Dawn kernels.
 
-Sky query scheduling cost rejections: docs/sky-query-layout-2026-11-06.md.
-Coherent regions and one current-view Sun request preserve GPU data/colors but
-do NOT improve cost. Rejected generators ONLY in tools, default factories/RHI
-unchanged. Admission offsets cannot be reinterpreted using truncated capacity;
-bound both view and Sun reads. Launch extent stayed fixed: active compaction/
-indirect dispatch remains untested, unlike rejected fixed-capacity packing.
-
-Complete captured sky split graph: docs/sky-query-color-2026-11-06.md. Current
-root dependency/same-encoder certificate,12query producer, byte-preserved source
-clones and resolved color stage. Actual color identity/controls pass, compile
-cost lower, GPU component cost FAILS. Do NOT activate. Typed-origin variant
-removed/rejected; next first-root coherent-work scheduling, not formula edits.
-
-Solar GPU producer: docs/sky-query-gpu-2026-11-06.md. ABI-v2 fresh readiness/tag,
-GPU batch owner/same encoder identity, actual gather->root bits/negative controls.
-NOT ordinary activation/FPS. Dependent volume queries/complete consumer remain
-required. Earlier native Solar-input export: docs/solar-input-gather-2026-11-06.md.
+Earlier evidence, not pending scheduling instructions:
+docs/sky-query-layout-2026-11-06.md (fixed-capacity packing/shared Sun cost fail),
+docs/sky-query-color-2026-11-06.md (12query producer/resolved color identity and
+lower compile cost, GPU cost fail; typed-origin rejected), and
+docs/sky-query-gpu-2026-11-06.md (ABI-v2 fresh readiness/tag, same-encoder root
+dependency and gather/root controls). Preserve canonical origins/reduction order;
+bound view/Sun reads without reinterpreting offsets using truncated capacity.
+Do not retry closed variants unchanged. Earlier native Solar-input export:
+docs/solar-input-gather-2026-11-06.md.
 
 Body-query prototype: docs/body-query-runtime-2026-11-06.md. Shared root closure,
 bounded WebGPU owner,32B/4B ABI;11,463captured rays match raw-record reference
 bitwise on Dawn/D3D12 with changed/omitted controls. NOT ordinary activation,
-Solar/image/cost/native-host parity. Next GPU producer/readiness/dependencies.
+Solar/image/cost/native-host parity. Compiler ABI: docs/body-query-stage-2026-11-06.md.
 
 Exact per-view camera context QA, NOT admitted/runtimeABI:
 docs/solar-relief-work-2026-11-06.md. Fresh384B reserved tail AFTER ordinary

@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skyQueryQaModes } from '../tools/sky-query-color-dawn-qa.mjs';
+import { skyQueryQaModes, skyQueryDawnOptions } from '../tools/sky-query-color-dawn-qa.mjs';
+
+test('backend labels are opt-in and never alter shader optimization or validation', () => {
+  assert.deepEqual(skyQueryDawnOptions(), ['backend=d3d12']);
+  assert.deepEqual(skyQueryDawnOptions(true), ['backend=d3d12',
+    'enable-dawn-features=use_user_defined_labels_in_backend']);
+  assert.throws(() => skyQueryDawnOptions('true'), /Boolean/);
+});
 
 test('compact QA graphs differ only at the intended counterfactual stage', () => {
   const modes = skyQueryQaModes();

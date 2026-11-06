@@ -3,7 +3,13 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: real compact queues/record maps/GPU indirect
+Latest continuation PROGRESS: current Dawn Nsight captures exported; source
+labels + revised atomic Job/disk-log guard,13focused/136expanded tests pass. Both GPU runs retain
+exact colors/52artifact independent checks. HOWEVER named regimes0: cannot
+attribute whole-capture counters to kernels. docs/nsight-dawn-sky-2026-11-06.md.
+Do not repeat local PIX PATH/backend-label capture unchanged. No new FPS fix.
+
+Previous continuation: real compact queues/record maps/GPU indirect
 dispatch implemented and executed; exact color plus4negativecontrols and52raw
 artifacts. docs/sky-query-compaction-2026-11-06.md. Actual first80groups/5088queries,
 volume954groups/61044queries (previous2048/12288groups). GPU cost STILL FAILS.
@@ -20,7 +26,10 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: generated-code/hardware attribution of standalone view root versus inlined
+Next: verify actual PIX loading/backend marker support OR generated-code/pipeline
+identity; label/PATH trial did not recover named records. Installed UI file-dialog
+automation failed; no pipeline/source export. Owned UI and profiler now terminal.
+Continue generated-code/hardware attribution of standalone view root versus inlined
 canonical sky. Compact launch reduction is now TESTED and did not pass cost.
 Do not repeat it unchanged or claim historical native Nsight traces profile new
 Dawn kernels. Existing routes: docs/nsight-short-shaders-2026-11-06.md and

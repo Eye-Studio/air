@@ -17,6 +17,12 @@ import { buildSkyQueryCompactionCandidate } from './sky-query-compaction-candida
 const check = (ok, message) => { if (!ok) throw Error(message); };
 const sha = b => createHash('sha256').update(b).digest('hex');
 
+export function skyQueryDawnOptions(backendLabels = false) {
+  check(typeof backendLabels === 'boolean', 'Boolean backend-label policy required');
+  return [...dawnCreateOptions('d3d12'), ...(backendLabels
+    ? ['enable-dawn-features=use_user_defined_labels_in_backend'] : [])];
+}
+
 export function skyQueryQaModes() {
   const plain = { first: 'first', root: 'root', volume: 'volume', color: 'color' };
   const coherent = { ...plain, first: 'coherentFirst', volume: 'coherentVolume', color: 'coherentColor' };
@@ -34,7 +40,9 @@ export function skyQueryQaModes() {
 }
 
 export async function main(args) {
-  check(args.length === 5, 'Usage: PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE EXISTING_ARTIFACT_DIR');
+  check(args.length === 5 || (args.length === 6 && args[5] === '--backend-labels'),
+    'Usage: PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE EXISTING_ARTIFACT_DIR [--backend-labels]');
+  const backendLabels = args.length === 6;
   const [publishedPath, originalPath, rayPath, modulePath, output] = args;
   parseArgs([publishedPath, 'd3d12', 'bodyQuery', modulePath]);
   check(isAbsolute(output) && (await stat(output)).isDirectory(), 'Existing output directory required');
@@ -72,7 +80,7 @@ export async function main(args) {
   const phase = (event, details = {}) => console.log(JSON.stringify({ event, ...details }));
   phase('fixture', { input: parsed.summary, code: Object.fromEntries(Object.entries(stages).map(([name, v]) => [name, { bytes: Buffer.byteLength(v.code), sha256: sha(v.code) }])) });
   const api = await import(pathToFileURL(modulePath).href); Object.assign(globalThis, api.globals);
-  return withDawnRuntime(api.create(dawnCreateOptions('d3d12')), async gpu => {
+  return withDawnRuntime(api.create(skyQueryDawnOptions(backendLabels)), async gpu => {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' });
     check(adapter?.info?.isFallbackAdapter === false, 'Hardware adapter required');
     const limits = {};
@@ -93,10 +101,10 @@ export async function main(args) {
       for (const [name, stage] of Object.entries(stages)) {
         phase('compile-start', { name });
         const layouts = stage.bindGroups.map(d => device.createBindGroupLayout(d));
-        const module = device.createShaderModule({ code: stage.code });
+        const module = device.createShaderModule({ label: `AirSkyQA/${name}`, code: stage.code });
         const info = await module.getCompilationInfo(); check(!info.messages.some(m => m.type === 'error'), JSON.stringify(info.messages));
         const t = performance.now();
-        const pipeline = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: layouts }), compute: { module, entryPoint: stage.entryPoint } });
+        const pipeline = await device.createComputePipelineAsync({ label: `AirSkyQA/${name}`, layout: device.createPipelineLayout({ bindGroupLayouts: layouts }), compute: { module, entryPoint: stage.entryPoint } });
         timings[name] = performance.now() - t; pipelines[name] = { pipeline, layouts };
         phase('compile-ready', { name, milliseconds: timings[name] });
       }
@@ -126,13 +134,18 @@ export async function main(args) {
         const colors = buffer(records * 16, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST, new Uint32Array(records * 4).fill(0x7fc0a111));
         const dependencies = new Map([['group1:0', first.results], ['group1:1', first.ready], ['group1:2', first.admission], ['group1:3', volume.results]]);
         if (compact) { dependencies.set('group1:4', first.map); dependencies.set('group1:5', volume.map); }
-        const encoder = device.createCommandEncoder();
+        const encoder = device.createCommandEncoder({ label: `AirSkyQA/${label}` });
+        encoder.pushDebugGroup(`AirSkyQA/${label}`);
         const querySet = timestamps ? device.createQuerySet({ type: 'timestamp', count: config.reference ? 2 : compact ? 14 : 10 }) : null;
         if (querySet) owned.push(querySet);
         let passCount = 0;
+        const passNames = config.reference ? ['reference-color'] : compact
+          ? ['first-gather', 'first-finalize', 'first-root', 'volume-gather', 'volume-finalize', 'volume-root', 'color']
+          : ['first-gather', 'first-root', 'volume-gather', 'volume-root', 'color'];
         const ordered = { beginComputePass(d = {}) {
-          const begin = passCount++ * 2;
-          return encoder.beginComputePass({ ...d, ...(querySet ? { timestampWrites: { querySet, beginningOfPassWriteIndex: begin, endOfPassWriteIndex: begin + 1 } } : {}) });
+          const index = passCount++, begin = index * 2;
+          return encoder.beginComputePass({ ...d, label: `AirSkyQA/${label}/${passNames[index]}`,
+            ...(querySet ? { timestampWrites: { querySet, beginningOfPassWriteIndex: begin, endOfPassWriteIndex: begin + 1 } } : {}) });
         } };
         const options = name => ({ pipeline: pipelines[name].pipeline, sceneBindGroups: bindGroups(name, dependencies),
           device, identity, dynamicOffsets: [[], [], stages[name].bindGroups[2].entries.some(e => e.buffer?.hasDynamicOffset) ? [0] : []] });
@@ -176,6 +189,7 @@ export async function main(args) {
           timeRead = buffer(passCount * 16, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
           encoder.resolveQuerySet(querySet, 0, passCount * 2, resolve, 0); encoder.copyBufferToBuffer(resolve, 0, timeRead, 0, passCount * 16);
         }
+        encoder.popDebugGroup();
         device.queue.submit([encoder.finish()]); const completion = device.queue.onSubmittedWorkDone(); await completion;
         await readback.mapAsync(GPUMapMode.READ); const bytes = Buffer.from(new Uint8Array(readback.getMappedRange())); readback.unmap();
         for (const { suffix, target } of queryReadbacks) {
@@ -240,7 +254,7 @@ export async function main(args) {
       for (const b of owned) b.destroy(); destroying = true; device.destroy(); await loss;
       device.removeEventListener('uncapturederror', uncaptured);
     }
-    const report = { ...result, ok: errors.length === 0, errors, compileMs: timings, artifacts,
+    const report = { ...result, ok: errors.length === 0, errors, compileMs: timings, artifacts, backendLabels,
       adapter: adapter.info.description, timestamps, performanceAccepted: false, fullSceneAccepted: false };
     await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
     console.log(JSON.stringify(report)); return report;

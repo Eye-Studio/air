@@ -1,22 +1,31 @@
 # Air Feature And Implementation Map
 
+Current Dawn hardware attribution: native/tools/profile-dawn-sky.ps1,
+tools/sky-query-color-dawn-qa.mjs optional --backend-labels;
+docs/nsight-dawn-sky-2026-11-06.md. Two actual captures/numeric checks pass;
+named regime records0, no kernel cause/FPS acceptance. AtomicJob/disk-log guard
+and13CPUtests; no production/deploy. Raw small exports retained with explicit
+missing attribution; do not retry unchanged marker/PATH configuration.
+
 Compact GPU query owner: rhi/webgpu-body-query-batch.mjs optional compaction;
 tools/sky-query-compaction-candidate.mjs and verify-sky-query-compact-readback.mjs.
-docs/sky-query-compaction-2026-11-06.md: actual indirect80/954groups/numericpass,
-costREJECTED. No ordinary activation. Next new-kernel hardware/code attribution.
+docs/sky-query-compaction-2026-11-06.md: actual indirect80/954groups, numeric and
+4negative controls pass,198focused tests pass; seven-pass GPU cost FAILS
+(mixed medians reference1.540ms/compact2.228ms). No ordinary activation/full-scene/
+FPS/native-host/Metal acceptance. Coordinator owns new-kernel hardware/code
+attribution; historical native Nsight traces do not profile these Dawn kernels.
 
 Rejected sky layouts/dedup: tools/sky-query-layout-candidate.mjs and
 verify-sky-query-layout-readback.mjs, docs/sky-query-layout-2026-11-06.md.
-Actual exact19readbacks/allcolor controls pass; NO GPU cost win, no ordinary
-factory options/activation. Active-queue/indirect launch reduction is untested;
-these experiments kept root dispatch at full capacity despite fewer ready rays.
+Historical fixed-capacity experiment: exact19readbacks/allcolor controls pass,
+NO GPU cost win. Superseded by executed compaction above, not a pending route.
 
 Complete captured sky color prototype: sky-volume-query-gather.mjs,
 sky-query-resolved.mjs, sky-query-color-stage.mjs; shared batch dependency
 certificate; tools/sky-query-color-dawn-qa.mjs and verifySkyColorReadback.
 docs/sky-query-color-2026-11-06.md: numeric pass/compiler gain, GPU cost REJECTED.
-No ordinary graph activation; typed-origin failed candidate removed/retained as
-evidence only. Next first-root query coherence/cost, not more formula rewrites.
+Historical precursor, no ordinary graph activation; typed-origin failed candidate
+removed/retained as evidence only. Do not retry closed variants unchanged.
 
 Solar-query GPU execution: shaders/webgpu/sky-body-query-gather.mjs, ABI-v2 root,
 rhi/webgpu-body-query-batch.mjs GPU mode, tools/exact-solar-input-rays.mjs and

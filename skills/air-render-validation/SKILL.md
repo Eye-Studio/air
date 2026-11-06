@@ -3,7 +3,31 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
-Actual selected-query gate: docs/body-query-runtime-2026-11-06.md. Exact byte
+Current Dawn capture: docs/nsight-dawn-sky-2026-11-06.md. Two realD3D12 traces,
+exact52artifact checks, but named regime records0. Whole-capture counters are
+NOT kernel bottleneck/occupancy/FPS evidence. Backend-label +localPIX PATH trial
+did not recover attribution; actualDLL loading unverified, no unchanged retry.
+Revised profiler uses atomicJob/suspended launch/directdisk logs/independent
+cleanup;13tests and real second capture pass. No ordinary activation/deploy.
+
+Current compact gate: docs/sky-query-compaction-2026-11-06.md. Actual GPU indirect
+80/954groups;262144f32-word color identity/4negative controls pass.198focused
+Node tests pass, including independent52artifact map/request/root/tail/args
+verification. Seven-pass GPU cost FAILS: mixed medians reference1.540ms versus
+compact2.228ms; smaller launches are not a speedup or sampled clock/stall proof.
+No ordinary activation/full-scene/image/FPS/native-host/Metal acceptance.
+Coordinator owns new-kernel code/hardware attribution and profiling tools;
+historical native Nsight traces are not profiles of these new Dawn kernels.
+
+Earlier sky evidence, not pending scheduling instructions:
+docs/sky-query-layout-2026-11-06.md (19readbacks, packing/shared Sun cost fail),
+docs/sky-query-color-2026-11-06.md (color identity/poison controls, lower compile
+cost but GPU cost fail; typed-origin rejected), docs/sky-query-gpu-2026-11-06.md
+(gather/root/reference and omission/tag/direction controls). ALLmiss baselines
+need toward-body positive controls; explicit dawn.node create() retains runtime
+through cleanup, not a general AV cure. Do not retry closed variants unchanged.
+
+Selected-query gate: docs/body-query-runtime-2026-11-06.md. Exact byte
 packing vs independent raw384-record GPU reference:11,463matches/0nonfinite,
 changed and omitted controls, retained binary readbacks +offline tail checks.
 Not full Solar/image/FPS/native application acceptance; no tolerance waiver.
@@ -289,29 +313,6 @@ browser numeric checks: docs/glossy-expansion-split-2026-10-25.md. Cargo is
 still not GPU execution.
 
 # Air Render Validation
-
-Compact indirect gate: docs/sky-query-compaction-2026-11-06.md.52raw artifacts
-verify unique maps/request bits/roots/tails/GPU args, four actual omission/tag/
-finalizer/overflow controls and exact colors. Seven-pass GPU cost FAILS despite
-smaller actual launches. Do not infer clock/register causes from mixed regimes;
-profile the NEW kernels, not historical native traces or another packing retry.
-
-Query-layout evidence: docs/sky-query-layout-2026-11-06.md. Four variants on one
-device,10discarded+10measured rotating/reversed rounds; actual19readbacks verify
-all request/root/ready permutations and one shared Sun. No cost win despite
-query count10174->5088. Timestamp granularity/unsampled clocks limit inference;
-do not claim occupancy causes or repeat these rejected scheduling variants.
-
-Sky color gate: docs/sky-query-color-2026-11-06.md. Actual262144f32-word identity,
-poisoned missing-root/tag controls, three discarded+seven alternating warm pairs
-with ALLpass timestamps. GPU cost FAIL despite lower compile time; no promotion.
-Keep observed timing-regime changes distinct from sampled clocks/foregroundFPS.
-
-Solar GPU query gates: docs/sky-query-gpu-2026-11-06.md. Real gather/root/direct
-reference, exact readbacks and omitted/tag/input-direction controls; source-aware
-new Solar AIRRAY reader. Baseline ALLmisses requires toward-body positive control.
-Explicit dawn.node create() owner retains runtime through cleanup; prior native
-AV logs stay retained. Numerical gates NOT whole-Solar/image/FPS acceptance.
 
 Fixed authored Earth fixture added alongside Orbit in the SAME owner:
 docs/native-earth-fixed-frame-2026-11-06.md. ActualVk/Dx20checked draws with real
