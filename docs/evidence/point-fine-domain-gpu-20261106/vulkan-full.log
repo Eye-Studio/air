@@ -1,0 +1,78 @@
+
+running 1 test
+Point/fine compiler: None; fixture SHA 1abd666233f2be6c82f22fa8200704dc05520d20e12f8a053098b9ee819bb3fb
+Point/fine adapter: AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "NVIDIA", driver_info: "621.14", backend: Vulkan }
+Point/fine pipeline canonical.wgsl wall_ms=3931.217
+Point/fine pipeline optimized.wgsl wall_ms=4371.054
+Point/fine case=A-legacy program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-legacy program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-legacy program=1 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-legacy program=1 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-valid program=0 repeat=0 SHA=3f53e64cec88b504667b6729807298dacb315564fd4104638ed9f8aa0a9f90a4
+Point/fine case=A-valid program=0 repeat=1 SHA=3f53e64cec88b504667b6729807298dacb315564fd4104638ed9f8aa0a9f90a4
+Point/fine case=A-valid program=1 repeat=0 SHA=fa9ea53f5c049457968057da5391dd7f56323af03c173b187d1be8bf2a45d1bf
+Point/fine case=A-valid program=1 repeat=1 SHA=fa9ea53f5c049457968057da5391dd7f56323af03c173b187d1be8bf2a45d1bf
+Point/fine case=A-stale-tail program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-stale-tail program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-stale-tail program=1 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-stale-tail program=1 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-wrong-pointer program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-wrong-pointer program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-wrong-pointer program=1 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-wrong-pointer program=1 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-bad-tag program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-bad-tag program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-bad-tag program=1 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-bad-tag program=1 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-parent-bound program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-parent-bound program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-parent-bound program=1 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-parent-bound program=1 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-inf-center program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-inf-center program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-inf-center program=1 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-inf-center program=1 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-plane program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-plane program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-plane program=1 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-nan-plane program=1 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=B-legacy program=0 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-legacy program=0 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-legacy program=1 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-legacy program=1 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-valid program=0 repeat=0 SHA=dae545d0263272496deac4c4f2c8f76fb8242a6437363ba9a64eb74bd111472e
+Point/fine case=B-valid program=0 repeat=1 SHA=dae545d0263272496deac4c4f2c8f76fb8242a6437363ba9a64eb74bd111472e
+Point/fine case=B-valid program=1 repeat=0 SHA=82882fc0804023c1df491c6f4cea6a3d521a634b65e38d4b109d287bc0ded301
+Point/fine case=B-valid program=1 repeat=1 SHA=82882fc0804023c1df491c6f4cea6a3d521a634b65e38d4b109d287bc0ded301
+Point/fine case=B-stale-tail program=0 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-stale-tail program=0 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-stale-tail program=1 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-stale-tail program=1 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-wrong-pointer program=0 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-wrong-pointer program=0 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-wrong-pointer program=1 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-wrong-pointer program=1 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-bad-tag program=0 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-bad-tag program=0 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-bad-tag program=1 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-bad-tag program=1 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-parent-bound program=0 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-parent-bound program=0 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-parent-bound program=1 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-parent-bound program=1 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-inf-center program=0 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-inf-center program=0 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-inf-center program=1 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-inf-center program=1 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-plane program=0 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-plane program=0 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-plane program=1 repeat=0 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=B-nan-plane program=1 repeat=1 SHA=3730aba56db43b125ae2ab919ea12957608425396d26bc2b46f967aadd73aa34
+Point/fine case=v4-camera-fallback program=0 repeat=0 SHA=a061a282b724c170984d0c7491b226c61ce034750c05b0b7f3d1c686280e58df
+Point/fine case=v4-camera-fallback program=0 repeat=1 SHA=a061a282b724c170984d0c7491b226c61ce034750c05b0b7f3d1c686280e58df
+Point/fine case=v4-camera-fallback program=1 repeat=0 SHA=a061a282b724c170984d0c7491b226c61ce034750c05b0b7f3d1c686280e58df
+Point/fine case=v4-camera-fallback program=1 repeat=1 SHA=a061a282b724c170984d0c7491b226c61ce034750c05b0b7f3d1c686280e58df
+Point/fine PASS cases=17 active_domain_witnesses=7 retained_hits=68; no FPS acceptance
+test gfx::point_fine_domain_gpu_tests::native_point_fine_domain_gpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 208 filtered out; finished in 9.24s

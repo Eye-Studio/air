@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Point/fine GPU gate: docs/point-fine-domain-gpu-2026-11-06.md. Actual full/fused
+Vulkan+DX12 controlled roots/caps/negative metadata pass; trace must consume the
+observed certificate, not merely expose a live unused helper. Separate omitted-
+write controls detect both programs. Synthetic Earth/origin0, NOT real FPS.
+
 Captured replay supports bounded repeat/reheat and full unpadded outputSHA;
 restore canonical inputs AFTER warmup too, then poison each checked output.
 Same native hashes do not clear browser mismatch. Rejected Specular candidate

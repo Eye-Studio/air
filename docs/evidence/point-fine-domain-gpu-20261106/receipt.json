@@ -1,0 +1,103 @@
+{
+  "status": "CONTROLLED_NUMERICAL_GPU_PASS_RUNTIME_OFF",
+  "node": "v24.14.1",
+  "normalizedSourceSha256": {
+    "tools/point-fine-domain-fixture.mjs": "5d3775fc2c255fba0d3dd285837f46b695496b23c1fd9b72dced0a0b8404546d",
+    "tools/export-point-fine-domain-gpu.mjs": "6a676d87d930f8eea63621327b5a9b724aa64d31482ee9fb808876d2c1c931e3",
+    "native/src/gfx/point_fine_domain_gpu_tests.rs": "bfabfeb6271590cc7a5a5e409a7e18427ef3f8472e2c81fc7569ccac754be267",
+    "native/src/gfx/global_relief_gpu_tests.rs": "ed7703acf87e9fe870eceefb03fa3d588b5a20624f1d84316b509360f3003fda",
+    "shaders/webgpu/point-fine-trace-domain.mjs": "7b079925d82ef58542cfa883d61166bd13d796e0ed3c953de1dc6a13ee7996ad",
+    "engine/terrain/point-fine-trace-domain.mjs": "b9627568ef6801072a7c977d2683cc8f7e2ff0ea33f039cc6fbfc23171e97e08"
+  },
+  "scope": "Synthetic smooth Earth fields, body/render origin zero; not retained browser fields or FPS",
+  "matrix": [
+    {
+      "backend": "vulkan",
+      "profile": "full",
+      "fixtureSha256": "1abd666233f2be6c82f22fa8200704dc05520d20e12f8a053098b9ee819bb3fb",
+      "cases": 17,
+      "activeDomainWitnesses": 7,
+      "retainedOracleHits": 68,
+      "checkedDispatches": 68,
+      "pipelineCreationMs": [
+        3931.217,
+        4371.054
+      ]
+    },
+    {
+      "backend": "vulkan",
+      "profile": "fused",
+      "fixtureSha256": "97a6d7b50c0570cc367b7a14bc8a80057c4a0baf02945159a1ba8b077b397f0c",
+      "cases": 16,
+      "activeDomainWitnesses": 7,
+      "retainedOracleHits": 64,
+      "checkedDispatches": 64,
+      "pipelineCreationMs": [
+        831.561,
+        1119.952
+      ]
+    },
+    {
+      "backend": "dx12",
+      "profile": "full",
+      "fixtureSha256": "1abd666233f2be6c82f22fa8200704dc05520d20e12f8a053098b9ee819bb3fb",
+      "cases": 17,
+      "activeDomainWitnesses": 7,
+      "retainedOracleHits": 68,
+      "checkedDispatches": 68,
+      "pipelineCreationMs": [
+        6929.651,
+        8595.67
+      ]
+    },
+    {
+      "backend": "dx12",
+      "profile": "fused",
+      "fixtureSha256": "97a6d7b50c0570cc367b7a14bc8a80057c4a0baf02945159a1ba8b077b397f0c",
+      "cases": 16,
+      "activeDomainWitnesses": 7,
+      "retainedOracleHits": 64,
+      "checkedDispatches": 64,
+      "pipelineCreationMs": [
+        1353.865,
+        1937.462
+      ]
+    }
+  ],
+  "checkedQueryResultRecords": 2112,
+  "negativeControls": {
+    "backend": "vulkan",
+    "canonicalOmissionChildExit": 101,
+    "optimizedOmissionChildExit": 101,
+    "failureGate": "output poison"
+  },
+  "testExecutableSha256": "800be1b6be7edc3fb4a98d7394a6fa08b573de91ddb059b877c4596fadd33ef5",
+  "checks": {
+    "node": {
+      "total": 3123,
+      "pass": 3084,
+      "skip": 39,
+      "fail": 0,
+      "durationMs": 171507.883
+    },
+    "nativeDefaultFeatures": {
+      "pass": 180,
+      "ignored": 29,
+      "fail": 0,
+      "seconds": 17.97
+    },
+    "allTargets": {
+      "pass": true,
+      "seconds": 5.32
+    }
+  },
+  "productionActivated": false,
+  "browserCaptureDivergenceResolved": false,
+  "performanceAcceptance": false,
+  "limits": [
+    "Only smooth controlled fixtures and Earth radius",
+    "GPU query/probe adds observation work; pipeline wall times not FPS or controlled cold comparisons",
+    "No cross-backend bit-identity claim",
+    "Ordinary native point transfer/RHI admission and source-bank publication remain open"
+  ]
+}

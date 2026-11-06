@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Point/fine controlled GPU numerical gate: tools/point-fine-domain-fixture.mjs
+independent F64 oracle -> export-point-fine-domain-gpu.mjs shared shader source
+-> ignored native gfx/point_fine_domain_gpu_tests.rs using production uniforms.
+Vk+DX12 full/fused pass with trace-consumption and two omitted-write controls;
+data/limits/real-field/performance/publication gates remain explicit in
+docs/point-fine-domain-gpu-2026-11-06.md. No ordinary activation.
+
 Owned fine trace preparation: fine-relief.mjs::getOwnedFineReliefTraceSource
 private exact-field/radius certificate, unchanged legacy packet/sampling.
 Point schema/publication hazards and open gates:

@@ -15,6 +15,8 @@ mod global_relief;
 #[cfg(test)]
 mod global_relief_gpu_tests;
 #[cfg(test)]
+mod point_fine_domain_gpu_tests;
+#[cfg(test)]
 mod orbit_relief_gpu_tests;
 mod textures;
 mod uniforms;

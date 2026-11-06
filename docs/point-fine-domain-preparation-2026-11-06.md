@@ -94,7 +94,11 @@ distance lower bounds, invalid-metadata fallback execution, nearest-root/image
 equivalence, temporal transitions, whole-frame performance or cold compilation.
 No new browser/ordinary-native image, GPU timing or public acceptance occurred.
 
-NEXT: actual GPU numeric/ray gates with negative/stale/NaN controls, seams,
+Controlled GPU successor: docs/point-fine-domain-gpu-2026-11-06.md passes actual
+Vulkan/DX12 full+fused root/cap/trace-consumption/negative/v4 checks, with explicit
+synthetic-field and origin/radius limits. It is NOT real-scene FPS acceptance.
+
+NEXT: actual streamed-field GPU numeric/ray gates, seams,
 grazing and near-support transitions. Then match owned producer data and CPU/RHI
 admission with an atomically prepared consumer bank, including explicit v4/
 dual-fine fallback, and run full-scene image/cost gates before enabling it.

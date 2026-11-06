@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Current publication/headroom outcome: docs/runner-headroom-release-2026-11-06.md.
+f830af0c /Deploy42153691529 attempt2 SUCCESS/public exactHTTPS verified. One old
+local tag reclaimed under existing40tag/48h/keep10/container-ID guards. Starting
+margin only54MiB/postbuild unknown; recurrence NOT solved. Never repeat recovery
+without fresh measurements or infer unique bytes from nominal sizes/tag count.
+
 Runner disk exhaustion: docs/runner-disk-recovery-2026-11-04.md. Deploy41733594701
 failed writing its own diagnostic log, not compiling WGSL. Manual GH-hosted
 diagnostics reuse existing SSH identity independently of the full runner. Scope

@@ -44,7 +44,7 @@ struct Sample {
     height: f64,
 }
 
-fn checked<T>(device: &wgpu::Device, label: &str, action: impl FnOnce() -> T) -> T {
+pub(super) fn checked<T>(device: &wgpu::Device, label: &str, action: impl FnOnce() -> T) -> T {
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let result = action();
     device.poll(wgpu::Maintain::Wait);
@@ -72,7 +72,7 @@ fn mapped_bytes(device: &wgpu::Device, buffer: &wgpu::Buffer) -> Vec<u8> {
     bytes
 }
 
-fn read_buffer(device: &wgpu::Device, queue: &wgpu::Queue, source: &wgpu::Buffer) -> Vec<u8> {
+pub(super) fn read_buffer(device: &wgpu::Device, queue: &wgpu::Queue, source: &wgpu::Buffer) -> Vec<u8> {
     checked(device, "complete relief buffer readback", || {
         let staging = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("relief-qa-full-readback"),

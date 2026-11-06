@@ -1,0 +1,20 @@
+
+running 1 test
+Point/fine compiler: None; fixture SHA cf547f536d235933b1fd38f8906012ea1bdbbf9f058f5eededbbfc23e31f4748
+Point/fine adapter: AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "NVIDIA", driver_info: "621.14", backend: Vulkan }
+Point/fine pipeline canonical.wgsl wall_ms=50.753
+Point/fine pipeline optimized.wgsl wall_ms=52.108
+Point/fine case=A-legacy program=0 repeat=0 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+Point/fine case=A-legacy program=0 repeat=1 SHA=19e9dd502ebce568bef10ceaa953cb6bb7a511a676cb7cf7a3d15b4fabc8988b
+
+thread 'gfx::point_fine_domain_gpu_tests::native_point_fine_domain_gpu' (25100) panicked at src\gfx\point_fine_domain_gpu_tests.rs:277:21:
+A-legacy program1 ray0: output poison
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test gfx::point_fine_domain_gpu_tests::native_point_fine_domain_gpu ... FAILED
+
+failures:
+
+failures:
+    gfx::point_fine_domain_gpu_tests::native_point_fine_domain_gpu
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.38s

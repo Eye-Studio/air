@@ -1,0 +1,999 @@
+{
+  "schemaVersion": 1,
+  "profile": "full",
+  "radius": 6371000,
+  "cameraHeight": 200000,
+  "domainDistanceTolerance": 2,
+  "cases": [
+    {
+      "id": "A-legacy",
+      "equivalentTo": null,
+      "packet": "packet-0.bin",
+      "queries": "queries-0.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "A-valid",
+      "equivalentTo": null,
+      "packet": "packet-1.bin",
+      "queries": "queries-1.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 1
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "A-stale-tail",
+      "equivalentTo": "A-legacy",
+      "packet": "packet-2.bin",
+      "queries": "queries-2.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "A-wrong-pointer",
+      "equivalentTo": "A-legacy",
+      "packet": "packet-3.bin",
+      "queries": "queries-3.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "A-bad-tag",
+      "equivalentTo": "A-legacy",
+      "packet": "packet-4.bin",
+      "queries": "queries-4.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "A-nan-parent-bound",
+      "equivalentTo": "A-legacy",
+      "packet": "packet-5.bin",
+      "queries": "queries-5.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "A-inf-center",
+      "equivalentTo": "A-legacy",
+      "packet": "packet-6.bin",
+      "queries": "queries-6.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "A-nan-plane",
+      "equivalentTo": "A-legacy",
+      "packet": "packet-7.bin",
+      "queries": "queries-7.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1100.0002559198078,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.1767578125,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.21287052945472,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-legacy",
+      "equivalentTo": null,
+      "packet": "packet-8.bin",
+      "queries": "queries-8.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-valid",
+      "equivalentTo": null,
+      "packet": "packet-9.bin",
+      "queries": "queries-9.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 1
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": null
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-stale-tail",
+      "equivalentTo": "B-legacy",
+      "packet": "packet-10.bin",
+      "queries": "queries-10.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-wrong-pointer",
+      "equivalentTo": "B-legacy",
+      "packet": "packet-11.bin",
+      "queries": "queries-11.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-bad-tag",
+      "equivalentTo": "B-legacy",
+      "packet": "packet-12.bin",
+      "queries": "queries-12.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-nan-parent-bound",
+      "equivalentTo": "B-legacy",
+      "packet": "packet-13.bin",
+      "queries": "queries-13.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-inf-center",
+      "equivalentTo": "B-legacy",
+      "packet": "packet-14.bin",
+      "queries": "queries-14.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "B-nan-plane",
+      "equivalentTo": "B-legacy",
+      "packet": "packet-15.bin",
+      "queries": "queries-15.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    },
+    {
+      "id": "v4-camera-fallback",
+      "equivalentTo": null,
+      "packet": "packet-16.bin",
+      "queries": "queries-16.bin",
+      "expected": [
+        {
+          "expectedRoot": 199899.91155671107,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3488859.9600332445,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 199470.5835069538,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.98975443386,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1099.8751980878465,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 1097.051688140644,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": 1321137.258186894,
+          "rootTolerance": 49,
+          "minimumDomainDistance": 3199462.8501075255,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199097.34276054462,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 97.75757360996035,
+          "expectedEligible": 0
+        },
+        {
+          "expectedRoot": null,
+          "rootTolerance": 2,
+          "minimumDomainDistance": 199096.9719674271,
+          "expectedEligible": 0
+        }
+      ]
+    }
+  ],
+  "files": {
+    "canonical.wgsl": "10088d04f80b1b001b967b1e6017a818534ce2f8efbc57a8b68992cd03c34d47",
+    "optimized.wgsl": "3c92ed86f4398dbffee1a2548984b5ad41105ea213d569c3f6bd4099631f4e59",
+    "packet-0.bin": "88b8f5dc10c359553d12b411b27207c56a2cfd964f8df155d8f177686f716719",
+    "queries-0.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-1.bin": "a877601603e0658776ae63a99ceb5a29716224ee431b4a318c22dd4b58034b87",
+    "queries-1.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-2.bin": "5d0a326ed65d0aab14040d404658c523530c33765db40dde055c484ddd9af1b5",
+    "queries-2.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-3.bin": "c2dca97ffd8db411314c79f96d64f273c9817ff1b8e11f138b70b0bae7cac4f2",
+    "queries-3.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-4.bin": "f633c253f6c92cd218bb9b79d8051e8960f6e77ee218641d878ef7bad7a6fd9f",
+    "queries-4.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-5.bin": "498e0d98c0abb6b6aef4b8a4ba26ff0e72f8256f9417aa0b326c372a1a3eb0a4",
+    "queries-5.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-6.bin": "c778dad9ed87e3bb3488b45ae86e0da27403aea80970132d77226ec1b0af789c",
+    "queries-6.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-7.bin": "7a791e71cac27946ed68475367f1de966d25785f02dbcf92605218d968428d12",
+    "queries-7.bin": "93d2205a75b69e363b102dc5bdda0f365c2d7191dec260e3e2c1250257da67ab",
+    "packet-8.bin": "50e1a3451776e6570ea4a8e954406e1228b354ade2a950ee19f361cd7f418fd9",
+    "queries-8.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-9.bin": "90eb80e60e828723180719eadddeb3aa64d86a1ae60bb9372d4e3e6f672eac67",
+    "queries-9.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-10.bin": "22a7b37fcc981bf6340cc5da9c73c5ba535f6f63567985a0ca88cf8c5de9823d",
+    "queries-10.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-11.bin": "66226c7671024d6d973639fbf10b68b3849ed26914570c861c9ca9e836ac352b",
+    "queries-11.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-12.bin": "a35d67f0db752c277b131f4c182c3d4a83b873ed06bad47f1550bdd52d44cfe4",
+    "queries-12.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-13.bin": "6cdf10b25ac141bbebcd56f40970cdccda0959382ec7e58ed46e29240dc0d0e0",
+    "queries-13.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-14.bin": "9a02af9cb57e6c9a9824694b08f6caa7508f3b064f663005d571df46fd463c6d",
+    "queries-14.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-15.bin": "1d9d1b0c35b964ece834a0df3bc50ad81da30c777ae68c9d002cb65896f6f9d0",
+    "queries-15.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0",
+    "packet-16.bin": "a43b1af887186a8aa251328e86c618505bf8d16f04db68427b97767b2d6bdd5b",
+    "queries-16.bin": "7f4bdf3b7aceb14dd87ad9e31336f9a386a6ded0430c6aec7d793f44efe0d9a0"
+  }
+}

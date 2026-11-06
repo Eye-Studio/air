@@ -1,5 +1,36 @@
 # Current Agent Handoff
 
+## Latest: Controlled GPU Gate Passed; f830 Runtime Actually Published
+
+Previous turn PROGRESS/f830foundationOFF. Current PROGRESS: independentF64 dense
+shell/root+angularvolume oracle, explicitshared-source exporter/full+fused, ignored
+nativeGPUtest usingPRODUCTIONwrite_uniforms/instance policy/reusedQAreadback.
+ActualVk621.14+DX12/DXC bothPASS full17cases/68retainedroots+fused16/64,7active
+domainwitnesses each. Trace.xyz==domain.xyz/w0 confirms routeISused. Everydraw
+freshNaNpoison/fullreadback/repeatSHA; negativehint/staletail/NaN/Inf fallback
+bitexact inSAMEenabledpipeline; properv4cameraroot kept. Both omittedcanonical
+andoptimized-only firstwrites caughtpoison/expectedchild101. Total264dispatches/
+2112resultrecords INCLUDEduplicatecontrols, NOTrealworldcoverage/FPS. Fullmethod
+andopenlimits: docs/point-fine-domain-gpu-2026-11-06.md. EarthR/origin0/synthetic
+only; profiles/backendhashesmaydiffer. StillOFF/unregistered/noRHIpointadmission.
+Node3084PASS39skip0fail171.508s; nativeDEFAULTfeatures180PASS29ignore17.97s,
+alltargets5.32sPASS. No newwebbuild (QA/native-test/docs only), GPU windows or
+counter/security/driver changes. ScopedCodexSchrodinger fixture+review done;
+reviewroutingcoveragegap fixedBEFOREfinal4GPUs; noCursorretry.
+
+Realpublicstaleness rootcause: Deployf830/42153691529 attempt1 diskheadroomfail,
+nottrigger/CDN/shaders. Existingretentiondryrun42159482391 actual19.77GiBfree;
+onecoordinator-reviewedreclaim42160008874 removedONEoldlocalfrontendtag, free
+20720580->21039624KiB (no data/container/volume/registry mutation). ThenONE
+originalfailedjobsrerun attempt2 SUCCESS/build127705272346/deploy127706431792.
+Coordinator trustedHTTPS verifyPASS exact f830af0c91109fa533b64252032d409a52f9d144,
+app0ada46ce6b/character.e339d0eda0/builtAt04:10:51.707Z. Receipt in aboveGPU
+evidence folder; detailedinfra docs/runner-headroom-release-2026-11-06.md.
+Prebuildmargin54.2MiB/postbuildUNKNOWN, recurrenceNOTsolved/noautopruneretry.
+WorkerCLOSED/allownGPU/build/infrahandles terminal. FullgoalACTIVE.
+NEXT actualretainedfield/callers image+cost/coldcompile and ownedCPU/RHI atomic
+sourcebank integration beforeON; preservepublicruntimevsQAcommit distinction.
+
 ## Latest: Owned Point/Fine Root-Domain Foundation, Still OFF
 
 Previous turn PROGRESS/0b4251ef rejectedcopycandidate. Current PROGRESS:

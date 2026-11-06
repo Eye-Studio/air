@@ -45,6 +45,8 @@ bank atomically. Copied adapters/arrays do not attest source ownership. Keep
 canonical fallback on unsupported cases; never clamp unsupported source slopes.
 The [point-fine domain preparation](../../docs/point-fine-domain-preparation-2026-11-06.md)
 is experimental OFF/unregistered, not ordinary activation or an FPS claim.
+Controlled Vulkan/DX12 full/fused numerical gates:
+[GPU evidence and limits](../../docs/point-fine-domain-gpu-2026-11-06.md).
 Point-v3 owns header15; optional metadata must not shift existing offsets.
 Coarse routing needs certificates outside BOTH fine and active point support,
 capped at entry to both; v4/dual-fine need explicit handling, not geometry loss.
