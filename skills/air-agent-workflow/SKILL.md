@@ -5,6 +5,10 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Headroom recurrence CONFIRMED: Deploy42164373407/d9d393548 failed before build,
+deploy skipped; publicf830 exactHTTPS reverified. See runner-headroom doc below.
+No repeated cleanup/rerun. Next needs fresh df and protected buffer, not lower gate.
+
 Current publication/headroom outcome: docs/runner-headroom-release-2026-11-06.md.
 f830af0c /Deploy42153691529 attempt2 SUCCESS/public exactHTTPS verified. One old
 local tag reclaimed under existing40tag/48h/keep10/container-ID guards. Starting

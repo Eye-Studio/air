@@ -50,6 +50,18 @@ or a new active optimization. It is not browser GPU/image/FPS acceptance.
 
 ## Remaining Risk
 
+Recurrence now CONFIRMED, not hypothetical: shader-path QA commitd9d393548
+triggered [Deploy42164373407](https://github.com/Eye-Studio/air/actions/runs/42164373407).
+It is terminal FAILURE at `Check runner disk headroom`, build-push127717269664
+step5. World-data-check127717271246 and deploy127717350472 are SKIPPED.
+No new image/game deployment occurred. This is not a shader compile failure.
+The coordinator inspected run/jobs read-only; did not repeat cleanup or rerun.
+Any next recovery needs fresh root usage and a bounded protected-headroom policy,
+not another barely-over20GiB reclaim or lowering the safety gate. This commit
+only extends an OFF/unregistered QA source; it is not a new performance release.
+Independent public HTTPS verifier was repeated after this failure: exactf830,
+all five bundles and four UI assets still PASS. No new GPU/FPS evidence implied.
+
 Pre-build root availability was21027044KiB, only54.2MiB above the gate.
 Post-build free space was NOT measured. Recurrence is NOT resolved: another
 release may again fall below the threshold. Do not repeatedly dispatch the same

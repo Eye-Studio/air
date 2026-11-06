@@ -2,6 +2,13 @@
 
 ## Latest: Real Point/Fine Cost Rejected, No Runtime Activation
 
+Checkpoint committed/pushed asd9d393548. Its shader-path change triggered
+Deploy42164373407; terminalFAIL at diskheadroom/build-push127717269664step5,
+deployment/world-data skipped. No cleanup/rerun repeated. Recurrence now proven,
+not just low-margin risk. See docs/runner-headroom-release-2026-11-06.md.
+Delivery next needs fresh df/rollback-safe headroom policy, NOT lower gate or
+blind repetition. No new ordinary performance release has been claimed.
+
 Previous turn made progress: e502ebbe committed/pushed numerical GPU evidence
 and the actual f830 public deployment recovery. This continuation moves from
 synthetic fixtures to real retained frame217. Exact owned coarse/fine parent
