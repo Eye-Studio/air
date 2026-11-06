@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Exact Wrap Published And Public Bytes Verified
+
+Previous turn PROGRESSd16fac735 sharedguard+dualbackendgain. This continuation
+PUBLISHED narrow releaseb58a9c823 (parent61e0d9192/tree4445093368), only shader,
+standalone seamtests and receipt. QA-only measuredguard identity test moved
+to relief-wrap-capture.test.mjs so clean release has NO excludedQA dependency.
+12relatedtestsPASS,4clean-exportedseamtestsPASS. IndependentHume finalscope/
+proof/logreview no actionablefindings. OneCodexworkerclosed; no paidCursorretry.
+
+Actual Deploy42215784599 SUCCESS/build127885319424+deploy127886931596, completed
+12:16:13UTC. Normalworldcheckskip.20GiBgatePASS/no cleanup/retry/extraTelegram.
+Actual geography15/24/27/31CACHED, normalnpmreverify existingpacks, frontend89.2s.
+IndependenttrustedHTTPS verifier exactb58a/clean/landing+game/fivebundles/fourUI
+hashesPASS. BuiltAt12:14:40.661Z/app.b17355198c.js1818438B/character.e339d0eda0.js.
+Receipt/selectedlogs/publicJSON: docs/relief-wrap-release-2026-11-06.md and
+docs/evidence/relief-wrap-release-20261106/. Postbuilddiskspace NOTmeasured.
+Main metadata-only217fdf9d968 followsb58a, adding receipt/logs/publicJSON and
+minimalcanonical LightTransport skillnote; no runtime change/redeployment.
+Public runtime expectedrevision remainsb58a, not this documentationcommit.
+
+Main promotion usedprivateindex preservingnormalHEAD/index/noreset/no broadmerge
+orforcepush. BranchHEADthenf54ecde449; local source remainschecked sharedguard.
+No BrowserUse exposed; priorURLsafetystops NOTbypassed byCUA/Playwright/browser
+flags. Thus no newordinarybrowserimage/FPS/startup claim. Actualpublicdelivered
+guard is not proof of totalEarthFPS or native/browserparity. NEXT ordinaryGPU
+acceptance whenavailable +next measuredExp/Solar path costs/startup work; no
+repeat of rejectedhierarchy/angle/prefix knobs. FulloriginalgoalACTIVE.
+
 ## Latest: Exact Wrap Shared Integration Passes Both Component Cost Gates
 
 NEWconcrete runtime progress, not just profiler tooling. Independent mapping

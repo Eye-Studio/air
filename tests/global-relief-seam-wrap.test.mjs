@@ -74,4 +74,3 @@ test('ordinary indexes and one-period seam neighbors execute no remainder', () =
     }
   }
 });
-

@@ -80,7 +80,8 @@ forwidth1; corrected the test to the actual[-width,2*width) guard domain, not th
 implementation. General identity still covers all signed inputs/positivewidths.
 
 Browser visual/FPS, other captures, whole-frame speed, public delivery and NVIDIA
-shader startup remain open requirements. No deployed improvement is claimed.
+shader startup remain open requirements. Subsequent exact public delivery is
+verified in docs/relief-wrap-release-2026-11-06.md, not a browser FPS acceptance.
 Do not infer first cold-draw timing or compileWallMs from reheated cost results.
 
 Final55targeted Node testsPASS/0skips, sharedpassassemblyPASS. `npm run build`

@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Exact-wrap releaseb58a9c823: docs/relief-wrap-release-2026-11-06.md.
+Deploy42215784599 SUCCESS/public exacttrustedHTTPS verified; ordinarybrowser
+unavailable explicitly, no URL-safety bypass. Narrow3blob/privateindex promotion
+preserves normalHEAD/index and excludes QA-tool test dependencies. Do not merge
+all unrelated branch work or repeat deployment/Telegram checks after success.
+World preparation CACHED is not GPU shader cache; postbuilddiskspace unknown.
+
 Buffered manual recovery: docs/runner-buffered-headroom-2026-11-06.md.
 eb041217 adds strict20/25/30GiB choice/default25; build minimum stays20/noauto
 cleanup. Fresh dry144eligible/0removed; ONE reclaim7oldfrontend tags reached25.05.

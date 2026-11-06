@@ -4,6 +4,8 @@ Shared exact index acceleration: global-relief.js::globalReliefWrapX, measured
 source-pinned tools/relief-wrap-capture.mjs. Integer proof/fallback identity,
 actual shared-body/no-remainder tests, dualbackend A/B/A6.5..7.6%componentgain:
 docs/relief-wrap-fast-path-2026-11-06.md. No public/whole-scene FPS claim.
+Exact source deliveryb58a9c823 subsequentlyverified by trustedHTTPS:
+docs/relief-wrap-release-2026-11-06.md. Whole-sceneGPU acceptance remains open.
 
 Shader-object hardware QA: tools/analyze-nsight-pipelines.mjs reads validated
 first11 CSV columns; tail never mapped, fixture covers shifted/equal-width rows.
