@@ -1,0 +1,19 @@
+{"event":"fixture-validated","input":{"records":65536,"activeRecords":11463,"skyRecords":5087,"nonfinite":0,"payloadSha256":"5b744f29506b276b8b37dc53ccacff11583d10718a3ead089beb2745a74e026b","qualityAccepted":false,"performanceAccepted":false,"checkedOutputExact":false,"provenance":"Matched capture, Prepare/Expand source hashes and derived ABI; separate restored-input submission, not whole-graph scratch readback."},"sourceHashes":{"gather":"26fed8014039e0474d24f29e0e4c5c29e276a6ddc3b851747a93ba76d363e700","root":"4dd0142ac27b9a1cc8033103244cea0fc399a3441dd8252b5a07f2419765f473","reference":"8a5d4f6b7adeee735417e2e7d85a59628858eba70d459dfb20dddeb146a820d0","badTag":"9c164a19a00649e21c2914574dbe6231a0638c3e65acb45d79d8ed8f65f15570","towardBody":"a8d9e23ed6de6bd834f781c08425ac20565191353e5f5651d237df1316c75ae9"}}
+{"event":"device-created","adapter":"D3D12 driver version 32.0.16.2114"}
+{"event":"pipeline-start","name":"gather"}
+{"event":"pipeline-ready","name":"gather","milliseconds":15.195799999999963}
+{"event":"pipeline-start","name":"root"}
+{"event":"pipeline-ready","name":"root","milliseconds":1524.0486}
+{"event":"pipeline-start","name":"reference"}
+{"event":"pipeline-ready","name":"reference","milliseconds":2622.6296}
+{"event":"pipeline-start","name":"badTag"}
+{"event":"pipeline-ready","name":"badTag","milliseconds":48.798899999999776}
+{"event":"pipeline-start","name":"towardBody"}
+{"event":"pipeline-ready","name":"towardBody","milliseconds":26.166400000000067}
+{"event":"dispatch-start","name":"reference"}
+{"event":"dispatch-readback-complete","name":"reference"}
+{"event":"dispatch-start","name":"gather"}
+{"event":"dispatch-readback-complete","name":"gather"}
+{"event":"dispatch-start","name":"omitted"}
+{"event":"dispatch-readback-complete","name":"omitted"}
+{"event":"dispatch-start","name":"badTag"}

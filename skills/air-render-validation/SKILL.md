@@ -290,11 +290,11 @@ still not GPU execution.
 
 # Air Render Validation
 
-Solar-input exports: docs/solar-input-gather-2026-11-06.md. Opt-in original
-Prepare+Expand submission exports Naga-derived leaf ABI under a NEW AIRRAY kind;
-old Prepare reader must reject it. Two Vulkan payloads identical, historical
-full-image mismatch retained/exit1. Gather/root Naga success is NOT GPU numerical,
-whole-component cost or ordinary browser acceptance. Do not relabel QA as speedup.
+Solar GPU query gates: docs/sky-query-gpu-2026-11-06.md. Real gather/root/direct
+reference, exact readbacks and omitted/tag/input-direction controls; source-aware
+new Solar AIRRAY reader. Baseline ALLmisses requires toward-body positive control.
+Explicit dawn.node create() owner retains runtime through cleanup; prior native
+AV logs stay retained. Numerical gates NOT whole-Solar/image/FPS acceptance.
 
 Fixed authored Earth fixture added alongside Orbit in the SAME owner:
 docs/native-earth-fixed-frame-2026-11-06.md. ActualVk/Dx20checked draws with real

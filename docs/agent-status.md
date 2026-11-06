@@ -3,9 +3,11 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: ABI-v2 readiness/root and GPU sky-query producer
-factories, plus actual native Prepare+Expand Solar-input exports. Default root
-bytes unchanged. Method/evidence: docs/solar-input-gather-2026-11-06.md.
+Latest continuation PROGRESS: actual GPU sky-gather -> readiness/root execution,
+bounded GPU batch owner, source-aware Solar reader and independent readback gate.
+Method/evidence: docs/sky-query-gpu-2026-11-06.md.10,174published slots match
+original direct reference bitwise; omitted/tag8 controls poison all results,
+changed view directions produce5087positive roots; errors0.57focusedtestsPASS.
 No ordinary renderer activation or scene speedup acceptance.
 
 11,463 exact captured GPU rays:0bit mismatches/0nonfinite,5,719positive roots.
@@ -17,11 +19,11 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Implement bounded source-aware Solar-input reader and GPU-owned batch scheduling,
-not more wrapper/loop-spelling probes. Native new solar-input snapshot has5087sky
-records/11463active and repeat-identical payload; old reader rejects new kind.
-Current RHI owner still uploads CPU bytes; shader readiness/gather are not yet
-executed on GPU. Preserve distinct view-body/camera-Sun/volume-Sun origins,
+Implement dependent volume-Sun GPU producer and complete Solar consumer, then
+full image and whole-component compile/GPU-cost gates, not wrapper probes.
+Native Solar snapshot5087sky/11463active has repeat-identical payload; newreader
+checks source/leaf ABI and oldreader rejects newkind. GPU owner/passes now execute
+on real Dawn D3D12. Preserve distinct view-body/camera-Sun/volume-Sun origins,
 biases, source generation and canonical reduction order. Require real producer
 omission/changed-input controls, full image identity and whole-component cost
 before activation. No previous-frame result reuse or tolerance/budget shortcuts.
@@ -32,7 +34,9 @@ Public runtime remains d582807f; successful delivery/exact bytes are already
 verified. Do not redeploy or repeat Telegram tests for QA-only changes.
 Browser Use unavailable; no URL-safety bypass or ordinary browser claim.
 Cursor paid-executor breaker remains; do not retry based only on auth/status.
-One Codex specialist implemented native export and reviewed readiness tests.
+One Codex specialist implemented Solar reader/reviewed GPU owner; now closed.
+Initial Dawn native AV reproduced twice; explicit create() runtime lifetime pin
+passes original order twice. See evidence; no general crash-cure/FPS claim.
 All owned diagnostics are terminal; no extra windows/security/driver changes.
 User will restore GPU-counter restriction later; do not change it or nag.
 

@@ -42,7 +42,7 @@ export function sceneBufferParts(metadata, payloadBytes) {
   });
 }
 
-async function capturedScene(path, pin) {
+export async function capturedScene(path, pin) {
   const handle = await open(path, 'r');
   try {
     // Keep one descriptor for metadata, selected bytes and full-file attestation.

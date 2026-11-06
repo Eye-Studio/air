@@ -48,6 +48,90 @@ function fixture({ failAllocation = 0, failUpload = 0, failBind = false, failDis
   return { device, buffers, writes, groups, calls, layout, encoder, options, encodeOptions, failure };
 }
 
+const gpuOptions = f => ({ ...f.options, queryBytes: undefined, queryCount: 130,
+  generationTag: 7, viewport: [1024, 768], usage: { ...usage, UNIFORM: 64 } });
+
+test('GPU owner allocates fresh readiness/admission without uploading request coordinates', async () => {
+  const f = fixture(), batch = createBodyQueryBatch(gpuOptions(f));
+  assert.equal(batch.gpuProduced, true);
+  assert.deepEqual(batch.byteSizes, { requests: 4160, results: 520, ready: 520, admission: 16, total: 5216 });
+  assert.deepEqual(f.buffers.map(b => b.descriptor.size), [4160, 520, 520, 16]);
+  assert.equal(f.writes.length, 2);
+  assert.ok(f.writes.every(w => w.buffer !== batch.requests && w.buffer !== batch.ready));
+  assert.deepEqual([...new Uint32Array(f.writes[0].bytes.buffer)], [130, 7, 1024, 768]);
+  assert.deepEqual([...new Uint32Array(f.writes[1].bytes.buffer)], Array(130).fill(0x7fc0a111));
+  await batch.dispose();
+  assert.ok(f.buffers.every(b => b.destroyed === 1));
+});
+
+test('GPU producer ordering, tile offsets and group bindings are explicit and single-use', async () => {
+  const f = fixture(), batch = createBodyQueryBatch(gpuOptions(f));
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /producer first/);
+  const offsets = [[], [], [1280]];
+  batch.encodeProducer(f.encoder, { ...f.encodeOptions, dynamicOffsets: offsets, producerCount: 65 });
+  assert.deepEqual(f.groups[0].descriptor.entries.map(e => e.binding), [0, 2, 3]);
+  assert.ok(f.calls.some(c => c[0] === 'bind' && c[1] === 2 && c[3] === offsets[2]));
+  assert.ok(f.calls.some(c => c[0] === 'dispatch' && c[1] === 2));
+  assert.throws(() => batch.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65 }), /already recorded/);
+  assert.throws(() => batch.encode({ ...f.encoder }, f.encodeOptions), /same ordered encoder/);
+  batch.encode(f.encoder, f.encodeOptions);
+  assert.deepEqual(f.groups[1].descriptor.entries.map(e => e.binding), [0, 1, 2, 3]);
+  assert.deepEqual(f.calls.filter(c => c[0] === 'dispatch').map(c => c.slice(1)), [[2, 1, 1], [3, 1, 1]]);
+  assert.throws(() => batch.dispose(), /completion fence/);
+  await batch.dispose(Promise.resolve());
+});
+
+test('GPU admission is fail-closed before allocations, including full combined budget', () => {
+  for (const change of [
+    { queryBytes: new Uint8Array(32) }, { queryCount: 0 }, { queryCount: -1 }, { queryCount: NaN },
+    { generationTag: 0 }, { generationTag: -1 }, { generationTag: 0x100000000 }, { generationTag: 1.5 },
+    { viewport: [0, 1] }, { viewport: [1, Infinity] }, { viewport: [1] }, { viewport: new Uint32Array([1, 1]) },
+    { viewport: new Array(2) }, { viewport: [, 768] }, { viewport: [1024, ,] },
+    { budgetBytes: 5215 }, { usage },
+  ]) {
+    const f = fixture();
+    assert.throws(() => createBodyQueryBatch({ ...gpuOptions(f), ...change }));
+    assert.equal(f.buffers.length, 0);
+  }
+  const f = fixture();
+  assert.throws(() => createBodyQueryBatch({ ...f.options, generationTag: 1 }), /CPU query mode/);
+  assert.equal(f.buffers.length, 0);
+});
+
+test('GPU failure cleanup covers all four allocations and both uploads', () => {
+  for (let failAllocation = 1; failAllocation <= 4; failAllocation++) {
+    const f = fixture({ failAllocation });
+    assert.throws(() => createBodyQueryBatch(gpuOptions(f)), e => e === f.failure);
+    assert.ok(f.buffers.every(b => b.destroyed === 1));
+  }
+  for (const failUpload of [1, 2]) {
+    const f = fixture({ failUpload });
+    assert.throws(() => createBodyQueryBatch(gpuOptions(f)), e => e === f.failure);
+    assert.ok(f.buffers.every(b => b.destroyed === 1));
+  }
+});
+
+test('partial GPU producer recording needs fence and cannot admit the root', async () => {
+  const f = fixture({ failDispatch: true }), batch = createBodyQueryBatch(gpuOptions(f));
+  assert.throws(() => batch.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65 }), e => e === f.failure);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /producer first/);
+  assert.throws(() => batch.dispose(), /completion fence/);
+  const failure = Error('queue lost');
+  await assert.rejects(batch.dispose(Promise.reject(failure)), e => e === failure);
+  assert.ok(f.buffers.every(b => b.destroyed === 1));
+});
+
+test('invalid producer counts/offsets and foreign identity record nothing', async () => {
+  const f = fixture(), batch = createBodyQueryBatch(gpuOptions(f));
+  for (const change of [{ producerCount: 0 }, { producerCount: 131 }, { producerCount: 1.5 },
+    { dynamicOffsets: [[], [], [-1]] }, { dynamicOffsets: [[], []] },
+    { identity: identity() }, { device: {} }]) {
+    assert.throws(() => batch.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65, ...change }));
+    assert.equal(f.calls.length, 0);
+  }
+  await batch.dispose();
+});
+
 test('admits exact bounds, allocates only two buffers and poisons every result', async () => {
   const f = fixture();
   f.device.limits.maxStorageBufferBindingSize = 65 * 32;

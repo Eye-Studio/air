@@ -1,0 +1,114 @@
+{
+  "mismatches": 0,
+  "publishedSlots": 10174,
+  "positiveRoots": 0,
+  "nonfinite": 0,
+  "directionsMatched": 5087,
+  "changedPositiveViewRoots": 5087,
+  "omissionVerified": true,
+  "wrongTagVerified": true,
+  "expectedSha256": "c5fcc92f96836eb2800e99c6f1a675b3e1c051fa44e4d10acc4a705ee19ec1a2",
+  "actualSha256": "c5fcc92f96836eb2800e99c6f1a675b3e1c051fa44e4d10acc4a705ee19ec1a2",
+  "inputSummary": {
+    "records": 65536,
+    "activeRecords": 11463,
+    "skyRecords": 5087,
+    "nonfinite": 0,
+    "payloadSha256": "5b744f29506b276b8b37dc53ccacff11583d10718a3ead089beb2745a74e026b",
+    "qualityAccepted": false,
+    "performanceAccepted": false,
+    "checkedOutputExact": false,
+    "provenance": "Matched capture, Prepare/Expand source hashes and derived ABI; separate restored-input submission, not whole-graph scratch readback."
+  },
+  "ok": true,
+  "errors": [],
+  "timings": {
+    "gather": 15.204700000000003,
+    "root": 1547.9066,
+    "reference": 2685.0332,
+    "badTag": 12.130199999999604,
+    "towardBody": 32.08009999999922
+  },
+  "artifacts": [
+    {
+      "name": "reference-roots.bin",
+      "bytes": 524288,
+      "sha256": "c5fcc92f96836eb2800e99c6f1a675b3e1c051fa44e4d10acc4a705ee19ec1a2"
+    },
+    {
+      "name": "reference-ready.bin",
+      "bytes": 524288,
+      "sha256": "07854d2fef297a06ba81685e660c332de36d5d18d546927d30daad6d7fda1541"
+    },
+    {
+      "name": "reference-requests.bin",
+      "bytes": 4194304,
+      "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "name": "gather-roots.bin",
+      "bytes": 524288,
+      "sha256": "c5fcc92f96836eb2800e99c6f1a675b3e1c051fa44e4d10acc4a705ee19ec1a2"
+    },
+    {
+      "name": "gather-ready.bin",
+      "bytes": 524288,
+      "sha256": "77bfe7d678f358cf281a0295d5735efaa6abe0c401f3946d0cd667d023f0577d"
+    },
+    {
+      "name": "gather-requests.bin",
+      "bytes": 4194304,
+      "sha256": "c620d3aefb379524834b2a7aaf0e229cda22278c621f692750cdbd077cbcacd6"
+    },
+    {
+      "name": "omitted-roots.bin",
+      "bytes": 524288,
+      "sha256": "4638d825f510adc7cb2e186ab03bdef7ac2cf0c2821d0cbf306dbf1a9171cf6a"
+    },
+    {
+      "name": "omitted-ready.bin",
+      "bytes": 524288,
+      "sha256": "07854d2fef297a06ba81685e660c332de36d5d18d546927d30daad6d7fda1541"
+    },
+    {
+      "name": "omitted-requests.bin",
+      "bytes": 4194304,
+      "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "name": "badTag-roots.bin",
+      "bytes": 524288,
+      "sha256": "4638d825f510adc7cb2e186ab03bdef7ac2cf0c2821d0cbf306dbf1a9171cf6a"
+    },
+    {
+      "name": "badTag-ready.bin",
+      "bytes": 524288,
+      "sha256": "7b47aa3cd5b2f54bd6f137af0fcfdf4c6e0e4062954d5af45dcc5ace6fd4f520"
+    },
+    {
+      "name": "badTag-requests.bin",
+      "bytes": 4194304,
+      "sha256": "c620d3aefb379524834b2a7aaf0e229cda22278c621f692750cdbd077cbcacd6"
+    },
+    {
+      "name": "towardBody-roots.bin",
+      "bytes": 524288,
+      "sha256": "f2af286f41e65003feaa8ab56a539db62c23bcc9668f6ff3fb12de6cd991c19d"
+    },
+    {
+      "name": "towardBody-ready.bin",
+      "bytes": 524288,
+      "sha256": "77bfe7d678f358cf281a0295d5735efaa6abe0c401f3946d0cd667d023f0577d"
+    },
+    {
+      "name": "towardBody-requests.bin",
+      "bytes": 4194304,
+      "sha256": "fdfde3e6120ec9b01c4cef8beee6f53b25a7b7c039977f04231f0faace1a2d13"
+    }
+  ],
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "backend": "d3d12",
+  "compileOnly": false,
+  "performanceAccepted": false,
+  "imageAccepted": false
+}
