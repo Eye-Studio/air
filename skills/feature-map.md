@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual workgroup step/refill QA: tools/specular-relief-queue.mjs, dry Expand
+only, source-SHA admission/unchanged384B ABI/bindings/normal-mask-patch resume.
+Vulkan wholepass costREJECTED14..17%slower despite60exactnative frames:
+docs/specular-relief-queue-2026-11-06.md. No production registration.
+
 Resumable relief QA: tools/global-relief-stepper.mjs derives phases from the
 canonical root; specular-stepper-capture.mjs redirects actual captured callers.
 17tests, Naga and bounded Vk/DXC image identities plus omitted-root negative:

@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Actual Workgroup Root Queue Rejected On Cost
+
+Previous turn PROGRESS e8dae633 source-derived phase correctness. This turn
+implemented tools/specular-relief-queue.mjs QA-only actual64worker/256job queue
+for one audited dry Expand reflection ray/pixel; canonical step/refill, then
+barrier and unchanged normal/mask/patch/scene resume. No newbindings/ABI or
+production activation. Final actual capturec3012e60...; sameEXE Vulkan A/B/A
+19.144896/22.358240/19.585616ms, candidate14..17%SLOWER/p95worse, controls2.30%
+median drift.60native outputs exact ownbaseline/0nonfinite; original460browser
+mismatches and exit1 unchanged. No DX12 sweep after Vulkan fail. Details:
+docs/specular-relief-queue-2026-11-06.md. All own GPU handles terminal.
+Independent CodexDarwin single-ray audit/tests:11/11PASS, combinedstepper28/28
+including Naga0skips. Found/fixed dependencydrift gate via whole-sourceSHA pins
+and NaN threshold semantics before finalcostcapture. No Cursor paid retry.
+Next requires actual marcher-work evidence/materially different traversal;
+do not repeat queue-size variants or infer bandwidth/register cause from this.
+Full goal ACTIVE, public runtime remains d9d393548; QA-only push is not deploy.
+
 ## Latest: Source-Derived Relief Stepper Foundation
 
 QA only: tools/global-relief-stepper.mjs derives init/one iteration directly

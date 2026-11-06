@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual workgroup root queue cost REJECTED: docs/specular-relief-queue-2026-11-06.md.
+256jobs/64lanes step/refill retains canonical native image but Vulkan wholepass
+14..17%slower. NO activation or unchanged queue-size sweep. Dry Expand has one
+stored reflection ray; Solar has multiple different queries, cannot reuse one
+cached scalar. Any dependency drift must fail closed before substitution.
+
 Source-derived resumable relief root QA: docs/global-relief-stepper-2026-11-06.md.
 Init/one canonical iteration preserve retry budgets192/1024 and tolerances;
 sequential driver retains actual Vulkan/DXC native frame identities. Negative

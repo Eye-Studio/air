@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Workgroup Relief Queue: Cost Rejected
+
+Actual source-derived per-lane step/refill for dry Expand, 256jobs/64workers,
+sameEXE Vulkan A/B/A19.144896/22.358240/19.585616ms. Candidate14..17%slower,
+p95worse; all60native images exact/0nonfinite, originalbrowser mismatch remains.
+No runtime activation/DX12 sweep/deployment. Preserve reviewed single-ray
+closure and full-source admission pins. Method/limits:
+docs/specular-relief-queue-2026-11-06.md. No unchanged queue-size sweep; next
+needs actual marcher-work evidence or a materially different traversal.
+
 ## Horizontal Workgroups: Vulkan Component Pass, DX12 Regression
 
 Actual retained2178x8->32x1, sameEXE fullpass A/B/A: Vulkan19.198624/18.048544/

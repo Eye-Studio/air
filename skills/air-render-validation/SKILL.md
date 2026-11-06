@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual root-queue rejection: docs/specular-relief-queue-2026-11-06.md. Strict
+source-SHA/single-ray closure, 11tests/Naga,60whole native replay images pass;
+sameEXE A/B/A cost14..17%worse. Do NOT promote correctness to performance or
+deploy this diagnostic. No DX12 queue sweep after Vulkan failure.
+
 Relief stepper QA: docs/global-relief-stepper-2026-11-06.md. 17tests/Naga and
 two actual full replay outputs perbackend preserve native identities; negative
 root omission changes image. Original browser mismatch remains. This proves
