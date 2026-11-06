@@ -9,6 +9,12 @@ Explicit ObserverCoordinates standalone mode retains default16B ABI; optional
 input, omitted dispatch and actualframe bytes.5334x2selected points contained,
 not whole-field/portable/FPS/native/Metal acceptance. No counter access needed.
 
+Correlated radial replay: docs/relief-radial-envelope-2026-11-07.md. Existing
+5334normal+5334changed radial values and normal-only complete fields contained.
+Changed fields are NOT checked against original source bounds.531positive leaf
+intervals do not mean531saved steps; measure overlap/cost. All4hit-root leaves
+stay nonpositive/uncertain; no whole-ray or portable rejection flags promoted.
+
 Geography observation adds80B mode through explicit ObserverGeography, requiring
 all prior observer flags; old16B/32B/48B unchanged. Actual5334x2samples pass,
 old48Bprefix exact: docs/relief-geographic-observer-2026-11-07.md. Check20finite

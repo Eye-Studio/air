@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Correlated rounded field: docs/relief-radial-envelope-2026-11-07.md. Source-derived
+error budgets and quadratic ray support contain actualradials/normalfields.
+531partial leaves positive,28unresolved,0whole rays accepted; all4hitrootleaves
+stay nonpositive/uncertain. Operation-tree scope only, no arbitrary reassociation
+or portable certificate. Next amortized partial-segment GPUcandidate with exact
+roots/image/ALL-pass cost; no whole-ray skip or budget/terrain degradation.
+
 Actual parent/geography: docs/relief-geographic-observer-2026-11-07.md.
 5334x2samples pass geographic/parent bounds and observed-scalar v3composition;
 old48Bprefix exact. Radial altitude is observed, NOT a certified radial error.

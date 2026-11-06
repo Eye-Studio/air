@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Correlated rounded radial/field model: tools/relief-rounding-budget.mjs,
+relief-radial-envelope.mjs, probe-relief-radial-envelope.mjs;
+docs/relief-radial-envelope-2026-11-07.md. Retained5334x2radials+5334originalfields
+contained.531of1136leaf intervals positive in scoped model,28unresolved; NOwhole
+ray is admitted and no GPU steps/FPS saved yet. Never promote those counts alone.
+
 Actual geographic gate: optional80B observer in relief-segment-observer-stage,
 relief-segment-observer-dawn and relief-geographic-observer-cases.mjs;
 docs/relief-geographic-observer-2026-11-07.md.5334x2direction/latlon/parent and

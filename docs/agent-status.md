@@ -3,7 +3,22 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: actual80B geographic/parent observer executed.
+Latest continuation PROGRESS: correlated rounded radial+v3field model built and
+CPU-replayed on retained80B data.5334normal+5334changed radials contained,5334
+original fullfields contained; maxradialwidth.551758m, NOT empiricalepsilon.
+docs/relief-radial-envelope-2026-11-07.md retains sourcepins/allrows.1108/1136
+field leaves supported,28unresolved,531positiveInModel.0/12whole rays admitted;
+all4hitroot-containing leaves notpositive. Review found no unsoundness within
+stated operationtree scope; arbitraryreassociation/portable proof remains open.
+Next measure positive-interval overlap with actual canonicalstep locations;
+counts alone are not savings. Then assess partial-segment GPUcandidate with fallback and
+exactroot/image/ALL-pass cost gates. No CPUperray game path, no whole-ray reject,
+step-budget cut or terrain degradation. No newGPU/browser/runtime/FPS/deploy.
+156focused+6retained tests pass/0skip, logs retained; assembly succeeds. Old34
+historical audit-pin failures not rerun/refreshed. Paid Cursor breaker stays
+closed; reused Codex math review and retained checks completed.
+
+Previous continuation: actual80B geographic/parent observer executed.
 5334normal+5334changed samples allsupported/0escapes incl observed-scalar
 v3composition; old48Bprefix bit-identical forboth. Radial altitude OBSERVED,
 not bounded. docs/relief-geographic-observer-2026-11-07.md retains7artifacts+
