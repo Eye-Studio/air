@@ -133,6 +133,16 @@ fn globalReliefReadElev(idx: i32) -> f32 {
 }
 
 fn globalReliefWrapX(cx: i32, width: i32) -> i32 {
+  // Most filtered neighbors are already in range or cross one longitude seam.
+  if (width > 0) {
+    if (cx >= 0) {
+      if (cx < width) { return cx; }
+      let next = cx - width;
+      if (next < width) { return next; }
+    } else if (cx >= -width) {
+      return cx + width;
+    }
+  }
   // Keep remainder operands nonnegative on every backend, including at ix=-1.
   // -1-cx also stays representable when cx is the minimum signed integer.
   if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
