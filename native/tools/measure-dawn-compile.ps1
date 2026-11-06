@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Capture,
     [Parameter(Mandatory = $true)][ValidateSet('d3d12', 'vulkan')][string]$Backend,
     [Parameter(Mandatory = $true)]
-    [ValidateSet('specularPrepare', 'specularExpand', 'specularLighting', 'specularSolarLighting', 'specularCompose')]
+    [ValidateSet('specularPrepare', 'specularExpand', 'specularLighting', 'specularSolarLighting', 'specularCompose', 'bodyQuery')]
     [string]$Stage,
     [Parameter(Mandatory = $true)][string]$DawnModule,
     [Parameter(Mandatory = $true)][string]$OutputDirectory,
@@ -69,6 +69,10 @@ try {
             $records[0].event -eq 'provenance' -and $records[0].backend -eq $Backend -and
             $records[0].stage -eq $Stage -and $records[0].selectedCodeSHA256 -match '^[a-f0-9]{64}$' -and
             $records[0].dumpShaders -eq [bool]$DumpShaders -and $records[1].dumpShaders -eq [bool]$DumpShaders -and
+            (($Stage -eq 'bodyQuery' -and $records[0].entryPoint -eq 'bodyQueryMain' -and
+              $records[0].sourceMode -eq 'body-query-prototype' -and $records[1].sourceMode -eq 'body-query-prototype') -or
+             ($Stage -ne 'bodyQuery' -and $records[0].entryPoint -eq 'specularMain' -and
+              $records[0].sourceMode -eq 'captured-stage' -and $records[1].sourceMode -eq 'captured-stage')) -and
             $records[1].ok -eq $true -and $records[1].compileOnly -eq $true -and
             $records[1].image -eq $false -and $null -eq $records[1].fps -and
             $records[1].adapterInfo.isFallbackAdapter -eq $false -and

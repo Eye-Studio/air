@@ -1,0 +1,132 @@
+﻿{
+    "outcome":  "compiled",
+    "limit":  null,
+    "failure":  null,
+    "exitCode":  0,
+    "durationSeconds":  23.4082601,
+    "timeoutSeconds":  120,
+    "maxWorkingSetMiB":  6144,
+    "minFreeMemoryMiB":  4096,
+    "maxLogMiB":  16,
+    "timeReport":  true,
+    "compileOnly":  true,
+    "image":  false,
+    "fps":  null,
+    "samples":  [
+                    {
+                        "seconds":  1.0241379,
+                        "workingSetBytes":  213909504,
+                        "freePhysicalBytes":  19483217920
+                    },
+                    {
+                        "seconds":  2.0512627,
+                        "workingSetBytes":  292945920,
+                        "freePhysicalBytes":  19410919424
+                    },
+                    {
+                        "seconds":  3.0562248999999997,
+                        "workingSetBytes":  449597440,
+                        "freePhysicalBytes":  19249205248
+                    },
+                    {
+                        "seconds":  4.0761308,
+                        "workingSetBytes":  485568512,
+                        "freePhysicalBytes":  19218243584
+                    },
+                    {
+                        "seconds":  5.0955414,
+                        "workingSetBytes":  429113344,
+                        "freePhysicalBytes":  19269275648
+                    },
+                    {
+                        "seconds":  6.1021205,
+                        "workingSetBytes":  572993536,
+                        "freePhysicalBytes":  19121811456
+                    },
+                    {
+                        "seconds":  7.1213245,
+                        "workingSetBytes":  438304768,
+                        "freePhysicalBytes":  19259973632
+                    },
+                    {
+                        "seconds":  8.1262987999999989,
+                        "workingSetBytes":  433647616,
+                        "freePhysicalBytes":  19267051520
+                    },
+                    {
+                        "seconds":  9.1312657,
+                        "workingSetBytes":  433704960,
+                        "freePhysicalBytes":  19265564672
+                    },
+                    {
+                        "seconds":  10.141821,
+                        "workingSetBytes":  433717248,
+                        "freePhysicalBytes":  19188707328
+                    },
+                    {
+                        "seconds":  11.1522758,
+                        "workingSetBytes":  435302400,
+                        "freePhysicalBytes":  19204141056
+                    },
+                    {
+                        "seconds":  12.1714503,
+                        "workingSetBytes":  435302400,
+                        "freePhysicalBytes":  19199868928
+                    },
+                    {
+                        "seconds":  13.1856946,
+                        "workingSetBytes":  435318784,
+                        "freePhysicalBytes":  19201470464
+                    },
+                    {
+                        "seconds":  14.192215099999999,
+                        "workingSetBytes":  435335168,
+                        "freePhysicalBytes":  19199967232
+                    },
+                    {
+                        "seconds":  15.212669199999999,
+                        "workingSetBytes":  438784000,
+                        "freePhysicalBytes":  19197722624
+                    },
+                    {
+                        "seconds":  16.2293207,
+                        "workingSetBytes":  462036992,
+                        "freePhysicalBytes":  19170725888
+                    },
+                    {
+                        "seconds":  17.2452579,
+                        "workingSetBytes":  483762176,
+                        "freePhysicalBytes":  19147563008
+                    },
+                    {
+                        "seconds":  18.2639595,
+                        "workingSetBytes":  525783040,
+                        "freePhysicalBytes":  19107815424
+                    },
+                    {
+                        "seconds":  19.2784628,
+                        "workingSetBytes":  479002624,
+                        "freePhysicalBytes":  19150778368
+                    },
+                    {
+                        "seconds":  20.297262,
+                        "workingSetBytes":  530706432,
+                        "freePhysicalBytes":  19149668352
+                    },
+                    {
+                        "seconds":  21.3026916,
+                        "workingSetBytes":  510754816,
+                        "freePhysicalBytes":  19170308096
+                    },
+                    {
+                        "seconds":  22.320949799999998,
+                        "workingSetBytes":  522473472,
+                        "freePhysicalBytes":  19157463040
+                    },
+                    {
+                        "seconds":  23.342183,
+                        "workingSetBytes":  317177856,
+                        "freePhysicalBytes":  19366658048
+                    }
+                ]
+}

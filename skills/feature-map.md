@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Independent body-query prototype: shaders/webgpu/body-query-stage.mjs; exact
+root +bounded32B/4B interface, Dawn/Naga compilation only, not ordinary graph.
+docs/body-query-stage-2026-11-06.md. Actual compiler pass parser/cause limits:
+tools/analyze-dxc-time-report.mjs, docs/dxc-pass-timing-2026-11-06.md.
+
 Dawn generated-code cost: tools/extract-dawn-hlsl.mjs, optional dump mode and
 native/tools/measure-dxc-source.ps1. Whole DXIL match +same compiler reproduce
 23.681s compile-only cost; docs/dawn-dxc-source-2026-11-06.md. Not a renderer fix.

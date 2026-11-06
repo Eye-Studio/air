@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Independent Geometry Query Stage Implemented, Not Activated
+
+Previous turn PROGRESS3c1d43e69 isolated matching DXC cost. This continuation
+adds actual pass report (same object): Jump Threading7.3585s/inline6.3819s;
+strict parser44tests, no GPU/source-cause inference. One parent ERP static-call
+fusion candidate fails Dawn gate30.873s vs~25s control; no promotion/retry.
+
+NEW shared shaders/webgpu/body-query-stage.mjs creates one canonical root-call
+closure and32B requests/4B results. Factory prunes unused bound globals/layouts:
+final4storage/1uniform/no textures, emptygroups1/2, group3query IO. Final53,685B
+WGSL SHA69a59569... passes real Naga and Dawn D3D12/RTX3060Ti2.273spipeline.
+This does LESS than Solar, not a scene speedup. QA CLI explicitly bodyQuery /
+body-query-prototype, never forged captured frame. Original five-stage schema
+and ordinary renderer untouched. Docs/body-query-stage-2026-11-06.md +raw receipts.
+
+87focusedtestsPASS0skip; two useful Codex specialists completed/closed, Cursor
+breaker unchanged. No owned child/window/system change or runtime deploy;
+publicd582/full original goal ACTIVE. NEXT actual bounded query resource owner
+and numeric comparison on captured f32 rays, then dependent gather/root/reduce
+scheduling and whole-image/cost gates. Do not activate from compile-only proof.
+
 ## Latest: Same Dawn Shader Reproduced In Standalone DXC
 
 Previous turn PROGRESS a14027f6 closed a failed tail candidate. This turn adds

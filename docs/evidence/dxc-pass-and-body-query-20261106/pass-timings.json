@@ -1,0 +1,3829 @@
+{
+  "sourceSHA256": "a826f370554c209ff9dc409a34b819c65b89ae85d26c8a636f72d9c5fd29fbdc",
+  "evidence": "CPU compiler pass timing; not GPU/frame timing or proof of source cause.",
+  "aggregation": "Printed Total only; repeated names remain separate. Do not add parent and child timings or assert rounded row sums equal Total.",
+  "total": {
+    "index": 180,
+    "name": "Total",
+    "user": {
+      "seconds": 21,
+      "percent": 100
+    },
+    "system": {
+      "seconds": 1.5312,
+      "percent": 100
+    },
+    "userSystem": {
+      "seconds": 22.5312,
+      "percent": 100
+    },
+    "wall": {
+      "seconds": 22.9001,
+      "percent": 100
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "name": "Jump Threading",
+      "user": {
+        "seconds": 6.9219,
+        "percent": 33
+      },
+      "system": {
+        "seconds": 0.3438,
+        "percent": 22.4
+      },
+      "userSystem": {
+        "seconds": 7.2656,
+        "percent": 32.2
+      },
+      "wall": {
+        "seconds": 7.3585,
+        "percent": 32.1
+      }
+    },
+    {
+      "index": 1,
+      "name": "Inliner for always_inline functions",
+      "user": {
+        "seconds": 5.75,
+        "percent": 27.4
+      },
+      "system": {
+        "seconds": 0.6094,
+        "percent": 39.8
+      },
+      "userSystem": {
+        "seconds": 6.3594,
+        "percent": 28.2
+      },
+      "wall": {
+        "seconds": 6.3819,
+        "percent": 27.9
+      }
+    },
+    {
+      "index": 2,
+      "name": "Global Value Numbering",
+      "user": {
+        "seconds": 2.2812,
+        "percent": 10.9
+      },
+      "system": {
+        "seconds": 0.1719,
+        "percent": 11.2
+      },
+      "userSystem": {
+        "seconds": 2.4531,
+        "percent": 10.9
+      },
+      "wall": {
+        "seconds": 2.528,
+        "percent": 11
+      }
+    },
+    {
+      "index": 3,
+      "name": "Global Value Numbering",
+      "user": {
+        "seconds": 1.6875,
+        "percent": 8
+      },
+      "system": {
+        "seconds": 0.0781,
+        "percent": 5.1
+      },
+      "userSystem": {
+        "seconds": 1.7656,
+        "percent": 7.8
+      },
+      "wall": {
+        "seconds": 1.8019,
+        "percent": 7.9
+      }
+    },
+    {
+      "index": 4,
+      "name": "Dxil Conditional Mem2Reg",
+      "user": {
+        "seconds": 0.3594,
+        "percent": 1.7
+      },
+      "system": {
+        "seconds": 0.0312,
+        "percent": 2
+      },
+      "userSystem": {
+        "seconds": 0.3906,
+        "percent": 1.7
+      },
+      "wall": {
+        "seconds": 0.4441,
+        "percent": 1.9
+      }
+    },
+    {
+      "index": 5,
+      "name": "Dxil Delete dead loops",
+      "user": {
+        "seconds": 0.3906,
+        "percent": 1.9
+      },
+      "system": {
+        "seconds": 0.0469,
+        "percent": 3.1
+      },
+      "userSystem": {
+        "seconds": 0.4375,
+        "percent": 1.9
+      },
+      "wall": {
+        "seconds": 0.4363,
+        "percent": 1.9
+      }
+    },
+    {
+      "index": 6,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.25,
+        "percent": 1.2
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.25,
+        "percent": 1.1
+      },
+      "wall": {
+        "seconds": 0.2521,
+        "percent": 1.1
+      }
+    },
+    {
+      "index": 7,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.2031,
+        "percent": 1
+      },
+      "system": {
+        "seconds": 0.0312,
+        "percent": 2
+      },
+      "userSystem": {
+        "seconds": 0.2344,
+        "percent": 1
+      },
+      "wall": {
+        "seconds": 0.22,
+        "percent": 1
+      }
+    },
+    {
+      "index": 8,
+      "name": "SROA Parameter HLSL",
+      "user": {
+        "seconds": 0.1719,
+        "percent": 0.8
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.1875,
+        "percent": 0.8
+      },
+      "wall": {
+        "seconds": 0.1787,
+        "percent": 0.8
+      }
+    },
+    {
+      "index": 9,
+      "name": "Dxil Eliminate Vector",
+      "user": {
+        "seconds": 0.1406,
+        "percent": 0.7
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.1562,
+        "percent": 0.7
+      },
+      "wall": {
+        "seconds": 0.1657,
+        "percent": 0.7
+      }
+    },
+    {
+      "index": 10,
+      "name": "Induction Variable Simplification",
+      "user": {
+        "seconds": 0.1406,
+        "percent": 0.7
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.1406,
+        "percent": 0.6
+      },
+      "wall": {
+        "seconds": 0.1503,
+        "percent": 0.7
+      }
+    },
+    {
+      "index": 11,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.1094,
+        "percent": 0.5
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.125,
+        "percent": 0.6
+      },
+      "wall": {
+        "seconds": 0.1229,
+        "percent": 0.5
+      }
+    },
+    {
+      "index": 12,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.1094,
+        "percent": 0.5
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.1094,
+        "percent": 0.5
+      },
+      "wall": {
+        "seconds": 0.1186,
+        "percent": 0.5
+      }
+    },
+    {
+      "index": 13,
+      "name": "DXIL Remove Dead Blocks",
+      "user": {
+        "seconds": 0.1094,
+        "percent": 0.5
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.1094,
+        "percent": 0.5
+      },
+      "wall": {
+        "seconds": 0.112,
+        "percent": 0.5
+      }
+    },
+    {
+      "index": 14,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.0938,
+        "percent": 0.4
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0938,
+        "percent": 0.4
+      },
+      "wall": {
+        "seconds": 0.1065,
+        "percent": 0.5
+      }
+    },
+    {
+      "index": 15,
+      "name": "Simplify Instructions",
+      "user": {
+        "seconds": 0.0781,
+        "percent": 0.4
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0938,
+        "percent": 0.4
+      },
+      "wall": {
+        "seconds": 0.0985,
+        "percent": 0.4
+      }
+    },
+    {
+      "index": 16,
+      "name": "Value Propagation",
+      "user": {
+        "seconds": 0.1094,
+        "percent": 0.5
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.1094,
+        "percent": 0.5
+      },
+      "wall": {
+        "seconds": 0.097,
+        "percent": 0.4
+      }
+    },
+    {
+      "index": 17,
+      "name": "Value Propagation",
+      "user": {
+        "seconds": 0.0781,
+        "percent": 0.4
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0938,
+        "percent": 0.4
+      },
+      "wall": {
+        "seconds": 0.0903,
+        "percent": 0.4
+      }
+    },
+    {
+      "index": 18,
+      "name": "Unroll loops",
+      "user": {
+        "seconds": 0.0938,
+        "percent": 0.4
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0938,
+        "percent": 0.4
+      },
+      "wall": {
+        "seconds": 0.0896,
+        "percent": 0.4
+      }
+    },
+    {
+      "index": 19,
+      "name": "DXIL simple GVN hoist",
+      "user": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0828,
+        "percent": 0.4
+      }
+    },
+    {
+      "index": 20,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0809,
+        "percent": 0.4
+      }
+    },
+    {
+      "index": 21,
+      "name": "Simplify Instructions",
+      "user": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0781,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.078,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 22,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0781,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0756,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 23,
+      "name": "Simplify Instructions",
+      "user": {
+        "seconds": 0.0781,
+        "percent": 0.4
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0781,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0747,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 24,
+      "name": "Unroll loops",
+      "user": {
+        "seconds": 0.0781,
+        "percent": 0.4
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0781,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0738,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 25,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0733,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 26,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0722,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 27,
+      "name": "Dead Code Elimination",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0693,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 28,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0781,
+        "percent": 0.4
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0781,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0645,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 29,
+      "name": "DXIL Precise Propagate",
+      "user": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0603,
+        "percent": 0.3
+      }
+    },
+    {
+      "index": 30,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0572,
+        "percent": 0.2
+      }
+    },
+    {
+      "index": 31,
+      "name": "Bitcode Writer",
+      "user": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0552,
+        "percent": 0.2
+      }
+    },
+    {
+      "index": 32,
+      "name": "Interprocedural Sparse Conditional Constant Propagation",
+      "user": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0625,
+        "percent": 0.3
+      },
+      "wall": {
+        "seconds": 0.0546,
+        "percent": 0.2
+      }
+    },
+    {
+      "index": 33,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "wall": {
+        "seconds": 0.0544,
+        "percent": 0.2
+      }
+    },
+    {
+      "index": 34,
+      "name": "Simplify Instructions",
+      "user": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "wall": {
+        "seconds": 0.0464,
+        "percent": 0.2
+      }
+    },
+    {
+      "index": 35,
+      "name": "DXIL Generator",
+      "user": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "wall": {
+        "seconds": 0.0358,
+        "percent": 0.2
+      }
+    },
+    {
+      "index": 36,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0353,
+        "percent": 0.2
+      }
+    },
+    {
+      "index": 37,
+      "name": "Reassociate expressions",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0341,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 38,
+      "name": "Sparse Conditional Constant Propagation",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0331,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 39,
+      "name": "DxilConvergentMark",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0317,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 40,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0311,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 41,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0297,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 42,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0296,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 43,
+      "name": "Unroll loops",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0285,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 44,
+      "name": "Reassociate expressions",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0281,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 45,
+      "name": "Float to int",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.028,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 46,
+      "name": "Dead Global Elimination",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0271,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 47,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0261,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 48,
+      "name": "Scalarize vector operations",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0245,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 49,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0469,
+        "percent": 0.2
+      },
+      "wall": {
+        "seconds": 0.0225,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 50,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0221,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 51,
+      "name": "HLSL DXIL Finalize Module",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0213,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 52,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0206,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 53,
+      "name": "Dead Code Elimination",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0201,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 54,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0196,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 55,
+      "name": "Expand HLSL store intrinsics",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.017,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 56,
+      "name": "Rotate Loops",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.017,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 57,
+      "name": "Bit-Tracking Dead Code Elimination",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.017,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 58,
+      "name": "HL matrix lower",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0163,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 59,
+      "name": "Dead Code Elimination",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0161,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 60,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0157,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 61,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.015,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 62,
+      "name": "Preprocess HLModule after inline",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0145,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 63,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0144,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 64,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0141,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 65,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0125,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 66,
+      "name": "CallGraph Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0122,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 67,
+      "name": "Dxil Erase Dead Region",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0121,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 68,
+      "name": "Aggressive Dead Code Elimination",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.012,
+        "percent": 0.1
+      }
+    },
+    {
+      "index": 69,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.011,
+        "percent": 0
+      }
+    },
+    {
+      "index": 70,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0105,
+        "percent": 0
+      }
+    },
+    {
+      "index": 71,
+      "name": "Post-Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.01,
+        "percent": 0
+      }
+    },
+    {
+      "index": 72,
+      "name": "Reducibility Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0096,
+        "percent": 0
+      }
+    },
+    {
+      "index": 73,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0091,
+        "percent": 0
+      }
+    },
+    {
+      "index": 74,
+      "name": "Memory Dependence Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0084,
+        "percent": 0
+      }
+    },
+    {
+      "index": 75,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0082,
+        "percent": 0
+      }
+    },
+    {
+      "index": 76,
+      "name": "Dead Code Elimination",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.008,
+        "percent": 0
+      }
+    },
+    {
+      "index": 77,
+      "name": "Dead Code Elimination",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.008,
+        "percent": 0
+      }
+    },
+    {
+      "index": 78,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.008,
+        "percent": 0
+      }
+    },
+    {
+      "index": 79,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0079,
+        "percent": 0
+      }
+    },
+    {
+      "index": 80,
+      "name": "Remove unused exception handling info",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0075,
+        "percent": 0
+      }
+    },
+    {
+      "index": 81,
+      "name": "Memory Dependence Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0075,
+        "percent": 0
+      }
+    },
+    {
+      "index": 82,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0075,
+        "percent": 0
+      }
+    },
+    {
+      "index": 83,
+      "name": "Lazy Value Information Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0071,
+        "percent": 0
+      }
+    },
+    {
+      "index": 84,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0071,
+        "percent": 0
+      }
+    },
+    {
+      "index": 85,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0071,
+        "percent": 0
+      }
+    },
+    {
+      "index": 86,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.007,
+        "percent": 0
+      }
+    },
+    {
+      "index": 87,
+      "name": "Rotate Loops",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.007,
+        "percent": 0
+      }
+    },
+    {
+      "index": 88,
+      "name": "DXIL simple GVN eliminate region",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0065,
+        "percent": 0
+      }
+    },
+    {
+      "index": 89,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0065,
+        "percent": 0
+      }
+    },
+    {
+      "index": 90,
+      "name": "Dead Store Elimination",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0064,
+        "percent": 0
+      }
+    },
+    {
+      "index": 91,
+      "name": "Post-Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0061,
+        "percent": 0
+      }
+    },
+    {
+      "index": 92,
+      "name": "Lazy Value Information Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.006,
+        "percent": 0
+      }
+    },
+    {
+      "index": 93,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.006,
+        "percent": 0
+      }
+    },
+    {
+      "index": 94,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0312,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.006,
+        "percent": 0
+      }
+    },
+    {
+      "index": 95,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0055,
+        "percent": 0
+      }
+    },
+    {
+      "index": 96,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0055,
+        "percent": 0
+      }
+    },
+    {
+      "index": 97,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0055,
+        "percent": 0
+      }
+    },
+    {
+      "index": 98,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.005,
+        "percent": 0
+      }
+    },
+    {
+      "index": 99,
+      "name": "CallGraph Construction",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.005,
+        "percent": 0
+      }
+    },
+    {
+      "index": 100,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.005,
+        "percent": 0
+      }
+    },
+    {
+      "index": 101,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.005,
+        "percent": 0
+      }
+    },
+    {
+      "index": 102,
+      "name": "Dead Global Elimination",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.005,
+        "percent": 0
+      }
+    },
+    {
+      "index": 103,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.005,
+        "percent": 0
+      }
+    },
+    {
+      "index": 104,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0045,
+        "percent": 0
+      }
+    },
+    {
+      "index": 105,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0045,
+        "percent": 0
+      }
+    },
+    {
+      "index": 106,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0044,
+        "percent": 0
+      }
+    },
+    {
+      "index": 107,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0041,
+        "percent": 0
+      }
+    },
+    {
+      "index": 108,
+      "name": "Deduce function attributes",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.004,
+        "percent": 0
+      }
+    },
+    {
+      "index": 109,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.004,
+        "percent": 0
+      }
+    },
+    {
+      "index": 110,
+      "name": "Dominator Tree Construction",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.004,
+        "percent": 0
+      }
+    },
+    {
+      "index": 111,
+      "name": "Delete dead loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0036,
+        "percent": 0
+      }
+    },
+    {
+      "index": 112,
+      "name": "Dead Global Elimination",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0035,
+        "percent": 0
+      }
+    },
+    {
+      "index": 113,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.0031,
+        "percent": 0
+      }
+    },
+    {
+      "index": 114,
+      "name": "Replace dynamic indexing vector with array",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.003,
+        "percent": 0
+      }
+    },
+    {
+      "index": 115,
+      "name": "Natural Loop Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.003,
+        "percent": 0
+      }
+    },
+    {
+      "index": 116,
+      "name": "Rotate Loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.003,
+        "percent": 0
+      }
+    },
+    {
+      "index": 117,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.003,
+        "percent": 0
+      }
+    },
+    {
+      "index": 118,
+      "name": "SROA",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.003,
+        "percent": 0
+      }
+    },
+    {
+      "index": 119,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.0156,
+        "percent": 0.1
+      },
+      "wall": {
+        "seconds": 0.002,
+        "percent": 0
+      }
+    },
+    {
+      "index": 120,
+      "name": "Global Variable Optimizer",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.002,
+        "percent": 0
+      }
+    },
+    {
+      "index": 121,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.002,
+        "percent": 0
+      }
+    },
+    {
+      "index": 122,
+      "name": "Lazy Value Information Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.002,
+        "percent": 0
+      }
+    },
+    {
+      "index": 123,
+      "name": "Loop-Closed SSA Form Pass",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0015,
+        "percent": 0
+      }
+    },
+    {
+      "index": 124,
+      "name": "MergedLoadStoreMotion",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0015,
+        "percent": 0
+      }
+    },
+    {
+      "index": 125,
+      "name": "Dxil Fix Const Array Initializer",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.001,
+        "percent": 0
+      }
+    },
+    {
+      "index": 126,
+      "name": "Delete dead loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.001,
+        "percent": 0
+      }
+    },
+    {
+      "index": 127,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.001,
+        "percent": 0
+      }
+    },
+    {
+      "index": 128,
+      "name": "Dxil Loop Unroll",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.001,
+        "percent": 0
+      }
+    },
+    {
+      "index": 129,
+      "name": "Canonicalize natural loops",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.001,
+        "percent": 0
+      }
+    },
+    {
+      "index": 130,
+      "name": "Lower 'expect' Intrinsics",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.001,
+        "percent": 0
+      }
+    },
+    {
+      "index": 131,
+      "name": "DXIL Lower createHandleForLib",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0.0005,
+        "percent": 0
+      }
+    },
+    {
+      "index": 132,
+      "name": "Translate raw buffer load",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 133,
+      "name": "Target Transform Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 134,
+      "name": "Target Library Information",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 135,
+      "name": "Strip Unused Function Prototypes",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 136,
+      "name": "Simplify the CFG",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 137,
+      "name": "Scalar Evolution Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 138,
+      "name": "Scalar Evolution Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 139,
+      "name": "Scalar Evolution Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 140,
+      "name": "Scalar Evolution Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 141,
+      "name": "Scalar Evolution Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 142,
+      "name": "Scalar Evolution Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 143,
+      "name": "SROA",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 144,
+      "name": "Remove all unused function except entry from HLModule",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 145,
+      "name": "Remove all unused function except entry from DxilModule",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 146,
+      "name": "NoPausePasses",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 147,
+      "name": "No Alias Analysis (always returns 'may' alias)",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 148,
+      "name": "Module Verifier",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 149,
+      "name": "Merge Duplicate Global Constants",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 150,
+      "name": "Memory Dependence Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 151,
+      "name": "Lower static global into Alloca",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 152,
+      "name": "Lower static global into Alloca",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 153,
+      "name": "Legalize parameter",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 154,
+      "name": "Invalidate undef resources",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 155,
+      "name": "Inline Cost Analysis",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 156,
+      "name": "Hoist constant arrays",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 157,
+      "name": "HLSL Remove unnecessary dx.break conditions",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 158,
+      "name": "HLSL High-Level Metadata Ensure",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 159,
+      "name": "HLSL DXIL wave sensitiveity validation",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 160,
+      "name": "HLSL DXIL Metadata Emit",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 161,
+      "name": "HLSL DXIL Cleanup Address Space Cast",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 162,
+      "name": "Flatten multi-dim array into one-dim array",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 163,
+      "name": "Eliminate Available Externally Globals",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 164,
+      "name": "DxilConvergentClear",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 165,
+      "name": "Dxil Value Cache",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 166,
+      "name": "Dxil Rewrite Output Arg Debug Info",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 167,
+      "name": "Dxil Delete Redundant Debug Values",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 168,
+      "name": "Dxil Delete Redundant Debug Values",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 169,
+      "name": "Dead Argument Elimination",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 170,
+      "name": "DXIL legalize sample offset",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 171,
+      "name": "DXIL Mutate resource to handle",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 172,
+      "name": "DXIL Legalize Static Resource Use",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 173,
+      "name": "DXIL Legalize Resource Use",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 174,
+      "name": "DXIL Cleanup dynamic resource handle calls",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 175,
+      "name": "Compute information related to ViewID",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 176,
+      "name": "Basic Alias Analysis (stateless AA impl)",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 177,
+      "name": "Assumption Cache Tracker",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 178,
+      "name": "Alignment from assumptions",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    },
+    {
+      "index": 179,
+      "name": "A No-Op Barrier Pass",
+      "user": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "wall": {
+        "seconds": 0,
+        "percent": 0
+      }
+    }
+  ],
+  "topWallRows": [
+    {
+      "index": 0,
+      "name": "Jump Threading",
+      "user": {
+        "seconds": 6.9219,
+        "percent": 33
+      },
+      "system": {
+        "seconds": 0.3438,
+        "percent": 22.4
+      },
+      "userSystem": {
+        "seconds": 7.2656,
+        "percent": 32.2
+      },
+      "wall": {
+        "seconds": 7.3585,
+        "percent": 32.1
+      }
+    },
+    {
+      "index": 1,
+      "name": "Inliner for always_inline functions",
+      "user": {
+        "seconds": 5.75,
+        "percent": 27.4
+      },
+      "system": {
+        "seconds": 0.6094,
+        "percent": 39.8
+      },
+      "userSystem": {
+        "seconds": 6.3594,
+        "percent": 28.2
+      },
+      "wall": {
+        "seconds": 6.3819,
+        "percent": 27.9
+      }
+    },
+    {
+      "index": 2,
+      "name": "Global Value Numbering",
+      "user": {
+        "seconds": 2.2812,
+        "percent": 10.9
+      },
+      "system": {
+        "seconds": 0.1719,
+        "percent": 11.2
+      },
+      "userSystem": {
+        "seconds": 2.4531,
+        "percent": 10.9
+      },
+      "wall": {
+        "seconds": 2.528,
+        "percent": 11
+      }
+    },
+    {
+      "index": 3,
+      "name": "Global Value Numbering",
+      "user": {
+        "seconds": 1.6875,
+        "percent": 8
+      },
+      "system": {
+        "seconds": 0.0781,
+        "percent": 5.1
+      },
+      "userSystem": {
+        "seconds": 1.7656,
+        "percent": 7.8
+      },
+      "wall": {
+        "seconds": 1.8019,
+        "percent": 7.9
+      }
+    },
+    {
+      "index": 4,
+      "name": "Dxil Conditional Mem2Reg",
+      "user": {
+        "seconds": 0.3594,
+        "percent": 1.7
+      },
+      "system": {
+        "seconds": 0.0312,
+        "percent": 2
+      },
+      "userSystem": {
+        "seconds": 0.3906,
+        "percent": 1.7
+      },
+      "wall": {
+        "seconds": 0.4441,
+        "percent": 1.9
+      }
+    },
+    {
+      "index": 5,
+      "name": "Dxil Delete dead loops",
+      "user": {
+        "seconds": 0.3906,
+        "percent": 1.9
+      },
+      "system": {
+        "seconds": 0.0469,
+        "percent": 3.1
+      },
+      "userSystem": {
+        "seconds": 0.4375,
+        "percent": 1.9
+      },
+      "wall": {
+        "seconds": 0.4363,
+        "percent": 1.9
+      }
+    },
+    {
+      "index": 6,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.25,
+        "percent": 1.2
+      },
+      "system": {
+        "seconds": 0,
+        "percent": 0
+      },
+      "userSystem": {
+        "seconds": 0.25,
+        "percent": 1.1
+      },
+      "wall": {
+        "seconds": 0.2521,
+        "percent": 1.1
+      }
+    },
+    {
+      "index": 7,
+      "name": "Combine redundant instructions",
+      "user": {
+        "seconds": 0.2031,
+        "percent": 1
+      },
+      "system": {
+        "seconds": 0.0312,
+        "percent": 2
+      },
+      "userSystem": {
+        "seconds": 0.2344,
+        "percent": 1
+      },
+      "wall": {
+        "seconds": 0.22,
+        "percent": 1
+      }
+    },
+    {
+      "index": 8,
+      "name": "SROA Parameter HLSL",
+      "user": {
+        "seconds": 0.1719,
+        "percent": 0.8
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.1875,
+        "percent": 0.8
+      },
+      "wall": {
+        "seconds": 0.1787,
+        "percent": 0.8
+      }
+    },
+    {
+      "index": 9,
+      "name": "Dxil Eliminate Vector",
+      "user": {
+        "seconds": 0.1406,
+        "percent": 0.7
+      },
+      "system": {
+        "seconds": 0.0156,
+        "percent": 1
+      },
+      "userSystem": {
+        "seconds": 0.1562,
+        "percent": 0.7
+      },
+      "wall": {
+        "seconds": 0.1657,
+        "percent": 0.7
+      }
+    }
+  ]
+}

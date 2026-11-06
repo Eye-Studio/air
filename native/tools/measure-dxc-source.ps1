@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$DxcExecutable,
     [Parameter(Mandatory = $true)][string]$Hlsl,
-    [Parameter(Mandatory = $true)][string]$OutputDirectory
+    [Parameter(Mandatory = $true)][string]$OutputDirectory,
+    [switch]$TimeReport
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'compile-memory.ps1')
@@ -19,12 +20,14 @@ $stdout = Join-Path $output 'stdout.log'
 $stderr = Join-Path $output 'stderr.log'
 $arguments = @($source, '-T', 'cs_6_8', '-E', 'dawn_entry_point', '-O3', '-Zpr', '-Gis',
     '-HV', '2021', '-opt-disable', 'structurize-loop-exits-for-unroll', '-Fo', $object)
+if ($TimeReport) { $arguments += '-ftime-report' }
 $provenance = [ordered]@{
     executableSHA256 = (Get-FileHash -LiteralPath $executable).Hash
     compilerSHA256 = (Get-FileHash -LiteralPath $compiler).Hash
     validatorSHA256 = (Get-FileHash -LiteralPath $validator).Hash
     sourceSHA256 = (Get-FileHash -LiteralPath $source).Hash
     arguments = $arguments
+    timeReport = [bool]$TimeReport
 }
 $provenance | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $output 'provenance.json') -Encoding utf8
 $process = $null
@@ -70,7 +73,8 @@ finally {
     $timer.Stop()
     [pscustomobject]@{ outcome = $outcome; limit = $limit; failure = $failure; exitCode = $exitCode
         durationSeconds = $timer.Elapsed.TotalSeconds; timeoutSeconds = 120; maxWorkingSetMiB = 6144
-        minFreeMemoryMiB = 4096; maxLogMiB = 16; compileOnly = $true; image = $false; fps = $null; samples = $samples.ToArray()
+        minFreeMemoryMiB = 4096; maxLogMiB = 16; timeReport = [bool]$TimeReport
+        compileOnly = $true; image = $false; fps = $null; samples = $samples.ToArray()
     } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'report.json') -Encoding utf8
     Write-Output "Outcome=$outcome seconds=$($timer.Elapsed.TotalSeconds)"
 }

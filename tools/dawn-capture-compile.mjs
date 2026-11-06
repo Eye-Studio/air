@@ -4,6 +4,7 @@ import { open } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { isAbsolute, basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { buildBodyQueryStage } from '../shaders/webgpu/body-query-stage.mjs';
 
 export const STAGES = Object.freeze(['specularPrepare', 'specularExpand', 'specularLighting', 'specularSolarLighting', 'specularCompose']);
 const check = (ok, message) => { if (!ok) throw Error(message); };
@@ -98,7 +99,7 @@ export function parseArgs(args) {
   check(args.length === 4 || (args.length === 5 && args[4] === '--dump-shaders'), 'Usage: FILE.airspc d3d12|vulkan STAGE ABSOLUTE_WEBGPU_INDEX_JS [--dump-shaders]');
   const [file, backend, stageId, modulePath] = args;
   check(['d3d12', 'vulkan'].includes(backend), 'Unknown backend');
-  check(STAGES.includes(stageId), 'Unknown stage');
+  check(STAGES.includes(stageId) || stageId === 'bodyQuery', 'Unknown stage');
   check(isAbsolute(modulePath) && !modulePath.includes('://') && !/^[\\/]{2}/.test(modulePath)
     && !/[?#\0]/.test(modulePath) && basename(modulePath) === 'index.js', 'Absolute local webgpu index.js path required');
   const dumpShaders = args.length === 5;
@@ -168,9 +169,16 @@ export async function compileStage(gpu, stage) {
 
 export async function main(args, { importModule = url => import(url), log = console.log, standalone = false } = {}) {
   const options = parseArgs(args);
-  const capture = await readCaptureMetadata(options.file, options.stageId);
-  log(JSON.stringify({ event: 'provenance', backend: options.backend, stage: options.stageId, entryPoint: capture.stage.entryPoint,
-    metadataSHA256: capture.metadataSHA256, selectedCodeSHA256: capture.selectedCodeSHA256, dumpShaders: options.dumpShaders, compileOnly: true, image: false, fps: null }));
+  const bodyQuery = options.stageId === 'bodyQuery';
+  const capture = await readCaptureMetadata(options.file, bodyQuery ? 'specularSolarLighting' : options.stageId);
+  let stage = capture.stage;
+  if (bodyQuery) {
+    const { window } = await import('../tests/helpers/ray-transport.mjs').then(m => m.loadRayTransport('specular'));
+    stage = buildBodyQueryStage(stage.code, window.EngineWgslModuleSelector, stage.bindGroups);
+  }
+  log(JSON.stringify({ event: 'provenance', backend: options.backend, stage: options.stageId, entryPoint: stage.entryPoint,
+    sourceMode: bodyQuery ? 'body-query-prototype' : 'captured-stage', baseCodeSHA256: capture.selectedCodeSHA256,
+    metadataSHA256: capture.metadataSHA256, selectedCodeSHA256: sha(stage.code), dumpShaders: options.dumpShaders, compileOnly: true, image: false, fps: null }));
   const start = performance.now();
   const api = await importModule(pathToFileURL(options.modulePath).href);
   const moduleImportMs = performance.now() - start;
@@ -178,10 +186,11 @@ export async function main(args, { importModule = url => import(url), log = cons
   const createStart = performance.now();
   const gpu = api.create(dawnCreateOptions(options.backend, options.dumpShaders));
   const createMs = performance.now() - createStart;
-  const result = await compileStage(gpu, capture.stage);
+  const result = await compileStage(gpu, stage);
   result.timings.moduleImportMs = moduleImportMs;
   result.timings.createMs = createMs;
   result.dumpShaders = options.dumpShaders;
+  result.sourceMode = bodyQuery ? 'body-query-prototype' : 'captured-stage';
   log(JSON.stringify(result));
   return result;
 }

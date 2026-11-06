@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+DXC pass report: docs/dxc-pass-timing-2026-11-06.md. Same object; Jump Threading
+7.3585s/always_inline6.3819s, not source-cause/GPU proof. Strict parser preserves
+repeated rows. Root-only prototype compiles2.273s but does less work than Solar;
+never claim this as scene speedup or accepted query/image correctness.
+
 Dawn/DXC attribution: docs/dawn-dxc-source-2026-11-06.md. Opt-in safe shader dump,
 bounded exact HLSL extraction and full DXIL comparison reproduce the SAME shader
 in standalone DXC23.681s vs Dawn pipeline24.984s. Not exact phase subtraction,
