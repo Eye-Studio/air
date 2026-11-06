@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exact per-view camera context QA, NOT admitted/runtimeABI:
+docs/solar-relief-work-2026-11-06.md. Fresh384B reserved tail AFTER ordinary
+scratch capacity, perTile producer stage before consumer/current snapshot,
+unchanged ordinary resources; omit producer exposes poison. No crossframe cache.
+Failed cost gate; don't activate or change grouping to chase a lucky result.
+
 QA hierarchy transfer: docs/relief-hierarchy-gpu-2026-11-06.md. Fresh export
 arrays/frozen metadata,45912B appended AFTER complete binding18allocation; all
 old bytes preserved, same-generation shader offsets/resource prepared together.

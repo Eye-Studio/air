@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Exact Camera Context And Header Memo: Cost Rejected
+
+Solar actual204623rootcalls/509967iterations; independently matched per-pixel
+scope sums show view-body54.625%, volumeSun5.765% of steps, NOT GPU time.
+Exact4scalar camera context six-stage scratch-tail prototype A/B/A18.039024/
+18.256656/18.016192ms =>slower1.2..1.3%; omissioncontrol proves consumption.
+Separate ABI-free immutable headerBOOL memo18.143312/18.148784/18.0604ms =>no
+gain. Neither admitted;120nativeidentities do not waive failedcost/browsergate.
+No spelling/grouping sweeps/activation/DX12/deployment. Source/evidence/17tests:
+docs/solar-relief-work-2026-11-06.md. Next view-body/source domains/amortized work.
+
 ## Actor Hierarchy GPU Traversal: Both Cost Variants Not Admitted
 
 Raw hierarchy binary export/upload and actual GPU consumer exist in QA only.

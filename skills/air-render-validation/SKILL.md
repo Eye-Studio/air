@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Solar scopes: docs/solar-relief-work-2026-11-06.md. Per-pixel root-step sums
+match independent counter image; per-scope>2048 emits negative sentinel BEFORE
+12-bit packing/RGBA16F rounding. Max1024 root steps is not exhaustion proof.
+Context producer omission gives40989nonfinite; ordinary120nativeidentities do
+not waive both failed cost gates. No step-share->GPU-time inference.
+
 Hierarchy consumption vs cost: docs/relief-hierarchy-gpu-2026-11-06.md.
 Actual Expand -35.268% iterations does NOT imply whole-component speedup;
 table metadata slower4%, exact arithmetic metadata gain<1%, bothNOTadmitted.

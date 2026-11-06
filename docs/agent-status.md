@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Solar Work Split And Two Exact-Reuse Candidates Rejected
+
+Previous turn PROGRESS78b88e11 measured hierarchy. This turn actual stage profile
+finds Solar9.108480ms/Expand7.805440ms of18.665216ms component (timestamped mode;
+not comparable to uninstrumented gates). Actual Solar204623rootcalls/509967steps,
+max14calls/pixel,1024steps/root; maximum does NOT prove exhaustion.
+Scoped diagnostic matches independent original total at EVERY pixel:
+other120021/viewbody278567/cameraSun81978/volumeSun29401. Viewbody54.625% of
+iterations, volume5.765%; not proportional time. No scattering/budget reduction.
+
+QA six-stage exact camera context stores four scalars in fresh poisoned384B
+scratch tail perTile. Native identity retained, omissionnegativecontrol40989
+nonfinite; A/B/A18.039024/18.256656/18.016192ms =>SLOWER1.2..1.3%,NOTADMITTED.
+Separate invocation-private immutable headerBOOL memo preserves allothercode;
+18.143312/18.148784/18.060400ms =>NOgain,NOTADMITTED. All120unique ordinary
+nativeoutputs6b.../0nonfinite/original460browserdiff/strictchildexit1. NoDX12sweep,
+runtimeABI/default activation, deployment or alternate-spelling/grouping sweep.
+
+Method/source/runtime hashes and invariant limits:
+docs/solar-relief-work-2026-11-06.md.17targetedtestsPASS/0skips; actualNaga and
+sharedassemblyPASS (not completebuild/browseracceptance). IndependentCodexHubble
+sourceaudit, nine counter/contexttests and boolreview; coordinator scope/memotests.
+NEXTtarget view-body/source-domain support with amortized traversal; don't infer
+cost from iterations or repeat uniform/header cache experiments. Parent/source
+cohort split and full portable spatial bounds still needed. No BrowserUse.
+All owned GPU jobs ended; no profiler/settings/clock/security changes or paid
+Cursorretry. User restores GPUcounter restriction LATER, NOTconfirmed. FullgoalACTIVE.
+
 ## Latest: Hierarchy Uploaded And Consumed, Neither Cost Variant Admitted
 
 Previous turn PROGRESS402adb30 closed local ceiling skip. This turn adds fresh

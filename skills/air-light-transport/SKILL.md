@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Solar attribution/reuse decisions: docs/solar-relief-work-2026-11-06.md.
+204623rootcalls/509967steps; view-body54.625%, volumeSun5.765% (NOT time).
+Exact camera context and invocation-headerBOOL memo both fail cost; no repeats.
+Don't merge fourteen body queries as identical: view, cameraSun and twelve
+distinct volume origins differ. Target amortized view-body/source support next.
+
 Actor hierarchy GPU prototype is NOT cost admitted:
 docs/relief-hierarchy-gpu-2026-11-06.md. Expand iterations -35.268% but whole
 component gain<1% after exact arithmetic metadata optimization. No node-size/

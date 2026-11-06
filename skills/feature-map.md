@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Solar attribution: tools/specular-solar-relief-counters.mjs total/root scope
+counter images and per-pixel independent sum validation. Exact-reuse QA tools:
+sky-camera-context.mjs (poisoned reserved record/six stages), relief-header-memo.mjs
+(invocation-private bool). Both costNOTadmitted, no renderer import:
+docs/solar-relief-work-2026-11-06.md. View-body54.625% of steps, not GPU time.
+
 GPU hierarchy QA: height-grid-hierarchy.mjs exportPacked fresh min/max+levels;
 tools/relief-hierarchy-capture.mjs exactsource/capture generation, append-only
 binding18 tail and source-derived all3heavy-stage consumer, separate counters.
