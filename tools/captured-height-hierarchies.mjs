@@ -7,6 +7,10 @@ import { createHeightGridHierarchy } from './height-grid-hierarchy.mjs';
 import { composeHeightInterval } from './composed-height-interval.mjs';
 
 const ownedSnapshots = new WeakSet();
+export function assertOwnedHeightSnapshot(snapshot) {
+  if (!ownedSnapshots.has(snapshot)) throw Error('Owned captured height snapshot required');
+  return snapshot;
+}
 
 export function prepareCapturedHeightHierarchies(input, { blockSize = 8 } = {}) {
   if (!(input instanceof Float32Array) || typeof SharedArrayBuffer !== 'undefined' && input.buffer instanceof SharedArrayBuffer) throw Error('Owned captured float packet required');

@@ -14,10 +14,17 @@ is dated evidence, not active instructions or a pending-work list.
 
 ## World And Data Contracts
 
+Numerical spatial support: docs/world-height-support-2026-11-06.md. Box/ray
+mapping into coarse/fine/actor/camera grids and v4moat exists in QA; fine uses
+coordinate*60+0.5. Correlated ray altitude matters near horizons. Selected GPU
+containment is not portable proof. Keep canRejectRay/publication flags false;
+standalone parent cohorts and physical origin/generation ownership remain open.
+
 Source hierarchy prototype: docs/composed-height-hierarchies-2026-11-06.md.
 Immutable raw-grid extrema + separate F64 sampling guards; complete v4 interval
 composition with explicit supports/weights, never guessed exclusivity. Actual
-captured packet indexed, but no world mapper/WGSL/publication certificate.
+captured packet indexed; numerical world mapper now exists, but its world/WGSL/
+publication certificates remain false (see spatial-support receipt above).
 Cache indexes per source generation, not each render-origin change; GPU padding
 is not free hierarchy storage. Unknown support retains the canonical fallback.
 

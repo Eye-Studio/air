@@ -1,5 +1,35 @@
 # Current Agent Handoff
 
+## Latest: Numerical World/Segment Support And Selected GPU Containment
+
+Previous turn PROGRESSd7755bea attributed Solar work. New QA world mapper now
+connects box/ray support to coarse/fine/actor/camera source indexes and complete
+v3/v4 blend/moat composition. Correlated radial quadratic avoids AABB diagonal
+overestimation: real-source synthetic2km near-tangent segment field30.54..32.34m,
+while its worldbox is unresolved. Not an actual captured Solar-ray workload.
+
+Actual original217 frame decoded from source-derived FrameUniforms layout;
+private non-shared copy, sourceSHA70b8... and binary32BframeSHA71a97491... retain
+signedzero. Review caught/fixed shared-input race and observer zero-coverage
+false success; regressiontests included. All support/rejection/publication
+certificates/flags remain FALSE. No ordinary renderer or performance change.
+
+Final GPU diagnostic captures269885e3.../negative7be6176f... actual Vulkan+DX12
+2draws/backend:0escapes each4cases110123checks/case. Repeated33³boxparameters/
+65537rayparameters, not110kunique positions. Wrong firstbound[0,0] =>110123
+escapes firstcase; all6final diagnosticreadbacks expected strictchildexit1.
+Final positive output8bb6f9d4.../negativee18279de...; finite. These are selected
+containment flags BEFORE f16, not universalF32 proof/image/FPS acceptance.
+
+46testsPASS/0skips; actual Naga+GPU pipelines/dispatch checked, no fullbuild or
+BrowserUse. Method/contracts/hashreceipt: docs/world-height-support-2026-11-06.md.
+IndependentCodexEpicurus point/radialmodules/tests+reviews; coordinator world/
+capture/GPUobserver integration. NEXT portable numeric/world-support certificate,
+physical frame/generation owner, other cohorts and amortized spatial/GPU traversal;
+do not call numerical positive classification a ray-rejection authorization.
+All owned GPU jobs ended. No paidCursorretry/profiler/settings/clock/security
+changes. User restores GPUcounter restriction LATER, NOTconfirmed. FullgoalACTIVE.
+
 ## Latest: Solar Work Split And Two Exact-Reuse Candidates Rejected
 
 Previous turn PROGRESS78b88e11 measured hierarchy. This turn actual stage profile

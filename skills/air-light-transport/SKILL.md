@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Spatial support preparation: docs/world-height-support-2026-11-06.md. Full
+box/ray source support +v4composition is numericalQA, never ray rejection yet.
+Ray-correlated radial quadratic avoids AABB diagonal looseness; fresh frames
+use binaryF32 SHA (signedzero retained). Selected Vk/DX containment +negative
+observer control do not close portable built-in/physical-frame/cohort gates.
+
 Solar attribution/reuse decisions: docs/solar-relief-work-2026-11-06.md.
 204623rootcalls/509967steps; view-body54.625%, volumeSun5.765% (NOT time).
 Exact camera context and invocation-headerBOOL memo both fail cost; no repeats.

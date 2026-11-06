@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Spatial Support Preparation: Not A Cost Candidate
+
+Numerical box/ray source support now composes coarse/fine/actor/camera heights,
+v4 moat and correlated radial altitude. Selected Vk/DX containment observers and
+wrong-bound control pass; allcertificates/canRejectRay/publication remain false.
+No acceleration/tree/ABI activation or FPS claim.46tests/evidence/remaining gates:
+docs/world-height-support-2026-11-06.md. Do not substitute sampled containment
+for portable numerical support or feed this CPU query into ordinary ray loops.
+
 ## Exact Camera Context And Header Memo: Cost Rejected
 
 Solar actual204623rootcalls/509967iterations; independently matched per-pixel

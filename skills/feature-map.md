@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+World support QA: point-grid-support.mjs -> world-height-support.mjs complete
+v3/v4 composition; ray-radial-support.mjs correlated quadratic; captured-world-
+height-support.mjs strict private-byte/frame owner; world-support-gpu-capture.mjs
+selected Vulkan/DX12 observer+wrong-bound control.46tests, flagsALLfalse:
+docs/world-height-support-2026-11-06.md. No ordinary traversal/activation/FPS fix.
+
 Solar attribution: tools/specular-solar-relief-counters.mjs total/root scope
 counter images and per-pixel independent sum validation. Exact-reuse QA tools:
 sky-camera-context.mjs (poisoned reserved record/six stages), relief-header-memo.mjs

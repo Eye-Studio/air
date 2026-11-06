@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+World support observation: docs/world-height-support-2026-11-06.md. Compare
+F32 field/bounds BEFORE f16 publication; enforce case order/sentinel and full
+parameter-sequence coverage. Zero escapes in1x1 is NOT accepted coverage.
+Wrong-bound control must escape. Shared input must not race hash/frame decode;
+private byte snapshot +binaryF32frame SHA. Selected samples != universal proof.
+
 Solar scopes: docs/solar-relief-work-2026-11-06.md. Per-pixel root-step sums
 match independent counter image; per-scope>2048 emits negative sentinel BEFORE
 12-bit packing/RGBA16F rounding. Max1024 root steps is not exhaustion proof.
