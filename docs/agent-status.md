@@ -3,19 +3,26 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: actual canonicalstep event overlap executed.
-Selected12rays:4192loops/4204events,2875events inpositive model intervals;
-8misses2618/3749(69.8%). Exact untouched/capturedroots +alloldperrayloopcounts
-match; outside/unsafe/positive-fieldboundescapes0. Child25744terminal/exit0,
-5.776s,GPU/wrapper/cleanup errors0. docs/relief-step-overlap-2026-11-07.md
-retains13artifacts+report/guard/crosscheck. No timestamps/FPS/ordinary change.
-Next assess shared amortized GPUpartialbound with uncertain fallback, source/
-root/image/ALL-pass cost gates. No perray CPU tables in game, whole-ray reject,
-step-budget cuts or unchanged closed4x4/context/queue variants. Heavycohort
-overlap is NOT representative fullscene savings. Paid Cursor breaker stays;
-reused Codex factory and retained checks. Full original scope remains open.
-179focused/related/retained tests pass/0skip; log retained, assembly succeeds.
-Old34historical audit-pin failures not rerun/refreshed; no full-suite green claim.
+Latest continuation PROGRESS: shared world-axis partition implemented/tested,
+REJECTED before GPU integration. docs/relief-spatial-cover-2026-11-07.md.
+1023nodes/512leaves/58positive cells, but0/4204actual retained events positive;
+3430inside/209supported/0escapes. CPU preparation2022.66ms, not GPU/FPS cost.
+Independent Codex review no correctness findings; all-event reproduction retained.
+23focused/related tests pass/0skip; retainedlog, assembly succeeds (not GPUcompile).
+No new GPU/native/browser process, runtime/default change or production deploy.
+Next investigate source/tangent-oriented shared domains retaining radial
+correlation, not larger-budget world-axis sweeps. Do not repeat closed hierarchy/
+context/queue variants unchanged. GPU integration still needs source/frame owner,
+uncertainty fallback, exact roots/image and ALL-pass A/B/A cost gates. No perray
+CPU tables in game, whole-ray reject, step-budget cuts or terrain degradation.
+Paid Cursor breaker stays closed. Counter restriction: user will restore later;
+do not change settings or nag. Full original goal remains open.
+
+Prior actual canonicalstep overlap: docs/relief-step-overlap-2026-11-07.md.
+4192loops/4204events,2875positive model events;8misses2618/3749(69.8%).
+Exactroots/oldperrayloopcounts, allcontrols pass; child25744terminal/exit0.
+Selected heavycohort overlap NOT savedGPUwork/fullscene timing.179prior tests
+pass; old34historical audit-pin failures not refreshed/no full-suite green claim.
 
 Previous continuation: correlated rounded radial+v3field model built and
 CPU-replayed on retained80B data.5334normal+5334changed radials contained,5334

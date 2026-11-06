@@ -1,5 +1,13 @@
 # Renderer Candidate Decisions
 
+## Shared World-Axis Cover: No Useful Event Overlap
+
+Fixed1023-node spatial partition is prepared without reading rays/observations.
+58positive leaves cover0/4204actual selected trace events;209supported/0escapes.
+Rejected before GPU integration, no runtime change/FPS/deploy. Do not repeat a
+larger-budget grid sweep; preserve tangent/radial correlation in the next design.
+Implementation, all-event reproduction and limits: docs/relief-spatial-cover-2026-11-07.md.
+
 ## ERP Row Validation Movement: Cost Not Admitted
 
 QA baseline includes PUBLISHED exact-wrap guard. Only Expand/Solar four-row

@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared world-axis bounds REJECTED: docs/relief-spatial-cover-2026-11-07.md.
+1023 shared nodes yield0positive events/4204actual retained events (209 supported,
+0escapes). Not newGPU/FPS work. Do not increase node budgets unchanged; next
+source/tangent-oriented domains must preserve radial correlation and ownership.
+
 Measured partial-bound overlap: docs/relief-step-overlap-2026-11-07.md. Actual
 canonical trace events, not CPUstepping:2618/3749selected miss events positive,
 root/loopcount identities and allcontrols pass. Selected heavy cohort only,

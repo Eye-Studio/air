@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Shared spatial feasibility: tools/relief-radial-box-envelope.mjs,
+relief-spatial-cover.mjs, probe-relief-spatial-cover.mjs;
+docs/relief-spatial-cover-2026-11-07.md. World-axis variant rejected:0/4204events
+positive despite58positive cells. No GPU integration or speedup; keep correlation.
+
 Actual trace overlap: tools/relief-step-observer-stage.mjs,
 relief-step-observer-dawn.mjs, relief-step-overlap.mjs;
 docs/relief-step-overlap-2026-11-07.md. Selected miss events2618/3749in positive
