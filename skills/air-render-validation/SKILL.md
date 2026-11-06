@@ -318,6 +318,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Actor frame uniform QA: docs/relief-frame-uniform-2026-11-06.md. Eleven retained
+artifacts independently preserve raw packet/frame/probes,5719positive roots,
+exact controls and sky; cost FAIL. Pinned optimized-DXIL CFG analysis recognizes
+28noncyclic frame-load sites, not SASS/all32words/no-spill or runtime-cost proof.
+
 Fixed authored Earth fixture added alongside Orbit in the SAME owner:
 docs/native-earth-fixed-frame-2026-11-06.md. ActualVk/Dx20checked draws with real
 localDEM/31spheres/13boxes/player/character; coverage32122sphere+49659boxpixels,

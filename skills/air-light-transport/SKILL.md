@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actor frame uniform is cost REJECTED: docs/relief-frame-uniform-2026-11-06.md.
+Exact positive roots/sky/probe controls pass, root+4.17%/sky+29.41% slower.
+Recognized baseline DXIL frame loads are outside CFG cycles; source repetitions
+are not proof of repeated GPU loads. Do not repeat uniform/branch spelling
+variants; inspect dynamic field/traversal dependencies. No ordinary activation.
+
 First sky gather/root fusion CLOSED: docs/sky-query-first-fused-2026-11-06.md.
 Removing request materialization/pass boundary preserves exactroots/colors,
 but4pass1.573ms still loses to canonical1.114ms; allfirst rootsMISS. No ordinary

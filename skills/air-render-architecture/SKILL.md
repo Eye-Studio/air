@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+QA-only actor-frame uniform cost FAIL: docs/relief-frame-uniform-2026-11-06.md.
+144B group0/binding19 packet must match immutable binding18 generation; unmatched
+descriptors retain original fallback. No production ABI/owner change. Dedicated
+probe proves uniform consumption, not root sensitivity or portable acceptance.
+
 Fixed integer-texture relief transport is cost REJECTED, not a production RHI:
 docs/relief-texture-2026-11-06.md. Binding18 R32Uint +binding19 logicalcount,
 5.16Mword readback and positive roots preserve bits, but GPU/compile cost worsen.

@@ -8,13 +8,16 @@ param(
     [switch]$FirstFused,
     [switch]$Standalone,
     [switch]$ReliefTexture,
+    [switch]$ReliefFrame,
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
-if (($ReliefTexture -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
-    (-not $ReliefTexture -and -not [string]::IsNullOrEmpty($RootQueries))) {
-    throw 'Relief texture QA requires Standalone, RootQueries, and no other diagnostic mode.'
+if ((($ReliefTexture -or $ReliefFrame) -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
+    ($ReliefTexture -and $ReliefFrame) -or
+    (-not ($ReliefTexture -or $ReliefFrame) -and -not [string]::IsNullOrEmpty($RootQueries))) {
+    throw 'Relief transport QA requires Standalone, RootQueries, and exactly one transport mode.'
 }
+$reliefQa = $ReliefTexture -or $ReliefFrame
 . (Join-Path $PSScriptRoot 'compile-memory.ps1')
 
 # The job owns only this profiler and descendants, including an orphaned target.
@@ -200,7 +203,7 @@ $ngfx = if (-not $Standalone) {
     (Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Graphics 2026.3.1/host/windows-desktop-nomad-x64/ngfx.exe').Path
 } else { $null }
 $node = (Get-Command node -CommandType Application | Select-Object -First 1).Source
-$targetScript = if ($ReliefTexture) { 'tools/relief-texture-dawn-qa.mjs' } else { 'tools/sky-query-color-dawn-qa.mjs' }
+$targetScript = if ($reliefQa) { 'tools/relief-texture-dawn-qa.mjs' } else { 'tools/sky-query-color-dawn-qa.mjs' }
 $targetArgs = @((Join-Path $repo $targetScript),
     (Resolve-Path -LiteralPath $Capture).Path, (Resolve-Path -LiteralPath $OriginalCapture).Path,
     (Resolve-Path -LiteralPath $RayDump).Path, $resolvedDawnModule)
@@ -211,7 +214,8 @@ $qa = Join-Path $output 'qa'
 $trace = Join-Path $output 'trace'
 $null = New-Item -ItemType Directory -Path $qa, $trace
 $targetArgs += $qa
-if ($ReliefTexture) { $targetArgs += (Resolve-Path -LiteralPath $RootQueries).ProviderPath }
+if ($reliefQa) { $targetArgs += (Resolve-Path -LiteralPath $RootQueries).ProviderPath }
+if ($ReliefFrame) { $targetArgs += '--frame-uniform' }
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
 if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,
@@ -261,7 +265,7 @@ try { $files = @(Get-ChildItem -LiteralPath $trace -File -Recurse | ForEach-Obje
 $report = [pscustomobject]@{ profilerExit = $exitCode; failure = $failure; seconds = $timer.Elapsed.TotalSeconds;
     backendLabels = [bool]$BackendLabels; markerRuntime = $markerRuntime;
     runMode = $(if ($Standalone) { 'standalone-dawn-qa' } else { 'nsight-capture' });
-    diagnostic = $(if ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
+    diagnostic = $(if ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
     cleanupErrors = @($cleanupErrors); clockPolicy = 'unaltered'; files = $files;
     outputCapPolicy = '256MiB polled every 500ms plus preflight/final; not a filesystem quota';
     sourceAccepted = $false; ordinarySceneAccepted = $false; performanceAccepted = $false }

@@ -3,7 +3,20 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: fixed R32Uint relief memory transport actually
+Latest continuation PROGRESS: actual actor-frame uniform numeric/probe gates
+pass, cost FAIL (root3.146/3.277ms,sky1.114/1.442ms). No ordinary activation.
+docs/relief-frame-uniform-2026-11-06.md retains eleven artifacts and baseline
+compiler dump. Pinned DXIL analysis finds28recognized frame loads/24offsets,
+none in CFG cycles; this is NOT all metadata/SASS/spill/time proof. Repeated
+source constructors are not sufficient evidence for caching. No branch/uniform
+rescue sweep; inspect actual dynamic field/traversal dependencies next.
+All eight annotated aliases of raw relief handle3 expose314scalar load sites,
+167in CFG cycles. Do not mistake handle40-only noncyclic reads for the whole
+resource. Next trace those cyclic addresses/consumers; counts are not GPU time.
+Final279expanded Node tests pass/0skip; ordinary pass assembly succeeds. All
+owned GPU/compiler jobs are terminal. No public runtime change/FPS fix.
+
+Previous continuation: fixed R32Uint relief memory transport actually
 executed;5,158,961word roundtrip +11,463roots/5,719positive +sky colors exact,
 direction/omission controls pass. Cost FAIL root2.818ms/texture3.670ms;
 sky1.049ms/texture1.442ms; compilation also worse. No production activation.
@@ -49,7 +62,9 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: generated-code/SASS or dependent metadata/source-field traversal attribution.
+Next: generated-code/SASS or dynamic source-field/traversal attribution.
+Actor uniform and integer texture transports both failed cost/compile. Baseline
+recognized frame metadata reads are already outside loops in optimized DXIL.
 Guarded integer-texture transport failed cost and compilation; do not repeat it
 unchanged or assume a different cache format solves latency. All original math,
 sample budgets and public runtime remain unchanged.

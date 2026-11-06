@@ -49,17 +49,19 @@ Invoke-Expression $standaloneSwitch[0].Extent.Text
 $standalonePlan = [pscustomobject]@{ executable = $ngfx; arguments = @($arguments) }
 $modeGuard = @($ast.FindAll({ param($n)
     $n -is [System.Management.Automation.Language.IfStatementAst] -and
-    $n.Extent.Text.Contains("throw 'Relief texture QA requires")
+    $n.Extent.Text.Contains("throw 'Relief transport QA requires")
 }, $true))
 if ($modeGuard.Count -ne 1) { throw 'Expected one relief-mode guard' }
-$modeCases = @(@('normal', $false, $false, $false, $false, ''),
-    @('texture', $true, $true, $false, $false, 'queries.bin'),
-    @('profiler', $true, $false, $false, $false, 'queries.bin'),
-    @('labels', $true, $true, $true, $false, 'queries.bin'),
-    @('fused', $true, $true, $false, $true, 'queries.bin'),
-    @('missing-queries', $true, $true, $false, $false, ''),
-    @('orphan-queries', $false, $true, $false, $false, 'queries.bin')) | ForEach-Object {
-    $name, $ReliefTexture, $Standalone, $BackendLabels, $FirstFused, $RootQueries = $_
+$modeCases = @(@('normal', $false, $false, $false, $false, $false, ''),
+    @('texture', $true, $false, $true, $false, $false, 'queries.bin'),
+    @('frame', $false, $true, $true, $false, $false, 'queries.bin'),
+    @('two-transports', $true, $true, $true, $false, $false, 'queries.bin'),
+    @('profiler', $true, $false, $false, $false, $false, 'queries.bin'),
+    @('labels', $true, $false, $true, $true, $false, 'queries.bin'),
+    @('fused', $true, $false, $true, $false, $true, 'queries.bin'),
+    @('missing-queries', $true, $false, $true, $false, $false, ''),
+    @('orphan-queries', $false, $false, $true, $false, $false, 'queries.bin')) | ForEach-Object {
+    $name, $ReliefTexture, $ReliefFrame, $Standalone, $BackendLabels, $FirstFused, $RootQueries = $_
     $rejected = $false
     try { Invoke-Expression $modeGuard[0].Extent.Text } catch { $rejected = $true }
     [pscustomobject]@{ name = $name; rejected = $rejected }
@@ -449,9 +451,10 @@ test('profiler arguments evaluate to bounded capture and unmodified host policy'
   assert.equal(expected.size + switches.size, 0, 'missing profiler policy');
 });
 
-test('texture diagnostic requires its own standalone mode and exact query input, without launching anything', options, () => {
+test('relief diagnostics require one standalone transport and exact query input, without launching anything', options, () => {
   assert.deepEqual(inspect().modeCases, [
     { name: 'normal', rejected: false }, { name: 'texture', rejected: false },
+    { name: 'frame', rejected: false }, { name: 'two-transports', rejected: true },
     { name: 'profiler', rejected: true }, { name: 'labels', rejected: true },
     { name: 'fused', rejected: true }, { name: 'missing-queries', rejected: true },
     { name: 'orphan-queries', rejected: true },

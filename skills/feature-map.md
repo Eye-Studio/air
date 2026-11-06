@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rejected actor-frame uniform: tools/relief-frame-uniform-candidate.mjs,
+verify-relief-frame-uniform-readback.mjs, analyze-relief-frame-dxil.mjs;
+docs/relief-frame-uniform-2026-11-06.md. Exact144B transport/positive root/sky
+checks pass but GPU/compile cost worsen. Partial optimized-DXIL load sites
+are noncyclic, not machine-code/time proof. Tools-only, no ordinary activation.
+
 Rejected fixed R32Uint relief transport: tools/relief-texture-candidate.mjs,
 relief-texture-dawn-qa.mjs, verify-relief-texture-readback.mjs;
 docs/relief-texture-2026-11-06.md. Full5.16Mword +positive root/sky/control
