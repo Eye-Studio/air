@@ -453,17 +453,7 @@ impl GpuRenderer {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
         };
-        let profile = if lake.is_some() {
-            ShaderProfile::WorldWater
-        } else if scene.use_lab_materials() {
-            ShaderProfile::Lab
-        } else if scene.kind() == crate::scene::GameSceneKind::Orbit {
-            ShaderProfile::WorldDryRelief
-        } else if scene_gpu_base.line_light_count == 0 {
-            ShaderProfile::WorldDry
-        } else {
-            ShaderProfile::Full
-        };
+        let profile = ShaderProfile::for_scene(scene, scene_gpu_base.line_light_count);
         let request = WarmupRequest { profile, actors };
         // Admit the body-scoped packet before changing the active renderer cohort.
         let relief = if profile.capabilities().global_relief {

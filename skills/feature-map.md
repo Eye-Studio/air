@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Fixed Earth+Orbit fixture: orbit_fixed_frame_gpu_tests.rs::run_fixed_frame uses
+actual scene counts/localDEM/f64 surface rebase and per-draw GPU identity gates.
+Renderer/fixture share shader_profile.rs::for_scene. Native localDEM quality
+and explicit browser-workload gap: docs/native-earth-fixed-frame-2026-11-06.md.
+
 Delivery53394b1bb /app4441f33124: dry Glass indexed storage is public; actual
 CI42144684730SUCCESS +independenttrustedHTTPS release receipt. Source/method/
 Vk+DX12wholegraph gates and limits: docs/glass-indexed-storage-2026-11-06.md.

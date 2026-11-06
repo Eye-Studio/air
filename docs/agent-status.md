@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Fixed Authored Earth Coverage, Browser Workload Still Missing
+
+Prior goal turn stopped by CUA URL-confidence policy before navigation/no new
+GPU evidence. Do NOT retry unchanged or bypass with alternativeautomation.
+Current PROGRESS: generalized existing full Orbit fixture into one shared
+run_fixed_frame with real Earth localDEM31spheres13boxes/Joltplayer/character,
+f64surface rebase/countpacking; source selection shared ShaderProfile::for_scene
+with ordinaryrenderer exact priority,3CPUtests. Actual Vk/Dx Earth20draws pass
+allprimary/HDR poison/finite/identity+32122spherepixels49659boxpixels/0rings.
+Orbit Vk retains prior exactinput/primary/HDR and249639ringpixels. Logs/method
+docs/native-earth-fixed-frame-2026-11-06.md. Earth5.65/6.48ms are NOT browser
+point-v3/v4 cost or A/B/FPS. Native Earth still only localDEM, not browserfull
+global/fine/point source; no collider/default activation.212RustPASS30ignore
+18.50s/alltargets2.54s/targetedNode8PASS. ScopedCodexGalileo selection extraction
+finished/CLOSED; noCursorretry. AllownedGPU tests terminal/no newwindows.
+No websource/build/deploy; public53394b1bb /app4441f33124 unchanged. Fullgoal
+ACTIVE. NEXT authentic retained browser workload/resources+explicit parity or
+approved restored browseraccess, not another unrelated native-only speedclaim.
+
 ## Published Dry Glass Indexed Storage
 
 PUBLISHED53394b1bb3f94cdd514ed87fa24832dd190e8525 /app4441f33124 /

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+ShaderProfile::for_scene centralizes exact existing native scene selection;
+ordinary renderer and fixed replay share it. Water/lab/orbit/line-count priority
+tests preserve all5defaults/custom scenes; no new global Earth activation.
+Method and actual localDEM Earth+Orbit GPU gates:
+docs/native-earth-fixed-frame-2026-11-06.md.
+
 FrameState::apply_scene_settings is the ONE native scene/settings packing path;
 renderer delegates then ensures render size. Fixed full Orbit GPU fixture uses
 that same path and real scene/player/character/transport owners, not copied QA

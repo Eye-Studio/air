@@ -1,4 +1,4 @@
-//! Opt-in fixed authored Orbit replay through production owners, not display FPS.
+//! Opt-in fixed authored scene replay through production owners, not display FPS.
 use super::gpu_tests::{finite_rgba, read_bytes};
 use super::*;
 use crate::gfx::{
@@ -40,6 +40,21 @@ fn mapped(device: &wgpu::Device, buffer: &wgpu::Buffer) -> Vec<u8> {
 #[test]
 #[ignore = "Fixed full Orbit GPU replay; AIR_GPU_BACKEND=vulkan or dx12; no other GPU workload"]
 fn native_orbit_fixed_frame_gpu() {
+    run_fixed_frame(GameSceneKind::Orbit);
+}
+
+#[test]
+#[ignore = "Fixed full Earth GPU replay; AIR_GPU_BACKEND=vulkan or dx12; no other GPU workload"]
+fn native_earth_fixed_frame_gpu() {
+    run_fixed_frame(GameSceneKind::Planet);
+}
+
+fn run_fixed_frame(kind: GameSceneKind) {
+    let label = match kind {
+        GameSceneKind::Orbit => "Orbit",
+        GameSceneKind::Planet => "Earth",
+        _ => panic!("Unsupported fixed scene"),
+    };
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
         .is_test(true)
         .try_init();
@@ -62,7 +77,7 @@ fn native_orbit_fixed_frame_gpu() {
     }))
     .unwrap();
     println!(
-        "Fixed Orbit adapter: {:?}; compiler={:?}",
+        "Fixed {label} adapter: {:?}; compiler={:?}",
         adapter.get_info(),
         setup.compiler_note
     );
@@ -79,10 +94,10 @@ fn native_orbit_fixed_frame_gpu() {
         None,
     ))
     .unwrap();
-    let authored = ActiveScene::new(GameSceneKind::Orbit);
+    let authored = ActiveScene::new(kind);
     let player = GamePlayer::new(&authored)
         .unwrap()
-        .expect("Real authored Orbit player");
+        .expect("Real authored scene player");
     let snapshot = player.snapshot();
     let mut camera = authored.default_camera();
     camera.mode = CameraMode::Ball;
@@ -93,21 +108,39 @@ fn native_orbit_fixed_frame_gpu() {
     frame.time = 12.5;
     frame.render_width = WIDTH as f32;
     frame.render_height = HEIGHT as f32;
+    let scene_gpu = authored.to_gpu();
+    frame.sphere_count = scene_gpu.sphere_count as f32;
+    frame.box_count = scene_gpu.box_count as f32;
+    frame.line_light_count = scene_gpu.line_light_count as f32;
+    let profile = ShaderProfile::for_scene(&authored, scene_gpu.line_light_count);
     let options = FrameOptions::from_frame(&frame);
     assert!(
         !options.skip_specular && !options.glossy && !options.indirect && !options.dof,
         "Fixture must retain the ordinary default reflection demand"
     );
-    let packet =
-        crate::world::default_relief::load_default_relief(authored.gravity_body_radius_f64())
-            .unwrap();
-    let mut buffers = SceneBuffers::new_with_global_relief(&device, packet.clone()).unwrap();
-    buffers.upload(
-        &queue,
-        &authored
-            .to_gpu()
-            .shifted_by(authored.render_origin().sub(camera.pos).as_f32()),
-    );
+    let packet = if profile.capabilities().global_relief {
+        Some(
+            crate::world::default_relief::load_default_relief(authored.gravity_body_radius_f64())
+                .unwrap(),
+        )
+    } else {
+        None
+    };
+    let mut buffers = if let Some(packet) = &packet {
+        SceneBuffers::new_with_global_relief(&device, packet.clone()).unwrap()
+    } else {
+        SceneBuffers::new_with_water_capability(&device, profile.capabilities().primary_water)
+    };
+    let terrain = match &authored {
+        ActiveScene::Planet(p) => p.terrain_packet(),
+        _ => None,
+    };
+    if let Some(terrain) = terrain {
+        buffers.upload_terrain(&device, &queue, terrain).unwrap();
+    }
+    let shift = authored.render_origin().sub(camera.pos);
+    let surface_shift = [shift.x, shift.y, shift.z];
+    buffers.upload(&queue, &scene_gpu.shifted_by(shift.as_f32()));
     let assets = crate::gfx::textures::resource_root().unwrap();
     let decoded = DecodedSceneTextures::load_for_scene(
         &assets,
@@ -162,7 +195,6 @@ fn native_orbit_fixed_frame_gpu() {
         cam_right: Some(basis.right.as_f32()),
         cam_up: Some(basis.up.as_f32()),
     };
-    let profile = ShaderProfile::WorldDryRelief;
     let progress = ShaderProgress::default();
     let mut graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress)).unwrap();
     graph.attach(
@@ -227,6 +259,9 @@ fn native_orbit_fixed_frame_gpu() {
         if index >= WARMUP {
             let mut reheat = device.create_command_encoder(&Default::default());
             for _ in 0..REHEAT_FRAMES {
+                buffers
+                    .encode_surface_rebase(&device, &mut reheat, surface_shift)
+                    .unwrap();
                 graph
                     .encode_with_character(
                         &device,
@@ -279,6 +314,9 @@ fn native_orbit_fixed_frame_gpu() {
         );
         let mut encoder = device.create_command_encoder(&Default::default());
         encoder.write_timestamp(&queries, 0);
+        buffers
+            .encode_surface_rebase(&device, &mut encoder, surface_shift)
+            .unwrap();
         graph
             .encode_with_character(
                 &device,
@@ -350,22 +388,57 @@ fn native_orbit_fixed_frame_gpu() {
         .iter()
         .filter(|pixel| (pixel[2] as u32 & 4) != 0)
         .count();
-    assert!(
-        ring_pixels > (WIDTH * HEIGHT / 4) as usize,
-        "Fixture must actually exercise orbital glass"
-    );
+    if kind == GameSceneKind::Orbit {
+        assert!(
+            ring_pixels > (WIDTH * HEIGHT / 4) as usize,
+            "Fixture must actually exercise orbital glass"
+        );
+    } else {
+        assert_eq!(
+            ring_pixels, 0,
+            "Ground view must not substitute orbital glass"
+        );
+        assert!(buffers.terrain_enabled() && scene_gpu.sphere_count > 0 && scene_gpu.box_count > 0);
+        let sphere_pixels = material.iter().filter(|pixel| pixel[3] >= 0.).count();
+        assert!(
+            sphere_pixels > 100,
+            "Earth fixture must see authored spheres, not only empty ground"
+        );
+        let hit_data = read_bytes(&device, &queue, &targets.primary.textures()[0], 16);
+        let box_pixels = material
+            .iter()
+            .zip(hit_data.chunks_exact(16))
+            .filter(|(pixel, hit)| {
+                pixel[2] == 0.
+                    && pixel[3] < 0.
+                    && f32::from_le_bytes(hit[12..16].try_into().unwrap()) > 0.
+            })
+            .count();
+        assert!(
+            box_pixels > 100,
+            "Earth fixture must actually see the authored house"
+        );
+        println!(
+            "Fixed {label} spheres={} boxes={} spherePixels={} boxPixels={} terrainSha256={:x}",
+            scene_gpu.sphere_count,
+            scene_gpu.box_count,
+            sphere_pixels,
+            box_pixels,
+            Sha256::digest(bytemuck::cast_slice(terrain.unwrap()))
+        );
+    }
     let digest = format!("{:x}", Sha256::digest(expected.unwrap()));
     let mut uniform_words = vec![0.; crate::constants::UNIFORM_BUFFER_SIZE / 4];
     crate::gfx::uniforms::write_uniforms(&mut uniform_words, &frame, &view);
-    println!("Fixed Orbit uniformsSha256={:x} characterUniformsSha256={:x} shadowSha256={:x} primarySha256={:?}",
+    println!("Fixed {label} uniformsSha256={:x} characterUniformsSha256={:x} shadowSha256={:x} primarySha256={:?}",
         Sha256::digest(bytemuck::cast_slice(&uniform_words)), Sha256::digest(bytemuck::cast_slice(&character_uniforms)),
         Sha256::digest(bytemuck::cast_slice(&character.shadow.data)), primary_identity.unwrap());
-    println!("Fixed Orbit source={} payload={} camera={:?} basis={:?} time={} ringPixels={} HDRsha256={} warmup={} reheat={} samples={} wholeGraphMs={costs:?}",
-        packet.source_sha256(), packet.payload_sha256(), camera.pos, basis.forward, frame.time,
+    println!("Fixed {label} source={} payload={} camera={:?} basis={:?} time={} ringPixels={} HDRsha256={} warmup={} reheat={} samples={} wholeGraphMs={costs:?}",
+        packet.as_ref().map_or("none", |p| p.source_sha256()), packet.as_ref().map_or("none", |p| p.payload_sha256()), camera.pos, basis.forward, frame.time,
         ring_pixels, digest, WARMUP, REHEAT_FRAMES, SAMPLES);
     costs.sort_by(f64::total_cmp);
     println!(
-        "Fixed Orbit whole graph medianMs={}",
+        "Fixed {label} whole graph medianMs={}",
         (costs[7] + costs[8]) * 0.5
     );
 }

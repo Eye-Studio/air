@@ -119,6 +119,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Fixed authored Earth fixture added alongside Orbit in the SAME owner:
+docs/native-earth-fixed-frame-2026-11-06.md. ActualVk/Dx20checked draws with real
+localDEM/31spheres/13boxes/player/character; coverage32122sphere+49659boxpixels,
+no rings; all primary/HDR byte-stable. NOT browserpoint-v3/v4 workload/FPS fix.
+BrowserCUA URL-confidence stop persists; no bypass/retry. Next authenticbrowser
+resource/parity gate, not unchanged native-only reruns.
+
 Dry Glass exact storage candidate full A/B/A completed on Vulkan+DX12;
 docs/glass-indexed-storage-2026-11-06.md. Reused SAME old embedded test EXE for
 both controls, candidate separate; each timed dispatch has primary+HDR poison/

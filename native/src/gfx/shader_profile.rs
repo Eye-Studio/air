@@ -1,5 +1,6 @@
 //! Scene absence specialization uses shared generated WGSL, never reduced lighting math.
 use super::{scene_buffers::SceneBuffers, uniforms::FrameState};
+use crate::scene::{ActiveScene, GameSceneKind};
 
 mod generated {
     include!(concat!(
@@ -62,6 +63,24 @@ impl SceneRequirements {
 }
 
 impl ShaderProfile {
+    pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
+        let lake = match scene {
+            ActiveScene::Planet(p) => p.lake.as_ref(),
+            _ => None,
+        };
+        if lake.is_some() {
+            Self::WorldWater
+        } else if scene.use_lab_materials() {
+            Self::Lab
+        } else if scene.kind() == GameSceneKind::Orbit {
+            Self::WorldDryRelief
+        } else if line_light_count == 0 {
+            Self::WorldDry
+        } else {
+            Self::Full
+        }
+    }
+
     pub fn id(self) -> &'static str {
         match self {
             Self::Full => "full",
@@ -209,6 +228,61 @@ impl ShaderProfile {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_scenes_select_existing_profiles() {
+        for (kind, expected) in [
+            (GameSceneKind::Planet, ShaderProfile::WorldDry),
+            (GameSceneKind::LabRoom, ShaderProfile::Lab),
+            (GameSceneKind::Orbit, ShaderProfile::WorldDryRelief),
+            (GameSceneKind::Lake, ShaderProfile::WorldWater),
+            (GameSceneKind::Rocket, ShaderProfile::WorldDry),
+        ] {
+            let scene = ActiveScene::new(kind);
+            assert_eq!(
+                ShaderProfile::for_scene(&scene, scene.to_gpu().line_light_count),
+                expected,
+                "{kind:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn custom_non_lab_planet_uses_line_count_fallback() {
+        let mut planet = crate::scene::PlanetScene::orbit_spawn();
+        planet.ring = None;
+        let scene = ActiveScene::Planet(planet);
+        assert_eq!(scene.kind(), GameSceneKind::Planet);
+        assert!(!scene.use_lab_materials());
+        assert_eq!(ShaderProfile::for_scene(&scene, 0), ShaderProfile::WorldDry);
+        for count in [1, u32::MAX] {
+            assert_eq!(ShaderProfile::for_scene(&scene, count), ShaderProfile::Full);
+        }
+    }
+
+    #[test]
+    fn water_lab_and_orbit_take_priority_over_line_count() {
+        let mut planet = crate::scene::PlanetScene::lake_spawn();
+        planet.rocket = true;
+        planet.ring = crate::scene::PlanetScene::orbit_spawn().ring;
+        let water = ActiveScene::Planet(planet);
+        // Lake presence wins even when the scene kind is Rocket.
+        assert_eq!(water.kind(), GameSceneKind::Rocket);
+        let lab = ActiveScene::new(GameSceneKind::LabRoom);
+        let orbit = ActiveScene::new(GameSceneKind::Orbit);
+        for count in [0, 1, u32::MAX] {
+            assert_eq!(
+                ShaderProfile::for_scene(&water, count),
+                ShaderProfile::WorldWater
+            );
+            assert_eq!(ShaderProfile::for_scene(&lab, count), ShaderProfile::Lab);
+            assert_eq!(
+                ShaderProfile::for_scene(&orbit, count),
+                ShaderProfile::WorldDryRelief
+            );
+        }
+    }
+
     #[test]
     fn enabled_terrain_requires_world_geometry_without_a_planet() {
         let mut flat = FrameState::default();
