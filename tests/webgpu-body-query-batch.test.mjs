@@ -132,6 +132,32 @@ test('invalid producer counts/offsets and foreign identity record nothing', asyn
   await batch.dispose();
 });
 
+test('dependent batches require a complete current root on the same encoder', async () => {
+  const f = fixture(), first = createBodyQueryBatch(gpuOptions(f)), next = createBodyQueryBatch(gpuOptions(f));
+  const options = { ...f.encodeOptions, producerCount: 65, dependencies: [first] };
+  assert.throws(() => next.encodeProducer(f.encoder, options), /completed root encode/);
+  first.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65 });
+  assert.throws(() => next.encodeProducer(f.encoder, options), /completed root encode/);
+  first.encode(f.encoder, f.encodeOptions);
+  assert.throws(() => next.encodeProducer({ ...f.encoder }, options), /same ordered encoder/);
+  next.encodeProducer(f.encoder, options);
+  next.encode(f.encoder, f.encodeOptions);
+  next.assertEncoded({ device: f.device, identity: f.encodeOptions.identity }, f.encoder);
+  await Promise.all([first.dispose(Promise.resolve()), next.dispose(Promise.resolve())]);
+  assert.throws(() => first.assertEncoded({ device: f.device, identity: f.encodeOptions.identity }, f.encoder), /disposed/);
+});
+
+test('a partially recorded root cannot certify downstream work', async () => {
+  const f = fixture(), first = createBodyQueryBatch(gpuOptions(f));
+  first.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65 });
+  const broken = { beginComputePass() { throw Error('recording failed'); } };
+  // The root must use the producer encoder, so inject failure in that same object.
+  f.encoder.beginComputePass = broken.beginComputePass;
+  assert.throws(() => first.encode(f.encoder, f.encodeOptions), /recording failed/);
+  assert.throws(() => first.assertEncoded({ device: f.device, identity: f.encodeOptions.identity }, f.encoder), /completed root encode/);
+  await first.dispose(Promise.resolve());
+});
+
 test('admits exact bounds, allocates only two buffers and poisons every result', async () => {
   const f = fixture();
   f.device.limits.maxStorageBufferBindingSize = 65 * 32;

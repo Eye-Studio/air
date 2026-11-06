@@ -27,9 +27,11 @@ async function readExactly(handle, size, position) {
   return bytes;
 }
 
-export function sceneBufferParts(metadata, payloadBytes) {
+export function sceneBufferParts(metadata, payloadBytes, ids = ['group0:0', 'group0:16', 'group0:18']) {
   check(Array.isArray(metadata.inputs), 'Captured inputs required');
-  return ['group0:0', 'group0:16', 'group0:18'].map(id => {
+  check(Array.isArray(ids) && ids.length > 0 && ids.length <= 5 && new Set(ids).size === ids.length
+    && Array.from(ids).every(id => typeof id === 'string' && /^group0:(0|1|6|16|18)$/.test(id)), 'Bounded scene input IDs required');
+  return ids.map(id => {
     const entries = metadata.inputs.filter(input => input.id === id);
     check(entries.length === 1, 'Unique scene input required');
     const { descriptor: d, parts } = entries[0];
@@ -42,14 +44,14 @@ export function sceneBufferParts(metadata, payloadBytes) {
   });
 }
 
-export async function capturedScene(path, pin) {
+export async function capturedScene(path, pin, ids) {
   const handle = await open(path, 'r');
   try {
     // Keep one descriptor for metadata, selected bytes and full-file attestation.
     const capture = await readCaptureMetadata(path, 'specularSolarLighting', async () => ({
       stat: () => handle.stat(), read: (...args) => handle.read(...args), close: async () => {},
     }));
-    const parts = sceneBufferParts(capture.metadata, capture.payloadBytes), buffers = new Map();
+    const parts = sceneBufferParts(capture.metadata, capture.payloadBytes, ids), buffers = new Map();
     for (const part of parts) buffers.set(part.id, await readExactly(handle, part.size, 16 + capture.metadataBytes + part.offset));
     const digest = createHash('sha256'), chunk = Buffer.alloc(1024 * 1024);
     let position = 0;

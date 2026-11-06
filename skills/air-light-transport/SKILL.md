@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Resolved secondary-sky graph: docs/sky-query-color-2026-11-06.md. Source clones
+preserve four-density/twelve-sample sequential scattering and distinct first/
+camera-Sun/volume-Sun roots. Numeric GPU colors pass, runtime cost FAILS; no
+ordinary activation. Missing root poison must not be treated as a clear ray.
+
 Character shadow fallback-tail extraction NOT admitted: docs/character-shadow-tail-2026-11-06.md.
 Exact wrapper/tail QA fails Dawn20% compiler gate (38.565s vs24.307s control).
 No production edit or native/image/FPS claim; do not repeat spelling variants.

@@ -290,6 +290,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Sky color gate: docs/sky-query-color-2026-11-06.md. Actual262144f32-word identity,
+poisoned missing-root/tag controls, three discarded+seven alternating warm pairs
+with ALLpass timestamps. GPU cost FAIL despite lower compile time; no promotion.
+Keep observed timing-regime changes distinct from sampled clocks/foregroundFPS.
+
 Solar GPU query gates: docs/sky-query-gpu-2026-11-06.md. Real gather/root/direct
 reference, exact readbacks and omitted/tag/input-direction controls; source-aware
 new Solar AIRRAY reader. Baseline ALLmisses requires toward-body positive control.

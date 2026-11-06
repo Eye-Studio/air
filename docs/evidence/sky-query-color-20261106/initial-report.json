@@ -1,0 +1,60 @@
+{
+  "records": 65536,
+  "skyRecords": 5087,
+  "mismatchedWords": 0,
+  "nonfinite": 0,
+  "inactiveErrors": 0,
+  "poisonControls": 262144,
+  "positiveComponents": 20348,
+  "referenceSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "actualSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "gpuPassMs": {
+    "reference": [
+      11.010048
+    ],
+    "candidate": [
+      0.851968,
+      9.17504,
+      0.32768,
+      3.93216,
+      0.720896
+    ]
+  },
+  "ok": true,
+  "errors": [],
+  "compileMs": {
+    "first": 15.593799999999874,
+    "root": 1556.3884,
+    "volume": 45.876700000000255,
+    "color": 150.48459999999977,
+    "reference": 14682.572799999998,
+    "omitFirstRoot": 2713.6798000000017,
+    "badVolume": 39.89860000000044
+  },
+  "artifacts": [
+    {
+      "name": "reference-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "candidate-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "omitFirstRoot-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "badVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    }
+  ],
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "timestamps": true,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

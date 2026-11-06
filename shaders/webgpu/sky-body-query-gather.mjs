@@ -2,7 +2,7 @@ import { assembleBodyQueryModule, bodyQueryProtocolLayouts, bodyQueryProtocolWGS
 
 // Prototype first-query producer. Volume-Sun requests depend on these results
 // and must be generated in a later pass, never from a previous frame.
-export function buildSkyBodyQueryGather(baseSource, selector, originalGroups) {
+export function validateSkyBodyQuerySource(baseSource, selector) {
   const requireText = (name, text) => {
     const body = selector.functionRange(baseSource, name).text;
     if (!body.includes(text)) throw Error(`Sky query source contract changed: ${name}`);
@@ -13,6 +13,10 @@ export function buildSkyBodyQueryGather(baseSource, selector, originalGroups) {
   requireText('specularMain', 'if (specularStageRecords[recordIndex].isSpecular < 0.5 || specularStageRecords[recordIndex].base.applyReflection < 0.5) { return; }');
   requireText('specularMain', 'specularSolarLight(leaf, false)');
   requireText('specularSolarLight', 'sky = leaf.hit.t < 0.0;');
+}
+
+export function buildSkyBodyQueryGather(baseSource, selector, originalGroups) {
+  validateSkyBodyQuerySource(baseSource, selector);
   const entry = bodyQueryProtocolWGSL({ readiness: true, producer: true }) + `
 @compute @workgroup_size(64, 1, 1)
 fn skyBodyQueryGatherMain(@builtin(global_invocation_id) gid: vec3u) {

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Complete captured sky split graph: docs/sky-query-color-2026-11-06.md. Current
+root dependency/same-encoder certificate,12query producer, byte-preserved source
+clones and resolved color stage. Actual color identity/controls pass, compile
+cost lower, GPU component cost FAILS. Do NOT activate. Typed-origin variant
+removed/rejected; next first-root coherent-work scheduling, not formula edits.
+
 Solar GPU producer: docs/sky-query-gpu-2026-11-06.md. ABI-v2 fresh readiness/tag,
 GPU batch owner/same encoder identity, actual gather->root bits/negative controls.
 NOT ordinary activation/FPS. Dependent volume queries/complete consumer remain

@@ -1,0 +1,202 @@
+{
+  "records": 65536,
+  "skyRecords": 5087,
+  "mismatchedWords": 0,
+  "nonfinite": 0,
+  "inactiveErrors": 0,
+  "poisonControls": 262144,
+  "positiveComponents": 20348,
+  "referenceSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "actualSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "warmed": [
+    {
+      "round": 3,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.786432,
+        10.092544,
+        0.458752,
+        3.93216,
+        0.65536
+      ],
+      "totalMs": 15.925248
+    },
+    {
+      "round": 3,
+      "mode": "reference",
+      "gpuPassMs": [
+        8.454144
+      ],
+      "totalMs": 8.454144
+    },
+    {
+      "round": 4,
+      "mode": "reference",
+      "gpuPassMs": [
+        11.534336
+      ],
+      "totalMs": 11.534336
+    },
+    {
+      "round": 4,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 5,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0,
+        1.048576,
+        0.065536,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.703936
+    },
+    {
+      "round": 5,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 6,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.179648
+      ],
+      "totalMs": 1.179648
+    },
+    {
+      "round": 6,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 7,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 7,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 8,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 8,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 9,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 9,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    }
+  ],
+  "gpuPassMs": {
+    "reference": [
+      8.912896
+    ],
+    "candidate": [
+      0.917504,
+      9.17504,
+      0.262144,
+      3.997696,
+      0.589824
+    ]
+  },
+  "ok": true,
+  "errors": [],
+  "compileMs": {
+    "first": 15.710199999999986,
+    "root": 1616.8127,
+    "volume": 17.623000000000047,
+    "color": 73.35559999999987,
+    "reference": 10567.6466,
+    "omitFirstRoot": 1634.1539000000012,
+    "badVolume": 17.17569999999978
+  },
+  "artifacts": [
+    {
+      "name": "reference-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "candidate-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "omitFirstRoot-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "badVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    }
+  ],
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "timestamps": true,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

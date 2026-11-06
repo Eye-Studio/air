@@ -3,12 +3,12 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: actual GPU sky-gather -> readiness/root execution,
-bounded GPU batch owner, source-aware Solar reader and independent readback gate.
-Method/evidence: docs/sky-query-gpu-2026-11-06.md.10,174published slots match
-original direct reference bitwise; omitted/tag8 controls poison all results,
-changed view directions produce5087positive roots; errors0.57focusedtestsPASS.
-No ordinary renderer activation or scene speedup acceptance.
+Latest continuation PROGRESS: complete captured SKY branch runs through five
+GPU passes with exact262144color-word identity, missing-root/wrong-volume-tag
+controls, current root dependency owner, and shared source clones.96testsPASS.
+Method/evidence: docs/sky-query-color-2026-11-06.md. Compilation observed1.694s
+working kernels vs14.884sreference, BUT GPU cost FAILS:11.338ms vs6.554msmedians.
+DO NOT ACTIVATE. No ordinary renderer/scene speedup/public acceptance.
 
 11,463 exact captured GPU rays:0bit mismatches/0nonfinite,5,719positive roots.
 Changed directions produce11,463misses; omitted dispatch retains11,463poisons.
@@ -19,11 +19,12 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Implement dependent volume-Sun GPU producer and complete Solar consumer, then
-full image and whole-component compile/GPU-cost gates, not wrapper probes.
-Native Solar snapshot5087sky/11463active has repeat-identical payload; newreader
-checks source/leaf ABI and oldreader rejects newkind. GPU owner/passes now execute
-on real Dawn D3D12. Preserve distinct view-body/camera-Sun/volume-Sun origins,
+Investigate first-root query execution/coherence with exact full-sky color and
+all-pass cost gates. Generic first root is biggest cost. Typed-origin candidate
+also failed and was REMOVED (exact WGSL/layout retained); do not retry unchanged.
+Coherent view/Sun work queues are an UNIMPLEMENTED hypothesis, not a win.
+Complete Solar opaque lighting/full-frame/ordinary integration remain pending
+AFTER component cost acceptance. Preserve view/camera-Sun/volume-Sun origins,
 biases, source generation and canonical reduction order. Require real producer
 omission/changed-input controls, full image identity and whole-component cost
 before activation. No previous-frame result reuse or tolerance/budget shortcuts.

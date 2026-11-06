@@ -80,7 +80,7 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
     throw error;
   }
 
-  let encoded = false, recorded = false, producerStarted = false, produced = false, producerEncoder, disposed = false, disposal;
+  let encoded = false, rootComplete = false, rootEncoder, recorded = false, producerStarted = false, produced = false, producerEncoder, disposed = false, disposal;
   function assertCurrent(current = {}) {
     if (disposed) throw Error('Body query batch is disposed');
     validateIdentity(current.identity);
@@ -91,13 +91,21 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
   }
   return Object.freeze({
     requests, results, ready, admission, gpuProduced, count, dispatch, byteSizes, assertCurrent,
+    assertEncoded(current, encoder) {
+      assertCurrent(current);
+      if (!rootComplete || encoder !== rootEncoder) throw Error('Dependency requires a completed root encode on the same ordered encoder');
+    },
     encodeProducer(encoder, { pipeline, sceneBindGroups, dynamicOffsets = [[], [], []],
-      producerCount, device: currentDevice, identity: currentIdentity } = {}) {
+      producerCount, dependencies = [], device: currentDevice, identity: currentIdentity } = {}) {
       assertCurrent({ device: currentDevice, identity: currentIdentity });
       if (!gpuProduced || producerStarted || encoded) throw Error('GPU query producer is unavailable or already recorded');
       if (!Number.isSafeInteger(producerCount) || producerCount <= 0 || producerCount > count) throw RangeError('Bounded producer count required');
       const work = bodyQueryDispatch(producerCount, device.limits.maxComputeWorkgroupsPerDimension);
       validateEncode(encoder, pipeline, sceneBindGroups, dynamicOffsets);
+      if (!Array.isArray(dependencies) || Array.from(dependencies).some(b => !b?.gpuProduced || typeof b.assertEncoded !== 'function')) {
+        throw TypeError('GPU query dependencies require encoded GPU batches');
+      }
+      for (const dependency of dependencies) dependency.assertEncoded({ device, identity: currentIdentity }, encoder);
       const group = queryGroup(pipeline, true);
       producerStarted = true;
       recorded = true;
@@ -116,6 +124,8 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
       encoded = true;
       recorded = true;
       recordPass(encoder, pipeline, sceneBindGroups, dynamicOffsets, group, dispatch);
+      rootComplete = true;
+      rootEncoder = encoder;
     },
     dispose(completion) {
       if (disposed) return disposal;

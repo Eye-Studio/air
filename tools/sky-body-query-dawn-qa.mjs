@@ -1,12 +1,10 @@
 // Captured numerical QA only: not an ordinary renderer or FPS benchmark.
-import { readFile, writeFile, stat } from 'node:fs/promises';
+import { writeFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { isAbsolute, join } from 'node:path';
-import { capturedScene } from './body-query-dawn-qa.mjs';
 import { parseArgs, requiredLimits, dawnCreateOptions } from './dawn-capture-compile.mjs';
-import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
-import { parseExactSolarInputRays, solarRecordLayout } from './exact-solar-input-rays.mjs';
+import { loadSkyQueryFixture } from './sky-query-fixture.mjs';
 import { buildSkyBodyQueryGather } from '../shaders/webgpu/sky-body-query-gather.mjs';
 import { assembleBodyQueryModule, buildBodyQueryStage } from '../shaders/webgpu/body-query-stage.mjs';
 import { createBodyQueryBatch } from '../rhi/webgpu-body-query-batch.mjs';
@@ -14,8 +12,6 @@ import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
 const check = (ok, message) => { if (!ok) throw Error(message); };
 const sha = b => createHash('sha256').update(b).digest('hex');
-const originalPin = '7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596';
-const publishedPin = '3f8f7dcbf1c303aa2b64180b73f254762620a76d5a0e668b8f826e621e7b7c5e';
 const resultLayout = { binding: 1, visibility: 4, buffer: { type: 'storage', minBindingSize: 4 } };
 
 export function skyQueryReference(original, selector) {
@@ -50,16 +46,7 @@ export async function main(args) {
   const [publishedPath, originalPath, rayPath, modulePath, output] = args;
   parseArgs([publishedPath, 'd3d12', 'bodyQuery', modulePath]);
   check(isAbsolute(output) && (await stat(output)).isDirectory(), 'Existing absolute output directory required');
-  const published = await capturedScene(publishedPath, publishedPin), original = await capturedScene(originalPath, originalPin);
-  for (const [id, bytes] of published.buffers) check(bytes.equals(original.buffers.get(id)), 'Scene buffer mismatch');
-  const rayStat = await stat(rayPath);
-  check(rayStat.isFile() && rayStat.size >= 16 && rayStat.size <= 65 * 1024 * 1024, 'Bounded Solar input required');
-  const loaded = await loadRayTransport('specular'), selector = loaded.window.EngineWgslModuleSelector;
-  const prepare = original.metadata.manifest.stages[0], expand = original.metadata.manifest.stages[1];
-  const layout = solarRecordLayout(loaded.builder, expand.code);
-  const parsed = parseExactSolarInputRays(await readFile(rayPath), { captureSha256: originalPin,
-    stageSha256: sha(prepare.code), expandStageSha256: sha(expand.code), tileIndex: 5,
-    tile: original.metadata.transport.plan.tiles[5], layout });
+  const { published, original, selector, layout, parsed } = await loadSkyQueryFixture(publishedPath, originalPath, rayPath);
   const gather = buildSkyBodyQueryGather(published.stage.code, selector, published.stage.bindGroups);
   const root = buildBodyQueryStage(published.stage.code, selector, published.stage.bindGroups, { readiness: true });
   const reference = skyQueryReference(original.stage, selector);

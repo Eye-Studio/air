@@ -44,3 +44,31 @@ export function verifySkyQueryReadback(report, buffers, input) {
   return { valid: true, skyRecords: sky.length, comparedSlots: slots.size, positiveChanged,
     rootSha256: sha(buffers['gather-roots.bin']), evidence: 'Offline retained-readback consistency only; not scene quality/FPS acceptance.' };
 }
+
+export function verifySkyColorReadback(report, buffers, skyIndices) {
+  const records = report?.records;
+  check(Number.isInteger(records) && records > 0 && records <= 65536 && Array.isArray(skyIndices)
+    && skyIndices.length > 0 && skyIndices.every((n, i) => Number.isInteger(n) && n >= 0 && n < records && (i === 0 || n > skyIndices[i - 1])), 'Bounded color input required');
+  check(report.ok === true && Array.isArray(report.errors) && report.errors.length === 0, 'Successful numerical diagnostic required');
+  const names = ['reference', 'candidate', 'omitFirstRoot', 'badVolume'];
+  check(report.artifacts?.length === names.length && new Set(report.artifacts.map(a => a.name)).size === names.length, 'Exact color artifacts required');
+  for (const name of names) {
+    const key = `${name}-colors.bin`, bytes = buffers[key], artifact = report.artifacts.find(a => a.name === key);
+    check(Buffer.isBuffer(bytes) && bytes.length === records * 16 && artifact?.bytes === bytes.length && artifact.sha256 === sha(bytes), 'Color artifact hash/extent');
+  }
+  check(buffers['reference-colors.bin'].equals(buffers['candidate-colors.bin']), 'Color bit identity');
+  const live = new Set(skyIndices); let positiveRgb = 0;
+  for (let i = 0; i < records * 4; i++) {
+    const n = Math.floor(i / 4), bytes = buffers['candidate-colors.bin'];
+    if (live.has(n)) {
+      const value = bytes.readFloatLE(i * 4);
+      check(Number.isFinite(value), 'Nonfinite live color');
+      if (i % 4 === 3) check(value === 1, 'Live color coverage alpha');
+      else if (value > 0) positiveRgb++;
+    } else check(bytes.readUInt32LE(i * 4) === 0x7fc0a111, 'Inactive color changed');
+    for (const name of ['omitFirstRoot', 'badVolume']) check(buffers[`${name}-colors.bin`].readUInt32LE(i * 4) === 0x7fc0a111, 'Missing dependency control failed');
+  }
+  check(positiveRgb > 0, 'Empty black sky is not acceptance');
+  return { valid: true, records, skyRecords: live.size, positiveRgb, colorSha256: sha(buffers['candidate-colors.bin']),
+    evidence: 'Retained captured sky colors only; no performance or full-scene acceptance.' };
+}

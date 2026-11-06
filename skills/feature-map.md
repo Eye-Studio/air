@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Complete captured sky color prototype: sky-volume-query-gather.mjs,
+sky-query-resolved.mjs, sky-query-color-stage.mjs; shared batch dependency
+certificate; tools/sky-query-color-dawn-qa.mjs and verifySkyColorReadback.
+docs/sky-query-color-2026-11-06.md: numeric pass/compiler gain, GPU cost REJECTED.
+No ordinary graph activation; typed-origin failed candidate removed/retained as
+evidence only. Next first-root query coherence/cost, not more formula rewrites.
+
 Solar-query GPU execution: shaders/webgpu/sky-body-query-gather.mjs, ABI-v2 root,
 rhi/webgpu-body-query-batch.mjs GPU mode, tools/exact-solar-input-rays.mjs and
 sky-body-query-dawn-qa.mjs/verify-sky-body-query-readback.mjs. Actual D3D12

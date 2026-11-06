@@ -21,6 +21,15 @@ test('sceneBufferParts selects exact required buffers without mutating metadata'
   assert.deepEqual(metadata, before);
 });
 
+test('optional sky scene inputs remain a bounded explicit allowlist', () => {
+  const metadata = scene();
+  metadata.inputs.push({ id: 'group0:1', descriptor: { kind: 'buffer', offset: 0, size: 16 }, parts: [{ offset: 48, byteLength: 16 }] });
+  assert.deepEqual(sceneBufferParts(metadata, 64, ['group0:1']), [{ id: 'group0:1', offset: 48, size: 16 }]);
+  for (const ids of [[], null, new Array(2), ['group0:0', 'group0:0'], ['group0:2'],
+    ['group0:0', 'group0:1', 'group0:6', 'group0:16', 'group0:18', 'group0:99'],
+    [new String('group0:0')]]) assert.throws(() => sceneBufferParts(metadata, 64, ids), /Bounded scene input IDs/);
+});
+
 test('sceneBufferParts rejects missing and duplicate selected inputs', () => {
   assert.throws(() => sceneBufferParts({}, 48), /Captured inputs/);
   for (const id of ids) {
