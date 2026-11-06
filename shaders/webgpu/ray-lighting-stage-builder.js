@@ -62,6 +62,30 @@ ${body.slice(at)}}`;
         `shadeLocalInternal(leaf.ro, leaf.rd, leaf.hit, ${flags})`);
       solarLeaf = replaceOne(solarLeaf, `shadeInternal(leaf.ro, leaf.rd, leaf.hit, ${flags})`,
         `shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, ${flags}, leaf.color)`);
+      if (kind === 'specular') {
+        // One static sky closure serves the mutually exclusive wet/dry misses.
+        solarLeaf = replaceOne(solarLeaf, '  var mainShadows = 1.0;\n  var reflectionShadows = 1.0;\n',
+          `  var mainShadows = 1.0;
+  var reflectionShadows = 1.0;
+  var sky = false;
+  if (waterMode) {
+    sky = leaf.status == f32(WATER_SEC_SKY);
+  } else {
+    sky = leaf.hit.t < 0.0;
+  }
+  if (sky) {
+    let skyColor = getSkyColor(leaf.rd);
+    if (waterMode) { return skyColor * waterAttenuation(leaf.waterPath); }
+    return skyColor;
+  }
+`);
+        solarLeaf = replaceOne(solarLeaf, `    if (leaf.status == f32(WATER_SEC_SKY)) {
+      return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);
+    }
+`, '');
+        solarLeaf = replaceOne(solarLeaf,
+          '    if (leaf.hit.t < 0.0) { return getSkyColor(leaf.rd); }\n', '');
+      }
     }
     local = replaceOne(local, leaf, localLeaf) + '\n' + localShade;
     const main = range(solar, `${kind}Main`).text;

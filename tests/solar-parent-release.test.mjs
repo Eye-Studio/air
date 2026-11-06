@@ -11,13 +11,72 @@ const base = { maxSpheres: 32, worldGeometry: true, globalRelief: true,
 const build = params => h.manifest.buildSpecularTransportWGSL(h.ray, params);
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
-test('release Solar matches the measured source, with no other stage changes', () => {
+// Literal measured pre-wrap helper; portable tests never load a local capture.
+const historicalWrap = `fn globalReliefWrapX(cx: i32, width: i32) -> i32 {
+  // Keep remainder operands nonnegative on every backend, including at ix=-1.
+  // -1-cx also stays representable when cx is the minimum signed integer.
+  if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
+  return cx % width;
+}`;
+const wrapFastPath = `  // Most filtered neighbors are already in range or cross one longitude seam.
+  if (width > 0) {
+    if (cx >= 0) {
+      if (cx < width) { return cx; }
+      let next = cx - width;
+      if (next < width) { return next; }
+    } else if (cx >= -width) {
+      return cx + width;
+    }
+  }
+`;
+const fusedSky = `  var sky = false;
+  if (waterMode) {
+    sky = leaf.status == f32(WATER_SEC_SKY);
+  } else {
+    sky = leaf.hit.t < 0.0;
+  }
+  if (sky) {
+    let skyColor = getSkyColor(leaf.rd);
+    if (waterMode) { return skyColor * waterAttenuation(leaf.waterPath); }
+    return skyColor;
+  }
+`;
+function once(source, anchor, replacement) {
+  assert.equal(source.split(anchor).length, 2, `Unique audited anchor: ${anchor}`);
+  return source.replace(anchor, replacement);
+}
+function undoAcceptedWrapAndFusion(source) {
+  const range = h.builder.functionRange;
+  const wrap = range(source, 'globalReliefWrapX');
+  assert.equal(wrap.text, historicalWrap.replace('{\n', '{\n' + wrapFastPath));
+  source = source.slice(0, wrap.start) + historicalWrap + source.slice(wrap.end);
+  const leaf = range(source, 'specularSolarLight');
+  assert.equal((leaf.text.match(/getSkyColor\(/g) || []).length, 1);
+  let historical = once(leaf.text, fusedSky, '');
+  historical = once(historical, '  if (waterMode) {\n', `  if (waterMode) {
+    if (leaf.status == f32(WATER_SEC_SKY)) {
+      return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);
+    }
+`);
+  historical = once(historical, '  } else {\n', `  } else {
+    if (leaf.hit.t < 0.0) { return getSkyColor(leaf.rd); }
+`);
+  const canonical = range(h.result.helpersWGSL, 'specularLightLeaf').text
+    .replace('fn specularLightLeaf(', 'fn specularSolarLight(')
+    .replace('shadeInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)',
+      'shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows, leaf.color)');
+  assert.equal(historical, canonical, 'Undoing only fusion restores the canonical unsplit leaf policy');
+  return source.slice(0, leaf.start) + historical + source.slice(leaf.end);
+}
+
+test('release Solar matches measured source after reversing only accepted wrap/fusion, with no other stage changes', () => {
   const hashes = ['51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b',
     'eb35bd5a32fdc8a0417296fcb0bace1962891526902ea7b02ce2555dd9bebbdc'];
   for (const lineLighting of [false, true]) {
     const params = { ...base, lineLighting }, original = build(params);
     const changed = build({ ...params, solarParentDirectionalBounds: true });
-    assert.equal(createHash('sha256').update(changed.files[solar]).digest('hex'), hashes[Number(lineLighting)]);
+    const historical = undoAcceptedWrapAndFusion(changed.files[solar]);
+    assert.equal(createHash('sha256').update(historical).digest('hex'), hashes[Number(lineLighting)]);
     assert.deepEqual(changed.manifest, original.manifest);
     assert.deepEqual(Object.keys(changed.files), Object.keys(original.files));
     for (const file of Object.keys(original.files)) {

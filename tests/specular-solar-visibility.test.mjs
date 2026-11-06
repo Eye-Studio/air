@@ -5,11 +5,23 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { buildSpecularCompactFixture } from '../tools/specular-compact-fixture.mjs';
 import { splitSpecularSolarVisibility, splitSpecularSkyStage } from '../tools/candidates/specular-solar-splits.mjs';
 
-const { manifest, ray, lightingBuilder } = await loadRayTransport('specular');
+const { manifest, ray, builder, result } = await loadRayTransport('specular');
 const { builder: selector } = await loadRayTransport('glass');
 const params = { maxSpheres: 32, worldGeometry: true, globalRelief: true, lineLighting: false };
-const original = primaryWater => manifest.buildSpecularTransportWGSL(ray,
-  { ...params, primaryWater, cloudTransport: false, pruneStageFunctions: false });
+const original = (primaryWater, cloudTransport = false) => {
+  const graph = manifest.buildSpecularTransportWGSL(ray,
+    { ...params, primaryWater, cloudTransport, pruneStageFunctions: false });
+  // Closed compiler experiments retain their historical, unfused Solar leaf.
+  // Only this leaf is restored; ordinary production always keeps the fusion.
+  const historical = builder.functionRange(result.helpersWGSL, 'specularLightLeaf').text
+    .replace('fn specularLightLeaf(', 'fn specularSolarLight(')
+    .replace('shadeInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)',
+      'shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows, leaf.color)');
+  const file = 'specular-solar-lighting.wgsl';
+  const current = builder.functionRange(graph.files[file], 'specularSolarLight');
+  graph.files[file] = graph.files[file].slice(0, current.start) + historical + graph.files[file].slice(current.end);
+  return graph;
+};
 const transform = graph => splitSpecularSolarVisibility(graph, selector.functionRange);
 const splitSky = graph => splitSpecularSkyStage(graph, selector.functionRange);
 const prune = graph => Object.fromEntries(Object.entries(graph.files).map(([name, code]) =>
@@ -82,8 +94,7 @@ test('actual global-relief production candidate and comparison fixture validate 
 }, async () => {
   const inputs = [];
   for (const primaryWater of [false, true]) for (const cloudTransport of [false, true]) {
-    const graph = manifest.buildSpecularTransportWGSL(ray,
-      { ...params, primaryWater, cloudTransport, pruneStageFunctions: false });
+    const graph = original(primaryWater, cloudTransport);
     const visibility = transform(graph);
     inputs.push(...Object.values(prune(visibility)));
     inputs.push(...Object.values(prune(splitSky(visibility))));
