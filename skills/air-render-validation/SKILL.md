@@ -290,6 +290,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Compact indirect gate: docs/sky-query-compaction-2026-11-06.md.52raw artifacts
+verify unique maps/request bits/roots/tails/GPU args, four actual omission/tag/
+finalizer/overflow controls and exact colors. Seven-pass GPU cost FAILS despite
+smaller actual launches. Do not infer clock/register causes from mixed regimes;
+profile the NEW kernels, not historical native traces or another packing retry.
+
 Query-layout evidence: docs/sky-query-layout-2026-11-06.md. Four variants on one
 device,10discarded+10measured rotating/reversed rounds; actual19readbacks verify
 all request/root/ready permutations and one shared Sun. No cost win despite

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Compact GPU query owner: rhi/webgpu-body-query-batch.mjs optional compaction;
+tools/sky-query-compaction-candidate.mjs and verify-sky-query-compact-readback.mjs.
+docs/sky-query-compaction-2026-11-06.md: actual indirect80/954groups/numericpass,
+costREJECTED. No ordinary activation. Next new-kernel hardware/code attribution.
+
 Rejected sky layouts/dedup: tools/sky-query-layout-candidate.mjs and
 verify-sky-query-layout-readback.mjs, docs/sky-query-layout-2026-11-06.md.
 Actual exact19readbacks/allcolor controls pass; NO GPU cost win, no ordinary

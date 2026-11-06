@@ -12,9 +12,26 @@ import { buildSkyVolumeQueryGather } from '../shaders/webgpu/sky-volume-query-ga
 import { buildSkyQueryColorStage } from '../shaders/webgpu/sky-query-color-stage.mjs';
 import { createBodyQueryBatch } from '../rhi/webgpu-body-query-batch.mjs';
 import { buildSkyQueryLayoutCandidate } from './sky-query-layout-candidate.mjs';
+import { buildSkyQueryCompactionCandidate } from './sky-query-compaction-candidate.mjs';
 
 const check = (ok, message) => { if (!ok) throw Error(message); };
 const sha = b => createHash('sha256').update(b).digest('hex');
+
+export function skyQueryQaModes() {
+  const plain = { first: 'first', root: 'root', volume: 'volume', color: 'color' };
+  const coherent = { ...plain, first: 'coherentFirst', volume: 'coherentVolume', color: 'coherentColor' };
+  const shared = { ...coherent, first: 'sharedFirst', color: 'sharedColor' };
+  const compact = { ...plain, compact: true, first: 'compactFirst', volume: 'compactVolume', color: 'compactColor',
+    firstFinalize: 'compactFinalize', volumeFinalize: 'compactFinalize' };
+  return {
+    reference: { reference: true, color: 'reference' },
+    candidate: plain, omitFirstRoot: { ...plain, root: 'omitFirstRoot' }, badVolume: { ...plain, volume: 'badVolume' },
+    coherent, coherentOmit: { ...coherent, root: 'omitFirstRoot' }, coherentBadVolume: { ...coherent, volume: 'coherentBadVolume' },
+    sharedSun: shared, sharedOmit: { ...shared, root: 'omitFirstRoot' }, sharedBadVolume: { ...shared, volume: 'coherentBadVolume' },
+    compact, compactOmit: { ...compact, root: 'omitFirstRoot' }, compactBadVolume: { ...compact, volume: 'compactBadVolume' },
+    compactNoFinalize: { ...compact, firstFinalize: 'compactNoFinalize' }, compactOverflow: { ...compact, first: 'compactOverflow' },
+  };
+}
 
 export async function main(args) {
   check(args.length === 5, 'Usage: PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE EXISTING_ARTIFACT_DIR');
@@ -26,6 +43,7 @@ export async function main(args) {
   const s = published.stage;
   const coherentStages = buildSkyQueryLayoutCandidate(s.code, selector, s.bindGroups, 'coherent');
   const sharedStages = buildSkyQueryLayoutCandidate(s.code, selector, s.bindGroups, 'shared-sun');
+  const compactStages = buildSkyQueryCompactionCandidate(s.code, selector, s.bindGroups);
   const stages = {
     first: buildSkyBodyQueryGather(s.code, selector, s.bindGroups),
     root: buildBodyQueryStage(s.code, selector, s.bindGroups, { readiness: true }),
@@ -37,11 +55,19 @@ export async function main(args) {
     coherentColor: coherentStages.color,
     sharedFirst: sharedStages.first,
     sharedColor: sharedStages.color,
+    compactFirst: compactStages.first,
+    compactVolume: compactStages.volume,
+    compactColor: compactStages.color,
+    compactFinalize: compactStages.finalize,
   };
   stages.omitFirstRoot = { ...stages.root, code: stages.root.code.replace('let query = bodyQueries[gid.x];',
     'if (bodyQueryAdmission.tag == 7u) { return; }\n  let query = bodyQueries[gid.x];') };
   stages.badVolume = { ...stages.volume, code: stages.volume.code.replaceAll('= bodyQueryAdmission.tag;', '= bodyQueryAdmission.tag + 1u;') };
   stages.coherentBadVolume = { ...stages.coherentVolume, code: stages.coherentVolume.code.replaceAll('= bodyQueryAdmission.tag;', '= bodyQueryAdmission.tag + 1u;') };
+  stages.compactBadVolume = { ...stages.compactVolume, code: stages.compactVolume.code.replaceAll('= bodyQueryAdmission.tag;', '= bodyQueryAdmission.tag + 1u;') };
+  stages.compactNoFinalize = { ...stages.compactFinalize, code: stages.compactFinalize.code.replace('  var count =', '  if (bodyQueryAdmission.tag != 0u) { return; }\n  var count =') };
+  stages.compactOverflow = { ...stages.compactFirst, code: stages.compactFirst.code.replace('  bodyQueryRecordMap[recordIndex] = slot + 1u;',
+    '  atomicStore(&bodyQueryCounter.overflow, 1u);\n  bodyQueryRecordMap[recordIndex] = slot + 1u;') };
   check(stages.omitFirstRoot.code !== stages.root.code && stages.badVolume.code !== stages.volume.code, 'Controls must change source');
   const phase = (event, details = {}) => console.log(JSON.stringify({ event, ...details }));
   phase('fixture', { input: parsed.summary, code: Object.fromEntries(Object.entries(stages).map(([name, v]) => [name, { bytes: Buffer.byteLength(v.code), sha256: sha(v.code) }])) });
@@ -85,20 +111,23 @@ export async function main(args) {
       const bindGroups = (name, dependencies) => stages[name].bindGroups.slice(0, 3).map((g, i) => device.createBindGroup({ layout: pipelines[name].layouts[i],
         entries: g.entries.map(e => ({ binding: e.binding, resource: { buffer: (i === 1 ? dependencies : common).get(`group${i}:${e.binding}`) } })) }));
       const save = async (name, bytes) => { await writeFile(join(output, name), bytes, { flag: 'wx' }); artifacts.push({ name, bytes: bytes.length, sha256: sha(bytes) }); };
+      const configurations = skyQueryQaModes();
       const run = async (mode, { retain = true, label = mode } = {}) => {
         phase('dispatch-start', { mode, label });
-        const shared = mode.startsWith('shared');
-        const coherent = mode.startsWith('coherent') || shared;
-        const omitRoot = mode === 'omitFirstRoot' || mode === 'coherentOmit' || mode === 'sharedOmit';
-        const badGeneration = mode === 'badVolume' || mode === 'coherentBadVolume' || mode === 'sharedBadVolume';
-        const first = createBodyQueryBatch({ device, identity, queryCount: records * 2, generationTag: 7, viewport: [target.width, target.height] });
+        const config = configurations[mode];
+        check(config, 'Known QA graph mode required');
+        const compact = config.compact === true;
+        const first = createBodyQueryBatch({ device, identity, queryCount: records * 2, generationTag: 7, viewport: [target.width, target.height],
+          ...(compact ? { compaction: { records, initialCount: 1 } } : {}) });
         batches.push(first);
-        const volume = createBodyQueryBatch({ device, identity, queryCount: records * 12, generationTag: 9, viewport: [target.width, target.height] });
+        const volume = createBodyQueryBatch({ device, identity, queryCount: records * 12, generationTag: 9, viewport: [target.width, target.height],
+          ...(compact ? { compaction: { records, initialCount: 0 } } : {}) });
         batches.push(volume);
         const colors = buffer(records * 16, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST, new Uint32Array(records * 4).fill(0x7fc0a111));
         const dependencies = new Map([['group1:0', first.results], ['group1:1', first.ready], ['group1:2', first.admission], ['group1:3', volume.results]]);
+        if (compact) { dependencies.set('group1:4', first.map); dependencies.set('group1:5', volume.map); }
         const encoder = device.createCommandEncoder();
-        const querySet = timestamps ? device.createQuerySet({ type: 'timestamp', count: mode === 'reference' ? 2 : 10 }) : null;
+        const querySet = timestamps ? device.createQuerySet({ type: 'timestamp', count: config.reference ? 2 : compact ? 14 : 10 }) : null;
         if (querySet) owned.push(querySet);
         let passCount = 0;
         const ordered = { beginComputePass(d = {}) {
@@ -107,16 +136,16 @@ export async function main(args) {
         } };
         const options = name => ({ pipeline: pipelines[name].pipeline, sceneBindGroups: bindGroups(name, dependencies),
           device, identity, dynamicOffsets: [[], [], stages[name].bindGroups[2].entries.some(e => e.buffer?.hasDynamicOffset) ? [0] : []] });
-        if (mode !== 'reference') {
-          first.encodeProducer(ordered, { ...options(shared ? 'sharedFirst' : coherent ? 'coherentFirst' : 'first'), producerCount: records });
-          first.encode(ordered, options(omitRoot ? 'omitFirstRoot' : 'root'));
-          volume.encodeProducer(ordered, { ...options(coherent
-            ? badGeneration ? 'coherentBadVolume' : 'coherentVolume'
-            : badGeneration ? 'badVolume' : 'volume'), producerCount: records, dependencies: [first] });
+        if (!config.reference) {
+          first.encodeProducer(ordered, { ...options(config.first), producerCount: records });
+          if (compact) first.encodeFinalize(ordered, options(config.firstFinalize));
+          first.encode(ordered, options(config.root));
+          volume.encodeProducer(ordered, { ...options(config.volume), producerCount: records, dependencies: [first] });
+          if (compact) volume.encodeFinalize(ordered, options(config.volumeFinalize));
           volume.encode(ordered, options('root'));
         }
-        const name = mode === 'reference' ? 'reference' : shared ? 'sharedColor' : coherent ? 'coherentColor' : 'color', p = pipelines[name].pipeline;
-        if (mode !== 'reference') volume.assertEncoded({ device, identity }, ordered);
+        const name = config.color, p = pipelines[name].pipeline;
+        if (!config.reference) volume.assertEncoded({ device, identity }, ordered);
         const pass = ordered.beginComputePass(); pass.setPipeline(p);
         bindGroups(name, dependencies).forEach((g, i) => pass.setBindGroup(i, g, i === 2 ? [0] : []));
         pass.setBindGroup(3, device.createBindGroup({ layout: p.getBindGroupLayout(3), entries: [
@@ -132,6 +161,14 @@ export async function main(args) {
         ]) {
           const target = buffer(size, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
           encoder.copyBufferToBuffer(input, 0, target, 0, size); queryReadbacks.push({ suffix, target });
+        }
+        if (retain && compact) for (const [prefix, batch] of [['first', first], ['volume', volume]]) {
+          for (const field of mode === 'compact' ? ['requests', 'ready', 'results', 'map', 'counter', 'indirect'] : ['counter', 'indirect']) {
+            const size = batch.byteSizes[field === 'results' ? 'results' : field];
+            const target = buffer(size, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
+            encoder.copyBufferToBuffer(batch[field], 0, target, 0, size);
+            queryReadbacks.push({ suffix: `${prefix}-${field}`, target });
+          }
         }
         let timeRead;
         if (querySet) {
@@ -161,8 +198,14 @@ export async function main(args) {
       const shared = await run('sharedSun'), sharedOmit = await run('sharedOmit'), sharedBad = await run('sharedBadVolume');
       check(shared.bytes.equals(reference.bytes) && sharedOmit.bytes.equals(omitted.bytes)
         && sharedBad.bytes.equals(badVolume.bytes), 'Shared Sun numerical/control gate failed');
+      const compact = await run('compact');
+      check(compact.bytes.equals(reference.bytes), 'Compact color numerical gate failed');
+      for (const mode of ['compactOmit', 'compactBadVolume', 'compactNoFinalize', 'compactOverflow']) {
+        const control = await run(mode);
+        check(control.bytes.equals(omitted.bytes), `Compact control failed: ${mode}`);
+      }
       const warmed = [];
-      const modes = ['reference', 'candidate', 'coherent', 'sharedSun'];
+      const modes = ['reference', 'candidate', 'compact'];
       const orders = modes.flatMap((_, n) => {
         const order = [...modes.slice(n), ...modes.slice(0, n)]; return [order, [...order].reverse()];
       });
@@ -184,6 +227,7 @@ export async function main(args) {
       result = { records, skyRecords: live.size, mismatchedWords, nonfinite, inactiveErrors, poisonControls, positiveComponents,
         referenceSha256: sha(reference.bytes), actualSha256: sha(actual.bytes), coherentSha256: sha(coherent.bytes),
         sharedSunSha256: sha(shared.bytes),
+        compactSha256: sha(compact.bytes),
         warmupRounds: 10, measuredRounds: 10, warmed,
         gpuPassMs: { reference: reference.gpuPassMs, candidate: actual.gpuPassMs } };
       check(mismatchedWords === 0 && nonfinite === 0 && inactiveErrors === 0 && positiveComponents > live.size

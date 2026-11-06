@@ -10,7 +10,7 @@ function validateIdentity(identity) {
 
 /** Prototype-only group 3 owner. Scene resources and submission remain caller-owned. */
 export function createBodyQueryBatch({ device, identity, queryBytes, queryCount, generationTag, viewport,
-  budgetBytes = 32 * 1024 * 1024, usage = globalThis.GPUBufferUsage } = {}) {
+  compaction, budgetBytes = 32 * 1024 * 1024, usage = globalThis.GPUBufferUsage } = {}) {
   validateIdentity(identity);
   const { snapshotKey, viewKey, frameIndex } = identity;
   if (!device || typeof device.createBuffer !== 'function'
@@ -18,6 +18,8 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
     throw TypeError('Body query GPU device required');
   }
   const gpuProduced = queryCount !== undefined;
+  const compact = compaction !== undefined;
+  const compactRecords = compaction?.records, compactInitialCount = compaction?.initialCount;
   if (gpuProduced ? (queryBytes !== undefined || !Number.isSafeInteger(queryCount) || queryCount <= 0)
     : (!(queryBytes instanceof Uint8Array) || !queryBytes.byteLength || queryBytes.byteLength % 32)) {
     throw RangeError('Nonempty Uint8Array of 32-byte body queries required; empty callers must skip');
@@ -28,13 +30,18 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
     throw RangeError('GPU query production requires a nonzero u32 tag and positive u32 viewport');
   }
   if (!gpuProduced && (generationTag !== undefined || viewport !== undefined)) throw TypeError('CPU query mode has no readiness admission');
+  if (compact && (!gpuProduced || !compaction || !Number.isSafeInteger(compactRecords)
+      || compactRecords <= 0 || compactRecords > queryCount
+      || (compactInitialCount !== 0 && compactInitialCount !== 1))) {
+    throw RangeError('GPU compaction requires bounded positive records and initialCount 0 or 1');
+  }
   if (!Number.isSafeInteger(budgetBytes) || budgetBytes <= 0) throw RangeError('Invalid body query budget');
   for (const name of ['maxStorageBufferBindingSize', 'maxBufferSize', 'maxComputeWorkgroupsPerDimension']) {
     if (!Number.isSafeInteger(device.limits?.[name]) || device.limits[name] <= 0) {
       throw RangeError(`Invalid device limit: ${name}`);
     }
   }
-  for (const name of ['STORAGE', 'COPY_DST', 'COPY_SRC', ...(gpuProduced ? ['UNIFORM'] : [])]) {
+  for (const name of ['STORAGE', 'COPY_DST', 'COPY_SRC', ...(gpuProduced ? ['UNIFORM'] : []), ...(compact ? ['INDIRECT'] : [])]) {
     if (!Number.isInteger(usage?.[name]) || usage[name] <= 0 || usage[name] > 0x7fffffff) {
       throw TypeError(`GPUBufferUsage.${name} required`);
     }
@@ -43,21 +50,27 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
   const dispatch = Object.freeze(bodyQueryDispatch(count, device.limits.maxComputeWorkgroupsPerDimension));
   const byteSizes = Object.freeze({ requests: dispatch.queryBytes, results: dispatch.resultBytes,
     ...(gpuProduced ? { ready: count * 4, admission: 16 } : {}),
-    total: dispatch.queryBytes + dispatch.resultBytes + (gpuProduced ? count * 4 + 16 : 0) });
-  if (byteSizes.total > budgetBytes
-      || Math.max(byteSizes.requests, byteSizes.results) > device.limits.maxStorageBufferBindingSize
-      || Math.max(byteSizes.requests, byteSizes.results, gpuProduced ? 16 : 0) > device.limits.maxBufferSize) {
+    ...(compact ? { counter: 16, map: compactRecords * 4, indirect: 16 } : {}),
+    total: dispatch.queryBytes + dispatch.resultBytes + (gpuProduced ? count * 4 + 16 : 0)
+      + (compact ? compactRecords * 4 + 32 : 0) });
+  const largestBuffer = Math.max(...Object.entries(byteSizes).filter(([name]) => name !== 'total').map(([, size]) => size));
+  if (!Number.isSafeInteger(byteSizes.total) || byteSizes.total > budgetBytes
+      || largestBuffer > device.limits.maxStorageBufferBindingSize
+      || largestBuffer > device.limits.maxBufferSize) {
     throw RangeError('Body query batch exceeds budget or device buffer limits');
   }
 
   // Copy raw bytes, including padding, signed zero and NaN payloads; never repack f32s.
   const upload = gpuProduced ? null : new Uint8Array(queryBytes);
   const poison = new Uint32Array(count).fill(0x7fc0a111);
-  let requests, results, ready, admission;
+  let requests, results, ready, admission, counter, map, indirect;
   function destroy() {
-    try { requests?.destroy(); } finally {
-      try { results?.destroy(); } finally { try { ready?.destroy(); } finally { admission?.destroy(); } }
+    const buffers = [requests, results, ready, admission, counter, map, indirect];
+    function destroyAt(index) {
+      if (index === buffers.length) return;
+      try { buffers[index]?.destroy(); } finally { destroyAt(index + 1); }
     }
+    destroyAt(0);
   }
   try {
     requests = device.createBuffer({ label: 'body-query-requests', size: byteSizes.requests,
@@ -74,6 +87,17 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
       [count, generationTag, ...viewport].forEach((value, i) => view.setUint32(i * 4, value, true));
       device.queue.writeBuffer(admission, 0, new Uint8Array(bytes));
     } else device.queue.writeBuffer(requests, 0, upload);
+    if (compact) {
+      // Counter ABI: atomic count at byte 0, atomic overflow at byte 4.
+      counter = device.createBuffer({ label: 'body-query-counter', size: byteSizes.counter,
+        usage: usage.STORAGE | usage.COPY_DST | usage.COPY_SRC });
+      // Fresh zero map entries are invalid; producers store query index + 1.
+      map = device.createBuffer({ label: 'body-query-map', size: byteSizes.map,
+        usage: usage.STORAGE | usage.COPY_SRC });
+      indirect = device.createBuffer({ label: 'body-query-indirect', size: byteSizes.indirect,
+        usage: usage.STORAGE | usage.INDIRECT | usage.COPY_SRC });
+      device.queue.writeBuffer(counter, 0, new Uint32Array([compactInitialCount, 0, 0, 0]));
+    }
     device.queue.writeBuffer(results, 0, poison);
   } catch (error) {
     destroy();
@@ -81,6 +105,7 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
   }
 
   let encoded = false, rootComplete = false, rootEncoder, recorded = false, producerStarted = false, produced = false, producerEncoder, disposed = false, disposal;
+  let finalizeStarted = false, finalized = false;
   function assertCurrent(current = {}) {
     if (disposed) throw Error('Body query batch is disposed');
     validateIdentity(current.identity);
@@ -90,7 +115,7 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
     }
   }
   return Object.freeze({
-    requests, results, ready, admission, gpuProduced, count, dispatch, byteSizes, assertCurrent,
+    requests, results, ready, admission, counter, map, indirect, gpuProduced, count, dispatch, byteSizes, assertCurrent,
     assertEncoded(current, encoder) {
       assertCurrent(current);
       if (!rootComplete || encoder !== rootEncoder) throw Error('Dependency requires a completed root encode on the same ordered encoder');
@@ -99,7 +124,7 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
       producerCount, dependencies = [], device: currentDevice, identity: currentIdentity } = {}) {
       assertCurrent({ device: currentDevice, identity: currentIdentity });
       if (!gpuProduced || producerStarted || encoded) throw Error('GPU query producer is unavailable or already recorded');
-      if (!Number.isSafeInteger(producerCount) || producerCount <= 0 || producerCount > count) throw RangeError('Bounded producer count required');
+      if (!Number.isSafeInteger(producerCount) || producerCount <= 0 || producerCount > (compact ? compactRecords : count)) throw RangeError('Bounded producer count required');
       const work = bodyQueryDispatch(producerCount, device.limits.maxComputeWorkgroupsPerDimension);
       validateEncode(encoder, pipeline, sceneBindGroups, dynamicOffsets);
       if (!Array.isArray(dependencies) || Array.from(dependencies).some(b => !b?.gpuProduced || typeof b.assertEncoded !== 'function')) {
@@ -113,17 +138,34 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
       producerEncoder = encoder;
       produced = true;
     },
+    encodeFinalize(encoder, { pipeline, sceneBindGroups, dynamicOffsets = [[], [], []],
+      device: currentDevice, identity: currentIdentity } = {}) {
+      assertCurrent({ device: currentDevice, identity: currentIdentity });
+      if (!compact || finalizeStarted || encoded) throw Error('Compact finalize is unavailable or already recorded');
+      if (!produced) throw Error('Compact finalize requires its GPU producer first');
+      if (encoder !== producerEncoder) throw Error('GPU query producer and finalize require the same ordered encoder');
+      validateEncode(encoder, pipeline, sceneBindGroups, dynamicOffsets);
+      const group = device.createBindGroup({ label: 'body-query-finalize-group3', layout: pipeline.getBindGroupLayout(3), entries: [
+        queryEntry(3, admission, byteSizes.admission), queryEntry(4, counter, byteSizes.counter),
+        queryEntry(6, indirect, byteSizes.indirect),
+      ] });
+      finalizeStarted = true;
+      recorded = true;
+      recordPass(encoder, pipeline, sceneBindGroups, dynamicOffsets, group, { x: 1, y: 1, z: 1 });
+      finalized = true;
+    },
     encode(encoder, { pipeline, sceneBindGroups, dynamicOffsets = [[], [], []], device: currentDevice, identity: currentIdentity } = {}) {
       assertCurrent({ device: currentDevice, identity: currentIdentity });
       if (encoded) throw Error('Body query batch is already encoded');
       if (gpuProduced && !produced) throw Error('Body query requires its GPU producer first');
       if (gpuProduced && encoder !== producerEncoder) throw Error('GPU query producer and root require the same ordered encoder');
+      if (compact && !finalized) throw Error('Compact root requires a successful finalize first');
       validateEncode(encoder, pipeline, sceneBindGroups, dynamicOffsets);
       const group = queryGroup(pipeline, false);
       // Once recording starts, even a partial encode requires caller completion before retirement.
       encoded = true;
       recorded = true;
-      recordPass(encoder, pipeline, sceneBindGroups, dynamicOffsets, group, dispatch);
+      recordPass(encoder, pipeline, sceneBindGroups, dynamicOffsets, group, dispatch, compact);
       rootComplete = true;
       rootEncoder = encoder;
     },
@@ -152,13 +194,15 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
     }
   }
   function queryGroup(pipeline, producer) {
-    const entry = (binding, buffer, size) => ({ binding, resource: { buffer, offset: 0, size } });
+    const entry = queryEntry;
     return device.createBindGroup({ label: 'body-query-group3', layout: pipeline.getBindGroupLayout(3), entries: [
       entry(0, requests, byteSizes.requests), ...(!producer ? [entry(1, results, byteSizes.results)] : []),
       ...(gpuProduced ? [entry(2, ready, byteSizes.ready), entry(3, admission, byteSizes.admission)] : []),
+      ...(producer && compact ? [entry(4, counter, byteSizes.counter), entry(5, map, byteSizes.map)] : []),
     ] });
   }
-  function recordPass(encoder, pipeline, sceneBindGroups, offsets, group, work) {
+  function queryEntry(binding, buffer, size) { return { binding, resource: { buffer, offset: 0, size } }; }
+  function recordPass(encoder, pipeline, sceneBindGroups, offsets, group, work, useIndirect = false) {
     const pass = encoder.beginComputePass({ label: 'body-query-batch' });
     try {
       pass.setPipeline(pipeline);
@@ -167,7 +211,8 @@ export function createBodyQueryBatch({ device, identity, queryBytes, queryCount,
         else pass.setBindGroup(i, sceneBindGroups[i]);
       }
       pass.setBindGroup(3, group);
-      pass.dispatchWorkgroups(work.x, work.y, work.z);
+      if (useIndirect) pass.dispatchWorkgroupsIndirect(indirect, 0);
+      else pass.dispatchWorkgroups(work.x, work.y, work.z);
     } finally { pass.end(); }
   }
 }

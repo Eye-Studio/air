@@ -1,0 +1,660 @@
+{
+  "records": 65536,
+  "skyRecords": 5087,
+  "mismatchedWords": 0,
+  "nonfinite": 0,
+  "inactiveErrors": 0,
+  "poisonControls": 262144,
+  "positiveComponents": 20348,
+  "referenceSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "actualSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "coherentSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "sharedSunSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "compactSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "warmupRounds": 10,
+  "measuredRounds": 10,
+  "warmed": [
+    {
+      "round": 10,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.32768,
+        0,
+        3.014656,
+        0.131072,
+        0,
+        0.851968,
+        0.32768
+      ],
+      "totalMs": 4.653056
+    },
+    {
+      "round": 10,
+      "mode": "reference",
+      "gpuPassMs": [
+        2.097152
+      ],
+      "totalMs": 2.097152
+    },
+    {
+      "round": 10,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.32768,
+        2.752512,
+        0.131072,
+        0.917504,
+        0.196608
+      ],
+      "totalMs": 4.325376
+    },
+    {
+      "round": 11,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.65536,
+        2.818048,
+        0.131072,
+        0.917504,
+        0.196608
+      ],
+      "totalMs": 4.718592
+    },
+    {
+      "round": 11,
+      "mode": "reference",
+      "gpuPassMs": [
+        2.162688
+      ],
+      "totalMs": 2.162688
+    },
+    {
+      "round": 11,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.393216,
+        0,
+        3.211264,
+        0.065536,
+        0,
+        0.917504,
+        0.262144
+      ],
+      "totalMs": 4.849664
+    },
+    {
+      "round": 12,
+      "mode": "reference",
+      "gpuPassMs": [
+        2.162688
+      ],
+      "totalMs": 2.162688
+    },
+    {
+      "round": 12,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.32768,
+        2.752512,
+        0.131072,
+        0.98304,
+        0.196608
+      ],
+      "totalMs": 4.390912
+    },
+    {
+      "round": 12,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.65536,
+        0,
+        3.145728,
+        0.065536,
+        0,
+        0.917504,
+        0.262144
+      ],
+      "totalMs": 5.046272
+    },
+    {
+      "round": 13,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.32768,
+        0,
+        3.145728,
+        0.065536,
+        0,
+        0.917504,
+        0.262144
+      ],
+      "totalMs": 4.718592
+    },
+    {
+      "round": 13,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.32768,
+        3.145728,
+        0.065536,
+        0.917504,
+        0.262144
+      ],
+      "totalMs": 4.718592
+    },
+    {
+      "round": 13,
+      "mode": "reference",
+      "gpuPassMs": [
+        2.031616
+      ],
+      "totalMs": 2.031616
+    },
+    {
+      "round": 14,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.393216,
+        2.686976,
+        0.065536,
+        0.65536,
+        0.196608
+      ],
+      "totalMs": 3.997696
+    },
+    {
+      "round": 14,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.065536,
+        0,
+        1.31072,
+        0,
+        0,
+        0.589824,
+        0.065536
+      ],
+      "totalMs": 2.031616
+    },
+    {
+      "round": 14,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.376256
+      ],
+      "totalMs": 1.376256
+    },
+    {
+      "round": 15,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.31072
+      ],
+      "totalMs": 1.31072
+    },
+    {
+      "round": 15,
+      "mode": "compact",
+      "gpuPassMs": [
+        0,
+        0,
+        1.6384,
+        0.065536,
+        0,
+        0.524288,
+        0.131072
+      ],
+      "totalMs": 2.359296
+    },
+    {
+      "round": 15,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        1.114112,
+        0,
+        0.589824,
+        0.065536
+      ],
+      "totalMs": 1.835008
+    },
+    {
+      "round": 16,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.065536,
+        0,
+        1.179648,
+        0.065536,
+        0,
+        0.524288,
+        0.131072
+      ],
+      "totalMs": 1.9660800000000003
+    },
+    {
+      "round": 16,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.31072
+      ],
+      "totalMs": 1.31072
+    },
+    {
+      "round": 16,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        1.114112,
+        0.065536,
+        0.524288,
+        0.131072
+      ],
+      "totalMs": 1.900544
+    },
+    {
+      "round": 17,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        1.048576,
+        0.065536,
+        0.589824,
+        0.065536
+      ],
+      "totalMs": 1.835008
+    },
+    {
+      "round": 17,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.31072
+      ],
+      "totalMs": 1.31072
+    },
+    {
+      "round": 17,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.065536,
+        0,
+        1.31072,
+        0,
+        0,
+        0.589824,
+        0.065536
+      ],
+      "totalMs": 2.031616
+    },
+    {
+      "round": 18,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.376256
+      ],
+      "totalMs": 1.376256
+    },
+    {
+      "round": 18,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        1.048576,
+        0.065536,
+        0.589824,
+        0.065536
+      ],
+      "totalMs": 1.835008
+    },
+    {
+      "round": 18,
+      "mode": "compact",
+      "gpuPassMs": [
+        0,
+        0,
+        1.179648,
+        0.065536,
+        0,
+        0.524288,
+        0.131072
+      ],
+      "totalMs": 1.900544
+    },
+    {
+      "round": 19,
+      "mode": "compact",
+      "gpuPassMs": [
+        0.065536,
+        0,
+        1.376256,
+        0,
+        0,
+        0.589824,
+        0.065536
+      ],
+      "totalMs": 2.097152
+    },
+    {
+      "round": 19,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        1.114112,
+        0,
+        0.589824,
+        0.065536
+      ],
+      "totalMs": 1.835008
+    },
+    {
+      "round": 19,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.703936
+      ],
+      "totalMs": 1.703936
+    }
+  ],
+  "gpuPassMs": {
+    "reference": [
+      8.650752
+    ],
+    "candidate": [
+      1.441792,
+      9.17504,
+      0.393216,
+      3.93216,
+      0.65536
+    ]
+  },
+  "ok": true,
+  "errors": [],
+  "compileMs": {
+    "first": 15.350799999999936,
+    "root": 1524.3235000000002,
+    "volume": 18.025199999999586,
+    "color": 84.74080000000004,
+    "reference": 9989.4429,
+    "coherentFirst": 13.737800000000789,
+    "coherentVolume": 17.198200000000725,
+    "coherentColor": 73.18349999999919,
+    "sharedFirst": 12.494699999999284,
+    "sharedColor": 73.51250000000073,
+    "compactFirst": 46.59640000000036,
+    "compactVolume": 43.6903999999995,
+    "compactColor": 160.34920000000056,
+    "compactFinalize": 7.242000000000189,
+    "omitFirstRoot": 1550.3657999999996,
+    "badVolume": 33.790100000000166,
+    "coherentBadVolume": 17.339900000000853,
+    "compactBadVolume": 40.39819999999963,
+    "compactNoFinalize": 7.0953000000008615,
+    "compactOverflow": 23.88840000000164
+  },
+  "artifacts": [
+    {
+      "name": "reference-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "candidate-first-requests.bin",
+      "bytes": 4194304,
+      "sha256": "c620d3aefb379524834b2a7aaf0e229cda22278c621f692750cdbd077cbcacd6"
+    },
+    {
+      "name": "candidate-first-ready.bin",
+      "bytes": 524288,
+      "sha256": "77bfe7d678f358cf281a0295d5735efaa6abe0c401f3946d0cd667d023f0577d"
+    },
+    {
+      "name": "candidate-first-roots.bin",
+      "bytes": 524288,
+      "sha256": "c5fcc92f96836eb2800e99c6f1a675b3e1c051fa44e4d10acc4a705ee19ec1a2"
+    },
+    {
+      "name": "candidate-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "omitFirstRoot-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "badVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "coherent-first-requests.bin",
+      "bytes": 4194304,
+      "sha256": "4e84dbe95ab929d2921dd39528b55a210f8bfe0655b83f0f5ef507c31ec70dca"
+    },
+    {
+      "name": "coherent-first-ready.bin",
+      "bytes": 524288,
+      "sha256": "2d46cb805e38c1a7e9f851f9977baca16bf1f90554ac7119fa397cebcdad199f"
+    },
+    {
+      "name": "coherent-first-roots.bin",
+      "bytes": 524288,
+      "sha256": "981ddd2fbff6cb7ff7162d021e9ecf8b031c68453c121e342a6042b77475aba8"
+    },
+    {
+      "name": "coherent-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "coherentOmit-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "coherentBadVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "sharedSun-first-requests.bin",
+      "bytes": 4194304,
+      "sha256": "0fb601c7c64a02fc0f930d03ecef787f276f19ced800a5c1eb6edeff5d6657ff"
+    },
+    {
+      "name": "sharedSun-first-ready.bin",
+      "bytes": 524288,
+      "sha256": "b65aa1c72007207078aa07d13781aa42ed702d3ced3a6835d0ff7f30c1c25d62"
+    },
+    {
+      "name": "sharedSun-first-roots.bin",
+      "bytes": 524288,
+      "sha256": "e0c26c6104c147574d42656442313829495ff20cc6ed90104f674117f13681a8"
+    },
+    {
+      "name": "sharedSun-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "sharedOmit-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "sharedBadVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "compact-first-requests.bin",
+      "bytes": 4194304,
+      "sha256": "e38e87233de120c4fbbaa784dc1fa0c43c3d35f9b603e25ebb93f46e45033864"
+    },
+    {
+      "name": "compact-first-ready.bin",
+      "bytes": 524288,
+      "sha256": "9c13871cd6c6f84f8974346510e93da41f880add5e4069c498e8259dbfff258c"
+    },
+    {
+      "name": "compact-first-results.bin",
+      "bytes": 524288,
+      "sha256": "be91b3742686bed787026e8dbbe953577957be179125e9b270fc77753c6d5f80"
+    },
+    {
+      "name": "compact-first-map.bin",
+      "bytes": 262144,
+      "sha256": "fc9b2c57b043b3b1b7675952bd5244aa53748da4819491220a1c4d37e23220a0"
+    },
+    {
+      "name": "compact-first-counter.bin",
+      "bytes": 16,
+      "sha256": "8e6204676e283927e9061fad1c334abf442e85604428962fbe6cb68d17507817"
+    },
+    {
+      "name": "compact-first-indirect.bin",
+      "bytes": 16,
+      "sha256": "7f7702592efdee6916e8953716d2a844803066f2c19aa041ba2850603dcec50b"
+    },
+    {
+      "name": "compact-volume-requests.bin",
+      "bytes": 25165824,
+      "sha256": "46b3f582b664422bf13843598dd47a2943d1b67f142c16c8e7f9f96e237a035a"
+    },
+    {
+      "name": "compact-volume-ready.bin",
+      "bytes": 3145728,
+      "sha256": "c44291d4215de7aac66caad8cb40076ed75225746eacb3bceb3f1673187ee3cb"
+    },
+    {
+      "name": "compact-volume-results.bin",
+      "bytes": 3145728,
+      "sha256": "40b1c34990226842b97196135dfed0dca633e79cbb979f3e449003ce0bd2453d"
+    },
+    {
+      "name": "compact-volume-map.bin",
+      "bytes": 262144,
+      "sha256": "f116dc47d2bd24e90616ae62ba1dd138b64a64a8e3b467b45b7e4394d568533b"
+    },
+    {
+      "name": "compact-volume-counter.bin",
+      "bytes": 16,
+      "sha256": "8b237cccf44a7f803871b24485f2806f4b4b2d743080e72f59da83e357a52ff5"
+    },
+    {
+      "name": "compact-volume-indirect.bin",
+      "bytes": 16,
+      "sha256": "f82ddad0fa3598d723f260823130b832c945705d5e5ac141d6aee3b9badcbe2f"
+    },
+    {
+      "name": "compact-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "compactOmit-first-counter.bin",
+      "bytes": 16,
+      "sha256": "8e6204676e283927e9061fad1c334abf442e85604428962fbe6cb68d17507817"
+    },
+    {
+      "name": "compactOmit-first-indirect.bin",
+      "bytes": 16,
+      "sha256": "7f7702592efdee6916e8953716d2a844803066f2c19aa041ba2850603dcec50b"
+    },
+    {
+      "name": "compactOmit-volume-counter.bin",
+      "bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+    },
+    {
+      "name": "compactOmit-volume-indirect.bin",
+      "bytes": 16,
+      "sha256": "8bd2fa7c6873c97e24da3767da43702d8c85aadb7136ed816c324b1ebc6b26d2"
+    },
+    {
+      "name": "compactOmit-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "compactBadVolume-first-counter.bin",
+      "bytes": 16,
+      "sha256": "8e6204676e283927e9061fad1c334abf442e85604428962fbe6cb68d17507817"
+    },
+    {
+      "name": "compactBadVolume-first-indirect.bin",
+      "bytes": 16,
+      "sha256": "7f7702592efdee6916e8953716d2a844803066f2c19aa041ba2850603dcec50b"
+    },
+    {
+      "name": "compactBadVolume-volume-counter.bin",
+      "bytes": 16,
+      "sha256": "8b237cccf44a7f803871b24485f2806f4b4b2d743080e72f59da83e357a52ff5"
+    },
+    {
+      "name": "compactBadVolume-volume-indirect.bin",
+      "bytes": 16,
+      "sha256": "f82ddad0fa3598d723f260823130b832c945705d5e5ac141d6aee3b9badcbe2f"
+    },
+    {
+      "name": "compactBadVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "compactNoFinalize-first-counter.bin",
+      "bytes": 16,
+      "sha256": "8e6204676e283927e9061fad1c334abf442e85604428962fbe6cb68d17507817"
+    },
+    {
+      "name": "compactNoFinalize-first-indirect.bin",
+      "bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+    },
+    {
+      "name": "compactNoFinalize-volume-counter.bin",
+      "bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+    },
+    {
+      "name": "compactNoFinalize-volume-indirect.bin",
+      "bytes": 16,
+      "sha256": "8bd2fa7c6873c97e24da3767da43702d8c85aadb7136ed816c324b1ebc6b26d2"
+    },
+    {
+      "name": "compactNoFinalize-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "compactOverflow-first-counter.bin",
+      "bytes": 16,
+      "sha256": "d3797e61fd8fbd6f301adb74ec1d2d754fb9df260f8a11f21430dd863ee84521"
+    },
+    {
+      "name": "compactOverflow-first-indirect.bin",
+      "bytes": 16,
+      "sha256": "8bd2fa7c6873c97e24da3767da43702d8c85aadb7136ed816c324b1ebc6b26d2"
+    },
+    {
+      "name": "compactOverflow-volume-counter.bin",
+      "bytes": 16,
+      "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+    },
+    {
+      "name": "compactOverflow-volume-indirect.bin",
+      "bytes": 16,
+      "sha256": "8bd2fa7c6873c97e24da3767da43702d8c85aadb7136ed816c324b1ebc6b26d2"
+    },
+    {
+      "name": "compactOverflow-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    }
+  ],
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "timestamps": true,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

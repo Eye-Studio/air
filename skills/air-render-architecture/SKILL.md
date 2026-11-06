@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+GPU compact owner/indirect execution: docs/sky-query-compaction-2026-11-06.md.
+Optional counter/map/16Bargs buffers, same-encoder producer/finalize/root order,
+fenced retirement, GPU-only dispatch count and per-record reduction maps.
+Actual80/954groups and exact colors/controls pass; GPU cost STILL FAILS. No
+ordinary activation/native-host parity. `dispatch` property remains capacity.
+
 Sky query scheduling cost rejections: docs/sky-query-layout-2026-11-06.md.
 Coherent regions and one current-view Sun request preserve GPU data/colors but
 do NOT improve cost. Rejected generators ONLY in tools, default factories/RHI

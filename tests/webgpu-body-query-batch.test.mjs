@@ -38,6 +38,7 @@ function fixture({ failAllocation = 0, failUpload = 0, failBind = false, failDis
     setPipeline(value) { calls.push(['pipeline', value]); },
     setBindGroup(...args) { calls.push(['bind', ...args]); },
     dispatchWorkgroups(...args) { if (failDispatch) throw failure; calls.push(['dispatch', ...args]); },
+    dispatchWorkgroupsIndirect(...args) { if (failDispatch) throw failure; calls.push(['indirect', ...args]); },
     end() { calls.push(['end']); },
   };
   const encoder = { beginComputePass() { calls.push(['begin']); return pass; } };
@@ -45,11 +46,195 @@ function fixture({ failAllocation = 0, failUpload = 0, failBind = false, failDis
   const id = identity();
   const options = { device, identity: id, queryBytes: new Uint8Array(65 * 32), usage };
   const encodeOptions = { device, identity: id, pipeline, sceneBindGroups };
-  return { device, buffers, writes, groups, calls, layout, encoder, options, encodeOptions, failure };
+  return { device, buffers, writes, groups, calls, layout, encoder, pass, options, encodeOptions, failure };
 }
 
 const gpuOptions = f => ({ ...f.options, queryBytes: undefined, queryCount: 130,
   generationTag: 7, viewport: [1024, 768], usage: { ...usage, UNIFORM: 64 } });
+const compactOptions = f => ({ ...gpuOptions(f), compaction: { records: 65, initialCount: 1 },
+  usage: { ...gpuOptions(f).usage, INDIRECT: 256 } });
+
+test('compact producer record bound is captured and cannot be raised by mutating options', async () => {
+  const f = fixture(), options = compactOptions(f), batch = createBodyQueryBatch(options);
+  options.compaction.records = 130;
+  assert.throws(() => batch.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 66 }), /Bounded producer/);
+  assert.equal(f.calls.length, 0);
+  batch.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65 });
+  await batch.dispose(Promise.resolve());
+});
+
+test('compact buffers have exact sizes, usage and fresh zero map/indirect with initialized counter', async () => {
+  for (const initialCount of [0, 1]) {
+    const f = fixture(), options = compactOptions(f);
+    const batch = createBodyQueryBatch({ ...options, compaction: { records: 65, initialCount }, budgetBytes: 5508 });
+    assert.deepEqual(batch.byteSizes, { requests: 4160, results: 520, ready: 520, admission: 16,
+      counter: 16, map: 260, indirect: 16, total: 5508 });
+    assert.deepEqual(f.buffers.slice(4).map(b => b.descriptor), [
+      { label: 'body-query-counter', size: 16, usage: 140 },
+      { label: 'body-query-map', size: 260, usage: 132 },
+      { label: 'body-query-indirect', size: 16, usage: 388 },
+    ]);
+    assert.equal(batch.counter, f.buffers[4]);
+    assert.equal(batch.map, f.buffers[5]);
+    assert.equal(batch.indirect, f.buffers[6]);
+    assert.equal(f.writes.length, 3);
+    assert.ok(f.writes.every(w => w.buffer !== batch.map && w.buffer !== batch.indirect));
+    const upload = f.writes.find(w => w.buffer === batch.counter);
+    assert.equal(upload.offset, 0);
+    assert.deepEqual([...new Uint32Array(upload.bytes.buffer)], [initialCount, 0, 0, 0]);
+    await batch.dispose();
+    assert.ok(f.buffers.every(b => b.destroyed === 1));
+  }
+});
+
+test('compact mode, count, budget, usage and device cap admission precedes all allocation', () => {
+  const changes = [
+    ...[null, {}, { records: 1 }, { records: 1, initialCount: 2 }, { records: 1, initialCount: false },
+      ...[0, -1, 1.5, NaN, Infinity, 131, Number.MAX_SAFE_INTEGER + 1].map(records => ({ records, initialCount: 0 }))]
+      .map(compaction => ({ compaction })),
+    { queryCount: undefined, queryBytes: new Uint8Array(32), generationTag: undefined, viewport: undefined },
+    { budgetBytes: 5507 },
+    ...[undefined, 0, -1, NaN, 1.5, 0x80000000].map(INDIRECT => ({ usage: { ...compactOptions(fixture()).usage, INDIRECT } })),
+  ];
+  for (const change of changes) {
+    const f = fixture();
+    assert.throws(() => createBodyQueryBatch({ ...compactOptions(f), ...change }));
+    assert.equal(f.buffers.length, 0);
+    assert.equal(f.writes.length, 0);
+  }
+  for (const limit of ['maxBufferSize', 'maxStorageBufferBindingSize', 'maxComputeWorkgroupsPerDimension']) {
+    const f = fixture();
+    f.device.limits[limit] = limit === 'maxComputeWorkgroupsPerDimension' ? 2 : 4159;
+    assert.throws(() => createBodyQueryBatch(compactOptions(f)), RangeError);
+    assert.equal(f.buffers.length, 0);
+  }
+});
+
+test('compact creation cleans up every partial allocation and upload failure', () => {
+  for (const options of [
+    ...Array.from({ length: 7 }, (_, i) => ({ failAllocation: i + 1 })),
+    ...[1, 2, 3].map(failUpload => ({ failUpload })),
+  ]) {
+    const f = fixture(options);
+    assert.throws(() => createBodyQueryBatch(compactOptions(f)), e => e === f.failure);
+    assert.ok(f.buffers.every(b => b.destroyed === 1));
+  }
+});
+
+test('compact producer, finalize and indirect root enforce exact bindings and same-encoder order', async () => {
+  const f = fixture(), batch = createBodyQueryBatch(compactOptions(f));
+  assert.throws(() => batch.encodeFinalize(f.encoder, f.encodeOptions), /producer first/);
+  batch.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65 });
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /finalize first/);
+  assert.throws(() => batch.encodeFinalize({ ...f.encoder }, f.encodeOptions), /same ordered encoder/);
+  for (const change of [{ identity: identity() }, { device: {} }, { pipeline: null },
+    { sceneBindGroups: [] }, { dynamicOffsets: [[], [], [-1]] }]) {
+    const before = f.calls.length;
+    assert.throws(() => batch.encodeFinalize(f.encoder, { ...f.encodeOptions, ...change }));
+    assert.equal(f.calls.length, before);
+  }
+  const offsets = [[256], [], [1280]];
+  batch.encodeFinalize(f.encoder, { ...f.encodeOptions, dynamicOffsets: offsets });
+  assert.throws(() => batch.encodeFinalize(f.encoder, f.encodeOptions), /already recorded/);
+  assert.throws(() => batch.assertEncoded(f.encodeOptions, f.encoder), /completed root encode/);
+  assert.throws(() => batch.encode({ ...f.encoder }, f.encodeOptions), /same ordered encoder/);
+  batch.encode(f.encoder, f.encodeOptions);
+  assert.deepEqual(f.groups.map(g => g.descriptor.entries.map(e => e.binding)), [[0, 2, 3, 4, 5], [3, 4, 6], [0, 1, 2, 3]]);
+  for (const [index, expected] of [[0, [[4, batch.counter, 16], [5, batch.map, 260]]],
+    [1, [[3, batch.admission, 16], [4, batch.counter, 16], [6, batch.indirect, 16]]]]) {
+    for (const [binding, buffer, size] of expected) {
+      assert.deepEqual(f.groups[index].descriptor.entries.find(e => e.binding === binding),
+        { binding, resource: { buffer, offset: 0, size } });
+    }
+  }
+  assert.ok(f.calls.some(c => c[0] === 'bind' && c[1] === 0 && c[3] === offsets[0]));
+  assert.ok(f.calls.some(c => c[0] === 'bind' && c[1] === 2 && c[3] === offsets[2]));
+  assert.deepEqual(f.calls.filter(c => ['dispatch', 'indirect'].includes(c[0])),
+    [['dispatch', 2, 1, 1], ['dispatch', 1, 1, 1], ['indirect', batch.indirect, 0]]);
+  batch.assertEncoded(f.encodeOptions, f.encoder);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /already encoded/);
+  await batch.dispose(Promise.resolve());
+  assert.throws(() => batch.encodeFinalize(f.encoder, f.encodeOptions), /disposed/);
+});
+
+test('CPU and default GPU owners cannot finalize or require INDIRECT usage', async () => {
+  for (const makeOptions of [f => f.options, gpuOptions]) {
+    const f = fixture(), batch = createBodyQueryBatch(makeOptions(f));
+    assert.throws(() => batch.encodeFinalize(f.encoder, f.encodeOptions), /unavailable/);
+    assert.equal(f.calls.length, 0);
+    assert.equal(batch.counter, undefined);
+    assert.equal(batch.map, undefined);
+    assert.equal(batch.indirect, undefined);
+    await batch.dispose();
+  }
+});
+
+test('finalize bind-group failure is retryable before recording', async () => {
+  const f = fixture(), batch = createBodyQueryBatch(compactOptions(f));
+  batch.encodeProducer(f.encoder, { ...f.encodeOptions, producerCount: 65 });
+  const create = f.device.createBindGroup;
+  f.device.createBindGroup = () => { throw f.failure; };
+  const before = f.calls.length;
+  assert.throws(() => batch.encodeFinalize(f.encoder, f.encodeOptions), e => e === f.failure);
+  assert.equal(f.calls.length, before);
+  assert.throws(() => batch.encode(f.encoder, f.encodeOptions), /finalize first/);
+  f.device.createBindGroup = create;
+  batch.encodeFinalize(f.encoder, f.encodeOptions);
+  batch.encode(f.encoder, f.encodeOptions);
+  await batch.dispose(Promise.resolve());
+});
+
+for (const stage of ['producer', 'finalize', 'root']) {
+  for (const operation of ['begin', 'setPipeline', 'setBindGroup', 'dispatch', 'end']) {
+    test(`partial compact ${stage} ${operation} cannot certify downstream and retains all buffers until fence`, async () => {
+      const f = fixture(), first = createBodyQueryBatch(compactOptions(f)), next = createBodyQueryBatch(compactOptions(f));
+      const producerOptions = { ...f.encodeOptions, producerCount: 65 };
+      if (stage !== 'producer') first.encodeProducer(f.encoder, producerOptions);
+      if (stage === 'root') first.encodeFinalize(f.encoder, f.encodeOptions);
+      const target = operation === 'begin' ? f.encoder : f.pass;
+      const method = operation === 'begin' ? 'beginComputePass'
+        : operation === 'dispatch' ? (stage === 'root' ? 'dispatchWorkgroupsIndirect' : 'dispatchWorkgroups') : operation;
+      const original = target[method];
+      target[method] = () => { throw f.failure; };
+      const record = stage === 'producer' ? () => first.encodeProducer(f.encoder, producerOptions)
+        : stage === 'finalize' ? () => first.encodeFinalize(f.encoder, f.encodeOptions) : () => first.encode(f.encoder, f.encodeOptions);
+      assert.throws(record, e => e === f.failure);
+      target[method] = original;
+      assert.throws(record, /already recorded|already encoded/);
+      if (stage !== 'root') assert.throws(() => first.encode(f.encoder, f.encodeOptions), /producer first|finalize first/);
+      assert.throws(() => first.assertEncoded(f.encodeOptions, f.encoder), /completed root encode/);
+      assert.throws(() => next.encodeProducer(f.encoder, { ...producerOptions, dependencies: [first] }), /completed root encode/);
+      assert.throws(() => first.dispose(), /completion fence/);
+      let settle;
+      const disposal = first.dispose(new Promise(resolve => { settle = resolve; }));
+      assert.ok(f.buffers.every(b => b.destroyed === 0));
+      settle();
+      await disposal;
+      assert.ok(f.buffers.slice(0, 7).every(b => b.destroyed === 1));
+      await next.dispose();
+      assert.ok(f.buffers.every(b => b.destroyed === 1));
+    });
+  }
+}
+
+test('compact dependencies are admitted only after successful indirect root on the same encoder', async () => {
+  const f = fixture(), first = createBodyQueryBatch(compactOptions(f)), next = createBodyQueryBatch(compactOptions(f));
+  const producerOptions = { ...f.encodeOptions, producerCount: 65 };
+  const dependentOptions = { ...producerOptions, dependencies: [first] };
+  first.encodeProducer(f.encoder, producerOptions);
+  first.encodeFinalize(f.encoder, f.encodeOptions);
+  assert.throws(() => next.encodeProducer(f.encoder, dependentOptions), /completed root encode/);
+  first.encode(f.encoder, f.encodeOptions);
+  assert.throws(() => next.encodeProducer({ ...f.encoder }, dependentOptions), /same ordered encoder/);
+  next.encodeProducer(f.encoder, dependentOptions);
+  next.encodeFinalize(f.encoder, f.encodeOptions);
+  next.encode(f.encoder, f.encodeOptions);
+  next.assertEncoded(f.encodeOptions, f.encoder);
+  const rejected = first.dispose({ then() { throw f.failure; } });
+  await assert.rejects(rejected, e => e === f.failure);
+  await next.dispose(Promise.resolve());
+  assert.ok(f.buffers.every(b => b.destroyed === 1));
+});
 
 test('GPU owner allocates fresh readiness/admission without uploading request coordinates', async () => {
   const f = fixture(), batch = createBodyQueryBatch(gpuOptions(f));

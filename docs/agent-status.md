@@ -3,13 +3,13 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: coherent first-query regions and single shared
-Sun request tested on actual GPU with exact colors/query readbacks/controls.
-Both cost FAIL. docs/sky-query-layout-2026-11-06.md. Within-run GPU medians:
-reference1.114ms/interleaved1.573/coherent1.638/sharedSun1.638. SharedSun cuts
-10174first queries to5088 without a measured time win.112focusedtestsPASS.
-Rejected generators relocated ONLY to tools; shared shader factories/default
-WGSL/RHI unchanged. No ordinary renderer/scene speedup/public acceptance.
+Latest continuation PROGRESS: real compact queues/record maps/GPU indirect
+dispatch implemented and executed; exact color plus4negativecontrols and52raw
+artifacts. docs/sky-query-compaction-2026-11-06.md. Actual first80groups/5088queries,
+volume954groups/61044queries (previous2048/12288groups). GPU cost STILL FAILS.
+Observed mixed-regime medians reference1.540ms/compact2.228ms; not a speedup.
+Opt-in RHI compact owner/finalization/fence API; ordinary graph remains unchanged.
+198focusedtestsPASS/0skip, including independent52artifact verification.
 
 11,463 exact captured GPU rays:0bit mismatches/0nonfinite,5,719positive roots.
 Changed directions produce11,463misses; omitted dispatch retains11,463poisons.
@@ -20,10 +20,11 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next concrete untested route: compact active GPU queues + record/query maps and
-GPU indirect dispatch. These rejected layouts reduce ready queries but STILL
-launch131072first/786432volume threads. Include queue/finalization cost and exact
-root/color/negative gates. If no win, attribute view-kernel/inlined-code execution.
+Next: generated-code/hardware attribution of standalone view root versus inlined
+canonical sky. Compact launch reduction is now TESTED and did not pass cost.
+Do not repeat it unchanged or claim historical native Nsight traces profile new
+Dawn kernels. Existing routes: docs/nsight-short-shaders-2026-11-06.md and
+docs/nsight-source-associations-2026-11-06.md. Keep exact color/ALLpass costs.
 Do NOT retry coherent packing/sharedSun: both failed despite real request-count
 reduction. Typed-origin kernel and old camera/header experiments also stay closed.
 Complete Solar opaque lighting/full-frame/ordinary integration remain pending

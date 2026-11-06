@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { skyQueryQaModes } from '../tools/sky-query-color-dawn-qa.mjs';
+
+test('compact QA graphs differ only at the intended counterfactual stage', () => {
+  const modes = skyQueryQaModes();
+  assert.deepEqual(modes.compact, { first: 'compactFirst', root: 'root', volume: 'compactVolume',
+    color: 'compactColor', compact: true, firstFinalize: 'compactFinalize', volumeFinalize: 'compactFinalize' });
+  for (const [name, key, value] of [['compactOmit', 'root', 'omitFirstRoot'],
+    ['compactBadVolume', 'volume', 'compactBadVolume'], ['compactNoFinalize', 'firstFinalize', 'compactNoFinalize'],
+    ['compactOverflow', 'first', 'compactOverflow']]) {
+    assert.deepEqual(modes[name], { ...modes.compact, [key]: value });
+  }
+});
+
+test('ordinary reference and earlier QA graph contracts stay direct and independent', () => {
+  const modes = skyQueryQaModes();
+  assert.deepEqual(modes.reference, { reference: true, color: 'reference' });
+  assert.deepEqual(modes.candidate, { first: 'first', root: 'root', volume: 'volume', color: 'color' });
+  assert.deepEqual(modes.coherent, { ...modes.candidate, first: 'coherentFirst', volume: 'coherentVolume', color: 'coherentColor' });
+  assert.deepEqual(modes.sharedSun, { ...modes.coherent, first: 'sharedFirst', color: 'sharedColor' });
+  modes.compact.root = 'changed';
+  assert.equal(modes.compactOmit.root, 'omitFirstRoot');
+  assert.equal(skyQueryQaModes().compact.root, 'root');
+});
