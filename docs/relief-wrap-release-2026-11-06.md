@@ -49,3 +49,35 @@ browser image/frame-time/startup acceptance is claimed, before or after release.
 Native replay checks and exact scalar identity reduce regression risk but do
 not establish Chrome/Dawn/Metal performance. Full Earth100FPS, shader startup,
 water/geography/native/mobile/XR/store requirements remain OPEN.
+
+## Actual Publication
+
+Release `b58a9c823b0fc58bc47eef369369b191ace2d1a3`, tree
+`4445093368744b44957a7ba2ffd8f3fa35ded8f5`, was non-force fast-forwarded to main.
+Independent final review verified exactly the three paths, unchanged shader
+blob versus the measured work commit, and no missing test dependencies. The
+clean exported release blobs pass all4standalone seam tests, no skips.
+Coordinator HEAD and ordinary index were preserved by a separate Git index.
+
+[Deploy42215784599](https://github.com/Eye-Studio/air/actions/runs/42215784599)
+completed SUCCESS at2026-11-06T12:16:13Z: build-push127885319424 and
+deploy127886931596 successful; world-data-check skipped normally. The existing
+20GiBdisk gate passed; no cleanup/retry/second deployment or Telegram diagnostic
+was issued. Geographic stage preparation15/24/27/31 is actually CACHED
+(terrain/imagery/pyramid/detail). Ordinary npm prebuild reverified existing packs;
+this is not GPU shader-cache or startup evidence. Production frontend build89.2s.
+
+Independent trusted HTTPS check:
+
+```text
+node tools/verify-web-release.mjs https://airengine.tech/ b58a9c823b0fc58bc47eef369369b191ace2d1a3
+```
+
+PASS: exact clean revision, landing/game HTML references, five bundle contents,
+four UI asset hashes. BuiltAt2026-11-06T12:14:40.661Z;
+app.b17355198c.js1818438B, character.e339d0eda0.js1026663B,
+styles.be87a848e6.css10239B. Evidence in
+`docs/evidence/relief-wrap-release-20261106/`: selected build/cache log and actual
+public verifier JSON. This closes source delivery of this guard, NOT browser
+GPU/image/FPS/startup acceptance or the full original goal. Runner post-build
+free space is not measured here; no inference of unlimited future headroom.

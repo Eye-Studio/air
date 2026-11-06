@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact longitude-wrap guard is published in b58a9c823; receipt and public-byte
+evidence: docs/relief-wrap-release-2026-11-06.md. Shared global-relief.js retains
+the old nonnegative-remainder seam fallback, bypassing division for in-range/
+one-period neighbors with an overflow-safe i32 guard. Retained component gain
+Vk7.06..7.62%/DX12~6.52%, native images unchanged. Not whole-scene browser FPS
+or startup acceptance. Do not substitute approximate trig/terrain/quality cuts.
+
 Dry Specular Expand indexed-base candidate is REJECTED: actual heavy capture
 A/B/A has no gain, despite native image identity. Do not repeat the3field load
 rewrite based on Glass results. See docs/specular-indexed-base-2026-11-06.md.
