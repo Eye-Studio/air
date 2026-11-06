@@ -1,5 +1,35 @@
 # Current Agent Handoff
 
+## Latest: Fresh Wrapped Profile; Column Reuse Cost Closed
+
+Previous user counter-policy acknowledgement was NO PROGRESS, not a verified
+wait. This continuation revalidated actualownedNsightPID13992/live23.5MBtrace,
+exported pipeline/Expand/Solar tables, then closedownedUI; ngfx/replayterminal.
+Newrawcompressedfixtures/strictsummary/hashmanifest:
+docs/evidence/nsight-post-wrap-20261106/. PrivateREPRO_INFO/proprietarytraceNOT
+tracked. Actual137.83ms includesuploads; noFPS/preposttimingclaim. Expand795742/
+Solar696195samples, zero unassignedfunction/line; fallback2SRemexists but0samples,
+not provenneverexecuted. Staticreg/warplimitsunchanged.37parser testsPASS.
+Method/limits docs/nsight-post-wrap-2026-11-06.md.
+
+OneCodexCarver identified/authored scopedQAcolumnreuse onwrappedsource: four
+nonpolar texelreads reuse two wraps; poles/clamp/readbounds/addresses/loadorder/
+floatingmathunchanged. tools/relief-column-reuse-capture.mjs +3testsPASS,
+all5NagaPASS,actualVk2smoke+60costnativeidentities/0nonfinite. Original460browser
+diff/max0.087890625/strictchildexit1 remains. A/B/A20draw16reheat/exclude4medians
+19.152240/18.623712/19.243152ms =>2.760..3.219%gain BELOWfixed5%bothcontrols.
+NOTADMITTED/noDX12orhelper-spelling sweep/productionedit/deploy. Method/rawlogs:
+docs/relief-column-reuse-2026-11-06.md. SharedassemblyPASS, not GPU acceptance.
+Finalcombined40testsPASS/0skips; independent boundedreview noactionablefindings,
+workerclosed. No fullweb/nativebuild for QA-only changes.
+
+No paidCursorretry, browserURLbypass/newterminalwindows/security/clock/counter/
+driver/TDRchanges. User restorescounterpolicyLATER, notconfirmed. Publicruntime
+stillb58a/mainmetadata217fdf9d. FulloriginalgoalACTIVE. NEXT actual startup/front-
+end diagnosis or a materiallydifferent measured source-path reduction; do not
+repeat closedwrap-column/ERPvalidation/hierarchy/angle/prefix variants. Ordinary
+browser/fullsceneGPUimage/FPS and nativebrowsermismatch gates remainOPEN.
+
 ## Latest: ERP Validation Cost Closed; Reproducible Source Associations
 
 Previous turn PROGRESS publishedb58a/exactHTTPS. This turn one DISTINCT candidate

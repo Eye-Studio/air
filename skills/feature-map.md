@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Current post-wrap hardware source evidence: docs/nsight-post-wrap-2026-11-06.md,
+docs/evidence/nsight-post-wrap-20261106/. Expand795742/Solar696195samples,
+no sampled fallbackremainder; not time/FPS. Bothfixtures have regression tests.
+
+Column reuse QA: tools/relief-column-reuse-capture.mjs/tests, exact shared-column
+addresses on wrappedbaseline. Naga/nativeidentityPASS but Vulkan2.76..3.22%gain
+fails5%gate; NOTadmitted. docs/relief-column-reuse-2026-11-06.md. No rendereredit.
+
 Source-sample diagnostics: tools/analyze-nsight-source.mjs +bounded-csv.mjs
 (shared with pipeline-prefix reader). Strictone-shader13columns, name/line
 association/reset/unknowns/conservation, actual743266sample fixture; PREwrap,

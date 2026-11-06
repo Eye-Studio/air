@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Post-wrap column reuse NOTadmitted: docs/relief-column-reuse-2026-11-06.md.
+Four nonpolar reads sharetwo integerwraps; addresses/math/nativeimage retained,
+but Vulkan2.760..3.219%gain failsfixed5%. No helper-spelling/DX12sweep or ordinary
+source activation. Freshprofile docs/nsight-post-wrap-2026-11-06.md replaces
+PREwrapsampletargeting, not browserFPS or causal-time evidence.
+
 Deferred ERP row validity is NOTadmitted: docs/erp-row-validation-2026-11-06.md.
 Against publishedwrap baseline gain0.566..0.873%, below5%both-controls. Retaining
 checks but moving returns did not deliver useful cost; no loop/boolean/unroll

@@ -207,3 +207,25 @@ test('CLI emits reproducible summary without dumping all source rows', () => {
   assert.match(summary.scope, /not GPU time/);
   assert.equal(execFileSync(process.execPath, [script, fileURLToPath(fixture)], { encoding: 'utf8' }), output);
 });
+
+test('post-wrap Expand and Solar fixtures conserve current samples without sampled remainder', async () => {
+  for (const [stage, shader, rows, total, wrap] of [
+    ['expand', '1fce5f58785fc6fe', 16837, 795742, 43298],
+    ['solar', 'eb9ab171739a290f', 14562, 696195, 35414],
+  ]) {
+    const path = new URL(`../docs/evidence/nsight-post-wrap-20261106/${stage}-source.csv.gz`, import.meta.url);
+    const result = await readNsightSource(path);
+    assert.equal(result.metadata.shader, `comp.10000.spv (${shader})`);
+    assert.equal(result.sourceRows, rows);
+    assert.equal(result.totalSamples, total);
+    assert.equal(result.unassignedFunctionSamples, 0);
+    assert.equal(result.unassignedLineSamples, 0);
+    const group = result.byFunction.find(r => r.functionName === 'globalReliefWrapX');
+    assert.equal(group.samples, wrap);
+    // The fallback still exists; lack of samples is not proof it never executes.
+    const remainder = result.records.filter(r => r.functionName === 'globalReliefWrapX' && r.op === 'OpSRem');
+    assert.equal(remainder.length, 2);
+    assert.equal(remainder.reduce((sum, r) => sum + r.samples, 0), 0);
+    conserved(result);
+  }
+});

@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Fresh post-wrap profile: docs/nsight-post-wrap-2026-11-06.md. Both source tables
+retained/tested; fallbackSRem exists but0sampled, not proven never-executed.
+Actual137.83ms includes uploads; not steadyFPS or a pre/post cost comparison.
+23.5MBtrace~1.8GBGUI, ownedprocessesclosed. PrivateREPRO_INFO excluded.
+
 Reproducible SPIRV sample mapping: docs/nsight-source-associations-2026-11-06.md.
 analyze-nsight-source.mjs/bounded-csv.mjs parse strict one-shader export, preserve
 counts/unknowns, resetfunction/linecontexts.16MiBdecoded/8MiBgzip/100klogicalrows,

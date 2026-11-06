@@ -110,3 +110,14 @@ test('actual Nsight fixture retains six records and explicit tail anomalies', as
     kind: 'column-count-mismatch', headerCount: 43, dataCount: 42,
   });
 });
+
+test('post-wrap pipeline fixture preserves static resources and unmapped tails', async () => {
+  const path = new URL('../docs/evidence/nsight-post-wrap-20261106/shader-pipelines.csv', import.meta.url);
+  const result = await readNsightPipelines(path);
+  assert.deepEqual(result.records.map(r => [r.stage, r.registersPerThread, r.warpLimit]), [
+    ['--', null, null], ['specularPrepare', 50, 32], ['specularExpand', 80, 24],
+    ['specularSolarLighting', 96, 20], ['specularCompose', 39, 32], ['specularLighting', 96, 20],
+  ]);
+  assert.deepEqual(result.records.map(r => r.dataCount), [42, 43, 43, 43, 43, 43]);
+  for (const r of result.records) assert.equal(r.unsupportedTailMapped, false);
+});

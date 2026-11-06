@@ -1,0 +1,34 @@
+{
+  "scope": "Wrapped capture b2237574; sampled associations only, not a timing comparison",
+  "files": {
+    "expand-source.csv": {
+      "bytes": 933622,
+      "sha256": "bfb0f48e4400f9b34d70b88599b632997ca2e312161b43b4463feb84f982653d"
+    },
+    "solar-source.csv": {
+      "bytes": 812919,
+      "sha256": "0c3344dd4515b367bc5af03efde296c27a2714e92355b295e104076616594788"
+    },
+    "shader-pipelines.csv": {
+      "bytes": 2216,
+      "sha256": "7e028d501bbed8aa9be48fe47f2d24b1ba8916dd0c96d0478fef326e210aa7aa"
+    },
+    "D3DPERF_EVENTS.xls": {
+      "bytes": 2137,
+      "sha256": "a7330347c059e3e8b2f29e217a9abde8040cf895cd33a8825490d7598d6035ff"
+    },
+    "GPUTRACE_FRAME.xls": {
+      "bytes": 18462,
+      "sha256": "afe320514530a60ec1680269a6914d7fc475931b0d891febe9dc7dc2f7dca489"
+    },
+    "GPUTRACE_REGIMES.xls": {
+      "bytes": 86419,
+      "sha256": "4d0758474b058991d99e54fee8b1457351b450a85dc2a8fb3d32b7e272f5680a"
+    }
+  },
+  "localTrace": {
+    "bytes": 23538609,
+    "sha256": "668f712bf2f7c4574fe2188c880f84b4896650b125fc4e9da2dcaeee5c65d334",
+    "retainedInGit": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scope": "Same EXE Vulkan A/B/A, 20 draws per arm,16 reheats,first4 excluded; not browser FPS",
+  "fixedGainGate": 0.05,
+  "arms": {
+    "before": {
+      "captureSha256": "b22375741fae11784c1db0387adbd7d521e2ad518842931fed584a8119865d7d",
+      "draws": 20,
+      "medianMs": 19.15224,
+      "p95Ms": 20.12448,
+      "nativeIdentity": true,
+      "browserExact": false
+    },
+    "candidate": {
+      "captureSha256": "09f98ed43c040ffe67471fc59b4a01e3be6f506996fb0c37b8c8067ab61947f9",
+      "draws": 20,
+      "medianMs": 18.623711999999998,
+      "p95Ms": 19.745152,
+      "nativeIdentity": true,
+      "browserExact": false
+    },
+    "after": {
+      "captureSha256": "b22375741fae11784c1db0387adbd7d521e2ad518842931fed584a8119865d7d",
+      "draws": 20,
+      "medianMs": 19.243152000000002,
+      "p95Ms": 20.420128,
+      "nativeIdentity": true,
+      "browserExact": false
+    }
+  },
+  "gainBefore": 0.027596145411711737,
+  "gainAfter": 0.0321901526319599,
+  "admitted": false
+}
