@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Solar producer checkpoint: docs/solar-input-gather-2026-11-06.md. ABI-v2 separate
+readiness/tag/admission, GPU sky gather preserving distinct double-bias Sun origin;
+actual repeat-identical post-Expand native export. Factories/Naga only for gather,
+NOT ordinary activation/GPU producer execution/FPS. CPU-upload owner unchanged;
+fresh generation, dependent volume queries and consumer remain required.
+
 Body-query prototype: docs/body-query-runtime-2026-11-06.md. Shared root closure,
 bounded WebGPU owner,32B/4B ABI;11,463captured rays match raw-record reference
 bitwise on Dawn/D3D12 with changed/omitted controls. NOT ordinary activation,

@@ -290,6 +290,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Solar-input exports: docs/solar-input-gather-2026-11-06.md. Opt-in original
+Prepare+Expand submission exports Naga-derived leaf ABI under a NEW AIRRAY kind;
+old Prepare reader must reject it. Two Vulkan payloads identical, historical
+full-image mismatch retained/exit1. Gather/root Naga success is NOT GPU numerical,
+whole-component cost or ordinary browser acceptance. Do not relabel QA as speedup.
+
 Fixed authored Earth fixture added alongside Orbit in the SAME owner:
 docs/native-earth-fixed-frame-2026-11-06.md. ActualVk/Dx20checked draws with real
 localDEM/31spheres/13boxes/player/character; coverage32122sphere+49659boxpixels,

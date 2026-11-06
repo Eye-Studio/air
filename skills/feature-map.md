@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Solar-query GPU producer/readiness prototype: shaders/webgpu/sky-body-query-gather.mjs
+and body-query-stage.mjs ABI-v2. Native ray_dump.rs solar-input exports original
+Prepare+Expand records with Naga leaf offsets. Method/retained actual Vulkan
+evidence/remaining host+numerical+cost gates: docs/solar-input-gather-2026-11-06.md.
+Not ordinary renderer activation or an accepted scene speedup.
+
 Body-query buffer lifecycle/execution: rhi/webgpu-body-query-batch.mjs;
 tools/body-query-dawn-qa.mjs +verify-body-query-readback.mjs, actual raw384 vs
 packed32 numerical/negative controls. docs/body-query-runtime-2026-11-06.md.

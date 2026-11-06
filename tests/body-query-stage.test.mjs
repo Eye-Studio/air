@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
-import { buildBodyQueryStage, bodyQueryDispatch } from '../shaders/webgpu/body-query-stage.mjs';
+import { BODY_QUERY_ABI, assembleBodyQueryModule, buildBodyQueryStage, bodyQueryDispatch,
+  bodyQueryProtocolWGSL, bodyQueryProtocolLayouts } from '../shaders/webgpu/body-query-stage.mjs';
 import { STAGES, parseArgs } from '../tools/dawn-capture-compile.mjs';
 
 const loaded = await loadRayTransport('specular');
@@ -180,6 +181,125 @@ test('entry bounds both arrays and guards the dispatch tail before either indexe
   assert.ok(guard > entry.indexOf('let count = min('));
   assert.ok(guard < entry.indexOf('bodyQueries[gid.x]'));
   assert.ok(guard < entry.indexOf('bodyQueryResults[gid.x]'));
+});
+
+test('default protocol and entry retain their fixed historical bytes and layouts', () => {
+  const historicalProtocol = `
+struct BodyQuery { origin: vec3f, direction: vec3f, }
+@group(3) @binding(0) var<storage, read> bodyQueries: array<BodyQuery>;
+@group(3) @binding(1) var<storage, read_write> bodyQueryResults: array<f32>;
+`;
+  const historicalEntry = `fn bodyQueryMain(@builtin(global_invocation_id) gid: vec3u) {
+  let count = min(arrayLength(&bodyQueries), arrayLength(&bodyQueryResults));
+  if (gid.x >= count) { return; }
+  let query = bodyQueries[gid.x];
+  bodyQueryResults[gid.x] = intersectGravityBody(query.origin, query.direction);
+}`;
+  const historicalLayouts = [
+    { binding: 0, visibility: 4, buffer: { type: 'read-only-storage', minBindingSize: 32 } },
+    { binding: 1, visibility: 4, buffer: { type: 'storage', minBindingSize: 4 } },
+  ];
+  for (const options of [undefined, {}, { readiness: false }]) {
+    const current = buildBodyQueryStage(source, selector, originalGroups, options);
+    assert.equal(bodyQueryProtocolWGSL(options), historicalProtocol);
+    assert.ok(current.code.includes(historicalProtocol), 'assembled protocol retains historical bytes');
+    assert.equal(selector.functionRange(current.code, 'bodyQueryMain').text, historicalEntry);
+    assert.deepEqual(bodyQueryProtocolLayouts(options), historicalLayouts);
+    assert.deepEqual(current.bindGroups[3].entries, historicalLayouts);
+    assert.equal(current.entryPoint, 'bodyQueryMain');
+    assert.doesNotMatch(masked(current.code), /\b(?:bodyQueryReady|bodyQueryAdmission|BodyQueryAdmission)\b/);
+    assert.equal(current.manifest.readiness, false);
+    assert.equal(current.manifest.abiVersion, undefined);
+  }
+});
+
+test('readiness consumer bounds admission and all three arrays before tag and payload access', () => {
+  const result = buildBodyQueryStage(source, selector, originalGroups, { readiness: true });
+  const entry = masked(selector.functionRange(result.code, 'bodyQueryMain').text);
+  const count = 'let count = min(bodyQueryAdmission.count, min(arrayLength(&bodyQueryReady), min(arrayLength(&bodyQueries), arrayLength(&bodyQueryResults))));';
+  const bounds = 'if (gid.x >= count) { return; }';
+  const ready = 'if (bodyQueryAdmission.tag == 0u || bodyQueryReady[gid.x] != bodyQueryAdmission.tag) { return; }';
+  const ordered = [count, bounds, ready, 'let query = bodyQueries[gid.x];',
+    'bodyQueryResults[gid.x] = intersectGravityBody(query.origin, query.direction);'];
+  let previous = -1;
+  for (const token of ordered) {
+    const index = entry.indexOf(token);
+    assert.ok(index > previous, `ordered readiness guard/access: ${token}`);
+    assert.equal(entry.indexOf(token, index + token.length), -1, `unique: ${token}`);
+    previous = index;
+  }
+  assert.equal([...entry.matchAll(/bodyQueryReady\[gid\.x\]/g)].length, 1);
+  for (const name of ['bodyQueries', 'bodyQueryResults']) {
+    const accesses = [...entry.matchAll(new RegExp(`\\b${name}\\s*\\[`, 'g'))];
+    assert.equal(accesses.length, 1, `${name} has only the guarded payload access`);
+    assert.ok(accesses[0].index > entry.indexOf(ready));
+  }
+  assert.match(masked(result.code), /@binding\(2\) var<storage, read> bodyQueryReady: array<u32>;/);
+  assert.match(masked(result.code), /@binding\(3\) var<uniform> bodyQueryAdmission: BodyQueryAdmission;/);
+  assert.equal(selector.functionRange(result.code, root).text, selector.functionRange(source, root).text);
+  assert.deepEqual(result.bindGroups[3].entries, [
+    { binding: 0, visibility: 4, buffer: { type: 'read-only-storage', minBindingSize: 32 } },
+    { binding: 1, visibility: 4, buffer: { type: 'storage', minBindingSize: 4 } },
+    { binding: 2, visibility: 4, buffer: { type: 'read-only-storage', minBindingSize: 4 } },
+    { binding: 3, visibility: 4, buffer: { type: 'uniform', minBindingSize: 16 } },
+  ]);
+  assert.match(masked(result.code), /struct BodyQueryAdmission\s*\{\s*count: u32, tag: u32, viewport: vec2u,\s*\}/);
+  assert.equal(result.manifest.readiness, true);
+  assert.equal(result.manifest.abiVersion, 2);
+  assert.equal(result.manifest.readyStride, 4);
+  assert.equal(result.manifest.admissionBytes, 16);
+  assert.deepEqual(BODY_QUERY_ABI, { queryStride: 32, resultStride: 4, workgroupSize: 64, readyStride: 4, admissionBytes: 16 });
+  assert.ok(Object.isFrozen(BODY_QUERY_ABI));
+});
+
+test('producer protocol writes queries and readiness without a result binding', () => {
+  const options = { readiness: true, producer: true };
+  const protocol = bodyQueryProtocolWGSL(options);
+  const layouts = bodyQueryProtocolLayouts(options);
+  assert.deepEqual(layouts, [
+    { binding: 0, visibility: 4, buffer: { type: 'storage', minBindingSize: 32 } },
+    { binding: 2, visibility: 4, buffer: { type: 'storage', minBindingSize: 4 } },
+    { binding: 3, visibility: 4, buffer: { type: 'uniform', minBindingSize: 16 } },
+  ]);
+  assert.match(protocol, /@binding\(0\) var<storage, read_write> bodyQueries: array<BodyQuery>;/);
+  assert.match(protocol, /@binding\(2\) var<storage, read_write> bodyQueryReady: array<u32>;/);
+  assert.doesNotMatch(protocol, /bodyQueryResults|@binding\(1\)/);
+  const entry = protocol + `@compute @workgroup_size(64, 1, 1)
+fn skyBodyQueryGatherMain(@builtin(global_invocation_id) gid: vec3u) {
+  if (gid.x >= min(bodyQueryAdmission.count, min(arrayLength(&bodyQueries), arrayLength(&bodyQueryReady)))) { return; }
+  bodyQueries[gid.x] = BodyQuery(vec3f(0.0), vec3f(1.0));
+  bodyQueryReady[gid.x] = bodyQueryAdmission.tag;
+}`;
+  const result = assembleBodyQueryModule(simpleRoot, selector, emptyGroups(), entry, 'skyBodyQueryGatherMain', layouts);
+  assert.deepEqual(result.bindGroups[3].entries, layouts);
+  assert.doesNotMatch(masked(result.code), /bodyQueryResults|@binding\(1\)/);
+  result.bindGroups[3].entries[0].buffer.type = 'read-only-storage';
+  assert.deepEqual(bodyQueryProtocolLayouts(options), layouts, 'assembled layouts and later calls are independent');
+});
+
+test('protocol options reject non-boolean readiness/producer and producers without readiness', () => {
+  for (const value of [null, 0, 1, '', 'false', 'true', [], {}, new Boolean(false), NaN]) {
+    assert.throws(() => buildBodyQueryStage(simpleRoot, selector, emptyGroups(), { readiness: value }), TypeError);
+    for (const factory of [bodyQueryProtocolWGSL, bodyQueryProtocolLayouts]) {
+      assert.throws(() => factory({ readiness: value }), TypeError);
+      assert.throws(() => factory({ readiness: true, producer: value }), TypeError);
+    }
+  }
+  for (const factory of [bodyQueryProtocolWGSL, bodyQueryProtocolLayouts]) {
+    assert.throws(() => factory({ producer: true }), TypeError);
+    assert.throws(() => factory({ readiness: false, producer: true }), TypeError);
+    for (const options of [undefined, {}, { readiness: false, producer: false },
+      { readiness: true, producer: false }, { readiness: true, producer: true }]) {
+      assert.doesNotThrow(() => factory(options));
+    }
+  }
+});
+
+test('readiness and gather namespace collisions reject live names but ignore comments', () => {
+  for (const name of ['BodyQueryAdmission', 'bodyQueryReady', 'bodyQueryAdmission', 'skyBodyQueryGatherMain']) {
+    assert.throws(() => build(`const ${name} = 1u;\n${simpleRoot}`), /collision/);
+    assert.doesNotThrow(() => build(`// ${name}\n${simpleRoot}`));
+  }
 });
 
 test('dispatch covers zero, single, full and partial workgroups with exact byte sizes', () => {

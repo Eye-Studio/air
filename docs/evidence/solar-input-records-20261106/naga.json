@@ -1,0 +1,26 @@
+[
+  {
+    "name": "gather",
+    "bytes": 14382,
+    "sha256": "26fed8014039e0474d24f29e0e4c5c29e276a6ddc3b851747a93ba76d363e700",
+    "status": 0,
+    "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+    "stderr": ""
+  },
+  {
+    "name": "readyRoot",
+    "bytes": 54063,
+    "sha256": "4dd0142ac27b9a1cc8033103244cea0fc399a3441dd8252b5a07f2419765f473",
+    "status": 0,
+    "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+    "stderr": ""
+  },
+  {
+    "name": "defaultRoot",
+    "bytes": 53685,
+    "sha256": "69a59569559cfde237529e48cd6511d69e5555a3f2296f754e8347087009b2cc",
+    "status": 0,
+    "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+    "stderr": ""
+  }
+]
