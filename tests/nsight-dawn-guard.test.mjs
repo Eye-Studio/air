@@ -593,3 +593,37 @@ $rows | ConvertTo-Json -Compress -Depth 4
     assert.deepEqual(row.args, !row.rejected && row.enabled ? ['original', '--coordinates'] : ['original']);
   }
 });
+
+test('point-sample observer mode requires coordinates and retains ordered explicit CLI flags', options, () => {
+  const script = String.raw`
+$ErrorActionPreference = 'Stop'; $tokens = $null; $errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$guards = @($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
+    ($_.Extent.Text.Contains("throw 'ObserverSamples requires") -or $_.Extent.Text.Contains("throw 'ObserverCoordinates requires")) })
+$routes = @($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and
+    ($n.Clauses[0].Item1.Extent.Text -eq '$ObserverSamples' -or $n.Clauses[0].Item1.Extent.Text -eq '$ObserverCoordinates') }, $true))
+if ($guards.Count -ne 2 -or $routes.Count -ne 2) { throw 'Expected two observer guards/routes' }
+$rows = @()
+foreach ($samples in @($false,$true)) { foreach ($coords in @($false,$true)) {
+foreach ($standalone in @($false,$true)) { foreach ($observer in @($false,$true)) {
+    $ObserverSamples=$samples; $ObserverCoordinates=$coords; $Standalone=$standalone; $ReliefSegmentObserver=$observer
+    $targetArgs=@('original'); $rejected=$false
+    try { foreach ($guard in $guards) { Invoke-Expression $guard.Extent.Text } } catch { $rejected=$true }
+    if (-not $rejected) { foreach ($route in $routes) { Invoke-Expression $route.Extent.Text } }
+    $rows += [pscustomobject]@{samples=$samples; coords=$coords; standalone=$standalone; observer=$observer; rejected=$rejected; args=@($targetArgs)}
+}}}}
+$rows | ConvertTo-Json -Compress -Depth 4
+`;
+  const run = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    env: { ...process.env, AIR_GUARD_PATH: fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1', import.meta.url)) },
+    encoding: 'utf8', windowsHide: true, timeout: 15000,
+  });
+  assert.equal(run.status, 0, run.stderr);
+  const rows = JSON.parse(run.stdout); assert.equal(rows.length, 16);
+  for (const row of rows) {
+    assert.equal(row.rejected, row.samples && !row.coords || row.coords && !(row.standalone && row.observer));
+    assert.deepEqual(row.args, row.rejected ? ['original'] : ['original',
+      ...(row.coords ? ['--coordinates'] : []), ...(row.samples ? ['--samples'] : [])]);
+  }
+});

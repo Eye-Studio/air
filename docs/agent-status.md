@@ -3,7 +3,22 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: optional actual WGSL coordinate observer executed.
+Latest continuation PROGRESS: rounded point source sampling+blend layer built;
+actual48B WGSL observer22756terminal/exit0/19.305s, errors/cleanup0.
+docs/relief-point-sample-envelope-2026-11-07.md retains actual7artifacts+CPUreport
+and separate refined reanalysis.5334normal+5334changed heights/weights contained;
+old32Bprefix bit-identical. Refined single-cell heightwidth<=.000458m uses
+OBSERVEDcoordinates, not wider projectedboxes/whole-ray error. CPU support
+5334points allsupported;1116/1136whole leaves supported,20unresolved (15angular+
+5negative-subnormal comparison/floorFTZ). Reviewer counterexample fixed/tested;
+do not classify a tiny negative coordinate outside-only.105focused tests pass,
+plus7retained tests/0skip; logs retained. Assembly succeeds; no runtime change/
+FPS/deploy. v3actor source only, not v4.
+Next rounded coarse/fine geographic support+finalfield composition, preserving
+radial correlation and all unresolved fallbacks before GPUhierarchy/cost gates.
+Paid Cursor breaker remains closed; reused Codex worker reviews retained bytes.
+
+Previous continuation: optional actual WGSL coordinate observer executed.
 5334normal+5334changed samples:0position/coordinate escapes,all supported;
 5334changedfields/coords, poison/tail controls pass. Original position/field
 records bit-identical to prior16Bobserver.

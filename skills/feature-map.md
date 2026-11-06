@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rounded point sampling: tools/relief-f32-blend.mjs,
+relief-point-sample-envelope.mjs, relief-point-sample-observer.mjs;
+docs/relief-point-sample-envelope-2026-11-07.md. Actual5334x2samples contained,
+single-cell refined replay<=.000458mwidth;20whole leaves remain unresolved.
+Observed-coordinate sampling is not whole-ray/complete-field/FPS acceptance.
+
 Actual WGSL coordinate gate: optional32B mode in relief-segment-observer-stage
 and runner, relief-point-coordinate-observer-cases.mjs;
 docs/relief-point-coordinate-observer-2026-11-07.md.5334normal+5334changed

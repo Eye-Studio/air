@@ -1,0 +1,18 @@
+{
+  "profilerExit": 0,
+  "failure": null,
+  "seconds": 19.3054419,
+  "observerCoordinates": true,
+  "observerSamples": true,
+  "backendLabels": false,
+  "markerRuntime": null,
+  "runMode": "standalone-dawn-qa",
+  "diagnostic": "relief-segment-observer",
+  "cleanupErrors": [],
+  "clockPolicy": "unaltered",
+  "files": [],
+  "outputCapPolicy": "256MiB polled every 500ms plus preflight/final; not a filesystem quota",
+  "sourceAccepted": false,
+  "ordinarySceneAccepted": false,
+  "performanceAccepted": false
+}

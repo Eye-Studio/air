@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rounded point sample layer: docs/relief-point-sample-envelope-2026-11-07.md.
+Keep mix weights correlated; smoothstep output is not silently clamped. Include
+all posting neighbors/outside branches and negative-subnormal comparison/floor
+uncertainty (20whole leaves unresolved). Actual5334x2samples contained; refined
+single-cell bounds use observedcoordinates, NOT whole-ray error. Next coarse/
+fine geographic rounding+field composition, preserving radial correlation.
+
 Actual coordinate observer: docs/relief-point-coordinate-observer-2026-11-07.md.
 5334normal+5334changed positions/coordinates have0escapes; canonical23functions
 unchanged and earlier field/position records bit-identical. Selected points only:

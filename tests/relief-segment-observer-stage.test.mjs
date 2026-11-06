@@ -163,7 +163,22 @@ test('optional coordinate output retains exact canonical closure and uses a stru
 });
 
 test('coordinate mode rejects malformed option values instead of enabling a different pass', () => {
-  for (const options of [null, [], 'coordinates', { coordinates: 1 }, { coordinates: 'yes' }, { unexpected: true }]) {
+  for (const options of [null, [], 'coordinates', { coordinates: 1 }, { coordinates: 'yes' }, { unexpected: true },
+    { samples: true }, { coordinates: true, samples: 1 }]) {
     assert.throws(() => buildReliefSegmentObserverStage(stage, selector, options), /options/);
   }
+});
+
+test('point sample option adds one canonical sample vec4 without changing either earlier ABI', () => {
+  const stage32 = buildReliefSegmentObserverStage(stage, selector, { coordinates: true });
+  const result = buildReliefSegmentObserverStage(stage, selector, { coordinates: true, samples: true });
+  assert.equal(result.manifest.outputStride, 48); assert.equal(result.bindGroups[3].entries[1].buffer.minBindingSize, 48);
+  assert.equal(result.manifest.recordsActualWgslPointSample, true);
+  assert.equal(result.manifest.closureSHA256, stage32.manifest.closureSHA256);
+  assert.deepEqual(names(result.code), names(stage32.code));
+  assert.ok(result.code.includes('pointSample: vec4f,'));
+  assert.ok(result.code.includes('pointHeightSample(u32(globalRelief[u32(globalRelief[15]) + 2u]),'));
+  assert.ok(result.code.includes('qaReliefSegmentOutputs[idx].pointSample = vec4f(pointSample, 0.0, 0.0);'));
+  assert.deepEqual(buildReliefSegmentObserverStage(stage, selector, { coordinates: true, samples: false }), stage32);
+  for (const name of names(result.code).filter(n => n !== result.entryPoint)) assert.equal(fn(result.code, name), fn(code, name));
 });

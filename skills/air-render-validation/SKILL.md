@@ -9,6 +9,12 @@ Explicit ObserverCoordinates standalone mode retains default16B ABI; optional
 input, omitted dispatch and actualframe bytes.5334x2selected points contained,
 not whole-field/portable/FPS/native/Metal acceptance. No counter access needed.
 
+Point sampling extends the SAME observer with explicit ObserverSamples/48B
+records; default16B/32B unchanged. docs/relief-point-sample-envelope-2026-11-07.md.
+Preserve initial GPU report separately from refined CPU reanalysis; compare old
+prefix bytes/tails, sampleheight/weight/pads and changed input. No new GPU run
+or universal field/cost acceptance can be inferred from refined replay alone.
+
 Integer-texture relief QA: docs/relief-texture-2026-11-06.md. Full5.16Mword
 roundtrip and11,463roots/5,719positive +sky/control identity pass, but GPU and
 compiler costs FAIL. Retained8artifacts/independent pinned-byte mutants include

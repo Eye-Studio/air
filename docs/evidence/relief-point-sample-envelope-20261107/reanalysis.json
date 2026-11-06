@@ -1,0 +1,56 @@
+{
+  "scope": "CPU reanalysis of unchanged actual GPU bytes using refined single-cell posting bounds, not a new GPU execution",
+  "pins": {
+    "normal.bin": "bfac9e15c7a1c38b5d059b30ea67017e6b3bd55e7c811ea4e4dc9f9e21c3eed3",
+    "changed.bin": "98bc0d262fd9ebbb54cc039f579f71b5e3e275cadc432d35855f75a084ff0e83"
+  },
+  "sourcePins": {
+    "relief-f32-blend.mjs": "79c605dd23d5bef596dd42894b34b79d0afdbc66ea5b7b593a4456de07709676",
+    "relief-point-sample-envelope.mjs": "2d31c17dfdc76294de92602fba58a7f0c85fe4cc67985fb39985941e5986facc",
+    "relief-point-sample-observer.mjs": "faa0f722f7826ca9a8cec11177b13605c620c886823f0a2961e0e136fd9477b9"
+  },
+  "results": {
+    "normal.bin": {
+      "analysis": {
+        "samples": 5334,
+        "supported": 5334,
+        "unresolved": 0,
+        "outsideOnly": 191,
+        "heightEscapes": 0,
+        "weightEscapes": 0,
+        "maximumHeightWidth": 0.000457763671875,
+        "maximumWeightWidth": 0.00000286102294921875,
+        "worst": [],
+        "interpretation": "Actual observed-coordinate source sampling only, not whole-ray projection/field clearance or cost",
+        "canRejectRay": false,
+        "fieldCertificate": false,
+        "portableWgslCertificate": false,
+        "performanceAccepted": false
+      },
+      "changedPrefixRecords": 0
+    },
+    "changed.bin": {
+      "analysis": {
+        "samples": 5334,
+        "supported": 5334,
+        "unresolved": 0,
+        "outsideOnly": 191,
+        "heightEscapes": 0,
+        "weightEscapes": 0,
+        "maximumHeightWidth": 0.00042724609375,
+        "maximumWeightWidth": 0.00000286102294921875,
+        "worst": [],
+        "interpretation": "Actual observed-coordinate source sampling only, not whole-ray projection/field clearance or cost",
+        "canRejectRay": false,
+        "fieldCertificate": false,
+        "portableWgslCertificate": false,
+        "performanceAccepted": false
+      },
+      "changedPrefixRecords": 0
+    }
+  },
+  "canRejectRay": false,
+  "fieldCertificate": false,
+  "portableWgslCertificate": false,
+  "performanceAccepted": false
+}
