@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Measured exact wrap acceleration: docs/relief-wrap-fast-path-2026-11-06.md.
+SPIRV OpName/OpLine association puts14.57% of selected Expand samples in integer
+longitude wrap, NOTGPUtime. Shared guard avoids remainder for[-width,2*width)
+positivewidth; unchanged overflow-safe fallback otherwise. BothVk/DX12 fixed5%
+cost gates pass/nativeidentity retained; production helper integrated once.
+Do not infer scene FPS, browser quality or faster compilation from these gates.
+
 Spatial support preparation: docs/world-height-support-2026-11-06.md. Full
 box/ray source support +v4composition is numericalQA, never ray rejection yet.
 Ray-correlated radial quadratic avoids AABB diagonal looseness; fresh frames

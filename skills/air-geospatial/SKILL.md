@@ -14,6 +14,13 @@ is dated evidence, not active instructions or a pending-work list.
 
 ## World And Data Contracts
 
+Exact longitude-wrap fast path: docs/relief-wrap-fast-path-2026-11-06.md.
+Shared global-relief.js returns in-range/one-period-neighbor indexes without
+division, retaining seam-safe nonnegative remainder fallback for allothers.
+Fullpositivei32width case proof: never2*width/-cx; no overflowing intermediates.
+Vk7.06..7.62%/DX12~6.52% retainedcomponent A/B/A gain,120nativeidentities.
+Not whole-scene FPS/public/browser acceptance or a terrain/quality/budget change.
+
 Numerical spatial support: docs/world-height-support-2026-11-06.md. Box/ray
 mapping into coarse/fine/actor/camera grids and v4moat exists in QA; fine uses
 coordinate*60+0.5. Correlated ray altitude matters near horizons. Selected GPU

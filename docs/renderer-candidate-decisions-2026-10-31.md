@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Exact Longitude Wrap: Dual-Backend Component Cost Passes
+
+Source-informed integer guard, not a sampled terrain shortcut: ordinary
+global-relief.js::globalReliefWrapX now bypasses remainder for in-range and
+one-period-neighbor indexes, preserving the complete old seam-safe fallback.
+Proof covers allpositivei32width without overflow. Vulkan A/B/A med20.456032/
+19.010976/20.578208ms =>7.06..7.62%gain. DX12 med16.459264/15.3856/16.459776ms
+=>6.52..6.53%gain;120nativeidentities/0nonfinite, originalbrowserdiff remains.
+Shared source integrated; browserwhole-scene/public/startup gates separateOPEN.
+No shaderquality/budget reduction. docs/relief-wrap-fast-path-2026-11-06.md.
+
 ## Point Angles And Amortized Solar Prefix: Cost Rejected
 
 Same-EXE Vulkan A/B/A point-angle med18.012256/17.721904/18.017328ms:

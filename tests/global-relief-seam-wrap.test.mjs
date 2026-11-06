@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { RELIEF_WRAP_FAST_PATH } from '../tools/relief-wrap-capture.mjs';
 
 function actualBody() {
   const scope = { window: { EngineShaderChunks: {} } };
@@ -29,12 +30,14 @@ function oracle(x, width) {
 
 test('actual longitude wrap matches an independent integer oracle including signed extremes', () => {
   const wrap = executable(actualBody());
-  for (const width of [2, 3, 72, 360, 2160, 4320]) {
+  for (const width of [1, 2, 3, 72, 360, 2160, 4320, 1073741824, 2147483647]) {
     const cases = [-2147483648, -2147483647, -2 * width - 1, -width - 1,
       -width, -1, 0, 1, width - 1, width, width + 1, 2147483646, 2147483647];
     let state = 0x12345678;
     for (let i = 0; i < 512; i++) { state = (Math.imul(state, 1664525) + 1013904223) | 0; cases.push(state); }
-    for (const x of cases) assert.equal(wrap(x, width), oracle(x, width), `${x}/${width}`);
+    for (const x of cases.filter(x => x >= -2147483648 && x <= 2147483647)) {
+      assert.equal(wrap(x, width), oracle(x, width), `${x}/${width}`);
+    }
   }
 });
 
@@ -60,4 +63,23 @@ test('the prior negative-remainder helper fails the reproduced backend control',
   assert.equal(old(-1, 2160, unsigned), 1695, 'Actual Vulkan before-fix observation');
   assert.notEqual(old(-1, 2160, unsigned), 2159);
   assert.equal(executable(actualBody(), true)(-1, 2160, unsigned), 2159);
+});
+
+test('ordinary indexes and one-period seam neighbors execute no remainder', () => {
+  const wrap = executable(actualBody(), true);
+  const forbidden = () => assert.fail('Common longitude neighbor must not divide');
+  for (const width of [1, 2, 2160, 4320, 2147483647]) {
+    const cases = [-width, -1, 0, width - 1, width, width + 1, 2 * width - 1];
+    for (const cx of cases.filter(x => x >= -width && x < 2 * width && x <= 2147483647)) {
+      assert.equal(wrap(cx, width, forbidden), oracle(cx, width));
+    }
+  }
+});
+
+test('shared generated WGSL retains the measured guard and original seam fallback', () => {
+  const normalize = text => text.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, '');
+  assert.equal(normalize(actualBody()), normalize(RELIEF_WRAP_FAST_PATH + `
+    if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
+    return cx % width;
+  `));
 });

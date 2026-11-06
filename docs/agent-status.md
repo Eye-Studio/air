@@ -1,5 +1,71 @@
 # Current Agent Handoff
 
+## Latest: Exact Wrap Shared Integration Passes Both Component Cost Gates
+
+NEWconcrete runtime progress, not just profiler tooling. Independent mapping
+ties108323/743266Expand samples to globalReliefWrapX (14.57%, NOTwalltime);
+104288 on2SRem rows. Actual capture alreadyhas9f78af7af single-remainder seam
+fix. Source-pinned QA tool adds exact integer one-period guard, unchanged fallback.
+Candidatecapture b2237574...; all5NagaPASS and actualVk/DX12smokes pass native
+identity. Fullpositivei32width proof/nooverflow +100000oraclepairs, nofloatbudget
+or visualquality change. No2*w/-cx inactualshader; nonpositivewidthguardinactive.
+
+SAMEEXE20draws/arm/16reheat/first4excluded. Vulkan med20.456032/19.010976/
+20.578208ms (7.06..7.62%gain BOTHcontrols); DX12 med16.459264/15.3856/16.459776ms
+(6.52..6.53%gain BOTHcontrols).120nativeoutputs retain their own6b.../e3aa...
+hashes,0nonfinite/original460Vk+323DXbrowserdiff/strictchildexit1. Both costgates
+PASS withoutknobsweep. Not wholeframe/browser FPS or finalquality acceptance.
+
+INTEGRATED one shared shaders/webgpu/global-relief.js::globalReliefWrapX, tests
+compare actualgeneratedbody to exactmeasuredguard+oldfallback and assert no
+remainder commonneighbors. Expandedseamextremes andpriorunsignednegativebackend
+control preserved.55targetedtestsPASS/0skips in final combinedrun.
+npm run build PASS/155.8s (dist localdirtyrevision, notpublicrelease). Native
+offlinecheckPASS/14.59s with existingwarnings. SharedassemblyPASS, notGPUtest.
+No runtimeclock/quality/ABI changes. Owned GPU/build sessions allterminal.
+Fullsource/proof/rawcostlogs/stats: docs/relief-wrap-fast-path-2026-11-06.md.
+New tools/relief-wrap-capture.mjs and tests/relief-wrap-capture.test.mjs areQAonly;
+productiongenerator notimporting QA. No paidCursorretry, workerclosed.
+
+NEXT ordinary browser/fullscene verification and safe release, further actual
+source-path optimization, compile/startup investigation. Do NOT claim entireEarth
+FPS fixed or runtimepublished. Original fullgoalACTIVE, allscopegates preserved.
+
+## Latest: Bounded Shader Objects And Real Debug-Correlation Limit
+
+Previous goal turn PROGRESS9a88a71bd retained stalls/rejected probes. This turn
+largebaseline UI reached23,085,797,376Bworking set/free1,543,304KiB/notresponding;
+owned PID18984 stopped. DO NOT reload1.1GBtrace unchanged. One NEW50ms/one-submit/
+4096cycle sample recording completed/exported (session57927terminal),18,443,767B
+traceSHA3468feae... opens~1.7..2.4GB. Actual78.20msreport/61regimes, not FPS gate.
+Originalcapture/sameEXE/grouped markers, no reheats, shaders/math/resources same.
+All observed nativeoutputs6b.../0nonfinite/original460browserdiff/strictexit1.
+
+ACTUALstaticresource reports: Expand80registers/thread,24warp limit; Solar96/20;
+Lighting96/20; Prepare50/32; Compose39/32. These do NOT prove register-limited
+occupancy/spills/rootcause. OpSourceWGSL+OpName+OpLine present in real Expand
+SPIRV, but NsightUnknownHL/SPIRV and ShowDisassemblydisabled. SPIRV1453sample-
+bearing rows/743266samples EXIST; high-levelWGSL/SASS unavailable. Review fixed
+initial false no-line-attribution claim. Do NOT repeat WGPU_DEBUGenv or mislabel
+WGSL asGLSL. Hottest SPIRVrow5434SRem71399samples/5429SRem32889: investigate
+exact periodic index fastpath, NOT approximatedangles/terrain or impliedtimegain.
+
+Strict tools/analyze-nsight-pipelines.mjs first11headers only/bounded4MiB+10000
+rows/fatalUTF8; raw tails nevermapped. Actual43headers, widths43/43/42/43/43/43;
+equalcounts do NOT validate tailsemantics. Mandatorytrackedfixture +8newtests;
+25targetedNode testsPASS/0skips. Source/evidence/method/limitations:
+docs/nsight-short-shaders-2026-11-06.md. New docs/evidence/nsight-short-shaders-
+20261106 includes rawCSV/sourcegzip/events/regimes/log and generatedprefixJSON;
+noREPRO_INFO/proprietarytrace. No ordinaryruntime/default/ABI/deployment change.
+
+NEXT bounded live-state/source-path audit of Expand/Solar driven by these actual
+resource reports; source correlation/causal proof/cost gate still OPEN. Do not
+repeat rejected hierarchy/angle/prefix knobs. OneCodexParfit debugflowaudit+
+CSVreader/tests/review; coordinatorHW/UI/integration. No paidCursorretry. Browser
+notautomated, clocks/counter/security/driver/TDR notchanged. User restorescounter
+restrictionLATER. OwnedUI15648 closed/replay+profilerended; noownedGPUjob remains.
+Full original performance/geography/water/platform goalACTIVE; noFPSfix shipped.
+
 ## Latest: Point Angles And Solar Prefix Rejected; Actual Shader Stall Export
 
 Previous goal turn was NO PROGRESS (user counter-restoration acknowledgement).

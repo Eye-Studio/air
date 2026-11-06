@@ -1,5 +1,16 @@
 # Air Feature And Implementation Map
 
+Shared exact index acceleration: global-relief.js::globalReliefWrapX, measured
+source-pinned tools/relief-wrap-capture.mjs. Integer proof/fallback identity,
+actual shared-body/no-remainder tests, dualbackend A/B/A6.5..7.6%componentgain:
+docs/relief-wrap-fast-path-2026-11-06.md. No public/whole-scene FPS claim.
+
+Shader-object hardware QA: tools/analyze-nsight-pipelines.mjs reads validated
+first11 CSV columns; tail never mapped, fixture covers shifted/equal-width rows.
+Actual static registers/warp limits, embedded WGSL debug vs missing Nsight
+correlation and bounded18MB trace method: docs/nsight-short-shaders-2026-11-06.md.
+No FPS fix/production change. Do not reopen old1.1GBtrace at23GBworking set.
+
 Rejected QA candidates: point-angle-math.mjs -> point-angle-capture.mjs (gain<2%);
 solar-prefix-capture.mjs (unchanged canonical loop, cost17..20%worse). Neither
 ordinary renderer import. analyze-nsight-regimes.mjs now reads 21 PCSampler

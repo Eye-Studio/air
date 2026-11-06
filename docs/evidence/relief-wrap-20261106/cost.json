@@ -1,0 +1,67 @@
+{
+  "method": "same EXE,20 draws/arm,16 reheats,first4excluded",
+  "backends": {
+    "vulkan": {
+      "before": {
+        "median": 20.456032,
+        "p95": 21.062208,
+        "drawCount": 20,
+        "outputHashes": [
+          "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+        ],
+        "maxNonfinite": 0
+      },
+      "candidate": {
+        "median": 19.010976,
+        "p95": 20.24416,
+        "drawCount": 20,
+        "outputHashes": [
+          "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+        ],
+        "maxNonfinite": 0
+      },
+      "after": {
+        "median": 20.578208,
+        "p95": 21.453472,
+        "drawCount": 20,
+        "outputHashes": [
+          "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+        ],
+        "maxNonfinite": 0
+      },
+      "gainVsBefore": 0.07064204827211851,
+      "gainVsAfter": 0.07615979000698214
+    },
+    "dx12": {
+      "before": {
+        "median": 16.459264,
+        "p95": 16.837632,
+        "drawCount": 20,
+        "outputHashes": [
+          "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340"
+        ],
+        "maxNonfinite": 0
+      },
+      "candidate": {
+        "median": 15.3856,
+        "p95": 15.638528,
+        "drawCount": 20,
+        "outputHashes": [
+          "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340"
+        ],
+        "maxNonfinite": 0
+      },
+      "after": {
+        "median": 16.459775999999998,
+        "p95": 17.548288,
+        "drawCount": 20,
+        "outputHashes": [
+          "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340"
+        ],
+        "maxNonfinite": 0
+      },
+      "gainVsBefore": 0.06523159237253873,
+      "gainVsAfter": 0.06526066940400632
+    }
+  }
+}

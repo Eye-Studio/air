@@ -3,6 +3,22 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Exact shared wrap: docs/relief-wrap-fast-path-2026-11-06.md. Newintegerguard
+Vk7.06..7.62%/DX12~6.52%componentgain against BOTHcontrols;120nativeidentities
+do not waive originalbrowser mismatch or ordinarywhole-frame gate. Require
+actualgeneratedbody==measuredguard+originalfallback and no-remainder neighbor
+test.55tests/webbuild/nativecheck pass; no publicFPS claim.
+
+Bounded shader-object profile: docs/nsight-short-shaders-2026-11-06.md.
+Large1.1GBtrace UI consumed23GB; do not reload unchanged. One50ms/one-submit/
+4096cycle sample replacement18MB opens~2GB. Limit request is not hard elapsed/
+memory cap. Actual Expand80reg/24warp, Solar96reg/20warp are static reports,
+not measured occupancy/spills or resource-limit proof. Embedded OpSourceWGSL/
+OpLine EXISTS despite UnknownHL/SPIRV; ShowDisassembly disabled. SPIRVsample
+rows exist and names/lines support syntactic associations, not SASS/causal time.
+Pipeline CSV tails misalign; strict first11-column reader retains
+raw tails unmapped even when counts match. Mandatory fixture/8tests, no GPUs.
+
 Real-time shader sampling: docs/solar-prefix-and-stalls-2026-11-06.md.
 PCSampler exported warps/cycle are NOT time percentages; retain absent/null vs
 zero, labels, unweighted means and merged/concurrent sample limits. Never sum
