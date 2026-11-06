@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## ERP Row Validation Movement: Cost Not Admitted
+
+QA baseline includes PUBLISHED exact-wrap guard. Only Expand/Solar four-row
+validity exits deferred; reads/math/range predicates preserved. Vk A/B/A med
+16.964224/16.868272/17.016752ms =>0.566..0.873%gain, fails5%both-controls.
+60nativeidentities/0nonfinite do not waive original460browserdiff/strictexit1.
+NoDX12/boolean-loop-unroll spelling sweep/default integration/deployment.4tests,
+actual5Naga modules +pipelines, rawlogs/limits: docs/erp-row-validation-2026-11-06.md.
+
 ## Exact Longitude Wrap: Dual-Backend Component Cost Passes
 
 Source-informed integer guard, not a sampled terrain shortcut: ordinary

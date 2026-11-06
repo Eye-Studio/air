@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Source-sample diagnostics: tools/analyze-nsight-source.mjs +bounded-csv.mjs
+(shared with pipeline-prefix reader). Strictone-shader13columns, name/line
+association/reset/unknowns/conservation, actual743266sample fixture; PREwrap,
+not currentGPUtime. docs/nsight-source-associations-2026-11-06.md.
+
+Closed row-control QA: tools/erp-row-validation-capture.mjs, exact wrapped source
+pins/Expand+Solar only, tests/erp-row-validation-capture.test.mjs4tests. Native
+identity passes but0.566..0.873%cost gainNOTadmitted. Method/rawlogs/limits:
+docs/erp-row-validation-2026-11-06.md. No production helper change/deployment.
+
 Shared exact index acceleration: global-relief.js::globalReliefWrapX, measured
 source-pinned tools/relief-wrap-capture.mjs. Integer proof/fallback identity,
 actual shared-body/no-remainder tests, dualbackend A/B/A6.5..7.6%componentgain:

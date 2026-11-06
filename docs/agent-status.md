@@ -1,5 +1,44 @@
 # Current Agent Handoff
 
+## Latest: ERP Validation Cost Closed; Reproducible Source Associations
+
+Previous turn PROGRESS publishedb58a/exactHTTPS. This turn one DISTINCT candidate
+on PUBLISHEDwrapbaseline (b2237574...): deferfour-row validityreturn inONLY
+Expand+Solar parentERPDirectionalTrace; Lighting unchanged. All5NagaPASS,
+actualVk2smoke+60costoutputs native6b.../0nonfinite/original460browserdiff/
+max0.087890625/strictchildexit1. New Solar firstpipeline24.758s, startupNOTfixed.
+Vulkan A/B/A16.964224/16.868272/17.016752ms =>0.566..0.873%gain,NOTADMITTED.
+NoDX12/loop/unroll/boolean/spelling sweep/ordinaryactivation/deployment.
+Sourcepins/112invalidrows+4096validf32cases/fullpayload tests4PASS; extrainvalid
+readonlyloads remainbounded. Method/rawlogs: docs/erp-row-validation-2026-11-06.md.
+
+NEWtools/analyze-nsight-source.mjs +shared tools/bounded-csv.mjs (pipelineprefix
+readerusesit unchangedAPI/limits). Exact13column/one-shader metadata(actual10,
+not9)/quote-awareCSV, decoded16MiB/gzip8MiB/expansion16MiB/100klogicalrows,
+fatalUTF8/boundedread. OpName2pass+function/OpLine/reset contexts; unknowns not
+dropped, integercounts conserve. EmptySamples=0; unknown--/N/A REJECT, notzero.
+No SPIRVvalidity/SASS/causal-time claim, assumes listing instructionorder.
+Actual historicalExpand16780rows/1453samplebearing/743266samples, unassigned0;
+Wrap108323/2SRem104288,parentERP90727,pointFusion66772 reproduced. CLI excludes
+fullrecords. Generated source-associations.json is PREwraporiginal217 evidence,
+NOTcurrentpostb58asampledistribution. docs/nsight-source-associations-2026-11-06.md.
+
+39combinedfocusedtestsPASS/0skips,18source+pipeline recheckedafterpolicyannotation;
+sharedassemblyPASS. No fullbuild (QAonly), noBrowserUse or newprofilerrecording.
+IndependentHegel source/tests/reader/refactor+finalreview; coordinatoractualGPU
+gate/integration tightenedunknownmarkers and validrectangleharness. Workerclosed,
+no paidCursorretry; ownedreplay89987/3465 ended, noGPUsessionleft. No clock/counter/
+driver/security/TDR change; user restorescounterpolicyLATER, notconfirmed.
+
+NEXTONE freshSHORT50ms/one-submit/4096cycle profile using WRAPPEDcaptureb223...
+before any nextalgorithm basedonstalepre-wrappercentages. Original1.1GBtrace
+mustNOTreopen (23GBUIworking set). SourceCSVexport+newreader nowreproducible.
+Naga/wgpu compiletimings !=ChromeDawn/Tint startup; officialDawnNode option
+researchedonly, NOTinstalled/used/BrowserUse recovery. Do not enableunsafeAPI
+toggles or bypass priorURLstops. Publicruntime remainsb58a/mainmetadata217fdf9d;
+no duplicateDeploy/Telegramcheck. Fulloriginalgoal/performancegeographywater/
+platformacceptance remainsACTIVE, no newsceneFPSfix this turn.
+
 ## Latest: Exact Wrap Published And Public Bytes Verified
 
 Previous turn PROGRESSd16fac735 sharedguard+dualbackendgain. This continuation

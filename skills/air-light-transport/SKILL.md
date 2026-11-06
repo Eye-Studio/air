@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Deferred ERP row validity is NOTadmitted: docs/erp-row-validation-2026-11-06.md.
+Against publishedwrap baseline gain0.566..0.873%, below5%both-controls. Retaining
+checks but moving returns did not deliver useful cost; no loop/boolean/unroll
+spelling sweep or quality/budget reduction. No ordinary source activation.
+
 Measured exact wrap acceleration: docs/relief-wrap-fast-path-2026-11-06.md.
 SPIRV OpName/OpLine association puts14.57% of selected Expand samples in integer
 longitude wrap, NOTGPUtime. Shared guard avoids remainder for[-width,2*width)

@@ -1,0 +1,4309 @@
+{
+  "scope": "One exported shader; sampled instruction associations, not GPU time, causal cost or scene FPS",
+  "linePolicy": "sourceLine is the SPIR-V listing row; assembledWGSLLine is the preceding OpLine within this function, not a JavaScript filename/line",
+  "associationPolicy": "Assumes exported instruction order; not SPIR-V validation. Unknown-function and unknown-line totals may overlap",
+  "metadata": {
+    "shader": "comp.10000.spv (6ad19d915da98d8d)",
+    "fieldCount": 10
+  },
+  "ambiguousNames": [
+    {
+      "id": "%SURFACE_RAY_BIAS",
+      "names": [
+        "SURFACE_RAY_BIAS",
+        "TERRAIN_GPU_VERSION_2",
+        "LINE_LIGHT_MIN_DIAMETER_PX",
+        "LAB_MAT_WALL"
+      ]
+    },
+    {
+      "id": "%TERRAIN_GPU_VERSION",
+      "names": [
+        "TERRAIN_GPU_VERSION",
+        "LAB_MAT_FLOOR"
+      ]
+    },
+    {
+      "id": "%TERRAIN_HDR_CELLS",
+      "names": [
+        "TERRAIN_HDR_CELLS",
+        "TERRAIN_DIR_PATCH_COUNT"
+      ]
+    },
+    {
+      "id": "%TERRAIN_HDR_SPACING",
+      "names": [
+        "TERRAIN_HDR_SPACING",
+        "TERRAIN_DIR_USED_FLOAT_COUNT"
+      ]
+    },
+    {
+      "id": "%TERRAIN_HDR_MIN_Y",
+      "names": [
+        "TERRAIN_HDR_MIN_Y",
+        "TERRAIN_DIR_OFFSET_BASE"
+      ]
+    },
+    {
+      "id": "%TERRAIN_HDR_UP_X",
+      "names": [
+        "TERRAIN_HDR_UP_X",
+        "GLOBAL_RELIEF_HDR",
+        "TERRAIN_MAX_PATCHES"
+      ]
+    },
+    {
+      "id": "%ORBITAL_HOOP_WIDTH",
+      "names": [
+        "ORBITAL_HOOP_WIDTH",
+        "LAB_MAT_CEILING"
+      ]
+    },
+    {
+      "id": "%WATER_SURFACE_HIT",
+      "names": [
+        "WATER_SURFACE_HIT",
+        "WATER_SEC_OPAQUE"
+      ]
+    },
+    {
+      "id": "%WATER_SURFACE_MISS",
+      "names": [
+        "WATER_SURFACE_MISS",
+        "WATER_SEC_SKY"
+      ]
+    },
+    {
+      "id": "%WATER_SURFACE_EXHAUSTED",
+      "names": [
+        "WATER_SURFACE_EXHAUSTED",
+        "WATER_SEC_EXHAUSTED"
+      ]
+    },
+    {
+      "id": "%WATER_SURFACE_INVALID",
+      "names": [
+        "WATER_SURFACE_INVALID",
+        "WATER_SEC_UNSUPPORTED"
+      ]
+    }
+  ],
+  "totalRows": 16782,
+  "sourceRows": 16780,
+  "sampleBearingRows": 1453,
+  "totalSamples": 743266,
+  "unassignedFunctionSamples": 0,
+  "unassignedLineSamples": 0,
+  "byFunction": [
+    {
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "samples": 108323,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "samples": 90727,
+      "sampleBearingRows": 112
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "samples": 66772,
+      "sampleBearingRows": 222
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "samples": 45296,
+      "sampleBearingRows": 60
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "samples": 41968,
+      "sampleBearingRows": 20
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "samples": 36625,
+      "sampleBearingRows": 23
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "samples": 35525,
+      "sampleBearingRows": 41
+    },
+    {
+      "functionId": "%globalReliefPointVector",
+      "functionName": "globalReliefPointVector",
+      "samples": 34842,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%globalReliefLatLon",
+      "functionName": "globalReliefLatLon",
+      "samples": 33541,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "samples": 31978,
+      "sampleBearingRows": 38
+    },
+    {
+      "functionId": "%globalReliefReadElev",
+      "functionName": "globalReliefReadElev",
+      "samples": 31838,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "samples": 31246,
+      "sampleBearingRows": 47
+    },
+    {
+      "functionId": "%globalReliefFineCoordinate",
+      "functionName": "globalReliefFineCoordinate",
+      "samples": 14484,
+      "sampleBearingRows": 9
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "samples": 13731,
+      "sampleBearingRows": 16
+    },
+    {
+      "functionId": "%globalReliefTexel",
+      "functionName": "globalReliefTexel",
+      "samples": 13195,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "samples": 12342,
+      "sampleBearingRows": 62
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "samples": 12046,
+      "sampleBearingRows": 21
+    },
+    {
+      "functionId": "%globalReliefRadialAltitude",
+      "functionName": "globalReliefRadialAltitude",
+      "samples": 11506,
+      "sampleBearingRows": 12
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "samples": 8820,
+      "sampleBearingRows": 88
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "samples": 8751,
+      "sampleBearingRows": 11
+    },
+    {
+      "functionId": "%globalReliefIntervalProduct",
+      "functionName": "globalReliefIntervalProduct",
+      "samples": 7578,
+      "sampleBearingRows": 10
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "samples": 7149,
+      "sampleBearingRows": 82
+    },
+    {
+      "functionId": "%globalReliefDirection",
+      "functionName": "globalReliefDirection",
+      "samples": 6191,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "samples": 5730,
+      "sampleBearingRows": 12
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "samples": 5317,
+      "sampleBearingRows": 74
+    },
+    {
+      "functionId": "%globalReliefPointDistanceAt",
+      "functionName": "globalReliefPointDistanceAt",
+      "samples": 5309,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "samples": 4540,
+      "sampleBearingRows": 36
+    },
+    {
+      "functionId": "%terrainHeightSampleAt",
+      "functionName": "terrainHeightSampleAt",
+      "samples": 3733,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%globalReliefPointFrameAt",
+      "functionName": "globalReliefPointFrameAt",
+      "samples": 1962,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "samples": 1563,
+      "sampleBearingRows": 51
+    },
+    {
+      "functionId": "%terrainReadAt",
+      "functionName": "terrainReadAt",
+      "samples": 1201,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%traceScene",
+      "functionName": "traceScene",
+      "samples": 931,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "samples": 912,
+      "sampleBearingRows": 17
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "samples": 762,
+      "sampleBearingRows": 38
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "samples": 666,
+      "sampleBearingRows": 16
+    },
+    {
+      "functionId": "%intersectGravityBodyHit",
+      "functionName": "intersectGravityBodyHit",
+      "samples": 453,
+      "sampleBearingRows": 12
+    },
+    {
+      "functionId": "%terrainAtlasActive",
+      "functionName": "terrainAtlasActive",
+      "samples": 446,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%terrainCornerLocalAt",
+      "functionName": "terrainCornerLocalAt",
+      "samples": 413,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "samples": 397,
+      "sampleBearingRows": 23
+    },
+    {
+      "functionId": "%terrainTriangleNormalLocal",
+      "functionName": "terrainTriangleNormalLocal",
+      "samples": 370,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%proPixelCoord",
+      "functionName": "proPixelCoord",
+      "samples": 321,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%waterEnabled",
+      "functionName": "waterEnabled",
+      "samples": 273,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%sceneToTerrainLocalAt",
+      "functionName": "sceneToTerrainLocalAt",
+      "samples": 269,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%globalReliefField",
+      "functionName": "globalReliefField",
+      "samples": 266,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%gravityBodySphereRootMasked",
+      "functionName": "gravityBodySphereRootMasked",
+      "samples": 258,
+      "sampleBearingRows": 10
+    },
+    {
+      "functionId": "%terrainPatchEnabledAt",
+      "functionName": "terrainPatchEnabledAt",
+      "samples": 234,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "samples": 215,
+      "sampleBearingRows": 11
+    },
+    {
+      "functionId": "%glassTilePixel",
+      "functionName": "glassTilePixel",
+      "samples": 210,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "samples": 210,
+      "sampleBearingRows": 9
+    },
+    {
+      "functionId": "%intersectWaterSurface",
+      "functionName": "intersectWaterSurface",
+      "samples": 197,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectGlobalRelief",
+      "functionName": "intersectGlobalRelief",
+      "samples": 160,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "samples": 154,
+      "sampleBearingRows": 28
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "samples": 147,
+      "sampleBearingRows": 29
+    },
+    {
+      "functionId": "%globalReliefPointSampleAt",
+      "functionName": "globalReliefPointSampleAt",
+      "samples": 138,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%traceSceneResult",
+      "functionName": "traceSceneResult",
+      "samples": 137,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%terrainPatchSouthAt",
+      "functionName": "terrainPatchSouthAt",
+      "samples": 115,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectOrbitalTorus",
+      "functionName": "intersectOrbitalTorus",
+      "samples": 110,
+      "sampleBearingRows": 22
+    },
+    {
+      "functionId": "%terrainLocalDirToSceneAt",
+      "functionName": "terrainLocalDirToSceneAt",
+      "samples": 92,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%waterSurfaceFinite3",
+      "functionName": "waterSurfaceFinite3",
+      "samples": 70,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%queryWaterSurface",
+      "functionName": "queryWaterSurface",
+      "samples": 66,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%terrainPatchUpAt",
+      "functionName": "terrainPatchUpAt",
+      "samples": 62,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%orbitalProfile",
+      "functionName": "orbitalProfile",
+      "samples": 50,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%sampleLabMaterial",
+      "functionName": "sampleLabMaterial",
+      "samples": 41,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectOrbitalHoops",
+      "functionName": "intersectOrbitalHoops",
+      "samples": 35,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%orbitalLocalDirection",
+      "functionName": "orbitalLocalDirection",
+      "samples": 32,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefPointDistance",
+      "functionName": "globalReliefPointDistance",
+      "samples": 29,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%orbitalLocalPoint",
+      "functionName": "orbitalLocalPoint",
+      "samples": 29,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainExplicitRayMinT",
+      "functionName": "terrainExplicitRayMinT",
+      "samples": 26,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%terrainIndexInBounds",
+      "functionName": "terrainIndexInBounds",
+      "samples": 23,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainPatchOriginAt",
+      "functionName": "terrainPatchOriginAt",
+      "samples": 22,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainPatchEastAt",
+      "functionName": "terrainPatchEastAt",
+      "samples": 22,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%sceneDirToTerrainLocalAt",
+      "functionName": "sceneDirToTerrainLocalAt",
+      "samples": 21,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%orbitalTubeNormalAt",
+      "functionName": "orbitalTubeNormalAt",
+      "samples": 18,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%applyLabBoxMaterial",
+      "functionName": "applyLabBoxMaterial",
+      "samples": 12,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%orbitalIntervalHit",
+      "functionName": "orbitalIntervalHit",
+      "samples": 8,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%boxCount",
+      "functionName": "boxCount",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainInsideFootprintXZAt",
+      "functionName": "terrainInsideFootprintXZAt",
+      "samples": 7,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%terrainHeaderInBounds",
+      "functionName": "terrainHeaderInBounds",
+      "samples": 1,
+      "sampleBearingRows": 1
+    }
+  ],
+  "byOp": [
+    {
+      "op": "OpExtInst",
+      "samples": 199622,
+      "sampleBearingRows": 284
+    },
+    {
+      "op": "OpSRem",
+      "samples": 104288,
+      "sampleBearingRows": 2
+    },
+    {
+      "op": "OpBranchConditional",
+      "samples": 84895,
+      "sampleBearingRows": 139
+    },
+    {
+      "op": "OpLoad",
+      "samples": 76556,
+      "sampleBearingRows": 55
+    },
+    {
+      "op": "OpFSub",
+      "samples": 37089,
+      "sampleBearingRows": 121
+    },
+    {
+      "op": "OpFunctionCall",
+      "samples": 36642,
+      "sampleBearingRows": 159
+    },
+    {
+      "op": "OpFAdd",
+      "samples": 34848,
+      "sampleBearingRows": 113
+    },
+    {
+      "op": "OpIAdd",
+      "samples": 25416,
+      "sampleBearingRows": 43
+    },
+    {
+      "op": "OpFDiv",
+      "samples": 17228,
+      "sampleBearingRows": 83
+    },
+    {
+      "op": "OpFOrdGreaterThan",
+      "samples": 16519,
+      "sampleBearingRows": 49
+    },
+    {
+      "op": "OpFMul",
+      "samples": 15378,
+      "sampleBearingRows": 107
+    },
+    {
+      "op": "OpFOrdLessThanEqual",
+      "samples": 14884,
+      "sampleBearingRows": 24
+    },
+    {
+      "op": "OpFOrdLessThan",
+      "samples": 14546,
+      "sampleBearingRows": 39
+    },
+    {
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 11025,
+      "sampleBearingRows": 9
+    },
+    {
+      "op": "OpDot",
+      "samples": 8828,
+      "sampleBearingRows": 38
+    },
+    {
+      "op": "OpISub",
+      "samples": 6483,
+      "sampleBearingRows": 11
+    },
+    {
+      "op": "OpConvertFToU",
+      "samples": 5317,
+      "sampleBearingRows": 15
+    },
+    {
+      "op": "OpFOrdNotEqual",
+      "samples": 4487,
+      "sampleBearingRows": 2
+    },
+    {
+      "op": "OpConvertFToS",
+      "samples": 4253,
+      "sampleBearingRows": 12
+    },
+    {
+      "op": "OpLogicalAnd",
+      "samples": 3090,
+      "sampleBearingRows": 6
+    },
+    {
+      "op": "OpUGreaterThan",
+      "samples": 3034,
+      "sampleBearingRows": 4
+    },
+    {
+      "op": "OpStore",
+      "samples": 2950,
+      "sampleBearingRows": 1
+    },
+    {
+      "op": "OpLogicalOr",
+      "samples": 2746,
+      "sampleBearingRows": 9
+    },
+    {
+      "op": "OpConvertSToF",
+      "samples": 1798,
+      "sampleBearingRows": 4
+    },
+    {
+      "op": "OpIMul",
+      "samples": 1726,
+      "sampleBearingRows": 5
+    },
+    {
+      "op": "OpFOrdEqual",
+      "samples": 1443,
+      "sampleBearingRows": 7
+    },
+    {
+      "op": "OpSelect",
+      "samples": 1356,
+      "sampleBearingRows": 24
+    },
+    {
+      "op": "OpReturnValue",
+      "samples": 1296,
+      "sampleBearingRows": 18
+    },
+    {
+      "op": "OpVectorTimesScalar",
+      "samples": 1041,
+      "sampleBearingRows": 16
+    },
+    {
+      "op": "OpConvertUToF",
+      "samples": 920,
+      "sampleBearingRows": 5
+    },
+    {
+      "op": "OpSLessThan",
+      "samples": 617,
+      "sampleBearingRows": 8
+    },
+    {
+      "op": "OpUGreaterThanEqual",
+      "samples": 564,
+      "sampleBearingRows": 5
+    },
+    {
+      "op": "OpImageQuerySize",
+      "samples": 511,
+      "sampleBearingRows": 1
+    },
+    {
+      "op": "OpCompositeExtract",
+      "samples": 417,
+      "sampleBearingRows": 2
+    },
+    {
+      "op": "OpBranch",
+      "samples": 373,
+      "sampleBearingRows": 9
+    },
+    {
+      "op": "OpReturn",
+      "samples": 346,
+      "sampleBearingRows": 2
+    },
+    {
+      "op": "OpArrayLength",
+      "samples": 184,
+      "sampleBearingRows": 4
+    },
+    {
+      "op": "OpImageQuerySizeLod",
+      "samples": 163,
+      "sampleBearingRows": 1
+    },
+    {
+      "op": "OpSGreaterThanEqual",
+      "samples": 153,
+      "sampleBearingRows": 1
+    },
+    {
+      "op": "OpLogicalNot",
+      "samples": 91,
+      "sampleBearingRows": 2
+    },
+    {
+      "op": "OpSampledImage",
+      "samples": 65,
+      "sampleBearingRows": 5
+    },
+    {
+      "op": "OpULessThan",
+      "samples": 33,
+      "sampleBearingRows": 4
+    },
+    {
+      "op": "OpIEqual",
+      "samples": 30,
+      "sampleBearingRows": 3
+    },
+    {
+      "op": "OpImageSampleExplicitLod",
+      "samples": 15,
+      "sampleBearingRows": 2
+    }
+  ],
+  "byFunctionOp": [
+    {
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "op": "OpSRem",
+      "samples": 104288,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpExtInst",
+      "samples": 35782,
+      "sampleBearingRows": 70
+    },
+    {
+      "functionId": "%globalReliefPointVector",
+      "functionName": "globalReliefPointVector",
+      "op": "OpLoad",
+      "samples": 34842,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%globalReliefLatLon",
+      "functionName": "globalReliefLatLon",
+      "op": "OpExtInst",
+      "samples": 33541,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpExtInst",
+      "samples": 30771,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefReadElev",
+      "functionName": "globalReliefReadElev",
+      "op": "OpLoad",
+      "samples": 25503,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpBranchConditional",
+      "samples": 22323,
+      "sampleBearingRows": 11
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpBranchConditional",
+      "samples": 18799,
+      "sampleBearingRows": 9
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpExtInst",
+      "samples": 18424,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpExtInst",
+      "samples": 17012,
+      "sampleBearingRows": 8
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpExtInst",
+      "samples": 15553,
+      "sampleBearingRows": 32
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpFAdd",
+      "samples": 12366,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpFunctionCall",
+      "samples": 11468,
+      "sampleBearingRows": 17
+    },
+    {
+      "functionId": "%globalReliefTexel",
+      "functionName": "globalReliefTexel",
+      "op": "OpIAdd",
+      "samples": 10605,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 9196,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpFOrdLessThan",
+      "samples": 8750,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "op": "OpExtInst",
+      "samples": 8534,
+      "sampleBearingRows": 9
+    },
+    {
+      "functionId": "%globalReliefFineCoordinate",
+      "functionName": "globalReliefFineCoordinate",
+      "op": "OpFSub",
+      "samples": 7735,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpExtInst",
+      "samples": 7619,
+      "sampleBearingRows": 14
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpFOrdGreaterThan",
+      "samples": 7541,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpBranchConditional",
+      "samples": 7191,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 6930,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFSub",
+      "samples": 6822,
+      "sampleBearingRows": 20
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpFunctionCall",
+      "samples": 5968,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%globalReliefIntervalProduct",
+      "functionName": "globalReliefIntervalProduct",
+      "op": "OpExtInst",
+      "samples": 5799,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%globalReliefDirection",
+      "functionName": "globalReliefDirection",
+      "op": "OpExtInst",
+      "samples": 5632,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFSub",
+      "samples": 5424,
+      "sampleBearingRows": 10
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFAdd",
+      "samples": 5036,
+      "sampleBearingRows": 9
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpBranchConditional",
+      "samples": 4705,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%globalReliefFineCoordinate",
+      "functionName": "globalReliefFineCoordinate",
+      "op": "OpLoad",
+      "samples": 4550,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpBranchConditional",
+      "samples": 4521,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpFunctionCall",
+      "samples": 4438,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpBranchConditional",
+      "samples": 4431,
+      "sampleBearingRows": 13
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFOrdNotEqual",
+      "samples": 4340,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpFAdd",
+      "samples": 4243,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpBranchConditional",
+      "samples": 4225,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFDiv",
+      "samples": 3966,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFMul",
+      "samples": 3956,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%globalReliefRadialAltitude",
+      "functionName": "globalReliefRadialAltitude",
+      "op": "OpFAdd",
+      "samples": 3859,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpFSub",
+      "samples": 3811,
+      "sampleBearingRows": 12
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpExtInst",
+      "samples": 3528,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "op": "OpISub",
+      "samples": 3518,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpIAdd",
+      "samples": 3498,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%globalReliefReadElev",
+      "functionName": "globalReliefReadElev",
+      "op": "OpBranchConditional",
+      "samples": 3462,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpIAdd",
+      "samples": 3190,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFDiv",
+      "samples": 3163,
+      "sampleBearingRows": 24
+    },
+    {
+      "functionId": "%terrainHeightSampleAt",
+      "functionName": "terrainHeightSampleAt",
+      "op": "OpLoad",
+      "samples": 3106,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpBranchConditional",
+      "samples": 3071,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefRadialAltitude",
+      "functionName": "globalReliefRadialAltitude",
+      "op": "OpDot",
+      "samples": 3017,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpLoad",
+      "samples": 3000,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpStore",
+      "samples": 2950,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFMul",
+      "samples": 2894,
+      "sampleBearingRows": 10
+    },
+    {
+      "functionId": "%globalReliefReadElev",
+      "functionName": "globalReliefReadElev",
+      "op": "OpFunctionCall",
+      "samples": 2873,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefPointDistanceAt",
+      "functionName": "globalReliefPointDistanceAt",
+      "op": "OpExtInst",
+      "samples": 2862,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpFOrdGreaterThan",
+      "samples": 2839,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFAdd",
+      "samples": 2761,
+      "sampleBearingRows": 27
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpExtInst",
+      "samples": 2696,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpFSub",
+      "samples": 2608,
+      "sampleBearingRows": 8
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFOrdGreaterThan",
+      "samples": 2596,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpDot",
+      "samples": 2571,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpExtInst",
+      "samples": 2505,
+      "sampleBearingRows": 13
+    },
+    {
+      "functionId": "%globalReliefPointDistanceAt",
+      "functionName": "globalReliefPointDistanceAt",
+      "op": "OpFSub",
+      "samples": 2430,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 2325,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFOrdLessThan",
+      "samples": 2302,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpFDiv",
+      "samples": 2277,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpBranchConditional",
+      "samples": 2274,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpLoad",
+      "samples": 2262,
+      "sampleBearingRows": 25
+    },
+    {
+      "functionId": "%globalReliefRadialAltitude",
+      "functionName": "globalReliefRadialAltitude",
+      "op": "OpFDiv",
+      "samples": 2173,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpExtInst",
+      "samples": 2172,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpIAdd",
+      "samples": 2148,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpIAdd",
+      "samples": 2134,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpConvertFToS",
+      "samples": 2119,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFAdd",
+      "samples": 2095,
+      "sampleBearingRows": 8
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFunctionCall",
+      "samples": 2080,
+      "sampleBearingRows": 15
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 2068,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpConvertFToS",
+      "samples": 2031,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpDot",
+      "samples": 2026,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefPointFrameAt",
+      "functionName": "globalReliefPointFrameAt",
+      "op": "OpFunctionCall",
+      "samples": 1962,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpIAdd",
+      "samples": 1926,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpBranchConditional",
+      "samples": 1863,
+      "sampleBearingRows": 8
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFDiv",
+      "samples": 1792,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%globalReliefIntervalProduct",
+      "functionName": "globalReliefIntervalProduct",
+      "op": "OpFMul",
+      "samples": 1779,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%globalReliefTexel",
+      "functionName": "globalReliefTexel",
+      "op": "OpExtInst",
+      "samples": 1685,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "op": "OpFunctionCall",
+      "samples": 1667,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpConvertSToF",
+      "samples": 1662,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpISub",
+      "samples": 1596,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpUGreaterThan",
+      "samples": 1594,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFSub",
+      "samples": 1548,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpBranchConditional",
+      "samples": 1539,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpLoad",
+      "samples": 1527,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpConvertFToU",
+      "samples": 1522,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "op": "OpFSub",
+      "samples": 1505,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "op": "OpBranchConditional",
+      "samples": 1438,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpFMul",
+      "samples": 1426,
+      "sampleBearingRows": 19
+    },
+    {
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpFAdd",
+      "samples": 1300,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFMul",
+      "samples": 1300,
+      "sampleBearingRows": 23
+    },
+    {
+      "functionId": "%globalReliefRadialAltitude",
+      "functionName": "globalReliefRadialAltitude",
+      "op": "OpFSub",
+      "samples": 1284,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpIMul",
+      "samples": 1251,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "op": "OpFOrdEqual",
+      "samples": 1217,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpConvertFToU",
+      "samples": 1211,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFunctionCall",
+      "samples": 1194,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%globalReliefFineCoordinate",
+      "functionName": "globalReliefFineCoordinate",
+      "op": "OpExtInst",
+      "samples": 1193,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 1186,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefRadialAltitude",
+      "functionName": "globalReliefRadialAltitude",
+      "op": "OpExtInst",
+      "samples": 1173,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpConvertFToU",
+      "samples": 1158,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpBranchConditional",
+      "samples": 1148,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpSelect",
+      "samples": 1143,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpLogicalAnd",
+      "samples": 1113,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFOrdGreaterThan",
+      "samples": 1111,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpConvertFToU",
+      "samples": 1071,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "op": "OpBranchConditional",
+      "samples": 1021,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpLogicalAnd",
+      "samples": 997,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpFAdd",
+      "samples": 993,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFunctionCall",
+      "samples": 991,
+      "sampleBearingRows": 17
+    },
+    {
+      "functionId": "%globalReliefFineCoordinate",
+      "functionName": "globalReliefFineCoordinate",
+      "op": "OpFDiv",
+      "samples": 989,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainReadAt",
+      "functionName": "terrainReadAt",
+      "op": "OpLoad",
+      "samples": 981,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpFAdd",
+      "samples": 957,
+      "sampleBearingRows": 10
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpFSub",
+      "samples": 942,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpLogicalAnd",
+      "samples": 942,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceScene",
+      "functionName": "traceScene",
+      "op": "OpFunctionCall",
+      "samples": 931,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpFDiv",
+      "samples": 872,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFOrdLessThan",
+      "samples": 851,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 849,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpFSub",
+      "samples": 828,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpExtInst",
+      "samples": 814,
+      "sampleBearingRows": 18
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpFMul",
+      "samples": 801,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 791,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpFMul",
+      "samples": 789,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpLogicalOr",
+      "samples": 786,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpUGreaterThan",
+      "samples": 781,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefTexel",
+      "functionName": "globalReliefTexel",
+      "op": "OpFunctionCall",
+      "samples": 761,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpExtInst",
+      "samples": 742,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpISub",
+      "samples": 725,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "op": "OpFSub",
+      "samples": 700,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpIAdd",
+      "samples": 689,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpLogicalOr",
+      "samples": 674,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 672,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpDot",
+      "samples": 669,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpUGreaterThan",
+      "samples": 659,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpFOrdGreaterThan",
+      "samples": 657,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpFMul",
+      "samples": 651,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 645,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpFMul",
+      "samples": 618,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainIntersectTriangle",
+      "functionName": "terrainIntersectTriangle",
+      "op": "OpFOrdLessThan",
+      "samples": 575,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 574,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpFDiv",
+      "samples": 569,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpFOrdLessThan",
+      "samples": 559,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpConvertUToF",
+      "samples": 554,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpFOrdGreaterThan",
+      "samples": 551,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpVectorTimesScalar",
+      "samples": 532,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpImageQuerySize",
+      "samples": 511,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefDirection",
+      "functionName": "globalReliefDirection",
+      "op": "OpFAdd",
+      "samples": 503,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpReturnValue",
+      "samples": 483,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpLoad",
+      "samples": 478,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpISub",
+      "samples": 471,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpIMul",
+      "samples": 459,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpIAdd",
+      "samples": 456,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpFDiv",
+      "samples": 420,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpLogicalOr",
+      "samples": 403,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpExtInst",
+      "samples": 400,
+      "sampleBearingRows": 15
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpFOrdGreaterThan",
+      "samples": 395,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpFunctionCall",
+      "samples": 394,
+      "sampleBearingRows": 11
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpBranchConditional",
+      "samples": 384,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpLogicalOr",
+      "samples": 383,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpLogicalOr",
+      "samples": 360,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefCoarseHeight",
+      "functionName": "globalReliefCoarseHeight",
+      "op": "OpIAdd",
+      "samples": 355,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 354,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpConvertUToF",
+      "samples": 346,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpReturn",
+      "samples": 345,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpBranchConditional",
+      "samples": 343,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpVectorTimesScalar",
+      "samples": 341,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpExtInst",
+      "samples": 324,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpBranch",
+      "samples": 318,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpBranchConditional",
+      "samples": 316,
+      "sampleBearingRows": 11
+    },
+    {
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "op": "OpReturnValue",
+      "samples": 316,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpFMul",
+      "samples": 315,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpUGreaterThanEqual",
+      "samples": 309,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFOrdLessThan",
+      "samples": 305,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpReturnValue",
+      "samples": 301,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpFOrdGreaterThan",
+      "samples": 301,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%terrainHeightSampleAt",
+      "functionName": "terrainHeightSampleAt",
+      "op": "OpFunctionCall",
+      "samples": 295,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpFMul",
+      "samples": 289,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "op": "OpFMul",
+      "samples": 278,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpBranchConditional",
+      "samples": 273,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpFOrdLessThan",
+      "samples": 271,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpSLessThan",
+      "samples": 270,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "op": "OpFDiv",
+      "samples": 269,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectGravityBodyHit",
+      "functionName": "intersectGravityBodyHit",
+      "op": "OpFunctionCall",
+      "samples": 262,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%terrainAtlasActive",
+      "functionName": "terrainAtlasActive",
+      "op": "OpFSub",
+      "samples": 254,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpFOrdLessThan",
+      "samples": 253,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainHeightSampleAt",
+      "functionName": "terrainHeightSampleAt",
+      "op": "OpIAdd",
+      "samples": 248,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 241,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%waterEnabled",
+      "functionName": "waterEnabled",
+      "op": "OpFOrdGreaterThan",
+      "samples": 240,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpCompositeExtract",
+      "samples": 239,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpFSub",
+      "samples": 232,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpBranchConditional",
+      "samples": 229,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpExtInst",
+      "samples": 221,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpFDiv",
+      "samples": 212,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpDot",
+      "samples": 212,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpFSub",
+      "samples": 201,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpFOrdLessThan",
+      "samples": 183,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionDistance",
+      "functionName": "pointFusionDistance",
+      "op": "OpFAdd",
+      "samples": 182,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%proPixelCoord",
+      "functionName": "proPixelCoord",
+      "op": "OpConvertFToU",
+      "samples": 180,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectWaterSurface",
+      "functionName": "intersectWaterSurface",
+      "op": "OpCompositeExtract",
+      "samples": 178,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpFOrdLessThan",
+      "samples": 176,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpBranchConditional",
+      "samples": 175,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "op": "OpConvertFToU",
+      "samples": 173,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%gravityBodySphereRootMasked",
+      "functionName": "gravityBodySphereRootMasked",
+      "op": "OpFunctionCall",
+      "samples": 169,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpSLessThan",
+      "samples": 168,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "op": "OpBranchConditional",
+      "samples": 164,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpImageQuerySizeLod",
+      "samples": 163,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFunctionCall",
+      "samples": 160,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpFSub",
+      "samples": 156,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpSGreaterThanEqual",
+      "samples": 153,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefTraceSample",
+      "functionName": "globalReliefTraceSample",
+      "op": "OpFDiv",
+      "samples": 151,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpFunctionCall",
+      "samples": 149,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpFOrdNotEqual",
+      "samples": 147,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpExtInst",
+      "samples": 145,
+      "sampleBearingRows": 8
+    },
+    {
+      "functionId": "%globalReliefTexel",
+      "functionName": "globalReliefTexel",
+      "op": "OpISub",
+      "samples": 144,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainCornerLocalAt",
+      "functionName": "terrainCornerLocalAt",
+      "op": "OpFMul",
+      "samples": 141,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%glassTilePixel",
+      "functionName": "glassTilePixel",
+      "op": "OpUGreaterThanEqual",
+      "samples": 140,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sceneToTerrainLocalAt",
+      "functionName": "sceneToTerrainLocalAt",
+      "op": "OpFSub",
+      "samples": 138,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyHit",
+      "functionName": "intersectGravityBodyHit",
+      "op": "OpBranchConditional",
+      "samples": 137,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpSLessThan",
+      "samples": 136,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainCornerLocalAt",
+      "functionName": "terrainCornerLocalAt",
+      "op": "OpConvertSToF",
+      "samples": 136,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainCornerLocalAt",
+      "functionName": "terrainCornerLocalAt",
+      "op": "OpFAdd",
+      "samples": 136,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpLogicalOr",
+      "samples": 133,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefPointSampleAt",
+      "functionName": "globalReliefPointSampleAt",
+      "op": "OpFunctionCall",
+      "samples": 130,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpLoad",
+      "samples": 128,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpDot",
+      "samples": 125,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainReadAt",
+      "functionName": "terrainReadAt",
+      "op": "OpBranchConditional",
+      "samples": 122,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpVectorTimesScalar",
+      "samples": 120,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectGlobalRelief",
+      "functionName": "intersectGlobalRelief",
+      "op": "OpFOrdLessThan",
+      "samples": 119,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainAtlasActive",
+      "functionName": "terrainAtlasActive",
+      "op": "OpBranchConditional",
+      "samples": 118,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainPatchSouthAt",
+      "functionName": "terrainPatchSouthAt",
+      "op": "OpFunctionCall",
+      "samples": 115,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainTriangleNormalLocal",
+      "functionName": "terrainTriangleNormalLocal",
+      "op": "OpExtInst",
+      "samples": 115,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sceneToTerrainLocalAt",
+      "functionName": "sceneToTerrainLocalAt",
+      "op": "OpDot",
+      "samples": 113,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainTriangleNormalLocal",
+      "functionName": "terrainTriangleNormalLocal",
+      "op": "OpFDiv",
+      "samples": 111,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpArrayLength",
+      "samples": 106,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpFSub",
+      "samples": 100,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpFAdd",
+      "samples": 97,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%globalReliefField",
+      "functionName": "globalReliefField",
+      "op": "OpFOrdEqual",
+      "samples": 94,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpFDiv",
+      "samples": 93,
+      "sampleBearingRows": 11
+    },
+    {
+      "functionId": "%terrainPatchEnabledAt",
+      "functionName": "terrainPatchEnabledAt",
+      "op": "OpFunctionCall",
+      "samples": 92,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpBranchConditional",
+      "samples": 86,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainHeightSampleAt",
+      "functionName": "terrainHeightSampleAt",
+      "op": "OpBranchConditional",
+      "samples": 84,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFAdd",
+      "samples": 82,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpFSub",
+      "samples": 81,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "op": "OpExtInst",
+      "samples": 74,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionField",
+      "functionName": "pointFusionField",
+      "op": "OpReturnValue",
+      "samples": 73,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpLogicalNot",
+      "samples": 72,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefField",
+      "functionName": "globalReliefField",
+      "op": "OpFSub",
+      "samples": 69,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%waterSurfaceFinite3",
+      "functionName": "waterSurfaceFinite3",
+      "op": "OpFOrdEqual",
+      "samples": 69,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainAtlasActive",
+      "functionName": "terrainAtlasActive",
+      "op": "OpLoad",
+      "samples": 65,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpFunctionCall",
+      "samples": 62,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpFOrdLessThan",
+      "samples": 62,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainPatchUpAt",
+      "functionName": "terrainPatchUpAt",
+      "op": "OpFunctionCall",
+      "samples": 62,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%glassTilePixel",
+      "functionName": "glassTilePixel",
+      "op": "OpBranchConditional",
+      "samples": 61,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpFOrdEqual",
+      "samples": 61,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainPatchEnabledAt",
+      "functionName": "terrainPatchEnabledAt",
+      "op": "OpFSub",
+      "samples": 58,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchEnabledAt",
+      "functionName": "terrainPatchEnabledAt",
+      "op": "OpExtInst",
+      "samples": 58,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "op": "OpIAdd",
+      "samples": 58,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpFMul",
+      "samples": 58,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpUGreaterThanEqual",
+      "samples": 58,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%proPixelCoord",
+      "functionName": "proPixelCoord",
+      "op": "OpUGreaterThanEqual",
+      "samples": 57,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpArrayLength",
+      "samples": 57,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFOrdGreaterThan",
+      "samples": 57,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpFOrdGreaterThan",
+      "samples": 55,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%terrainReadAt",
+      "functionName": "terrainReadAt",
+      "op": "OpFunctionCall",
+      "samples": 52,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 52,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainTriangleNormalLocal",
+      "functionName": "terrainTriangleNormalLocal",
+      "op": "OpBranchConditional",
+      "samples": 50,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "op": "OpBranchConditional",
+      "samples": 49,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefField",
+      "functionName": "globalReliefField",
+      "op": "OpBranchConditional",
+      "samples": 47,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "op": "OpFAdd",
+      "samples": 46,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefField",
+      "functionName": "globalReliefField",
+      "op": "OpFunctionCall",
+      "samples": 45,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainTriangleNormalLocal",
+      "functionName": "terrainTriangleNormalLocal",
+      "op": "OpSelect",
+      "samples": 45,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "op": "OpFOrdLessThan",
+      "samples": 45,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "op": "OpSelect",
+      "samples": 45,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpFOrdGreaterThan",
+      "samples": 43,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainLocalDirToSceneAt",
+      "functionName": "terrainLocalDirToSceneAt",
+      "op": "OpFAdd",
+      "samples": 42,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%queryWaterSurface",
+      "functionName": "queryWaterSurface",
+      "op": "OpBranchConditional",
+      "samples": 42,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "op": "OpFunctionCall",
+      "samples": 41,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainLocalDirToSceneAt",
+      "functionName": "terrainLocalDirToSceneAt",
+      "op": "OpFunctionCall",
+      "samples": 41,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%sampleLabMaterial",
+      "functionName": "sampleLabMaterial",
+      "op": "OpSampledImage",
+      "samples": 41,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%globalReliefDirection",
+      "functionName": "globalReliefDirection",
+      "op": "OpFSub",
+      "samples": 40,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%traceSceneResult",
+      "functionName": "traceSceneResult",
+      "op": "OpFunctionCall",
+      "samples": 40,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%proPixelCoord",
+      "functionName": "proPixelCoord",
+      "op": "OpIAdd",
+      "samples": 39,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainReadAt",
+      "functionName": "terrainReadAt",
+      "op": "OpReturnValue",
+      "samples": 39,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpSelect",
+      "samples": 38,
+      "sampleBearingRows": 9
+    },
+    {
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "op": "OpSLessThan",
+      "samples": 37,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpFSub",
+      "samples": 37,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%proPixelCoord",
+      "functionName": "proPixelCoord",
+      "op": "OpConvertFToS",
+      "samples": 36,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpIAdd",
+      "samples": 36,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpFMul",
+      "samples": 36,
+      "sampleBearingRows": 10
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpSelect",
+      "samples": 35,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%traceSceneResult",
+      "functionName": "traceSceneResult",
+      "op": "OpLoad",
+      "samples": 35,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpExtInst",
+      "samples": 34,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpConvertFToS",
+      "samples": 34,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%gravityBodySphereRootMasked",
+      "functionName": "gravityBodySphereRootMasked",
+      "op": "OpExtInst",
+      "samples": 34,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainTriangleNormalLocal",
+      "functionName": "terrainTriangleNormalLocal",
+      "op": "OpFOrdGreaterThan",
+      "samples": 33,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpExtInst",
+      "samples": 33,
+      "sampleBearingRows": 8
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "op": "OpFunctionCall",
+      "samples": 33,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%waterEnabled",
+      "functionName": "waterEnabled",
+      "op": "OpLoad",
+      "samples": 33,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectGlobalRelief",
+      "functionName": "intersectGlobalRelief",
+      "op": "OpFunctionCall",
+      "samples": 32,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpLogicalAnd",
+      "samples": 30,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "op": "OpBranchConditional",
+      "samples": 29,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpFAdd",
+      "samples": 29,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefPointDistance",
+      "functionName": "globalReliefPointDistance",
+      "op": "OpFunctionCall",
+      "samples": 28,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceSceneResult",
+      "functionName": "traceSceneResult",
+      "op": "OpFOrdLessThan",
+      "samples": 28,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpFOrdGreaterThan",
+      "samples": 27,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalLocalPoint",
+      "functionName": "orbitalLocalPoint",
+      "op": "OpFAdd",
+      "samples": 27,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectOrbitalTorus",
+      "functionName": "intersectOrbitalTorus",
+      "op": "OpExtInst",
+      "samples": 27,
+      "sampleBearingRows": 7
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpFSub",
+      "samples": 27,
+      "sampleBearingRows": 8
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpIEqual",
+      "samples": 26,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpReturnValue",
+      "samples": 26,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%gravityBodySphereRootMasked",
+      "functionName": "gravityBodySphereRootMasked",
+      "op": "OpBranchConditional",
+      "samples": 26,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%gravityBodySphereRootMasked",
+      "functionName": "gravityBodySphereRootMasked",
+      "op": "OpDot",
+      "samples": 26,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalLocalDirection",
+      "functionName": "orbitalLocalDirection",
+      "op": "OpExtInst",
+      "samples": 26,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectOrbitalTorus",
+      "functionName": "intersectOrbitalTorus",
+      "op": "OpBranchConditional",
+      "samples": 26,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%traceSceneResult",
+      "functionName": "traceSceneResult",
+      "op": "OpBranch",
+      "samples": 26,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyHit",
+      "functionName": "intersectGravityBodyHit",
+      "op": "OpFOrdGreaterThan",
+      "samples": 24,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpDot",
+      "samples": 24,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectOrbitalTorus",
+      "functionName": "intersectOrbitalTorus",
+      "op": "OpFDiv",
+      "samples": 24,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpSampledImage",
+      "samples": 24,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainPatchEnabledAt",
+      "functionName": "terrainPatchEnabledAt",
+      "op": "OpBranchConditional",
+      "samples": 22,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchOriginAt",
+      "functionName": "terrainPatchOriginAt",
+      "op": "OpFunctionCall",
+      "samples": 22,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainPatchEastAt",
+      "functionName": "terrainPatchEastAt",
+      "op": "OpFunctionCall",
+      "samples": 22,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainExplicitRayMinT",
+      "functionName": "terrainExplicitRayMinT",
+      "op": "OpExtInst",
+      "samples": 22,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpExtInst",
+      "samples": 22,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpFDiv",
+      "samples": 21,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%sceneDirToTerrainLocalAt",
+      "functionName": "sceneDirToTerrainLocalAt",
+      "op": "OpDot",
+      "samples": 21,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpFDiv",
+      "samples": 21,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "op": "OpFDiv",
+      "samples": 21,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectOrbitalTorus",
+      "functionName": "intersectOrbitalTorus",
+      "op": "OpFOrdGreaterThan",
+      "samples": 21,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpReturnValue",
+      "samples": 20,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpVectorTimesScalar",
+      "samples": 20,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpFMul",
+      "samples": 19,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpLogicalNot",
+      "samples": 19,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpSelect",
+      "samples": 19,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpFDiv",
+      "samples": 19,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpFDiv",
+      "samples": 18,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%sceneToTerrainLocalAt",
+      "functionName": "sceneToTerrainLocalAt",
+      "op": "OpFunctionCall",
+      "samples": 18,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFDiv",
+      "samples": 18,
+      "sampleBearingRows": 6
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpIAdd",
+      "samples": 18,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalProfile",
+      "functionName": "orbitalProfile",
+      "op": "OpFAdd",
+      "samples": 18,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%orbitalProfile",
+      "functionName": "orbitalProfile",
+      "op": "OpFDiv",
+      "samples": 18,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalTubeNormalAt",
+      "functionName": "orbitalTubeNormalAt",
+      "op": "OpBranchConditional",
+      "samples": 18,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefPointDistanceAt",
+      "functionName": "globalReliefPointDistanceAt",
+      "op": "OpLoad",
+      "samples": 17,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpFAdd",
+      "samples": 17,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefFineCoordinate",
+      "functionName": "globalReliefFineCoordinate",
+      "op": "OpFAdd",
+      "samples": 16,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefDirection",
+      "functionName": "globalReliefDirection",
+      "op": "OpVectorTimesScalar",
+      "samples": 16,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpBranchConditional",
+      "samples": 16,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainTriangleNormalLocal",
+      "functionName": "terrainTriangleNormalLocal",
+      "op": "OpFOrdLessThan",
+      "samples": 16,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "op": "OpExtInst",
+      "samples": 16,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpFMul",
+      "samples": 16,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpBranchConditional",
+      "samples": 16,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "op": "OpISub",
+      "samples": 15,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpFSub",
+      "samples": 15,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpFOrdLessThan",
+      "samples": 15,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpFunctionCall",
+      "samples": 15,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectWaterSurface",
+      "functionName": "intersectWaterSurface",
+      "op": "OpBranchConditional",
+      "samples": 15,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpImageSampleExplicitLod",
+      "samples": 15,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpBranch",
+      "samples": 15,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpFOrdGreaterThan",
+      "samples": 14,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpFAdd",
+      "samples": 14,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpConvertFToS",
+      "samples": 14,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%orbitalProfile",
+      "functionName": "orbitalProfile",
+      "op": "OpExtInst",
+      "samples": 14,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpBranch",
+      "samples": 14,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpArrayLength",
+      "samples": 13,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpLoad",
+      "samples": 13,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpDot",
+      "samples": 13,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%intersectGravityBodyHit",
+      "functionName": "intersectGravityBodyHit",
+      "op": "OpReturnValue",
+      "samples": 13,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpULessThan",
+      "samples": 12,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpConvertUToF",
+      "samples": 12,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpISub",
+      "samples": 12,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "op": "OpConvertFToS",
+      "samples": 12,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpFOrdLessThan",
+      "samples": 12,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectOrbitalHoops",
+      "functionName": "intersectOrbitalHoops",
+      "op": "OpExtInst",
+      "samples": 12,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectOrbitalHoops",
+      "functionName": "intersectOrbitalHoops",
+      "op": "OpFSub",
+      "samples": 12,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpFSub",
+      "samples": 12,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%globalReliefHeaderOk",
+      "functionName": "globalReliefHeaderOk",
+      "op": "OpULessThan",
+      "samples": 11,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%globalReliefField",
+      "functionName": "globalReliefField",
+      "op": "OpReturnValue",
+      "samples": 11,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpFOrdLessThan",
+      "samples": 11,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectOrbitalTorus",
+      "functionName": "intersectOrbitalTorus",
+      "op": "OpFunctionCall",
+      "samples": 11,
+      "sampleBearingRows": 4
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpFDiv",
+      "samples": 11,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainIndexInBounds",
+      "functionName": "terrainIndexInBounds",
+      "op": "OpULessThan",
+      "samples": 10,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyHit",
+      "functionName": "intersectGravityBodyHit",
+      "op": "OpSelect",
+      "samples": 10,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpFSub",
+      "samples": 10,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%queryWaterSurface",
+      "functionName": "queryWaterSurface",
+      "op": "OpFunctionCall",
+      "samples": 10,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%glassTilePixel",
+      "functionName": "glassTilePixel",
+      "op": "OpIAdd",
+      "samples": 9,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchPayloadOkAt",
+      "functionName": "terrainPatchPayloadOkAt",
+      "op": "OpIMul",
+      "samples": 9,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainLocalDirToSceneAt",
+      "functionName": "terrainLocalDirToSceneAt",
+      "op": "OpVectorTimesScalar",
+      "samples": 9,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%terrainAtlasActive",
+      "functionName": "terrainAtlasActive",
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 9,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainIndexInBounds",
+      "functionName": "terrainIndexInBounds",
+      "op": "OpArrayLength",
+      "samples": 8,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 8,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpConvertUToF",
+      "samples": 8,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceSceneResult",
+      "functionName": "traceSceneResult",
+      "op": "OpBranchConditional",
+      "samples": 8,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%proPixelCoord",
+      "functionName": "proPixelCoord",
+      "op": "OpBranchConditional",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%boxCount",
+      "functionName": "boxCount",
+      "op": "OpConvertFToS",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpIMul",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefPointSampleAt",
+      "functionName": "globalReliefPointSampleAt",
+      "op": "OpLoad",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpBranchConditional",
+      "samples": 7,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpFAdd",
+      "samples": 7,
+      "sampleBearingRows": 5
+    },
+    {
+      "functionId": "%terrainReadAt",
+      "functionName": "terrainReadAt",
+      "op": "OpIAdd",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyHit",
+      "functionName": "intersectGravityBodyHit",
+      "op": "OpFOrdLessThan",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%queryWaterSurface",
+      "functionName": "queryWaterSurface",
+      "op": "OpLogicalOr",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%queryWaterSurface",
+      "functionName": "queryWaterSurface",
+      "op": "OpLoad",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpLogicalAnd",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%traceOpaqueSceneResult",
+      "functionName": "traceOpaqueSceneResult",
+      "op": "OpSelect",
+      "samples": 7,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpSelect",
+      "samples": 6,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainInsideFootprintXZAt",
+      "functionName": "terrainInsideFootprintXZAt",
+      "op": "OpFunctionCall",
+      "samples": 6,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpFSub",
+      "samples": 6,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpSLessThan",
+      "samples": 6,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchAt",
+      "functionName": "intersectTerrainPatchAt",
+      "op": "OpFOrdGreaterThan",
+      "samples": 6,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalLocalDirection",
+      "functionName": "orbitalLocalDirection",
+      "op": "OpDot",
+      "samples": 6,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpFAdd",
+      "samples": 6,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectOrbitalHoops",
+      "functionName": "intersectOrbitalHoops",
+      "op": "OpBranchConditional",
+      "samples": 6,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpDot",
+      "samples": 5,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGlobalRelief",
+      "functionName": "intersectGlobalRelief",
+      "op": "OpReturnValue",
+      "samples": 5,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainIndexInBounds",
+      "functionName": "terrainIndexInBounds",
+      "op": "OpExtInst",
+      "samples": 5,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%clipTerrainRayAabb",
+      "functionName": "clipTerrainRayAabb",
+      "op": "OpFAdd",
+      "samples": 5,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%applyLabBoxMaterial",
+      "functionName": "applyLabBoxMaterial",
+      "op": "OpFOrdLessThan",
+      "samples": 5,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpReturnValue",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpSelect",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGlobalRelief",
+      "functionName": "intersectGlobalRelief",
+      "op": "OpFAdd",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainPatchEnabledAt",
+      "functionName": "terrainPatchEnabledAt",
+      "op": "OpFOrdGreaterThan",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainExplicitRayMinT",
+      "functionName": "terrainExplicitRayMinT",
+      "op": "OpFMul",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalIntervalHit",
+      "functionName": "orbitalIntervalHit",
+      "op": "OpBranchConditional",
+      "samples": 4,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%intersectOrbitalHoops",
+      "functionName": "intersectOrbitalHoops",
+      "op": "OpFOrdGreaterThan",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectWaterSurface",
+      "functionName": "intersectWaterSurface",
+      "op": "OpIEqual",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%sampleGroundTexture",
+      "functionName": "sampleGroundTexture",
+      "op": "OpFMul",
+      "samples": 4,
+      "sampleBearingRows": 3
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpSelect",
+      "samples": 4,
+      "sampleBearingRows": 2
+    },
+    {
+      "functionId": "%applyLabBoxMaterial",
+      "functionName": "applyLabBoxMaterial",
+      "op": "OpBranchConditional",
+      "samples": 4,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatch",
+      "functionName": "intersectTerrainPatch",
+      "op": "OpFAdd",
+      "samples": 3,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%proPixelCoord",
+      "functionName": "proPixelCoord",
+      "op": "OpReturnValue",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpLoad",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpFOrdEqual",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefFineWeight",
+      "functionName": "globalReliefFineWeight",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefNormal",
+      "functionName": "globalReliefNormal",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpFMul",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpVectorTimesScalar",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectSphere",
+      "functionName": "intersectSphere",
+      "op": "OpExtInst",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%gravityBodySphereRootMasked",
+      "functionName": "gravityBodySphereRootMasked",
+      "op": "OpFAdd",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalLocalPoint",
+      "functionName": "orbitalLocalPoint",
+      "op": "OpFSub",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%applyLabBoxMaterial",
+      "functionName": "applyLabBoxMaterial",
+      "op": "OpFunctionCall",
+      "samples": 2,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefFineCoordinate",
+      "functionName": "globalReliefFineCoordinate",
+      "op": "OpFMul",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefPointSampleAt",
+      "functionName": "globalReliefPointSampleAt",
+      "op": "OpConvertFToU",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%globalReliefPointDistance",
+      "functionName": "globalReliefPointDistance",
+      "op": "OpConvertFToU",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectGravityBodyShellRange",
+      "functionName": "intersectGravityBodyShellRange",
+      "op": "OpReturnValue",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainHeaderInBounds",
+      "functionName": "terrainHeaderInBounds",
+      "op": "OpISub",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%terrainInsideFootprintXZAt",
+      "functionName": "terrainInsideFootprintXZAt",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectTerrainPatchLocalAt",
+      "functionName": "intersectTerrainPatchLocalAt",
+      "op": "OpISub",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%gravityBodySphereRootMasked",
+      "functionName": "gravityBodySphereRootMasked",
+      "op": "OpFSub",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpReturnValue",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalCylinderRange",
+      "functionName": "orbitalCylinderRange",
+      "op": "OpFOrdGreaterThanEqual",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalIntervalHit",
+      "functionName": "orbitalIntervalHit",
+      "op": "OpExtInst",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalIntervalHit",
+      "functionName": "orbitalIntervalHit",
+      "op": "OpFAdd",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalIntervalHit",
+      "functionName": "orbitalIntervalHit",
+      "op": "OpFMul",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%orbitalIntervalHit",
+      "functionName": "orbitalIntervalHit",
+      "op": "OpFOrdLessThan",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectOrbitalTorus",
+      "functionName": "intersectOrbitalTorus",
+      "op": "OpFSub",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectOrbitalHoops",
+      "functionName": "intersectOrbitalHoops",
+      "op": "OpFunctionCall",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%waterSurfaceFinite3",
+      "functionName": "waterSurfaceFinite3",
+      "op": "OpLogicalAnd",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpFOrdLessThanEqual",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpVectorTimesScalar",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpFAdd",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%intersectBox",
+      "functionName": "intersectBox",
+      "op": "OpReturnValue",
+      "samples": 1,
+      "sampleBearingRows": 1
+    },
+    {
+      "functionId": "%applyLabBoxMaterial",
+      "functionName": "applyLabBoxMaterial",
+      "op": "OpReturn",
+      "samples": 1,
+      "sampleBearingRows": 1
+    }
+  ],
+  "topRows": [
+    {
+      "csvRow": 5436,
+      "sourceLine": 5434,
+      "sourceText": "%853 = OpSRem %int %cx %width",
+      "samples": 71399,
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "op": "OpSRem",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 320,
+      "wgslColumn": 10
+    },
+    {
+      "csvRow": 5431,
+      "sourceLine": 5429,
+      "sourceText": "%851 = OpSRem %int %850 %width",
+      "samples": 32889,
+      "functionId": "%globalReliefWrapX",
+      "functionName": "globalReliefWrapX",
+      "op": "OpSRem",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 319,
+      "wgslColumn": 24
+    },
+    {
+      "csvRow": 5412,
+      "sourceLine": 5410,
+      "sourceText": "%839 = OpLoad %float %838",
+      "samples": 25503,
+      "functionId": "%globalReliefReadElev",
+      "functionName": "globalReliefReadElev",
+      "op": "OpLoad",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 313,
+      "wgslColumn": 10
+    },
+    {
+      "csvRow": 6190,
+      "sourceLine": 6188,
+      "sourceText": "%1351 = OpExtInst %float %1 Atan2 %1349 %1350",
+      "samples": 21265,
+      "functionId": "%globalReliefLatLon",
+      "functionName": "globalReliefLatLon",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 594,
+      "wgslColumn": 10
+    },
+    {
+      "csvRow": 4810,
+      "sourceLine": 4808,
+      "sourceText": "%422 = OpExtInst %float %1 Atan2 %419 %421",
+      "samples": 17733,
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 227,
+      "wgslColumn": 10
+    },
+    {
+      "csvRow": 7804,
+      "sourceLine": 7802,
+      "sourceText": "%2495 = OpExtInst %float %1 Atan2 %2492 %2494",
+      "samples": 13772,
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 710,
+      "wgslColumn": 16
+    },
+    {
+      "csvRow": 4805,
+      "sourceLine": 4803,
+      "sourceText": "%417 = OpExtInst %float %1 Atan2 %388 %404",
+      "samples": 12389,
+      "functionId": "%pointHeightCoordinate",
+      "functionName": "pointHeightCoordinate",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 227,
+      "wgslColumn": 10
+    },
+    {
+      "csvRow": 6186,
+      "sourceLine": 6184,
+      "sourceText": "%1347 = OpExtInst %float %1 Asin %1346",
+      "samples": 11092,
+      "functionId": "%globalReliefLatLon",
+      "functionName": "globalReliefLatLon",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 594,
+      "wgslColumn": 10
+    },
+    {
+      "csvRow": 5877,
+      "sourceLine": 5875,
+      "sourceText": "%1130 = OpLoad %float %1129",
+      "samples": 11083,
+      "functionId": "%globalReliefPointVector",
+      "functionName": "globalReliefPointVector",
+      "op": "OpLoad",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 414,
+      "wgslColumn": 16
+    },
+    {
+      "csvRow": 4911,
+      "sourceLine": 4909,
+      "sourceText": "%499 = OpExtInst %float %1 FMix %489 %497 %498",
+      "samples": 9575,
+      "functionId": "%pointHeightSample",
+      "functionName": "pointHeightSample",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 241,
+      "wgslColumn": 14
+    },
+    {
+      "csvRow": 5458,
+      "sourceLine": 5456,
+      "sourceText": "%869 = OpIAdd %int %867 %868",
+      "samples": 9133,
+      "functionId": "%globalReliefTexel",
+      "functionName": "globalReliefTexel",
+      "op": "OpIAdd",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 325,
+      "wgslColumn": 31
+    },
+    {
+      "csvRow": 5881,
+      "sourceLine": 5879,
+      "sourceText": "%1133 = OpLoad %float %1132",
+      "samples": 8889,
+      "functionId": "%globalReliefPointVector",
+      "functionName": "globalReliefPointVector",
+      "op": "OpLoad",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 414,
+      "wgslColumn": 38
+    },
+    {
+      "csvRow": 6489,
+      "sourceLine": 6487,
+      "sourceText": "%1564 = OpFOrdGreaterThanEqual %v4bool %1562 %1386",
+      "samples": 8845,
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFOrdGreaterThanEqual",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 654,
+      "wgslColumn": 11
+    },
+    {
+      "csvRow": 16720,
+      "sourceLine": 16718,
+      "sourceText": "%7974 = OpFOrdLessThan %bool %7973 %float_0_5",
+      "samples": 8750,
+      "functionId": "%specularMain",
+      "functionName": "specularMain",
+      "op": "OpFOrdLessThan",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 2876,
+      "wgslColumn": 75
+    },
+    {
+      "csvRow": 9293,
+      "sourceLine": 9291,
+      "sourceText": "OpBranchConditional %3508 %3510 %3509",
+      "samples": 8730,
+      "functionId": "%intersectGlobalReliefDistance",
+      "functionName": "intersectGlobalReliefDistance",
+      "op": "OpBranchConditional",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 944,
+      "wgslColumn": 5
+    },
+    {
+      "csvRow": 5885,
+      "sourceLine": 5883,
+      "sourceText": "%1136 = OpLoad %float %1135",
+      "samples": 7721,
+      "functionId": "%globalReliefPointVector",
+      "functionName": "globalReliefPointVector",
+      "op": "OpLoad",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 414,
+      "wgslColumn": 65
+    },
+    {
+      "csvRow": 5790,
+      "sourceLine": 5788,
+      "sourceText": "%1073 = OpExtInst %float %1 FMix %1069 %1071 %1072",
+      "samples": 7376,
+      "functionId": "%globalReliefPrimaryHeight",
+      "functionName": "globalReliefPrimaryHeight",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 385,
+      "wgslColumn": 14
+    },
+    {
+      "csvRow": 5889,
+      "sourceLine": 5887,
+      "sourceText": "%1139 = OpLoad %float %1138",
+      "samples": 7149,
+      "functionId": "%globalReliefPointVector",
+      "functionName": "globalReliefPointVector",
+      "op": "OpLoad",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 414,
+      "wgslColumn": 10
+    },
+    {
+      "csvRow": 6492,
+      "sourceLine": 6490,
+      "sourceText": "%1566 = OpFOrdLessThanEqual %v4bool %1562 %1387",
+      "samples": 6930,
+      "functionId": "%parentERPDirectionalTrace",
+      "functionName": "parentERPDirectionalTrace",
+      "op": "OpFOrdLessThanEqual",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 654,
+      "wgslColumn": 9
+    },
+    {
+      "csvRow": 7998,
+      "sourceLine": 7996,
+      "sourceText": "%2631 = OpExtInst %float %1 Atan2 %2628 %2630",
+      "samples": 6924,
+      "functionId": "%pointFusionLocalTrace",
+      "functionName": "pointFusionLocalTrace",
+      "op": "OpExtInst",
+      "wgslFileId": "%3",
+      "assembledWGSLLine": 733,
+      "wgslColumn": 18
+    }
+  ]
+}

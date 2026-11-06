@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Reproducible SPIRV sample mapping: docs/nsight-source-associations-2026-11-06.md.
+analyze-nsight-source.mjs/bounded-csv.mjs parse strict one-shader export, preserve
+counts/unknowns, resetfunction/linecontexts.16MiBdecoded/8MiBgzip/100klogicalrows,
+fatalUTF8; unknown--/N/A rejects, neverzero. Assembled WGSL lines !=JS/SASS/time.
+Historical743266samples are PREwrap; get freshSHORTprofile before nextcosttarget.
+Deferred ERP row-validity move0.566..0.873%NOTadmitted; no loop-spelling sweep.
+
 Exact shared wrap: docs/relief-wrap-fast-path-2026-11-06.md. Newintegerguard
 Vk7.06..7.62%/DX12~6.52%componentgain against BOTHcontrols;120nativeidentities
 do not waive originalbrowser mismatch or ordinarywhole-frame gate. Require

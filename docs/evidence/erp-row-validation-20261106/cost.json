@@ -1,0 +1,37 @@
+{
+  "baseline": "published exact-wrap capture b22375741fae11784c1db0387adbd7d521e2ad518842931fed584a8119865d7d",
+  "candidate": "416bf8f76b9edcadf75836023ab42f33a7a8211a1d5112701e273d58c7e9cbd4",
+  "method": "20draws/arm,16reheat,first4excluded,sameEXE,Vulkan",
+  "arms": {
+    "before": {
+      "n": 20,
+      "median": 16.964224,
+      "p95": 18.530912,
+      "hashes": [
+        "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+      ],
+      "maxNonfinite": 0
+    },
+    "candidate": {
+      "n": 20,
+      "median": 16.868271999999997,
+      "p95": 16.99728,
+      "hashes": [
+        "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+      ],
+      "maxNonfinite": 0
+    },
+    "after": {
+      "n": 20,
+      "median": 17.016752,
+      "p95": 17.671968,
+      "hashes": [
+        "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+      ],
+      "maxNonfinite": 0
+    }
+  },
+  "gainVsBefore": 0.005656138471173411,
+  "gainVsAfter": 0.008725519417571714,
+  "admitted": false
+}
