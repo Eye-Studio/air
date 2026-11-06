@@ -12,9 +12,13 @@ param(
     [switch]$ReliefRootContext,
     [switch]$ReliefQueryCounters,
     [switch]$ReliefSegmentObserver,
+    [switch]$ObserverCoordinates,
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
+if ($ObserverCoordinates -and -not ($Standalone -and $ReliefSegmentObserver)) {
+    throw 'ObserverCoordinates requires Standalone ReliefSegmentObserver.'
+}
 if ((($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver) -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
     (([int][bool]$ReliefTexture + [int][bool]$ReliefFrame + [int][bool]$ReliefRootContext + [int][bool]$ReliefQueryCounters + [int][bool]$ReliefSegmentObserver) -gt 1) -or
     (-not ($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver) -and -not [string]::IsNullOrEmpty($RootQueries))) {
@@ -221,6 +225,7 @@ if ($reliefQa) { $targetArgs += (Resolve-Path -LiteralPath $RootQueries).Provide
 if ($ReliefFrame) { $targetArgs += '--frame-uniform' }
 if ($ReliefRootContext) { $targetArgs += '--root-context' }
 if ($ReliefQueryCounters) { $targetArgs += '--query-counters' }
+if ($ObserverCoordinates) { $targetArgs += '--coordinates' }
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
 if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,

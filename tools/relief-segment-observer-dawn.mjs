@@ -9,12 +9,15 @@ import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 import { capturedWorldHeightSupport } from './captured-world-height-support.mjs';
 import { buildReliefSegmentObserverStage } from './relief-segment-observer-stage.mjs';
 import { createSegmentObserverCases, analyzeSegmentObserverReadback } from './relief-segment-observer-cases.mjs';
+import { analyzePointCoordinateReadback } from './relief-point-coordinate-observer-cases.mjs';
 
 const check = (ok, message) => { if (!ok) throw Error(message); };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const poison = size => Buffer.from(new Uint32Array(size / 4).fill(0x7fc0a111).buffer);
 
 export async function main(args) {
+  const coordinates = args.at(-1) === '--coordinates';
+  if (coordinates) args = args.slice(0, -1);
   check(args.length === 6, 'PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE OUTPUT PINNED_QUERIES required');
   const [publishedPath, originalPath, rayPath, modulePath, output, queryPath] = args;
   check(isAbsolute(modulePath) && isAbsolute(output) && (await stat(output)).isDirectory(), 'Local module/output required');
@@ -24,7 +27,14 @@ export async function main(args) {
   check(sha(cohortBytes) === 'be15f6047752f60ccab71aa8f9ce4e7109fb98c0356246cec43a263deac15e8d', 'Pinned numerical cover required');
   const { published, selector } = await loadSkyQueryFixture(publishedPath, originalPath, rayPath,
     { sceneIds: ['group0:0', 'group0:1', 'group0:6', 'group0:16', 'group0:18'] });
-  const stage = buildReliefSegmentObserverStage(published.stage, selector);
+  const stage = buildReliefSegmentObserverStage(published.stage, selector, { coordinates });
+  const stride = stage.manifest.outputStride;
+  const fieldBytes = published.buffers.get('group0:18');
+  const descriptor = fieldBytes.readFloatLE(15 * 4);
+  check(Number.isInteger(descriptor) && descriptor >= 16 && (descriptor + 36) * 4 <= fieldBytes.length,
+    'Complete captured actor frame required');
+  const frameBytes = fieldBytes.subarray((descriptor + 4) * 4, (descriptor + 36) * 4);
+  const frame = Object.freeze(Array.from({ length: 32 }, (_, i) => frameBytes.readFloatLE(i * 4)));
   const prepared = createSegmentObserverCases(JSON.parse(cohortBytes));
   const model = capturedWorldHeightSupport(await readFile(originalPath)).model;
   const artifacts = [], errors = [], owned = [];
@@ -40,7 +50,8 @@ export async function main(args) {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' });
     check(adapter?.info?.isFallbackAdapter === false, 'Hardware adapter required');
     const device = await adapter.requestDevice({ requiredLimits: requiredLimits(stage, adapter.limits) });
-    let destroying = false, analysis = null, pipelineMs = null, changedFields = 0;
+    let destroying = false, analysis = null, coordinateAnalysis = null, changedCoordinateAnalysis = null;
+    let pipelineMs = null, changedFields = 0, changedCoordinates = 0;
     const lost = device.lost.then(info => { if (!(destroying && info.reason === 'destroyed')) errors.push(`Device lost: ${info.message}`); });
     const uncaptured = event => errors.push(event.error?.message || String(event));
     device.addEventListener('uncapturederror', uncaptured); device.pushErrorScope('validation');
@@ -63,7 +74,7 @@ export async function main(args) {
             (entry.buffer.type === 'uniform' ? GPUBufferUsage.UNIFORM : GPUBufferUsage.STORAGE) | GPUBufferUsage.COPY_DST, data) } };
         }) }));
       const run = async (input, name, omitted = false) => {
-        const size = (prepared.cases.length + 4) * 16;
+        const size = (prepared.cases.length + 4) * stride;
         const queries = buffer(input.length, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST, input);
         const result = buffer(size, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC, poison(size));
         const readback = buffer(size, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
@@ -82,17 +93,35 @@ export async function main(args) {
         await save(name, data); return data;
       };
       const normal = await run(prepared.bytes, 'normal.bin');
-      analysis = analyzeSegmentObserverReadback(prepared.cases, normal, model);
+      const fieldOutput = coordinates ? Buffer.concat(Array.from({ length: prepared.cases.length + 4 },
+        (_, i) => normal.subarray(i * stride, i * stride + 16))) : normal;
+      analysis = analyzeSegmentObserverReadback(prepared.cases, fieldOutput, model);
+      check(analysis.violations === 0 && analysis.clearUnsafe === 0, 'Observed field support violation');
+      if (coordinates) {
+        coordinateAnalysis = analyzePointCoordinateReadback(prepared.cases, normal, frame);
+        check(coordinateAnalysis.positionEscapes === 0 && coordinateAnalysis.coordinateEscapes === 0,
+          'Actual WGSL coordinate/position escaped the operation-tree envelope');
+      }
       const changed = Buffer.from(prepared.bytes);
       for (let at = 0; at < changed.length; at += 32) changed.writeFloatLE(changed.readFloatLE(at + 4) + 16, at + 4);
       await save('changed-inputs.bin', changed);
       const changedOutput = await run(changed, 'changed.bin');
-      check(changedOutput.subarray(prepared.cases.length * 16).equals(poison(64)), 'Changed-input tail poison failed');
+      check(changedOutput.subarray(prepared.cases.length * stride).equals(poison(4 * stride)), 'Changed-input tail poison failed');
       for (let i = 0; i < prepared.cases.length; i++) {
-        for (let lane = 0; lane < 4; lane++) check(Number.isFinite(changedOutput.readFloatLE(i * 16 + lane * 4)), 'Nonfinite changed-input observation');
-        if (normal.readUInt32LE(i * 16 + 12) !== changedOutput.readUInt32LE(i * 16 + 12)) changedFields++;
+        for (let lane = 0; lane < stride / 4; lane++) check(Number.isFinite(changedOutput.readFloatLE(i * stride + lane * 4)), 'Nonfinite changed-input observation');
+        if (normal.readUInt32LE(i * stride + 12) !== changedOutput.readUInt32LE(i * stride + 12)) changedFields++;
+        if (coordinates && !normal.subarray(i * stride + 16, i * stride + 24)
+          .equals(changedOutput.subarray(i * stride + 16, i * stride + 24))) changedCoordinates++;
       }
       check(changedFields > 0, 'Changed-input field control failed');
+      if (coordinates) {
+        check(changedCoordinates > 0, 'Changed-input coordinate control failed');
+        const changedCases = prepared.cases.map((sample, i) => ({ ...sample,
+          origin: sample.origin.map((v, lane) => lane === 1 ? changed.readFloatLE(i * 32 + 4) : v) }));
+        changedCoordinateAnalysis = analyzePointCoordinateReadback(changedCases, changedOutput, frame);
+        check(changedCoordinateAnalysis.positionEscapes === 0 && changedCoordinateAnalysis.coordinateEscapes === 0,
+          'Changed-input coordinate/position escaped the operation-tree envelope');
+      }
       const omitted = await run(prepared.bytes, 'omitted.bin', true);
       check(omitted.equals(poison(omitted.length)), 'Omission poison control failed');
     } catch (error) { errors.push(String(error)); }
@@ -103,10 +132,12 @@ export async function main(args) {
       device.removeEventListener('uncapturederror', uncaptured);
     }
     const report = { ok: errors.length === 0, errors, samples: prepared.cases.length, analysis, changedFields, pipelineMs, artifacts,
+      ...(coordinates ? { coordinateAnalysis, changedCoordinateAnalysis, changedCoordinates, frameSha256: sha(frameBytes), outputStride: stride } : {}),
       adapter: { vendor: adapter.info.vendor, architecture: adapter.info.architecture, device: adapter.info.device, description: adapter.info.description },
       stageSha256: sha(stage.code), cohortSha256: sha(cohortBytes), canRejectRay: false, performanceAccepted: false, fullSceneAccepted: false };
     await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
-    console.log(JSON.stringify({ ok: report.ok, errors, samples: report.samples, analysis, changedFields })); return report;
+    console.log(JSON.stringify({ ok: report.ok, errors, samples: report.samples, analysis, changedFields,
+      ...(coordinates ? { coordinateAnalysis, changedCoordinateAnalysis, changedCoordinates } : {}) })); return report;
   });
 }
 

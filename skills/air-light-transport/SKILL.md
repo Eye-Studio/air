@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual coordinate observer: docs/relief-point-coordinate-observer-2026-11-07.md.
+5334normal+5334changed positions/coordinates have0escapes; canonical23functions
+unchanged and earlier field/position records bit-identical. Selected points only:
+15whole leaves still unresolved. Next rounded interpolation/blend/mask/source
+support, retaining radial correlation; no production clearance or cost approval.
+
 Rounded coordinate layer: docs/relief-point-coordinate-envelope-2026-11-07.md.
 F32 arithmetic/builtin domains and real-angle series produce wide source ranges;
 5334point boxes supported,15/1136whole leaves unresolved atatan2axes. Never reuse

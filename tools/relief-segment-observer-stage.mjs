@@ -26,7 +26,18 @@ fn qaReliefSegmentObserverMain(@builtin(global_invocation_id) gid: vec3u) {
 const fail = message => { throw Error(`Relief segment observer: ${message}`); };
 
 /** QA-only actual WGSL position/field observer, not a ray-rejection stage. */
-export function buildReliefSegmentObserverStage(baseStage, selector) {
+export function buildReliefSegmentObserverStage(baseStage, selector, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)
+      || Object.keys(options).some(k => k !== 'coordinates')
+      || options.coordinates !== undefined && typeof options.coordinates !== 'boolean') fail('invalid observer options');
+  const coordinates = options.coordinates === true;
+  const observerEntry = coordinates ? entry
+    .replace('array<vec4f>;', 'array<QaReliefSegmentOutput>;')
+    .replace('struct QaReliefSegmentInput', 'struct QaReliefSegmentOutput { positionField: vec4f, coordinate: vec4f, }\nstruct QaReliefSegmentInput')
+    .replace('qaReliefSegmentOutputs[idx] = vec4f(position, globalReliefField(position));',
+      'qaReliefSegmentOutputs[idx].positionField = vec4f(position, globalReliefField(position));\n' +
+      '  let coordinate = pointHeightCoordinate(globalReliefPointFrameAt(u32(globalRelief[15])), position);\n' +
+      '  qaReliefSegmentOutputs[idx].coordinate = vec4f(coordinate, 0.0, 0.0);') : entry;
   if (!baseStage || typeof baseStage.code !== 'string' || baseStage.code.length > 16 * 1024 * 1024
     || typeof baseStage.entryPoint !== 'string' || !Array.isArray(baseStage.bindGroups)
     || baseStage.bindGroups.length !== 3 || !baseStage.bindGroups.every(group => Array.isArray(group?.entries))
@@ -34,7 +45,7 @@ export function buildReliefSegmentObserverStage(baseStage, selector) {
     || typeof selector?.selectStageModuleSource !== 'function') fail('complete three-group Solar stage and selector required');
   const code = baseStage.code, mask = selector.maskStageComments(code);
   if (mask.length !== code.length) fail('mask offset drift');
-  if (/\b(?:QaReliefSegmentInput|qaReliefSegmentInputs|qaReliefSegmentOutputs|qaReliefSegmentObserverMain)\b/.test(mask)) fail('observer namespace collision');
+  if (/\b(?:QaReliefSegmentOutput|QaReliefSegmentInput|qaReliefSegmentInputs|qaReliefSegmentOutputs|qaReliefSegmentObserverMain)\b/.test(mask)) fail('observer namespace collision');
   if (/@group\s*\(\s*3\s*\)/.test(mask)) fail('group3 source collision');
   for (const marker of ['singlePointReliefSource:v3-parent1-no-camera', 'pointSampleFusion:v3-single-invocation',
     'pointParentElision:exact-weight-one']) {
@@ -62,11 +73,11 @@ export function buildReliefSegmentObserverStage(baseStage, selector) {
   const field = baseStage.bindGroups[0].entries.find(item => item.binding === 18);
   if (field?.buffer?.type !== 'read-only-storage' || field.texture || field.storageTexture || field.visibility !== 4
     || (field.buffer.hasDynamicOffset !== undefined && field.buffer.hasDynamicOffset !== false)) fail('readonly compute binding18 layout required');
-  const module = assembleBodyQueryModule(code, selector, structuredClone(baseStage.bindGroups), entry, entryPoint, [
+  const module = assembleBodyQueryModule(code, selector, structuredClone(baseStage.bindGroups), observerEntry, entryPoint, [
     { binding: 0, visibility: 4, buffer: { type: 'read-only-storage', minBindingSize: 32 } },
-    { binding: 4, visibility: 4, buffer: { type: 'storage', minBindingSize: 16 } },
+    { binding: 4, visibility: 4, buffer: { type: 'storage', minBindingSize: coordinates ? 32 : 16 } },
   ]);
-  if (get(module.code, entryPoint) !== entry.slice(entry.indexOf('fn ')).trimEnd()) fail('observer entry drift');
+  if (get(module.code, entryPoint) !== observerEntry.slice(observerEntry.indexOf('fn ')).trimEnd()) fail('observer entry drift');
   const names = [...selector.maskStageComments(module.code).matchAll(/\bfn\s+(\w+)\s*\(/g)]
     .map(match => match[1]).filter(name => name !== entryPoint).sort();
   const functions = names.map(name => {
@@ -82,7 +93,8 @@ export function buildReliefSegmentObserverStage(baseStage, selector) {
   }
   return { ...structuredClone(baseStage), ...module, id: 'reliefSegmentObserver',
     manifest: { activation: 'QA observer only; no ordinary registration or rejection', qaOnly: true,
-      inputName: 'qaReliefSegmentInputs', outputName: 'qaReliefSegmentOutputs', inputStride: 32, outputStride: 16,
+      inputName: 'qaReliefSegmentInputs', outputName: 'qaReliefSegmentOutputs', inputStride: 32, outputStride: coordinates ? 32 : 16,
+      ...(coordinates ? { recordsActualWgslCoordinates: true, coordinateFunction: 'pointHeightCoordinate' } : {}),
       inputGroup: 3, inputBinding: 0, outputGroup: 3, outputBinding: 4, workgroupSize: [64, 1, 1],
       recordsActualWgslPosition: true, fieldFunction: 'globalReliefField', closureSHA256,
       canRejectRay: false, mappingCertificate: false, portableWgslCertificate: false,

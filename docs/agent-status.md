@@ -3,7 +3,21 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: rounded point-coordinate operation layer implemented
+Latest continuation PROGRESS: optional actual WGSL coordinate observer executed.
+5334normal+5334changed samples:0position/coordinate escapes,all supported;
+5334changedfields/coords, poison/tail controls pass. Original position/field
+records bit-identical to prior16Bobserver.
+docs/relief-point-coordinate-observer-2026-11-07.md retains7artifacts+report/guard.
+Child11312terminal/exit0,18.083s,
+GPUerrors0/cleanuperrors0. No clocks/counters/security changes; no timestamps/FPS.
+Next rounded interpolation/blend/mask/source-support composition, preserving
+radial correlation and15whole-leaf unresolved angular cases. No production
+activation/browser/full-frame/native/Metal acceptance or deploy. Paid Cursor
+breaker remains closed; reused Codex worker owns independent retained checks.
+76focused+6retained tests pass/0skip, logs retained; assembly succeeds. Broad
+historical34audit-pin failures from prior continuation are not silently fixed.
+
+Previous continuation: rounded point-coordinate operation layer implemented
 and CPU-replayed on pinned retainedv3actor data.5334point boxes supported;
 1121/1136whole leaf boxes supported,15unresolved atan2axis domains. Maximum
 coordinate widths6.306640625/4814.5341796875cells: oldF64support must NOT be reused

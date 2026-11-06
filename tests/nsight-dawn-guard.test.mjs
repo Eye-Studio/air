@@ -561,3 +561,35 @@ test('real suspended CPU child is already owned, redirects to disk and cannot le
     parentExited: true, descendantExited: true, stderr: 'owned stderr', ordinaryAccepted: false,
   });
 });
+
+test('coordinate observer flag is routed only under the existing standalone observer guard', options, () => {
+  const script = String.raw`
+$ErrorActionPreference = 'Stop'; $tokens = $null; $errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$guard = @($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and
+    $n.Extent.Text.Contains("throw 'ObserverCoordinates requires") }, $true))
+$route = @($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and
+    $n.Clauses[0].Item1.Extent.Text -eq '$ObserverCoordinates' }, $true))
+if ($guard.Count -ne 1 -or $route.Count -ne 1) { throw 'Expected exact coordinate guard/route' }
+$rows = @()
+foreach ($enabled in @($false,$true)) { foreach ($standalone in @($false,$true)) { foreach ($observer in @($false,$true)) {
+    $ObserverCoordinates = $enabled; $Standalone = $standalone; $ReliefSegmentObserver = $observer
+    $targetArgs = @('original'); $rejected = $false
+    try { Invoke-Expression $guard[0].Extent.Text } catch { $rejected = $true }
+    if (-not $rejected) { Invoke-Expression $route[0].Extent.Text }
+    $rows += [pscustomobject]@{ enabled=$enabled; standalone=$standalone; observer=$observer; rejected=$rejected; args=@($targetArgs) }
+}}}
+$rows | ConvertTo-Json -Compress -Depth 4
+`;
+  const run = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    env: { ...process.env, AIR_GUARD_PATH: fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1', import.meta.url)) },
+    encoding: 'utf8', windowsHide: true, timeout: 15000,
+  });
+  assert.equal(run.status, 0, run.stderr);
+  const rows = JSON.parse(run.stdout); assert.equal(rows.length, 8);
+  for (const row of rows) {
+    assert.equal(row.rejected, row.enabled && !(row.standalone && row.observer));
+    assert.deepEqual(row.args, !row.rejected && row.enabled ? ['original', '--coordinates'] : ['original']);
+  }
+});

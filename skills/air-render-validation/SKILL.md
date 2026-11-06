@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Coordinate observer gate: docs/relief-point-coordinate-observer-2026-11-07.md.
+Explicit ObserverCoordinates standalone mode retains default16B ABI; optional
+32Brecords hold actualposition/field+coordinate. Validate all8lanes/tails, changed
+input, omitted dispatch and actualframe bytes.5334x2selected points contained,
+not whole-field/portable/FPS/native/Metal acceptance. No counter access needed.
+
 Integer-texture relief QA: docs/relief-texture-2026-11-06.md. Full5.16Mword
 roundtrip and11,463roots/5,719positive +sky/control identity pass, but GPU and
 compiler costs FAIL. Retained8artifacts/independent pinned-byte mutants include

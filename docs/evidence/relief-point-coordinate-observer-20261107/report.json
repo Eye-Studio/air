@@ -1,0 +1,111 @@
+{
+  "ok": true,
+  "errors": [],
+  "samples": 5334,
+  "analysis": {
+    "samples": 5334,
+    "violations": 0,
+    "clearSamples": 610,
+    "clearUnsafe": 0,
+    "minimumClearMargin": 0.159930419921875,
+    "maximumLowViolation": 0,
+    "maximumHighViolation": 0,
+    "maximumPositionError": 0.011415138840675354,
+    "maximumModelFieldError": 0.007246426504025294,
+    "worst": [],
+    "sampledBoundsContained": true,
+    "sampledClearancePreserved": true,
+    "interpretation": "Selected F32 GPU samples only; not an all-points error bound, rejection certificate or cost gate",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "performanceAccepted": false,
+    "fullSceneAccepted": false
+  },
+  "changedFields": 5334,
+  "pipelineMs": 118.57169999999996,
+  "artifacts": [
+    {
+      "name": "inputs.bin",
+      "bytes": 170688,
+      "sha256": "dd2c40ee6d365e9ac4e7e43c0e0a27d357f530388754a72e1b8f22e267a47370"
+    },
+    {
+      "name": "cases.json",
+      "bytes": 1940808,
+      "sha256": "b8803d45d312cc6d705d7179aa8380132712b40cb12ca711d1ddcbb42c2c10ae"
+    },
+    {
+      "name": "stage.json",
+      "bytes": 22140,
+      "sha256": "977ef933a0523138cc6449ece6ab00657ea2512a50e1c8db61209c657b8393b1"
+    },
+    {
+      "name": "normal.bin",
+      "bytes": 170816,
+      "sha256": "28cbf7fd0c6bfb88ed1195c7252501d428cdccdda56c4b5548c5a98f57c63109"
+    },
+    {
+      "name": "changed-inputs.bin",
+      "bytes": 170688,
+      "sha256": "c5b86debd406206d13eee0a71c83f070af80dc3390b0631273c1282039ad3574"
+    },
+    {
+      "name": "changed.bin",
+      "bytes": 170816,
+      "sha256": "7681999dd7a4e55870999ef60ead242022e6ba45df763d2aac1123fe2e45285b"
+    },
+    {
+      "name": "omitted.bin",
+      "bytes": 170816,
+      "sha256": "bf8916ffd9647a4e9ad301c81d4bc35acfa2500625394029e3319bc39dd53209"
+    }
+  ],
+  "coordinateAnalysis": {
+    "samples": 5334,
+    "positionEscapes": 0,
+    "coordinateEscapes": 0,
+    "supported": 5334,
+    "unresolved": 0,
+    "maximumCoordinateWidthCells": 6.306640625,
+    "worst": [],
+    "escapeCountUnit": "scalar lanes; position has 3 and coordinate has 2 per sample",
+    "worstOrdering": "coordinate-cell error descending, then position-world error descending, then sample index",
+    "interpretation": "Selected observed positions/coordinates versus bounded operation trees only; unresolved is not containment or a field certificate.",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "mappingCertificate": false,
+    "fieldCertificate": false,
+    "performanceAccepted": false
+  },
+  "changedCoordinateAnalysis": {
+    "samples": 5334,
+    "positionEscapes": 0,
+    "coordinateEscapes": 0,
+    "supported": 5334,
+    "unresolved": 0,
+    "maximumCoordinateWidthCells": 6.3056640625,
+    "worst": [],
+    "escapeCountUnit": "scalar lanes; position has 3 and coordinate has 2 per sample",
+    "worstOrdering": "coordinate-cell error descending, then position-world error descending, then sample index",
+    "interpretation": "Selected observed positions/coordinates versus bounded operation trees only; unresolved is not containment or a field certificate.",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "mappingCertificate": false,
+    "fieldCertificate": false,
+    "performanceAccepted": false
+  },
+  "changedCoordinates": 5334,
+  "frameSha256": "2bdcf6911a87caddd9a6218b1f9d9e2c7cc0f258d86c9599e0171fbb5674cf22",
+  "outputStride": 32,
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "stageSha256": "04cd14906443279682c4d013429df3403fd8677dddba8f4cbc15b187646cea68",
+  "cohortSha256": "be15f6047752f60ccab71aa8f9ce4e7109fb98c0356246cec43a263deac15e8d",
+  "canRejectRay": false,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

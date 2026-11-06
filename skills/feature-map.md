@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual WGSL coordinate gate: optional32B mode in relief-segment-observer-stage
+and runner, relief-point-coordinate-observer-cases.mjs;
+docs/relief-point-coordinate-observer-2026-11-07.md.5334normal+5334changed
+coordinates contained; field/position bits unchanged; no full-field/FPS gate.
+
 Rounded point coordinates: tools/relief-f32-ops.mjs, relief-atan2-envelope.mjs,
 relief-point-coordinate-envelope.mjs; docs/relief-point-coordinate-envelope-2026-11-07.md.
 CPU operation-tree replay covers5334point boxes;15of1136whole leaves remain

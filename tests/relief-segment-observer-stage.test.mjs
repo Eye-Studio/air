@@ -138,3 +138,32 @@ test('dishonest selector offsets or rewritten retained math reject', () => {
   } };
   assert.throws(() => buildReliefSegmentObserverStage(stage, bad), /entry drift/);
 });
+
+test('optional coordinate output retains exact canonical closure and uses a structured 32-byte record', () => {
+  const before = structuredClone(stage);
+  const normal = build(stage), result = buildReliefSegmentObserverStage(stage, selector, { coordinates: true });
+  assert.equal(result.manifest.outputStride, 32);
+  assert.equal(result.manifest.recordsActualWgslCoordinates, true);
+  assert.equal(result.manifest.coordinateFunction, 'pointHeightCoordinate');
+  assert.equal(result.bindGroups[3].entries[1].buffer.minBindingSize, 32);
+  assert.ok(result.code.includes('struct QaReliefSegmentOutput { positionField: vec4f, coordinate: vec4f, }'));
+  assert.ok(result.code.includes('array<QaReliefSegmentOutput>;'));
+  const entry = fn(result.code, result.entryPoint);
+  assert.ok(entry.includes('let coordinate = pointHeightCoordinate(globalReliefPointFrameAt(u32(globalRelief[15])), position);'));
+  assert.ok(entry.includes('qaReliefSegmentOutputs[idx].coordinate = vec4f(coordinate, 0.0, 0.0);'));
+  assert.ok(entry.includes('qaReliefSegmentOutputs[idx].positionField = vec4f(position, globalReliefField(position));'));
+  assert.equal(result.manifest.closureSHA256, normal.manifest.closureSHA256);
+  assert.deepEqual(names(result.code), names(normal.code));
+  for (const name of names(result.code).filter(n => n !== result.entryPoint)) {
+    assert.equal(fn(result.code, name), fn(stage.code, name));
+  }
+  assert.deepEqual(stage, before);
+  assert.deepEqual(buildReliefSegmentObserverStage(stage, selector, { coordinates: false }), normal);
+  assert.throws(() => build({ ...stage, code: code + '\nconst QaReliefSegmentOutput = 0u;' }), /collision/);
+});
+
+test('coordinate mode rejects malformed option values instead of enabling a different pass', () => {
+  for (const options of [null, [], 'coordinates', { coordinates: 1 }, { coordinates: 'yes' }, { unexpected: true }]) {
+    assert.throws(() => buildReliefSegmentObserverStage(stage, selector, options), /options/);
+  }
+});
