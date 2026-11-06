@@ -3,7 +3,20 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: derived single-expression ro+rd*t position boxes
+Latest continuation PROGRESS: rounded point-coordinate operation layer implemented
+and CPU-replayed on pinned retainedv3actor data.5334point boxes supported;
+1121/1136whole leaf boxes supported,15unresolved atan2axis domains. Maximum
+coordinate widths6.306640625/4814.5341796875cells: oldF64support must NOT be reused
+unchanged. docs/relief-point-coordinate-envelope-2026-11-07.md retains all rows.
+24focused tests pass. Expanded752:712pass/34fail/6skip; failures are unchanged
+old source-pinned specular experiments rejecting current Expand hashes. No pin
+refresh or false green claim. Assembly succeeds. No GPU/browser, runtime change,
+FPS fix or deployment; full log retained beside new evidence report.
+Next actual canonicalWGSLcoordinates, then rounded interpolation/blends/source
+support while preserving radial correlation. Never activate CPUper-ray replay.
+Previous reminder-only turn was NO PROGRESS; this turn changes tools/evidence.
+
+Previous continuation: derived single-expression ro+rd*t position boxes
 for directed rounding, separate/fused paths and optional subnormal flushing.
 Actual5334GPU positions/16002scalars replay within bounds; max point width.03125m,
 1136leaf segmentboxes retained. docs/relief-position-envelope-2026-11-07.md.

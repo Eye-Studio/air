@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rounded point coordinates: tools/relief-f32-ops.mjs, relief-atan2-envelope.mjs,
+relief-point-coordinate-envelope.mjs; docs/relief-point-coordinate-envelope-2026-11-07.md.
+CPU operation-tree replay covers5334point boxes;15of1136whole leaves remain
+unresolved. Wide ranges retained; no GPU-coordinate/field/FPS acceptance.
+
 Position expression envelope: tools/relief-position-envelope.mjs,
 probe-relief-position-envelope.mjs; docs/relief-position-envelope-2026-11-07.md.
 Source-derived F32 rounding/flush boxes, independent dyadic checks and retained

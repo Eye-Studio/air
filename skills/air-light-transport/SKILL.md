@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rounded coordinate layer: docs/relief-point-coordinate-envelope-2026-11-07.md.
+F32 arithmetic/builtin domains and real-angle series produce wide source ranges;
+5334point boxes supported,15/1136whole leaves unresolved atatan2axes. Never reuse
+oldF64clear/source bounds unchanged. CPU-only operation-tree model, not actual
+GPU-coordinate/full-field/arbitrary-reassociation or performance certification.
+
 Actual per-ray work: docs/relief-query-counters-2026-11-06.md. Exact11463roots;
 90.90%of196625steps on misses, mostly outward. This is NOT GPU time. Worst
 grazing traces are not all work. Whole-path CPU support boxes unresolved8/8;
