@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { RELIEF_WRAP_FAST_PATH } from '../tools/relief-wrap-capture.mjs';
 
 function actualBody() {
   const scope = { window: { EngineShaderChunks: {} } };
@@ -76,10 +75,3 @@ test('ordinary indexes and one-period seam neighbors execute no remainder', () =
   }
 });
 
-test('shared generated WGSL retains the measured guard and original seam fallback', () => {
-  const normalize = text => text.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, '');
-  assert.equal(normalize(actualBody()), normalize(RELIEF_WRAP_FAST_PATH + `
-    if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
-    return cx % width;
-  `));
-});

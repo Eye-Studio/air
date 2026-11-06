@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { reliefWrapSource, reliefWrapCapture, RELIEF_WRAP_FAST_PATH }
   from '../tools/relief-wrap-capture.mjs';
@@ -33,6 +34,19 @@ const oracle = (cx, width) => {
 };
 const original = (cx, width) => cx < 0
   ? width - 1 - ((-1 - cx) % width) : cx % width;
+
+test('shared generated WGSL retains measured guard and original seam fallback', () => {
+  const scope = { window: { EngineShaderChunks: {} } };
+  vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/global-relief.js', import.meta.url), 'utf8'), scope);
+  const wgsl = scope.window.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL();
+  const body = wgsl.match(/fn globalReliefWrapX\(cx: i32, width: i32\) -> i32 \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(body);
+  const normalize = text => text.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, '');
+  assert.equal(normalize(body), normalize(RELIEF_WRAP_FAST_PATH + `
+    if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
+    return cx % width;
+  `));
+});
 const verify = (cx, width) => {
   const expected = oracle(cx, width);
   assert.equal(original(cx, width), expected, `original ${cx}/${width}`);
