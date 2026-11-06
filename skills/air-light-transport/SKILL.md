@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact static sky-call fusion: docs/specular-sky-call-fusion-2026-11-06.md.
+Shared lightingstagebuilder ONLYSpecularSolar consolidates wet/dry sky sites;
+actual branchread/callorder/math preserved. DXCbuildmode27.3..27.6%faster,
+Vkcomponent<1%regression passespredeclared5%nonregression, backendidentities.
+Optimized-mode ownimage also retained; not browserFPS/one-secondstartup proof.
+Historical QA sourcepins require frozen measuredfixtures, never silentnewhashes.
+
 Post-wrap column reuse NOTadmitted: docs/relief-column-reuse-2026-11-06.md.
 Four nonpolar reads sharetwo integerwraps; addresses/math/nativeimage retained,
 but Vulkan2.760..3.219%gain failsfixed5%. No helper-spelling/DX12sweep or ordinary

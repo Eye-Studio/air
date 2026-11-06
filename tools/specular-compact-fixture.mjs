@@ -11,6 +11,17 @@ export async function buildSpecularCompactFixture({ solarVisibility = false, sky
   const raw = builder.generateSpecularContinuations(source, { primaryWater: false });
   const full = lightingBuilder.splitLightingStage(builder.createTiledSpecularTransport(raw), 'specular');
   const compact = manifest.buildSpecularTransportWGSL(ray, { primaryWater: false, pruneStageFunctions: false, maxSpheres: 32 });
+  if (solarVisibility) {
+    // Preserve the closed split experiment's original leaf, not a new variant
+    // of the production fusion. Ordinary full/compact fixtures stay current.
+    const historical = builder.functionRange(raw.helpersWGSL, 'specularLightLeaf').text
+      .replace('fn specularLightLeaf(', 'fn specularSolarLight(')
+      .replace('shadeInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)',
+        'shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows, leaf.color)');
+    const file = 'specular-solar-lighting.wgsl';
+    const current = builder.functionRange(compact.files[file], 'specularSolarLight');
+    compact.files[file] = compact.files[file].slice(0, current.start) + historical + compact.files[file].slice(current.end);
+  }
   const base = await buildSplitLightingFixture('specular');
   let prelude = base.shaders[0].slice(0, base.shaders[0].indexOf('fn shadeInternal('));
   prelude = prelude.replace('struct FixtureUniforms {', 'struct FixtureUniforms { flags0:vec4f, params0:vec4f,')

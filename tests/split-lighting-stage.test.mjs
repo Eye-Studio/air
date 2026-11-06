@@ -145,6 +145,27 @@ test('specular solar light keeps original policy with shadeSolarInternal prior c
   }
 });
 
+test('specular fusion rejects missing or duplicated canonical sky anchors and shadow initializers', () => {
+  const file = 'specular-lighting.wgsl';
+  const leaf = specular.builder.functionRange(specular.result.files[file], 'specularLightLeaf').text;
+  const anchors = [
+    '  var mainShadows = 1.0;\n  var reflectionShadows = 1.0;\n',
+    `    if (leaf.status == f32(WATER_SEC_SKY)) {
+      return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);
+    }
+`,
+    '    if (leaf.hit.t < 0.0) { return getSkyColor(leaf.rd); }\n',
+  ];
+  for (const anchor of anchors) for (const replacement of ['', anchor + anchor]) {
+    assert.equal(leaf.split(anchor).length, 2);
+    const graph = cloneGraph(specular.result);
+    graph.files[file] = graph.files[file].replace(leaf, leaf.replace(anchor, replacement));
+    const before = JSON.stringify(graph);
+    assert.throws(() => lightingBuilder.splitLightingStage(graph, 'specular'), /Lighting split policy changed/);
+    assert.equal(JSON.stringify(graph), before, 'Rejection never mutates caller graph');
+  }
+});
+
 test('split rejects helper collisions and changed phase boundaries', () => {
   for(const kind of ['glass','specular']) {
     const original=kind==='glass'?glass.result:specular.result;

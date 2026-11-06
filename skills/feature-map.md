@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Shared static sky-call fusion: ray-lighting-stage-builder.js SpecularSolaronly,
+canonical wet/dry predicate +one skyclosure; core6variant and capturedbody tests.
+Actual compiler/gpu gates/limits: docs/specular-sky-call-fusion-2026-11-06.md.
+
 QA compiler-mode policy: replay AIR_REPLAY_SHADER_MODE build(default)/optimized,
 validationretained and explicitactualflags. BoundedDX12 result numericallydrifts,
 notpromoted. docs/specular-shader-mode-2026-11-06.md. No ordinarycompilerchange.

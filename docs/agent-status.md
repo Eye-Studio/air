@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Shared Sky Call Fusion Passes Compiler And GPU Gates
+
+Previous goalturn PROGRESScbdf3ad87 boundedmodeclosed. NEWactualsharedchange:
+ray-lighting-stage-builder.js fuses two mutuallyexclusive getSkyColor sites ONLY
+specularSolarLight, canonical unsplit/local/Direct/Glass unchanged; no newpass/
+ABI/flags/budget/math. SourceSHA-QA candidate3f8f7dcb... atopwrappedb223..., same
+EXE78eb2669.../buildmodeDEBUGtrueVALIDATIONtrue. Predeclaredcompiler20%gain/
+Vk<=5%nonregressiongate BEFOREmeasurements. DXC A/B/A12241.240/8898.629/
+12283.651ms =>27.306..27.557%gain; Vk20draw16reheat/exclude4med16.972144/
+17.100560/16.953520ms (<1%regression).60Vk/6DXnativeimagesunchanged6b/e3 hashes,
+0nonfinite/original460/323browserdiff/strictexit1. Notbrowserstartup/FPSfix.
+
+All5actualcaptureNagaPASS, nativecheck/generatedNagaPASS12.49s, webbuildPASS151.9s.
+Additionalboundedoptimizedcandidate retainsownaccb...346diff/0nonfinite; noflag
+policyactivation/pairedoptimizedspeedclaim.157464branchmockcases/productionbody
+equality, sixwater/cloudcorevariants, failclosedanchors. Focused42/38pass/4optional
+Naga skips. Initialfullsuite3446/3362pass/45fail/39skip, NOTgreen:42historical
+ExpandQA pinfailures preexistthischange (before/afterExpand717fd58e byteidentical).
+3releasefixtureblockers fixedwithoutnewpins: historicalSolarparentwholehashes
+reproducedundoONLYacceptedwrap+fusion; closedvisibilityfixture restorescanonical
+oldleaf ONLYwhenrequested. Retainedlogs/gates docs/specular-sky-call-fusion-2026-11-06.md.
+
+OneCodexKierkegaard scopedQA/tests/review, coordinatorproduction/build/GPU; closed,
+no paidCursorretry/newwindows/driver/cache/security/clock/counterchanges. Native
+andbrowser mismatch/fullscopegatesOPEN. NEXT cleanselectedrelease tests/publication
+andCI/exactHTTPSreceipt; not yetpublished. FulloriginalgoalACTIVE/publicstillb58a.
+
 ## Latest: Bounded Optimized Compiler Mode Closed Without Promotion
 
 Previous turn PROGRESS00851a067 HALDXCattribution. ThisturnaddsQAonly replay

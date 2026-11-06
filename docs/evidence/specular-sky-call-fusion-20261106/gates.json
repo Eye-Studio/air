@@ -1,0 +1,46 @@
+{
+  "scope": "DXC compilation improvement plus Vulkan GPU nonregression; not Chrome/startup/FPS acceptance",
+  "executableSha256": "78eb2669960c927b546361f2cd37c62df02c093ae16ee47f70bede399731e092",
+  "compilerGainGate": 0.2,
+  "gpuRegressionGate": 0.05,
+  "dx12": {
+    "before": {
+      "solarBytecodeMs": 12241.24,
+      "nativeIdentity": true
+    },
+    "candidate": {
+      "solarBytecodeMs": 8898.629,
+      "nativeIdentity": true
+    },
+    "after": {
+      "solarBytecodeMs": 12283.651,
+      "nativeIdentity": true
+    }
+  },
+  "vulkan": {
+    "before": {
+      "medianMs": 16.972144,
+      "p95Ms": 17.633664,
+      "nativeIdentity": true
+    },
+    "candidate": {
+      "medianMs": 17.10056,
+      "p95Ms": 17.270752,
+      "nativeIdentity": true
+    },
+    "after": {
+      "medianMs": 16.95352,
+      "p95Ms": 17.53568,
+      "nativeIdentity": true
+    }
+  },
+  "compilerGains": [
+    0.27306147089673916,
+    0.2755713264728865
+  ],
+  "gpuRegressions": [
+    0.00756628037094198,
+    0.008673125109121882
+  ],
+  "gatesPass": true
+}
