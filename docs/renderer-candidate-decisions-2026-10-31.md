@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Source-Coordinate Core Bounds: Useful Overlap, GPU Cost Open
+
+Shared immutable1023nodes in actor source coordinates retain rounded bilinear
+bounds. Exact clamp saturation +finite parent removes parent dependency within
+the scoped tree.21positive whole intervals overlap1066actual events/0escapes;
+2980positive point queries are a different metric. OldGPU80B samples contain
+source heights/fields and unitweights in5137cases pergroup. No GPUtraversal,
+savedwork, FPS or ordinary activation. Root-only control3intervals/398events;
+exact32x16 direct-grid export16KiB, not per-sample hierarchy scans. Next gates:
+docs/relief-core-source-cover-2026-11-07.md.
+
 ## Shared World-Axis Cover: No Useful Event Overlap
 
 Fixed1023-node spatial partition is prepared without reading rays/observations.

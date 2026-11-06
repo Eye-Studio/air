@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Core source-coordinate bounds: tools/relief-core-source-bound.mjs,
+relief-core-source-cover.mjs, probe-relief-core-source-cover.mjs;
+docs/relief-core-source-cover-2026-11-07.md. Rounded saturation/finite-parent
+condition;21positive whole intervals/1066events, not merely2980positive points.
+Root-only control398events; exact32x16 direct-grid16KiB export, no GPUconsumer.
+Actual old80B records source-space consistency passes; no newGPU/FPS acceptance.
+
 Shared spatial feasibility: tools/relief-radial-box-envelope.mjs,
 relief-spatial-cover.mjs, probe-relief-spatial-cover.mjs;
 docs/relief-spatial-cover-2026-11-07.md. World-axis variant rejected:0/4204events

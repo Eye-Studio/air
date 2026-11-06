@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared source-coordinate support: docs/relief-core-source-cover-2026-11-07.md.
+Rounded-ratio saturation proves exact unit actor weight under the literal tree
+and FINITE parent. Source-owned1023nodes:21whole intervals positive/1066actual
+events overlap vs398root-only,0escapes/root-containing positives. Exact32x16
+direct-grid export16KiB avoids assuming per-sample hierarchy scans. Not GPUskips/
+FPS. GPUboundary containment, amortization, generation owner and cost stay open.
+
 Shared world-axis bounds REJECTED: docs/relief-spatial-cover-2026-11-07.md.
 1023 shared nodes yield0positive events/4204actual retained events (209 supported,
 0escapes). Not newGPU/FPS work. Do not increase node budgets unchanged; next

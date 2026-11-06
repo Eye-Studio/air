@@ -3,20 +3,27 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: shared world-axis partition implemented/tested,
-REJECTED before GPU integration. docs/relief-spatial-cover-2026-11-07.md.
-1023nodes/512leaves/58positive cells, but0/4204actual retained events positive;
-3430inside/209supported/0escapes. CPU preparation2022.66ms, not GPU/FPS cost.
-Independent Codex review no correctness findings; all-event reproduction retained.
-23focused/related tests pass/0skip; retainedlog, assembly succeeds (not GPUcompile).
+Latest continuation PROGRESS: shared source-coordinate bounds, exact unit-weight
+proof under roundedratio saturation +FINITEparent. docs/relief-core-source-cover-2026-11-07.md.
+1023nodes/512leaves,21positive WHOLE intervals/1066actual events overlap;2980
+positive POINT queries is separate.0escapes/unsafe/root-containing positives.
+Root-only control3intervals/398events: detail adds668event overlaps, not FPS.
+Old80B actualGPU records5137inside/group have unitweight/height/field violations0.
+Exact32x16 regular-grid export16KiB prepared, no GPUconsumer or runtime activation.
+Independent Codex review no findings; both complete arms retained/reproducible.
+34focused/related tests pass/0skip, serialized; retainedlog. Assembly succeeds,
+not GPUcompile. Historical34old audit-pin failures not refreshed/no fullsuite claim.
 No new GPU/native/browser process, runtime/default change or production deploy.
-Next investigate source/tangent-oriented shared domains retaining radial
-correlation, not larger-budget world-axis sweeps. Do not repeat closed hierarchy/
-context/queue variants unchanged. GPU integration still needs source/frame owner,
-uncertainty fallback, exact roots/image and ALL-pass A/B/A cost gates. No perray
-CPU tables in game, whole-ray reject, step-budget cuts or terrain degradation.
+Next implement amortized GPUdomain traversal +rounded boundary containment using
+shared source bounds/direct-cell lookup, not all-level per-sample scans. Cache
+owner must distinguish heightcontent/blend vs camera/rebase frame-only changes.
+Actual source/frame publication, uncertain fallback, root/image/ALL-pass A/B/A
+cost gates stay open. No CPUperray game tables, whole-ray reject, budget/detail cuts.
 Paid Cursor breaker stays closed. Counter restriction: user will restore later;
 do not change settings or nag. Full original goal remains open.
+
+Prior world-axis partition REJECTED: docs/relief-spatial-cover-2026-11-07.md.
+58positive cells but0/4204actual events positive. Do not increase its budget.
 
 Prior actual canonicalstep overlap: docs/relief-step-overlap-2026-11-07.md.
 4192loops/4204events,2875positive model events;8misses2618/3749(69.8%).
