@@ -4,9 +4,17 @@ const marker = '// pointFineParentTraceDomain:v3-owned-tail1\n';
 const parent = `      let ll = globalReliefLatLon(globalReliefDirection(pos));
       return vec4f(globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y),
         globalRelief[u32(globalRelief[15]) + 3u], distance, 0.0);`;
-const routed = `      let domain = pointFineParentTraceDomain(pos, d, distance);
+const directionalParent = `      let ll = globalReliefLatLon(globalReliefDirection(pos));
+      let parentField = globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y);
+      let parentBound = globalRelief[u32(globalRelief[15]) + 3u];
+      let localERP = parentERPDirectionalTrace(pos, rd, ll, parentField, parentBound, tangentSpeed, distance);
+      if (localERP.x > 0.0) {
+        return vec4f(parentField, min(parentBound, localERP.x), min(distance, localERP.y), 1.0);
+      }
+      return vec4f(parentField, parentBound, distance, 0.0);`;
+const route = `      let domain = pointFineParentTraceDomain(pos, d, distance);
       if (domain.w > 0.5) { return vec4f(domain.xyz, 0.0); }
-${parent}`;
+`;
 
 /** Optional spatial root certificate, not a change to sampled heights/normals. */
 export function applyPointFineTraceDomain(source, functionRange, { enabled = false } = {}) {
@@ -19,11 +27,15 @@ export function applyPointFineTraceDomain(source, functionRange, { enabled = fal
   const range = functionRange(source, 'globalReliefTraceSample');
   if (!range || source.slice(range.start, range.end) !== range.text
       || !range.text.startsWith('fn globalReliefTraceSample(')) throw Error('Unique trace function required');
-  const count = range.text.split(parent).length - 1;
+  const plainCount = range.text.split(parent).length - 1;
+  const directionalCount = range.text.split(directionalParent).length - 1;
   const expected = source.includes('// pointSampleFusion:v3-single-invocation\n') ? 2 : 1;
-  if (count !== expected) throw Error('Point fine trace parent branch drift');
+  // Compose with the existing ERP directional route, never replace its fallback.
+  if (!((plainCount === expected && directionalCount === 0)
+      || (directionalCount === expected && plainCount === 0))) throw Error('Point fine trace parent branch drift');
+  const anchor = directionalCount ? directionalParent : parent;
   const helper = createPointFineTraceDomainWGSL();
-  return marker + source.slice(0, range.start) + range.text.split(parent).join(routed)
+  return marker + source.slice(0, range.start) + range.text.split(anchor).join(route + anchor)
     + source.slice(range.end) + '\n' + helper;
 }
 

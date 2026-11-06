@@ -1,0 +1,22 @@
+✔ real factories recover exact owned fine bytes, overlaps, seam and signed zero (161.8756ms)
+✔ nonzero-offset logical views work but allocation padding and shared memory reject (46.9227ms)
+✔ historical parent bound mismatch rejects unchanged, never clamps or repairs (44.288ms)
+✔ malformed shape, mutated poles/field/envelope and nonphysical radius reject (109.9095ms)
+✔ full: opt-in routes every parent branch only; all other functions stay exact (775.418ms)
+✔ single: opt-in routes every parent branch only; all other functions stay exact (702.1369ms)
+✔ fused: opt-in routes every parent branch only; all other functions stay exact (787.9204ms)
+✔ directional-full: opt-in routes every parent branch only; all other functions stay exact (848.0045ms)
+✔ directional-single: opt-in routes every parent branch only; all other functions stay exact (777.6298ms)
+✔ directional-fused: opt-in routes every parent branch only; all other functions stay exact (881.1965ms)
+✔ source admission rejects malformed shape and nonexplicit options (314.4118ms)
+✔ shared metadata, stale-tail, point and unsupported-version guards remain explicit (0.3086ms)
+✔ optional full/single/fused transport modules validate through Naga, not GPU execution (14785.6988ms)
+ℹ 126 final modules validated; no GPU pipeline or dispatch
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20062.1419

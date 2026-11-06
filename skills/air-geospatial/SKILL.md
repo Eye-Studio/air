@@ -47,6 +47,9 @@ The [point-fine domain preparation](../../docs/point-fine-domain-preparation-202
 is experimental OFF/unregistered, not ordinary activation or an FPS claim.
 Controlled Vulkan/DX12 full/fused numerical gates:
 [GPU evidence and limits](../../docs/point-fine-domain-gpu-2026-11-06.md).
+Real retained-field cost subsequently REJECTED,40..42%slower:
+[decision and exact reconstruction](../../docs/point-fine-real-cost-2026-11-06.md).
+Do not continue RHI activation based only on the controlled numerical pass.
 Point-v3 owns header15; optional metadata must not shift existing offsets.
 Coarse routing needs certificates outside BOTH fine and active point support,
 capped at entry to both; v4/dual-fine need explicit handling, not geometry loss.

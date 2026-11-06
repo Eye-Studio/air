@@ -1,0 +1,69 @@
+{
+  "decision": "REJECTED_REAL_CAPTURE_COST",
+  "backend": "Vulkan",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "executableSha256": "70e8b582cc623ea7b42925531568a0d9771a0d45f6e26201615c4e52c7c49b19",
+  "method": {
+    "repeats": 20,
+    "firstWarmups": 4,
+    "reheat": 16,
+    "restoresInputsAfterReheat": true,
+    "minimumMedianGainBothControls": 0.05,
+    "p95NoWorse": true
+  },
+  "arms": [
+    {
+      "arm": "before",
+      "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+      "medianMs": 19.067744,
+      "p95Ms": 20.284224,
+      "draws": 20
+    },
+    {
+      "arm": "candidate",
+      "captureSha256": "5a8d5e17f8df5c8aa37fb51edd77628e3333b6f8bc4d67e9dfc914da6d2e46e9",
+      "medianMs": 27.032128,
+      "p95Ms": 27.599424,
+      "draws": 20
+    },
+    {
+      "arm": "after",
+      "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+      "medianMs": 19.239536,
+      "p95Ms": 20.546848,
+      "draws": 20
+    }
+  ],
+  "slowdownPercent": [
+    41.768884667216,
+    40.5030142099061
+  ],
+  "normalizedSourceSha256": {
+    "tools/captured-fine-relief.mjs": "f7b480972b14f0448b9285da0d936ef7afaa78ef00543fcbd6dad78caf9f2aaa",
+    "tools/point-fine-capture-candidate.mjs": "5b049969ea6acc204875f31d016ccd9c2e54b29e17a36258d48e5b015471d369",
+    "shaders/webgpu/point-fine-trace-domain.mjs": "95370516828c59128d14796358ae2e0eec85c3ec66b8b21153951959409a0f10",
+    "tests/point-fine-trace-source.test.mjs": "c0d3dbda4c2fa13303d757a7bc48b8f25150f63e9325a169779b108b9d4547df"
+  },
+  "outputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+  "nonfiniteHalfWords": 0,
+  "browserReference": {
+    "mismatchedHalfWordsEveryDraw": 460,
+    "maxAbsoluteError": 0.087890625,
+    "childExit": 1,
+    "unresolved": true
+  },
+  "ordinaryActivation": false,
+  "wholeFramePerformanceAcceptance": false,
+  "finalAdmissionHardening": {
+    "normalizedToolSha256": "87aca3837b215fa81cf07cabbb9798e6627dadcc6a759c1ac5f2d93ac771a01e",
+    "checks": "All five stage uniform layouts match; resource IDs unique across input/output",
+    "candidateRegeneratedAfterHardening": "5a8d5e17f8df5c8aa37fb51edd77628e3333b6f8bc4d67e9dfc914da6d2e46e9",
+    "performanceWasNotRerun": true
+  },
+  "checks": {
+    "fullNodeBeforeFinalAdmissionHardening": { "pass": 3100, "skip": 39, "fail": 0, "durationMs": 165961.282 },
+    "nagaFinalModules": 126,
+    "finalCaptureAdmission": { "pass": 11, "fail": 0, "skip": 0, "durationMs": 4631.143 },
+    "nagaScope": "Full/single/fused plus directional variants, not GPU dispatch"
+  }
+}

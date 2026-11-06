@@ -1,5 +1,17 @@
 # Renderer Candidate Decisions
 
+## Point/Fine Per-Query Domain: Real Cost Rejected
+
+Controlled numerical correctness did NOT imply performance. Actual retained
+Earth217, sameEXE Vulkan A/B/A19.067744/27.032128/19.239536ms, p95worse;
+40.5..41.8%slower. Exact native outputs across60draws; original460browser-word
+differences remain. Owned parent reconstructed from actual2160x1080+602-square
+heights; frames/layouts/schedule preserved. Method/raw logs/OFF directional
+composition: docs/point-fine-real-cost-2026-11-06.md. Do NOT activate RHI/default
+banks or repeat unchanged API/threshold/branch-placement variants. No production
+change. Check-versus-root-step attribution is not measured; next needs a
+materially different algorithm/hardware evidence or arithmetic diagnosis.
+
 ## Specular Expand Indexed Base: Rejected
 
 Actual historical active-ground capture217, same executable/five-stage grouped

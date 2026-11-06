@@ -3,6 +3,10 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Real point/fine domain cost REJECTED: docs/point-fine-real-cost-2026-11-06.md.
+SameEXE/restore-after-warmup A/B/A19.068/27.032/19.240ms; native image identity
+does not waive40..42%slowdown or original browser mismatch. No activation.
+
 Point/fine GPU gate: docs/point-fine-domain-gpu-2026-11-06.md. Actual full/fused
 Vulkan+DX12 controlled roots/caps/negative metadata pass; trace must consume the
 observed certificate, not merely expose a live unused helper. Separate omitted-

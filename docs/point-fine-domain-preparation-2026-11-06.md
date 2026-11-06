@@ -1,5 +1,9 @@
 # Owned Fine Trace Preparation
 
+Successor cost gate: `docs/point-fine-real-cost-2026-11-06.md`. Real retained
+point/fine traversal is40..42%slower and REJECTED for activation. The ownership
+and controlled numerical evidence below is not permission to enable this route.
+
 `engine/terrain/fine-relief.mjs::getOwnedFineReliefTraceSource` exposes an
 immutable scalar certificate only for the exact fine field created from an
 owned decoded global field at the same physical radius. A private WeakMap

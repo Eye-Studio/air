@@ -1,5 +1,39 @@
 # Current Agent Handoff
 
+## Latest: Real Point/Fine Cost Rejected, No Runtime Activation
+
+Previous turn made progress: e502ebbe committed/pushed numerical GPU evidence
+and the actual f830 public deployment recovery. This continuation moves from
+synthetic fixtures to real retained frame217. Exact owned coarse/fine parent
+reconstruction passes, including captured1.1448009 bound; point frames remain
+unchanged. QA transform changes only three stage sources and d+37/16tail words.
+The OFF shared transform now composes with exact existing directional ERP
+fallback, instead of dropping it. No ordinary registration or bank activation.
+
+Actual same-EXE Vulkan A/B/A,20draws per arm/16reheats/restore AGAIN after warmup:
+19.067744 /27.032128 /19.239536ms medians; candidate40.5..41.8%SLOWER/p95worse.
+All60native output hashes exact to each other/0nonfinite, but original460browser
+halfword differences remain, child exits1. COST REJECTED. No DX12 retry, RHI
+activation, threshold/branch-placement rescue or claim FPS improved. Evidence,
+source identities, raw logs and limitations: docs/point-fine-real-cost-2026-11-06.md.
+Real eligible-domain counts NOT observed; check/root-step cost attribution unknown.
+
+Full Node3100PASS39skip0fail165.961s; source/reconstruction13PASS plus126actual
+Naga modules20.062s; capture tests9PASS. Review caught two QA admission gaps;
+final all-stage ABI/unique input-output IDs fixed. Regenerated real candidate
+hash unchanged after hardening; not a repeated performance gate. Full suite
+predates this admission-only hardening; targeted regressions are separate.
+Final coordinator capture regressions11PASS0fail0skip4.631s, raw retained.
+Worker Sagan CLOSED; all owned GPU/test handles terminal.
+No Rust/ordinary browser source change, new web build, native window, browser
+workaround or counter/driver/security/power change. Public runtime remainsf830;
+no new performance release. Counter permission still unconfirmed/user said will
+enable manually, not that it is enabled. Full original goal remains ACTIVE.
+
+NEXT materially different measured terrain algorithm or hardware/caller
+evidence, or explicit browser/native arithmetic divergence diagnosis. Do not
+follow older "integrate RHI after synthetic pass" advice for this rejected route.
+
 ## Latest: Controlled GPU Gate Passed; f830 Runtime Actually Published
 
 Previous turn PROGRESS/f830foundationOFF. Current PROGRESS: independentF64 dense

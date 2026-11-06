@@ -15,6 +15,11 @@ const variants = [
   ['full', {}],
   ['single', { reliefSourceCapability: 'single-point-v3' }],
   ['fused', { reliefSourceCapability: 'single-point-v3', pointSampleFusion: true, cloudTransport: false }],
+  ['directional-full', { reliefDirectionalBounds: true, solarParentDirectionalBounds: true, cloudTransport: false }],
+  ['directional-single', { reliefDirectionalBounds: true, solarParentDirectionalBounds: true,
+    reliefSourceCapability: 'single-point-v3', cloudTransport: false }],
+  ['directional-fused', { reliefDirectionalBounds: true, solarParentDirectionalBounds: true,
+    reliefSourceCapability: 'single-point-v3', pointSampleFusion: true, cloudTransport: false }],
 ];
 
 for (const [name, options] of variants) {
@@ -57,6 +62,10 @@ test('source admission rejects malformed shape and nonexplicit options', () => {
   const trace = range(source, 'globalReliefTraceSample').text;
   assert.throws(() => applyPointFineTraceDomain(source.replace(trace,
     trace.replace('distance, 0.0);', 'distance, 1.0);')), range, { enabled: true }), /drift/);
+  const directional = build({ reliefDirectionalBounds: true }).files['specular-expand.wgsl'];
+  const directionalTrace = range(directional, 'globalReliefTraceSample').text;
+  assert.throws(() => applyPointFineTraceDomain(directional.replace(directionalTrace,
+    directionalTrace.replace('min(distance, localERP.y)', 'distance')), range, { enabled: true }), /drift/);
 });
 
 test('shared metadata, stale-tail, point and unsupported-version guards remain explicit', () => {

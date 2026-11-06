@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Real point/fine source reconstruction: tools/captured-fine-relief.mjs uses actual
+global/tile/fine factories and exact owning-prefix bits; point-fine-capture-
+candidate.mjs changes only3stage sources+d37/16tail words. Actual retained217
+Vulkan A/B/A cost REJECTED40..42%slower despite native identity; NOT activation.
+Evidence/limits: docs/point-fine-real-cost-2026-11-06.md.
+
 Point/fine controlled GPU numerical gate: tools/point-fine-domain-fixture.mjs
 independent F64 oracle -> export-point-fine-domain-gpu.mjs shared shader source
 -> ignored native gfx/point_fine_domain_gpu_tests.rs using production uniforms.

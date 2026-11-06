@@ -1,5 +1,9 @@
 # Point/Fine Domain Numerical GPU Gate
 
+Successor decision: `docs/point-fine-real-cost-2026-11-06.md`. Actual retained
+field/caller cost is REJECTED40..42%slower. The numerical results below remain
+valid in their controlled scope; they do NOT justify RHI/runtime activation.
+
 ## Implementation
 
 `tools/point-fine-domain-fixture.mjs` builds controlled synthetic fields through

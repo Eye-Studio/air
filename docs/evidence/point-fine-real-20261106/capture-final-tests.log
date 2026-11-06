@@ -1,0 +1,19 @@
+✔ only authorized payload words/stage source change: directional=false, fused=false (802.5809ms)
+✔ only authorized payload words/stage source change: directional=false, fused=true (788.2082ms)
+✔ only authorized payload words/stage source change: directional=true, fused=false (852.5528ms)
+✔ only authorized payload words/stage source change: directional=true, fused=true (917.6028ms)
+✔ malformed framing and JSON reject without mutating input (5.0493ms)
+✔ resource uniqueness, extents and input/output write aliases fail closed (159.9349ms)
+✔ schema, required stages, dry stride, full uniform ABI and radius reject on drift (50.4511ms)
+✔ logical shape, trailer capacity and previously authorized tails reject (95.9418ms)
+✔ partial directional branch drift and already transformed source fail closed (504.5155ms)
+✔ Expand-only uniform layout drift rejects despite unchanged first-stage ABI (8.5013ms)
+✔ duplicate output relief ID cannot bypass candidate-write alias rejection (7.3071ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4631.143
