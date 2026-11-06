@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Position expression envelope: tools/relief-position-envelope.mjs,
+probe-relief-position-envelope.mjs; docs/relief-position-envelope-2026-11-07.md.
+Source-derived F32 rounding/flush boxes, independent dyadic checks and retained
+16002-coordinate containment; explicitly no complete field/FPS acceptance.
+
 Actual WGSL field observer: tools/relief-segment-observer-stage.mjs,
 relief-segment-observer-cases.mjs, relief-segment-observer-dawn.mjs;
 docs/relief-segment-observer-2026-11-07.md.5334selected samples/controls pass,

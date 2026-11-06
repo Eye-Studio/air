@@ -3,7 +3,18 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: actual WGSL observer executed5334samples,0bound
+Latest continuation PROGRESS: derived single-expression ro+rd*t position boxes
+for directed rounding, separate/fused paths and optional subnormal flushing.
+Actual5334GPU positions/16002scalars replay within bounds; max point width.03125m,
+1136leaf segmentboxes retained. docs/relief-position-envelope-2026-11-07.md.
+This is arithmetic under explicit expression assumptions, NOT coordinate/field
+or portable shader certification. No new GPU run, production activation or FPS.
+Next rounded coordinate/frame/field and source-support composition; never reuse
+oldF64clear flags unchanged or discard correlated radial support.
+16focused/449expanded CPU tests pass/0skip; ordinary pass assembly succeeds.
+CPU replay exited0; all new source changes remain tools-only, public unchanged.
+
+Previous continuation: actual WGSL observer executed5334samples,0bound
 escapes/0unsafe among610clear samples,4hitrootcontrols within.05m. Position
 error max.011415m, field-vs-model atactualposition max.007246m; measured samples
 are NOT a portable error envelope. docs/relief-segment-observer-2026-11-07.md.
@@ -106,7 +117,9 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: explicit rounded operation/coordinate support envelope. Actual WGSL
+Next: rounded coordinate/frame/field support after the new position-expression
+enclosure. This component passed dyadic and actual-position replay, not complete
+field clearance. Actual WGSL
 selected-sample observer PASSES5334points, not all-points/native/Metal proof.
 Numerical adjoining coverage PASSES8misses/4hitcontrols; ordinary performance
 does not. Design amortized GPU source hierarchy/ownership only after this gate;

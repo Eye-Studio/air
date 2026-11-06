@@ -16,6 +16,10 @@ Selected WGSL gate: docs/relief-segment-observer-2026-11-07.md.5334positions/
 fields contained,610clear samples safe; actual errors reachcm/mm scales.
 Not a portable envelope. Next rounded coordinate/source-support bounds, not an
 arbitrary epsilon or production culling based on observed maxima.
+Position operation layer: docs/relief-position-envelope-2026-11-07.md. Directed
+rounding/flush/separate+fused boxes cover retained16002coordinates; not field
+clearance or arbitrary inlining. Preserve radial correlation and propagate
+coordinate/built-in errors next; do not reuse oldF64clear flags unchanged.
 
 Actor frame uniform is cost REJECTED: docs/relief-frame-uniform-2026-11-06.md.
 Exact positive roots/sky/probe controls pass, root+4.17%/sky+29.41% slower.
