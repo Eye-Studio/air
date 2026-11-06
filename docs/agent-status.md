@@ -3,6 +3,10 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
+Publication pending: code/evidence commit3d51ac773 is LOCAL. Two bounded push
+attempts returned GitHub InternalServerError; ls-remote between them confirmed
+remote26ad1a9c4. No forcepush/credentials change. Next recheck remote/service
+before retrying publication; do not repeat these experiments to fix delivery.
 Latest continuation PROGRESS: shared source-coordinate bounds, exact unit-weight
 proof under roundedratio saturation +FINITEparent. docs/relief-core-source-cover-2026-11-07.md.
 1023nodes/512leaves,21positive WHOLE intervals/1066actual events overlap;2980
