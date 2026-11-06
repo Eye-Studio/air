@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Live Delivery: Sky Fusion Selected Release
+
+PUBLISHEDmain d582807f750fd6565d40e625ae3164017a0ac5eb (parent217fdf9d/tree7c1bf52f).
+Exactly7paths, oneproductionbuilder blobc0a1201b8... equals workbc3e3916c. Normal
+HEAD/index preserved/privateindex, nonforcepush. NOdiagnostic/native/QAcapture
+tools inrelease. Clean fulltrackedtree exported; missinglocalnode_modules+BMNG
+tiles fixed viaexistingpinned/verifiedinputjunctions, no testsourcechange. Full
+3185/3126PASS/0FAIL/59skip/50.653s. Originalbranchfullsuitehistoricalpins notgreen,
+but releasecontainsno staleExpandexperiment files. Receipt docs/sky-call-fusion-
+release-2026-11-06.md; compressedcleantestlog retained. Web151.9/native12.49checks.
+
+LIVE Deploy42232979283 confirmedin_progress, buildjob127943277060/frontend
+building; diskheadroomPASS/worldchecknormallyskipped. Poll SAMErun/job; do not
+redeploy/retry/Telegramtests/cleanup. functionsstore skyFusionRunsCmd and
+skyFusionJobsCmd contain credential-fill-in-memory REST commands (no secretstored).
+No browserUse/URLbypass/FPSclaim. NEXT waitthisCI, inspectactualcache/terminal
+result then trustedHTTPS verify-web-release expected d582... and record receipt.
+Public stillb58a untilverified; fullgoalACTIVE. No ownedGPU/buildprocessleft.
+
 ## Latest: Shared Sky Call Fusion Passes Compiler And GPU Gates
 
 Previous goalturn PROGRESScbdf3ad87 boundedmodeclosed. NEWactualsharedchange:
