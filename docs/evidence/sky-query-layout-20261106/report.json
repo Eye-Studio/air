@@ -1,0 +1,587 @@
+{
+  "records": 65536,
+  "skyRecords": 5087,
+  "mismatchedWords": 0,
+  "nonfinite": 0,
+  "inactiveErrors": 0,
+  "poisonControls": 262144,
+  "positiveComponents": 20348,
+  "referenceSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "actualSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "coherentSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "sharedSunSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "warmupRounds": 10,
+  "measuredRounds": 10,
+  "warmed": [
+    {
+      "round": 10,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 10,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 10,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        1.048576,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.703936
+    },
+    {
+      "round": 10,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.179648
+      ],
+      "totalMs": 1.179648
+    },
+    {
+      "round": 11,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.048576
+      ],
+      "totalMs": 1.048576
+    },
+    {
+      "round": 11,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 11,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0,
+        0.98304,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 11,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 12,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 12,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 12,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 12,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 13,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 13,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.048576
+      ],
+      "totalMs": 1.048576
+    },
+    {
+      "round": 13,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 13,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 14,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 14,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.048576
+      ],
+      "totalMs": 1.048576
+    },
+    {
+      "round": 14,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 14,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 15,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.131072
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 15,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 15,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 15,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 16,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 16,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 16,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 16,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 17,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 17,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 17,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 17,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 18,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.572864
+    },
+    {
+      "round": 18,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.917504,
+        0.065536,
+        0.458752,
+        0.131072
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 18,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 18,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.179648
+      ],
+      "totalMs": 1.179648
+    },
+    {
+      "round": 19,
+      "mode": "reference",
+      "gpuPassMs": [
+        1.114112
+      ],
+      "totalMs": 1.114112
+    },
+    {
+      "round": 19,
+      "mode": "sharedSun",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0.065536,
+        0.458752,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 19,
+      "mode": "coherent",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    },
+    {
+      "round": 19,
+      "mode": "candidate",
+      "gpuPassMs": [
+        0.065536,
+        0.98304,
+        0,
+        0.524288,
+        0.065536
+      ],
+      "totalMs": 1.6384
+    }
+  ],
+  "gpuPassMs": {
+    "reference": [
+      8.585216
+    ],
+    "candidate": [
+      0.851968,
+      9.568256,
+      0.32768,
+      3.997696,
+      0.589824
+    ]
+  },
+  "ok": true,
+  "errors": [],
+  "compileMs": {
+    "first": 15.552900000000136,
+    "root": 1548.3727,
+    "volume": 17.772199999999884,
+    "color": 70.55369999999994,
+    "reference": 9979.681700000001,
+    "coherentFirst": 35.01199999999881,
+    "coherentVolume": 17.854299999999057,
+    "coherentColor": 147.70310000000063,
+    "sharedFirst": 27.849700000000666,
+    "sharedColor": 151.83269999999902,
+    "omitFirstRoot": 1529.5974000000006,
+    "badVolume": 26.486799999998766,
+    "coherentBadVolume": 17.147399999999834
+  },
+  "artifacts": [
+    {
+      "name": "reference-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "candidate-first-requests.bin",
+      "bytes": 4194304,
+      "sha256": "c620d3aefb379524834b2a7aaf0e229cda22278c621f692750cdbd077cbcacd6"
+    },
+    {
+      "name": "candidate-first-ready.bin",
+      "bytes": 524288,
+      "sha256": "77bfe7d678f358cf281a0295d5735efaa6abe0c401f3946d0cd667d023f0577d"
+    },
+    {
+      "name": "candidate-first-roots.bin",
+      "bytes": 524288,
+      "sha256": "c5fcc92f96836eb2800e99c6f1a675b3e1c051fa44e4d10acc4a705ee19ec1a2"
+    },
+    {
+      "name": "candidate-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "omitFirstRoot-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "badVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "coherent-first-requests.bin",
+      "bytes": 4194304,
+      "sha256": "4e84dbe95ab929d2921dd39528b55a210f8bfe0655b83f0f5ef507c31ec70dca"
+    },
+    {
+      "name": "coherent-first-ready.bin",
+      "bytes": 524288,
+      "sha256": "2d46cb805e38c1a7e9f851f9977baca16bf1f90554ac7119fa397cebcdad199f"
+    },
+    {
+      "name": "coherent-first-roots.bin",
+      "bytes": 524288,
+      "sha256": "981ddd2fbff6cb7ff7162d021e9ecf8b031c68453c121e342a6042b77475aba8"
+    },
+    {
+      "name": "coherent-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "coherentOmit-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "coherentBadVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "sharedSun-first-requests.bin",
+      "bytes": 4194304,
+      "sha256": "0fb601c7c64a02fc0f930d03ecef787f276f19ced800a5c1eb6edeff5d6657ff"
+    },
+    {
+      "name": "sharedSun-first-ready.bin",
+      "bytes": 524288,
+      "sha256": "b65aa1c72007207078aa07d13781aa42ed702d3ced3a6835d0ff7f30c1c25d62"
+    },
+    {
+      "name": "sharedSun-first-roots.bin",
+      "bytes": 524288,
+      "sha256": "e0c26c6104c147574d42656442313829495ff20cc6ed90104f674117f13681a8"
+    },
+    {
+      "name": "sharedSun-colors.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "sharedOmit-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    },
+    {
+      "name": "sharedBadVolume-colors.bin",
+      "bytes": 1048576,
+      "sha256": "ad2f6c65c565e72c7ebd0432bc8db33b72113fdf1fc1ef03b761b4e2ac1f1776"
+    }
+  ],
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "timestamps": true,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

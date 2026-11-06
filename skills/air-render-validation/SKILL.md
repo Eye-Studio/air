@@ -290,6 +290,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Query-layout evidence: docs/sky-query-layout-2026-11-06.md. Four variants on one
+device,10discarded+10measured rotating/reversed rounds; actual19readbacks verify
+all request/root/ready permutations and one shared Sun. No cost win despite
+query count10174->5088. Timestamp granularity/unsampled clocks limit inference;
+do not claim occupancy causes or repeat these rejected scheduling variants.
+
 Sky color gate: docs/sky-query-color-2026-11-06.md. Actual262144f32-word identity,
 poisoned missing-root/tag controls, three discarded+seven alternating warm pairs
 with ALLpass timestamps. GPU cost FAIL despite lower compile time; no promotion.

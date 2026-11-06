@@ -3,12 +3,13 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: complete captured SKY branch runs through five
-GPU passes with exact262144color-word identity, missing-root/wrong-volume-tag
-controls, current root dependency owner, and shared source clones.96testsPASS.
-Method/evidence: docs/sky-query-color-2026-11-06.md. Compilation observed1.694s
-working kernels vs14.884sreference, BUT GPU cost FAILS:11.338ms vs6.554msmedians.
-DO NOT ACTIVATE. No ordinary renderer/scene speedup/public acceptance.
+Latest continuation PROGRESS: coherent first-query regions and single shared
+Sun request tested on actual GPU with exact colors/query readbacks/controls.
+Both cost FAIL. docs/sky-query-layout-2026-11-06.md. Within-run GPU medians:
+reference1.114ms/interleaved1.573/coherent1.638/sharedSun1.638. SharedSun cuts
+10174first queries to5088 without a measured time win.112focusedtestsPASS.
+Rejected generators relocated ONLY to tools; shared shader factories/default
+WGSL/RHI unchanged. No ordinary renderer/scene speedup/public acceptance.
 
 11,463 exact captured GPU rays:0bit mismatches/0nonfinite,5,719positive roots.
 Changed directions produce11,463misses; omitted dispatch retains11,463poisons.
@@ -19,10 +20,12 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Investigate first-root query execution/coherence with exact full-sky color and
-all-pass cost gates. Generic first root is biggest cost. Typed-origin candidate
-also failed and was REMOVED (exact WGSL/layout retained); do not retry unchanged.
-Coherent view/Sun work queues are an UNIMPLEMENTED hypothesis, not a win.
+Next concrete untested route: compact active GPU queues + record/query maps and
+GPU indirect dispatch. These rejected layouts reduce ready queries but STILL
+launch131072first/786432volume threads. Include queue/finalization cost and exact
+root/color/negative gates. If no win, attribute view-kernel/inlined-code execution.
+Do NOT retry coherent packing/sharedSun: both failed despite real request-count
+reduction. Typed-origin kernel and old camera/header experiments also stay closed.
 Complete Solar opaque lighting/full-frame/ordinary integration remain pending
 AFTER component cost acceptance. Preserve view/camera-Sun/volume-Sun origins,
 biases, source generation and canonical reduction order. Require real producer

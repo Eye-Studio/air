@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sky query scheduling cost rejections: docs/sky-query-layout-2026-11-06.md.
+Coherent regions and one current-view Sun request preserve GPU data/colors but
+do NOT improve cost. Rejected generators ONLY in tools, default factories/RHI
+unchanged. Admission offsets cannot be reinterpreted using truncated capacity;
+bound both view and Sun reads. Launch extent stayed fixed: active compaction/
+indirect dispatch remains untested, unlike rejected fixed-capacity packing.
+
 Complete captured sky split graph: docs/sky-query-color-2026-11-06.md. Current
 root dependency/same-encoder certificate,12query producer, byte-preserved source
 clones and resolved color stage. Actual color identity/controls pass, compile

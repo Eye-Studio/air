@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rejected sky layouts/dedup: tools/sky-query-layout-candidate.mjs and
+verify-sky-query-layout-readback.mjs, docs/sky-query-layout-2026-11-06.md.
+Actual exact19readbacks/allcolor controls pass; NO GPU cost win, no ordinary
+factory options/activation. Active-queue/indirect launch reduction is untested;
+these experiments kept root dispatch at full capacity despite fewer ready rays.
+
 Complete captured sky color prototype: sky-volume-query-gather.mjs,
 sky-query-resolved.mjs, sky-query-color-stage.mjs; shared batch dependency
 certificate; tools/sky-query-color-dawn-qa.mjs and verifySkyColorReadback.
