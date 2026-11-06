@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Actor Hierarchy GPU Traversal: Both Cost Variants Not Admitted
+
+Raw hierarchy binary export/upload and actual GPU consumer exist in QA only.
+Source bytes preserved; append45912B after fullbinding18allocation. Tablemetadata
+cost+3.95..4.43%; arithmeticmetadata exact-same-level version gains0.47..0.67%,
+below5%bothcontrols.120nativeimageidentities do not waive failedcost/F32proof.
+Actual Expanditerations -35.268% but not component cost. No activation/DX12sweep/
+deployment or threshold sweeps. docs/relief-hierarchy-gpu-2026-11-06.md. Next
+needs remaining source/Solar work and amortized full composed-field support.
+
 ## Local Empty-Ceiling Domain Skip: Not Admitted
 
 QA-only retained217 all three heavy modules. Vulkan whole-component A/B/A

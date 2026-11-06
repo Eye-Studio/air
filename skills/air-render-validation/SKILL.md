@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Hierarchy consumption vs cost: docs/relief-hierarchy-gpu-2026-11-06.md.
+Actual Expand -35.268% iterations does NOT imply whole-component speedup;
+table metadata slower4%, exact arithmetic metadata gain<1%, bothNOTadmitted.
+Counter enlargement uses candidate global fallback, not original local bound.
+120native image identities are not browser/portable geometry acceptance.
+
 Empty-domain cost/consumption: docs/relief-empty-domain-2026-11-06.md. SameEXE
 60 native identities do NOT waive failed5% A/B/A gate or F32 containment. Count
 actual step enlargement, not only admissions/attempts. Diagnostic inactive

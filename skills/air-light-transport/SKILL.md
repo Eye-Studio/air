@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actor hierarchy GPU prototype is NOT cost admitted:
+docs/relief-hierarchy-gpu-2026-11-06.md. Expand iterations -35.268% but whole
+component gain<1% after exact arithmetic metadata optimization. No node-size/
+threshold sweep. Larger domains require GLOBAL fallback rate, not a reused
+4x4 derivative. Next needs remaining source/Solar and amortized composed support.
+
 Local empty-ceiling skip is CLOSED/not admitted: see
 docs/relief-empty-domain-2026-11-06.md. No cost gain; 87.882% of accepted skips
 do not enlarge the old step. Do not retry margin variants. Next needs larger

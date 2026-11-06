@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+QA hierarchy transfer: docs/relief-hierarchy-gpu-2026-11-06.md. Fresh export
+arrays/frozen metadata,45912B appended AFTER complete binding18allocation; all
+old bytes preserved, same-generation shader offsets/resource prepared together.
+NOT a production packet ABI/version or publication owner. Do not reuse padding
+or activate this capture-only extension; failed cost and F32 gates remain open.
+
 ShaderProfile::for_scene centralizes exact existing native scene selection;
 ordinary renderer and fixed replay share it. Water/lab/orbit/line-count priority
 tests preserve all5defaults/custom scenes; no new global Earth activation.

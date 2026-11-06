@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Hierarchy Uploaded And Consumed, Neither Cost Variant Admitted
+
+Previous turn PROGRESS402adb30 closed local ceiling skip. This turn adds fresh
+packed hierarchy export and a retained-capture GPU consumer. Actor-only index
+45912B appended AFTER the full old binding18 allocation, not into padding.
+Original resource bytes preserved; no ordinary renderer/ABI/default activation.
+See docs/relief-hierarchy-gpu-2026-11-06.md for sources, invariants and evidence.
+
+Table-metadata Vulkan A/B/A med18.356672/19.081072/18.271840ms: slower4%.
+Arithmetic exact dyadic metadata + necessary early outward rejection gives
+18.294720/18.209216/18.332592ms: gain<1%, FAIL5%gate. All120 unique nativeoutputs
+retain6b935978.../0nonfinite/original460browserdiff/strict childexit1. NoDX12sweep
+or deployment. No threshold/node-size sweep; neither variant is admitted.
+
+Separate counter images identical for both implementations: Expand315122steps
+vs486813 (-35.268%);64272admissions/62228attempts/48867enlargedsteps. This is
+NOT proportional time/FPS gain; enlarged compares against candidate GLOBAL
+fallback bound, not original local program. Parent/Solar domain cost unmeasured.
+NEXT: remaining source-role/Solar work and amortized FULL composed-field support;
+avoid repeating an all-level scan per sample. Source/world/F32 certificate open.
+
+Independent Codex worker packedexport+integrationtests/review;17targeted tests
+PASS/0skips; broader six-suite49/49PASS/0skips. No paid
+Cursor retry, profiler/clock/security/counter changes. User will restore GPU
+counter restriction LATER; not confirmed restored. All owned replay jobs ended.
+Full original platform/performance/geography/water goal stays ACTIVE.
+
 ## Latest: Local Empty-Ceiling Skip Does Not Improve Cost
 
 This turn is PROGRESS: implemented and measured a distinct QA-only empty-domain

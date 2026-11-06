@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+GPU hierarchy QA: height-grid-hierarchy.mjs exportPacked fresh min/max+levels;
+tools/relief-hierarchy-capture.mjs exactsource/capture generation, append-only
+binding18 tail and source-derived all3heavy-stage consumer, separate counters.
+Method/invariants/17tests/actualGPU and costNOTadmitted:
+docs/relief-hierarchy-gpu-2026-11-06.md. No production ABI/publication owner.
+
 Local ceiling QA: tools/relief-empty-domain.mjs exact captured-stage transform;
 relief-empty-domain-counts.mjs separates admission from actual step enlargement.
 Cost NOT admitted; 87.882% of accepted skips leave the canonical step unchanged.

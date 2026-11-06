@@ -98,5 +98,19 @@ export function createHeightGridHierarchy(samples, { width, height, blockSize = 
     if (poleValues && rawY > height - 1) return poleValues[1] + (row(height - 1) - poleValues[1]) * (height - .5 - rawY) * 2;
     return row(iy) * (1 - fy) + row(Math.min(height - 1, iy + 1)) * fy;
   }
-  return Object.freeze({ stats, range, sample });
+  function exportPacked() {
+    // Raw source extrema only; no interpolation guard or world/WGSL certificate.
+    const nodes = new Float32Array(stats.nodes * 2);
+    let offset = 0;
+    const packedLevels = levels.map(level => {
+      const descriptor = Object.freeze({ width: level.width, height: level.height, size: level.size, offset });
+      for (let i = 0; i < level.min.length; i++) {
+        nodes[offset++] = level.min[i];
+        nodes[offset++] = level.max[i];
+      }
+      return descriptor;
+    });
+    return Object.freeze({ nodes, levels: Object.freeze(packedLevels), sourceWidth: width, sourceHeight: height, blockSize });
+  }
+  return Object.freeze({ stats, range, sample, exportPacked });
 }
