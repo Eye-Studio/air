@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Native Orbit Glass Attribution, Not An Optimization
+
+Previous turn PROGRESS:91342d416 pushed actual ordinary native relief integration.
+Current fresh native build9.75s; actual windowed Vulkan defaultOrbit with existing
+AIR_FRAME_PROFILE_GLASS=1 showed same demanded-ready image, no camera/settings
+input after entry.8x120 windows after Reflections ready/discardfirst: Prepare4.217,
+Expand5.058,Local1.096,Solar5.519,Compose3.133ms median-of-window-medians.
+Source/raw/profile/EXE SHA docs/native-orbit-glass-cost-2026-11-06.md. NOT frozen
+A/B/FPS; simulationtimeadvances. Warm startup~8s/textures6.28s and heavyshader
+creation~130ms vs priorcold14-16s: existing driver warmcache observation, NOT fix.
+No rendering code/default changed. Need fixed actual workload replay or hardware
+trace to distinguish geometry/atmosphere/traffic; avoid blind tile/cache retries.
+Read-only Codex Hume reviewed exactzero cameraOD sunVisible==0 opportunity but
+callfrequency/HDR/wholeGPU cost unproven, no patch; worker CLOSED. Ownednative
+PID25208 CLOSED/exitverified. No paidCursor retry, no NVIDIAsettingschange/counter
+confirmation, no browser GPU/deploy. Full goal ACTIVE; this turn evidence is new
+attribution, not another standalone coarse sampler rerun.
+
 ## Latest: Ordinary Native Orbit Global Relief
 
 Previous goal turn PROGRESS: committed/pushed embedded default cook ad807e385.

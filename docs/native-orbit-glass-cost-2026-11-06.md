@@ -1,0 +1,71 @@
+# Ordinary Orbit Glass Stage Attribution
+
+## Run And Scope
+
+Native source `91342d416`, windowed Vulkan RTX3060Ti, 1280x800 presentation /
+640x400 internal render, ordinary Orbit menu entry, default astronaut camera.
+EXE SHA256 `4a863c5416c150519ff5cac49d6bc10a1269646ed09c3022f081f54afcf21bbb`.
+Process-scoped `AIR_FRAME_PROFILE=1`, `AIR_FRAME_PROFILE_GLASS=1`, normal Vulkan
+backend and assets. No scene/settings/camera input after entry; world time and
+simulation still advanced. This is attribution, NOT a fixed workload or A/B.
+
+Existing FrameProfile uses inside-pass GPU timestamps around actual tiled Glass
+dispatches. Required adapter features were available; no NVIDIA hardware-counter
+setting or security policy was changed. Query pairs cover all20 tiles x5 stages
+within the existing512-query capacity. Sky=0 means no separate Sky stage, NOT
+that sky/atmosphere computations are absent from Solar/Compose.
+
+After `Shared Pro optional ready: Reflections profile=world-dry-relief`, discard
+the first complete120-frame window. The next8 windows (00:53:49..00:54:14 UTC)
+give these **medians of window medians**, not pooled-frame medians:
+
+| Stage | ms | Window Range ms |
+| --- | ---: | ---: |
+| Prepare | 4.216832 | 4.091392..4.582400 |
+| Expand | 5.058304 | 4.559872..5.235200 |
+| Local lighting | 1.095680 | 1.094656..1.098240 |
+| Separate Sky | 0 | 0..0 |
+| Solar lighting | 5.519104 | 5.454848..5.584384 |
+| Compose | 3.133184 | 3.059200..3.399168 |
+
+Do not add stage medians and call that whole-frame latency or FPS. Later Expand
+cost changed as the simulation advanced despite unchanged camera input. Preserve
+this distinction before comparing any candidate with this run.
+
+Raw log `docs/evidence/native-orbit-relief-20261106/glass-stages.log.gz` SHA256
+`cb94ebf4ccf981eeaa38c132df538e8206d55a346fc058c27860fbf95cdc02c3`.
+All demanded shader rows and actual astronaut/tube/atmosphere image inspected.
+Owned process25208 was closed and its exit verified. No GPU worker left running.
+Vulkan optional validation-layer/present-mode warnings remain in the raw log;
+no matching engine panic, shader failure, map failure or device-loss was observed.
+
+## Startup Is A Separate Cost
+
+This second process created the same shared profile's heavy stages much faster:
+GlassSolar130ms, SpecularSolar126ms, vs prior cold16.24s/13.98s. Normal pipeline
+cache argument remains None; this is consistent with warmed driver caching,
+not a new application cache implementation or proof of portable persistence.
+Warmup started00:53:33, reflections ready00:53:41; texture load alone6.28s.
+Cold compilation remains an open issue; do not call the second launch a fix.
+
+## Source Review And Next Gate
+
+Shared `compactOpaqueGlassTransport` already gates inactive pixels/legs, uses
+only three dry leaves and indexed stored composition. Prepare/Expand still do
+actual geometry work; Compose still evaluates path atmosphere. The record is
+1104B/pixel, max128x128 scratch18,087,936B. Timings do not isolate memory traffic
+from intersections, private spills or atmosphere, so a memory bottleneck is only
+a hypothesis. Do not replace the measured problem with unsupported tile tuning.
+
+A bounded independent source review identified an exact-zero opportunity in
+`ray-sky.js::getSkyColorInternal`: camera `opticalDepthToSun` is evaluated even
+when `sunVisible==0`. No patch was installed: actual eligible call frequency and
+whole-frame benefit are unproven. Sun occlusion cannot skip view-ray scattering.
+Any candidate needs finite HDR equivalence, actual call eligibility, and matched
+fixed-snapshot whole-GPU A/B/A; do not promote the review as a performance fix.
+
+The next useful gate is a fixed ordinary-workload capture/replay or hardware
+trace that separates these costs. User hardware-counter enablement is still only
+promised, not confirmed. Keep closed sky-cache/fission/cooperative experiments
+closed unless a material new method and its acceptance evidence justify work.
+No rendering source/default changed, no web deployment triggered, full goal open.

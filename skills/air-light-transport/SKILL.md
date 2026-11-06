@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Native Orbit Glass attribution: docs/native-orbit-glass-cost-2026-11-06.md.
+Prepare/Expand/Solar/Compose all costly, not Solar alone. Existing dry graph
+already gates inactive records/Z3/indexed compose. 1104B record does not PROVE
+bandwidth bottleneck. Review-only sunVisible==0 camera-OD gate unimplemented;
+eligibility/HDR/fixed wholeGPU A/B/A required before promotion, keep scattering.
+
 Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
 180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
 Reconciled decision index now includes LATER4331fusedsky/c628demandquality/

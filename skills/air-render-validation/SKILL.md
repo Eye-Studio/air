@@ -119,6 +119,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Ordinary native Orbit per-stage attribution completed:
+docs/native-orbit-glass-cost-2026-11-06.md. Eight120-frame windows after all
+Reflections ready: Prepare4.217/Expand5.058/Local1.096/Solar5.519/Compose3.133ms,
+medians-of-medians, not totals/FPS or frozen A/B. Simulation time advances.
+Warm driver startup~8s vs prior~75s is NOT cold-compile fix or application cache.
+No shader patch; next fixed workload/actual eligibility or hardware trace gate.
+
 Verified next-gate limits: docs/gpu-performance-next-gates-2026-11-05.md.
 Installed RTX3060Ti/617.42 vulkaninfo lists287extensions but NO KHR/INTEL
 performance_query. Do not implement/retry that hardware-counter route unchanged.

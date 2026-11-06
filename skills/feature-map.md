@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native Orbit Glass stage cost: existing frame_profile.rs/pro_transport.rs
+inside-pass timestamps, actual8x120 windows after optional-ready, raw log and
+startup/camera/time caveats: docs/native-orbit-glass-cost-2026-11-06.md. Attribution
+changes next gate; no rendering patch, FPS acceptance or new web delivery.
+
 Ordinary native Orbit global relief: renderer.rs profile selection -> embedded
 world packet ->SceneBuffers immutable snapshot ->conditional binding18 in
 pipelines/ProTrace/ProTransport/ProImagePass. Shared assembler overview-v1 bank,
