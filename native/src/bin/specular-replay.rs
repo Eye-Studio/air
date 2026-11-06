@@ -5,6 +5,8 @@ mod capture_io;
 mod dxc_discovery;
 #[path = "../gfx/instance.rs"]
 mod instance;
+#[path = "specular-replay/ray_dump.rs"]
+mod ray_dump;
 
 use capture_io::Capture;
 use serde_json::{json, Value};
@@ -281,6 +283,7 @@ fn main() -> Result<()> {
         .map(|directory| preflight_dumps(Path::new(&directory), &c.sha256, &args[1], repeats))
         .transpose()?;
     let control = args.get(2).map(String::as_str);
+    let ray_dump = ray_dump::from_environment(&c, &args[1], repeats, control, reheat)?;
     let mutate_input = control == Some("mutate-input");
     let profile_stages = control == Some("profile-stages");
     let profile_markers = control == Some("profile-markers");
@@ -370,7 +373,13 @@ fn main() -> Result<()> {
             Resource::Buffer(device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some(id),
                 size: d["size"].as_u64().ok_or("Buffer size")?,
-                usage: usage | wgpu::BufferUsages::COPY_DST,
+                usage: usage
+                    | wgpu::BufferUsages::COPY_DST
+                    | if ray_dump.is_some() && id == "group2:0" {
+                        wgpu::BufferUsages::COPY_SRC
+                    } else {
+                        wgpu::BufferUsages::empty()
+                    },
                 mapped_at_creation: false,
             }))
         } else {
@@ -771,6 +780,20 @@ fn main() -> Result<()> {
             json!({"outputSha256":output_sha256,"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
         );
         failed |= mismatch != 0 || nonfinite != 0;
+        if let Some(plan) = &ray_dump {
+            let checked_output = json!({"outputSha256":output_sha256,"mismatchedHalfWords":mismatch,
+                "nonfiniteHalfWords":nonfinite,"exact":mismatch==0&&nonfinite==0});
+            plan.execute(
+                &c,
+                &device,
+                &queue,
+                &pipelines[0],
+                [&scene, &effects, &transport_groups[0]],
+                &resources,
+                repeat,
+                &checked_output,
+            )?;
+        }
     }
     device.poll(wgpu::Maintain::Wait);
     if failed {

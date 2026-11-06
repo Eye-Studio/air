@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Exact Active Rays And Composed-Field Boundary
+
+Previous turn PROGRESS4859e3a9 closed selected-hit probes. New opt-in native
+ray_dump module reproduces selectedtilePrepare from restoredcapturedinputs
+AFTER checkedfulloutput, derivesABI throughNagaACTUALgroup2:0 binding. No shader/
+schedule changes/defaultwork; noCPU-rayreconstruction. Original217tile5 has
+65,536records/11,463active. Vk2repeat raySHAc9687089.../payloaddd8ca82b...;
+DXC2repeat raySHA2bb70f55.../payload0465511c...; crossbackendbitsdifferent.
+FinalEXE264770a8... Vkexport2+default2 retain6b...; DXexport2 retain e3a...,
+0nonfinite/original460/323browserdiff/exit1. Noquality/FPSacceptance. Details:
+docs/exact-relief-rays-2026-11-06.md.24native+5Node testsPASS/buildPASS; existing
+filepreflightrefusalbeforeGPU exercised. Partialfilesparserrejects/nooverwrite.
+IndependentHarvey confirmsPrepareactivebasehasnoscratchdependency; untouched
+leafpayloadNOTin-graphsnapshot. LatestproducerreportscheckedOutput/qualityfalse;
+olderDXfilesneedpairedlog. Optional exporter is not a game/render feature.
+Audit docs/composed-relief-interval-audit-2026-11-06.md: NO composedminmaxtree;
+baseCPUglobalReliefHeightRange exists, rawsourceextremaareNOTv4certificate.
+v4 H=mix(P,A,wa)+(C-P)*wc*actorMask additive; preserve pointframes/blends/moats,
+basinpatchDDA, sourcegeneration and resourcebudgets. Actualcapturebinding18
+bytes available despite noinstalledpack. NEXT immutablegenerationbound COMPOSED
+intervalsidecar/prototype with exactrays, not more branchthreshold experiments.
+No hierarchyimplemented/activation/deployment; fullgoalACTIVE. Publicruntime
+not rechecked this turn; no claim of current delivery revision from this work.
+
 ## Latest: Two Selected-Hit Shortcuts Do Not Solve Miss Work
 
 Previous turn PROGRESS1d286d4 nearestcutoff partialgain/notadmitted. Thisturn

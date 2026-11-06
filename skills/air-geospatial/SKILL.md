@@ -14,6 +14,14 @@ is dated evidence, not active instructions or a pending-work list.
 
 ## World And Data Contracts
 
+Composed interval audit: docs/composed-relief-interval-audit-2026-11-06.md.
+No current spatial composed-height hierarchy. v4 adds camera-minus-parent on
+top of actor blend: raw DEM/corner extrema are not a certificate. Preserve
+point mapping/moats, replacement patch DDA and atomic field generations.
+Future sidecar needs certified support/body/frame identity and resource-budget
+admission; slot15/trailers are not free. Exact captured GPU rays are available
+through docs/exact-relief-rays-2026-11-06.md; no hierarchy/speedup claimed yet.
+
 - World supplies shared simulation/render inputs; game consumes world and host
   adapters own IO. See [layer contract](../../docs/engine-layer-contract.md) and
   [geospatial APIs](../../docs/world-geospatial.md) for coordinates/GPS/celestial work.

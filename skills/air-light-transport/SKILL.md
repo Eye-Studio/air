@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Hierarchy prerequisite: docs/composed-relief-interval-audit-2026-11-06.md.
+v4 additive composition is not a convex source union; derive full-field bounds
+including mapping/moat support before empty-space rejection. RawDEM extrema
+alone can hide geometry. ExactGPUray workload/provenance:
+docs/exact-relief-rays-2026-11-06.md. No hierarchy activated.
+
 Selected-hit work cost CLOSED: docs/terrain-selected-work-2026-11-06.md.
 Deferred normalafter mask is negligible; existingterrainqueryfirst+samecomponent
 closedprefix ownership only1.13..3.91%gain. Neither5%gate/activation; numericmask

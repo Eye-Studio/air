@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Exact GPU Prepare rays: docs/exact-relief-rays-2026-11-06.md. Opt-in restored
+separatePrepare, Naga actualbindingABI, rawf32/AIRRAY01/provenance+payload hashes;
+11,463active tile5 rays perbackend, repeatsmatch/crossbackenddifferent. Not an
+in-graphwhole-record snapshot/costgate/qualityacceptance. Defaultunchanged,
+preflight/create_new; partialfilesfailreader. Preserve failedframe disclosure.
+
 Shared-control experiment: docs/terrain-selected-work-2026-11-06.md. A/B/A/C/A
 uses literal middleA in bothcomparisons;100unique draws, NOT120. Both selectedhit
 shortcuts below5%gate. SampledF32geometry tests and nativeidentity do not certify

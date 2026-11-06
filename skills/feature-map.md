@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Exact ray study: native specular-replay/ray_dump.rs -> AIRRAY01 ->
+tools/exact-relief-rays.mjs source/capture/Naga-derived ABI and bit hashes.
+Method/limits: docs/exact-relief-rays-2026-11-06.md. Provider extrema/source
+schema + next composedinterval boundary (NOTimplemented):
+docs/composed-relief-interval-audit-2026-11-06.md.
+
 Selectedterrain QA: specular-visible-relief-normal.mjs and
 specular-terrain-ownership.mjs share tools/dry-specular-capture.mjs immutable
 framing.23tests/Naga/100nativeoutputs, costNOTadmitted and numericlimits:
