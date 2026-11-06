@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Latest: Dawn Compilation Reproduced On Hardware
+
+Previous turn no-progress acknowledgement only; this continuation repairs the
+owned-child watchdog and runs actual standalone Dawn0.6.2/D3D12 compilation on
+RTX3060Ti. Prepare61ms; published Solar40.215s/control42.028s/repeat24.888s.
+All exit0/errors0, no unsafe toggles/cap hits. Variance prevents causal speed
+claim; native27% improvement must not be extrapolated. Full method/raw evidence:
+docs/dawn-node-compile-2026-11-06.md. JS adapter+watchdog12testsPASS; root deps
+unchanged. One Codex worker finished/closed; no owned GPU process remains.
+No production edit/deployment; publicd582 stays. Next actual compiler-cost source
+change needs same-Dawn controls +existing image/GPU gates, not repeated cache
+sweeps. NoBrowserUse/Chrome/image/FPS acceptance. Full original goal ACTIVE.
+
 ## Latest: Sky Fusion Published And Exact Public Bytes Verified
 
 Main metadata412ef2af2c3c7a01d7456a8fe9746c1ab503f356 follows runtime d582;

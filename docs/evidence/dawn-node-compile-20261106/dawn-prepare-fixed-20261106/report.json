@@ -1,0 +1,18 @@
+﻿{
+    "stage":  "specularPrepare",
+    "backend":  "d3d12",
+    "outcome":  "compiled",
+    "limit":  null,
+    "exitCode":  0,
+    "failure":  null,
+    "durationSeconds":  0.6232213,
+    "timeoutSeconds":  120,
+    "maxWorkingSetMiB":  6144,
+    "minFreeMemoryMiB":  4096,
+    "compileOnly":  true,
+    "image":  false,
+    "fps":  null,
+    "samples":  [
+
+                ]
+}

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Standalone Dawn compile-only QA: tools/dawn-capture-compile.mjs and
+native/tools/measure-dawn-compile.ps1; strict metadata/layouts, actual hardware
+pipeline timing, process/resource guard. docs/dawn-node-compile-2026-11-06.md.
+No renderer/deployment/Chrome/FPS claim; repeat timing varies substantially.
+
 Shared static sky-call fusion: ray-lighting-stage-builder.js SpecularSolaronly,
 canonical wet/dry predicate +one skyclosure; core6variant and capturedbody tests.
 Actual compiler/gpu gates/limits: docs/specular-sky-call-fusion-2026-11-06.md.

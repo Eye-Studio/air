@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Standalone Dawn compile diagnostic: docs/dawn-node-compile-2026-11-06.md.
+Exact captured WGSL/layouts, bounded metadata reader and owned-child watchdog;
+RTX3060Ti Solar pipeline40.215/24.888s varies on identical source. Not Chrome,
+cold-cache, causal fusion gain, image or FPS acceptance. No unsafe toggles.
+
 Compiler-mode probe NOTpromoted: docs/specular-shader-mode-2026-11-06.md.
 QAonly builddefault/optimized removesDEBUG butforcesVALIDATION; sourcebits/unit
 tests plus actualflags verified. OptimizednativehashDRIFTS accb.../346browserdiff

@@ -1,0 +1,20 @@
+✔ single-handle metadata-only bounded reader hashes exact metadata/source (1.8508ms)
+✔ framing rejects oversized metadata and nonexact stat extent before metadata reads (1.2285ms)
+✔ canonical metadata and every stage layout are checked (0.6885ms)
+✔ CLI rejects unknown stage/backend and URL/relative modules (0.1791ms)
+✔ invalid storage formats are rejected by metadata reader before GPU access (1.7503ms)
+✔ minimum count-derived limits, exact descriptors/source and no features (1.77ms)
+✔ diagnostics, scope, uncaptured errors, device loss and pipeline rejection fail with cleanup (0.9061ms)
+✔ genuine late loss during destroy affects final ok; deliberate destruction does not (0.4594ms)
+✔ watchdog chooses one Node executable and starts only a hidden owned child (0.7162ms)
+✔ watchdog has finite resource caps and never replaces an existing result (0.3405ms)
+✔ watchdog accepts compilation only, with exact stage and explicit hardware result (0.2124ms)
+✔ PowerShell parser accepts watchdog (167.4845ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 246.2693

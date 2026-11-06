@@ -1,0 +1,18 @@
+﻿{
+    "stage":  "specularPrepare",
+    "backend":  "d3d12",
+    "outcome":  "compile-failed",
+    "limit":  null,
+    "exitCode":  null,
+    "failure":  "Cannot convert \u0027System.Object[]\u0027 to the type \u0027System.String\u0027 required by parameter \u0027FilePath\u0027. Specified method is not supported.",
+    "durationSeconds":  0.045245999999999995,
+    "timeoutSeconds":  120,
+    "maxWorkingSetMiB":  6144,
+    "minFreeMemoryMiB":  4096,
+    "compileOnly":  true,
+    "image":  false,
+    "fps":  null,
+    "samples":  [
+
+                ]
+}
