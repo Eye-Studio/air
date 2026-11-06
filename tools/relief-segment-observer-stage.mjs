@@ -28,23 +28,31 @@ const fail = message => { throw Error(`Relief segment observer: ${message}`); };
 /** QA-only actual WGSL position/field observer, not a ray-rejection stage. */
 export function buildReliefSegmentObserverStage(baseStage, selector, options = {}) {
   if (!options || typeof options !== 'object' || Array.isArray(options)
-      || Object.keys(options).some(k => !['coordinates', 'samples'].includes(k))
-      || ['coordinates', 'samples'].some(k => options[k] !== undefined && typeof options[k] !== 'boolean')
-      || options.samples === true && options.coordinates !== true) fail('invalid observer options');
+      || Object.keys(options).some(k => !['coordinates', 'samples', 'geography'].includes(k))
+      || ['coordinates', 'samples', 'geography'].some(k => options[k] !== undefined && typeof options[k] !== 'boolean')
+      || options.samples === true && options.coordinates !== true
+      || options.geography === true && options.samples !== true) fail('invalid observer options');
   const coordinates = options.coordinates === true;
   const samples = options.samples === true;
-  const outputStride = samples ? 48 : coordinates ? 32 : 16;
+  const geography = options.geography === true;
+  const outputStride = geography ? 80 : samples ? 48 : coordinates ? 32 : 16;
   const observerEntry = coordinates ? entry
     .replace('array<vec4f>;', 'array<QaReliefSegmentOutput>;')
     .replace('struct QaReliefSegmentInput', 'struct QaReliefSegmentOutput { positionField: vec4f, coordinate: vec4f,' +
-      (samples ? ' pointSample: vec4f,' : '') + ' }\nstruct QaReliefSegmentInput')
+      (samples ? ' pointSample: vec4f,' : '') +
+      (geography ? ' geographyDirection: vec4f, geographyParent: vec4f,' : '') + ' }\nstruct QaReliefSegmentInput')
     .replace('qaReliefSegmentOutputs[idx] = vec4f(position, globalReliefField(position));',
       'qaReliefSegmentOutputs[idx].positionField = vec4f(position, globalReliefField(position));\n' +
       '  let coordinate = pointHeightCoordinate(globalReliefPointFrameAt(u32(globalRelief[15])), position);\n' +
       '  qaReliefSegmentOutputs[idx].coordinate = vec4f(coordinate, 0.0, 0.0);' +
       (samples ? '\n  let pointSample = pointHeightSample(u32(globalRelief[u32(globalRelief[15]) + 2u]), ' +
         'globalReliefPointFrameAt(u32(globalRelief[15])), coordinate);\n' +
-        '  qaReliefSegmentOutputs[idx].pointSample = vec4f(pointSample, 0.0, 0.0);' : '')) : entry;
+        '  qaReliefSegmentOutputs[idx].pointSample = vec4f(pointSample, 0.0, 0.0);' : '') +
+      (geography ? '\n  let direction = globalReliefDirection(position);\n' +
+        '  let latLon = globalReliefLatLon(direction);\n' +
+        '  qaReliefSegmentOutputs[idx].geographyDirection = vec4f(direction, latLon.x);\n' +
+        '  qaReliefSegmentOutputs[idx].geographyParent = vec4f(latLon.y, globalReliefSampleHeight(latLon.x, latLon.y), ' +
+        'globalReliefRadialAltitude(position), 0.0);' : '')) : entry;
   if (!baseStage || typeof baseStage.code !== 'string' || baseStage.code.length > 16 * 1024 * 1024
     || typeof baseStage.entryPoint !== 'string' || !Array.isArray(baseStage.bindGroups)
     || baseStage.bindGroups.length !== 3 || !baseStage.bindGroups.every(group => Array.isArray(group?.entries))
@@ -103,6 +111,7 @@ export function buildReliefSegmentObserverStage(baseStage, selector, options = {
       inputName: 'qaReliefSegmentInputs', outputName: 'qaReliefSegmentOutputs', inputStride: 32, outputStride,
       ...(coordinates ? { recordsActualWgslCoordinates: true, coordinateFunction: 'pointHeightCoordinate' } : {}),
       ...(samples ? { recordsActualWgslPointSample: true, sampleFunction: 'pointHeightSample' } : {}),
+      ...(geography ? { recordsActualWgslGeography: true, recordsActualWgslRadial: true } : {}),
       inputGroup: 3, inputBinding: 0, outputGroup: 3, outputBinding: 4, workgroupSize: [64, 1, 1],
       recordsActualWgslPosition: true, fieldFunction: 'globalReliefField', closureSHA256,
       canRejectRay: false, mappingCertificate: false, portableWgslCertificate: false,

@@ -3,7 +3,19 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: rounded geographic mapping+parent1coarse/fine
+Latest continuation PROGRESS: actual80B geographic/parent observer executed.
+5334normal+5334changed samples allsupported/0escapes incl observed-scalar
+v3composition; old48Bprefix bit-identical forboth. Radial altitude OBSERVED,
+not bounded. docs/relief-geographic-observer-2026-11-07.md retains7artifacts+
+report/guard. Child33804terminal/exit0/37.648s, GPU/wrapper/cleanup errors0.
+139focused+6retained tests pass/0skip; logs retained, assembly succeeds. No clocks/counters/security
+changes, timestamps/FPS, runtime activation, browser/native/Metal or deploy.
+Next source-derived rounded radial error+complete field composition preserving
+ray/radial correlation, then hierarchy/root/image/ALL-pass cost gates. Keep
+geographic8 and point-source20whole-leaf unresolved domains separate; no flags
+are promoted. Paid Cursor breaker remains closed; reused Codex retained review.
+
+Previous continuation: rounded geographic mapping+parent1coarse/fine
 support implemented and CPU-replayed.5334point boxes allsupported;1128/1136leaf
 boxes supported,8angular unresolved. docs/relief-geographic-support-2026-11-07.md
 retains all rows/source pins. PositiveZ/interior scope; polar/floor uncertainty

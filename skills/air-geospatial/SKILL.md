@@ -9,6 +9,9 @@ Tools-only parent1 coarse/fine coverage derives normalization/angular/grid and
 wrap uncertainty before querying source postings. Scoped positiveZ/interior
 domains; poles/uncertain floors stay unresolved. Not new geo assets, runtime
 streaming, complete-field or performance acceptance. Keep radial correlation.
+Actual selected GPU observations now pass the parent/direction/latlon gate:
+docs/relief-geographic-observer-2026-11-07.md. Radial altitude is observed, not
+bounded; this does not certify whole-ray clearance or add streamed geo assets.
 
 Use for real geographic data, planetary fields, GPS and celestial frames, not
 generic shading. Start with [feature routing](../feature-map.md) and the

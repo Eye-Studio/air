@@ -14,9 +14,11 @@ param(
     [switch]$ReliefSegmentObserver,
     [switch]$ObserverCoordinates,
     [switch]$ObserverSamples,
+    [switch]$ObserverGeography,
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
+if ($ObserverGeography -and -not $ObserverSamples) { throw 'ObserverGeography requires ObserverSamples.' }
 if ($ObserverSamples -and -not $ObserverCoordinates) { throw 'ObserverSamples requires ObserverCoordinates.' }
 if ($ObserverCoordinates -and -not ($Standalone -and $ReliefSegmentObserver)) {
     throw 'ObserverCoordinates requires Standalone ReliefSegmentObserver.'
@@ -229,6 +231,7 @@ if ($ReliefRootContext) { $targetArgs += '--root-context' }
 if ($ReliefQueryCounters) { $targetArgs += '--query-counters' }
 if ($ObserverCoordinates) { $targetArgs += '--coordinates' }
 if ($ObserverSamples) { $targetArgs += '--samples' }
+if ($ObserverGeography) { $targetArgs += '--geography' }
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
 if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,
@@ -277,6 +280,7 @@ try { $files = @(Get-ChildItem -LiteralPath $trace -File -Recurse | ForEach-Obje
 }) } catch { $cleanupErrors.Add("Trace inventory: $($_.Exception.Message)") }
 $report = [pscustomobject]@{ profilerExit = $exitCode; failure = $failure; seconds = $timer.Elapsed.TotalSeconds;
     observerCoordinates = [bool]$ObserverCoordinates; observerSamples = [bool]$ObserverSamples;
+    observerGeography = [bool]$ObserverGeography;
     backendLabels = [bool]$BackendLabels; markerRuntime = $markerRuntime;
     runMode = $(if ($Standalone) { 'standalone-dawn-qa' } else { 'nsight-capture' });
     diagnostic = $(if ($ReliefSegmentObserver) { 'relief-segment-observer' } elseif ($ReliefQueryCounters) { 'relief-query-counters' } elseif ($ReliefRootContext) { 'relief-root-context' } elseif ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });

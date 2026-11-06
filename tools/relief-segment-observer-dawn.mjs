@@ -12,17 +12,21 @@ import { createSegmentObserverCases, analyzeSegmentObserverReadback } from './re
 import { analyzePointCoordinateReadback } from './relief-point-coordinate-observer-cases.mjs';
 import { analyzePointSampleReadback } from './relief-point-sample-observer.mjs';
 import { prepareCapturedHeightHierarchies } from './captured-height-hierarchies.mjs';
+import { analyzeGeographicReadback } from './relief-geographic-observer-cases.mjs';
 
 const check = (ok, message) => { if (!ok) throw Error(message); };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const poison = size => Buffer.from(new Uint32Array(size / 4).fill(0x7fc0a111).buffer);
 
 export async function main(args) {
+  const geography = args.at(-1) === '--geography';
+  if (geography) args = args.slice(0, -1);
   const samples = args.at(-1) === '--samples';
   if (samples) args = args.slice(0, -1);
   const coordinates = args.at(-1) === '--coordinates';
   if (coordinates) args = args.slice(0, -1);
   check(!samples || coordinates, 'Point samples require coordinate mode');
+  check(!geography || samples, 'Geography requires point sample mode');
   check(args.length === 6, 'PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE OUTPUT PINNED_QUERIES required');
   const [publishedPath, originalPath, rayPath, modulePath, output, queryPath] = args;
   check(isAbsolute(modulePath) && isAbsolute(output) && (await stat(output)).isDirectory(), 'Local module/output required');
@@ -32,7 +36,7 @@ export async function main(args) {
   check(sha(cohortBytes) === 'be15f6047752f60ccab71aa8f9ce4e7109fb98c0356246cec43a263deac15e8d', 'Pinned numerical cover required');
   const { published, selector } = await loadSkyQueryFixture(publishedPath, originalPath, rayPath,
     { sceneIds: ['group0:0', 'group0:1', 'group0:6', 'group0:16', 'group0:18'] });
-  const stage = buildReliefSegmentObserverStage(published.stage, selector, { coordinates, samples });
+  const stage = buildReliefSegmentObserverStage(published.stage, selector, { coordinates, samples, geography });
   const stride = stage.manifest.outputStride;
   const fieldBytes = published.buffers.get('group0:18');
   const descriptor = fieldBytes.readFloatLE(15 * 4);
@@ -40,12 +44,16 @@ export async function main(args) {
     'Complete captured actor frame required');
   const frameBytes = fieldBytes.subarray((descriptor + 4) * 4, (descriptor + 36) * 4);
   const frame = Object.freeze(Array.from({ length: 32 }, (_, i) => frameBytes.readFloatLE(i * 4)));
-  let pointSource = null;
+  let pointSource = null, reliefSnapshot = null;
   if (samples) {
     const floats = new Float32Array(fieldBytes.length / 4);
     for (let i = 0; i < floats.length; i++) floats[i] = fieldBytes.readFloatLE(i * 4);
-    pointSource = prepareCapturedHeightHierarchies(floats).sources.actor;
+    reliefSnapshot = prepareCapturedHeightHierarchies(floats);
+    pointSource = reliefSnapshot.sources.actor;
   }
+  const uniform = published.buffers.get('group0:0');
+  const vector = i => [0, 1, 2, 3].map(k => uniform.readFloatLE(i * 16 + k * 4));
+  const worldFrame = { radius: vector(22)[1], cameraHeight: vector(14)[3], cameraPosition: vector(1).slice(0, 3), bodyCenter: vector(14).slice(0, 3) };
   const compact = (bytes, size) => Buffer.concat(Array.from({ length: bytes.length / stride },
     (_, i) => bytes.subarray(i * stride, i * stride + size)));
   const prepared = createSegmentObserverCases(JSON.parse(cohortBytes));
@@ -65,6 +73,7 @@ export async function main(args) {
     const device = await adapter.requestDevice({ requiredLimits: requiredLimits(stage, adapter.limits) });
     let destroying = false, analysis = null, coordinateAnalysis = null, changedCoordinateAnalysis = null;
     let sampleAnalysis = null, changedSampleAnalysis = null;
+    let geographicAnalysis = null, changedGeographicAnalysis = null;
     let pipelineMs = null, changedFields = 0, changedCoordinates = 0;
     const lost = device.lost.then(info => { if (!(destroying && info.reason === 'destroyed')) errors.push(`Device lost: ${info.message}`); });
     const uncaptured = event => errors.push(event.error?.message || String(event));
@@ -116,8 +125,17 @@ export async function main(args) {
           'Actual WGSL coordinate/position escaped the operation-tree envelope');
       }
       if (samples) {
-        sampleAnalysis = analyzePointSampleReadback(prepared.cases.length, normal, pointSource);
+        sampleAnalysis = analyzePointSampleReadback(prepared.cases.length, geography ? compact(normal, 48) : normal, pointSource);
         check(sampleAnalysis.heightEscapes === 0 && sampleAnalysis.weightEscapes === 0, 'Observed point sample escaped envelope');
+      }
+      const checkGeography = result => {
+        for (const key of ['positionEscapes', 'directionEscapes', 'latitudeEscapes', 'longitudeEscapes', 'parentEscapes', 'compositionEscapes']) {
+          check(result[key] === 0, 'Observed geographic/composition escape: ' + key);
+        }
+      };
+      if (geography) {
+        geographicAnalysis = analyzeGeographicReadback(prepared.cases, normal, reliefSnapshot, worldFrame);
+        checkGeography(geographicAnalysis);
       }
       const changed = Buffer.from(prepared.bytes);
       for (let at = 0; at < changed.length; at += 32) changed.writeFloatLE(changed.readFloatLE(at + 4) + 16, at + 4);
@@ -131,17 +149,22 @@ export async function main(args) {
           .equals(changedOutput.subarray(i * stride + 16, i * stride + 24))) changedCoordinates++;
       }
       check(changedFields > 0, 'Changed-input field control failed');
+      let changedCases = null;
       if (coordinates) {
         check(changedCoordinates > 0, 'Changed-input coordinate control failed');
-        const changedCases = prepared.cases.map((sample, i) => ({ ...sample,
+        changedCases = prepared.cases.map((sample, i) => ({ ...sample,
           origin: sample.origin.map((v, lane) => lane === 1 ? changed.readFloatLE(i * 32 + 4) : v) }));
         changedCoordinateAnalysis = analyzePointCoordinateReadback(changedCases, samples ? compact(changedOutput, 32) : changedOutput, frame);
         check(changedCoordinateAnalysis.positionEscapes === 0 && changedCoordinateAnalysis.coordinateEscapes === 0,
           'Changed-input coordinate/position escaped the operation-tree envelope');
       }
       if (samples) {
-        changedSampleAnalysis = analyzePointSampleReadback(prepared.cases.length, changedOutput, pointSource);
+        changedSampleAnalysis = analyzePointSampleReadback(prepared.cases.length, geography ? compact(changedOutput, 48) : changedOutput, pointSource);
         check(changedSampleAnalysis.heightEscapes === 0 && changedSampleAnalysis.weightEscapes === 0, 'Changed point sample escaped envelope');
+      }
+      if (geography) {
+        changedGeographicAnalysis = analyzeGeographicReadback(changedCases, changedOutput, reliefSnapshot, worldFrame);
+        checkGeography(changedGeographicAnalysis);
       }
       const omitted = await run(prepared.bytes, 'omitted.bin', true);
       check(omitted.equals(poison(omitted.length)), 'Omission poison control failed');
@@ -155,12 +178,14 @@ export async function main(args) {
     const report = { ok: errors.length === 0, errors, samples: prepared.cases.length, analysis, changedFields, pipelineMs, artifacts,
       ...(coordinates ? { coordinateAnalysis, changedCoordinateAnalysis, changedCoordinates, frameSha256: sha(frameBytes), outputStride: stride } : {}),
       ...(samples ? { sampleAnalysis, changedSampleAnalysis } : {}),
+      ...(geography ? { geographicAnalysis, changedGeographicAnalysis, worldFrame } : {}),
       adapter: { vendor: adapter.info.vendor, architecture: adapter.info.architecture, device: adapter.info.device, description: adapter.info.description },
       stageSha256: sha(stage.code), cohortSha256: sha(cohortBytes), canRejectRay: false, performanceAccepted: false, fullSceneAccepted: false };
     await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
     console.log(JSON.stringify({ ok: report.ok, errors, samples: report.samples, analysis, changedFields,
       ...(coordinates ? { coordinateAnalysis, changedCoordinateAnalysis, changedCoordinates } : {}),
-      ...(samples ? { sampleAnalysis, changedSampleAnalysis } : {}) })); return report;
+      ...(samples ? { sampleAnalysis, changedSampleAnalysis } : {}),
+      ...(geography ? { geographicAnalysis, changedGeographicAnalysis } : {}) })); return report;
   });
 }
 

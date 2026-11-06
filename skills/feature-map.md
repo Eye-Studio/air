@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual geographic gate: optional80B observer in relief-segment-observer-stage,
+relief-segment-observer-dawn and relief-geographic-observer-cases.mjs;
+docs/relief-geographic-observer-2026-11-07.md.5334x2direction/latlon/parent and
+OBSERVEDscalar composition checks pass. Radial observed, not bounded; no FPS.
+
 Rounded geographic parent branch: tools/relief-geographic-ops.mjs,
 relief-geography-envelope.mjs, relief-parent-sample-envelope.mjs;
 docs/relief-geographic-support-2026-11-07.md. CPU5334points/1128of1136leaves

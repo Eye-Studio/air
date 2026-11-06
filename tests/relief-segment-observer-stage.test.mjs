@@ -164,9 +164,25 @@ test('optional coordinate output retains exact canonical closure and uses a stru
 
 test('coordinate mode rejects malformed option values instead of enabling a different pass', () => {
   for (const options of [null, [], 'coordinates', { coordinates: 1 }, { coordinates: 'yes' }, { unexpected: true },
-    { samples: true }, { coordinates: true, samples: 1 }]) {
+    { samples: true }, { coordinates: true, samples: 1 }, { geography: true },
+    { coordinates: true, geography: true }, { coordinates: true, samples: true, geography: 'true' }]) {
     assert.throws(() => buildReliefSegmentObserverStage(stage, selector, options), /options/);
   }
+});
+
+test('geography observation adds two canonical vec4 records while all earlier modes remain unchanged', () => {
+  const previous = buildReliefSegmentObserverStage(stage, selector, { coordinates: true, samples: true });
+  const result = buildReliefSegmentObserverStage(stage, selector, { coordinates: true, samples: true, geography: true });
+  assert.equal(result.manifest.outputStride, 80); assert.equal(result.bindGroups[3].entries[1].buffer.minBindingSize, 80);
+  assert.equal(result.manifest.recordsActualWgslGeography, true); assert.equal(result.manifest.recordsActualWgslRadial, true);
+  assert.equal(result.manifest.closureSHA256, previous.manifest.closureSHA256);
+  assert.deepEqual(names(result.code), names(previous.code));
+  const body = fn(result.code, result.entryPoint);
+  for (const text of ['let direction = globalReliefDirection(position);', 'let latLon = globalReliefLatLon(direction);',
+    'geographyDirection = vec4f(direction, latLon.x);', 'globalReliefSampleHeight(latLon.x, latLon.y)',
+    'globalReliefRadialAltitude(position), 0.0);']) assert.ok(body.includes(text), text);
+  for (const name of names(result.code).filter(n => n !== result.entryPoint)) assert.equal(fn(result.code, name), fn(code, name));
+  assert.deepEqual(buildReliefSegmentObserverStage(stage, selector, { coordinates: true, samples: true, geography: false }), previous);
 });
 
 test('point sample option adds one canonical sample vec4 without changing either earlier ABI', () => {

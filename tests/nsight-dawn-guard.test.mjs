@@ -627,3 +627,37 @@ $rows | ConvertTo-Json -Compress -Depth 4
       ...(row.coords ? ['--coordinates'] : []), ...(row.samples ? ['--samples'] : [])]);
   }
 });
+
+test('geography mode requires the full standalone observer chain and ordered arguments', options, () => {
+  const script = String.raw`
+$ErrorActionPreference='Stop'; $tokens=$null; $errors=$null
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH,[ref]$tokens,[ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$guards=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
+  $_.Extent.Text -match "throw 'Observer(Geography|Samples|Coordinates) requires" })
+$routes=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and
+  $n.Clauses[0].Item1.Extent.Text -match '^\$Observer(Geography|Samples|Coordinates)$' },$true))
+if ($guards.Count -ne 3 -or $routes.Count -ne 3) { throw 'Expected three guards/routes' }
+$rows=@()
+for ($bits=0; $bits -lt 32; $bits++) {
+  $ObserverGeography=[bool]($bits -band 1); $ObserverSamples=[bool]($bits -band 2); $ObserverCoordinates=[bool]($bits -band 4)
+  $Standalone=[bool]($bits -band 8); $ReliefSegmentObserver=[bool]($bits -band 16)
+  $targetArgs=@('original'); $rejected=$false
+  try { foreach($g in $guards) { Invoke-Expression $g.Extent.Text } } catch { $rejected=$true }
+  if (-not $rejected) { foreach($r in $routes) { Invoke-Expression $r.Extent.Text } }
+  $rows += [pscustomobject]@{ bits=$bits; rejected=$rejected; args=@($targetArgs) }
+}
+$rows | ConvertTo-Json -Compress -Depth 4
+`;
+  const run = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    env: { ...process.env, AIR_GUARD_PATH: fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1', import.meta.url)) },
+    encoding: 'utf8', windowsHide: true, timeout: 15000,
+  });
+  assert.equal(run.status, 0, run.stderr); const rows = JSON.parse(run.stdout); assert.equal(rows.length, 32);
+  for (const row of rows) {
+    const [geography, samples, coords, standalone, observer] = [1, 2, 4, 8, 16].map(mask => Boolean(row.bits & mask));
+    assert.equal(row.rejected, geography && !samples || samples && !coords || coords && !(standalone && observer));
+    assert.deepEqual(row.args, row.rejected ? ['original'] : ['original', ...(coords ? ['--coordinates'] : []),
+      ...(samples ? ['--samples'] : []), ...(geography ? ['--geography'] : [])]);
+  }
+});

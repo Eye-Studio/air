@@ -1,0 +1,209 @@
+{
+  "ok": true,
+  "errors": [],
+  "samples": 5334,
+  "analysis": {
+    "samples": 5334,
+    "violations": 0,
+    "clearSamples": 610,
+    "clearUnsafe": 0,
+    "minimumClearMargin": 0.159930419921875,
+    "maximumLowViolation": 0,
+    "maximumHighViolation": 0,
+    "maximumPositionError": 0.011415138840675354,
+    "maximumModelFieldError": 0.007246426504025294,
+    "worst": [],
+    "sampledBoundsContained": true,
+    "sampledClearancePreserved": true,
+    "interpretation": "Selected F32 GPU samples only; not an all-points error bound, rejection certificate or cost gate",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "performanceAccepted": false,
+    "fullSceneAccepted": false
+  },
+  "changedFields": 5334,
+  "pipelineMs": 177.49310000000014,
+  "artifacts": [
+    {
+      "name": "inputs.bin",
+      "bytes": 170688,
+      "sha256": "dd2c40ee6d365e9ac4e7e43c0e0a27d357f530388754a72e1b8f22e267a47370"
+    },
+    {
+      "name": "cases.json",
+      "bytes": 1940808,
+      "sha256": "b8803d45d312cc6d705d7179aa8380132712b40cb12ca711d1ddcbb42c2c10ae"
+    },
+    {
+      "name": "stage.json",
+      "bytes": 22906,
+      "sha256": "f5344b62f350990b6e2d94bbf4c79968f385682f535f6c7a22e810933ccb1b4b"
+    },
+    {
+      "name": "normal.bin",
+      "bytes": 427040,
+      "sha256": "da2d1aa7a14306b86ff20dc590812988481dca22246082092d7e80f81a30a957"
+    },
+    {
+      "name": "changed-inputs.bin",
+      "bytes": 170688,
+      "sha256": "c5b86debd406206d13eee0a71c83f070af80dc3390b0631273c1282039ad3574"
+    },
+    {
+      "name": "changed.bin",
+      "bytes": 427040,
+      "sha256": "15eddb6dded6ba9e0e78e7ff67dec2798070637f40ad5396f78027d4e8ed328d"
+    },
+    {
+      "name": "omitted.bin",
+      "bytes": 427040,
+      "sha256": "ca498a55dec2f22a8895a5a4977a248eaa41a78a839c649f77329ed08e54597d"
+    }
+  ],
+  "coordinateAnalysis": {
+    "samples": 5334,
+    "positionEscapes": 0,
+    "coordinateEscapes": 0,
+    "supported": 5334,
+    "unresolved": 0,
+    "maximumCoordinateWidthCells": 6.306640625,
+    "worst": [],
+    "escapeCountUnit": "scalar lanes; position has 3 and coordinate has 2 per sample",
+    "worstOrdering": "coordinate-cell error descending, then position-world error descending, then sample index",
+    "interpretation": "Selected observed positions/coordinates versus bounded operation trees only; unresolved is not containment or a field certificate.",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "mappingCertificate": false,
+    "fieldCertificate": false,
+    "performanceAccepted": false
+  },
+  "changedCoordinateAnalysis": {
+    "samples": 5334,
+    "positionEscapes": 0,
+    "coordinateEscapes": 0,
+    "supported": 5334,
+    "unresolved": 0,
+    "maximumCoordinateWidthCells": 6.3056640625,
+    "worst": [],
+    "escapeCountUnit": "scalar lanes; position has 3 and coordinate has 2 per sample",
+    "worstOrdering": "coordinate-cell error descending, then position-world error descending, then sample index",
+    "interpretation": "Selected observed positions/coordinates versus bounded operation trees only; unresolved is not containment or a field certificate.",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "mappingCertificate": false,
+    "fieldCertificate": false,
+    "performanceAccepted": false
+  },
+  "changedCoordinates": 5334,
+  "frameSha256": "2bdcf6911a87caddd9a6218b1f9d9e2c7cc0f258d86c9599e0171fbb5674cf22",
+  "outputStride": 80,
+  "sampleAnalysis": {
+    "samples": 5334,
+    "supported": 5334,
+    "unresolved": 0,
+    "outsideOnly": 191,
+    "heightEscapes": 0,
+    "weightEscapes": 0,
+    "maximumHeightWidth": 0.000457763671875,
+    "maximumWeightWidth": 0.00000286102294921875,
+    "worst": [],
+    "interpretation": "Actual observed-coordinate source sampling only, not whole-ray projection/field clearance or cost",
+    "canRejectRay": false,
+    "fieldCertificate": false,
+    "portableWgslCertificate": false,
+    "performanceAccepted": false
+  },
+  "changedSampleAnalysis": {
+    "samples": 5334,
+    "supported": 5334,
+    "unresolved": 0,
+    "outsideOnly": 191,
+    "heightEscapes": 0,
+    "weightEscapes": 0,
+    "maximumHeightWidth": 0.00042724609375,
+    "maximumWeightWidth": 0.00000286102294921875,
+    "worst": [],
+    "interpretation": "Actual observed-coordinate source sampling only, not whole-ray projection/field clearance or cost",
+    "canRejectRay": false,
+    "fieldCertificate": false,
+    "portableWgslCertificate": false,
+    "performanceAccepted": false
+  },
+  "geographicAnalysis": {
+    "samples": 5334,
+    "supported": 5334,
+    "unresolved": 0,
+    "geographySupported": 5334,
+    "parentSupported": 5334,
+    "compositionSupported": 5334,
+    "compositionUnresolved": 0,
+    "positionEscapes": 0,
+    "directionEscapes": 0,
+    "latitudeEscapes": 0,
+    "longitudeEscapes": 0,
+    "parentEscapes": 0,
+    "compositionEscapes": 0,
+    "minimumObservedRadial": 340.6034240722656,
+    "maximumObservedRadial": 6258.65869140625,
+    "worst": [],
+    "logicalSha256": "70b80009de9ca202cc051dba709e16d6a4b9b78be9909ee6172932cd5c7d2b2d",
+    "escapeCountUnit": "scalar lanes; position/direction have three lanes, all other escape counts one per sample",
+    "interpretation": "Selected v3 operation-tree observations only. Composition uses observed radial/parent/point scalars; no radial envelope or whole-ray field certificate.",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "mappingCertificate": false,
+    "fieldCertificate": false,
+    "performanceAccepted": false
+  },
+  "changedGeographicAnalysis": {
+    "samples": 5334,
+    "supported": 5334,
+    "unresolved": 0,
+    "geographySupported": 5334,
+    "parentSupported": 5334,
+    "compositionSupported": 5334,
+    "compositionUnresolved": 0,
+    "positionEscapes": 0,
+    "directionEscapes": 0,
+    "latitudeEscapes": 0,
+    "longitudeEscapes": 0,
+    "parentEscapes": 0,
+    "compositionEscapes": 0,
+    "minimumObservedRadial": 346.859130859375,
+    "maximumObservedRadial": 6265.11181640625,
+    "worst": [],
+    "logicalSha256": "70b80009de9ca202cc051dba709e16d6a4b9b78be9909ee6172932cd5c7d2b2d",
+    "escapeCountUnit": "scalar lanes; position/direction have three lanes, all other escape counts one per sample",
+    "interpretation": "Selected v3 operation-tree observations only. Composition uses observed radial/parent/point scalars; no radial envelope or whole-ray field certificate.",
+    "canRejectRay": false,
+    "portableWgslCertificate": false,
+    "mappingCertificate": false,
+    "fieldCertificate": false,
+    "performanceAccepted": false
+  },
+  "worldFrame": {
+    "radius": 6371000,
+    "cameraHeight": 370,
+    "cameraPosition": [
+      0,
+      0,
+      0
+    ],
+    "bodyCenter": [
+      0,
+      -2489465,
+      -5864888.5
+    ]
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "stageSha256": "40291dc1581dccefadf2da7c1ed3b0585f4267258553ced2505356b94b510b04",
+  "cohortSha256": "be15f6047752f60ccab71aa8f9ce4e7109fb98c0356246cec43a263deac15e8d",
+  "canRejectRay": false,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

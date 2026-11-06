@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual parent/geography: docs/relief-geographic-observer-2026-11-07.md.
+5334x2samples pass geographic/parent bounds and observed-scalar v3composition;
+old48Bprefix exact. Radial altitude is observed, NOT a certified radial error.
+Next source-derived radial rounding+complete field with ray correlation intact;
+never use observed maxima or position-box width as a replacement. No FPS gate.
+
 Rounded parent geography: docs/relief-geographic-support-2026-11-07.md.
 Normalize/asin/degrees and coarse/fine support propagate WGSL operation errors;
 CPU5334points+1128of1136leaves supported,8angular unresolved. Parent widths are

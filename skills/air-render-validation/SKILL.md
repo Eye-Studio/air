@@ -9,6 +9,12 @@ Explicit ObserverCoordinates standalone mode retains default16B ABI; optional
 input, omitted dispatch and actualframe bytes.5334x2selected points contained,
 not whole-field/portable/FPS/native/Metal acceptance. No counter access needed.
 
+Geography observation adds80B mode through explicit ObserverGeography, requiring
+all prior observer flags; old16B/32B/48B unchanged. Actual5334x2samples pass,
+old48Bprefix exact: docs/relief-geographic-observer-2026-11-07.md. Check20finite
+lanes/five pads/tails and observed-scalar composition separately. Radial min/max
+are observations, not error bounds. No whole-ray or full-scene cost acceptance.
+
 Point sampling extends the SAME observer with explicit ObserverSamples/48B
 records; default16B/32B unchanged. docs/relief-point-sample-envelope-2026-11-07.md.
 Preserve initial GPU report separately from refined CPU reanalysis; compare old
