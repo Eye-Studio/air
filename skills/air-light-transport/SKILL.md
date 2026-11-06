@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact dry Glass indexed storage: docs/glass-indexed-storage-2026-11-06.md.
+Expand/Local/Solar avoid full base-record copies; same leg count/index policy,
+1104B ABI/Z3/optics. Independent pinned preceding-builder source oracle; wet
+byte-identical. Real full Orbit A/B/A Vulkan18.489/17.011/18.647ms, DX12
+15.998/15.442/16.124ms with all primary/HDR/input identities exact. Bounded
+GPU cost gain, NOT browser/M4/FPS or cold-compile acceptance; delivery separate.
+
 Native Orbit Glass attribution: docs/native-orbit-glass-cost-2026-11-06.md.
 Prepare/Expand/Solar/Compose all costly, not Solar alone. Existing dry graph
 already gates inactive records/Z3/indexed compose. 1104B record does not PROVE

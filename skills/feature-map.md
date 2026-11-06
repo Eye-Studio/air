@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dry Glass indexed-storage optimization: shared ray-glass-transport-builder.js
+compactOpaqueGlassTransport; exact source/ABI oracle glass-dry-indexed-storage
+test and full real Orbit Vulkan/DX12 A/B/A evidence:
+docs/glass-indexed-storage-2026-11-06.md. Same imagery, no ray/feature reduction.
+
 Fixed Orbit production graph replay: gfx/orbit_fixed_frame_gpu_tests.rs under
 pro_frame test owner; actual authored world/Jolt player/followcamera/character/
 relief/textures. Shared settings packing now uniforms.rs::apply_scene_settings.

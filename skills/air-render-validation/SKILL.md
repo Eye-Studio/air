@@ -119,6 +119,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Dry Glass exact storage candidate full A/B/A completed on Vulkan+DX12;
+docs/glass-indexed-storage-2026-11-06.md. Reused SAME old embedded test EXE for
+both controls, candidate separate; each timed dispatch has primary+HDR poison/
+finite/identity gates. Real fixed graph gain8%Vk/3.5%Dx, controls drift<1%.
+No whole-game/browser/mobile/cold-compile claim; do not rerun unchanged gates.
+
 Fixed authored full Orbit replay is now available:
 docs/native-orbit-fixed-frame-2026-11-06.md. Actual world/player/followcamera,
 textures/relief/pose/BVH/Reflections/character, same production settings packer.

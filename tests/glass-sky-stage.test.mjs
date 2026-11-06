@@ -103,7 +103,8 @@ for (const [primaryWater, original] of graphs) {
       `if (gid.z >= ${primaryWater ? 12 : 3}u) { return; }`,
       'if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }',
       primaryWater ? 'let legIndex = gid.z / 4u;' : 'let legIndex = gid.z;',
-      'if (legIndex >= u32(base.legCount)) { return; }',
+      primaryWater ? 'if (legIndex >= u32(base.legCount)) { return; }'
+        : 'if (legIndex >= legCount) { return; }',
       ...(primaryWater ? ['let leafIndex = gid.z % 4u;', 'if (leafIndex >= count) { return; }'] : [])]) {
       assert.ok(main.includes(guard), guard);
     }

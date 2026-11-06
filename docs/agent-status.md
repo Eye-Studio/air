@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Exact Dry Glass Storage Optimization Accepted, Delivery Pending
+
+Previousfixedreplayturn PROGRESS/c2160be0c pushed. Current shared dryGlass
+Expand/Local/Solar scalarlegCount+indexedleg reads avoid wholebase byvalue,
+same1104B ABI/Z3/math/policies; wet source byteexact. Independent bounded Codex
+Tesla tests pinned oldbuilderSHA/noGit-runtime and exact entry-only change,
+workerCLOSED; noCursorretry. RealfullOrbitA/B/A with SAME oldEXE bothcontrols:
+Vulkan18.488832/17.010688/18.646528ms (7.99/8.77%gain, .85%controldrift),
+DX12/DXC15.998464/15.442432/16.123904ms (3.48/4.23%, .78%drift). All primary/
+HDR/uniform/character/BVH/source/payload identities match perbackend everyarm.
+Raw6logs docs/evidence/glass-indexed-storage-20261106/, methoddoc samebasename.
+FullNode3058PASS38SKIP0FAIL90.741s; native209PASS29ignore18.58s, alltargets12.66s,
+appbuild7.74sPASS. OrdinaryVulkan1280x800 menu->Orbit ready/image->menu->Lab ready/
+imagePASS; ownedPID19564 CLOSED/exitverified. ColdGlassSolar14.22s remainsOPEN.
+Webbuild178.1sPASS/dirtyc216base app2214d1eecc char681dac9a87 stylesbe87a848e6.
+Next exactCI+trustedpublicHTTPS delivery gate after sourcepush; no browserGPU/
+M4/FPS/coldcompile/wholegoal acceptance. Fullgoal ACTIVE; no settings/security
+changes or leftoverownGPU/processes. Keep originalscope, do not repeat accepted
+A/B/A or resurrect oldskycache/root/fission trials unchanged.
+
 ## Latest: Fixed Full Authored Orbit GPU Replay
 
 Previous attribution turn PROGRESS/newcostevidence. Current code refactors exact
