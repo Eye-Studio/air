@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Owned fine trace preparation: fine-relief.mjs::getOwnedFineReliefTraceSource
+private exact-field/radius certificate, unchanged legacy packet/sampling.
+Point schema/publication hazards and open gates:
+docs/point-fine-domain-preparation-2026-11-06.md.
+
 Specular indexed-base research CLOSED/no gain: tool-only capture transform and
 independent source/payload tests; native replay bounded repeats/reheat/per-draw
 SHA with post-warmup restore. ActualA/B/A rejection, raw identities, final smoke

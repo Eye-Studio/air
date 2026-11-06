@@ -3,8 +3,17 @@ import { isOwnedGlobalRelief, globalReliefHeightRange } from './global-relief.mj
 
 export const FINE_SIZE = TILE_CELLS * 2 + 2;
 const BLEND = .5;
+const ownedTraceSources = new WeakMap();
 const wrap = value => ((value % 360) + 360) % 360;
 const smooth = value => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
+
+/** Immutable preparation certificate, not a caller-supplied packet attestation. */
+export function getOwnedFineReliefTraceSource(field, radius) {
+  const source = ownedTraceSources.get(field);
+  if (!source) return null;
+  if (radius !== source.radius) throw RangeError('fine relief trace radius changed');
+  return source;
+}
 
 /** Fixed geographic residency, independent of camera-relative render origins. */
 export function fineReliefPlan(lat, lon) {
@@ -91,9 +100,15 @@ export function createFineRelief(base, bytes, { x, y, radius } = {}) {
     const fine = row(iy) * (1 - fy) + row(iy + 1) * fy;
     return coarse + (fine - coarse) * weight;
   }
-  return Object.freeze({ ...base, sampleHeight, detail: Object.freeze({ x, y, size: FINE_SIZE, blendDegrees: BLEND }),
+  const field = Object.freeze({ ...base, sampleHeight, detail: Object.freeze({ x, y, size: FINE_SIZE, blendDegrees: BLEND }),
     gpuPacket(bodyRadius) {
       if (bodyRadius !== radius) throw RangeError('fine relief radius changed');
       return packet.slice();
     } });
+  if (isOwnedGlobalRelief(base)) {
+    ownedTraceSources.set(field, Object.freeze({ radius, x, y,
+      coarseMinimum: parent[4], coarseMaximum: parent[5], coarseBound: parent[6],
+      minimum: packet[4], maximum: packet[5], bound: packet[6] }));
+  }
+  return field;
 }

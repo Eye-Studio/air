@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
-import { fineReliefPlan, createFineRelief, FINE_SIZE } from '../engine/terrain/fine-relief.mjs';
+import { fineReliefPlan, createFineRelief, FINE_SIZE, getOwnedFineReliefTraceSource } from '../engine/terrain/fine-relief.mjs';
 import { encodeReliefTile, decodeReliefTile, reliefTileAt, TILE_SIZE } from '../engine/terrain/relief-tile.mjs';
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
 import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
@@ -18,6 +18,27 @@ function fixture(plan) {
       return 1500 + Math.sin(gx / 23) * 400 + Math.cos(gy / 17) * 300;
     }) }));
 }
+
+test('fine trace certificates require the exact owned field and physical radius', () => {
+  const base = parent(), plan = fineReliefPlan(46.5, 9.5), bytes = fixture(plan);
+  const field = createFineRelief(base, bytes, { ...plan, radius: R });
+  const packet = field.gpuPacket(R), coarse = base.gpuPacket(R);
+  const source = getOwnedFineReliefTraceSource(field, R);
+  assert.deepEqual(source, { radius: R, x: plan.x, y: plan.y,
+    coarseMinimum: coarse[4], coarseMaximum: coarse[5], coarseBound: coarse[6],
+    minimum: packet[4], maximum: packet[5], bound: packet[6] });
+  assert.ok(Object.isFrozen(source));
+  assert.throws(() => { source.coarseBound = 0; }, TypeError);
+  packet.fill(0);
+  assert.equal(getOwnedFineReliefTraceSource(field, R), source);
+  assert.equal(getOwnedFineReliefTraceSource({ ...field }, R), null);
+  assert.equal(getOwnedFineReliefTraceSource(Object.create(field), R), null);
+  assert.throws(() => getOwnedFineReliefTraceSource(field, R + 1), /radius changed/);
+  const unowned = createFineRelief({ ...base }, bytes, { ...plan, radius: R });
+  assert.equal(getOwnedFineReliefTraceSource(unowned, R), null);
+  assert.equal(getOwnedFineReliefTraceSource(base, R), null);
+  assert.deepEqual(unowned.gpuPacket(R).subarray(0, 4), field.gpuPacket(R).subarray(0, 4));
+});
 
 test('fine window is stable, bounded, wrapped and rejects invalid geography', () => {
   assert.deepEqual(fineReliefPlan(0, 180), fineReliefPlan(0, -180));
