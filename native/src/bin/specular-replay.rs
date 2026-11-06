@@ -9,7 +9,14 @@ mod instance;
 use capture_io::Capture;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::{collections::HashMap, error::Error, num::NonZeroU64, path::Path, time::Instant};
+use std::{
+    collections::HashMap,
+    error::Error,
+    io::Write,
+    num::NonZeroU64,
+    path::{Path, PathBuf},
+    time::Instant,
+};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 fn n(v: &Value) -> Result<u32> {
     Ok(u32::try_from(v.as_u64().ok_or("Expected u32")?)?)
@@ -218,6 +225,42 @@ fn environment_count(name: &str, default: u32, min: u32, max: u32) -> Result<u32
     }
 }
 
+fn dump_filename(sha256: &str, backend: &str, repeat: u32) -> Result<String> {
+    if sha256.len() != 64 || !sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("Dump requires a 64-digit capture SHA256".into());
+    }
+    if !matches!(backend, "vulkan" | "dx12") || repeat >= 32 {
+        return Err("Invalid dump backend or repeat".into());
+    }
+    Ok(format!(
+        "{}-{backend}-repeat-{repeat:02}.rgba16float",
+        sha256.to_ascii_lowercase()
+    ))
+}
+
+fn preflight_dumps(
+    directory: &Path,
+    sha256: &str,
+    backend: &str,
+    repeats: u32,
+) -> Result<Vec<PathBuf>> {
+    if directory.as_os_str().is_empty() || !directory.is_dir() {
+        return Err("AIR_REPLAY_DUMP_DIR must name an existing directory".into());
+    }
+    let directory = directory.canonicalize()?;
+    let mut paths = Vec::new();
+    for repeat in 0..repeats {
+        let path = directory.join(dump_filename(sha256, backend, repeat)?);
+        match std::fs::symlink_metadata(&path) {
+            Ok(_) => return Err(format!("Refusing existing dump: {}", path.display()).into()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
+        }
+        paths.push(path);
+    }
+    Ok(paths)
+}
+
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() < 2 || args.len() > 3 {
@@ -234,6 +277,9 @@ fn main() -> Result<()> {
         "dx12" => wgpu::Backends::DX12,
         _ => return Err("Unknown backend".into()),
     };
+    let dump_paths = std::env::var_os("AIR_REPLAY_DUMP_DIR")
+        .map(|directory| preflight_dumps(Path::new(&directory), &c.sha256, &args[1], repeats))
+        .transpose()?;
     let control = args.get(2).map(String::as_str);
     let mutate_input = control == Some("mutate-input");
     let profile_stages = control == Some("profile-stages");
@@ -701,8 +747,25 @@ fn main() -> Result<()> {
                 }
             }
         }
+        // Diagnostic raw half-float bytes only: no row padding or timestamps.
+        let dump_bytes = dump_paths.as_ref().map(|_| {
+            let mut bytes = Vec::with_capacity(width as usize * height as usize * 8);
+            for y in 0..height as usize {
+                let start = y * row as usize;
+                bytes.extend_from_slice(&mapped[start..start + width as usize * 8]);
+            }
+            bytes
+        });
         drop(mapped);
         readback.unmap();
+        if let (Some(paths), Some(bytes)) = (&dump_paths, dump_bytes) {
+            let path = &paths[repeat as usize];
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(path)?;
+            file.write_all(&bytes)?;
+        }
         println!(
             "{}",
             json!({"outputSha256":output_sha256,"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
@@ -719,6 +782,30 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod profile_tests {
     use super::*;
+    #[test]
+    fn dump_names_are_deterministic_leaves_and_repeat_specific() {
+        let sha = "AB".repeat(32);
+        let name = dump_filename(&sha, "vulkan", 0).unwrap();
+        assert_eq!(
+            name,
+            format!("{}-vulkan-repeat-00.rgba16float", "ab".repeat(32))
+        );
+        assert_eq!(Path::new(&name).components().count(), 1);
+        assert_ne!(name, dump_filename(&sha, "vulkan", 1).unwrap());
+        assert_ne!(name, dump_filename(&sha, "dx12", 0).unwrap());
+        assert!(dump_filename(&sha, "dx12", 31).is_ok());
+    }
+    #[test]
+    fn dump_names_reject_unsafe_or_invalid_components() {
+        let sha = "ab".repeat(32);
+        for invalid in ["", "../capture", &"g".repeat(64), &"a".repeat(63)] {
+            assert!(dump_filename(invalid, "vulkan", 0).is_err());
+        }
+        for backend in ["", "../dx12", "dx12/file", "dx12\\file", "Vulkan"] {
+            assert!(dump_filename(&sha, backend, 0).is_err());
+        }
+        assert!(dump_filename(&sha, "dx12", 32).is_err());
+    }
     #[test]
     fn replay_counts_are_explicit_and_bounded() {
         assert_eq!(bounded_count(None, 2, 2, 32).unwrap(), 2);

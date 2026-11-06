@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual marcher-work image: docs/specular-relief-counters-2026-11-06.md. Counts
+are diagnostic colorreplacement/expected mismatch, not imagequality/FPS/cost.
+Opt-in AIR_REPLAY_DUMP_DIR dumps existing checked unpadded output/create_new,
+preflights all paths beforeGPU. Analyze exactinteger/sentinel/classes/constraints;
+no crossbackend scope or budget reduction from a retained frame's zeroexhaustion.
+
 Actual root-queue rejection: docs/specular-relief-queue-2026-11-06.md. Strict
 source-SHA/single-ray closure, 11tests/Naga,60whole native replay images pass;
 sameEXE A/B/A cost14..17%worse. Do NOT promote correctness to performance or

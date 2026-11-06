@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Real rootwork telemetry: tools/specular-relief-counters.mjs -> diagnosticRGBA16F
+-> optional specular-replay AIR_REPLAY_DUMP_DIR -> analyze-relief-counters.mjs.
+Private counters/exact24bitpack/unusedfield guards/defaultOFF/nooverwrite export.
+Actual counts/next nearesthit constraint: docs/specular-relief-counters-2026-11-06.md.
+
 Actual workgroup step/refill QA: tools/specular-relief-queue.mjs, dry Expand
 only, source-SHA admission/unchanged384B ABI/bindings/normal-mask-patch resume.
 Vulkan wholepass costREJECTED14..17%slower despite60exactnative frames:

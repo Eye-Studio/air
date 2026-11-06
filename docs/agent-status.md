@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Latest: Actual March Counts Identify Miss-Ray Work
+
+Previous turn PROGRESS f09cc727 rejected actualworkgroupqueue on cost. Thisturn
+adds QA-only invocationprivate rootsteps/retry/class+foreground flags, exact24bit
+unusedpad packing and diagnosticCompose image; no newbindings/atomics/queue.
+Finalf661f672...capture twoVk outputs exact1c01203f.../0nonfinite.28,853rootcalls,
+486,813steps;444,175(91.24%)steps endintervalMISS;0budgetexhaustions.515rays>=128
+take23.70%steps.3,933rays had an existing nonbodyhit beforebodyquery/101,964steps;
+1,160ofthosemisses take90,822steps. Actual counts, not FPS/cost attribution.
+Method/rawpaths/constraints: docs/specular-relief-counters-2026-11-06.md.
+Newoptional AIR_REPLAY_DUMP_DIR existingdir/preflight/create_new/unpadded output
+export; no default change/overwrite/tolerance relaxation. NewEXE95b09e92...;
+defaultoriginal2outputs stillcanonical6b.../0nonfinite/original460browserdiff.
+Offlinebuild+22native testsPASS; existingdump refusalbeforeGPU confirmed.
+Independent Kepler native dump+14counter tests; coordinator analyzer4tests and
+fixed scratchmember whitespace/commentbypass with shared nestedcommentmasker.
+FourNode suites46/46PASS/Naga0skip; finaltoolreproducesmeasuredf661...exactly.
+NEXT bounded nearest-hit earlytermination only for dryExpand `.hit` consumer:
+preserve canonicalsteps until provably unabletowin, masks/explicitpatch/normal;
+do NOT change tExit math or shared body-distance/atmosphere/Solar semantics.
+Not implemented/accepted. No blind queue sweep or reduction in terrain quality.
+FullgoalACTIVE, no proddeployment fromdiagnostic. OwnGPU/buildhandles terminal.
+
 ## Latest: Actual Workgroup Root Queue Rejected On Cost
 
 Previous turn PROGRESS e8dae633 source-derived phase correctness. This turn

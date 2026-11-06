@@ -7,7 +7,7 @@ const loopAnchor = 'for (var i = 0; i < stepLimit; i = i + 1) {';
 const helpers = ['GlobalReliefStepperState', 'initGlobalReliefStepper', 'advanceGlobalReliefStepper', 'intersectGlobalReliefStepped'];
 const check = (ok, message) => { if (!ok) throw Error(message); };
 
-function maskedComments(code) {
+export function maskWgslComments(code) {
   const chars = code.split('');
   let depth = 0, line = false;
   for (let i = 0; i < code.length; i++) {
@@ -37,7 +37,7 @@ export function redirectGlobalReliefStepperCalls(source, functionRange) {
   const range = functionRange(source, 'intersectGlobalReliefDistance');
   check(range && source.slice(range.start, range.end) === range.text, 'Canonical root range required');
   const name = 'intersectGlobalReliefDistance';
-  const calls = [...maskedComments(source).matchAll(/\bintersectGlobalReliefDistance\s*\(/g)]
+  const calls = [...maskWgslComments(source).matchAll(/\bintersectGlobalReliefDistance\s*\(/g)]
     .filter(match => match.index < range.start || match.index >= range.end);
   check(calls.length > 0, 'Actual root caller required');
   let result = source;
@@ -53,7 +53,7 @@ export function createGlobalReliefStepper(source, functionRange) {
   check(!helpers.some(name => new RegExp(`\\b${name}\\b`).test(source)), 'Fresh root source required');
   const range = functionRange(source, 'intersectGlobalReliefDistance');
   check(range && source.slice(range.start, range.end) === range.text, 'Canonical root range required');
-  const code = maskedComments(range.text);
+  const code = maskWgslComments(range.text);
   check(code.startsWith('fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> f32 {'), 'Canonical root signature');
   check(code.split(loopAnchor).length === 2, 'Canonical bounded root loop required');
   const start = code.indexOf(loopAnchor), open = start + loopAnchor.length - 1, end = blockEnd(code, open);

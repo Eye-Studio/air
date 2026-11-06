@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual dry Expand rootwork: docs/specular-relief-counters-2026-11-06.md.
+28,853calls/486,813steps;91.24%steps endMISS,0exhaustions. Some90,822misssteps
+have an alreadyfound opaquehit. Next nearest-hit shortcut must preserve root
+math/mask/patch/normal and exclude body-distance/atmosphere/Solar consumers.
+Counts are instrumented GPU evidence, NOT cost gains or reason to lower budgets.
+
 Actual workgroup root queue cost REJECTED: docs/specular-relief-queue-2026-11-06.md.
 256jobs/64lanes step/refill retains canonical native image but Vulkan wholepass
 14..17%slower. NO activation or unchanged queue-size sweep. Dry Expand has one

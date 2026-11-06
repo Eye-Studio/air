@@ -14,10 +14,14 @@ const auditedSources = new Set([
   'eda82bedf48ee09b832915e79e70affe7a26bb2dfa9ca8219d93573dc6b80c7e', // fused
 ]);
 
-export function queuedReliefExpand(source, range) {
+export function assertAuditedSingleRayExpand(source) {
   if (typeof source !== 'string' || !auditedSources.has(createHash('sha256').update(source).digest('hex'))) {
     throw Error('Audited single-ray Expand source required');
   }
+}
+
+export function queuedReliefExpand(source, range) {
+  assertAuditedSingleRayExpand(source);
   const entry = range(source, 'specularMain');
   const root = range(source, 'intersectGlobalReliefDistance');
   const required = [
