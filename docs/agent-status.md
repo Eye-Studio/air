@@ -1,5 +1,37 @@
 # Current Agent Handoff
 
+## Latest: Buffered Delivery Recovery Verified
+
+Previous turn PROGRESS: real point/fine candidate rejected by measured cost,
+not activated. This continuation fixes the tiny-headroom recovery policy.
+Committed/pushed eb041217: manual retention target20/25/30GiB, default25, fixed
+allowlist before remote shell; same host/repos/keep10/48h/container/no-force/
+max40 guards. NO automatic cleanup and deploy minimum still20GiB. Codex Banach
+implemented tests; coordinator reviewed/re-ran12PASS0skip1.385s including actual
+extracted Bash target/boundary behavior. Worker CLOSED, no Cursor paid retry.
+
+Fresh dry42164927435/job127719061442 SUCCESS,97frontend+47world eligible/0removed,
+root20,681,416KiB. ONE reclaim42165139676/job127719750864 SUCCESS,7oldlocal
+frontend tags removed,0worlddata; root20,746,248->26,265,232KiB (25.05GiB).
+Then ONE original failed-jobs rerun42164373407attempt2 at exactd9d393548 SUCCESS:
+build127720244784/deploy127721283468. Actual prebuild26,262,428KiB; geographic
+cook stages CACHED, not a GPU shader-cache claim. No quality/features changed.
+
+Coordinator publicHTTPS verify PASS exactd9d393548d0c8abd0d8241f35cf96f10a77dda0c,
+app.c8903841a2.js/character.e339d0eda0.js/builtAt04:57:51.147Z/fivebundles/fourUI.
+ONE POST-deploy read-only diagnostic42165813853/job127721925967 SUCCESS:
+25,726,864KiB free at05:00:50UTC (~24.53GiB,4.53GiB abovegate), inodes21%.
+Raw selected logs/receipt: docs/evidence/runner-buffered-headroom-20261106/;
+method/limits: docs/runner-buffered-headroom-2026-11-06.md. Observed df deltas
+are NOT Docker-unique bytes. Finite capacity remains; no repeated sweep/rerun.
+All owned handles terminal; no windows, browser workaround, counter/security/
+driver/proxy changes. Full original product goal ACTIVE; Earth FPS and NVIDIA
+startup NOT fixed by this delivery work. Rejected domain route remains OFF.
+
+NEXT return to actual renderer performance/caller or hardware evidence (counter
+access still unconfirmed), or explicit browser/native arithmetic diagnosis.
+Do NOT resume rejected per-query domain RHI activation or unchanged cost trials.
+
 ## Latest: Real Point/Fine Cost Rejected, No Runtime Activation
 
 Checkpoint committed/pushed asd9d393548. Its shader-path change triggered

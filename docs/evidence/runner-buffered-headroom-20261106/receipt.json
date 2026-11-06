@@ -1,0 +1,60 @@
+{
+  "status": "BUFFERED_MANUAL_RECOVERY_AND_PUBLICATION_VERIFIED",
+  "workflowCommit": "eb041217884b91379bca8ba050c56a54b0dc5ee9",
+  "releaseRevision": "d9d393548d0c8abd0d8241f35cf96f10a77dda0c",
+  "dryRun": {
+    "runId": 42164927435,
+    "jobId": 127719061442,
+    "conclusion": "success",
+    "reclaim": false,
+    "targetGiB": 25,
+    "eligibleFrontendTags": 97,
+    "eligibleWorldTags": 47,
+    "removedTags": 0,
+    "endAvailableKiB": 20681416
+  },
+  "reclaim": {
+    "runId": 42165139676,
+    "jobId": 127719750864,
+    "conclusion": "success",
+    "targetGiB": 25,
+    "maximumTags": 40,
+    "removedFrontendTags": 7,
+    "removedWorldTags": 0,
+    "beforeAvailableKiB": 20746248,
+    "afterAvailableKiB": 26265232,
+    "deltaScope": "Observed root filesystem availability, not measured Docker-unique bytes"
+  },
+  "deployment": {
+    "runId": 42164373407,
+    "attempt": 2,
+    "conclusion": "success",
+    "buildJobId": 127720244784,
+    "deployJobId": 127721283468,
+    "preBuildAvailableKiB": 26262428,
+    "minimumAvailableKiB": 20971520,
+    "geographicPreparationCached": true,
+    "gpuShaderCacheProven": false,
+    "independentPublicHttps": "PASS, see public-release.json"
+  },
+  "postDeploymentInspection": {
+    "runId": 42165813853,
+    "jobId": 127721925967,
+    "conclusion": "success",
+    "observedAtUtc": "2026-11-06T05:00:50Z",
+    "availableKiB": 25726864,
+    "bufferAboveBuildGateKiB": 4755344,
+    "inodesUsedPercent": 21
+  },
+  "workflowChecks": { "pass": 12, "fail": 0, "skip": 0, "actualExtractedBashCases": true },
+  "automaticCleanupAdded": false,
+  "buildSafetyGateLowered": false,
+  "productionRenderingChanged": false,
+  "performanceGoalComplete": false,
+  "limits": [
+    "Manual 25GiB recovery is finite headroom, not a storage capacity guarantee",
+    "Current-container IDs and latest ten tags per repo protected by existing workflow predicates",
+    "No containers, volumes, permanent world assets, unrelated repositories or remote registry tags removed",
+    "HTTPS artifact verification does not establish visual correctness or FPS"
+  ]
+}

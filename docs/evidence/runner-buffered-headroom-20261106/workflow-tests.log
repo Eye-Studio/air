@@ -1,0 +1,20 @@
+✔ image retention is opt-in, manual and restricted to Air local release tags (0.6542ms)
+✔ retention preserves newest releases, used images and Docker conflict protection (0.1875ms)
+✔ source guard: manual target is a choice limited to 20/25/30 with default 25 (0.5997ms)
+✔ source guard: target is allowlisted before shell interpolation and Docker inspection (0.1146ms)
+✔ shell behavior: extracted case maps supported targets to their fixed KiB values (391.4905ms)
+✔ shell behavior: extracted case rejects unknown targets before continuing (614.4423ms)
+✔ shell behavior: stop and final validation use each selected target at its boundary (700.1696ms)
+✔ cache recovery is manual, opt-in and independent of disk-full runner (0.5445ms)
+✔ recovery gates host, active builders, private Air cache age and disk headroom (0.2272ms)
+✔ disk inspection is manual and independent of a disk-full self-hosted runner (0.6003ms)
+✔ inspection reuses deployment SSH identity without mutating storage or revealing environments (0.2056ms)
+✔ deployment checks build and Docker filesystems before starting image build (0.8643ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1771.187

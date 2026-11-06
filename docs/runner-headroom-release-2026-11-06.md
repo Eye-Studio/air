@@ -1,5 +1,11 @@
 # Publication Recovered After Headroom Failure
 
+Successor: `docs/runner-buffered-headroom-2026-11-06.md`. Manual recovery now
+targets25GiB by default with all previous protections. Actual d9d393548 attempt2
+published; independent post-deployment availability24.53GiB/4.53GiB buffer and
+exact public HTTPS verified. The54MiB/unknown-post-build risk below is historical,
+not the current measurement. Finite capacity/future growth remain limits.
+
 ## Cause And Current Space
 
 Expected runtime `f830af0c91109fa533b64252032d409a52f9d144` did trigger

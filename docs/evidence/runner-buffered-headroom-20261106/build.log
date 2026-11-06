@@ -1,0 +1,61 @@
+2026-11-06T04:55:13.8967907Z /dev/vda1        206375236 169611020  26262428      87% /
+2026-11-06T04:55:13.9044036Z /dev/vda1        206375236 169611020  26262428      87% /
+2026-11-06T04:55:13.9111238Z /dev/vda1        206375236 169611020  26262428      87% /
+2026-11-06T04:55:13.9168432Z /dev/vda1        206375236 169611020  26262428      87% /
+2026-11-06T04:55:20.6757841Z #10 CACHED
+2026-11-06T04:55:20.6758896Z #11 CACHED
+2026-11-06T04:55:20.6759578Z #12 [terrain 1/3] COPY engine/terrain/etopo-source.mjs engine/terrain/relief-tile.mjs ./engine/terrain/
+2026-11-06T04:55:20.6760417Z #12 CACHED
+2026-11-06T04:55:20.6761155Z #13 [terrain 2/3] COPY tools/cook-etopo-tiles.mjs tools/etopo-release-pack.mjs tools/prepare-etopo-release.mjs ./tools/
+2026-11-06T04:55:20.6762090Z #13 CACHED
+2026-11-06T04:55:20.6762792Z #14 CACHED
+2026-11-06T04:55:20.6764757Z #15 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-11-06T04:55:20.8467832Z #15 CACHED
+2026-11-06T04:55:20.8469361Z #16 CACHED
+2026-11-06T04:55:20.8471552Z #17 CACHED
+2026-11-06T04:55:20.8472885Z #18 CACHED
+2026-11-06T04:55:20.8474131Z #19 CACHED
+2026-11-06T04:55:20.8475621Z #20 CACHED
+2026-11-06T04:55:20.8477375Z #21 [imagery 2/4] COPY tools/acquire-bmng-global.mjs tools/cook-bmng-global.mjs tools/bmng-release-pack.mjs tools/prepare-bmng-release.mjs ./tools/
+2026-11-06T04:55:20.8479361Z #21 CACHED
+2026-11-06T04:55:20.8480159Z #22 [imagery 1/4] COPY engine/world/bmng-source.mjs ./engine/world/
+2026-11-06T04:55:20.8481220Z #22 CACHED
+2026-11-06T04:55:20.8482770Z #23 [imagery 3/4] COPY assets/world/imagery/nasa-bmng-august/source-manifest.json ./assets/world/imagery/nasa-bmng-august/
+2026-11-06T04:55:20.8484712Z #23 CACHED
+2026-11-06T04:55:20.8486005Z #24 CACHED
+2026-11-06T04:55:20.8487389Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-11-06T04:55:20.8488932Z #25 CACHED
+2026-11-06T04:55:20.8491018Z #26 [imagery-lod 2/3] COPY tools/bmng-downsample.mjs tools/cook-bmng-pyramid.mjs tools/bmng-pyramid-pack.mjs tools/prepare-bmng-pyramid-release.mjs ./tools/
+2026-11-06T04:55:20.8493231Z #26 CACHED
+2026-11-06T04:55:20.8494180Z #27 [imagery-lod 1/3] COPY engine/world/bmng-pyramid-source.mjs ./engine/world/
+2026-11-06T04:55:20.8495351Z #27 CACHED
+2026-11-06T04:55:20.8496881Z #28 [imagery-lod 3/3] RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows
+2026-11-06T04:55:20.8498671Z #28 CACHED
+2026-11-06T04:55:20.8500975Z #29 [imagery-detail 2/4] COPY tools/replace-file.mjs tools/immutable-asset.mjs tools/verified-cog-source.mjs tools/cook-worldcover-tile.mjs tools/prepare-worldcover-detail.mjs ./tools/
+2026-11-06T04:55:20.8507611Z #29 CACHED
+2026-11-06T04:55:20.8508969Z #30 [imagery-detail 3/4] COPY assets/world/imagery/esa-worldcover-2021/annual-v3/ ./assets/world/imagery/esa-worldcover-2021/annual-v3/
+2026-11-06T04:55:20.8510479Z #30 CACHED
+2026-11-06T04:55:20.8511992Z #31 [imagery-detail 1/4] COPY engine/world/worldcover-source.mjs engine/world/planet-imagery-grid.mjs ./engine/world/
+2026-11-06T04:55:20.8513590Z #31 CACHED
+2026-11-06T04:55:20.8514396Z #32 [imagery-detail 4/4] RUN node tools/prepare-worldcover-detail.mjs
+2026-11-06T04:55:20.8515445Z #32 CACHED
+2026-11-06T04:55:20.8520288Z #33 CACHED
+2026-11-06T04:55:20.8521411Z #34 CACHED
+2026-11-06T04:55:20.8523609Z #35 CACHED
+2026-11-06T04:55:20.8528173Z #36 CACHED
+2026-11-06T04:55:20.8531888Z #37 CACHED
+2026-11-06T04:57:58.1949007Z #48 CACHED
+2026-11-06T04:57:58.1951221Z #49 CACHED
+2026-11-06T04:57:58.3593653Z #50 CACHED
+2026-11-06T04:58:20.2740883Z d9d393548d0c8abd0d8241f35cf96f10a77dda0c: digest: sha256:30c014adc21c2336d55763cc3d4997164de5cad8e460b952e93b5aee57ac4a3a size: 856
+2026-11-06T04:58:22.9188693Z #6 CACHED
+2026-11-06T04:58:22.9190149Z #7 CACHED
+2026-11-06T04:58:22.9192746Z #8 CACHED
+2026-11-06T04:58:22.9194509Z #9 CACHED
+2026-11-06T04:58:22.9196430Z #10 CACHED
+2026-11-06T04:58:22.9198930Z #11 CACHED
+2026-11-06T04:58:22.9199605Z #12 CACHED
+2026-11-06T04:58:22.9200781Z #13 CACHED
+2026-11-06T04:58:22.9202735Z #14 CACHED
+2026-11-06T04:58:22.9204814Z #15 CACHED
+2026-11-06T04:58:27.0024743Z d9d393548d0c8abd0d8241f35cf96f10a77dda0c: digest: sha256:90673bfd084cede53bbde438b2c07d7462a5c962dd1ea500df821a4ebc91bea6 size: 856

@@ -5,11 +5,14 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
-Headroom recurrence CONFIRMED: Deploy42164373407/d9d393548 failed before build,
-deploy skipped; publicf830 exactHTTPS reverified. See runner-headroom doc below.
-No repeated cleanup/rerun. Next needs fresh df and protected buffer, not lower gate.
+Buffered manual recovery: docs/runner-buffered-headroom-2026-11-06.md.
+eb041217 adds strict20/25/30GiB choice/default25; build minimum stays20/noauto
+cleanup. Fresh dry144eligible/0removed; ONE reclaim7oldfrontend tags reached25.05.
+Originald9d393548 attempt2 SUCCESS/public exactHTTPS verified; independent POST
+deployment24.53GiB free/4.53GiB buffer. Do not repeat recovery unchanged or infer
+unique bytes from tag counts. Finite disk growth still needs fresh measurements.
 
-Current publication/headroom outcome: docs/runner-headroom-release-2026-11-06.md.
+Prior publication/headroom outcome: docs/runner-headroom-release-2026-11-06.md.
 f830af0c /Deploy42153691529 attempt2 SUCCESS/public exactHTTPS verified. One old
 local tag reclaimed under existing40tag/48h/keep10/container-ID guards. Starting
 margin only54MiB/postbuild unknown; recurrence NOT solved. Never repeat recovery
