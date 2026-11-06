@@ -1,0 +1,66 @@
+{
+  "loopCountsMatch": true,
+  "positiveFieldBoundEscapes": 0,
+  "rows": [
+    {
+      "queryIndex": 10236,
+      "capturedLoops": 513,
+      "observedLoops": 513
+    },
+    {
+      "queryIndex": 9025,
+      "capturedLoops": 480,
+      "observedLoops": 480
+    },
+    {
+      "queryIndex": 7381,
+      "capturedLoops": 479,
+      "observedLoops": 479
+    },
+    {
+      "queryIndex": 3280,
+      "capturedLoops": 478,
+      "observedLoops": 478
+    },
+    {
+      "queryIndex": 2192,
+      "capturedLoops": 463,
+      "observedLoops": 463
+    },
+    {
+      "queryIndex": 7382,
+      "capturedLoops": 448,
+      "observedLoops": 448
+    },
+    {
+      "queryIndex": 863,
+      "capturedLoops": 447,
+      "observedLoops": 447
+    },
+    {
+      "queryIndex": 4782,
+      "capturedLoops": 433,
+      "observedLoops": 433
+    },
+    {
+      "queryIndex": 9874,
+      "capturedLoops": 229,
+      "observedLoops": 229
+    },
+    {
+      "queryIndex": 4988,
+      "capturedLoops": 83,
+      "observedLoops": 83
+    },
+    {
+      "queryIndex": 3881,
+      "capturedLoops": 77,
+      "observedLoops": 77
+    },
+    {
+      "queryIndex": 10296,
+      "capturedLoops": 62,
+      "observedLoops": 62
+    }
+  ]
+}

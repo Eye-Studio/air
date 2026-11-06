@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual trace overlap: tools/relief-step-observer-stage.mjs,
+relief-step-observer-dawn.mjs, relief-step-overlap.mjs;
+docs/relief-step-overlap-2026-11-07.md. Selected miss events2618/3749in positive
+intervals; exactroots/oldloopcounts and controls pass. Not skipped work/FPS.
+
 Correlated rounded radial/field model: tools/relief-rounding-budget.mjs,
 relief-radial-envelope.mjs, probe-relief-radial-envelope.mjs;
 docs/relief-radial-envelope-2026-11-07.md. Retained5334x2radials+5334originalfields

@@ -3,7 +3,21 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: correlated rounded radial+v3field model built and
+Latest continuation PROGRESS: actual canonicalstep event overlap executed.
+Selected12rays:4192loops/4204events,2875events inpositive model intervals;
+8misses2618/3749(69.8%). Exact untouched/capturedroots +alloldperrayloopcounts
+match; outside/unsafe/positive-fieldboundescapes0. Child25744terminal/exit0,
+5.776s,GPU/wrapper/cleanup errors0. docs/relief-step-overlap-2026-11-07.md
+retains13artifacts+report/guard/crosscheck. No timestamps/FPS/ordinary change.
+Next assess shared amortized GPUpartialbound with uncertain fallback, source/
+root/image/ALL-pass cost gates. No perray CPU tables in game, whole-ray reject,
+step-budget cuts or unchanged closed4x4/context/queue variants. Heavycohort
+overlap is NOT representative fullscene savings. Paid Cursor breaker stays;
+reused Codex factory and retained checks. Full original scope remains open.
+179focused/related/retained tests pass/0skip; log retained, assembly succeeds.
+Old34historical audit-pin failures not rerun/refreshed; no full-suite green claim.
+
+Previous continuation: correlated rounded radial+v3field model built and
 CPU-replayed on retained80B data.5334normal+5334changed radials contained,5334
 original fullfields contained; maxradialwidth.551758m, NOT empiricalepsilon.
 docs/relief-radial-envelope-2026-11-07.md retains sourcepins/allrows.1108/1136

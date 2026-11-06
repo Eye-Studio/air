@@ -12,6 +12,7 @@ param(
     [switch]$ReliefRootContext,
     [switch]$ReliefQueryCounters,
     [switch]$ReliefSegmentObserver,
+    [switch]$ReliefStepObserver,
     [switch]$ObserverCoordinates,
     [switch]$ObserverSamples,
     [switch]$ObserverGeography,
@@ -23,12 +24,12 @@ if ($ObserverSamples -and -not $ObserverCoordinates) { throw 'ObserverSamples re
 if ($ObserverCoordinates -and -not ($Standalone -and $ReliefSegmentObserver)) {
     throw 'ObserverCoordinates requires Standalone ReliefSegmentObserver.'
 }
-if ((($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver) -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
-    (([int][bool]$ReliefTexture + [int][bool]$ReliefFrame + [int][bool]$ReliefRootContext + [int][bool]$ReliefQueryCounters + [int][bool]$ReliefSegmentObserver) -gt 1) -or
-    (-not ($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver) -and -not [string]::IsNullOrEmpty($RootQueries))) {
+if ((($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver) -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
+    (([int][bool]$ReliefTexture + [int][bool]$ReliefFrame + [int][bool]$ReliefRootContext + [int][bool]$ReliefQueryCounters + [int][bool]$ReliefSegmentObserver + [int][bool]$ReliefStepObserver) -gt 1) -or
+    (-not ($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver) -and -not [string]::IsNullOrEmpty($RootQueries))) {
     throw 'Relief transport QA requires Standalone, RootQueries, and exactly one transport mode.'
 }
-$reliefQa = $ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver
+$reliefQa = $ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver
 . (Join-Path $PSScriptRoot 'compile-memory.ps1')
 
 # The job owns only this profiler and descendants, including an orphaned target.
@@ -214,7 +215,7 @@ $ngfx = if (-not $Standalone) {
     (Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Graphics 2026.3.1/host/windows-desktop-nomad-x64/ngfx.exe').Path
 } else { $null }
 $node = (Get-Command node -CommandType Application | Select-Object -First 1).Source
-$targetScript = if ($ReliefSegmentObserver) { 'tools/relief-segment-observer-dawn.mjs' } elseif ($reliefQa) { 'tools/relief-texture-dawn-qa.mjs' } else { 'tools/sky-query-color-dawn-qa.mjs' }
+$targetScript = if ($ReliefStepObserver) { 'tools/relief-step-observer-dawn.mjs' } elseif ($ReliefSegmentObserver) { 'tools/relief-segment-observer-dawn.mjs' } elseif ($reliefQa) { 'tools/relief-texture-dawn-qa.mjs' } else { 'tools/sky-query-color-dawn-qa.mjs' }
 $targetArgs = @((Join-Path $repo $targetScript),
     (Resolve-Path -LiteralPath $Capture).Path, (Resolve-Path -LiteralPath $OriginalCapture).Path,
     (Resolve-Path -LiteralPath $RayDump).Path, $resolvedDawnModule)
@@ -283,7 +284,7 @@ $report = [pscustomobject]@{ profilerExit = $exitCode; failure = $failure; secon
     observerGeography = [bool]$ObserverGeography;
     backendLabels = [bool]$BackendLabels; markerRuntime = $markerRuntime;
     runMode = $(if ($Standalone) { 'standalone-dawn-qa' } else { 'nsight-capture' });
-    diagnostic = $(if ($ReliefSegmentObserver) { 'relief-segment-observer' } elseif ($ReliefQueryCounters) { 'relief-query-counters' } elseif ($ReliefRootContext) { 'relief-root-context' } elseif ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
+    diagnostic = $(if ($ReliefStepObserver) { 'relief-step-observer' } elseif ($ReliefSegmentObserver) { 'relief-segment-observer' } elseif ($ReliefQueryCounters) { 'relief-query-counters' } elseif ($ReliefRootContext) { 'relief-root-context' } elseif ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
     cleanupErrors = @($cleanupErrors); clockPolicy = 'unaltered'; files = $files;
     outputCapPolicy = '256MiB polled every 500ms plus preflight/final; not a filesystem quota';
     sourceAccepted = $false; ordinarySceneAccepted = $false; performanceAccepted = $false }

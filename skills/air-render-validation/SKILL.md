@@ -9,6 +9,12 @@ Explicit ObserverCoordinates standalone mode retains default16B ABI; optional
 input, omitted dispatch and actualframe bytes.5334x2selected points contained,
 not whole-field/portable/FPS/native/Metal acceptance. No counter access needed.
 
+Canonical step observation: docs/relief-step-overlap-2026-11-07.md. Fixed-source
+reversible inserts record initial/next trace calls; events differ from loops and
+retry proposals may move backward. Check exactroots, old perquerycounts, unused
+poison, zero-direction and omission. Selected2618/3749miss event overlap is NOT
+timing/FPS or saved work; do not infer representative wave scheduling.
+
 Correlated radial replay: docs/relief-radial-envelope-2026-11-07.md. Existing
 5334normal+5334changed radial values and normal-only complete fields contained.
 Changed fields are NOT checked against original source bounds.531positive leaf

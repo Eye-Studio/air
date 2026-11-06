@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Measured partial-bound overlap: docs/relief-step-overlap-2026-11-07.md. Actual
+canonical trace events, not CPUstepping:2618/3749selected miss events positive,
+root/loopcount identities and allcontrols pass. Selected heavy cohort only,
+not saved GPUwork or fullscene speedup. Next shared amortized GPUbound candidate
+with uncertain fallback; no perray CPU tables or unchanged closed4x4 retries.
+
 Correlated rounded field: docs/relief-radial-envelope-2026-11-07.md. Source-derived
 error budgets and quadratic ray support contain actualradials/normalfields.
 531partial leaves positive,28unresolved,0whole rays accepted; all4hitrootleaves
