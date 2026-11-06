@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual hardware counters: docs/nsight-earth-hardware-2026-11-06.md. Two exported
+Nsight Vulkan traces, second has51parent+5*612stage records; ~92%child marker time
+is Expand/Solar. Low active lanes/warps and DRAM throughput motivate latency/
+tail investigation, NOT proven stalls/registers/FPS. Merged samples/concurrent
+activity/parent-child double counting/collection interval limits are explicit.
+Installed CLI: OMIT --platform (Qt consumes it); clocksunaltered/outputdir exists.
+
 Real point/fine domain cost REJECTED: docs/point-fine-real-cost-2026-11-06.md.
 SameEXE/restore-after-warmup A/B/A19.068/27.032/19.240ms; native image identity
 does not waive40..42%slowdown or original browser mismatch. No activation.

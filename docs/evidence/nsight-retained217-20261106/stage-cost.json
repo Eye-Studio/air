@@ -1,0 +1,132 @@
+{
+  "scope": "Nsight-instrumented historical217; raw marker durations, not whole-frame FPS or aggregate counter utilization",
+  "pairing": "Exact record counts and ordered leaf labels verified; only one parent and one child depth",
+  "parentCount": 51,
+  "stages": {
+    "specularPrepare": {
+      "count": 612,
+      "meanMsPerParent": 1.0656884705882343,
+      "shareOfChildMarkerTime": 0.05562942648242926,
+      "longestThree": [
+        {
+          "timeMs": 1.05536,
+          "activeThreadsPercent": 99.3154,
+          "activeCsWarpsPercent": 7.04353,
+          "dramThroughputPercent": 9.36537
+        },
+        {
+          "timeMs": 0.664768,
+          "activeThreadsPercent": 99.5958,
+          "activeCsWarpsPercent": 8.99394,
+          "dramThroughputPercent": 11.3158
+        },
+        {
+          "timeMs": 0.612384,
+          "activeThreadsPercent": 99.3488,
+          "activeCsWarpsPercent": 10.5188,
+          "dramThroughputPercent": 12.9008
+        }
+      ]
+    },
+    "specularExpand": {
+      "count": 612,
+      "meanMsPerParent": 8.01876011764706,
+      "shareOfChildMarkerTime": 0.41858295248203076,
+      "longestThree": [
+        {
+          "timeMs": 3.20182,
+          "activeThreadsPercent": 15.1757,
+          "activeCsWarpsPercent": 2.07229,
+          "dramThroughputPercent": 1.42166
+        },
+        {
+          "timeMs": 2.15264,
+          "activeThreadsPercent": 16.5123,
+          "activeCsWarpsPercent": 2.0207,
+          "dramThroughputPercent": 3.18758
+        },
+        {
+          "timeMs": 2.0559,
+          "activeThreadsPercent": 16.5123,
+          "activeCsWarpsPercent": 2.08209,
+          "dramThroughputPercent": 3.33791
+        }
+      ]
+    },
+    "specularLighting": {
+      "count": 612,
+      "meanMsPerParent": 0.13534870588235262,
+      "shareOfChildMarkerTime": 0.007065264466282763,
+      "longestThree": [
+        {
+          "timeMs": 0.029088,
+          "activeThreadsPercent": 92.3824,
+          "activeCsWarpsPercent": 25.1618,
+          "dramThroughputPercent": 41.9095
+        },
+        {
+          "timeMs": 0.02768,
+          "activeThreadsPercent": 92.0179,
+          "activeCsWarpsPercent": 26.1499,
+          "dramThroughputPercent": 44.447
+        },
+        {
+          "timeMs": 0.027136,
+          "activeThreadsPercent": 92.0464,
+          "activeCsWarpsPercent": 27.1363,
+          "dramThroughputPercent": 45.3591
+        }
+      ]
+    },
+    "specularSolarLighting": {
+      "count": 612,
+      "meanMsPerParent": 9.60100721568628,
+      "shareOfChildMarkerTime": 0.5011769760139032,
+      "longestThree": [
+        {
+          "timeMs": 2.58,
+          "activeThreadsPercent": 24.997,
+          "activeCsWarpsPercent": 1.77657,
+          "dramThroughputPercent": 2.61204
+        },
+        {
+          "timeMs": 2.56934,
+          "activeThreadsPercent": 25.0021,
+          "activeCsWarpsPercent": 1.77523,
+          "dramThroughputPercent": 2.58494
+        },
+        {
+          "timeMs": 2.5567,
+          "activeThreadsPercent": 20.1576,
+          "activeCsWarpsPercent": 0.188978,
+          "dramThroughputPercent": 2.57272
+        }
+      ]
+    },
+    "specularCompose": {
+      "count": 612,
+      "meanMsPerParent": 0.336115450980392,
+      "shareOfChildMarkerTime": 0.017545380555352617,
+      "longestThree": [
+        {
+          "timeMs": 0.502688,
+          "activeThreadsPercent": 97.7757,
+          "activeCsWarpsPercent": 4.56583,
+          "dramThroughputPercent": 10.998
+        },
+        {
+          "timeMs": 0.056,
+          "activeThreadsPercent": 96.5343,
+          "activeCsWarpsPercent": 52.4656,
+          "dramThroughputPercent": 71.0932
+        },
+        {
+          "timeMs": 0.05568,
+          "activeThreadsPercent": 96.5262,
+          "activeCsWarpsPercent": 52.5402,
+          "dramThroughputPercent": 71.6022
+        }
+      ]
+    }
+  }
+}

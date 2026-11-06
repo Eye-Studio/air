@@ -222,7 +222,7 @@ fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() < 2 || args.len() > 3 {
         return Err(
-            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages]"
+            "Usage: specular-replay FILE [vulkan|dx12] [OMIT_STAGE|mutate-input|profile-stages|profile-markers]"
                 .into(),
         );
     }
@@ -237,7 +237,8 @@ fn main() -> Result<()> {
     let control = args.get(2).map(String::as_str);
     let mutate_input = control == Some("mutate-input");
     let profile_stages = control == Some("profile-stages");
-    let omit = control.filter(|_| !mutate_input && !profile_stages);
+    let profile_markers = control == Some("profile-markers");
+    let omit = control.filter(|_| !mutate_input && !profile_stages && !profile_markers);
     let stages = c.metadata["manifest"]["stages"]
         .as_array()
         .ok_or("Missing stages")?;
@@ -274,7 +275,7 @@ fn main() -> Result<()> {
     let info = adapter.get_info();
     println!(
         "{}",
-        json!({"captureSha256":c.sha256,"repeats":repeats,"reheat":reheat,"recordStride":c.metadata["transport"]["plan"]["recordStride"],"adapter":info.name,"backend":format!("{:?}",info.backend),"capture":args[0],"omit":omit,"mutateInput":mutate_input,"profileStages":profile_stages})
+        json!({"captureSha256":c.sha256,"repeats":repeats,"reheat":reheat,"recordStride":c.metadata["transport"]["plan"]["recordStride"],"adapter":info.name,"backend":format!("{:?}",info.backend),"capture":args[0],"omit":omit,"mutateInput":mutate_input,"profileStages":profile_stages,"profileMarkers":profile_markers})
     );
     let mut required = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
     if !adapter.features().contains(required) {
@@ -511,6 +512,9 @@ fn main() -> Result<()> {
                     if stage["id"].as_str() == omit {
                         continue;
                     }
+                    if profile_markers {
+                        pass.push_debug_group(s(&stage["id"])?);
+                    }
                     pass.set_pipeline(&pipelines[index]);
                     pass.set_bind_group(0, &scene, &[]);
                     pass.set_bind_group(1, &effects, &[]);
@@ -530,6 +534,9 @@ fn main() -> Result<()> {
                     );
                     if timed && profile_stages {
                         pass.write_timestamp(query.as_ref().unwrap(), pair + 1);
+                    }
+                    if profile_markers {
+                        pass.pop_debug_group();
                     }
                 }
             }

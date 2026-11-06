@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "scope": "QA-only Nsight regime records; not whole-frame performance or FPS",
+  "meanPolicy": "Unweighted arithmetic mean of available records; no duration weighting or event-time join",
+  "columnCount": 147,
+  "recordCount": 51,
+  "selectedMetrics": [
+    {
+      "id": "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "smsp__thread_inst_executed_per_inst_executed.ratio",
+      "available": true
+    },
+    {
+      "id": "smsp__thread_inst_executed_per_inst_executed.pct",
+      "available": true
+    }
+  ],
+  "labels": [
+    {
+      "label": "exact-captured-specular",
+      "count": 51,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 3.64619,
+          "max": 3.92374,
+          "unweightedArithmeticMean": 3.8208054901960775
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.32784,
+          "max": 4.65259,
+          "unweightedArithmeticMean": 4.540990000000001
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.52077,
+          "max": 5.37396,
+          "unweightedArithmeticMean": 4.820470196078433
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 93.3615,
+          "max": 96.0677,
+          "unweightedArithmeticMean": 95.07534313725489
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 2.35426,
+          "max": 2.74654,
+          "unweightedArithmeticMean": 2.5173525490196074
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.90471,
+          "max": 5.72196,
+          "unweightedArithmeticMean": 5.244483921568627
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 7.31571,
+          "max": 7.32142,
+          "unweightedArithmeticMean": 7.316520392156859
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 22.8616,
+          "max": 22.8794,
+          "unweightedArithmeticMean": 22.864125490196084
+        }
+      }
+    }
+  ]
+}

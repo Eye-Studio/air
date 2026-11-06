@@ -1,5 +1,50 @@
 # Current Agent Handoff
 
+## Latest: Real NVIDIA Hardware Trace And Stage Attribution
+
+Previous turn PROGRESS: buffered recovery/publicd9 verified. This continuation
+obtained TWO actual Nsight2026.3.1 Vulkan reports on retained historical217,
+not a scene FPS fix. Full method/commands/limits:
+docs/nsight-earth-hardware-2026-11-06.md. First51parentrecords; second3111records
+(51parents +5stage labels612each). Approx92%child marker time Expand8.019ms/
+Solar9.601ms; other child sums Prepare1.066/Lighting.135/Compose.336 perparent.
+Instrumented attribution ONLY; merged samples/concurrentGPUactivity exist.
+Long Expand/Solar ranges have few active lanes/CSwarps and low DRAM throughput;
+this motivates latency/divergent-tail work, NOT proven register/stall causality.
+Do NOT infer FPS from FRAME.xls1470.58 (collection interval) or sum nested
+parent+child counters. Counter setting not changed by coordinator; actual
+collection now works. User manual restoration request sent, NOT confirmed.
+
+Launcher recovered two distinct issues: --platform 'Windows (x86_64)' is eaten
+by QtQPA (actualdebuglog), OMIT that optional flag. Explicit outputdir must
+exist. First child exceeded generic launch deadline during compile; its exact
+owned orphan was stopped. Later launch --no-timeout connected, retains60s
+trace deadline/1.5s6submit capture/clocksUNALTERED/screenshotsOFF. No reinstall/
+driver/security/clock changes or browser workaround. All owned processes ended.
+
+Added QA-only specular-replay profile-markers: balanced stage debuggroups
+INSIDE original grouped pass; defaultOFF, omit guard beforepush, no new pass/
+timestamp/binding/shader/math/schedule. NewEXE61e3ec9d...; separate default2draw+
+marker2draw retain exact nativeSHA6b935978.../0nonfinite and original460browser
+mismatches/exit1. Nsight itself terminated children after successful export:
+baseline11checked/marker12checked, NOT20complete checks or accepted browser image.
+
+tools/analyze-nsight-regimes.mjs boundedstrictTSV147cols/9selectedmetrics, full
+labels, missing/N/A=null, unavailableexplicit, UNWEIGHTED means/no time join.
+11testsPASS; native19testsPASS(.06s), buildPASS3.17s, alltargetsPASS14.21s with
+existingwarnings. No full Node/web build (QA-only sources). Codex Boyle reused
+for parser+independent markerreview, no actionablefindings, CLOSED/noCursorretry.
+Raw exports compressed losslessly, summaries/identities/logs:
+docs/evidence/nsight-retained217-20261106/. Large tracecontainers staylocal;
+REPRO_INFO machine/user identifiers excluded. Full goal ACTIVE/publicd9 unchanged.
+
+NEXT materially different Expand/Solar long-tail work or specific stall/register
+evidence. Inner-sphere boolean shortcut review is NOT an implementation: masked
+explicit terrain can unseal radial bodies, minimum vertexradius is not a closed
+interior guarantee and physicalpenetration != canonicalbounded solver success.
+Eligibility of217 was not certified. Do not patch shortcut/activate rejected
+domain route or repeat unchanged base-load/cooperative variants. No FPS gain yet.
+
 ## Latest: Buffered Delivery Recovery Verified
 
 Previous turn PROGRESS: real point/fine candidate rejected by measured cost,

@@ -1,0 +1,93 @@
+{
+  "status": "ACTUAL_HARDWARE_COUNTER_EVIDENCE_NOT_PERFORMANCE_FIX",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "tool": "NVIDIA Nsight Graphics 2026.3.1",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "settings": {
+    "platformArgumentOmitted": true,
+    "startAfterSubmits": 4,
+    "limitToSubmits": 6,
+    "maxDurationMs": 1500,
+    "traceTimeoutSeconds": 60,
+    "metricSet": "Throughput Metrics",
+    "architecture": "Ampere GA10x",
+    "gpuClocks": "unaltered",
+    "collectScreenshot": false,
+    "hostConnectionTimeoutDisabled": true
+  },
+  "runs": [
+    {
+      "mode": "baseline",
+      "exeSha256": "70e8b582cc623ea7b42925531568a0d9771a0d45f6e26201615c4e52c7c49b19",
+      "report": "specular-replay_2026_11_06_08_13_22.ngfx-gputrace",
+      "reportBytes": 104327872,
+      "reportSha256": "97842df5a54f675885afe853b81a3c9de4cf8e9288911731a01155e590e628cb",
+      "regimeBytes": 68061,
+      "regimeSha256": "9786f12d8765f6985f93a3fecbd7ff18ba7d40f2e5edb452aaf34a9be14164f7",
+      "regimeRecords": 51,
+      "labels": [
+        {
+          "label": "exact-captured-specular",
+          "count": 51
+        }
+      ],
+      "checkedDrawsBeforeToolTermination": 11,
+      "exportSucceeded": true,
+      "normalApplicationCompletion": false
+    },
+    {
+      "mode": "markers",
+      "exeSha256": "61e3ec9d77253cd6e12bfd6d970fbb760537210214f85161f3826b0675ed897c",
+      "report": "specular-replay_2026_11_06_08_17_58.ngfx-gputrace",
+      "reportBytes": 101305608,
+      "reportSha256": "1bfc36cf3cb4d4dc6acbe385e06c20fcdfe5d3819707d9de345a19aaa857be75",
+      "regimeBytes": 2266973,
+      "regimeSha256": "6e71c73b026fcd8c8f418f34b2abfaff7af3450ed8994145cbe4bfd6eabd48b2",
+      "regimeRecords": 3111,
+      "labels": [
+        {
+          "label": "exact-captured-specular",
+          "count": 51
+        },
+        {
+          "label": "exact-captured-specular/specularPrepare",
+          "count": 612
+        },
+        {
+          "label": "exact-captured-specular/specularExpand",
+          "count": 612
+        },
+        {
+          "label": "exact-captured-specular/specularLighting",
+          "count": 612
+        },
+        {
+          "label": "exact-captured-specular/specularSolarLighting",
+          "count": 612
+        },
+        {
+          "label": "exact-captured-specular/specularCompose",
+          "count": 612
+        }
+      ],
+      "checkedDrawsBeforeToolTermination": 12,
+      "exportSucceeded": true,
+      "normalApplicationCompletion": false
+    }
+  ],
+  "normalizedSourceSha256": {
+    "native/src/bin/specular-replay.rs": "18b1ba1e9582ffbf4526e9f4670d32c67ccc1d508e1272eabcf6c7a0031850b5",
+    "tools/analyze-nsight-regimes.mjs": "bb35960beef97f6adbccfe0863f9bed68149d607369637eaee6571b9e9fcd732",
+    "tests/nsight-regimes.test.mjs": "b2308cef47a2b6438b4eea1d191b2acace2139dcf65ec47012f554da9d5c5d52"
+  },
+  "knownLimits": [
+    "Historical single capture, not current browser or whole-frame FPS",
+    "Marker report warns of merged periodic samples",
+    "Concurrent GPU activity can contribute counters",
+    "No specific stall/register diagnosis",
+    "Original460browser-halfword mismatch remains",
+    "Counter permission unchanged by coordinator; manual restoration requested, not confirmed"
+  ],
+  "ordinaryRenderingChanged": false,
+  "goalComplete": false
+}

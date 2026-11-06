@@ -1,0 +1,129 @@
+HES is not supported on architecture 'Ampere GA10x'.
+Launching process...
+Preparing to launch the GPU Trace Profiler activity on localhost...
+Launched process: specular-replay.exe (pid: 3632)
+C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/specular-replay.exe C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc vulkan
+
+Attempting to automatically connect...
+Searching for attachable processes on localhost:49152-49215...
+Searching for attachable processes on localhost:49152-49215...
+Searching for attachable processes on localhost:49152-49215...
+{"compiler":null,"legacyFallback":false}
+{"adapter":"NVIDIA GeForce RTX 3060 Ti","backend":"Vulkan","capture":"C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc","captureSha256":"7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596","mutateInput":false,"omit":null,"profileStages":false,"recordStride":384,"reheat":16,"repeats":20}
+Searching for attachable processes on localhost:49152-49215...
+{"compileWallMs":17.1959,"stage":"specularPrepare"}
+{"compileWallMs":206.8086,"stage":"specularExpand"}
+{"compileWallMs":114.2476,"stage":"specularLighting"}
+{"compileWallMs":194.488,"stage":"specularSolarLighting"}
+{"compileWallMs":14.410499999999999,"stage":"specularCompose"}
+Attachable process detected: specular-replay.exe (pid: 3632)
+- Status: Waiting for supported graphics API. GPU Trace supports D3D12, OpenGL, Vulkan, Vulkan SC
+- Uptime: 6.58s
+Searching for attachable processes on localhost:49152-49215...
+Attachable process updated: specular-replay.exe (pid: 3632)
+- Status: Presenting
+- Uptime: 8.14s
+Connecting to specular-replay.exe (pid: 3632)...
+Session established. Starting activity...
+Waiting for target ready...
+INFO: Sample duration = 2560ns; Warp State Sampling Interval = 16; GPU PMA Buffer Size (MB) = 4294.9; SOC PMA Buffer Size (MB) = 0
+Waiting for generated GPU Trace report...
+Generating a trace after 4 submits with a max duration of 1500ms, limited to 6 submits...
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":19.685888,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":0,"stageDispatchMs":null}
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":20.614336,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":1,"stageDispatchMs":null}
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":19.000672,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":2,"stageDispatchMs":null}
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":18.841728,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":3,"stageDispatchMs":null}
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":19.329152,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":4,"stageDispatchMs":null}
+-- Data transfer progress (0)
+-- Data transfer progress (0)
+-- Data transfer progress (0)
+-- Data transfer progress (0)
+-- Data transfer progress (0)
+-- Data transfer progress (0)
+-- Data transfer progress (0)
+-- Data transfer progress (10)
+-- Data transfer progress (10)
+-- Data transfer progress (10)
+-- Data transfer progress (10)
+-- Data transfer progress (10)
+-- Data transfer progress (20)
+-- Data transfer progress (20)
+-- Data transfer progress (20)
+-- Data transfer progress (20)
+-- Data transfer progress (20)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (30)
+-- Data transfer progress (40)
+-- Data transfer progress (40)
+-- Data transfer progress (40)
+-- Data transfer progress (40)
+-- Data transfer progress (40)
+-- Data transfer progress (40)
+-- Data transfer progress (50)
+-- Data transfer progress (50)
+-- Data transfer progress (50)
+-- Data transfer progress (50)
+-- Data transfer progress (50)
+-- Data transfer progress (60)
+-- Data transfer progress (60)
+-- Data transfer progress (60)
+-- Data transfer progress (60)
+-- Data transfer progress (60)
+-- Data transfer progress (70)
+-- Data transfer progress (70)
+-- Data transfer progress (70)
+-- Data transfer progress (70)
+-- Data transfer progress (70)
+-- Data transfer progress (80)
+-- Data transfer progress (80)
+-- Data transfer progress (80)
+-- Data transfer progress (80)
+-- Data transfer progress (80)
+-- Data transfer progress (80)
+-- Data transfer progress (90)
+-- Data transfer progress (90)
+-- Data transfer progress (90)
+-- Data transfer progress (90)
+-- Data transfer progress (90)
+-- Data transfer progress (100)
+GPU Trace report saved to C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\nsight-retained217-20261106\specular-replay_2026_11_06_08_13_22.ngfx-gputrace
+Opening generated GPU Trace report...
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":22.412256,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":5,"stageDispatchMs":null}
+-- Loading progress (20)
+-- Loading progress (100)
+-- Loading progress (100)
+-- Loading progress (100)
+-- Loading progress (100)
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":20.201824,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":6,"stageDispatchMs":null}
+-- Loading progress (10)
+-- Loading progress (20)
+-- Loading progress (30)
+-- Loading progress (40)
+-- Loading progress (50)
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":19.328608,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":7,"stageDispatchMs":null}
+-- Loading progress (60)
+-- Loading progress (70)
+-- Loading progress (80)
+-- Loading progress (90)
+-- Loading progress (100)
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":18.82864,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":8,"stageDispatchMs":null}
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":19.52656,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":9,"stageDispatchMs":null}
+Succeeded to export data:
+    C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/nsight-retained217-20261106\ReportGeneratorTags.txt
+    C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/nsight-retained217-20261106\BASE_UNLOCKED\REPRO_INFO.xls
+    C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/nsight-retained217-20261106\BASE_UNLOCKED\D3DPERF_EVENTS.xls
+    C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/nsight-retained217-20261106\BASE_UNLOCKED\FRAME.xls
+    C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/nsight-retained217-20261106\BASE_UNLOCKED\GPUTRACE_FRAME.xls
+    C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/nsight-retained217-20261106\BASE_UNLOCKED\GPUTRACE_REGIMES.xls
+Terminating process...
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":19.183872,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":10,"stageDispatchMs":null}
+Activity session destroyed, connection error encountered.

@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Hardware Evidence And Inner-Shell Shortcut Prerequisites
+
+Actual Nsight retained217 traces/stage counters now exist:
+docs/nsight-earth-hardware-2026-11-06.md. ~92%child marker time Expand/Solar;
+low active lanes/warps and low DRAM throughput motivate long-tail/latency work,
+NOT a proven stall/register diagnosis or performance fix. No unchanged reruns.
+Distinct bool-only inner-shell idea remains UNIMPLEMENTED/NOT CERTIFIED: final
+body root masking/explicit terrain closure, all-source minimum, exterior launch,
+F32 robust penetration AND canonical bounded-solver success must be proven.
+Do not substitute its boolean for distance-clipping consumers or ignore basins.
+
 ## Point/Fine Per-Query Domain: Real Cost Rejected
 
 Controlled numerical correctness did NOT imply performance. Actual retained

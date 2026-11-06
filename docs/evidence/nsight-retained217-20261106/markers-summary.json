@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "scope": "QA-only Nsight regime records; not whole-frame performance or FPS",
+  "meanPolicy": "Unweighted arithmetic mean of available records; no duration weighting or event-time join",
+  "columnCount": 147,
+  "recordCount": 3111,
+  "selectedMetrics": [
+    {
+      "id": "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "smsp__thread_inst_executed_per_inst_executed.ratio",
+      "available": true
+    },
+    {
+      "id": "smsp__thread_inst_executed_per_inst_executed.pct",
+      "available": true
+    }
+  ],
+  "labels": [
+    {
+      "label": "exact-captured-specular",
+      "count": 51,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 3.55735,
+          "max": 3.92589,
+          "unweightedArithmeticMean": 3.8449276470588227
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.22296,
+          "max": 4.61133,
+          "unweightedArithmeticMean": 4.5360235294117635
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.56272,
+          "max": 5.29608,
+          "unweightedArithmeticMean": 4.8108376470588246
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 93.2225,
+          "max": 95.9776,
+          "unweightedArithmeticMean": 95.13604117647053
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 2.28502,
+          "max": 2.63798,
+          "unweightedArithmeticMean": 2.5207805882352936
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.76046,
+          "max": 5.4958,
+          "unweightedArithmeticMean": 5.251626666666664
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 7.31561,
+          "max": 7.32497,
+          "unweightedArithmeticMean": 7.316534901960784
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 22.8613,
+          "max": 22.8905,
+          "unweightedArithmeticMean": 22.864170588235297
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularPrepare",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.242549,
+          "max": 1.92747,
+          "unweightedArithmeticMean": 1.5764359722222223
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 10.5808,
+          "max": 71.8988,
+          "unweightedArithmeticMean": 58.682239542483636
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 4.19491,
+          "max": 60.7382,
+          "unweightedArithmeticMean": 28.255654624183027
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 20.3952,
+          "max": 99.9996,
+          "unweightedArithmeticMean": 99.18505212418319
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.498796,
+          "max": 26.9421,
+          "unweightedArithmeticMean": 14.50393207679739
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 1.03916,
+          "max": 56.1295,
+          "unweightedArithmeticMean": 30.21652599673205
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 26.6504,
+          "max": 31.9939,
+          "unweightedArithmeticMean": 30.59888480392154
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 83.2825,
+          "max": 99.9809,
+          "unweightedArithmeticMean": 95.62151307189536
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularExpand",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.00594768,
+          "max": 10.57,
+          "unweightedArithmeticMean": 2.974048654705881
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.326196,
+          "max": 27.1427,
+          "unweightedArithmeticMean": 7.592737473856212
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.647791,
+          "max": 25.0586,
+          "unweightedArithmeticMean": 6.3769622712418315
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 15.3139,
+          "max": 99.9998,
+          "unweightedArithmeticMean": 98.03427663398688
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0010414,
+          "max": 4.46205,
+          "unweightedArithmeticMean": 1.4053453683006547
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.00216958,
+          "max": 9.29593,
+          "unweightedArithmeticMean": 2.927802616960785
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 4.44511,
+          "max": 31.7176,
+          "unweightedArithmeticMean": 18.23232356209151
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 13.891,
+          "max": 99.1176,
+          "unweightedArithmeticMean": 56.97601078431371
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularLighting",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.13776,
+          "max": 4.92913,
+          "unweightedArithmeticMean": 2.6189939199346375
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 7.28141,
+          "max": 24.9592,
+          "unweightedArithmeticMean": 16.133073267973877
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 4.22818,
+          "max": 53.0596,
+          "unweightedArithmeticMean": 27.37651558823527
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 55.2888,
+          "max": 99.9951,
+          "unweightedArithmeticMean": 99.59841241830082
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.301594,
+          "max": 14.481,
+          "unweightedArithmeticMean": 7.161662318627458
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.628322,
+          "max": 30.1689,
+          "unweightedArithmeticMean": 14.92013274183006
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 29.1226,
+          "max": 31.9042,
+          "unweightedArithmeticMean": 30.75470016339868
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 91.0081,
+          "max": 99.7006,
+          "unweightedArithmeticMean": 96.1084442810458
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularSolarLighting",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0310537,
+          "max": 9.98276,
+          "unweightedArithmeticMean": 2.7577715321895444
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.158075,
+          "max": 27.3362,
+          "unweightedArithmeticMean": 9.372214452614374
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.306354,
+          "max": 15.9312,
+          "unweightedArithmeticMean": 5.250221968954248
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 17.1472,
+          "max": 99.9999,
+          "unweightedArithmeticMean": 97.28179509803914
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0808879,
+          "max": 4.02649,
+          "unweightedArithmeticMean": 1.4694436903594783
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.168517,
+          "max": 8.38851,
+          "unweightedArithmeticMean": 3.061341106209152
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 6.24806,
+          "max": 31.7402,
+          "unweightedArithmeticMean": 19.177844771241833
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 19.5252,
+          "max": 99.188,
+          "unweightedArithmeticMean": 59.93076797385623
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularCompose",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.183278,
+          "max": 4.4236,
+          "unweightedArithmeticMean": 1.8389869624183026
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 5.42383,
+          "max": 53.9485,
+          "unweightedArithmeticMean": 38.209285490196066
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 4.95412,
+          "max": 75.8733,
+          "unweightedArithmeticMean": 56.888163627451
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 25.2078,
+          "max": 99.9952,
+          "unweightedArithmeticMean": 98.24730882352942
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.328526,
+          "max": 26.4242,
+          "unweightedArithmeticMean": 14.424704573529409
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.68443,
+          "max": 55.0503,
+          "unweightedArithmeticMean": 30.051464962418276
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 27.9922,
+          "max": 31.9577,
+          "unweightedArithmeticMean": 30.91194722222228
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 87.4756,
+          "max": 99.8677,
+          "unweightedArithmeticMean": 96.59983562091506
+        }
+      }
+    }
+  ]
+}

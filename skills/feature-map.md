@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Hardware performance evidence: docs/nsight-earth-hardware-2026-11-06.md.
+Native specular-replay opt-in profile-markers labels stages inside original pass;
+tools/analyze-nsight-regimes.mjs strictly parses real bounded TSV/missing metrics.
+Actual two Nsight reports/raw compressed exports retained; no rendering/FPS fix.
+
 Real point/fine source reconstruction: tools/captured-fine-relief.mjs uses actual
 global/tile/fine factories and exact owning-prefix bits; point-fine-capture-
 candidate.mjs changes only3stage sources+d37/16tail words. Actual retained217

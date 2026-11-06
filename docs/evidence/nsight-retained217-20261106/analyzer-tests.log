@@ -1,0 +1,19 @@
+✔ preserves full labels and computes per-label numeric summaries (1.4329ms)
+✔ BOM and CRLF are accepted (0.1482ms)
+✔ empty and N/A values are null, not zero; absent IDs explicitly unavailable (0.222ms)
+✔ header-only input is an explicit empty report; missing selected headers are allowed (0.1564ms)
+✔ rejects malformed input, missing/duplicate/empty headers and wrong column counts (0.3999ms)
+✔ rejects nonfinite and malformed selected numeric cells (0.1997ms)
+✔ selects exact IDs, never approximate metric names (0.1156ms)
+✔ all selected metrics are validated and summarized (0.3252ms)
+✔ finite extreme inputs do not overflow the unweighted mean (0.1132ms)
+✔ bounds UTF-8 bytes and data-row count (81.7585ms)
+✔ CLI requires exactly one input and fails without JSON on error (92.4195ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 337.6276
