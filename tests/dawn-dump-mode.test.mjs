@@ -148,11 +148,11 @@ test('main source routes create through the validated helper', async () => {
   assert.match(source, /api\.create\(dawnCreateOptions\(options\.backend,\s*options\.dumpShaders\)\)/);
 });
 
-test('CLI source sends JSON to stderr only for the exact dump-mode invocation', async () => {
+test('CLI source keeps dump JSON on stderr for both accepted dump modes', async () => {
   const source = await readFile(new URL('../tools/dawn-capture-compile.mjs', import.meta.url), 'utf8');
   const cli = source.slice(source.lastIndexOf('\nif (process.argv[1]'));
   assert.match(cli, /const args = process\.argv\.slice\(2\);/);
-  assert.match(cli, /const log = args\.length === 5 && args\[4\] === '--dump-shaders' \? console\.error : console\.log;/);
+  assert.match(cli, /const log = args\[4\] === '--dump-shaders' \? console\.error : console\.log;/);
   assert.match(cli, /main\(args,\s*\{\s*standalone:\s*true,\s*log\s*\}\)/);
   assert.doesNotMatch(cli, /process\.stdout\s*=|process\.stdout\.write\s*=/,
     'native stdout must not be redirected or rewritten to recover JSON');

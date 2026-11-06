@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Root-local actor context REJECTED: tools/relief-root-context-candidate.mjs,
+verify-relief-root-context-readback.mjs; docs/relief-root-context-2026-11-06.md.
+Extended DXIL finds second27cyclic actor-load chain; context removes main-path
+repeats but root/sky/compiler cost worsen. Seven exact readbacks, no activation.
+
 Rejected actor-frame uniform: tools/relief-frame-uniform-candidate.mjs,
 verify-relief-frame-uniform-readback.mjs, analyze-relief-frame-dxil.mjs;
 docs/relief-frame-uniform-2026-11-06.md. Exact144B transport/positive root/sky

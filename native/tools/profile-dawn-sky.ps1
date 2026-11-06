@@ -9,15 +9,16 @@ param(
     [switch]$Standalone,
     [switch]$ReliefTexture,
     [switch]$ReliefFrame,
+    [switch]$ReliefRootContext,
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
-if ((($ReliefTexture -or $ReliefFrame) -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
-    ($ReliefTexture -and $ReliefFrame) -or
-    (-not ($ReliefTexture -or $ReliefFrame) -and -not [string]::IsNullOrEmpty($RootQueries))) {
+if ((($ReliefTexture -or $ReliefFrame -or $ReliefRootContext) -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
+    (([int][bool]$ReliefTexture + [int][bool]$ReliefFrame + [int][bool]$ReliefRootContext) -gt 1) -or
+    (-not ($ReliefTexture -or $ReliefFrame -or $ReliefRootContext) -and -not [string]::IsNullOrEmpty($RootQueries))) {
     throw 'Relief transport QA requires Standalone, RootQueries, and exactly one transport mode.'
 }
-$reliefQa = $ReliefTexture -or $ReliefFrame
+$reliefQa = $ReliefTexture -or $ReliefFrame -or $ReliefRootContext
 . (Join-Path $PSScriptRoot 'compile-memory.ps1')
 
 # The job owns only this profiler and descendants, including an orphaned target.
@@ -216,6 +217,7 @@ $null = New-Item -ItemType Directory -Path $qa, $trace
 $targetArgs += $qa
 if ($reliefQa) { $targetArgs += (Resolve-Path -LiteralPath $RootQueries).ProviderPath }
 if ($ReliefFrame) { $targetArgs += '--frame-uniform' }
+if ($ReliefRootContext) { $targetArgs += '--root-context' }
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
 if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,
@@ -265,7 +267,7 @@ try { $files = @(Get-ChildItem -LiteralPath $trace -File -Recurse | ForEach-Obje
 $report = [pscustomobject]@{ profilerExit = $exitCode; failure = $failure; seconds = $timer.Elapsed.TotalSeconds;
     backendLabels = [bool]$BackendLabels; markerRuntime = $markerRuntime;
     runMode = $(if ($Standalone) { 'standalone-dawn-qa' } else { 'nsight-capture' });
-    diagnostic = $(if ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
+    diagnostic = $(if ($ReliefRootContext) { 'relief-root-context' } elseif ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
     cleanupErrors = @($cleanupErrors); clockPolicy = 'unaltered'; files = $files;
     outputCapPolicy = '256MiB polled every 500ms plus preflight/final; not a filesystem quota';
     sourceAccepted = $false; ordinarySceneAccepted = $false; performanceAccepted = $false }

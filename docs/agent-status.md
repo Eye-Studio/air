@@ -3,7 +3,19 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: actual actor-frame uniform numeric/probe gates
+Latest continuation PROGRESS: second actual descriptor chain identifies27cyclic
+actor-relative loads/22frame words. Root-local immutable context implemented,
+executed, exactpositive roots/sky/controls PASS but costFAIL root2.949/2.982ms,
+sky1.049/1.245ms. No ordinary activation. docs/relief-root-context-2026-11-06.md.
+Candidate optimizedDXIL confirms main-path reuse; cyclic descriptor8798 is
+retained fallback. Static313loads/167cyclic is NOT dynamic counts/spill/time proof.
+Do not repeat actor-context/descriptor/frame lifetime or uniform variants.
+All owned GPU/compiler processes terminal; public runtime unchanged/FPS open.
+326expanded Node tests pass/0skip; ordinary pass assembly succeeds. Initial
+compiler wrapper sourceMode rejection is fixed/tested against actual retained
+records, without repeating successful compilation or editing its old report.
+
+Previous continuation: actual actor-frame uniform numeric/probe gates
 pass, cost FAIL (root3.146/3.277ms,sky1.114/1.442ms). No ordinary activation.
 docs/relief-frame-uniform-2026-11-06.md retains eleven artifacts and baseline
 compiler dump. Pinned DXIL analysis finds28recognized frame loads/24offsets,
@@ -62,9 +74,14 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: generated-code/SASS or dynamic source-field/traversal attribution.
-Actor uniform and integer texture transports both failed cost/compile. Baseline
-recognized frame metadata reads are already outside loops in optimized DXIL.
+Next: generated-code/SASS or dynamic height/traversal execution attribution.
+Actual root-local context removed intended main-path repeats but failed cost.
+Do not repeat it or mistake initial28noncyclic sites for all actor metadata:
+second descriptor chain4881 has27cyclic sites/22frame words in baseline.
+Actor uniform, root-local context and integer texture all failed cost/compile.
+Only initial descriptor-chain metadata reads are outside loops in baseline;
+the second actor chain repeats in the root loop. Context removes main-path
+repeats but does not improve GPU cost. Do not keep sweeping that mechanism.
 Guarded integer-texture transport failed cost and compilation; do not repeat it
 unchanged or assume a different cache format solves latency. All original math,
 sample budgets and public runtime remain unchanged.

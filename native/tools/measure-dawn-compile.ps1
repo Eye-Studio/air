@@ -7,6 +7,7 @@ param(
     [Parameter(Mandatory = $true)][string]$DawnModule,
     [Parameter(Mandatory = $true)][string]$OutputDirectory,
     [switch]$DumpShaders,
+    [switch]$RootContext,
     [string]$OriginalCapture,
     [string]$RayDump
 )
@@ -15,6 +16,9 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'compile-memory.ps1')
 if ($DumpShaders -and $Backend -ne 'd3d12') { throw 'Shader dump requires d3d12.' }
 $runtimeQa = -not [string]::IsNullOrEmpty($OriginalCapture) -or -not [string]::IsNullOrEmpty($RayDump)
+if ($RootContext -and (-not $DumpShaders -or $Backend -ne 'd3d12' -or $Stage -ne 'bodyQuery' -or $runtimeQa)) {
+    throw 'Root context diagnostic requires a bodyQuery/d3d12 shader dump only.'
+}
 if ($runtimeQa -and ($Stage -ne 'bodyQuery' -or $Backend -ne 'd3d12' -or $DumpShaders -or
     [string]::IsNullOrEmpty($OriginalCapture) -or [string]::IsNullOrEmpty($RayDump))) {
     throw 'Body query execution requires bodyQuery/d3d12, both original capture and rays, and no dump.'
@@ -45,6 +49,7 @@ try {
     $childArguments = @($script, $capturePath, $Backend, $Stage, $modulePath)
     if ($runtimeQa) { $childArguments = @($script, $capturePath, $originalPath, $rayPath, $modulePath, $output) }
     if ($DumpShaders) { $childArguments += '--dump-shaders' }
+    if ($RootContext) { $childArguments += '--root-context' }
     $arguments = $childArguments |
         ForEach-Object { '"' + $_ + '"' }
     $process = Start-Process -FilePath $node -ArgumentList $arguments -WindowStyle Hidden `
@@ -94,7 +99,8 @@ try {
               $records[1].omittedPoison -eq $records[1].queryCount -and $records[1].positiveRoots -gt 0) -or
              (-not $runtimeQa -and $records[1].compileOnly -eq $true -and (
              ($Stage -eq 'bodyQuery' -and $records[0].entryPoint -eq 'bodyQueryMain' -and
-              $records[0].sourceMode -eq 'body-query-prototype' -and $records[1].sourceMode -eq 'body-query-prototype') -or
+              $records[0].sourceMode -eq $(if ($RootContext) { 'body-query-root-context' } else { 'body-query-prototype' }) -and
+              $records[1].sourceMode -eq $(if ($RootContext) { 'body-query-root-context' } else { 'body-query-prototype' })) -or
              ($Stage -ne 'bodyQuery' -and $records[0].entryPoint -eq 'specularMain' -and
               $records[0].sourceMode -eq 'captured-stage' -and $records[1].sourceMode -eq 'captured-stage')))) -and
             $records[0].compileOnly -is [bool] -and $records[1].compileOnly -is [bool] -and

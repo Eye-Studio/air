@@ -1,0 +1,259 @@
+{
+  "fieldBytes": 20635844,
+  "fieldSha256": "1a76f94b9a178bb843e4c7945ddbd12caf17963be0081d92b962599d6e82d54b",
+  "rootLocalContext": true,
+  "queries": 11463,
+  "positiveRoots": 5719,
+  "rootSha256": "0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36",
+  "colorSha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d",
+  "samples": [
+    {
+      "round": 10,
+      "name": "reference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 10,
+      "name": "contextReference",
+      "gpuMs": 1.31072
+    },
+    {
+      "round": 10,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 10,
+      "name": "contextRoot",
+      "gpuMs": 3.145728
+    },
+    {
+      "round": 11,
+      "name": "reference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 11,
+      "name": "contextRoot",
+      "gpuMs": 3.145728
+    },
+    {
+      "round": 11,
+      "name": "root",
+      "gpuMs": 3.145728
+    },
+    {
+      "round": 11,
+      "name": "contextReference",
+      "gpuMs": 1.31072
+    },
+    {
+      "round": 12,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 12,
+      "name": "contextRoot",
+      "gpuMs": 3.145728
+    },
+    {
+      "round": 12,
+      "name": "reference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 12,
+      "name": "contextReference",
+      "gpuMs": 1.376256
+    },
+    {
+      "round": 13,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 13,
+      "name": "contextReference",
+      "gpuMs": 1.376256
+    },
+    {
+      "round": 13,
+      "name": "reference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 13,
+      "name": "contextRoot",
+      "gpuMs": 3.145728
+    },
+    {
+      "round": 14,
+      "name": "reference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 14,
+      "name": "contextReference",
+      "gpuMs": 1.31072
+    },
+    {
+      "round": 14,
+      "name": "root",
+      "gpuMs": 3.211264
+    },
+    {
+      "round": 14,
+      "name": "contextRoot",
+      "gpuMs": 2.94912
+    },
+    {
+      "round": 15,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 15,
+      "name": "contextRoot",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 15,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 15,
+      "name": "contextReference",
+      "gpuMs": 1.179648
+    },
+    {
+      "round": 16,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 16,
+      "name": "contextRoot",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 16,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 16,
+      "name": "contextReference",
+      "gpuMs": 1.179648
+    },
+    {
+      "round": 17,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 17,
+      "name": "contextReference",
+      "gpuMs": 1.179648
+    },
+    {
+      "round": 17,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 17,
+      "name": "contextRoot",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 18,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 18,
+      "name": "contextReference",
+      "gpuMs": 1.114112
+    },
+    {
+      "round": 18,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 18,
+      "name": "contextRoot",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 19,
+      "name": "reference",
+      "gpuMs": 0.98304
+    },
+    {
+      "round": 19,
+      "name": "contextRoot",
+      "gpuMs": 3.014656
+    },
+    {
+      "round": 19,
+      "name": "root",
+      "gpuMs": 2.752512
+    },
+    {
+      "round": 19,
+      "name": "contextReference",
+      "gpuMs": 1.179648
+    }
+  ],
+  "ok": true,
+  "errors": [],
+  "compileMs": {
+    "root": 1606.8285999999998,
+    "reference": 9593.0154,
+    "contextRoot": 2381.7207,
+    "contextReference": 15344.525100000003
+  },
+  "artifacts": [
+    {
+      "name": "root.bin",
+      "bytes": 45852,
+      "sha256": "0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36"
+    },
+    {
+      "name": "contextRoot.bin",
+      "bytes": 45852,
+      "sha256": "0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36"
+    },
+    {
+      "name": "contextRoot-changed.bin",
+      "bytes": 45852,
+      "sha256": "1f74a1230f3ed7ed3c67d952bd47499640ce7cbf5784c52d339c45d98192bf9f"
+    },
+    {
+      "name": "contextRoot-omitted.bin",
+      "bytes": 45852,
+      "sha256": "f4a8cc0f15f64d6acc3723c04ff5a867fd4345321420030595f179a67a6457fd"
+    },
+    {
+      "name": "reference.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "contextReference.bin",
+      "bytes": 1048576,
+      "sha256": "02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d"
+    },
+    {
+      "name": "queries.bin",
+      "bytes": 366816,
+      "sha256": "0e5bf8313afa3be9d67baf5dfd1f285f56fcfed5f4af957571539c9cdfc0d82d"
+    }
+  ],
+  "timestamps": true,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

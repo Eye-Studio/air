@@ -9,6 +9,9 @@ QA-only actor-frame uniform cost FAIL: docs/relief-frame-uniform-2026-11-06.md.
 144B group0/binding19 packet must match immutable binding18 generation; unmatched
 descriptors retain original fallback. No production ABI/owner change. Dedicated
 probe proves uniform consumption, not root sensitivity or portable acceptance.
+Separate resource-free root-local context ALSO cost FAIL:
+docs/relief-root-context-2026-11-06.md. Explicit local lifetime/main-path IR reuse
+does not guarantee speed; no production source/ABI/graph activation.
 
 Fixed integer-texture relief transport is cost REJECTED, not a production RHI:
 docs/relief-texture-2026-11-06.md. Binding18 R32Uint +binding19 logicalcount,

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { extractDawnHlsl } from '../tools/extract-dawn-hlsl.mjs';
-import { analyzeReliefFrameDxil, analyzeReliefFrameCfg } from '../tools/analyze-relief-frame-dxil.mjs';
+import { analyzeReliefFrameDxil, analyzeReliefFrameCfg, analyzeReliefRootContextDxil } from '../tools/analyze-relief-frame-dxil.mjs';
 
 let retained;
 function fixture() {
@@ -12,6 +12,18 @@ function fixture() {
   { maxOutputLength: 16 * 1024 * 1024 });
 }
 const wrap = body => 'define void @dawn_entry_point() {\n' + body + '\n}\n';
+
+test('candidate dump retains a cyclic fallback descriptor load; context is not universal hoisting', () => {
+  const bytes = gunzipSync(readFileSync(new URL(
+    '../docs/evidence/relief-root-context-20261106/candidate-compiler-stdout.log.gz', import.meta.url)),
+  { maxOutputLength: 16 * 1024 * 1024 });
+  const r = analyzeReliefRootContextDxil(bytes);
+  assert.equal(r.aliases.length, 13); assert.equal(r.scalarLoadSites, 313); assert.equal(r.cyclicLoadSites, 167);
+  assert.deepEqual(r.descriptorWord15Sites.map(s => [s.ssa, s.block, s.cyclic]), [['128', '127', false], ['8798', '8796', true]]);
+  assert.equal(r.performanceAccepted, false); assert.equal(r.fullSceneAccepted, false);
+  assert.match(r.scope, /not dynamic executions/);
+  assert.throws(() => analyzeReliefRootContextDxil(fixture()), /pinned root-context dump/);
+});
 
 test('actual pinned dump reproduces 28 affine sites in 1899 blocks with zero structurally cyclic sites', () => {
   const result = analyzeReliefFrameDxil(fixture());
@@ -29,6 +41,12 @@ test('actual pinned dump reproduces 28 affine sites in 1899 blocks with zero str
   assert.equal(result.allReliefLoadSites, 314);
   assert.equal(result.allReliefCyclicSites, 167);
   assert.equal(result.allReliefSites.length, 314);
+  assert.deepEqual(result.loopActorDescriptor, { loadSsa: '4876', descriptorSsa: '4881',
+    block: '4858', cyclic: true, descriptorWord: 15 });
+  assert.equal(result.loopActorSites.length, 27);
+  assert.ok(result.loopActorSites.every(site => site.cyclic && site.reachable));
+  assert.deepEqual([...new Set(result.loopActorSites.map(site => site.descriptorByteOffset))].sort((a, b) => a - b),
+    [8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 92, 96, 100, 144]);
   assert.ok(result.allReliefSites.every(site => result.reliefHandleAliases.includes(site.handle) && site.reachable));
   assert.deepEqual(result.uniqueOffsets, [16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60,
     64, 68, 72, 76, 80, 84, 88, 92, 96, 100, 128, 132]);

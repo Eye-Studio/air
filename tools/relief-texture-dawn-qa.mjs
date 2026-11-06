@@ -11,17 +11,19 @@ import { buildSkyQueryColorStage } from '../shaders/webgpu/sky-query-color-stage
 import { createBodyQueryBatch } from '../rhi/webgpu-body-query-batch.mjs';
 import { buildReliefTextureCandidate, RELIEF_TEXTURE_WIDTH } from './relief-texture-candidate.mjs';
 import { buildReliefFrameUniformCandidate, packReliefFrameUniform } from './relief-frame-uniform-candidate.mjs';
+import { buildReliefRootContextCandidate } from './relief-root-context-candidate.mjs';
 
 const check = (value, message) => { if (!value) throw Error(message); };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const poison = count => Buffer.from(new Uint32Array(count).fill(0x7fc0a111).buffer);
 
 export async function main(args) {
-  check(args.length === 6 || (args.length === 7 && args[6] === '--frame-uniform'),
-    'PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE OUTPUT ROOT_QUERIES [--frame-uniform] required');
-  const frameUniform = args.length === 7;
-  const candidateRoot = frameUniform ? 'frameRoot' : 'textureRoot';
-  const candidateSky = frameUniform ? 'frameReference' : 'textureReference';
+  check(args.length === 6 || (args.length === 7 && ['--frame-uniform', '--root-context'].includes(args[6])),
+    'PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE OUTPUT ROOT_QUERIES [--frame-uniform|--root-context] required');
+  const frameUniform = args[6] === '--frame-uniform', rootContext = args[6] === '--root-context';
+  const textureTransport = !frameUniform && !rootContext;
+  const candidateRoot = rootContext ? 'contextRoot' : frameUniform ? 'frameRoot' : 'textureRoot';
+  const candidateSky = rootContext ? 'contextReference' : frameUniform ? 'frameReference' : 'textureReference';
   const probeName = frameUniform ? 'frameProbe' : 'textureProbe';
   const [publishedPath, originalPath, rayPath, modulePath, output, queryPath] = args;
   check(isAbsolute(modulePath) && isAbsolute(output) && (await stat(output)).isDirectory(), 'Local module and existing output required');
@@ -35,7 +37,8 @@ export async function main(args) {
     root: buildBodyQueryStage(base.code, selector, base.bindGroups),
     reference: buildSkyQueryColorStage(base.code, selector, base.bindGroups, { reference: true }),
   };
-  const transform = stage => frameUniform ? buildReliefFrameUniformCandidate(stage, selector) : buildReliefTextureCandidate(stage, selector);
+  const transform = stage => rootContext ? buildReliefRootContextCandidate(stage, selector)
+    : frameUniform ? buildReliefFrameUniformCandidate(stage, selector) : buildReliefTextureCandidate(stage, selector);
   stages[candidateRoot] = transform(stages.root);
   stages[candidateSky] = transform(stages.reference);
   const probe = { code: `@group(0) @binding(18) var<storage, read> globalRelief: array<f32>;
@@ -62,7 +65,7 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x == 7u) { value = frame.contract; }
   qaFrameProbeOutput[gid.x] = bitcast<vec4u>(value);
 }`, 'qaFrameProbeMain', [{ binding: 4, visibility: 4, buffer: { type: 'storage', minBindingSize: 128 } }]);
-  stages[probeName] = transform(frameUniform ? frameProbe() : probe);
+  if (!rootContext) stages[probeName] = transform(frameUniform ? frameProbe() : probe);
   await writeFile(join(output, 'stages.json'), JSON.stringify(stages) + '\n', { flag: 'wx' });
   const field = published.buffers.get('group0:18'), count = field.length / 4, width = RELIEF_TEXTURE_WIDTH, height = Math.ceil(count / width);
   const packet = frameUniform ? packReliefFrameUniform(field) : null;
@@ -72,7 +75,7 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
     check(adapter?.info?.isFallbackAdapter === false, 'Hardware adapter required');
     const limits = {};
     for (const stage of Object.values(stages)) for (const [key, value] of Object.entries(requiredLimits(stage, adapter.limits))) limits[key] = Math.max(limits[key] || 0, value);
-    if (!frameUniform) check(height <= adapter.limits.maxTextureDimension2D, 'Texture dimension cap');
+    if (textureTransport) check(height <= adapter.limits.maxTextureDimension2D, 'Texture dimension cap');
     const timestamps = adapter.features.has('timestamp-query');
     const device = await adapter.requestDevice({ requiredLimits: limits, requiredFeatures: timestamps ? ['timestamp-query'] : [] });
     const owned = [], batches = [], artifacts = [], errors = [], compileMs = {}, pipelines = {};
@@ -103,9 +106,9 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
       common.set('group2:0', buffer(parsed.rawRecords.length, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST, parsed.rawRecords));
       const tile = parsed.metadata.tile, records = tile.width * tile.height;
       common.set('group2:1', buffer(16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, new Uint32Array([tile.x, tile.y, tile.width, tile.height])));
-      common.set('group0:19', buffer(packet?.length ?? 16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, packet ?? new Uint32Array([count, 0, 0, 0])));
+      if (!rootContext) common.set('group0:19', buffer(packet?.length ?? 16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, packet ?? new Uint32Array([count, 0, 0, 0])));
       let view;
-      if (!frameUniform) {
+      if (textureTransport) {
         check(height <= device.limits.maxTextureDimension2D, 'Device texture dimension cap');
         const texture = device.createTexture({ size: [width, height], format: 'r32uint', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); owned.push(texture);
         const padded = Buffer.alloc(width * height * 4); field.copy(padded);
@@ -159,8 +162,11 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
         if (retain) await save(`${name}${suffix ?? (omitted ? '-omitted' : bytes === queries ? '' : '-changed')}.bin`, data);
         return { data, gpuMs };
       };
-      const roundtrip = await run(probeName, { retain: true });
-      check(roundtrip.data.equals(packet ? packet.subarray(16) : field), 'Metadata/data word transport differs');
+      let roundtrip;
+      if (!rootContext) {
+        roundtrip = await run(probeName, { retain: true });
+        check(roundtrip.data.equals(packet ? packet.subarray(16) : field), 'Metadata/data word transport differs');
+      }
       if (frameUniform) {
         const changedPacket = Buffer.from(packet); changedPacket.writeUInt32LE((changedPacket.readUInt32LE(16) ^ 1) >>> 0, 16);
         const changedUniform = buffer(144, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, changedPacket);
@@ -198,7 +204,7 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
       }
       await save('queries.bin', queries);
       result = { fieldBytes: field.length, fieldSha256: sha(field),
-        ...(frameUniform ? { frameUniform: { bytes: packet.length, descriptor: packet.readUInt32LE(0), sha256: sha(packet) } }
+        ...(rootContext ? { rootLocalContext: true } : frameUniform ? { frameUniform: { bytes: packet.length, descriptor: packet.readUInt32LE(0), sha256: sha(packet) } }
           : { texture: { format: 'r32uint', width, height, count } }),
         queries: queries.length / 32, positiveRoots, rootSha256: sha(roots.data), colorSha256: sha(reference.data), samples };
     } catch (error) { errors.push(String(error)); }

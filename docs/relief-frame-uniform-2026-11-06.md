@@ -1,5 +1,10 @@
 # Actor Frame Uniform: Cost Rejected
 
+Follow-up: docs/relief-root-context-2026-11-06.md identifies a SECOND actor
+descriptor chain with27cyclic metadata sites,22frame words. The noncyclic
+recognized subset below was never whole-resource hoisting proof. Actual
+root-local source context is separately executed/cost rejected; do not retry it.
+
 ## Contract
 
 This tools-only experiment isolates the actor's 128-byte PointHeightFrame from

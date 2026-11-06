@@ -7,9 +7,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 Actor frame uniform is cost REJECTED: docs/relief-frame-uniform-2026-11-06.md.
 Exact positive roots/sky/probe controls pass, root+4.17%/sky+29.41% slower.
-Recognized baseline DXIL frame loads are outside CFG cycles; source repetitions
-are not proof of repeated GPU loads. Do not repeat uniform/branch spelling
-variants; inspect dynamic field/traversal dependencies. No ordinary activation.
+The INITIAL recognized baseline DXIL frame chain is noncyclic, but a second
+chain has27cyclic actor loads/22frame words. Follow-up root-local context also
+FAILS cost despite main-path reuse: docs/relief-root-context-2026-11-06.md.
+Do not repeat actor context/descriptor/frame lifetime or uniform variants;
+inspect dynamic height/traversal execution. No ordinary activation.
 
 First sky gather/root fusion CLOSED: docs/sky-query-first-fused-2026-11-06.md.
 Removing request materialization/pass boundary preserves exactroots/colors,

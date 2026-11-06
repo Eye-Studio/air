@@ -102,31 +102,41 @@ export function analyzeReliefFrameDxil(rawStdout) {
     140: 'call float @dx.op.binary.f32(i32 35, float %130, float 0.000000e+00), !dx.precise !16',
     141: 'call float @dx.op.binary.f32(i32 36, float %140, float 0x41EFFFFFE0000000), !dx.precise !16',
     142: 'fptoui float %141 to i32',
+    4876: 'call %dx.types.ResRet.i32 @dx.op.rawBufferLoad.i32(i32 139, %dx.types.Handle %4875, i32 60, i32 undef, i8 1, i32 4)',
+    4877: 'extractvalue %dx.types.ResRet.i32 %4876, 0',
+    4878: 'bitcast i32 %4877 to float',
+    4879: 'call float @dx.op.binary.f32(i32 35, float %4878, float 0.000000e+00), !dx.precise !16',
+    4880: 'call float @dx.op.binary.f32(i32 36, float %4879, float 0x41EFFFFFE0000000), !dx.precise !16',
+    4881: 'fptoui float %4880 to i32',
   };
   for (const [ssa, expression] of Object.entries(expected)) check(definitions.get(ssa)?.expression === expression, `fixed handle/descriptor chain mismatch at %${ssa}`);
   const handles = new Set([...definitions].filter(([, instruction]) => instruction.expression === expected[40]).map(([ssa]) => ssa));
   const mod = value => BigInt.asUintN(32, value);
-  const affine = new Map([['142', { a: 1n, b: 0n }]]);
-  const value = operand => operand.startsWith('%') ? affine.get(operand.slice(1)) : { a: 0n, b: mod(BigInt(operand)) };
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const [ssa, instruction] of definitions) {
-      if (affine.has(ssa)) continue;
-      const expression = instruction.expression;
-      const add = expression.match(/^add (?:(?:nuw|nsw) )*i32 (%\d+|-?\d+), (%\d+|-?\d+)$/);
-      const shift = expression.match(/^shl (?:(?:nuw|nsw) )*i32 (%\d+|-?\d+), (\d+)$/);
-      let result;
-      if (add) {
-        const left = value(add[1]), right = value(add[2]);
-        if (left && right) result = { a: mod(left.a + right.a), b: mod(left.b + right.b) };
-      } else if (shift && Number(shift[2]) < 32) {
-        const input = value(shift[1]), bits = BigInt(shift[2]);
-        if (input) result = { a: mod(input.a << bits), b: mod(input.b << bits) };
+  const affineValues = seed => {
+    const affine = new Map([[seed, { a: 1n, b: 0n }]]);
+    const value = operand => operand.startsWith('%') ? affine.get(operand.slice(1)) : { a: 0n, b: mod(BigInt(operand)) };
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const [ssa, instruction] of definitions) {
+        if (affine.has(ssa)) continue;
+        const expression = instruction.expression;
+        const add = expression.match(/^add (?:(?:nuw|nsw) )*i32 (%\d+|-?\d+), (%\d+|-?\d+)$/);
+        const shift = expression.match(/^shl (?:(?:nuw|nsw) )*i32 (%\d+|-?\d+), (\d+)$/);
+        let result;
+        if (add) {
+          const left = value(add[1]), right = value(add[2]);
+          if (left && right) result = { a: mod(left.a + right.a), b: mod(left.b + right.b) };
+        } else if (shift && Number(shift[2]) < 32) {
+          const input = value(shift[1]), bits = BigInt(shift[2]);
+          if (input) result = { a: mod(input.a << bits), b: mod(input.b << bits) };
+        }
+        if (result) { affine.set(ssa, result); changed = true; }
       }
-      if (result) { affine.set(ssa, result); changed = true; }
     }
-  }
+    return value;
+  };
+  const value = affineValues('142'), loopValue = affineValues('4881');
   const cyclic = new Set(cfg.cyclicBlocks), reachable = new Set(cfg.reachableBlocks), sites = [], allReliefSites = [];
   const unclassifiedSites = [];
   for (const [ssa, instruction] of definitions) {
@@ -149,6 +159,10 @@ export function analyzeReliefFrameDxil(rawStdout) {
       reachable: reachable.has(instruction.block), cyclic: cyclic.has(instruction.block) });
   }
   const uniqueOffsets = [...new Set(sites.map(site => site.offset))].sort((a, b) => a - b);
+  const loopActorSites = allReliefSites.flatMap(site => {
+    const offset = loopValue(site.address);
+    return offset?.a === 4n && offset.b <= 156n ? [{ ...site, descriptorByteOffset: Number(offset.b) }] : [];
+  });
   return { scope: 'Fixed optimized DXIL source association; not SASS, runtime timing, spills or complete metadata coverage',
     dumpSHA256: dumpPin, hlslSHA256: hlslPin, entryPoint: 'dawn_entry_point',
     association: { hlslResource: 'v_3', register: 't2', rawHandle: 3, annotatedHandle: 40, binding: 2,
@@ -162,5 +176,35 @@ export function analyzeReliefFrameDxil(rawStdout) {
     reliefHandleAliases: [...handles], allReliefSites,
     allReliefLoadSites: allReliefSites.length,
     allReliefCyclicSites: allReliefSites.filter(site => site.cyclic).length,
+    loopActorDescriptor: { loadSsa: '4876', descriptorSsa: '4881', block: definitions.get('4876').block,
+      cyclic: cyclic.has(definitions.get('4876').block), descriptorWord: 15 },
+    loopActorSites,
     sourceAccepted: false, performanceAccepted: false, fullSceneAccepted: false };
+}
+
+/** Fixed candidate dump: static resource/CFG locations, never a cost model. */
+export function analyzeReliefRootContextDxil(rawStdout) {
+  const extracted = extractDawnHlsl(rawStdout);
+  check(extracted.report.dumpSHA256 === '78c73ca3cab71326efe178f394a8ac7533f301065db4b96a0ba043aa80e9d7fc',
+    'pinned root-context dump required');
+  check(extracted.report.hlslSHA256 === 'e2a7cf0ab79806eae3d57c405f4c0d21d0ecbdd6074981992b844aaca31bae07',
+    'pinned root-context HLSL required');
+  const cfg = analyzeReliefFrameCfg(extracted.dxil), cycles = new Set(cfg.cyclicBlocks);
+  const instructions = cfg.blocks.flatMap(block => block.instructions.map(i => ({ ...i, block: block.id })));
+  const handle = instructions.find(i => i.text === '%3 = call %dx.types.Handle @dx.op.createHandleFromBinding(i32 217, %dx.types.ResBind { i32 2, i32 2, i32 0, i8 0 }, i32 2, i1 false)');
+  check(handle && extracted.hlsl.includes('ByteAddressBuffer v_3 : register(t2);'), 'root-context resource association drift');
+  const aliases = instructions.flatMap(i => {
+    const m = i.text.match(/^%(\d+) = call %dx.types.Handle @dx.op.annotateHandle\(i32 216, %dx.types.Handle %3, %dx.types.ResourceProperties \{ i32 11, i32 0 \}\)$/);
+    return m ? [m[1]] : [];
+  });
+  const sites = instructions.flatMap(i => {
+    const m = i.text.match(/^%(\d+) = call %dx.types.ResRet.i32 @dx.op.rawBufferLoad.i32\(i32 139, %dx.types.Handle %(\d+), i32 (%\d+|-?\d+), i32 undef, i8 (\d+), i32 4\)$/);
+    return m && aliases.includes(m[2]) ? [{ line: i.line, ssa: m[1], handle: m[2], address: m[3],
+      mask: Number(m[4]), block: i.block, cyclic: cycles.has(i.block) }] : [];
+  });
+  return { scope: 'Pinned candidate optimized DXIL static locations, not dynamic executions, SASS, spills or GPU time',
+    dumpSHA256: extracted.report.dumpSHA256, hlslSHA256: extracted.report.hlslSHA256,
+    aliases, scalarLoadSites: sites.length, cyclicLoadSites: sites.filter(s => s.cyclic).length,
+    descriptorWord15Sites: sites.filter(s => s.address === '60'),
+    sites, performanceAccepted: false, fullSceneAccepted: false };
 }

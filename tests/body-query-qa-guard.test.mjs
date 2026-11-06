@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { gunzipSync } from 'node:zlib';
 
 const guardPath = fileURLToPath(new URL('../native/tools/measure-dawn-compile.ps1', import.meta.url));
 const base = () => ({ name: 'runtime-good', runtime: true, stage: 'bodyQuery', exit: 0, rows: [
@@ -29,6 +30,15 @@ test('actual PowerShell acceptance block distinguishes runtime proof, failed con
     Object.assign(c.rows[0], { stage, sourceMode: mode, entryPoint, compileOnly: true });
     Object.assign(c.rows[1], { sourceMode: mode, compileOnly: true }); cases.push(c);
   }
+  const context = base(); context.name = 'compile-context'; context.runtime = false;
+  context.context = true; context.dump = true;
+  for (const row of context.rows) Object.assign(row, { sourceMode: 'body-query-root-context', compileOnly: true, dumpShaders: true });
+  cases.push(context);
+  const mismatchedContext = structuredClone(context); mismatchedContext.name = 'reject-context-mode';
+  mismatchedContext.context = false; cases.push(mismatchedContext);
+  cases.push({ name: 'compile-retained-context', runtime: false, stage: 'bodyQuery', exit: 0, context: true, dump: true,
+    rows: gunzipSync(readFileSync(new URL('../docs/evidence/relief-root-context-20261106/candidate-compiler-stderr.log.gz', import.meta.url)),
+      { maxOutputLength: 65536 }).toString('utf8').trim().split(/\r?\n/).map(line => JSON.parse(line)) });
   const actualPath = new URL('../.air-agents/body-query-runtime-artifacts-20261106/stdout.log', import.meta.url);
   if (existsSync(actualPath)) cases.push({ name: 'actual-retained-run', runtime: true, stage: 'bodyQuery', exit: 0,
     rows: readFileSync(actualPath, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line)) });
@@ -40,7 +50,7 @@ $block=$ast.Find({param($n) $n -is [System.Management.Automation.Language.IfStat
 if(-not $block){throw 'Missing acceptance block'}
 $results=foreach($case in $inputData){
   $records=@($case.rows); $exitCode=$case.exit; $runtimeQa=$case.runtime; $Stage=$case.stage;
-  $Backend='d3d12'; $DumpShaders=$false; $outcome='failed';
+  $Backend='d3d12'; $DumpShaders=[bool]$case.dump; $RootContext=[bool]$case.context; $outcome='failed';
   . ([scriptblock]::Create($block.Extent.Text));
   [pscustomobject]@{name=$case.name;outcome=$outcome}
 }

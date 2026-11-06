@@ -96,15 +96,18 @@ export async function readCaptureMetadata(file, stageId, openFile = open) {
 }
 
 export function parseArgs(args) {
-  check(args.length === 4 || (args.length === 5 && args[4] === '--dump-shaders'), 'Usage: FILE.airspc d3d12|vulkan STAGE ABSOLUTE_WEBGPU_INDEX_JS [--dump-shaders]');
+  check(args.length === 4 || (args.length === 5 && args[4] === '--dump-shaders')
+    || (args.length === 6 && args[4] === '--dump-shaders' && args[5] === '--root-context'),
+  'Usage: FILE.airspc d3d12|vulkan STAGE ABSOLUTE_WEBGPU_INDEX_JS [--dump-shaders [--root-context]]');
   const [file, backend, stageId, modulePath] = args;
   check(['d3d12', 'vulkan'].includes(backend), 'Unknown backend');
   check(STAGES.includes(stageId) || stageId === 'bodyQuery', 'Unknown stage');
   check(isAbsolute(modulePath) && !modulePath.includes('://') && !/^[\\/]{2}/.test(modulePath)
     && !/[?#\0]/.test(modulePath) && basename(modulePath) === 'index.js', 'Absolute local webgpu index.js path required');
-  const dumpShaders = args.length === 5;
+  const dumpShaders = args.length >= 5, rootContext = args.length === 6;
+  check(!rootContext || (backend === 'd3d12' && stageId === 'bodyQuery'), 'Root context requires bodyQuery/d3d12 shader dump');
   dawnCreateOptions(backend, dumpShaders);
-  return { file, backend, stageId, modulePath, dumpShaders };
+  return { file, backend, stageId, modulePath, dumpShaders, ...(rootContext ? { rootContext: true } : {}) };
 }
 
 export function dawnCreateOptions(backend, dumpShaders = false) {
@@ -175,9 +178,14 @@ export async function main(args, { importModule = url => import(url), log = cons
   if (bodyQuery) {
     const { window } = await import('../tests/helpers/ray-transport.mjs').then(m => m.loadRayTransport('specular'));
     stage = buildBodyQueryStage(stage.code, window.EngineWgslModuleSelector, stage.bindGroups);
+    if (options.rootContext) {
+      const { buildReliefRootContextCandidate } = await import('./relief-root-context-candidate.mjs');
+      stage = buildReliefRootContextCandidate(stage, window.EngineWgslModuleSelector);
+    }
   }
+  const sourceMode = options.rootContext ? 'body-query-root-context' : bodyQuery ? 'body-query-prototype' : 'captured-stage';
   log(JSON.stringify({ event: 'provenance', backend: options.backend, stage: options.stageId, entryPoint: stage.entryPoint,
-    sourceMode: bodyQuery ? 'body-query-prototype' : 'captured-stage', baseCodeSHA256: capture.selectedCodeSHA256,
+    sourceMode, baseCodeSHA256: capture.selectedCodeSHA256,
     metadataSHA256: capture.metadataSHA256, selectedCodeSHA256: sha(stage.code), dumpShaders: options.dumpShaders, compileOnly: true, image: false, fps: null }));
   const start = performance.now();
   const api = await importModule(pathToFileURL(options.modulePath).href);
@@ -190,7 +198,7 @@ export async function main(args, { importModule = url => import(url), log = cons
   result.timings.moduleImportMs = moduleImportMs;
   result.timings.createMs = createMs;
   result.dumpShaders = options.dumpShaders;
-  result.sourceMode = bodyQuery ? 'body-query-prototype' : 'captured-stage';
+  result.sourceMode = sourceMode;
   log(JSON.stringify(result));
   return result;
 }
@@ -198,7 +206,7 @@ export async function main(args, { importModule = url => import(url), log = cons
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const args = process.argv.slice(2);
   // Native shader dumps use stdout and can interleave with Node writes.
-  const log = args.length === 5 && args[4] === '--dump-shaders' ? console.error : console.log;
+  const log = args[4] === '--dump-shaders' ? console.error : console.log;
   main(args, { standalone: true, log }).then(result => { if (!result.ok) process.exitCode = 1; })
     .catch(error => { console.error(error); process.exitCode = 1; });
 }

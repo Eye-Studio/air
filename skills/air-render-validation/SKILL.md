@@ -320,8 +320,11 @@ still not GPU execution.
 
 Actor frame uniform QA: docs/relief-frame-uniform-2026-11-06.md. Eleven retained
 artifacts independently preserve raw packet/frame/probes,5719positive roots,
-exact controls and sky; cost FAIL. Pinned optimized-DXIL CFG analysis recognizes
-28noncyclic frame-load sites, not SASS/all32words/no-spill or runtime-cost proof.
+exact controls and sky; cost FAIL. Initial28noncyclic frame sites are only one
+descriptor chain: follow-up docs/relief-root-context-2026-11-06.md identifies
+27cyclic actor-relative sites/22frame words. Root-local context also fails cost
+despite main-path IR reuse. Preserved compiler wrapper misclassification is not
+shader failure; corrected mode gate rechecks actual records without GPU rerun.
 
 Fixed authored Earth fixture added alongside Orbit in the SAME owner:
 docs/native-earth-fixed-frame-2026-11-06.md. ActualVk/Dx20checked draws with real

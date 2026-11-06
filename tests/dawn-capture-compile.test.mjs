@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import { STAGES, parseArgs, validateMetadata, readCaptureMetadata, requiredLimits, compileStage } from '../tools/dawn-capture-compile.mjs';
 import { createHash } from 'node:crypto';
 
+test('root-local compiler mode is explicit, dump-only and constrained to bodyQuery/d3d12', () => {
+  const modulePath = process.platform === 'win32' ? 'C:/dawn/index.js' : '/dawn/index.js';
+  const args = ['input.airspc', 'd3d12', 'bodyQuery', modulePath, '--dump-shaders', '--root-context'];
+  assert.equal(parseArgs(args).rootContext, true);
+  assert.equal(parseArgs(args).dumpShaders, true);
+  assert.equal(parseArgs(args.slice(0, 4)).rootContext, undefined);
+  for (const bad of [args.with(1, 'vulkan'), args.with(2, 'specularSolarLighting'),
+    args.with(4, '--root-context'), args.slice(0, 5).with(4, '--root-context'), [...args, '--root-context']]) {
+    assert.throws(() => parseArgs(bad));
+  }
+});
+
 const groups = [{ entries: [{ binding: 0, visibility: 4, buffer: { type: 'read-only-storage' } },
   { binding: 1, visibility: 4, texture: { sampleType: 'unfilterable-float' } }] }];
 function metadata() {
