@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Local Empty-Ceiling Domain Skip: Not Admitted
+
+QA-only retained217 all three heavy modules. Vulkan whole-component A/B/A
+19.956064 / 19.914992 / 19.459312 ms: negligible gain then regression, fails5%.
+All60 native outputs unchanged, original browser mismatch remains. Diagnostic
+consumption:114332 skips,100477 leave oldstep unchanged,13855 enlarge/max1 per
+pixel. Small-domain reach remains; no threshold sweep, activation or deployment.
+Numerical containment proof open; strict rounded radial monotonicity is false.
+Method/evidence: docs/relief-empty-domain-2026-11-06.md. Next needs larger
+hierarchical composed bounds, not another local ceiling predicate variant.
+
 ## Deferred Normals And Owned Prefix: Not Admitted
 
 Actual A/B/A/C/A19.168384/19.009792/18.942800/18.728736/19.491616ms. B normal

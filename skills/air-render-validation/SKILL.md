@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Empty-domain cost/consumption: docs/relief-empty-domain-2026-11-06.md. SameEXE
+60 native identities do NOT waive failed5% A/B/A gate or F32 containment. Count
+actual step enlargement, not only admissions/attempts. Diagnostic inactive
+records retain ordinary atmosphereDist; mask it using the zero first-pair
+sentinel. Counter images are not cost/quality evidence.
+
 Hierarchy math/source tests: docs/composed-height-hierarchies-2026-11-06.md.
 20Node tests + actualpacket construction are NOT GPU/world-mapping acceptance.
 Rawextrema and outwardF64sample bounds are distinct; keep rounding regression.

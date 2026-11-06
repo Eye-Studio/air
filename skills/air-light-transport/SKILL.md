@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local empty-ceiling skip is CLOSED/not admitted: see
+docs/relief-empty-domain-2026-11-06.md. No cost gain; 87.882% of accepted skips
+do not enlarge the old step. Do not retry margin variants. Next needs larger
+hierarchical composed-field domains. Strict rounded radial monotonicity is
+false; source-domain/F32 containment remains open, even with native frame identity.
+
 Height interval groundwork: docs/composed-height-hierarchies-2026-11-06.md.
 Raw-source minmax != rounded F64 sampler != portable WGSL field bounds. Source
 indexes/composition exist but world support/weights need certification before

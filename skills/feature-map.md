@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Local ceiling QA: tools/relief-empty-domain.mjs exact captured-stage transform;
+relief-empty-domain-counts.mjs separates admission from actual step enlargement.
+Cost NOT admitted; 87.882% of accepted skips leave the canonical step unchanged.
+Method, invariants, hashes and open F32 limits:
+docs/relief-empty-domain-2026-11-06.md. No ordinary renderer import or deployment.
+
 QA height hierarchy: tools/height-grid-hierarchy.mjs immutable source indexes;
 composed-height-interval.mjs fullv4 REAL/F64 operator; captured-height-hierarchies.mjs
 logical snapshot/SHA/owned support query. Actual497,480Bindex +20tests:

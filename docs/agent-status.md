@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Local Empty-Ceiling Skip Does Not Improve Cost
+
+This turn is PROGRESS: implemented and measured a distinct QA-only empty-domain
+candidate, then CLOSED it as NOT ADMITTED. Same-EXE Vulkan A/B/A medians
+19.956064 / 19.914992 / 19.459312 ms; below the 5% gate against both controls.
+All 60 native outputs retain canonical 6b935978...; original browser mismatch
+460 halfwords remains. No ordinary shader change, activation, DX12 sweep or
+deployment. See docs/relief-empty-domain-2026-11-06.md for method and hashes.
+
+Separate diagnostic confirms 114332 accepted skips, but 100477 (87.882%) use
+exactly the old step. Only 13855 enlarge it, max one per pixel. Small local
+domain reach still limits traversal. Do not repeat margin/threshold variants.
+NEXT: larger hierarchy-backed domains with composed-field/world-support bounds
+and explicit GPU ownership; existing immutable indexes are not yet integrated.
+Independent review also disproves strict F32 radial-altitude monotonicity with
+a 0.000244140625 m selected drop. Numerical containment remains unproved.
+
+Targeted tests PASS 45/45, zero skips on this host. New suite has 12 tests;
+capture-dependent cases explicitly skip elsewhere without the retained artifact.
+Shared framing keeps the old Expand API/error contract. Replay sessions have
+completed; no owned GPU/build process remains.
+
+User will restore GPU counter restriction LATER; not confirmed restored. No
+setting changed, profiler or paid Cursor retry. Full original goal stays ACTIVE.
+
 ## Latest: Immutable Source Hierarchies And Composition Prototype
 
 Previous turn PROGRESS0a5e6bc5 exactGPUrays+compositionaudit. NewQA tools
