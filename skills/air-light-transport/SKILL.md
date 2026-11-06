@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Source-derived resumable relief root QA: docs/global-relief-stepper-2026-11-06.md.
+Init/one canonical iteration preserve retry budgets192/1024 and tolerances;
+sequential driver retains actual Vulkan/DXC native frame identities. Negative
+omitted-root control changes image. NO persistent queue/renderer activation,
+browser acceptance or cost gain yet. Preserve caller intervals/masks before
+future scheduling; never substitute a second maintained terrain formula.
+
 Dry Specular Expand indexed-base candidate is REJECTED: actual heavy capture
 A/B/A has no gain, despite native image identity. Do not repeat the3field load
 rewrite based on Glass results. See docs/specular-indexed-base-2026-11-06.md.

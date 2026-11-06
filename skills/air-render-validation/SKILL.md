@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Relief stepper QA: docs/global-relief-stepper-2026-11-06.md. 17tests/Naga and
+two actual full replay outputs perbackend preserve native identities; negative
+root omission changes image. Original browser mismatch remains. This proves
+bounded source-derived phase equivalence, NOT queue/performance/browser parity.
+
 Workgroup geometry evidence: docs/specular-horizontal-groups-2026-11-06.md.
 SameEXE retained21732x1 passes Vulkan~6% but regressesDXC~6%; no global/default
 activation or crossbackend inference. Replay loader derives static common2D

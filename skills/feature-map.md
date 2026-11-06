@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Resumable relief QA: tools/global-relief-stepper.mjs derives phases from the
+canonical root; specular-stepper-capture.mjs redirects actual captured callers.
+17tests, Naga and bounded Vk/DXC image identities plus omitted-root negative:
+docs/global-relief-stepper-2026-11-06.md. No persistent scheduler/default/cost gain.
+
 Workgroup/dispatch diagnostic contract: capture_io.rs::common_workgroup parses
 actual selected WGSL entries via Naga/static/common2D shape; horizontal capture
 transform retains valid global invocation coordinates and inert padded lanes.

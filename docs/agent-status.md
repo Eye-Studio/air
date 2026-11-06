@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest: Source-Derived Relief Stepper Foundation
+
+QA only: tools/global-relief-stepper.mjs derives init/one iteration directly
+from canonical root; tools/specular-stepper-capture.mjs redirects actual callers.
+No production shader/RHI/default changes or persistent queue yet. 17/17 tests
+including actual Naga full/single/fused passed. Final transform reproduces
+measured v2 SHA8f0b20b2... exactly. Vulkan2/DXC2 complete outputs retain their
+own native baseline hashes/0nonfinite; original browser460/323 differences
+and childexit1 remain. Omitted-root negative2 gives different finite Vulkan
+output3231326a..., proving root participation. No warmed cost/FPS/compile gain.
+Evidence/method/open gates: docs/global-relief-stepper-2026-11-06.md.
+Next: actual per-lane persistent scheduling with precise caller/mask ownership,
+then full image and whole-pass cost gates, not unchanged dense-query fission.
+No Cursor retry, ordinary app/browser launch or security/counter setting change.
+User says will enable counters manually; this is NOT confirmation of enabled
+state or restoration. Verify actual state before another hardware profile.
+
 ## Latest: Horizontal Workgroups Pass Vulkan, Regress DX12
 
 Previous turn PROGRESS:09536af9 actualhardware evidence. New single candidate
