@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest: Specular Base-Copy Hypothesis Rejected
+
+Previous turn PROGRESS/a3d58df3 restored authentic replay. Current PROGRESS:
+one NEW bounded exact-entry drySpecular192Bbase->3fields candidate tested on
+actual heavy frame217, not native localDEM. SameEXE Vulkan A/B/A medians
+19.086736/19.171344/19.034528ms; p95worse, no5%gain, REJECTED/no production
+shader edit. All60checked native outputSHAs6b935978 exact/0NaNs; original460
+browser halfword differences remain/exit1. No DX12retry for rejectedcandidate.
+Raw logs/exe/capture identities/method: docs/specular-indexed-base-2026-11-06.md.
+Reusable replay repeats2..32/reheat0..16/default2/0, per-draw unpaddedSHA/shared
+encoder; reviewer caught staleintermediate risk, FINAL code restores ALL inputs
+AGAIN afterreheat beforepoison/checkedwork. OldABA protocol retained honestly;
+final2draw/reheat1 hashsmoke same6b93; defaultomission all1761968NaNs detected.
+19RustPASS/build/alltargets0.63sPASS; targetedNode21PASS2skip2.409s. ScopedCodex
+Nietzsche8tests+review completed/CLOSED; no Cursorretry. AllownGPU/buildhandles
+terminal/no windows. No browser access bypass, counters/security/driver change.
+Public53394/app4441f33124 unchanged/no runtime deploy. FullgoalACTIVE.
+NEXT substantive generic secondary terrain/solar source-domain change with
+actualowned data+image/cost gates or backend divergence diagnosis. Do NOT
+repeat this copy substitution, originalfailingreplay, or unrelatednativefixture.
+
 ## Latest: Authentic Browser Earth Replay Restored, Divergence Still Open
 
 Prior turn was NO PROGRESS (manual-counter acknowledgement only). Current

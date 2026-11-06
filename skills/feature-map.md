@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Specular indexed-base research CLOSED/no gain: tool-only capture transform and
+independent source/payload tests; native replay bounded repeats/reheat/per-draw
+SHA with post-warmup restore. ActualA/B/A rejection, raw identities, final smoke
+and explicit browser mismatch: docs/specular-indexed-base-2026-11-06.md.
+
 Retained browser Earth diagnostic: native/src/bin/specular-replay.rs and
 capture_io.rs restore captured sources/layouts/data/tile order with full-output
 poison/exactness checks and original-file SHA. Shared native compiler policy;

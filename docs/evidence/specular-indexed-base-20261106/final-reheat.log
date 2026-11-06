@@ -1,0 +1,10 @@
+{"compiler":null,"legacyFallback":false}
+{"adapter":"NVIDIA GeForce RTX 3060 Ti","backend":"Vulkan","capture":"C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc","captureSha256":"7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596","mutateInput":false,"omit":null,"profileStages":false,"recordStride":384,"reheat":1,"repeats":2}
+{"compileWallMs":15.1945,"stage":"specularPrepare"}
+{"compileWallMs":214.64739999999998,"stage":"specularExpand"}
+{"compileWallMs":108.9511,"stage":"specularLighting"}
+{"compileWallMs":157.8401,"stage":"specularSolarLighting"}
+{"compileWallMs":14.7926,"stage":"specularCompose"}
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":22.376832,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":0,"stageDispatchMs":null}
+{"exact":false,"firstMismatch":{"actual":13495,"channel":0,"expected":13496,"x":540,"y":153},"gpuDispatchMs":21.943488,"maxAbsoluteError":0.087890625,"mismatchedHalfWords":460,"nonfiniteHalfWords":0,"outputSha256":"6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39","performanceAccepted":false,"repeat":1,"stageDispatchMs":null}
+Error: "Replay output is not bit-exact; no tolerance was silently applied"

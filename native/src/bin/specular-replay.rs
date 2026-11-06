@@ -8,6 +8,7 @@ mod instance;
 
 use capture_io::Capture;
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::{collections::HashMap, error::Error, num::NonZeroU64, path::Path, time::Instant};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 fn n(v: &Value) -> Result<u32> {
@@ -198,6 +199,25 @@ fn profile_query_count(stages: usize, tiles: usize, enabled: bool) -> Result<u32
         .ok_or("Profile exceeds query budget")?;
     Ok(count as u32)
 }
+fn bounded_count(value: Option<&str>, default: u32, min: u32, max: u32) -> Result<u32> {
+    let n = match value {
+        Some(v) => v.parse::<u32>()?,
+        None => default,
+    };
+    if !(min..=max).contains(&n) {
+        return Err("Replay count outside bounded range".into());
+    }
+    Ok(n)
+}
+
+fn environment_count(name: &str, default: u32, min: u32, max: u32) -> Result<u32> {
+    match std::env::var(name) {
+        Ok(value) => bounded_count(Some(&value), default, min, max),
+        Err(std::env::VarError::NotPresent) => Ok(default),
+        Err(error) => Err(error.into()),
+    }
+}
+
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() < 2 || args.len() > 3 {
@@ -206,6 +226,8 @@ fn main() -> Result<()> {
                 .into(),
         );
     }
+    let repeats = environment_count("AIR_REPLAY_REPEATS", 2, 2, 32)?;
+    let reheat = environment_count("AIR_REPLAY_REHEAT", 0, 0, 16)?;
     let c = capture_io::load(Path::new(&args[0]))?;
     let backend = match args[1].as_str() {
         "vulkan" => wgpu::Backends::VULKAN,
@@ -252,7 +274,7 @@ fn main() -> Result<()> {
     let info = adapter.get_info();
     println!(
         "{}",
-        json!({"captureSha256":c.sha256,"recordStride":c.metadata["transport"]["plan"]["recordStride"],"adapter":info.name,"backend":format!("{:?}",info.backend),"capture":args[0],"omit":omit,"mutateInput":mutate_input,"profileStages":profile_stages})
+        json!({"captureSha256":c.sha256,"repeats":repeats,"reheat":reheat,"recordStride":c.metadata["transport"]["plan"]["recordStride"],"adapter":info.name,"backend":format!("{:?}",info.backend),"capture":args[0],"omit":omit,"mutateInput":mutate_input,"profileStages":profile_stages})
     );
     let mut required = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
     if !adapter.features().contains(required) {
@@ -472,13 +494,64 @@ fn main() -> Result<()> {
             mapped_at_creation: false,
         })
     });
+    let encode_graph = |encoder: &mut wgpu::CommandEncoder, timed: bool| -> Result<()> {
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("exact-captured-specular"),
+                timestamp_writes: query.as_ref().filter(|_| timed).map(|query_set| {
+                    wgpu::ComputePassTimestampWrites {
+                        query_set,
+                        beginning_of_pass_write_index: Some(0),
+                        end_of_pass_write_index: Some(1),
+                    }
+                }),
+            });
+            for (tile_index, tile) in tiles.iter().enumerate() {
+                for (index, stage) in stages.iter().enumerate() {
+                    if stage["id"].as_str() == omit {
+                        continue;
+                    }
+                    pass.set_pipeline(&pipelines[index]);
+                    pass.set_bind_group(0, &scene, &[]);
+                    pass.set_bind_group(1, &effects, &[]);
+                    pass.set_bind_group(2, &transport_groups[index], &[n(&tile["dynamicOffset"])?]);
+                    let pair = if timed && profile_stages {
+                        2 + ((tile_index * stages.len() + index) * 2) as u32
+                    } else {
+                        0
+                    };
+                    if timed && profile_stages {
+                        pass.write_timestamp(query.as_ref().unwrap(), pair);
+                    }
+                    pass.dispatch_workgroups(
+                        n(&tile["workgroupsX"])?,
+                        n(&tile["workgroupsY"])?,
+                        n(&stage["workgroupsZ"])?,
+                    );
+                    if timed && profile_stages {
+                        pass.write_timestamp(query.as_ref().unwrap(), pair + 1);
+                    }
+                }
+            }
+        }
+        Ok(())
+    };
     let poison = 0x7e01u16
         .to_le_bytes()
         .repeat(width as usize * height as usize * 4);
     let mut failed = false;
-    for repeat in 0..2 {
+    for repeat in 0..repeats {
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         restore(&c, &queue, &resources)?;
+        if reheat > 0 {
+            let mut encoder = device.create_command_encoder(&Default::default());
+            for _ in 0..reheat {
+                encode_graph(&mut encoder, false)?;
+            }
+            queue.submit([encoder.finish()]);
+            // Warmup must not supply intermediate state to the checked draw.
+            restore(&c, &queue, &resources)?;
+        }
         if mutate_input {
             let Resource::Texture(incoming, _) = resources
                 .get("group1:4")
@@ -525,45 +598,7 @@ fn main() -> Result<()> {
             output_texture.size(),
         );
         let mut encoder = device.create_command_encoder(&Default::default());
-        {
-            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
-                label: Some("exact-captured-specular"),
-                timestamp_writes: query.as_ref().map(|query_set| {
-                    wgpu::ComputePassTimestampWrites {
-                        query_set,
-                        beginning_of_pass_write_index: Some(0),
-                        end_of_pass_write_index: Some(1),
-                    }
-                }),
-            });
-            for (tile_index, tile) in tiles.iter().enumerate() {
-                for (index, stage) in stages.iter().enumerate() {
-                    if stage["id"].as_str() == omit {
-                        continue;
-                    }
-                    pass.set_pipeline(&pipelines[index]);
-                    pass.set_bind_group(0, &scene, &[]);
-                    pass.set_bind_group(1, &effects, &[]);
-                    pass.set_bind_group(2, &transport_groups[index], &[n(&tile["dynamicOffset"])?]);
-                    let pair = if profile_stages {
-                        2 + ((tile_index * stages.len() + index) * 2) as u32
-                    } else {
-                        0
-                    };
-                    if profile_stages {
-                        pass.write_timestamp(query.as_ref().unwrap(), pair);
-                    }
-                    pass.dispatch_workgroups(
-                        n(&tile["workgroupsX"])?,
-                        n(&tile["workgroupsY"])?,
-                        n(&stage["workgroupsZ"])?,
-                    );
-                    if profile_stages {
-                        pass.write_timestamp(query.as_ref().unwrap(), pair + 1);
-                    }
-                }
-            }
-        }
+        encode_graph(&mut encoder, true)?;
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
                 texture: output_texture,
@@ -596,6 +631,12 @@ fn main() -> Result<()> {
             return Err(error.into());
         }
         let mapped = readback.slice(..).get_mapped_range();
+        let mut output_digest = Sha256::new();
+        for y in 0..height as usize {
+            let start = y * row as usize;
+            output_digest.update(&mapped[start..start + width as usize * 8]);
+        }
+        let output_sha256 = format!("{:x}", output_digest.finalize());
         let mut mismatch = 0u64;
         let mut nonfinite = 0u64;
         let mut max_error = 0f32;
@@ -657,7 +698,7 @@ fn main() -> Result<()> {
         readback.unmap();
         println!(
             "{}",
-            json!({"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
+            json!({"outputSha256":output_sha256,"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
         );
         failed |= mismatch != 0 || nonfinite != 0;
     }
@@ -671,6 +712,16 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod profile_tests {
     use super::*;
+    #[test]
+    fn replay_counts_are_explicit_and_bounded() {
+        assert_eq!(bounded_count(None, 2, 2, 32).unwrap(), 2);
+        assert_eq!(bounded_count(Some("32"), 2, 2, 32).unwrap(), 32);
+        for value in ["0", "1", "33", "-1", "NaN", "3.5", ""] {
+            assert!(bounded_count(Some(value), 2, 2, 32).is_err(), "{value}");
+        }
+        assert_eq!(bounded_count(None, 0, 0, 16).unwrap(), 0);
+        assert!(bounded_count(Some("17"), 0, 0, 16).is_err());
+    }
     #[test]
     fn query_budget_is_checked_before_gpu_creation() {
         assert_eq!(profile_query_count(5, 12, true).unwrap(), 122);

@@ -1,5 +1,15 @@
 # Renderer Candidate Decisions
 
+## Specular Expand Indexed Base: Rejected
+
+Actual historical active-ground capture217, same executable/five-stage grouped
+Vulkan A/B/A19.086736/19.171344/19.034528ms; candidate slower0.44%/0.72%, p95
+worse. All60native output hashes exact to each other, original460browser-word
+differences remain/exit1. No production shader edit. Method, reheat hardening
+after rejection, source archive/tests/raw logs and limits:
+docs/specular-indexed-base-2026-11-06.md. Do NOT repeat this base192B ->3field
+load rewrite or infer improvement from Glass results. Fullgoal remains open.
+
 ## Constructor-Flag Geometry API Closed / Cost Rejected
 
 Research37940882 on codex/fine-parent-domain-trace-20261104:

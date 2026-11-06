@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Dry Specular Expand indexed-base candidate is REJECTED: actual heavy capture
+A/B/A has no gain, despite native image identity. Do not repeat the3field load
+rewrite based on Glass results. See docs/specular-indexed-base-2026-11-06.md.
+
 Indexed dry Glass source now PUBLISHED53394b1bb /app4441f33124. Actual CI
 42144684730SUCCESS and independent trustedHTTPS revision/bundles/UI PASS;
 delivery receipt linked in docs/glass-indexed-storage-2026-11-06.md. Bounded

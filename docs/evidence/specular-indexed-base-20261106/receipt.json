@@ -1,0 +1,87 @@
+{
+  "decision": "REJECTED_NO_PERFORMANCE_GAIN",
+  "productionShaderChanged": false,
+  "scope": "Retained historical browser Earth Specular grouped pass, not whole-frame FPS",
+  "method": "20 checked draws per arm, first4 retained warmups,16 timed summary;16 reheat dispatches before each checked draw",
+  "protocolLimit": "A/B/A used restore BEFORE reheat. Final reusable tool additionally restores ALL inputs after reheat; final smoke proves same image but is NOT another performance gate.",
+  "gate": {
+    "minimumMedianGainBothControls": 0.05,
+    "p95NoWorseThanEitherControl": true
+  },
+  "arms": [
+    {
+      "arm": "before",
+      "header": {
+        "adapter": "NVIDIA GeForce RTX 3060 Ti",
+        "backend": "Vulkan",
+        "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+        "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+        "mutateInput": false,
+        "omit": null,
+        "profileStages": false,
+        "recordStride": 384,
+        "reheat": 16,
+        "repeats": 20
+      },
+      "checkedDraws": 20,
+      "outputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+      "medianMs": 19.086736000000002,
+      "p95NearestRankMs": 19.649536
+    },
+    {
+      "arm": "candidate",
+      "header": {
+        "adapter": "NVIDIA GeForce RTX 3060 Ti",
+        "backend": "Vulkan",
+        "capture": ".air-agents/release-validation/specular217-indexed-base-20261106.airspc",
+        "captureSha256": "71a6e2f470c550aeab0e995f1e5b74bc302a9f7d2da2bec0d3534b8728e24495",
+        "mutateInput": false,
+        "omit": null,
+        "profileStages": false,
+        "recordStride": 384,
+        "reheat": 16,
+        "repeats": 20
+      },
+      "checkedDraws": 20,
+      "outputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+      "medianMs": 19.171343999999998,
+      "p95NearestRankMs": 20.22544
+    },
+    {
+      "arm": "after",
+      "header": {
+        "adapter": "NVIDIA GeForce RTX 3060 Ti",
+        "backend": "Vulkan",
+        "capture": "C:/Users/f-sai/Downloads/ground-specular-frame-217.airspc",
+        "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+        "mutateInput": false,
+        "omit": null,
+        "profileStages": false,
+        "recordStride": 384,
+        "reheat": 16,
+        "repeats": 20
+      },
+      "checkedDraws": 20,
+      "outputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+      "medianMs": 19.034528,
+      "p95NearestRankMs": 19.712832
+    }
+  ],
+  "gainVsBefore": -0.004432816590536737,
+  "gainVsAfter": -0.00718778001745024,
+  "controlMedianDrift": -0.0027353026730185803,
+  "measuredExecutableSha256": "65984e578b33f78cebdbecc02862a83de1eb74406f83ab2a5816a37e9db29aab",
+  "finalExecutableSha256": "70e8b582cc623ea7b42925531568a0d9771a0d45f6e26201615c4e52c7c49b19",
+  "browserReferenceExact": false,
+  "originalBrowserMismatchUnchanged": 460,
+  "tests": {
+    "rustPass": 19,
+    "nodePass": 21,
+    "nodeSkip": 2
+  },
+  "notes": [
+    "No DX12 candidate run: Vulkan performance gate already fails.",
+    "No browser runtime/visual or public deployment claim.",
+    "Same native output digest is not equivalence to captured browser output."
+  ]
+}

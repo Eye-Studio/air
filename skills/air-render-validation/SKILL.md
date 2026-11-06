@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Captured replay supports bounded repeat/reheat and full unpadded outputSHA;
+restore canonical inputs AFTER warmup too, then poison each checked output.
+Same native hashes do not clear browser mismatch. Rejected Specular candidate
+and early/final protocol distinction: docs/specular-indexed-base-2026-11-06.md.
+
 Retained browser Earth replay: docs/browser-specular-replay-2026-11-06.md.
 Opt-in native bin reuses captured WGSL/layouts/resources/tiles and production
 compiler selection, hashing original loaded bytes. Actual frame217 remains
