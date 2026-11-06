@@ -3,7 +3,17 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: second actual descriptor chain identifies27cyclic
+Latest continuation PROGRESS: actual per-query GPU counters preserve11463roots,
+5719positive and controls.196625steps;178741(90.90%)on misses. Geometry audit:
+5740outward misses175310steps,4inward3431; not solely a thin horizon problem.
+docs/relief-query-counters-2026-11-06.md retains8readbacks+uniform/analysis.
+Whole-segment CPU source-support probe for8worst outward misses is UNRESOLVED
+for all8/canRejectRay=false. Need adjoining composed-source clearance proof,
+not another local4x4 skip/context/packing variant. No FPS fix/public change.
+45focused/357expanded CPU tests pass/0skip; ordinary pass assembly succeeds.
+Owned diagnostic14588 terminal, no timestamps or new counter/clock settings.
+
+Previous continuation: second actual descriptor chain identifies27cyclic
 actor-relative loads/22frame words. Root-local immutable context implemented,
 executed, exactpositive roots/sky/controls PASS but costFAIL root2.949/2.982ms,
 sky1.049/1.245ms. No ordinary activation. docs/relief-root-context-2026-11-06.md.
@@ -74,7 +84,11 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: generated-code/SASS or dynamic height/traversal execution attribution.
+Next: bounded adjoining-segment composed-height clearance for outward rays;
+whole path-to-global-max-shell boxes were actually tested and unresolved8/8.
+Existing numerical support is not certified to reject. Follow current query
+counter receipt; do not repeat closed local4x4/metadata/packing experiments.
+Generated-code/SASS resource attribution remains available, not a new blocker.
 Actual root-local context removed intended main-path repeats but failed cost.
 Do not repeat it or mistake initial28noncyclic sites for all actor metadata:
 second descriptor chain4881 has27cyclic sites/22frame words in baseline.

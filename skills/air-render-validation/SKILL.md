@@ -318,6 +318,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Per-query counters: docs/relief-query-counters-2026-11-06.md. Integer source-loop
+counts preserve every root; direction/omission and4record poison tail controls
+are separate. Packet utilization is only arithmetic, not GPU occupancy or FPS.
+Pinned-uniform f64 angle audit is descriptive, not rounded clearance proof.
+
 Actor frame uniform QA: docs/relief-frame-uniform-2026-11-06.md. Eleven retained
 artifacts independently preserve raw packet/frame/probes,5719positive roots,
 exact controls and sky; cost FAIL. Initial28noncyclic frame sites are only one

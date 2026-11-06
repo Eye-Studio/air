@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Per-query relief counters: tools/relief-query-counters.mjs, QA --query-counters;
+docs/relief-query-counters-2026-11-06.md. Fouru32 stats preserve exact roots;
+eight readbacks +pinned uniform expose outward-miss work. Packet arithmetic is
+not occupancy/cost. Whole-path support probe unresolved; no ordinary activation.
+
 Root-local actor context REJECTED: tools/relief-root-context-candidate.mjs,
 verify-relief-root-context-readback.mjs; docs/relief-root-context-2026-11-06.md.
 Extended DXIL finds second27cyclic actor-load chain; context removes main-path

@@ -1,0 +1,182 @@
+{
+  "scope": "CPU numerical model only; not portable rounded-GPU clearance, production rejection or cost acceptance",
+  "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+  "frameSha256": "71a9749136bb19c9b00268b1e6020f3eefad59d4681aaaa597ed81174fa8f657",
+  "logicalSha256": "70b80009de9ca202cc051dba709e16d6a4b9b78be9909ee6172932cd5c7d2b2d",
+  "globalMaxHeight": 6258.6552734375,
+  "maxWorkPerSource": 8192,
+  "selection": "eight highest-step outward misses in pinned query order, sorted by steps descending",
+  "results": [
+    {
+      "index": 10236,
+      "steps": 513,
+      "minimumT": 0,
+      "maximumT": 270729.14955417736,
+      "radialDot": 0.000615740356540051,
+      "field": [
+        -324.36347916382795,
+        6258.655282126129
+      ],
+      "surfaceHeight": [
+        0,
+        667.0354614258193
+      ],
+      "radialAltitude": [
+        342.67198226199145,
+        6258.655282126128
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    },
+    {
+      "index": 9025,
+      "steps": 480,
+      "minimumT": 0,
+      "maximumT": 264298.36399792705,
+      "radialDot": 0.0016568003333315984,
+      "field": [
+        -459.6149518989301,
+        6258.655282126638
+      ],
+      "surfaceHeight": [
+        0,
+        801.7225952148895
+      ],
+      "radialAltitude": [
+        342.1076433159594,
+        6258.655282126637
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    },
+    {
+      "index": 7381,
+      "steps": 479,
+      "minimumT": 0,
+      "maximumT": 263549.1083312601,
+      "radialDot": 0.0017796529138331962,
+      "field": [
+        -103.38543181060801,
+        6258.6552821264995
+      ],
+      "surfaceHeight": [
+        0,
+        445.7095642090098
+      ],
+      "radialAltitude": [
+        342.3241323984018,
+        6258.655282126499
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    },
+    {
+      "index": 3280,
+      "steps": 478,
+      "minimumT": 0,
+      "maximumT": 261163.63940392624,
+      "radialDot": 0.0021703315414138835,
+      "field": [
+        -153.6777215180883,
+        6258.655282126273
+      ],
+      "surfaceHeight": [
+        0,
+        496.60821533205956
+      ],
+      "radialAltitude": [
+        342.9304938139713,
+        6258.655282126272
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    },
+    {
+      "index": 2192,
+      "steps": 463,
+      "minimumT": 0,
+      "maximumT": 255372.93252694755,
+      "radialDot": 0.00313320126707288,
+      "field": [
+        -323.9126427410664,
+        6258.655282126513
+      ],
+      "surfaceHeight": [
+        0,
+        667.0354614258193
+      ],
+      "radialAltitude": [
+        343.122818684753,
+        6258.655282126512
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    },
+    {
+      "index": 7382,
+      "steps": 448,
+      "minimumT": 0,
+      "maximumT": 251838.5789956161,
+      "radialDot": 0.0037430495337547054,
+      "field": [
+        -56.915107556050096,
+        6258.655282126429
+      ],
+      "surfaceHeight": [
+        0,
+        399.23904418947586
+      ],
+      "radialAltitude": [
+        342.3239366334258,
+        6258.655282126428
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    },
+    {
+      "index": 863,
+      "steps": 447,
+      "minimumT": 0,
+      "maximumT": 253088.32948423593,
+      "radialDot": 0.003521786920229142,
+      "field": [
+        -323.93336291236113,
+        6258.655282125853
+      ],
+      "surfaceHeight": [
+        0,
+        667.0354614258193
+      ],
+      "radialAltitude": [
+        343.10209851345826,
+        6258.655282125852
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    },
+    {
+      "index": 4782,
+      "steps": 433,
+      "minimumT": 0,
+      "maximumT": 250217.4852819447,
+      "radialDot": 0.004020889498808133,
+      "field": [
+        -112.0626367443822,
+        6258.655282126348
+      ],
+      "surfaceHeight": [
+        0,
+        454.5781250000259
+      ],
+      "radialAltitude": [
+        342.51548825564373,
+        6258.655282126347
+      ],
+      "classification": "unresolved",
+      "canRejectRay": false
+    }
+  ],
+  "elapsedMs": 719,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false
+}

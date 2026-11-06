@@ -12,17 +12,19 @@ import { createBodyQueryBatch } from '../rhi/webgpu-body-query-batch.mjs';
 import { buildReliefTextureCandidate, RELIEF_TEXTURE_WIDTH } from './relief-texture-candidate.mjs';
 import { buildReliefFrameUniformCandidate, packReliefFrameUniform } from './relief-frame-uniform-candidate.mjs';
 import { buildReliefRootContextCandidate } from './relief-root-context-candidate.mjs';
+import { buildReliefQueryCounters, analyzeReliefQueryCounters } from './relief-query-counters.mjs';
 
 const check = (value, message) => { if (!value) throw Error(message); };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const poison = count => Buffer.from(new Uint32Array(count).fill(0x7fc0a111).buffer);
 
 export async function main(args) {
-  check(args.length === 6 || (args.length === 7 && ['--frame-uniform', '--root-context'].includes(args[6])),
-    'PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE OUTPUT ROOT_QUERIES [--frame-uniform|--root-context] required');
+  check(args.length === 6 || (args.length === 7 && ['--frame-uniform', '--root-context', '--query-counters'].includes(args[6])),
+    'PUBLISHED ORIGINAL SOLAR_INPUT ABSOLUTE_DAWN_MODULE OUTPUT ROOT_QUERIES [--frame-uniform|--root-context|--query-counters] required');
   const frameUniform = args[6] === '--frame-uniform', rootContext = args[6] === '--root-context';
-  const textureTransport = !frameUniform && !rootContext;
-  const candidateRoot = rootContext ? 'contextRoot' : frameUniform ? 'frameRoot' : 'textureRoot';
+  const queryCounters = args[6] === '--query-counters';
+  const textureTransport = !frameUniform && !rootContext && !queryCounters;
+  const candidateRoot = queryCounters ? 'countedRoot' : rootContext ? 'contextRoot' : frameUniform ? 'frameRoot' : 'textureRoot';
   const candidateSky = rootContext ? 'contextReference' : frameUniform ? 'frameReference' : 'textureReference';
   const probeName = frameUniform ? 'frameProbe' : 'textureProbe';
   const [publishedPath, originalPath, rayPath, modulePath, output, queryPath] = args;
@@ -35,12 +37,12 @@ export async function main(args) {
   const base = published.stage;
   const stages = {
     root: buildBodyQueryStage(base.code, selector, base.bindGroups),
-    reference: buildSkyQueryColorStage(base.code, selector, base.bindGroups, { reference: true }),
+    ...(!queryCounters ? { reference: buildSkyQueryColorStage(base.code, selector, base.bindGroups, { reference: true }) } : {}),
   };
-  const transform = stage => rootContext ? buildReliefRootContextCandidate(stage, selector)
+  const transform = stage => queryCounters ? buildReliefQueryCounters(stage, selector) : rootContext ? buildReliefRootContextCandidate(stage, selector)
     : frameUniform ? buildReliefFrameUniformCandidate(stage, selector) : buildReliefTextureCandidate(stage, selector);
   stages[candidateRoot] = transform(stages.root);
-  stages[candidateSky] = transform(stages.reference);
+  if (!queryCounters) stages[candidateSky] = transform(stages.reference);
   const probe = { code: `@group(0) @binding(18) var<storage, read> globalRelief: array<f32>;
 @group(3) @binding(4) var<storage, read_write> probeOutput: array<u32>;
 @compute @workgroup_size(64, 1, 1)
@@ -65,7 +67,7 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x == 7u) { value = frame.contract; }
   qaFrameProbeOutput[gid.x] = bitcast<vec4u>(value);
 }`, 'qaFrameProbeMain', [{ binding: 4, visibility: 4, buffer: { type: 'storage', minBindingSize: 128 } }]);
-  if (!rootContext) stages[probeName] = transform(frameUniform ? frameProbe() : probe);
+  if (!rootContext && !queryCounters) stages[probeName] = transform(frameUniform ? frameProbe() : probe);
   await writeFile(join(output, 'stages.json'), JSON.stringify(stages) + '\n', { flag: 'wx' });
   const field = published.buffers.get('group0:18'), count = field.length / 4, width = RELIEF_TEXTURE_WIDTH, height = Math.ceil(count / width);
   const packet = frameUniform ? packReliefFrameUniform(field) : null;
@@ -76,7 +78,7 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
     const limits = {};
     for (const stage of Object.values(stages)) for (const [key, value] of Object.entries(requiredLimits(stage, adapter.limits))) limits[key] = Math.max(limits[key] || 0, value);
     if (textureTransport) check(height <= adapter.limits.maxTextureDimension2D, 'Texture dimension cap');
-    const timestamps = adapter.features.has('timestamp-query');
+    const timestamps = !queryCounters && adapter.features.has('timestamp-query');
     const device = await adapter.requestDevice({ requiredLimits: limits, requiredFeatures: timestamps ? ['timestamp-query'] : [] });
     const owned = [], batches = [], artifacts = [], errors = [], compileMs = {}, pipelines = {};
     let destroying = false, result;
@@ -106,7 +108,7 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
       common.set('group2:0', buffer(parsed.rawRecords.length, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST, parsed.rawRecords));
       const tile = parsed.metadata.tile, records = tile.width * tile.height;
       common.set('group2:1', buffer(16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, new Uint32Array([tile.x, tile.y, tile.width, tile.height])));
-      if (!rootContext) common.set('group0:19', buffer(packet?.length ?? 16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, packet ?? new Uint32Array([count, 0, 0, 0])));
+      if (textureTransport || frameUniform) common.set('group0:19', buffer(packet?.length ?? 16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, packet ?? new Uint32Array([count, 0, 0, 0])));
       let view;
       if (textureTransport) {
         check(height <= device.limits.maxTextureDimension2D, 'Device texture dimension cap');
@@ -129,6 +131,10 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
         const size = root ? bytes.length / 8 : probing ? frameUniform ? 128 : field.length : records * 16;
         const batch = root ? createBodyQueryBatch({ device, identity, queryBytes: bytes }) : null;
         if (batch) batches.push(batch);
+        const counted = queryCounters && name === candidateRoot;
+        const statsSize = counted ? (bytes.length / 32 + 4) * 16 : 0;
+        const stats = counted ? buffer(statsSize, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST, poison(statsSize / 4)) : null;
+        const statsReadback = counted ? buffer(statsSize, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ) : null;
         const outputBuffer = batch?.results ?? buffer(size, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST, poison(size / 4));
         const readback = buffer(size, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
         const encoder = device.createCommandEncoder(), querySet = timestamps ? device.createQuerySet({ type: 'timestamp', count: 2 }) : null;
@@ -137,7 +143,17 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
           ...(querySet ? { timestampWrites: { querySet, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {}) }) };
         const sceneBindGroups = groups(name, packetOverride), dynamicOffsets = offsets(name), p = pipelines[name].pipeline;
         if (!omitted) {
-          if (batch) batch.encode(wrapped, { pipeline: p, sceneBindGroups, dynamicOffsets, device, identity });
+          if (counted) {
+            // Diagnostic binding4 is not an ordinary batch dependency contract.
+            // Readback is fenced before this unencoded batch owner is disposed.
+            const pass = wrapped.beginComputePass({}); pass.setPipeline(p);
+            sceneBindGroups.forEach((g, i) => pass.setBindGroup(i, g, dynamicOffsets[i]));
+            pass.setBindGroup(3, device.createBindGroup({ layout: p.getBindGroupLayout(3), entries: [
+              { binding: 0, resource: { buffer: batch.requests } }, { binding: 1, resource: { buffer: batch.results } },
+              { binding: 4, resource: { buffer: stats } },
+            ] }));
+            pass.dispatchWorkgroups(batch.dispatch.x, 1, 1); pass.end();
+          } else if (batch) batch.encode(wrapped, { pipeline: p, sceneBindGroups, dynamicOffsets, device, identity });
           else {
             const pass = wrapped.beginComputePass({}); pass.setPipeline(p);
             sceneBindGroups.forEach((g, i) => pass.setBindGroup(i, g, dynamicOffsets[i]));
@@ -148,6 +164,7 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
           }
         }
         encoder.copyBufferToBuffer(outputBuffer, 0, readback, 0, size);
+        if (counted) encoder.copyBufferToBuffer(stats, 0, statsReadback, 0, statsSize);
         let times;
         if (querySet && !omitted) {
           const resolve = buffer(16, GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC);
@@ -156,14 +173,20 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
         }
         device.queue.submit([encoder.finish()]); const completion = device.queue.onSubmittedWorkDone(); await completion;
         await readback.mapAsync(GPUMapMode.READ); const data = Buffer.from(new Uint8Array(readback.getMappedRange())); readback.unmap();
+        let counterBytes;
+        if (counted) {
+          await statsReadback.mapAsync(GPUMapMode.READ);
+          counterBytes = Buffer.from(new Uint8Array(statsReadback.getMappedRange())); statsReadback.unmap();
+          if (retain) await save(`${name}${suffix ?? (omitted ? '-omitted' : bytes === queries ? '' : '-changed')}-stats.bin`, counterBytes);
+        }
         let gpuMs = null;
         if (times) { await times.mapAsync(GPUMapMode.READ); const raw = Buffer.from(new Uint8Array(times.getMappedRange())); times.unmap(); gpuMs = Number(raw.readBigUInt64LE(8) - raw.readBigUInt64LE(0)) / 1e6; }
         if (batch) await batch.dispose(completion);
         if (retain) await save(`${name}${suffix ?? (omitted ? '-omitted' : bytes === queries ? '' : '-changed')}.bin`, data);
-        return { data, gpuMs };
+        return { data, gpuMs, counterBytes };
       };
       let roundtrip;
-      if (!rootContext) {
+      if (!rootContext && !queryCounters) {
         roundtrip = await run(probeName, { retain: true });
         check(roundtrip.data.equals(packet ? packet.subarray(16) : field), 'Metadata/data word transport differs');
       }
@@ -190,23 +213,34 @@ fn qaFrameProbeMain(@builtin(global_invocation_id) gid: vec3u) {
         if (roots.data.readFloatLE(at) > 0) positiveRoots++;
       }
       check(positiveRoots === 5719, 'Positive coverage changed');
-      const reference = await run('reference', { retain: true }), textureReference = await run(candidateSky, { retain: true });
-      check(reference.data.equals(textureReference.data)
-        && sha(reference.data) === '02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d', 'Full sky color identity failed');
-      const modes = ['root', candidateRoot, 'reference', candidateSky], samples = [];
-      for (let round = 0; round < 20; round++) {
-        const order = [...modes.slice(round % 4), ...modes.slice(0, round % 4)]; if (round % 2) order.reverse();
-        for (const name of order) {
-          const sample = await run(name), expected = name.endsWith('Root') || name === 'root' ? roots.data : reference.data;
-          check(sample.data.equals(expected), 'Repeated output changed');
-          if (round >= 10) samples.push({ round, name, gpuMs: sample.gpuMs });
+      if (queryCounters) {
+        const analysis = analyzeReliefQueryCounters(textureRoots.counterBytes, roots.data);
+        const changedAnalysis = analyzeReliefQueryCounters(changedResult.counterBytes, changedResult.data);
+        check(changedAnalysis.totals[1] === 0, 'Zero-direction counter steps changed');
+        const poisonWord = poison(1);
+        check(omitted.counterBytes.every((value, i) => value === poisonWord[i % 4]), 'Omitted counters changed');
+        await save('queries.bin', queries);
+        result = { queryCounters: true, queries: queries.length / 32, positiveRoots, analysis, changedAnalysis,
+          fieldBytes: field.length, fieldSha256: sha(field), rootSha256: sha(roots.data), samples: [] };
+      } else {
+        const reference = await run('reference', { retain: true }), textureReference = await run(candidateSky, { retain: true });
+        check(reference.data.equals(textureReference.data)
+          && sha(reference.data) === '02610c68e3bc8ca0d51b9914d4b3ad0345cdb80aca0c3680b151b959a9244c3d', 'Full sky color identity failed');
+        const modes = ['root', candidateRoot, 'reference', candidateSky], samples = [];
+        for (let round = 0; round < 20; round++) {
+          const order = [...modes.slice(round % 4), ...modes.slice(0, round % 4)]; if (round % 2) order.reverse();
+          for (const name of order) {
+            const sample = await run(name), expected = name.endsWith('Root') || name === 'root' ? roots.data : reference.data;
+            check(sample.data.equals(expected), 'Repeated output changed');
+            if (round >= 10) samples.push({ round, name, gpuMs: sample.gpuMs });
+          }
         }
+        await save('queries.bin', queries);
+        result = { fieldBytes: field.length, fieldSha256: sha(field),
+          ...(rootContext ? { rootLocalContext: true } : frameUniform ? { frameUniform: { bytes: packet.length, descriptor: packet.readUInt32LE(0), sha256: sha(packet) } }
+            : { texture: { format: 'r32uint', width, height, count } }),
+          queries: queries.length / 32, positiveRoots, rootSha256: sha(roots.data), colorSha256: sha(reference.data), samples };
       }
-      await save('queries.bin', queries);
-      result = { fieldBytes: field.length, fieldSha256: sha(field),
-        ...(rootContext ? { rootLocalContext: true } : frameUniform ? { frameUniform: { bytes: packet.length, descriptor: packet.readUInt32LE(0), sha256: sha(packet) } }
-          : { texture: { format: 'r32uint', width, height, count } }),
-        queries: queries.length / 32, positiveRoots, rootSha256: sha(roots.data), colorSha256: sha(reference.data), samples };
     } catch (error) { errors.push(String(error)); }
     finally {
       try { const error = await device.popErrorScope(); if (error) errors.push(error.message); } catch (error) { errors.push(String(error)); }
