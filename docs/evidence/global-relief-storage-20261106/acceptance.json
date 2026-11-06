@@ -68,6 +68,20 @@
       "lfSha256": "ca614378db7ffbfdcbabd923ba273066f9b959bc26c9b12b36b34ede39efe001"
     }
   ],
+  "release": {
+    "revision": "14826672ded8b0fab0c3f7b24bb6b67192d00a47",
+    "workflowRun": 42135339214,
+    "conclusion": "success",
+    "httpsVerifierExitCode": 0,
+    "verifiedBundles": 5,
+    "verifiedUiAssets": 4,
+    "app": "app.783dce76f3.js",
+    "character": "character.681dac9a87.js",
+    "preflightRun": 42134543573,
+    "retentionRun": 42135000344,
+    "removedOldUnusedTags": 1,
+    "freeKiBAfterRetention": 21270544
+  },
   "limits": {
     "ordinarySceneActivation": false,
     "worldColliderMigration": false,

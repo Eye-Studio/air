@@ -90,6 +90,11 @@ unused Air release tag and restored21270544KiB, preserving ten latest and all
 container-referenced images. No volume/container/threshold change. Actual public
 delivery must be verified separately from this local build.
 
+Delivery verified: revision14826672ded8b0fab0c3f7b24bb6b67192d00a47,
+CI42135339214SUCCESS, trusted HTTPS revision/HTML/fivebundles/fourUIassetsPASS.
+Public app783dce76f3/character681dac9a87. This does not activate ordinary native
+global profiles or turn the sampler test into scene/FPS acceptance.
+
 ## Open Gates
 
 No ordinary Earth/Orbit activation, geographic source acquisition, collision
