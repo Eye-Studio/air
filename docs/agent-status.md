@@ -1,5 +1,37 @@
 # Current Agent Handoff
 
+## Latest: Horizontal Workgroups Pass Vulkan, Regress DX12
+
+Previous turn PROGRESS:09536af9 actualhardware evidence. New single candidate
+changes5captured Specular8x8 attributes ->32x1 andmatchingtileXY dispatch ONLY.
+Actualoriginal217/rays/math/payload/quality/budgets/layouts/tileorder unchanged.
+SameEXEc0310410... acrossall6arms,20draws/first4warmup/16reheat/restoresAFTERwarmup.
+Vulkan A/B/A19.198624/18.048544/19.204624ms:5.99..6.02%gain,p95better,
+control drift.03%, fixed5%/p95gatePASS. DXC15.503360/16.543232/15.602176ms:
+6.03..6.71%SLOWER,p95worse/drift.64%, gateFAIL. NO GLOBALDEFAULT/admission.
+All120native outputs exact perbackend/0nonfinite, original460Vk/323DXbrowser
+differences remain andallchildrenexit1. Not currentbrowser/M4/wholeframeFPS.
+Method/limits/receipt/raw6logs: docs/specular-horizontal-groups-2026-11-06.md.
+No more unchanged grid sweep. Keep browser/DXC8x8; Vulkan partialgain is not a
+reason to fork math or ship a global policy. Profiler/lane causality unproven.
+
+QAtool tools/specular-horizontal-groups.mjs strictactualhelper/entrypins,
+nestedcomment stripping/uniqueactualfnbody preventcomment/decoy guardbypass;
+23Node testsPASS includingexactmutation/oddpayload/coverage. Finalguardedtool
+regenerates9f2d92d6...exactmeasuredcandidate; earlysmoke75ms isNOTwarmedgate.
+Nativecapture_io.rs nowNaga-parses selectedcompute workgroup sizes insteadof
+assuming8: static/nooverrides/z1/product<=256/commonshape; validateceilactual
+dispatch. CPUfixture nowrealminimalWGSL.20native testsPASS final.04s/build2.89s/
+alltargets.81sPASS withexistingwarnings. No fullNode/webbuild (QA-onlychanges).
+CodexWegener tests/review, coordinatorfixedentry/comment/decoy gaps. NoCursorretry.
+No ordinarysource/shaderbank/setting, newwindow, browserworkaround, counter/
+driver/security/power change. Counterrestoration userreplystillpending. Fullgoal
+ACTIVE; publicruntime remainsd9d393548. AllownGPU/buildhandles terminal.
+
+NEXT actualbrowser/DXC terrain-ray algorithm/long-tail work with strongcurrent
+quality/cost gates. A future Vulkan-specific dispatch profile needs shared
+workgroup ownership and fullscene acceptance, not a genericdefault from217.
+
 ## Latest: Real NVIDIA Hardware Trace And Stage Attribution
 
 Previous turn PROGRESS: buffered recovery/publicd9 verified. This continuation

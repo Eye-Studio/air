@@ -150,6 +150,41 @@ pub fn load(path: &Path) -> Result<Capture> {
     Ok(capture)
 }
 
+fn common_workgroup(stages: &[Value]) -> Result<[u64; 2]> {
+    let mut shape = None;
+    for stage in stages {
+        let module = naga::front::wgsl::parse_str(string(&stage["code"])?)
+            .map_err(|e| format!("Captured WGSL workgroup parsing: {e}"))?;
+        let name = string(&stage["entryPoint"])?;
+        let entry = module
+            .entry_points
+            .iter()
+            .find(|e| e.name == name)
+            .ok_or("Captured compute entry point missing")?;
+        let [x, y, z] = entry.workgroup_size;
+        check(
+            entry.stage == naga::ShaderStage::Compute
+                && entry.workgroup_size_overrides.is_none()
+                && x > 0
+                && y > 0
+                && z == 1
+                && x <= 256
+                && y <= 256
+                && u64::from(x) * u64::from(y) <= 256,
+            "Captured workgroup must be a static portable 2D shape",
+        )?;
+        let current = [u64::from(x), u64::from(y)];
+        if let Some(previous) = shape {
+            check(
+                previous == current,
+                "Captured stages need a common tile workgroup",
+            )?;
+        }
+        shape = Some(current);
+    }
+    shape.ok_or_else(|| "No captured workgroup".into())
+}
+
 impl Capture {
     pub fn part_bytes(&self, part: &Value) -> Result<&[u8]> {
         let start = usize::try_from(num(&part["offset"])?)?;
@@ -312,6 +347,7 @@ impl Capture {
         let stride = uint(&plan["recordStride"])?;
         let capacity = uint(&plan["capacity"])?;
         let parameter_stride = uint(&plan["parameterStride"])?;
+        let workgroup = common_workgroup(nonempty(&m["manifest"]["stages"])?)?;
         let tiles = nonempty(&plan["tiles"])?;
         check(
             stride > 0
@@ -348,8 +384,8 @@ impl Capture {
                     && x + w <= uint(&plan["width"])?
                     && y + h <= uint(&plan["height"])?
                     && w * h <= capacity
-                    && num(&tile["workgroupsX"])? == (w + 7) / 8
-                    && num(&tile["workgroupsY"])? == (h + 7) / 8
+                    && num(&tile["workgroupsX"])? == w.div_ceil(workgroup[0])
+                    && num(&tile["workgroupsY"])? == h.div_ceil(workgroup[1])
                     && offset == i as u64 * parameter_stride,
                 "tile extent/offset",
             )?;
@@ -531,6 +567,28 @@ impl Capture {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn captured_workgroups_come_from_static_compute_entries() {
+        let stage = |shape: &str| json!({"code":format!("@compute @workgroup_size({shape}) fn main() {{}}"),"entryPoint":"main"});
+        assert_eq!(common_workgroup(&[stage("8, 8")]).unwrap(), [8, 8]);
+        assert_eq!(
+            common_workgroup(&[stage("32, 1"), stage("32, 1")]).unwrap(),
+            [32, 1]
+        );
+        assert!(common_workgroup(&[]).is_err());
+        assert!(common_workgroup(&[stage("8, 8"), stage("32, 1")]).is_err());
+        for shape in ["0, 1", "257, 1", "32, 32", "8, 8, 2"] {
+            assert!(common_workgroup(&[stage(shape)]).is_err(), "{shape}");
+        }
+        for invalid in [
+            json!({"code":"code","entryPoint":"main"}),
+            json!({"code":"@compute @workgroup_size(8) fn other() {}","entryPoint":"main"}),
+            json!({"code":"override n: u32 = 8u; @compute @workgroup_size(n) fn main() {}","entryPoint":"main"}),
+            json!({"code":"@vertex fn main() -> @builtin(position) vec4f { return vec4f(0.0); }","entryPoint":"main"}),
+        ] {
+            assert!(common_workgroup(&[invalid]).is_err());
+        }
+    }
     use serde_json::json;
     use std::sync::atomic::{AtomicU64, Ordering};
     fn fixture() -> Capture {
@@ -546,7 +604,7 @@ mod tests {
             "inputs":[buffer("group2:0",0,16),buffer("group2:1",16,16)],
             "output":[{"id":"group1:9","descriptor":{"kind":"texture","width":1,"height":1,"layers":1,"mipLevelCount":1,"format":"rgba8unorm"},"parts":[{"offset":32,"byteLength":4,"mip":0,"layer":0,"width":1,"height":1}]}],
             "sampler":{"id":"group0:2","descriptor":{}},"transport":{"passGrouping":"grouped","plan":{"width":1,"height":1,"offsetX":0,"targetWidth":1,"targetHeight":1,"recordStride":16,"capacity":1,"scratchBytes":16,"parameterStride":16,"parameterBytes":16,"tiles":[{"x":0,"y":0,"width":1,"height":1,"workgroupsX":1,"workgroupsY":1,"dynamicOffset":0}]},"schedule":[{"id":"s","readonly":false,"depth":1}]},
-            "manifest":{"schemaVersion":1,"recordStride":16,"stages":[{"id":"s","code":"code","entryPoint":"main","readonly":false,"workgroupsZ":1,"bindGroups":[{"entries":[{"binding":2,"visibility":4,"sampler":{}}]},{"entries":[{"binding":9,"visibility":4,"storageTexture":{"format":"rgba8unorm"}}]},{"entries":[{"binding":0,"visibility":4,"buffer":{"type":"storage"}},{"binding":1,"visibility":4,"buffer":{"type":"uniform","hasDynamicOffset":true}}]}]}]}}),
+            "manifest":{"schemaVersion":1,"recordStride":16,"stages":[{"id":"s","code":"@compute @workgroup_size(8, 8) fn main() {}","entryPoint":"main","readonly":false,"workgroupsZ":1,"bindGroups":[{"entries":[{"binding":2,"visibility":4,"sampler":{}}]},{"entries":[{"binding":9,"visibility":4,"storageTexture":{"format":"rgba8unorm"}}]},{"entries":[{"binding":0,"visibility":4,"buffer":{"type":"storage"}},{"binding":1,"visibility":4,"buffer":{"type":"uniform","hasDynamicOffset":true}}]}]}]}}),
         }
     }
     fn encoded(c: &Capture) -> Vec<u8> {

@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Horizontal Workgroups: Vulkan Component Pass, DX12 Regression
+
+Actual retained2178x8->32x1, sameEXE fullpass A/B/A: Vulkan19.198624/18.048544/
+19.204624ms (-5.99..6.02%,p95better); DXC15.503360/16.543232/15.602176ms
+(6.03..6.71%SLOWER,p95worse). Native images exact perbackend across120draws,
+originalbrowsermismatches remain. NO GLOBALDEFAULT/ordinary activation. Method,
+Naga source-derived loader sizing and guarded transform:
+docs/specular-horizontal-groups-2026-11-06.md. Do not repeat unchanged matrix or
+blind grid sweep. Future Vulkan use needs shared workgroup/dispatch ownership
+and current whole-scene gates; cannot apply a Vulkan win to browser/DXC/Metal.
+
 ## Hardware Evidence And Inner-Shell Shortcut Prerequisites
 
 Actual Nsight retained217 traces/stage counters now exist:

@@ -1,0 +1,11 @@
+Final replay tests (selected tail)
+test capture_io::tests::malformed_metadata ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Measured executable build (selected tail)
+warning: `gl-native` (bin "specular-replay") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.89s
+All-target check (selected tail)
+warning: `gl-native` (bin "specular-replay" test) generated 1 warning (1 duplicate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.81s

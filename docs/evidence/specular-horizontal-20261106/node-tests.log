@@ -1,0 +1,31 @@
+✔ only five attributes and tile dispatch XY change; payload 0 bytes (3.6979ms)
+✔ only five attributes and tile dispatch XY change; payload 7 bytes (0.6678ms)
+✔ only five attributes and tile dispatch XY change; payload 257 bytes (0.6833ms)
+✔ old and horizontal dispatch cover every valid tile coordinate exactly once (1.7198ms)
+✔ valid tile 1x1 retains exact coverage including padded edges (0.5824ms)
+✔ valid tile 7x3 retains exact coverage including padded edges (0.4272ms)
+✔ valid tile 31x17 retains exact coverage including padded edges (0.697ms)
+✔ valid tile 32x8 retains exact coverage including padded edges (0.3648ms)
+✔ valid tile 33x9 retains exact coverage including padded edges (0.365ms)
+✔ valid tile 255x255 retains exact coverage including padded edges (23.103ms)
+✔ valid tile 256x256 retains exact coverage including padded edges (28.811ms)
+✔ reject malformed capture framing and lengths without mutation (0.5051ms)
+✔ reject wrong capture ABI, grouping and stage identity (2.3261ms)
+✔ specularPrepare rejects unsafe or noncanonical source independently (2.1634ms)
+✔ specularExpand rejects unsafe or noncanonical source independently (3.1744ms)
+✔ specularLighting rejects unsafe or noncanonical source independently (6.1177ms)
+✔ specularSolarLighting rejects unsafe or noncanonical source independently (4.2588ms)
+✔ specularCompose rejects unsafe or noncanonical source independently (5.8451ms)
+✔ reject source entry renamed away from the declared specularMain (0.6953ms)
+✔ reject tile padding guards disabled by line or block comments (1.649ms)
+✔ reject tile padding guards hidden inside nested WGSL block comments (1.535ms)
+✔ reject canonical helper body in a suffix-named decoy with an unguarded actual helper (0.9509ms)
+✔ reject invalid tile dimensions, tile counts and noncanonical dispatches (16.147ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 183.7696

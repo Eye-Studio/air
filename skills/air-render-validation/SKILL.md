@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Workgroup geometry evidence: docs/specular-horizontal-groups-2026-11-06.md.
+SameEXE retained21732x1 passes Vulkan~6% but regressesDXC~6%; no global/default
+activation or crossbackend inference. Replay loader derives static common2D
+sizes through Naga and validates exactceil dispatch; never hardcode8 in QA.
+
 Actual hardware counters: docs/nsight-earth-hardware-2026-11-06.md. Two exported
 Nsight Vulkan traces, second has51parent+5*612stage records; ~92%child marker time
 is Expand/Solar. Low active lanes/warps and DRAM throughput motivate latency/

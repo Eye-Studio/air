@@ -1,0 +1,121 @@
+{
+  "decision": "BACKEND_SENSITIVE_NO_GLOBAL_DEFAULT",
+  "method": {
+    "sameExecutableSha256": "c0310410e8071bb9a898e1969bf78c157ba7a54e9cc4706dd65712b80db0a6af",
+    "drawsPerArm": 20,
+    "firstWarmups": 4,
+    "reheatPerCheckedDraw": 16,
+    "restoreAfterReheat": true,
+    "medianGainBothControlsRequired": 0.05,
+    "p95NoWorseRequired": true
+  },
+  "backends": {
+    "vulkan": {
+      "arms": [
+        {
+          "arm": "before",
+          "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+          "medianMs": 19.198624000000002,
+          "p95Ms": 19.447872,
+          "outputHashes": [
+            "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+          ],
+          "browserMismatches": [
+            460
+          ],
+          "checkedDraws": 20
+        },
+        {
+          "arm": "candidate",
+          "captureSha256": "9f2d92d6a5859acadeb3f7a0e972a3d2702428ec71b52f2a6a529b0200548160",
+          "medianMs": 18.048544,
+          "p95Ms": 19.217408,
+          "outputHashes": [
+            "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+          ],
+          "browserMismatches": [
+            460
+          ],
+          "checkedDraws": 20
+        },
+        {
+          "arm": "after",
+          "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+          "medianMs": 19.204624,
+          "p95Ms": 20.396096,
+          "outputHashes": [
+            "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+          ],
+          "browserMismatches": [
+            460
+          ],
+          "checkedDraws": 20
+        }
+      ],
+      "medianGainVsControls": [
+        0.059904293141008536,
+        0.06019800231444261
+      ],
+      "controlDrift": 0.00031252239743828625,
+      "costGatePassed": true
+    },
+    "dx12": {
+      "arms": [
+        {
+          "arm": "before",
+          "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+          "medianMs": 15.50336,
+          "p95Ms": 16.038912,
+          "outputHashes": [
+            "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340"
+          ],
+          "browserMismatches": [
+            323
+          ],
+          "checkedDraws": 20
+        },
+        {
+          "arm": "candidate",
+          "captureSha256": "9f2d92d6a5859acadeb3f7a0e972a3d2702428ec71b52f2a6a529b0200548160",
+          "medianMs": 16.543232,
+          "p95Ms": 17.65888,
+          "outputHashes": [
+            "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340"
+          ],
+          "browserMismatches": [
+            323
+          ],
+          "checkedDraws": 20
+        },
+        {
+          "arm": "after",
+          "captureSha256": "7ec4d9237ab979caaefc308d1678e5da8ae5481d5d718013a375a554cf7c9596",
+          "medianMs": 15.602176,
+          "p95Ms": 16.299008,
+          "outputHashes": [
+            "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340"
+          ],
+          "browserMismatches": [
+            323
+          ],
+          "checkedDraws": 20
+        }
+      ],
+      "medianGainVsControls": [
+        -0.06707397622192857,
+        -0.06031568929872333
+      ],
+      "controlDrift": 0.006373844121532413,
+      "costGatePassed": false
+    }
+  },
+  "checkedDraws": 120,
+  "ordinaryActivation": false,
+  "browserParity": false,
+  "wholeFrameFpsAccepted": false,
+  "normalizedSourceSha256": {
+    "tools/specular-horizontal-groups.mjs": "9ed7d1f2696af7b95d8af63fed1bd80643f6d5e11aff45d7ca06fdc99485cdb9",
+    "native/src/bin/specular-replay/capture_io.rs": "a62e152debc1737840f4c9e3c13ac2175671ebde0eaca66ea0d52a440aeaf228",
+    "tests/specular-horizontal-groups.test.mjs": "e9f521e7b1335aa9138274fd20da441368cd892c89c13c5762236a12e14a4ea5"
+  }
+}

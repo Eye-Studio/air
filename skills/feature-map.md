@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Workgroup/dispatch diagnostic contract: capture_io.rs::common_workgroup parses
+actual selected WGSL entries via Naga/static/common2D shape; horizontal capture
+transform retains valid global invocation coordinates and inert padded lanes.
+Vulkan isolated~6%gain, DXC regression blocks globaldefault; raw matrix/limits:
+docs/specular-horizontal-groups-2026-11-06.md.
+
 Hardware performance evidence: docs/nsight-earth-hardware-2026-11-06.md.
 Native specular-replay opt-in profile-markers labels stages inside original pass;
 tools/analyze-nsight-regimes.mjs strictly parses real bounded TSV/missing metrics.
