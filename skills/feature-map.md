@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Replay compilation phase timing: native/src/bin/specular-replay.rs, exact
+module/pipeline/poll intervals and retainedtotal; actualVk/DX12sums/output tests.
+docs/specular-compile-phases-2026-11-06.md. Not browser/cold-cache/driver-onlycost.
+
 Current post-wrap hardware source evidence: docs/nsight-post-wrap-2026-11-06.md,
 docs/evidence/nsight-post-wrap-20261106/. Expand795742/Solar696195samples,
 no sampled fallbackremainder; not time/FPS. Bothfixtures have regression tests.

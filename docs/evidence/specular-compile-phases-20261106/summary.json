@@ -1,0 +1,101 @@
+{
+  "scope": "API wall intervals; no cold-cache control, no browser/driver-only attribution",
+  "captureSha256": "b22375741fae11784c1db0387adbd7d521e2ad518842931fed584a8119865d7d",
+  "executableSha256": "b83dcca5ca035cd8364076af47fccf087d74e21aa7ce9ba0f1f5bf4b23c28462",
+  "backends": {
+    "vulkan": {
+      "compiler": {
+        "compiler": null,
+        "legacyFallback": false
+      },
+      "stages": [
+        {
+          "compileWallMs": 12.2769,
+          "pipelineCreateWallMs": 5.6288,
+          "pipelineWaitWallMs": 0.028,
+          "shaderModuleWallMs": 6.6201,
+          "stage": "specularPrepare"
+        },
+        {
+          "compileWallMs": 202.0791,
+          "pipelineCreateWallMs": 126.4092,
+          "pipelineWaitWallMs": 0.0299,
+          "shaderModuleWallMs": 75.64,
+          "stage": "specularExpand"
+        },
+        {
+          "compileWallMs": 109.11179999999999,
+          "pipelineCreateWallMs": 62.592099999999995,
+          "pipelineWaitWallMs": 0.0297,
+          "shaderModuleWallMs": 46.489999999999995,
+          "stage": "specularLighting"
+        },
+        {
+          "compileWallMs": 155.07989999999998,
+          "pipelineCreateWallMs": 98.5091,
+          "pipelineWaitWallMs": 0.0296,
+          "shaderModuleWallMs": 56.541199999999996,
+          "stage": "specularSolarLighting"
+        },
+        {
+          "compileWallMs": 13.727500000000001,
+          "pipelineCreateWallMs": 6.090800000000001,
+          "pipelineWaitWallMs": 0.026699999999999998,
+          "shaderModuleWallMs": 7.609999999999999,
+          "stage": "specularCompose"
+        }
+      ],
+      "totalMs": 492.2752,
+      "draws": 2,
+      "nativeIdentity": true,
+      "browserExact": false
+    },
+    "dx12": {
+      "compiler": {
+        "compiler": "DXC (\\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxcompiler.dll; \\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxil.dll)",
+        "legacyFallback": false
+      },
+      "stages": [
+        {
+          "compileWallMs": 39.1757,
+          "pipelineCreateWallMs": 32.488299999999995,
+          "pipelineWaitWallMs": 0.0281,
+          "shaderModuleWallMs": 6.6593,
+          "stage": "specularPrepare"
+        },
+        {
+          "compileWallMs": 2327.4496,
+          "pipelineCreateWallMs": 2253.8217,
+          "pipelineWaitWallMs": 0.02,
+          "shaderModuleWallMs": 73.6079,
+          "stage": "specularExpand"
+        },
+        {
+          "compileWallMs": 3567.289,
+          "pipelineCreateWallMs": 3519.8358000000003,
+          "pipelineWaitWallMs": 0.021500000000000002,
+          "shaderModuleWallMs": 47.4317,
+          "stage": "specularLighting"
+        },
+        {
+          "compileWallMs": 12333.1072,
+          "pipelineCreateWallMs": 12267.353200000001,
+          "pipelineWaitWallMs": 0.0246,
+          "shaderModuleWallMs": 65.7294,
+          "stage": "specularSolarLighting"
+        },
+        {
+          "compileWallMs": 67.7057,
+          "pipelineCreateWallMs": 56.2248,
+          "pipelineWaitWallMs": 0.0234,
+          "shaderModuleWallMs": 11.457500000000001,
+          "stage": "specularCompose"
+        }
+      ],
+      "totalMs": 18334.7272,
+      "draws": 2,
+      "nativeIdentity": true,
+      "browserExact": false
+    }
+  }
+}

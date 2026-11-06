@@ -20,6 +20,10 @@ use std::{
     time::Instant,
 };
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
+fn phase_wall_ms(start: Instant, end: Instant) -> f64 {
+    end.duration_since(start).as_secs_f64() * 1000.0
+}
+
 fn n(v: &Value) -> Result<u32> {
     Ok(u32::try_from(v.as_u64().ok_or("Expected u32")?)?)
 }
@@ -492,10 +496,12 @@ fn main() -> Result<()> {
             push_constant_ranges: &[],
         });
         let start = Instant::now();
+        // API wall intervals, not isolated Naga/driver costs: async work may spill between phases.
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some(s(&stage["id"])?),
             source: wgpu::ShaderSource::Wgsl(s(&stage["code"])?.into()),
         });
+        let shader_module_end = Instant::now();
         pipelines.push(
             device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
                 label: Some(s(&stage["id"])?),
@@ -506,10 +512,18 @@ fn main() -> Result<()> {
                 cache: None,
             }),
         );
+        let pipeline_create_end = Instant::now();
         device.poll(wgpu::Maintain::Wait);
+        let pipeline_wait_end = Instant::now();
         println!(
             "{}",
-            json!({"stage":stage["id"],"compileWallMs":start.elapsed().as_secs_f64()*1000.0})
+            json!({
+                "stage":stage["id"],
+                "compileWallMs":phase_wall_ms(start, pipeline_wait_end),
+                "shaderModuleWallMs":phase_wall_ms(start, shader_module_end),
+                "pipelineCreateWallMs":phase_wall_ms(shader_module_end, pipeline_create_end),
+                "pipelineWaitWallMs":phase_wall_ms(pipeline_create_end, pipeline_wait_end)
+            })
         );
     }
     device.poll(wgpu::Maintain::Wait);

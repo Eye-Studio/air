@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Latest: Actual Shader Compilation API Phase Attribution
+
+Previous goalturn PROGRESS6238c9739 freshwrappedprofile/closedcolumnreusecost.
+Thiscontinuation adds diagnosticphasewall fields in specular-replay.rs, keeping
+legacycompiletotal and every descriptor/source/resource/error/submissionpath.
+Fourmonotonicboundaries, asyncspillcaveat. OfflineactualreplaybuildPASS34.40s,
+serializedVulkan+DX12twoimages each retain backendnativehash/0nonfinite/original
+460Vk+323DXbrowserdiff/strictchildexit1. Fourfocusedtests include retained actual
+phasepartition+stageorder/nativeoutputs. No ordinaryrenderer/defaultedit.
+Finalcombined44focusedtestsPASS/0skips, diffcheckPASS; no webbuild for nativeQA.
+
+IMPORTANT existingtarget debug/specular-replay.exe NOWb83dcca5...; old264770a8...
+hashchecked/preserved at .air-agents/specular-replay-pre-phase-20261106.exe
+BEFOREbuild. Never silentlyreuse oldEXEhash or oldcontrols fornewbinarycost.
+ActualAPI5stagesVk492.2752ms (cachehitNOTobserved/no cacheclear), DX1218334.7272ms.
+SolarVkmodule56.5412/pipeline98.5091ms; DX12module65.7294/pipeline12267.3532ms;
+polls<.030ms. SourceHALpipelineincludesNagaHLSL+DXC+CreateComputePipelineState,
+NOTdriver-only/DXC-only attribution. FastVkdoesNOTclosecoldstart/ChromeDawn.
+Method/rawlogs/summary: docs/specular-compile-phases-2026-11-06.md.
+
+OneCodexWegener scopedimplementation+review, coordinatorbuild/GPU; workerclosed,
+no paidCursorretry/newterminalwindows/cacheclear/clock/permission/security/TDR
+changes. Publicruntime stillb58a. NEXT separate actualHALHLSL/DXC/PSOboundaries
+or equivalent controlledDawnfrontenddiagnosis BEFORE newshadersplits; do not
+retryclosedvisibility/sky/cooperative/column/ERP familiesunchanged. Whole-scene
+FPS/browserimage/startup/nativeparity/fulloriginalgoal remainsACTIVE.
+
 ## Latest: Fresh Wrapped Profile; Column Reuse Cost Closed
 
 Previous user counter-policy acknowledgement was NO PROGRESS, not a verified

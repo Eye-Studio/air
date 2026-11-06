@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Compilation API phase evidence: docs/specular-compile-phases-2026-11-06.md.
+Replay logs module/pipeline/wait+legacytotal; asyncspillpossible. CurrentEXE
+b83d... differs fromold264770... preservedpre-phaseEXE; require sameEXEcontrols.
+DX12Solar12.267spipeline includes HLSL/DXC/PSO, NOT driver-only diagnosis.
+RepeatVk492ms total is not a cold-cache/startupfix; browsergate remainsOPEN.
+
 Fresh post-wrap profile: docs/nsight-post-wrap-2026-11-06.md. Both source tables
 retained/tested; fallbackSRem exists but0sampled, not proven never-executed.
 Actual137.83ms includes uploads; not steadyFPS or a pre/post cost comparison.
