@@ -33,6 +33,23 @@ fn compile_phase_logging(value: Option<&std::ffi::OsStr>) -> Result<bool> {
     }
 }
 
+fn optimized_shader_mode(value: Option<&std::ffi::OsStr>) -> Result<bool> {
+    match value.and_then(std::ffi::OsStr::to_str) {
+        None if value.is_none() => Ok(false),
+        Some("build") => Ok(false),
+        Some("optimized") => Ok(true),
+        _ => Err("AIR_REPLAY_SHADER_MODE must be build or optimized".into()),
+    }
+}
+
+fn replay_shader_flags(mut flags: wgpu::InstanceFlags, optimized: bool) -> wgpu::InstanceFlags {
+    if optimized {
+        flags.remove(wgpu::InstanceFlags::DEBUG);
+        flags.insert(wgpu::InstanceFlags::VALIDATION);
+    }
+    flags
+}
+
 fn n(v: &Value) -> Result<u32> {
     Ok(u32::try_from(v.as_u64().ok_or("Expected u32")?)?)
 }
@@ -286,6 +303,7 @@ fn main() -> Result<()> {
     }
     let repeats = environment_count("AIR_REPLAY_REPEATS", 2, 2, 32)?;
     let reheat = environment_count("AIR_REPLAY_REHEAT", 0, 0, 16)?;
+    let optimized_shaders = optimized_shader_mode(std::env::var_os("AIR_REPLAY_SHADER_MODE").as_deref())?;
     let compile_phases = compile_phase_logging(std::env::var_os("AIR_REPLAY_COMPILE_PHASES").as_deref())?;
     if compile_phases {
         // Never inherit broad RUST_LOG filters that could dump full generated HLSL.
@@ -328,10 +346,11 @@ fn main() -> Result<()> {
             return Err("Replay currently requires original default texture views".into());
         }
     }
-    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+    let mut setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
     })?;
+    setup.descriptor.flags = replay_shader_flags(setup.descriptor.flags, optimized_shaders);
     println!(
         "{}",
         json!({
@@ -340,7 +359,8 @@ fn main() -> Result<()> {
             "instanceFlags":setup.descriptor.flags.bits(),
             "shaderDebug":setup.descriptor.flags.contains(wgpu::InstanceFlags::DEBUG),
             "validation":setup.descriptor.flags.contains(wgpu::InstanceFlags::VALIDATION),
-            "compilePhaseLogging":compile_phases
+            "compilePhaseLogging":compile_phases,
+            "shaderMode":if optimized_shaders { "optimized" } else { "build" }
         })
     );
     let instance = wgpu::Instance::new(&setup.descriptor);
@@ -844,6 +864,25 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod profile_tests {
     use super::*;
+    #[test]
+    fn shader_mode_is_explicit_and_preserves_validation_and_other_flags() {
+        use std::ffi::OsStr;
+        assert!(!optimized_shader_mode(None).unwrap());
+        assert!(!optimized_shader_mode(Some(OsStr::new("build"))).unwrap());
+        assert!(optimized_shader_mode(Some(OsStr::new("optimized"))).unwrap());
+        for value in ["", "0", "1", "release", "Optimized", " optimized"] {
+            assert!(optimized_shader_mode(Some(OsStr::new(value))).is_err());
+        }
+        for bits in 0..32 {
+            let flags = wgpu::InstanceFlags::from_bits_retain(bits);
+            assert_eq!(replay_shader_flags(flags, false), flags);
+            let optimized = replay_shader_flags(flags, true);
+            assert!(!optimized.contains(wgpu::InstanceFlags::DEBUG));
+            assert!(optimized.contains(wgpu::InstanceFlags::VALIDATION));
+            assert_eq!(optimized.bits(), (bits & !wgpu::InstanceFlags::DEBUG.bits())
+                | wgpu::InstanceFlags::VALIDATION.bits());
+        }
+    }
     #[test]
     fn dump_names_are_deterministic_leaves_and_repeat_specific() {
         let sha = "AB".repeat(32);

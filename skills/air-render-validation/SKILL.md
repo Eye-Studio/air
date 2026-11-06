@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Compiler-mode probe NOTpromoted: docs/specular-shader-mode-2026-11-06.md.
+QAonly builddefault/optimized removesDEBUG butforcesVALIDATION; sourcebits/unit
+tests plus actualflags verified. OptimizednativehashDRIFTS accb.../346browserdiff
+vsdefaulte3aa.../323; bothstrictexit1. No cost sweep/qualityoverride/modevariant
+retry.120s/6GB/free4GB guard completed58.7s; not cold-cache/browserFPS evidence.
+CurrentEXE78eb... differs fromce2... preservedHAL-phaseEXE; sameEXEcontrols.
+
 Actual HAL compiler attribution: docs/dx12-hal-compile-phases-2026-11-06.md.
 SolarDXC12.409s vsHLSL7.766ms/PSO10.045ms, DEBUG=true/VALIDATION=true;
 DXC DEBUG implies skipoptimizations, NOT release/browser/Dawn evidence. Both

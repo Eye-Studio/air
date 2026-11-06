@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Latest: Bounded Optimized Compiler Mode Closed Without Promotion
+
+Previous turn PROGRESS00851a067 HALDXCattribution. ThisturnaddsQAonly replay
+AIR_REPLAY_SHADER_MODE absent/build(defaultunchanged)/optimized. Strictparser
+beforeIO/GPU; optimizedremovesONLYDEBUG+forcesVALIDATION, preservesotherbits.
+Defaultpipelineoptions/boundschecks/errors/resources/WGSLunchanged; actualflags
+reported.25RustreplaytestsPASS, offlinebuild3.28s. NewEXE78eb2669...; previous
+ce2be4d9... hashchecked/preserved .air-agents/specular-replay-hal-phases-20261106.exe.
+
+ONEoptimizedDX12probe2draw/0reheat guarded120s/6GBworking/free4GB completed
+58.7267s/limitnull, peaksampled1503035392B/minfree18642378752B. DEBUGfalse/
+VALIDATIONtrue/flags2. SolarHLSL8.277ms/DXC17281.201ms/PSO11579.249ms. Different
+nativehashaccb9e55.../346browserdiff/max.0009765625/0nonfinite/strictexit1.
+SameEXEdefaultcontrolDONE flags3/DEBUGtrue/VALIDATIONtrue/e3aa...original323diff,
+SolarDXC12349.473ms/PSO9.525ms. No cachecontrol/statisticalspeedratio/steadyFPS.
+Numericaldrift blocks promotion; NOTprovenroundingonly. NO60drawcostsweep or
+mode/precisionflagvariants/defaultactivation/qualityoverride/deployment.
+Actualrawlogs/sanitizedguard/evidence: docs/specular-shader-mode-2026-11-06.md.
+
+OneCodexGodel boundedtests+review, coordinatorpolicy/unitbuild/boundedGPUcontrol;
+workerclosed/allownedGPUprocessesterminal. No paidCursorretry/newwindows/system/
+security/validation/cache/driver/clock/counterchanges. NEXT actualproduction
+compilersemantics/numericacceptance and sourceclosure redesign; do NOT repeat
+compiler-mode/column/ERP/hierarchy/angle/prefix/splitvariants unchanged. Full
+originalgoalACTIVE/publicstillb58a/browserimage/startup/FPSgatesOPEN.
+Final61Node/25RustunitPASS/0skips. Actualfixturetestcaught generatedbuild-mode/
+Cargologfilenamecollision; fixedartifactnames, no rerunGPU/changedacceptance.
+
 ## Latest: DXC Attribution And Explicit Compiler-Mode Evidence
 
 Previous goalturn PROGRESScec973d68 APIphasefields/runtimeproof. Thisturnadds

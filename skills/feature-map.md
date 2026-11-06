@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+QA compiler-mode policy: replay AIR_REPLAY_SHADER_MODE build(default)/optimized,
+validationretained and explicitactualflags. BoundedDX12 result numericallydrifts,
+notpromoted. docs/specular-shader-mode-2026-11-06.md. No ordinarycompilerchange.
+
 DX12 HAL HLSL/DXC/PSO phase attribution: vendor/dx12/device.rs dualflag+target
 gating, replaystrictlogger and actual DEBUG-mode hardwarefixtures. Method:
 docs/dx12-hal-compile-phases-2026-11-06.md. Not release/browser startup/FPSfix.

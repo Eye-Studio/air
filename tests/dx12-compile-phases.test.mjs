@@ -107,5 +107,5 @@ test('debug compiler mode evidence keeps DEBUG separate from validation and opti
   assert.match(compiler, /contains\(wgt::InstanceFlags::DEBUG\)[^]*?compile_args\.push\(Dxc::DXC_ARG_DEBUG\);\s*compile_args\.push\(Dxc::DXC_ARG_SKIP_OPTIMIZATIONS\);/);
   const replay = readFileSync(new URL('../native/src/bin/specular-replay.rs', import.meta.url), 'utf8');
   assert.match(replay, /instance::configure_descriptor\(wgpu::InstanceDescriptor \{\s*backends: backend,\s*\.\.Default::default\(\)/);
-  assert.doesNotMatch(replay, /flags\.(?:remove|set|insert)\(/);
+  assert.match(replay, /setup\.descriptor\.flags = replay_shader_flags\(setup\.descriptor\.flags, optimized_shaders\);/);
 });
