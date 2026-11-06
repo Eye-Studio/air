@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+DX12 HAL HLSL/DXC/PSO phase attribution: vendor/dx12/device.rs dualflag+target
+gating, replaystrictlogger and actual DEBUG-mode hardwarefixtures. Method:
+docs/dx12-hal-compile-phases-2026-11-06.md. Not release/browser startup/FPSfix.
+
 Replay compilation phase timing: native/src/bin/specular-replay.rs, exact
 module/pipeline/poll intervals and retainedtotal; actualVk/DX12sums/output tests.
 docs/specular-compile-phases-2026-11-06.md. Not browser/cold-cache/driver-onlycost.

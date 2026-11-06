@@ -27,6 +27,12 @@ use crate::{
 // this has to match Naga's HLSL backend, and also needs to be null-terminated
 const NAGA_LOCATION_SEMANTIC: &[u8] = b"LOC\0";
 
+fn air_compile_phase_enabled() -> bool {
+    std::env::var_os("AIR_REPLAY_COMPILE_PHASES").as_deref()
+        == Some(std::ffi::OsStr::new("1"))
+        && log::log_enabled!(target: "air::compile_phase", log::Level::Info)
+}
+
 impl super::Device {
     pub(super) fn new(
         raw: Direct3D12::ID3D12Device,
@@ -260,6 +266,9 @@ impl super::Device {
     ) -> Result<super::CompiledShader, crate::PipelineError> {
         use naga::back::hlsl;
 
+        let compile_phase_enabled = air_compile_phase_enabled();
+        let hlsl_prepare_start: Option<Instant> = compile_phase_enabled.then(Instant::now);
+
         let frag_ep = fragment_stage
             .map(|fs_stage| {
                 hlsl::FragmentEntryPoint::new(&fs_stage.module.naga.module, fs_stage.entry_point)
@@ -319,9 +328,16 @@ impl super::Device {
 
         let source_name = stage.module.raw_name.as_deref();
 
+        if let Some(start) = hlsl_prepare_start {
+            log::info!(target: "air::compile_phase",
+                "air_compile_phase phase=hlsl_prepare stage={:?} elapsed_ms={:.3}",
+                source_name, start.elapsed().as_secs_f64() * 1000.0);
+        }
+
         // Compile with DXC if available, otherwise fall back to FXC
         let result = if let Some(ref dxc_container) = self.dxc_container {
-            shader_compilation::compile_dxc(
+            let bytecode_compile_start: Option<Instant> = compile_phase_enabled.then(Instant::now);
+            let result = shader_compilation::compile_dxc(
                 self,
                 &source,
                 source_name,
@@ -329,16 +345,29 @@ impl super::Device {
                 stage_bit,
                 &full_stage,
                 dxc_container,
-            )
+            );
+            if let Some(start) = bytecode_compile_start {
+                log::info!(target: "air::compile_phase",
+                    "air_compile_phase phase=bytecode_compile compiler=dxc stage={:?} elapsed_ms={:.3}",
+                    source_name, start.elapsed().as_secs_f64() * 1000.0);
+            }
+            result
         } else {
-            shader_compilation::compile_fxc(
+            let bytecode_compile_start: Option<Instant> = compile_phase_enabled.then(Instant::now);
+            let result = shader_compilation::compile_fxc(
                 self,
                 &source,
                 source_name,
                 raw_ep,
                 stage_bit,
                 &full_stage,
-            )
+            );
+            if let Some(start) = bytecode_compile_start {
+                log::info!(target: "air::compile_phase",
+                    "air_compile_phase phase=bytecode_compile compiler=fxc stage={:?} elapsed_ms={:.3}",
+                    source_name, start.elapsed().as_secs_f64() * 1000.0);
+            }
+            result
         };
 
         let log_level = if result.is_ok() {
@@ -1702,19 +1731,23 @@ impl crate::Device for super::Device {
 
         let pair = {
             profiling::scope!("ID3D12Device::CreateComputePipelineState");
-            unsafe {
-                self.raw.CreateComputePipelineState(
-                    &Direct3D12::D3D12_COMPUTE_PIPELINE_STATE_DESC {
-                        pRootSignature: borrow_optional_interface_temporarily(
-                            &desc.layout.shared.signature,
-                        ),
-                        CS: blob_cs.create_native_shader(),
-                        NodeMask: 0,
-                        CachedPSO: Direct3D12::D3D12_CACHED_PIPELINE_STATE::default(),
-                        Flags: Direct3D12::D3D12_PIPELINE_STATE_FLAG_NONE,
-                    },
-                )
+            let pso_desc = Direct3D12::D3D12_COMPUTE_PIPELINE_STATE_DESC {
+                pRootSignature: unsafe {
+                    borrow_optional_interface_temporarily(&desc.layout.shared.signature)
+                },
+                CS: blob_cs.create_native_shader(),
+                NodeMask: 0,
+                CachedPSO: Direct3D12::D3D12_CACHED_PIPELINE_STATE::default(),
+                Flags: Direct3D12::D3D12_PIPELINE_STATE_FLAG_NONE,
+            };
+            let pso_create_start: Option<Instant> = air_compile_phase_enabled().then(Instant::now);
+            let pair = unsafe { self.raw.CreateComputePipelineState(&pso_desc) };
+            if let Some(start) = pso_create_start {
+                log::info!(target: "air::compile_phase",
+                    "air_compile_phase phase=pso_create stage={:?} elapsed_ms={:.3}",
+                    desc.label, start.elapsed().as_secs_f64() * 1000.0);
             }
+            pair
         };
 
         unsafe { blob_cs.destroy() };

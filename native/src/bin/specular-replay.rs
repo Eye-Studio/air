@@ -24,6 +24,15 @@ fn phase_wall_ms(start: Instant, end: Instant) -> f64 {
     end.duration_since(start).as_secs_f64() * 1000.0
 }
 
+fn compile_phase_logging(value: Option<&std::ffi::OsStr>) -> Result<bool> {
+    match value.and_then(std::ffi::OsStr::to_str) {
+        None if value.is_none() => Ok(false),
+        Some("0") => Ok(false),
+        Some("1") => Ok(true),
+        _ => Err("AIR_REPLAY_COMPILE_PHASES must be 0 or 1".into()),
+    }
+}
+
 fn n(v: &Value) -> Result<u32> {
     Ok(u32::try_from(v.as_u64().ok_or("Expected u32")?)?)
 }
@@ -277,6 +286,15 @@ fn main() -> Result<()> {
     }
     let repeats = environment_count("AIR_REPLAY_REPEATS", 2, 2, 32)?;
     let reheat = environment_count("AIR_REPLAY_REHEAT", 0, 0, 16)?;
+    let compile_phases = compile_phase_logging(std::env::var_os("AIR_REPLAY_COMPILE_PHASES").as_deref())?;
+    if compile_phases {
+        // Never inherit broad RUST_LOG filters that could dump full generated HLSL.
+        env_logger::Builder::new()
+            .filter_level(log::LevelFilter::Off)
+            .filter_module("air::compile_phase", log::LevelFilter::Info)
+            .format_timestamp(None)
+            .try_init()?;
+    }
     let c = capture_io::load(Path::new(&args[0]))?;
     let backend = match args[1].as_str() {
         "vulkan" => wgpu::Backends::VULKAN,
@@ -316,7 +334,14 @@ fn main() -> Result<()> {
     })?;
     println!(
         "{}",
-        json!({"compiler":setup.compiler_note,"legacyFallback":setup.legacy_fallback})
+        json!({
+            "compiler":setup.compiler_note,
+            "legacyFallback":setup.legacy_fallback,
+            "instanceFlags":setup.descriptor.flags.bits(),
+            "shaderDebug":setup.descriptor.flags.contains(wgpu::InstanceFlags::DEBUG),
+            "validation":setup.descriptor.flags.contains(wgpu::InstanceFlags::VALIDATION),
+            "compilePhaseLogging":compile_phases
+        })
     );
     let instance = wgpu::Instance::new(&setup.descriptor);
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {

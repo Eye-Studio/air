@@ -1,5 +1,34 @@
 # Air Local Patch
 
+DX12 opt-in compile phase diagnostics2026-11-06: `src/dx12/device.rs`
+uses the existing `Instant` import and lazy `Option<Instant>` clocks gated by
+BOTH exact `AIR_REPLAY_COMPILE_PHASES=1` and
+`log::log_enabled!(target: "air::compile_phase", log::Level::Info)`. General
+Info logging alone does not activate them. With either gate disabled, these
+diagnostics sample no timestamps and emit no logs.
+Records use `air_compile_phase phase=... stage={:?} elapsed_ms=...`:
+
+- `hlsl_prepare`: starts at `load_shader` entry, includes fragment entry,
+  overrides, options, HLSL writing and entry lookup, ends before bytecode work.
+  Stage is Debug-formatted `source_name`. Early preparation errors retain the
+  original propagation and do not produce an incomplete preparation record.
+- `bytecode_compile`: brackets the actual DXC or FXC call, adds `compiler=dxc`
+  or `compiler=fxc`, and reports returned success or failure before propagation.
+- `pso_create`: compute only, brackets `CreateComputePipelineState` after
+  descriptor preparation, uses Debug-formatted `desc.label`, and reports before
+  blob destruction and the original PSO error mapping.
+
+Compiler selection/arguments, descriptor fields, cleanup, error behavior,
+shader math, ABI, resources and scheduling are unchanged. No new HLSL dump,
+file output or dependency is added. The upstream general-target generated-HLSL
+log still exists: enable ONLY `air::compile_phase` through the coordinator's
+explicitly gated replay logger, not blanket Info logging. Replay is not patched
+here. These are host wall-clock intervals, not GPU timings; logging overhead
+and unlabeled stages remain caveats. DX12 only; no Vulkan/Metal/browser change
+or MetalFX support. Source contracts: `node --test tests/dx12-compile-phases.test.mjs`.
+Node checks do not compile Rust or establish GPU/runtime/performance acceptance;
+the coordinator owns logger integration, builds and actual GPU measurements.
+
 Unmodified source: crates.io wgpu-hal 24.0.4, with its original MIT/Apache
 licenses and upstream revision in `.cargo_vcs_info.json`.
 

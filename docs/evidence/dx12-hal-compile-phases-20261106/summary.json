@@ -1,0 +1,288 @@
+{
+  "scope": "DX12 host compiler phase intervals, debug flags retained; no release/browser attribution",
+  "executableSha256": "ce2be4d9f6698a5ff56abf97055c736e8fc100f0d29393e915d181502e5b4e5e",
+  "captureSha256": "b22375741fae11784c1db0387adbd7d521e2ad518842931fed584a8119865d7d",
+  "runs": {
+    "enabled-dx12": {
+      "flags": {
+        "compilePhaseLogging": true,
+        "compiler": "DXC (\\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxcompiler.dll; \\\\?\\C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxil.dll)",
+        "instanceFlags": 3,
+        "legacyFallback": false,
+        "shaderDebug": true,
+        "validation": true
+      },
+      "api": [
+        {
+          "compileWallMs": 38.0188,
+          "pipelineCreateWallMs": 31.267000000000003,
+          "pipelineWaitWallMs": 0.0451,
+          "shaderModuleWallMs": 6.7067000000000005,
+          "stage": "specularPrepare"
+        },
+        {
+          "compileWallMs": 2418.0362999999998,
+          "pipelineCreateWallMs": 2344.9701,
+          "pipelineWaitWallMs": 0.022099999999999998,
+          "shaderModuleWallMs": 73.0441,
+          "stage": "specularExpand"
+        },
+        {
+          "compileWallMs": 3578.7939,
+          "pipelineCreateWallMs": 3532.1148,
+          "pipelineWaitWallMs": 0.0233,
+          "shaderModuleWallMs": 46.6558,
+          "stage": "specularLighting"
+        },
+        {
+          "compileWallMs": 12493.9271,
+          "pipelineCreateWallMs": 12427.5809,
+          "pipelineWaitWallMs": 0.0217,
+          "shaderModuleWallMs": 66.3245,
+          "stage": "specularSolarLighting"
+        },
+        {
+          "compileWallMs": 52.9489,
+          "pipelineCreateWallMs": 44.8609,
+          "pipelineWaitWallMs": 0.022799999999999997,
+          "shaderModuleWallMs": 8.065199999999999,
+          "stage": "specularCompose"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "hlsl_prepare",
+          "compiler": null,
+          "stage": null,
+          "ms": 0.703
+        },
+        {
+          "phase": "bytecode_compile",
+          "compiler": "dxc",
+          "stage": null,
+          "ms": 5.75
+        },
+        {
+          "phase": "pso_create",
+          "compiler": null,
+          "stage": null,
+          "ms": 0.416
+        },
+        {
+          "phase": "hlsl_prepare",
+          "compiler": null,
+          "stage": "specularPrepare",
+          "ms": 1.48
+        },
+        {
+          "phase": "bytecode_compile",
+          "compiler": "dxc",
+          "stage": "specularPrepare",
+          "ms": 29.051
+        },
+        {
+          "phase": "pso_create",
+          "compiler": null,
+          "stage": "specularPrepare",
+          "ms": 0.503
+        },
+        {
+          "phase": "hlsl_prepare",
+          "compiler": null,
+          "stage": "specularExpand",
+          "ms": 9.521
+        },
+        {
+          "phase": "bytecode_compile",
+          "compiler": "dxc",
+          "stage": "specularExpand",
+          "ms": 2332.49
+        },
+        {
+          "phase": "pso_create",
+          "compiler": null,
+          "stage": "specularExpand",
+          "ms": 2.656
+        },
+        {
+          "phase": "hlsl_prepare",
+          "compiler": null,
+          "stage": "specularLighting",
+          "ms": 6.365
+        },
+        {
+          "phase": "bytecode_compile",
+          "compiler": "dxc",
+          "stage": "specularLighting",
+          "ms": 3521.101
+        },
+        {
+          "phase": "pso_create",
+          "compiler": null,
+          "stage": "specularLighting",
+          "ms": 4.376
+        },
+        {
+          "phase": "hlsl_prepare",
+          "compiler": null,
+          "stage": "specularSolarLighting",
+          "ms": 7.766
+        },
+        {
+          "phase": "bytecode_compile",
+          "compiler": "dxc",
+          "stage": "specularSolarLighting",
+          "ms": 12409.115
+        },
+        {
+          "phase": "pso_create",
+          "compiler": null,
+          "stage": "specularSolarLighting",
+          "ms": 10.045
+        },
+        {
+          "phase": "hlsl_prepare",
+          "compiler": null,
+          "stage": "specularCompose",
+          "ms": 1.737
+        },
+        {
+          "phase": "bytecode_compile",
+          "compiler": "dxc",
+          "stage": "specularCompose",
+          "ms": 42.338
+        },
+        {
+          "phase": "pso_create",
+          "compiler": null,
+          "stage": "specularCompose",
+          "ms": 0.551
+        }
+      ],
+      "draws": [
+        {
+          "exact": false,
+          "firstMismatch": {
+            "actual": 13495,
+            "channel": 0,
+            "expected": 13496,
+            "x": 540,
+            "y": 153
+          },
+          "gpuDispatchMs": 69.8368,
+          "maxAbsoluteError": 0.0009765625,
+          "mismatchedHalfWords": 323,
+          "nonfiniteHalfWords": 0,
+          "outputSha256": "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340",
+          "performanceAccepted": false,
+          "repeat": 0,
+          "stageDispatchMs": null
+        },
+        {
+          "exact": false,
+          "firstMismatch": {
+            "actual": 13495,
+            "channel": 0,
+            "expected": 13496,
+            "x": 540,
+            "y": 153
+          },
+          "gpuDispatchMs": 15.173632,
+          "maxAbsoluteError": 0.0009765625,
+          "mismatchedHalfWords": 323,
+          "nonfiniteHalfWords": 0,
+          "outputSha256": "e3aa17e0e1fa408d1c9c83c4029717fd84acf4053c2cc248ca5570c43e21a340",
+          "performanceAccepted": false,
+          "repeat": 1,
+          "stageDispatchMs": null
+        }
+      ]
+    },
+    "disabled-vulkan": {
+      "flags": {
+        "compilePhaseLogging": false,
+        "compiler": null,
+        "instanceFlags": 3,
+        "legacyFallback": false,
+        "shaderDebug": true,
+        "validation": true
+      },
+      "api": [
+        {
+          "compileWallMs": 12.847900000000001,
+          "pipelineCreateWallMs": 6.093999999999999,
+          "pipelineWaitWallMs": 0.0439,
+          "shaderModuleWallMs": 6.71,
+          "stage": "specularPrepare"
+        },
+        {
+          "compileWallMs": 244.6225,
+          "pipelineCreateWallMs": 169.13139999999999,
+          "pipelineWaitWallMs": 0.032499999999999994,
+          "shaderModuleWallMs": 75.4586,
+          "stage": "specularExpand"
+        },
+        {
+          "compileWallMs": 109.7245,
+          "pipelineCreateWallMs": 64.3469,
+          "pipelineWaitWallMs": 0.0293,
+          "shaderModuleWallMs": 45.3483,
+          "stage": "specularLighting"
+        },
+        {
+          "compileWallMs": 156.3227,
+          "pipelineCreateWallMs": 98.084,
+          "pipelineWaitWallMs": 0.0573,
+          "shaderModuleWallMs": 58.181400000000004,
+          "stage": "specularSolarLighting"
+        },
+        {
+          "compileWallMs": 14.3751,
+          "pipelineCreateWallMs": 6.3351,
+          "pipelineWaitWallMs": 0.022799999999999997,
+          "shaderModuleWallMs": 8.0172,
+          "stage": "specularCompose"
+        }
+      ],
+      "phases": [],
+      "draws": [
+        {
+          "exact": false,
+          "firstMismatch": {
+            "actual": 13495,
+            "channel": 0,
+            "expected": 13496,
+            "x": 540,
+            "y": 153
+          },
+          "gpuDispatchMs": 19.046016,
+          "maxAbsoluteError": 0.087890625,
+          "mismatchedHalfWords": 460,
+          "nonfiniteHalfWords": 0,
+          "outputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+          "performanceAccepted": false,
+          "repeat": 0,
+          "stageDispatchMs": null
+        },
+        {
+          "exact": false,
+          "firstMismatch": {
+            "actual": 13495,
+            "channel": 0,
+            "expected": 13496,
+            "x": 540,
+            "y": 153
+          },
+          "gpuDispatchMs": 19.178176,
+          "maxAbsoluteError": 0.087890625,
+          "mismatchedHalfWords": 460,
+          "nonfiniteHalfWords": 0,
+          "outputSha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39",
+          "performanceAccepted": false,
+          "repeat": 1,
+          "stageDispatchMs": null
+        }
+      ]
+    }
+  }
+}

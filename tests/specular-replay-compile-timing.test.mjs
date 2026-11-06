@@ -32,6 +32,19 @@ test('timing retains the post-loop validation wait and error scope', () => {
   assert.match(timing, /not isolated Naga\/driver costs: async work may spill between phases/);
 });
 
+test('HAL phase logging is explicit, strict and does not enable broad source logging or change flags', () => {
+  assert.match(source, /fn compile_phase_logging\(value: Option<&std::ffi::OsStr>\) -> Result<bool>/);
+  assert.match(source, /None if value\.is_none\(\) => Ok\(false\)/);
+  assert.match(source, /Some\("0"\) => Ok\(false\)/);
+  assert.match(source, /Some\("1"\) => Ok\(true\)/);
+  assert.match(source, /_ => Err\("AIR_REPLAY_COMPILE_PHASES must be 0 or 1"\.into\(\)\)/);
+  const setup = source.slice(source.indexOf('    let compile_phases ='), source.indexOf('    let c = capture_io::load'));
+  assert.match(setup, /if compile_phases \{[^]*env_logger::Builder::new\(\)[^]*filter_level\(log::LevelFilter::Off\)[^]*filter_module\("air::compile_phase", log::LevelFilter::Info\)/);
+  assert.doesNotMatch(setup, /parse_env|from_env|flags\.(?:set|remove|insert)/);
+  assert.match(source, /"shaderDebug":setup\.descriptor\.flags\.contains\(wgpu::InstanceFlags::DEBUG\)/);
+  assert.match(source, /"validation":setup\.descriptor\.flags\.contains\(wgpu::InstanceFlags::VALIDATION\)/);
+});
+
 test('actual Vulkan and DX12 phase exports partition all five stages and retain native outputs', () => {
   for (const [backend, hash, differences] of [
     ['vulkan', '6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39', 460],

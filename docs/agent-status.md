@@ -1,5 +1,36 @@
 # Current Agent Handoff
 
+## Latest: DXC Attribution And Explicit Compiler-Mode Evidence
+
+Previous goalturn PROGRESScec973d68 APIphasefields/runtimeproof. Thisturnadds
+HALDX12 HLSLprepare/DXC-FXC/computePSOtimings; BOTH AIR_REPLAY_COMPILE_PHASES=1
+and targetInfo required BEFOREInstant. Coordinatorcaught target-onlydefaultbug:
+ordinarynativeglobalInfo mustNOTenable diagnostics. Strictreplay0/1parser before
+capture/GPU, Offall+Infoonlytarget/noRUST_LOGinheritance. Invalidflagfailsbefore
+nonexistentcaptureload. No compilerargs/flags/shader/ABI/descriptors/errorschanges.
+Explicitunsafe borrowblock fixed from boundedreview beforefinalbuild.
+
+Actualfinal offlinebuild11.71s, EXE NOWce2be4d9...; previousb83dcca5... preserved
+.air-agents/specular-replay-api-phases-20261106.exe, old264770... separatelykept.
+FinalsameEXE DX12enabled2draw/Vkdisabled2draw nativehashesretained/0nonfinite/
+original323DX+460Vkbrowserdiff/strictchildexit1. RUST_LOGtraceenablednegative
+control emitsONLYtarget, noHLSLdump. Five stages+unlabeledinternalpipeline18logs.
+SolarHLSL7.766ms/DXC12409.115ms/PSO10.045ms: delay inDXCwrapper, NOTGPU-PSO.
+Wrapperincludesvalidation; do not infer isolatedDXCoptimizationrootcause.
+
+IMPORTANT actualinstanceFlags3/DEBUGtrue/VALIDATIONtrue. compile_dxc adds
+DEBUG+SKIP_OPTIMIZATIONS basedonDEBUG; replay usesbuilddefaults, notflags.with_env.
+All previoussameEXErelativegates remainconfiguration-scoped, NOTrelease/browser
+FPSproof. No flagsdisabled. NEXT intendedproductionmode/actualsourceclosure
+measurement BEFORE more shader splitting; keepvalidation/robustness. Method/
+finalrawfixtures: docs/dx12-hal-compile-phases-2026-11-06.md.
+
+OneCodexHerschel boundedimplementation/review, coordinatorlogger/dualgate/build/
+GPUintegration; workerclosed. No paidCursorretry/newwindows/security/driver/
+cache/clock/counterchanges. No runtimeFPSfix/deploy; publicstillb58a. Fulloriginal
+performance/geography/water/platformgoalACTIVE; ordinarybrowsergatesOPEN.
+Finalcombined52testsPASS/0skips/diffcheckPASS; finalownedprocessesterminal.
+
 ## Latest: Actual Shader Compilation API Phase Attribution
 
 Previous goalturn PROGRESS6238c9739 freshwrappedprofile/closedcolumnreusecost.

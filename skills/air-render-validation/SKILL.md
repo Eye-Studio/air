@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual HAL compiler attribution: docs/dx12-hal-compile-phases-2026-11-06.md.
+SolarDXC12.409s vsHLSL7.766ms/PSO10.045ms, DEBUG=true/VALIDATION=true;
+DXC DEBUG implies skipoptimizations, NOT release/browser/Dawn evidence. Both
+explicitflag1+target needed (globalInfo mustnotenable). NewEXEce2be4... differs
+frompriorb83d... preservedAPI-phaseEXE. Never mixbinary/mode baselines.
+
 Compilation API phase evidence: docs/specular-compile-phases-2026-11-06.md.
 Replay logs module/pipeline/wait+legacytotal; asyncspillpossible. CurrentEXE
 b83d... differs fromold264770... preservedpre-phaseEXE; require sameEXEcontrols.
