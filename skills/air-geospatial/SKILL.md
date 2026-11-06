@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+GPU storage successor: docs/native-global-relief-storage-2026-11-06.md. Actual
+full packet readback and72 production-WGSL coarse samples on Vulkan/DX12, max
+error0.0248m at fixed0.5m gate. Shared transfer now enforces shader Lipschitz
+ceiling10000; never clamp unsupported source slopes. These do not activate
+ordinary world profiles, collision, regional detail, photos or whole-planet FPS.
+
 Base native transfer: docs/global-relief-native-transfer-2026-11-06.md. Existing
 JS gpuPacket is the sole field producer; LE serializer and generated contract
 feed pure Rust world admission. Actual2332816word ETOPO source passes exact CPU

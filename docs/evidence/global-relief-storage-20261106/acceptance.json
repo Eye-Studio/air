@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "baseRevision": "6c9f25ce6b59e7226dc5fd750674d8ddfc1b5e03",
+  "payloadBytes": 9331264,
+  "payloadSha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf",
+  "sourceSha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+  "samplerSha256": "217595530fe7fd1d8608f5be344719ac81d5deb4510b8c7abc009589ec463388",
+  "samplerHashScope": "Actual generated LF input; normalize CRLF to LF when checking the tracked text copy",
+  "samples": 72,
+  "absoluteToleranceM": 0.5,
+  "backends": [
+    {
+      "backend": "vulkan",
+      "passed": true,
+      "maximumErrorM": 0.024794738739728928,
+      "logSha256": "3d26404a3180e2ffbf361b8b68ea032a59e628677c96d98822af4a9b00487435",
+      "compilerNote": "test gfx::global_relief_gpu_tests::native_global_relief_storage_gpu ... Relief QA compiler policy: None",
+      "adapter": "Global relief QA adapter: AdapterInfo { name: \"NVIDIA GeForce RTX 3060 Ti\", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: \"NVIDIA\", driver_info: \"621.14\", backend: Vulkan }; samples=72, tolerance=0.5m"
+    },
+    {
+      "backend": "dx12",
+      "passed": true,
+      "maximumErrorM": 0.024794738739728928,
+      "logSha256": "177fa96ed4420d8f3d381b5a51a882d6d98643b1ace37226d3b595edadc44b4b",
+      "compilerNote": "test gfx::global_relief_gpu_tests::native_global_relief_storage_gpu ... Relief QA compiler policy: Some(\"DXC (\\\\\\\\?\\\\C:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\bin\\\\10.0.26100.0\\\\x64\\\\dxcompiler.dll; \\\\\\\\?\\\\C:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\bin\\\\10.0.26100.0\\\\x64\\\\dxil.dll)\")",
+      "adapter": "Global relief QA adapter: AdapterInfo { name: \"NVIDIA GeForce RTX 3060 Ti\", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: \"32.0.16.2114\", driver_info: \"\", backend: Dx12 }; samples=72, tolerance=0.5m"
+    }
+  ],
+  "checks": {
+    "rustUnitPassed": 203,
+    "rustUnitIgnored": 27,
+    "rustUnitFailed": 0,
+    "nodePassed": 3047,
+    "nodeSkipped": 38,
+    "nodeFailed": 0,
+    "nodeDurationSeconds": 84.613,
+    "nativeAllTargetsPassed": true,
+    "nativeAllTargetsSeconds": 13.73
+  },
+  "invariants": [
+    "prepare does not publish",
+    "stale and foreign owner candidates rejected",
+    "foreign device and body rejected",
+    "device storage limit rejection preserves disabled snapshot",
+    "same payload reuses immutable buffer",
+    "disable preserves old active snapshots",
+    "snapshots survive owner drop"
+  ],
+  "sourceFiles": [
+    {
+      "path": "native/src/gfx/global_relief.rs",
+      "lfSha256": "930e6eca0628c72585ec4f341131477daf4a45ac4cd6eb11569f5179f211ad12"
+    },
+    {
+      "path": "native/src/gfx/global_relief_gpu_tests.rs",
+      "lfSha256": "54a4a72d8af9fe0d7c7c26674ba2036d8010ced0e6e986a6bed438a29ca974ae"
+    },
+    {
+      "path": "native/src/world/relief_packet.rs",
+      "lfSha256": "7ba2ef2b78f2143e9d710a5c9fefa8f142880c04fefe3617c0a729393abfbfde"
+    },
+    {
+      "path": "engine/terrain/global-relief-contract.mjs",
+      "lfSha256": "bcb47529276362efe9604e91451b094e22cef17f892092faaaa047aaf71cc88a"
+    },
+    {
+      "path": "tools/global-relief-transfer.mjs",
+      "lfSha256": "ca614378db7ffbfdcbabd923ba273066f9b959bc26c9b12b36b34ede39efe001"
+    }
+  ],
+  "limits": {
+    "ordinarySceneActivation": false,
+    "worldColliderMigration": false,
+    "bodyIntersectionQuality": false,
+    "performanceMeasured": false,
+    "outOfMemoryInjected": false,
+    "deviceLossInjected": false,
+    "externalDxcModuleInventory": false
+  }
+}

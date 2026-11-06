@@ -13,6 +13,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 test('base header names agree with the actual shared WGSL consumer', () => {
   const shader = readFileSync(new URL('../shaders/webgpu/global-relief.js', import.meta.url), 'utf8');
   assert.ok(shader.includes(`const GLOBAL_RELIEF_HDR: i32 = ${c.HEADER_FLOATS};`));
+  assert.ok(shader.includes(`L <= ${c.MAX_LIPSCHITZ}.0`));
   for (const [name, word] of [['version', c.VERSION_WORD], ['enabled', c.ENABLED_WORD],
     ['w', c.WIDTH_WORD], ['h', c.HEIGHT_WORD], ['minH', c.MINIMUM_WORD],
     ['maxH', c.MAXIMUM_WORD], ['L', c.LIPSCHITZ_WORD],
@@ -78,4 +79,13 @@ test('native admission constants are generated from the same engine contract', (
     assert.match(build, /export-global-relief-contract\.mjs/);
     assert.match(build, /global-relief-contract\.rs/);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('transfer rejects a field outside the actual shader slope domain without clamping it', () => {
+  const values = new Float32Array(1024 * 512);
+  values[0] = c.MIN_HEIGHT_M; values[1] = c.MAX_HEIGHT_M;
+  const source = encodeGlobalRelief(1024, 512, values);
+  const original = decodeGlobalRelief(source).gpuPacket(c.MIN_BODY_RADIUS_M);
+  assert.ok(original[c.LIPSCHITZ_WORD] > c.MAX_LIPSCHITZ);
+  assert.throws(() => createGlobalReliefTransfer(source, c.MIN_BODY_RADIUS_M), /shader Lipschitz domain/);
 });

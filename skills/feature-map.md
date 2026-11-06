@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Native global GPU owner: gfx/global_relief.rs stores immutable packet/buffer
+generations; global_relief_gpu_tests.rs exercises actual shared WGSL binding18
+and snapshots on Vulkan/DX12. Full-byte/72-sample/current-device/limits evidence:
+docs/native-global-relief-storage-2026-11-06.md. Not ordinary scene activation,
+world generation transaction, body intersection precision, physics or FPS parity.
+
 Base global transfer: engine/terrain/global-relief-contract.mjs, shared existing
 global-relief.mjs producer ->tools/global-relief-transfer.mjs; native build
 export ->world/relief_packet.rs immutable admission. Actual full-source CPU

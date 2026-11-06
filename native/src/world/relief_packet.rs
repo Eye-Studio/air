@@ -8,6 +8,9 @@ mod contract {
     include!(concat!(env!("OUT_DIR"), "/global-relief-contract.rs"));
 }
 
+pub use contract::HEADER_FLOATS as BASE_HEADER_FLOATS;
+pub use contract::MIN_BODY_RADIUS_M;
+
 const MAX_MANIFEST_BYTES: usize = 16 * 1024;
 
 #[derive(Deserialize)]
@@ -131,8 +134,8 @@ impl GlobalReliefPacket {
         if minimum < MIN_HEIGHT_M || maximum > MAX_HEIGHT_M || minimum > maximum {
             return Err("invalid relief header min/max".into());
         }
-        if words[LIPSCHITZ_WORD] < 1.0 {
-            return Err("relief Lipschitz value must be >= 1".into());
+        if words[LIPSCHITZ_WORD] < 1.0 || words[LIPSCHITZ_WORD] > MAX_LIPSCHITZ as f32 {
+            return Err("relief Lipschitz value must be within the shared shader domain".into());
         }
         if [words[NORTH_POLE_WORD], words[SOUTH_POLE_WORD]]
             .iter()
@@ -489,7 +492,13 @@ mod tests {
             rejects_word(index, -101.0, "pole");
             rejects_word(index, 201.0, "pole");
         }
-        for value in [-1.0, 0.0, f32::from_bits(1.0f32.to_bits() - 1)] {
+        for value in [
+            -1.0,
+            0.0,
+            f32::from_bits(1.0f32.to_bits() - 1),
+            f32::from_bits((MAX_LIPSCHITZ as f32).to_bits() + 1),
+            f32::MAX,
+        ] {
             rejects_word(LIPSCHITZ_WORD, value, "Lipschitz");
         }
         rejects_word(MINIMUM_WORD, MIN_HEIGHT_M - 1.0, "min/max");
@@ -513,7 +522,7 @@ mod tests {
         words[SOUTH_POLE_WORD] = MAX_HEIGHT_M;
         words[HEADER_FLOATS] = MIN_HEIGHT_M;
         words[HEADER_FLOATS + 1] = MAX_HEIGHT_M;
-        words[LIPSCHITZ_WORD] = f32::MAX;
+        words[LIPSCHITZ_WORD] = MAX_LIPSCHITZ as f32;
         let payload = encode(&words);
         refresh_hash(&mut manifest, &payload);
         assert!(decode(&manifest, &payload, RADIUS).is_ok());

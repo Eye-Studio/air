@@ -6,6 +6,9 @@ import { GLOBAL_RELIEF_CONTRACT as contract } from '../engine/terrain/global-rel
 export function createGlobalReliefTransfer(sourceBytes, bodyRadius) {
   const field = decodeGlobalRelief(sourceBytes);
   const words = field.gpuPacket(bodyRadius);
+  if (!(words[contract.LIPSCHITZ_WORD] >= 1 && words[contract.LIPSCHITZ_WORD] <= contract.MAX_LIPSCHITZ)) {
+    throw new RangeError('Global relief exceeds the shared shader Lipschitz domain');
+  }
   const payload = new Uint8Array(words.length * 4);
   const view = new DataView(payload.buffer);
   for (let i = 0; i < words.length; i++) view.setFloat32(i * 4, words[i], true);

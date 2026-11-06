@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native relief storage generations: docs/native-global-relief-storage-2026-11-06.md.
+Off-side immutable buffer preparation, fixed device/body scope, owner+generation
+commit guards, exact-SHA reuse and retained snapshots. Actual Vulkan/DX12 binding18
+QA sampler passes, NOT ordinary scene-layout/profile activation or Jolt migration.
+No owner polling/readback/queue overwrite; OOM/device-loss recovery remains open.
+
 Base global world transfer: docs/global-relief-native-transfer-2026-11-06.md.
 Shared JS field producer -> LE/hash/radius manifest -> generated native contract
 and immutable world packet; full real source CPU roundtrip exact. This is NOT

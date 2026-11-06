@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Latest: Native Global GPU Owner And Actual Sampler Gate
+
+Previous sharedtransferturn PROGRESS/public6b49f382. New gfx/global_relief.rs
+off-side immutable preparation, fixeddevice/body +owner token/basegeneration
+commit rejection, SHA reuse, disabled generations and retained snapshots. No
+ordinaryscene/profile activation. ActualNVIDIA3060Ti Vulkan621.14 +DX12
+32.0.16.2114: full9331264B readback exact,72sharedWGSL samples maxerror.02479474m
+against predeclared.5m, snapshot/stale/foreign/device/body/1024B-limit gatesPASS.
+DX12ordinarypolicy/HALUsingDXC logged; no externalmoduleinventory/securitychange.
+Found+fixednativeadmissionL upperdomain: sharedMAX_LIPSCHITZ10000, no clamping/
+WGSLmath change. FullRust203PASS27ignore, Node3047PASS38SKIP0FAIL84.613s,
+alltargets13.73sPASS/rustfmtPASS. BoundedCodexGPUtestworkerCLOSED; noCursorretry.
+Method docs/native-global-relief-storage-2026-11-06.md; realdata/rawfinalGPUlogs/
+sourcepins docs/evidence/global-relief-storage-20261106/. QAWaits only in test,
+OOM/deviceLoss/bodyintersection/normal/ordinaryworld/Jolt/photos/FPS OPEN.
+Next actualWorldOwner/profile/binding18 ordinaryOrbit integration then atomic
+Earthcollision migration, NOT one static scene snapshot pretending globalparity.
+LocalwebbuildPASS152.6s/dirty6c9f/app72b111e3f1/character681dac9a87. Readonly
+diskpreflight42134543573SUCCESS/free20893588KiB<20971520; unchangedbounded
+retention42135000344SUCCESS removed ONEoldunusedtag, keep10+allcontainerrefs,
+free21270544KiB. No volumes/containers/threshold changed. All ownworkers/builds
+terminal; actualnewpublicdelivery stillrequires CI+trustedHTTPS verification.
+FullgoalACTIVE/unshrunk; no newbrowserGPU or NVIDIAcounter confirmation.
+
 ## Latest: Shared Base Global Relief Transfer Verified
 
 PUBLISHED6b49f382ce2ef5d8f6018fd486e5aef7ec6895f2 /appe29d1b9f7c /
