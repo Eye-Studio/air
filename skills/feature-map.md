@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rejected QA candidates: point-angle-math.mjs -> point-angle-capture.mjs (gain<2%);
+solar-prefix-capture.mjs (unchanged canonical loop, cost17..20%worse). Neither
+ordinary renderer import. analyze-nsight-regimes.mjs now reads 21 PCSampler
+warps/cycle metrics, not percent-time. Sources/invariants/raw evidence/limits:
+docs/solar-prefix-and-stalls-2026-11-06.md. Baseline only, no spill/register proof.
+
 World support QA: point-grid-support.mjs -> world-height-support.mjs complete
 v3/v4 composition; ray-radial-support.mjs correlated quadratic; captured-world-
 height-support.mjs strict private-byte/frame owner; world-support-gpu-capture.mjs

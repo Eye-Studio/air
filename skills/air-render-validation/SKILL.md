@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Real-time shader sampling: docs/solar-prefix-and-stalls-2026-11-06.md.
+PCSampler exported warps/cycle are NOT time percentages; retain absent/null vs
+zero, labels, unweighted means and merged/concurrent sample limits. Never sum
+parent+children. Baseline-only stalls do not prove candidate regression cause,
+register pressure or spills. One trace export used ~19GB RAM; reuse before
+recording again. Point-angle gain<2% and Solar prefix slower17..20%: NOTadmitted.
+No coefficient/ratio/prefix-count sweep or sampled-F32 certificate promotion.
+
 World support observation: docs/world-height-support-2026-11-06.md. Compare
 F32 field/bounds BEFORE f16 publication; enforce case order/sentinel and full
 parameter-sequence coverage. Zero escapes in1x1 is NOT accepted coverage.

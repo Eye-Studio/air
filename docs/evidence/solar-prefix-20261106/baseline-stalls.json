@@ -1,0 +1,1608 @@
+{
+  "schemaVersion": 1,
+  "scope": "QA-only Nsight regime records; not whole-frame performance or FPS",
+  "meanPolicy": "Unweighted arithmetic mean of available records; no duration weighting or event-time join",
+  "pcSamplerPolicy": "Sampled warps per elapsed cycle, not percentages or additive shader-time shares; parent and child ranges must not be summed",
+  "columnCount": 236,
+  "recordCount": 3111,
+  "selectedMetrics": [
+    {
+      "id": "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed",
+      "available": true
+    },
+    {
+      "id": "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed",
+      "available": false
+    },
+    {
+      "id": "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed",
+      "available": false
+    },
+    {
+      "id": "smsp__thread_inst_executed_per_inst_executed.ratio",
+      "available": true
+    },
+    {
+      "id": "smsp__thread_inst_executed_per_inst_executed.pct",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_drain.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_imc_miss.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_barrier.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_membar.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_sleeping.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_branch_resolving.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_wait.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_rtcore.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_short_scoreboard.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_math_pipe_throttle.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_tex_throttle.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_rtcore.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_lg_throttle.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_mio.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_dispatch_stall.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_selected.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_not_selected.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_misc.avg.per_cycle_elapsed",
+      "available": true
+    },
+    {
+      "id": "GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed",
+      "available": true
+    }
+  ],
+  "labels": [
+    {
+      "label": "exact-captured-specular",
+      "count": 51,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 3.92209,
+          "max": 4.12394,
+          "unweightedArithmeticMean": 4.057526862745098
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.59617,
+          "max": 4.79795,
+          "unweightedArithmeticMean": 4.733757843137253
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 4.67663,
+          "max": 5.26936,
+          "unweightedArithmeticMean": 4.848120196078429
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 97.2601,
+          "max": 99.99,
+          "unweightedArithmeticMean": 99.70939607843137
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 51,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 51,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 7.31459,
+          "max": 7.33236,
+          "unweightedArithmeticMean": 7.316065098039215
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 22.8581,
+          "max": 22.9136,
+          "unweightedArithmeticMean": 22.862707843137247
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_drain.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.0000516658,
+          "max": 0.000257224,
+          "unweightedArithmeticMean": 0.00016306851176470583
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_imc_miss.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.00971513,
+          "max": 0.0143178,
+          "unweightedArithmeticMean": 0.011358034313725488
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_barrier.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_membar.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_sleeping.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_branch_resolving.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.0283343,
+          "max": 0.0311912,
+          "unweightedArithmeticMean": 0.02997120588235294
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_wait.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.279653,
+          "max": 0.30157,
+          "unweightedArithmeticMean": 0.29407450980392147
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.602249,
+          "max": 0.658181,
+          "unweightedArithmeticMean": 0.6326115294117646
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_short_scoreboard.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.1425,
+          "max": 0.15383,
+          "unweightedArithmeticMean": 0.14706476470588237
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.0757236,
+          "max": 0.0856535,
+          "unweightedArithmeticMean": 0.08049055098039215
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_math_pipe_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.00653954,
+          "max": 0.00833551,
+          "unweightedArithmeticMean": 0.007369281372549018
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_tex_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.00132275,
+          "max": 0.00292247,
+          "unweightedArithmeticMean": 0.0018120556862745096
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_lg_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.816171,
+          "max": 1.12931,
+          "unweightedArithmeticMean": 0.8990612941176468
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_mio.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.167069,
+          "max": 0.213112,
+          "unweightedArithmeticMean": 0.1800333333333333
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_dispatch_stall.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.00310666,
+          "max": 0.0036291,
+          "unweightedArithmeticMean": 0.0033802031372549015
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.138167,
+          "max": 0.14769,
+          "unweightedArithmeticMean": 0.1433829215686274
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_not_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.0167057,
+          "max": 0.0201225,
+          "unweightedArithmeticMean": 0.018348133333333336
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_misc.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 0.106003,
+          "max": 0.125352,
+          "unweightedArithmeticMean": 0.11621327450980397
+        },
+        "GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 51,
+          "missingCount": 0,
+          "min": 2.42886,
+          "max": 2.8667,
+          "unweightedArithmeticMean": 2.5653345098039213
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularPrepare",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.381201,
+          "max": 1.88357,
+          "unweightedArithmeticMean": 1.5719056993464062
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 10.6259,
+          "max": 72.4432,
+          "unweightedArithmeticMean": 59.15996862745096
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 4.65079,
+          "max": 60.8153,
+          "unweightedArithmeticMean": 28.523025506535944
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 37.8673,
+          "max": 99.998,
+          "unweightedArithmeticMean": 99.74653382352933
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 26.786,
+          "max": 32.0004,
+          "unweightedArithmeticMean": 30.61436078431373
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 83.7062,
+          "max": 100.001,
+          "unweightedArithmeticMean": 95.66987777777784
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_drain.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.00705291,
+          "unweightedArithmeticMean": 0.0005650253195424838
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_imc_miss.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.00366059,
+          "max": 0.251032,
+          "unweightedArithmeticMean": 0.05925704717320266
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_barrier.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_membar.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_sleeping.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_branch_resolving.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0359597,
+          "unweightedArithmeticMean": 0.00916873478447713
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_wait.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0109988,
+          "max": 0.173877,
+          "unweightedArithmeticMean": 0.09000796176470582
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0948907,
+          "max": 3.66079,
+          "unweightedArithmeticMean": 2.4138921988562103
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_short_scoreboard.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.55532,
+          "unweightedArithmeticMean": 0.21984457398594784
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0974009,
+          "unweightedArithmeticMean": 0.014739878461928107
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_math_pipe_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0300202,
+          "unweightedArithmeticMean": 0.004485432736764702
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_tex_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0889098,
+          "unweightedArithmeticMean": 0.024337076254901956
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_lg_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.00859217,
+          "max": 19.156,
+          "unweightedArithmeticMean": 9.35745200256536
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_mio.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 3.22282,
+          "unweightedArithmeticMean": 1.342178073232679
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_dispatch_stall.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0111858,
+          "unweightedArithmeticMean": 0.00055435189624183
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.00253079,
+          "max": 0.104563,
+          "unweightedArithmeticMean": 0.054353007549019595
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_not_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0775108,
+          "unweightedArithmeticMean": 0.022167671318627454
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_misc.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0312402,
+          "max": 1.40635,
+          "unweightedArithmeticMean": 0.9718694557189532
+        },
+        "GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.219637,
+          "max": 27.0139,
+          "unweightedArithmeticMean": 14.58487231209151
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularExpand",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.183879,
+          "max": 10.5953,
+          "unweightedArithmeticMean": 3.085731632352938
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.313656,
+          "max": 27.0186,
+          "unweightedArithmeticMean": 7.9719626013071965
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.625647,
+          "max": 30.5544,
+          "unweightedArithmeticMean": 6.625720135620918
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 80.4203,
+          "max": 99.9998,
+          "unweightedArithmeticMean": 99.75525196078422
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 4.4548,
+          "max": 32.1302,
+          "unweightedArithmeticMean": 18.352813970588226
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 13.9212,
+          "max": 100.407,
+          "unweightedArithmeticMean": 57.35254346405228
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_drain.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0386298,
+          "unweightedArithmeticMean": 0.0009335100632026137
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_imc_miss.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 1.58876,
+          "unweightedArithmeticMean": 0.05542137108447712
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_barrier.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_membar.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_sleeping.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_branch_resolving.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.142067,
+          "unweightedArithmeticMean": 0.020763787000163438
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_wait.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.796649,
+          "unweightedArithmeticMean": 0.2165017290147058
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 2.58111,
+          "unweightedArithmeticMean": 0.46177634115032684
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_short_scoreboard.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.263257,
+          "unweightedArithmeticMean": 0.06962545564215689
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.20044,
+          "unweightedArithmeticMean": 0.032928194947712444
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_math_pipe_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0658111,
+          "unweightedArithmeticMean": 0.006914956948202615
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_tex_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_lg_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0196999,
+          "unweightedArithmeticMean": 0.0035400062990196108
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_mio.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0525586,
+          "unweightedArithmeticMean": 0.013497458529411767
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_dispatch_stall.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0157499,
+          "unweightedArithmeticMean": 0.002209880629084968
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.424578,
+          "unweightedArithmeticMean": 0.09438216596568609
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_not_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0801008,
+          "unweightedArithmeticMean": 0.013026256752777774
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_misc.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0190442,
+          "unweightedArithmeticMean": 0.0014421322447712428
+        },
+        "GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.00305664,
+          "max": 4.5498,
+          "unweightedArithmeticMean": 0.9929632140196097
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularLighting",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.197043,
+          "max": 5.00137,
+          "unweightedArithmeticMean": 2.6587021209150326
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 9.80547,
+          "max": 22.2172,
+          "unweightedArithmeticMean": 16.274012598039228
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 4.92718,
+          "max": 53.695,
+          "unweightedArithmeticMean": 27.403166454248364
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 94.8168,
+          "max": 99.9907,
+          "unweightedArithmeticMean": 99.63936160130709
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 29.2371,
+          "max": 31.9625,
+          "unweightedArithmeticMean": 30.876712745098057
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 91.3658,
+          "max": 99.8827,
+          "unweightedArithmeticMean": 96.48972352941168
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_drain.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0792973,
+          "unweightedArithmeticMean": 0.00475660047924837
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_imc_miss.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 1.26065,
+          "unweightedArithmeticMean": 0.36617512516339884
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_barrier.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_membar.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_sleeping.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_branch_resolving.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.206464,
+          "unweightedArithmeticMean": 0.03916927701094766
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_wait.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0024156,
+          "max": 0.947464,
+          "unweightedArithmeticMean": 0.33853237274509806
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0119108,
+          "max": 9.07753,
+          "unweightedArithmeticMean": 3.713891412418299
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_short_scoreboard.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 2.6068,
+          "unweightedArithmeticMean": 0.9651170864019606
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.164973,
+          "unweightedArithmeticMean": 0.0329883417478758
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_math_pipe_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.106136,
+          "unweightedArithmeticMean": 0.012388192675898711
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_tex_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_lg_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.324859,
+          "unweightedArithmeticMean": 0.05648749052124184
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_mio.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 3.11003,
+          "unweightedArithmeticMean": 0.6252421049346405
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_dispatch_stall.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.029555,
+          "unweightedArithmeticMean": 0.0006330825326797382
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.34128,
+          "unweightedArithmeticMean": 0.08699129474183001
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_not_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.14348,
+          "unweightedArithmeticMean": 0.018620474575163404
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_misc.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.632375,
+          "unweightedArithmeticMean": 0.09192053352336609
+        },
+        "GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0617486,
+          "max": 13.6036,
+          "unweightedArithmeticMean": 6.352911951960784
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularSolarLighting",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.229013,
+          "max": 9.97197,
+          "unweightedArithmeticMean": 2.8009405310457507
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.167354,
+          "max": 25.8079,
+          "unweightedArithmeticMean": 9.349580531045758
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.306155,
+          "max": 15.7243,
+          "unweightedArithmeticMean": 5.038921186274513
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 79.764,
+          "max": 99.9999,
+          "unweightedArithmeticMean": 99.5210253267974
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 6.36905,
+          "max": 31.9653,
+          "unweightedArithmeticMean": 19.316323741830036
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 19.9033,
+          "max": 99.8916,
+          "unweightedArithmeticMean": 60.36350964052284
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_drain.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0665249,
+          "unweightedArithmeticMean": 0.000867143524885621
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_imc_miss.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 1.64281,
+          "unweightedArithmeticMean": 0.14550963166666664
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_barrier.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_membar.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_sleeping.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_branch_resolving.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.157034,
+          "unweightedArithmeticMean": 0.02157488541977123
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_wait.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.844813,
+          "unweightedArithmeticMean": 0.21210869785947725
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 1.0726,
+          "unweightedArithmeticMean": 0.26779304410130733
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_short_scoreboard.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.279744,
+          "unweightedArithmeticMean": 0.06351927475081696
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.500897,
+          "unweightedArithmeticMean": 0.07876671072549005
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_math_pipe_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0698052,
+          "unweightedArithmeticMean": 0.004238828901797384
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_tex_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_lg_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.026065,
+          "unweightedArithmeticMean": 0.0031924442284313715
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_mio.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0693939,
+          "unweightedArithmeticMean": 0.009132934527777801
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_dispatch_stall.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0108637,
+          "unweightedArithmeticMean": 0.001259584222205883
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.385473,
+          "unweightedArithmeticMean": 0.08252408456519612
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_not_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0676802,
+          "unweightedArithmeticMean": 0.009013317761274514
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_misc.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0477614,
+          "unweightedArithmeticMean": 0.0014743324479722232
+        },
+        "GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.0141056,
+          "max": 2.65402,
+          "unweightedArithmeticMean": 0.9009748959150324
+        }
+      }
+    },
+    {
+      "label": "exact-captured-specular/specularCompose",
+      "count": 612,
+      "metrics": {
+        "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0.324191,
+          "max": 3.88632,
+          "unweightedArithmeticMean": 1.8366979640522871
+        },
+        "LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 5.14122,
+          "max": 53.7688,
+          "unweightedArithmeticMean": 38.304317532679775
+        },
+        "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 5.17654,
+          "max": 75.3843,
+          "unweightedArithmeticMean": 56.9906760784313
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_sync.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 34.4929,
+          "max": 99.9918,
+          "unweightedArithmeticMean": 98.52402810457521
+        },
+        "FE_A.TriageSCG.gr__compute_cycles_active_queue_async.avg.pct_of_peak_sustained_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.per_cycle_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed": {
+          "available": false,
+          "count": 0,
+          "missingCount": 612,
+          "min": null,
+          "max": null,
+          "unweightedArithmeticMean": null
+        },
+        "smsp__thread_inst_executed_per_inst_executed.ratio": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 28.0983,
+          "max": 31.9736,
+          "unweightedArithmeticMean": 31.000250490196116
+        },
+        "smsp__thread_inst_executed_per_inst_executed.pct": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 87.8073,
+          "max": 99.9174,
+          "unweightedArithmeticMean": 96.87577990196067
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_drain.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0657994,
+          "unweightedArithmeticMean": 0.00365653052892157
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_imc_miss.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.688398,
+          "unweightedArithmeticMean": 0.13006332999117629
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_barrier.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_membar.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_sleeping.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_branch_resolving.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.129927,
+          "unweightedArithmeticMean": 0.029205063372549023
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_wait.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.420047,
+          "unweightedArithmeticMean": 0.1732245018790852
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 17.0765,
+          "unweightedArithmeticMean": 8.882164918954242
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_short_scoreboard.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 1.31995,
+          "unweightedArithmeticMean": 0.470554175981699
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.164193,
+          "unweightedArithmeticMean": 0.02152410451339868
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_math_pipe_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0815862,
+          "unweightedArithmeticMean": 0.012645238493790848
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_tex_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.141972,
+          "unweightedArithmeticMean": 0.006449235682287582
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_rtcore.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0,
+          "unweightedArithmeticMean": 0
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_lg_throttle.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 4.61277,
+          "unweightedArithmeticMean": 1.867967375197713
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_mio_throttle_pipe_mio.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 2.21176,
+          "unweightedArithmeticMean": 0.6558138551519599
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_dispatch_stall.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0168047,
+          "unweightedArithmeticMean": 0.0006573681552287587
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.177145,
+          "unweightedArithmeticMean": 0.05987725119607846
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_not_selected.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 0.0893576,
+          "unweightedArithmeticMean": 0.017096465460130723
+        },
+        "GPUTrace.PCSampler.tpc__warps_issue_stalled_misc.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 4.05257,
+          "unweightedArithmeticMean": 1.6440309076797381
+        },
+        "GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed": {
+          "available": true,
+          "count": 612,
+          "missingCount": 0,
+          "min": 0,
+          "max": 26.0622,
+          "unweightedArithmeticMean": 13.974930430392165
+        }
+      }
+    }
+  ]
+}

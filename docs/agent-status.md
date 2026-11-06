@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Latest: Point Angles And Solar Prefix Rejected; Actual Shader Stall Export
+
+Previous goal turn was NO PROGRESS (user counter-restoration acknowledgement).
+This continuation resumes concrete work: strict analyzer now handles21 actual
+PCSampler metrics; lossless raw baseline TSV/events+six costlogs and generated
+summary retained in docs/evidence/solar-prefix-20261106. No REPRO_INFO copied.
+Full method/invariants/hashes: docs/solar-prefix-and-stalls-2026-11-06.md.
+
+Point-angle retained217 Vulkan A/B/A18.012256/17.721904/18.017328ms =>gain<2%,
+NOTadmitted. Amortized Solar view-body prefix18.711712/21.801696/18.191008ms
+=>17..20%slower, NOTadmitted.120nativeidentity/0nonfinite do not waive original
+460browserdiff/strictchildexit1. No ordinary imports/defaults/ABI/deploy/DX12cost
+sweep. Numeric certificateOPEN: exact-real polynomial error and selected F32
+samples do not cover WGSL division/fusion/reassociation/FTZ. No knob sweeps.
+
+One completed original baseline real-time shader trace1.1GB/export~19GBRAM;
+3111regimes/51parents/612eachstage, merged/concurrent sample limits. LongL1,
+IMCmiss/wait observations are sampled warps/cycle, NOTtimepercentages. No
+prefixcomparison/register/spill attribution yet. NEXTextract source/disassembly
+from existing trace before another recording or unchecked algorithm variant.
+No BrowserUse/current whole-scene FPS validation. Profiler/replay ended, no
+counter/clock/security setting changed. User restores counter restriction LATER.
+One reused Codex worker math/prefixreview+tests and analyzercounter tests; no
+paidCursorretry.35targeted Node testsPASS/0skips. Full original
+performance/geography/water/platform goalACTIVE.
+
 ## Latest: Numerical World/Segment Support And Selected GPU Containment
 
 Previous turn PROGRESSd7755bea attributed Solar work. New QA world mapper now

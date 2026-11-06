@@ -4,6 +4,16 @@ import { pathToFileURL } from 'node:url';
 
 export const MAX_BYTES = 16 * 1024 * 1024;
 export const MAX_ROWS = 100000;
+export const PC_SAMPLER_METRICS = Object.freeze([
+  ...[
+    'drain', 'imc_miss', 'barrier', 'membar', 'sleeping', 'branch_resolving',
+    'wait', 'long_scoreboard_pipe_rtcore', 'long_scoreboard_pipe_l1tex',
+    'short_scoreboard', 'no_instruction', 'math_pipe_throttle', 'tex_throttle',
+    'mio_throttle_pipe_rtcore', 'lg_throttle', 'mio_throttle_pipe_mio',
+    'dispatch_stall', 'selected', 'not_selected', 'misc',
+  ].map(reason => `GPUTrace.PCSampler.tpc__warps_issue_stalled_${reason}.avg.per_cycle_elapsed`),
+  'GPUTrace.PCSampler.tpc__warps_active_shader_compute.avg.per_cycle_elapsed',
+]);
 export const SELECTED_METRICS = Object.freeze([
   'GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed',
   'LTS.TriageSCG.lts__throughput.avg.pct_of_peak_sustained_elapsed',
@@ -14,6 +24,7 @@ export const SELECTED_METRICS = Object.freeze([
   'TPC.TriageSCG.tpc__warps_active_shader_cs_realtime.avg.pct_of_peak_sustained_elapsed',
   'smsp__thread_inst_executed_per_inst_executed.ratio',
   'smsp__thread_inst_executed_per_inst_executed.pct',
+  ...PC_SAMPLER_METRICS,
 ]);
 
 const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -59,6 +70,7 @@ export function summarizeNsightRegimes(text) {
     schemaVersion: 1,
     scope: 'QA-only Nsight regime records; not whole-frame performance or FPS',
     meanPolicy: 'Unweighted arithmetic mean of available records; no duration weighting or event-time join',
+    pcSamplerPolicy: 'Sampled warps per elapsed cycle, not percentages or additive shader-time shares; parent and child ranges must not be summed',
     columnCount: headers.length,
     recordCount: rows.length,
     selectedMetrics: SELECTED_METRICS.map(id => ({ id, available: headers.includes(id) })),

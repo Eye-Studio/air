@@ -1,5 +1,16 @@
 # Renderer Candidate Decisions
 
+## Point Angles And Amortized Solar Prefix: Cost Rejected
+
+Same-EXE Vulkan A/B/A point-angle med18.012256/17.721904/18.017328ms:
+gain1.61..1.64%, below fixed5%both-controls gate. Solar camera-body prefix
+med18.711712/21.801696/18.191008ms:16.51..19.85%slower despite unchanged
+canonical root loop.120native identities do not waive original460browserdiff,
+portable numeric gate or cost. No activation/DX12sweep/deployment/knob sweep.
+New baseline-only Nsight PCSampler evidence has explicit unit/aggregation limits;
+it does not prove register pressure or the reason for prefix regression.
+Sources/hashes/costlogs/rawTSVs: docs/solar-prefix-and-stalls-2026-11-06.md.
+
 ## Spatial Support Preparation: Not A Cost Candidate
 
 Numerical box/ray source support now composes coarse/fine/actor/camera heights,
