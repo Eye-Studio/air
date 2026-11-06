@@ -1,0 +1,19 @@
+{
+  "dumpSHA256": "d79cd8725eddebc0cbdd4af9d0c1075a2a90e4960e1a0b412e71f2a69339acc9",
+  "hlslSHA256": "37f0199818c979bf6fe9f067ce64f44eeb2aab2e4348d63cfa4d5ccd8f57c789",
+  "hlslBytes": 111848,
+  "hlslLines": 3562,
+  "dxilLines": 104906,
+  "target": "cs_6_8",
+  "entryPoint": "dawn_entry_point",
+  "compiler": "DXC",
+  "flags": [
+    "D3DCOMPILE_PACK_MATRIX_ROW_MAJOR",
+    "D3DCOMPILE_IEEE_STRICTNESS",
+    "D3DCOMPILE_OPTIMIZATION_LEVEL3"
+  ],
+  "normalizedCRLF": true,
+  "compileOnly": true,
+  "image": false,
+  "fps": null
+}

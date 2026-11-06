@@ -1,0 +1,22 @@
+﻿{
+    "stage":  "specularPrepare",
+    "backend":  "d3d12",
+    "outcome":  "compiled",
+    "limit":  null,
+    "processId":  29132,
+    "nodePath":  "C:\\Program Files\\nodejs\\node.exe",
+    "dumpShaders":  false,
+    "maxLogMiB":  16,
+    "exitCode":  0,
+    "failure":  null,
+    "durationSeconds":  0.5719171,
+    "timeoutSeconds":  120,
+    "maxWorkingSetMiB":  6144,
+    "minFreeMemoryMiB":  4096,
+    "compileOnly":  true,
+    "image":  false,
+    "fps":  null,
+    "samples":  [
+
+                ]
+}

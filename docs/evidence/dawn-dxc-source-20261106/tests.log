@@ -1,0 +1,37 @@
+✔ single-handle metadata-only bounded reader hashes exact metadata/source (1.6951ms)
+✔ framing rejects oversized metadata and nonexact stat extent before metadata reads (1.1052ms)
+✔ canonical metadata and every stage layout are checked (0.5821ms)
+✔ CLI rejects unknown stage/backend and URL/relative modules (0.155ms)
+✔ invalid storage formats are rejected by metadata reader before GPU access (1.6625ms)
+✔ minimum count-derived limits, exact descriptors/source and no features (1.4554ms)
+✔ diagnostics, scope, uncaptured errors, device loss and pipeline rejection fail with cleanup (0.7296ms)
+✔ genuine late loss during destroy affects final ok; deliberate destruction does not (0.3515ms)
+✔ watchdog chooses one Node executable and starts only a hidden owned child (0.63ms)
+✔ watchdog has finite resource caps and never replaces an existing result (0.1562ms)
+✔ watchdog accepts compilation only, with exact stage and explicit hardware result (0.1372ms)
+✔ PowerShell parser accepts watchdog (167.167ms)
+✔ Dawn defaults preserve backend-only options; dump adds exactly one safe toggle (0.9712ms)
+✔ Dawn options reject unsupported backends, nonboolean modes and Vulkan dumps (0.3618ms)
+✔ CLI accepts exact four arguments or the exact trailing dump switch (0.2788ms)
+✔ invalid CLI combinations reject before capture IO or module/GPU access (1.2009ms)
+✔ main forwards exact options and reports mode (d3d12, dump=false); mock GPU only (8.4568ms)
+✔ main forwards exact options and reports mode (vulkan, dump=false); mock GPU only (3.1645ms)
+✔ main forwards exact options and reports mode (d3d12, dump=true); mock GPU only (3.0262ms)
+✔ main source routes create through the validated helper (0.8794ms)
+✔ CLI source sends JSON to stderr only for the exact dump-mode invocation (0.5253ms)
+✔ PowerShell guard source retains opt-in, combined 16 MiB log cap and strict record prefixes (0.7016ms)
+✔ PowerShell source reads whole prefixed JSON lines from the mode-selected stream (1.0838ms)
+✔ both compile guards source the shared local memory helper instead of CIM (0.9241ms)
+✔ Windows memory helper returns positive UInt64 bytes within 15 seconds (285.3289ms)
+✔ Windows PowerShell parser accepts DXC guard without executing it (286.4648ms)
+✔ extracts exact normalized source, flags and referenced compute model without rewriting (1.2068ms)
+✔ rejects incomplete, repeated, reordered, non-DXC and unsupported dumps (0.6055ms)
+✔ compares the whole DXIL text, not only the embedded shader hash (0.3305ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 673.8087

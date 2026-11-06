@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Same Dawn Shader Reproduced In Standalone DXC
+
+Previous turn PROGRESS a14027f6 closed a failed tail candidate. This turn adds
+explicit QA-only dump mode and bounded exact extraction. Actual published Solar
+Dawn pipeline24.984s; standalone extracted HLSL with SAME packaged DXC23.681s.
+Entire normalized DXIL assembly IDENTICAL, SHA44f1d51f.../internalhash46436ecc...;
+111848B HLSL3562lines ->104906DXILlines. Not phase subtraction or machine-opcount.
+Docs/evidence: dawn-dxc-source-2026-11-06.md. This establishes substantial DXC
+cost without Tint/WebGPU/PSO, not an ordinary Chrome/FPS/quality fix.
+
+Dump stdout initially interleaved C++/JS; final mode puts JSON stderr, default
+unchanged.16MiB log caps; local GlobalMemoryStatusEx helper replaces blocking
+CIM in current guards.29testsPASS0skip; final Prepare CLI+normalDawn smokesPASS.
+One Codex validator finished/closed; no owned child or new terminal window.
+No production edits/deploy; publicd582/full original goal ACTIVE. NEXT inspect
+structural growth of the SAME generated shader; no rejected wrapper/spelling/
+precision/budget sweeps. Full ordinary visual/FPS/native parity gates stay open.
+
 ## Latest: Redundant Character Shadow Closure Probe Closed
 
 Previous continuation PROGRESS450fcb9b added actual Dawn hardware/compiler

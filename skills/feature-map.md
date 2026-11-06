@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Dawn generated-code cost: tools/extract-dawn-hlsl.mjs, optional dump mode and
+native/tools/measure-dxc-source.ps1. Whole DXIL match +same compiler reproduce
+23.681s compile-only cost; docs/dawn-dxc-source-2026-11-06.md. Not a renderer fix.
+
 Closed compiler probe: tools/character-shadow-tail-capture.mjs extracts the
 identical fallback tail without redundant closest-BVH reachability. Dawn cost
 gate fails; no renderer activation. docs/character-shadow-tail-2026-11-06.md.

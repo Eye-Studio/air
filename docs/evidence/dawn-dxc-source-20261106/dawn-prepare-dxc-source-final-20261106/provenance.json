@@ -1,0 +1,22 @@
+﻿{
+    "executableSHA256":  "7C6918A0E2D4E437629FA8549F5CE800970494780F363BBBE1E3D3034F435AEE",
+    "compilerSHA256":  "04CF618004BF19F789F54E8931C7F7106223BCCD354B093C4FF725C748512602",
+    "validatorSHA256":  "77E039C905030A641E53658A008B74E90635A5EA9B6B79EABD0F2003BDFCA59A",
+    "sourceSHA256":  "4713B0856EF01A7E51B2ADA43BB856BB9C8767F1379498D78DCA4708DAE8D39B",
+    "arguments":  [
+                      "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\dawn-prepare-20261106.hlsl",
+                      "-T",
+                      "cs_6_8",
+                      "-E",
+                      "dawn_entry_point",
+                      "-O3",
+                      "-Zpr",
+                      "-Gis",
+                      "-HV",
+                      "2021",
+                      "-opt-disable",
+                      "structurize-loop-exits-for-unroll",
+                      "-Fo",
+                      "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\dawn-prepare-dxc-source-final-20261106\\shader.dxil"
+                  ]
+}

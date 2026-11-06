@@ -1,0 +1,17 @@
+﻿{
+    "outcome":  "compiled",
+    "limit":  null,
+    "failure":  null,
+    "exitCode":  0,
+    "durationSeconds":  0.081388,
+    "timeoutSeconds":  120,
+    "maxWorkingSetMiB":  6144,
+    "minFreeMemoryMiB":  4096,
+    "maxLogMiB":  16,
+    "compileOnly":  true,
+    "image":  false,
+    "fps":  null,
+    "samples":  [
+
+                ]
+}

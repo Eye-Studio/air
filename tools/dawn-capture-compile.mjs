@@ -95,13 +95,21 @@ export async function readCaptureMetadata(file, stageId, openFile = open) {
 }
 
 export function parseArgs(args) {
-  check(args.length === 4, 'Usage: FILE.airspc d3d12|vulkan STAGE ABSOLUTE_WEBGPU_INDEX_JS');
+  check(args.length === 4 || (args.length === 5 && args[4] === '--dump-shaders'), 'Usage: FILE.airspc d3d12|vulkan STAGE ABSOLUTE_WEBGPU_INDEX_JS [--dump-shaders]');
   const [file, backend, stageId, modulePath] = args;
   check(['d3d12', 'vulkan'].includes(backend), 'Unknown backend');
   check(STAGES.includes(stageId), 'Unknown stage');
   check(isAbsolute(modulePath) && !modulePath.includes('://') && !/^[\\/]{2}/.test(modulePath)
     && !/[?#\0]/.test(modulePath) && basename(modulePath) === 'index.js', 'Absolute local webgpu index.js path required');
-  return { file, backend, stageId, modulePath };
+  const dumpShaders = args.length === 5;
+  dawnCreateOptions(backend, dumpShaders);
+  return { file, backend, stageId, modulePath, dumpShaders };
+}
+
+export function dawnCreateOptions(backend, dumpShaders = false) {
+  check(['d3d12', 'vulkan'].includes(backend) && typeof dumpShaders === 'boolean', 'Invalid Dawn options');
+  check(!dumpShaders || backend === 'd3d12', 'Shader dump requires d3d12');
+  return [`backend=${backend}`, ...(dumpShaders ? ['enable-dawn-features=dump_shaders'] : [])];
 }
 
 export function requiredLimits(stage, supported) {
@@ -162,22 +170,26 @@ export async function main(args, { importModule = url => import(url), log = cons
   const options = parseArgs(args);
   const capture = await readCaptureMetadata(options.file, options.stageId);
   log(JSON.stringify({ event: 'provenance', backend: options.backend, stage: options.stageId, entryPoint: capture.stage.entryPoint,
-    metadataSHA256: capture.metadataSHA256, selectedCodeSHA256: capture.selectedCodeSHA256, compileOnly: true, image: false, fps: null }));
+    metadataSHA256: capture.metadataSHA256, selectedCodeSHA256: capture.selectedCodeSHA256, dumpShaders: options.dumpShaders, compileOnly: true, image: false, fps: null }));
   const start = performance.now();
   const api = await importModule(pathToFileURL(options.modulePath).href);
   const moduleImportMs = performance.now() - start;
   if (standalone) Object.assign(globalThis, api.globals);
   const createStart = performance.now();
-  const gpu = api.create([`backend=${options.backend}`]);
+  const gpu = api.create(dawnCreateOptions(options.backend, options.dumpShaders));
   const createMs = performance.now() - createStart;
   const result = await compileStage(gpu, capture.stage);
   result.timings.moduleImportMs = moduleImportMs;
   result.timings.createMs = createMs;
+  result.dumpShaders = options.dumpShaders;
   log(JSON.stringify(result));
   return result;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  main(process.argv.slice(2), { standalone: true }).then(result => { if (!result.ok) process.exitCode = 1; })
+  const args = process.argv.slice(2);
+  // Native shader dumps use stdout and can interleave with Node writes.
+  const log = args.length === 5 && args[4] === '--dump-shaders' ? console.error : console.log;
+  main(args, { standalone: true, log }).then(result => { if (!result.ok) process.exitCode = 1; })
     .catch(error => { console.error(error); process.exitCode = 1; });
 }

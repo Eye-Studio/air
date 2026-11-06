@@ -1,0 +1,9 @@
+{
+  "identical": true,
+  "dawnSHA256": "44f1d51f8867af95d61b7985e009fb9d0c1e03f69c0eabea8d1874cd38a0f033",
+  "cliSHA256": "44f1d51f8867af95d61b7985e009fb9d0c1e03f69c0eabea8d1874cd38a0f033",
+  "normalizedCRLFAndOuterWhitespace": true,
+  "compileOnly": true,
+  "image": false,
+  "fps": null
+}

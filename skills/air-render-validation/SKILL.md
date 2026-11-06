@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Dawn/DXC attribution: docs/dawn-dxc-source-2026-11-06.md. Opt-in safe shader dump,
+bounded exact HLSL extraction and full DXIL comparison reproduce the SAME shader
+in standalone DXC23.681s vs Dawn pipeline24.984s. Not exact phase subtraction,
+Chrome/FPS proof or a fix. Shared guards now use local kernel memory, not CIM.
+
 Standalone Dawn compile diagnostic: docs/dawn-node-compile-2026-11-06.md.
 Exact captured WGSL/layouts, bounded metadata reader and owned-child watchdog;
 RTX3060Ti Solar pipeline40.215/24.888s varies on identical source. Not Chrome,
