@@ -1,0 +1,65 @@
+2026-11-06T14:20:22.5305366Z #10 CACHED
+2026-11-06T14:20:22.5306671Z #11 CACHED
+2026-11-06T14:20:22.5309162Z #12 [terrain 2/3] COPY tools/cook-etopo-tiles.mjs tools/etopo-release-pack.mjs tools/prepare-etopo-release.mjs ./tools/
+2026-11-06T14:20:22.5310793Z #12 CACHED
+2026-11-06T14:20:22.5311942Z #13 [terrain 1/3] COPY engine/terrain/etopo-source.mjs engine/terrain/relief-tile.mjs ./engine/terrain/
+2026-11-06T14:20:22.5313292Z #13 CACHED
+2026-11-06T14:20:22.5314563Z #14 CACHED
+2026-11-06T14:20:22.5315236Z #15 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-11-06T14:20:22.5316104Z #15 CACHED
+2026-11-06T14:20:22.5316973Z #16 [imagery 1/4] COPY engine/world/bmng-source.mjs ./engine/world/
+2026-11-06T14:20:22.5317898Z #16 CACHED
+2026-11-06T14:20:22.5319249Z #17 [imagery 3/4] COPY assets/world/imagery/nasa-bmng-august/source-manifest.json ./assets/world/imagery/nasa-bmng-august/
+2026-11-06T14:20:22.5320821Z #17 CACHED
+2026-11-06T14:20:22.5322464Z #18 [imagery 2/4] COPY tools/acquire-bmng-global.mjs tools/cook-bmng-global.mjs tools/bmng-release-pack.mjs tools/prepare-bmng-release.mjs ./tools/
+2026-11-06T14:20:22.5324445Z #18 CACHED
+2026-11-06T14:20:22.5325734Z #19 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-11-06T14:20:22.5327311Z #19 CACHED
+2026-11-06T14:20:22.5328222Z #20 [imagery-lod 1/3] COPY engine/world/bmng-pyramid-source.mjs ./engine/world/
+2026-11-06T14:20:22.5329303Z #20 CACHED
+2026-11-06T14:20:22.5331045Z #21 [imagery-lod 2/3] COPY tools/bmng-downsample.mjs tools/cook-bmng-pyramid.mjs tools/bmng-pyramid-pack.mjs tools/prepare-bmng-pyramid-release.mjs ./tools/
+2026-11-06T14:20:22.5333003Z #21 CACHED
+2026-11-06T14:20:22.5334520Z #22 [imagery-lod 3/3] RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows
+2026-11-06T14:20:22.5336223Z #22 CACHED
+2026-11-06T14:20:22.5338415Z #23 [imagery-detail 2/4] COPY tools/replace-file.mjs tools/immutable-asset.mjs tools/verified-cog-source.mjs tools/cook-worldcover-tile.mjs tools/prepare-worldcover-detail.mjs ./tools/
+2026-11-06T14:20:22.5340699Z #23 CACHED
+2026-11-06T14:20:22.5343532Z #24 CACHED
+2026-11-06T14:20:22.5346684Z #25 CACHED
+2026-11-06T14:20:22.5347551Z #26 [imagery-detail 4/4] RUN node tools/prepare-worldcover-detail.mjs
+2026-11-06T14:20:22.5348554Z #26 CACHED
+2026-11-06T14:20:22.5349763Z #27 CACHED
+2026-11-06T14:20:22.5350879Z #28 CACHED
+2026-11-06T14:20:22.5352193Z #29 CACHED
+2026-11-06T14:20:22.5353391Z #30 CACHED
+2026-11-06T14:20:22.5355272Z #31 CACHED
+2026-11-06T14:20:22.5356403Z #32 CACHED
+2026-11-06T14:20:22.5357908Z #33 CACHED
+2026-11-06T14:20:22.5360444Z #34 CACHED
+2026-11-06T14:20:22.5361911Z #35 CACHED
+2026-11-06T14:20:22.5410916Z #36 CACHED
+2026-11-06T14:20:22.5414012Z #37 CACHED
+2026-11-06T14:20:38.2637623Z #42 [build 11/16] COPY --from=imagery /app/assets/world/imagery/nasa-bmng-august/tiles ./assets/world/imagery/nasa-bmng-august/tiles
+2026-11-06T14:20:53.7382673Z #43 [build 12/16] COPY --from=imagery-lod /app/assets/world/imagery/nasa-bmng-august/tiles-lod ./assets/world/imagery/nasa-bmng-august/tiles-lod
+2026-11-06T14:21:12.2669117Z #47 [build 16/16] RUN npm run build && rm -r /app/dist/assets/world/terrain/global/tiles-60s /app/dist/assets/world/imagery/nasa-bmng-august/tiles /app/dist/assets/world/imagery/nasa-bmng-august/tiles-lod
+2026-11-06T14:21:13.4927079Z #47 1.376 > node tools/prepare-etopo-release.mjs
+2026-11-06T14:21:21.4406058Z #47 9.325 Reusing complete SHA-verified ETOPO release pack
+2026-11-06T14:21:21.6434374Z #47 9.527 > node tools/prepare-bmng-release.mjs
+2026-11-06T14:21:37.4317983Z #47 25.32 Reusing complete SHA-verified BMNG release pack
+2026-11-06T14:21:37.6881630Z #47 25.57 > node tools/prepare-worldcover-detail.mjs
+2026-11-06T14:22:18.7354807Z #47 66.62 Reusing complete SHA-verified BMNG level pyramid
+2026-11-06T14:23:10.6128928Z #47 118.3 [100%] Build complete → dist (91.2s)
+2026-11-06T14:23:17.3293239Z #48 CACHED
+2026-11-06T14:23:17.3294955Z #49 CACHED
+2026-11-06T14:23:17.3297001Z #50 [stage-7 4/6] COPY --from=imagery-lod /app/assets/world/imagery/nasa-bmng-august/tiles-lod /usr/share/nginx/html/assets/world/imagery/nasa-bmng-august/tiles-lod
+2026-11-06T14:23:17.4895098Z #50 CACHED
+2026-11-06T14:23:43.8010516Z #6 CACHED
+2026-11-06T14:23:43.8014554Z #7 CACHED
+2026-11-06T14:23:43.8018103Z #8 CACHED
+2026-11-06T14:23:43.8020096Z #9 [10/11] COPY tools/point-relief-http.mjs tools/point-relief-store.mjs tools/point-relief-worker.mjs tools/prepare-point-relief-region.mjs tools/permanent-data-jobs.mjs ./tools/
+2026-11-06T14:23:43.8022330Z #9 CACHED
+2026-11-06T14:23:43.8024741Z #10 CACHED
+2026-11-06T14:23:43.8028323Z #11 CACHED
+2026-11-06T14:23:43.8029352Z #12 CACHED
+2026-11-06T14:23:43.8033936Z #13 CACHED
+2026-11-06T14:23:43.8036113Z #14 CACHED
+2026-11-06T14:23:43.8038151Z #15 CACHED

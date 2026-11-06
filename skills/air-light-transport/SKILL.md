@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Specular sky-call fusion shipped d582807f7: docs/sky-call-fusion-release-2026-11-06.md.
+One shared Solar sky site, unchanged math/ABI; measured DXC gain27.3..27.6%,
+Vk<1%component regression within5%gate, native images preserved. CI/public
+HTTPS verified; not Chrome/Dawn startup or whole-sceneFPS acceptance.
+
 Exact longitude-wrap guard is published in b58a9c823; receipt and public-byte
 evidence: docs/relief-wrap-release-2026-11-06.md. Shared global-relief.js retains
 the old nonnegative-remainder seam fallback, bypassing division for in-range/

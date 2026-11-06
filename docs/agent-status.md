@@ -1,5 +1,14 @@
 # Current Agent Handoff
 
+## Published Specular Sky Call Fusion
+
+Public runtime d582807f750fd6565d40e625ae3164017a0ac5eb verified by trustedHTTPS.
+Deploy42232979283 SUCCESS; cleanselectedtree3126PASS/0FAIL/59skip. One shared
+Solar sky site, unchanged ABI/math; measured DXCbuildmode27.3..27.6%compilegain,
+Vk<1%componentregression within5%gate, nativeimageidentities preserved. Receipt:
+docs/sky-call-fusion-release-2026-11-06.md. Not publicbrowserFPS/startup/native
+parity completion. Do not repeatdeploy/Telegram checks unchanged. FullgoalACTIVE.
+
 ## Latest: Horizontal Workgroups Pass Vulkan, Regress DX12
 
 Previous turn PROGRESS:09536af9 actualhardware evidence. New single candidate

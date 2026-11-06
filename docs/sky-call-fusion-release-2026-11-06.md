@@ -31,3 +31,41 @@ Clean selected-tree tests, CI and exact public HTTPS verification are separate
 pending delivery gates. Browser Use is unavailable; no ordinary browser image,
 Chrome/Dawn startup or foregroundFPS acceptance claimed. Prior URL safety stops
 are not bypassed. Full engine/game/geography/water/platform goal remains ACTIVE.
+
+## Selected Tree And Clean Tests
+
+Release d582807f750fd6565d40e625ae3164017a0ac5eb, tree
+7c1bf52fdd000ecb6a60687b9760ecce20f167d5, contains exactly7selected paths:
+shared generator, standalone core test,3related test updates, historical compact
+fixture and this receipt. Shader blobc0a1201b8bf539bd79c2886dec4d8294f1eafbfb
+equals the measured/integrated work source. Package/lock/Docker/workflow inputs
+unchanged. No broad branch merge or forcepush; ordinary index hash/HEAD preserved
+through a separate Git index. Non-force main publication succeeded.
+
+Complete tracked tree exported to a fresh local directory. Initial3185test run
+had2missing-input failures (root-local Jolt package and generated BMNG tiles).
+Mounted existing pinned node_modules and prebuild-SHA-verified BMNG tiles via
+local junctions; tracked test sources unchanged. Repeated full clean-tree run:
+3185total/3126PASS/0FAIL/59skip,50.653s. Optional GPU/native/asset gates skipped
+there remain separate from executed capture/Naga/hardware checks above.
+Compressed log: docs/evidence/sky-call-fusion-release-20261106/clean-tests.log.gz.
+
+## Verified Delivery
+
+Deploy42232979283 completed SUCCESS2026-11-06T14:24:43Z, build-push127943277060
+and deploy127945209046 successful. World-data-check skipped normally. Actual
+build logs show terrain15/imagery19/pyramid22/detail26 CACHED; ordinary npm
+prebuild reverified prepared packs, frontend build91.2s. Runner headroom gate
+passed; no cleanup/rerun/extra Telegram diagnostic. Postbuild disk space was not
+independently measured. Data preparation cache is NOT GPU shader cache.
+
+Independent trusted HTTPS verify-web-release passed exactd582 revision, clean
+build14:23:10.362Z, landing/game references, five bundles and four UI assets.
+Actual app.799b00be8c.js1819570B, character.e339d0eda0.js1026663B,
+styles.be87a848e6.css10239B. Local obfuscated output differs, as expected; source
+revision identity is not cross-build app-byte identity. Selected CI log/public
+JSON/clean-test log retained in docs/evidence/sky-call-fusion-release-20261106/.
+
+This confirms delivery, not ordinary Chrome/Dawn compile time, image/FPS or
+native/browser parity. Do not redeploy or repeat Telegram checks unchanged.
+Workflow: https://github.com/Eye-Studio/air/actions/runs/42232979283
