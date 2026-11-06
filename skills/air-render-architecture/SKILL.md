@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Ordinary native Orbit now uses WorldDryRelief, conditional read-only binding18
+and one immutable SceneBuffers snapshot across primary/transports/atomics.
+Separate generated global capability table, offside admission before cohort
+switch. Method, actual Vulkan/DX12 primary witnesses and costly Glass limit:
+docs/native-orbit-global-relief-2026-11-06.md. Not Earth collider/detail/FPS parity.
+
 Native relief storage generations: docs/native-global-relief-storage-2026-11-06.md.
 Off-side immutable buffer preparation, fixed device/body scope, owner+generation
 commit guards, exact-SHA reuse and retained snapshots. Actual Vulkan/DX12 binding18

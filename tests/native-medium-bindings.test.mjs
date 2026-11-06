@@ -81,7 +81,7 @@ test('native SceneBuffers starts disabled and admits validated surface packet st
 test('native scene layout and bind group include storage entries 16/17 with header min sizes', () => {
   assert.match(nativePipelines,/create_scene_bind_group_layout\(device, wgpu::ShaderStages::FRAGMENT\)/);
   assert.match(readFileSync(new URL('../native/src/gfx/pro_trace.rs',import.meta.url),'utf8'),
-    /create_scene_bind_group_layout\(device, wgpu::ShaderStages::COMPUTE\)/);
+    /create_scene_bind_group_layout_with_relief\(\s*device,\s*wgpu::ShaderStages::COMPUTE,\s*profile\.capabilities\(\)\.global_relief,?\s*\)/);
   assert.match(
     nativePipelines,
     /storage_binding_min\(\s*16,\s*visibility,\s*TERRAIN_HEADER_BYTES,?\s*\)/,

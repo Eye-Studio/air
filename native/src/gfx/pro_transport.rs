@@ -1,5 +1,5 @@
 //! Shared tiled transport owner for Direct, glass, specular and glossy graphs.
-use super::pipelines::create_scene_bind_group_layout;
+use super::pipelines::create_scene_bind_group_layout_with_relief;
 use super::pro_resources::{self, ImageBinding};
 use super::pro_trace::{ProTraceTargets, ProTraceView};
 use super::shader_profile::ShaderProfile;
@@ -166,7 +166,11 @@ impl ProTransportPass {
             })
             .collect::<Result<Vec<_>, String>>()?;
         device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let scene_layout = create_scene_bind_group_layout(device, wgpu::ShaderStages::COMPUTE);
+        let scene_layout = create_scene_bind_group_layout_with_relief(
+            device,
+            wgpu::ShaderStages::COMPUTE,
+            profile.capabilities().global_relief,
+        );
         let target_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("pro-direct-targets"),
             entries: &target_entries,

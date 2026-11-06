@@ -213,6 +213,7 @@ mod tests {
         for profile in [
             ShaderProfile::Lab,
             ShaderProfile::WorldDry,
+            ShaderProfile::WorldDryRelief,
             ShaderProfile::WorldWater,
             ShaderProfile::Full,
         ] {

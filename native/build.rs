@@ -532,11 +532,11 @@ fn validate_profile_wgsl(manifest: &Path) {
     .expect("parse native shader profiles");
     assert_eq!(catalog["schemaVersion"], 1);
     let profiles = catalog["profiles"].as_array().expect("native profile list");
-    assert_eq!(profiles.len(), 3);
+    assert_eq!(profiles.len(), 4);
     let mut count = 0;
     for profile in profiles {
         let id = profile["id"].as_str().expect("native profile id");
-        assert!(matches!(id, "lab" | "world-dry" | "world-water"));
+        assert!(matches!(id, "lab" | "world-dry" | "world-dry-relief" | "world-water"));
         let mut sources = vec![(
             profile["traceFile"].as_str().expect("profile trace"),
             "traceMain",

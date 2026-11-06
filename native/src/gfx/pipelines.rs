@@ -29,36 +29,52 @@ pub fn create_scene_bind_group_layout(
     device: &wgpu::Device,
     visibility: wgpu::ShaderStages,
 ) -> wgpu::BindGroupLayout {
+    create_scene_bind_group_layout_with_relief(device, visibility, false)
+}
+
+pub fn create_scene_bind_group_layout_with_relief(
+    device: &wgpu::Device,
+    visibility: wgpu::ShaderStages,
+    global_relief: bool,
+) -> wgpu::BindGroupLayout {
+    let mut entries = vec![
+        uniform_binding_min(0, visibility, UNIFORM_BUFFER_SIZE as u64),
+        storage_binding_min(
+            1,
+            visibility,
+            (MAX_SPHERES * scene_abi::sphere::STRIDE_BYTES) as u64,
+        ),
+        sampler_binding(2, visibility),
+        texture_binding(3, visibility),
+        texture_binding(4, visibility),
+        texture_binding(5, visibility),
+        storage_binding_min(6, visibility, scene_abi::box_prim::STRIDE_BYTES as u64),
+        storage_binding(7, visibility),
+        texture_binding(8, visibility),
+        texture_binding(9, visibility),
+        texture_binding(10, visibility),
+        texture_binding(11, visibility),
+        storage_binding_min(
+            12,
+            visibility,
+            scene_abi::line_light_prim::STRIDE_BYTES as u64,
+        ),
+        texture_binding(13, visibility),
+        texture_binding(14, visibility),
+        texture_binding(15, visibility),
+        storage_binding_min(16, visibility, TERRAIN_HEADER_BYTES),
+        storage_binding_min(17, visibility, WATER_SURFACE_HEADER_BYTES),
+    ];
+    if global_relief {
+        entries.push(storage_binding_min(
+            18,
+            visibility,
+            (crate::world::relief_packet::BASE_HEADER_FLOATS * 4) as u64,
+        ));
+    }
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("ray-bind-group-layout"),
-        entries: &[
-            uniform_binding_min(0, visibility, UNIFORM_BUFFER_SIZE as u64),
-            storage_binding_min(
-                1,
-                visibility,
-                (MAX_SPHERES * scene_abi::sphere::STRIDE_BYTES) as u64,
-            ),
-            sampler_binding(2, visibility),
-            texture_binding(3, visibility),
-            texture_binding(4, visibility),
-            texture_binding(5, visibility),
-            storage_binding_min(6, visibility, scene_abi::box_prim::STRIDE_BYTES as u64),
-            storage_binding(7, visibility),
-            texture_binding(8, visibility),
-            texture_binding(9, visibility),
-            texture_binding(10, visibility),
-            texture_binding(11, visibility),
-            storage_binding_min(
-                12,
-                visibility,
-                scene_abi::line_light_prim::STRIDE_BYTES as u64,
-            ),
-            texture_binding(13, visibility),
-            texture_binding(14, visibility),
-            texture_binding(15, visibility),
-            storage_binding_min(16, visibility, TERRAIN_HEADER_BYTES),
-            storage_binding_min(17, visibility, WATER_SURFACE_HEADER_BYTES),
-        ],
+        entries: &entries,
     })
 }
 
@@ -133,87 +149,108 @@ pub fn create_scene_bind_group(
     scene_buffers: &SceneBuffers,
     scene_textures: &SceneTextures,
 ) -> wgpu::BindGroup {
+    create_scene_bind_group_with_relief(
+        device,
+        layout,
+        uniform_buffer,
+        scene_buffers,
+        scene_textures,
+        None,
+    )
+}
+
+pub fn create_scene_bind_group_with_relief(
+    device: &wgpu::Device,
+    layout: &wgpu::BindGroupLayout,
+    uniform_buffer: &wgpu::Buffer,
+    scene_buffers: &SceneBuffers,
+    scene_textures: &SceneTextures,
+    relief_buffer: Option<&wgpu::Buffer>,
+) -> wgpu::BindGroup {
+    let mut entries = vec![
+        wgpu::BindGroupEntry {
+            binding: 0,
+            resource: uniform_buffer.as_entire_binding(),
+        },
+        wgpu::BindGroupEntry {
+            binding: 1,
+            resource: scene_buffers.sphere_buffer.as_entire_binding(),
+        },
+        wgpu::BindGroupEntry {
+            binding: 2,
+            resource: wgpu::BindingResource::Sampler(&scene_textures.sampler),
+        },
+        wgpu::BindGroupEntry {
+            binding: 3,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.ground_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 4,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.night_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 5,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.terrain_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 6,
+            resource: scene_buffers.box_buffer.as_entire_binding(),
+        },
+        wgpu::BindGroupEntry {
+            binding: 7,
+            resource: scene_buffers.character_buffer.as_entire_binding(),
+        },
+        wgpu::BindGroupEntry {
+            binding: 8,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.character_color_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 9,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.character_normal_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 10,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.character_metallic_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 11,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.character_roughness_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 12,
+            resource: scene_buffers.line_light_buffer.as_entire_binding(),
+        },
+        wgpu::BindGroupEntry {
+            binding: 13,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.lab_floor_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 14,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.lab_wall_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 15,
+            resource: wgpu::BindingResource::TextureView(&scene_textures.lab_ceiling_view),
+        },
+        wgpu::BindGroupEntry {
+            binding: 16,
+            resource: scene_buffers.terrain_buffer.as_entire_binding(),
+        },
+        wgpu::BindGroupEntry {
+            binding: 17,
+            resource: scene_buffers.water_buffer().as_entire_binding(),
+        },
+    ];
+    if let Some(buffer) = relief_buffer {
+        entries.push(wgpu::BindGroupEntry {
+            binding: 18,
+            resource: buffer.as_entire_binding(),
+        });
+    }
     device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some("scene-bind-group"),
         layout,
-        entries: &[
-            wgpu::BindGroupEntry {
-                binding: 0,
-                resource: uniform_buffer.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 1,
-                resource: scene_buffers.sphere_buffer.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 2,
-                resource: wgpu::BindingResource::Sampler(&scene_textures.sampler),
-            },
-            wgpu::BindGroupEntry {
-                binding: 3,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.ground_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 4,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.night_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 5,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.terrain_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 6,
-                resource: scene_buffers.box_buffer.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 7,
-                resource: scene_buffers.character_buffer.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 8,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.character_color_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 9,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.character_normal_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 10,
-                resource: wgpu::BindingResource::TextureView(
-                    &scene_textures.character_metallic_view,
-                ),
-            },
-            wgpu::BindGroupEntry {
-                binding: 11,
-                resource: wgpu::BindingResource::TextureView(
-                    &scene_textures.character_roughness_view,
-                ),
-            },
-            wgpu::BindGroupEntry {
-                binding: 12,
-                resource: scene_buffers.line_light_buffer.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 13,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.lab_floor_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 14,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.lab_wall_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 15,
-                resource: wgpu::BindingResource::TextureView(&scene_textures.lab_ceiling_view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 16,
-                resource: scene_buffers.terrain_buffer.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 17,
-                resource: scene_buffers.water_buffer().as_entire_binding(),
-            },
-        ],
+        entries: &entries,
     })
 }
 

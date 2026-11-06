@@ -1,5 +1,7 @@
 //! Shared compute primary visibility. No shading or presentation substitute.
-use super::pipelines::{create_scene_bind_group, create_scene_bind_group_layout};
+use super::pipelines::{
+    create_scene_bind_group_layout_with_relief, create_scene_bind_group_with_relief,
+};
 use super::shader_profile::{SceneRequirements, ShaderProfile};
 use super::{
     scene_buffers::SceneBuffers,
@@ -172,8 +174,23 @@ impl ProTracePass {
             contents: bytemuck::cast_slice(&words),
             usage: wgpu::BufferUsages::UNIFORM,
         });
-        let bind_group =
-            create_scene_bind_group(device, &self.scene_layout, &uniform, buffers, textures);
+        let relief_buffer = if self.profile.capabilities().global_relief {
+            Some(
+                buffers
+                    .global_relief_buffer()
+                    .ok_or("Global relief profile requires an owned packet")?,
+            )
+        } else {
+            None
+        };
+        let bind_group = create_scene_bind_group_with_relief(
+            device,
+            &self.scene_layout,
+            &uniform,
+            buffers,
+            textures,
+            relief_buffer,
+        );
         Ok(ProTraceView {
             rect,
             bind_group,
@@ -195,7 +212,11 @@ impl ProTracePass {
             return Err("Device cannot bind the shared primary G-buffer".into());
         }
         device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let scene_layout = create_scene_bind_group_layout(device, wgpu::ShaderStages::COMPUTE);
+        let scene_layout = create_scene_bind_group_layout_with_relief(
+            device,
+            wgpu::ShaderStages::COMPUTE,
+            profile.capabilities().global_relief,
+        );
         let entries = specs
             .iter()
             .map(|s| wgpu::BindGroupLayoutEntry {

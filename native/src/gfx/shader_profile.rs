@@ -25,6 +25,7 @@ pub enum ShaderProfile {
     Full,
     Lab,
     WorldDry,
+    WorldDryRelief,
     WorldWater,
 }
 
@@ -33,17 +34,29 @@ pub struct SceneRequirements {
     pub world_geometry: bool,
     pub primary_water: bool,
     pub line_lighting: bool,
+    pub global_relief: bool,
 }
 
 impl SceneRequirements {
     pub fn from_frame(frame: &FrameState, buffers: &SceneBuffers) -> Self {
-        Self::from_surface_state(frame, buffers.terrain_enabled(), buffers.water_enabled())
+        Self::from_surface_state(
+            frame,
+            buffers.terrain_enabled(),
+            buffers.water_enabled(),
+            buffers.global_relief_enabled(),
+        )
     }
-    fn from_surface_state(frame: &FrameState, terrain_enabled: bool, water_enabled: bool) -> Self {
+    fn from_surface_state(
+        frame: &FrameState,
+        terrain_enabled: bool,
+        water_enabled: bool,
+        global_relief_enabled: bool,
+    ) -> Self {
         Self {
-            world_geometry: frame.gravity_body_radius > 0.0 || terrain_enabled,
+            world_geometry: frame.gravity_body_radius > 0.0 || terrain_enabled || global_relief_enabled,
             primary_water: water_enabled,
             line_lighting: frame.line_light_count > 0.0,
+            global_relief: global_relief_enabled,
         }
     }
 }
@@ -54,6 +67,7 @@ impl ShaderProfile {
             Self::Full => "full",
             Self::Lab => "lab",
             Self::WorldDry => "world-dry",
+            Self::WorldDryRelief => "world-dry-relief",
             Self::WorldWater => "world-water",
         }
     }
@@ -62,10 +76,15 @@ impl ShaderProfile {
             .iter()
             .find(|(id, ..)| *id == self.id())
             .expect("Profile must be exported by shared assembler");
+        let (_, global_relief) = generated::GLOBAL_RELIEF_CAPABILITIES
+            .iter()
+            .find(|(id, _)| *id == self.id())
+            .expect("Profile relief capability must be exported by shared assembler");
         SceneRequirements {
             world_geometry: *world,
             primary_water: *water,
             line_lighting: *lines,
+            global_relief: *global_relief,
         }
     }
     pub fn validate(self, required: SceneRequirements) -> Result<(), String> {
@@ -73,6 +92,7 @@ impl ShaderProfile {
         if required.world_geometry && !caps.world_geometry
             || required.primary_water && !caps.primary_water
             || required.line_lighting && !caps.line_lighting
+            || required.global_relief && !caps.global_relief
         {
             return Err(format!(
                 "Scene requirements {required:?} exceed shader profile {}",
@@ -83,10 +103,12 @@ impl ShaderProfile {
     }
     fn metadata(self) -> Result<serde_json::Value, String> {
         if self == Self::Full {
-            return serde_json::from_str(include_str!(
+            let metadata: serde_json::Value = serde_json::from_str(include_str!(
                 "../../shaders/generated/ray-staged-manifest.json"
             ))
-            .map_err(|e| e.to_string());
+            .map_err(|e| e.to_string())?;
+            self.validate_global_relief_metadata(&metadata["params"])?;
+            return Ok(metadata);
         }
         let catalog: serde_json::Value = serde_json::from_str(include_str!(
             "../../shaders/generated/ray-native-profiles.json"
@@ -103,6 +125,7 @@ impl ShaderProfile {
             .ok_or("Missing shader profile")?
             .clone();
         let caps = self.capabilities();
+        self.validate_global_relief_metadata(&profile["params"])?;
         if profile["params"]["worldGeometry"] != caps.world_geometry
             || profile["params"]["primaryWater"] != caps.primary_water
             || profile["params"]["lineLighting"] != caps.line_lighting
@@ -111,6 +134,17 @@ impl ShaderProfile {
             return Err("Native profile differs from generated shared capabilities".into());
         }
         Ok(profile)
+    }
+    fn validate_global_relief_metadata(self, params: &serde_json::Value) -> Result<(), String> {
+        let expected = self.capabilities().global_relief;
+        let matches = match params.get("globalRelief") {
+            None => !expected,
+            Some(value) => value.as_bool() == Some(expected),
+        };
+        if !matches {
+            return Err("Native profile differs from generated global relief capability".into());
+        }
+        Ok(())
     }
     pub fn source(self, file: &str) -> Result<&'static str, String> {
         let sources = if self == Self::Full {
@@ -180,13 +214,58 @@ mod tests {
         let mut flat = FrameState::default();
         flat.gravity_body_radius = 0.;
         flat.line_light_count = 0.;
-        let dry = SceneRequirements::from_surface_state(&flat, true, false);
+        let dry = SceneRequirements::from_surface_state(&flat, true, false, false);
         assert!(dry.world_geometry);
         assert!(ShaderProfile::Lab.validate(dry).is_err());
         assert!(ShaderProfile::WorldDry.validate(dry).is_ok());
-        let wet = SceneRequirements::from_surface_state(&flat, true, true);
+        let wet = SceneRequirements::from_surface_state(&flat, true, true, false);
         assert!(ShaderProfile::WorldDry.validate(wet).is_err());
         assert!(ShaderProfile::WorldWater.validate(wet).is_ok());
+    }
+    #[test]
+    fn relief_requirements_and_metadata_are_exact() {
+        let mut frame = FrameState::default();
+        frame.gravity_body_radius = 0.;
+        let required = SceneRequirements::from_surface_state(&frame, false, false, true);
+        assert!(required.global_relief);
+        assert!(required.world_geometry);
+        for profile in [
+            ShaderProfile::Full,
+            ShaderProfile::Lab,
+            ShaderProfile::WorldDry,
+            ShaderProfile::WorldDryRelief,
+            ShaderProfile::WorldWater,
+        ] {
+            let enabled = profile == ShaderProfile::WorldDryRelief;
+            assert_eq!(profile.capabilities().global_relief, enabled);
+            assert_eq!(profile.validate(required).is_ok(), enabled);
+            for params in [
+                serde_json::json!({}),
+                serde_json::json!({"globalRelief": false}),
+            ] {
+                assert_eq!(
+                    profile.validate_global_relief_metadata(&params).is_ok(),
+                    !enabled
+                );
+            }
+            assert_eq!(
+                profile
+                    .validate_global_relief_metadata(&serde_json::json!({"globalRelief": true}))
+                    .is_ok(),
+                enabled
+            );
+            for value in [
+                serde_json::Value::Null,
+                serde_json::json!(0),
+                serde_json::json!("false"),
+            ] {
+                assert!(profile
+                    .validate_global_relief_metadata(&serde_json::json!({"globalRelief": value}))
+                    .is_err());
+            }
+        }
+        let params = ShaderProfile::WorldDryRelief.metadata().unwrap()["params"].clone();
+        assert_eq!(params["reliefSourceCapability"], "overview-v1");
     }
     #[test]
     fn all_profiles_match_shared_exports_and_absence_guards() {
@@ -194,6 +273,7 @@ mod tests {
             ShaderProfile::Full,
             ShaderProfile::Lab,
             ShaderProfile::WorldDry,
+            ShaderProfile::WorldDryRelief,
             ShaderProfile::WorldWater,
         ] {
             let caps = profile.capabilities();
@@ -241,10 +321,15 @@ mod tests {
                     line_lighting: true,
                     ..caps
                 },
+                SceneRequirements {
+                    global_relief: true,
+                    ..caps
+                },
             ] {
                 let accepted = (!required.world_geometry || caps.world_geometry)
                     && (!required.primary_water || caps.primary_water)
-                    && (!required.line_lighting || caps.line_lighting);
+                    && (!required.line_lighting || caps.line_lighting)
+                    && (!required.global_relief || caps.global_relief);
                 assert_eq!(profile.validate(required).is_ok(), accepted);
             }
         }

@@ -2,9 +2,12 @@ use self::surface_packets::{
     contract::{terrain, water},
     SurfaceOrigin,
 };
+use super::global_relief::{GlobalReliefStorage, ReliefSnapshot};
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 pub(crate) use crate::scene::surface_packets;
 use crate::scene::SceneGpuData;
+use crate::world::relief_packet::GlobalReliefPacket;
+use std::sync::Arc;
 #[cfg(test)]
 #[path = "scene_surface_gpu_tests.rs"]
 mod surface_gpu_tests;
@@ -29,6 +32,7 @@ pub struct SceneBuffers {
     allows_water: bool,
     terrain_origins: Vec<SurfaceOrigin>,
     water_origin: Option<SurfaceOrigin>,
+    global_relief: Option<ReliefSnapshot>,
 }
 
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
@@ -48,6 +52,28 @@ fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu:
 }
 
 impl SceneBuffers {
+    pub(crate) fn new_with_global_relief(
+        device: &wgpu::Device,
+        packet: Arc<GlobalReliefPacket>,
+    ) -> Result<Self, String> {
+        let mut owner = GlobalReliefStorage::new(device, packet.body_radius())?;
+        let prepared = owner.prepare(device, Some(packet))?;
+        owner.commit(prepared)?;
+        let mut buffers = Self::new_with_water_capability(device, false);
+        buffers.global_relief = Some(owner.snapshot());
+        Ok(buffers)
+    }
+
+    pub(crate) fn global_relief_buffer(&self) -> Option<&wgpu::Buffer> {
+        self.global_relief.as_ref().map(|snapshot| &snapshot.buffer)
+    }
+
+    pub fn global_relief_enabled(&self) -> bool {
+        self.global_relief
+            .as_ref()
+            .is_some_and(|snapshot| snapshot.packet.is_some())
+    }
+
     pub fn upload_character(
         &mut self,
         device: &wgpu::Device,
@@ -118,6 +144,7 @@ impl SceneBuffers {
             allows_water,
             terrain_origins: Vec::new(),
             water_origin: None,
+            global_relief: None,
         }
     }
 

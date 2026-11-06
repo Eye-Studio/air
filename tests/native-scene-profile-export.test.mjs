@@ -44,6 +44,19 @@ const EXPECTED_PROFILES = Object.freeze([
     specularBytes: 384,
   }),
   Object.freeze({
+    id: 'world-dry-relief',
+    params: Object.freeze({
+      maxSpheres: 32,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: false,
+      globalRelief: true,
+      reliefSourceCapability: 'overview-v1',
+    }),
+    directBytes: 16,
+    specularBytes: 384,
+  }),
+  Object.freeze({
     id: 'world-water',
     params: Object.freeze({
       maxSpheres: 32,
@@ -174,7 +187,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
 
     const { ray, manifest } = await loadRayTransport('direct');
     const profileRoot = join(outDir, 'ray-profiles');
-    const onDisk = listFilesRecursive(profileRoot);
+    const onDisk = listFilesRecursive(profileRoot).sort();
     const expectedDisk = EXPECTED_PROFILES.flatMap((profile) => [
       `${profile.id}/ray-trace.wgsl`,
       ...GRAPH_IDS.flatMap((graphId) =>
@@ -221,9 +234,13 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
           assert.equal(stage.readonly, !!contract.readonly);
           assert.equal(stage.workgroupsZ, contract.workgroupsZ);
           const fileName = stage.file.replace(`ray-profiles/${profile.id}/`, '');
+          // Module registration order can retain blank lines after overview pruning.
+          // Compare every other byte, without normalizing tokens or expressions.
+          const comparable = text => profile.params.globalRelief
+            ? text.replace(/\n(?:[ \t]*\n)+/g, '\n') : text;
           assert.equal(
-            readFileSync(join(outDir, stage.file), 'utf8'),
-            shared.files[fileName],
+            comparable(readFileSync(join(outDir, stage.file), 'utf8')),
+            comparable(shared.files[fileName]),
           );
         }
       }

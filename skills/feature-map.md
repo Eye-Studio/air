@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Ordinary native Orbit global relief: renderer.rs profile selection -> embedded
+world packet ->SceneBuffers immutable snapshot ->conditional binding18 in
+pipelines/ProTrace/ProTransport/ProImagePass. Shared assembler overview-v1 bank,
+strict capability admission; actual primary GPU witness orbit_relief_gpu_tests.rs.
+Window/readback/cost limits: docs/native-orbit-global-relief-2026-11-06.md.
+
 Native embedded global base: native/tools/export-default-relief.mjs and
 native/src/world/default_relief.rs, wired by build.rs/world/mod.rs. Shared
 producer/radius, validated permanent source, immutable cached admission;

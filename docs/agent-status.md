@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest: Ordinary Native Orbit Global Relief
+
+Previous goal turn PROGRESS: committed/pushed embedded default cook ad807e385.
+Current successor selects WorldDryRelief only for Orbit, prepares immutable
+SceneBuffers relief snapshot before renderer cohort replacement, conditionally
+binds18 in primary/all transport/atomic layouts. Existing scene profiles unchanged.
+Actual ordinary Vulkan window: Orbit base+Reflections ready, image inspected,
+menu->Lab profile reset/image PASS. Owned PID11068/window CLOSED and exit verified.
+Primary production GPU pole/equator/outward fixtures +missing/mismatched owner
+PASS on Vulkan621.14 and DX12/DXC32.0.16.2114, errors<.14m vs20m gate. Rawlogs and
+method docs/native-orbit-global-relief-2026-11-06.md. Globalphotodetail/EarthJolt
+atomic activation/Metal/browserFPS remain OPEN. Glass initial19ms, later12-14ms;
+startup~75s, GlassSolar16.24s/SpecularSolar13.98s remain OPEN, not accepted perf.
+FullNode3051PASS38SKIP0FAIL94.153s; nativeJolt alltargets5.50sPASS, lib207PASS/
+28ignored18.78s. Two bounded Codex specialists completed disjoint profile/QA
+files and CLOSED; Cursor provider breaker still stands, no paid retry.
+No new browser source/runtime/deploy or Nsight counter confirmation/settings.
+Next work should address actual costly transport and browser planetary regression,
+not repeat standalone owner/primary tests unchanged. Full original goal ACTIVE.
+
 ## Native Embedded Relief Loader Checkpoint
 
 Added build-time verified default global cook and world/default_relief.rs cache;

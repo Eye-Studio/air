@@ -1,6 +1,10 @@
 //! Headless GPU check of the production scene layout and disabled medium buffers.
 //! Does not execute the full transport shader or establish water feature parity.
 #![allow(dead_code)]
+#[path = "../world/mod.rs"]
+mod world;
+#[path = "../gfx/global_relief.rs"]
+mod global_relief;
 #[path = "../camera.rs"]
 mod camera;
 #[path = "../constants.rs"]

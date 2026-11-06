@@ -1,6 +1,10 @@
 //! Executes native packet uploads through the canonical WGSL structure layouts.
 //! No game window, scene rendering, frame-time or platform-parity claim.
 #![allow(dead_code)]
+#[path = "../world/mod.rs"]
+mod world;
+#[path = "../gfx/global_relief.rs"]
+mod global_relief;
 
 #[path = "../camera.rs"]
 mod camera;

@@ -55,6 +55,17 @@ const NATIVE_PROFILES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'world-dry-relief',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: false,
+      globalRelief: true,
+      reliefSourceCapability: 'overview-v1',
+    }),
+  }),
+  Object.freeze({
     id: 'world-water',
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
@@ -468,6 +479,10 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
   + 'pub const CAPABILITIES: &[(&str, bool, bool, bool)] = &[\n'
   + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
     `    (${JSON.stringify(id)}, ${params.worldGeometry}, ${params.primaryWater}, ${params.lineLighting}),`).join('\n')
+  + '\n];\n'
+  + 'pub const GLOBAL_RELIEF_CAPABILITIES: &[(&str, bool)] = &[\n'
+  + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
+    `    (${JSON.stringify(id)}, ${params.globalRelief === true}),`).join('\n')
   + '\n];\n');
 
 console.log(`Wrote shaders to ${outDir}`);

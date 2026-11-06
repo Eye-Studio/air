@@ -1,6 +1,10 @@
 //! Execute the production native compute trace owner and compare its G-buffer.
 //! No fake shading, presentation, FPS or complete native game acceptance.
 #![allow(dead_code)]
+#[path = "../world/mod.rs"]
+mod world;
+#[path = "../gfx/global_relief.rs"]
+mod global_relief;
 #[path = "../camera.rs"]
 mod camera;
 #[path = "../constants.rs"]

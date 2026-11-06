@@ -448,8 +448,7 @@ impl GpuRenderer {
         settings: &Settings,
         actors: SceneActors,
     ) -> Result<(), String> {
-        self.reset_character = true;
-        self.scene_gpu_base = scene.to_gpu();
+        let scene_gpu_base = scene.to_gpu();
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
@@ -458,12 +457,31 @@ impl GpuRenderer {
             ShaderProfile::WorldWater
         } else if scene.use_lab_materials() {
             ShaderProfile::Lab
-        } else if self.scene_gpu_base.line_light_count == 0 {
+        } else if scene.kind() == crate::scene::GameSceneKind::Orbit {
+            ShaderProfile::WorldDryRelief
+        } else if scene_gpu_base.line_light_count == 0 {
             ShaderProfile::WorldDry
         } else {
             ShaderProfile::Full
         };
         let request = WarmupRequest { profile, actors };
+        // Admit the body-scoped packet before changing the active renderer cohort.
+        let relief = if profile.capabilities().global_relief {
+            Some(crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?)
+        } else {
+            None
+        };
+        let replacement_buffers = if request != self.requested_warmup {
+            Some(if let Some(packet) = relief {
+                SceneBuffers::new_with_global_relief(&self.device, packet)?
+            } else {
+                SceneBuffers::new_with_water_capability(&self.device, profile.capabilities().primary_water)
+            })
+        } else {
+            None
+        };
+        self.reset_character = true;
+        self.scene_gpu_base = scene_gpu_base;
         if request != self.requested_warmup {
             self.requested_warmup = request;
             self.ready_warmup = None;
@@ -473,10 +491,7 @@ impl GpuRenderer {
             self.graph_targets = None;
             self.optional_failures.clear();
             self.progress = ShaderProgress::default();
-            self.scene_buffers = SceneBuffers::new_with_water_capability(
-                &self.device,
-                profile.capabilities().primary_water,
-            );
+            self.scene_buffers = replacement_buffers.expect("Changed warmup has prepared scene buffers");
         }
         let terrain=match scene { ActiveScene::Planet(p)=>p.terrain_packet(),_=>None };
         if let Some(terrain)=terrain {

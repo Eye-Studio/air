@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Ordinary native Orbit integration: docs/native-orbit-global-relief-2026-11-06.md.
+WorldDryRelief uses embedded base +shared overview-v1 source and conditional
+binding18 for all Pro consumers. Actual primary pole/equator distances within
+.14m on Vulkan/DX12; outward miss/owner mismatches checked. Glass12-19ms and
+startup75s remain open, not a performance fix. Earth/Jolt activation still gated.
+
 Native embedded base cook: docs/native-default-relief-loader-2026-11-06.md.
 Build-time source SHA/datum/dimensions checks +shared transfer/authored radius;
 world/default_relief.rs OnceLock Arc admission, no runtime Node/network/I/O.

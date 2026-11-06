@@ -11,10 +11,11 @@ mod ray_init;
 mod renderer;
 mod frame_profile;
 mod scene_buffers;
-#[allow(dead_code)] // Resource prerequisite; ordinary scene/profile activation is separate.
 mod global_relief;
 #[cfg(test)]
 mod global_relief_gpu_tests;
+#[cfg(test)]
+mod orbit_relief_gpu_tests;
 mod textures;
 mod uniforms;
 mod pro_trace;

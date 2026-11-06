@@ -1,7 +1,7 @@
 //! Shared non-tiled compute passes, with exact browser RHI image contracts.
 use super::shader_progress::ShaderProgress;
 use super::{
-    pipelines::create_scene_bind_group_layout,
+    pipelines::create_scene_bind_group_layout_with_relief,
     pro_resources::{self, ImageBinding},
     pro_trace::{ProTraceTargets, ProTraceView},
     shader_profile::ShaderProfile,
@@ -71,7 +71,11 @@ impl ProImagePass {
         progress.start(kind.id());
         log::info!("compiling {} profile={}", kind.id(), profile.id());
         device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let scene = create_scene_bind_group_layout(device, wgpu::ShaderStages::COMPUTE);
+        let scene = create_scene_bind_group_layout_with_relief(
+            device,
+            wgpu::ShaderStages::COMPUTE,
+            profile.capabilities().global_relief,
+        );
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some(kind.id()),
             entries: &pro_resources::layout_entries(&specs),
