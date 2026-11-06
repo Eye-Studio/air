@@ -1,0 +1,28 @@
+✔ actual parser and pinned bodies: identical tail, query, mesh branches and complete source reversal (9.005ms)
+✔ capture transform preserves every metadata field, pruned stage, header payload length and opaque payload (42.6043ms)
+✔ full actual capture: payload hash and input bytes remain unchanged (938.8965ms)
+✔ partial selector closures are unchanged, but reinjection, full function drift and bad ranges fail closed (4.3988ms)
+✔ capture rejects any source drift and reinjection (56.713ms)
+✔ synthetic framing rejects unpinned source, altered schedule/layout, malformed framing and diagnostic inputs (2.2103ms)
+✔ translated original/candidate branches preserve closest/anyhit, args, NaN and tag-boundary semantics (306.0989ms)
+✔ CLI writes exclusively and never overwrites input or an existing destination (305.4842ms)
+✔ single-handle metadata-only bounded reader hashes exact metadata/source (1.6477ms)
+✔ framing rejects oversized metadata and nonexact stat extent before metadata reads (1.2419ms)
+✔ canonical metadata and every stage layout are checked (0.5658ms)
+✔ CLI rejects unknown stage/backend and URL/relative modules (0.1636ms)
+✔ invalid storage formats are rejected by metadata reader before GPU access (1.635ms)
+✔ minimum count-derived limits, exact descriptors/source and no features (1.4975ms)
+✔ diagnostics, scope, uncaptured errors, device loss and pipeline rejection fail with cleanup (0.7453ms)
+✔ genuine late loss during destroy affects final ok; deliberate destruction does not (0.3539ms)
+✔ watchdog chooses one Node executable and starts only a hidden owned child (0.6196ms)
+✔ watchdog has finite resource caps and never replaces an existing result (0.1684ms)
+✔ watchdog accepts compilation only, with exact stage and explicit hardware result (0.1379ms)
+✔ PowerShell parser accepts watchdog (183.4291ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1767.5429

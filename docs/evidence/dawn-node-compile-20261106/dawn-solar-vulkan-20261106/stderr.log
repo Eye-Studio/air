@@ -1,0 +1,7 @@
+Warning: Couldn't load Vulkan: DynamicLib.Open: vulkan-1.dll Windows Error: 87
+    at operator () (D:\a\node-webgpu\node-webgpu\third_party\dawn\src\dawn\native\vulkan\BackendVk.cpp:368)
+
+Error: Hardware adapter required (explicit non-fallback info)
+    at check (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/dawn-capture-compile.mjs:9:49)
+    at compileStage (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/dawn-capture-compile.mjs:125:3)
+    at async main (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/dawn-capture-compile.mjs:173:18)

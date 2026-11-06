@@ -96,3 +96,15 @@ No renderer change or new deployment: public runtime remains d582807f.
 Full original goal remains ACTIVE. Next compile improvement needs same-Dawn
 controls and the existing image/GPU gates; source size or native timing alone
 is insufficient. No unchanged multi-run cache sweep is warranted by these data.
+
+## One Vulkan Backend Control
+
+A subsequent single attempt used the same published Solar source/package and
+`backend=vulkan`, without optional toggles. It terminated exit1 before adapter
+creation in0.132s: Dawn's DynamicLib.Open could not load vulkan-1.dll, Windows
+error87. The actual System32 DLL exists; native Vulkan has independent successful
+evidence. This does not prove missing Vulkan support, a shader failure or a
+broken driver. No Vulkan pipeline timing/image/FPS result exists, so this run
+cannot separate Tint from D3D12 downstream compilation cost. No DLL copying,
+driver/system/security changes or unchanged retries were performed. Raw terminal
+logs are retained under the Vulkan subdirectory beside the D3D12 evidence.

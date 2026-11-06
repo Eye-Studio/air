@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Closed compiler probe: tools/character-shadow-tail-capture.mjs extracts the
+identical fallback tail without redundant closest-BVH reachability. Dawn cost
+gate fails; no renderer activation. docs/character-shadow-tail-2026-11-06.md.
+
 Standalone Dawn compile-only QA: tools/dawn-capture-compile.mjs and
 native/tools/measure-dawn-compile.ps1; strict metadata/layouts, actual hardware
 pipeline timing, process/resource guard. docs/dawn-node-compile-2026-11-06.md.

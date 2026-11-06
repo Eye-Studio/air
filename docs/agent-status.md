@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Latest: Redundant Character Shadow Closure Probe Closed
+
+Previous continuation PROGRESS450fcb9b added actual Dawn hardware/compiler
+evidence. This continuation tried ONE novel exact fallback-tail extraction,
+tools-only. Candidatec22bd476.../Solarf02e5911... Dawn38.565s vsbefore24.307s
+fails predeclared20%gain; no aftercontrol/native sweep/production activation.
+Not causal slowdown due uncontrolledcache. Source20testsPASS, absentcapture
+4PASS/4optional skips; no ignoredfixture required for unitchecks. One Codex
+worker completed/closed. Docs: character-shadow-tail-2026-11-06.md.
+
+One cross-backend Dawn Vulkan attempt stopped BEFOREadapter: DynamicLib.Open
+vulkan-1.dll Windowserror87; installedSystem32DLLexists/nativeVk separatelyworks.
+No shader/Vulkanpipeline timing or Tint-vsDXC attribution; no systemchange/retry.
+Rawlogs in dawn-node-compile evidence/doc. No owneddiagnosticprocess remains.
+No runtime change/deploy; publicd582 unchanged/fulloriginalgoalACTIVE. Do not
+repeat tail-spelling variants or infer native27%gain transfers to Dawn. Ordinary
+Chrome/image/FPS gates remain open; no BrowserUse URL-safety bypass.
+
 ## Latest: Dawn Compilation Reproduced On Hardware
 
 Previous turn no-progress acknowledgement only; this continuation repairs the

@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Character shadow fallback-tail extraction NOT admitted: docs/character-shadow-tail-2026-11-06.md.
+Exact wrapper/tail QA fails Dawn20% compiler gate (38.565s vs24.307s control).
+No production edit or native/image/FPS claim; do not repeat spelling variants.
+
 Fusion delivery d582807f7: docs/sky-call-fusion-release-2026-11-06.md.
 Deploy42232979283 SUCCESS/exactpublicHTTPS verified; no repeateddeploy/Telegram.
 Measured DXC gain is not whole-scene browserFPS or universal startup acceptance.

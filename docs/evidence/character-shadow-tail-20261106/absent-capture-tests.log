@@ -1,0 +1,16 @@
+✔ actual parser and pinned bodies: identical tail, query, mesh branches and complete source reversal (8.9667ms)
+﹣ capture transform preserves every metadata field, pruned stage, header payload length and opaque payload (0.0844ms) # Published capture absent
+﹣ full actual capture: payload hash and input bytes remain unchanged (0.182ms) # Published capture absent
+✔ partial selector closures are unchanged, but reinjection, full function drift and bad ranges fail closed (5.5887ms)
+﹣ capture rejects any source drift and reinjection (0.0815ms) # Published capture absent
+✔ synthetic framing rejects unpinned source, altered schedule/layout, malformed framing and diagnostic inputs (2.8516ms)
+✔ translated original/candidate branches preserve closest/anyhit, args, NaN and tag-boundary semantics (304.6109ms)
+﹣ CLI writes exclusively and never overwrites input or an existing destination (0.0815ms) # Published capture absent
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 393.4151

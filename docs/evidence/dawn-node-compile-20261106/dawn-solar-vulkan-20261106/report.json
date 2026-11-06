@@ -1,0 +1,20 @@
+﻿{
+    "stage":  "specularSolarLighting",
+    "backend":  "vulkan",
+    "outcome":  "compile-failed",
+    "limit":  null,
+    "processId":  34772,
+    "nodePath":  "C:\\Program Files\\nodejs\\node.exe",
+    "exitCode":  1,
+    "failure":  null,
+    "durationSeconds":  0.1317398,
+    "timeoutSeconds":  120,
+    "maxWorkingSetMiB":  6144,
+    "minFreeMemoryMiB":  4096,
+    "compileOnly":  true,
+    "image":  false,
+    "fps":  null,
+    "samples":  [
+
+                ]
+}
