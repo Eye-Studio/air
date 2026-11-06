@@ -7,6 +7,14 @@ on:
         description: Remove at most 40 unused local Air release tags older than 48h
         type: boolean
         default: false
+      target_free_gib:
+        description: Free-space target for this manual recovery (build gate remains 20 GiB)
+        type: choice
+        default: '25'
+        options:
+          - '20'
+          - '25'
+          - '30'
 
 permissions:
   contents: read
@@ -30,6 +38,13 @@ jobs:
           command_timeout: 8m
           script: |
             set -eu
+            # Only literal allowlist values reach the remote shell, even via API.
+            case '${{ inputs.target_free_gib == '20' && '20' || inputs.target_free_gib == '25' && '25' || inputs.target_free_gib == '30' && '30' || 'invalid' }}' in
+              20) target_kb=20971520 ;;
+              25) target_kb=26214400 ;;
+              30) target_kb=31457280 ;;
+              *) echo 'Invalid manual free-space target' >&2; exit 1 ;;
+            esac
             [ "$(hostname)" = fsaint-vps-2 ]
             [ -d /opt/actions-runner ]
             [ "$(docker context show)" = default ]
@@ -38,6 +53,7 @@ jobs:
               exit 1
             fi
             free_kb() { df -Pk / | awk 'NR == 2 {print $4}'; }
+            echo "Manual free-space target KiB: $target_kb"
             df -Pk /
             cutoff="$(date -u -d '48 hours ago' +%s)"
             removed=0
@@ -49,7 +65,7 @@ jobs:
               refs="$(timeout 30s docker image ls --filter "reference=${repo}:*" --format '{{.Repository}}:{{.Tag}}' | awk 'NR > 10 && NR <= 110')"
               for ref in $refs; do
                 [ "$removed" -lt 40 ] || break
-                [ "$(free_kb)" -lt 20971520 ] || break
+                [ "$(free_kb)" -lt "$target_kb" ] || break
                 tag="${ref#${repo}:}"
                 printf '%s' "$tag" | grep -Eq '^[0-9a-f]{40}$' || continue
                 image_id="$(docker image inspect --format '{{.Id}}' "$ref")"
@@ -70,8 +86,8 @@ jobs:
             echo "Removed local release tags: $removed"
             df -Pk /
             if [ '${{ inputs.reclaim }}' = true ]; then
-              [ "$(free_kb)" -ge 20971520 ] || {
-                echo 'Still below 20 GiB; deployment retry remains prohibited' >&2
+              [ "$(free_kb)" -ge "$target_kb" ] || {
+                echo 'Still below the requested manual headroom; deployment retry remains prohibited' >&2
                 exit 1
               }
             fi
