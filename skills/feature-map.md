@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+QA height hierarchy: tools/height-grid-hierarchy.mjs immutable source indexes;
+composed-height-interval.mjs fullv4 REAL/F64 operator; captured-height-hierarchies.mjs
+logical snapshot/SHA/owned support query. Actual497,480Bindex +20tests:
+docs/composed-height-hierarchies-2026-11-06.md. No world/GPU skip integrated.
+
 Exact ray study: native specular-replay/ray_dump.rs -> AIRRAY01 ->
 tools/exact-relief-rays.mjs source/capture/Naga-derived ABI and bit hashes.
 Method/limits: docs/exact-relief-rays-2026-11-06.md. Provider extrema/source

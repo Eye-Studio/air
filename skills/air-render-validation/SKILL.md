@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Hierarchy math/source tests: docs/composed-height-hierarchies-2026-11-06.md.
+20Node tests + actualpacket construction are NOT GPU/world-mapping acceptance.
+Rawextrema and outwardF64sample bounds are distinct; keep rounding regression.
+Full-source/frame ownership and complete composition remain prerequisites.
+
 Exact GPU Prepare rays: docs/exact-relief-rays-2026-11-06.md. Opt-in restored
 separatePrepare, Naga actualbindingABI, rawf32/AIRRAY01/provenance+payload hashes;
 11,463active tile5 rays perbackend, repeatsmatch/crossbackenddifferent. Not an

@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Latest: Immutable Source Hierarchies And Composition Prototype
+
+Previous turn PROGRESS0a5e6bc5 exactGPUrays+compositionaudit. NewQA tools
+height-grid-hierarchy/composed-height-interval/captured-height-hierarchies.mjs
+buildprivatecopiedsourceindexes andcompose source-support bounds with explicit
+weightintervals.20testsPASS; actual217binding18 version3/coarse2160x1080+fine602
++point513 index497,480B/source11,833,492B; logicalSHA70b80009... allocation1a76f94b...
+Snapshotlogical2,958,429floats vsallocation5,158,961; paddingnotasource/freeGPUslot.
+ActualCLIdecode/hash/prepare307ms NOTperframe/FPS; copiesaddRAMbeyondindexsize.
+Method/invariants/limits: docs/composed-height-hierarchies-2026-11-06.md.
+IndependentHalley composition9tests/review; mixcomplementcorrelationtightened,
+no inferredactor-cameraexclusivity. Fixedsparsepoles+F64samplesvsrawextrema:
+separateoutward sampleF64Bounds, notWGSL/trig. WeakSetownedsnapshot/generationSHA.
+Finalreviewfixed partialbuffer allocation mislabel: requirefull descriptorbytes;
+added partialcapture rejection and actualfineparent producer fixture coverage.
+No shader/GPU/worldmapper/publication/hierarchyrayrejection yet. Flagsfalse,
+unknownsupportnull/globalbudgetfallback. Parent2camera-finepacketcohortsnotdecoded.
+NEXTworldsupportcert foractualrays; existinglocaltrace alreadygathers4x4height
+extrema, candidateemptyceilingdomain couldreusewithoutnewbinding. Distinctfrom
+CLOSED059b5bee negative-derivativebracketrefiner (receiptread); never fake small
+Lipschitz or inferpurepointcomposition withoutwhole-domainblend/moat proof.
+User explicitly will restore GPU-counter restriction LATER; NOTconfirmedrestored,
+no setting changed/newhardwareprofile thisturn. Do not ask again unchanged.
+No runtime/deployment/FPS claim; goalACTIVE. No live ownedGPU/build jobs.
+
 ## Latest: Exact Active Rays And Composed-Field Boundary
 
 Previous turn PROGRESS4859e3a9 closed selected-hit probes. New opt-in native

@@ -14,6 +14,13 @@ is dated evidence, not active instructions or a pending-work list.
 
 ## World And Data Contracts
 
+Source hierarchy prototype: docs/composed-height-hierarchies-2026-11-06.md.
+Immutable raw-grid extrema + separate F64 sampling guards; complete v4 interval
+composition with explicit supports/weights, never guessed exclusivity. Actual
+captured packet indexed, but no world mapper/WGSL/publication certificate.
+Cache indexes per source generation, not each render-origin change; GPU padding
+is not free hierarchy storage. Unknown support retains the canonical fallback.
+
 Composed interval audit: docs/composed-relief-interval-audit-2026-11-06.md.
 No current spatial composed-height hierarchy. v4 adds camera-minus-parent on
 top of actor blend: raw DEM/corner extrema are not a certificate. Preserve

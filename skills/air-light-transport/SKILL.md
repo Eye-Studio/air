@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Height interval groundwork: docs/composed-height-hierarchies-2026-11-06.md.
+Raw-source minmax != rounded F64 sampler != portable WGSL field bounds. Source
+indexes/composition exist but world support/weights need certification before
+skipping rays. Existing4x4pointlocal helper gathers heights; an empty-ceiling
+mode must not masquerade as a smaller derivative bound or repeat closed059b5bee.
+
 Hierarchy prerequisite: docs/composed-relief-interval-audit-2026-11-06.md.
 v4 additive composition is not a convex source union; derive full-field bounds
 including mapping/moat support before empty-space rejection. RawDEM extrema
