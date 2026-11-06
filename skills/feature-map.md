@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Native embedded global base: native/tools/export-default-relief.mjs and
+native/src/world/default_relief.rs, wired by build.rs/world/mod.rs. Shared
+producer/radius, validated permanent source, immutable cached admission;
+evidence and uncompleted ordinary-scene gates:
+docs/native-default-relief-loader-2026-11-06.md. No new web runtime/deploy.
+
 Native global GPU owner: gfx/global_relief.rs stores immutable packet/buffer
 generations; global_relief_gpu_tests.rs exercises actual shared WGSL binding18
 and snapshots on Vulkan/DX12. Full-byte/72-sample/current-device/limits evidence:

@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Native Embedded Relief Loader Checkpoint
+
+Added build-time verified default global cook and world/default_relief.rs cache;
+see docs/native-default-relief-loader-2026-11-06.md. Node2/Rust3 PASS on actual
+source, native-jolt offline rebuild42.91s. Ordinary Orbit profile/binding18
+integration is NOT done; Earth collider transaction/detail/photos/FPS OPEN.
+Codex Pascal completed only two scoped files and is CLOSED; coordinator wired
+build dependencies, tests and knowledge. No paid Cursor retry, no new browser
+or GPU acceptance/deploy. Counter access only promised manually by user, not
+confirmed enabled; do not alter settings or start Nsight on that assumption.
+
 ## Latest: Native Global GPU Owner And Actual Sampler Gate
 
 PUBLISHED14826672ded8b0fab0c3f7b24bb6b67192d00a47 /app783dce76f3 /

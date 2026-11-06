@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Native embedded base cook: docs/native-default-relief-loader-2026-11-06.md.
+Build-time source SHA/datum/dimensions checks +shared transfer/authored radius;
+world/default_relief.rs OnceLock Arc admission, no runtime Node/network/I/O.
+Actual 2 Node/3 Rust tests PASS. Adds 9.33MB cooked base; NOT ordinary scene
+activation, detailed imagery, collider migration or FPS acceptance.
+
 GPU storage successor: docs/native-global-relief-storage-2026-11-06.md. Actual
 full packet readback and72 production-WGSL coarse samples on Vulkan/DX12, max
 error0.0248m at fixed0.5m gate. Shared transfer now enforces shader Lipschitz

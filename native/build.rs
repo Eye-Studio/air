@@ -9,6 +9,29 @@ fn main() {
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
+    for path in [
+        "tools/export-default-relief.mjs",
+        "tools/earth-terrain-assets.mjs",
+        "../tools/global-relief-transfer.mjs",
+        "../engine/terrain/global-relief.mjs",
+        "../engine/terrain/global-relief-contract.mjs",
+        "../engine/world.js",
+        "../engine/bodies.js",
+        "../assets/world/terrain/global/relief-10min.json",
+        "../assets/world/terrain/global/relief-10min.airdem",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    assert!(
+        Command::new("node")
+            .arg("tools/export-default-relief.mjs")
+            .arg(env::var_os("OUT_DIR").expect("Cargo output directory"))
+            .current_dir(manifest)
+            .status()
+            .expect("Node default global relief exporter")
+            .success(),
+        "Default global relief export failed"
+    );
     for path in ["tools/export-global-relief-contract.mjs", "../engine/terrain/global-relief-contract.mjs"] {
         println!("cargo:rerun-if-changed={path}");
     }
