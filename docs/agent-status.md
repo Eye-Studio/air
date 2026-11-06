@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Latest: Nearest Opaque Cutoff Has Partial Gain, Not Admitted
+
+Previous turn PROGRESS57e915256 actual root counts identified missray costs.
+QAtools/specular-relief-nearest.mjs adds only dryExpand privateclosestopaque
+limit and prefirstsample/loopcheckpoint returns; canonicalmaxT/tExit/step/masks/
+patches/normals unchanged. SHA690cdc5d...; sameEXE95b09e92... VulkanA/B/A20draws
+each/16reheat/first4exclude:19.074832/18.347648/19.663744ms; p95better. Gain
+3.81..6.69%, controlsdrift3.09%; FAIL5%againstFIRSTcontrol =>NOTADMITTED.
+All60nativeimageSHA6b.../0nonfinite; original460browserdiff/exit1 unchanged.
+No DX12costmatrix/activation/deployment or blindthresholdsweep. Method/limits:
+docs/specular-relief-nearest-2026-11-06.md. Loopnumericcertificate stillOPEN,
+finite forward/bracket reasoning is not a universal compiler/provider proof.
+Independent CodexFermat safetyreview+10testsPASS/all3actualNaga0skip; selected
+F32controls are NOT proof. No Cursorpaidretry/nativebuild/productionbankchange.
+Dry `.hit`-only closure mandatory; cannot change Glass/Solar bodyDistance.
+Next needs dominant miss work without prioropaquehit or separatelyowned
+nearer explicitpatch ordering; neither is implemented. No budget/detailcut.
+FullgoalACTIVE/publicruntime unchanged; all ownedGPU/buildhandles terminal.
+
 ## Latest: Actual March Counts Identify Miss-Ray Work
 
 Previous turn PROGRESS f09cc727 rejected actualworkgroupqueue on cost. Thisturn

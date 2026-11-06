@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Nearest Opaque Relief Limit: Partial Gain, Not Admitted
+
+Actual dryExpand only, canonical stepping/maxT/masks/patches preserved. SameEXE
+VkA/B/A19.074832/18.347648/19.663744ms, gain3.81..6.69%, p95better but below
+fixed5%againstfirstcontrol.60nativeidentities/0nonfinite, originalbrowserdiff.
+NOactivation/DX12sweep/deploy. LoopnumericproofstillOPEN, `.hit`-onlyclosure
+required. docs/specular-relief-nearest-2026-11-06.md. Do not tune thresholds
+until a lucky measurement; dominant misswork lacks prioropaquehit.
+
 ## Workgroup Relief Queue: Cost Rejected
 
 Actual source-derived per-lane step/refill for dry Expand, 256jobs/64workers,

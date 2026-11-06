@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Nearestopaque QA: tools/specular-relief-nearest.mjs; only auditeddryExpand
+privatevisibilitylimit/pre-first-sample+loopcheckpoint. Sourcepin/samepayload/
+unchangedcanonicalstep/patch/mask. PartialVk gainNOTadmitted; numericgateopen:
+docs/specular-relief-nearest-2026-11-06.md. No productionregistration.
+
 Real rootwork telemetry: tools/specular-relief-counters.mjs -> diagnosticRGBA16F
 -> optional specular-replay AIR_REPLAY_DUMP_DIR -> analyze-relief-counters.mjs.
 Private counters/exact24bitpack/unusedfield guards/defaultOFF/nooverwrite export.

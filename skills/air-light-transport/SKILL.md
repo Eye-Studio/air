@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Nearestopaque cutoff partialgain, NOTadmitted:
+docs/specular-relief-nearest-2026-11-06.md. ActualVk3.81..6.69%gain fails5%
+firstcontrol;60nativeidentities not universalnumericproof. Dry `.hit`-only
+closure is essential because bodyDistance changes; never apply to Solar/Glass.
+Keep maxT/tExit/steps/patches/masks, no detailcut or blindthreshold sweep.
+
 Actual dry Expand rootwork: docs/specular-relief-counters-2026-11-06.md.
 28,853calls/486,813steps;91.24%steps endMISS,0exhaustions. Some90,822misssteps
 have an alreadyfound opaquehit. Next nearest-hit shortcut must preserve root

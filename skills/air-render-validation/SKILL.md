@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Nearest-hit partial gain: docs/specular-relief-nearest-2026-11-06.md. SameEXE
+60drawA/B/A retains native image but3.81%gain versus firstcontrol fails fixed5%
+gate; do not round/relax after results.10tests/Naga+selectedF32 controls do not
+close universalnumericproof. No DX12 sweep/activation/browser inference.
+
 Actual marcher-work image: docs/specular-relief-counters-2026-11-06.md. Counts
 are diagnostic colorreplacement/expected mismatch, not imagequality/FPS/cost.
 Opt-in AIR_REPLAY_DUMP_DIR dumps existing checked unpadded output/create_new,
