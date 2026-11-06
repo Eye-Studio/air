@@ -25,7 +25,8 @@ Invoke-Expression (Assignment 'arguments').Extent.Text
 $flags = @($arguments)
 $labelSwitch = @($ast.FindAll({ param($n)
     $n -is [System.Management.Automation.Language.IfStatementAst] -and
-    $n.Clauses[0].Item1.Extent.Text -eq '$BackendLabels'
+    $n.Clauses[0].Item1.Extent.Text -eq '$BackendLabels' -and
+    $n.Clauses[0].Item2.Extent.Text.Contains("--backend-labels")
 }, $true))
 if ($labelSwitch.Count -ne 1) { throw 'Expected one backend-label switch' }
 $BackendLabels = $true
@@ -120,6 +121,7 @@ $methods = @($owner.FindAll({ param($n) $n -is [System.Management.Automation.Lan
     ForEach-Object { [pscustomobject]@{ receiver = $_.Expression.Extent.Text; method = $_.Member.Value } })
 
 function Run-Owner($mode) {
+    $BackendLabels = $false; $markerRuntime = $null
     $state = [pscustomobject]@{ events = [Collections.Generic.List[string]]::new(); waits = 0; polls = 0; resumed = $false; terminated = $false }
     $output = Join-Path ([IO.Path]::GetTempPath()) ('air-guard-test-' + [guid]::NewGuid())
     $null = [IO.Directory]::CreateDirectory($output)
@@ -245,6 +247,163 @@ function inspect() {
 }
 const options = { skip: process.platform !== 'win32' };
 
+const markerProbe = String.raw`
+$ErrorActionPreference = 'Stop'
+$tokens = $null; $errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$functions = @($ast.FindAll({ param($n)
+    $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Test-AirDawnMarkerRuntime'
+}, $true))
+if ($functions.Count -ne 1) { throw 'Expected marker preflight' }
+Invoke-Expression $functions[0].Extent.Text
+$checks = @($ast.EndBlock.Statements | Where-Object {
+    $_ -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+    $_.Left.Extent.Text -in @('$resolvedDawnModule', '$markerRuntime')
+})
+if ($checks.Count -ne 2) { throw 'Expected resolved module and marker preflight assignments' }
+$preflight = ($checks | ForEach-Object { $_.Extent.Text }) -join [Environment]::NewLine
+$reportAssignment = @($ast.EndBlock.Statements | Where-Object {
+    $_ -is [System.Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -eq '$report'
+})
+if ($reportAssignment.Count -ne 1) { throw 'Expected guard report assignment' }
+$firstOutput = @($ast.FindAll({ param($n)
+    $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq 'New-Item'
+}, $true) | Sort-Object { $_.Extent.StartOffset })[0]
+$launch = @($ast.FindAll({ param($n)
+    $n -is [System.Management.Automation.Language.InvokeMemberExpressionAst] -and $n.Member.Value -eq 'StartSuspended'
+}, $true))
+if ($launch.Count -ne 1) { throw 'Expected single owned launch' }
+$orderSafe = $checks[-1].Extent.EndOffset -lt $firstOutput.Extent.StartOffset -and
+    $firstOutput.Extent.StartOffset -lt $launch[0].Extent.StartOffset
+
+function Run-MarkerCase($mode, $labels, $standalone) {
+    $state = [pscustomobject]@{ calls = [Collections.Generic.List[string]]::new(); outputCreated = $false; launched = $false }
+    $DawnModule = 'C:/caller alias/index.js'; $BackendLabels = $labels; $Standalone = $standalone
+    $markerRuntime = $null; $failure = $null; $report = $null
+    function Resolve-Path {
+        param($LiteralPath)
+        $state.calls.Add('resolve:' + $LiteralPath)
+        [pscustomobject]@{ ProviderPath = 'C:\resolved webgpu\index.js' }
+    }
+    function Get-Item {
+        param($LiteralPath)
+        if ($LiteralPath -ne 'C:\resolved webgpu\index.js') { throw 'Must inspect resolved index, not caller alias' }
+        $state.calls.Add('index:' + $LiteralPath)
+        [pscustomobject]@{ FullName = $LiteralPath; DirectoryName = 'C:\resolved webgpu';
+            Name = $(if ($mode -eq 'invalid-index') { 'proxy.js' } else { 'index.js' }); PSIsContainer = $mode -eq 'directory-index' }
+    }
+    function Test-Path {
+        param($LiteralPath, $PathType)
+        if ($PathType -ne 'Leaf') { throw 'Files, not directories, required' }
+        $state.calls.Add('exists:' + $LiteralPath)
+        if ($mode -eq 'missing-addon' -and $LiteralPath.EndsWith('dawn.node')) { return $false }
+        if ($mode -eq 'missing-runtime' -and $LiteralPath.EndsWith('WinPixEventRuntime.dll')) { return $false }
+        return $true
+    }
+    function Get-FileHash {
+        param($LiteralPath, $Algorithm)
+        $state.calls.Add('hash:' + $LiteralPath)
+        if ($Algorithm -cne 'SHA256') { throw 'Must use SHA256' }
+        if ($mode -eq 'hash-error') { throw 'simulated hash failure' }
+        [pscustomobject]@{ Hash = $(if ($mode -eq 'wrong-hash') { '0' * 64 } else {
+            '81adcfd8253c3489be720da7e30f16004dc9a1f02a8b418c6c3aef4993032e6d' }) }
+    }
+    function Get-AuthenticodeSignature {
+        param($LiteralPath)
+        $state.calls.Add('signature:' + $LiteralPath)
+        if ($mode -eq 'signature-error') { throw 'simulated signature failure' }
+        $certificate = [pscustomobject]@{}
+        $certificate | Add-Member ScriptMethod GetNameInfo {
+            param($type, $issuer)
+            if ($type -ne [Security.Cryptography.X509Certificates.X509NameType]::SimpleName -or $issuer) { throw 'Wrong signer identity query' }
+            if ($mode -eq 'wrong-signer') { return 'Other Microsoft Corporation Tools' }
+            return 'Microsoft Corporation'
+        }.GetNewClosure()
+        [pscustomobject]@{ Status = $(if ($mode -eq 'invalid-signature') { 'NotSigned' } else { 'Valid' });
+            SignerCertificate = $(if ($mode -eq 'missing-certificate') { $null } else { $certificate }) }
+    }
+    try {
+        Invoke-Expression $preflight
+        $state.outputCreated = $true
+        $state.launched = $true
+        $timer = [pscustomobject]@{ Elapsed = [pscustomobject]@{ TotalSeconds = 0 } }
+        $exitCode = 0; $files = @(); $cleanupErrors = [Collections.Generic.List[string]]::new()
+        Invoke-Expression $reportAssignment[0].Extent.Text
+    } catch { $failure = $_.Exception.Message }
+    [pscustomobject]@{ mode = $mode; labels = $labels; standalone = $standalone; failure = $failure;
+        outputCreated = $state.outputCreated; launched = $state.launched;
+        calls = @($state.calls); markerRuntime = $markerRuntime; report = $report }
+}
+$cases = foreach ($standalone in @($false, $true)) {
+    foreach ($mode in @('valid', 'invalid-index', 'directory-index', 'missing-addon', 'missing-runtime', 'wrong-hash',
+        'hash-error', 'invalid-signature', 'missing-certificate', 'wrong-signer', 'signature-error')) {
+        Run-MarkerCase $mode $true $standalone
+    }
+    Run-MarkerCase 'missing-runtime' $false $standalone
+}
+[pscustomobject]@{ orderSafe = $orderSafe; cases = @($cases) } | ConvertTo-Json -Depth 7 -Compress
+`;
+
+let markerEvidence;
+function inspectMarkers() {
+  if (markerEvidence) return markerEvidence;
+  const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', markerProbe], {
+    encoding: 'utf8', windowsHide: true, timeout: 15000,
+    env: { ...process.env, AIR_GUARD_PATH: fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1', import.meta.url)) },
+  });
+  assert.equal(result.status, 0, result.stderr || result.error?.message);
+  markerEvidence = JSON.parse(result.stdout.trim());
+  return markerEvidence;
+}
+
+test('label preflight rejects missing, corrupt or untrusted adjacent PIX before output or launch', options, () => {
+  assert.equal(inspectMarkers().orderSafe, true);
+  for (const result of inspectMarkers().cases.filter(value => value.labels && value.mode !== 'valid')) {
+    assert.ok(result.failure, result.mode);
+    assert.equal(result.outputCreated, false, result.mode);
+    assert.equal(result.launched, false, result.mode);
+    assert.equal(result.markerRuntime, null, result.mode);
+    if (['missing-addon', 'missing-runtime', 'wrong-hash', 'hash-error'].includes(result.mode)) {
+      assert.ok(!result.calls.some(call => call.startsWith('signature:')), 'reject early before signature lookup');
+    }
+  }
+});
+
+test('valid label preflight accepts only the pinned Microsoft DLL next to the resolved addon', options, () => {
+  for (const result of inspectMarkers().cases.filter(value => value.labels && value.mode === 'valid')) {
+    assert.equal(result.failure, null);
+    assert.equal(result.launched, true);
+    const runtime = result.markerRuntime;
+    const expectedPath = 'C:/resolved webgpu/dist/win32-x64/WinPixEventRuntime.dll';
+    assert.equal(runtime.dawnModulePath.replaceAll('\\', '/'), 'C:/resolved webgpu/index.js');
+    assert.equal(runtime.addonPath.replaceAll('\\', '/'), 'C:/resolved webgpu/dist/win32-x64/dawn.node');
+    assert.equal(runtime.path.replaceAll('\\', '/'), expectedPath);
+    assert.equal(runtime.sha256, '81ADCFD8253C3489BE720DA7E30F16004DC9A1F02A8B418C6C3AEF4993032E6D');
+    assert.equal(runtime.signatureStatus, 'Valid');
+    assert.equal(runtime.signer, 'Microsoft Corporation');
+    assert.equal(runtime.validated, true);
+    assert.equal(runtime.runtimeLoadingVerified, false);
+    assert.equal(result.report.backendLabels, true);
+    assert.deepEqual(result.report.markerRuntime, runtime);
+    assert.equal(result.report.runMode, result.standalone ? 'standalone-dawn-qa' : 'nsight-capture');
+    for (const key of ['sourceAccepted', 'ordinarySceneAccepted', 'performanceAccepted']) assert.equal(result.report[key], false);
+    const checked = result.calls.filter(call => call.startsWith('hash:') || call.startsWith('signature:'));
+    assert.deepEqual(checked.map(call => call.replaceAll('\\', '/')), ['hash:' + expectedPath, 'signature:' + expectedPath]);
+  }
+});
+
+test('without backend labels both profiler and standalone skip marker requirements', options, () => {
+  for (const result of inspectMarkers().cases.filter(value => !value.labels)) {
+    assert.equal(result.failure, null);
+    assert.equal(result.launched, true);
+    assert.equal(result.markerRuntime, null);
+    assert.equal(result.report.backendLabels, false);
+    assert.equal(result.report.markerRuntime, null);
+    assert.deepEqual(result.calls, ['resolve:C:/caller alias/index.js']);
+  }
+});
+
 test('profiler arguments evaluate to bounded capture and unmodified host policy', options, () => {
   const { flags, labelledFlags, standalonePlan } = inspect();
   assert.deepEqual(standalonePlan, { executable: 'C:/mock node.exe', arguments: [
@@ -316,7 +475,9 @@ test('cleanup terminates only the owned handle; no name/global process terminati
   assert.deepEqual(methods.filter(value => value.method === 'Terminate'), [{ receiver: '$process', method: 'Terminate' }]);
   assert.ok(!methods.some(value => ['Kill', 'ReadToEndAsync', 'ReadToEnd'].includes(value.method)));
   for (const command of commands) assert.ok(['Write-Output', 'Assert-AirProfilerCaps', 'Join-Path'].includes(command), command);
-  for (const key of ['sourceAccepted', 'ordinarySceneAccepted', 'performanceAccepted', 'cleanupErrors']) assert.ok(reportKeys.includes(key));
+  for (const key of ['sourceAccepted', 'ordinarySceneAccepted', 'performanceAccepted', 'cleanupErrors', 'backendLabels', 'markerRuntime']) assert.ok(reportKeys.includes(key));
+  assert.equal(cases.find(value => value.mode === 'normal').report.backendLabels, false);
+  assert.equal(cases.find(value => value.mode === 'normal').report.markerRuntime, null);
 });
 
 test('guard must reject an over-wall run even if profiler exits before first polling tick', options, () => {

@@ -1,0 +1,10 @@
+{
+  "dawnModulePath": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\dawn-node-062\\node_modules\\webgpu\\index.js",
+  "addonPath": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\dawn-node-062\\node_modules\\webgpu\\dist\\win32-x64\\dawn.node",
+  "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\dawn-node-062\\node_modules\\webgpu\\dist\\win32-x64\\WinPixEventRuntime.dll",
+  "sha256": "81ADCFD8253C3489BE720DA7E30F16004DC9A1F02A8B418C6C3AEF4993032E6D",
+  "signatureStatus": "Valid",
+  "signer": "Microsoft Corporation",
+  "validated": true,
+  "runtimeLoadingVerified": false
+}

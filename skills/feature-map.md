@@ -1,15 +1,21 @@
 # Air Feature And Implementation Map
 
+Recovered actual Dawn pass attribution: docs/nsight-dawn-pass-ranges-2026-11-06.md,
+tools/sky-query-color-dawn-qa.mjs beginSkyQueryPass opt-in groups;49namedrecords,
+signedPIX module observations and14exact readbacks. tests/nsight-dawn-ranges.test.mjs
+preserves raw labels/units/parent-child scope. No FPS/cause/occupancy acceptance;
+BackendLabels preflight prevents silent missing-runtime capture, not load proof.
+
 First gather/root fusion REJECTED: tools/sky-query-first-fused-candidate.mjs,
 verify-sky-query-first-fused-readback.mjs, optional QA --first-fused;
 docs/sky-query-first-fused-2026-11-06.md. Actual4pass1.573ms vsreference1.114ms;
 49tests/14retained artifacts, exactfirstroots/readiness/colors,2controls, but
 allfirst rootsMISS. No ordinary contract/activation; do not repeat unchanged.
 
-Current Dawn hardware attribution: native/tools/profile-dawn-sky.ps1,
+Earlier empty-range Dawn hardware capture: native/tools/profile-dawn-sky.ps1,
 tools/sky-query-color-dawn-qa.mjs optional --backend-labels;
 docs/nsight-dawn-sky-2026-11-06.md. Two actual captures/numeric checks pass;
-named regime records0, no kernel cause/FPS acceptance. AtomicJob/disk-log guard
+named regime records0 (superseded by recovered ranges above), no cause/FPS claim. AtomicJob/disk-log guard
 and13CPUtests; no production/deploy. Raw small exports retained with explicit
 missing attribution; do not retry unchanged marker/PATH configuration.
 

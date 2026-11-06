@@ -166,14 +166,37 @@ public sealed class AirOwnedProfilerJob : IDisposable {
 }
 '@
 }
+function Test-AirDawnMarkerRuntime {
+    param([Parameter(Mandatory = $true)][string]$DawnIndexPath)
+    $index = Get-Item -LiteralPath (Resolve-Path -LiteralPath $DawnIndexPath).ProviderPath
+    if ($index.PSIsContainer -or $index.Name -ine 'index.js') { throw 'Backend labels require the Dawn package index.js.' }
+    $addon = Join-Path $index.DirectoryName 'dist/win32-x64/dawn.node'
+    if (-not (Test-Path -LiteralPath $addon -PathType Leaf)) { throw 'Adjacent Dawn win32-x64 addon required for backend labels.' }
+    $runtime = Join-Path ([IO.Path]::GetDirectoryName($addon)) 'WinPixEventRuntime.dll'
+    if (-not (Test-Path -LiteralPath $runtime -PathType Leaf)) { throw 'Adjacent WinPixEventRuntime.dll required for backend labels.' }
+    $expected = '81ADCFD8253C3489BE720DA7E30F16004DC9A1F02A8B418C6C3AEF4993032E6D'
+    $hash = (Get-FileHash -LiteralPath $runtime -Algorithm SHA256).Hash
+    if ($hash -ine $expected) { throw 'Backend-label PIX runtime SHA256 mismatch.' }
+    $signature = Get-AuthenticodeSignature -LiteralPath $runtime
+    if ($signature.Status -ne 'Valid' -or $null -eq $signature.SignerCertificate) {
+        throw 'Backend-label PIX runtime requires a Valid Authenticode signature.'
+    }
+    $signer = $signature.SignerCertificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+    if ($signer -cne 'Microsoft Corporation') { throw 'Backend-label PIX runtime signer must be Microsoft Corporation.' }
+    return [pscustomobject]@{ dawnModulePath = $index.FullName; addonPath = $addon;
+        path = $runtime; sha256 = $hash.ToUpperInvariant(); signatureStatus = 'Valid'; signer = $signer;
+        validated = $true; runtimeLoadingVerified = $false }
+}
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$resolvedDawnModule = (Resolve-Path -LiteralPath $DawnModule).ProviderPath
+$markerRuntime = if ($BackendLabels) { Test-AirDawnMarkerRuntime -DawnIndexPath $resolvedDawnModule } else { $null }
 $ngfx = if (-not $Standalone) {
     (Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Graphics 2026.3.1/host/windows-desktop-nomad-x64/ngfx.exe').Path
 } else { $null }
 $node = (Get-Command node -CommandType Application | Select-Object -First 1).Source
 $targetArgs = @((Join-Path $repo 'tools/sky-query-color-dawn-qa.mjs'),
     (Resolve-Path -LiteralPath $Capture).Path, (Resolve-Path -LiteralPath $OriginalCapture).Path,
-    (Resolve-Path -LiteralPath $RayDump).Path, (Resolve-Path -LiteralPath $DawnModule).Path)
+    (Resolve-Path -LiteralPath $RayDump).Path, $resolvedDawnModule)
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw 'Fresh profiler output directory required.' }
 $null = New-Item -ItemType Directory -Path $output
@@ -228,6 +251,7 @@ try { $files = @(Get-ChildItem -LiteralPath $trace -File -Recurse | ForEach-Obje
     [pscustomobject]@{ name = [IO.Path]::GetRelativePath($trace, $_.FullName); bytes = $_.Length }
 }) } catch { $cleanupErrors.Add("Trace inventory: $($_.Exception.Message)") }
 $report = [pscustomobject]@{ profilerExit = $exitCode; failure = $failure; seconds = $timer.Elapsed.TotalSeconds;
+    backendLabels = [bool]$BackendLabels; markerRuntime = $markerRuntime;
     runMode = $(if ($Standalone) { 'standalone-dawn-qa' } else { 'nsight-capture' });
     cleanupErrors = @($cleanupErrors); clockPolicy = 'unaltered'; files = $files;
     outputCapPolicy = '256MiB polled every 500ms plus preflight/final; not a filesystem quota';

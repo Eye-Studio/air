@@ -3,7 +3,16 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Latest continuation PROGRESS: first gather/root materialization fusion actually
+Latest continuation PROGRESS: Dawn hardware attribution RECOVERED. Adjacent
+signedPIX DLL actually loaded (live module observations); parent11ranges,
+then explicit pass groups49ranges (11parents/38children). Numeric14artifacts
+identical,8WGSL sources unchanged. docs/nsight-dawn-pass-ranges-2026-11-06.md.
+34focused/220expanded tests pass; actual final preflight helper Valid/no launch.
+First-root L1TEX wait6.884 vsreference1.218 perelapsedcycle is NOT %time/cause.
+Next examine dependent memory/source-field loads or actual SASS; no extra capture
+needed just to recover names. -BackendLabels now requires signed adjacentPIX.
+
+Previous continuation: first gather/root materialization fusion actually
 executed, roots/readiness/colors bit-identical and2controls;14retained artifacts.
 Cost FAIL unchanged: reference1.114112ms/split1.572864/fused1.572864. No activation.
 49focused/200expanded tests pass; docs/sky-query-first-fused-2026-11-06.md. Fixture first roots
@@ -32,12 +41,14 @@ are NOT Solar/full-image/FPS/native application/Metal acceptance.
 
 ## Next
 
-Next: generated-code/pipeline identity or traversal cost attribution. Removing
+Next: generated-code/SASS or dependent memory/source-field traversal attribution.
+Actual pass names/counters are available; do not repeat the marker-loader repair.
+Removing
 the first request-materialization boundary was TESTED and failed cost; no more
 producer/root-fusion, typed-origin/layout/dedup/compaction spelling sweeps.
-For hardware attribution verify actual PIX loading/backend marker support;
-the label/PATH trial did not recover named records. Installed UI file-dialog
-automation failed; no pipeline/source export. Owned UI and profiler now terminal.
+The old label/PATH trial failed, but adjacentDLL +explicitpass groups now work.
+Installed UI file-dialog automation previously failed; no pipeline/source export.
+All owned profiler/target processes are terminal.
 Continue generated-code/hardware attribution of standalone view root versus inlined
 canonical sky. Compact launch reduction is now TESTED and did not pass cost.
 Do not repeat it unchanged or claim historical native Nsight traces profile new

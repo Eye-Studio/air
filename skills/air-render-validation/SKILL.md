@@ -3,27 +3,19 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
-First producer/root fusion: docs/sky-query-first-fused-2026-11-06.md. ActualGPU
-4pass graph,14retained artifacts/49tests, exact roots/readiness/colors +2controls.
-ALLfirst rootsMISS: no general positive-root coverage. CostFAIL reference1.114ms
-vsfused1.573ms (same as5pass split); do not repeat or activate. Offline checker
-tests rehashed source-direction/inactivebytes as well as roots/tags/colors.
+Dawn pass attribution is recovered: docs/nsight-dawn-pass-ranges-2026-11-06.md.
+Adjacent signed PIX was observed loaded; opt-in groups expose parent/child
+ranges. Preflight is not load evidence; sampled counters are not causal time,
+occupancy or register counts. Never sum overlapping scopes or call instrumented
+warmup times FPS. Earlier empty exports are history, not a current blocker.
 
-Current Dawn capture: docs/nsight-dawn-sky-2026-11-06.md. Two realD3D12 traces,
-exact52artifact checks, but named regime records0. Whole-capture counters are
-NOT kernel bottleneck/occupancy/FPS evidence. Backend-label +localPIX PATH trial
-did not recover attribution; actualDLL loading unverified, no unchanged retry.
-Revised profiler uses atomicJob/suspended launch/directdisk logs/independent
-cleanup;13tests and real second capture pass. No ordinary activation/deploy.
-
-Current compact gate: docs/sky-query-compaction-2026-11-06.md. Actual GPU indirect
-80/954groups;262144f32-word color identity/4negative controls pass.198focused
-Node tests pass, including independent52artifact map/request/root/tail/args
-verification. Seven-pass GPU cost FAILS: mixed medians reference1.540ms versus
-compact2.228ms; smaller launches are not a speedup or sampled clock/stall proof.
-No ordinary activation/full-scene/image/FPS/native-host/Metal acceptance.
-Coordinator owns new-kernel code/hardware attribution and profiling tools;
-historical native Nsight traces are not profiles of these new Dawn kernels.
+Query-split prototypes remain QA-only. Independent raw root/readiness/color and
+omission/tag/tail checks do not replace ALL-pass cost acceptance. Compact queues
+and first producer/root fusion failed cost; do not repeat unchanged. See
+docs/sky-query-compaction-2026-11-06.md and docs/sky-query-first-fused-2026-11-06.md
+for exact fixtures, metrics, tests and closed variants. Their first-root sky
+fixture is all-miss, not positive-hit coverage. Full Solar/image/FPS/native/Metal
+acceptance remains open; old native traces do not profile new Dawn kernels.
 
 Earlier sky evidence, not pending scheduling instructions:
 docs/sky-query-layout-2026-11-06.md (19readbacks, packing/shared Sun cost fail),

@@ -5,26 +5,20 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-First gather/root fusion cost REJECTED: docs/sky-query-first-fused-2026-11-06.md.
-QA-only direct pass produces roots+ready before volume on SAMEencoder; no generic
-batch completion certificate forged, retirement follows completed submission.
-No ordinary fused-result owner API was added for failed cost.49tests/14artifacts
-prove fixed allMISS consistency, not general roots/FPS/host parity. No activation.
+Current Dawn profiling: docs/nsight-dawn-pass-ranges-2026-11-06.md. Descriptor
+labels are not timing ranges; opt-in explicit groups recover named scopes after
+actual adjacent PIX loading. Preflight alone is not load proof. Sampled rates
+are not causal time/occupancy/register attribution. Atomic Job ownership and
+disk logs bound diagnostics; the polled output cap is not a filesystem quota.
 
-Current new-kernel profiling: docs/nsight-dawn-sky-2026-11-06.md. ActualDawn
-captures preserve exactcolor, but exports have0namedregimes; no per-stage cause
-claim. QA-only backend labels are opt-in; PIX PATH presence is not DLL-load proof.
-No production graph or optimization/validation flag change. AtomicJob launcher
-has explicit handle inheritance/disk logs; polled output cap is not disk quota.
-
-GPU compact owner/indirect execution: docs/sky-query-compaction-2026-11-06.md.
-Optional counter/map/16Bargs buffers, same-encoder producer/finalize/root order,
-fenced retirement, GPU-only dispatch count and per-record reduction maps.
-Actual indirect80/954groups, numeric/4negative controls and198focused tests pass;
-seven-pass GPU cost FAILS (mixed medians reference1.540ms/compact2.228ms).
-No ordinary activation/full-scene/FPS/native-host/Metal acceptance. `dispatch`
-property remains capacity. Coordinator owns new-kernel code/hardware attribution;
-historical native Nsight traces are not profiles of these Dawn kernels.
+Query prototypes are not ordinary renderer contracts. Compact owner invariants:
+same-encoder producer/finalize/indirect-root order, fenced retirement, current
+record maps, no CPU query-count readback; dispatch remains capacity. Actual
+numeric gates passed but cost failed: docs/sky-query-compaction-2026-11-06.md.
+Direct first-producer/root fusion also failed cost; it forged no generic-owner
+completion certificate and added no ordinary fused-result API. Evidence/limits:
+docs/sky-query-first-fused-2026-11-06.md. Do not activate or repeat closed variants
+unchanged. Ordinary full-scene/FPS/native/Metal acceptance remains open.
 
 Earlier evidence, not pending scheduling instructions:
 docs/sky-query-layout-2026-11-06.md (fixed-capacity packing/shared Sun cost fail),

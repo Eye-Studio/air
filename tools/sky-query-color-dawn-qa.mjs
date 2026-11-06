@@ -24,6 +24,23 @@ export function skyQueryDawnOptions(backendLabels = false) {
     ? ['enable-dawn-features=use_user_defined_labels_in_backend'] : [])];
 }
 
+export function beginSkyQueryPass(encoder, descriptor, marker = null) {
+  if (marker === null) return encoder.beginComputePass(descriptor);
+  check(typeof marker === 'string' && marker.startsWith('AirSkyQA/'), 'Diagnostic pass marker required');
+  encoder.pushDebugGroup(marker);
+  let pass;
+  try { pass = encoder.beginComputePass(descriptor); }
+  catch (error) { encoder.popDebugGroup(); throw error; }
+  // Descriptor labels name objects; explicit groups provide profiler time ranges.
+  return {
+    setPipeline: (...args) => pass.setPipeline(...args),
+    setBindGroup: (...args) => pass.setBindGroup(...args),
+    dispatchWorkgroups: (...args) => pass.dispatchWorkgroups(...args),
+    dispatchWorkgroupsIndirect: (...args) => pass.dispatchWorkgroupsIndirect(...args),
+    end() { try { pass.end(); } finally { encoder.popDebugGroup(); } },
+  };
+}
+
 export function skyQueryQaModes() {
   const plain = { first: 'first', root: 'root', volume: 'volume', color: 'color' };
   const coherent = { ...plain, first: 'coherentFirst', volume: 'coherentVolume', color: 'coherentColor' };
@@ -168,8 +185,10 @@ export async function main(args) {
           : ['first-gather', 'first-root', 'volume-gather', 'volume-root', 'color'];
         const ordered = { beginComputePass(d = {}) {
           const index = passCount++, begin = index * 2;
-          return encoder.beginComputePass({ ...d, label: `AirSkyQA/${label}/${passNames[index]}`,
-            ...(querySet ? { timestampWrites: { querySet, beginningOfPassWriteIndex: begin, endOfPassWriteIndex: begin + 1 } } : {}) });
+          const passLabel = `AirSkyQA/${label}/${passNames[index]}`;
+          return beginSkyQueryPass(encoder, { ...d, label: passLabel,
+            ...(querySet ? { timestampWrites: { querySet, beginningOfPassWriteIndex: begin, endOfPassWriteIndex: begin + 1 } } : {}) },
+          backendLabels ? passLabel : null);
         } };
         const options = name => ({ pipeline: pipelines[name].pipeline, sceneBindGroups: bindGroups(name, dependencies),
           device, identity, dynamicOffsets: [[], [], stages[name].bindGroups[2].entries.some(e => e.buffer?.hasDynamicOffset) ? [0] : []] });
