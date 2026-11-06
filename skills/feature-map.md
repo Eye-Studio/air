@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Delivery53394b1bb /app4441f33124: dry Glass indexed storage is public; actual
+CI42144684730SUCCESS +independenttrustedHTTPS release receipt. Source/method/
+Vk+DX12wholegraph gates and limits: docs/glass-indexed-storage-2026-11-06.md.
+
 Dry Glass indexed-storage optimization: shared ray-glass-transport-builder.js
 compactOpaqueGlassTransport; exact source/ABI oracle glass-dry-indexed-storage
 test and full real Orbit Vulkan/DX12 A/B/A evidence:

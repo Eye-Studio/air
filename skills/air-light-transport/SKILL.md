@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Indexed dry Glass source now PUBLISHED53394b1bb /app4441f33124. Actual CI
+42144684730SUCCESS and independent trustedHTTPS revision/bundles/UI PASS;
+delivery receipt linked in docs/glass-indexed-storage-2026-11-06.md. Bounded
+native fullGPU gains below do NOT establish browser/M4/FPS or cold startup.
+
 Exact dry Glass indexed storage: docs/glass-indexed-storage-2026-11-06.md.
 Expand/Local/Solar avoid full base-record copies; same leg count/index policy,
 1104B ABI/Z3/optics. Independent pinned preceding-builder source oracle; wet

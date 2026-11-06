@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Published Dry Glass Indexed Storage
+
+PUBLISHED53394b1bb3f94cdd514ed87fa24832dd190e8525 /app4441f33124 /
+character681dac9a87. Deploy42144684730 SUCCESS; independent trustedHTTPS exact
+revision/landing+gameHTML/fivebundles/fourUIassets PASS; fullreceipt and rawGPU
+data docs/evidence/glass-indexed-storage-20261106/. Docs-only successor not a
+new runtime. NativeVk fullgraph A/B/A8%gain and DX12~3.5% with exactperbackend
+input/primary/HDR preserved, sourceguard/wetbyteparity/fullNode/native/window
+gates PASS as below. No new browserGPU/visual/M4/FPS claim; BrowserUse absent.
+All ownGPU windows/tests/builds/workerhandles terminal, no newsecurity/counter
+change. GoalACTIVE: continue actual browserEarth/transport/startup/worldparity
+gates, not repeated samecopycandidate/A/B/A. Coldshadercreation stillOPEN.
+
 ## Latest: Exact Dry Glass Storage Optimization Accepted, Delivery Pending
 
 Previousfixedreplayturn PROGRESS/c2160be0c pushed. Current shared dryGlass

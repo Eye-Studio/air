@@ -73,7 +73,15 @@ App EXE SHA256 `3952fc621156063d97e9e2d8c7ee5fc65f8263e72c9393043fa56c480c8ebecc
 
 Web build PASS178.1s, local candidate app2214d1eecc /character681dac9a87 /
 stylesbe87a848e6, marked dirty c2160be0 base. This proves local bundling, NOT
-public delivery, browser GPU image or FPS. Publication/HTTPS verification pending.
+public delivery, browser GPU image or FPS.
+
+PUBLISHED53394b1bb3f94cdd514ed87fa24832dd190e8525: Deploy42144684730 SUCCESS,
+then independent trusted HTTPS verifier PASS exact revision, landing/game HTML
+references, five bundle contents and four UI assets. BuiltAt2026-11-06T01:36:45.591Z,
+public app4441f33124 (1817970B), character681dac9a87 (1026496B), stylesbe87a848e6.
+Complete verifier receipt `docs/evidence/glass-indexed-storage-20261106/public-release.json`.
+Browser Use was unavailable: no new browser GPU/image/FPS acceptance. Native
+ordinary-window and fixed replay evidence above remain scoped to native.
 
 The source-contract worker edited only its bounded tests and is closed. Both
 backend A/B/A owners exited. No paid Cursor retry. Whole project goal, browser
