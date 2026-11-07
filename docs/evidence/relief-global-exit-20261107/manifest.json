@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "candidate-stdout.log.gz",
+      "bytes": 128846,
+      "sha256": "37e37f1fd4fd98ea7ae2f5a75bf7a67339fcd479147e01cdafe09058780c667c"
+    },
+    {
+      "file": "candidate-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "candidate-guard.json.gz",
+      "bytes": 531,
+      "sha256": "f175512fefbc0eea359cc23c344c17dd4caa99fda6f8d6c91bc20bec56b5890b"
+    },
+    {
+      "file": "before-stdout.log.gz",
+      "bytes": 128863,
+      "sha256": "28dc57880b55f5c7dab26d7b5c6edb08a332b867371bd0789fcb57b739f1aa07"
+    },
+    {
+      "file": "before-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "before-guard.json.gz",
+      "bytes": 526,
+      "sha256": "483c4128a91d7e03a5e87f4a0154bfb51f877e43166feca704415e2e36b96287"
+    },
+    {
+      "file": "middle-stdout.log.gz",
+      "bytes": 128803,
+      "sha256": "2f14ef2d6600247e77c9b3c98dd0e0fb2a04adc58d16a540c8e5a1e218043db6"
+    },
+    {
+      "file": "middle-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "middle-guard.json.gz",
+      "bytes": 529,
+      "sha256": "9d314b3c3d945e4f70fea18d2fd4b6af4282d63b9f5ae48632912c48883af43d"
+    },
+    {
+      "file": "after-stdout.log.gz",
+      "bytes": 128822,
+      "sha256": "2110b2e405524c8136eaac95e0a39b30275c67f9d4501168577c044b9638398f"
+    },
+    {
+      "file": "after-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "after-guard.json.gz",
+      "bytes": 526,
+      "sha256": "f1b4f4988d0bc64ad3c8662212f5f6086347f7bf129ac0cb3a14386d3fac3fd5"
+    },
+    {
+      "file": "native.rgba16float.gz",
+      "bytes": 3523936,
+      "sha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 3162,
+      "sha256": "2798490beed5d28b45ccd16a07c3f07779fc037ae053c2250bda2091869e9a4b"
+    }
+  ]
+}

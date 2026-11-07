@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Whole-segment global exit COSTFAIL: docs/relief-global-exit-2026-11-07.md.
+Literal fullfield + maxremainingtol prevents parent/tolerance shortcuts, but
+preloopcheckA/B/A19.547/20.265/19.655ms =3.39%SLOWER. Solar4gainloseselsewhere;
+32same nativeimages/old460browserdiff notportableproof. Close universalcheck,
+nomargin/thresholdsweeps or droppingfullfield. Next instruction/resourcecost,
+notanotherexpensivecoordinate/cache proof. No ordinary/FPS/deploy acceptance.
+
 Exact longroot args: docs/solar-root-arguments-2026-11-07.md. BOTH1024real
 advances/0retry/0repeatT; positivefield4..6km with metre-scale trace.z. Cap is
 point-footprint supportentry distance, not unconditional gridstep. Next qualified

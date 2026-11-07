@@ -2,6 +2,16 @@
 
 ## State
 
+Latest continuation PROGRESS: whole-segment global-bound QA COSTREJECTED;
+docs/relief-global-exit-2026-11-07.md. One pre-loop complete-field/tolerance
+exclusion, no resource/budget/source-detail changes.32outputs same nativehash/
+old460browserdiff/strict exit1. Warm A/B/A19.546816/20.264608/19.654816ms,
+reference drift.551%, candidate3.39%SLOWER; Solar4 improves but5/6regress.
+ColdSolarcompile66.324s. No ordinary/default/deploy activation. DoNOTrepeat
+unchanged/sweepmargins/dropfullfield. Next instruction/resource cost of complete
+field evaluation at everyeligible root; not another coordinate/cache proof or
+loopcount-as-time. OriginalfullgoalACTIVE, FPSnotfixed. Prior6a68a666cPROGRESS.
+
 Latest continuation PROGRESS: exact22word longroot args/progress,
 docs/solar-root-arguments-2026-11-07.md. Child24144exit1/71.089s,2same finite
 diagnostic images43b97c61..., no cleanup/GPUerrors. Capture024ae6f2/EXE1fbfebb7.
