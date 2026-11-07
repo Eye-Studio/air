@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Regional coarse elision: shaders/webgpu/regional-parent-elision.mjs through
+shared registration/finalizeStageGraph. ONLY dry fused single-point-v3 Expand;
+regionalParentElision:false is exact baseline. Other passes/ABI/detail unchanged.
+Keep one fallback call site; exact weight1/normal fine skips unused coarse,
+zero/subnormal/transition retain mix. Release d97584d12/CI42340552501 SUCCESS,
+exact public HTTPS bytes verified. See
+docs/regional-parent-elision-release-2026-11-07.md and its retained evidence.
+VK~7.1%/DX~6.5% retained-component gain is NOT whole-scene FPS/browser parity.
+
 Specular sky-call fusion shipped d582807f7: docs/sky-call-fusion-release-2026-11-06.md.
 One shared Solar sky site, unchanged math/ABI; measured DXC gain27.3..27.6%,
 Vk<1%component regression within5%gate, native images preserved. CI/public

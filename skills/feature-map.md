@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Regional coarse elision: shaders/webgpu/regional-parent-elision.mjs;
+ray-pass-manifest.js::finalizeStageGraph admits only dry fused single-point
+SpecularExpand. Shared browser/native generator, exact disable control.
+Release/evidence: docs/regional-parent-elision-release-2026-11-07.md.
+Public d97584d12 verified; component gain does not close full-game FPS/parity.
+
 Workgroup/dispatch diagnostic contract: capture_io.rs::common_workgroup parses
 actual selected WGSL entries via Naga/static/common2D shape; horizontal capture
 transform retains valid global invocation coordinates and inert padded lanes.

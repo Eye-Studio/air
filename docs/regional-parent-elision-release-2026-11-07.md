@@ -54,3 +54,36 @@ Selected main-tree tests, non-force publication, CI result and exact trusted
 public HTTPS bytes are separate pending delivery gates. No ordinary browser
 image/frame-time/startup verification is available here; do not bypass prior URL
 policy stops or call replay speed whole-game FPS. Full original goal stays open.
+
+## Verified Delivery
+
+Selected release d97584d1273c3b78e79d7a8f1b96232ba28a3bce/tree
+64ef2388ccdd68c25b540603627991ff7fc3e24c contains exactly8paths: three production
+files, four standalone/compatibility test files and this receipt. Normal HEAD/
+index were preserved by a private Git index; non-force main push succeeded.
+No package/lock/Docker/workflow/scene/asset changes or QA dependencies selected.
+
+Clean exported selected tree:3194total/3134PASS/0FAIL/60skip,165.83s. Existing
+pinned node_modules and prepared BMNG tiles were locally junction-mounted,
+without modifying tracked test inputs. One new metadata-capture test skips in
+this clean tree; its actual source pins/equality and Naga were executed in the
+source worktree. The broader research tree initially exposed stale historical
+pre-wrap fixtures; strict shared projection and explicit regional opt-out keep
+all three original SHA pins. After repair, a complete fresh run passes:
+4320total/4281PASS/0FAIL/39skip,290.94s. No historical tool pin was widened.
+
+Deploy42340552501 SUCCESS2026-11-07T05:00:04Z; build-push128307060547 and
+deploy128307746069 succeeded. Runner disk gate passed; no cleanup/retry or extra
+Telegram diagnostic was sent. Server build cache reuse/disk-after-build were
+not independently measured. Source-data preparation is not GPU shader cache.
+
+Independent normal trusted HTTPS verification finds the exact release revision,
+clean build2026-11-07T04:58:43.572Z, declared HTML/bundle/UI-asset hashes. Public
+app.5d337a33aa.js includes the Expand routing/disable flag; public
+character.16683adb76.js includes the registered shared transform and exact
+single-call/unit-normal WGSL. Full SHA/byte counts/markers are retained, not
+inferred only from a green CI check. No browser execution/visual/FPS claim.
+
+Lossless integration logs, selected-tree receipt, completed CI status and both
+public checks: docs/evidence/regional-parent-integration-20261107/, raw hashes
+in manifest.json. Full original engine/game/platform goal remains ACTIVE.
