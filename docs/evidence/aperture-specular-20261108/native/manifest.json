@@ -1,0 +1,159 @@
+{
+  "records": [
+    {
+      "file": "lab/specular-prepare.wgsl",
+      "bytes": 21273,
+      "sha256": "c6c006790300780747d089fe2a6a530991fe62cad30a277d08ba040f539d82ca",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/specular-expand.wgsl",
+      "bytes": 53396,
+      "sha256": "b253684a0564063b060a8b3b7d0d6ca5cfd9f5b333ee229517f8cd2487944c35",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/specular-lighting.wgsl",
+      "bytes": 42404,
+      "sha256": "83d4586238f50c4e947feccde489700d6d1ce0100ed9e924f208d105a8d53247",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/specular-solar-lighting.wgsl",
+      "bytes": 47781,
+      "sha256": "be5febfcd480faee7c39e47689a0d3c647793c170c3eb3d26c4a39556f41b35c",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/specular-compose.wgsl",
+      "bytes": 23106,
+      "sha256": "ccf907829771d497034559f67c015e8fc31c54783d86050739223693f5632d3a",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/specular-prepare.wgsl",
+      "bytes": 21255,
+      "sha256": "1e018f22ac8fdd0dc45e9380a4e0410c8b0e7ec2c48956c92ffd60944a1f5fc1",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/specular-expand.wgsl",
+      "bytes": 69216,
+      "sha256": "099ad536b10e6b34d50f93cc1697a7d9ea5e015ce203f6b12fe9195f77bf2ff5",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/specular-lighting.wgsl",
+      "bytes": 50605,
+      "sha256": "02632f026081943540477841a5b551d0669e7b7bcd638d1ead8e61c779963857",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/specular-solar-lighting.wgsl",
+      "bytes": 63081,
+      "sha256": "e61384c9151b6117c3ab09fd814885b55a5d1baa48f492665c6a0978b42a723c",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/specular-compose.wgsl",
+      "bytes": 23088,
+      "sha256": "84e64a9028426788615b48d17c74f4e28e26604c45e5e39ea842be69bae2188e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/specular-prepare.wgsl",
+      "bytes": 21886,
+      "sha256": "bc65d9f7c4936e46083be2e78f6025c2b42d1f0dd4b6725ce9701e9bd398240b",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/specular-expand.wgsl",
+      "bytes": 78194,
+      "sha256": "bc5596be8197ef9ca95aca9b028dc7a2d3a2fb7feee83c015f9ac0c212836824",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/specular-lighting.wgsl",
+      "bytes": 58639,
+      "sha256": "91053457f7185444d291130a23e59d786a8de1ac13fad94b9b751172b448bd8d",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/specular-solar-lighting.wgsl",
+      "bytes": 71115,
+      "sha256": "d6799d02f80b3cceea936077616988c0f145bcf6b2323a305466e23b650e690e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/specular-compose.wgsl",
+      "bytes": 23719,
+      "sha256": "9549ff620e0f4d579b5eb1f17ce6553d947830da77d6f1056837a498a0270203",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional five-stage optical Specular with unchanged384B/group2 continuation ABI; no native runtime or full optics acceptance."
+}

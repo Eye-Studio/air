@@ -72,3 +72,6 @@ docs/evidence/aperture-pixel-20261107/**/*.bin binary
 docs/evidence/aperture-lens-state-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/aperture-lens-state-20261108/**/*.gz binary
 docs/evidence/aperture-lens-state-20261108/**/*.bin binary
+docs/evidence/aperture-specular-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/aperture-specular-20261108/**/*.gz binary
+docs/evidence/aperture-specular-20261108/**/*.bin binary

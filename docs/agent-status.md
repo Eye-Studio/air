@@ -49,6 +49,18 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Staged optical Specular: `docs/dof-staged-specular-2026-11-08.md`.
+  Existing5stages/384B/group2 unchanged; group3seq16B+demand andstoredF16lens
+  inallstages. ActualLab mirrorfloor/sphere+emission: maxparity .000977 vs
+  CPU-camera stagedreference, wronglens2.756, contribution2.752. Sameprimary
+  state, finiteHDR. All15optionalnativeexports Naga pass (NOTnativeGPU).
+  Archive51GPU+16native/14sources;9focusedtests. Current5WGSL equalexecuted
+  modules moduloLF. No default/deploy/noise/FPS acceptance; next otherlegs/
+  ownership/character before boundedreconstruction. DO NOTrepeatbaselinecount
+  trials. UIapertureworld vsvirtualexposure model isseparate; roll/historybug
+  suggestion WITHDRAWN (existingpostmotioneligibilityalreadyrejectsroll).
+  FullNode4686pass38skip0fail; allownedGPU/export/testhandles terminal.
+
 - Authoritative F16 lens state: `docs/dof-lens-state-2026-11-08.md`.
   Quantize BEFORE primarytrace, storeHit3.zw+UVxy; same storedray consumed by
   Direct5 andrawIndirect. SharedABI/pureplan rejects lateRaster andwrongowner;

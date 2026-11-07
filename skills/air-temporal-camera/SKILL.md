@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Staged reflections: `../../docs/dof-staged-specular-2026-11-08.md`. Authoritative
+storedlens nowflows through5Specular stages, actualCPUcamera/control evidence;
+NOT finalnoise/default/FPS. No rollhistorybug established: existingpost rejects
+screenmotion. Ordinaryaperturedefault .06m differsfromvirtualexposure-mmHUD;
+don'thidealgorithmerror byarbitrarily reducingaperture.
+
 Authoritative lens: `../../docs/dof-lens-state-2026-11-08.md`. Quantize F16
 BEFOREtrace thenpublishHit3.zw; Direct5/rawIndirect use storedray. GPU .000977
 max parity, wrongcamera controls fail; GIactuallycontributes.18tests/24Naga.

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Staged optical Specular: `../../docs/dof-staged-specular-2026-11-08.md`.
+Same5modules/384B/group2; group3sequence+demand, storedlens initializedbefore
+camera/records inallstages. ActualLab CPUcamera parity .000977max, wronglens
+andreflectioncontribution gates nonzero.15Naga exports NOTnativeGPU/world/
+ordinary acceptance. Otherlegs/character/noise/cost remainopen.
+
 Shared lens state: `../../docs/dof-lens-state-2026-11-08.md`. Actual quantized
 primary+Direct5+enabledIndirect use storedHit3.zw; physicaltexture differential
 origin redirected under canonicalguard. Nominalplanet anchors stayunchanged;

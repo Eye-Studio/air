@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
+import { imageError, opticalFrameScene as scene } from '../tools/aperture-frame-reference.mjs';
+import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
+import { createLensStateSpecular } from '../shaders/webgpu/aperture-lens-specular.mjs';
+
+const root = new URL('../docs/evidence/aperture-specular-20261108/', import.meta.url);
+const index = JSON.parse(await readFile(new URL('index.json', root), 'utf8'));
+const sha = b => createHash('sha256').update(b).digest('hex');
+const normalize = b => b.toString().replaceAll('\r\n', '\n');
+async function load(name, native = false) {
+  const pin = (native ? index.nativeArtifacts : index.artifacts)[name]; assert.ok(pin, name);
+  const stored = await readFile(new URL(pin.file, root)); assert.equal(stored.length, pin.storedBytes); assert.equal(sha(stored), pin.storedSha256);
+  const raw = pin.compressed ? gunzipSync(stored) : stored;
+  assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256); return raw;
+}
+const report = JSON.parse(await load('report.json')), [W, H] = report.size;
+const hdr = b => Float64Array.from({ length: W * H * 4 }, (_, i) => decodeHalf(b.readUInt16LE(i * 2)));
+
+test('staged optical Specular artifacts, Naga exports and current source snapshots retain their exact pins', async () => {
+  assert.equal(index.mode, 'specular'); assert.equal(Object.keys(index.artifacts).length, 51);
+  assert.equal(Object.keys(index.nativeArtifacts).length, 16); assert.equal(Object.keys(index.sources).length, 14);
+  for (const [name, pin] of Object.entries(report.pins)) {
+    const raw = await load(name); assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256);
+  }
+  for (const [path, pin] of Object.entries(index.sources)) {
+    const saved = await readFile(new URL(pin.file, root)), current = await readFile(new URL('../' + path, import.meta.url));
+    assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256); assert.equal(normalize(current), normalize(saved), path);
+  }
+  const native = JSON.parse(await load('manifest.json', true));
+  assert.equal(native.records.length, 15); assert.equal(native.nagaValidated, true);
+  assert.equal(native.gpuExecuted, false); assert.equal(native.runtimeActivated, false);
+  for (const pin of native.records) {
+    const raw = await load(pin.file, true); assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256);
+    assert.equal(pin.validation.exitCode, 0); assert.match(pin.validation.stdout, /PASS Naga; no GPU pipeline or dispatch executed/);
+  }
+});
+
+test('current five-stage WGSL matches the actual executed GPU modules without changing ordinary source', async () => {
+  const base = await loadRayTransport('glass'), h = withApertureLensState(base);
+  const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, lineLighting: false, cloudTransport: false, primarySkyDeferred: false };
+  const canonical = h.manifest.buildSpecularTransportWGSL(h.ray, params), before = JSON.stringify(canonical);
+  const graph = createLensStateSpecular({ h, graph: canonical, params });
+  for (const [file, code] of Object.entries(graph.files)) assert.equal(normalize(code), normalize(await load('actual-' + file)), file);
+  assert.equal(JSON.stringify(canonical), before); assert.equal(graph.manifest.bytesPerPixel, 384);
+  assert.equal(report.fixtureRecordBytes, W * H * 384); assert.equal(report.stageCount, 5);
+});
+
+test('active reflection parity and wrong-camera rejection reproduce from complete HDR readbacks', async () => {
+  const actual = hdr(await load('actual-hdr.bin')), reference = hdr(await load('reference-hdr.bin'));
+  const wrong = hdr(await load('wrong-hdr.bin')), direct = hdr(await load('direct-hdr.bin'));
+  const referenceDirect = hdr(await load('reference-direct-hdr.bin'));
+  assert.deepEqual(imageError(actual, reference), report.parity); assert.ok(report.parity.maximum <= .004);
+  assert.deepEqual(imageError(direct, referenceDirect), report.directParity); assert.ok(report.directParity.maximum <= .004);
+  assert.deepEqual(imageError(wrong, reference), report.wrongError); assert.ok(report.wrongError.maximum > .004);
+  assert.deepEqual(imageError(actual, direct), report.contribution); assert.ok(report.contribution.maximum > .01);
+  for (const data of [actual, reference, wrong, direct, referenceDirect]) assert.ok(data.every(Number.isFinite));
+  // Effects alpha is packed atmospheric distance, not display opacity.
+  for (let i = 3; i < actual.length; i += 4) assert.equal(actual[i], wrong[i]);
+  for (const name of ['wrong-state.bin', 'direct-state.bin']) assert.deepEqual(await load(name), await load('actual-state.bin'));
+  for (const flag of ['qualityAccepted', 'performanceAccepted', 'ordinaryAccepted']) assert.equal(report[flag], false);
+});
+
+test('independent reference rays reconstruct every authoritative F16 lens point', async () => {
+  const state = await load('actual-state.bin'), rays = await load('reference-rays.bin');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x, lens = [4, 6].map(c => decodeHalf(state.readUInt16LE(p * 8 + c)));
+    assert.ok(lens.every(Number.isFinite) && Math.hypot(...lens) <= 1);
+    const ray = cameraRay(x, y, lens, scene), values = [...ray.origin, 0, ...ray.direction, 0];
+    values.forEach((v, c) => assert.equal(rays.readFloatLE((p * 8 + c) * 4), Math.fround(v)));
+  }
+});
