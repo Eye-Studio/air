@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Long volume roots: docs/solar-long-root-observer-2026-11-07.md. Actual post-wrap
+two pixels exhaust1024 at atmosphere sample0, but fixedbit-state count0. No
+stationary guard justified; next exact args/progression. QAobserver preserves
+source math/returns and deliberately replaces color, not an FPS/image fix.
+
 Masked canonicalfallback COSTFAIL:
 docs/relief-domain-masked-gpu-2026-11-07.md.12exactroots/2190loops butfullGPU
 12.976vs9.634ms=1.34694xslower;fast+fallbackalone>reference. Bothcacheforms

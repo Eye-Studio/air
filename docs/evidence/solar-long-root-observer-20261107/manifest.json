@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "observer.rgba16float.gz",
+      "bytes": 3523936,
+      "sha256": "01df2160b4c0acaad1788b411e6850f1ef9b1e7e06c986bb497d6ddea1d41f53"
+    },
+    {
+      "file": "stdout.log.gz",
+      "bytes": 2104,
+      "sha256": "ffd9a33ef3a95aaec62297f4a632ec23d4033f654cc04c74a6a4589b36b99936"
+    },
+    {
+      "file": "stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "guard.json.gz",
+      "bytes": 534,
+      "sha256": "56aa36e86d8a03d03ef06afcb8d2958ee7292ddc6cc59fe8ae857937444d7525"
+    },
+    {
+      "file": "stages.json.gz",
+      "bytes": 120930,
+      "sha256": "4c3daa4b90645e12f922b61470029bcada911454e90912c809ff8925f01006cc"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 1059,
+      "sha256": "dbb9cf2148c6e4952ff53de4a3d0934f5e3edd2f102a1ecf1cd6f24fc01a79d9"
+    }
+  ]
+}

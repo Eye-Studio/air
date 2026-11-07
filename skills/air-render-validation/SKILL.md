@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual terminal observer: docs/solar-long-root-observer-2026-11-07.md;
+tools/solar-long-root-observer.mjs. Two post-wrap targets BOTH1024/sample0/
+class6exhaust/fixed0. Fixed0 observes only boundednonretry t+trace bit equality,
+not progress or stationaryproof. Args NOTcaptured. QAchangespublication only,
+strictdiagnosticexit1 NOT ordinary460difference baseline.17tests inclactualGPU
+readback/source/Naga. Next actualargs/progression, no stationaryguard revival.
+
 Hot tile work: docs/relief-tile-work-2026-11-07.md; tools/relief-tile-work.mjs
 reuses3counterdecoders/strictwholepartition/perpixelreference/totals. Historical
 pre-wrap GPUcounts qualified by deterministic capture regeneration and exact

@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: actual post-wrap long-root observer,
+docs/solar-long-root-observer-2026-11-07.md. Child29980exit1/31.629s,2identical
+finite diagnosticimages01df2160.../0cleanup. BOTHtargets236,256/559,453 show
+steps1024/sampleIndex0/class6BUDGETEXHAUSTED/fixedSteps0. Zero fixed means no
+bounded nonretry t+trace bit-conjunction, NOT progress proof or guard admission.
+17focusedtests pass/0skip incl Naga/source/payload/retainedGPU; reviewclear.
+Capture10fd2a31/EXE1fbfebb7 pinned; noGPUencoding/quality/budget/default changes.
+Diagnostic1.724Mbrowserdifferences expected/strictFAIL, NOT ordinary460baseline.
+Next exact sample0 root args+progress/state at2callers; those NOTcaptured yet.
+DoNOTrevive stationary exit without witness. Prior a2146ae14 PROGRESS/pushed.
+No ordinary/FPS/deploy. FullgoalACTIVE/incomplete.
+
 Latest continuation PROGRESS: spatially correlate retained GPU counters with
 hot tiles; docs/relief-tile-work-2026-11-07.md. NOnewGPUrun. Exactwrapcapture
 reproduction/payload/schedule match; all3countercaptures regenerated to pins,

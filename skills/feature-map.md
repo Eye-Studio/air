@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Solar long-root observer: tools/solar-long-root-observer.mjs;
+docs/solar-long-root-observer-2026-11-07.md. Actual post-wrap1024/sample0/
+budgetExhausted/fixed0 at236,256 and559,453. Rootargs/progress NOTcaptured;
+no stationaryproof/earlyexit admission. QA-only packet/source/retainedGPU gates.
+
 Hot tile counters: tools/relief-tile-work.mjs; docs/relief-tile-work-2026-11-07.md.
 ExistingGPUreadbacks+exactwrapsourcequalification,12tile totals conserve.
 Max1024 only236,256(tile4)/559,453(tile6), volumeSun scope. NOT exhaustion/
