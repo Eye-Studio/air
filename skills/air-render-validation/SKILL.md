@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+GPU rectangle gate: docs/relief-core-rectangle-gpu-2026-11-07.md.
+Validate complete64B acceptedinputs (positions/status/ranges/radialpad), exact
+closedcellunion/count, outwardfieldbudget, changedtable perrecord, invalid/
+outside/omitted/tails. Immutableorderedgrid/finiteparent areexplicitassumptions.
+Shared evidence rejects sparse/duplicate/missingowners and vacuoussupport.
+264ms hostcompile/gatheredcounts areNOTGPUtime/FPS or livecanonicalskip proof.
+
 GPU radial gate: docs/relief-radial-domain-gpu-2026-11-07.md.
 64Brecords preserve48Bprojection prefix; radialuniform32Brawframe.
 Check retainedactualcontainment, fullrepeat, H+128consumption, source-radius

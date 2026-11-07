@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+GPU closed-rectangle source union: docs/relief-core-rectangle-gpu-2026-11-07.md.
+Exact edge binarysearch includesbothclosedcells; immutableorderedregulargrid
+is HOST invariant, not certifiedby search. WholeGPUfield stillconditionalon
+finitecanonicalparent.2128actual+5boundary,21positiveintervals/1066events.
+No traversal/skip/FPS activation; gatheredcellcount excludessearchvalidation.
+
 GPU correlated radial port: docs/relief-radial-domain-gpu-2026-11-07.md.
 Worldray/T+raw32Bframe only; GPUderivesup, quadratic androundoffbounds.
 2284supported/10668actualsamples/0escapes; mixedfield21intervals/1066events.

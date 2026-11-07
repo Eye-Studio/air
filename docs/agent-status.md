@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: actual GPUclosed-source-rectangle union/field,
+docs/relief-core-rectangle-gpu-2026-11-07.md. Child2288 terminal/exit0/2.020s;
+2128actual+5boundary accepted/171fallback,96multicell,0sourceunion/field errors.
+Actualrecords gather2563cells/max24; count excludessearch/validation reads.
+Pipeline264.56ms HOST, notcost/FPS. GPUfield+CPUfinite-parent gate retains
+21intervals/1066events,zero violations. Shared evidence helper removes duplicate
+radial/rectangle verification logic; prior radial retainedreport remains exact.
+38focused/related tests pass/0skip;Proassembly succeeds,not fullsuite/native/
+Metal/ordinaryruntime acceptance. Independent integrationreview nofindings.
+Next real frame/source ownership+amortizedcanonicaltraversal/root/image/ALLcost.
+No ordinary/default/deploy change. Prior goal turn was PROGRESS (af52cd455).
+
 Latest continuation PROGRESS: actual GPUcorrelatedradial over worldray/T,
 docs/relief-radial-domain-gpu-2026-11-07.md. Child30300 terminal/exit0;
 2284supported/10668actualsamples/0escapes, all mutation/fallback/poison controls.

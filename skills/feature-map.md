@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+GPU source rectangle consumer: tools/relief-core-rectangle-stage.mjs,
+relief-core-rectangle-cases.mjs, probe-relief-core-rectangle.mjs;
+docs/relief-core-rectangle-gpu-2026-11-07.md. Exact closededge binarysearch,
+whole-rectangle union overactual64B GPUdomains.2128actual+5boundary accepted;
+CPUfinite-parentgate stillrequired.21intervals/1066events,not skip/cost/FPS.
+Sharedverification: tools/relief-domain-field-evidence.mjs (radial+rectangle).
+
 GPU correlated radial: tools/relief-radial-domain-stage.mjs,
 relief-radial-domain-wgsl.mjs, relief-radial-world-frame.mjs,
 relief-radial-readback.mjs, probe-relief-radial-domain.mjs;

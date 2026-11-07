@@ -9,6 +9,9 @@ import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 import { prepareCapturedHeightHierarchies } from './captured-height-hierarchies.mjs';
 import { prepareReliefCoreSourceCover, exportReliefCoreSourceGrid } from './relief-core-source-cover.mjs';
 import { buildReliefCoreGridStage } from './relief-core-grid-stage.mjs';
+import { buildReliefCoreRectangleStage } from './relief-core-rectangle-stage.mjs';
+import { createReliefCoreRectangleCases, analyzeReliefCoreRectangleReadback } from './relief-core-rectangle-cases.mjs';
+import { createReliefWorldDomainCases } from './relief-world-domain-cases.mjs';
 import { createReliefCoreGridCases, analyzeReliefCoreGridReadback, coreGridPoison } from './relief-core-grid-cases.mjs';
 
 const check = (ok, text) => { if (!ok) throw Error(text); };
@@ -28,6 +31,8 @@ export async function cleanupReliefCoreGridDevice({ device, owned, lost, uncaptu
   return { errors, cleanupErrors };
 }
 export async function main(args) {
+  const rectangleMode = args.at(-1) === '--rectangle';
+  if (rectangleMode) args = args.slice(0, -1);
   check(args.length === 6, 'Six pinned wrapper arguments required');
   const [capture, original, rayDump, modulePath, output, queryPath] = args;
   check(isAbsolute(modulePath) && isAbsolute(output) && (await stat(output)).isDirectory(), 'Local module/output required');
@@ -46,10 +51,18 @@ export async function main(args) {
     const bytes = gunzipSync(await readFile(new URL('../docs/evidence/relief-geographic-observer-20261107/' + name + '.bin.gz', import.meta.url)), { maxOutputLength: 1024 * 1024 });
     check(sha(bytes) === pin, 'Pinned actual 80B GPU records required'); return bytes;
   };
-  const prepared = createReliefCoreGridCases(
-    await load('normal', 'da2d1aa7a14306b86ff20dc590812988481dca22246082092d7e80f81a30a957'),
-    await load('changed', '15eddb6dded6ba9e0e78e7ff67dec2798070637f40ad5396f78027d4e8ed328d'));
-  const stage = buildReliefCoreGridStage(grid), artifacts = [], errors = [], cleanupErrors = [], owned = [];
+  const loadRectangle = async (path, pin) => {
+    const bytes = gunzipSync(await readFile(new URL('../docs/evidence/' + path, import.meta.url)), { maxOutputLength: 2 * 1024 * 1024 });
+    check(sha(bytes) === pin, 'Pinned world-domain rectangle input required'); return bytes;
+  };
+  const prepared = rectangleMode ? createReliefCoreRectangleCases(
+    await loadRectangle('relief-radial-domain-gpu-20261107/normal.bin.gz', 'b3880effc63d24af72d250d3d02daa2bd6ba115e4b4d670d50d07ad2d5000ca8'),
+    createReliefWorldDomainCases(JSON.parse(await loadRectangle('relief-segment-cover-20261106/cohort.json.gz', 'be15f6047752f60ccab71aa8f9ce4e7109fb98c0356246cec43a263deac15e8d'))))
+    : createReliefCoreGridCases(
+      await load('normal', 'da2d1aa7a14306b86ff20dc590812988481dca22246082092d7e80f81a30a957'),
+      await load('changed', '15eddb6dded6ba9e0e78e7ff67dec2798070637f40ad5396f78027d4e8ed328d'));
+  const analyze = rectangleMode ? analyzeReliefCoreRectangleReadback : analyzeReliefCoreGridReadback;
+  const stage = (rectangleMode ? buildReliefCoreRectangleStage : buildReliefCoreGridStage)(grid), artifacts = [], errors = [], cleanupErrors = [], owned = [];
   const save = async (name, bytes) => { await writeFile(join(output, name), bytes, { flag: 'wx' }); artifacts.push({ name, bytes: bytes.length, sha256: sha(bytes) }); };
   await save('grid.bin', gridBytes); await save('inputs.bin', prepared.bytes);
   await save('stage.json', Buffer.from(JSON.stringify(stage) + '\n'));
@@ -94,7 +107,7 @@ export async function main(args) {
       };
       const normal = await run('normal', gridBytes, prepared.bytes), repeat = await run('repeat', gridBytes, prepared.bytes);
       check(normal.equals(repeat), 'Repeat output is not bit-identical');
-      const normalAnalysis = analyzeReliefCoreGridReadback(grid, prepared.bytes, normal, prepared.rows);
+      const normalAnalysis = analyze(grid, prepared.bytes, normal, prepared.rows);
       check(normalAnalysis.actualAccepted > 0 && normalAnalysis.boundaryAccepted > 0, 'No actual/boundary records consumed');
       const changedGrid = { ...grid, values: grid.values.slice() }, changedBytes = Buffer.from(gridBytes);
       for (let i = 0; i < changedGrid.values.length; i += 8) for (const k of [4, 5]) {
@@ -104,7 +117,7 @@ export async function main(args) {
       await save('changed-grid.bin', changedBytes);
       const changed = await run('changed', changedBytes, prepared.bytes);
       check(!normal.equals(changed), 'Changed table did not change output');
-      const changedAnalysis = analyzeReliefCoreGridReadback(changedGrid, prepared.bytes, changed, prepared.rows, { checkObserved: false });
+      const changedAnalysis = analyze(changedGrid, prepared.bytes, changed, prepared.rows, { checkObserved: false });
       check(changedAnalysis.accepted === normalAnalysis.accepted, 'Height-only mutation changed membership');
       let changedFieldRecords = 0;
       for (let i = 0; i < prepared.rows.length; i++) {
@@ -120,13 +133,16 @@ export async function main(args) {
       for (let i = 0; i < grid.values.length; i += 8) { invalidBytes.writeFloatLE(40000, (i + 4) * 4); invalidBytes.writeFloatLE(-40000, (i + 5) * 4); }
       await save('invalid-grid.bin', invalidBytes);
       const invalid = await run('invalid', invalidBytes, prepared.bytes);
-      const invalidAnalysis = analyzeReliefCoreGridReadback(grid, prepared.bytes, invalid, prepared.rows, { forceReject: true });
+      const invalidAnalysis = analyze(grid, prepared.bytes, invalid, prepared.rows, { forceReject: true });
       const outsideBytes = Buffer.from(prepared.bytes);
-      for (let i = 0; i < prepared.rows.length; i++) { outsideBytes.writeFloatLE(-1, i * 16); outsideBytes.writeFloatLE(-1, i * 16 + 4); }
+      for (let i = 0; i < prepared.rows.length; i++) {
+        const offset = rectangleMode ? i * 64 + 32 : i * 16;
+        outsideBytes.writeFloatLE(-1, offset); outsideBytes.writeFloatLE(-1, offset + 4);
+      }
       await save('outside-inputs.bin', outsideBytes);
       const outside = await run('outside', gridBytes, outsideBytes), omitted = await run('omitted', gridBytes, prepared.bytes, true);
-      const outsideAnalysis = analyzeReliefCoreGridReadback(grid, outsideBytes, outside, prepared.rows, { forceReject: true });
-      const omittedAnalysis = analyzeReliefCoreGridReadback(grid, prepared.bytes, omitted, prepared.rows, { omitted: true });
+      const outsideAnalysis = analyze(grid, outsideBytes, outside, prepared.rows, { forceReject: true });
+      const omittedAnalysis = analyze(grid, prepared.bytes, omitted, prepared.rows, { omitted: true });
       analysis = { normal: normalAnalysis, changed: changedAnalysis, invalid: invalidAnalysis, outside: outsideAnalysis, omitted: omittedAnalysis,
         changedFieldRecords, repeatIdentical: true };
     } catch (error) { errors.push(String(error)); }
@@ -135,8 +151,9 @@ export async function main(args) {
       errors.push(...cleanup.errors); cleanupErrors.push(...cleanup.cleanupErrors);
     }
     const report = { ok: errors.length === 0 && cleanupErrors.length === 0, errors, cleanupErrors, analysis, pipelineMs, adapterInfo, artifacts,
-      sourceSha256: snapshot.logicalSha256, timestamps: false, canRejectRay: false, performanceAccepted: false,
-      scope: 'Actual shared source-grid lookup/field bounds only; no world ray-domain traversal, skipping, root/image/FPS or ordinary acceptance' };
+      rectangleMode, sourceSha256: snapshot.logicalSha256, timestamps: false, canRejectRay: false, performanceAccepted: false,
+      scope: rectangleMode ? 'GPU whole closed-rectangle union over retained actual GPU world-domain radial/projection; finite-parent conditional, no skip/cost acceptance'
+        : 'Actual shared source-grid lookup/field bounds only; no world ray-domain traversal, skipping, root/image/FPS or ordinary acceptance' };
     await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
     console.log(JSON.stringify({ ok: report.ok, errors, analysis, pipelineMs })); return report;
   });

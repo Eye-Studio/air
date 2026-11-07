@@ -10,8 +10,7 @@ import { createReliefWorldDomainCases } from './relief-world-domain-cases.mjs';
 import { analyzeReliefRadialReadback, compactReliefWorldPrefix } from './relief-radial-readback.mjs';
 import { encodeReliefRadialWorldFrame } from './relief-radial-world-frame.mjs';
 import { f32Sub } from './relief-f32-ops.mjs';
-import { analyzeReliefStepOverlap } from './relief-step-overlap.mjs';
-import { assessReliefWorldFieldEvidence } from './relief-world-domain-field.mjs';
+import { assessReliefDomainFieldRows } from './relief-domain-field-evidence.mjs';
 const check = (ok, text) => { if (!ok) throw Error('GPU radial field: ' + text); };
 const sha = b => createHash('sha256').update(b).digest('hex');
 export function probeReliefRadialDomain(directory) {
@@ -48,37 +47,10 @@ export function probeReliefRadialDomain(directory) {
     const radial = [raw.readFloatLE(i * 64 + 48), raw.readFloatLE(i * 64 + 52)], field = f32Sub(radial, row.height);
     return { ...row, radial, field, positiveInModel: field[0] > row.threshold };
   });
-  const summarize = group => ({ terrainRows: group.filter(r => r.threshold !== null).length, supported: group.filter(r => r.field).length,
-    positiveIntervals: group.filter(r => r.kind === 'leaf' && r.positiveInModel).length,
-    positivePoints: group.filter(r => r.kind === 'hit-root-control' && r.positiveInModel).length,
-    positiveRootIntervals: group.filter(r => r.group === 'normal' && r.kind === 'leaf' && r.expectedRoot > 0
-      && r.expectedRoot >= r.interval[0] && r.expectedRoot <= r.interval[1] && r.positiveInModel).length });
-  const model = { normal: summarize(rows.filter(r => r.group === 'normal')), changed: summarize(rows.filter(r => r.group === 'changed')) };
-  const observations = {}, lookup = new Map(rows.map(r => [`${r.group}/${r.queryIndex}/${r.kind}/${r.leafIndex}`, r]));
-  for (const [group, bytes] of [['normal', normal], ['changed', changed]]) {
-    const result = { samples: cases.length, supported: 0, unresolved: 0, radialEscapes: 0, heightEscapes: 0, fieldEscapes: 0, unitWeightViolations: 0 };
-    cases.forEach((sample, i) => {
-      const r = lookup.get(`${group}/${sample.queryIndex}/${sample.kind}/${sample.kind === 'leaf' ? sample.leafIndex : null}`);
-      if (!r?.field) { result.unresolved++; return; } result.supported++;
-      for (const [key, offset, bound] of [['radialEscapes', 72, r.radial], ['heightEscapes', 32, r.height], ['fieldEscapes', 12, r.field]]) {
-        const v = bytes.readFloatLE(i * 80 + offset); result[key] += Number(v < bound[0] || v > bound[1]);
-      }
-      result.unitWeightViolations += Number(bytes.readFloatLE(i * 80 + 36) !== 1);
-    }); observations[group] = result;
-  }
-  const fieldReport = { canRejectRay: false, segments: { rays: cohort.results.map(ray => ({ queryIndex: ray.index, expectedRoot: ray.expectedRoot,
-    bounds: rows.filter(r => r.group === 'normal' && r.kind === 'leaf' && r.queryIndex === ray.index)
-      .map(r => ({ interval: r.interval, field: r.field, positiveInModel: r.positiveInModel })) })) } };
   const stats = load('relief-step-overlap-20261107/normal-stats.bin.gz'), steps = load('relief-step-overlap-20261107/normal-steps.bin.gz');
   check(sha(stats) === baseline.pins['relief-step-overlap-20261107/normal-stats.bin.gz'] && sha(steps) === baseline.pins['relief-step-overlap-20261107/normal-steps.bin.gz'], 'Pinned canonical events required');
-  const overlap = analyzeReliefStepOverlap(fieldReport, stats, steps);
-  let stepFieldEscapes = 0;
-  overlap.rows.forEach((ray, i) => ray.eventRows.forEach(event => {
-    const value = steps.readFloatLE((i * 2048 + event.event) * 16 + 4);
-    stepFieldEscapes += Number(fieldReport.segments.rays[i].bounds.some(b => b.field && event.t >= b.interval[0] && event.t <= b.interval[1] && (value < b.field[0] || value > b.field[1])));
-  }));
-  const gates = assessReliefWorldFieldEvidence({ model, observations, overlap, stepFieldEscapes });
-  return { ok: gates.ok, gates, radial, model, observations, overlap: overlap.all, stepFieldEscapes,
+  const evidence = assessReliefDomainFieldRows({ rows, cohort, cases, normal, changed, stats, steps });
+  return { ...evidence, radial,
     baseline: { normal: baseline.model.normal, overlap: baseline.overlap.all },
     scope: 'GPU radial/projection plus CPU finite-parent/source composition only; no complete GPU field, skipping or cost acceptance', performanceAccepted: false };
 }
