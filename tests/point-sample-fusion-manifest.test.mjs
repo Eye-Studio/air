@@ -10,7 +10,7 @@ const loaded=await loadRayTransport('specular');
 const range=loaded.window.EngineWgslModuleSelector.functionRange;
 const params={maxSpheres:32,worldGeometry:true,primaryWater:false,globalRelief:true,
   reliefSourceCapability:'single-point-v3',reliefDirectionalBounds:true,
-  solarParentDirectionalBounds:true,lineLighting:false,cloudTransport:false};
+  solarParentDirectionalBounds:true,lineLighting:false,cloudTransport:false,regionalParentElision:false};
 
 test('shared finalization matches measured source transform after all directional rewrites',()=>{
   for(const role of ['trace','atmosphere','output']){

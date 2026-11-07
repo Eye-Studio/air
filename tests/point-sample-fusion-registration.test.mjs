@@ -3,16 +3,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerPointSampleFusion } from '../shaders/webgpu/point-sample-fusion-registration.mjs';
 import { fuseSinglePointTraceSample } from '../shaders/webgpu/point-sample-fusion.mjs';
+import { elideRegionalCoarseParent } from '../shaders/webgpu/regional-parent-elision.mjs';
 import { specializeSinglePointReliefSource } from '../shaders/webgpu/single-point-relief-source.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 test('registration exposes only the frozen, exact pure transform and is idempotent across hosts', () => {
   const target = {}, api = registerPointSampleFusion(target);
   assert.deepEqual(Object.keys(target), ['EnginePointSampleFusion']);
-  assert.deepEqual(Object.keys(api), ['fuseSinglePointTraceSample']);
+  assert.deepEqual(Object.keys(api), ['fuseSinglePointTraceSample', 'elideRegionalCoarseParent']);
   assert.ok(Object.isFrozen(api));
   assert.equal(target.EnginePointSampleFusion, api);
   assert.equal(api.fuseSinglePointTraceSample, fuseSinglePointTraceSample);
+  assert.equal(api.elideRegionalCoarseParent, elideRegionalCoarseParent);
   assert.equal(registerPointSampleFusion(target), api);
   assert.equal(registerPointSampleFusion({}), api);
   assert.throws(() => { api.fuseSinglePointTraceSample = () => {}; }, TypeError);
@@ -22,7 +24,8 @@ test('invalid targets and conflicting registrations reject without replacing an 
   for (const target of [null, undefined, false, 1, 'window', () => {}]) {
     assert.throws(() => registerPointSampleFusion(target), /registration target/);
   }
-  for (const conflict of [{}, {fuseSinglePointTraceSample() {}}, true]) {
+  for (const conflict of [{}, {fuseSinglePointTraceSample() {}}, true,
+    { fuseSinglePointTraceSample, elideRegionalCoarseParent() {} }]) {
     const target = {EnginePointSampleFusion: conflict};
     assert.throws(() => registerPointSampleFusion(target), /Conflicting/);
     assert.equal(target.EnginePointSampleFusion, conflict);
@@ -52,6 +55,8 @@ test('all three assigned loaders register the shared API before shader construct
   assert.doesNotMatch(pure.replace(helperImport, ''), dependencies);
   const helper = readFileSync(new URL('../shaders/webgpu/point-parent-elision.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(helper, dependencies, 'parent elision has no imports, host state or IO');
+  const regional = readFileSync(new URL('../shaders/webgpu/regional-parent-elision.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(regional, dependencies, 'regional elision has no imports, host state or IO');
   const registration = readFileSync(new URL('../shaders/webgpu/point-sample-fusion-registration.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(registration, /\bwindow\b|\bprocess\b|\bfetch\s*\(|tools\/|\.wgsl/);
 });

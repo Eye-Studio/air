@@ -14,7 +14,8 @@ const markers = ['// pointSampleFusion:v3-single-invocation\n',
 const params = { maxSpheres: 32, worldGeometry: true, primaryWater: false,
   globalRelief: true, reliefSourceCapability: 'single-point-v3',
   reliefDirectionalBounds: true, solarParentDirectionalBounds: true,
-  lineLighting: false, cloudTransport: false, pointSampleFusion: true, pointParentElision: false };
+  lineLighting: false, cloudTransport: false, pointSampleFusion: true, pointParentElision: false,
+  regionalParentElision: false };
 const graphs = [false, true].map(reliefDirectionalBounds =>
   manifest.buildSpecularTransportWGSL(ray, { ...params, reliefDirectionalBounds,
     solarParentDirectionalBounds: reliefDirectionalBounds }));
