@@ -1,0 +1,118 @@
+{
+  "backend": "Vulkan",
+  "compiler": null,
+  "images_executed": false,
+  "legacy_fallback": false,
+  "ordinary_accepted": false,
+  "passed": true,
+  "pipeline_count": 15,
+  "records": [
+    {
+      "entry": "outputRadianceMain",
+      "milliseconds": 7.458399999999999,
+      "pass": "outputRadiance",
+      "profile": "full",
+      "source": "full-outputRadiance.wgsl"
+    },
+    {
+      "entry": "outputMain",
+      "milliseconds": 29.706500000000002,
+      "pass": "outputResolved",
+      "profile": "full",
+      "source": "full-outputResolved.wgsl"
+    },
+    {
+      "entry": "focusMetadataMain",
+      "milliseconds": 10.536800000000001,
+      "pass": "focusMetadata",
+      "profile": "full",
+      "source": "full-focusMetadata.wgsl"
+    },
+    {
+      "entry": "outputRadianceMain",
+      "milliseconds": 7.118099999999999,
+      "pass": "outputRadiance",
+      "profile": "lab",
+      "source": "lab-outputRadiance.wgsl"
+    },
+    {
+      "entry": "outputMain",
+      "milliseconds": 29.8719,
+      "pass": "outputResolved",
+      "profile": "lab",
+      "source": "lab-outputResolved.wgsl"
+    },
+    {
+      "entry": "focusMetadataMain",
+      "milliseconds": 10.6457,
+      "pass": "focusMetadata",
+      "profile": "lab",
+      "source": "lab-focusMetadata.wgsl"
+    },
+    {
+      "entry": "outputRadianceMain",
+      "milliseconds": 7.154599999999999,
+      "pass": "outputRadiance",
+      "profile": "world-dry",
+      "source": "world-dry-outputRadiance.wgsl"
+    },
+    {
+      "entry": "outputMain",
+      "milliseconds": 30.293,
+      "pass": "outputResolved",
+      "profile": "world-dry",
+      "source": "world-dry-outputResolved.wgsl"
+    },
+    {
+      "entry": "focusMetadataMain",
+      "milliseconds": 10.8313,
+      "pass": "focusMetadata",
+      "profile": "world-dry",
+      "source": "world-dry-focusMetadata.wgsl"
+    },
+    {
+      "entry": "outputRadianceMain",
+      "milliseconds": 7.076,
+      "pass": "outputRadiance",
+      "profile": "world-dry-relief",
+      "source": "world-dry-relief-outputRadiance.wgsl"
+    },
+    {
+      "entry": "outputMain",
+      "milliseconds": 30.3135,
+      "pass": "outputResolved",
+      "profile": "world-dry-relief",
+      "source": "world-dry-relief-outputResolved.wgsl"
+    },
+    {
+      "entry": "focusMetadataMain",
+      "milliseconds": 10.462900000000001,
+      "pass": "focusMetadata",
+      "profile": "world-dry-relief",
+      "source": "world-dry-relief-focusMetadata.wgsl"
+    },
+    {
+      "entry": "outputRadianceMain",
+      "milliseconds": 7.1796999999999995,
+      "pass": "outputRadiance",
+      "profile": "world-water",
+      "source": "world-water-outputRadiance.wgsl"
+    },
+    {
+      "entry": "outputMain",
+      "milliseconds": 28.9405,
+      "pass": "outputResolved",
+      "profile": "world-water",
+      "source": "world-water-outputResolved.wgsl"
+    },
+    {
+      "entry": "focusMetadataMain",
+      "milliseconds": 10.5707,
+      "pass": "focusMetadata",
+      "profile": "world-water",
+      "source": "world-water-focusMetadata.wgsl"
+    }
+  ],
+  "scope": "Actual native pipeline/layout validation only; no dispatch, image quality or FPS acceptance",
+  "validation_errors": []
+}

@@ -1,0 +1,418 @@
+{
+  "files": [
+    {
+      "file": "vulkan/full-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "vulkan/full-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "vulkan/full-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "vulkan/lab-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "vulkan/lab-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "vulkan/lab-outputResolved.wgsl",
+      "bytes": 28271,
+      "sha256": "83f6ad0157dcb2bc9fd6b57a2d1ea23c9d85c14f15c5d18d5494998bcc027feb"
+    },
+    {
+      "file": "vulkan/report.json",
+      "bytes": 3194,
+      "sha256": "402556dc28a17cb3c1037acfc02761b0fae38d0429b6e97deeca016534bcc0f5"
+    },
+    {
+      "file": "vulkan/world-dry-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "vulkan/world-dry-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "vulkan/world-dry-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "vulkan/world-dry-relief-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "vulkan/world-dry-relief-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "vulkan/world-dry-relief-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "vulkan/world-water-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "vulkan/world-water-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "vulkan/world-water-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "vulkan/stdout.log",
+      "bytes": 298,
+      "sha256": "35a997162fc92db79c3851204861085b78f5cade5eb8fae1c00e15b42578558a"
+    },
+    {
+      "file": "vulkan/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "fxc/full-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "fxc/full-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "fxc/full-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "fxc/lab-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "fxc/lab-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "fxc/lab-outputResolved.wgsl",
+      "bytes": 28271,
+      "sha256": "83f6ad0157dcb2bc9fd6b57a2d1ea23c9d85c14f15c5d18d5494998bcc027feb"
+    },
+    {
+      "file": "fxc/report.json",
+      "bytes": 3198,
+      "sha256": "0f85c7eb68baaa0d8b4d2066e9f1eb3f79464d81ef3d1d70d52b9ac40a1f1bb5"
+    },
+    {
+      "file": "fxc/world-dry-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "fxc/world-dry-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "fxc/world-dry-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "fxc/world-dry-relief-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "fxc/world-dry-relief-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "fxc/world-dry-relief-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "fxc/world-water-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "fxc/world-water-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "fxc/world-water-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "fxc/stdout.log",
+      "bytes": 296,
+      "sha256": "2bc3ffde6938029663d09cc4b2f632cf9a70b047cf1a14586830094c50eba42f"
+    },
+    {
+      "file": "fxc/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "dxc/full-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "dxc/full-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "dxc/full-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "dxc/lab-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "dxc/lab-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "dxc/lab-outputResolved.wgsl",
+      "bytes": 28271,
+      "sha256": "83f6ad0157dcb2bc9fd6b57a2d1ea23c9d85c14f15c5d18d5494998bcc027feb"
+    },
+    {
+      "file": "dxc/report.json",
+      "bytes": 3343,
+      "sha256": "14cb521bd4f93f9044bcaf1286b9b21f57010ab21073acd392b491051f22c212"
+    },
+    {
+      "file": "dxc/world-dry-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "dxc/world-dry-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "dxc/world-dry-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "dxc/world-dry-relief-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "dxc/world-dry-relief-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "dxc/world-dry-relief-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "dxc/world-water-focusMetadata.wgsl",
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    {
+      "file": "dxc/world-water-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "dxc/world-water-outputResolved.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "dxc/stdout.log",
+      "bytes": 296,
+      "sha256": "64b3ccc8b95f0542ce0df78d7993a63c75fcd6d83bf0c1fb11588f06f0712271"
+    },
+    {
+      "file": "dxc/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "before/stdout.log",
+      "bytes": 322,
+      "sha256": "f59477ff5313f93054c4cab297099668b764550555943e6402894b6b150bd7d1"
+    },
+    {
+      "file": "before/stderr.log",
+      "bytes": 598,
+      "sha256": "55647aa4732ddbf0e2536d8f8fd90cb511581dc01aa4d53600382e1a78aa83d2"
+    },
+    {
+      "file": "before/full-outputRadiance.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "post/defocused-post.bin",
+      "bytes": 5016,
+      "sha256": "290867f271337e452ec5fe533887931f1e3234cea4dfe7027b2bd12ec0540b8a"
+    },
+    {
+      "file": "post/defocused-uniform.bin",
+      "bytes": 208,
+      "sha256": "e81efe4c891c0247df43d6b1340e55b37ead83feb3d5262d330d37783c7a2dee"
+    },
+    {
+      "file": "post/input-color.bin",
+      "bytes": 5016,
+      "sha256": "290867f271337e452ec5fe533887931f1e3234cea4dfe7027b2bd12ec0540b8a"
+    },
+    {
+      "file": "post/input-focus.bin",
+      "bytes": 5016,
+      "sha256": "ed87fa1d5cc5bc722abea7496cb039a33b161047656005d5a13299986132445b"
+    },
+    {
+      "file": "post/post.wgsl",
+      "bytes": 17932,
+      "sha256": "9ec03b6e5620adeb52365fa0dc305d1c6a624c44ba1f5cf80b620b8f90cabaa6"
+    },
+    {
+      "file": "post/report.json",
+      "bytes": 330,
+      "sha256": "35bab642b669c5cd3b73a054965ee8e790bf867da8f1d75f2ee94ea3068b4dd8"
+    },
+    {
+      "file": "post/sharp-post.bin",
+      "bytes": 5016,
+      "sha256": "34406edfb561eaae057a953a208f15720bffae73db869896f9e5e9a719274f00"
+    },
+    {
+      "file": "post/sharp-uniform.bin",
+      "bytes": 208,
+      "sha256": "a3f01bfb9dc24c46fe39f58e12f1a8400db54385be89c3818e6fe8d3dffcc594"
+    },
+    {
+      "file": "sources/native_vendor_naga_src_back_hlsl_help.rs.txt",
+      "bytes": 54535,
+      "sha256": "51df620627baccf12adfa7505f229f275cf16c719fda13eb9af6b0393f8ed677"
+    },
+    {
+      "file": "sources/native_vendor_naga_AIR-PATCH.md.txt",
+      "bytes": 1471,
+      "sha256": "63beebfea754f1aa90c883b1b5d259b6c79b202fbfe6e9a225cf6e6da971df64"
+    },
+    {
+      "file": "sources/native_src_gfx_pro_image_pass.rs.txt",
+      "bytes": 5867,
+      "sha256": "b038c451648776e33e148af7c1fb80f026721394436563afa69b06ddbcd9ec02"
+    },
+    {
+      "file": "sources/native_src_gfx_dof_auxiliary_gpu_tests.rs.txt",
+      "bytes": 3939,
+      "sha256": "27525cb45edaf120c1f3a06b59d440a4780628808655fdc82f73ce2dca53461e"
+    },
+    {
+      "file": "sources/native_src_gfx_hlsl_profile_tests.rs.txt",
+      "bytes": 4244,
+      "sha256": "9bbb2a76514a0b5ba7e622e3b31aaac2554d47e4f94a9c84b58d2c9faf974f7f"
+    },
+    {
+      "file": "sources/native_tools_assemble-shaders.mjs.txt",
+      "bytes": 22602,
+      "sha256": "3fa707780408a66578d7bea0daa73b7eb84dfdccfd78039a4a138f89b64d085a"
+    },
+    {
+      "file": "sources/native_src_gfx_shader_profile.rs.txt",
+      "bytes": 15290,
+      "sha256": "9411f14bf4f84b94d742bbb09131f21f6f1bb76ab4cf9e31924308d2f56cd82b"
+    },
+    {
+      "file": "sources/native_build.rs.txt",
+      "bytes": 37605,
+      "sha256": "85527a898d344d8d782d96cd7af6ebaa119083a0ae12edc03f799ca7063c9606"
+    },
+    {
+      "file": "profiles.json",
+      "bytes": 257815,
+      "sha256": "0f3f2ee027e688be45f1e6987522db7b6d6e58126397f7d6289e0f5876a8c739"
+    }
+  ],
+  "sources": [
+    {
+      "path": "native/vendor/naga/src/back/hlsl/help.rs",
+      "file": "sources/native_vendor_naga_src_back_hlsl_help.rs.txt",
+      "sha256": "51df620627baccf12adfa7505f229f275cf16c719fda13eb9af6b0393f8ed677"
+    },
+    {
+      "path": "native/vendor/naga/AIR-PATCH.md",
+      "file": "sources/native_vendor_naga_AIR-PATCH.md.txt",
+      "sha256": "63beebfea754f1aa90c883b1b5d259b6c79b202fbfe6e9a225cf6e6da971df64"
+    },
+    {
+      "path": "native/src/gfx/pro_image_pass.rs",
+      "file": "sources/native_src_gfx_pro_image_pass.rs.txt",
+      "sha256": "b038c451648776e33e148af7c1fb80f026721394436563afa69b06ddbcd9ec02"
+    },
+    {
+      "path": "native/src/gfx/dof_auxiliary_gpu_tests.rs",
+      "file": "sources/native_src_gfx_dof_auxiliary_gpu_tests.rs.txt",
+      "sha256": "27525cb45edaf120c1f3a06b59d440a4780628808655fdc82f73ce2dca53461e"
+    },
+    {
+      "path": "native/src/gfx/hlsl_profile_tests.rs",
+      "file": "sources/native_src_gfx_hlsl_profile_tests.rs.txt",
+      "sha256": "9bbb2a76514a0b5ba7e622e3b31aaac2554d47e4f94a9c84b58d2c9faf974f7f"
+    },
+    {
+      "path": "native/tools/assemble-shaders.mjs",
+      "file": "sources/native_tools_assemble-shaders.mjs.txt",
+      "sha256": "3fa707780408a66578d7bea0daa73b7eb84dfdccfd78039a4a138f89b64d085a"
+    },
+    {
+      "path": "native/src/gfx/shader_profile.rs",
+      "file": "sources/native_src_gfx_shader_profile.rs.txt",
+      "sha256": "9411f14bf4f84b94d742bbb09131f21f6f1bb76ab4cf9e31924308d2f56cd82b"
+    },
+    {
+      "path": "native/build.rs",
+      "file": "sources/native_build.rs.txt",
+      "sha256": "85527a898d344d8d782d96cd7af6ebaa119083a0ae12edc03f799ca7063c9606"
+    }
+  ],
+  "binarySha256": "324faeb53777d268fa4f0d2712a07b45eaacb886fd88984b2264ca355ed63d0c",
+  "scope": "Native auxiliary pipeline/layout validation and separate post regression; no full DOF or game execution"
+}

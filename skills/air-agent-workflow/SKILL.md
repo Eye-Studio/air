@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Generation isolation: native Cargo build.rs writes native/shaders/generated.
+Do not overlap it with Node tests that snapshot that directory's bytes/mtimes
+to prove --out-dir nonmutation. Use serial phases or isolated output roots;
+never weaken the mutation assertion after such a race. Evidence:
+docs/native-dof-auxiliary-and-query-fix-2026-11-07.md.
+
 Exact-wrap releaseb58a9c823: docs/relief-wrap-release-2026-11-06.md.
 Deploy42215784599 SUCCESS/public exacttrustedHTTPS verified; ordinarybrowser
 unavailable explicitly, no URL-safety bypass. Narrow3blob/privateindex promotion

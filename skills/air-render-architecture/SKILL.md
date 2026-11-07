@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native optical bridge/compiler: `../../docs/native-dof-auxiliary-and-query-fix-2026-11-07.md`.
+Per-profile SourceRadiance/ResolvedOutput/FocusMetadata use existing finish ABI;
+catalog8, no startup request. Real15pipelines each Vulkan/FXC/DXC pass. Naga
+storage-query names now include format/access to avoid duplicate HLSL helpers.
+Native full split/sampled owner and actual auxiliary dispatch remain OPEN.
+
 Native DOF seam/post policy: `../../docs/dof-native-post-policy-2026-11-07.md`.
 After late raster -> correctedHDR -> optional owned split chain -> resolved
 output. Storage-only ProImagePass cannot represent standalone sampled/mip ABI.

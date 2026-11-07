@@ -351,6 +351,7 @@ const STAGE_CONTRACTS = [
 /** Atomic Pro passes exported per scene profile and for Full generic lookup. */
 const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'resolve', 'indirect', 'atmosphere', 'output', 'outputDof',
+  'outputRadiance', 'outputResolved', 'focusMetadata',
 ]);
 
 const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
@@ -488,6 +489,10 @@ for (const profile of NATIVE_PROFILES) {
   });
 }
 
+// Auxiliary optical outputs are not part of the default graph pass order.
+for (const passId of ['outputRadiance', 'outputResolved', 'focusMetadata']) {
+  writeWgsl(join(outDir, `ray-${passId}.wgsl`), manifest.buildRayPassWGSL(ray, passId, { maxSpheres: MAX_SPHERES }));
+}
 const atomicPasses = PROFILE_ATOMIC_PASS_IDS.map((passId) => ({
   id: passId,
   file: `ray-${passId}.wgsl`,

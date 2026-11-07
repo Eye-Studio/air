@@ -72,6 +72,7 @@ const EXPECTED_PROFILES = Object.freeze([
 const GRAPH_IDS = Object.freeze(['direct', 'glass', 'specular', 'glossy']);
 const ATOMIC_PASS_IDS = Object.freeze([
   'resolve', 'indirect', 'atmosphere', 'output', 'outputDof',
+  'outputRadiance', 'outputResolved', 'focusMetadata',
 ]);
 
 const DEFAULT_STAGED_PARAMS = Object.freeze({

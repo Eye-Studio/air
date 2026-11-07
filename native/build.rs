@@ -515,7 +515,7 @@ fn validate_atomic_wgsl(manifest: &Path) {
     )
     .expect("parse atomic catalog");
     let passes = catalog["passes"].as_array().expect("atomic pass list");
-    assert_eq!(passes.len(), 5);
+    assert_eq!(passes.len(), 8);
     for pass in passes {
         let file = pass["file"].as_str().expect("atomic path");
         assert!(Path::new(file)

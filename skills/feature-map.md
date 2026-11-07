@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Native aux/profile/DX12 bridge: `docs/native-dof-auxiliary-and-query-fix-2026-11-07.md`.
+Three constructors,15pipelines per Vulkan/FXC/DXC; storage-query naming fix.
+No complete native split execution; separate generated-output mutation tests.
 Native post DOF input: `docs/dof-native-post-policy-2026-11-07.md`. Removes small
 postdenoise only after actual optical output; Vulkan/DX12 raw HDR bypass passes.
 Native full split execution/history and ordinary visual acceptance remain open.

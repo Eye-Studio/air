@@ -1,0 +1,11 @@
+
+running 1 test
+test gfx::pro_image_pass::dof_auxiliary_gpu_tests::native_dof_auxiliary_pipelines_gpu ... FAILED
+
+failures:
+
+failures:
+    gfx::pro_image_pass::dof_auxiliary_gpu_tests::native_dof_auxiliary_pipelines_gpu
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.31s
+

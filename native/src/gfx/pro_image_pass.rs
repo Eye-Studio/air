@@ -8,6 +8,10 @@ use super::{
 };
 use std::sync::Arc;
 
+#[cfg(test)]
+#[path = "dof_auxiliary_gpu_tests.rs"]
+mod dof_auxiliary_gpu_tests;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ImagePassKind {
     Resolve,
@@ -15,6 +19,9 @@ pub enum ImagePassKind {
     Atmosphere,
     Output,
     OutputDof,
+    SourceRadiance,
+    ResolvedOutput,
+    FocusMetadata,
 }
 impl ImagePassKind {
     pub fn id(self) -> &'static str {
@@ -24,6 +31,9 @@ impl ImagePassKind {
             Self::Atmosphere => "atmosphere",
             Self::Output => "output",
             Self::OutputDof => "outputDof",
+            Self::SourceRadiance => "outputRadiance",
+            Self::ResolvedOutput => "outputResolved",
+            Self::FocusMetadata => "focusMetadata",
         }
     }
 }

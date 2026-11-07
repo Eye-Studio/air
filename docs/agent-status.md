@@ -49,6 +49,16 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Native optical auxiliary bridge/compiler fix:
+  docs/native-dof-auxiliary-and-query-fix-2026-11-07.md. Three per-profile
+  constructors/catalog8 exported, no default startup activation. Real15pipeline
+  matrices pass Vulkan/FXC/DXC after scoped Naga storage-query helper-name fix;
+  before same one-entry Fullsource failed redefinition. Post raw regression
+  unchanged. Native182CPU/30ignored, Node18 pass, debug build8.52s. No auxiliary
+  image dispatch or native split owner yet. Serialize Cargo generation against
+  catalog mutation-snapshot tests; initial race failed, serial test unchanged PASS.
+  Full Node4584pass/39skip/0fail; independent integration review no blocker.
+
 - Native post optical policy: docs/dof-native-post-policy-2026-11-07.md.
   Mandatory Sharp/Defocused input suppresses ONLY small post Smooth filter
   after actual demand+ready OutputDof. Not a second full aperture; potential

@@ -236,6 +236,12 @@ impl<W: Write> super::Writer<'_, W> {
         };
 
         write!(self.out, "Naga{class_str}{query_str}{dim_str}{arrayed_str}")?;
+        // The cache keys storage queries by format and access, while distinct
+        // WGSL images can lower to the same HLSL RWTexture element type.
+        // Keep their wrappers distinct instead of emitting duplicate signatures.
+        if let crate::ImageClass::Storage { format, access } = query.class {
+            write!(self.out, "_{format:?}_{}", access.bits())?;
+        }
 
         Ok(())
     }

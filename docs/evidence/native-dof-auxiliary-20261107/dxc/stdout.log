@@ -1,0 +1,7 @@
+
+running 1 test
+test gfx::pro_image_pass::dof_auxiliary_gpu_tests::native_dof_auxiliary_pipelines_gpu ... PASS native DOF auxiliary Dx12: 15 profile-specific pipelines/layouts; no image dispatch
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 211 filtered out; finished in 1.41s
+

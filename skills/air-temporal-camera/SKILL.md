@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Native aux bridge: `../../docs/native-dof-auxiliary-and-query-fix-2026-11-07.md`.
+Per-profile correction/resolved/metadata compile on Vulkan+FXC+DXC; Naga query
+name collision fixed without changing WGSL/math. Compilation is NOT auxiliary
+image execution; dedicated native split owner/history still required.
+
 Native post input policy: `../../docs/dof-native-post-policy-2026-11-07.md`.
 Demand+ready shared graph predicate selects Sharp/Defocused packing only after
 successful encode. Only post DOF_MODE suppressed, CoC retained. Both native

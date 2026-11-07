@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native optical bridge: docs/native-dof-auxiliary-and-query-fix-2026-11-07.md.
+45actual pipeline creations across Vulkan/FXC/DXC, beforefailure sameWGSL;
+postraw regression unchanged. No fullDOF/image/FPS acceptance. Cargo generation
+must not overlap tests that snapshot real generated files for nonmutation.
+
 Native post policy: docs/dof-native-post-policy-2026-11-07.md. Both native
 Vulkan/DX12 retained HDR outputs exactly match input for Defocused, Sharpcontrol
 changes931components. Source/binary/packet pins; NOT native wholeDOF/FPS proof.

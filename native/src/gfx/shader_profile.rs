@@ -363,7 +363,8 @@ mod tests {
                         .contains(&format!("fn {entry}")));
                 }
             }
-            for id in ["resolve", "indirect", "atmosphere", "output", "outputDof"] {
+            for id in ["resolve", "indirect", "atmosphere", "output", "outputDof",
+                "outputRadiance", "outputResolved", "focusMetadata"] {
                 let pass = profile.atomic_pass(id).unwrap();
                 assert!(profile
                     .source(pass["file"].as_str().unwrap())
