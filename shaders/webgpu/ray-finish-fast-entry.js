@@ -1,14 +1,18 @@
 (function () {
-  function createRayFocusMetadataWGSL() {
-    return `
-fn thinLensCocRadius(depth: f32, focusDistance: f32, apertureDiameter: f32, focalPixels: f32, rayCosine: f32) -> f32 {
+  function createThinLensCocWGSL() {
+    return `fn thinLensCocRadius(depth: f32, focusDistance: f32, apertureDiameter: f32, focalPixels: f32, rayCosine: f32) -> f32 {
   if (!(apertureDiameter > 0.0001) || !(focusDistance > 0.0) || !(focalPixels > 0.0) || !(rayCosine > 0.0)) {
     return 0.0;
   }
   let objectDistance = select(1.0e6, depth, depth > 0.0);
   let inverseDelta = abs(1.0 / max(objectDistance, 0.1) - 1.0 / max(focusDistance, 0.1));
   return clamp(0.5 * apertureDiameter * focalPixels * inverseDelta / max(rayCosine, 0.001), 0.0, 32.0);
-}
+}`;
+  }
+
+  function createRayFocusMetadataWGSL() {
+    return `
+${createThinLensCocWGSL()}
 
 fn proCocPixels(depth: f32, pixel: vec2i) -> f32 {
   let fovScale = max(tan(radians(uFov()) * 0.5), 0.001);
@@ -90,6 +94,7 @@ fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
+    createThinLensCocWGSL,
     createRayFinishFastEntryWGSL,
     createRayFocusMetadataWGSL,
     createRayFocusMetadataEntryWGSL,

@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "scope": "Actual standalone prefilter dispatch; not integrated DOF image or FPS",
+  "sourceSha256": "310cd70e1d67359792ba382d63fe0fc3cc90b0a101ae85da4459bd39f48e318a",
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "planes": [
+    [
+      4,
+      2,
+      1,
+      0.5
+    ],
+    [
+      4,
+      2,
+      1,
+      0.5
+    ],
+    [
+      8.484375,
+      1.767578125,
+      0,
+      0
+    ]
+  ],
+  "errors": [],
+  "omissionPoison": true,
+  "paddingPoison": true
+}

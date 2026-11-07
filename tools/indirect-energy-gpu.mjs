@@ -80,7 +80,7 @@ export async function runNumericGpuFixture(modulePath, output, fixture) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
   assert.ok((await stat(output)).isDirectory());
   const count = fixture.floatCount ?? fixture.expected.length;
-  assert.ok(Number.isSafeInteger(count) && count > 0 && count <= 4096);
+  assert.ok(Number.isSafeInteger(count) && count > 0 && count <= 262144);
   const size = count * 4;
   const controlName = fixture.controlName ?? 'biased-control';
   const compare = fixture.compare ?? (values => compareIndirectEnergyGpu(values, fixture.expected));
@@ -90,17 +90,36 @@ export async function runNumericGpuFixture(modulePath, output, fixture) {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' });
     assert.equal(adapter?.info.isFallbackAdapter, false, 'Hardware adapter required');
     const device = await adapter.requestDevice();
-    const errors = [], buffers = [], planes = {};
+    const errors = [], buffers = [], textures = [], planes = {};
     let destroying = false;
     device.addEventListener('uncapturederror', event => errors.push(event.error.message));
     device.lost.then(info => { if (!destroying || info.reason !== 'destroyed') errors.push(`Device lost: ${info.message}`); });
     device.pushErrorScope('validation');
     try {
+      const inputs = [];
+      for (const [i, input] of (fixture.textures ?? []).entries()) {
+        assert.ok(i < 2 && Number.isInteger(input.width) && input.width > 0 && input.width <= 256);
+        assert.ok(Number.isInteger(input.height) && input.height > 0 && input.height <= 256);
+        assert.ok(input.data instanceof Float32Array && input.data.length === input.width * input.height * 4);
+        const texture = device.createTexture({ size: [input.width, input.height], format: 'rgba32float',
+          usage: (input.storage ? GPUTextureUsage.STORAGE_BINDING : GPUTextureUsage.TEXTURE_BINDING) | GPUTextureUsage.COPY_DST });
+        textures.push(texture);
+        device.queue.writeTexture({ texture }, input.data, { bytesPerRow: input.width * 16 }, [input.width, input.height]);
+        inputs.push({ binding: i + 1, resource: texture.createView() });
+      }
+      const layout = inputs.length ? device.createBindGroupLayout({ entries: [
+        { binding: 0, visibility: 4, buffer: { type: 'storage' } },
+        ...inputs.map((input,i) => ({ binding: input.binding, visibility: 4, ...(fixture.textures[i].storage
+          ? { storageTexture: { access: 'read-only', format: 'rgba32float' } }
+          : { texture: { sampleType: 'unfilterable-float' } }) })),
+      ] }) : null;
       for (const [name, source] of [['current', fixture.source], [controlName, fixture.mutant]]) {
         await writeFile(join(output, `${name}.wgsl`), source);
         const module = device.createShaderModule({ code: source });
-        assert.ok(!(await module.getCompilationInfo()).messages.some(message => message.type === 'error'));
-        const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'checkMain' } });
+        const messages = (await module.getCompilationInfo()).messages;
+        assert.ok(!messages.some(message => message.type === 'error'), JSON.stringify(messages));
+        const pipeline = await device.createComputePipelineAsync({ layout: layout
+          ? device.createPipelineLayout({ bindGroupLayouts: [layout] }) : 'auto', compute: { module, entryPoint: 'checkMain' } });
         const result = device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
         const readback = device.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
         buffers.push(result, readback);
@@ -110,7 +129,7 @@ export async function runNumericGpuFixture(modulePath, output, fixture) {
           const encoder = device.createCommandEncoder();
           if (!omit) {
             const pass = encoder.beginComputePass(); pass.setPipeline(pipeline);
-            pass.setBindGroup(0, device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: result } }] }));
+            pass.setBindGroup(0, device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: result } }, ...inputs] }));
             pass.dispatchWorkgroups(fixture.workgroups ?? 8); pass.end();
           }
           encoder.copyBufferToBuffer(result, 0, readback, 0, size);
@@ -131,7 +150,7 @@ export async function runNumericGpuFixture(modulePath, output, fixture) {
       assert.equal(planes[controlName].matches, false, 'Negative control must be distinguishable');
       return { scope: fixture.scope ?? 'Controlled numeric WGSL fixture; not scene rendering or FPS', adapter: adapter.info.description,
         sourceSha256: createHash('sha256').update(fixture.source).digest('hex'), expected: fixture.expected, planes, errors };
-    } finally { buffers.forEach(buffer => buffer.destroy()); destroying = true; device.destroy(); }
+    } finally { textures.forEach(texture => texture.destroy()); buffers.forEach(buffer => buffer.destroy()); destroying = true; device.destroy(); }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ passed: true, adapter: report.adapter, sourceSha256: report.sourceSha256, scope: report.scope }));

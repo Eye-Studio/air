@@ -44,6 +44,14 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Controlled actual GPU DOF image confirms remaining quality FAIL even after
+  published CoC repair: sharp center and sparse point copies. New candidate
+  near/far prefilter +48B packet passes one real D3D12 dispatch/poison case;
+  docs/dof-layered-prefilter-2026-11-07.md. NOT wired to ordinary browser/native
+  or HTML. Next normalized footprint-aware layer gather/composition and demand
+  ownership, not another constant-strength change. Centered packet does not
+  yet support asymmetric XR. All owned GPU jobs terminal; no new deployment.
+
 - User reports all three bokeh modes broken. Shared staged CoC now uses
   perspective inverse depth and actual projection; sky taps normalize misses
   like the center. docs/dof-coc-repair-2026-11-07.md. Five unit/projection tests,

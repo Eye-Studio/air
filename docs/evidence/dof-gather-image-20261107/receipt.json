@@ -1,0 +1,41 @@
+{
+  "scope": "Actual DOF gather image, controlled texture scene, no final optics or FPS claim",
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "sourceSha256": "cc6a2bede0b55f185990861798446325f3860fb1ffd91238ee9158bed28ff15b",
+  "hashes": {
+    "current.wgsl": "cc6a2bede0b55f185990861798446325f3860fb1ffd91238ee9158bed28ff15b",
+    "current.bin": "2a0e40ea101648420468a3a8f08c5ae298828c587a01f1e9937c8ef3c62ee25b",
+    "execution-control.bin": "48aacb75dfdebd5b24495d7e2e018cc7517bb6934df1f9b23eb9daccb1c6b6be",
+    "gather-panels.png": "c77dd0857e82ce5386464313b345346f6b47e663d2bf6d1a299a147eeffa4b38"
+  },
+  "width": 128,
+  "height": 80,
+  "panels": [
+    "Off",
+    "Multiply",
+    "Noise",
+    "Smooth"
+  ],
+  "previewScale": 3,
+  "apertureDiameter": 0.4,
+  "focusDistance": 2,
+  "fov": 60,
+  "errors": [],
+  "currentExecution": true,
+  "negativeExecution": false,
+  "job": {
+    "pid": 11012,
+    "exit": 0,
+    "wallSeconds": 0.724,
+    "memoryGiB": 6,
+    "wallCapSeconds": 120,
+    "availableGiBFloor": 4,
+    "outputMiBCap": 256
+  },
+  "limitations": [
+    "No final optics/post/history",
+    "No real game scene",
+    "No GPU timing/FPS",
+    "Execution comparison is not an image quality oracle"
+  ]
+}

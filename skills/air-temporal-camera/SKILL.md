@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Layered DOF foundation: `../../docs/dof-layered-prefilter-2026-11-07.md`.
+Actual three-mode GPU image baseline FAILS strong-blur quality (point copies,
+sharp-center bias). Candidate shared48B near/far prefilter passes a standalone
+D3D12 dispatch/poison gate; NOT wired to browser/native/HTML/ordinary targets.
+Next footprint filtering +normalized gather/composite, not more blur strength.
+Layer alpha is coverage, not history eligibility; current centered projection
+does not cover asymmetric XR. Do not deploy this foundation as completed bokeh.
+
 DOF shared CoC repair: `../../docs/dof-coc-repair-2026-11-07.md`. Ordinary staged
 gather/metadata use perspective inverse-depth radius, actual projection scale
 and radial-ray off-axis cosine; sky taps/center both map misses to1e6. Shared

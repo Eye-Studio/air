@@ -15,3 +15,5 @@ docs/evidence/native-reflection-demand-main-gpu-20261105.log -text whitespace=cr
 docs/evidence/indirect-energy-gpu-20261107/** -text whitespace=cr-at-eol
 docs/evidence/point-atmosphere-gpu-20261107/** -text whitespace=cr-at-eol
 docs/evidence/dof-coc-gpu-20261107/** -text whitespace=cr-at-eol
+docs/evidence/dof-gather-image-20261107/** -text whitespace=cr-at-eol
+docs/evidence/dof-prefilter-20261107/** -text whitespace=cr-at-eol

@@ -26,6 +26,10 @@ and opaque blocking, not actual atmosphere/house image quality or FPS.
 DOF radius/sky-depth: `docs/dof-coc-repair-2026-11-07.md`. Shared gather/metadata
 CoC correction and real scalar GPU evidence; all-mode visual acceptance open.
 
+Layered DOF candidate: `docs/dof-layered-prefilter-2026-11-07.md`. Actual controlled
+image reveals remaining gather artifacts; standalone near/far prefilter works,
+but ordinary browser/native filtering/composition/resources are not integrated.
+
 ## Current Performance Evidence
 
 Controlled current Primary camera batch:

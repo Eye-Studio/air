@@ -1,5 +1,20 @@
 # Active goal: one engine, browser-quality native game
 
+User additions2026-11-07 remain REQUIRED, not substitutes for earlier scope:
+dense walkable forest with tree contacts, astronaut/free camera and strong
+participating fog that hides scenery around100m; atmospheric scattered light
+illuminating each surface according to actually visible sky (including the
+doorway floor without direct Sun); HDR rocket exhaust lighting surroundings
+and persistent dense atmospheric smoke lit by the plume. Rocket gates live in
+docs/rocket-launch-contract.md; none is completed by documenting requirements.
+
+All three bokeh modes must produce sensible images, not only valid CoC numbers.
+The published inverse-depth/sky-depth repair is partial: the controlled GPU
+image still fails strong-defocus quality. Follow docs/dof-layered-prefilter-2026-11-07.md
+for the near/far candidate, actual evidence and missing graph/filter/composite/
+native/XR acceptance. A standalone prefilter dispatch does NOT complete this
+requirement. Preserve feature toggles, shared sources and frame/memory budgets.
+
 User addition2026-11-04: prepare installable Android and iPhone applications,
 Mac clone/build handoff, Android emulator diagnostics, and demo releases for
 VK Play, Steam and PlayStation. Preserve three independent VR routes: PC via
