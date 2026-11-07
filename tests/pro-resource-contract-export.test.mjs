@@ -220,6 +220,11 @@ test('resource contract texture bindings cover every layout map and format', () 
     assert.deepEqual(entries.map((e) => e.binding), bindings);
     for (const entry of entries) {
       assert.equal(entry.visibility, 4);
+      if (key === 'finishReactive' && entry.binding === 8) {
+        assert.deepEqual(entry.texture, { sampleType: 'float', viewDimension: '2d' });
+        assert.equal(entry.storageTexture, undefined);
+        continue;
+      }
       assert.ok(entry.storageTexture, `${key}@${entry.binding}`);
       assert.equal(entry.storageTexture.viewDimension, '2d');
       assert.match(entry.storageTexture.access, /^(read-only|write-only)$/);

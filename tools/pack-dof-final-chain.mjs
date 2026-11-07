@@ -12,7 +12,7 @@ await mkdir(destination);
 const packets = {}, index = [];
 let total = 0;
 for (const entry of (await readdir(source, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-  assert.ok(entry.isFile() && /^[a-zA-Z0-9_-]+\.(bin|json|wgsl|png)$/.test(entry.name), 'Unexpected artifact');
+  assert.ok(entry.isFile() && /^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(bin|json|wgsl|png|txt)$/.test(entry.name), 'Unexpected artifact');
   const bytes = await readFile(join(source, entry.name));
   total += bytes.length; assert.ok(total <= 256 * 1024 * 1024, 'Artifact budget exceeded');
   index.push({ file: entry.name, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });

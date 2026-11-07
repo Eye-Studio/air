@@ -7,7 +7,7 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { planDofView } from '../engine/render/dof-view-plan.mjs';
 
 test('retained production owner GPU roundtrip is exact and odd eyes remain isolated', async () => {
-  const base = new URL('../docs/evidence/dof-owner-20261107/', import.meta.url);
+  const base = new URL('../docs/evidence/dof-owner-default-after-reactive-20261107/', import.meta.url);
   const report = JSON.parse(readFileSync(new URL('report.json', base), 'utf8'));
   assert.equal(report.passed, true); assert.deepEqual(report.errors, []);
   for (const [path, file, hash] of [

@@ -445,9 +445,32 @@ fn validate_dof_wgsl(manifest: &Path) {
         }
     }
     println!("cargo:warning=Validated standalone shared DOF WGSL (no native dispatch or GPU execution)");
+    for (file, entry, bindings, workgroup) in [
+        ("dof_reactive_seed.wgsl", "dofReactiveSeedMain", 4, [8, 8, 1]),
+        ("dof_reactive_horizontal.wgsl", "dofReactiveHorizontalMain", 3, [128, 1, 1]),
+        ("dof_reactive_vertical.wgsl", "dofReactiveVerticalMain", 3, [128, 1, 1]),
+    ] {
+        let source = std::fs::read_to_string(manifest.join("shaders/generated").join(file))
+            .unwrap_or_else(|e| panic!("read reactive {file}: {e}"));
+        let module = naga::front::wgsl::parse_str(&source)
+            .unwrap_or_else(|e| panic!("parse reactive {file}: {e}"));
+        naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::default())
+            .validate(&module).unwrap_or_else(|e| panic!("validate reactive {file}: {e}"));
+        assert_eq!(module.entry_points.len(), 1, "{file} entry count");
+        let ep = &module.entry_points[0];
+        assert_eq!(ep.name, entry, "{file} entry");
+        assert_eq!(ep.workgroup_size, workgroup, "{file} workgroup");
+        assert_eq!(ep.stage, naga::ShaderStage::Compute, "{file} stage");
+        let actual: BTreeSet<_> = module.global_variables.iter()
+            .filter_map(|(_, v)| v.binding.as_ref().map(|b| (b.group, b.binding))).collect();
+        assert_eq!(actual, (0..bindings).map(|b| (0, b)).collect(), "{file} bindings");
+        assert_eq!(struct_location_count(&module, "Frame").0, 32, "{file} uniform ABI");
+    }
     for (file, entry) in [
         ("dof_source_radiance.wgsl", "outputRadianceMain"),
         ("dof_resolved_output.wgsl", "outputMain"),
+        ("dof_reactive_output.wgsl", "outputMain"),
+        ("dof_focus_metadata.wgsl", "focusMetadataMain"),
     ] {
         let source = std::fs::read_to_string(manifest.join("shaders/generated").join(file))
             .unwrap_or_else(|e| panic!("read DOF radiance {file}: {e}"));

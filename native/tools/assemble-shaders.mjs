@@ -157,6 +157,7 @@ const rayFiles = [
   'shaders/webgpu/ray-dof-binned-gather.js',
   'shaders/webgpu/ray-dof-disc-gather.js',
   'shaders/webgpu/ray-dof-area-gather.js',
+  'shaders/webgpu/ray-dof-reactive.js',
   'shaders/webgpu/ray-dof-composite.js',
   'shaders/webgpu/ray-finish-entry.js',
   'shaders/webgpu/ray-primary-entry.js',
@@ -280,8 +281,12 @@ for (const [file, factory] of [
   ['dof_disc_gather.wgsl', 'createRayDofDiscGatherWGSL'],
   ['dof_area_gather.wgsl', 'createRayDofAreaGatherWGSL'],
   ['dof_composite.wgsl', 'createRayDofCompositeWGSL'],
+  ['dof_reactive_seed.wgsl', 'createRayDofReactiveSeedWGSL'],
 ]) {
   writeFileSync(join(outDir, file), ray[factory]());
+}
+for (const axis of ['horizontal', 'vertical']) {
+  writeFileSync(join(outDir, `dof_reactive_${axis}.wgsl`), ray.createRayDofReactiveDilateWGSL(axis));
 }
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
@@ -290,6 +295,8 @@ const sceneAbi = deriveSceneAbi(rayWgsl);
 for (const [file, pass] of [
   ['dof_source_radiance.wgsl', 'outputRadiance'],
   ['dof_resolved_output.wgsl', 'outputResolved'],
+  ['dof_reactive_output.wgsl', 'outputResolvedReactive'],
+  ['dof_focus_metadata.wgsl', 'focusMetadata'],
 ]) {
   writeFileSync(join(outDir, file), manifest.buildRayPassWGSL(ray, pass, {
     maxSpheres: 32, worldGeometry: true, primaryWater: true, globalRelief: false, cloudTransport: false,

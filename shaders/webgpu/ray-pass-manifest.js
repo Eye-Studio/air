@@ -296,7 +296,10 @@
   PASSES.outputResolved = {
     ...PASSES.output, label: 'Output resolved source radiance',
   };
-  const PRO_RENDER_AUXILIARY_ORDER = ['focusMetadata', 'outputRadiance', 'outputResolved'];
+  PASSES.outputResolvedReactive = {
+    ...PASSES.output, label: 'Output reactive DOF radiance',
+  };
+  const PRO_RENDER_AUXILIARY_ORDER = ['focusMetadata', 'outputRadiance', 'outputResolved', 'outputResolvedReactive'];
   const PRO_RENDER_CORE_ORDER = ['trace', 'direct', 'resolve', 'output'];
   const DIRECT_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'directPrepare', file: 'direct-prepare.wgsl', readonly: false }),
@@ -369,9 +372,9 @@
   }
 
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
-  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere', 'outputRadiance', 'outputResolved']);
+  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere', 'outputRadiance', 'outputResolved', 'focusMetadata', 'outputResolvedReactive']);
   // These entries consume existing frame targets, never intersect terrain.
-  const POST_TARGET_PASSES = new Set(['resolve', 'output', 'outputDof', 'outputRadiance', 'outputResolved']);
+  const POST_TARGET_PASSES = new Set(['resolve', 'output', 'outputDof', 'outputRadiance', 'outputResolved', 'focusMetadata', 'outputResolvedReactive']);
 
   // Only dry world profiles guarantee a terminal atmosphere pass on both
   // hosts. Lab and water/underwater topologies retain the original sky owner.
@@ -414,7 +417,8 @@
     const resolvedParams = {
       ...params,
       primarySkyDeferred: primarySkyDeferred(params),
-      finishToneOptions: { resolvedRadiance: passId === 'outputResolved' },
+      finishToneOptions: { resolvedRadiance: passId === 'outputResolved' || passId === 'outputResolvedReactive',
+        reactiveHistory: passId === 'outputResolvedReactive' },
       atmosphereOptions: { pointDiffuseSky },
       shadingOptions: { pointDiffuseSky, physicalIndirect: passId === 'indirect' && params?.physicalIndirect !== false },
       skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true, pointDiffuseSky },

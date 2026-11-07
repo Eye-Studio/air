@@ -8,6 +8,37 @@ const section = (a, b) => {
   const start = source.indexOf(a), end = source.indexOf(b, start);
   assert.ok(start >= 0 && end > start); return source.slice(start, end);
 };
+test('reactive final uses current metadata and per-eye mask, caching only the same mask view', () => {
+  const events = [], masks = [{}, {}], sourceBinding = {}, resolved = {}, material = {}, motion = {};
+  const context = { Math, dofFrameActive: true, dofFrameApplied: false, dofSerial: 7, layeredDof: true,
+    encoder: {}, frame: { dofMode: 3, aperture: .4, focusDist: 2, fov: 60 }, dofOutputBindGroup: null,
+    dofReactiveOutputGroups: new Map(), needsOutputDof: () => true,
+    dofOwner: { reactive: true, encodeView(v) { events.push(['dof', v]); return true; },
+      getReactiveMaskView(slot) { events.push(['mask', slot]); return masks[slot]; } },
+    targets: { getProBufferViews: () => ({}), getDofTextures: () => ({ material, motion }),
+      dispatchProRender(...args) { events.push(['pass', args.at(-1)]); } },
+    proPipelines: { createDofOutputBindGroups: () => ({ source: sourceBinding, output: resolved }),
+      createDofReactiveOutputBindGroup(_, mask) { const group = { mask }; events.push(['binding', group]); return group; } },
+    proSceneBindGroups: ['left', 'right'], proBufferBindGroups: {} };
+  vm.runInNewContext(section('    function dispatchFinalOutput(', '    function finishPendingView(') + 'this.finish=dispatchFinalOutput;', context);
+  const record = slot => ({ viewSlot: slot, viewWidth: slot ? 65 : 63, viewHeight: 80, viewOffsetX: slot ? 63 : 0 });
+  context.finish(record(1));
+  assert.deepEqual(events.map(e => e[0]), ['pass', 'pass', 'dof', 'mask', 'binding', 'pass']);
+  assert.deepEqual(events.filter(e => e[0] === 'pass').map(e => e[1].outputPassId),
+    ['focusMetadata', 'outputRadiance', 'outputResolvedReactive']);
+  const encoded = events.find(e => e[0] === 'dof')[1];
+  assert.deepEqual(Array.from(encoded.inputRect), [63, 0, 65, 80]);
+  assert.equal(encoded.material, material); assert.equal(encoded.motion, motion);
+  assert.equal(events.at(-1)[1].outputBindGroup.mask, masks[1]);
+  events.length = 0; context.finish(record(1));
+  assert.equal(events.filter(e => e[0] === 'binding').length, 0);
+  masks[1] = {}; events.length = 0; context.finish(record(1));
+  assert.equal(events.filter(e => e[0] === 'binding').length, 1);
+  context.finish(record(0)); assert.equal(context.dofReactiveOutputGroups.size, 2);
+  events.length = 0; context.dofFrameActive = false; context.finish(record(1));
+  assert.deepEqual(events.map(e => e[0]), ['pass']);
+  assert.equal(events[0][1].outputPassId, 'output');
+});
 test('ordinary final output encodes DOF before optics, preserves raw HDR and actual eye offsets', () => {
   const events = [], resolved = {}, sourceBinding = {}, corrected = {}, scratch = {}, depth = {};
   const context = { Math, dofFrameActive: true, dofFrameApplied: false, dofSerial: 81, layeredDof: true, encoder: {}, dofOutputBindGroup: null,
@@ -133,7 +164,7 @@ test('source and final output bindings cannot overwrite raw exposure HDR', () =>
 
 test('turning DOF off while source pipeline compiles stops the next stage', async () => {
   const pipeline = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-  const start = pipeline.indexOf('      prepareDofRadiance('), end = pipeline.indexOf('      hasDofRadiance()', start);
+  const start = pipeline.indexOf('      prepareDofRadiance('), end = pipeline.indexOf('      hasDofRadiance(', start);
   assert.ok(start > 0 && end > start);
   const calls = []; let wanted = true;
   const context = { foregroundScope: work => work(), compilePass: async id => { calls.push(id); wanted = false; } };

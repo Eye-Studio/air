@@ -35,7 +35,7 @@ test('exact disc candidate passes unchanged energy and filled-disc gates on actu
 test('disc production owner matches independent full chain and isolates odd 63/65 pixel eyes', () => {
   const owner = json('disc-owner'), image = json('disc-image');
   assert.equal(owner.sourceSha256.gather, sourceSha); assert.equal(image.sourceSha256.gather, sourceSha);
-  assert.equal(owner.ownerSourceSha256, hash(readFileSync(new URL('../rhi/webgpu-dof-owner.mjs', import.meta.url), 'utf8').replaceAll('\r\n', '\n')));
+  assert.equal(owner.ownerSourceSha256, hash(read('disc-owner', 'owner.mjs.txt')));
   assert.equal(owner.passed, true); assert.equal(image.passed, true); assert.deepEqual(owner.errors, []); assert.deepEqual(image.errors, []);
   for (const mode of [1, 2, 3]) assert.deepEqual(read('disc-owner', `mode${mode}.bin`), read('disc-image', `mode${mode}.bin`));
   const left = read('disc-owner', 'left-only.bin'), both = read('disc-owner', 'both-eyes.bin');

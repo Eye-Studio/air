@@ -5,14 +5,20 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Local reactive DOF history: `../../docs/dof-reactive-history-2026-11-07.md`.
+Area QA route seeds character/rigid/motion provenance, dilates across full mip
+support and rejects current/previous unsafe post history without changing RGB.
+Actual three-frame D3D12 halo/safe-history controls pass; default owner replay
+is byte-exact. Ordinary game, motion-only GPU and frame budget remain OPEN.
+
 Optical history +continuous aperture: `../../docs/dof-optical-history-and-area-2026-11-07.md`.
 Pure transactional f32 per-view guard cuts on autofocus/optics/readiness changes,
 commits only after real submit, preserves compare cuts, clears on resize.
 `?layeredDof=area` integrates circle/pixel area: adjacent-CoC L1 .8889 ->.000489;
 unchanged energy/shape gates pass, controlled960x544full-chain2.294ms (not FPS).
 Original disc/default sources unchanged; native WGSL/Naga export only.
-KNOWN bugs: prefilter2x2 mixed-CoC aggregation and dynamic halo history provenance
-remain. Area continuity does NOT close subpixel geometry/occlusion/game/VR gates.
+KNOWN bug: prefilter2x2 mixed-CoC aggregation remains. Dynamic halo history has
+the controlled successor above, NOT full game acceptance. Subpixel/VR gates open.
 
 Filled-disc QA successor: `../../docs/dof-disc-candidate-2026-11-07.md`.
 `?layeredDof=disc` uses exact source radius/color +257lattice-count normalizer;

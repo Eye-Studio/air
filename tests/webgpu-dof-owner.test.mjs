@@ -52,6 +52,49 @@ function fake() {
 }
 const factories = Object.fromEntries(['prefilter', 'reduce', 'gather', 'composite'].map(id => [id, () => id]));
 const optics = { apertureDiameter: .4, focusDistance: 2, fovScale: 1, mode: 3 };
+const reactiveFactories = { ...factories, ...Object.fromEntries(['reactiveSeed', 'reactiveHorizontal', 'reactiveVertical'].map(id => [id, () => id])) };
+
+test('reactive masks are per-view, budgeted, submitted before borrowing and retired with full-size changes', async () => {
+  const f = fake(), owner = createWebGPUDofOwner({ device: f.device, shaderFactories: reactiveFactories, reactive: true });
+  const textures = f.external();
+  textures.material = { width: 10, height: 3, format: 'rgba16float', usage: 1, createView: () => ({}) };
+  textures.motion = { ...textures.material };
+  assert.equal(await owner.prepare(), false); assert.deepEqual(f.calls, []);
+  await owner.prepare({ enabled: true }); assert.equal(f.calls.filter(c => c === 'pipeline').length, 7);
+  owner.beginFrame(); assert.throws(() => owner.getReactiveMaskView('left'), /encoded current view/);
+  const encoder = f.encoder();
+  for (const [key, x] of [['left', 0], ['right', 5]]) {
+    owner.encodeView({ enabled: true, key, encoder, ...textures, ...optics, inputRect: [x, 0, 5, 3] });
+  }
+  const left = owner.getReactiveMaskView('left'), right = owner.getReactiveMaskView('right');
+  assert.notEqual(left, right); assert.equal(left.resource.format, 'rgba8unorm');
+  assert.deepEqual([left.resource.width, left.resource.height], [5, 3]);
+  assert.deepEqual(encoder.passes.slice(4, 7).map(p => p.size), [[1, 1], [1, 3], [5, 1]]);
+  const packets = f.writes.filter(w => w.data.length === 32).map(w => [...new Uint32Array(w.data.buffer)]);
+  assert.deepEqual(packets.map(p => p.slice(0, 4)), [[0, 0, 5, 3], [5, 0, 5, 3]]);
+  f.device.queue.submit(); owner.afterSubmit(); assert.throws(() => owner.getReactiveMaskView('left'), /encoded current view/);
+  owner.beginFrame(); owner.encodeView({ enabled: true, key: 'left', encoder: f.encoder(), ...textures, ...optics, inputRect: [0, 0, 6, 3] });
+  assert.notEqual(owner.getReactiveMaskView('left'), left, '5->6 full pixels must replace masks although ceil-half width is unchanged');
+  assert.equal(left.resource.destroyed, 0); owner.afterSubmit(); await f.resolve(); assert.equal(left.resource.destroyed, 1);
+  const stop = owner.dispose(); await f.resolve(); await stop; assert.equal(owner.getStatus().retainedBytes, 0);
+});
+
+test('reactive inputs cannot alias output HDR and missing inputs allocate nothing', async () => {
+  const f = fake(), owner = createWebGPUDofOwner({ device: f.device, shaderFactories: reactiveFactories, reactive: true }), textures = f.external();
+  await owner.prepare({ enabled: true }); const before = f.resources.length; owner.beginFrame();
+  assert.throws(() => owner.encodeView({ enabled: true, key: 0, encoder: f.encoder(), ...textures, ...optics, inputRect: [0, 0, 5, 3] }), /reactive input/);
+  assert.throws(() => owner.encodeView({ enabled: true, key: 0, encoder: f.encoder(), ...textures, material: { ...textures.color }, motion: textures.color,
+    ...optics, inputRect: [0, 0, 5, 3] }), /reactive input/);
+  assert.equal(f.resources.length, before); owner.discardFrame(); await owner.dispose();
+});
+
+test('queued optional compilation checks Off again after admission without starting a GPU job', async () => {
+  const f = fake(); let release;
+  const owner = createWebGPUDofOwner({ device: f.device, shaderFactories: reactiveFactories, reactive: true,
+    admitCompile: work => new Promise(resolve => { release = async () => resolve(await work()); }) });
+  const preparation = owner.prepare({ enabled: true }); await tick(); await owner.prepare({ enabled: false });
+  await release(); assert.equal(await preparation, false); assert.deepEqual(f.calls, []); await owner.dispose();
+});
 
 test('Off and unprepared frames allocate, compile, dispatch and fence nothing', async () => {
   const f = fake(), owner = createWebGPUDofOwner({ device: f.device });

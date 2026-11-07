@@ -37,6 +37,8 @@
     outputDof: 'finish',
     outputRadiance: 'finish',
     outputResolved: 'finish',
+    focusMetadata: 'finish',
+    outputResolvedReactive: 'finishReactive',
   };
 
   const PRO_BUFFER_LAYOUT_ENTRIES = {
@@ -113,6 +115,9 @@
     ],
   };
 
+  PRO_BUFFER_LAYOUT_ENTRIES.finishReactive = [...PRO_BUFFER_LAYOUT_ENTRIES.finish,
+    { binding: 8, visibility: COMPUTE, texture: { sampleType: 'float', viewDimension: '2d' } }];
+
   const PRO_BUFFER_BINDINGS = {
     primary: [0, 1, 2, 3],
     shade: [0, 1, 2, 3, 4],
@@ -123,6 +128,7 @@
     indirect: [0, 1, 2, 3, 8, 9],
     atmosphere: [0, 1, 2, 3, 5, 9],
     finish: [0, 1, 2, 3, 5, 6, 7],
+    finishReactive: [0, 1, 2, 3, 5, 6, 7, 8],
   };
 
   const AERIAL_FIELD_ENTRIES = {
@@ -300,6 +306,7 @@
     const proBufferLayouts = {};
     const pipelineLayouts = {};
     for (const layoutKey of Object.keys(PRO_BUFFER_LAYOUT_ENTRIES)) {
+      if (layoutKey === 'finishReactive') continue;
       proBufferLayouts[layoutKey] = device.createBindGroupLayout({
         entries: PRO_BUFFER_LAYOUT_ENTRIES[layoutKey],
       });
@@ -396,7 +403,8 @@
     function layoutForPass(passId) {
       if (AERIAL_FIELD_ENTRIES[passId]) return aerialFieldLayout(passId);
       const owner = stageOwner(passId)?.[0];
-      return proBufferLayouts[PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner] || owner];
+      const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner] || owner;
+      return proBufferLayouts[key] ||= device.createBindGroupLayout({ entries: PRO_BUFFER_LAYOUT_ENTRIES[key] });
     }
 
     function ensurePipelineLayout(passId) {
@@ -844,6 +852,14 @@
         output: group({ 5: proViews.fxTempView }),
       };
     }
+    function createDofReactiveOutputBindGroup(proViews, maskView) {
+      if (!maskView) throw TypeError('Reactive mask view required');
+      return device.createBindGroup({ layout: layoutForPass('outputResolvedReactive'), entries: [
+        ...PRO_BUFFER_BINDINGS.finish.map(binding => ({ binding,
+          resource: binding === 5 ? proViews.fxTempView : proViews[PRO_BUFFER_VIEW_KEYS[binding]],
+        })), { binding: 8, resource: maskView },
+      ] });
+    }
 
     function validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular }) {
       if (typeof skipSpecular !== 'boolean') throw new TypeError('Specular demand must be boolean');
@@ -1036,15 +1052,25 @@
       createSceneBindGroup,
       createProBufferBindGroups,
       createDofOutputBindGroups,
-      prepareDofRadiance(wanted = () => true) {
+      createDofReactiveOutputBindGroup,
+      admitDofCompile(work) {
+        if (typeof work !== 'function') throw TypeError('DOF compiler work required');
+        return foregroundScope(() => compilerAdmission.enqueue(work, { isBackground: () => false }));
+      },
+      prepareDofRadiance(wanted = () => true, { reactive = false } = {}) {
+        if (typeof reactive !== 'boolean') throw TypeError('DOF reactive preparation must be boolean');
         return foregroundScope(async () => {
           if (!wanted()) return;
           await compilePass('outputRadiance');
           if (!wanted()) return;
-          await compilePass('outputResolved');
+          await compilePass(reactive ? 'outputResolvedReactive' : 'outputResolved');
+          if (reactive && wanted()) await compilePass('focusMetadata');
         });
       },
-      hasDofRadiance() { return Boolean(pipelines.outputRadiance && pipelines.outputResolved); },
+      hasDofRadiance({ reactive = false } = {}) {
+        return Boolean(pipelines.outputRadiance && pipelines[reactive ? 'outputResolvedReactive' : 'outputResolved'] &&
+          (!reactive || pipelines.focusMetadata));
+      },
       createDirectTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,

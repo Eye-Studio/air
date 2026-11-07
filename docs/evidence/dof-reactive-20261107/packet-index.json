@@ -1,0 +1,321 @@
+{
+  "format": "packets.json.gz is a gzip-compressed JSON object mapping original .bin names to base64 bytes; hashes refer to original artifacts",
+  "totalRawBytes": 40520234,
+  "files": [
+    {
+      "file": "composite.wgsl",
+      "bytes": 3362,
+      "sha256": "ae802f192695221bc9e40da8b345b7b2815ecd085ec63c782c2ee33252635842"
+    },
+    {
+      "file": "control.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "engine_render_dof-reactive-plan.mjs.txt",
+      "bytes": 2919,
+      "sha256": "8728282fde51cd11d33f31025efef92e6a0e2bc13e7e2686609b9ee7422fd929"
+    },
+    {
+      "file": "engine_render_dof-view-plan.mjs.txt",
+      "bytes": 1769,
+      "sha256": "568f11844b6c935de736b74918fe72ec69d93d9077a96860ab950506f5b9ed11"
+    },
+    {
+      "file": "frame0-control-focus.bin",
+      "bytes": 1048576,
+      "sha256": "3d773a746414faaa0724730bb53a9dcb501ae8c060792f073879fd1b1252b64d"
+    },
+    {
+      "file": "frame0-control-post.bin",
+      "bytes": 1048576,
+      "sha256": "02db276c5b4df19fbf7a95b638cf350a5d2b01a5a7d5daf7369e186ca44831b3"
+    },
+    {
+      "file": "frame0-control-post.png",
+      "bytes": 2838,
+      "sha256": "4757c172f7036319f4cd3c60162d80158b0febd1d3aee787ab7d8b0ee969b120"
+    },
+    {
+      "file": "frame0-control-scene.bin",
+      "bytes": 1048576,
+      "sha256": "02db276c5b4df19fbf7a95b638cf350a5d2b01a5a7d5daf7369e186ca44831b3"
+    },
+    {
+      "file": "frame0-input-color.bin",
+      "bytes": 1048576,
+      "sha256": "828d7637edb60c08a39dc5ad6638a404ca7a04a42eb3a337a24d8ba1d361919c"
+    },
+    {
+      "file": "frame0-input-depth.bin",
+      "bytes": 2097152,
+      "sha256": "af2080c5f5375719f13adf4bb25a818a38b4fa1c2a9e8547195c057f9ea33a7d"
+    },
+    {
+      "file": "frame0-input-material.bin",
+      "bytes": 1048576,
+      "sha256": "8d156f2cbe727a997668285ca173113fa2fe82bfe84ca9418c0a98f890e5cbd1"
+    },
+    {
+      "file": "frame0-mask.bin",
+      "bytes": 524288,
+      "sha256": "e6f9063c359d819fc889a3d3f704b119b4d45fa036e2bea0846b28fb5d57f372"
+    },
+    {
+      "file": "frame0-owner.bin",
+      "bytes": 1048576,
+      "sha256": "df1bad99e1bd1e76a886fadcc690b1594fb21c3e3968181914f397139fda961c"
+    },
+    {
+      "file": "frame0-post-uniform.bin",
+      "bytes": 208,
+      "sha256": "2493a4085e0d1e1b2896a1293903c5bd93ac461acb356a0f02609033b8389fd6"
+    },
+    {
+      "file": "frame0-raw.bin",
+      "bytes": 1048576,
+      "sha256": "828d7637edb60c08a39dc5ad6638a404ca7a04a42eb3a337a24d8ba1d361919c"
+    },
+    {
+      "file": "frame0-reactive-focus.bin",
+      "bytes": 1048576,
+      "sha256": "3d773a746414faaa0724730bb53a9dcb501ae8c060792f073879fd1b1252b64d"
+    },
+    {
+      "file": "frame0-reactive-post.bin",
+      "bytes": 1048576,
+      "sha256": "6b29a915a91616a66c84a7babbb2b52903cf01fe5223e1b46e5d2d9f246fd07f"
+    },
+    {
+      "file": "frame0-reactive-post.png",
+      "bytes": 2838,
+      "sha256": "4757c172f7036319f4cd3c60162d80158b0febd1d3aee787ab7d8b0ee969b120"
+    },
+    {
+      "file": "frame0-reactive-scene.bin",
+      "bytes": 1048576,
+      "sha256": "6b29a915a91616a66c84a7babbb2b52903cf01fe5223e1b46e5d2d9f246fd07f"
+    },
+    {
+      "file": "frame1-control-focus.bin",
+      "bytes": 1048576,
+      "sha256": "bbed63e9668b00fe2cec185a81f23db4ed6613619fef7d17a684f2300a57dd6b"
+    },
+    {
+      "file": "frame1-control-post.bin",
+      "bytes": 1048576,
+      "sha256": "57ac853797039141c03dd83288d72b03f8017af37ed8dd8772b9ab41b19d92a0"
+    },
+    {
+      "file": "frame1-control-post.png",
+      "bytes": 3539,
+      "sha256": "693e4cb5d659f08eb6d0df4ae30a72c5c38331a2a370f4d89172eeef71931c09"
+    },
+    {
+      "file": "frame1-control-scene.bin",
+      "bytes": 1048576,
+      "sha256": "43c2e6cee0235467da71f93bf85dbe0014e33e0b73b25b12940933c39e8e1fb6"
+    },
+    {
+      "file": "frame1-input-color.bin",
+      "bytes": 1048576,
+      "sha256": "b5c7d7e18dbe330d51092e4e5a98fb20eb011299331e6972960c6776ad5371f3"
+    },
+    {
+      "file": "frame1-input-depth.bin",
+      "bytes": 2097152,
+      "sha256": "bccc3d54ff8ed42c013158381bf648cb7f642fd1f9445120cce0c6018c383fa2"
+    },
+    {
+      "file": "frame1-input-material.bin",
+      "bytes": 1048576,
+      "sha256": "3d9ddf4361a215a3087e054a85d5ce20a556f67136355882de5c219e83786f3a"
+    },
+    {
+      "file": "frame1-mask.bin",
+      "bytes": 524288,
+      "sha256": "5fe081c0095534a66c3e29eb8c2875a82db25d34a228296851baa2bfb0a95af4"
+    },
+    {
+      "file": "frame1-owner.bin",
+      "bytes": 1048576,
+      "sha256": "3ba95e356335164f7efdea343e12139232da667cb614c94afc76979a6c31bad5"
+    },
+    {
+      "file": "frame1-post-uniform.bin",
+      "bytes": 208,
+      "sha256": "24aefce21d3962c14672ce8d21ba8ac4cea3adb9713eea86eee46fd9a0d955fd"
+    },
+    {
+      "file": "frame1-raw.bin",
+      "bytes": 1048576,
+      "sha256": "b5c7d7e18dbe330d51092e4e5a98fb20eb011299331e6972960c6776ad5371f3"
+    },
+    {
+      "file": "frame1-reactive-focus.bin",
+      "bytes": 1048576,
+      "sha256": "bbed63e9668b00fe2cec185a81f23db4ed6613619fef7d17a684f2300a57dd6b"
+    },
+    {
+      "file": "frame1-reactive-post.bin",
+      "bytes": 1048576,
+      "sha256": "d9a56b3adc1d400e84db2f4b8db587c82bf8b785dcef5ff59bdecfe4567ba310"
+    },
+    {
+      "file": "frame1-reactive-post.png",
+      "bytes": 2871,
+      "sha256": "ab9e2daa582a35d04dc694efa9bcd6c4f110bdfb1a9668b996d45ec809aaa6bd"
+    },
+    {
+      "file": "frame1-reactive-scene.bin",
+      "bytes": 1048576,
+      "sha256": "05e9c8b32d1dabcff9f1cb1b6a62db26a59bff22885149264d5280d81839a157"
+    },
+    {
+      "file": "frame2-control-focus.bin",
+      "bytes": 1048576,
+      "sha256": "4f6e8a4861b133c9ff3f838497e1e206e1fde1d1ce0ace9ee7c93ded5183cba6"
+    },
+    {
+      "file": "frame2-control-post.bin",
+      "bytes": 1048576,
+      "sha256": "30ac57d207a9734b85f2d12f4069a17d7fa4a095b62a66e0edadacfa14949ad3"
+    },
+    {
+      "file": "frame2-control-post.png",
+      "bytes": 3325,
+      "sha256": "a3adb2a45ba08a815fa0fe4186370e2d2fb28d21a5a697cb484982cb72c22683"
+    },
+    {
+      "file": "frame2-control-scene.bin",
+      "bytes": 1048576,
+      "sha256": "c37c7be5f4b086f9049892ddd3affd49c0dcd6bf8146ff141aa8e73e029d9ad5"
+    },
+    {
+      "file": "frame2-input-color.bin",
+      "bytes": 1048576,
+      "sha256": "f41198b104f388eb0cd67470c68e413b04438e7332a130f93e4550c275fa297e"
+    },
+    {
+      "file": "frame2-input-depth.bin",
+      "bytes": 2097152,
+      "sha256": "bf47a8aff0e8614035d90e8909b3a420e6822f3b2f5e073b3ac9b7172c0d09d4"
+    },
+    {
+      "file": "frame2-input-material.bin",
+      "bytes": 1048576,
+      "sha256": "ee7d4f893b45245dd46c828b54be3d43a4dda5764d33bd5366e9a1024772cbe0"
+    },
+    {
+      "file": "frame2-mask.bin",
+      "bytes": 524288,
+      "sha256": "07854d2fef297a06ba81685e660c332de36d5d18d546927d30daad6d7fda1541"
+    },
+    {
+      "file": "frame2-owner.bin",
+      "bytes": 1048576,
+      "sha256": "f41198b104f388eb0cd67470c68e413b04438e7332a130f93e4550c275fa297e"
+    },
+    {
+      "file": "frame2-post-uniform.bin",
+      "bytes": 208,
+      "sha256": "24aefce21d3962c14672ce8d21ba8ac4cea3adb9713eea86eee46fd9a0d955fd"
+    },
+    {
+      "file": "frame2-raw.bin",
+      "bytes": 1048576,
+      "sha256": "f41198b104f388eb0cd67470c68e413b04438e7332a130f93e4550c275fa297e"
+    },
+    {
+      "file": "frame2-reactive-focus.bin",
+      "bytes": 1048576,
+      "sha256": "4f6e8a4861b133c9ff3f838497e1e206e1fde1d1ce0ace9ee7c93ded5183cba6"
+    },
+    {
+      "file": "frame2-reactive-post.bin",
+      "bytes": 1048576,
+      "sha256": "a575bb8b9d427bd5e5d5a11f72ff30303db35d45d56c207836a1cfcfd4f60738"
+    },
+    {
+      "file": "frame2-reactive-post.png",
+      "bytes": 1037,
+      "sha256": "4ea9c5a2533c8602b885e36e5c5b0f62e6135adcea249ad642d030779f4fe523"
+    },
+    {
+      "file": "frame2-reactive-scene.bin",
+      "bytes": 1048576,
+      "sha256": "c37c7be5f4b086f9049892ddd3affd49c0dcd6bf8146ff141aa8e73e029d9ad5"
+    },
+    {
+      "file": "gather.wgsl",
+      "bytes": 4486,
+      "sha256": "559e3a902a37760f6ce44e7ae1d1eec1d2b7be1f653340989ebc221a95075b8f"
+    },
+    {
+      "file": "input-motion.bin",
+      "bytes": 1048576,
+      "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+    },
+    {
+      "file": "maskCopy.wgsl",
+      "bytes": 360,
+      "sha256": "23d158e81abfa932cf2ada38f8531cd44b40393a00701c2d603236d7c1ce8df6"
+    },
+    {
+      "file": "post.wgsl",
+      "bytes": 17932,
+      "sha256": "9ec03b6e5620adeb52365fa0dc305d1c6a624c44ba1f5cf80b620b8f90cabaa6"
+    },
+    {
+      "file": "prefilter.wgsl",
+      "bytes": 3388,
+      "sha256": "a600a233c51980e0b39e2c3094eb2ff490b4f251f34b998d4ef0bfb99da8b01c"
+    },
+    {
+      "file": "reactive.wgsl",
+      "bytes": 28591,
+      "sha256": "dab30ff2570870b78d6d3ab6ccc24c39ebc05367ad264328dab85d67acff4a7d"
+    },
+    {
+      "file": "reactiveHorizontal.wgsl",
+      "bytes": 1357,
+      "sha256": "bf08b1b54bcc5ef20f53d3c355a66aada78fe7d2015c1733d6a9c88281fe923e"
+    },
+    {
+      "file": "reactiveSeed.wgsl",
+      "bytes": 1191,
+      "sha256": "1ff119fc5cbaa6127babaa679f4c2ea2f12bbdfe1c75c334370c29521a6a9ff1"
+    },
+    {
+      "file": "reactiveVertical.wgsl",
+      "bytes": 1355,
+      "sha256": "813efaecf5c714c9c3d51864a450ed73a3769d02170c8b552eb5e1d424c82724"
+    },
+    {
+      "file": "reduce.wgsl",
+      "bytes": 2741,
+      "sha256": "724671ec05526dd5518ff38569f0cd726b1e5b4bae3f3b640883355df3b60807"
+    },
+    {
+      "file": "report.json",
+      "bytes": 19346,
+      "sha256": "90381c522e15d01d9c4861b56a03ab4743fa48e8e511a9c5c21cfb2c20036145"
+    },
+    {
+      "file": "rhi_webgpu-dof-owner.mjs.txt",
+      "bytes": 15390,
+      "sha256": "c0722dec8b7ce7b1c02a64b2bef8ac783653cfe7fe278c9985509f1ea352c861"
+    },
+    {
+      "file": "scene-uniform.bin",
+      "bytes": 512,
+      "sha256": "f25a73c809c35a18bfdc2a5aa5ac15fe2897c579a6bb9110f9b9d49556b93611"
+    }
+  ],
+  "packetArchive": {
+    "file": "packets.json.gz",
+    "bytes": 247758,
+    "sha256": "962e0360093956ca244046fcdfa5afe12de3c89d897899311b7780dae81b27ad"
+  }
+}

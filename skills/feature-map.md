@@ -6,6 +6,10 @@ Current handoff: `docs/agent-status.md`. Full acceptance scope:
 Historical implementation/evidence details remain in
 `skills/references/feature-map-through-2026-11-07.md`; search them selectively.
 
+DOF reactive history: `docs/dof-reactive-history-2026-11-07.md`. Area QA owner
+propagates unsafe provenance through blur support; real GPU current/previous
+halo rejection and safe-history controls pass. No ordinary/public acceptance.
+
 Rocket exhaust/persistent smoke: `docs/rocket-launch-contract.md`, acceptance
 added 2026-11-07. Existing shared Rust billboard state is not surface lighting
 or volumetric smoke transport; the HDR/local-light/persistence gates remain open.

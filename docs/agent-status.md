@@ -21,6 +21,11 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- DOF local reactive history candidate: `docs/dof-reactive-history-2026-11-07.md`.
+  Actual D3D12 moving/vacated character halo + safe history pass; area QA only.
+  Default owner replay byte-exact, native Naga passes. Ordinary image/FPS,
+  mixed-CoC prefilter and native runtime dispatch remain open. No new deploy.
+
 Read `docs/current-specular-source-2026-11-07.md` before another GPU trial.
 Retained Solar `f811...` predates the published Sky fusion; current Solar is
 `7955...`. Historical compiler failures must not be relabeled current startup.

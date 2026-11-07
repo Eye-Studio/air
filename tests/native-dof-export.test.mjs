@@ -13,6 +13,7 @@ const specs = [
   ['ray-dof-disc-gather.js', 'dof_disc_gather.wgsl', 'createRayDofDiscGatherWGSL', 'dofGatherMain'],
   ['ray-dof-area-gather.js', 'dof_area_gather.wgsl', 'createRayDofAreaGatherWGSL', 'dofGatherMain'],
   ['ray-dof-composite.js', 'dof_composite.wgsl', 'createRayDofCompositeWGSL', 'dofCompositeMain'],
+  ['ray-dof-reactive.js', 'dof_reactive_seed.wgsl', 'createRayDofReactiveSeedWGSL', 'dofReactiveSeedMain'],
 ];
 
 test('native explicit module list loads the shared factories after the CoC helper', () => {
@@ -37,10 +38,13 @@ test('actual standalone export block writes exact shared factory bytes without Y
     join: (...parts) => parts.join('/'), writeFileSync: (file, code) => {
       assert.ok(!outputs.has(file)); outputs.set(file, code);
     } });
-  assert.equal(outputs.size, specs.length);
+  assert.equal(outputs.size, specs.length + 2);
   for (const [, file, factory, entry] of specs) {
     assert.equal(outputs.get('output/' + file), ray[factory]());
     assert.match(outputs.get('output/' + file), new RegExp('fn ' + entry + '\\('));
+  }
+  for (const axis of ['horizontal', 'vertical']) {
+    assert.equal(outputs.get(`output/dof_reactive_${axis}.wgsl`), ray.createRayDofReactiveDilateWGSL(axis));
   }
   assert.equal((outputs.get('output/dof_prefilter.wgsl').match(/texture_storage_2d<rgba16float, write>/g) || []).length, 4);
 });

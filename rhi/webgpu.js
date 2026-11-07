@@ -502,14 +502,19 @@ async function createWebGPURHI(canvas, {
     let proBufferBindGroups = null;
     dofHistory = window.EngineDofHistory.create();
     let dofOutputBindGroup = null, dofFrameActive = false, dofFrameApplied = false, lastDofActive = false, dofSerial = 0, dofFailureReported = false, dofDemand = false;
+    const dofReactiveOutputGroups = new Map();
     const dofViewActive = [];
     if (layeredDof) {
       const ray = window.EngineShaderChunks.webgpuRay;
-      dofOwner = window.EngineWebGPUDof.create({ device, shaderFactories: {
+      dofOwner = window.EngineWebGPUDof.create({ device, reactive: layeredDofKernel === 'area',
+        admitCompile: work => proPipelines.admitDofCompile(work), shaderFactories: {
         prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
         gather: layeredDofKernel === 'area' ? ray.createRayDofAreaGatherWGSL
           : layeredDofKernel === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL,
         composite: ray.createRayDofCompositeWGSL,
+        reactiveSeed: ray.createRayDofReactiveSeedWGSL,
+        reactiveHorizontal: () => ray.createRayDofReactiveDilateWGSL('horizontal'),
+        reactiveVertical: () => ray.createRayDofReactiveDilateWGSL('vertical'),
       } });
     }
     let outputDofPromise = null;
@@ -634,9 +639,9 @@ async function createWebGPURHI(canvas, {
       if (disposed) return Promise.reject(new Error('Renderer disposed'));
       if (dofOwner) {
         dofDemand = true;
-        if (dofOwner.getStatus().ready && proPipelines.hasDofRadiance()) return Promise.resolve();
+        if (dofOwner.getStatus().ready && proPipelines.hasDofRadiance({ reactive: dofOwner.reactive })) return Promise.resolve();
         if (!outputDofPromise) outputDofPromise = onStage('DOF layers', async () => {
-          await proPipelines.prepareDofRadiance(() => !disposed && dofDemand);
+          await proPipelines.prepareDofRadiance(() => !disposed && dofDemand, { reactive: dofOwner.reactive });
           if (!disposed && dofDemand) await dofOwner.prepare({ enabled: true });
         })
           .finally(() => { outputDofPromise = null; });
@@ -750,21 +755,26 @@ async function createWebGPURHI(canvas, {
       if (!dofOwner) return;
       const demand = (frame.viewDofDemand ?? needsOutputDof(frame)) && proPipelines.isCoreReady();
       dofDemand = demand;
+      if (dofOwner.reactive && !demand) dofReactiveOutputGroups.clear();
       const status = dofOwner.getStatus();
-      if (demand && (!status.ready || !proPipelines.hasDofRadiance()) && !status.failure && !dofFailureReported) ensureOutputDofPipeline().catch(error => {
+      if (demand && (!status.ready || !proPipelines.hasDofRadiance({ reactive: dofOwner.reactive })) && !status.failure && !dofFailureReported) ensureOutputDofPipeline().catch(error => {
         if (!disposed && !dofFailureReported) { dofFailureReported = true; console.error('Layered DOF compile failed:', error); }
       });
       if (!demand && status.requested) dofOwner.prepare({ enabled: false });
-      dofFrameActive = proPipelines.isCoreReady() && status.ready && proPipelines.hasDofRadiance();
+      dofFrameActive = proPipelines.isCoreReady() && status.ready && proPipelines.hasDofRadiance({ reactive: dofOwner.reactive });
       if (!frame.skipSceneRender && (demand && dofFrameActive) !== lastDofActive) { frame.frameAlpha = 1; frame.resetMotionBlur = true; }
       if (!frame.skipSceneRender) { lastDofActive = demand && dofFrameActive; dofSerial++; dofFrameApplied = false; }
     }
     function dispatchFinalOutput(record) {
       const { viewSlot, outputPassId, viewWidth, viewHeight, viewOffsetX = 0 } = record;
       const optics = record.dof || frame;
-      let resolved = false;
+      let resolved = false, outputBinding;
+      const reactive = dofFrameActive && dofOwner.reactive === true;
       if (dofFrameActive && record.dofEligible !== false && needsOutputDof(optics)) {
         dofOutputBindGroup ||= proPipelines.createDofOutputBindGroups(targets.getProBufferViews());
+        if (reactive) targets.dispatchProRender(encoder, proPipelines, proSceneBindGroups[viewSlot], proBufferBindGroups,
+          { outputPassId: 'focusMetadata', outputOnly: true, viewWidth, viewHeight, viewOffsetX,
+            outputBindGroup: dofOutputBindGroup.source });
         targets.dispatchProRender(encoder, proPipelines, proSceneBindGroups[viewSlot], proBufferBindGroups,
           { outputPassId: 'outputRadiance', outputOnly: true, viewWidth, viewHeight, viewOffsetX,
             outputBindGroup: dofOutputBindGroup.source });
@@ -773,10 +783,22 @@ async function createWebGPURHI(canvas, {
           seed: optics.dofNoiseResample > 0.5 ? dofSerial >>> 0 : 0,
           apertureDiameter: optics.aperture, focusDistance: optics.focusDist, fovScale: Math.tan(optics.fov * Math.PI / 360) });
         dofFrameApplied ||= resolved;
+        if (resolved) {
+          outputBinding = dofOutputBindGroup.output;
+          if (reactive) {
+            const maskView = dofOwner.getReactiveMaskView(viewSlot);
+            let cached = dofReactiveOutputGroups.get(viewSlot);
+            if (!cached || cached.maskView !== maskView) {
+              cached = { maskView, group: proPipelines.createDofReactiveOutputBindGroup(targets.getProBufferViews(), maskView) };
+              dofReactiveOutputGroups.set(viewSlot, cached);
+            }
+            outputBinding = cached.group;
+          }
+        }
       }
       targets.dispatchProRender(encoder, proPipelines, proSceneBindGroups[viewSlot], proBufferBindGroups,
-        { outputPassId: resolved ? 'outputResolved' : layeredDof ? 'output' : outputPassId, outputOnly: true, viewWidth, viewHeight, viewOffsetX,
-          outputBindGroup: resolved ? dofOutputBindGroup.output : undefined });
+        { outputPassId: resolved ? reactive ? 'outputResolvedReactive' : 'outputResolved' : layeredDof ? 'output' : outputPassId,
+          outputOnly: true, viewWidth, viewHeight, viewOffsetX, outputBindGroup: outputBinding });
     }
     function finishPendingView(){
       if(!encoder||!frame?.proCharacterOutput)return false;
@@ -938,6 +960,7 @@ async function createWebGPURHI(canvas, {
         if (dofHistory?.frameOpen) dofHistory.discardFrame();
         if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
         const dofStopped = dofOwner?.dispose();
+        if (dofOwner?.reactive) dofReactiveOutputGroups.clear();
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         const primaryStopped = primaryReadback?.close();
@@ -1007,6 +1030,7 @@ async function createWebGPURHI(canvas, {
         targets.ensurePostTextures(renderWidth || canvasWidth || canvas.width, renderHeight || canvasHeight || canvas.height);
         proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
         dofOutputBindGroup = null;
+        dofReactiveOutputGroups.clear();
         dofViewActive.length = 0;
         dofHistory.clear();
       },

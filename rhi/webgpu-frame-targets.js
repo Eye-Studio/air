@@ -394,7 +394,7 @@
           focusOutView: state.focusStorageView,
         };
       },
-      getDofTextures() { return { depth: gbufHit0, color: fxScratchTexture, target: fxTempTexture }; },
+      getDofTextures() { return { depth: gbufHit0, color: fxScratchTexture, target: fxTempTexture, material: gbufHit2, motion: focusTexture }; },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
         if (proPassOptions.outputBindGroup && !proPassOptions.outputOnly) throw Error('Resolved DOF binding requires output-only dispatch');
         if(proPassOptions.deferOutput!==undefined&&typeof proPassOptions.deferOutput!=='boolean')throw TypeError('Pro deferOutput must be boolean');
