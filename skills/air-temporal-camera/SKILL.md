@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Hidden visibility: `../../docs/dof-hidden-visibility-2026-11-07.md`. Analytic
+two-world case: identical pinholeHDR/depth, different true aperturecolor.
+No single-layer coefficient/sample tuning can recover both. Actual shared
+geometry/material visibility is needed; bounded to occlusion, rawmeter intact.
+Near-order vs hidden-fill must be isolated separately; one peeledlayer alone
+does not prove arbitrary visibility. CPUanalytic controls, NOT a GPU/runtime fix.
+
 Geometric visibility oracle: `../../docs/dof-geometric-occlusion-2026-11-07.md`.
 Actual split owner vs independent1024aperture-ray sphere/floor reference;
 256convergence mean.000686/max.009987. Continuous blur but boundary residuals

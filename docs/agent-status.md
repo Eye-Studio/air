@@ -49,6 +49,14 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Hidden visibility isolation: docs/dof-hidden-visibility-2026-11-07.md.
+  Analytic two-world plane construction proves identical pinhole HDR/depth
+  needs different aperture RGB (maxdifference.376116, minimaxerror>=.188058).
+  Four CPU controls include65536lensray cross-check; DOF132tests pass.
+  Sorting/tuning single-layer blur cannot fix missing hidden material data.
+  Next actual shared visibility producer, bounded to defocused occlusion;
+  keep approximate visible-pixel fill explicitly separate. No runtime/deploy.
+
 - Geometric DOF visibility: docs/dof-geometric-occlusion-2026-11-07.md.
   Independent sphere/floor aperture-ray oracle vs actual shared split owner.
   1024ray reference/256convergence retained; mean.0006857/max.009987.

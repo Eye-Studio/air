@@ -483,6 +483,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Hidden-data isolation: docs/dof-hidden-visibility-2026-11-07.md. Two scenes
+with identical single-layer inputs require different aperture images. Use this
+to reject claims that near sorting/more post taps alone recover hiddendata.
+AnalyticdiscCDF + independent65536lens intersections; NOT runtime acceptance.
+
 GeometricDOF: docs/dof-geometric-occlusion-2026-11-07.md. Actual split owner
 and independent1024lens-ray visibility reference,256convergence retained.
 Metrics must use saved F32 (not quantized F16) and PNG must match readbacks.

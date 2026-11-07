@@ -179,6 +179,12 @@ and the relevant knowledge together; documentation must not outrun acceptance.
 
 ## Latest DOF Visibility Evidence
 
+`docs/dof-hidden-visibility-2026-11-07.md` isolates the single-layer information
+deficit with an analytic two-world construction and independent lens-ray CPU
+checks (`tools/dof-hidden-plane-reference.mjs`). A shared bounded visibility
+producer is required; coefficient tuning or near sorting cannot recover absent
+hidden material data. This is not an implemented runtime solution.
+
 `docs/dof-geometric-occlusion-2026-11-07.md` maps the independent geometric
 oracle (`tools/dof-occlusion-reference.mjs`), actual shared-owner execution
 (`tools/dof-occlusion-gpu.mjs`), retained F32/GPU/PNG evidence and seven math/
