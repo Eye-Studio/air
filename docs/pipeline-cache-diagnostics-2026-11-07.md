@@ -66,3 +66,15 @@ behavior remains covered.
 No ordinary browser startup trace, performance claim, native shader change or
 deployment is implied. This is instrumentation for the next live observation;
 the full original goal remains incomplete.
+
+## Current Solar Trial Closure
+
+Two source-shape trials failed compiler gates on current Solar7955, not historical
+f811: camera/volume static-call fusion25.217->30.593s (required<=0.80), and cached
+field-provenance global exit25.217->39.201s (required<=1.10). The latter explicitly
+reuses the former's original before bytes; it is not another control execution.
+See `docs/sky-sun-call-fusion-2026-11-07.md` and
+`docs/global-field-reuse-exit-2026-11-07.md`. No after/image/native cost matrix,
+ordinary activation or compiler-cause attribution followed. Cache counters do
+not establish the cause of these API wall observations. Both implementations
+are closed; resource representation remains a separate qualification question.

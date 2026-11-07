@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { verifiedEvidence } from './verified-evidence.mjs';
 
-export function assertCompileArms(root, binarySha256) {
+export function assertCompileArms(root, binarySha256, {sourceVariantBaseSha256 = null} = {}) {
+  if (sourceVariantBaseSha256 !== null) assert.match(sourceVariantBaseSha256, /^[a-f0-9]{64}$/);
   const { get, json } = verifiedEvidence(root, 1024 * 1024);
   const report = json('report.json');
   for (const arm of ['before', 'candidate']) {
     const rows = get(arm + '-stdout.log').toString().trim().split(/\r?\n/).map(JSON.parse);
     assert.equal(rows.length, 2); assert.equal(rows[0].event, 'provenance');
-    assert.equal(rows[0].backend, 'd3d12'); assert.equal(rows[0].stage, 'specularSolarLighting');
+    assert.equal(rows[0].backend, 'd3d12');
+    if (sourceVariantBaseSha256 === null) assert.equal(rows[0].stage, 'specularSolarLighting');
+    else {
+      assert.equal(rows[0].baseCodeSHA256, sourceVariantBaseSha256);
+      assert.equal(rows[0].mode, arm === 'before' ? 'original' : 'candidate');
+    }
     assert.equal(rows[0].selectedCodeSHA256, report.arms[arm].selectedCodeSHA256);
     assert.equal(rows[0].metadataSHA256, report.arms[arm].metadataSHA256);
     assert.equal(rows[1].ok, true); assert.deepEqual(rows[1].errors, []);

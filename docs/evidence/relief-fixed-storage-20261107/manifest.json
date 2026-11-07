@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "before-stdout.log.gz",
+      "bytes": 1343,
+      "sha256": "ccb273e1221c94f3abc008db7f39d9570b0dcf4f6f902e93b1f2997c99cf5cc6"
+    },
+    {
+      "file": "before-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "before-guard.json.gz",
+      "bytes": 558,
+      "sha256": "6dbea089a1ab98705afaf0e35577be731d6576b44061996d52f04baa51bb9a69"
+    },
+    {
+      "file": "layout-stdout.log.gz",
+      "bytes": 1438,
+      "sha256": "0f1dca9a6dfb2bf9733545e328a2d7c46cb82b16f51729f84ba795261042325d"
+    },
+    {
+      "file": "layout-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "layout-guard.json.gz",
+      "bytes": 563,
+      "sha256": "0b43e7da9ace9c1f54a094d94d6247e0ca8a8813e3a102778b107d53174689bd"
+    },
+    {
+      "file": "fixed-stdout.log.gz",
+      "bytes": 1446,
+      "sha256": "73667e59ff070c226b80d9dcb01b1642977cc4bca058245317de362288ffd4c6"
+    },
+    {
+      "file": "fixed-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "fixed-guard.json.gz",
+      "bytes": 563,
+      "sha256": "795c1162b2278899285eb37964baedb5e0adc0df25a75ecfb756aa4db6d9b325"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 1324,
+      "sha256": "e0364c7d2427bb9d0efca65f97784572b07574d05fc9fef5e8a3f27dde85c92f"
+    }
+  ]
+}

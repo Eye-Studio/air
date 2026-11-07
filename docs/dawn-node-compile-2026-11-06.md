@@ -1,5 +1,13 @@
 # Dawn Node Compiler Evidence
 
+Current-source closures (Solar7955, not historicalf811):
+`docs/sky-sun-call-fusion-2026-11-07.md` fails25.217->30.593s against<=0.80;
+`docs/global-field-reuse-exit-2026-11-07.md` fails25.217->39.201s against<=1.10.
+The second uses EXACT reused Sky-before bytes, retaining original policy/mode/
+child29288. All jobs terminal/clean; neither reached after-control/image/native
+cost gates. These compile-only API observations are not runtime/FPS evidence,
+and successful Naga/source tests do not reopen either closed implementation.
+
 ## Scope And Method
 
 This adds a standalone compile-only diagnostic, not another rendering backend.

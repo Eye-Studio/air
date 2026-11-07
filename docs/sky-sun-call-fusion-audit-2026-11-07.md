@@ -1,7 +1,9 @@
 # Camera And Volume Sun Call-Site Audit
 
 Read-only source audit after the directional predicate's compiler gate failed.
-No implementation, GPU run, numerical acceptance or performance claim yet.
+This was the preimplementation audit. The later source candidate failed its
+first compiler gate; see `docs/sky-sun-call-fusion-2026-11-07.md` for terminal
+evidence. It is no longer a pending trial and has no runtime acceptance.
 
 Current `ray-sky.js::getSkyColorInternal` calls `opticalDepthToSun` for the
 camera; `ray-atmosphere.js::integrateAtmosphereSegment` calls it for12ordered

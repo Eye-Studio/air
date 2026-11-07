@@ -43,15 +43,29 @@ closed outcomes. Search the dated evidence before proposing the same method.
 ## Next Work
 
 - Use the refreshed source baseline for remaining Solar/Expand and startup
-  investigations. Qualify a new method before another bounded hardware run.
+  investigations. Three additional source/compiler hypotheses below are closed;
+  no further variant is justified just by shorter source. Next integrated
+  startup/preparation check should use existing device-session cache diagnostics
+  to identify actual duplicate builds/inappropriate demand before changing
+  lifecycle. This is distinct from the unresolved Earth GPU execution cost.
 - Directional point-cap predicate is now REJECTED: actual current Solar compiler
   24.240->41.527s, fails<=1.10; no native/image/cost matrix. Both owned jobs
   terminal. `docs/point-meridian-candidate-2026-11-07.md`. Do not retry constants
   or source spelling; CPU expression-family bounds are not runtime admission.
-- New independently audited source-shape hypothesis: one static opticalDepth
-  call for camera+ordered volume Sun queries, no removed queries/new passes.
-  No implementation yet. Preserve .5 guard, biases, empty paths and different
-  extinction: `docs/sky-sun-call-fusion-audit-2026-11-07.md`.
+- Camera/volume Sun static-call fusion is REJECTED: current Solar compile
+  25.217->30.593s fails fixed<=0.80. Both jobs terminal/clean; no after/image/
+  native cost matrix. `docs/sky-sun-call-fusion-2026-11-07.md`.
+- Cached full-field provenance/global exit is ALSO REJECTED:39.201s fails
+  <=1.10 of the explicitly reused25.217s Sky-before control. Original control
+  bytes/mode/child29288 stay intact, not relabeled. Child4448 terminal/clean;
+  no after/image/native cost matrix. `docs/global-field-reuse-exit-2026-11-07.md`.
+  Do not retry either closed source implementation by spelling/constants.
+- Fixed-storage representation also REJECTED: original25.217s, independent
+  runtime-array layout24.777s, fixed-array35.903s. Same43MB minimum layout for
+  latter two separates layout from type; fixed fails<=0.80 both controls.
+  Owned children8660/27812 terminal/clean. No buffer allocation/after/native
+  matrix. Logical packet length/stale tails are NOT solved by capacity.
+  `docs/relief-fixed-storage-2026-11-07.md`; no capacity/source-spelling sweep.
 - Actual tiny Dawn D3D12 shell observation now complete: limits1770.646/1769.161m,
   terminal child25412/exit0/.791s, repeat/change/omission/padding checks pass.
   Second entire OBSERVED shell interval is covered by2rounded-tree leaves; first
@@ -84,7 +98,8 @@ Keep exact commits/pushes and selective stable releases; no broad branch merge.
 
 Historical handoff details are preserved in
 `docs/history/agent-status-through-2026-11-07.md`; search it for a specific gap,
-do not reread the chronology routinely. Latest expanded focused checks: 127 pass,
-no failures or skips, including cache/session, source banks, retained root
-arguments, conditional envelopes, shell readbacks and failed compiler evidence.
+do not reread the chronology routinely. Latest affected-source/evidence checks:
+63pass, no failures or skips, including cache/session, current source, failed
+compiler gates and Naga. Earlier expanded checks:127pass, including retained
+root arguments, conditional envelopes and shell readbacks.
 No ordinary browser gate or FPS claim; no runtime change in this milestone.

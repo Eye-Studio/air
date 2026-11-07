@@ -14,6 +14,15 @@ Old Solar `f811...` compiler trials are historical, not current startup.
 The current regional opt-out/default comparison passes ~6.9-7.6% Vulkan
 component gain, NOT whole-game FPS. Ordinary browser acceptance remains open.
 
+Current-source compiler rejections, not runtime changes:
+`docs/sky-sun-call-fusion-2026-11-07.md`,
+`docs/global-field-reuse-exit-2026-11-07.md`,
+`docs/relief-fixed-storage-2026-11-07.md`. Source transforms stay under tools/;
+retained logs and fixed failure gates have regression tests. No candidate was
+activated. Do not repeat source spelling/capacity sweeps or infer FPS from
+pipeline creation. Next integrated startup evidence should use existing
+device-session cache counters before changing preparation/lifetime policy.
+
 Shared regional implementation: `shaders/webgpu/regional-parent-elision.mjs`,
 frozen registration and `ray-pass-manifest.js::finalizeStageGraph`. Only dry
 fused single-point Expand is admitted. Source/publication and exact controls:

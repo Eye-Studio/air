@@ -5,6 +5,18 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Current Solar source-only candidates are CLOSED failures:
+docs/sky-sun-call-fusion-2026-11-07.md (25.217->30.593s) and
+docs/global-field-reuse-exit-2026-11-07.md (25.217->39.201s).
+No after/image/native matrix or production activation. Existing field reuse
+did not add a field call, but still failed compiler gate. No spelling sweep.
+
+Fixed relief storage also compiler REJECTED:
+docs/relief-fixed-storage-2026-11-07.md. Separate runtime-array layout24.777s
+vs fixed-array35.903s, same43MBminimum; no production resources changed.
+Capacity is not logical-length/publication authority; stale tails/disabled64B
+scenes/v4/native ownership remain open. Do not repeat capacity/spelling sweeps.
+
 Masked fallback also COSTFAIL: docs/relief-domain-masked-gpu-2026-11-07.md.
 Producer->fast->canonicalfallback,16Bcompletionbinding12;resultbeforemask,
 passcompletionbeforeconsumer. Missingfast/staletagsforcecanonical ALLqueries.
