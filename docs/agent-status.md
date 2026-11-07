@@ -44,6 +44,14 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 - Use the refreshed source baseline for remaining Solar/Expand and startup
   investigations. Qualify a new method before another bounded hardware run.
+- Directional point-cap predicate is now REJECTED: actual current Solar compiler
+  24.240->41.527s, fails<=1.10; no native/image/cost matrix. Both owned jobs
+  terminal. `docs/point-meridian-candidate-2026-11-07.md`. Do not retry constants
+  or source spelling; CPU expression-family bounds are not runtime admission.
+- New independently audited source-shape hypothesis: one static opticalDepth
+  call for camera+ordered volume Sun queries, no removed queries/new passes.
+  No implementation yet. Preserve .5 guard, biases, empty paths and different
+  extinction: `docs/sky-sun-call-fusion-audit-2026-11-07.md`.
 - Actual tiny Dawn D3D12 shell observation now complete: limits1770.646/1769.161m,
   terminal child25412/exit0/.791s, repeat/change/omission/padding checks pass.
   Second entire OBSERVED shell interval is covered by2rounded-tree leaves; first
@@ -76,7 +84,7 @@ Keep exact commits/pushes and selective stable releases; no broad branch merge.
 
 Historical handoff details are preserved in
 `docs/history/agent-status-through-2026-11-07.md`; search it for a specific gap,
-do not reread the chronology routinely. Latest expanded focused checks: 112 pass,
+do not reread the chronology routinely. Latest expanded focused checks: 127 pass,
 no failures or skips, including cache/session, source banks, retained root
-arguments, F64 qualification, rounded-tree envelopes and retained shell GPU
-readbacks. No ordinary browser gate or FPS claim.
+arguments, conditional envelopes, shell readbacks and failed compiler evidence.
+No ordinary browser gate or FPS claim; no runtime change in this milestone.

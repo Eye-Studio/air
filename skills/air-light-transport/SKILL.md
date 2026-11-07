@@ -59,6 +59,10 @@ coverage is not whole-root acceptance, and arbitrary reassociation remains open.
 Standalone same-source/frame shell limits and conditional whole-observed-range
 coverage: `../../docs/point-shell-observer-2026-11-07.md`. Those readbacks are not
 portable outward bounds or proof of the function's inlined Solar evaluation.
+The experimental cap-removal predicate failed its current-source compiler gate:
+`../../docs/point-meridian-candidate-2026-11-07.md`. Do not retry it merely after
+improving a CPU family proof. Distinct unimplemented call-site audit:
+`../../docs/sky-sun-call-fusion-audit-2026-11-07.md`.
 
 ## Shadow Invariants
 
