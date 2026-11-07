@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Fresh optical image: `docs/dof-fresh-frame-2026-11-07.md`. Real per-lens shared
+visibility/Direct plus independent CPU rays/F64 averaging; sixteen samples
+still ghost, split fails overlapping reconstruction. No default/deploy/FPS.
 Optical integration ownership: `docs/dof-aperture-owner-2026-11-07.md`.
 Bounded tile means/immutable slots/fenced arenas and deterministic disc samples;
 CPU and local retained-HDR GPU controls only. Ordinary bokeh remains open.

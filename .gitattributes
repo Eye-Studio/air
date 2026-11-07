@@ -63,3 +63,6 @@ docs/evidence/aperture-direct-20261107/** -text whitespace=cr-at-eol,-blank-at-e
 docs/evidence/aperture-direct-20261107/**/*.bin binary
 docs/evidence/aperture-integration-20261107/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/aperture-integration-20261107/**/*.bin binary
+docs/evidence/aperture-frame-20261107/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/aperture-frame-20261107/**/*.gz binary
+docs/evidence/aperture-frame-20261107/**/*.bin binary

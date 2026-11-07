@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Fresh optical frame: `../../docs/dof-fresh-frame-2026-11-07.md`.
+Actual shared sphere/floor visibility+Direct per lens, independent CPU rays
+and F64 HDR average. Same16 parity max .000977; 16/64 vs finite256 means
+.0384/.0171; split .0816. Both visual candidates unaccepted. Archived image,
+geometry and preview receipts (8 tests), NOT game FPS or full transport.
+Do not raise whole-scene sample counts or promote split based on impulse tests.
+
 Frame-local integration owner: `../../docs/dof-aperture-owner-2026-11-07.md`.
 Bounded tile pool, immutable uniform slots/one upload, ordered samples and
 fenced reuse. Late unused compilation cannot block teardown or publish after

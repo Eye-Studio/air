@@ -49,6 +49,18 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Fresh complete controlled optical image: `docs/dof-fresh-frame-2026-11-07.md`.
+  Source f56955171 successor tools render actual shared sphere/floor visibility
+  and five-stage Direct per lens. Independent CPU-ray/F64-average same16 max
+  .000977; 2980 sphere IDs and all analytic hit distances pass. BUT runtime16
+  visibly duplicates objects;64 improves yet mean .0171 vs finite256; split
+  screen-space mean .0816 and incorrect overlap. Both remain unaccepted.
+  Archive47artifacts/9sources;8receipt tests; fullNode4647pass38skip0fail.
+  All owned GPU and Node handles are terminal. No ordinary activation/deploy,
+  exact continuum, full sampled transport or FPS claim. Do not repeat higher
+  full-scene counts/point-only trials. Next bounded reconstruction+hidden
+  visibility must pass this overlapping fresh-image and screen-cost gate.
+
 - Optical owner candidate: `docs/dof-aperture-owner-2026-11-07.md`.
   Bounded tile pool, dynamic uniform arena/one upload, fences and deterministic
   equal-area disc samples. 17 focused CPU tests and six local actual D3D12

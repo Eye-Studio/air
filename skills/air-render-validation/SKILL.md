@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Fresh optical images: docs/dof-fresh-frame-2026-11-07.md. Shared per-lens
+visibility/Direct -> optical integration compared to independent CPU rays and
+F64 means; actual sphere/floor distances+IDs, source/raw/PNG receipts pass.
+Sixteen samples visibly duplicate objects;64 and screen-space split remain
+quality-unaccepted. Do not substitute impulse tests for this overlap gate or
+call encode/readback wall times GPU timings. Ordinary/full transport/FPS open.
+
 Native optical bridge: docs/native-dof-auxiliary-and-query-fix-2026-11-07.md.
 45actual pipeline creations across Vulkan/FXC/DXC, beforefailure sameWGSL;
 postraw regression unchanged. No fullDOF/image/FPS acceptance. Cargo generation
