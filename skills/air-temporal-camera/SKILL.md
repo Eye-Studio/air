@@ -5,6 +5,15 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Source-coherent successor: `../../docs/dof-binned-gather-2026-11-07.md`.
+Exact805c7e7b binned paired operator passes prior21case/126frame energy/moment
+budgets unchanged. Per-source radius admission/finite normalization BEFORE
+bilinear mixing, centered reconstruction, frame-wide stochastic rotation.
+Stored.5 must retain positive producer coverage; discrete ring admission uses
+the SAME accepted-pair count as normalization, not trig/sqrt distance equality.
+Single480x270 gather timestamp medians <1ms on controlled D3D12 planes, NOT
+whole-chain/game FPS. Phase/bin-edge/occlusion, ordinary/native/XR remain open.
+
 Layered DOF quality REJECTED: `../../docs/dof-impulse-quality-2026-11-07.md`.
 Do NOT integrate the visually prettier candidate yet: actual21case gather GPU
 energy/moment gate fails, mixed small source loses16-36% energy and broadens9x+;

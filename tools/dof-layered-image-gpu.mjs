@@ -20,12 +20,13 @@ function encodePositiveHalf(value) {
   return bits + mantissa;
 }
 
-async function main([modulePath, output]) {
+async function main([modulePath, output, variant = 'baseline']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
+  assert.ok(['baseline', 'binned'].includes(variant));
   const fixture = await buildDofGatherImageFixture(), { ray } = await loadRayTransport('glass');
   const sources = {
     prefilter: ray.createRayDofLayerPrefilterWGSL(), reduce: ray.createRayDofReduceWGSL(),
-    gather: ray.createRayDofGatherWGSL(), composite: ray.createRayDofCompositeWGSL(),
+    gather: variant === 'binned' ? ray.createRayDofBinnedGatherWGSL() : ray.createRayDofGatherWGSL(), composite: ray.createRayDofCompositeWGSL(),
   };
   for (const [name, source] of Object.entries(sources)) await writeFile(join(output, name + '.wgsl'), source);
   const { width, height } = fixture, w = Math.ceil(width / 2), h = Math.ceil(height / 2), levels = Math.min(6, 1 + Math.floor(Math.log2(Math.max(w, h))));
@@ -127,7 +128,7 @@ async function main([modulePath, output]) {
         assert.equal(value[3], .375);
       }
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
-      return { passed: true, scope: 'Standalone complete layered DOF image execution; image quality and game integration require separate acceptance', width, height, levels, modes, faintCoverageHdr: true, fractionalOriginalAlpha: .375, sourceSha256: Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, createHash('sha256').update(v).digest('hex')])), adapter: adapter.info.description, errors };
+      return { passed: true, variant, scope: 'Standalone complete layered DOF image execution; image quality and game integration require separate acceptance', width, height, levels, modes, faintCoverageHdr: true, fractionalOriginalAlpha: .375, sourceSha256: Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, createHash('sha256').update(v).digest('hex')])), adapter: adapter.info.description, errors };
     } finally { owned.forEach(r => r.destroy()); closing = true; device.destroy(); }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2)); console.log(JSON.stringify(report));

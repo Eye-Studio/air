@@ -21,3 +21,7 @@ docs/evidence/dof-reduce-20261107/** -text whitespace=cr-at-eol
 docs/evidence/dof-gather-20261107/** -text whitespace=cr-at-eol
 docs/evidence/dof-layered-image-20261107/** -text whitespace=cr-at-eol
 docs/evidence/dof-impulse-20261107/** -text whitespace=cr-at-eol
+docs/evidence/dof-binned-impulse-20261107/** -text whitespace=cr-at-eol
+docs/evidence/dof-binned-image-20261107/** -text whitespace=cr-at-eol
+docs/evidence/dof-binned-constant-20261107/** -text whitespace=cr-at-eol
+docs/evidence/dof-binned-cost-20261107/** -text whitespace=cr-at-eol

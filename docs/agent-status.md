@@ -44,6 +44,15 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Successor binned DOF fixes the prior measured mixed-radius energy/width and
+  centroid defects: docs/dof-binned-gather-2026-11-07.md. Exact805c7e7b GPU
+  impulse21cases/126frames PASS unchanged budgets; constants15cases incl rounded
+  .5CoC tiny positive coverage pass; complete same-image chain executes. Actual
+  480x270 gather timestamps ~0.33-0.98ms near/mixed, coarsely quantized, not FPS
+  or full-chain cost. Not ordinary routing/native export. Next phase/bin-edge
+  matrix +source/receiver occlusion gates and demand-only shared host integration;
+  preserve zero-Off work and prevent double old DOF/Smooth postfilter.
+
 - Layered DOF candidate FAILED actual impulse quality gates; DO NOT activate
   the prettier standalone image. docs/dof-impulse-quality-2026-11-07.md.
   Exact gather21cases/126frames: mixed smallR2 nearR24 loses16-36% red energy,

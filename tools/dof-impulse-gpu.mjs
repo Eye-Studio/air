@@ -48,11 +48,12 @@ function encodeHalf(value) {
   return (exponent + 15) * 1024 + Math.round((value / 2 ** exponent - 1) * 1024);
 }
 
-async function main([modulePath, output]) {
+async function main([modulePath, output, variant = 'baseline']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
+  assert.ok(['baseline', 'binned'].includes(variant));
   const fixture = buildDofImpulseCases(), context = { window: {} };
-  vm.runInNewContext(await readFile(new URL('../shaders/webgpu/ray-dof-gather.js', import.meta.url), 'utf8'), context);
-  const source = context.window.EngineShaderChunks.webgpuRay.createRayDofGatherWGSL();
+  vm.runInNewContext(await readFile(new URL(variant === 'binned' ? '../shaders/webgpu/ray-dof-binned-gather.js' : '../shaders/webgpu/ray-dof-gather.js', import.meta.url), 'utf8'), context);
+  const source = context.window.EngineShaderChunks.webgpuRay[variant === 'binned' ? 'createRayDofBinnedGatherWGSL' : 'createRayDofGatherWGSL']();
   await writeFile(join(output, 'gather.wgsl'), source);
   const api = await import(pathToFileURL(modulePath).href); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
@@ -101,7 +102,7 @@ async function main([modulePath, output]) {
         }
       }
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
-      return { executionPassed: true, scope: 'Actual isolated gather impulse energy and mixed-radius response; supplied CPU mip inputs, not full optical game or FPS', sourceSha256: createHash('sha256').update(source).digest('hex'), adapter: adapter.info.description, results, errors };
+      return { executionPassed: true, variant, scope: 'Actual isolated gather impulse energy and mixed-radius response; supplied CPU mip inputs, not full optical game or FPS', sourceSha256: createHash('sha256').update(source).digest('hex'), adapter: adapter.info.description, results, errors };
     } finally { owned.forEach(r => r.destroy()); closing = true; device.destroy(); }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));

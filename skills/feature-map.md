@@ -37,6 +37,10 @@ Actual impulse quality now FAILS: `docs/dof-impulse-quality-2026-11-07.md`.
 Retained21case/126frame GPU energy/moment evidence rejects the current layered
 gather despite prettier images. Do not activate it until source-radius weighting
 and filter phase pass independent numerical/image/cost acceptance.
+Successor `docs/dof-binned-gather-2026-11-07.md` now passes those retained21case
+energy/moment budgets unchanged; controlled constants/image/timestamp evidence
+and independent CPU scatter reference retained. Ordinary/browser/native routing,
+phase/bin-edge coverage, exact visibility and real-scene/FPS remain open.
 
 ## Current Performance Evidence
 

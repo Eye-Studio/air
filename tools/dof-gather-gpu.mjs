@@ -8,11 +8,12 @@ import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 import { decodeHalf } from './dof-prefilter-gpu.mjs';
 import { packDofGatherFrame } from '../engine/render/dof-gather-frame.mjs';
 
-async function main([modulePath, output]) {
+async function main([modulePath, output, variant = 'baseline']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
+  assert.ok(['baseline', 'binned'].includes(variant));
   const context = { window: {} };
-  vm.runInNewContext(await readFile(new URL('../shaders/webgpu/ray-dof-gather.js', import.meta.url), 'utf8'), context);
-  const source = context.window.EngineShaderChunks.webgpuRay.createRayDofGatherWGSL();
+  vm.runInNewContext(await readFile(new URL(variant === 'binned' ? '../shaders/webgpu/ray-dof-binned-gather.js' : '../shaders/webgpu/ray-dof-gather.js', import.meta.url), 'utf8'), context);
+  const source = context.window.EngineShaderChunks.webgpuRay[variant === 'binned' ? 'createRayDofBinnedGatherWGSL' : 'createRayDofGatherWGSL']();
   await writeFile(join(output, 'gather.wgsl'), source);
   const api = await import(pathToFileURL(modulePath).href); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
@@ -46,6 +47,9 @@ async function main([modulePath, output]) {
         { name: 'far', near: [0, 0, 0, 0], far: [0x4c00, 0x4800, 0x4400, 0x3c00], radii: [0, 0x4c00, 0, 0], expected: [[0, 0, 0, 0], [16, 8, 4, 1]] },
         { name: 'coverage', near: [0x4800, 0x4400, 0x4000, 0x3800], far: [0x4400, 0x4000, 0x3c00, 0x3400], radii: [0x4800, 0x4c00, 0, 0], expected: [[8, 4, 2, .5], [4, 2, 1, .25]] },
       ];
+      if (variant === 'binned') specifications.push({ name: 'rounded-threshold', near: [0x0030, 0x0010, 0x0008, 0x0002],
+        far: [0, 0, 0, 0], radii: [0x3800, 0, 0, 0], tolerance: 2 ** -25,
+        expected: [[decodeHalf(0x0030), decodeHalf(0x0010), decodeHalf(0x0008), decodeHalf(0x0002)], [0, 0, 0, 0]] });
       for (const spec of specifications) for (const mode of [1, 2, 3]) {
         const packet = packDofGatherFrame({ size: [16, 8], mode, seed: 27 }); device.queue.writeBuffer(uniform, 0, packet);
         await writeFile(join(output, `${spec.name}-${mode}-frame.bin`), packet);
@@ -68,14 +72,14 @@ async function main([modulePath, output]) {
             for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) for (let c = 0; c < 4; c++) {
               const word = bytes.readUInt16LE(y * 256 + x * 8 + c * 2);
               if (omit) assert.equal(word, 0x7e00);
-              else assert.ok(Math.abs(decodeHalf(word) - spec.expected[plane][c]) < .02, `${spec.name}/${mode}/${plane}/${x},${y}/${c}: ${decodeHalf(word)}`);
+              else assert.ok(Math.abs(decodeHalf(word) - spec.expected[plane][c]) < (spec.tolerance ?? .02), `${spec.name}/${mode}/${plane}/${x},${y}/${c}: ${decodeHalf(word)}`);
             }
           }
         }
-        cases.push({ name: spec.name, mode, expected: spec.expected, omittedDispatchPoison: true, pixelsPerPlane: 128 });
+        cases.push({ name: spec.name, mode, expected: spec.expected, ...(spec.tolerance ? { tolerance: spec.tolerance } : {}), omittedDispatchPoison: true, pixelsPerPlane: 128 });
       }
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
-      return { passed: true, scope: 'Exact standalone gather constant-field and coverage gates, not bokeh image quality or FPS', sourceSha256: createHash('sha256').update(source).digest('hex'), adapter: adapter.info.description, cases, errors };
+      return { passed: true, variant, scope: 'Exact standalone gather constant-field and coverage gates, not bokeh image quality or FPS', sourceSha256: createHash('sha256').update(source).digest('hex'), adapter: adapter.info.description, cases, errors };
     } finally { owned.forEach(r => r.destroy()); closing = true; device.destroy(); }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2)); console.log(JSON.stringify(report));

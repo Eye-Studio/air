@@ -1,0 +1,580 @@
+{
+  "executionPassed": true,
+  "variant": "binned",
+  "scope": "Actual isolated gather impulse energy and mixed-radius response; supplied CPU mip inputs, not full optical game or FPS",
+  "sourceSha256": "805c7e7b49219791c3edc1c233acd7ca1a19477e77be46ee00e11b7d16a8aff7",
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "results": [
+    {
+      "name": "near-2",
+      "kind": "near",
+      "radius": 2,
+      "mode": 1,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.996864557266235,
+        "peak": 2.59375,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.5699608491399002,
+          "xy": -0.18717183163040194,
+          "yy": 0.29293577069999205
+        },
+        "radialSecondMoment": 0.8628966198398922,
+        "rmsRadius": 0.9289222894515409,
+        "nonzeroCount": 9
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-2",
+      "kind": "near",
+      "radius": 2,
+      "mode": 2,
+      "frames": 16,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.99661685526371,
+        "peak": 2.294189453125,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.41363905593309547,
+          "xy": -0.06426995766706535,
+          "yy": 0.4458258242333459
+        },
+        "radialSecondMoment": 0.8594648801664413,
+        "rmsRadius": 0.9270732873761606,
+        "nonzeroCount": 9
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-2",
+      "kind": "near",
+      "radius": 2,
+      "mode": 3,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.996864557266235,
+        "peak": 2.59375,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.5699608491399002,
+          "xy": -0.18717183163040194,
+          "yy": 0.29293577069999205
+        },
+        "radialSecondMoment": 0.8628966198398922,
+        "rmsRadius": 0.9289222894515409,
+        "nonzeroCount": 9
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-8",
+      "kind": "near",
+      "radius": 8,
+      "mode": 1,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.996509552001953,
+        "peak": 0.307373046875,
+        "centroid": [
+          30.00001526544947,
+          31.99995420365159
+        ],
+        "secondMoments": {
+          "xx": 3.4985948630808457,
+          "xy": 0.11153509836912527,
+          "yy": 5.0307827788556345
+        },
+        "radialSecondMoment": 8.529377641936481,
+        "rmsRadius": 2.9205098256873714,
+        "nonzeroCount": 69
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-8",
+      "kind": "near",
+      "radius": 8,
+      "mode": 2,
+      "frames": 16,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.997470483183861,
+        "peak": 0.20613861083984375,
+        "centroid": [
+          29.999999940376505,
+          32
+        ],
+        "secondMoments": {
+          "xx": 4.284328104087438,
+          "xy": 0.4945567110280825,
+          "yy": 4.619226544282532
+        },
+        "radialSecondMoment": 8.903554648369969,
+        "rmsRadius": 2.9838824789810285,
+        "nonzeroCount": 97
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-8",
+      "kind": "near",
+      "radius": 8,
+      "mode": 3,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.997276306152344,
+        "peak": 0.264892578125,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 3.8447395057712193,
+          "xy": -0.19831065836433034,
+          "yy": 4.510731059063039
+        },
+        "radialSecondMoment": 8.355470564834258,
+        "rmsRadius": 2.8905830838836404,
+        "nonzeroCount": 71
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-24",
+      "kind": "near",
+      "radius": 24,
+      "mode": 1,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.996872186660767,
+        "peak": 0.1644287109375,
+        "centroid": [
+          30.000000447209683,
+          32.00000912307756
+        ],
+        "secondMoments": {
+          "xx": 31.436105467904607,
+          "xy": 1.0019263706224018,
+          "yy": 45.178551119927846
+        },
+        "radialSecondMoment": 76.61465658783246,
+        "rmsRadius": 8.75297986904074,
+        "nonzeroCount": 232
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-24",
+      "kind": "near",
+      "radius": 24,
+      "mode": 2,
+      "frames": 16,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.997161038219929,
+        "peak": 0.06828689575195312,
+        "centroid": [
+          29.999997124918252,
+          31.999998479541993
+        ],
+        "secondMoments": {
+          "xx": 39.372073823248556,
+          "xy": 4.44987904789162,
+          "yy": 42.45151723518575
+        },
+        "radialSecondMoment": 81.8235910584343,
+        "rmsRadius": 9.04563933939632,
+        "nonzeroCount": 571
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-24",
+      "kind": "near",
+      "radius": 24,
+      "mode": 3,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.997293710708618,
+        "peak": 0.08868408203125,
+        "centroid": [
+          29.99999988075037,
+          32
+        ],
+        "secondMoments": {
+          "xx": 34.161397636669086,
+          "xy": -1.7867770703591603,
+          "yy": 40.08496357266645
+        },
+        "radialSecondMoment": 74.24636120933553,
+        "rmsRadius": 8.616632823170287,
+        "nonzeroCount": 370
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-2",
+      "kind": "far",
+      "radius": 2,
+      "mode": 1,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 2.59375,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.5703125,
+          "xy": -0.1875,
+          "yy": 0.29296875
+        },
+        "radialSecondMoment": 0.86328125,
+        "rmsRadius": 0.9291292967074066,
+        "nonzeroCount": 7
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-2",
+      "kind": "far",
+      "radius": 2,
+      "mode": 2,
+      "frames": 16,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 2.2958984375,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.4134521484375,
+          "xy": -0.064453125,
+          "yy": 0.445556640625
+        },
+        "radialSecondMoment": 0.8590087890625,
+        "rmsRadius": 0.9268272703489577,
+        "nonzeroCount": 9
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-2",
+      "kind": "far",
+      "radius": 2,
+      "mode": 3,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 2.59375,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.5703125,
+          "xy": -0.1875,
+          "yy": 0.29296875
+        },
+        "radialSecondMoment": 0.86328125,
+        "rmsRadius": 0.9291292967074066,
+        "nonzeroCount": 7
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-8",
+      "kind": "far",
+      "radius": 8,
+      "mode": 1,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 0.3076171875,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 3.496826171875,
+          "xy": 0.1114501953125,
+          "yy": 5.03076171875
+        },
+        "radialSecondMoment": 8.527587890625,
+        "rmsRadius": 2.9202033988448477,
+        "nonzeroCount": 69
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-8",
+      "kind": "far",
+      "radius": 8,
+      "mode": 2,
+      "frames": 16,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 0.20587158203125,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 4.284332275390625,
+          "xy": 0.4943084716796875,
+          "yy": 4.619415283203125
+        },
+        "radialSecondMoment": 8.90374755859375,
+        "rmsRadius": 2.983914804178187,
+        "nonzeroCount": 97
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-8",
+      "kind": "far",
+      "radius": 8,
+      "mode": 3,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 0.264404296875,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 3.8443603515625,
+          "xy": -0.198486328125,
+          "yy": 4.5107421875
+        },
+        "radialSecondMoment": 8.3551025390625,
+        "rmsRadius": 2.890519423747659,
+        "nonzeroCount": 71
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-24",
+      "kind": "far",
+      "radius": 24,
+      "mode": 1,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 0.16455078125,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 31.43408203125,
+          "xy": 1.0025634765625,
+          "yy": 45.174560546875
+        },
+        "radialSecondMoment": 76.608642578125,
+        "rmsRadius": 8.752636321596198,
+        "nonzeroCount": 232
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-24",
+      "kind": "far",
+      "radius": 24,
+      "mode": 2,
+      "frames": 16,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.9998779296875,
+        "peak": 0.06829833984375,
+        "centroid": [
+          29.999900816357673,
+          31.999969481956207
+        ],
+        "secondMoments": {
+          "xx": 39.371869993133494,
+          "xy": 4.449362935835814,
+          "yy": 42.45246051728092
+        },
+        "radialSecondMoment": 81.82433051041441,
+        "rmsRadius": 9.04568021269901,
+        "nonzeroCount": 569
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "far-24",
+      "kind": "far",
+      "radius": 24,
+      "mode": 3,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 8,
+        "peak": 0.0888671875,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 34.16357421875,
+          "xy": -1.78857421875,
+          "yy": 40.0872802734375
+        },
+        "radialSecondMoment": 74.2508544921875,
+        "rmsRadius": 8.616893552330069,
+        "nonzeroCount": 370
+      },
+      "neighborMetrics": null
+    },
+    {
+      "name": "near-mixed",
+      "kind": "near",
+      "radius": 2,
+      "mode": 1,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.996864557266235,
+        "peak": 2.59375,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.5699608491399002,
+          "xy": -0.18717183163040194,
+          "yy": 0.29293577069999205
+        },
+        "radialSecondMoment": 0.8628966198398922,
+        "rmsRadius": 0.9289222894515409,
+        "nonzeroCount": 9
+      },
+      "neighborMetrics": {
+        "mass": 7.9968836307525635,
+        "peak": 0.1644287109375,
+        "centroid": [
+          38.000001401255005,
+          31.99999862855893
+        ],
+        "secondMoments": {
+          "xx": 31.436065727923207,
+          "xy": 1.0019029937395807,
+          "yy": 45.17863243533856
+        },
+        "radialSecondMoment": 76.61469816326176,
+        "rmsRadius": 8.752982243970438,
+        "nonzeroCount": 232
+      }
+    },
+    {
+      "name": "near-mixed",
+      "kind": "near",
+      "radius": 2,
+      "mode": 2,
+      "frames": 16,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.99661685526371,
+        "peak": 2.294189453125,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.41363905593309547,
+          "xy": -0.06426995766706535,
+          "yy": 0.4458258242333459
+        },
+        "radialSecondMoment": 0.8594648801664413,
+        "rmsRadius": 0.9270732873761606,
+        "nonzeroCount": 9
+      },
+      "neighborMetrics": {
+        "mass": 7.997155733406544,
+        "peak": 0.06828689575195312,
+        "centroid": [
+          37.999995023105356,
+          31.99999666095275
+        ],
+        "secondMoments": {
+          "xx": 39.37209402235705,
+          "xy": 4.44994499436724,
+          "yy": 42.45157383639705
+        },
+        "radialSecondMoment": 81.8236678587541,
+        "rmsRadius": 9.045643584552407,
+        "nonzeroCount": 571
+      }
+    },
+    {
+      "name": "near-mixed",
+      "kind": "near",
+      "radius": 2,
+      "mode": 3,
+      "frames": 1,
+      "inputMass": 8,
+      "metrics": {
+        "mass": 7.996864557266235,
+        "peak": 2.59375,
+        "centroid": [
+          30,
+          32
+        ],
+        "secondMoments": {
+          "xx": 0.5699608491399002,
+          "xy": -0.18717183163040194,
+          "yy": 0.29293577069999205
+        },
+        "radialSecondMoment": 0.8628966198398922,
+        "rmsRadius": 0.9289222894515409,
+        "nonzeroCount": 9
+      },
+      "neighborMetrics": {
+        "mass": 7.997293949127197,
+        "peak": 0.08868408203125,
+        "centroid": [
+          38,
+          32
+        ],
+        "secondMoments": {
+          "xx": 34.16139709523414,
+          "xy": -1.7867770170910355,
+          "yy": 40.08496237763721
+        },
+        "radialSecondMoment": 74.24635947287135,
+        "rmsRadius": 8.616632722407944,
+        "nonzeroCount": 370
+      }
+    }
+  ],
+  "errors": []
+}
