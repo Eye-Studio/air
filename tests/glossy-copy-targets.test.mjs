@@ -73,6 +73,20 @@ function fakeEncoder() {
   };
 }
 
+test('DOF borrows raw HDR/metric targets and overrides only final output binding', () => {
+  const { targets } = loadTargets(); targets.ensurePostTextures(128, 80);
+  const raw = targets.getDofTextures();
+  assert.equal(raw.color, targets.state.fxColorView.texture);
+  assert.equal(raw.target, targets.state.fxScratchView.texture);
+  assert.equal(raw.depth, targets.state.gbufHit0View.texture);
+  assert.notEqual(raw.color, raw.target);
+  const encoder = fakeEncoder(), override = {}, baseline = {};
+  targets.dispatchProRender(encoder, { pipelines: { output: {} } }, {}, { output: baseline }, { outputOnly: true, outputBindGroup: override });
+  assert.equal(encoder.commands[0].groups[1], override);
+  assert.throws(() => targets.dispatchProRender(encoder, {}, {}, {}, { outputBindGroup: override }), /output-only/);
+  targets.dispose();
+});
+
 test('primary readback usage is opt-in and resize advances its target generation',()=>{
  const ordinary=loadTargets();ordinary.targets.ensurePostTextures(17,3);
  assert.throws(()=>ordinary.targets.getPrimaryReadbackTextures(),/not enabled/);

@@ -538,6 +538,11 @@
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
     // The staging experiment must not mix staged and direct writes across eyes.
     baseFrame.characterMappedUploadAllowed = !enableStereo && !compareEnabled;
+    if (rhi.layeredDofEnabled) {
+      const needsDof = value => value.dofMode > 0.5 && value.aperture > 0.0001;
+      baseFrame.viewDofDemand = compareEnabled && !enableStereo
+        ? ['left', 'right'].some(side => needsDof(graphicsCompare.apply(baseFrame, side))) : needsDof(baseFrame);
+    }
     rhi.beginFrame(baseFrame);
     finishPhase?.('begin');
 

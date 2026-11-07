@@ -832,6 +832,12 @@
       return groups;
     }
 
+    function createDofOutputBindGroup(proViews) {
+      return device.createBindGroup({ layout: proBufferLayouts.finish, entries: PRO_BUFFER_BINDINGS.finish.map(binding => ({
+        binding, resource: binding === 5 ? proViews.fxScratchView : proViews[PRO_BUFFER_VIEW_KEYS[binding]],
+      })) });
+    }
+
     function validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular }) {
       if (typeof skipSpecular !== 'boolean') throw new TypeError('Specular demand must be boolean');
       if (skipSpecular && (primaryWater || !skipGlossy || !skipIndirect)) {
@@ -1022,6 +1028,7 @@
       },
       createSceneBindGroup,
       createProBufferBindGroups,
+      createDofOutputBindGroup,
       createDirectTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,

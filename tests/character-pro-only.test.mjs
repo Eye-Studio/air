@@ -30,7 +30,8 @@ test('ordinary RHI factory opts into Pro-only and pending raster output includes
   }
   assert.match(presenter, /const rasterCharacter = !!characterDraw && !packet\.render\.characterInRayScene;/);
   assert.match(presenter, /baseFrame\.rasterCharacterPending = rasterCharacter;/);
-  assert.match(host, /frame\.proCharacterOutput = frame\.rasterCharacterPending \|\| frame\.rasterRigidPending\s*\? \{ viewSlot, outputPassId, viewWidth, viewHeight \} : null;/);
+  assert.match(host, /const outputRecord = \{ viewSlot, outputPassId, viewWidth, viewHeight, viewOffsetX: proDispatch\.viewOffsetX,/);
+  assert.match(host, /frame\.proCharacterOutput = frame\.rasterCharacterPending \|\| frame\.rasterRigidPending\s*\? outputRecord : null;/);
   assert.match(host, /const proMode = !!frame\.proCharacterOutput;/);
   assert.match(host, /proMode \? targets\.state : null,\s*targets\.state\.characterDepthView,/);
 });

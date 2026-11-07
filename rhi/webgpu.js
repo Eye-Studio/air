@@ -13,6 +13,11 @@
   // resolveQuerySet destinationOffset must be a multiple of 256.
   const RESOLVE_SLOT_BYTES = 256;
 
+  function layeredDofRequested() {
+    try { return typeof location !== 'undefined' && new URLSearchParams(location.search || '').get('layeredDof') === '1'; }
+    catch (_) { return false; }
+  }
+
   function framePerfGpuTimingRequested() {
     try {
       return typeof location !== 'undefined'
@@ -277,6 +282,7 @@ async function createWebGPURHI(canvas, {
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
+    layeredDof = layeredDofRequested(),
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
@@ -289,6 +295,7 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -347,6 +354,7 @@ async function createWebGPURHI(canvas, {
     let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
+    let dofOwner = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
@@ -482,6 +490,15 @@ async function createWebGPURHI(canvas, {
       onError: error => console.warn('HDR exposure meter unavailable', error),
     }) ?? null;
     let proBufferBindGroups = null;
+    let dofOutputBindGroup = null, dofFrameActive = false, dofFrameApplied = false, lastDofActive = false, dofSerial = 0, dofFailureReported = false;
+    const dofViewActive = [], dofExcludedViews = [];
+    if (layeredDof) {
+      const ray = window.EngineShaderChunks.webgpuRay;
+      dofOwner = window.EngineWebGPUDof.create({ device, shaderFactories: {
+        prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
+        gather: ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL,
+      } });
+    }
     let outputDofPromise = null;
     let reflectionCompilePromise = null;
     let reflectionCompileSkipSpecular = false;
@@ -602,6 +619,12 @@ async function createWebGPURHI(canvas, {
 
     function ensureOutputDofPipeline() {
       if (disposed) return Promise.reject(new Error('Renderer disposed'));
+      if (dofOwner) {
+        if (dofOwner.getStatus().ready) return Promise.resolve();
+        if (!outputDofPromise) outputDofPromise = onStage('DOF layers', () => dofOwner.prepare({ enabled: true }))
+          .finally(() => { outputDofPromise = null; });
+        return outputDofPromise;
+      }
       if (proPipelines.hasOutputDof()) {
         return Promise.resolve();
       }
@@ -706,15 +729,30 @@ async function createWebGPURHI(canvas, {
     function mutableRigidResources(){
       checkOpen();if(encoder)throw Error('Rigid upload requires idle renderer');
     }
+    function dispatchFinalOutput(record) {
+      const { viewSlot, outputPassId, viewWidth, viewHeight, viewOffsetX = 0 } = record;
+      const optics = record.dof || frame;
+      let resolved = false;
+      if (dofFrameActive && record.dofEligible !== false && needsOutputDof(optics)) {
+        resolved = dofOwner.encodeView({ enabled: true, key: viewSlot, encoder, ...targets.getDofTextures(),
+          inputRect: [viewOffsetX, 0, viewWidth, viewHeight], mode: optics.dofMode,
+          seed: optics.dofNoiseResample > 0.5 ? dofSerial >>> 0 : 0,
+          apertureDiameter: optics.aperture, focusDistance: optics.focusDist, fovScale: Math.tan(optics.fov * Math.PI / 360) });
+        if (resolved) dofOutputBindGroup ||= proPipelines.createDofOutputBindGroup(targets.getProBufferViews());
+        dofFrameApplied ||= resolved;
+      }
+      targets.dispatchProRender(encoder, proPipelines, proSceneBindGroups[viewSlot], proBufferBindGroups,
+        { outputPassId: layeredDof ? 'output' : outputPassId, outputOnly: true, viewWidth, viewHeight, viewOffsetX,
+          outputBindGroup: resolved ? dofOutputBindGroup : undefined });
+    }
     function finishPendingView(){
       if(!encoder||!frame?.proCharacterOutput)return false;
-      const {viewSlot,outputPassId,viewWidth,viewHeight}=frame.proCharacterOutput;
-      targets.dispatchProRender(encoder,proPipelines,proSceneBindGroups[viewSlot],proBufferBindGroups,
-        {outputPassId,outputOnly:true,viewWidth,viewHeight});
+      dispatchFinalOutput(frame.proCharacterOutput);
       frame.proCharacterOutput=null;return true;
     }
     return {
       backend: 'webgpu',
+      layeredDofEnabled: layeredDof,
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
@@ -851,6 +889,7 @@ async function createWebGPURHI(canvas, {
         });
       },
       ensureOutputDofPipeline,
+      getLayeredDofStatus() { return dofOwner ? { ...dofOwner.getStatus(), active: dofFrameApplied, excludedViews: dofExcludedViews.slice() } : null; },
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
@@ -862,6 +901,8 @@ async function createWebGPURHI(canvas, {
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
+        if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
+        const dofStopped = dofOwner?.dispose();
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         const primaryStopped = primaryReadback?.close();
@@ -871,7 +912,7 @@ async function createWebGPURHI(canvas, {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([dofStopped, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -882,6 +923,7 @@ async function createWebGPURHI(canvas, {
           await frameAdmission?.dispose();
           // Failed borrowed-resource retirement keeps the lease for explicit retry.
           try {
+          await dofStopped;
           if (gpuTimer) {
             gpuTimer.dispose();
             gpuTimer = null;
@@ -929,6 +971,8 @@ async function createWebGPURHI(canvas, {
         context.configure({ device, format, alphaMode: 'opaque' });
         targets.ensurePostTextures(renderWidth || canvasWidth || canvas.width, renderHeight || canvasHeight || canvas.height);
         proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
+        dofOutputBindGroup = null;
+        dofViewActive.length = 0;
       },
       updateSurfaceImagery(sample) {
         if(disposed)throw Error('Renderer disposed');
@@ -964,6 +1008,7 @@ async function createWebGPURHI(canvas, {
             characterPass?.abort?.(encoder);
             abortTransmissionSample();
             encoder = null;
+            if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
             retry.code = 'AIR_CHARACTER_REFIT_RETRY_CPU';
@@ -996,6 +1041,17 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (dofOwner) {
+          const demand = (frame.viewDofDemand ?? needsOutputDof(frame)) && proPipelines.isCoreReady();
+          const status = dofOwner.getStatus();
+          if (demand && !status.ready && !status.failure) ensureOutputDofPipeline().catch(error => {
+            if (!disposed && !dofFailureReported) { dofFailureReported = true; console.error('Layered DOF compile failed:', error); }
+          });
+          if (!demand && status.requested) dofOwner.prepare({ enabled: false });
+          dofFrameActive = proPipelines.isCoreReady() && status.ready;
+          if (!frame.skipSceneRender && (demand && dofFrameActive) !== lastDofActive) { frame.frameAlpha = 1; frame.resetMotionBlur = true; }
+          if (!frame.skipSceneRender) { lastDofActive = demand && dofFrameActive; dofSerial++; dofFrameApplied = false; dofExcludedViews.length = 0; }
+        }
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
@@ -1046,6 +1102,7 @@ async function createWebGPURHI(canvas, {
         // Bookend begin: timestamps span scene/character/post/blit on this encoder.
         gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);
+        if (dofOwner && !frame.skipSceneRender) dofOwner.beginFrame();
         if (!frame.skipSceneRender && needsTransmissionObservation()) {
           try {
             transmissionObserver.beginSample(encoder, frame.primaryViewCount);
@@ -1063,6 +1120,16 @@ async function createWebGPURHI(canvas, {
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
         specularRequested = glossyRequested || indirectRequested || window.EngineReflectionDemand.needsSpecular(frame, { primaryWater, forceGlossy, forceIndirect });
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
+        // Water's late-raster camera leg is currently applied in final optics.
+        // Do not blur raw unattenuated actor RGB until a source-space pass owns it.
+        const dofWaterUnsupported = primaryWater && (frame.rasterCharacterPending || frame.rasterRigidPending);
+        const eligibleDofView = dofFrameActive && needsOutputDof(frame) && !dofWaterUnsupported;
+        if (layeredDof) {
+          const previous = dofViewActive[viewSlot];
+          if (previous !== eligibleDofView && (previous !== undefined || eligibleDofView)) { frame.frameAlpha = 1; frame.resetMotionBlur = true; }
+          dofViewActive[viewSlot] = eligibleDofView;
+          if (needsOutputDof(frame) && dofWaterUnsupported) dofExcludedViews.push({ viewSlot, reason: 'water-source-radiance-pending' });
+        }
         overlayViews.push({
           edgeAA: frame.enableAA > 0.5,
           x: view.x || 0,
@@ -1092,7 +1159,7 @@ async function createWebGPURHI(canvas, {
             ensureReflectionPasses().catch(reportReflectionFailure);
           }
           let outputPassId = 'output';
-          if (needsOutputDof(frame)) {
+          if (!layeredDof && needsOutputDof(frame)) {
             if (proPipelines.hasOutputDof()) {
               outputPassId = 'outputDof';
             } else {
@@ -1130,7 +1197,8 @@ async function createWebGPURHI(canvas, {
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
             // A rigid-only late layer does not need the actor's SSR snapshot.
-            deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,
+            deferOutput: (!!frame.rasterRigidPending && !frame.rasterCharacterPending)
+              || (layeredDof && proPipelines.isCoreReady() && !frame.rasterCharacterPending && !frame.rasterRigidPending),
             // The preliminary image supplies reflections/depth; optics run after the mesh.
             outputPassId: frame.rasterCharacterPending || frame.rasterRigidPending ? 'output' : outputPassId,
             viewWidth,
@@ -1164,8 +1232,12 @@ async function createWebGPURHI(canvas, {
             proDispatch,
           );
           if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight });
-          frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
-            ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
+          const outputRecord = { viewSlot, outputPassId, viewWidth, viewHeight, viewOffsetX: proDispatch.viewOffsetX,
+            dofEligible: eligibleDofView, dof: layeredDof ? { dofMode: frame.dofMode, dofNoiseResample: frame.dofNoiseResample,
+              aperture: frame.aperture, focusDist: frame.focusDist, fov: frame.fov } : null };
+          frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending ? outputRecord : null;
+          if (layeredDof && proPipelines.isCoreReady() && !frame.proCharacterOutput)
+            dispatchFinalOutput(outputRecord);
           targets.markViewDrawn();
           return;
         }
@@ -1274,14 +1346,7 @@ async function createWebGPURHI(canvas, {
         }
 
         if (proMode && frame.proCharacterOutput && !frame.rasterRigidPending) {
-          const { viewSlot, outputPassId, viewWidth, viewHeight } = frame.proCharacterOutput;
-          targets.dispatchProRender(
-            encoder,
-            proPipelines,
-            proSceneBindGroups[viewSlot],
-            proBufferBindGroups,
-            { outputPassId, outputOnly: true, viewWidth, viewHeight },
-          );
+          dispatchFinalOutput(frame.proCharacterOutput);
           frame.proCharacterOutput = null;
         }
         frame.characterComposed = true;
@@ -1313,7 +1378,7 @@ async function createWebGPURHI(canvas, {
         postUniformData[7] = frame.frameGenerationMotionY || 0;
         postUniformData[8] = frame.frameAlpha;
         postUniformData[9] = frame.resetMotionBlur ? 1 : 0;
-        postUniformData[10] = frame.dofMode || 0;
+        postUniformData[10] = layeredDof ? 0 : frame.dofMode || 0;
         postUniformData[11] = frame.frameGenerationRadialMotion || 0;
         postUniformData[12] = frame.motionBlurAmount || 0;
         postUniformData[13] = frame.pathDenoise || 0;
@@ -1435,7 +1500,8 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); throw error; }
+        if (dofOwner?.getStatus().frameOpen) dofOwner.afterSubmit();
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1474,6 +1540,8 @@ async function createWebGPURHI(canvas, {
       await primaryReadback?.close();
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
+        if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
+        await dofOwner?.dispose();
         await exposureMeter?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();

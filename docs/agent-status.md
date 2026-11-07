@@ -44,14 +44,21 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Opt-in ordinary browser DOF routing is connected (`?layeredDof=1`):
+  docs/dof-browser-routing-2026-11-07.md. Late surfaces -> scratch HDR -> optics,
+  raw exposure input retained, old DOF not doubled. Compare demand per-view;
+  water +late actors explicitly excluded pending source attenuation correction.
+  RHI219pass/4skip; production build and native standalone Naga pass. Native
+  runtime, live ordinary images/console/FPS and XR remain unverified. Default
+  and production remain unchanged; do not declare screenshot fixed or deploy.
+
 - DOF backend owner +shared view plan implemented and actually GPU-tested:
   docs/dof-resource-owner-2026-11-07.md. Final ownerfbbbee74/sharedplan568f1184;
   exact bytes match standalone all3methods, odd63/65px eyes isolated, Off/dispose
   releases resources. Default Off no allocations/compilation/dispatch; explicit
   frame submit/discard protocol prevents uniform overwrite/early destruction.
-  Not imported/routed by ordinary browser/native yet. Next connect at final HDR
-  seam preserving raw exposure-meter input and disabling duplicate old DOF;
-  scene image/phase/occlusion/full-chain cost and native/Naga gates stay open.
+  Ordinary opt-in seam now connected as above; native runtime remains open.
+  Scene image/phase/occlusion/full-chain cost and native runtime gates stay open.
 
 - Successor binned DOF fixes the prior measured mixed-radius energy/width and
   centroid defects: docs/dof-binned-gather-2026-11-07.md. Exact805c7e7b GPU

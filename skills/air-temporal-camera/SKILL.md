@@ -5,12 +5,19 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Opt-in browser routing: `../../docs/dof-browser-routing-2026-11-07.md`.
+`?layeredDof=1` imports shared owner; final late surfaces -> separate HDR DOF ->
+optics, meter reads raw HDR; no duplicate old DOF. Compare uses effective views.
+Water +late raster is explicitly gated pending source-radiance correction.
+Same four factories exported/validated by native Naga, not native dispatch.
+Build/RHI tests pass; ordinary image/FPS, native runtime and XR remain open.
+
 DOF resource ownership: `../../docs/dof-resource-owner-2026-11-07.md`.
 Candidate RHI module executes the exact shared chain with per-eye uniform
 snapshots and isolated odd targets; original HDR cannot alias the output.
 Actual3mode byte-equality/odd-eye/fractional-alpha checks pass. Off requests
 stop later compile stages; completed pipelines survive re-entry, times retained.
-Ordinary final-HDR/optics/meter routing and duplicate post-DOF avoidance pending.
+Ordinary opt-in routing is described above; default remains unchanged.
 
 Source-coherent successor: `../../docs/dof-binned-gather-2026-11-07.md`.
 Exact805c7e7b binned paired operator passes prior21case/126frame energy/moment

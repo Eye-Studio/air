@@ -21,7 +21,8 @@ const query = '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * S
 test('actual browser RHI defaults admit only scalar world topology, retaining explicit QA control', () => {
   const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
   const args = source.match(/async function createWebGPURHI\(canvas, \{([\s\S]*?)\}\) \{/)[1];
-  const resolve = new Function('options', `const {${args}} = options; return proPrimarySkyMiss;`);
+  const evaluate = new Function('options', 'layeredDofRequested', `const {${args}} = options; return proPrimarySkyMiss;`);
+  const resolve = options => evaluate(options, () => false);
   assert.equal(resolve({}), true);
   for (const worldGeometry of [true, false]) for (const cooperativeAtmosphere of [true, false]) {
     assert.equal(resolve({ worldGeometry, cooperativeAtmosphere }), worldGeometry && !cooperativeAtmosphere);

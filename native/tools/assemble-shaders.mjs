@@ -152,6 +152,10 @@ const rayFiles = [
   'shaders/webgpu/ray-pro-sample.js',
   'shaders/webgpu/ray-finish-tone.js',
   'shaders/webgpu/ray-finish-fast-entry.js',
+  'shaders/webgpu/ray-dof-prefilter.js',
+  'shaders/webgpu/ray-dof-reduce.js',
+  'shaders/webgpu/ray-dof-binned-gather.js',
+  'shaders/webgpu/ray-dof-composite.js',
   'shaders/webgpu/ray-finish-entry.js',
   'shaders/webgpu/ray-primary-entry.js',
   'shaders/webgpu/ray-shade-entry.js',
@@ -266,6 +270,15 @@ writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
 writeFileSync(join(outDir, 'blit-upscale.wgsl'), ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL({upscale:true}));
 writeFileSync(join(outDir, 'mipmap.wgsl'), mipmapWgsl);
 writeFileSync(join(outDir, 'exposure-meter.wgsl'), createExposureMeterWGSL());
+// Standalone shared DOF modules only; not ordinary native graph passes.
+for (const [file, factory] of [
+  ['dof_prefilter.wgsl', 'createRayDofLayerPrefilterWGSL'],
+  ['dof_reduce.wgsl', 'createRayDofReduceWGSL'],
+  ['dof_gather.wgsl', 'createRayDofBinnedGatherWGSL'],
+  ['dof_composite.wgsl', 'createRayDofCompositeWGSL'],
+]) {
+  writeFileSync(join(outDir, file), ray[factory]());
+}
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
 writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);

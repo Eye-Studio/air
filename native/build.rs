@@ -208,6 +208,7 @@ fn main() {
     validate_atomic_wgsl(manifest);
     validate_mipmap_wgsl(manifest);
     validate_exposure_meter_wgsl(manifest);
+    validate_dof_wgsl(manifest);
     validate_character_wgsl(manifest);
     validate_rigid_wgsl(manifest);
     validate_plume_wgsl(manifest);
@@ -412,6 +413,36 @@ fn validate_mipmap_wgsl(manifest: &Path) {
             .any(|e| e.name == name && e.stage == stage));
     }
     println!("cargo:warning=Validated shared mipmap WGSL (no GPU execution)");
+}
+
+fn validate_dof_wgsl(manifest: &Path) {
+    for (file, entry, bindings, uniform) in [
+        ("dof_prefilter.wgsl", "dofPrefilterMain", 7, Some(("Frame", 48))),
+        ("dof_reduce.wgsl", "dofReduceMain", 8, None),
+        ("dof_gather.wgsl", "dofGatherMain", 7, Some(("GatherFrame", 16))),
+        ("dof_composite.wgsl", "dofCompositeMain", 8, Some(("Frame", 48))),
+    ] {
+        let source = std::fs::read_to_string(manifest.join("shaders/generated").join(file))
+            .unwrap_or_else(|e| panic!("read standalone {file}: {e}"));
+        let module = naga::front::wgsl::parse_str(&source)
+            .unwrap_or_else(|e| panic!("parse standalone {file}: {e}"));
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(), naga::valid::Capabilities::default(),
+        ).validate(&module).unwrap_or_else(|e| panic!("validate standalone {file}: {e}"));
+        assert_eq!(module.entry_points.len(), 1, "{file} standalone entry count");
+        let ep = &module.entry_points[0];
+        assert_eq!(ep.name, entry, "{file} entry");
+        assert_eq!(ep.stage, naga::ShaderStage::Compute, "{file} stage");
+        assert_eq!(ep.workgroup_size, [8, 8, 1], "{file} workgroup");
+        let actual: BTreeSet<_> = module.global_variables.iter()
+            .filter_map(|(_, v)| v.binding.as_ref().map(|b| (b.group, b.binding))).collect();
+        let expected: BTreeSet<_> = (0..bindings).map(|b| (0, b)).collect();
+        assert_eq!(actual, expected, "{file} standalone bindings");
+        if let Some((name, bytes)) = uniform {
+            assert_eq!(struct_location_count(&module, name).0, bytes, "{file} uniform ABI");
+        }
+    }
+    println!("cargo:warning=Validated standalone shared DOF WGSL (no native dispatch or GPU execution)");
 }
 
 fn validate_exposure_meter_wgsl(manifest: &Path) {

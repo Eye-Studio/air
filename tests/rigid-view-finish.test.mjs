@@ -4,11 +4,11 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
 function fixture(rigid){
-  const begin=source.indexOf('    function finishPendingView()'),end=source.indexOf('\n    return {',begin);
+  const begin=source.indexOf('    function dispatchFinalOutput('),end=source.indexOf('\n    return {',begin);
   const draw=source.indexOf('      drawCharacter(drawState'),drawEnd=source.indexOf('      endFrame() {',draw);
   assert.ok(begin>=0&&end>begin&&draw>=0&&drawEnd>draw);
   const events=[],frame={rasterRigidPending:rigid,proCharacterOutput:{viewSlot:0,outputPassId:'outputDof',viewWidth:80,viewHeight:60}};
-  const context={frame,encoder:{},proPipelines:{},proSceneBindGroups:[{}],proBufferBindGroups:{},
+  const context={frame,encoder:{},proPipelines:{},proSceneBindGroups:[{}],proBufferBindGroups:{},layeredDof:false,dofFrameActive:false,
     characterPass:{draw(){events.push('actor');}},
     targets:{state:{},copySceneForCharacter(){events.push('copy');},dispatchProRender(...args){events.push('finish');assert.equal(args[4].outputOnly,true);assert.equal(args[4].outputPassId,'outputDof');}}};
   vm.runInNewContext(`${source.slice(begin,end)};this.rhi=({${source.slice(draw,drawEnd)}finishView(){return finishPendingView();}});`,context);

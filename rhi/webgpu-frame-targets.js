@@ -394,7 +394,9 @@
           focusOutView: state.focusStorageView,
         };
       },
+      getDofTextures() { return { depth: gbufHit0, color: fxColorTexture, target: fxScratchTexture }; },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
+        if (proPassOptions.outputBindGroup && !proPassOptions.outputOnly) throw Error('Resolved DOF binding requires output-only dispatch');
         if(proPassOptions.deferOutput!==undefined&&typeof proPassOptions.deferOutput!=='boolean')throw TypeError('Pro deferOutput must be boolean');
         if(proPassOptions.deferOutput&&proPassOptions.outputOnly)throw Error('Cannot defer output-only dispatch');
         const plan = proPassOptions.outputOnly
@@ -498,9 +500,9 @@
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);
           const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
-          pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'
+          pass.setBindGroup(1, proPassOptions.outputBindGroup || (atmospherePass && plan.atmosphereInput === 'litColor'
             ? proBufferBindGroups.atmosphereDirect : atmospherePass && plan.atmosphereInput === 'fxScratch'
-              ? proBufferBindGroups.atmosphereGlass : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]);
+              ? proBufferBindGroups.atmosphereGlass : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]));
           if (passId === 'atmosphere' && proPipelines.cooperativeAtmosphere) {
             const grid = window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch(
               viewWidth, viewHeight, device.limits.maxComputeWorkgroupsPerDimension);

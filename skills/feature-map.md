@@ -26,6 +26,11 @@ and opaque blocking, not actual atmosphere/house image quality or FPS.
 DOF radius/sky-depth: `docs/dof-coc-repair-2026-11-07.md`. Shared gather/metadata
 CoC correction and real scalar GPU evidence; all-mode visual acceptance open.
 
+Opt-in ordinary DOF routing: `docs/dof-browser-routing-2026-11-07.md`.
+Shared owner before final optics, raw exposure HDR retained, compare snapshots,
+no duplicate old filter. Water/late actors explicitly gated. Native exports
+validate with Naga, no native dispatch. Game image/FPS and XR remain open.
+
 Layered DOF candidate: `docs/dof-layered-prefilter-2026-11-07.md`. Actual controlled
 image reveals remaining gather artifacts; standalone near/far prefilter and
 four-plane area mip reduction pass exact-source D3D12 dispatch gates,
