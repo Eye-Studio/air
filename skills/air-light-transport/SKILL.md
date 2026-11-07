@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Split cache GPUcostFAIL: docs/relief-domain-cache-gpu-2026-11-07.md.
+12exactroots butproducer+consumer17.826vs13.500msmeanreference,1.320xslower.
+Consumeralone15.139ms;doNOTrepeatunchanged/sweepslots/optimizeproduceronly.
+Next consumer/recoverycostisolation +maskedcanonicalfallback ifjustified.
+Noquality/budgetcuts orordinaryactivation fromreducediterations.
+
 Live skip decision: docs/relief-domain-skip-gpu-2026-11-07.md.
 Directskip196successes but4rootchangesREJECTED. CanonicalrecoveryforHITSand
 budgetEXHAUSTION restores12/12roots/2180totalvs4192loops,notFPSacceptance.

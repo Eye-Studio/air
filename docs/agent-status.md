@@ -2,6 +2,21 @@
 
 ## State
 
+Latest continuation PROGRESS: split GPUdomain producer/cacheconsumer executed;
+docs/relief-domain-cache-gpu-2026-11-07.md. Finalchild24668exit0/16.55s;
+12/12roots exact,243supported/202positivecache records,2661canonicaleventoverlap,
+0field/unsafe/rootinterval errors;1739fast+451recovery=2190vs4192loops.
+ACTUAL GPU A/B/A:13.959/13.042ms reference, producer2.687+consumer15.139
+=17.826ms,1.320x SLOWER: COSTREJECTED. Consumeralone>reference;stopoptimizing
+produceronly or repeatingcache/spanslots/margins. Next measuredconsumer/recovery
+cost isolation, separate maskedcanonicalfallback/compactwork ifjustified.
+Hostcompileconsumer4.411s/producer6.987s,not coldstart/FPSacceptance.
+Staleframe/source/missingproducer/invalidtable/zero/omittedcontrols pass.
+Initialdanglingcomputeattributecompilefailure retained+fixed/regressed.
+43focusedtests pass/0skip,4readbackpassagainafterzero-timingreviewfix;Proassembly
+succeeds. No ordinary/default/deploy/native/Metal/image acceptance. Prior
+b79fd4a4c was PROGRESS/pushed. Fullgoal remainsACTIVE/incomplete.
+
 Latest continuation PROGRESS: ACTUAL live domain skip +canonicalrecovery,
 docs/relief-domain-skip-gpu-2026-11-07.md. Directskip child7220exit0/45.47s:
 196skips/1054attempts,4192->1729loops BUT4/12rootdifferences:REJECTED.

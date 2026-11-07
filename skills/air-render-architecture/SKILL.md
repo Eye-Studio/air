@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Split domain cache rejected on actual GPUcost:
+docs/relief-domain-cache-gpu-2026-11-07.md. Header64B/record32B/admission16B;
+frame/source/querybits+tags+membershiprequired. ProducerpasscompletionNOT
+slot0ready is publicationbarrier. QAidenticalcapturedresources areNOTa live
+publicationowner/rolloverpolicy. NoCPUperraytables. FullGPU17.826vs13.500ms:
+doNOTactivate/sweepslots;measureconsumer/recoverybeforefurtherproducerwork.
+
 QA-only actor-frame uniform cost FAIL: docs/relief-frame-uniform-2026-11-06.md.
 144B group0/binding19 packet must match immutable binding18 generation; unmatched
 descriptors retain original fallback. No production ABI/owner change. Dedicated

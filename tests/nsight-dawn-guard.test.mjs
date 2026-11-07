@@ -775,12 +775,12 @@ $rows | ConvertTo-Json -Compress -Depth 4
   }
 });
 
-function inspectDomainSkipSwitches(recoveryMatrix) {
+function inspectDomainSkipSwitches(recoveryMatrix, cacheMatrix = false) {
   const script = String.raw`
 $ErrorActionPreference='Stop'; $tokens=$null; $errors=$null
 $ast=[System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH,[ref]$tokens,[ref]$errors)
 if ($errors.Count) { throw ($errors | Out-String) }
-foreach ($name in @('DomainSkip','DomainRecovery')) {
+foreach ($name in @('DomainSkip','DomainRecovery','DomainCache')) {
   $parameter=@($ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq $name })
   if ($parameter.Count -ne 1 -or $parameter[0].StaticType -ne [System.Management.Automation.SwitchParameter]) { throw "Expected switch: $name" }
 }
@@ -788,22 +788,27 @@ $skipGuard=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management
   $_.Extent.Text.Contains("throw 'DomainSkip requires") })
 $recoveryGuard=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
   $_.Extent.Text.Contains("throw 'DomainRecovery requires") })
+$cacheGuard=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
+  $_.Extent.Text.Contains("throw 'DomainCache requires") })
 $route=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and
   $n.Clauses[0].Item1.Extent.Text -eq '$DomainSkip' },$true))
 $target=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and
   $n.Left.Extent.Text -eq '$targetScript' },$true))
-if ($skipGuard.Count -ne 1 -or $recoveryGuard.Count -ne 1 -or $route.Count -ne 1 -or $target.Count -ne 1) { throw 'Expected unique domain guards, route and target selection' }
+if ($skipGuard.Count -ne 1 -or $recoveryGuard.Count -ne 1 -or $cacheGuard.Count -ne 1 -or $route.Count -ne 1 -or $target.Count -ne 1) { throw 'Expected unique domain guards, route and target selection' }
 $ReliefTexture=$false; $ReliefFrame=$false; $ReliefRootContext=$false; $ReliefQueryCounters=$false
 $ReliefSegmentObserver=$false; $ReliefCoreGrid=$false; $ReliefWorldDomain=$false
 $recoveryMatrix=$env:AIR_DOMAIN_RECOVERY_MATRIX -eq '1'
+$cacheMatrix=$env:AIR_DOMAIN_CACHE_MATRIX -eq '1'
 $limit=8; if ($recoveryMatrix) { $limit=16 }
+if ($cacheMatrix) { $limit=32 }
 $rows=@()
 for ($bits=0; $bits -lt $limit; $bits++) {
   $DomainSkip=[bool]($bits -band 1); $Standalone=[bool]($bits -band 2); $ReliefStepObserver=[bool]($bits -band 4)
   $DomainRecovery=$recoveryMatrix -and [bool]($bits -band 8)
+  $DomainCache=$cacheMatrix -and [bool]($bits -band 16)
   $reliefQa=$ReliefStepObserver
   $targetArgs=@('fixture','original','ray-dump','dawn-index','output','queries'); $rejected=$false
-  try { Invoke-Expression $recoveryGuard[0].Extent.Text; Invoke-Expression $skipGuard[0].Extent.Text } catch { $rejected=$true }
+  try { Invoke-Expression $cacheGuard[0].Extent.Text; Invoke-Expression $recoveryGuard[0].Extent.Text; Invoke-Expression $skipGuard[0].Extent.Text } catch { $rejected=$true }
   Invoke-Expression $target[0].Extent.Text
   if (-not $rejected) { Invoke-Expression $route[0].Extent.Text }
   $rows += [pscustomobject]@{ bits=$bits; rejected=$rejected; target=$targetScript; args=@($targetArgs) }
@@ -811,12 +816,12 @@ for ($bits=0; $bits -lt $limit; $bits++) {
 $rows | ConvertTo-Json -Compress -Depth 4
 `;
   const run = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], {
-    env: { ...process.env, AIR_DOMAIN_RECOVERY_MATRIX: recoveryMatrix ? '1' : '0',
+    env: { ...process.env, AIR_DOMAIN_RECOVERY_MATRIX: recoveryMatrix ? '1' : '0', AIR_DOMAIN_CACHE_MATRIX: cacheMatrix ? '1' : '0',
       AIR_GUARD_PATH: fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1', import.meta.url)) },
     encoding: 'utf8', windowsHide: true, timeout: 15000,
   });
   assert.equal(run.status, 0, run.stderr || run.error?.message);
-  const rows = JSON.parse(run.stdout), count = recoveryMatrix ? 16 : 8;
+  const rows = JSON.parse(run.stdout), count = cacheMatrix ? 32 : recoveryMatrix ? 16 : 8;
   assert.equal(rows.length, count);
   assert.deepEqual(rows.map(row => row.bits), Array.from({ length: count }, (_, i) => i));
   return rows;
@@ -840,4 +845,18 @@ test('DomainRecovery sixteen AST combinations require the full chain and exclusi
     assert.deepEqual(row.args, ['fixture', 'original', 'ray-dump', 'dawn-index', 'output', 'queries',
       ...(!row.rejected && skip ? [recovery ? '--domain-recovery' : '--domain-skip'] : [])]);
   }
+});
+
+test('DomainCache thirty-two AST combinations require the full standalone recovery chain and route only --domain-cache', options, () => {
+  const rows = inspectDomainSkipSwitches(true, true);
+  for (const row of rows) {
+    const [skip, standalone, observer, recovery, cache] = [1, 2, 4, 8, 16].map(mask => Boolean(row.bits & mask));
+    const rejected = cache && !(standalone && observer && skip && recovery)
+      || recovery && !(standalone && observer && skip) || skip && !(standalone && observer);
+    assert.equal(row.rejected, rejected, `mode bits ${row.bits}`);
+    assert.equal(row.target, observer ? 'tools/relief-step-observer-dawn.mjs' : 'tools/sky-query-color-dawn-qa.mjs');
+    assert.deepEqual(row.args, ['fixture', 'original', 'ray-dump', 'dawn-index', 'output', 'queries',
+      ...(!rejected && skip ? [cache ? '--domain-cache' : recovery ? '--domain-recovery' : '--domain-skip'] : [])]);
+  }
+  assert.deepEqual(rows.filter(row => (row.bits & 16) && !row.rejected).map(row => row.bits), [31]);
 });

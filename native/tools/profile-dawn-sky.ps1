@@ -15,6 +15,7 @@ param(
     [switch]$ReliefStepObserver,
     [switch]$DomainSkip,
     [switch]$DomainRecovery,
+    [switch]$DomainCache,
     [switch]$ReliefCoreGrid,
     [switch]$CoreRectangle,
     [switch]$ReliefWorldDomain,
@@ -25,6 +26,7 @@ param(
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
+if ($DomainCache -and -not ($Standalone -and $ReliefStepObserver -and $DomainSkip -and $DomainRecovery)) { throw 'DomainCache requires Standalone ReliefStepObserver DomainSkip DomainRecovery.' }
 if ($DomainRecovery -and -not ($Standalone -and $ReliefStepObserver -and $DomainSkip)) { throw 'DomainRecovery requires Standalone ReliefStepObserver DomainSkip.' }
 if ($DomainSkip -and -not ($Standalone -and $ReliefStepObserver)) { throw 'DomainSkip requires Standalone ReliefStepObserver.' }
 if ($CoreRectangle -and -not ($Standalone -and $ReliefCoreGrid)) { throw 'CoreRectangle requires Standalone ReliefCoreGrid.' }
@@ -245,7 +247,7 @@ if ($ObserverSamples) { $targetArgs += '--samples' }
 if ($ObserverGeography) { $targetArgs += '--geography' }
 if ($WorldRadial) { $targetArgs += '--radial' }
 if ($CoreRectangle) { $targetArgs += '--rectangle' }
-if ($DomainSkip) { $targetArgs += $(if ($DomainRecovery) { '--domain-recovery' } else { '--domain-skip' }) }
+if ($DomainSkip) { $targetArgs += $(if ($DomainCache) { '--domain-cache' } elseif ($DomainRecovery) { '--domain-recovery' } else { '--domain-skip' }) }
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
 if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,

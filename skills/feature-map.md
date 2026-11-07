@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Separated domain cache COSTREJECTED: tools/relief-domain-cache-{abi,producer,
+consumer,readback}.mjs; docs/relief-domain-cache-gpu-2026-11-07.md. GPUonly
+requests/publication/passboundary/tagguards,12exactroots/2190vs4192loops.
+FULLGPUproducer+consumer17.826vs13.500ms reference mean=1.320xSLOWER.
+DoNOTactivate/repeat/sweepslots;consumeralone15.139>reference, next isolate
+consumer/recoverycost+maskedcanonicalfallback ifjustified. NoFPSacceptance.
+
 Live domain skip/recovery: tools/relief-inline-domain.mjs,
 relief-domain-skip-candidate.mjs, relief-domain-skip-readback.mjs;
 docs/relief-domain-skip-gpu-2026-11-07.md. Directskip4rootdiffREJECTED;
