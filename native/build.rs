@@ -422,6 +422,9 @@ fn validate_dof_wgsl(manifest: &Path) {
         ("dof_gather.wgsl", "dofGatherMain", 7, Some(("GatherFrame", 16))),
         ("dof_disc_gather.wgsl", "dofGatherMain", 7, Some(("GatherFrame", 16))),
         ("dof_area_gather.wgsl", "dofGatherMain", 7, Some(("GatherFrame", 16))),
+        ("dof_coherent_prefilter.wgsl", "dofPrefilterMain", 7, Some(("Frame", 48))),
+        ("dof_coherent_reduce.wgsl", "dofReduceMain", 8, None),
+        ("dof_coherent_gather.wgsl", "dofGatherMain", 5, Some(("Frame", 48))),
         ("dof_composite.wgsl", "dofCompositeMain", 8, Some(("Frame", 48))),
     ] {
         let source = std::fs::read_to_string(manifest.join("shaders/generated").join(file))

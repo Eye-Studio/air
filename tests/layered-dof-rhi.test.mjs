@@ -114,6 +114,8 @@ test('scene module registration bundles optional sources without starting a devi
   assert.equal(context.kernel(), 'binned');
   context.location.search = '?layeredDof=disc';
   assert.equal(context.requested(), true); assert.equal(context.kernel(), 'disc');
+  context.location.search = '?layeredDof=coherent';
+  assert.equal(context.requested(), true); assert.equal(context.kernel(), 'coherent');
   context.location.search = '?layeredDof=1'; assert.equal(context.kernel(), 'binned');
 });
 

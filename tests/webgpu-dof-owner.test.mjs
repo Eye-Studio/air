@@ -54,6 +54,28 @@ const factories = Object.fromEntries(['prefilter', 'reduce', 'gather', 'composit
 const optics = { apertureDiameter: .4, focusDistance: 2, fovScale: 1, mode: 3 };
 const reactiveFactories = { ...factories, ...Object.fromEntries(['reactiveSeed', 'reactiveHorizontal', 'reactiveVertical'].map(id => [id, () => id])) };
 
+test('coherent owner borrows full HDR and Frame48, budgets float32 packed radii', async () => {
+  const f = fake(), owner = createWebGPUDofOwner({ device: f.device, shaderFactories: factories, coherent: true });
+  await owner.prepare({ enabled: true });
+  const textures = f.external(), encoder = f.encoder(); owner.beginFrame();
+  owner.encodeView({ enabled: true, key: 0, encoder, ...textures, ...optics, inputRect: [5, 0, 5, 3] });
+  const gather = encoder.passes.find(p => p.label === 'dof-gather');
+  assert.equal(gather.group.entries.length, 5);
+  assert.equal(gather.group.entries[0].resource.buffer.size, 48);
+  assert.equal(gather.group.entries[1].resource.resource, textures.color);
+  assert.equal(gather.group.entries[2].resource.resource.format, 'rgba32float');
+  const layouts = encoder.passes.filter(p => ['dof-prefilter', 'dof-reduce', 'dof-gather'].includes(p.label));
+  assert.ok(layouts.every(p => p.pipeline.descriptor.layout !== 'auto'));
+  const allocated = f.resources.filter(r => !Object.values(textures).includes(r));
+  const expected = allocated.reduce((sum, r) => {
+    if (r.format) { let n = 0; for (let i = 0; i < r.mipLevelCount; i++) n += Math.max(1, r.width >> i) * Math.max(1, r.height >> i); return sum + n * (r.format === 'rgba32float' ? 16 : 8); }
+    return sum + r.size;
+  }, 0);
+  assert.equal(owner.getStatus().retainedBytes, expected);
+  owner.discardFrame(); const disposing = owner.dispose(); await f.resolve(); await disposing;
+  assert.equal(owner.getStatus().retainedBytes, 0);
+});
+
 test('reactive masks are per-view, budgeted, submitted before borrowing and retired with full-size changes', async () => {
   const f = fake(), owner = createWebGPUDofOwner({ device: f.device, shaderFactories: reactiveFactories, reactive: true });
   const textures = f.external();

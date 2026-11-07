@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Source-coherent successor: `../../docs/dof-coherent-sources-2026-11-07.md`.
+Packed4signed f32 CoCs +original HDR preserve2x2 source positions/radii;64 GPU
+mixed/phase/faint controls and full history chain pass. Querycoherent QA only.
+COST REJECTED:960x544component9.67-27.20ms (drifting firstbatch), no activation.
+Next reduce source cost; do not repeat unchanged cost/impulse sweeps.
+
 Local reactive DOF history: `../../docs/dof-reactive-history-2026-11-07.md`.
 Area QA route seeds character/rigid/motion provenance, dilates across full mip
 support and rejects current/previous unsafe post history without changing RGB.
@@ -17,7 +23,8 @@ commits only after real submit, preserves compare cuts, clears on resize.
 `?layeredDof=area` integrates circle/pixel area: adjacent-CoC L1 .8889 ->.000489;
 unchanged energy/shape gates pass, controlled960x544full-chain2.294ms (not FPS).
 Original disc/default sources unchanged; native WGSL/Naga export only.
-KNOWN bug: prefilter2x2 mixed-CoC aggregation remains. Dynamic halo history has
+Area-only KNOWN bug: prefilter2x2 mixed-CoC aggregation remains. Successor above
+fixes controlled cases but FAILS cost. Dynamic halo history has
 the controlled successor above, NOT full game acceptance. Subpixel/VR gates open.
 
 Filled-disc QA successor: `../../docs/dof-disc-candidate-2026-11-07.md`.

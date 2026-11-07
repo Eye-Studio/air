@@ -28,6 +28,7 @@ import '../../shaders/webgpu/ray-dof-reduce.js';
 import '../../shaders/webgpu/ray-dof-binned-gather.js';
 import '../../shaders/webgpu/ray-dof-disc-gather.js';
 import '../../shaders/webgpu/ray-dof-area-gather.js';
+import '../../shaders/webgpu/ray-dof-coherent.js';
 import '../../shaders/webgpu/ray-dof-reactive.js';
 import '../../shaders/webgpu/ray-dof-composite.js';
 import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi/primary-glass-demand.mjs';

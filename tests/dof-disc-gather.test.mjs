@@ -27,7 +27,7 @@ test('disc reads unmixed source color and radius before exact radius-specific ad
 });
 test('disc remains an explicit browser candidate; ordinary factories are not replaced', () => {
   const host = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
-  assert.match(host, /gather: layeredDofKernel === 'area' \? ray\.createRayDofAreaGatherWGSL\s*: layeredDofKernel === 'disc' \? ray\.createRayDofDiscGatherWGSL : ray\.createRayDofBinnedGatherWGSL/);
+  assert.match(host, /gather: coherent \? ray\.createRayDofCoherentGatherWGSL : layeredDofKernel === 'area' \? ray\.createRayDofAreaGatherWGSL\s*: layeredDofKernel === 'disc' \? ray\.createRayDofDiscGatherWGSL : ray\.createRayDofBinnedGatherWGSL/);
   const chunks = readFileSync(new URL('../env/browser/modules.mjs', import.meta.url), 'utf8');
   assert.match(chunks, /import '\.\.\/\.\.\/shaders\/webgpu\/ray-dof-disc-gather\.js'/);
 });

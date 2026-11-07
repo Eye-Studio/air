@@ -4,9 +4,10 @@ import { planDofReactiveView } from '../engine/render/dof-reactive-plan.mjs';
 /** Optional per-view DOF resources. Host calls afterSubmit only AFTER queue.submit,
  * or discardFrame only after abandoning that encoder. No implicit frame waits. */
 export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 256 * 1024 ** 2,
-  maxTotalBytes = 512 * 1024 ** 2, maxViews = 8, reactive = false, admitCompile = work => work() } = {}) {
+  maxTotalBytes = 512 * 1024 ** 2, maxViews = 8, reactive = false, coherent = false, admitCompile = work => work() } = {}) {
   if (!device?.queue) throw TypeError('DOF requires a GPU device');
   if (typeof reactive !== 'boolean') throw TypeError('DOF reactive mode must be boolean');
+  if (typeof coherent !== 'boolean') throw TypeError('DOF coherent mode must be boolean');
   if (typeof admitCompile !== 'function') throw TypeError('DOF compiler admission must be a function');
   for (const value of [maxViewBytes, maxTotalBytes, maxViews])
     if (!Number.isSafeInteger(value) || value < 1) throw RangeError('Invalid DOF ownership budget');
@@ -75,9 +76,21 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
               { binding: 1, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
               { binding: 2, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
               ...[3, 4, 5, 6].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE,
-                storageTexture: { access: 'write-only', format: 'rgba16float' } })),
+                storageTexture: { access: 'write-only', format: coherent && binding === 5 ? 'rgba32float' : 'rgba16float' } })),
             ] });
             layout = device.createPipelineLayout({ bindGroupLayouts: [bindings] });
+          }
+          if (coherent && (stage.id === 'gather' || stage.id === 'reduce')) {
+            const entries = stage.id === 'gather' ? [
+              { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', minBindingSize: 48 } },
+              { binding: 1, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
+              { binding: 2, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
+              ...[3, 4].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } })),
+            ] : [
+              ...[0, 1, 2, 3].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: binding === 3 ? 'unfilterable-float' : 'float' } })),
+              ...[4, 5, 6, 7].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: binding === 7 ? 'rgba32float' : 'rgba16float' } })),
+            ];
+            layout = device.createPipelineLayout({ bindGroupLayouts: [device.createBindGroupLayout({ entries })] });
           }
           const entryPoint = stage.id === 'gather' ? 'dofGatherMain' : `dof${stage.id[0].toUpperCase() + stage.id.slice(1)}Main`;
           compiledPasses[stage.id] = await device.createComputePipelineAsync({ label: `dof-${stage.id}`, layout, compute: { module, entryPoint } });
@@ -103,12 +116,12 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
     const bundle = { resources: [], bytes, size: plan.size, reactiveSize: plan.reactivePlan?.size,
       reactivePlan: plan.reactivePlan, destroyed: false, external: null, groups: null };
     try {
-      const texture = levels => {
+      const texture = (levels, format = 'rgba16float') => {
         const resource = device.createTexture({ label: 'dof-view-layer', size: plan.size,
-          mipLevelCount: levels, format: 'rgba16float', usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
+          mipLevelCount: levels, format, usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
         bundle.resources.push(resource); return resource;
       };
-      bundle.layers = Array.from({ length: 4 }, () => texture(plan.mipSizes.length));
+      bundle.layers = Array.from({ length: 4 }, (_, i) => texture(plan.mipSizes.length, coherent && i === 3 ? 'rgba32float' : 'rgba16float'));
       bundle.blurred = Array.from({ length: 2 }, () => texture(1));
       bundle.uniforms = [48, 16, ...(reactive ? [32] : [])].map(size => {
         const resource = device.createBuffer({ label: 'dof-view-frame', size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -137,7 +150,9 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
         single(layers[0]), single(layers[1]), single(layers[3]), single(layers[2])]),
       reduce: plan.mipSizes.slice(1).map((_, i) => group(pipelines.reduce,
         [...layers.map(t => single(t, i)), ...layers.map(t => single(t, i + 1))])),
-      gather: group(pipelines.gather, [{ buffer: bundle.uniforms[1] }, layers[0].createView(), layers[1].createView(), layers[3].createView(), sampler, ...blurred.map(t => t.createView())]),
+      gather: group(pipelines.gather, coherent
+        ? [{ buffer: bundle.uniforms[0] }, textures.color.createView(), layers[3].createView(), ...blurred.map(t => t.createView())]
+        : [{ buffer: bundle.uniforms[1] }, layers[0].createView(), layers[1].createView(), layers[3].createView(), sampler, ...blurred.map(t => t.createView())]),
       composite: group(pipelines.composite, [{ buffer: bundle.uniforms[0] }, textures.depth.createView(), textures.color.createView(),
         ...blurred.map(t => t.createView()), layers[2].createView(), sampler, textures.target.createView()]),
     };
@@ -167,7 +182,9 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
           texture.width !== color.width || texture.height !== color.height) throw TypeError('DOF reactive input contract mismatch');
     }
     let bundle = views.get(key);
-    const basePlan = planDofView({ sourceSize: [color.width, color.height], inputRect, mode, seed, apertureDiameter, focusDistance, fovScale });
+    const standardPlan = planDofView({ sourceSize: [color.width, color.height], inputRect, mode, seed, apertureDiameter, focusDistance, fovScale });
+    const basePlan = coherent ? { ...standardPlan, textureBytes: standardPlan.textureBytes +
+      8 * standardPlan.mipSizes.reduce((sum, [w, h]) => sum + w * h, 0) } : standardPlan;
     // Recursive mip-footprint analysis is geometry work, not a per-frame cost.
     const cachedReactive = reactive && bundle?.reactiveSize.every((v, i) => v === inputRect[i + 2]) ? bundle.reactivePlan : null;
     const plan = reactive ? { ...basePlan, reactivePlan: cachedReactive || planDofReactiveView({ inputRect }) } : basePlan;

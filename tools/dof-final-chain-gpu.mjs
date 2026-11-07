@@ -24,7 +24,8 @@ function half(value) {
 export async function runDofFinalChain([modulePath, output, fixtureMode = 'default', gatherVariant = 'binned']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output), 'Require absolute Dawn index.js and NEW output directory');
   assert.ok(fixtureMode === 'default' || fixtureMode === 'cost', 'Optional third argument must be cost');
-  assert.ok(['binned', 'disc', 'area'].includes(gatherVariant), 'Optional fourth argument must be binned, disc or area');
+  assert.ok(['binned', 'disc', 'area', 'coherent'].includes(gatherVariant), 'Unknown DOF gather variant');
+  const coherent = gatherVariant === 'coherent';
   const cost = fixtureMode === 'cost', W = cost ? 960 : 128, H = cost ? 544 : 80, ROW = W * 8;
   assert.equal(ROW % 256, 0);
   await mkdir(output);
@@ -32,8 +33,9 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
   const build = pass => h.manifest.buildRayPassWGSL(ray, pass, { maxSpheres: 32,
     worldGeometry: true, primaryWater: true, globalRelief: false, cloudTransport: false });
   const sources = { source: build('outputRadiance'), final: build('outputResolved') };
-  const factories = { prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
-    gather: gatherVariant === 'area' ? ray.createRayDofAreaGatherWGSL : gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+  const factories = { prefilter: coherent ? ray.createRayDofCoherentPrefilterWGSL : ray.createRayDofLayerPrefilterWGSL,
+    reduce: coherent ? ray.createRayDofCoherentReduceWGSL : ray.createRayDofReduceWGSL,
+    gather: coherent ? ray.createRayDofCoherentGatherWGSL : gatherVariant === 'area' ? ray.createRayDofAreaGatherWGSL : gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
   for (const [id, factory] of Object.entries(factories)) sources[id] = factory();
   for (const [id, code] of Object.entries(sources)) await writeFile(join(output, id + '.wgsl'), code, { flag: 'wx' });
   const uniformStruct = /struct FrameUniforms\s*\{([^}]+)\}/.exec(h.window.EngineWgslModuleSelector.maskStageComments(sources.final))[1];
@@ -82,7 +84,7 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
         pipelines[id] = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: id === 'source' ? 'outputRadianceMain' : 'outputMain' } });
         compileMs[id] = performance.now() - started;
       }
-      owner = createWebGPUDofOwner({ device, shaderFactories: factories }); await owner.prepare({ enabled: true });
+      owner = createWebGPUDofOwner({ device, shaderFactories: factories, coherent }); await owner.prepare({ enabled: true });
       const prepared = owner.getStatus();
       const uniforms = buffer(uniformSize, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
       const waterBuffer = buffer(128, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);

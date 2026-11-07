@@ -1,0 +1,261 @@
+{
+  "format": "packets.json.gz is a gzip-compressed JSON object mapping original .bin names to base64 bytes; hashes refer to original artifacts",
+  "totalRawBytes": 117569678,
+  "files": [
+    {
+      "file": "composite.wgsl",
+      "bytes": 3362,
+      "sha256": "ae802f192695221bc9e40da8b345b7b2815ecd085ec63c782c2ee33252635842"
+    },
+    {
+      "file": "final.wgsl",
+      "bytes": 28287,
+      "sha256": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3"
+    },
+    {
+      "file": "gather.wgsl",
+      "bytes": 5065,
+      "sha256": "aa83d6fe0ede5d448455df18de810776734a1f4d644edd738be78cace79c2338"
+    },
+    {
+      "file": "input-color.bin",
+      "bytes": 4177920,
+      "sha256": "30397cbf2a9d7ce1557ed502d1bb1f3a3bb3266f3f3d4e9f901789df5626d57c"
+    },
+    {
+      "file": "input-depth.bin",
+      "bytes": 8355840,
+      "sha256": "c0f2812f4a3cce9168bbe5caba45eb0668cc6f269fbcfd1c25deeb415a8a06fc"
+    },
+    {
+      "file": "input-material.bin",
+      "bytes": 4177920,
+      "sha256": "5caac71f99cfcf47f81540d5c058dc5e4a00c173136f9033e30e10aa24cd45a4"
+    },
+    {
+      "file": "prefilter.wgsl",
+      "bytes": 3477,
+      "sha256": "26d569101253126a1cafb302b1723674ca2c5dae9236c29f3a971ea44dc7a0c6"
+    },
+    {
+      "file": "reduce.wgsl",
+      "bytes": 2726,
+      "sha256": "610e85002b5ec0dad4b56eee04a9c78cbd878180bc830533c1302c196206c574"
+    },
+    {
+      "file": "report.json",
+      "bytes": 23208,
+      "sha256": "a3d08535377c05515195968069fa5030701342dfd2a2ea94ab3a8e520fb5db8f"
+    },
+    {
+      "file": "source.wgsl",
+      "bytes": 12778,
+      "sha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1"
+    },
+    {
+      "file": "underwater-mode1-batched-timestamps.bin",
+      "bytes": 2560,
+      "sha256": "c6b83cb53d9399888f978b94ac5f71830866eb39c20accb105fb2331baa23e8d"
+    },
+    {
+      "file": "underwater-mode1-normal-final.bin",
+      "bytes": 4177920,
+      "sha256": "7d84f1b1e7fa531233c84076ca60a59fa0fd1fea7bf59a08557f19bc7af54eef"
+    },
+    {
+      "file": "underwater-mode1-normal-focus.bin",
+      "bytes": 4177920,
+      "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+    },
+    {
+      "file": "underwater-mode1-normal-owner.bin",
+      "bytes": 4177920,
+      "sha256": "fd9046e4d9d17584d2f10d37a34c5fd24010fe12670e59b7c453df511e369387"
+    },
+    {
+      "file": "underwater-mode1-normal-source.bin",
+      "bytes": 4177920,
+      "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+    },
+    {
+      "file": "underwater-mode1-normal-timestamps.bin",
+      "bytes": 160,
+      "sha256": "9a2a6292bb7ccfed9094c60283eda3f8b535d90979ceed80178b233a38787574"
+    },
+    {
+      "file": "underwater-mode1-repeat-final.bin",
+      "bytes": 4177920,
+      "sha256": "7d84f1b1e7fa531233c84076ca60a59fa0fd1fea7bf59a08557f19bc7af54eef"
+    },
+    {
+      "file": "underwater-mode1-repeat-focus.bin",
+      "bytes": 4177920,
+      "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+    },
+    {
+      "file": "underwater-mode1-repeat-owner.bin",
+      "bytes": 4177920,
+      "sha256": "fd9046e4d9d17584d2f10d37a34c5fd24010fe12670e59b7c453df511e369387"
+    },
+    {
+      "file": "underwater-mode1-repeat-source.bin",
+      "bytes": 4177920,
+      "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+    },
+    {
+      "file": "underwater-mode1-repeat-timestamps.bin",
+      "bytes": 160,
+      "sha256": "7b12bd09f559544401d3bcdca92e4e34a7ea1d246b4aa6aa7d7c15bf17eb61ca"
+    },
+    {
+      "file": "underwater-mode1-uniform.bin",
+      "bytes": 512,
+      "sha256": "5989e38e7dce79ce31a382c4471ee6b287809079cab16bd810535ee0152582db"
+    },
+    {
+      "file": "underwater-mode2-batched-timestamps.bin",
+      "bytes": 2560,
+      "sha256": "06f53a285ed53b8cb3df4bd09624586d7d1ea7e3c4b506de9fa7ccf9c38faf3f"
+    },
+    {
+      "file": "underwater-mode2-normal-final.bin",
+      "bytes": 4177920,
+      "sha256": "7d84f1b1e7fa531233c84076ca60a59fa0fd1fea7bf59a08557f19bc7af54eef"
+    },
+    {
+      "file": "underwater-mode2-normal-focus.bin",
+      "bytes": 4177920,
+      "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+    },
+    {
+      "file": "underwater-mode2-normal-owner.bin",
+      "bytes": 4177920,
+      "sha256": "fd9046e4d9d17584d2f10d37a34c5fd24010fe12670e59b7c453df511e369387"
+    },
+    {
+      "file": "underwater-mode2-normal-source.bin",
+      "bytes": 4177920,
+      "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+    },
+    {
+      "file": "underwater-mode2-normal-timestamps.bin",
+      "bytes": 160,
+      "sha256": "1ea30baaab82f5f8d30a6f3f8866cc939ccd7b7aae6f71d89a47c5a59e9f43f6"
+    },
+    {
+      "file": "underwater-mode2-repeat-final.bin",
+      "bytes": 4177920,
+      "sha256": "7d84f1b1e7fa531233c84076ca60a59fa0fd1fea7bf59a08557f19bc7af54eef"
+    },
+    {
+      "file": "underwater-mode2-repeat-focus.bin",
+      "bytes": 4177920,
+      "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+    },
+    {
+      "file": "underwater-mode2-repeat-owner.bin",
+      "bytes": 4177920,
+      "sha256": "fd9046e4d9d17584d2f10d37a34c5fd24010fe12670e59b7c453df511e369387"
+    },
+    {
+      "file": "underwater-mode2-repeat-source.bin",
+      "bytes": 4177920,
+      "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+    },
+    {
+      "file": "underwater-mode2-repeat-timestamps.bin",
+      "bytes": 160,
+      "sha256": "050cfac3b665960e65f9072c459dc014e9b286b2693354aaaaf968759851fde1"
+    },
+    {
+      "file": "underwater-mode2-uniform.bin",
+      "bytes": 512,
+      "sha256": "9fcf8bd0786484783243fd05971ce095caec2e07fc5e0fd1bf385c7a9e27d20b"
+    },
+    {
+      "file": "underwater-mode3-batched-timestamps.bin",
+      "bytes": 2560,
+      "sha256": "edfe0a4ad2d42789bd965715bf1fc1ba969388ff7dfd3e5651b2efb09cf3004f"
+    },
+    {
+      "file": "underwater-mode3-normal-final.bin",
+      "bytes": 4177920,
+      "sha256": "7d84f1b1e7fa531233c84076ca60a59fa0fd1fea7bf59a08557f19bc7af54eef"
+    },
+    {
+      "file": "underwater-mode3-normal-focus.bin",
+      "bytes": 4177920,
+      "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+    },
+    {
+      "file": "underwater-mode3-normal-owner.bin",
+      "bytes": 4177920,
+      "sha256": "fd9046e4d9d17584d2f10d37a34c5fd24010fe12670e59b7c453df511e369387"
+    },
+    {
+      "file": "underwater-mode3-normal-source.bin",
+      "bytes": 4177920,
+      "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+    },
+    {
+      "file": "underwater-mode3-normal-timestamps.bin",
+      "bytes": 160,
+      "sha256": "5e7c419932a963ecafccafbeef8a7f83b0874d9d34848debf8ca6670eca33a20"
+    },
+    {
+      "file": "underwater-mode3-repeat-final.bin",
+      "bytes": 4177920,
+      "sha256": "7d84f1b1e7fa531233c84076ca60a59fa0fd1fea7bf59a08557f19bc7af54eef"
+    },
+    {
+      "file": "underwater-mode3-repeat-focus.bin",
+      "bytes": 4177920,
+      "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+    },
+    {
+      "file": "underwater-mode3-repeat-owner.bin",
+      "bytes": 4177920,
+      "sha256": "fd9046e4d9d17584d2f10d37a34c5fd24010fe12670e59b7c453df511e369387"
+    },
+    {
+      "file": "underwater-mode3-repeat-source.bin",
+      "bytes": 4177920,
+      "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+    },
+    {
+      "file": "underwater-mode3-repeat-timestamps.bin",
+      "bytes": 160,
+      "sha256": "2c0ef9ee941703df3728af223af43afef7834d0b26f0a0bad5424c200b812c64"
+    },
+    {
+      "file": "underwater-mode3-uniform.bin",
+      "bytes": 512,
+      "sha256": "ac79fedc9043bc65e40d4dc6a4bd94707ff2cd9bcaa2fa34fef384f09d01acf4"
+    },
+    {
+      "file": "underwater-Multiply.png",
+      "bytes": 166237,
+      "sha256": "8e0e6ec78964787bfb45936acb7246d7a96bbbc0753022bc48e201ea69b4ab07"
+    },
+    {
+      "file": "underwater-Noise.png",
+      "bytes": 166237,
+      "sha256": "8e0e6ec78964787bfb45936acb7246d7a96bbbc0753022bc48e201ea69b4ab07"
+    },
+    {
+      "file": "underwater-Smooth.png",
+      "bytes": 166237,
+      "sha256": "8e0e6ec78964787bfb45936acb7246d7a96bbbc0753022bc48e201ea69b4ab07"
+    },
+    {
+      "file": "underwater-water.bin",
+      "bytes": 128,
+      "sha256": "c1d1fa9026e08528863cdabba8da82bd14dc3c6afd61c42eb00dd95b9c286d31"
+    }
+  ],
+  "packetArchive": {
+    "file": "packets.json.gz",
+    "bytes": 11431043,
+    "sha256": "083b21c633f93338e32b337a5140df54acdb28277990d8a413fda468fb7f1925"
+  }
+}

@@ -157,6 +157,7 @@ const rayFiles = [
   'shaders/webgpu/ray-dof-binned-gather.js',
   'shaders/webgpu/ray-dof-disc-gather.js',
   'shaders/webgpu/ray-dof-area-gather.js',
+  'shaders/webgpu/ray-dof-coherent.js',
   'shaders/webgpu/ray-dof-reactive.js',
   'shaders/webgpu/ray-dof-composite.js',
   'shaders/webgpu/ray-finish-entry.js',
@@ -280,6 +281,9 @@ for (const [file, factory] of [
   ['dof_gather.wgsl', 'createRayDofBinnedGatherWGSL'],
   ['dof_disc_gather.wgsl', 'createRayDofDiscGatherWGSL'],
   ['dof_area_gather.wgsl', 'createRayDofAreaGatherWGSL'],
+  ['dof_coherent_prefilter.wgsl', 'createRayDofCoherentPrefilterWGSL'],
+  ['dof_coherent_reduce.wgsl', 'createRayDofCoherentReduceWGSL'],
+  ['dof_coherent_gather.wgsl', 'createRayDofCoherentGatherWGSL'],
   ['dof_composite.wgsl', 'createRayDofCompositeWGSL'],
   ['dof_reactive_seed.wgsl', 'createRayDofReactiveSeedWGSL'],
 ]) {

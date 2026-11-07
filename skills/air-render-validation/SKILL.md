@@ -14,6 +14,9 @@ Continuity successor: docs/dof-optical-history-and-area-2026-11-07.md. Adjacent
 half-CoC test fails lattice L1.8889, area passes.000489; energy/shape still pass.
 Keep autofocus history reset distinct from moving-halo provenance. Controlled
 reactive successor: docs/dof-reactive-history-2026-11-07.md; moving-game OPEN.
+Mixed-source successor: docs/dof-coherent-sources-2026-11-07.md.64actualGPU
+controls pass; source4integration component COST FAILS9.67-27.20ms960x544.
+Do not activate based on quality alone; no unchanged reheating/timing repeats.
 
 Contiguous Primary view baseline: docs/primary-camera-batch-2026-11-07.md.
 One submission/map,A/horizon/A8each, medians.806/6.055/.807ms, drift.119%.

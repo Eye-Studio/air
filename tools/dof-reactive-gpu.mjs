@@ -43,15 +43,18 @@ fn maskCopyMain(@builtin(global_invocation_id) gid:vec3u) {
   textureStore(maskOut,vec2i(gid.xy),textureLoad(maskIn,vec2i(gid.xy),0));
 }`;
 
-export async function runDofReactive([modulePath, output]) {
+export async function runDofReactive([modulePath, output, variant = 'area']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output), 'Require absolute Dawn index.js and NEW output directory');
+  assert.ok(['area', 'coherent'].includes(variant));
+  const coherent = variant === 'coherent';
   await mkdir(output);
   const h = await loadRayTransport('specular'), ray = h.ray;
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/post.js', import.meta.url), 'utf8'), { window: h.window });
   const build = pass => h.manifest.buildRayPassWGSL(ray, pass, { maxSpheres: 32, worldGeometry: true,
     primaryWater: false, globalRelief: false, cloudTransport: false });
-  const factories = { prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
-    gather: ray.createRayDofAreaGatherWGSL, composite: ray.createRayDofCompositeWGSL,
+  const factories = { prefilter: coherent ? ray.createRayDofCoherentPrefilterWGSL : ray.createRayDofLayerPrefilterWGSL,
+    reduce: coherent ? ray.createRayDofCoherentReduceWGSL : ray.createRayDofReduceWGSL,
+    gather: coherent ? ray.createRayDofCoherentGatherWGSL : ray.createRayDofAreaGatherWGSL, composite: ray.createRayDofCompositeWGSL,
     reactiveSeed: ray.createRayDofReactiveSeedWGSL,
     reactiveHorizontal: () => ray.createRayDofReactiveDilateWGSL('horizontal'),
     reactiveVertical: () => ray.createRayDofReactiveDilateWGSL('vertical') };
@@ -91,7 +94,7 @@ export async function runDofReactive([modulePath, output]) {
         const info = await module.getCompilationInfo(); assert.ok(!info.messages.some(m => m.type === 'error'), JSON.stringify(info.messages));
         pipelines[id] = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint } });
       }
-      owner = createWebGPUDofOwner({ device, shaderFactories: factories, reactive: true });
+      owner = createWebGPUDofOwner({ device, shaderFactories: factories, reactive: true, coherent });
       assert.equal(await owner.prepare(), false); assert.equal(owner.getStatus().retainedBytes, 0);
       assert.equal(await owner.prepare({ enabled: true }), true);
       const prepared = owner.getStatus();
@@ -233,7 +236,7 @@ export async function runDofReactive([modulePath, output]) {
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
       result = { passed: true, width: W, height: H, frames: frameResults, preparedStages: prepared.stages,
         reactivePlan: planDofReactiveView({ inputRect: [0, 0, W, H] }), adapter: adapter.info.description,
-        sourceHashes: Object.fromEntries(Object.entries(sources).map(([id, code]) => [id, sha(code)])),
+        variant, sourceHashes: Object.fromEntries(Object.entries(sources).map(([id, code]) => [id, sha(code)])),
         offAndDisposedRetainedBytes: 0, disposedOwnerStatus: owner.getStatus(), errors,
         postOracle: 'Exact real .75/.25 dyadic mixture bracketed by adjacent f16 values; exact representable mixtures and history bypass remain bit-exact. No blanket word/epsilon tolerance.',
         scope: 'Controlled three-frame real DOF owner, final eligibility and production post history; diagnostic mask-copy pass is not production work. No ordinary game/native/beauty/FPS acceptance',

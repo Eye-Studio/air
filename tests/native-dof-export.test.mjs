@@ -12,6 +12,9 @@ const specs = [
   ['ray-dof-binned-gather.js', 'dof_gather.wgsl', 'createRayDofBinnedGatherWGSL', 'dofGatherMain'],
   ['ray-dof-disc-gather.js', 'dof_disc_gather.wgsl', 'createRayDofDiscGatherWGSL', 'dofGatherMain'],
   ['ray-dof-area-gather.js', 'dof_area_gather.wgsl', 'createRayDofAreaGatherWGSL', 'dofGatherMain'],
+  ['ray-dof-coherent.js', 'dof_coherent_prefilter.wgsl', 'createRayDofCoherentPrefilterWGSL', 'dofPrefilterMain'],
+  ['ray-dof-coherent.js', 'dof_coherent_reduce.wgsl', 'createRayDofCoherentReduceWGSL', 'dofReduceMain'],
+  ['ray-dof-coherent.js', 'dof_coherent_gather.wgsl', 'createRayDofCoherentGatherWGSL', 'dofGatherMain'],
   ['ray-dof-composite.js', 'dof_composite.wgsl', 'createRayDofCompositeWGSL', 'dofCompositeMain'],
   ['ray-dof-reactive.js', 'dof_reactive_seed.wgsl', 'createRayDofReactiveSeedWGSL', 'dofReactiveSeedMain'],
 ];

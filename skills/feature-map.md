@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+DOF mixed-source/cost rejection: `docs/dof-coherent-sources-2026-11-07.md`.
+Four source f32 radii preserve mixed2x2 footprints; exact gather too slow for
+activation. Next source evaluation cost, not more unchanged impulse sweeps.
 Current handoff: `docs/agent-status.md`. Full acceptance scope:
 `docs/platform-parity-goal.md`. Read one routed skill, then the needed reference.
 Historical implementation/evidence details remain in

@@ -49,15 +49,21 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Source-coherent DOF: docs/dof-coherent-sources-2026-11-07.md. Actual64GPU
+  mixed2x2/phase/faint controls and current owner+history chain pass; default
+  owner replay byte-exact. Querycoherent only. COST REJECTED9.67-27.20ms960x544,
+  first batch drifts. No public activation. Next reduce source evaluation cost;
+  no unchanged cost sweeps. Area candidate still has mixed2x2 defect below.
+
 - Optical-history +continuous-area successor:
   docs/dof-optical-history-and-area-2026-11-07.md. Area559e3a90 changes only QA
   queryarea; radius continuity L1.8889disc ->.000489area PASS, energy/shape PASS.
   Actual owner odd-eye/Off and960x544fullchain2.294ms pass (not game FPS).
   Shared f32 transactional optical guard now handles autofocus/compare/actual
   pipeline promotion in browser, clears resize, commits only real submissions.
-  KNOWN NEXT: prefilter2x2 merges mixed-CoC colors under max radius; moving
-  character halo does not propagate temporal eligibility to receiver/vacated
-  pixels. Fix these, not more unchanged impulse sweeps. Native history/runtime,
+  Area prefilter2x2 still merges mixed-CoC colors; coherent successor above
+  fixes controlled quality but fails cost. Reactive successor now propagates
+  halo eligibility in controlled moving/vacated fixtures. Native history/runtime,
   UI/method distinction, ordinary motion/image/FPS and XR remain OPEN.
   Final build198.9s/app.95ddef8f3f.js; Cargo/Naga pass. DOF107pass, RHI233pass/4skip;
   full Node cohort exit0 plus new GPU-receipt tests independently pass. Kernel
