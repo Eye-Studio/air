@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Live domain skip/recovery: tools/relief-inline-domain.mjs,
+relief-domain-skip-candidate.mjs, relief-domain-skip-readback.mjs;
+docs/relief-domain-skip-gpu-2026-11-07.md. Directskip4rootdiffREJECTED;
+canonicalhit/exhaustionrecovery12/12exactroots/2180vs4192totaliterations.
+Compile33-38s; bothNOTproduction/FPSaccepted. Next separateddomainwork/cost,
+not unchangedinline/margin/proposal sweep. Frame/source fromactualbindings.
+
 GPU source rectangle consumer: tools/relief-core-rectangle-stage.mjs,
 relief-core-rectangle-cases.mjs, probe-relief-core-rectangle.mjs;
 docs/relief-core-rectangle-gpu-2026-11-07.md. Exact closededge binarysearch,

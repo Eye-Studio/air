@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Live skip decision: docs/relief-domain-skip-gpu-2026-11-07.md.
+Directskip196successes but4rootchangesREJECTED. CanonicalrecoveryforHITSand
+budgetEXHAUSTION restores12/12roots/2180totalvs4192loops,notFPSacceptance.
+Inlineintervalevaluatorcompile33-38s: doNOTactivate/repeatsamecandidate.
+Nextseparateddomainwork+ALLcost/imagegates. PurecoreelisiondoesNOTproveall
+localtraceauxiliaryparentfree; fieldproofandsourceownershipremainseparate.
+
 GPU closed-rectangle source union: docs/relief-core-rectangle-gpu-2026-11-07.md.
 Exact edge binarysearch includesbothclosedcells; immutableorderedregulargrid
 is HOST invariant, not certifiedby search. WholeGPUfield stillconditionalon

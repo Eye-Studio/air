@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Live skip/recovery: docs/relief-domain-skip-gpu-2026-11-07.md.
+Diagnostic ok=true is NOTroot/qualityacceptance; retain direct4rootdifferences.
+Recoveryonlyaccepts completedmisses, reruns positivehits ANDbudgetexhaustion.
+Countrecoveryloops(451) in total2180,notfast1729alone. Verifyallcontrols/tails/
+pads/fallbacksteps and sourcegeneration.12exactroots notimage/FPScertificate;
+33-38scompilekeepsinlinecandidateoutofordinarygraph. Sharedreadbackchecker.
+
 GPU rectangle gate: docs/relief-core-rectangle-gpu-2026-11-07.md.
 Validate complete64B acceptedinputs (positions/status/ranges/radialpad), exact
 closedcellunion/count, outwardfieldbudget, changedtable perrecord, invalid/

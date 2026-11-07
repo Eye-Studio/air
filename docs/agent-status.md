@@ -2,6 +2,21 @@
 
 ## State
 
+Latest continuation PROGRESS: ACTUAL live domain skip +canonicalrecovery,
+docs/relief-domain-skip-gpu-2026-11-07.md. Directskip child7220exit0/45.47s:
+196skips/1054attempts,4192->1729loops BUT4/12rootdifferences:REJECTED.
+Distinct recoveryalgorithm child25404exit0/51.29s reruns allpositivehits and
+budgetexhaustion;4recoveries451loops, total2180loops,12/12bitexactroots.
+Candidatecompile33.8/38.1s HOST; noGPUtime/FPS/image acceptance. BOTHnotordinary.
+Fullrawreceipts retained, sourcegridinvalid fallback+zero+omitted+tails pass.
+Purecore parentelision bypassesfieldparent, not all localtraceauxiliaryparent
+windows. Live sourcebindingframe used, noCPUperray tables. Helperbody adapters
+reversible/identical; readback logic shared. Prior c5825268a was PROGRESS/pushed.
+37focused/related tests pass/0skip;32affected passagain afterreview fixes.
+Proassembly succeeds;not fullsuite/native/Metal/image/FPS acceptance.
+Next separateddomain-work architecture +realwholecomponent GPUcost/root/image,
+not repeatinlinecandidate or margins/proposal sweep. Fullgoal remainsACTIVE.
+
 Latest continuation PROGRESS: actual GPUclosed-source-rectangle union/field,
 docs/relief-core-rectangle-gpu-2026-11-07.md. Child2288 terminal/exit0/2.020s;
 2128actual+5boundary accepted/171fallback,96multicell,0sourceunion/field errors.

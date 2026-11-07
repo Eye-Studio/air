@@ -13,6 +13,8 @@ param(
     [switch]$ReliefQueryCounters,
     [switch]$ReliefSegmentObserver,
     [switch]$ReliefStepObserver,
+    [switch]$DomainSkip,
+    [switch]$DomainRecovery,
     [switch]$ReliefCoreGrid,
     [switch]$CoreRectangle,
     [switch]$ReliefWorldDomain,
@@ -23,6 +25,8 @@ param(
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
+if ($DomainRecovery -and -not ($Standalone -and $ReliefStepObserver -and $DomainSkip)) { throw 'DomainRecovery requires Standalone ReliefStepObserver DomainSkip.' }
+if ($DomainSkip -and -not ($Standalone -and $ReliefStepObserver)) { throw 'DomainSkip requires Standalone ReliefStepObserver.' }
 if ($CoreRectangle -and -not ($Standalone -and $ReliefCoreGrid)) { throw 'CoreRectangle requires Standalone ReliefCoreGrid.' }
 if ($WorldRadial -and -not ($Standalone -and $ReliefWorldDomain)) { throw 'WorldRadial requires Standalone ReliefWorldDomain.' }
 if ($ObserverGeography -and -not $ObserverSamples) { throw 'ObserverGeography requires ObserverSamples.' }
@@ -241,6 +245,7 @@ if ($ObserverSamples) { $targetArgs += '--samples' }
 if ($ObserverGeography) { $targetArgs += '--geography' }
 if ($WorldRadial) { $targetArgs += '--radial' }
 if ($CoreRectangle) { $targetArgs += '--rectangle' }
+if ($DomainSkip) { $targetArgs += $(if ($DomainRecovery) { '--domain-recovery' } else { '--domain-skip' }) }
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
 if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,
