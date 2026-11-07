@@ -19,10 +19,10 @@ for(const legacyPostRelief of [true,false])test(`real Lab/Earth/Lab lifecycle: $
   const beforeReturn=f.modules;
   const returned=await prepare({});
   const third=f.snapshot();
-  assert.equal(first.moduleRequests,21);
-  assert.equal(second.moduleRequests,legacyPostRelief?42:41);
-  assert.equal(second.readyHits,legacyPostRelief?0:1);
-  assert.equal(third.readyHits,legacyPostRelief?21:22);
+  assert.equal(first.observedModuleCalls,21);
+  assert.equal(second.observedModuleCalls,legacyPostRelief?42:41);
+  assert.equal(second.hits,legacyPostRelief?0:1);
+  assert.equal(third.hits,legacyPostRelief?21:22);
   assert.equal(f.modules,beforeReturn,'Lab reentry must reuse all requested real-source pipelines');
   assert.equal(third.evictions,0);
   for(const name of Object.keys(lab.pipelines))assert.equal(returned.pipelines[name],lab.pipelines[name],name);
@@ -40,7 +40,7 @@ for(const legacyPostRelief of [true,false])test(`real Earth cohort change: ${leg
   assert.equal(transaction.isReady(),true);
   transaction.commit();
   assert.equal(f.modules,34,'existing cohort reuse remains unchanged');
-  assert.equal(f.snapshot().readyHits,8);
+  assert.equal(f.snapshot().hits,8);
   for(const name of ['resolve','output','outputDof'])
     assert.equal(graph.pipelines[name],original[name],name);
   transaction.dispose();

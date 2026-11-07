@@ -31,5 +31,5 @@ export async function realSourceSession({legacyPostRelief=false}={}) {
       primaryWater:false,worldGeometry:false,globalRelief:false,cloudTransport:false,
       pipelineCache:cache,...options});
   return {create,cache,device,get modules(){return modules;},get pipelines(){return pipelines;},
-    snapshot:()=>cache.snapshot(device)};
+    snapshot:()=>({...cache.snapshot(device),observedModuleCalls:modules,observedPipelineCalls:pipelines})};
 }
