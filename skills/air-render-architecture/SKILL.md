@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Post-target relief isolation: docs/post-target-relief-isolation-2026-11-07.md.
+resolve/output/outputDof consume frame targets, not relief intersections; retain
+world optical semantics and caller validation, but omit unused relief chunk.
+Actual source lifecycle fake-GPU checks:Lab/Earth42->41 build requests; reentry0.
+Earth cohort reuse was ALREADY34requests/8hits; no new gain there or FPS claim.
+
 Current Solar source-only candidates are CLOSED failures:
 docs/sky-sun-call-fusion-2026-11-07.md (25.217->30.593s) and
 docs/global-field-reuse-exit-2026-11-07.md (25.217->39.201s).

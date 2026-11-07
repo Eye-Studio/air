@@ -42,6 +42,15 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Shared post-target isolation implemented:resolve/output/DOF omit unused relief
+  declarations while retaining all executable functions/optical world semantics.
+  docs/post-target-relief-isolation-2026-11-07.md. Real-source fake-GPU lifecycle
+  shows Lab/Earth42->41requests, return0; Earth cohort34requests/8hits unchanged.
+  Independent review caught boolean-validation bypass; fixed with negatives.
+  Broad4364pass/39skip/0fail; final focused9pass; native check/web build pass.
+  Publication remains pending until a separately selected main release is
+  tested/pushed and its actual trusted public revision is verified. Not FPS.
+
 - Use the refreshed source baseline for remaining Solar/Expand and startup
   investigations. Three additional source/compiler hypotheses below are closed;
   no further variant is justified just by shorter source. Next integrated

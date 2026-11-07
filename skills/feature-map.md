@@ -8,6 +8,11 @@ Historical implementation/evidence details remain in
 
 ## Current Performance Evidence
 
+Post-target source/cache isolation:
+`docs/post-target-relief-isolation-2026-11-07.md`. Shared manifest omits unused
+relief declarations for resolve/output/DOF, preserving all executable functions.
+Actual-source fake-GPU lifecycle42->41 requests Lab/Earth; no FPS/driver claim.
+
 `docs/current-specular-source-2026-11-07.md` qualifies the current published
 five-module shader graph (`bedb82a5...`, Solar `7955...`) over retained inputs.
 Old Solar `f811...` compiler trials are historical, not current startup.
