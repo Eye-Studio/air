@@ -1,5 +1,13 @@
 # Renderer Candidate Decisions
 
+## GPU Projection + CPU Field: Useful Overlap Preserved
+
+Same capturedsource/world:21positivewholeintervals/1066actualeventsoverlap,
+bothdeltas0versus pinnedCPUprojectionbaseline.5029supportedactualsamples/group,
+0field/radial/height/weightviolations,normalroot-containing positives0. Separate
+safety/nonvacuity gates;no newGPUfield/skip/FPS. Next GPUradial/rectanglelookup,
+not margin/grid sweeps. docs/relief-world-domain-field-2026-11-07.md.
+
 ## World-Ray Projection: GPU Boundary Stage, Complete Field Open
 
 ActualGPU worldro/rd/T->position/projection envelopes,128Buniformframe/common

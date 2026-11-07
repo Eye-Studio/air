@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Mixed world-domain fields: tools/relief-world-domain-field.mjs,
+probe-relief-world-domain-field.mjs; docs/relief-world-domain-field-2026-11-07.md.
+ActualGPUprojection +CPUradial/finite-parent/source retains21positiveintervals/
+1066events,0escapes/nonvacuous. Not GPUcompletefield/skipping/FPS acceptance.
+
 Actual world-domain GPUprojection: tools/relief-world-domain-stage.mjs,
 relief-world-domain-cases.mjs, relief-world-domain-dawn.mjs;
 docs/relief-world-domain-gpu-2026-11-07.md. Uniformframe128B/commonWGSL;

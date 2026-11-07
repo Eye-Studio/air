@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Latest mixed-field gate: docs/relief-world-domain-field-2026-11-07.md.
+Zero violations with zero support/positive overlap is NOT success: keep safety
+and nonvacuous coverage separate. Changed original-root-parameter points are
+not roots of changed rays.21wholeintervals/1066events is not savedwork/FPS.
+
 Coordinate observer gate: docs/relief-point-coordinate-observer-2026-11-07.md.
 Explicit ObserverCoordinates standalone mode retains default16B ABI; optional
 32Brecords hold actualposition/field+coordinate. Validate all8lanes/tails, changed

@@ -3,9 +3,24 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Publication: earlier pending commits through6127b20de now PUSHED using per-command
+Publication: earlier pending commits through61a08a498 now PUSHED using per-command
 HTTP/1.1; no globalconfig/credentials/remote change. Earlier500cause not proven.
-Latest continuation PROGRESS: actual WORLD-ray projection GPUenvelopes, not
+Latest continuation PROGRESS: mixed field over retained GPUprojection +CPU
+correlatedradial/parent/source. docs/relief-world-domain-field-2026-11-07.md.
+Normal21positivewholeintervals/1066of4204actualevents,unchangedvs pinnedCPU
+baseline; normaloriginalrootpoint/containingintervalpositive0.5029supported/
+305unresolvedactualsamples pergroup,allradial/height/field/weightviolations0;
+canonicaleventfieldescapes0.ChangedY16:1049positiveintervals+4positive ORIGINAL
+rootparameterpoints,NOT changed-ray roots. Reviewedall-unresolvedfalsegreen
+fixedwithseparate safety+nonvacuous gates andcounteridentities. Fullreport pinned.
+87focused/related tests pass/0skip/serialized, retainedlog. Proassembly succeeds;
+not newgamepipelinecompile; old34auditpin failures notrefreshed/no fullsuite claim.
+Next GPUcorrelatedradial/completefield +source-cell rectangle lookup, amortized
+skip/fallback withfirstroot/image/ALL-passcost. No angle/node sweep or unchanged
+all-level per-sample queries;no CPUperraygame tables. No newGPU/browser/native
+job or ordinary/default/deploy/FPS change this turn.
+
+Prior PROGRESS: actual WORLD-ray projection GPUenvelopes, not
 observed-coordinate inputs. docs/relief-world-domain-gpu-2026-11-07.md.
 RTX3060Ti/D3D12 child19548terminal/exit0/1.950s/errors+cleanup0.2292records:
 2272wholeintervals+8originalrootparameterpoints+8invalid+4signedarithcontrols.

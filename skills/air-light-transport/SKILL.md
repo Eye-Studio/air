@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Latest relief gate: docs/relief-world-domain-field-2026-11-07.md. GPUprojection
++CPUcorrelatedradial/source retains21wholeintervals/1066actualevents,samebaseline;
+not savedwork/FPS. Next GPUradial/field/rectanglelookup +amortizedskip/fallback,
+not per-ray CPU tables. Require safety AND nonzero support/positive overlap.
+Older dated Next notes below are historical; use agent-status for current action.
+
 World-ray GPUprojection: docs/relief-world-domain-gpu-2026-11-07.md.
 Worldro/rd/T only, frame128B uniform; fixedshadercode acrossframechanges.
 2116wholeintervals fitcapturedcore;0selectedsampleescapes,not fieldclearance/
