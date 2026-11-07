@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "crash-stdout.log.gz",
+      "bytes": 840,
+      "sha256": "21ef2b5927721fc3b3321661875cc401baffb9c0947732354fa156aee6016c53"
+    },
+    {
+      "file": "crash-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "crash-guard.json.gz",
+      "bytes": 545,
+      "sha256": "d034d17cbdacccb9fea349e86272592d8a0fb2ac6e8a717f9ce6ed59be4abaf2"
+    },
+    {
+      "file": "vk-cold-stdout.log.gz",
+      "bytes": 128942,
+      "sha256": "44a96f42143207bd2335cfd9a6c93429decf79237afd8d72210afd092edf70ac"
+    },
+    {
+      "file": "vk-cold-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "vk-cold-guard.json.gz",
+      "bytes": 539,
+      "sha256": "29f0f7dd71155a20585e8795f9578ebabf853cf9f48289431bbfcd036249ced1"
+    },
+    {
+      "file": "vk-before-stdout.log.gz",
+      "bytes": 320270,
+      "sha256": "0278e71ec6301b300122ff91f8cfa61b1c6718956e3bf75acb40711a3b6cf383"
+    },
+    {
+      "file": "vk-before-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "vk-before-guard.json.gz",
+      "bytes": 537,
+      "sha256": "f3121fabd4dff65000d834875e47571a5718bdb8ef1e5952db71e3ac27453b95"
+    },
+    {
+      "file": "vk-all-stdout.log.gz",
+      "bytes": 320297,
+      "sha256": "53d9070ac6083c2ad488206656a7962f3fa38015a306f259696e381f892e8956"
+    },
+    {
+      "file": "vk-all-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "vk-all-guard.json.gz",
+      "bytes": 541,
+      "sha256": "30217327d3d3a355f64aa952fa4ee13cb3599cccd35097fb347ef2b8bc49841c"
+    },
+    {
+      "file": "vk-join-stdout.log.gz",
+      "bytes": 320166,
+      "sha256": "4f94f49f3a83945e9f1ccbe5cc16cb487fb5a94b0977a6b28ac9fc893b290743"
+    },
+    {
+      "file": "vk-join-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "vk-join-guard.json.gz",
+      "bytes": 538,
+      "sha256": "a7acbbf5e053d551b0c60bd25978510ed9a127949e6d094014432d2b7f54af4a"
+    },
+    {
+      "file": "vk-expand-stdout.log.gz",
+      "bytes": 320299,
+      "sha256": "98d4a563a90117c20660b87a76fe5b00d40bbf6d82fb2fa3f84bde86ec79437c"
+    },
+    {
+      "file": "vk-expand-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "vk-expand-guard.json.gz",
+      "bytes": 536,
+      "sha256": "a22f3bf1eef837b9d66ec6c6c920535a454aa236341a888fa4045ad64e22281c"
+    },
+    {
+      "file": "vk-after-stdout.log.gz",
+      "bytes": 320259,
+      "sha256": "e71b31882d74fa9e5639950a5063d5445b85d6126197a5d29755e57dcbb3306f"
+    },
+    {
+      "file": "vk-after-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "vk-after-guard.json.gz",
+      "bytes": 533,
+      "sha256": "e22cf72bf39150da6f041bcf50d89f65413ceab264b3363c506e5daaafabe45e"
+    },
+    {
+      "file": "dx-before-stdout.log.gz",
+      "bytes": 320124,
+      "sha256": "59c4fbdb1d5fbac376e4a7dc5951b0ef481b797cf40a002738870cfd6b8316aa"
+    },
+    {
+      "file": "dx-before-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "dx-before-guard.json.gz",
+      "bytes": 539,
+      "sha256": "ad290b5164fed32dcc7b37b15c11146c991eaf02ab7caa20bc19ebefa3f148b9"
+    },
+    {
+      "file": "dx-expand-stdout.log.gz",
+      "bytes": 320244,
+      "sha256": "d661823fae3fc831889cee4d7c0b00b1ca5929ebb7d1a74eb33182444d19b34c"
+    },
+    {
+      "file": "dx-expand-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "dx-expand-guard.json.gz",
+      "bytes": 542,
+      "sha256": "8ece7c621069459b3519f49a929ba9e097deefdb5d1795643b6f13fd4f96455e"
+    },
+    {
+      "file": "dx-after-stdout.log.gz",
+      "bytes": 320136,
+      "sha256": "d984ca59a704fe37607432de96f2d50945ba148a08b548efcdb6b3c619bff827"
+    },
+    {
+      "file": "dx-after-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "dx-after-guard.json.gz",
+      "bytes": 538,
+      "sha256": "54f10603359b2a18d426d0a16f37fb0971520cc4dae45eca6671fb9158483293"
+    },
+    {
+      "file": "vulkan.rgba16float.gz",
+      "bytes": 3523936,
+      "sha256": "6b935978e9fb104ee54dc044efd81261c10bf4eb8b66d15f67bb7606c9398d39"
+    },
+    {
+      "file": "dx12.rgba16float.gz",
+      "bytes": 3523936,
+      "sha256": "accb9e55e73e84eaa744d9e7aa1cf984086735c1d88472af2471f29e6ce6c65a"
+    },
+    {
+      "file": "crash-event.json.gz",
+      "bytes": 222,
+      "sha256": "a4ab70e870b1889182091a1b4c5b5764997c5c917367c42d1f0702f6c3804f0d"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 11147,
+      "sha256": "d06b82ea79e0fe67ed2b78e83412f55608376d14427ac9f8961d0f4c03fcbcec"
+    }
+  ]
+}

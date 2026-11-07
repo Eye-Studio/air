@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: QUALIFIED regional coarse-elision Expand candidate;
+docs/relief-regional-elision-2026-11-07.md. Static3callform crashed owned24532
+inNVIDIAcompiler/Windows1000/0x80000003; noimages. Singlefallbackjoin succeeds.
+Allstagecost4.72..5.15%gainFAIL5both (Solarregresses), so ExpandONLY preserves
+other4modulebytes. A/B/A20draws16reheat/discard4: VK17.358/16.121/17.365ms,
+DX12 13.659/12.772/13.650ms: fixedcostPASS7.12..7.16%/6.43..6.49%.168images
+samebackendcontrolhashes/0nonfinite; strict460VK/346currentDXbrowserdiff remain.
+Next SHAREDGENERATORintegration of qualifiedExpandONLY singlecall form +exact
+measuredsource/graph/capability/defaultoffcontrol/nativewebchecks, then selective
+publication. DoNOTrepeatglobal/domain/parameterexperiments. No ordinaryactivation
+or deployment YET. OriginalgoalACTIVE/FPSnotfixed. Prior810b82d27PROGRESS.
+
 Latest continuation PROGRESS: whole-segment global-bound QA COSTREJECTED;
 docs/relief-global-exit-2026-11-07.md. One pre-loop complete-field/tolerance
 exclusion, no resource/budget/source-detail changes.32outputs same nativehash/

@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Regional coarse-elision QUALIFIEDQA: docs/relief-regional-elision-2026-11-07.md.
+Exactcomputedweight1/normalfine skips coarse; zero/subnormal/missing/transition
+retainmix. THREEstaticfallbackcalls crashedNVIDIAcompiler; SINGLEjoin succeeds.
+Allstagefailscost(Solarregresses); ExpandONLY other4modulesexact: VK7.12..7.16%,
+DX6.43..6.49%gain/168nativeidentities. NOTactivated. Next sharedgeneratorport
+measuredsource/clearcapadmission/disablecontrol/fullchecks/publication; no new
+skip/marginexperiment. Currentbrowserdiff460VK/346DX remainstrictFAIL.
+
 Whole-segment global exit COSTFAIL: docs/relief-global-exit-2026-11-07.md.
 Literal fullfield + maxremainingtol prevents parent/tolerance shortcuts, but
 preloopcheckA/B/A19.547/20.265/19.655ms =3.39%SLOWER. Solar4gainloseselsewhere;

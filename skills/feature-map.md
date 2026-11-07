@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Qualified regional coarse elision: tools/relief-regional-elision-capture.mjs;
+docs/relief-regional-elision-2026-11-07.md. ONEfallbackjoin/ExpandONLY avoids
+coarse at exactunitfineweight; VK~7.1%/DX~6.5% fullcomponentgains,168sameimages.
+QAonly, next sharedgenerator integration; universalstage scopecostFAIL and
+threecallshapecompilercrash retained. No ordinary/deploy/FPS completion yet.
+
 Whole-segment global exclusion: tools/relief-global-exit-capture.mjs;
 docs/relief-global-exit-2026-11-07.md. Fullfield/maxremainingtolerance controls,
 32same nativeoutputs; A/B/A3.39%SLOWER despiteSolar4gain. QA-only/costrejected,
