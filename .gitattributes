@@ -57,3 +57,5 @@ docs/evidence/dof-owner-default-after-split-20261107/** -text whitespace=cr-at-e
 docs/evidence/native-post-optics-20261107/** -text whitespace=cr-at-eol,-blank-at-eof
 docs/evidence/native-dof-auxiliary-20261107/** -text whitespace=cr-at-eol,-blank-at-eof
 docs/evidence/dof-occlusion-20261107/** -text whitespace=cr-at-eol,-blank-at-eof
+docs/evidence/aperture-visibility-20261107/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/aperture-visibility-20261107/**/*.bin binary

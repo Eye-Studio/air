@@ -49,6 +49,19 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Shared aperture visibility producer:
+  docs/dof-aperture-visibility-producer-2026-11-07.md. Actual scene trace from
+  per-view16B lens packet +8x8uint demand, separate4Gbuffers. Nine D3D12
+  controls pass; central pinhole byteexact, selected69/full117/Off0writes;
+  rightlens reveals rear sphere in4previously-occluded pixels. Five native
+  profile exports Naga pass, NOT runtime/profileGPU parity. Eight source/raw
+  receipt tests pass. Final web209.1s/Cargo17.45s pass, fullNode4604pass/
+  38skip/0fail; independent finalreview no blocker. No startup activation/
+  radiance/default/deploy. All owned GPU/build/test processes terminal.
+  Next matching sampled-ray transport (ordinary entries still PINHOLE), bounded
+  automatic demand owner, late-raster optical visibility and final sample
+  integration/history/framebudget. Do not merely feed sampledGbuffer to oldshade.
+
 - Hidden visibility isolation: docs/dof-hidden-visibility-2026-11-07.md.
   Analytic two-world plane construction proves identical pinhole HDR/depth
   needs different aperture RGB (maxdifference.376116, minimaxerror>=.188058).

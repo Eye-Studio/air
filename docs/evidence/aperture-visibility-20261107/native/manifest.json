@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "entryPoint": "apertureVisibilityMain",
+  "workgroupSize": [
+    8,
+    8,
+    1
+  ],
+  "sample": {
+    "group": 2,
+    "binding": 0,
+    "bytes": 16,
+    "fields": [
+      "lensX",
+      "lensY",
+      "enabled",
+      "reservedZero"
+    ]
+  },
+  "demand": {
+    "group": 2,
+    "binding": 1,
+    "format": "r32uint",
+    "coordinates": "view-local ceil(width/8), ceil(height/8)",
+    "bit": 0
+  },
+  "outputs": {
+    "group": 1,
+    "formats": [
+      "rgba32float",
+      "rgba16float",
+      "rgba16float",
+      "rgba16float"
+    ],
+    "separateFromOrdinaryPrimary": true,
+    "inactivePixelsUntouched": true
+  },
+  "records": [
+    {
+      "id": "full",
+      "params": {
+        "maxSpheres": 32
+      },
+      "file": "full.wgsl",
+      "bytes": 67232,
+      "sha256": "a27507840b8c0d3ace04cbcf9705bc8c0ac620ad0ea3d23ce428580c0d7c6c89"
+    },
+    {
+      "id": "lab",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true
+      },
+      "file": "lab.wgsl",
+      "bytes": 51394,
+      "sha256": "7e41a6934ec127a65c34e1d34d135a414724e6c13100621604b14d6cc7366672"
+    },
+    {
+      "id": "world-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false
+      },
+      "file": "world-dry.wgsl",
+      "bytes": 67232,
+      "sha256": "a27507840b8c0d3ace04cbcf9705bc8c0ac620ad0ea3d23ce428580c0d7c6c89"
+    },
+    {
+      "id": "world-dry-relief",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "globalRelief": true,
+        "reliefSourceCapability": "overview-v1"
+      },
+      "file": "world-dry-relief.wgsl",
+      "bytes": 76210,
+      "sha256": "2fbfa3d56325e1a3fe44e67621a7c23809c6de7455346589d5bd84a026e9124f"
+    },
+    {
+      "id": "world-water",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": true,
+        "lineLighting": false
+      },
+      "file": "world-water.wgsl",
+      "bytes": 67232,
+      "sha256": "a27507840b8c0d3ace04cbcf9705bc8c0ac620ad0ea3d23ce428580c0d7c6c89"
+    }
+  ],
+  "runtimeActivated": false,
+  "radianceProduced": false,
+  "scope": "Shared unshaded aperture visibility exports only"
+}

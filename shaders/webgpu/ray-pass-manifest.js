@@ -86,6 +86,20 @@
         { fn: 'createRayPrimaryEntryWGSL' },
       ],
     },
+    apertureVisibility: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Aperture visibility (separate unshaded layer)',
+      entryPoints: { compute: 'apertureVisibilityMain' },
+      chunks: [
+        ...SHARED,
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferPrimaryWGSL' },
+        { fn: 'createRayProGBufferStoreWGSL' },
+        ...TRACE_SCENE,
+        { fn: 'createRayApertureVisibilityEntryWGSL' },
+      ],
+    },
     direct: {
       status: 'active',
       stage: 'compute',
@@ -372,7 +386,7 @@
   }
 
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
-  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere', 'outputRadiance', 'outputResolved', 'focusMetadata', 'outputResolvedReactive']);
+  const SIMPLE_COMPUTE_PASSES = new Set(['apertureVisibility', 'trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere', 'outputRadiance', 'outputResolved', 'focusMetadata', 'outputResolvedReactive']);
   // These entries consume existing frame targets, never intersect terrain.
   const POST_TARGET_PASSES = new Set(['resolve', 'output', 'outputDof', 'outputRadiance', 'outputResolved', 'focusMetadata', 'outputResolvedReactive']);
 

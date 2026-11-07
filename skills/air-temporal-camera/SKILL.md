@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Shared optical visibility: `../../docs/dof-aperture-visibility-producer-2026-11-07.md`.
+Canonical scene trace from16B per-view lens packet +8x8R32Uint demand; separate
+four Gbuffers, selected pixels only, central sample bitexact after pinhole fastpath.
+ActualD3D12 ninecontrols/rear4pixelreveal pass; fiveprofileNaga exports, NOT HDR/
+native runtime/FPS. Existing lighting reconstructs PINHOLE rays: must implement
+matching sampled-ray transport before consumption; automaticmask/late-raster/
+integration/history still open. Never alias ordinary visibility or enable blindly.
+
 Hidden visibility: `../../docs/dof-hidden-visibility-2026-11-07.md`. Analytic
 two-world case: identical pinholeHDR/depth, different true aperturecolor.
 No single-layer coefficient/sample tuning can recover both. Actual shared

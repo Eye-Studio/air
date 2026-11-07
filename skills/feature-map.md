@@ -179,6 +179,13 @@ and the relevant knowledge together; documentation must not outrun acceptance.
 
 ## Latest DOF Visibility Evidence
 
+`docs/dof-aperture-visibility-producer-2026-11-07.md` maps shared manifest pass,
+`ray-primary-entry.js`, immutable `engine/render/aperture-visibility-frame.mjs`,
+explicit native export, actual sphere visibility GPU controls and raw receipts.
+Separate G-buffers and view-local uint demand are mandatory. Existing lighting
+still reconstructs pinhole rays; matching optical transport and automatic demand
+owner remain required before final HDR integration or default activation.
+
 `docs/dof-hidden-visibility-2026-11-07.md` isolates the single-layer information
 deficit with an analytic two-world construction and independent lens-ray CPU
 checks (`tools/dof-hidden-plane-reference.mjs`). A shared bounded visibility

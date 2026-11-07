@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "shaderCompilation": false,
+  "gpuExecution": false,
+  "records": [
+    {
+      "id": "full",
+      "sourceSha256": "a27507840b8c0d3ace04cbcf9705bc8c0ac620ad0ea3d23ce428580c0d7c6c89",
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "id": "lab",
+      "sourceSha256": "7e41a6934ec127a65c34e1d34d135a414724e6c13100621604b14d6cc7366672",
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "id": "world-dry",
+      "sourceSha256": "a27507840b8c0d3ace04cbcf9705bc8c0ac620ad0ea3d23ce428580c0d7c6c89",
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "id": "world-dry-relief",
+      "sourceSha256": "2fbfa3d56325e1a3fe44e67621a7c23809c6de7455346589d5bd84a026e9124f",
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "id": "world-water",
+      "sourceSha256": "a27507840b8c0d3ace04cbcf9705bc8c0ac620ad0ea3d23ce428580c0d7c6c89",
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": "",
+      "exitCode": 0
+    }
+  ],
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650"
+}

@@ -483,6 +483,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Optical producer: docs/dof-aperture-visibility-producer-2026-11-07.md. Actual
+canonical+aperture primary pipelines, nine controls, all4rawplanes independently
+checked. Central exact, selected69/full117/Off0; rear4pixelreveal. First central
+normalization failure fixed, assertion unchanged. ProfileNaga is NOT profileGPU;
+newvisibility is NOT shadedHDR/fullDOF/FPS. Preserve these acceptance distinctions.
+
 Hidden-data isolation: docs/dof-hidden-visibility-2026-11-07.md. Two scenes
 with identical single-layer inputs require different aperture images. Use this
 to reject claims that near sorting/more post taps alone recover hiddendata.

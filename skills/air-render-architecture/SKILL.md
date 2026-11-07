@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optical visibility producer: `../../docs/dof-aperture-visibility-producer-2026-11-07.md`.
+ManifestapertureVisibility is demand-only/notstartup. Group2sample16B + sampled
+uint8x8tilemask; separate primary-format4Gbuffers. Off/unselected untouched,
+viewlocalmask/eyeoffsettargets; immutable currentview ownership required.
+Nine actualD3D12 controls pass, fiveNaga exports only. No radiance owner yet;
+ordinary transport uses pinholeorigin/direction and MUSTNOTconsume this as-is.
+
 Native optical bridge/compiler: `../../docs/native-dof-auxiliary-and-query-fix-2026-11-07.md`.
 Per-profile SourceRadiance/ResolvedOutput/FocusMetadata use existing finish ABI;
 catalog8, no startup request. Real15pipelines each Vulkan/FXC/DXC pass. Naga
