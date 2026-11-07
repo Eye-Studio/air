@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Optical Glass: `../../docs/dof-staged-glass-2026-11-08.md`. Physical inside/outside
+predicate uses actual lens, not nominal camera. Real torus GPU/control and
+independent CPU origins preserve world anchors; five1104B stages/Z1/1/3/3/1.
+No plainLab glass: only real orbitaltube sets isRing. No finalbokeh/FPS claim.
+
 Staged optical Specular: `../../docs/dof-staged-specular-2026-11-08.md`.
 Same5modules/384B/group2; group3sequence+demand, storedlens initializedbefore
 camera/records inallstages. ActualLab CPUcamera parity .000977max, wronglens

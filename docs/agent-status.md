@@ -21,6 +21,15 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Latest optical Glass: `docs/dof-staged-glass-2026-11-08.md`. Five1104B stages,
+  physicalmedium/lens acrossZ1/1/3/3/1. Actual canonical torus3487hits:2314inside/
+  1173outside lenspoints; all3legs/refracted,1987transmitted. CPUcamera max.000244,
+  wrong1.920/contribution1.028,errors0.15Naga modules/19focusedchecks pass.
+  FullNodesuite exits0;independentreview no blocker;allownedhandles terminal.
+  Sourcearchive41GPU+16native/25sources. GlossyWGSL unchanged bysharedaudit.
+  No ordinary/noise/bokeh/FPS/deploy acceptance. Next character/rigid optical
+  visibility ownership, remaining water/cloud legs, then whole-image owner.
+
 - Latest bounded optical milestone: `docs/dof-staged-glossy-2026-11-08.md`.
   Dry rough reflections share stored F16 primary lens across all five stages,
   Z1/1/5/6/1.1120B compact/original5344B output byte-exact on actual D3D12;

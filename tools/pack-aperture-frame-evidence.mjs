@@ -36,11 +36,16 @@ const glossySources = [...specularSources, 'tools/aperture-glossy-gpu.mjs',
   'tools/helpers/aperture-glossy-fixture.mjs', 'shaders/webgpu/glossy-dry-compact.mjs',
   'shaders/webgpu/aperture-lens-glossy.mjs', 'shaders/webgpu/optical-stage-camera.mjs',
   'shaders/webgpu/ray-glossy-transport-builder.js', 'native/tools/export-aperture-glossy.mjs'];
+const glassSources = [...lensSources, 'tools/aperture-glass-gpu.mjs',
+  'tools/helpers/aperture-glass-fixture.mjs', 'tools/helpers/glass-cpu-camera-reference.mjs',
+  'shaders/webgpu/aperture-lens-glass.mjs', 'shaders/webgpu/optical-stage-camera.mjs',
+  'shaders/webgpu/ray-glass-transport-builder.js', 'shaders/webgpu/ray-lighting-stage-builder.js',
+  'shaders/webgpu/ray-shading.js', 'native/tools/export-aperture-glass.mjs'];
 
 export async function pack([input, output, mode = 'frame', native]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
-  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy'].includes(mode));
-  if (native) assert.ok(['lens', 'specular', 'glossy'].includes(mode) && isAbsolute(native));
+  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass'].includes(mode));
+  if (native) assert.ok(['lens', 'specular', 'glossy', 'glass'].includes(mode) && isAbsolute(native));
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
   if (mode === 'frame') {
@@ -56,12 +61,17 @@ export async function pack([input, output, mode = 'frame', native]) {
     assert.equal(report.stateABI.additionalTextureBytes, 0);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   } else {
-    assert.equal(report.stageCount, 5); assert.equal(report.recordBytesPerPixel, mode === 'glossy' ? 1120 : 384);
+    assert.equal(report.stageCount, 5); assert.equal(report.recordBytesPerPixel, mode === 'glossy' ? 1120 : mode === 'glass' ? 1104 : 384);
     if (mode === 'glossy') {
       assert.equal(report.compactionByteExact, true); assert.equal(report.originalRecordBytesPerPixel, 5344);
       assert.equal(report.maximumRays, 6); assert.ok(report.multiRayPixels > 0);
     }
-    assert.ok(report.parity.maximum <= .004 && report.directParity.maximum <= .004);
+    assert.ok(report.parity.maximum <= .004);
+    if (mode === 'glass') {
+      for (const key of ['ringPixels', 'insideLenses', 'outsideLenses', 'refractedPixels', 'transmittedPixels', 'threeLegPixels'])
+        assert.ok(Number.isSafeInteger(report[key]) && report[key] > 0);
+      assert.equal(report.insideLenses + report.outsideLenses, report.ringPixels);
+    } else assert.ok(report.directParity.maximum <= .004);
     assert.ok(report.wrongError.maximum > .004 && report.contribution.maximum > .01);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   }
@@ -85,7 +95,7 @@ export async function pack([input, output, mode = 'frame', native]) {
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  const selectedSources = mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : specularSources;
+  const selectedSources = mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     await writeFile(join(output, file), bytes, { flag: 'wx' }); sources[path] = { file, bytes: bytes.length, sha256: sha(bytes) };

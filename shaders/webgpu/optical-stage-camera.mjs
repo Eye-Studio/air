@@ -29,6 +29,12 @@ export function adaptOpticalCameraStage({ h, source, params, entryPoint, laneCou
     if (match[1] === 'labSurfaceDifferentials') {
       if (body !== range(h.ray.createRayBoxMaterialsWGSL(), match[1]).text) throw Error('Canonical material differential drift');
       source = source.replace(body, once(body, 'let cameraRay = pos - uCamPos();', 'let cameraRay = pos - apertureStateCameraPos();'));
+    } else if (entryPoint === 'glassMain' && ['glassStagePrepare', 'glassTransmissionPrepare',
+      'glassSpecularGlint', 'composeGlassColor'].includes(match[1])) {
+      const predicate = 'insideOrbitalTube(uCamPos() - uBodyCenter())';
+      if (body.split(predicate).length !== 2 || body.replace(predicate, '').includes('uCamPos()'))
+        throw Error(`Unaudited Glass medium predicate: ${match[1]}`);
+      source = source.replace(body, body.replace(predicate, 'insideOrbitalTube(apertureStateCameraPos() - uBodyCenter())'));
     } else if (match[1] === 'intersectGlobalReliefDistance') {
       const anchor = 'normalize(uCamPos() - uBodyCenter()) * (R + uCameraHeight()) + ro - uCamPos()';
       if (body.split(anchor).length !== 2 || body.replace(anchor, '').includes('uCamPos()')) throw Error('Unaudited relief origin reconstruction');

@@ -1,0 +1,159 @@
+{
+  "records": [
+    {
+      "file": "lab/glass-prepare.wgsl",
+      "bytes": 64945,
+      "sha256": "b918eeef575e2a15036ca93b323c9fe16f8b6159929f63d58289f44ef5fe471c",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glass-expand.wgsl",
+      "bytes": 54015,
+      "sha256": "e6a43013bb7352b35f0f76705ce3e8e8fc897c689aef1323b9569abff4b45a66",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glass-lighting.wgsl",
+      "bytes": 42653,
+      "sha256": "213a1848030739ec759337cc7bcc85bc05e6fb88d41a6a20053f2a62baceba8a",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glass-solar-lighting.wgsl",
+      "bytes": 47953,
+      "sha256": "7ff3e12ca07b1bfde2668a7ce8c208c999e265c0cd7290b6252c0a65b5dab50d",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glass-compose.wgsl",
+      "bytes": 29207,
+      "sha256": "48311e119e125995bc96dadef643cd27f360e3c24f2e50322173ad4d988d06ed",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glass-prepare.wgsl",
+      "bytes": 80765,
+      "sha256": "0ebf6ba77d441686bb2336b086ac4f3278f64d32e20be5ec9e5c5d24a1f28e5c",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glass-expand.wgsl",
+      "bytes": 69835,
+      "sha256": "013ccf536f6a218c0e663941230ed15b801e0c086b675d15e1e1897d218ee679",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glass-lighting.wgsl",
+      "bytes": 50854,
+      "sha256": "200a062f60a6b2d6c84c402d48695f05b76d5f12777a8a58719b8236e2d13ecc",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glass-solar-lighting.wgsl",
+      "bytes": 63253,
+      "sha256": "1488e684f714d920c9db5087d38f61d07590913db538c98aa3af59f3b7ea308e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glass-compose.wgsl",
+      "bytes": 44507,
+      "sha256": "f9df2876c717834ab6aca8983cd1d0037b13ff1f83621eed8bda57c3753b2d53",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glass-prepare.wgsl",
+      "bytes": 89743,
+      "sha256": "db8669b27e1ed164c9bf46799a3ae585e2665ec5547e32c88b2d507cb6436aa5",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glass-expand.wgsl",
+      "bytes": 78813,
+      "sha256": "e74feebdfa1234abf0ab1e5353e005ac4ab943baf04d9c568dfd90065e33889e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glass-lighting.wgsl",
+      "bytes": 58888,
+      "sha256": "91099fc094b017e5fbc917107438eb237c3864a77b43f3288c6abfacd788fcc2",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glass-solar-lighting.wgsl",
+      "bytes": 71287,
+      "sha256": "153dfbe9dfa7ae1dcba41b41c7e1f0321f702bbf41cffaf333bee5e5616a5b2f",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glass-compose.wgsl",
+      "bytes": 52541,
+      "sha256": "b6701885720965859a9bd26c8158fa55945ec7f7e41542fbc75160f7de391fc3",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional five-stage dry optical Glass1104B/group2 continuation ABI; no native runtime or full optics acceptance."
+}

@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Optical Glass: `../../docs/dof-staged-glass-2026-11-08.md`. Five1104B stages,
+Z1/1/3/3/1; physical medium at storedlens, nominalworldanchors unchanged.
+Actual canonical torus3487hits/bothmedia/3legs/CPUcamera max.000244; not whole
+bokeh/Earthprecision/FPS. Glossy regeneratedWGSL remains byte-exact after audit.
+
 Dry optical Glossy: `../../docs/dof-staged-glossy-2026-11-08.md`. Common audited
 camera adapter preserves multi-lane Z1/1/5/6/1;1120B dry graph matches original
 5344B byte-exact on actual D3D12,2417 six-ray pixels/CPU-ray controls. No ordinary
