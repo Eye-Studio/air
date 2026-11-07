@@ -25,17 +25,25 @@ function moments(bytes, channel) {
   }
   return { mass, center, second: second / mass };
 }
-async function main([modulePath, output, variant = 'coherent']) {
+async function main([modulePath, output, variant = 'coherent', suite = 'basic']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
-  assert.ok(['coherent', 'unrolled', 'tiled'].includes(variant));
+  assert.ok(['coherent', 'unrolled', 'tiled', 'split'].includes(variant));
+  const splitVariant = variant === 'split';
+  assert.ok(['basic', 'extended'].includes(suite));
+  const phaseCount = suite === 'extended' ? 16 : 4;
+  const smallRadii = suite === 'extended' ? [.5002, 2, 4, 5, 5.99, 6.01, 7, 8, 12, 24] : [2, .5002];
   const { ray } = await loadRayTransport('glass');
   // Cost-rejected candidates are retained fixtures, not shipping factories.
-  const gatherSource = variant === 'coherent' ? ray.createRayDofCoherentGatherWGSL()
+  const gatherSource = variant === 'split' ? ray.createRayDofSplitGatherWGSL() : variant === 'coherent' ? ray.createRayDofCoherentGatherWGSL()
     : await readFile(new URL(`../docs/evidence/dof-${variant}-mixed-20261107/coherent-gather.wgsl`, import.meta.url), 'utf8');
   const variants = {
     old: { prefilter: ray.createRayDofLayerPrefilterWGSL(), reduce: ray.createRayDofReduceWGSL(), gather: ray.createRayDofAreaGatherWGSL() },
     coherent: { prefilter: ray.createRayDofCoherentPrefilterWGSL(), reduce: ray.createRayDofCoherentReduceWGSL(), gather: gatherSource },
   };
+  if (variant === 'split') {
+    variants.coherent.coarseGather = ray.createRayDofSplitCoarseGatherWGSL();
+    variants.coherent.reconstruct = ray.createRayDofSplitReconstructWGSL();
+  }
   const sources = {}, pins = [];
   const save = async (file, data) => { const bytes = Buffer.from(data.buffer ?? data, data.byteOffset ?? 0, data.byteLength ?? data.length);
     await writeFile(join(output, file), bytes, { flag: 'wx' }); pins.push({ file, bytes: bytes.length, sha256: sha(bytes) }); };
@@ -77,12 +85,13 @@ async function main([modulePath, output, variant = 'coherent']) {
             { binding: 2, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
             ...[3, 4, 5, 6].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: variant === 'coherent' && binding === 5 ? 'rgba32float' : 'rgba16float' } })),
           ] })] });
-          if (variant === 'coherent' && stage !== 'prefilter') {
-            const entries = stage === 'gather' ? [
+          if (variant === 'coherent' && stage !== 'prefilter' && stage !== 'reconstruct') {
+            const entries = stage !== 'reduce' ? [
               { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', minBindingSize: 48 } },
               { binding: 1, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
               { binding: 2, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
               ...[3, 4].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } })),
+              ...(splitVariant ? [5, 6].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } })) : []),
             ] : [
               ...[0, 1, 2, 3].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: binding === 3 ? 'unfilterable-float' : 'float' } })),
               ...[4, 5, 6, 7].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: binding === 7 ? 'rgba32float' : 'rgba16float' } })),
@@ -93,17 +102,24 @@ async function main([modulePath, output, variant = 'coherent']) {
         }
         const layers = Array.from({ length: 4 }, (_, i) => tex(variant === 'coherent' && i === 3 ? 'rgba32float' : 'rgba16float', [w, h], levels));
         const blurred = Array.from({ length: 2 }, () => tex('rgba16float', [w, h]));
+        const split = pipelines.reconstruct ? {
+          fine: Array.from({ length: 2 }, () => tex('rgba16float', [w, h])),
+          coarse: Array.from({ length: 2 }, () => tex('rgba16float', [Math.ceil(w / 2), Math.ceil(h / 2)])),
+        } : null;
         banks[variant] = { pipelines, layers, blurred,
           prefilter: groups(pipelines.prefilter, [{ buffer: frame }, depth.createView(), color.createView(), single(layers[0]), single(layers[1]), single(layers[3]), single(layers[2])]),
           reduce: Array.from({ length: levels - 1 }, (_, i) => groups(pipelines.reduce, [...layers.map(t => single(t, i)), ...layers.map(t => single(t, i + 1))])),
           gather: groups(pipelines.gather, variant === 'old'
             ? [{ buffer: gatherFrame }, layers[0].createView(), layers[1].createView(), layers[3].createView(), sampler, ...blurred.map(t => t.createView())]
-            : [{ buffer: frame }, color.createView(), layers[3].createView(), ...blurred.map(t => t.createView())]),
+            : [{ buffer: frame }, color.createView(), layers[3].createView(), ...(split ? [...split.fine, ...split.coarse] : blurred).map(t => t.createView())]),
+          reconstruct: split ? groups(pipelines.reconstruct, [{ buffer: frame }, ...[...split.fine, ...split.coarse].map(t => t.createView()), sampler, ...blurred.map(t => t.createView())]) : null,
+          coarseGather: split ? groups(pipelines.coarseGather, [{ buffer: frame }, color.createView(), layers[3].createView(), ...[...split.fine, ...split.coarse].map(t => t.createView())]) : null,
         };
       }
-      for (const kind of ['near', 'far']) for (let phase = 0; phase < 4; phase++) for (const mixed of [false, true]) for (const smallRadius of [2, .5002]) {
-        const px = 60 + (phase & 1), py = 40 + (phase >> 1), other = phase ^ 1;
-        const bx = 60 + (other & 1), by = 40 + (other >> 1);
+      for (const kind of ['near', 'far']) for (let phase = 0; phase < phaseCount; phase++) for (const mixed of [false, true]) for (const smallRadius of smallRadii) {
+        const phaseWidth = suite === 'extended' ? 4 : 2;
+        const px = 60 + phase % phaseWidth, py = 40 + Math.floor(phase / phaseWidth), other = phase ^ 1;
+        const bx = 60 + other % phaseWidth, by = 40 + Math.floor(other / phaseWidth);
         const depths = new Float32Array(W * H * 4), colors = new Uint16Array(W * H * 4);
         for (let p = 0; p < W * H; p++) { depths[p * 4 + 3] = 2; colors[p * 4 + 3] = 0x3600; }
         for (const [x, y, radius, channel] of [[px, py, smallRadius, 0], [bx, by, mixed ? 24 : 2, 2]]) {
@@ -112,7 +128,7 @@ async function main([modulePath, output, variant = 'coherent']) {
           depths[(y * W + x) * 4 + 3] = 1 / (.5 + (kind === 'near' ? 1 : -1) * 2 * radius * cosine / (H / fov));
           colors[(y * W + x) * 4 + channel] = channel === 0 && smallRadius < 1 ? 0x6c00 : 0x4800;
         }
-        const label = `${kind}-phase${phase}-${mixed ? 'mixed' : 'same'}-${smallRadius < 1 ? 'faint' : 'normal'}`;
+        const label = `${kind}-phase${phase}-${mixed ? 'mixed' : 'same'}-${suite === 'extended' ? 'r' + String(smallRadius).replace('.', 'p') : smallRadius < 1 ? 'faint' : 'normal'}`;
         await save(label + '-depth.bin', depths); await save(label + '-color.bin', colors);
         device.queue.writeTexture({ texture: depth }, depths, { bytesPerRow: W * 16 }, [W, H]);
         device.queue.writeTexture({ texture: color }, colors, { bytesPerRow: W * 8 }, [W, H]);
@@ -122,6 +138,8 @@ async function main([modulePath, output, variant = 'coherent']) {
           dispatch('prefilter', bank.prefilter, w, h);
           bank.reduce.forEach((group, i) => dispatch('reduce', group, Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
           dispatch('gather', bank.gather, w, h);
+          if (bank.coarseGather) dispatch('coarseGather', bank.coarseGather, Math.ceil(w / 2), Math.ceil(h / 2));
+          if (bank.reconstruct) dispatch('reconstruct', bank.reconstruct, w, h);
           encoder.copyTextureToBuffer({ texture: bank.blurred[kind === 'near' ? 0 : 1] }, { buffer: read, bytesPerRow: w * 8 }, [w, h]);
           device.queue.submit([encoder.finish()]); await read.mapAsync(GPUMapMode.READ);
           const bytes = Buffer.from(read.getMappedRange().slice(0)); read.unmap(); await save(`${label}-${variant}.bin`, bytes);
@@ -132,18 +150,28 @@ async function main([modulePath, output, variant = 'coherent']) {
               assert.ok(Math.abs(red.mass - 2) < .02, JSON.stringify(red));
               assert.ok(red.center.every((v, i) => Math.abs(v - expectedCenter[i]) < .08), JSON.stringify(red));
             } else assert.ok(red.mass > 0, 'Positive HDR coverage disappeared when radius was packed');
-            assert.ok(red.second < 1, 'Small source inherited large neighbor footprint');
+            if (smallRadius === 2) assert.ok(red.second < 1, 'Small source inherited large neighbor footprint');
+            if (smallRadius >= 2) assert.ok(red.second >= smallRadius ** 2 / 8 - .3 && red.second < smallRadius ** 2 / 8 + 2.5, 'Footprint variance outside discrete reconstruction budget');
             if (mixed) assert.ok(blue.second > 60 && blue.second < 80);
           }
         }
       }
-      for (const kind of ['near', 'far']) for (let phase = 0; phase < 4; phase++) for (const smallRadius of [2, .5002]) {
+      for (const kind of ['near', 'far']) for (let phase = 0; phase < phaseCount; phase++) for (const smallRadius of smallRadii) {
         const find = (variant, mixed) => results.find(r => r.kind === kind && r.phase === phase && r.variant === variant && r.mixed === mixed && r.smallRadius === smallRadius);
         assert.deepEqual(find('coherent', true).red, find('coherent', false).red, 'Neighbor depth changed red footprint');
         if (smallRadius >= 1) assert.ok(find('old', true).red.second > 60, 'Control did not reproduce radius inheritance');
       }
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
-      return { passed: true, variant, results, sourceHashes: sources, errors, cleanupErrors: [], pins,
+      const continuity = [];
+      if (suite === 'extended') for (const kind of ['near', 'far']) for (let phase = 0; phase < phaseCount; phase++) {
+        const entries = [5.99, 6.01].map(r => results.find(v => v.kind === kind && v.phase === phase && v.smallRadius === r && v.mixed && v.variant === 'coherent'));
+        const bytes = await Promise.all(entries.map(v => readFile(join(output, v.label + '-coherent.bin'))));
+        let l1 = 0;
+        for (let p = 0; p < w * h; p++) l1 += Math.abs(decodeHalf(bytes[0].readUInt16LE(p * 8)) - decodeHalf(bytes[1].readUInt16LE(p * 8)));
+        const normalizedL1 = l1 / 2; assert.ok(normalizedL1 < .02, 'Split transition popped at radius6');
+        continuity.push({ kind, phase, normalizedL1 });
+      }
+      return { passed: true, variant, suite, phaseCount, smallRadii, continuity, results, sourceHashes: sources, errors, cleanupErrors: [], pins,
         ordinaryAccepted: false, performanceAccepted: false,
         scope: 'Actual prefilter, mip reduction and gather; no composite/history/game or timing acceptance' };
     } finally { closing = true; owned.reverse().forEach(r => r.destroy()); device.destroy(); }

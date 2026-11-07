@@ -1,0 +1,1442 @@
+{
+  "passed": true,
+  "fixtureMode": "paired",
+  "width": 960,
+  "height": 544,
+  "fixtureSource": {
+    "width": 128,
+    "height": 80,
+    "colorSha256": "37ce8d0e201220f0120c01670b2dd7237bddf640df9cc07f2f1a714f06d6c291",
+    "depthSha256": "defd909e80d5cb1ebaa2fa5d92e9695fab45a0c40e3dae3851c408275662ffa4",
+    "resampling": "Nearest source floor(x*128/960), floor(y*80/544); no new authored scene"
+  },
+  "controls": {
+    "aboveDisabledByteComparison": false,
+    "underwaterContrastAgainstAbove": false,
+    "omittedDispatchPoison": false,
+    "cpuPrecorrectedReference": false,
+    "costModeOmissions": "Above/disabled, omitted and CPU-reference variants intentionally skipped to bound artifacts; per-pixel source attenuation, raw input, finite/alpha and repeat checks remain"
+  },
+  "costScope": "960x544 resampled retained component workload; six readback cases and three ten-frame GPU batches, not an ordinary scene/frame or FPS measurement",
+  "sourceSha256": {
+    "source": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1",
+    "final": "1a6fccd14367f4bbec9fc6dab1779d72b95c58224e22c9cc0b2ac8996cb29fb3",
+    "prefilter": "26d569101253126a1cafb302b1723674ca2c5dae9236c29f3a971ea44dc7a0c6",
+    "reduce": "610e85002b5ec0dad4b56eee04a9c78cbd878180bc830533c1302c196206c574",
+    "gather": "a711d23f9cfff313b595f6569f268b15cbf6211b16681134345d4d2941c9e0d1",
+    "composite": "ae802f192695221bc9e40da8b345b7b2815ecd085ec63c782c2ee33252635842",
+    "coarseGather": "d0bda48abd4ccee751c01196dd6837fad2cfef1f4cd5fc8937b0fac8cba6afcd",
+    "reconstruct": "59ad63e1b63f27772c6bae52240dd62a8001f334babd35d5baf6432f4e09c965"
+  },
+  "uniformBytes": 496,
+  "allocatedUniformBytes": 512,
+  "inputPins": [
+    {
+      "file": "input-color.bin",
+      "bytes": 4177920,
+      "sha256": "30397cbf2a9d7ce1557ed502d1bb1f3a3bb3266f3f3d4e9f901789df5626d57c"
+    },
+    {
+      "file": "input-depth.bin",
+      "bytes": 8355840,
+      "sha256": "c0f2812f4a3cce9168bbe5caba45eb0668cc6f269fbcfd1c25deeb415a8a06fc"
+    },
+    {
+      "file": "input-material.bin",
+      "bytes": 4177920,
+      "sha256": "5caac71f99cfcf47f81540d5c058dc5e4a00c173136f9033e30e10aa24cd45a4"
+    }
+  ],
+  "compileMs": {
+    "source": 22.574600000000032,
+    "final": 86.21310000000005
+  },
+  "compileMsScope": "Host duration from before createShaderModule through compilation diagnostics and pipeline creation await",
+  "materialTagRoles": {
+    "0": "ordinary",
+    "18": "late character",
+    "48": "non-character late provenance only",
+    "80": "late rigid (bit64)"
+  },
+  "ownerPreparation": [
+    {
+      "id": "prefilter",
+      "state": "ready",
+      "milliseconds": 14.620699999999943
+    },
+    {
+      "id": "reduce",
+      "state": "ready",
+      "milliseconds": 13.508000000000038
+    },
+    {
+      "id": "gather",
+      "state": "ready",
+      "milliseconds": 35.691599999999994
+    },
+    {
+      "id": "coarseGather",
+      "state": "ready",
+      "milliseconds": 34.00810000000001
+    },
+    {
+      "id": "reconstruct",
+      "state": "ready",
+      "milliseconds": 8.080000000000041
+    },
+    {
+      "id": "composite",
+      "state": "ready",
+      "milliseconds": 11.731599999999958
+    }
+  ],
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "timestampsAvailable": true,
+  "batchTiming": {
+    "available": false,
+    "reason": "Adapter lacks timestamp-query; no CPU wall-time substitute"
+  },
+  "pairedTiming": {
+    "cohorts": [
+      {
+        "id": "control-before",
+        "rows": [
+          {
+            "index": 0,
+            "warmup": true,
+            "gpuMs": 10.092544
+          },
+          {
+            "index": 1,
+            "warmup": true,
+            "gpuMs": 9.8304
+          },
+          {
+            "index": 2,
+            "warmup": true,
+            "gpuMs": 9.8304
+          },
+          {
+            "index": 3,
+            "warmup": true,
+            "gpuMs": 9.764864
+          },
+          {
+            "index": 4,
+            "warmup": true,
+            "gpuMs": 9.8304
+          },
+          {
+            "index": 5,
+            "warmup": true,
+            "gpuMs": 10.81344
+          },
+          {
+            "index": 6,
+            "warmup": true,
+            "gpuMs": 25.88672
+          },
+          {
+            "index": 7,
+            "warmup": true,
+            "gpuMs": 21.037056
+          },
+          {
+            "index": 8,
+            "warmup": true,
+            "gpuMs": 21.168128
+          },
+          {
+            "index": 9,
+            "warmup": true,
+            "gpuMs": 20.840448
+          },
+          {
+            "index": 10,
+            "warmup": true,
+            "gpuMs": 21.102592
+          },
+          {
+            "index": 11,
+            "warmup": true,
+            "gpuMs": 21.102592
+          },
+          {
+            "index": 12,
+            "warmup": true,
+            "gpuMs": 20.97152
+          },
+          {
+            "index": 13,
+            "warmup": true,
+            "gpuMs": 21.102592
+          },
+          {
+            "index": 14,
+            "warmup": true,
+            "gpuMs": 11.730944
+          },
+          {
+            "index": 15,
+            "warmup": true,
+            "gpuMs": 9.17504
+          },
+          {
+            "index": 16,
+            "warmup": true,
+            "gpuMs": 9.240576
+          },
+          {
+            "index": 17,
+            "warmup": true,
+            "gpuMs": 9.109504
+          },
+          {
+            "index": 18,
+            "warmup": true,
+            "gpuMs": 9.699328
+          },
+          {
+            "index": 19,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 20,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 21,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 22,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 23,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 24,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 25,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 26,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 27,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 28,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 29,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 30,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 31,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 32,
+            "warmup": false,
+            "gpuMs": 8.585216
+          },
+          {
+            "index": 33,
+            "warmup": false,
+            "gpuMs": 8.585216
+          },
+          {
+            "index": 34,
+            "warmup": false,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 35,
+            "warmup": false,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 36,
+            "warmup": false,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 37,
+            "warmup": false,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 38,
+            "warmup": false,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 39,
+            "warmup": false,
+            "gpuMs": 8.585216
+          },
+          {
+            "index": 40,
+            "warmup": false,
+            "gpuMs": 9.043968
+          },
+          {
+            "index": 41,
+            "warmup": false,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 42,
+            "warmup": false,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 43,
+            "warmup": false,
+            "gpuMs": 8.781824
+          }
+        ],
+        "medianGpuMs": 8.749056,
+        "p95GpuMs": 9.043968,
+        "packet": {
+          "file": "paired-control-before-timestamps.bin",
+          "bytes": 11264,
+          "sha256": "de0c9e5c15b85faa0c16fb014541393b59b063b15dcbd76f3626d15e9e9a1399"
+        }
+      },
+      {
+        "id": "split",
+        "rows": [
+          {
+            "index": 0,
+            "warmup": true,
+            "gpuMs": 3.997696
+          },
+          {
+            "index": 1,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 2,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 3,
+            "warmup": true,
+            "gpuMs": 3.997696
+          },
+          {
+            "index": 4,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 5,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 6,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 7,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 8,
+            "warmup": true,
+            "gpuMs": 3.997696
+          },
+          {
+            "index": 9,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 10,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 11,
+            "warmup": true,
+            "gpuMs": 3.93216
+          },
+          {
+            "index": 12,
+            "warmup": true,
+            "gpuMs": 3.997696
+          },
+          {
+            "index": 13,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 14,
+            "warmup": true,
+            "gpuMs": 4.128768
+          },
+          {
+            "index": 15,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 16,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 17,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 18,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 19,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 20,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 21,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 22,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 23,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 24,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 25,
+            "warmup": true,
+            "gpuMs": 4.128768
+          },
+          {
+            "index": 26,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 27,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 28,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 29,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 30,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 31,
+            "warmup": true,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 32,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 33,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 34,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 35,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 36,
+            "warmup": false,
+            "gpuMs": 4.128768
+          },
+          {
+            "index": 37,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 38,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 39,
+            "warmup": false,
+            "gpuMs": 4.128768
+          },
+          {
+            "index": 40,
+            "warmup": false,
+            "gpuMs": 4.390912
+          },
+          {
+            "index": 41,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 42,
+            "warmup": false,
+            "gpuMs": 4.063232
+          },
+          {
+            "index": 43,
+            "warmup": false,
+            "gpuMs": 4.063232
+          }
+        ],
+        "medianGpuMs": 4.063232,
+        "p95GpuMs": 4.390912,
+        "packet": {
+          "file": "paired-split-timestamps.bin",
+          "bytes": 11264,
+          "sha256": "70db9e6a2b58054e59076364f1e2ef0243bc29cde2b248af8ac3db56f0d59f4d"
+        }
+      },
+      {
+        "id": "control-after",
+        "rows": [
+          {
+            "index": 0,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 1,
+            "warmup": true,
+            "gpuMs": 8.978432
+          },
+          {
+            "index": 2,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 3,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 4,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 5,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 6,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 7,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 8,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 9,
+            "warmup": true,
+            "gpuMs": 8.912896
+          },
+          {
+            "index": 10,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 11,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 12,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 13,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 14,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 15,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 16,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 17,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 18,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 19,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 20,
+            "warmup": true,
+            "gpuMs": 9.764864
+          },
+          {
+            "index": 21,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 22,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 23,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 24,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 25,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 26,
+            "warmup": true,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 27,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 28,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 29,
+            "warmup": true,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 30,
+            "warmup": true,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 31,
+            "warmup": true,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 32,
+            "warmup": false,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 33,
+            "warmup": false,
+            "gpuMs": 8.84736
+          },
+          {
+            "index": 34,
+            "warmup": false,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 35,
+            "warmup": false,
+            "gpuMs": 8.650752
+          },
+          {
+            "index": 36,
+            "warmup": false,
+            "gpuMs": 9.568256
+          },
+          {
+            "index": 37,
+            "warmup": false,
+            "gpuMs": 9.895936
+          },
+          {
+            "index": 38,
+            "warmup": false,
+            "gpuMs": 9.568256
+          },
+          {
+            "index": 39,
+            "warmup": false,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 40,
+            "warmup": false,
+            "gpuMs": 8.716288
+          },
+          {
+            "index": 41,
+            "warmup": false,
+            "gpuMs": 8.781824
+          },
+          {
+            "index": 42,
+            "warmup": false,
+            "gpuMs": 9.109504
+          },
+          {
+            "index": 43,
+            "warmup": false,
+            "gpuMs": 8.84736
+          }
+        ],
+        "medianGpuMs": 8.814592000000001,
+        "p95GpuMs": 9.895936,
+        "packet": {
+          "file": "paired-control-after-timestamps.bin",
+          "bytes": 11264,
+          "sha256": "ea937ff2d3b013cb146b2d2c16dd3b3dddd5441cac3d54c4a11f7fe870b9d0c5"
+        }
+      }
+    ],
+    "warmupFramesPerCohort": 32,
+    "measuredFramesPerCohort": 12,
+    "controlDrift": 0.00746268656716436,
+    "stable": true,
+    "speedGate": true,
+    "scope": "Controlled correction+DOF+optics; excludes reactive masks/motion, not game FPS",
+    "exactControlImages": true,
+    "splitImageDelta": {
+      "meanAbsolute": 0.0009075869483495849,
+      "maximumAbsolute": 0.08984375
+    },
+    "imageEquivalenceAccepted": false
+  },
+  "records": [
+    {
+      "condition": "underwater",
+      "mode": 1,
+      "variant": "normal",
+      "artifacts": [
+        {
+          "file": "underwater-mode1-normal-source.bin",
+          "bytes": 4177920,
+          "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+        },
+        {
+          "file": "underwater-mode1-normal-owner.bin",
+          "bytes": 4177920,
+          "sha256": "3175d7045ddd5bce5f86e9937b7beaedac25372355d1af093eaab64f35aaebf9"
+        },
+        {
+          "file": "underwater-mode1-normal-final.bin",
+          "bytes": 4177920,
+          "sha256": "04996ac0cedb937fd4b561b2424288bb515c9d9de656377e3312af6aad3ebb30"
+        },
+        {
+          "file": "underwater-mode1-normal-focus.bin",
+          "bytes": 4177920,
+          "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+        },
+        {
+          "file": "underwater-Multiply.png",
+          "bytes": 166053,
+          "sha256": "2507dea067f9cce8533aaa295a30ccbb008a14cbeaee30399f2fed25874d12e0"
+        }
+      ],
+      "timing": {
+        "gpuMs": 5.046272,
+        "labels": [
+          "source",
+          "dof-prefilter",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-gather",
+          "dof-coarseGather",
+          "dof-reconstruct",
+          "dof-composite",
+          "final"
+        ],
+        "passes": [
+          {
+            "label": "source",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-prefilter",
+            "gpuMs": 0.262144
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": 0.131072
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-gather",
+            "gpuMs": 0.393216
+          },
+          {
+            "label": "dof-coarseGather",
+            "gpuMs": 3.93216
+          },
+          {
+            "label": "dof-reconstruct",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-composite",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "final",
+            "gpuMs": 0.065536
+          }
+        ],
+        "scope": "source+owner+optics including pass gaps",
+        "packet": {
+          "file": "underwater-mode1-normal-timestamps.bin",
+          "bytes": 192,
+          "sha256": "c674d8371a42f2e7a22c68aa7d83158e8b5381bd520ad690f1dd1ee3462acf84"
+        }
+      },
+      "passed": true
+    },
+    {
+      "condition": "underwater",
+      "mode": 1,
+      "variant": "repeat",
+      "artifacts": [
+        {
+          "file": "underwater-mode1-repeat-source.bin",
+          "bytes": 4177920,
+          "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+        },
+        {
+          "file": "underwater-mode1-repeat-owner.bin",
+          "bytes": 4177920,
+          "sha256": "3175d7045ddd5bce5f86e9937b7beaedac25372355d1af093eaab64f35aaebf9"
+        },
+        {
+          "file": "underwater-mode1-repeat-final.bin",
+          "bytes": 4177920,
+          "sha256": "04996ac0cedb937fd4b561b2424288bb515c9d9de656377e3312af6aad3ebb30"
+        },
+        {
+          "file": "underwater-mode1-repeat-focus.bin",
+          "bytes": 4177920,
+          "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+        }
+      ],
+      "timing": {
+        "gpuMs": 4.521984,
+        "labels": [
+          "source",
+          "dof-prefilter",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-gather",
+          "dof-coarseGather",
+          "dof-reconstruct",
+          "dof-composite",
+          "final"
+        ],
+        "passes": [
+          {
+            "label": "source",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-prefilter",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-gather",
+            "gpuMs": 0.32768
+          },
+          {
+            "label": "dof-coarseGather",
+            "gpuMs": 3.866624
+          },
+          {
+            "label": "dof-reconstruct",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-composite",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "final",
+            "gpuMs": 0.065536
+          }
+        ],
+        "scope": "source+owner+optics including pass gaps",
+        "packet": {
+          "file": "underwater-mode1-repeat-timestamps.bin",
+          "bytes": 192,
+          "sha256": "6221098b124420fbcf7f65f3b30ff2004e1621c6b96e7065ae228a5740165246"
+        }
+      },
+      "passed": true
+    },
+    {
+      "condition": "underwater",
+      "mode": 2,
+      "variant": "normal",
+      "artifacts": [
+        {
+          "file": "underwater-mode2-normal-source.bin",
+          "bytes": 4177920,
+          "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+        },
+        {
+          "file": "underwater-mode2-normal-owner.bin",
+          "bytes": 4177920,
+          "sha256": "3175d7045ddd5bce5f86e9937b7beaedac25372355d1af093eaab64f35aaebf9"
+        },
+        {
+          "file": "underwater-mode2-normal-final.bin",
+          "bytes": 4177920,
+          "sha256": "04996ac0cedb937fd4b561b2424288bb515c9d9de656377e3312af6aad3ebb30"
+        },
+        {
+          "file": "underwater-mode2-normal-focus.bin",
+          "bytes": 4177920,
+          "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+        },
+        {
+          "file": "underwater-Noise.png",
+          "bytes": 166053,
+          "sha256": "2507dea067f9cce8533aaa295a30ccbb008a14cbeaee30399f2fed25874d12e0"
+        }
+      ],
+      "timing": {
+        "gpuMs": 4.456448,
+        "labels": [
+          "source",
+          "dof-prefilter",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-gather",
+          "dof-coarseGather",
+          "dof-reconstruct",
+          "dof-composite",
+          "final"
+        ],
+        "passes": [
+          {
+            "label": "source",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-prefilter",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-gather",
+            "gpuMs": 0.32768
+          },
+          {
+            "label": "dof-coarseGather",
+            "gpuMs": 3.866624
+          },
+          {
+            "label": "dof-reconstruct",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-composite",
+            "gpuMs": null
+          },
+          {
+            "label": "final",
+            "gpuMs": 0.065536
+          }
+        ],
+        "scope": "source+owner+optics including pass gaps",
+        "packet": {
+          "file": "underwater-mode2-normal-timestamps.bin",
+          "bytes": 192,
+          "sha256": "179b8cffd9aa0617aa6d7ac8043445bfb1c9fb976779e1be865d51ed42bccabb"
+        }
+      },
+      "passed": true
+    },
+    {
+      "condition": "underwater",
+      "mode": 2,
+      "variant": "repeat",
+      "artifacts": [
+        {
+          "file": "underwater-mode2-repeat-source.bin",
+          "bytes": 4177920,
+          "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+        },
+        {
+          "file": "underwater-mode2-repeat-owner.bin",
+          "bytes": 4177920,
+          "sha256": "3175d7045ddd5bce5f86e9937b7beaedac25372355d1af093eaab64f35aaebf9"
+        },
+        {
+          "file": "underwater-mode2-repeat-final.bin",
+          "bytes": 4177920,
+          "sha256": "04996ac0cedb937fd4b561b2424288bb515c9d9de656377e3312af6aad3ebb30"
+        },
+        {
+          "file": "underwater-mode2-repeat-focus.bin",
+          "bytes": 4177920,
+          "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+        }
+      ],
+      "timing": {
+        "gpuMs": 4.456448,
+        "labels": [
+          "source",
+          "dof-prefilter",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-gather",
+          "dof-coarseGather",
+          "dof-reconstruct",
+          "dof-composite",
+          "final"
+        ],
+        "passes": [
+          {
+            "label": "source",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-prefilter",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-gather",
+            "gpuMs": 0.32768
+          },
+          {
+            "label": "dof-coarseGather",
+            "gpuMs": 3.93216
+          },
+          {
+            "label": "dof-reconstruct",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-composite",
+            "gpuMs": null
+          },
+          {
+            "label": "final",
+            "gpuMs": 0.065536
+          }
+        ],
+        "scope": "source+owner+optics including pass gaps",
+        "packet": {
+          "file": "underwater-mode2-repeat-timestamps.bin",
+          "bytes": 192,
+          "sha256": "89f2f191113a1eae097b68e34c1df83b9e6affa22a5f22940a79db7117ea0f52"
+        }
+      },
+      "passed": true
+    },
+    {
+      "condition": "underwater",
+      "mode": 3,
+      "variant": "normal",
+      "artifacts": [
+        {
+          "file": "underwater-mode3-normal-source.bin",
+          "bytes": 4177920,
+          "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+        },
+        {
+          "file": "underwater-mode3-normal-owner.bin",
+          "bytes": 4177920,
+          "sha256": "3175d7045ddd5bce5f86e9937b7beaedac25372355d1af093eaab64f35aaebf9"
+        },
+        {
+          "file": "underwater-mode3-normal-final.bin",
+          "bytes": 4177920,
+          "sha256": "04996ac0cedb937fd4b561b2424288bb515c9d9de656377e3312af6aad3ebb30"
+        },
+        {
+          "file": "underwater-mode3-normal-focus.bin",
+          "bytes": 4177920,
+          "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+        },
+        {
+          "file": "underwater-Smooth.png",
+          "bytes": 166053,
+          "sha256": "2507dea067f9cce8533aaa295a30ccbb008a14cbeaee30399f2fed25874d12e0"
+        }
+      ],
+      "timing": {
+        "gpuMs": 4.456448,
+        "labels": [
+          "source",
+          "dof-prefilter",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-gather",
+          "dof-coarseGather",
+          "dof-reconstruct",
+          "dof-composite",
+          "final"
+        ],
+        "passes": [
+          {
+            "label": "source",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-prefilter",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-gather",
+            "gpuMs": 0.393216
+          },
+          {
+            "label": "dof-coarseGather",
+            "gpuMs": 3.866624
+          },
+          {
+            "label": "dof-reconstruct",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-composite",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "final",
+            "gpuMs": null
+          }
+        ],
+        "scope": "source+owner+optics including pass gaps",
+        "packet": {
+          "file": "underwater-mode3-normal-timestamps.bin",
+          "bytes": 192,
+          "sha256": "5f5c7737b08701f2758574ab3936ca9f73f013ca2856892f6a99d931ea57457e"
+        }
+      },
+      "passed": true
+    },
+    {
+      "condition": "underwater",
+      "mode": 3,
+      "variant": "repeat",
+      "artifacts": [
+        {
+          "file": "underwater-mode3-repeat-source.bin",
+          "bytes": 4177920,
+          "sha256": "2fbb7f0faee9da1469c4d6e7b00607b9a5886d1f8d704ee17880b9f7d880fe8c"
+        },
+        {
+          "file": "underwater-mode3-repeat-owner.bin",
+          "bytes": 4177920,
+          "sha256": "3175d7045ddd5bce5f86e9937b7beaedac25372355d1af093eaab64f35aaebf9"
+        },
+        {
+          "file": "underwater-mode3-repeat-final.bin",
+          "bytes": 4177920,
+          "sha256": "04996ac0cedb937fd4b561b2424288bb515c9d9de656377e3312af6aad3ebb30"
+        },
+        {
+          "file": "underwater-mode3-repeat-focus.bin",
+          "bytes": 4177920,
+          "sha256": "7e8b08d71e809395e4bf3ddd0b29908af9fb8283c5446cd4493d0ef8bd0a51a8"
+        }
+      ],
+      "timing": {
+        "gpuMs": 4.456448,
+        "labels": [
+          "source",
+          "dof-prefilter",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-reduce",
+          "dof-gather",
+          "dof-coarseGather",
+          "dof-reconstruct",
+          "dof-composite",
+          "final"
+        ],
+        "passes": [
+          {
+            "label": "source",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-prefilter",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "dof-reduce",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-gather",
+            "gpuMs": 0.32768
+          },
+          {
+            "label": "dof-coarseGather",
+            "gpuMs": 3.866624
+          },
+          {
+            "label": "dof-reconstruct",
+            "gpuMs": null
+          },
+          {
+            "label": "dof-composite",
+            "gpuMs": 0.065536
+          },
+          {
+            "label": "final",
+            "gpuMs": null
+          }
+        ],
+        "scope": "source+owner+optics including pass gaps",
+        "packet": {
+          "file": "underwater-mode3-repeat-timestamps.bin",
+          "bytes": 192,
+          "sha256": "07247309f6641396050572ef6ede0ea9ede238d963ee4606815567e30eb59afc"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "cpuReferenceComparison": "Half-quantized CPU exp reference, relative 0.004 tolerance; NOT bit-exact GPU transcendental attestation",
+  "scope": "Controlled correction+owner+final optics with diagnostic PNGs. Not ordinary game, post-history, native, filled-disk bokeh quality or FPS acceptance",
+  "gatherVariant": "split",
+  "visualQualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "cleanupErrors": []
+}

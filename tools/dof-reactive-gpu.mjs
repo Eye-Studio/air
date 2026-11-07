@@ -45,8 +45,8 @@ fn maskCopyMain(@builtin(global_invocation_id) gid:vec3u) {
 
 export async function runDofReactive([modulePath, output, variant = 'area']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output), 'Require absolute Dawn index.js and NEW output directory');
-  assert.ok(['area', 'coherent'].includes(variant));
-  const coherent = variant === 'coherent';
+  assert.ok(['area', 'coherent', 'split'].includes(variant));
+  const split = variant === 'split', coherent = split || variant === 'coherent';
   await mkdir(output);
   const h = await loadRayTransport('specular'), ray = h.ray;
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/post.js', import.meta.url), 'utf8'), { window: h.window });
@@ -54,10 +54,14 @@ export async function runDofReactive([modulePath, output, variant = 'area']) {
     primaryWater: false, globalRelief: false, cloudTransport: false });
   const factories = { prefilter: coherent ? ray.createRayDofCoherentPrefilterWGSL : ray.createRayDofLayerPrefilterWGSL,
     reduce: coherent ? ray.createRayDofCoherentReduceWGSL : ray.createRayDofReduceWGSL,
-    gather: coherent ? ray.createRayDofCoherentGatherWGSL : ray.createRayDofAreaGatherWGSL, composite: ray.createRayDofCompositeWGSL,
+    gather: split ? ray.createRayDofSplitGatherWGSL : coherent ? ray.createRayDofCoherentGatherWGSL : ray.createRayDofAreaGatherWGSL, composite: ray.createRayDofCompositeWGSL,
     reactiveSeed: ray.createRayDofReactiveSeedWGSL,
     reactiveHorizontal: () => ray.createRayDofReactiveDilateWGSL('horizontal'),
     reactiveVertical: () => ray.createRayDofReactiveDilateWGSL('vertical') };
+  if (split) {
+    factories.coarseGather = ray.createRayDofSplitCoarseGatherWGSL;
+    factories.reconstruct = ray.createRayDofSplitReconstructWGSL;
+  }
   const sources = { control: build('outputResolved'), reactive: build('outputResolvedReactive'),
     post: h.window.EngineShaderChunks.webgpuPost.createPostWGSL('rgba16float'), maskCopy: MASK_COPY };
   for (const [name, factory] of Object.entries(factories)) sources[name] = factory();
@@ -94,7 +98,7 @@ export async function runDofReactive([modulePath, output, variant = 'area']) {
         const info = await module.getCompilationInfo(); assert.ok(!info.messages.some(m => m.type === 'error'), JSON.stringify(info.messages));
         pipelines[id] = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint } });
       }
-      owner = createWebGPUDofOwner({ device, shaderFactories: factories, reactive: true, coherent });
+      owner = createWebGPUDofOwner({ device, shaderFactories: factories, reactive: true, coherent, split });
       assert.equal(await owner.prepare(), false); assert.equal(owner.getStatus().retainedBytes, 0);
       assert.equal(await owner.prepare({ enabled: true }), true);
       const prepared = owner.getStatus();

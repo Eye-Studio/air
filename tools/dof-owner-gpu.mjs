@@ -10,19 +10,25 @@ import { decodeHalf } from './dof-prefilter-gpu.mjs';
 
 async function main([modulePath, output, variant = 'binned']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
-  assert.ok(['binned', 'disc', 'area'].includes(variant));
+  assert.ok(['binned', 'disc', 'area', 'split'].includes(variant));
+  const split = variant === 'split';
   const { ray } = await loadRayTransport('glass');
   const ownerSource = (await readFile(new URL('../rhi/webgpu-dof-owner.mjs', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   const planSource = (await readFile(new URL('../engine/render/dof-view-plan.mjs', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   await writeFile(join(output, 'owner.mjs.txt'), ownerSource); await writeFile(join(output, 'view-plan.mjs.txt'), planSource);
-  const shaderFactories = { prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
-    gather: variant === 'area' ? ray.createRayDofAreaGatherWGSL : variant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+  const shaderFactories = { prefilter: split ? ray.createRayDofCoherentPrefilterWGSL : ray.createRayDofLayerPrefilterWGSL,
+    reduce: split ? ray.createRayDofCoherentReduceWGSL : ray.createRayDofReduceWGSL,
+    gather: split ? ray.createRayDofSplitGatherWGSL : variant === 'area' ? ray.createRayDofAreaGatherWGSL : variant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+  if (split) {
+    shaderFactories.coarseGather = ray.createRayDofSplitCoarseGatherWGSL;
+    shaderFactories.reconstruct = ray.createRayDofSplitReconstructWGSL;
+  }
   const sourceSha256 = {};
   for (const [id, factory] of Object.entries(shaderFactories)) {
     const source = factory(); sourceSha256[id] = createHash('sha256').update(source).digest('hex');
     await writeFile(join(output, id + '.wgsl'), source);
   }
-  const evidence = new URL(`../docs/evidence/dof-${variant}-image-20261107/`, import.meta.url);
+  const evidence = new URL(`../docs/evidence/dof-${split ? 'binned' : variant}-image-20261107/`, import.meta.url);
   const originalColor = await readFile(new URL('input-color.bin', evidence)), originalDepth = await readFile(new URL('input-depth.bin', evidence));
   const api = await import(pathToFileURL(modulePath).href); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
@@ -42,7 +48,7 @@ async function main([modulePath, output, variant = 'binned']) {
         device.queue.submit([encoder.finish()]); owner.afterSubmit();
         await read.mapAsync(GPUMapMode.READ); const bytes = Buffer.from(read.getMappedRange().slice(0)); read.unmap(); return bytes;
       };
-      owner = createWebGPUDofOwner({ device, shaderFactories });
+      owner = createWebGPUDofOwner({ device, shaderFactories, coherent: split, split });
       assert.equal(await owner.prepare(), false); assert.equal(owner.getStatus().retainedBytes, 0);
       assert.equal(await owner.prepare({ enabled: true }), true);
       const prepared = owner.getStatus(); assert.ok(prepared.stages.every(s => s.state === 'ready' && s.milliseconds >= 0));
@@ -52,9 +58,13 @@ async function main([modulePath, output, variant = 'binned']) {
       for (const mode of [1, 2, 3]) {
         const encoder = device.createCommandEncoder(); owner.beginFrame();
         assert.equal(owner.encodeView({ enabled: true, key: 'mono', encoder, depth, color, target, inputRect: [0, 0, 128, 80], mode, ...optics }), true);
-        const actual = await readTarget(encoder), expected = await readFile(new URL(`mode${mode}.bin`, evidence));
-        assert.deepEqual(actual, expected, `Owner mode${mode} differs from separately executed four-stage chain`);
-        await writeFile(join(output, `mode${mode}.bin`), actual); modes.push({ mode, exactStandaloneBytes: true, retainedBytes: owner.getStatus().retainedBytes });
+        const actual = await readTarget(encoder);
+        if (split) {
+          for (let i = 0; i < actual.length; i += 2) assert.ok(Number.isFinite(decodeHalf(actual.readUInt16LE(i))));
+          for (let i = 6; i < actual.length; i += 8) assert.equal(actual.readUInt16LE(i), originalColor.readUInt16LE(i));
+        } else assert.deepEqual(actual, await readFile(new URL(`mode${mode}.bin`, evidence)), `Owner mode${mode} differs from separately executed four-stage chain`);
+        await writeFile(join(output, `mode${mode}.bin`), actual); modes.push({ mode, exactStandaloneBytes: !split,
+          finiteAndAlphaPreserved: true, retainedBytes: owner.getStatus().retainedBytes });
       }
       const z = new Float32Array(128 * 80 * 4), colors = new Uint16Array(128 * 80 * 4);
       for (let y = 0; y < 80; y++) for (let x = 0; x < 128; x++) {
@@ -85,7 +95,7 @@ async function main([modulePath, output, variant = 'binned']) {
       assert.equal(owner.getStatus().views, 0); await owner.dispose();
       assert.equal(owner.getStatus().retainedBytes, 0); assert.equal(owner.getStatus().retirementJobs, 0);
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
-      return { passed: true, scope: 'Actual production DOF owner GPU roundtrip and odd stereo isolation; not ordinary game routing/native export/FPS', sourceSha256,
+      return { passed: true, variant, scope: 'Actual production DOF owner GPU roundtrip and odd stereo isolation; not ordinary game routing/native export/FPS', sourceSha256,
         ownerSourceSha256: createHash('sha256').update(ownerSource).digest('hex'), planSourceSha256: createHash('sha256').update(planSource).digest('hex'),
         adapter: adapter.info.description, modes, stereo, preparedStages: prepared.stages, offViews: 0, disposedRetainedBytes: 0, errors };
     } finally {

@@ -49,6 +49,15 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Split-resolution DOF successor: docs/dof-split-resolution-2026-11-07.md.
+  Querysplit QA only: complementary per-source4..8px bands, dense half/quarter
+  gathers and reconstruction.1280GPUcontrols/16phase,32filleddisc and32CoC
+  continuity checks pass; actual history/odd-eye owner pass. Stable one-device
+  A/B/A8.749/4.063/8.815ms, drift.746%, component speed gate passes (NOT FPS,
+  excludes reactive work). Next ordinary motion/occlusion/image/frame-budget
+  acceptance and distinct method policy; no public/default activation.
+  Web196.8s/CargoNaga12.76s pass; focused149pass, full4559pass/39skip/0fail.
+
 - Exact DOF optimization closures:
   docs/dof-exact-optimization-rejection-2026-11-07.md. Unrolled32output packets
   byte-exact but cost/drift reject. Shared tiled64quality controls pass yet

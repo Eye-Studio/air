@@ -4,10 +4,11 @@ import { planDofReactiveView } from '../engine/render/dof-reactive-plan.mjs';
 /** Optional per-view DOF resources. Host calls afterSubmit only AFTER queue.submit,
  * or discardFrame only after abandoning that encoder. No implicit frame waits. */
 export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 256 * 1024 ** 2,
-  maxTotalBytes = 512 * 1024 ** 2, maxViews = 8, reactive = false, coherent = false, admitCompile = work => work() } = {}) {
+  maxTotalBytes = 512 * 1024 ** 2, maxViews = 8, reactive = false, coherent = false, split = false, admitCompile = work => work() } = {}) {
   if (!device?.queue) throw TypeError('DOF requires a GPU device');
   if (typeof reactive !== 'boolean') throw TypeError('DOF reactive mode must be boolean');
   if (typeof coherent !== 'boolean') throw TypeError('DOF coherent mode must be boolean');
+  if (typeof split !== 'boolean' || split && !coherent) throw TypeError('Split DOF requires coherent sources');
   if (typeof admitCompile !== 'function') throw TypeError('DOF compiler admission must be a function');
   for (const value of [maxViewBytes, maxTotalBytes, maxViews])
     if (!Number.isSafeInteger(value) || value < 1) throw RangeError('Invalid DOF ownership budget');
@@ -15,7 +16,7 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
   let failure = null, retirementFailure = null, retiringBytes = 0, deviceLost = false, requested = false;
   const compiledPasses = {};
   const views = new Map(), retired = new Set(), pending = new Set(), unfenced = new Set();
-  const stages = ['prefilter', 'reduce', 'gather', 'composite', ...(reactive ? ['reactiveSeed', 'reactiveHorizontal', 'reactiveVertical'] : [])]
+  const stages = ['prefilter', 'reduce', 'gather', ...(split ? ['coarseGather', 'reconstruct'] : []), 'composite', ...(reactive ? ['reactiveSeed', 'reactiveHorizontal', 'reactiveVertical'] : [])]
     .map(id => ({ id, state: 'waiting', milliseconds: null }));
   const open = () => { if (closed || deviceLost) throw Error('DOF owner disposed or device lost'); };
   const retainedBytes = () => retiringBytes + [...views.values(), ...retired].reduce((n, v) => n + v.bytes, 0);
@@ -80,12 +81,13 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
             ] });
             layout = device.createPipelineLayout({ bindGroupLayouts: [bindings] });
           }
-          if (coherent && (stage.id === 'gather' || stage.id === 'reduce')) {
-            const entries = stage.id === 'gather' ? [
+          if (coherent && (stage.id === 'gather' || stage.id === 'coarseGather' || stage.id === 'reduce')) {
+            const entries = stage.id !== 'reduce' ? [
               { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', minBindingSize: 48 } },
               { binding: 1, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
               { binding: 2, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
               ...[3, 4].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } })),
+              ...(split ? [5, 6].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } })) : []),
             ] : [
               ...[0, 1, 2, 3].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: binding === 3 ? 'unfilterable-float' : 'float' } })),
               ...[4, 5, 6, 7].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: binding === 7 ? 'rgba32float' : 'rgba16float' } })),
@@ -116,13 +118,17 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
     const bundle = { resources: [], bytes, size: plan.size, reactiveSize: plan.reactivePlan?.size,
       reactivePlan: plan.reactivePlan, destroyed: false, external: null, groups: null };
     try {
-      const texture = (levels, format = 'rgba16float') => {
-        const resource = device.createTexture({ label: 'dof-view-layer', size: plan.size,
+      const texture = (levels, format = 'rgba16float', size = plan.size) => {
+        const resource = device.createTexture({ label: 'dof-view-layer', size,
           mipLevelCount: levels, format, usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
         bundle.resources.push(resource); return resource;
       };
       bundle.layers = Array.from({ length: 4 }, (_, i) => texture(plan.mipSizes.length, coherent && i === 3 ? 'rgba32float' : 'rgba16float'));
       bundle.blurred = Array.from({ length: 2 }, () => texture(1));
+      if (split) {
+        bundle.fine = Array.from({ length: 2 }, () => texture(1));
+        bundle.coarse = Array.from({ length: 2 }, () => texture(1, 'rgba16float', plan.size.map(n => Math.ceil(n / 2))));
+      }
       bundle.uniforms = [48, 16, ...(reactive ? [32] : [])].map(size => {
         const resource = device.createBuffer({ label: 'dof-view-frame', size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
         bundle.resources.push(resource); return resource;
@@ -151,11 +157,15 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
       reduce: plan.mipSizes.slice(1).map((_, i) => group(pipelines.reduce,
         [...layers.map(t => single(t, i)), ...layers.map(t => single(t, i + 1))])),
       gather: group(pipelines.gather, coherent
-        ? [{ buffer: bundle.uniforms[0] }, textures.color.createView(), layers[3].createView(), ...blurred.map(t => t.createView())]
+        ? [{ buffer: bundle.uniforms[0] }, textures.color.createView(), layers[3].createView(), ...(split ? [...bundle.fine, ...bundle.coarse] : blurred).map(t => t.createView())]
         : [{ buffer: bundle.uniforms[1] }, layers[0].createView(), layers[1].createView(), layers[3].createView(), sampler, ...blurred.map(t => t.createView())]),
       composite: group(pipelines.composite, [{ buffer: bundle.uniforms[0] }, textures.depth.createView(), textures.color.createView(),
         ...blurred.map(t => t.createView()), layers[2].createView(), sampler, textures.target.createView()]),
     };
+    if (split) groups.reconstruct = group(pipelines.reconstruct, [{ buffer: bundle.uniforms[0] },
+      ...[...bundle.fine, ...bundle.coarse].map(t => t.createView()), sampler, ...blurred.map(t => t.createView())]);
+    if (split) groups.coarseGather = group(pipelines.coarseGather, [{ buffer: bundle.uniforms[0] }, textures.color.createView(), layers[3].createView(),
+      ...[...bundle.fine, ...bundle.coarse].map(t => t.createView())]);
     if (reactive) {
       const packet = { buffer: bundle.uniforms[2] }, mask = bundle.maskViews;
       groups.reactiveSeed = group(pipelines.reactiveSeed, [packet, textures.material.createView(), textures.motion.createView(), mask[0]]);
@@ -183,8 +193,11 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
     }
     let bundle = views.get(key);
     const standardPlan = planDofView({ sourceSize: [color.width, color.height], inputRect, mode, seed, apertureDiameter, focusDistance, fovScale });
-    const basePlan = coherent ? { ...standardPlan, textureBytes: standardPlan.textureBytes +
-      8 * standardPlan.mipSizes.reduce((sum, [w, h]) => sum + w * h, 0) } : standardPlan;
+    const extraCoherentBytes = coherent ? 8 * standardPlan.mipSizes.reduce((sum, [w, h]) => sum + w * h, 0) : 0;
+    const extraSplitBytes = split ? 16 * (standardPlan.size[0] * standardPlan.size[1] +
+      Math.ceil(standardPlan.size[0] / 2) * Math.ceil(standardPlan.size[1] / 2)) : 0;
+    const basePlan = coherent || split ? { ...standardPlan,
+      textureBytes: standardPlan.textureBytes + extraCoherentBytes + extraSplitBytes } : standardPlan;
     // Recursive mip-footprint analysis is geometry work, not a per-frame cost.
     const cachedReactive = reactive && bundle?.reactiveSize.every((v, i) => v === inputRect[i + 2]) ? bundle.reactivePlan : null;
     const plan = reactive ? { ...basePlan, reactivePlan: cachedReactive || planDofReactiveView({ inputRect }) } : basePlan;
@@ -213,7 +226,12 @@ export function createWebGPUDofOwner({ device, shaderFactories, maxViewBytes = 2
     };
     dispatch('prefilter', groups.prefilter, plan.size);
     groups.reduce.forEach((group, i) => dispatch('reduce', group, plan.mipSizes[i + 1]));
-    dispatch('gather', groups.gather, plan.size); dispatch('composite', groups.composite, inputRect.slice(2));
+    dispatch('gather', groups.gather, plan.size);
+    if (split) {
+      dispatch('coarseGather', groups.coarseGather, plan.size.map(n => Math.ceil(n / 2)));
+      dispatch('reconstruct', groups.reconstruct, plan.size);
+    }
+    dispatch('composite', groups.composite, inputRect.slice(2));
     if (reactive) for (const id of ['reactiveSeed', 'reactiveHorizontal', 'reactiveVertical']) dispatch(id, groups[id], inputRect.slice(2));
     return true;
   }

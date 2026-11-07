@@ -14,14 +14,14 @@
   const RESOLVE_SLOT_BYTES = 256;
 
   function layeredDofRequested() {
-    try { return typeof location !== 'undefined' && ['1', 'disc', 'area', 'coherent'].includes(new URLSearchParams(location.search || '').get('layeredDof')); }
+    try { return typeof location !== 'undefined' && ['1', 'disc', 'area', 'coherent', 'split'].includes(new URLSearchParams(location.search || '').get('layeredDof')); }
     catch (_) { return false; }
   }
 
   function layeredDofKernelRequested() {
     try {
       const value = typeof location !== 'undefined' ? new URLSearchParams(location.search || '').get('layeredDof') : null;
-      return value === 'coherent' ? 'coherent' : value === 'area' ? 'area' : value === 'disc' ? 'disc' : 'binned';
+      return value === 'split' ? 'split' : value === 'coherent' ? 'coherent' : value === 'area' ? 'area' : value === 'disc' ? 'disc' : 'binned';
     }
     catch (_) { return 'binned'; }
   }
@@ -305,7 +305,7 @@ async function createWebGPURHI(canvas, {
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
-    if (!['binned', 'disc', 'area', 'coherent'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
+    if (!['binned', 'disc', 'area', 'coherent', 'split'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -506,14 +506,17 @@ async function createWebGPURHI(canvas, {
     const dofViewActive = [];
     if (layeredDof) {
       const ray = window.EngineShaderChunks.webgpuRay;
-      const coherent = layeredDofKernel === 'coherent';
-      dofOwner = window.EngineWebGPUDof.create({ device, coherent, reactive: coherent || layeredDofKernel === 'area',
+      const split = layeredDofKernel === 'split';
+      const coherent = split || layeredDofKernel === 'coherent';
+      dofOwner = window.EngineWebGPUDof.create({ device, coherent, split, reactive: coherent || layeredDofKernel === 'area',
         admitCompile: work => proPipelines.admitDofCompile(work), shaderFactories: {
         prefilter: coherent ? ray.createRayDofCoherentPrefilterWGSL : ray.createRayDofLayerPrefilterWGSL,
         reduce: coherent ? ray.createRayDofCoherentReduceWGSL : ray.createRayDofReduceWGSL,
-        gather: coherent ? ray.createRayDofCoherentGatherWGSL : layeredDofKernel === 'area' ? ray.createRayDofAreaGatherWGSL
+        gather: split ? ray.createRayDofSplitGatherWGSL : coherent ? ray.createRayDofCoherentGatherWGSL : layeredDofKernel === 'area' ? ray.createRayDofAreaGatherWGSL
           : layeredDofKernel === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL,
         composite: ray.createRayDofCompositeWGSL,
+        coarseGather: ray.createRayDofSplitCoarseGatherWGSL,
+        reconstruct: ray.createRayDofSplitReconstructWGSL,
         reactiveSeed: ray.createRayDofReactiveSeedWGSL,
         reactiveHorizontal: () => ray.createRayDofReactiveDilateWGSL('horizontal'),
         reactiveVertical: () => ray.createRayDofReactiveDilateWGSL('vertical'),
@@ -947,7 +950,7 @@ async function createWebGPURHI(canvas, {
       },
       ensureOutputDofPipeline,
       getLayeredDofStatus() { return dofOwner ? { ...dofOwner.getStatus(), active: dofFrameApplied,
-        kernel: layeredDofKernel, radianceReady: proPipelines.hasDofRadiance() } : null; },
+        kernel: layeredDofKernel, radianceReady: proPipelines.hasDofRadiance({ reactive: dofOwner.reactive }) } : null; },
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;

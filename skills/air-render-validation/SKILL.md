@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Split successor: docs/dof-split-resolution-2026-11-07.md.1280GPU controls plus
+filled/transition16phase coverage; actual owner/history/odd eyes pass. One-device
+A/B/A8.749/4.063/8.815ms, drift.746%: component speed, NOT whole-frame or image
+equivalence. Fine/coarse reconstruction adds variance; ordinary scene still OPEN.
+
 DOF shape vs execution: docs/dof-final-chain-and-shape-2026-11-07.md.
 Full shared chain30D3D12controls pass yet filled-disc shape fails all3R24modes.
 Keep independent shape/energy/transport/cost gates; do not infer visual quality

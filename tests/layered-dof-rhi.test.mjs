@@ -39,6 +39,13 @@ test('reactive final uses current metadata and per-eye mask, caching only the sa
   assert.deepEqual(events.map(e => e[0]), ['pass']);
   assert.equal(events[0][1].outputPassId, 'output');
 });
+test('layered status reports readiness for the actual reactive output bank', () => {
+  const calls = [], context = { dofOwner: { reactive: true, getStatus: () => ({ ready: true }) },
+    dofFrameApplied: true, layeredDofKernel: 'split', proPipelines: { hasDofRadiance(options) { calls.push(options); return options.reactive; } } };
+  vm.runInNewContext('this.api=({' + section('      getLayeredDofStatus()', '      dispose()') + '});', context);
+  assert.equal(context.api.getLayeredDofStatus().radianceReady, true);
+  assert.equal(calls[0].reactive, true);
+});
 test('ordinary final output encodes DOF before optics, preserves raw HDR and actual eye offsets', () => {
   const events = [], resolved = {}, sourceBinding = {}, corrected = {}, scratch = {}, depth = {};
   const context = { Math, dofFrameActive: true, dofFrameApplied: false, dofSerial: 81, layeredDof: true, encoder: {}, dofOutputBindGroup: null,
@@ -116,6 +123,8 @@ test('scene module registration bundles optional sources without starting a devi
   assert.equal(context.requested(), true); assert.equal(context.kernel(), 'disc');
   context.location.search = '?layeredDof=coherent';
   assert.equal(context.requested(), true); assert.equal(context.kernel(), 'coherent');
+  context.location.search = '?layeredDof=split';
+  assert.equal(context.requested(), true); assert.equal(context.kernel(), 'split');
   context.location.search = '?layeredDof=1'; assert.equal(context.kernel(), 'binned');
 });
 

@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Split-resolution DOF: `docs/dof-split-resolution-2026-11-07.md`. Source-weighted
+two-resolution operator passes1280GPU controls and stable paired component
+speed; browser querysplit QA, no game/native/default acceptance yet.
 DOF exact-work closures: `docs/dof-exact-optimization-rejection-2026-11-07.md`.
 Unrolled/shared-tiled cost gates fail; archived QA sources only. Next bounded
 CoC-aware sample/mip policy, preserving exact-reference quality comparisons.

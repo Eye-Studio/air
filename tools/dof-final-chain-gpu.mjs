@@ -23,10 +23,12 @@ function half(value) {
 
 export async function runDofFinalChain([modulePath, output, fixtureMode = 'default', gatherVariant = 'binned']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output), 'Require absolute Dawn index.js and NEW output directory');
-  assert.ok(['default', 'cost'].includes(fixtureMode), 'Unknown fixture mode');
-  assert.ok(['binned', 'disc', 'area', 'coherent', 'unrolled', 'tiled'].includes(gatherVariant), 'Unknown DOF gather variant');
-  const coherent = ['coherent', 'unrolled', 'tiled'].includes(gatherVariant);
-  const cost = fixtureMode === 'cost', W = cost ? 960 : 128, H = cost ? 544 : 80, ROW = W * 8;
+  assert.ok(['default', 'cost', 'paired'].includes(fixtureMode), 'Unknown fixture mode');
+  assert.ok(['binned', 'disc', 'area', 'coherent', 'unrolled', 'tiled', 'split'].includes(gatherVariant), 'Unknown DOF gather variant');
+  const split = gatherVariant === 'split';
+  const coherent = ['coherent', 'unrolled', 'tiled', 'split'].includes(gatherVariant);
+  const cost = fixtureMode !== 'default', W = cost ? 960 : 128, H = cost ? 544 : 80, ROW = W * 8;
+  assert.ok(fixtureMode !== 'paired' || split, 'Paired workload compares split against coherent');
   assert.equal(ROW % 256, 0);
   await mkdir(output);
   const h = await loadRayTransport('specular'), ray = h.ray;
@@ -37,7 +39,11 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
   const sources = { source: build('outputRadiance'), final: build('outputResolved') };
   const factories = { prefilter: coherent ? ray.createRayDofCoherentPrefilterWGSL : ray.createRayDofLayerPrefilterWGSL,
     reduce: coherent ? ray.createRayDofCoherentReduceWGSL : ray.createRayDofReduceWGSL,
-    gather: retainedGather ? () => retainedGather : coherent ? ray.createRayDofCoherentGatherWGSL : gatherVariant === 'area' ? ray.createRayDofAreaGatherWGSL : gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+    gather: split ? ray.createRayDofSplitGatherWGSL : retainedGather ? () => retainedGather : coherent ? ray.createRayDofCoherentGatherWGSL : gatherVariant === 'area' ? ray.createRayDofAreaGatherWGSL : gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+  if (split) {
+    factories.coarseGather = ray.createRayDofSplitCoarseGatherWGSL;
+    factories.reconstruct = ray.createRayDofSplitReconstructWGSL;
+  }
   for (const [id, factory] of Object.entries(factories)) sources[id] = factory();
   for (const [id, code] of Object.entries(sources)) await writeFile(join(output, id + '.wgsl'), code, { flag: 'wx' });
   const uniformStruct = /struct FrameUniforms\s*\{([^}]+)\}/.exec(h.window.EngineWgslModuleSelector.maskStageComments(sources.final))[1];
@@ -68,7 +74,7 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
     const timestamps = adapter.features.has('timestamp-query');
     const device = await adapter.requestDevice({ requiredFeatures: timestamps ? ['timestamp-query'] : [],
       requiredLimits: { maxStorageTexturesPerShaderStage: 7 } });
-    const owned = [], errors = [], cleanupErrors = [], compileMs = {}; let owner, failure, result, closing = false;
+    const owned = [], errors = [], cleanupErrors = [], compileMs = {}, extraOwners = []; let owner, failure, result, closing = false;
     const onError = e => errors.push(String(e.error?.message ?? e.error));
     device.addEventListener('uncapturederror', onError);
     device.lost.then(info => { if (!closing || info.reason !== 'destroyed') errors.push(`Device lost: ${info.message}`); });
@@ -86,7 +92,7 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
         pipelines[id] = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: id === 'source' ? 'outputRadianceMain' : 'outputMain' } });
         compileMs[id] = performance.now() - started;
       }
-      owner = createWebGPUDofOwner({ device, shaderFactories: factories, coherent }); await owner.prepare({ enabled: true });
+      owner = createWebGPUDofOwner({ device, shaderFactories: factories, coherent, split }); await owner.prepare({ enabled: true });
       const prepared = owner.getStatus();
       const uniforms = buffer(uniformSize, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
       const waterBuffer = buffer(128, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
@@ -226,8 +232,68 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
           }
         }
       }
-      let batchTiming = { available: false, reason: 'Adapter lacks timestamp-query; no CPU wall-time substitute' };
-      if (timestamps) {
+      let batchTiming = { available: false, reason: timestamps && fixtureMode === 'paired'
+        ? 'Replaced by ordered A/B/A; see pairedTiming' : 'Adapter lacks timestamp-query; no CPU wall-time substitute' };
+      let pairedTiming = null;
+      if (timestamps && fixtureMode === 'paired') {
+        const controlSource = ray.createRayDofCoherentGatherWGSL();
+        await save('paired-control-gather.wgsl', Buffer.from(controlSource));
+        const control = createWebGPUDofOwner({ device, coherent: true, shaderFactories: {
+          prefilter: ray.createRayDofCoherentPrefilterWGSL, reduce: ray.createRayDofCoherentReduceWGSL,
+          gather: () => controlSource, composite: ray.createRayDofCompositeWGSL,
+        } });
+        extraOwners.push(control); await control.prepare({ enabled: true });
+        const warmup = 32, measuredCount = 12, count = warmup + measuredCount;
+        const querySet = device.createQuerySet({ type: 'timestamp', count: 2 }); owned.push(querySet);
+        const resolve = buffer(256, GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC);
+        const readback = buffer(count * 256, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
+        const cohorts = [], images = [];
+        device.queue.writeBuffer(uniforms, 0, uniformPackets.get(3));
+        for (const [id, activeOwner] of [['control-before', control], ['split', owner], ['control-after', control]]) {
+          for (let i = 0; i < count; i++) {
+            const encoder = device.createCommandEncoder(); activeOwner.beginFrame();
+            encoder.beginComputePass({ timestampWrites: { querySet, beginningOfPassWriteIndex: 0 } }).end();
+            encodeStage(encoder, 'source');
+            activeOwner.encodeView({ enabled: true, key: 'mono', encoder, depth: hit[0], color: corrected,
+              target: blurred, inputRect: [0, 0, W, H], mode: 3, seed: 0, ...optics });
+            encodeStage(encoder, 'final');
+            encoder.beginComputePass({ timestampWrites: { querySet, endOfPassWriteIndex: 1 } }).end();
+            encoder.resolveQuerySet(querySet, 0, 2, resolve, 0);
+            encoder.copyBufferToBuffer(resolve, 0, readback, i * 256, 16);
+            if (i === count - 1) encoder.copyTextureToBuffer({ texture: scene }, { buffer: reads[2], bytesPerRow: ROW }, [W, H]);
+            device.queue.submit([encoder.finish()]); activeOwner.afterSubmit();
+          }
+          await readback.mapAsync(GPUMapMode.READ); let bytes;
+          try { bytes = Buffer.from(readback.getMappedRange().slice(0)); } finally { readback.unmap(); }
+          const rows = Array.from({ length: count }, (_, i) => {
+            const a = bytes.readBigUInt64LE(i * 256), b = bytes.readBigUInt64LE(i * 256 + 8);
+            assert.ok(b > a && b - a < 120000000000n);
+            return { index: i, warmup: i < warmup, gpuMs: Number(b - a) / 1e6 };
+          });
+          const sorted = rows.slice(warmup).map(r => r.gpuMs).sort((a, b) => a - b);
+          cohorts.push({ id, rows, medianGpuMs: (sorted[5] + sorted[6]) / 2, p95GpuMs: sorted[11],
+            packet: await save('paired-' + id + '-timestamps.bin', bytes) });
+          await reads[2].mapAsync(GPUMapMode.READ); let image;
+          try { image = Buffer.from(reads[2].getMappedRange().slice(0)); } finally { reads[2].unmap(); }
+          images.push(image); await save('paired-' + id + '-final.bin', image);
+        }
+        assert.deepEqual(images[0], images[2], 'Control output changed across paired workload');
+        let rgbAbsoluteSum = 0, rgbMaximum = 0;
+        for (let p = 0; p < W * H; p++) for (let c = 0; c < 3; c++) {
+          const a = decodeHalf(images[0].readUInt16LE(p * 8 + c * 2)), b = decodeHalf(images[1].readUInt16LE(p * 8 + c * 2));
+          assert.ok(Number.isFinite(a) && Number.isFinite(b)); const delta = Math.abs(a - b);
+          rgbAbsoluteSum += delta; rgbMaximum = Math.max(rgbMaximum, delta);
+        }
+        const [before, candidate, after] = cohorts.map(c => c.medianGpuMs);
+        const controlDrift = Math.abs(after - before) / ((after + before) / 2);
+        pairedTiming = { cohorts, warmupFramesPerCohort: warmup, measuredFramesPerCohort: measuredCount,
+          controlDrift, stable: controlDrift <= .05,
+          speedGate: controlDrift <= .05 && candidate <= .8 * Math.min(before, after),
+          scope: 'Controlled correction+DOF+optics; excludes reactive masks/motion, not game FPS',
+          exactControlImages: true, splitImageDelta: { meanAbsolute: rgbAbsoluteSum / (W * H * 3), maximumAbsolute: rgbMaximum },
+          imageEquivalenceAccepted: false };
+        await control.dispose();
+      } else if (timestamps) {
         const count = 10, warmup = 2, querySet = device.createQuerySet({ type: 'timestamp', count: 2 }); owned.push(querySet);
         const resolve = buffer(256, GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC);
         const readback = buffer(count * 256, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
@@ -280,18 +346,23 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
         controls: { aboveDisabledByteComparison: !cost, underwaterContrastAgainstAbove: !cost,
           omittedDispatchPoison: !cost, cpuPrecorrectedReference: !cost,
           costModeOmissions: cost ? 'Above/disabled, omitted and CPU-reference variants intentionally skipped to bound artifacts; per-pixel source attenuation, raw input, finite/alpha and repeat checks remain' : null },
-        costScope: cost ? '960x544 resampled retained component workload; six readback cases and three ten-frame GPU batches, not an ordinary scene/frame or FPS measurement' : null,
+        costScope: fixtureMode === 'paired'
+          ? '960x544 controlled correction+DOF+optics; three A/B/A cohorts of 32 warmup and 12 measured frames; not game FPS'
+          : cost ? '960x544 resampled retained component workload; six readback cases and three ten-frame GPU batches, not an ordinary scene/frame or FPS measurement' : null,
         sourceSha256: Object.fromEntries(Object.entries(sources).map(([id, code]) => [id, sha(code)])),
         uniformBytes: fields.length * 16, allocatedUniformBytes: uniformSize, inputPins, compileMs,
         compileMsScope: 'Host duration from before createShaderModule through compilation diagnostics and pipeline creation await',
         materialTagRoles: { 0: 'ordinary', 18: 'late character', 48: 'non-character late provenance only', 80: 'late rigid (bit64)' },
         ownerPreparation: prepared.stages,
-        adapter: adapter.info.description, timestampsAvailable: timestamps, batchTiming, records, errors,
+        adapter: adapter.info.description, timestampsAvailable: timestamps, batchTiming, pairedTiming, records, errors,
         cpuReferenceComparison: 'Half-quantized CPU exp reference, relative 0.004 tolerance; NOT bit-exact GPU transcendental attestation',
         scope: 'Controlled correction+owner+final optics with diagnostic PNGs. Not ordinary game, post-history, native, filled-disk bokeh quality or FPS acceptance',
         gatherVariant, visualQualityAccepted: false, performanceAccepted: false, ordinaryAccepted: false };
     } catch (error) { failure = error; }
     finally {
+      for (const extra of extraOwners) {
+        try { if (extra.getStatus().frameOpen) extra.discardFrame(); await extra.dispose(); } catch (e) { cleanupErrors.push(e); }
+      }
       try { if (owner?.getStatus().frameOpen) owner.discardFrame(); await owner?.dispose(); } catch (e) { cleanupErrors.push(e); }
       for (const r of owned) { try { r.destroy(); } catch (e) { cleanupErrors.push(e); } }
       closing = true; let destroyed = false;

@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Split-resolution successor: `../../docs/dof-split-resolution-2026-11-07.md`.
+Per-source4..8px complementary bands, exact small/quarter large area gathers,
+dense separate dispatches and linear reconstruction.1280GPU/16phase controls,
+32filleddisc +32continuity pass; A/B/A8.749/4.063/8.815ms drift.746% speed PASS.
+NOT game FPS or reactive cost. Querysplit only; ordinary/method/native gates OPEN.
+
 Exact traversal closures: `../../docs/dof-exact-optimization-rejection-2026-11-07.md`.
 Unrolled four-lane source is byte-exact but cost/drift reject;12KiB shared tiled
 source passes64controls but costs24-28ms. Generators removed from runtime,

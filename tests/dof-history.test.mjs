@@ -140,9 +140,9 @@ test('QA query selection adds area while preserving Off, query1 binned and disc'
     vm.runInNewContext(source.slice(start, end) + '\nthis.enabled=layeredDofRequested();this.kernel=layeredDofKernelRequested();', context);
     assert.equal(context.enabled, enabled); assert.equal(context.kernel, kernel);
   }
-  assert.match(source, /\['binned', 'disc', 'area', 'coherent'\]\.includes\(layeredDofKernel\)/);
+  assert.match(source, /\['binned', 'disc', 'area', 'coherent', 'split'\]\.includes\(layeredDofKernel\)/);
   const modules = readFileSync(new URL('../env/browser/modules.mjs', import.meta.url), 'utf8');
   assert.ok(modules.indexOf("import '../../shaders/webgpu/ray-dof-area-gather.js'") >
     modules.indexOf("import '../../shaders/webgpu/ray-dof-disc-gather.js'"));
-  assert.match(source, /gather: coherent \? ray\.createRayDofCoherentGatherWGSL : layeredDofKernel === 'area' \? ray\.createRayDofAreaGatherWGSL\s*: layeredDofKernel === 'disc' \? ray\.createRayDofDiscGatherWGSL : ray\.createRayDofBinnedGatherWGSL/);
+  assert.match(source, /layeredDofKernel === 'disc' \? ray\.createRayDofDiscGatherWGSL : ray\.createRayDofBinnedGatherWGSL/);
 });

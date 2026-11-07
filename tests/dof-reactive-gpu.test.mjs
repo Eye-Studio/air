@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 test('retained reactive GPU chain rejects vacated halos without disabling safe history', async () => {
-  const base = new URL('../docs/evidence/dof-coherent-history-20261107/', import.meta.url);
+  const base = new URL('../docs/evidence/dof-split-history-20261107/', import.meta.url);
   const report = JSON.parse(readFileSync(new URL('report.json', base)));
   const index = JSON.parse(readFileSync(new URL('packet-index.json', base)));
   const archive = readFileSync(new URL('packets.json.gz', base));
@@ -23,7 +23,8 @@ test('retained reactive GPU chain rejects vacated halos without disabling safe h
   }
   const { ray, manifest } = await loadRayTransport('specular');
   const sources = { prefilter: ray.createRayDofCoherentPrefilterWGSL(), reduce: ray.createRayDofCoherentReduceWGSL(),
-    gather: ray.createRayDofCoherentGatherWGSL(), composite: ray.createRayDofCompositeWGSL(),
+    gather: ray.createRayDofSplitGatherWGSL(), composite: ray.createRayDofCompositeWGSL(),
+    coarseGather: ray.createRayDofSplitCoarseGatherWGSL(), reconstruct: ray.createRayDofSplitReconstructWGSL(),
     reactiveSeed: ray.createRayDofReactiveSeedWGSL(),
     reactiveHorizontal: ray.createRayDofReactiveDilateWGSL('horizontal'),
     reactiveVertical: ray.createRayDofReactiveDilateWGSL('vertical') };
@@ -36,7 +37,7 @@ test('retained reactive GPU chain rejects vacated halos without disabling safe h
     assert.equal(source, readFileSync(new URL(id + '.wgsl', base), 'utf8'));
   }
   assert.equal(report.passed, true); assert.deepEqual(report.errors, []); assert.deepEqual(report.cleanupErrors, []);
-  assert.equal(report.variant, 'coherent');
+  assert.equal(report.variant, 'split');
   assert.equal(report.offAndDisposedRetainedBytes, 0);
   assert.equal(report.frames.length, 3);
   for (const frame of report.frames) {

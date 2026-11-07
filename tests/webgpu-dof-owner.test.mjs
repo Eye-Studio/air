@@ -54,6 +54,36 @@ const factories = Object.fromEntries(['prefilter', 'reduce', 'gather', 'composit
 const optics = { apertureDiameter: .4, focusDistance: 2, fovScale: 1, mode: 3 };
 const reactiveFactories = { ...factories, ...Object.fromEntries(['reactiveSeed', 'reactiveHorizontal', 'reactiveVertical'].map(id => [id, () => id])) };
 
+test('split owner uses dense quarter dispatch, isolated stages and complete texture budgets', async () => {
+  const f = fake();
+  assert.throws(() => createWebGPUDofOwner({ device: f.device, split: true }), /requires coherent/);
+  const owner = createWebGPUDofOwner({ device: f.device, coherent: true, split: true,
+    shaderFactories: { ...factories, coarseGather: () => 'coarse', reconstruct: () => 'reconstruct' } });
+  assert.equal(await owner.prepare(), false); assert.deepEqual(f.calls, []);
+  await owner.prepare({ enabled: true });
+  assert.deepEqual(owner.getStatus().stages.map(s => s.id), ['prefilter', 'reduce', 'gather', 'coarseGather', 'reconstruct', 'composite']);
+  const textures = f.external(), encoder = f.encoder(); owner.beginFrame();
+  owner.encodeView({ enabled: true, key: 'odd-eye', encoder, ...textures, ...optics, inputRect: [5, 0, 5, 3] });
+  const passes = encoder.passes, gather = passes.find(p => p.label === 'dof-gather'), coarse = passes.find(p => p.label === 'dof-coarseGather');
+  const reconstruct = passes.find(p => p.label === 'dof-reconstruct');
+  assert.equal(gather.group.entries.length, 7); assert.equal(coarse.group.entries.length, 7);
+  assert.equal(reconstruct.group.entries.length, 8);
+  const coarseTexture = coarse.group.entries[5].resource.resource;
+  assert.deepEqual([coarseTexture.width, coarseTexture.height], [2, 1]);
+  assert.equal(coarse.group.entries[0].resource.buffer.size, 48);
+  assert.equal(reconstruct.group.entries[3].resource.resource, coarseTexture);
+  assert.ok(passes.indexOf(coarse) > passes.indexOf(gather) && passes.indexOf(reconstruct) > passes.indexOf(coarse));
+  const allocated = f.resources.filter(r => !Object.values(textures).includes(r));
+  const expected = allocated.reduce((sum, r) => {
+    if (!r.format) return sum + r.size;
+    let area = 0; for (let l = 0; l < r.mipLevelCount; l++) area += Math.max(1, r.width >> l) * Math.max(1, r.height >> l);
+    return sum + area * (r.format === 'rgba32float' ? 16 : 8);
+  }, 0);
+  assert.equal(owner.getStatus().retainedBytes, expected);
+  owner.discardFrame(); const disposal = owner.dispose(); await f.resolve(); await disposal;
+  assert.equal(owner.getStatus().retainedBytes, 0);
+});
+
 test('coherent owner borrows full HDR and Frame48, budgets float32 packed radii', async () => {
   const f = fake(), owner = createWebGPUDofOwner({ device: f.device, shaderFactories: factories, coherent: true });
   await owner.prepare({ enabled: true });

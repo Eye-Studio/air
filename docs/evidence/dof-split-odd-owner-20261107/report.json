@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "variant": "split",
+  "scope": "Actual production DOF owner GPU roundtrip and odd stereo isolation; not ordinary game routing/native export/FPS",
+  "sourceSha256": {
+    "prefilter": "26d569101253126a1cafb302b1723674ca2c5dae9236c29f3a971ea44dc7a0c6",
+    "reduce": "610e85002b5ec0dad4b56eee04a9c78cbd878180bc830533c1302c196206c574",
+    "gather": "a711d23f9cfff313b595f6569f268b15cbf6211b16681134345d4d2941c9e0d1",
+    "composite": "ae802f192695221bc9e40da8b345b7b2815ecd085ec63c782c2ee33252635842",
+    "coarseGather": "d0bda48abd4ccee751c01196dd6837fad2cfef1f4cd5fc8937b0fac8cba6afcd",
+    "reconstruct": "59ad63e1b63f27772c6bae52240dd62a8001f334babd35d5baf6432f4e09c965"
+  },
+  "ownerSourceSha256": "130ef6ef81a3e1c09791208d8032cb858926b71118ca0c0a81e0fe109ca507ac",
+  "planSourceSha256": "568f11844b6c935de736b74918fe72ec69d93d9077a96860ab950506f5b9ed11",
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "modes": [
+    {
+      "mode": 1,
+      "exactStandaloneBytes": false,
+      "finiteAndAlphaPreserved": true,
+      "retainedBytes": 228624
+    },
+    {
+      "mode": 2,
+      "exactStandaloneBytes": false,
+      "finiteAndAlphaPreserved": true,
+      "retainedBytes": 228624
+    },
+    {
+      "mode": 3,
+      "exactStandaloneBytes": false,
+      "finiteAndAlphaPreserved": true,
+      "retainedBytes": 228624
+    }
+  ],
+  "stereo": [
+    {
+      "name": "left-only",
+      "exactCoverage": true,
+      "noEyeColorMixing": true,
+      "inactivePoison": true,
+      "activeViews": 1
+    },
+    {
+      "name": "both-eyes",
+      "exactCoverage": true,
+      "noEyeColorMixing": true,
+      "inactivePoison": false,
+      "activeViews": 2
+    }
+  ],
+  "preparedStages": [
+    {
+      "id": "prefilter",
+      "state": "ready",
+      "milliseconds": 20.143899999999974
+    },
+    {
+      "id": "reduce",
+      "state": "ready",
+      "milliseconds": 14.279300000000035
+    },
+    {
+      "id": "gather",
+      "state": "ready",
+      "milliseconds": 39.97309999999999
+    },
+    {
+      "id": "coarseGather",
+      "state": "ready",
+      "milliseconds": 39.31290000000001
+    },
+    {
+      "id": "reconstruct",
+      "state": "ready",
+      "milliseconds": 8.358800000000087
+    },
+    {
+      "id": "composite",
+      "state": "ready",
+      "milliseconds": 13.317800000000034
+    }
+  ],
+  "offViews": 0,
+  "disposedRetainedBytes": 0,
+  "errors": []
+}
