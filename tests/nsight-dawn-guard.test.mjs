@@ -865,6 +865,68 @@ test('DomainCache thirty-two AST combinations require the full standalone recove
   }
   assert.deepEqual(rows.filter(row => (row.bits & 16) && !row.rejected).map(row => row.bits), [31]);
 });
+
+test('BodyProfile AST matrix requires standalone queries without competing transports, labels or fused mode', options, () => {
+  const script = String.raw`
+$ErrorActionPreference='Stop'; $tokens=$null; $errors=$null
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH,[ref]$tokens,[ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$parameter=@($ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'BodyProfile' })
+if ($parameter.Count -ne 1 -or $parameter[0].StaticType -ne [System.Management.Automation.SwitchParameter]) { throw 'Expected BodyProfile switch' }
+$profileGuard=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
+  $_.Extent.Text.Contains("throw 'BodyProfile requires") })
+$transportGuard=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
+  $_.Extent.Text.Contains("throw 'Relief transport QA requires") })
+$qa=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$reliefQa' },$true))
+$target=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$targetScript' },$true))
+$routes=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
+  $_.Clauses[0].Item1.Extent.Text -in @('$reliefQa','$ReliefFrame','$ReliefRootContext','$ReliefQueryCounters','$BackendLabels','$FirstFused') })
+if ($profileGuard.Count -ne 1 -or $transportGuard.Count -ne 1 -or $qa.Count -ne 1 -or $target.Count -ne 1 -or $routes.Count -ne 6) { throw 'Expected unique profile guards and exact target routing' }
+$transportNames=@('ReliefTexture','ReliefFrame','ReliefRootContext','ReliefQueryCounters','ReliefSegmentObserver','ReliefStepObserver','ReliefCoreGrid','ReliefWorldDomain')
+$rows=@()
+foreach ($transport in @('none')+$transportNames) {
+  for ($bits=0; $bits -lt 32; $bits++) {
+    foreach ($name in $transportNames) { Set-Variable -Name $name -Value $false }
+    if ($transport -ne 'none') { Set-Variable -Name $transport -Value $true }
+    $BodyProfile=[bool]($bits -band 1); $Standalone=[bool]($bits -band 2)
+    $RootQueries=$(if ($bits -band 4) { 'queries.bin' } else { '' })
+    $BackendLabels=[bool]($bits -band 8); $FirstFused=[bool]($bits -band 16)
+    $rejected=$false; $calls=[Collections.Generic.List[string]]::new()
+    function Resolve-Path { param($LiteralPath) $calls.Add($LiteralPath); [pscustomobject]@{ProviderPath='resolved:'+$LiteralPath} }
+    try { Invoke-Expression $profileGuard[0].Extent.Text; Invoke-Expression $transportGuard[0].Extent.Text } catch { $rejected=$true }
+    Invoke-Expression $qa[0].Extent.Text; Invoke-Expression $target[0].Extent.Text
+    $targetArgs=@($targetScript,'capture','original','ray-dump','dawn-index','qa-output')
+    if (-not $rejected) { foreach ($route in $routes) { Invoke-Expression $route.Extent.Text } }
+    $rows += [pscustomobject]@{bits=$bits; transport=$transport; rejected=$rejected; target=$targetScript; args=@($targetArgs); resolves=@($calls)}
+  }
+}
+$rows | ConvertTo-Json -Compress -Depth 4
+`;
+  const run = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    env: { ...process.env, AIR_GUARD_PATH: fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1', import.meta.url)) },
+    encoding: 'utf8', windowsHide: true, timeout: 15000,
+  });
+  assert.equal(run.status, 0, run.stderr || run.error?.message);
+  const rows = JSON.parse(run.stdout); assert.equal(rows.length, 288);
+  assert.equal(new Set(rows.map(row => `${row.transport}/${row.bits}`)).size, 288);
+  const scripts = { ReliefWorldDomain: 'tools/relief-world-domain-dawn.mjs', ReliefCoreGrid: 'tools/relief-core-grid-dawn.mjs',
+    ReliefStepObserver: 'tools/relief-step-observer-dawn.mjs', ReliefSegmentObserver: 'tools/relief-segment-observer-dawn.mjs' };
+  const modeArgs = { ReliefFrame: '--frame-uniform', ReliefRootContext: '--root-context', ReliefQueryCounters: '--query-counters' };
+  for (const row of rows) {
+    const [enabled, standalone, queries, labels, fused] = [1, 2, 4, 8, 16].map(mask => Boolean(row.bits & mask));
+    const other = row.transport !== 'none', relief = enabled || other;
+    const rejected = enabled && (!standalone || !queries || labels || fused || other)
+      || other && (!standalone || !queries || labels || fused) || !relief && queries;
+    assert.equal(row.rejected, rejected, `${row.transport}/${row.bits}`);
+    const target = enabled ? 'tools/body-query-profile-dawn.mjs' : other
+      ? scripts[row.transport] ?? 'tools/relief-texture-dawn-qa.mjs' : 'tools/sky-query-color-dawn-qa.mjs';
+    assert.equal(row.target, target);
+    assert.deepEqual(row.args, [target, 'capture', 'original', 'ray-dump', 'dawn-index', 'qa-output',
+      ...(!rejected ? [...(relief ? ['resolved:queries.bin'] : []), ...(modeArgs[row.transport] ? [modeArgs[row.transport]] : []),
+        ...(labels ? ['--backend-labels'] : []), ...(fused ? ['--first-fused'] : [])] : [])]);
+    assert.deepEqual(row.resolves, !rejected && relief ? ['queries.bin'] : []);
+  }
+});
 test('DomainMasked sixty-four AST combinations require every domain guard and select only --domain-masked', options, () => {
   const rows = inspectDomainSkipSwitches(true,true,true);
   for (const row of rows) {

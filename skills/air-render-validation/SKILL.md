@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Complete tile profile: docs/body-query-profile-2026-11-07.md.
+All11463 roots exact is correctness, not timing acceptance. Full-before20.906/
+after3.146ms violates5% drift guard: ratios null/ranking disabled. Equal range
+timestamps stay unmeasurable, not0ms. Passive100ms host-receipt clock samples
+cannot attribute individual pass cost. Keep owned observer bounded/hidden and
+never change GPU policy for a green benchmark. No further warmup sweeps; next
+continuous representative frame measurement health. No ordinary/FPS acceptance.
+
 Masked fallback: docs/relief-domain-masked-gpu-2026-11-07.md.
 Sixendpoints combined0to5includesproducer+fast+fallback+bothgaps. Neverinfer
 speedupfromabsolute timesacrossdifferentjobs; usesamejobA/B/A(1.34694xFAIL).

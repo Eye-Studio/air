@@ -7,6 +7,7 @@ param(
     [switch]$BackendLabels,
     [switch]$FirstFused,
     [switch]$Standalone,
+    [switch]$BodyProfile,
     [switch]$ReliefTexture,
     [switch]$ReliefFrame,
     [switch]$ReliefRootContext,
@@ -27,6 +28,10 @@ param(
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
+if ($BodyProfile -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries) -or
+    $ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver -or $ReliefCoreGrid -or $ReliefWorldDomain)) {
+    throw 'BodyProfile requires standalone pinned queries and no other transport.'
+}
 if ($DomainMasked -and -not ($Standalone -and $ReliefStepObserver -and $DomainSkip -and $DomainRecovery -and $DomainCache)) { throw 'DomainMasked requires full standalone domain cache chain.' }
 if ($DomainCache -and -not ($Standalone -and $ReliefStepObserver -and $DomainSkip -and $DomainRecovery)) { throw 'DomainCache requires Standalone ReliefStepObserver DomainSkip DomainRecovery.' }
 if ($DomainRecovery -and -not ($Standalone -and $ReliefStepObserver -and $DomainSkip)) { throw 'DomainRecovery requires Standalone ReliefStepObserver DomainSkip.' }
@@ -40,10 +45,10 @@ if ($ObserverCoordinates -and -not ($Standalone -and $ReliefSegmentObserver)) {
 }
 if ((($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver -or $ReliefCoreGrid -or $ReliefWorldDomain) -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries))) -or
     (([int][bool]$ReliefTexture + [int][bool]$ReliefFrame + [int][bool]$ReliefRootContext + [int][bool]$ReliefQueryCounters + [int][bool]$ReliefSegmentObserver + [int][bool]$ReliefStepObserver + [int][bool]$ReliefCoreGrid + [int][bool]$ReliefWorldDomain) -gt 1) -or
-    (-not ($ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver -or $ReliefCoreGrid -or $ReliefWorldDomain) -and -not [string]::IsNullOrEmpty($RootQueries))) {
+    (-not ($BodyProfile -or $ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver -or $ReliefCoreGrid -or $ReliefWorldDomain) -and -not [string]::IsNullOrEmpty($RootQueries))) {
     throw 'Relief transport QA requires Standalone, RootQueries, and exactly one transport mode.'
 }
-$reliefQa = $ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver -or $ReliefCoreGrid -or $ReliefWorldDomain
+$reliefQa = $BodyProfile -or $ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver -or $ReliefCoreGrid -or $ReliefWorldDomain
 . (Join-Path $PSScriptRoot 'compile-memory.ps1')
 
 # The job owns only this profiler and descendants, including an orphaned target.
@@ -229,7 +234,7 @@ $ngfx = if (-not $Standalone) {
     (Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Graphics 2026.3.1/host/windows-desktop-nomad-x64/ngfx.exe').Path
 } else { $null }
 $node = (Get-Command node -CommandType Application | Select-Object -First 1).Source
-$targetScript = if ($ReliefWorldDomain) { 'tools/relief-world-domain-dawn.mjs' } elseif ($ReliefCoreGrid) { 'tools/relief-core-grid-dawn.mjs' } elseif ($ReliefStepObserver) { 'tools/relief-step-observer-dawn.mjs' } elseif ($ReliefSegmentObserver) { 'tools/relief-segment-observer-dawn.mjs' } elseif ($reliefQa) { 'tools/relief-texture-dawn-qa.mjs' } else { 'tools/sky-query-color-dawn-qa.mjs' }
+$targetScript = if ($BodyProfile) { 'tools/body-query-profile-dawn.mjs' } elseif ($ReliefWorldDomain) { 'tools/relief-world-domain-dawn.mjs' } elseif ($ReliefCoreGrid) { 'tools/relief-core-grid-dawn.mjs' } elseif ($ReliefStepObserver) { 'tools/relief-step-observer-dawn.mjs' } elseif ($ReliefSegmentObserver) { 'tools/relief-segment-observer-dawn.mjs' } elseif ($reliefQa) { 'tools/relief-texture-dawn-qa.mjs' } else { 'tools/sky-query-color-dawn-qa.mjs' }
 $targetArgs = @((Join-Path $repo $targetScript),
     (Resolve-Path -LiteralPath $Capture).Path, (Resolve-Path -LiteralPath $OriginalCapture).Path,
     (Resolve-Path -LiteralPath $RayDump).Path, $resolvedDawnModule)
@@ -301,7 +306,7 @@ $report = [pscustomobject]@{ profilerExit = $exitCode; failure = $failure; secon
     observerGeography = [bool]$ObserverGeography;
     backendLabels = [bool]$BackendLabels; markerRuntime = $markerRuntime;
     runMode = $(if ($Standalone) { 'standalone-dawn-qa' } else { 'nsight-capture' });
-    diagnostic = $(if ($ReliefWorldDomain) { 'relief-world-domain' } elseif ($ReliefCoreGrid) { 'relief-core-grid' } elseif ($ReliefStepObserver) { 'relief-step-observer' } elseif ($ReliefSegmentObserver) { 'relief-segment-observer' } elseif ($ReliefQueryCounters) { 'relief-query-counters' } elseif ($ReliefRootContext) { 'relief-root-context' } elseif ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
+    diagnostic = $(if ($BodyProfile) { 'body-query-profile' } elseif ($ReliefWorldDomain) { 'relief-world-domain' } elseif ($ReliefCoreGrid) { 'relief-core-grid' } elseif ($ReliefStepObserver) { 'relief-step-observer' } elseif ($ReliefSegmentObserver) { 'relief-segment-observer' } elseif ($ReliefQueryCounters) { 'relief-query-counters' } elseif ($ReliefRootContext) { 'relief-root-context' } elseif ($ReliefFrame) { 'relief-frame-uniform' } elseif ($ReliefTexture) { 'relief-texture' } else { 'sky-query' });
     cleanupErrors = @($cleanupErrors); clockPolicy = 'unaltered'; files = $files;
     outputCapPolicy = '256MiB polled every 500ms plus preflight/final; not a filesystem quota';
     sourceAccepted = $false; ordinarySceneAccepted = $false; performanceAccepted = $false }

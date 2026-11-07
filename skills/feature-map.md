@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Complete retained tile profile: tools/body-query-profile-{stage,dawn,readback}.mjs,
+tools/gpu-clock-observer.mjs; docs/body-query-profile-2026-11-07.md. All11463
+roots exact; unchanged calibration drifts20.906->3.146ms, so TIMING INVALID.
+Ratios/ranking suppressed, passive observation is not clock causality. Next
+continuous representative measurement, not more cache/warmup sweeps. No FPS.
+
 Masked fallback isolation COSTREJECTED: tools/relief-domain-mask-stages.mjs,
 relief-domain-mask-readback.mjs; docs/relief-domain-masked-gpu-2026-11-07.md.
 GPUcompletionmask8ready/4deferred,missingfast/stalemaskforces12canonical.

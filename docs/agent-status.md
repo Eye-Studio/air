@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: complete 11,463-query tile profile and measurement
+health evidence; docs/body-query-profile-2026-11-07.md. Child13932 exit0/4.854s,
+all five outputs bitexact (5719 hits/5744 misses), controls/tails pass.
+Unchanged full before20.906ms/after3.146ms: drift147.7%, TIMING INVALID.
+Ratios null/ranking disabled; one unmeasurable batch is not zero cost.
+Host queue walls agree with GPU intervals; passive32 clock rows do not prove
+per-pass clock causality. Observer owned child closed; no policy/settings edits.
+44 tests pass/0skip; assembly succeeds; independent review no actual findings.
+No ordinary/default/deploy/image/FPS acceptance. Prior936c610df was PROGRESS.
+Next continuous representative frame/workload measurement health, NOT more
+warmup/batch/cache sweeps or another speculative algorithm. Full goal ACTIVE.
+
 Latest continuation PROGRESS: GPUmaskedcanonicalfallback isolation,
 docs/relief-domain-masked-gpu-2026-11-07.md. Child14768exit0/16.95s;
 8completed/4deferred,12bitexactroots,1739fast+451fallback=2190vs4192loops.
