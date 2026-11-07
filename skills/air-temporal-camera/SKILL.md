@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Layered DOF quality REJECTED: `../../docs/dof-impulse-quality-2026-11-07.md`.
+Do NOT integrate the visually prettier candidate yet: actual21case gather GPU
+energy/moment gate fails, mixed small source loses16-36% energy and broadens9x+;
+coarse color mips also displace large-radius centroids. Execution/constant fields
+were insufficient. Next source-radius-coherent evaluation +centered/antipodal
+filter, not retuning LOD/strength; gate with full linear readbacks/phase controls.
+
 Layered gather/composite candidate: `../../docs/dof-layered-gather-2026-11-07.md`.
 Exact shared four-stage chain executes D3D12 with all3methods; same controlled
 image visibly removes displaced copies. Initial four-output prefilter must use

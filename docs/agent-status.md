@@ -44,6 +44,16 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Layered DOF candidate FAILED actual impulse quality gates; DO NOT activate
+  the prettier standalone image. docs/dof-impulse-quality-2026-11-07.md.
+  Exact gather21cases/126frames: mixed smallR2 nearR24 loses16-36% red energy,
+  RMS9-10halfpx versus~0.92solo. Large-radius centroids shift2-5halfpx. GPU
+  execution succeeds but quality assessment is explicitly false. Compressed
+  complete raw frames and reconstructed metric tests retained. Next nearfilter
+  source-radius bins/unmixed own-radius weights +antipodal/centered filtering,
+  independent discrete scatter reference, phase/energy gates; not integration
+  of this failed candidate or another strength/LOD constant tweak.
+
 - Complete standalone layered DOF now executes on actual D3D12: background
   prefilter +5 mip reductions +aperture gather +HDR composition, all3methods.
   docs/dof-layered-gather-2026-11-07.md; docs/evidence/dof-layered-image-20261107.

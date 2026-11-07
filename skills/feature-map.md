@@ -33,6 +33,10 @@ but ordinary browser/native filtering/composition/resources are not integrated.
 Successor `docs/dof-layered-gather-2026-11-07.md`: complete standalone chain now
 executes all3methods and visibly removes sparse copies on the same fixture.
 Mixed-radius/occlusion/footprint and ordinary game integration gates stay open.
+Actual impulse quality now FAILS: `docs/dof-impulse-quality-2026-11-07.md`.
+Retained21case/126frame GPU energy/moment evidence rejects the current layered
+gather despite prettier images. Do not activate it until source-radius weighting
+and filter phase pass independent numerical/image/cost acceptance.
 
 ## Current Performance Evidence
 

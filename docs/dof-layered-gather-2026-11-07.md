@@ -1,5 +1,9 @@
 # Layered Aperture Gather And Composition
 
+QUALITY REJECTED by successor `dof-impulse-quality-2026-11-07.md`: actual mixed
+impulse energy/width and centroid gates fail. Do not activate this candidate
+based on the visibly better controlled image or execution-only tests below.
+
 Research successor to `dof-layered-prefilter-2026-11-07.md`; NOT yet enabled in
 the ordinary game, exported to native, or admitted as completed bokeh/FPS repair.
 The full platform/performance/terrain/water/scene goal remains active.
