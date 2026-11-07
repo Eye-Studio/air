@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "source-tests.log.gz",
+      "bytes": 414350,
+      "sha256": "b75802a36380861d2ca4c763b7990fc7f126d43a0c915ea63fbf5c793be12f41"
+    },
+    {
+      "file": "selected-initial.log.gz",
+      "bytes": 305084,
+      "sha256": "fb281a860a238f8190fcc56bb8d6ce5ab1e467364c26001a8ff5816caaebec38"
+    },
+    {
+      "file": "selected-intermediate.log.gz",
+      "bytes": 301628,
+      "sha256": "009d5ea72113d6fa2884346cc9eb92d73508662266df1b80935fbd9f4870954e"
+    },
+    {
+      "file": "selected-qualified.log.gz",
+      "bytes": 300089,
+      "sha256": "d4ad683cce3a85115badb26401f104f47504cd9d16ded43f221c0e273fe7f265"
+    },
+    {
+      "file": "native-check.log.gz",
+      "bytes": 42377,
+      "sha256": "c12e040f24ece858049f109f00b9a467bef058827e112f5c39776bfcd0a4741b"
+    },
+    {
+      "file": "web-build.log.gz",
+      "bytes": 587,
+      "sha256": "429f7205d6cd01bb91d619fe09bda934312f2ad266a7c3361761df47b0e73bf8"
+    },
+    {
+      "file": "assembly.log.gz",
+      "bytes": 655,
+      "sha256": "2c026d0331e22827a6d418d760d26f215b487edbc89897b64754f9906cd3fe23"
+    },
+    {
+      "file": "deploy.json.gz",
+      "bytes": 473,
+      "sha256": "df2e9761553d4a86e82462c25666154deacacbbd46f94c2286f76015460de810"
+    },
+    {
+      "file": "public.json.gz",
+      "bytes": 1336,
+      "sha256": "17ee5582d408735329b4e5a2a4eac481efd922bc485de4de3fca6f5c4fa48eb8"
+    },
+    {
+      "file": "public-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
