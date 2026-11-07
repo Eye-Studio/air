@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Hot tile work: docs/relief-tile-work-2026-11-07.md; tools/relief-tile-work.mjs
+reuses3counterdecoders/strictwholepartition/perpixelreference/totals. Historical
+pre-wrap GPUcounts qualified by deterministic capture regeneration and exact
+wrap/payload/schedule identity, NOT fresh post-wrap counts. Exactly2 max1024
+pixels236,256/559,453 are volumeSun roots. Max1024 is NOT exhaustion or fixed
+state proof; next terminal/state/sample-index observation, not budget cuts or
+reviving finite-stagnation guard without witness. Iteration totals are not time.
+
 Per-tile native profile: docs/specular-tile-profile-2026-11-07.md.
 profile-stages emits existing60pairs/decimalu64strings/period/tilemetadata;
 decode validates outerbounds/order/extent and preserves old accumulation.

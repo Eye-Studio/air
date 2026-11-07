@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "expand.rgba16float.gz",
+      "bytes": 3523936,
+      "sha256": "1c01203fcdb5782da674b0319f3054a4659240a996cbe455a44ee45d890e0270"
+    },
+    {
+      "file": "solar.rgba16float.gz",
+      "bytes": 3523936,
+      "sha256": "f31a67d0a303209ddd769993b5ec9a1c1880d16cdff71b986b95024ad3aee52e"
+    },
+    {
+      "file": "scopes.rgba16float.gz",
+      "bytes": 3523936,
+      "sha256": "e65daf04398e170604c1d8f5a15375d6cfe22758b9dc52e8fae8a102ff06bfe8"
+    },
+    {
+      "file": "source-proof.json.gz",
+      "bytes": 1414,
+      "sha256": "87ddccd959c6b80d0bb6f6af83285bb75163f363c58ba966a9c2b440f24edf45"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 59484,
+      "sha256": "adb12c16f89e2996a1c6f18a865b42aadaa6bc7edaad7c49e6e0b4a7625c1b6a"
+    }
+  ]
+}

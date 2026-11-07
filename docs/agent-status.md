@@ -2,6 +2,19 @@
 
 ## State
 
+Latest continuation PROGRESS: spatially correlate retained GPU counters with
+hot tiles; docs/relief-tile-work-2026-11-07.md. NOnewGPUrun. Exactwrapcapture
+reproduction/payload/schedule match; all3countercaptures regenerated to pins,
+bothreadbacks/image identical.12tile totals reconcile486813Expand/509967Solar.
+EXACTtwo max1024Solarpixels:236,256(tile4),559,453(tile6), BOTH volumeSun scope.
+Solar4 only2797steps yet~2.028ms vs Solar5 189128/~1.371ms: totals not cost model.
+1024 does NOTprove exhaustion/stagnation. Next actual new-source sample index/
+root args/terminal/finalstate at TWOtargets, no budget cut or generic tile5retry.
+Puretool reuses decoders/strictpartition; existing historicalcounter testpins
+repaired by exact pre-wrap fixture qualification, not widened tool admission.
+Final33testsPASS/0skip/0fail incl historicalNaga; no fullsuite/runtime claim. Prior877f41d5e
+PROGRESS/pushed. No ordinary/FPS/deploy. FullgoalACTIVE/incomplete.
+
 Latest continuation PROGRESS: native per-tile timestamp readback,
 docs/specular-tile-profile-2026-11-07.md. Existing profile-stages now emits
 60orderedrows/decimalu64ticks/tilemetadata; GPUencoding/source unchanged.

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Hot tile counters: tools/relief-tile-work.mjs; docs/relief-tile-work-2026-11-07.md.
+ExistingGPUreadbacks+exactwrapsourcequalification,12tile totals conserve.
+Max1024 only236,256(tile4)/559,453(tile6), volumeSun scope. NOT exhaustion/
+stagnation/causal cost proof. Next exact2query sample/args/termination observation.
+
 Per-tile Specular timing: native/src/bin/specular-replay.rs::decode_profile_timestamps;
 docs/specular-tile-profile-2026-11-07.md.60rows/repeat, decimalu64ticks/period,
 sameGPUgraph,480actualintervals. HotExpand6/Solar4+6; previousquerytile5 not
