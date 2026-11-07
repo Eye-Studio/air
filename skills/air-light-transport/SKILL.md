@@ -48,6 +48,12 @@ predeclared gates. Parent-call joins, invocation-private caches and domain/skip
 families also have recorded closed outcomes. A new spelling is not a new method;
 source qualification, correctness and complete cost gates remain independent.
 
+Directional whole-root point-support qualification is recorded in
+`../../docs/point-meridian-qualification-2026-11-07.md`. CPU/F64 monotonic longitude
+covers only one retained root; it is not a rounded-WGSL certificate. Excluding
+point support does not exclude parent/regional terrain or authorize a ray miss.
+Do not lift the support cap without complete interval arithmetic/error coverage.
+
 ## Shadow Invariants
 
 1. Establish receiver, occluder, emitter geometry, coordinate frame and interval.

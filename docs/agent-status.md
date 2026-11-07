@@ -44,6 +44,10 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 - Use the refreshed source baseline for remaining Solar/Expand and startup
   investigations. Qualify a new method before another bounded hardware run.
+- New whole-root longitude qualification covers the second retained long ray
+  in a CPU/F64 affine model, not the first. No rounded shader certificate or
+  runtime candidate yet: `docs/point-meridian-qualification-2026-11-07.md`.
+  Whole-interval arithmetic margins are required before touching the support cap.
 - Source audit found no geodata-revision recompilation bug: bank/cache keys
   depend on structural shader inputs, not tile coordinates/content revisions.
   See `docs/shader-bank-identity-audit-2026-11-07.md`. Useful missing evidence is
@@ -70,5 +74,6 @@ Keep exact commits/pushes and selective stable releases; no broad branch merge.
 
 Historical handoff details are preserved in
 `docs/history/agent-status-through-2026-11-07.md`; search it for a specific gap,
-do not reread the chronology routinely. Latest expanded focused checks: 65 pass,
-no failures or skips, including cache/session and source-bank regressions.
+do not reread the chronology routinely. Latest expanded focused checks: 75 pass,
+no failures or skips, including cache/session, source banks, retained root
+arguments and the new F64 qualification. No new GPU or ordinary browser gate.
