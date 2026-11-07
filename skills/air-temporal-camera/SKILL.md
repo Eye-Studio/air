@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+DOF resource ownership: `../../docs/dof-resource-owner-2026-11-07.md`.
+Candidate RHI module executes the exact shared chain with per-eye uniform
+snapshots and isolated odd targets; original HDR cannot alias the output.
+Actual3mode byte-equality/odd-eye/fractional-alpha checks pass. Off requests
+stop later compile stages; completed pipelines survive re-entry, times retained.
+Ordinary final-HDR/optics/meter routing and duplicate post-DOF avoidance pending.
+
 Source-coherent successor: `../../docs/dof-binned-gather-2026-11-07.md`.
 Exact805c7e7b binned paired operator passes prior21case/126frame energy/moment
 budgets unchanged. Per-source radius admission/finite normalization BEFORE

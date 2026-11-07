@@ -44,6 +44,15 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- DOF backend owner +shared view plan implemented and actually GPU-tested:
+  docs/dof-resource-owner-2026-11-07.md. Final ownerfbbbee74/sharedplan568f1184;
+  exact bytes match standalone all3methods, odd63/65px eyes isolated, Off/dispose
+  releases resources. Default Off no allocations/compilation/dispatch; explicit
+  frame submit/discard protocol prevents uniform overwrite/early destruction.
+  Not imported/routed by ordinary browser/native yet. Next connect at final HDR
+  seam preserving raw exposure-meter input and disabling duplicate old DOF;
+  scene image/phase/occlusion/full-chain cost and native/Naga gates stay open.
+
 - Successor binned DOF fixes the prior measured mixed-radius energy/width and
   centroid defects: docs/dof-binned-gather-2026-11-07.md. Exact805c7e7b GPU
   impulse21cases/126frames PASS unchanged budgets; constants15cases incl rounded

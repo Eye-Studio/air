@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Candidate DOF owner: `../../docs/dof-resource-owner-2026-11-07.md`.
+Shared pure view plan packs48B/16B and separate-eye ceil-half mips. RHI owner
+defaults Off, coalesces demand compilation, distinct uniform buffers per view,
+explicit begin/submit-or-discard, fenced retirement, no waits in encode path.
+Failed fences quarantine until device loss, never prove completion; disposal
+errors retained. Actual D3D12 all3mode byte equality +odd-eye isolation pass.
+NOT ordinary game/browser/native routing, Naga/export or FPS acceptance.
+
 Post-target relief isolation: docs/post-target-relief-isolation-2026-11-07.md.
 resolve/output/outputDof consume frame targets, not relief intersections; retain
 world optical semantics and caller validation, but omit unused relief chunk.

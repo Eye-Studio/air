@@ -41,6 +41,9 @@ Successor `docs/dof-binned-gather-2026-11-07.md` now passes those retained21case
 energy/moment budgets unchanged; controlled constants/image/timestamp evidence
 and independent CPU scatter reference retained. Ordinary/browser/native routing,
 phase/bin-edge coverage, exact visibility and real-scene/FPS remain open.
+Resource host: `docs/dof-resource-owner-2026-11-07.md`. Shared plan +bounded
+optional WebGPU owner now pass actual all-mode byte-equality/odd-eye isolation
+and fake-device lifecycle checks. Not ordinary scene or native host routing.
 
 ## Current Performance Evidence
 
