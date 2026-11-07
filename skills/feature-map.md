@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Descriptor-dominated Solar DCE: tools/relief-descriptor-fallback-capture.mjs;
+docs/relief-descriptor-fallback-2026-11-07.md. Sourceproof+Naga6tests; realDawn
+compile27.471->32.731s FAIL, noactivation. Sourcebytes/functions areNOT compile
+cost. DoNOTrepeatthiscandidate orthealreadyclosedparentbranchjoin.
+
 Shared regional elision: shaders/webgpu/regional-parent-elision.mjs,
 ray-pass-manifest.js::finalizeStageGraph; browser/native frozenregistration.
 DryfusedsinglepointExpandONLY, exactdisablecontrol; otherpasses unchanged.

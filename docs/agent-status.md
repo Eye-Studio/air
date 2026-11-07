@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: descriptor-dominated Solar fallback QA sourceproof
+and real Dawncompile gate REJECTED; docs/relief-descriptor-fallback-2026-11-07.md.
+Headerd>=need>=20 +guardedroot2calls +immutableinput proves zero fallbackdead;
+unwrappingprunes5functions/6316bytes, othersurvivingmath/payload unchanged.
+6testsPASS/0skip inclliteralheader/rootprefix/invalidcontrols/Naga/retainedlogs.
+ActualDawn0.6.2D3D12 before27470.6755/candidate32730.6364ms: FAIL20%gainfirst
+control. Noafter/nativecostmatrix/retry/ordinarychange. Owned13416/34576terminal,
+noresource/policychanges. Publicd97584d12 unchanged/fullgoalACTIVE. Prior013fa5c67
+PROGRESS/shipped. DoNOTretrydescriptorfamilyorclosedparentjoin. Workgroupheader
+preflightnotfoundinclosedhistory, but uniformentry/barrier/ownership feasibility
+stillunqualified; noimplementation/GPUlaunchfromsearchalone.
+
 Latest continuation PROGRESS: SHIPPED shared regional elision d97584d12,
 docs/regional-parent-elision-release-2026-11-07.md. Exactsinglecall helper is
 sharedbrowser/native viaregistration, onlydryfusedsinglepointExpand; internal

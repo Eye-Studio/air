@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Descriptor-zero fallback DCE compileFAIL:
+docs/relief-descriptor-fallback-2026-11-07.md. Exactheaderd>=20/rootguard/immutable
+readonlycapture provesdeadbranch;5prunedfunctions/6316B smallerstillDawn27.471->
+32.731s FAIL20%gain.6tests inclNaga/ownerlogs. Noafter/native matrix/activation;
+doNOTretry spelling/flagvariants. Workgrouppreflightnotqualifiedbyabsencefrom
+history: firstproveuniformentry/barrier/owner contract beforeanyfuturetrial.
+
 Regional elision shared integration: shaders/webgpu/regional-parent-elision.mjs
 through frozen point-sample-fusion-registration and finalizeStageGraph. ONLY
 fused dry single-point-v3 specular-expand.wgsl; regionalParentElision:false
