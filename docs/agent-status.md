@@ -51,6 +51,11 @@ closed outcomes. Search the dated evidence before proposing the same method.
   docs/secondary-solar-demand-2026-11-07.md records Naga and branch evidence,
   full Node exit0 and web build PASS, with browser/GPU/FPS acceptance open.
   No production promotion. Do not label it a doorway lighting fix.
+- Point-origin sky correction now routes through ordinary shared indirect;
+  docs/point-diffuse-sky-2026-11-07.md. Other pass bytes/default factories stay
+  unchanged and selected indirect has one atmosphere core. Naga/19 focused
+  tests/43 regression tests/full Node suite/web build pass; runtime image/FPS and analytic aperture GI
+  remain open. This is not a new ambient light or a completed doorway fix.
 
 - New contiguous Primary A/horizon/A is a QUALIFIED baseline: child34400/0,
   25passes/one submission/map,24finiteexact outputs, original restored exactly.

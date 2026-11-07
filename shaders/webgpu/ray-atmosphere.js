@@ -1,6 +1,7 @@
 (function () {
-  function createRayAtmosphereWGSL() {
-    return `
+  function createRayAtmosphereWGSL({ pointDiffuseSky = false } = {}) {
+    if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
+    const source = `
 fn atmosphereDensity(pos: vec3f, scaleHeight: f32) -> f32 {
   let h = max(heightAboveGravityBody(pos), 0.0);
   return exp(-h / scaleHeight);
@@ -94,6 +95,19 @@ fn integrateAtmosphereToResolvedSurface(rd: vec3f, surfaceDist: f32) -> vec4f {
   return integrateAtmosphereSegment(rd, surfaceDist, false);
 }
 `;
+    if (!pointDiffuseSky) return source;
+    const signature = 'fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool) -> vec4f {';
+    const start = source.indexOf(signature);
+    const end = source.indexOf('\nfn integrateAtmosphere(', start);
+    const core = source.slice(start, end);
+    if (start < 0 || end < 0 || core.split('uCamPos()').length !== 5) {
+      throw Error('Point atmosphere origin sites changed');
+    }
+    // One canonical integration formula. The indirect entry's dependency selector
+    // drops the unused camera-origin core before driver compilation.
+    return source + core.replace(signature,
+      'fn integrateAtmosphereSegmentAt(origin: vec3f, rd: vec3f, maxDist: f32, traceBody: bool) -> vec4f {')
+      .replaceAll('uCamPos()', 'origin');
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

@@ -12,7 +12,7 @@
   ];
 
   const SHADING = [
-    { fn: 'createRayShadingWGSL' },
+    { fn: 'createRayShadingWGSL', args: ['shadingOptions'] },
     { fn: 'createRayWaterTransportWGSL' },
   ];
 
@@ -21,7 +21,7 @@
   const MONOLITHIC_BODY = [
     { fn: 'createRayCharacterWGSL' },
     { fn: 'createRayStarsWGSL' },
-    { fn: 'createRayAtmosphereWGSL' },
+    { fn: 'createRayAtmosphereWGSL', args: ['atmosphereOptions'] },
     { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
     { fn: 'createRayLineLightsWGSL' },
@@ -47,7 +47,7 @@
   ];
 
   const SKY_STACK = [
-    { fn: 'createRayAtmosphereWGSL' },
+    { fn: 'createRayAtmosphereWGSL', args: ['atmosphereOptions'] },
     { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
@@ -382,6 +382,9 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if (params?.pointDiffuseSky !== undefined && typeof params.pointDiffuseSky !== 'boolean') {
+      throw TypeError('pointDiffuseSky must be boolean');
+    }
     if (params?.globalRelief !== undefined && typeof params.globalRelief !== 'boolean') {
       throw TypeError('globalRelief must be boolean');
     }
@@ -393,10 +396,13 @@
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
+    const pointDiffuseSky = passId === 'indirect' && params?.pointDiffuseSky !== false;
     const resolvedParams = {
       ...params,
       primarySkyDeferred: primarySkyDeferred(params),
-      skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true },
+      atmosphereOptions: { pointDiffuseSky },
+      shadingOptions: { pointDiffuseSky },
+      skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true, pointDiffuseSky },
       rayIntersectionsOptions: {
         worldGeometry: params?.worldGeometry,
         globalRelief: POST_TARGET_PASSES.has(passId) ? false : params?.globalRelief,

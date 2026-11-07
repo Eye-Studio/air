@@ -1,6 +1,7 @@
 (function () {
-  function createRayShadingWGSL() {
-    return `
+  function createRayShadingWGSL({ pointDiffuseSky = false } = {}) {
+    if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
+    const source = `
 fn headlampSpotFactor(pos: vec3f) -> f32 {
   let beamDir = uPlayerLightDir();
   let toSurface = pos - u.playerLightPosIntensity.xyz;
@@ -585,6 +586,19 @@ fn blurredReflection(origin: vec3f, reflDir: vec3f, baseHit: Hit, uv: vec2f) -> 
   return acc / max(wsum, 0.001);
 }
 `;
+    if (!pointDiffuseSky) return source;
+    const start = source.indexOf('fn secondaryBounceRadiance(');
+    const end = source.indexOf('\nfn pathMixBits(', start);
+    const bounce = source.slice(start, end);
+    const miss = 'getDiffuseSkyColor(rd)';
+    const surface = 'getDiffuseSkyColor(normalize(h.normal + sunDir * 0.18))';
+    if (start < 0 || end < 0 || bounce.split(miss).length !== 2 || bounce.split(surface).length !== 2) {
+      throw Error('Point diffuse bounce sites changed');
+    }
+    return source.slice(0, start) + bounce
+      .replace(miss, 'getDiffuseSkyColorAt(ro, rd)')
+      .replace(surface, 'getDiffuseSkyColorAt(pos, normalize(h.normal + sunDir * 0.18))')
+      + source.slice(end);
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

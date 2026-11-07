@@ -1,7 +1,8 @@
 (function () {
-  function createRaySkyWGSL({ proPrimarySkyMiss = false } = {}) {
+  function createRaySkyWGSL({ proPrimarySkyMiss = false, pointDiffuseSky = false } = {}) {
     if (typeof proPrimarySkyMiss !== 'boolean') throw TypeError('Pro primary sky must be boolean');
-    const source = `
+    if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
+    let source = `
 fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let sunDir = normalize(u.sunDirIntensity.xyz);
   let localUp = normalize(uCamPos() - uBodyCenter());
@@ -86,6 +87,14 @@ fn atmosphereVolumeToSurface(rd: vec3f, maxDist: f32) -> vec4f {
   return integrateAtmosphere(rd, maxDist);
 }
 `;
+    if (pointDiffuseSky) {
+      source += `
+fn getDiffuseSkyColorAt(origin: vec3f, rd: vec3f) -> vec3f {
+  if (u.atmosphereParams.z < 0.5) { return vec3f(0.0); }
+  return integrateAtmosphereSegmentAt(origin, rd, -1.0, true).rgb;
+}
+`;
+    }
     if (!proPrimarySkyMiss) return source;
     const signature = 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {';
     const bodyQuery = '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);';

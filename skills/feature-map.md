@@ -16,6 +16,9 @@ Actual FBX counts match cooked assets; no raster LOD or crowd FPS acceptance.
 Secondary Sun demand: `docs/secondary-solar-demand-2026-11-07.md`. Shared shader
 enable/visibility gating; extended-atmosphere doorway irradiance remains open.
 
+Point diffuse sky: `docs/point-diffuse-sky-2026-11-07.md`. Shared indirect-only
+origin correction, unchanged other-pass bytes; no completed aperture GI/FPS gate.
+
 ## Current Performance Evidence
 
 Controlled current Primary camera batch:

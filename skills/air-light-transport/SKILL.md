@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Point-origin diffuse sky: `../../docs/point-diffuse-sky-2026-11-07.md`.
+Ordinary shared indirect uses secondary `ro`/`pos`, not camera origin. Source
+generation reuses canonical integration and DCE leaves only one heavy core.
+Other roles/default factories stay byte-identical. This is not analytic aperture
+irradiance, energy normalization, GPU/FPS acceptance or legacy-monolithic parity.
+
 Secondary solar demand: `../../docs/secondary-solar-demand-2026-11-07.md`.
 `secondaryBounceRadiance` honors primary Sun enable/intensity thresholds and
 queries atmospheric extinction after nonzero visibility. Eight source-derived
