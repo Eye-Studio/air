@@ -54,3 +54,32 @@ expanded legacy comparison. Web build passes170.1s, app6515dae90e. The bundling
 command explicitly skips lifecycle data-preparation scripts, so it is not
 evidence of a new geographic data cook. Production delivery is not established
 by a branch push. Logs: `.air-agents/post-target-*-20261107.log`.
+
+## Verified Selected Release
+
+Selected main commit `5f7f4a87d4d71ffe7a006f1853e336f45806a59e` contains exactly
+five paths: shared manifest, two tests, their source-graph fixture and this
+receipt. Private-index selection preserved the normal worktree/index and
+excluded all rejected compiler experiments. Non-force main publication passed.
+
+Initial clean checks exposed missing local prepared BMNG tiles and test-only
+dependencies on unpublished debug counters. Existing immutable BMNG directories
+were junction-mounted (no download or tracked asset changes); fixture counters
+and stable cache snapshot fields removed the branch-only test dependency.
+The intermediate check caught one remaining debug-field assertion. Neither
+failed candidate was published. Final clean selected run:3203total,3154PASS,
+49skip,0FAIL,171.01s. Its focused nine checks also passed on that selected tree.
+These outcomes are retained separately, not overwritten as a first-try success.
+
+Deploy `42355771161` SUCCESS; build-push/deploy both succeeded, unrelated
+world-data-check skipped by its existing scope. No retries, runner cleanup or
+extra Telegram diagnostic messages. Independent normal trusted HTTPS verification
+confirms exact revision5f7f4a87d, build2026-11-07T08:33:21.188Z, declared landing,
+game bundle and UI asset contents/hashes. Public app is `app.2dda353c63.js`;
+character/styles remain `16683adb76`/`be87a848e6`. This is delivery verification,
+NOT ordinary browser execution, visual acceptance or improved Earth FPS.
+
+Raw check logs, both failed clean setup/test attempts, the final selected run,
+terminal CI status and public receipt are hash-manifested in
+`docs/evidence/post-target-integration-20261107/`. All local owned check/watch
+processes are terminal. Full original engine/game/platform goal stays ACTIVE.

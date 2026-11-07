@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Post-target relief isolation: ray-pass-manifest.js::buildRayPassWGSL omits
+unused terrain declarations for resolve/output/DOF. Shared browser/native,
+unchanged executable closures and optical world semantics. Verification and
+limits: docs/post-target-relief-isolation-2026-11-07.md. Public5f7f4a87d verified;
+one fewer Lab/Earth pipeline request is NOT an Earth FPS fix.
+
 Regional coarse elision: shaders/webgpu/regional-parent-elision.mjs;
 ray-pass-manifest.js::finalizeStageGraph admits only dry fused single-point
 SpecularExpand. Shared browser/native generator, exact disable control.

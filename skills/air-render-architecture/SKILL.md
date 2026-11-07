@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Post-target relief isolation: docs/post-target-relief-isolation-2026-11-07.md.
+resolve/output/outputDof consume frame targets, not terrain intersections.
+Keep caller validation and world optics; omit only unused relief declarations.
+Lab/Earth actual-source fake-GPU requests42->41, return0; not FPS. Earth cohort
+reuse was already34requests/8hits. Public5f7f4a87d/Deploy42355771161 verified.
+
 ShaderProfile::for_scene centralizes exact existing native scene selection;
 ordinary renderer and fixed replay share it. Water/lab/orbit/line-count priority
 tests preserve all5defaults/custom scenes; no new global Earth activation.
