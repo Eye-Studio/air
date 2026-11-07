@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "artifacts": {
+    "queries.bin": {
+      "bytes": 366816,
+      "sha256": "0e5bf8313afa3be9d67baf5dfd1f285f56fcfed5f4af957571539c9cdfc0d82d",
+      "path": "blobs/0e5bf8313afa3be9d67baf5dfd1f285f56fcfed5f4af957571539c9cdfc0d82d.gz"
+    },
+    "expected.bin": {
+      "bytes": 45852,
+      "sha256": "0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36",
+      "path": "blobs/0437efddd1601369ce2b47914124049f228e7bc14c2576ae0935bb5e29d8ed36.gz"
+    },
+    "stages.json": {
+      "bytes": 56315,
+      "sha256": "3cd2132f0329ecb6f0faa236ec635a16525972a6726c9d0182397141774d583d",
+      "path": "blobs/3cd2132f0329ecb6f0faa236ec635a16525972a6726c9d0182397141774d583d.gz"
+    },
+    "repeat-0-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-1-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-2-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-3-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-4-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-5-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-6-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-7-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-8-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-9-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-10-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-11-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-12-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-13-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-14-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-15-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-16-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-17-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-18-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-19-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-20-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-21-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-22-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-23-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-24-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-25-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-26-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-27-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-28-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-29-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-30-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-31-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-32-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-33-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-34-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-35-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-36-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-37-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-38-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-39-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-40-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-41-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-42-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-43-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-44-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-45-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-46-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-47-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-48-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-49-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-50-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-51-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-52-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-53-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-54-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-55-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-56-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-57-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-58-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-59-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-60-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-61-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-62-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "repeat-63-roots.bin": {
+      "bytes": 45868,
+      "sha256": "9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721",
+      "path": "blobs/9897c49baecad60a6b722039035166969ed37c5176c596454eeaa19ffd379721.gz"
+    },
+    "timestamps.bin": {
+      "bytes": 1024,
+      "sha256": "e48e200ba2e4851b831d56bd4d7f00264285b6752792bba3c56c96b3c3d34e5a",
+      "path": "blobs/e48e200ba2e4851b831d56bd4d7f00264285b6752792bba3c56c96b3c3d34e5a.gz"
+    },
+    "passes.json": {
+      "bytes": 5294,
+      "sha256": "524f95804fba286b0e0c4e6a83c7b34e73d1f9c37038454dc65baa3d6e1ceb75",
+      "path": "blobs/524f95804fba286b0e0c4e6a83c7b34e73d1f9c37038454dc65baa3d6e1ceb75.gz"
+    },
+    "host-phases.json": {
+      "bytes": 109,
+      "sha256": "de101b0f4834b85aa8a771ea65fb4f95b5035fad647b09af208a2c3342f90dfc",
+      "path": "blobs/de101b0f4834b85aa8a771ea65fb4f95b5035fad647b09af208a2c3342f90dfc.gz"
+    },
+    "zero-queries.bin": {
+      "bytes": 366816,
+      "sha256": "abeda51e3be3f979f55c0e4b14ea185cbaf102847a3b4df1f754d90f8cf8b788",
+      "path": "blobs/abeda51e3be3f979f55c0e4b14ea185cbaf102847a3b4df1f754d90f8cf8b788.gz"
+    },
+    "zero-roots.bin": {
+      "bytes": 45868,
+      "sha256": "739ff2f0924a9be65ffbe51b45b9a0e16d9f8d2325e029c3d41cd0c6693cc7fe",
+      "path": "blobs/739ff2f0924a9be65ffbe51b45b9a0e16d9f8d2325e029c3d41cd0c6693cc7fe.gz"
+    },
+    "omitted-roots.bin": {
+      "bytes": 45868,
+      "sha256": "bee70521066dc2f4b575636d523a5918ef929f283d4a02dae9e6e1c7109f7d5f",
+      "path": "blobs/bee70521066dc2f4b575636d523a5918ef929f283d4a02dae9e6e1c7109f7d5f.gz"
+    },
+    "clock-observations.json": {
+      "bytes": 2694,
+      "sha256": "7e4b103d1ed8a23de91d2e13814b59a8233ff2ab46e9cf0d5513c3751fcb92aa",
+      "path": "blobs/7e4b103d1ed8a23de91d2e13814b59a8233ff2ab46e9cf0d5513c3751fcb92aa.gz"
+    },
+    "report.json": {
+      "bytes": 18601,
+      "sha256": "7c16a4ad204ab415bcb1ac77ee02ef7ad9eb71eea21e916ee9c94d11bc4713b5",
+      "path": "blobs/7c16a4ad204ab415bcb1ac77ee02ef7ad9eb71eea21e916ee9c94d11bc4713b5.gz"
+    }
+  }
+}

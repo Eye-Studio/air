@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Continuous control: docs/body-query-continuous-2026-11-07.md.64dispatches/
+733632exactroots inONEworkloadsubmit;33equal endpointpairs NOT0cost. All128
+low16zero consistent with Dawn0xFFFF0000quantization, not proven toggle/cause
+of prior multi-ms drift. BigInt differences, hostspan containment, drift/spread
+gates required; noFPS. Next coarse complete transport/frame profiling, not
+more shortinterval sweeps or disabling timer policy. Deduplicate evidence blobs.
+
 Complete tile profile: docs/body-query-profile-2026-11-07.md.
 All11463 roots exact is correctness, not timing acceptance. Full-before20.906/
 after3.146ms violates5% drift guard: ratios null/ranking disabled. Equal range

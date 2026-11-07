@@ -12,10 +12,12 @@ import { cleanupReliefCoreGridDevice } from './relief-core-grid-dawn.mjs';
 import { coreGridPoison } from './relief-core-grid-cases.mjs';
 import { analyzeBodyQueryProfile } from './body-query-profile-readback.mjs';
 import { startGpuClockObserver } from './gpu-clock-observer.mjs';
+import { analyzeContinuousBodyQueries } from './body-query-continuous-readback.mjs';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const check = (ok, text) => { if (!ok) throw Error('Body query profile: ' + text); };
 export async function main(args) {
-  check(args.length === 6,'Six pinned wrapper arguments required');
+  const continuous=args.length===7&&args[6]==='--continuous';
+  check(args.length === 6||continuous,'Six pinned wrapper arguments and optional --continuous required');
   const [capture,original,rayDump,modulePath,output,queriesPath] = args;
   check(isAbsolute(modulePath) && isAbsolute(output) && (await stat(output)).isDirectory(),'Local output/module required');
   const queryInfo=await stat(queriesPath);check(queryInfo.isFile()&&queryInfo.size===11463*32,'Bounded exact query file required');
@@ -27,7 +29,7 @@ export async function main(args) {
   const direct = buildBodyQueryStage(published.stage.code,selector,published.stage.bindGroups);
   check(sha(Buffer.from(direct.code)) === '69a59569559cfde237529e48cd6511d69e5555a3f2296f754e8347087009b2cc','Audited unchanged root stage required');
   const ranged = buildBodyQueryRangeStage(direct,selector);
-  const stages = {direct,ranged}, count = queries.length/32, batchSize = 512;
+  const stages = continuous?{direct}:{direct,ranged}, count = queries.length/32, batchSize = 512;
   const ranges = Array.from({length:Math.ceil(count/batchSize)},(_,i)=>({first:i*batchSize,count:Math.min(batchSize,count-i*batchSize)}));
   const artifacts=[],errors=[],cleanupErrors=[],owned=[];
   const save=async(name,bytes)=>{await writeFile(join(output,name),bytes,{flag:'wx'});artifacts.push({name,bytes:bytes.length,sha256:sha(bytes)});};
@@ -38,7 +40,7 @@ export async function main(args) {
     check(adapter?.info?.isFallbackAdapter===false && adapter.features.has('timestamp-query'),'Hardware timestamp-query adapter required');
     const adapterInfo=Object.fromEntries(['vendor','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]]));
     const device=await adapter.requestDevice({requiredLimits:requiredLimits(ranged,adapter.limits),requiredFeatures:['timestamp-query']});
-    let destroying=false,analysis=null,clockObservation=null;const pipelineMs={},hostPhases=[];
+    let destroying=false,analysis=null,clockObservation=null,hostQueueFenceMs=null;const pipelineMs={},hostPhases=[];
     const clockObserver=startGpuClockObserver();
     const lost=device.lost.then(info=>{if(!(destroying&&info.reason==='destroyed'))errors.push(info.message);});
     const uncaptured=e=>errors.push(e.error?.message||String(e));device.addEventListener('uncapturederror',uncaptured);device.pushErrorScope('validation');
@@ -63,15 +65,17 @@ export async function main(args) {
       }
       const requests=buffer(queries.length,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,queries);
       const size=(count+4)*4;
-      const roots=Object.fromEntries(['warm','before','fullRange','ranges','after'].map(k=>[k,buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST,coreGridPoison(size))]));
-      const passes=[...Array.from({length:8},(_,i)=>({name:'warm-'+i,stage:'direct',output:'warm',first:0,count})),{name:'before',stage:'direct',first:0,count},
+      const outputNames=continuous?Array.from({length:64},(_,i)=>'repeat-'+i):['warm','before','fullRange','ranges','after'];
+      const roots=Object.fromEntries(outputNames.map(k=>[k,buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST,coreGridPoison(size))]));
+      const passes=continuous?outputNames.map(name=>({name,stage:'direct',output:name,first:0,count})):[...Array.from({length:8},(_,i)=>({name:'warm-'+i,stage:'direct',output:'warm',first:0,count})),{name:'before',stage:'direct',first:0,count},
         {name:'full-range',stage:'ranged',output:'fullRange',first:0,count},
         ...ranges.map((r,i)=>({name:'range-'+i,stage:'ranged',output:'ranges',...r})),{name:'after',stage:'direct',first:0,count}];
       const querySet=device.createQuerySet({type:'timestamp',count:passes.length*2});owned.push(querySet);
-      const timeBytes=passes.length*16,resolve=buffer(16,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC);
+      const timeBytes=passes.length*16,resolve=buffer(continuous?timeBytes:16,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC);
       const timeRead=buffer(timeBytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+      const continuousEncoder=continuous?device.createCommandEncoder():null;
       for(const [i,row]of passes.entries()){
-        const encoder=device.createCommandEncoder();
+        const encoder=continuousEncoder??device.createCommandEncoder();
         const p=pipelines[row.stage],entries=[{binding:0,resource:{buffer:requests}},{binding:1,resource:{buffer:roots[row.output??row.name]}}];
         if(row.stage==='ranged') {
           const bytes=Buffer.alloc(16);[row.first,row.count,count,0].forEach((v,k)=>bytes.writeUInt32LE(v,k*4));
@@ -80,10 +84,20 @@ export async function main(args) {
         const pass=encoder.beginComputePass({timestampWrites:{querySet,beginningOfPassWriteIndex:i*2,endOfPassWriteIndex:i*2+1}});
         pass.setPipeline(p.pipeline);p.groups.forEach((g,k)=>pass.setBindGroup(k,g));
         pass.setBindGroup(3,device.createBindGroup({layout:p.layouts[3],entries}));pass.dispatchWorkgroups(Math.ceil(row.count/64));pass.end();
-        encoder.resolveQuerySet(querySet,i*2,2,resolve,0);encoder.copyBufferToBuffer(resolve,0,timeRead,i*16,16);
-        const command=encoder.finish(),submittedMs=performance.now();
+        if(!continuous){
+          encoder.resolveQuerySet(querySet,i*2,2,resolve,0);encoder.copyBufferToBuffer(resolve,0,timeRead,i*16,16);
+          const command=encoder.finish(),submittedMs=performance.now();
+          device.queue.submit([command]);await device.queue.onSubmittedWorkDone();
+          const completedMs=performance.now();hostPhases.push({name:row.name,submittedMs,completedMs,queueFenceMs:completedMs-submittedMs});
+        }
+      }
+      if(continuous){
+        continuousEncoder.resolveQuerySet(querySet,0,passes.length*2,resolve,0);
+        continuousEncoder.copyBufferToBuffer(resolve,0,timeRead,0,timeBytes);
+        const command=continuousEncoder.finish(),submittedMs=performance.now();
         device.queue.submit([command]);await device.queue.onSubmittedWorkDone();
-        const completedMs=performance.now();hostPhases.push({name:row.name,submittedMs,completedMs,queueFenceMs:completedMs-submittedMs});
+        const completedMs=performance.now();hostQueueFenceMs=completedMs-submittedMs;
+        hostPhases.push({name:'continuous-64',submittedMs,completedMs,queueFenceMs:hostQueueFenceMs});
       }
       const encoder=device.createCommandEncoder();
       const readbacks=Object.fromEntries(Object.keys(roots).map(k=>[k,buffer(size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)]));
@@ -93,7 +107,8 @@ export async function main(args) {
       const outputs={};for(const [name,b]of Object.entries(readbacks)){outputs[name]=await read(b);await save(name+'-roots.bin',outputs[name]);}
       const timing=await read(timeRead);await save('timestamps.bin',timing);await save('passes.json',Buffer.from(JSON.stringify(passes)+'\n'));
       await save('host-phases.json',Buffer.from(JSON.stringify(hostPhases)+'\n'));
-      analysis=analyzeBodyQueryProfile({queries,expected,outputs,timing,passes,batchSize});
+      analysis=continuous?analyzeContinuousBodyQueries({expected,outputs:outputNames.map(k=>outputs[k]),timing,hostQueueFenceMs})
+        :analyzeBodyQueryProfile({queries,expected,outputs,timing,passes,batchSize});
       const zero=Buffer.from(queries);for(let i=0;i<count;i++)zero.fill(0,i*32+16,i*32+28);await save('zero-queries.bin',zero);
       for(const [label,input,omitted]of [['zero',zero,false],['omitted',queries,true]]){
         const result=buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST,coreGridPoison(size));
@@ -112,11 +127,12 @@ export async function main(args) {
       catch(error){cleanupErrors.push('Clock observer: '+String(error));}
       const cleanup=await cleanupReliefCoreGridDevice({device,owned,lost,uncaptured,beginDestroy:()=>{destroying=true;}});errors.push(...cleanup.errors);cleanupErrors.push(...cleanup.cleanupErrors);
     }
-    const timingConsistency=analysis?hostPhases.map((phase,i)=>({name:phase.name,hostQueueFenceMs:phase.queueFenceMs,gpuMs:analysis.rows[i].gpuMs,
+    const timingConsistency=analysis&&!continuous?hostPhases.map((phase,i)=>({name:phase.name,hostQueueFenceMs:phase.queueFenceMs,gpuMs:analysis.rows[i].gpuMs,
       gpuExceedsHostMs:analysis.rows[i].gpuMs===null?null:Math.max(0,analysis.rows[i].gpuMs-phase.queueFenceMs)})):null;
     const report={ok:errors.length===0&&cleanupErrors.length===0,errors,cleanupErrors,adapterInfo,pipelineMs,analysis,artifacts,timingConsistency,
-      serializedSubmissions:true,performanceAccepted:false,ordinaryAccepted:false,
-      scope:'Full ordered active Prepare-query set from one retained tile; full and ranged passes individually fenced; timestamp span includes submission gaps, not complete frame/FPS'};
+      serializedSubmissions:true,continuous,singleWorkloadSubmission:continuous,performanceAccepted:false,ordinaryAccepted:false,
+      scope:continuous?'64 unchanged complete retained tile workloads in one submission, not complete frame/FPS':
+        'Full ordered active Prepare-query set from one retained tile; full and ranged passes individually fenced; timestamp span includes submission gaps, not complete frame/FPS'};
     await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({...report,artifacts:undefined}));return report;
   });
 }

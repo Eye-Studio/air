@@ -2,6 +2,17 @@
 
 ## State
 
+Latest continuation PROGRESS: continuous workload control,
+docs/body-query-continuous-2026-11-07.md. Child832exit0/2.858s, one submission/
+64 unchanged dispatches, all733632 roots exact, controls/tails/errors pass.
+GPUspan23.921ms/CPUfence27.698ms;33equal timestamp intervals remain null,
+stabilityFALSE/no FPS. All128 endpoints low16zero, consistent with documented
+Dawn quantization; NOT cause proof for previous multi-ms drift. No policy edits.
+48focused tests pass/0skip, independent review nofindings. Evidence75artifacts/
+12content-addressed blobs. Priorb6f5a036c PROGRESS/pushed. No ordinary/deploy.
+Next coarse complete captured transport/frame profiling with real dependencies;
+NOT more short-query/warmup sweeps or timestamp-policy changes. Full goalACTIVE.
+
 Latest continuation PROGRESS: complete 11,463-query tile profile and measurement
 health evidence; docs/body-query-profile-2026-11-07.md. Child13932 exit0/4.854s,
 all five outputs bitexact (5719 hits/5744 misses), controls/tails pass.

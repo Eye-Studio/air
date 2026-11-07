@@ -8,6 +8,7 @@ param(
     [switch]$FirstFused,
     [switch]$Standalone,
     [switch]$BodyProfile,
+    [switch]$BodyContinuous,
     [switch]$ReliefTexture,
     [switch]$ReliefFrame,
     [switch]$ReliefRootContext,
@@ -28,6 +29,7 @@ param(
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
+if ($BodyContinuous -and -not $BodyProfile) { throw 'BodyContinuous requires BodyProfile.' }
 if ($BodyProfile -and (-not $Standalone -or $BackendLabels -or $FirstFused -or [string]::IsNullOrEmpty($RootQueries) -or
     $ReliefTexture -or $ReliefFrame -or $ReliefRootContext -or $ReliefQueryCounters -or $ReliefSegmentObserver -or $ReliefStepObserver -or $ReliefCoreGrid -or $ReliefWorldDomain)) {
     throw 'BodyProfile requires standalone pinned queries and no other transport.'
@@ -246,6 +248,7 @@ $trace = Join-Path $output 'trace'
 $null = New-Item -ItemType Directory -Path $qa, $trace
 $targetArgs += $qa
 if ($reliefQa) { $targetArgs += (Resolve-Path -LiteralPath $RootQueries).ProviderPath }
+if ($BodyContinuous) { $targetArgs += '--continuous' }
 if ($ReliefFrame) { $targetArgs += '--frame-uniform' }
 if ($ReliefRootContext) { $targetArgs += '--root-context' }
 if ($ReliefQueryCounters) { $targetArgs += '--query-counters' }

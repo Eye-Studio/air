@@ -927,6 +927,29 @@ $rows | ConvertTo-Json -Compress -Depth 4
     assert.deepEqual(row.resolves, !rejected && relief ? ['queries.bin'] : []);
   }
 });
+test('BodyContinuous requires BodyProfile and appends one explicit argument without launching', options, () => {
+  const script=String.raw`
+$ErrorActionPreference='Stop'; $tokens=$null; $errors=$null
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH,[ref]$tokens,[ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$guard=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and $_.Extent.Text.Contains("throw 'BodyContinuous requires") })
+$route=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and $_.Clauses[0].Item1.Extent.Text -eq '$BodyContinuous' })
+if ($guard.Count -ne 1 -or $route.Count -ne 1) { throw 'Exact continuous guard and routing required' }
+$rows=@(); for($bits=0;$bits -lt 4;$bits++) {
+  $BodyContinuous=[bool]($bits -band 1);$BodyProfile=[bool]($bits -band 2);$targetArgs=@('query');$rejected=$false
+  try { Invoke-Expression $guard[0].Extent.Text } catch { $rejected=$true }
+  if(-not $rejected){ Invoke-Expression $route[0].Extent.Text }
+  $rows += [pscustomobject]@{bits=$bits;rejected=$rejected;args=@($targetArgs)}
+}; $rows | ConvertTo-Json -Compress -Depth 4
+`;
+  const run=spawnSync('pwsh',['-NoProfile','-NonInteractive','-Command',script],{
+    env:{...process.env,AIR_GUARD_PATH:fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1',import.meta.url))},
+    encoding:'utf8',windowsHide:true,timeout:15000});
+  assert.equal(run.status,0,run.stderr||run.error?.message);
+  const rows=JSON.parse(run.stdout);assert.equal(rows.length,4);
+  rows.forEach(({bits,rejected,args})=>{assert.equal(rejected,bits===1);assert.deepEqual(args,['query',...(bits===3?['--continuous']:[])]);});
+});
+
 test('DomainMasked sixty-four AST combinations require every domain guard and select only --domain-masked', options, () => {
   const rows = inspectDomainSkipSwitches(true,true,true);
   for (const row of rows) {

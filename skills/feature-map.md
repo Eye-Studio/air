@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Continuous measurement control: tools/body-query-profile-dawn.mjs --continuous,
+tools/body-query-continuous-readback.mjs; docs/body-query-continuous-2026-11-07.md.
+ONEsubmit64passes/733632exactroots,33unmeasurable intervals, NOtiming acceptance.
+Observed low16zero matches documented quantization; do not infer FPS/cause or
+disable policy. Next coarse complete captured transport/frame measurement.
+
 Complete retained tile profile: tools/body-query-profile-{stage,dawn,readback}.mjs,
 tools/gpu-clock-observer.mjs; docs/body-query-profile-2026-11-07.md. All11463
 roots exact; unchanged calibration drifts20.906->3.146ms, so TIMING INVALID.
