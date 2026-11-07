@@ -44,15 +44,12 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 - Use the refreshed source baseline for remaining Solar/Expand and startup
   investigations. Qualify a new method before another bounded hardware run.
-- New whole-root longitude qualification covers the second retained long ray
-  in a CPU/F64 affine model, not the first. No rounded shader certificate or
-  runtime candidate yet: `docs/point-meridian-qualification-2026-11-07.md`.
-  Whole-interval arithmetic margins are required before touching the support cap.
-- Rounded literal-tree interval cover now excludes point longitude over the
-  second root's OBSERVED prefix (2 leaves), not its whole root. Both incoming
-  1e12 ranges remain unresolved; those are not shell-clipped limits. Next obtain
-  actual shell exit and retain reassociation obligations. 37 focused CPU checks
-  pass: `docs/point-meridian-tree-envelope-2026-11-07.md`. No new hardware job.
+- Actual tiny Dawn D3D12 shell observation now complete: limits1770.646/1769.161m,
+  terminal child25412/exit0/.791s, repeat/change/omission/padding checks pass.
+  Second entire OBSERVED shell interval is covered by2rounded-tree leaves; first
+  unresolved. This is not inlined Solar/portable interval certification. Next
+  bound clipping and reassociation under actual consumer before any runtime
+  change. `docs/point-shell-observer-2026-11-07.md`; no full Solar compiler run.
 - Source audit found no geodata-revision recompilation bug: bank/cache keys
   depend on structural shader inputs, not tile coordinates/content revisions.
   See `docs/shader-bank-identity-audit-2026-11-07.md`. Useful missing evidence is
@@ -79,7 +76,7 @@ Keep exact commits/pushes and selective stable releases; no broad branch merge.
 
 Historical handoff details are preserved in
 `docs/history/agent-status-through-2026-11-07.md`; search it for a specific gap,
-do not reread the chronology routinely. Latest expanded focused checks: 106 pass,
+do not reread the chronology routinely. Latest expanded focused checks: 112 pass,
 no failures or skips, including cache/session, source banks, retained root
-arguments, F64 qualification and rounded-tree envelopes. No new GPU or ordinary
-browser gate.
+arguments, F64 qualification, rounded-tree envelopes and retained shell GPU
+readbacks. No ordinary browser gate or FPS claim.

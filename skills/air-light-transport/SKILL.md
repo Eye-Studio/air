@@ -56,6 +56,9 @@ Do not lift the support cap without complete interval arithmetic/error coverage.
 The conditional rounded-tree cover and incoming-vs-shell-clipped limit distinction
 are in `../../docs/point-meridian-tree-envelope-2026-11-07.md`; observed-prefix
 coverage is not whole-root acceptance, and arbitrary reassociation remains open.
+Standalone same-source/frame shell limits and conditional whole-observed-range
+coverage: `../../docs/point-shell-observer-2026-11-07.md`. Those readbacks are not
+portable outward bounds or proof of the function's inlined Solar evaluation.
 
 ## Shadow Invariants
 

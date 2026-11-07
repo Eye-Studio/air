@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "stage.json.gz",
+      "bytes": 15296,
+      "sha256": "4d6ebd25325be570977c031d794820d24ed372e4dcac174d7a96e0b16f7f19b0"
+    },
+    {
+      "file": "scene.bin.gz",
+      "bytes": 496,
+      "sha256": "7285741b890d249a56d545edfeea3e989a88b35b415c719361d660582ca0fc53"
+    },
+    {
+      "file": "queries.bin.gz",
+      "bytes": 64,
+      "sha256": "0f68c0481c1706dd548bbcd40158d7f41e2e729de848f361a4352d01a94646b9"
+    },
+    {
+      "file": "header.bin.gz",
+      "bytes": 16,
+      "sha256": "44cc21a9fbdde34a35724c019f53bbf38e313dc61004bf44b8e639461cdc3505"
+    },
+    {
+      "file": "normal.bin.gz",
+      "bytes": 64,
+      "sha256": "09426b3c3817ec3183e6b8b5f7c43231866dba709658d5ead5f9a1a3b96dcaee"
+    },
+    {
+      "file": "repeat.bin.gz",
+      "bytes": 64,
+      "sha256": "09426b3c3817ec3183e6b8b5f7c43231866dba709658d5ead5f9a1a3b96dcaee"
+    },
+    {
+      "file": "changed-height.bin.gz",
+      "bytes": 64,
+      "sha256": "ce871fdf88715d9d563da9cd14c70568cbc25aa68a4de0042c48b20b07e8d5d2"
+    },
+    {
+      "file": "omitted.bin.gz",
+      "bytes": 64,
+      "sha256": "bb05325c915c7e89ec01d1a317e4008b1e54cf5586208d05d2991ebd341c4610"
+    },
+    {
+      "file": "cleanup.json.gz",
+      "bytes": 13,
+      "sha256": "debf84af8d66827e1cbc6791aa686504e3116d8cb20f4697fef23108333061f8"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 3452,
+      "sha256": "94bb5254ff46e3fa2ba7ebd2e79f87639df9a71e63a9fd22dcf160d8a88123d4"
+    },
+    {
+      "file": "guard.json.gz",
+      "bytes": 549,
+      "sha256": "023c92d935ed0f1df9a72c47454f68bc90dbedaa3865931285da979aa2124462"
+    },
+    {
+      "file": "stdout.log.gz",
+      "bytes": 2347,
+      "sha256": "32537883362c38253b3f189824787060ee5dde111c4591e88959b5699b366826"
+    },
+    {
+      "file": "stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
