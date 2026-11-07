@@ -10,10 +10,11 @@ const specs = [
   ['ray-dof-prefilter.js', 'dof_prefilter.wgsl', 'createRayDofLayerPrefilterWGSL', 'dofPrefilterMain'],
   ['ray-dof-reduce.js', 'dof_reduce.wgsl', 'createRayDofReduceWGSL', 'dofReduceMain'],
   ['ray-dof-binned-gather.js', 'dof_gather.wgsl', 'createRayDofBinnedGatherWGSL', 'dofGatherMain'],
+  ['ray-dof-disc-gather.js', 'dof_disc_gather.wgsl', 'createRayDofDiscGatherWGSL', 'dofGatherMain'],
   ['ray-dof-composite.js', 'dof_composite.wgsl', 'createRayDofCompositeWGSL', 'dofCompositeMain'],
 ];
 
-test('native explicit module list loads the four shared factories after the CoC helper', () => {
+test('native explicit module list loads the shared factories after the CoC helper', () => {
   const list = assembler.slice(assembler.indexOf('const rayFiles ='), assembler.indexOf('for (const file of rayFiles)'));
   const entries = [...list.matchAll(/'([^']+\.js)'/g)].map(m => m[1]);
   for (const [file] of specs) {
@@ -35,7 +36,7 @@ test('actual standalone export block writes exact shared factory bytes without Y
     join: (...parts) => parts.join('/'), writeFileSync: (file, code) => {
       assert.ok(!outputs.has(file)); outputs.set(file, code);
     } });
-  assert.equal(outputs.size, 4);
+  assert.equal(outputs.size, specs.length);
   for (const [, file, factory, entry] of specs) {
     assert.equal(outputs.get('output/' + file), ray[factory]());
     assert.match(outputs.get('output/' + file), new RegExp('fn ' + entry + '\\('));

@@ -5,6 +5,21 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Filled-disc QA successor: `../../docs/dof-disc-candidate-2026-11-07.md`.
+`?layeredDof=disc` uses exact source radius/color +257lattice-count normalizer;
+source9cb0e1aa passes unchanged21energy/12shape gates (no dark core), complete
+owner odd-eye/Off checks and960x544full-chain component execution (~1.70ms).
+All3selectors currently ONE deterministic operator, not distinct Noise/methods.
+Clamp-border/phase/occlusion/moving-game/FPS/native/XR still open; default stays.
+
+Current bokeh SHAPE gate FAILS: `../../docs/dof-final-chain-and-shape-2026-11-07.md`.
+Exact binned805c7e7b conserves energy but R24 dark aperture core is15-53%; Noise
+already averages16frames. All3methods FAIL the new filled-disc gate. Do not
+activate/release it as a fix. Full shared correction->owner->optics GPU30controls
+pass, but that proves transport/order, not aperture image quality or game FPS.
+Next replace sparse aperture reconstruction; retain unchanged energy AND shape
+gates before integration/admission. No shader/runtime default changed here.
+
 Water/DOF source ordering: `../../docs/dof-source-radiance-2026-11-07.md`.
 Opt-in final chain: raw fxColor ->source correction fxScratch ->DOF fxTemp
 ->resolved optics (no repeated water attenuation); raw meter input unchanged.

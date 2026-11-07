@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "scope": "Actual production DOF owner GPU roundtrip and odd stereo isolation; not ordinary game routing/native export/FPS",
+  "sourceSha256": {
+    "prefilter": "a600a233c51980e0b39e2c3094eb2ff490b4f251f34b998d4ef0bfb99da8b01c",
+    "reduce": "724671ec05526dd5518ff38569f0cd726b1e5b4bae3f3b640883355df3b60807",
+    "gather": "9cb0e1aa23ab8970438e47675510cad92b40462f794eeb982c5720252230d10d",
+    "composite": "ae802f192695221bc9e40da8b345b7b2815ecd085ec63c782c2ee33252635842"
+  },
+  "ownerSourceSha256": "fbbbee7486bb09a8522bcb25e600004cc00d17a863b65ce5444fb2bb0e8a8d83",
+  "planSourceSha256": "568f11844b6c935de736b74918fe72ec69d93d9077a96860ab950506f5b9ed11",
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "modes": [
+    {
+      "mode": 1,
+      "exactStandaloneBytes": true,
+      "retainedBytes": 150144
+    },
+    {
+      "mode": 2,
+      "exactStandaloneBytes": true,
+      "retainedBytes": 150144
+    },
+    {
+      "mode": 3,
+      "exactStandaloneBytes": true,
+      "retainedBytes": 150144
+    }
+  ],
+  "stereo": [
+    {
+      "name": "left-only",
+      "exactCoverage": true,
+      "noEyeColorMixing": true,
+      "inactivePoison": true,
+      "activeViews": 1
+    },
+    {
+      "name": "both-eyes",
+      "exactCoverage": true,
+      "noEyeColorMixing": true,
+      "inactivePoison": false,
+      "activeViews": 2
+    }
+  ],
+  "preparedStages": [
+    {
+      "id": "prefilter",
+      "state": "ready",
+      "milliseconds": 22.621100000000013
+    },
+    {
+      "id": "reduce",
+      "state": "ready",
+      "milliseconds": 14.645199999999988
+    },
+    {
+      "id": "gather",
+      "state": "ready",
+      "milliseconds": 56.07560000000001
+    },
+    {
+      "id": "composite",
+      "state": "ready",
+      "milliseconds": 31.830100000000016
+    }
+  ],
+  "offViews": 0,
+  "disposedRetainedBytes": 0,
+  "errors": []
+}

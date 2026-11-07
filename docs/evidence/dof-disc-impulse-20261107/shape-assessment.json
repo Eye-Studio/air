@@ -1,0 +1,548 @@
+{
+  "sourceSha256": "9cb0e1aa23ab8970438e47675510cad92b40462f794eeb982c5720252230d10d",
+  "scope": "Shape assessment of retained isolated gather GPU readbacks against independent disc quadrature; not a new GPU run or game image",
+  "passed": true,
+  "reference": "8x8 per-cell area quadrature, normalized uniform circular aperture",
+  "results": [
+    {
+      "name": "near-8",
+      "radius": 8,
+      "mode": 1,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "near-8-1-0.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.9971923828125,
+        "referenceMass": 7.9999999999999964,
+        "normalizedL1": 0.17100371747211857,
+        "corePixels": 29,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "near-8",
+      "radius": 8,
+      "mode": 2,
+      "frameCount": 16,
+      "frames": [
+        {
+          "file": "near-8-2-0.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-1.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-2.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-3.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-4.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-5.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-6.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-7.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-8.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-9.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-10.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-11.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-12.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-13.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-14.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "near-8-2-15.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.9971923828125,
+        "referenceMass": 7.9999999999999964,
+        "normalizedL1": 0.17100371747211857,
+        "corePixels": 29,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "near-8",
+      "radius": 8,
+      "mode": 3,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "near-8-3-0.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.9971923828125,
+        "referenceMass": 7.9999999999999964,
+        "normalizedL1": 0.17100371747211857,
+        "corePixels": 29,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "near-24",
+      "radius": 24,
+      "mode": 1,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "near-24-1-0.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.99420166015625,
+        "referenceMass": 7.999999999999951,
+        "normalizedL1": 0.07235570284451187,
+        "corePixels": 253,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "near-24",
+      "radius": 24,
+      "mode": 2,
+      "frameCount": 16,
+      "frames": [
+        {
+          "file": "near-24-2-0.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-1.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-2.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-3.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-4.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-5.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-6.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-7.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-8.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-9.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-10.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-11.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-12.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-13.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-14.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "near-24-2-15.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.99420166015625,
+        "referenceMass": 7.999999999999951,
+        "normalizedL1": 0.07235570284451187,
+        "corePixels": 253,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "near-24",
+      "radius": 24,
+      "mode": 3,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "near-24-3-0.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.99420166015625,
+        "referenceMass": 7.999999999999951,
+        "normalizedL1": 0.07235570284451187,
+        "corePixels": 253,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "far-8",
+      "radius": 8,
+      "mode": 1,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "far-8-1-0.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.9971923828125,
+        "referenceMass": 7.9999999999999964,
+        "normalizedL1": 0.17100371747211857,
+        "corePixels": 29,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "far-8",
+      "radius": 8,
+      "mode": 2,
+      "frameCount": 16,
+      "frames": [
+        {
+          "file": "far-8-2-0.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-1.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-2.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-3.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-4.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-5.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-6.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-7.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-8.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-9.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-10.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-11.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-12.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-13.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-14.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        },
+        {
+          "file": "far-8-2-15.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.9971923828125,
+        "referenceMass": 7.9999999999999964,
+        "normalizedL1": 0.17100371747211857,
+        "corePixels": 29,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "far-8",
+      "radius": 8,
+      "mode": 3,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "far-8-3-0.bin.gz",
+          "sha256": "bf2b12d8772ec1933bb803179da3fa6095cda23386926e1bac32bbbda76b45d9"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.9971923828125,
+        "referenceMass": 7.9999999999999964,
+        "normalizedL1": 0.17100371747211857,
+        "corePixels": 29,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "far-24",
+      "radius": 24,
+      "mode": 1,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "far-24-1-0.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.99420166015625,
+        "referenceMass": 7.999999999999951,
+        "normalizedL1": 0.07235570284451187,
+        "corePixels": 253,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "far-24",
+      "radius": 24,
+      "mode": 2,
+      "frameCount": 16,
+      "frames": [
+        {
+          "file": "far-24-2-0.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-1.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-2.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-3.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-4.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-5.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-6.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-7.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-8.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-9.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-10.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-11.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-12.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-13.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-14.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        },
+        {
+          "file": "far-24-2-15.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.99420166015625,
+        "referenceMass": 7.999999999999951,
+        "normalizedL1": 0.07235570284451187,
+        "corePixels": 253,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    },
+    {
+      "name": "far-24",
+      "radius": 24,
+      "mode": 3,
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "far-24-3-0.bin.gz",
+          "sha256": "70a04502498dbb0fc357a3c27a9ff2dfba0a37e266acef96d53e40d90641d2ef"
+        }
+      ],
+      "passed": true,
+      "limits": {
+        "normalizedL1": 0.25,
+        "darkCoreFraction": 0.05
+      },
+      "metrics": {
+        "mass": 7.99420166015625,
+        "referenceMass": 7.999999999999951,
+        "normalizedL1": 0.07235570284451187,
+        "corePixels": 253,
+        "darkCorePixels": 0,
+        "darkCoreFraction": 0
+      }
+    }
+  ]
+}

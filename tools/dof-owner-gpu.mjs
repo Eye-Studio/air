@@ -8,20 +8,21 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { createWebGPUDofOwner } from '../rhi/webgpu-dof-owner.mjs';
 import { decodeHalf } from './dof-prefilter-gpu.mjs';
 
-async function main([modulePath, output]) {
+async function main([modulePath, output, variant = 'binned']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
+  assert.ok(['binned', 'disc'].includes(variant));
   const { ray } = await loadRayTransport('glass');
   const ownerSource = (await readFile(new URL('../rhi/webgpu-dof-owner.mjs', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   const planSource = (await readFile(new URL('../engine/render/dof-view-plan.mjs', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   await writeFile(join(output, 'owner.mjs.txt'), ownerSource); await writeFile(join(output, 'view-plan.mjs.txt'), planSource);
   const shaderFactories = { prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
-    gather: ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+    gather: variant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
   const sourceSha256 = {};
   for (const [id, factory] of Object.entries(shaderFactories)) {
     const source = factory(); sourceSha256[id] = createHash('sha256').update(source).digest('hex');
     await writeFile(join(output, id + '.wgsl'), source);
   }
-  const evidence = new URL('../docs/evidence/dof-binned-image-20261107/', import.meta.url);
+  const evidence = new URL(`../docs/evidence/dof-${variant}-image-20261107/`, import.meta.url);
   const originalColor = await readFile(new URL('input-color.bin', evidence)), originalDepth = await readFile(new URL('input-depth.bin', evidence));
   const api = await import(pathToFileURL(modulePath).href); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {

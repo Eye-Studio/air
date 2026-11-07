@@ -50,10 +50,12 @@ function encodeHalf(value) {
 
 async function main([modulePath, output, variant = 'baseline']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
-  assert.ok(['baseline', 'binned'].includes(variant));
+  assert.ok(['baseline', 'binned', 'disc'].includes(variant));
   const fixture = buildDofImpulseCases(), context = { window: {} };
-  vm.runInNewContext(await readFile(new URL(variant === 'binned' ? '../shaders/webgpu/ray-dof-binned-gather.js' : '../shaders/webgpu/ray-dof-gather.js', import.meta.url), 'utf8'), context);
-  const source = context.window.EngineShaderChunks.webgpuRay[variant === 'binned' ? 'createRayDofBinnedGatherWGSL' : 'createRayDofGatherWGSL']();
+  const file = variant === 'disc' ? 'ray-dof-disc-gather.js' : variant === 'binned' ? 'ray-dof-binned-gather.js' : 'ray-dof-gather.js';
+  const factory = variant === 'disc' ? 'createRayDofDiscGatherWGSL' : variant === 'binned' ? 'createRayDofBinnedGatherWGSL' : 'createRayDofGatherWGSL';
+  vm.runInNewContext(await readFile(new URL('../shaders/webgpu/' + file, import.meta.url), 'utf8'), context);
+  const source = context.window.EngineShaderChunks.webgpuRay[factory]();
   await writeFile(join(output, 'gather.wgsl'), source);
   const api = await import(pathToFileURL(modulePath).href); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {

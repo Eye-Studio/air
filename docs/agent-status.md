@@ -44,6 +44,26 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Filled-disc QA successor: docs/dof-disc-candidate-2026-11-07.md.
+  Exact9cb0e1aa passes unchanged21energy/12shape gates; zero dark core. Actual
+  owner bytes/odd63/65eyes/Off pass. Source->owner->optics960x544median1.704ms,
+  p95up to2.032ms; not scene FPS. Query `?layeredDof=disc`, default untouched;
+  query1 stays binned/rejected. Same WGSL exported and Naga-validated natively.
+  Three selectors currently SAME deterministic disc operator (not3methods).
+  Next ordinary moving-image/phase/CoC-boundary/occlusion/clamp-border and native
+  runtime gates, method/UI policy. Do NOT declare released/final bokeh fixed.
+  Final build190.9s/app.265753f95d.js, RHI225pass/4skip, Cargo/Naga pass.
+  Focused DOF93pass; full Node cohort exit0, added receipt tests independently pass.
+
+- CURRENT DOF shape rejection: docs/dof-final-chain-and-shape-2026-11-07.md.
+  Full actual shared correction->owner->resolved optics30controls PASS, but
+  binned805c7e7b filled-aperture shape FAILS all3methods atR24: dark core15-53%,
+  Noise includes16frame mean. Existing energy PASS is NOT visual acceptance.
+  Next replace sparse aperture reconstruction, preserving energy/source radii;
+  require BOTH unchanged energy and new shape gates. Do not just wire/deploy it.
+  128x80 full-chain GPU medians.066-.131ms are quantized tiny-fixture component
+  intervals, NOT ordinary/game/FPS proof. All runtime defaults unchanged.
+
 - DOF water source ordering successor: docs/dof-source-radiance-2026-11-07.md.
   Opt-in rawHDR ->source correction scratch ->DOF temp ->resolved optics now
   replaces wet/late exclusion below, preserving raw meter HDR/alpha/provenance.

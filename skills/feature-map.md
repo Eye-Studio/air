@@ -26,6 +26,13 @@ and opaque blocking, not actual atmosphere/house image quality or FPS.
 DOF radius/sky-depth: `docs/dof-coc-repair-2026-11-07.md`. Shared gather/metadata
 CoC correction and real scalar GPU evidence; all-mode visual acceptance open.
 
+CURRENT DOF shape rejection: `docs/dof-final-chain-and-shape-2026-11-07.md`.
+Actual full-chain30GPUcontrols pass but filled-disc shape fails all3methods at
+R24 (15-53% dark core). Existing energy gates are insufficient; do not activate.
+Filled-disc successor: `docs/dof-disc-candidate-2026-11-07.md`; explicit query
+`layeredDof=disc` passes unchanged energy/shape and owner GPU gates, ~1.70ms
+full-chain controlled960x544 component. Default/public/method/XR gates stay open.
+
 Opt-in ordinary DOF routing: `docs/dof-browser-routing-2026-11-07.md`.
 Shared owner before final optics, raw exposure HDR retained, compare snapshots,
 no duplicate old filter. Water/late actors explicitly gated. Native exports

@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+DOF shape vs execution: docs/dof-final-chain-and-shape-2026-11-07.md.
+Full shared chain30D3D12controls pass yet filled-disc shape fails all3R24modes.
+Keep independent shape/energy/transport/cost gates; do not infer visual quality
+from valid shaders, conserved energy or tiny128x80 GPU timestamps.
+Successor docs/dof-disc-candidate-2026-11-07.md passes BOTH exact energy and
+shape gates; screen-sized960x544component1.70ms is still not game FPS. Distinct
+methods/borders/phase/occlusion/ordinary/native/XR acceptance remain open.
+
 Contiguous Primary view baseline: docs/primary-camera-batch-2026-11-07.md.
 One submission/map,A/horizon/A8each, medians.806/6.055/.807ms, drift.119%.
 Onlyaxes change, not370mradialheight/terrainclearance. Camera/worldup notY.

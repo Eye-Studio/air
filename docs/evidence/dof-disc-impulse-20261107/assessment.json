@@ -1,0 +1,367 @@
+{
+  "passed": true,
+  "complete": true,
+  "units": "Half-resolution pixels; raw linear selected-channel energy",
+  "checks": [
+    {
+      "name": "near-2",
+      "mode": 1,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-2",
+      "mode": 1,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-2",
+      "mode": 2,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-2",
+      "mode": 2,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-2",
+      "mode": 3,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-2",
+      "mode": 3,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-8",
+      "mode": 1,
+      "gate": "energy",
+      "actual": 0.0003509521484375,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-8",
+      "mode": 1,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-8",
+      "mode": 2,
+      "gate": "energy",
+      "actual": 0.0003509521484375,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-8",
+      "mode": 2,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-8",
+      "mode": 3,
+      "gate": "energy",
+      "actual": 0.0003509521484375,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-8",
+      "mode": 3,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-24",
+      "mode": 1,
+      "gate": "energy",
+      "actual": 0.00072479248046875,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-24",
+      "mode": 1,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-24",
+      "mode": 2,
+      "gate": "energy",
+      "actual": 0.00072479248046875,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-24",
+      "mode": 2,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-24",
+      "mode": 3,
+      "gate": "energy",
+      "actual": 0.00072479248046875,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-24",
+      "mode": 3,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-2",
+      "mode": 1,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-2",
+      "mode": 1,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-2",
+      "mode": 2,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-2",
+      "mode": 2,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-2",
+      "mode": 3,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-2",
+      "mode": 3,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-8",
+      "mode": 1,
+      "gate": "energy",
+      "actual": 0.0003509521484375,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-8",
+      "mode": 1,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-8",
+      "mode": 2,
+      "gate": "energy",
+      "actual": 0.0003509521484375,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-8",
+      "mode": 2,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-8",
+      "mode": 3,
+      "gate": "energy",
+      "actual": 0.0003509521484375,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-8",
+      "mode": 3,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-24",
+      "mode": 1,
+      "gate": "energy",
+      "actual": 0.00072479248046875,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-24",
+      "mode": 1,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-24",
+      "mode": 2,
+      "gate": "energy",
+      "actual": 0.00072479248046875,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-24",
+      "mode": 2,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "far-24",
+      "mode": 3,
+      "gate": "energy",
+      "actual": 0.00072479248046875,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "far-24",
+      "mode": 3,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 1,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 1,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 1,
+      "gate": "small-source-width",
+      "actual": 0.8944271909999159,
+      "maximum": 1.368033988749895,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 2,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 2,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 2,
+      "gate": "small-source-width",
+      "actual": 0.8944271909999159,
+      "maximum": 1.368033988749895,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 3,
+      "gate": "energy",
+      "actual": 0.000244140625,
+      "maximum": 0.05,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 3,
+      "gate": "centroid-half-pixels",
+      "actual": 0,
+      "maximum": 1,
+      "passed": true
+    },
+    {
+      "name": "near-mixed",
+      "mode": 3,
+      "gate": "small-source-width",
+      "actual": 0.8944271909999159,
+      "maximum": 1.368033988749895,
+      "passed": true
+    }
+  ]
+}

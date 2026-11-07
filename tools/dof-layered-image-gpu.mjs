@@ -22,11 +22,11 @@ function encodePositiveHalf(value) {
 
 async function main([modulePath, output, variant = 'baseline']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
-  assert.ok(['baseline', 'binned'].includes(variant));
+  assert.ok(['baseline', 'binned', 'disc'].includes(variant));
   const fixture = await buildDofGatherImageFixture(), { ray } = await loadRayTransport('glass');
   const sources = {
     prefilter: ray.createRayDofLayerPrefilterWGSL(), reduce: ray.createRayDofReduceWGSL(),
-    gather: variant === 'binned' ? ray.createRayDofBinnedGatherWGSL() : ray.createRayDofGatherWGSL(), composite: ray.createRayDofCompositeWGSL(),
+    gather: variant === 'disc' ? ray.createRayDofDiscGatherWGSL() : variant === 'binned' ? ray.createRayDofBinnedGatherWGSL() : ray.createRayDofGatherWGSL(), composite: ray.createRayDofCompositeWGSL(),
   };
   for (const [name, source] of Object.entries(sources)) await writeFile(join(output, name + '.wgsl'), source);
   const { width, height } = fixture, w = Math.ceil(width / 2), h = Math.ceil(height / 2), levels = Math.min(6, 1 + Math.floor(Math.log2(Math.max(w, h))));

@@ -25,6 +25,7 @@ import {createWebGPUDofOwner} from '../../rhi/webgpu-dof-owner.mjs';
 import '../../shaders/webgpu/ray-dof-prefilter.js';
 import '../../shaders/webgpu/ray-dof-reduce.js';
 import '../../shaders/webgpu/ray-dof-binned-gather.js';
+import '../../shaders/webgpu/ray-dof-disc-gather.js';
 import '../../shaders/webgpu/ray-dof-composite.js';
 import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi/primary-glass-demand.mjs';
 import {attachPrimaryGlassDemandQA} from './primary-glass-demand-qa.mjs';

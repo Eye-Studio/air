@@ -79,6 +79,11 @@ test('scene module registration bundles optional sources without starting a devi
   const context = { URLSearchParams, location: { search: '?layeredDof=1' } };
   vm.runInNewContext(section('  function layeredDofRequested()', '  function framePerfGpuTimingRequested()') + 'this.requested=layeredDofRequested;', context);
   assert.equal(context.requested(), true); context.location.search = ''; assert.equal(context.requested(), false);
+  vm.runInNewContext('this.kernel=layeredDofKernelRequested;', context);
+  assert.equal(context.kernel(), 'binned');
+  context.location.search = '?layeredDof=disc';
+  assert.equal(context.requested(), true); assert.equal(context.kernel(), 'disc');
+  context.location.search = '?layeredDof=1'; assert.equal(context.kernel(), 'binned');
 });
 
 test('compare demand includes enabled sides and final output consumes the immutable side optics', () => {

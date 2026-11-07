@@ -14,8 +14,13 @@
   const RESOLVE_SLOT_BYTES = 256;
 
   function layeredDofRequested() {
-    try { return typeof location !== 'undefined' && new URLSearchParams(location.search || '').get('layeredDof') === '1'; }
+    try { return typeof location !== 'undefined' && ['1', 'disc'].includes(new URLSearchParams(location.search || '').get('layeredDof')); }
     catch (_) { return false; }
+  }
+
+  function layeredDofKernelRequested() {
+    try { return typeof location !== 'undefined' && new URLSearchParams(location.search || '').get('layeredDof') === 'disc' ? 'disc' : 'binned'; }
+    catch (_) { return 'binned'; }
   }
 
   function framePerfGpuTimingRequested() {
@@ -283,6 +288,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     layeredDof = layeredDofRequested(),
+    layeredDofKernel = layeredDofKernelRequested(),
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true,
@@ -296,6 +302,7 @@ async function createWebGPURHI(canvas, {
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
+    if (!['binned', 'disc'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -496,7 +503,8 @@ async function createWebGPURHI(canvas, {
       const ray = window.EngineShaderChunks.webgpuRay;
       dofOwner = window.EngineWebGPUDof.create({ device, shaderFactories: {
         prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
-        gather: ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL,
+        gather: layeredDofKernel === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL,
+        composite: ray.createRayDofCompositeWGSL,
       } });
     }
     let outputDofPromise = null;
@@ -910,7 +918,7 @@ async function createWebGPURHI(canvas, {
       },
       ensureOutputDofPipeline,
       getLayeredDofStatus() { return dofOwner ? { ...dofOwner.getStatus(), active: dofFrameApplied,
-        radianceReady: proPipelines.hasDofRadiance() } : null; },
+        kernel: layeredDofKernel, radianceReady: proPipelines.hasDofRadiance() } : null; },
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;

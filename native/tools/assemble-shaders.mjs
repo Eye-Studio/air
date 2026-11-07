@@ -155,6 +155,7 @@ const rayFiles = [
   'shaders/webgpu/ray-dof-prefilter.js',
   'shaders/webgpu/ray-dof-reduce.js',
   'shaders/webgpu/ray-dof-binned-gather.js',
+  'shaders/webgpu/ray-dof-disc-gather.js',
   'shaders/webgpu/ray-dof-composite.js',
   'shaders/webgpu/ray-finish-entry.js',
   'shaders/webgpu/ray-primary-entry.js',
@@ -275,6 +276,7 @@ for (const [file, factory] of [
   ['dof_prefilter.wgsl', 'createRayDofLayerPrefilterWGSL'],
   ['dof_reduce.wgsl', 'createRayDofReduceWGSL'],
   ['dof_gather.wgsl', 'createRayDofBinnedGatherWGSL'],
+  ['dof_disc_gather.wgsl', 'createRayDofDiscGatherWGSL'],
   ['dof_composite.wgsl', 'createRayDofCompositeWGSL'],
 ]) {
   writeFileSync(join(outDir, file), ray[factory]());
