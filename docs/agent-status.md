@@ -9,9 +9,11 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Published State
 
-- Runtime: `5f7f4a87d` (post-target relief isolation).
-- Deploy `42355771161` succeeded; independent trusted public HTTPS revision/
-  bundles/UI bytes verified. See `docs/post-target-relief-isolation-2026-11-07.md`.
+- Runtime: `89c527150` (shared DOF radius/sky-depth correction only).
+- Deploy `42366917675` succeeded; independent trusted public HTTPS revision/
+  bundles/UI bytes verified. See `docs/dof-coc-release-2026-11-07.md`.
+- Previous `5f7f4a87d` post-target relief isolation remains included. Research
+  secondary-Sun/point-origin/indirect-energy changes are NOT in production.
 - Shared regional coarse elision is active only in dry fused single-point
   SpecularExpand. Other four passes stay unchanged; explicit opt-out is exact.
 - Full prior source tests: 4281 pass, 39 skip, zero failures. Clean selected
@@ -46,7 +48,8 @@ closed outcomes. Search the dated evidence before proposing the same method.
   perspective inverse depth and actual projection; sky taps normalize misses
   like the center. docs/dof-coc-repair-2026-11-07.md. Five unit/projection tests,
   Naga/Cargo and nine-case hardware D3D12 scalar check pass. Real image/modes,
-  strong-blur/occlusion quality/FPS and production acceptance remain open.
+  strong-blur/occlusion quality/FPS remain open. The isolated source correction
+  is published as89c527150; do not claim all bokeh image quality fixed.
 - Point-origin atmospheric math also passed a controlled sphere GPU comparison:
   docs/point-diffuse-sky-2026-11-07.md. Geometry/height helper are fixtures, not
   real planetary relief or the full stabilized camera-reference ABI.

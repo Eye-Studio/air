@@ -1,5 +1,10 @@
 # Shared DOF Radius And Sky Depth Repair
 
+Published ordinary staged CoC changes: `docs/dof-coc-release-2026-11-07.md`.
+Runtime89c527150/Deploy42366917675 SUCCESS and trusted HTTPS bytes verified.
+Research GI changes were not promoted. Visual all-mode/edge/FPS gates below
+remain open despite successful delivery and scalar numeric GPU checks.
+
 ## Reproduced Source Faults
 
 The three staged DOF modes shared `abs(depth-focus)/focus * aperture * 3200`,
