@@ -78,6 +78,11 @@ dispatch acceptance above is D3D12 only.
 
 ## Required Next Integration
 
+Successor: `dof-layered-gather-2026-11-07.md` now implements and executes the
+complete standalone prefilter/mips/gather/composite chain. The ordinary routing
+and remaining quality/cost gates described there supersede the old next-step
+implementation list below; no production bokeh acceptance is implied.
+
 ### Footprint Reduction Implemented
 
 `shaders/webgpu/ray-dof-reduce.js` provides standalone `dofReduceMain`.

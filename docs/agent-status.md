@@ -44,19 +44,28 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Complete standalone layered DOF now executes on actual D3D12: background
+  prefilter +5 mip reductions +aperture gather +HDR composition, all3methods.
+  docs/dof-layered-gather-2026-11-07.md; docs/evidence/dof-layered-image-20261107.
+  Same fixture visibly removes old displaced copies, focused distant interior
+  survives.12constant/coverage gates plus faint-HDR/fractional-alpha pass.
+  NOT ordinary game/native integration; mixed-radius energy, foreground depth
+  ordering and mip-footprint broadening still require image/energy gates before
+  activation. Next qualify those and integrate demand-only browser/native owners.
+
 - DOF footprint reduction implemented in ray-dof-reduce.js; exact-source D3D12
   dispatch5cases/4planes passes, source724671ec, owned31952 exit0/0.577s.
   Integer overlap bounds, HDR/coverage averaging and conservative CoC maxima;
   docs/evidence/dof-reduce-20261107. Not connected to ordinary rendering.
-  Next background-fill prefilter, mip-aware normalized aperture gather/composite,
-  then demand-only browser/native routing and same-baseline image/cost gates.
+  Gather/composite now implemented in successor above; ordinary demand-only
+  browser/native routing and same-baseline image/cost gates remain open.
 
 - Controlled actual GPU DOF image confirms remaining quality FAIL even after
   published CoC repair: sharp center and sparse point copies. New candidate
   near/far prefilter +48B packet passes one real D3D12 dispatch/poison case;
   docs/dof-layered-prefilter-2026-11-07.md. NOT wired to ordinary browser/native
-  or HTML. Next normalized footprint-aware layer gather/composition and demand
-  ownership, not another constant-strength change. Centered packet does not
+  or HTML. Successor now has gather/composition; demand ownership remains open,
+  not another constant-strength change. Centered packet does not
   yet support asymmetric XR. All owned GPU jobs terminal; no new deployment.
 
 - User reports all three bokeh modes broken. Shared staged CoC now uses

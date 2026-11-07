@@ -30,6 +30,9 @@ Layered DOF candidate: `docs/dof-layered-prefilter-2026-11-07.md`. Actual contro
 image reveals remaining gather artifacts; standalone near/far prefilter and
 four-plane area mip reduction pass exact-source D3D12 dispatch gates,
 but ordinary browser/native filtering/composition/resources are not integrated.
+Successor `docs/dof-layered-gather-2026-11-07.md`: complete standalone chain now
+executes all3methods and visibly removes sparse copies on the same fixture.
+Mixed-radius/occlusion/footprint and ordinary game integration gates stay open.
 
 ## Current Performance Evidence
 

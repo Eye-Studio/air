@@ -5,6 +5,15 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Layered gather/composite candidate: `../../docs/dof-layered-gather-2026-11-07.md`.
+Exact shared four-stage chain executes D3D12 with all3methods; same controlled
+image visibly removes displaced copies. Initial four-output prefilter must use
+SAMPLED unfilterable-float depth (read-storage depth would exceed baseline4).
+Gather16B per-view packet, no fixed center; fractional coverage stays premultiplied.
+Composite preserves original alpha and faint HDR without a second alpha factor.
+NOT ordinary browser/native integration or final bokeh/FPS acceptance. Mixed-radius
+normalization, near depth ordering, footprint broadening and asymmetric XR OPEN.
+
 Layered DOF foundation: `../../docs/dof-layered-prefilter-2026-11-07.md`.
 Area-weighted four-plane mip reduction now passes exact-source D3D12 dispatch
 on five odd/degenerate/even cases. Integer boundaries retain odd-edge energy;
@@ -13,7 +22,7 @@ textures and distinct mip subresources are required; no ordinary routing yet.
 Actual three-mode GPU image baseline FAILS strong-blur quality (point copies,
 sharp-center bias). Candidate shared48B near/far prefilter passes a standalone
 D3D12 dispatch/poison gate; NOT wired to browser/native/HTML/ordinary targets.
-Next footprint filtering +normalized gather/composite, not more blur strength.
+Successor above implements filtering/gather/composite; routing remains open.
 Layer alpha is coverage, not history eligibility; current centered projection
 does not cover asymmetric XR. Do not deploy this foundation as completed bokeh.
 
