@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: full5stage/12tile Vulkan Specular attribution,
+docs/specular-coarse-profile-2026-11-07.md. Child25724exit1/42.795s, expected
+460browserhalfword differences/0nonfinite/all8 same native hash; strictFAIL kept.
+First79.482ms retained, later19.361..20.614ms. Expand+Solar >90% EVERY later
+sample (~8.1+9.5ms); not wholeframe/FPS/stability/speedup acceptance.
+ExistingEXE92d9ff44/captureb223 pinned, owned6GiB/120s cleanupPASS. Initial
+emptyenvpreGPUfailure retained; explicit0+Remove-Item Env fixes setup.
+Fivefocusedtests pass/0skip. Prior048664916 PROGRESS/pushed. No ordinary/deploy.
+Next per-tile longtails/internal cost ofExpand/Solar; native querypairs already
+exist but only stage sums emitted. Closedcooperative/Sun-dedup NOT reopened;
+corrected stale cooperative overview. FullgoalACTIVE/incomplete.
+
 Latest continuation PROGRESS: continuous workload control,
 docs/body-query-continuous-2026-11-07.md. Child832exit0/2.858s, one submission/
 64 unchanged dispatches, all733632 roots exact, controls/tails/errors pass.

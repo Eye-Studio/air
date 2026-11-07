@@ -1,5 +1,18 @@
 # Cooperative Secondary Sky
 
+## Superseded GPU Status
+
+The source-only gate below is historical, not the latest acceptance state.
+As recorded in `docs/history/renderer-decisions-before-adaptive-2026-11-01.md`
+(SECONDARY COOPERATIVE stale-receipt correction), four-ray combined/split
+variants already failed D3D12 E_OUTOFMEMORY and Vulkan NVIDIA NVVM/device loss.
+The one-ray16-lane segment variant also failed NVVM3/device loss; resolve was
+not reached. No GPU numeric/cost acceptance followed. Do not reimplement or
+retry these variants merely because the older section says no trial occurred.
+The root-worktree dirty candidate is not a reviewed implementation in this tree.
+Current coarse attribution is `docs/specular-coarse-profile-2026-11-07.md`;
+it does not reopen cooperative compilation or establish a new safe algorithm.
+
 ## Current API And Invariants
 
 `ray.createSpecularCooperativeSkyPassWGSL(baseSource, capabilities)` is a shared

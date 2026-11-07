@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "profile-stdout.log.gz",
+      "bytes": 5888,
+      "sha256": "be2f0dba3e611366da4cc946c454c8bf329f5f34c7b784e10e3e58b605f8770e"
+    },
+    {
+      "file": "profile-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "profile-guard.json.gz",
+      "bytes": 524,
+      "sha256": "a3103b8941be3d2e6ce544dee60b9a6d3690e03cc18a7b49d74fcca149cea3a5"
+    },
+    {
+      "file": "rejected-empty-env-stdout.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "rejected-empty-env-stderr.log.gz",
+      "bytes": 50,
+      "sha256": "56b2b686e2d970e91b08fd60bb91f45a598f8962cb5e1a3f13ac3071b242fdac"
+    },
+    {
+      "file": "rejected-empty-env-guard.json.gz",
+      "bytes": 522,
+      "sha256": "d04eae6ba330bf33b7079d58bc001993a0c28f9507440a8c4a1ed891631ac8fd"
+    }
+  ]
+}

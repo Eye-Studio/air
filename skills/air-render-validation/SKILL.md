@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Coarse complete transport: docs/specular-coarse-profile-2026-11-07.md.
+NativeVulkan captureb223 5stages/12tiles,8outputs same native hash but460browser
+differences/exit1 retained. Expand+Solar >90% all7later samples; first79mskept.
+Stage sums are NOT wholeframe/causal cost or accepted speedup. Native ticks
+requiretimestampperiod; do not apply DawnJSunit assumptions. Envunset uses
+Remove-Item Env, not null string-coercion. Next per-tile/internal longtail data.
+Cooperative1/4rayGPUcompilation ALREADY FAILED: overview corrected, no retry.
+
 Continuous control: docs/body-query-continuous-2026-11-07.md.64dispatches/
 733632exactroots inONEworkloadsubmit;33equal endpointpairs NOT0cost. All128
 low16zero consistent with Dawn0xFFFF0000quantization, not proven toggle/cause

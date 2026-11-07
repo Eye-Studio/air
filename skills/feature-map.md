@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Coarse complete Specular profile: native/src/bin/specular-replay.rs profile-stages;
+docs/specular-coarse-profile-2026-11-07.md. Captureb223/full12tiles/5stages:
+Expand+Solar >90% each later sample.8native hashes identical,460browserdiff/exit1
+NOTwaived. Next emit existing per-tile pairs/longtails, not Prepare-only guess.
+Cooperative overview corrected: 1/4ray compiles already failed, no rescue retry.
+
 Continuous measurement control: tools/body-query-profile-dawn.mjs --continuous,
 tools/body-query-continuous-readback.mjs; docs/body-query-continuous-2026-11-07.md.
 ONEsubmit64passes/733632exactroots,33unmeasurable intervals, NOtiming acceptance.
