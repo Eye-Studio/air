@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Authoritative optical ray: `docs/dof-lens-state-2026-11-08.md`. Zero-extra-target
+F16lens, quantized before visibility; actual Direct/Indirect camera agreement,
+rawSpecular source/Naga only. Late raster/other legs/noise/cost remain open.
 Per-pixel optical sampling: `docs/dof-pixel-estimator-2026-11-07.md`.
 Same physical ray across visibility/Direct, CPU origin/direction comparison;
 noise not accepted final bokeh. Shared ray-state/all-effects integration open.

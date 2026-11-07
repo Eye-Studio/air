@@ -1,0 +1,260 @@
+{
+  "records": [
+    {
+      "file": "lab/visibility.wgsl",
+      "bytes": 53820,
+      "sha256": "6c0b502a4185a713a0ceeaa3cc91d7e94af2e2d520dcad8f03c068094c0ecfde",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/direct-prepare.wgsl",
+      "bytes": 33808,
+      "sha256": "0b353c9f79aa6eba88d0ad1a9dc3e8ca49c3dee8bbacdf6a8a4b9c8e25970b6f",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/direct-lighting.wgsl",
+      "bytes": 46909,
+      "sha256": "bfecdb343f6de21746d82f92ca72aec40633688cac2e512faca89958846a1af3",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/direct-solar-visibility.wgsl",
+      "bytes": 35637,
+      "sha256": "9f5210df576311d9bdb60ef421beb5e5c06c8694c67fd9f1bcf5da1d9c81a79e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/direct-solar-lighting.wgsl",
+      "bytes": 25696,
+      "sha256": "818214ee7663cceba7fad032de1b45d2b5b95fc341d93bc851ff6c24cf46ee20",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/direct-compose.wgsl",
+      "bytes": 23253,
+      "sha256": "fdbafe199c600fca777a968d3941c674b274a443baf699f0089fd25419820aa1",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/indirect.wgsl",
+      "bytes": 68463,
+      "sha256": "07bfbdf017d092801105922caf0de6d35f6121b382b394da3feafaa3ffa6af6e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/specular.wgsl",
+      "bytes": 114900,
+      "sha256": "b6db810a59267d5e72642f48c4d544a7da09106cb36a47a0040df966bfb66fc2",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/visibility.wgsl",
+      "bytes": 69658,
+      "sha256": "b6de75926c02ae8028e6ecbd5ccbaeafaeea1a513b4a2c44b24eec8b46c963c4",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/direct-prepare.wgsl",
+      "bytes": 49108,
+      "sha256": "4312d3c830d3677a060ab8e57a4550f4cb4729ee9c0b066104aef92c0b859bba",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/direct-lighting.wgsl",
+      "bytes": 55062,
+      "sha256": "1bbb4b16da8bec10164d15cf4dfff67103517bc8f50c42784b06621c1ff93302",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/direct-solar-visibility.wgsl",
+      "bytes": 51457,
+      "sha256": "1b8525fa9fe31c6d74a6eb5879ace1ee3bc5a39c981e8bfb700fb47bf04c7457",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/direct-solar-lighting.wgsl",
+      "bytes": 40996,
+      "sha256": "31520b861983b58aa7e8b5ad03064d034b970fec2c2ffa660884f0fc35bb6fa6",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/direct-compose.wgsl",
+      "bytes": 23235,
+      "sha256": "e07ed5001134963342f8c41fd38bddf85f4614b4bed16d3b0edda1322168da2b",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/indirect.wgsl",
+      "bytes": 83763,
+      "sha256": "85a8f738d26f40c55bfcc660fd012d8c7108c7512138d370e8c840759f93ed4a",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/specular.wgsl",
+      "bytes": 122119,
+      "sha256": "c25b050b2d2905c773b7b4feb82ed00beed8b243e8de275ddb194ac3d7518159",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/visibility.wgsl",
+      "bytes": 78636,
+      "sha256": "f31a69e1afbc48c77240ebab451ab41f0cb59671be9047b5d4d450ced9b945a6",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/direct-prepare.wgsl",
+      "bytes": 57142,
+      "sha256": "0462c61b37bf59734a616a1790d15c45c0d98851dec53ca8a67bde588d0107b2",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/direct-lighting.wgsl",
+      "bytes": 63096,
+      "sha256": "eccfe62effd6d96d1bab1d15d0aab6ccfd69f05ae22c55c7c997f63ef0a54fa5",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/direct-solar-visibility.wgsl",
+      "bytes": 59491,
+      "sha256": "34697e085e27954625fa6319af591b89f3d3d11fe82581eb7422f0a13f3bd975",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/direct-solar-lighting.wgsl",
+      "bytes": 49030,
+      "sha256": "6aa50b6b5c6f0c2c43af67c98f4b77db3cfe996bdaf4c64a67ea6fa90e00217e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/direct-compose.wgsl",
+      "bytes": 23866,
+      "sha256": "b94643147730ad6191e931be020a4067271b35b051ffee175493f245127dd011",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/indirect.wgsl",
+      "bytes": 94162,
+      "sha256": "31285dbdecdec02698dbacc496dbeebcd54a92212423b0e3052cda3c4099d25f",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/specular.wgsl",
+      "bytes": 152393,
+      "sha256": "1347012ffcfbbc6d9ad15a1b9075e8f3e44ecc0954d05c3ac5d5294adf5d8e3d",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "stateABI": {
+    "target": "gbufHit3",
+    "format": "rgba16float",
+    "channels": [
+      2,
+      3
+    ],
+    "quantizedBeforeTrace": true,
+    "additionalTextureBytes": 0,
+    "requiresExclusivePrimaryOwnership": true
+  },
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional shared lens-state visibility/Direct5/rawIndirect/rawSpecular profiles; no native owner or complete optics acceptance."
+}

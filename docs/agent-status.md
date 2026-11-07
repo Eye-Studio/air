@@ -49,6 +49,20 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Authoritative F16 lens state: `docs/dof-lens-state-2026-11-08.md`.
+  Quantize BEFORE primarytrace, storeHit3.zw+UVxy; same storedray consumed by
+  Direct5 andrawIndirect. SharedABI/pureplan rejects lateRaster andwrongowner;
+  noextratexture. ActualLab GPU max .000977 vs independentCPUcamera forboth,
+  wrongDirect3.189/wrongIndirect.95996 andrealIndirectcontribution.95996.
+  One emissive sphere+pathmode enablesGI; headlamponly diagnosticfailedzeroGI
+  gate andwasNOTwaived. Metadata/labels NOTfreshnessproof. RawSpecularsource
+  adaptedtoo, native24Naga passes (NOTGPUworld/Specular/native acceptance).
+  Archive49GPU+25nativeartifacts/16sources;18focusedtests. No ordinary/deploy/
+  denoising/FPS acceptance. Next stagedotherlegs+actualcharactervisibility and
+  framegraphownership, thennoise/motion/cost; do not repeat samplingcounts.
+  FullNode4677pass38skip0fail; allownedGPU/export/testhandles terminal. Final
+  independent review no blocker; texturedLOD/worldGPU/late/history remainopen.
+
 - Per-pixel optical estimator: `docs/dof-pixel-estimator-2026-11-07.md`.
   Shared uint16B sequence / stratified hashed per-pixel lens, same private ray
   across actual visibility and Direct5. Controlled images replace coherent

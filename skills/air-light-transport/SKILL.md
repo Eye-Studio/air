@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared lens state: `../../docs/dof-lens-state-2026-11-08.md`. Actual quantized
+primary+Direct5+enabledIndirect use storedHit3.zw; physicaltexture differential
+origin redirected under canonicalguard. Nominalplanet anchors stayunchanged;
+overviewrelief originexpr remainsnominal and extrauses reject. ActualLabHDR/
+wronglens controls pass; rawSpecular/Naga are NOT world/fullgraph acceptance.
+
 Optical Direct: `../../docs/dof-aperture-direct-2026-11-07.md`. Reuses5small
 dry stages, no clonedlighting. Explicit sampled entryray and audited sky/
 cameraSun/atmospherecamera legs; authoredlights and nominal precisionanchors

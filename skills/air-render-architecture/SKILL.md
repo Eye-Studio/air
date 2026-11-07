@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optical ray state: `../../docs/dof-lens-state-2026-11-08.md`. SharedABI reserves
+Hit3.zw F16lens: quantize BEFOREtrace, keepUVxy; noextra target. Exclusive ray
+primary/no lateRaster required; labels/lensbounds NOTGPUfreshnessproof. Actual
+Direct5+enabledIndirect CPUcamera/control checks pass,24optionalNaga exports.
+Ordinaryframegraph/otherlegs/character/native/FPS remain OPEN.
+
 Optical integration: `../../docs/dof-aperture-integration-2026-11-07.md`.
 Shared48B rect/sequence ABI; meanRGBA32F pingpong separate from original/output
 F16HDR. Activeextent vscapacity permits128²pool512KiB (NOTtotalrenderer).

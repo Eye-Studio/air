@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Authoritative lens: `../../docs/dof-lens-state-2026-11-08.md`. Quantize F16
+BEFOREtrace thenpublishHit3.zw; Direct5/rawIndirect use storedray. GPU .000977
+max parity, wrongcamera controls fail; GIactuallycontributes.18tests/24Naga.
+No noisequality/default/FPS acceptance; next wholegraph+character ownership.
+
 Per-pixel optics: `../../docs/dof-pixel-estimator-2026-11-07.md`. Shared uint16B
 sequence/private invocation lens matches actual visibility+Direct5 and CPU
 origins/directions.4/16grain replaces clones; visual/cost/default still OPEN.
