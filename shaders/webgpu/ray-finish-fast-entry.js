@@ -1,6 +1,23 @@
 (function () {
   function createRayFocusMetadataWGSL() {
     return `
+fn thinLensCocRadius(depth: f32, focusDistance: f32, apertureDiameter: f32, focalPixels: f32, rayCosine: f32) -> f32 {
+  if (!(apertureDiameter > 0.0001) || !(focusDistance > 0.0) || !(focalPixels > 0.0) || !(rayCosine > 0.0)) {
+    return 0.0;
+  }
+  let objectDistance = select(1.0e6, depth, depth > 0.0);
+  let inverseDelta = abs(1.0 / max(objectDistance, 0.1) - 1.0 / max(focusDistance, 0.1));
+  return clamp(0.5 * apertureDiameter * focalPixels * inverseDelta / max(rayCosine, 0.001), 0.0, 32.0);
+}
+
+fn proCocPixels(depth: f32, pixel: vec2i) -> f32 {
+  let fovScale = max(tan(radians(uFov()) * 0.5), 0.001);
+  let uv = proScreenUv(pixel, textureDimensions(gbufHit0));
+  // Depth/focus are ray distances, as in proCameraRay's spherical focus model.
+  let rayCosine = inverseSqrt(1.0 + dot(uv, uv) * fovScale * fovScale);
+  return thinLensCocRadius(depth, uFocusDist(), uAperture(), uResolution().y / fovScale, rayCosine);
+}
+
 fn proStoreFocus(pixel: vec2i, hit: Hit, radius: f32) {
   let depth = select(1.0e6, hit.t, hit.t > 0.0);
   let motionDepth = select(0.0, depth, hit.t > 0.0);
@@ -23,8 +40,7 @@ fn focusMetadataMain(@builtin(global_invocation_id) gid: vec3u) {
   let depth = select(1.0e6, hit.t, hit.t > 0.0);
   var radius = 0.0;
   if (u.flags1.w > 2.5 && uAperture() > 0.0001) {
-    let delta = abs(depth - uFocusDist()) / max(uFocusDist(), 0.1);
-    radius = clamp(delta * uAperture() * 3200.0, 0.0, 32.0);
+    radius = proCocPixels(depth, pixel);
   }
   proStoreFocus(pixel, hit, radius);
 }

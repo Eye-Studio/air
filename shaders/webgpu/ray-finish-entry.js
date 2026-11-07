@@ -2,13 +2,8 @@
   function createRayFinishDofWGSL() {
     return `
 fn proDepthAt(pixel: vec2i) -> f32 {
-  return textureLoad(gbufHit0, pixel).w;
-}
-
-fn proCocPixels(depth: f32) -> f32 {
-  if (uAperture() <= 0.0001) { return 0.0; }
-  let focusDelta = abs(depth - uFocusDist()) / max(uFocusDist(), 0.1);
-  return clamp(focusDelta * uAperture() * 3200.0, 0.0, 32.0);
+  let depth = textureLoad(gbufHit0, pixel).w;
+  return select(1.0e6, depth, depth > 0.0);
 }
 
 fn proClampPixel(pixel: vec2i, dims: vec2u) -> vec2i {
@@ -32,7 +27,7 @@ fn proGatherSample(
   let sp = proClampPixel(pixel + vec2i(round(offsetPx)), dims);
   let sampleFx = proOutputRadiance(sp);
   let sampleDepth = proDepthAt(sp);
-  let sampleCoc = proCocPixels(sampleDepth);
+  let sampleCoc = proCocPixels(sampleDepth, sp);
   let maxCoc = max(centerCoc, sampleCoc);
   let depthDiff = abs(sampleDepth - centerDepth);
   let depthW = 1.0 - smoothstep(0.0, max(maxCoc * 0.35, 0.5), depthDiff * 0.5);
@@ -50,7 +45,7 @@ fn proScreenDofColor(pixel: vec2i, uv: vec2f, lensDisk: vec2f, dims: vec2u, hit:
   }
 
   let centerDepth = select(1.0e6, hit.t, hit.t > 0.0);
-  let centerCoc = proCocPixels(centerDepth);
+  let centerCoc = proCocPixels(centerDepth, pixel);
   if (centerCoc < 0.2) {
     return fx;
   }
@@ -119,7 +114,7 @@ fn outputDofMain(@builtin(global_invocation_id) gid: vec3u) {
       lensDisk = lensR * vec2f(cos(theta), sin(theta));
     }
     if (u.flags1.w > 2.5 && uAperture() > 0.0001) {
-      focusRadiusPx = focusRadiusPx + proCocPixels(focusDepth);
+      focusRadiusPx = focusRadiusPx + proCocPixels(focusDepth, pixel);
     }
     let sceneCol = proScreenDofColor(pixel, uv, lensDisk, dims, hit);
     col = col + finishOptics(sceneCol, uv, forward, right, up, fovScale, hit);

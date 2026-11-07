@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+DOF shared CoC repair: `../../docs/dof-coc-repair-2026-11-07.md`. Ordinary staged
+gather/metadata use perspective inverse-depth radius, actual projection scale
+and radial-ray off-axis cosine; sky taps/center both map misses to1e6. Shared
+helper is in ray-finish-fast-entry.js. Five scalar/projection tests and actual
+nine-case D3D12 scalar gate pass; all-mode real images/edge quality/FPS remain
+open. Do not reuse the compatibility3200 heuristic or call this complete bokeh.
+
 Appearance control cuts: docs/render-setting-history-2026-11-05.md. Explicit
 render controls use listenRenderSetting, not generic input/physics listeners.
 Set forceResetAccumulation BEFORE callback; existing motionCutRequested capture

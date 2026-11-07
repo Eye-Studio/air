@@ -42,6 +42,15 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- User reports all three bokeh modes broken. Shared staged CoC now uses
+  perspective inverse depth and actual projection; sky taps normalize misses
+  like the center. docs/dof-coc-repair-2026-11-07.md. Five unit/projection tests,
+  Naga/Cargo and nine-case hardware D3D12 scalar check pass. Real image/modes,
+  strong-blur/occlusion quality/FPS and production acceptance remain open.
+- Point-origin atmospheric math also passed a controlled sphere GPU comparison:
+  docs/point-diffuse-sky-2026-11-07.md. Geometry/height helper are fixtures, not
+  real planetary relief or the full stabilized camera-reference ABI.
+
 - Actual one-bounce GPU numeric gate now PASS: hidden owned child34732/exit0,
   Dawn D3D12, 8cases/64floats, independent expected values plus energy-bias and
   omission controls. docs/indirect-energy-2026-11-07.md. Geometry/sky are controlled

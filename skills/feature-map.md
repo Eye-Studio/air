@@ -23,6 +23,9 @@ One-bounce energy/occlusion: `docs/indirect-energy-2026-11-07.md`. Actual genera
 scalar tests and a real controlled D3D12 numeric GPU gate cover constant sky
 and opaque blocking, not actual atmosphere/house image quality or FPS.
 
+DOF radius/sky-depth: `docs/dof-coc-repair-2026-11-07.md`. Shared gather/metadata
+CoC correction and real scalar GPU evidence; all-mode visual acceptance open.
+
 ## Current Performance Evidence
 
 Controlled current Primary camera batch:

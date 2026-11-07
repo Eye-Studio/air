@@ -1,5 +1,19 @@
 # Point-Origin Diffuse Sky
 
+Follow-up numeric GPU acceptance: `tools/point-atmosphere-gpu.mjs` executes the
+exact canonical atmosphere density, optical depth, camera and point integrators
+over controlled spherical geometry (NOT production relief/height ABI). Hidden
+owned D3D12 child18436 exited0 in0.753s under6GiB/120s/4GiB-free/256MiB caps.
+Eight cases/128floats: point/reference and shifted-camera point outputs match
+bitwise in this fixture; four daytime RGB camera-bug witnesses exceed1e-4.
+Maximum old-camera RGB shift0.6589843. Deliberately restoring camera origin
+fails the comparison; omitted dispatch retains poison. Validation errors empty.
+Receipt/source/binaries: `docs/evidence/point-atmosphere-gpu-20261107/`.
+`tests/point-atmosphere-gpu.test.mjs`:3PASS including stale/nonfinite/zero-only
+and alpha-only rejection. Production stabilized altitude still uses the camera
+as a precision reference: this fixed-model result is NOT portable bitwise
+camera-invariance evidence for the real large-world solver or a doorway image.
+
 ## Implementation
 
 The ordinary shared `indirect` pass now evaluates directional atmospheric

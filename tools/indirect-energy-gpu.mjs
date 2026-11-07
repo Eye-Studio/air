@@ -76,10 +76,14 @@ export function compareIndirectEnergyGpu(values, expected) {
   return values.every((value, i) => Number.isFinite(value) && Math.abs(value - expected[i]) <= 2e-6);
 }
 
-async function main([modulePath, output]) {
+export async function runNumericGpuFixture(modulePath, output, fixture) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
   assert.ok((await stat(output)).isDirectory());
-  const fixture = await buildIndirectEnergyGpuFixture();
+  const count = fixture.floatCount ?? fixture.expected.length;
+  assert.ok(Number.isSafeInteger(count) && count > 0 && count <= 4096);
+  const size = count * 4;
+  const controlName = fixture.controlName ?? 'biased-control';
+  const compare = fixture.compare ?? (values => compareIndirectEnergyGpu(values, fixture.expected));
   const api = await import(pathToFileURL(modulePath).href);
   Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(dawnCreateOptions('d3d12')), async gpu => {
@@ -92,46 +96,48 @@ async function main([modulePath, output]) {
     device.lost.then(info => { if (!destroying || info.reason !== 'destroyed') errors.push(`Device lost: ${info.message}`); });
     device.pushErrorScope('validation');
     try {
-      for (const [name, source] of [['current', fixture.source], ['biased-control', fixture.mutant]]) {
+      for (const [name, source] of [['current', fixture.source], [controlName, fixture.mutant]]) {
         await writeFile(join(output, `${name}.wgsl`), source);
         const module = device.createShaderModule({ code: source });
         assert.ok(!(await module.getCompilationInfo()).messages.some(message => message.type === 'error'));
         const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'checkMain' } });
-        const result = device.createBuffer({ size: 256, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
-        const readback = device.createBuffer({ size: 256, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        const result = device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+        const readback = device.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
         buffers.push(result, readback);
-        const poison = new Float32Array(64).fill(-9876);
+        const poison = new Float32Array(count).fill(-9876);
         device.queue.writeBuffer(result, 0, poison);
         for (const omit of [true, false]) {
           const encoder = device.createCommandEncoder();
           if (!omit) {
             const pass = encoder.beginComputePass(); pass.setPipeline(pipeline);
             pass.setBindGroup(0, device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: result } }] }));
-            pass.dispatchWorkgroups(8); pass.end();
+            pass.dispatchWorkgroups(fixture.workgroups ?? 8); pass.end();
           }
-          encoder.copyBufferToBuffer(result, 0, readback, 0, 256);
+          encoder.copyBufferToBuffer(result, 0, readback, 0, size);
           device.queue.submit([encoder.finish()]);
           await readback.mapAsync(GPUMapMode.READ);
           const bytes = Buffer.from(readback.getMappedRange().slice(0)); readback.unmap();
-          const values = Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 64));
+          const values = Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, count));
           if (omit) assert.deepEqual(values, Array.from(poison), 'Omitted dispatch must retain poison');
           else {
             await writeFile(join(output, `${name}.bin`), bytes);
-            planes[name] = { values, matches: compareIndirectEnergyGpu(values, fixture.expected) };
+            planes[name] = { values, matches: compare(values) };
           }
         }
       }
       assert.equal(await device.popErrorScope(), null);
       assert.deepEqual(errors, []);
       assert.equal(planes.current.matches, true);
-      assert.equal(planes['biased-control'].matches, false, 'Prior energy bias must be distinguishable');
-      return { scope: 'Controlled numeric WGSL fixture; not scene rendering or FPS', adapter: adapter.info.description,
+      assert.equal(planes[controlName].matches, false, 'Negative control must be distinguishable');
+      return { scope: fixture.scope ?? 'Controlled numeric WGSL fixture; not scene rendering or FPS', adapter: adapter.info.description,
         sourceSha256: createHash('sha256').update(fixture.source).digest('hex'), expected: fixture.expected, planes, errors };
     } finally { buffers.forEach(buffer => buffer.destroy()); destroying = true; device.destroy(); }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ passed: true, adapter: report.adapter, sourceSha256: report.sourceSha256, scope: report.scope }));
+  return report;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });
+  buildIndirectEnergyGpuFixture().then(fixture => runNumericGpuFixture(...process.argv.slice(2), fixture))
+    .catch(error => { console.error(error); process.exitCode = 1; });
