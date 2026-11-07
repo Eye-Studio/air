@@ -3,9 +3,26 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Publication: earlier pending commits throughf8bdbc5a0 now PUSHED using per-command
+Publication: earlier pending commits through6127b20de now PUSHED using per-command
 HTTP/1.1; no globalconfig/credentials/remote change. Earlier500cause not proven.
-Latest continuation PROGRESS: actual direct-grid GPUconsumer passes RTX3060Ti/
+Latest continuation PROGRESS: actual WORLD-ray projection GPUenvelopes, not
+observed-coordinate inputs. docs/relief-world-domain-gpu-2026-11-07.md.
+RTX3060Ti/D3D12 child19548terminal/exit0/1.950s/errors+cleanup0.2292records:
+2272wholeintervals+8originalrootparameterpoints+8invalid+4signedarithcontrols.
+2284position/2254projection supported,30projectionunresolved;2116wholeintervals
+fitcapturedunitcore.32004pos/21096coord actualsamplelanes checked/0escapes.
+75focused/related tests pass/0skip/serialized; retainedlog. Proassembly succeeds,
+not ordinarypipelinecompile; old34audit-pin failures notrefreshed/no fullsuite claim.
+WorldY+16 consumed1142pairs;128BuniformgridX+64 consumed2254projections with
+sameWGSLcode/pipeline,worldboxes/flags/Y unchanged.10artifacts+report/guard.
+Review found exactminNormal outwardbug in initialprototype; corrected branches
+and BigInt+actualGPU signed controls pass. No arbitrary-reassociation certificate.
+Next FIRST assess positive-domain overlap with GPUprojectionboxes +existingCPU
+correlatedradial/source models; then GPUradial/completefield and source-cell
+range lookup/amortizedskip. Liveowner,firstroot/image/ALL-passcost stayopen.
+No ordinaryshader/default/deploy or FPS improvement. Frame is data, not shaderkey.
+
+Prior PROGRESS: actual direct-grid GPUconsumer passes RTX3060Ti/
 Dawn0.6.2D3D12. docs/relief-core-grid-gpu-2026-11-07.md. Child22980terminal/exit0,
 1.892s/errors+cleanup0.10274actual+6boundary accepted/402fallback; repeatexact,
 all10280accepted fieldpairs respondto changedtable, invalid/outside allfallback,

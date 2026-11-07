@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+World-ray GPUprojection: docs/relief-world-domain-gpu-2026-11-07.md.
+Worldro/rd/T only, frame128B uniform; fixedshadercode acrossframechanges.
+2116wholeintervals fitcapturedcore;0selectedsampleescapes,not fieldclearance/
+skipping/FPS. Exact +/-minNormal needs outward stepping, not unchangedboundary.
+Next assess wider GPUprojection+CPUradial positive overlap before nextport.
+
 Actual direct-grid GPUconsumer: docs/relief-core-grid-gpu-2026-11-07.md.
 RTX3060Ti D3D12:10274actual+6boundary cases, boundedfield/source containment,
 perrecordchangedtable/status/cell controls pass. Observedcoord/radial inputs

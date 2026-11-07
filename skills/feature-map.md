@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual world-domain GPUprojection: tools/relief-world-domain-stage.mjs,
+relief-world-domain-cases.mjs, relief-world-domain-dawn.mjs;
+docs/relief-world-domain-gpu-2026-11-07.md. Uniformframe128B/commonWGSL;
+wholeworldintervals+actualsignedminNormal regressions. No radial/field/skip/FPS.
+
 Actual GPU shared-grid consumer: tools/relief-core-grid-stage.mjs,
 relief-core-grid-cases.mjs, relief-core-grid-dawn.mjs;
 docs/relief-core-grid-gpu-2026-11-07.md.10274actual+6boundary, allcontrols pass,

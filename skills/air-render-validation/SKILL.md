@@ -348,6 +348,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+World-domain projection gate: docs/relief-world-domain-gpu-2026-11-07.md.
+GPUinputs worldrays/T,not observations; match actualsamples byray/leaf/point.
+0sampleescapes does not prove universalbounds: review found minNormal defect,
+then signed GPUcontrols caught/protected exactoutward endpoints. Frame uniform
+mutation must preserveworldboxes/flags/Y while shiftingX; not perframe WGSLkeys.
+
 Shared-grid GPU gate: docs/relief-core-grid-gpu-2026-11-07.md. Check BOTH bound
 containment and bounded outward width; huge intervals must fail. Changedtable
 controls need perrecord stable status/cell and changedfieldlanes, not aggregates.

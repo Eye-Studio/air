@@ -69,6 +69,10 @@ $modeCases = @(@('normal', $false, $false, $false, $false, $false, $false, ''),
     @('coregrid-context', $false, $false, $true, $true, $false, $false, 'queries.bin'),
     @('coregrid-profiler', $false, $false, $false, $false, $false, $false, 'queries.bin'),
     @('coregrid-stepobserver', $false, $false, $false, $true, $false, $false, 'queries.bin'),
+    @('worlddomain', $false, $false, $false, $true, $false, $false, 'queries.bin'),
+    @('worlddomain-context', $false, $false, $true, $true, $false, $false, 'queries.bin'),
+    @('worlddomain-profiler', $false, $false, $false, $false, $false, $false, 'queries.bin'),
+    @('worlddomain-coregrid', $false, $false, $false, $true, $false, $false, 'queries.bin'),
     @('context-plus-frame', $false, $true, $true, $true, $false, $false, 'queries.bin'),
     @('context-profiler', $false, $false, $true, $false, $false, $false, 'queries.bin'),
     @('two-transports', $true, $true, $false, $true, $false, $false, 'queries.bin'),
@@ -81,7 +85,8 @@ $modeCases = @(@('normal', $false, $false, $false, $false, $false, $false, ''),
     $ReliefQueryCounters = $name.StartsWith('counters')
     $ReliefSegmentObserver = $name.StartsWith('observer')
     $ReliefStepObserver = $name.StartsWith('stepobserver') -or $name -eq 'coregrid-stepobserver'
-    $ReliefCoreGrid = $name.StartsWith('coregrid')
+    $ReliefCoreGrid = $name.StartsWith('coregrid') -or $name -eq 'worlddomain-coregrid'
+    $ReliefWorldDomain = $name.StartsWith('worlddomain')
     $rejected = $false
     try { Invoke-Expression $modeGuard[0].Extent.Text } catch { $rejected = $true }
     [pscustomobject]@{ name = $name; rejected = $rejected }
@@ -486,6 +491,10 @@ test('relief diagnostics require one standalone transport and exact query input,
     { name: 'coregrid-context', rejected: true },
     { name: 'coregrid-profiler', rejected: true },
     { name: 'coregrid-stepobserver', rejected: true },
+    { name: 'worlddomain', rejected: false },
+    { name: 'worlddomain-context', rejected: true },
+    { name: 'worlddomain-profiler', rejected: true },
+    { name: 'worlddomain-coregrid', rejected: true },
     { name: 'context-plus-frame', rejected: true }, { name: 'context-profiler', rejected: true },
     { name: 'two-transports', rejected: true },
     { name: 'profiler', rejected: true }, { name: 'labels', rejected: true },

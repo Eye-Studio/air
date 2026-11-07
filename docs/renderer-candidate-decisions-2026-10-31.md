@@ -1,5 +1,13 @@
 # Renderer Candidate Decisions
 
+## World-Ray Projection: GPU Boundary Stage, Complete Field Open
+
+ActualGPU worldro/rd/T->position/projection envelopes,128Buniformframe/common
+WGSL.2116wholeintervals fitcore;selectedpos/coordescapes0. ReviewedminNormal
+defectfixed andsignedGPUregressions pass. Not radial/field/skip/FPS acceptance.
+Next assesspositiveoverlap withnewGPUboxes beforeportingradial. Evidence/gates:
+docs/relief-world-domain-gpu-2026-11-07.md.
+
 ## Direct Source Grid: Conditional GPU Consumer Passes, Skip/Cost Open
 
 ActualRTX3060Ti/D3D12 validates10274recorded source cases+6boundary controls;
