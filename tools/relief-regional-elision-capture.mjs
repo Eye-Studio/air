@@ -4,23 +4,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { transformDryStageCapture } from './dry-specular-capture.mjs';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
+import { REGIONAL_HEIGHT_ORIGINAL, REGIONAL_HEIGHT_SINGLE_CALL, elideRegionalCoarseParent }
+  from '../shaders/webgpu/regional-parent-elision.mjs';
+export { REGIONAL_HEIGHT_ORIGINAL, REGIONAL_HEIGHT_SINGLE_CALL };
 
 const capturePin = 'b22375741fae11784c1db0387adbd7d521e2ad518842931fed584a8119865d7d';
 const sha = b => createHash('sha256').update(b).digest('hex');
-export const REGIONAL_HEIGHT_ORIGINAL = `fn globalReliefPrimaryHeight(lat: f32, lon: f32) -> f32 {
-  let coarse = globalReliefCoarseHeight(lat, lon);
-  if (globalRelief[9] == 0.0) { return coarse; }
-  let coordinate = globalReliefFineCoordinate(lat, lon);
-  let weight = globalReliefFineWeight(coordinate);
-  if (weight <= 0.0) { return coarse; }
-  let cell = coordinate * 60.0 + vec2f(0.5);
-  let ij = vec2i(floor(cell));
-  let f = fract(cell);
-  let offset = i32(globalRelief[9]) + ij.y * 602 + ij.x;
-  let rowA = mix(globalReliefReadElev(offset), globalReliefReadElev(offset + 1), f.x);
-  let rowB = mix(globalReliefReadElev(offset + 602), globalReliefReadElev(offset + 603), f.x);
-  return mix(coarse, mix(rowA, rowB, f.y), weight);
-}`;
 export const REGIONAL_HEIGHT_ELIDED = REGIONAL_HEIGHT_ORIGINAL
   .replace('  let coarse = globalReliefCoarseHeight(lat, lon);\n', '')
   .replaceAll('return coarse;', 'return globalReliefCoarseHeight(lat, lon);')
@@ -29,30 +18,8 @@ export const REGIONAL_HEIGHT_ELIDED = REGIONAL_HEIGHT_ORIGINAL
   if (weight == 1.0 && abs(fine) >= 1.17549435e-38) { return fine; }
   return mix(globalReliefCoarseHeight(lat, lon), fine, weight);`);
 
-// One fallback call site avoids replicating the coarse sampler's static tree.
-export const REGIONAL_HEIGHT_SINGLE_CALL = `fn globalReliefPrimaryHeight(lat: f32, lon: f32) -> f32 {
-  var fine = 0.0;
-  var weight = 0.0;
-  if (globalRelief[9] != 0.0) {
-    let coordinate = globalReliefFineCoordinate(lat, lon);
-    weight = globalReliefFineWeight(coordinate);
-    if (!(weight <= 0.0)) {
-      let cell = coordinate * 60.0 + vec2f(0.5);
-      let ij = vec2i(floor(cell));
-      let f = fract(cell);
-      let offset = i32(globalRelief[9]) + ij.y * 602 + ij.x;
-      let rowA = mix(globalReliefReadElev(offset), globalReliefReadElev(offset + 1), f.x);
-      let rowB = mix(globalReliefReadElev(offset + 602), globalReliefReadElev(offset + 603), f.x);
-      fine = mix(rowA, rowB, f.y);
-      if (weight == 1.0 && abs(fine) >= 1.17549435e-38) { return fine; }
-    }
-  }
-  let coarse = globalReliefCoarseHeight(lat, lon);
-  if (weight <= 0.0) { return coarse; }
-  return mix(coarse, fine, weight);
-}`;
-
 export function reliefRegionalElisionSource(source, range, { singleCall = false } = {}) {
+  if (singleCall) return elideRegionalCoarseParent(source, range);
   if (typeof source !== 'string' || typeof range !== 'function') throw Error('Canonical regional source required');
   const fn = range(source, 'globalReliefPrimaryHeight');
   if (!fn || fn.text !== REGIONAL_HEIGHT_ORIGINAL || source.slice(fn.start, fn.end) !== fn.text) {

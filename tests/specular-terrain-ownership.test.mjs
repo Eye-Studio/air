@@ -5,12 +5,13 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { historicalPreWrapGraph } from './helpers/pre-wrap-relief-fixture.mjs';
 import { ownedTerrainExpand, ownedTerrainCapture } from '../tools/specular-terrain-ownership.mjs';
 
 const { manifest, ray, builder } = await loadRayTransport('specular');
 const range = builder.functionRange;
 const params = { maxSpheres: 32, worldGeometry: true, globalRelief: true,
-  primaryWater: false, cloudTransport: false, reliefDirectionalBounds: true };
+  primaryWater: false, cloudTransport: false, reliefDirectionalBounds: true, regionalParentElision: false };
 const variants = [
   ['full', {}, '3d1e4e514089cc2e0c5b99b4e19dc226df65ff8a4c4087a3ab35cefa034b0f7d'],
   ['single', { reliefSourceCapability: 'single-point-v3' },
@@ -18,7 +19,8 @@ const variants = [
   ['fused', { reliefSourceCapability: 'single-point-v3', pointSampleFusion: true },
     'eda82bedf48ee09b832915e79e70affe7a26bb2dfa9ca8219d93573dc6b80c7e'],
 ].map(([name, options, hash]) => {
-  const graph = manifest.buildSpecularTransportWGSL(ray, { ...params, ...options });
+  const graph = historicalPreWrapGraph(
+    manifest.buildSpecularTransportWGSL(ray, { ...params, ...options }), range, hash);
   return { name, hash, graph, source: graph.files['specular-expand.wgsl'] };
 });
 const fn = (source, name) => range(source, name).text;

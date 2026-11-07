@@ -5,6 +5,17 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Regional elision shared integration: shaders/webgpu/regional-parent-elision.mjs
+through frozen point-sample-fusion-registration and finalizeStageGraph. ONLY
+fused dry single-point-v3 specular-expand.wgsl; regionalParentElision:false
+is exact baseline, nonbool rejects. Other4 Specular/otherroles unchanged.
+See docs/regional-parent-elision-release-2026-11-07.md for selectedmain/CI/public
+gates. No QA imports in runtime; tools import SAME purehelper. Historicaltests
+use explicitoff +strictprewrap projection; NEVER repin closedcandidate hashes.
+Publicd97584d12/CI42340552501SUCCESS/exactHTTPSbytes verified. Source4320tests
+0FAIL; cleanselected3194/0FAIL. This closes delivery, NOT wholeEarthFPS or native/
+browserparity; hardwarecandidatecomponentgains remain scoped to retainedframe.
+
 Regional coarse-elision QUALIFIEDQA: docs/relief-regional-elision-2026-11-07.md.
 Exactcomputedweight1/normalfine skips coarse; zero/subnormal/missing/transition
 retainmix. THREEstaticfallbackcalls crashedNVIDIAcompiler; SINGLEjoin succeeds.

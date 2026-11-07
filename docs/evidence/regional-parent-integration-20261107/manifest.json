@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "full-tests.log.gz",
+      "bytes": 406464,
+      "sha256": "1d6d7b8adc33f7b9c6b78cd2ed24c3ab8041dafce337ade12159e1ddf6df50a6"
+    },
+    {
+      "file": "clean-tests.log.gz",
+      "bytes": 299875,
+      "sha256": "f69c71c7a41bd2ed049458745a0d99294048fca962f6a6f0411c923c70291031"
+    },
+    {
+      "file": "web-build.log.gz",
+      "bytes": 3579,
+      "sha256": "b43ba81d4796cb6c1d2b56ee1f947f5dd0a8a6808e1b0c5b173009353fd7f509"
+    },
+    {
+      "file": "native-check.log.gz",
+      "bytes": 35874,
+      "sha256": "9f5a9c24ec09251e316ee0f9fa5ac6e7b17671e3624e24dfac3bbe088e156d18"
+    },
+    {
+      "file": "assembly.log.gz",
+      "bytes": 655,
+      "sha256": "2c026d0331e22827a6d418d760d26f215b487edbc89897b64754f9906cd3fe23"
+    },
+    {
+      "file": "focused.log.gz",
+      "bytes": 2754,
+      "sha256": "08f2749bba650ecc54afbffe60a6d8ea44c6d9bc672e993fae5496c1d6788cc4"
+    },
+    {
+      "file": "production.log.gz",
+      "bytes": 1037,
+      "sha256": "70043dfe600c786197dcf006aff661fc8ea18af381b59b97b96422df4d5c6e76"
+    },
+    {
+      "file": "fusion-retest.log.gz",
+      "bytes": 482,
+      "sha256": "0939071ff519fd07bf5e5ac0f57e7adbf87d145d3baf5745b8352dd51fe7ab56"
+    },
+    {
+      "file": "release-candidate.json.gz",
+      "bytes": 921,
+      "sha256": "82dc51ca40f2c6840580bae4badb1d111e3952e21e9182a30a387db49fe102bd"
+    },
+    {
+      "file": "deploy.json.gz",
+      "bytes": 663,
+      "sha256": "9fc93143bf886bba774fb212d09af93222b3407a16b20848ceb91bfce1cb4600"
+    },
+    {
+      "file": "public-verify.json.gz",
+      "bytes": 1386,
+      "sha256": "601883e1dda0f52f407cb39562ab7ee26659cde8cb07ffce8efc08c00e3ca170"
+    },
+    {
+      "file": "public-source.json.gz",
+      "bytes": 782,
+      "sha256": "a3219564a5a60a807c2810318efe596cfcb5ff8d0ec5cfe3abfbce94a6a0ff21"
+    }
+  ]
+}

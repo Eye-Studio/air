@@ -8,30 +8,13 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { assertAuditedSingleRayExpand } from '../tools/specular-relief-queue.mjs';
 import { countedReliefExpand, countedReliefCapture } from '../tools/specular-relief-counters.mjs';
 import { RELIEF_WRAP_FAST_PATH } from '../tools/relief-wrap-capture.mjs';
+import { historicalPreWrapSource, historicalPreWrapGraph } from './helpers/pre-wrap-relief-fixture.mjs';
 
 const { manifest, ray, builder } = await loadRayTransport('specular');
 const range = builder.functionRange;
 const rootName = 'intersectGlobalReliefDistance';
 const params = { maxSpheres: 32, worldGeometry: true, globalRelief: true,
-  primaryWater: false, cloudTransport: false, reliefDirectionalBounds: true };
-// The counter tool audits pre-wrap historical sources, not today's generator.
-function historicalPreWrapSource(source) {
-  const anchor = 'fn globalReliefWrapX(cx: i32, width: i32) -> i32 {';
-  assert.equal(source.split(anchor).length, 2, 'one exact wrap declaration');
-  const wrap = range(source, 'globalReliefWrapX');
-  const addedPrefix = anchor
-    + '\n  // Most filtered neighbors are already in range or cross one longitude seam.'
-    + RELIEF_WRAP_FAST_PATH;
-  const originalTail = `  // Keep remainder operands nonnegative on every backend, including at ix=-1.
-  // -1-cx also stays representable when cx is the minimum signed integer.
-  if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
-  return cx % width;
-}`;
-  assert.equal(wrap.text, addedPrefix + originalTail, 'only the admitted exact wrap addition');
-  assert.equal(wrap.text.split(RELIEF_WRAP_FAST_PATH).length, 2, 'one exact guard in wrap function');
-  const historical = anchor + '\n' + originalTail;
-  return source.slice(0, wrap.start) + historical + source.slice(wrap.end);
-}
+  primaryWater: false, cloudTransport: false, reliefDirectionalBounds: true, regionalParentElision: false };
 const variants = [
   ['full', {}, '3d1e4e514089cc2e0c5b99b4e19dc226df65ff8a4c4087a3ab35cefa034b0f7d'],
   ['single', { reliefSourceCapability: 'single-point-v3' },
@@ -40,10 +23,7 @@ const variants = [
     'eda82bedf48ee09b832915e79e70affe7a26bb2dfa9ca8219d93573dc6b80c7e'],
 ].map(([name, options, hash]) => {
   const current = manifest.buildSpecularTransportWGSL(ray, { ...params, ...options });
-  const graph = { ...current, files: { ...current.files } };
-  for (const file of ['specular-expand.wgsl', 'specular-lighting.wgsl', 'specular-solar-lighting.wgsl']) {
-    graph.files[file] = historicalPreWrapSource(current.files[file]);
-  }
+  const graph = historicalPreWrapGraph(current, range, hash);
   const source = graph.files['specular-expand.wgsl'];
   assert.equal(createHash('sha256').update(source).digest('hex'), hash,
     `${name}: required original pre-wrap audited SHA; unexpected drift is not normalized`);
@@ -88,7 +68,7 @@ test('historical pre-wrap fixtures change only the exact wrap function in three 
       code.replace(RELIEF_WRAP_FAST_PATH, RELIEF_WRAP_FAST_PATH.repeat(2)),
       code.replace('if (next < width)', 'if (next <= width)'),
       code + '\n' + range(code, 'globalReliefWrapX').text]) {
-      assert.throws(() => historicalPreWrapSource(bad));
+      assert.throws(() => historicalPreWrapSource(bad, range));
     }
   }
 });

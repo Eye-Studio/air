@@ -420,14 +420,17 @@
     const specialized = ['overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(params?.reliefSourceCapability);
     if (params?.pruneStageFunctions === false) return specialized ? { ...transport,
       files: Object.fromEntries(Object.entries(transport.files).map(([file, source]) =>
-        [file, finalizePointSampleFusion(applyReliefSourceCapability(source, params), params)])) } : transport;
+        [file, finalizePointSampleFusion(applyReliefSourceCapability(source, params), params, file)])) } : transport;
     const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
     if (typeof select !== 'function') throw new Error('Shared stage module selector missing');
     return { ...transport, files: Object.fromEntries(Object.entries(transport.files)
-      .map(([file, source]) => [file, finalizePointSampleFusion(selectReliefSourceCapability(select(source, transport.manifest.entryPoint), params, transport.manifest.entryPoint), params)])) };
+      .map(([file, source]) => [file, finalizePointSampleFusion(selectReliefSourceCapability(select(source, transport.manifest.entryPoint), params, transport.manifest.entryPoint), params, file)])) };
   }
 
   function validateReliefSourceCapability(params) {
+    if (params?.regionalParentElision !== undefined && typeof params.regionalParentElision !== 'boolean') {
+      throw TypeError('Regional parent elision must be boolean');
+    }
     if (params?.pointParentElision !== undefined && typeof params.pointParentElision !== 'boolean') {
       throw TypeError('Point parent elision must be boolean');
     }
@@ -442,13 +445,18 @@
     }
   }
 
-  function finalizePointSampleFusion(source, params) {
+  function finalizePointSampleFusion(source, params, file) {
     if (params?.pointSampleFusion !== true || !source.includes('fn globalReliefTraceSample(')) return source;
     const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
     const range = window.EngineWgslModuleSelector?.functionRange;
     if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
     // Continuation and directional rewrites must finish before pinned function fusion.
-    return fuse(source, range, { parentElision: params.pointParentElision !== false });
+    const fused = fuse(source, range, { parentElision: params.pointParentElision !== false });
+    // Other passes regress: only the measured Expand graph admits this rewrite.
+    if (file !== 'specular-expand.wgsl' || params.regionalParentElision === false) return fused;
+    const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
+    if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
+    return elide(fused, range);
   }
 
   function applyReliefSourceCapability(source, params) {

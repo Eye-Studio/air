@@ -2,6 +2,21 @@
 
 ## State
 
+Latest continuation PROGRESS: SHIPPED shared regional elision d97584d12,
+docs/regional-parent-elision-release-2026-11-07.md. Exactsinglecall helper is
+sharedbrowser/native viaregistration, onlydryfusedsinglepointExpand; internal
+regionalParentElision:false exactbaseline, other4passes/otherroles unchanged.
+Production9/NagaPASS, assembly/web191.8s/nativeoffline16.21sPASS. Broaderfresh
+4320tests/4281PASS/0FAIL/39skip; cleanselected3194/3134PASS/0FAIL/60skip.
+Historicalprewrapfixture repairs retainalloldSHA, no tooladmission widening.
+Selective8path nonforce main push; CI42340552501 SUCCESS. TrustedpublicHTTPS
+exactrevision/cleanmanifest/bundles/UI verified; actualapp+character bytescarry
+newrouting/helper. No ordinarybrowserGPU/FPS proof. Retainedcomponentgains
+VK7.12..7.16%/DX6.43..6.49%, knownnative/browsermismatchnotwaived.
+FullgoalACTIVE: wholeEarthFPS/coldstartup/geodata/water/native/mobile/XR/store
+remainopen. Next ordinary runtime acceptance/remainingrepresentative bottlenecks,
+NOT another retry of closedglobal/domain skips. Prior9edab978dPROGRESS.
+
 Latest continuation PROGRESS: QUALIFIED regional coarse-elision Expand candidate;
 docs/relief-regional-elision-2026-11-07.md. Static3callform crashed owned24532
 inNVIDIAcompiler/Windows1000/0x80000003; noimages. Singlefallbackjoin succeeds.

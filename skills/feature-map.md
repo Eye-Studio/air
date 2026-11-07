@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared regional elision: shaders/webgpu/regional-parent-elision.mjs,
+ray-pass-manifest.js::finalizeStageGraph; browser/native frozenregistration.
+DryfusedsinglepointExpandONLY, exactdisablecontrol; otherpasses unchanged.
+Release/publishing gates: docs/regional-parent-elision-release-2026-11-07.md.
+Hardware candidate evidence remains separate from public/frameFPS acceptance.
+
 Qualified regional coarse elision: tools/relief-regional-elision-capture.mjs;
 docs/relief-regional-elision-2026-11-07.md. ONEfallbackjoin/ExpandONLY avoids
 coarse at exactunitfineweight; VK~7.1%/DX~6.5% fullcomponentgains,168sameimages.
