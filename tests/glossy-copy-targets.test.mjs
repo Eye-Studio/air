@@ -73,11 +73,11 @@ function fakeEncoder() {
   };
 }
 
-test('DOF borrows raw HDR/metric targets and overrides only final output binding', () => {
+test('DOF borrows separate corrected HDR/metric targets and overrides only output binding', () => {
   const { targets } = loadTargets(); targets.ensurePostTextures(128, 80);
   const raw = targets.getDofTextures();
-  assert.equal(raw.color, targets.state.fxColorView.texture);
-  assert.equal(raw.target, targets.state.fxScratchView.texture);
+  assert.equal(raw.color, targets.state.fxScratchView.texture);
+  assert.equal(raw.target, targets.state.fxTempView.texture);
   assert.equal(raw.depth, targets.state.gbufHit0View.texture);
   assert.notEqual(raw.color, raw.target);
   const encoder = fakeEncoder(), override = {}, baseline = {};

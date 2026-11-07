@@ -5,13 +5,19 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Opt-in final HDR/DOF seam: `../../docs/dof-source-radiance-2026-11-07.md`.
+Shared source correction ->layered DOF ->resolved optics preserves meter raw HDR,
+alpha/provenance and per-eye bounds; existing scratch/temp textures are borrowed.
+Demand-only auxiliary stages, no default shader changes; snapshot readiness only
+after cloud/core publication. Native shared exports/Naga pass, runtime still open.
+
 Candidate DOF owner: `../../docs/dof-resource-owner-2026-11-07.md`.
 Shared pure view plan packs48B/16B and separate-eye ceil-half mips. RHI owner
 defaults Off, coalesces demand compilation, distinct uniform buffers per view,
 explicit begin/submit-or-discard, fenced retirement, no waits in encode path.
 Failed fences quarantine until device loss, never prove completion; disposal
 errors retained. Actual D3D12 all3mode byte equality +odd-eye isolation pass.
-NOT ordinary game/browser/native routing, Naga/export or FPS acceptance.
+Opt-in browser routing and Naga export now exist as above; FPS/native runtime open.
 
 Post-target relief isolation: docs/post-target-relief-isolation-2026-11-07.md.
 resolve/output/outputDof consume frame targets, not relief intersections; retain

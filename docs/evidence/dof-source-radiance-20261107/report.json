@@ -1,0 +1,143 @@
+{
+  "passed": true,
+  "sourceSha256": "c03ae029afeca9095897e084e9afa58f9fbdca89650f49d26b30fbd7531556d1",
+  "uniformBytes": 496,
+  "allocatedUniformBytes": 512,
+  "fieldOffsets": {
+    "resolutionEyeTime": 0,
+    "camPosFov": 16,
+    "camAnglesApertureFocus": 32,
+    "flags0": 48,
+    "flags1": 64,
+    "flags2": 80,
+    "params0": 96,
+    "lightColor": 112,
+    "playerLightPosIntensity": 128,
+    "playerLightColor": 144,
+    "sunDirIntensity": 160,
+    "atmosphereParams": 176,
+    "atmosphereColor": 192,
+    "renderParams": 208,
+    "bodyCenterRadius": 224,
+    "renderOriginPad": 240,
+    "cloudLayer": 256,
+    "terrainTile": 272,
+    "cameraForward": 288,
+    "cameraRight": 304,
+    "cameraUp": 320,
+    "characterShadow": 336,
+    "characterParams": 352,
+    "playerLightBeam": 368,
+    "labMaterialParams": 384,
+    "orbitalFrame": 400,
+    "orbitalDetail": 416,
+    "prevCamPosFov": 432,
+    "prevCamForward": 448,
+    "prevCamRight": 464,
+    "prevCamUp": 480
+  },
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "cases": [
+    {
+      "name": "underwater",
+      "variant": "omitted",
+      "file": "underwater-omitted.bin",
+      "bytes": 768,
+      "sha256": "afb53df87292b0e949f7d0f493d1e5a70efd702c74a3ca7db5d949dbc52017fd",
+      "passed": true
+    },
+    {
+      "name": "underwater",
+      "variant": "left-only",
+      "file": "underwater-left-only.bin",
+      "bytes": 768,
+      "sha256": "4d77b9af2e9bb70cafa4b1bd2af5e8fdfca041eab64739afe44a302d9ae6615c",
+      "passed": true
+    },
+    {
+      "name": "underwater",
+      "variant": "both",
+      "file": "underwater-both.bin",
+      "bytes": 768,
+      "sha256": "b3c3648944b928867f416aa5f342993e4f14dba05b2d9e6044b2fafbc9685b2e",
+      "passed": true
+    },
+    {
+      "name": "underwater",
+      "variant": "repeat",
+      "file": "underwater-repeat.bin",
+      "bytes": 768,
+      "sha256": "b3c3648944b928867f416aa5f342993e4f14dba05b2d9e6044b2fafbc9685b2e",
+      "passed": true
+    },
+    {
+      "name": "above",
+      "variant": "omitted",
+      "file": "above-omitted.bin",
+      "bytes": 768,
+      "sha256": "afb53df87292b0e949f7d0f493d1e5a70efd702c74a3ca7db5d949dbc52017fd",
+      "passed": true
+    },
+    {
+      "name": "above",
+      "variant": "left-only",
+      "file": "above-left-only.bin",
+      "bytes": 768,
+      "sha256": "e88bea871cb342ba699fbe3f5efe6db63d524adf5474a5bb6bb57b5090c213e3",
+      "passed": true
+    },
+    {
+      "name": "above",
+      "variant": "both",
+      "file": "above-both.bin",
+      "bytes": 768,
+      "sha256": "1986288c10056337042f98d28a3ae5ae34f26271ecd83574994547fe473b43d2",
+      "passed": true
+    },
+    {
+      "name": "above",
+      "variant": "repeat",
+      "file": "above-repeat.bin",
+      "bytes": 768,
+      "sha256": "1986288c10056337042f98d28a3ae5ae34f26271ecd83574994547fe473b43d2",
+      "passed": true
+    },
+    {
+      "name": "disabled",
+      "variant": "omitted",
+      "file": "disabled-omitted.bin",
+      "bytes": 768,
+      "sha256": "afb53df87292b0e949f7d0f493d1e5a70efd702c74a3ca7db5d949dbc52017fd",
+      "passed": true
+    },
+    {
+      "name": "disabled",
+      "variant": "left-only",
+      "file": "disabled-left-only.bin",
+      "bytes": 768,
+      "sha256": "e88bea871cb342ba699fbe3f5efe6db63d524adf5474a5bb6bb57b5090c213e3",
+      "passed": true
+    },
+    {
+      "name": "disabled",
+      "variant": "both",
+      "file": "disabled-both.bin",
+      "bytes": 768,
+      "sha256": "1986288c10056337042f98d28a3ae5ae34f26271ecd83574994547fe473b43d2",
+      "passed": true
+    },
+    {
+      "name": "disabled",
+      "variant": "repeat",
+      "file": "disabled-repeat.bin",
+      "bytes": 768,
+      "sha256": "1986288c10056337042f98d28a3ae5ae34f26271ecd83574994547fe473b43d2",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "scope": "Standalone selected source-radiance attenuation and odd-eye bounds; not layered DOF image/native/FPS acceptance",
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "cleanupErrors": []
+}

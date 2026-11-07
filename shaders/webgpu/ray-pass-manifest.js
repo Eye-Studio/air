@@ -246,7 +246,7 @@
         { fn: 'createRayStarsWGSL' },
         { fn: 'createRayLensWGSL' },
         { fn: 'createRayMotionWGSL' },
-        { fn: 'createRayFinishToneWGSL' },
+        { fn: 'createRayFinishToneWGSL', args: ['finishToneOptions'] },
         { fn: 'createRayFocusMetadataWGSL' },
         { fn: 'createRayFinishFastEntryWGSL' },
       ],
@@ -264,7 +264,7 @@
         { fn: 'createRayStarsWGSL' },
         { fn: 'createRayLensWGSL' },
         { fn: 'createRayMotionWGSL' },
-        { fn: 'createRayFinishToneWGSL' },
+        { fn: 'createRayFinishToneWGSL', args: ['finishToneOptions'] },
         { fn: 'createRayFocusMetadataWGSL' },
         { fn: 'createRayFinishDofWGSL' },
       ],
@@ -285,7 +285,18 @@
       { fn: 'createRayFocusMetadataEntryWGSL' },
     ],
   };
-  const PRO_RENDER_AUXILIARY_ORDER = ['focusMetadata'];
+  PASSES.outputRadiance = {
+    status: 'active', stage: 'compute', label: 'Source radiance correction',
+    entryPoints: { compute: 'outputRadianceMain' },
+    chunks: [
+      ...PASSES.output.chunks.filter(chunk => chunk.fn !== 'createRayFinishFastEntryWGSL'),
+      { fn: 'createRayOutputRadianceEntryWGSL' },
+    ],
+  };
+  PASSES.outputResolved = {
+    ...PASSES.output, label: 'Output resolved source radiance',
+  };
+  const PRO_RENDER_AUXILIARY_ORDER = ['focusMetadata', 'outputRadiance', 'outputResolved'];
   const PRO_RENDER_CORE_ORDER = ['trace', 'direct', 'resolve', 'output'];
   const DIRECT_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'directPrepare', file: 'direct-prepare.wgsl', readonly: false }),
@@ -358,9 +369,9 @@
   }
 
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
-  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere']);
+  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere', 'outputRadiance', 'outputResolved']);
   // These entries consume existing frame targets, never intersect terrain.
-  const POST_TARGET_PASSES = new Set(['resolve', 'output', 'outputDof']);
+  const POST_TARGET_PASSES = new Set(['resolve', 'output', 'outputDof', 'outputRadiance', 'outputResolved']);
 
   // Only dry world profiles guarantee a terminal atmosphere pass on both
   // hosts. Lab and water/underwater topologies retain the original sky owner.
@@ -403,6 +414,7 @@
     const resolvedParams = {
       ...params,
       primarySkyDeferred: primarySkyDeferred(params),
+      finishToneOptions: { resolvedRadiance: passId === 'outputResolved' },
       atmosphereOptions: { pointDiffuseSky },
       shadingOptions: { pointDiffuseSky, physicalIndirect: passId === 'indirect' && params?.physicalIndirect !== false },
       skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true, pointDiffuseSky },
@@ -421,7 +433,19 @@
     if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
       const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
       if (typeof select !== 'function') throw new Error('Shared primary module selector missing');
-      return finalizePointSampleFusion(selectReliefSourceCapability(select(source, pass.entryPoints.compute), params, pass.entryPoints.compute), params);
+      let selected = select(source, pass.entryPoints.compute);
+      if (passId === 'outputRadiance') {
+        // The function selector retains resource declarations. Remove only these
+        // audited unused finish targets after proving there are no consumers.
+        for (const name of ['gbufHit1', 'gbufHit3', 'focusOut']) {
+          if ((selected.match(new RegExp(`\\b${name}\\b`, 'g')) || []).length !== 1)
+            throw Error(`Source radiance unexpectedly consumes ${name}`);
+          const declaration = new RegExp(`^@group\\(1\\) @binding\\(\\d+\\) var ${name}: texture_storage_2d<[^;]+;\\n`, 'm');
+          if (!declaration.test(selected)) throw Error(`Source radiance binding changed: ${name}`);
+          selected = selected.replace(declaration, '');
+        }
+      }
+      return finalizePointSampleFusion(selectReliefSourceCapability(selected, params, pass.entryPoints.compute), params);
     }
     return SIMPLE_COMPUTE_PASSES.has(passId) ? finalizePointSampleFusion(applyReliefSourceCapability(source, params), params) : source;
   }

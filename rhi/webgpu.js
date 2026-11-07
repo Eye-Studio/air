@@ -490,8 +490,8 @@ async function createWebGPURHI(canvas, {
       onError: error => console.warn('HDR exposure meter unavailable', error),
     }) ?? null;
     let proBufferBindGroups = null;
-    let dofOutputBindGroup = null, dofFrameActive = false, dofFrameApplied = false, lastDofActive = false, dofSerial = 0, dofFailureReported = false;
-    const dofViewActive = [], dofExcludedViews = [];
+    let dofOutputBindGroup = null, dofFrameActive = false, dofFrameApplied = false, lastDofActive = false, dofSerial = 0, dofFailureReported = false, dofDemand = false;
+    const dofViewActive = [];
     if (layeredDof) {
       const ray = window.EngineShaderChunks.webgpuRay;
       dofOwner = window.EngineWebGPUDof.create({ device, shaderFactories: {
@@ -620,8 +620,12 @@ async function createWebGPURHI(canvas, {
     function ensureOutputDofPipeline() {
       if (disposed) return Promise.reject(new Error('Renderer disposed'));
       if (dofOwner) {
-        if (dofOwner.getStatus().ready) return Promise.resolve();
-        if (!outputDofPromise) outputDofPromise = onStage('DOF layers', () => dofOwner.prepare({ enabled: true }))
+        dofDemand = true;
+        if (dofOwner.getStatus().ready && proPipelines.hasDofRadiance()) return Promise.resolve();
+        if (!outputDofPromise) outputDofPromise = onStage('DOF layers', async () => {
+          await proPipelines.prepareDofRadiance(() => !disposed && dofDemand);
+          if (!disposed && dofDemand) await dofOwner.prepare({ enabled: true });
+        })
           .finally(() => { outputDofPromise = null; });
         return outputDofPromise;
       }
@@ -729,21 +733,37 @@ async function createWebGPURHI(canvas, {
     function mutableRigidResources(){
       checkOpen();if(encoder)throw Error('Rigid upload requires idle renderer');
     }
+    function updateDofDemand() {
+      if (!dofOwner) return;
+      const demand = (frame.viewDofDemand ?? needsOutputDof(frame)) && proPipelines.isCoreReady();
+      dofDemand = demand;
+      const status = dofOwner.getStatus();
+      if (demand && (!status.ready || !proPipelines.hasDofRadiance()) && !status.failure && !dofFailureReported) ensureOutputDofPipeline().catch(error => {
+        if (!disposed && !dofFailureReported) { dofFailureReported = true; console.error('Layered DOF compile failed:', error); }
+      });
+      if (!demand && status.requested) dofOwner.prepare({ enabled: false });
+      dofFrameActive = proPipelines.isCoreReady() && status.ready && proPipelines.hasDofRadiance();
+      if (!frame.skipSceneRender && (demand && dofFrameActive) !== lastDofActive) { frame.frameAlpha = 1; frame.resetMotionBlur = true; }
+      if (!frame.skipSceneRender) { lastDofActive = demand && dofFrameActive; dofSerial++; dofFrameApplied = false; }
+    }
     function dispatchFinalOutput(record) {
       const { viewSlot, outputPassId, viewWidth, viewHeight, viewOffsetX = 0 } = record;
       const optics = record.dof || frame;
       let resolved = false;
       if (dofFrameActive && record.dofEligible !== false && needsOutputDof(optics)) {
+        dofOutputBindGroup ||= proPipelines.createDofOutputBindGroups(targets.getProBufferViews());
+        targets.dispatchProRender(encoder, proPipelines, proSceneBindGroups[viewSlot], proBufferBindGroups,
+          { outputPassId: 'outputRadiance', outputOnly: true, viewWidth, viewHeight, viewOffsetX,
+            outputBindGroup: dofOutputBindGroup.source });
         resolved = dofOwner.encodeView({ enabled: true, key: viewSlot, encoder, ...targets.getDofTextures(),
           inputRect: [viewOffsetX, 0, viewWidth, viewHeight], mode: optics.dofMode,
           seed: optics.dofNoiseResample > 0.5 ? dofSerial >>> 0 : 0,
           apertureDiameter: optics.aperture, focusDistance: optics.focusDist, fovScale: Math.tan(optics.fov * Math.PI / 360) });
-        if (resolved) dofOutputBindGroup ||= proPipelines.createDofOutputBindGroup(targets.getProBufferViews());
         dofFrameApplied ||= resolved;
       }
       targets.dispatchProRender(encoder, proPipelines, proSceneBindGroups[viewSlot], proBufferBindGroups,
-        { outputPassId: layeredDof ? 'output' : outputPassId, outputOnly: true, viewWidth, viewHeight, viewOffsetX,
-          outputBindGroup: resolved ? dofOutputBindGroup : undefined });
+        { outputPassId: resolved ? 'outputResolved' : layeredDof ? 'output' : outputPassId, outputOnly: true, viewWidth, viewHeight, viewOffsetX,
+          outputBindGroup: resolved ? dofOutputBindGroup.output : undefined });
     }
     function finishPendingView(){
       if(!encoder||!frame?.proCharacterOutput)return false;
@@ -889,7 +909,8 @@ async function createWebGPURHI(canvas, {
         });
       },
       ensureOutputDofPipeline,
-      getLayeredDofStatus() { return dofOwner ? { ...dofOwner.getStatus(), active: dofFrameApplied, excludedViews: dofExcludedViews.slice() } : null; },
+      getLayeredDofStatus() { return dofOwner ? { ...dofOwner.getStatus(), active: dofFrameApplied,
+        radianceReady: proPipelines.hasDofRadiance() } : null; },
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
@@ -1041,17 +1062,6 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
-        if (dofOwner) {
-          const demand = (frame.viewDofDemand ?? needsOutputDof(frame)) && proPipelines.isCoreReady();
-          const status = dofOwner.getStatus();
-          if (demand && !status.ready && !status.failure) ensureOutputDofPipeline().catch(error => {
-            if (!disposed && !dofFailureReported) { dofFailureReported = true; console.error('Layered DOF compile failed:', error); }
-          });
-          if (!demand && status.requested) dofOwner.prepare({ enabled: false });
-          dofFrameActive = proPipelines.isCoreReady() && status.ready;
-          if (!frame.skipSceneRender && (demand && dofFrameActive) !== lastDofActive) { frame.frameAlpha = 1; frame.resetMotionBlur = true; }
-          if (!frame.skipSceneRender) { lastDofActive = demand && dofFrameActive; dofSerial++; dofFrameApplied = false; dofExcludedViews.length = 0; }
-        }
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
@@ -1090,6 +1100,8 @@ async function createWebGPURHI(canvas, {
           }
         }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
+        // Snapshot against the final published bank, never the previous one.
+        if (dofOwner) updateDofDemand();
         refitPublication = null;
         frame.sphereCount = 0;
         frame.boxCount = 0;
@@ -1120,15 +1132,11 @@ async function createWebGPURHI(canvas, {
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
         specularRequested = glossyRequested || indirectRequested || window.EngineReflectionDemand.needsSpecular(frame, { primaryWater, forceGlossy, forceIndirect });
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
-        // Water's late-raster camera leg is currently applied in final optics.
-        // Do not blur raw unattenuated actor RGB until a source-space pass owns it.
-        const dofWaterUnsupported = primaryWater && (frame.rasterCharacterPending || frame.rasterRigidPending);
-        const eligibleDofView = dofFrameActive && needsOutputDof(frame) && !dofWaterUnsupported;
+        const eligibleDofView = dofFrameActive && needsOutputDof(frame);
         if (layeredDof) {
           const previous = dofViewActive[viewSlot];
           if (previous !== eligibleDofView && (previous !== undefined || eligibleDofView)) { frame.frameAlpha = 1; frame.resetMotionBlur = true; }
           dofViewActive[viewSlot] = eligibleDofView;
-          if (needsOutputDof(frame) && dofWaterUnsupported) dofExcludedViews.push({ viewSlot, reason: 'water-source-radiance-pending' });
         }
         overlayViews.push({
           edgeAA: frame.enableAA > 0.5,

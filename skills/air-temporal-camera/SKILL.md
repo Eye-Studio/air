@@ -5,10 +5,17 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Water/DOF source ordering: `../../docs/dof-source-radiance-2026-11-07.md`.
+Opt-in final chain: raw fxColor ->source correction fxScratch ->DOF fxTemp
+->resolved optics (no repeated water attenuation); raw meter input unchanged.
+Wet/late exclusion below is superseded. Readiness follows ALL bank publication;
+cold cloud banks fall back sharply/reset history. Off stops later compile stages.
+Exact source correction passes12 D3D12 controls, not full-game bokeh/FPS.
+
 Opt-in browser routing: `../../docs/dof-browser-routing-2026-11-07.md`.
 `?layeredDof=1` imports shared owner; final late surfaces -> separate HDR DOF ->
 optics, meter reads raw HDR; no duplicate old DOF. Compare uses effective views.
-Water +late raster is explicitly gated pending source-radiance correction.
+Water +late raster now uses the source correction successor above.
 Same four factories exported/validated by native Naga, not native dispatch.
 Build/RHI tests pass; ordinary image/FPS, native runtime and XR remain open.
 

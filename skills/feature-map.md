@@ -30,6 +30,9 @@ Opt-in ordinary DOF routing: `docs/dof-browser-routing-2026-11-07.md`.
 Shared owner before final optics, raw exposure HDR retained, compare snapshots,
 no duplicate old filter. Water/late actors explicitly gated. Native exports
 validate with Naga, no native dispatch. Game image/FPS and XR remain open.
+Successor `docs/dof-source-radiance-2026-11-07.md` replaces wet/late exclusion:
+source-depth water attenuation before DOF, no repeated attenuation after it;
+exact generated source GPU12controls pass, cold-bank readiness guarded.
 
 Layered DOF candidate: `docs/dof-layered-prefilter-2026-11-07.md`. Actual controlled
 image reveals remaining gather artifacts; standalone near/far prefilter and

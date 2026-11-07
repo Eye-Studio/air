@@ -1,5 +1,9 @@
 # Layered DOF browser routing
 
+Successor: `dof-source-radiance-2026-11-07.md` replaces the water exclusion with
+source-space correction and resolved optics. The routing below records the
+earlier b73758b68 milestone, not the final current texture chain.
+
 ## Implementation
 
 The candidate is now imported by `env/browser/modules.mjs` and owned by

@@ -9,24 +9,26 @@ const section = (a, b) => {
   assert.ok(start >= 0 && end > start); return source.slice(start, end);
 };
 test('ordinary final output encodes DOF before optics, preserves raw HDR and actual eye offsets', () => {
-  const events = [], resolved = {}, raw = {}, scratch = {}, depth = {};
+  const events = [], resolved = {}, sourceBinding = {}, corrected = {}, scratch = {}, depth = {};
   const context = { Math, dofFrameActive: true, dofFrameApplied: false, dofSerial: 81, layeredDof: true, encoder: {}, dofOutputBindGroup: null,
     needsOutputDof: f => f.dofMode > .5 && f.aperture > .0001,
     frame: { dofMode: 3, dofNoiseResample: 1, aperture: .4, focusDist: 2, fov: 60 },
     dofOwner: { encodeView(args) { events.push(['dof', args]); return true; } },
-    targets: { getDofTextures: () => ({ depth, color: raw, target: scratch }), getProBufferViews: () => ({}),
+    targets: { getDofTextures: () => ({ depth, color: corrected, target: scratch }), getProBufferViews: () => ({}),
       dispatchProRender(...args) { events.push(['finish', args.at(-1)]); } },
-    proPipelines: { createDofOutputBindGroup() { events.push(['binding']); return resolved; } },
+    proPipelines: { createDofOutputBindGroups() { events.push(['binding']); return { source: sourceBinding, output: resolved }; } },
     proSceneBindGroups: ['left', 'right'], proBufferBindGroups: {},
   };
   vm.runInNewContext(section('    function dispatchFinalOutput(', '    function finishPendingView(') + 'this.finish=dispatchFinalOutput;', context);
   for (const slot of [0, 1]) context.finish({ viewSlot: slot, outputPassId: 'outputDof', viewWidth: 63 + slot * 2, viewHeight: 80, viewOffsetX: slot ? 63 : 0 });
-  assert.deepEqual(events.map(e => e[0]), ['dof', 'binding', 'finish', 'dof', 'finish']);
+  assert.deepEqual(events.map(e => e[0]), ['binding', 'finish', 'dof', 'finish', 'finish', 'dof', 'finish']);
   const calls = events.filter(e => e[0] === 'dof').map(e => e[1]);
   assert.deepEqual(Array.from(calls[1].inputRect), [63, 0, 65, 80]);
-  for (const c of calls) { assert.equal(c.color, raw); assert.equal(c.target, scratch); assert.equal(c.seed, 81); }
+  for (const c of calls) { assert.equal(c.color, corrected); assert.equal(c.target, scratch); assert.equal(c.seed, 81); }
   for (const e of events.filter(e => e[0] === 'finish')) {
-    assert.equal(e[1].outputPassId, 'output'); assert.equal(e[1].outputBindGroup, resolved); assert.equal(e[1].outputOnly, true);
+    const pre = e[1].outputPassId === 'outputRadiance';
+    assert.ok(pre || e[1].outputPassId === 'outputResolved');
+    assert.equal(e[1].outputBindGroup, pre ? sourceBinding : resolved); assert.equal(e[1].outputOnly, true);
   }
   context.dofFrameActive = false; context.layeredDof = false; events.length = 0;
   context.finish({ viewSlot: 0, outputPassId: 'outputDof', viewWidth: 128, viewHeight: 80 });
@@ -86,7 +88,7 @@ test('compare demand includes enabled sides and final output consumes the immuta
     baseFrame: { dofMode: 0, aperture: .4 }, graphicsCompare: { apply(base, side) { return { ...base, dofMode: side === 'right' ? 3 : 0 }; } } };
   vm.runInNewContext(presenter.slice(start, end), host); assert.equal(host.baseFrame.viewDofDemand, true);
   const calls = [], context = { Math, dofFrameActive: true, dofFrameApplied: false, dofSerial: 2, layeredDof: true,
-    encoder: {}, frame: { dofMode: 0 }, dofOutputBindGroup: {}, needsOutputDof: f => f.dofMode > .5 && f.aperture > .0001,
+    encoder: {}, frame: { dofMode: 0 }, dofOutputBindGroup: { source: {}, output: {} }, needsOutputDof: f => f.dofMode > .5 && f.aperture > .0001,
     dofOwner: { encodeView(v) { calls.push(v); return true; } },
     targets: { getDofTextures: () => ({}), dispatchProRender() {} }, proPipelines: {}, proSceneBindGroups: [], proBufferBindGroups: {} };
   vm.runInNewContext(section('    function dispatchFinalOutput(', '    function finishPendingView(') + 'this.finish=dispatchFinalOutput;', context);
@@ -97,15 +99,59 @@ test('compare demand includes enabled sides and final output consumes the immuta
   context.finish({ ...record, viewSlot: 2, dofEligible: false }); assert.equal(calls.length, 1);
 });
 
-test('wet late-raster views fail closed until source-space attenuation exists', () => {
-  const start = source.indexOf('        const dofWaterUnsupported ='), end = source.indexOf('        overlayViews.push(', start);
+test('wet late-raster views retain DOF eligibility after source-space correction', () => {
+  const start = source.indexOf('        const eligibleDofView ='), end = source.indexOf('        overlayViews.push(', start);
   assert.ok(start > 0 && end > start);
-  for (const [water, actor, expected] of [[false, true, true], [true, true, false], [true, false, true]]) {
-    const context = { primaryWater: water, dofFrameActive: true, layeredDof: true, viewSlot: 1, dofViewActive: [], dofExcludedViews: [],
+  for (const [water, actor, expected] of [[false, true, true], [true, true, true], [true, false, true]]) {
+    const context = { primaryWater: water, dofFrameActive: true, layeredDof: true, viewSlot: 1, dofViewActive: [],
       frame: { dofMode: 3, aperture: .4, rasterCharacterPending: actor }, needsOutputDof: () => true };
     vm.runInNewContext(source.slice(start, end) + 'this.eligible=eligibleDofView;', context);
     assert.equal(context.eligible, expected);
-    assert.equal(context.dofExcludedViews.length, expected ? 0 : 1);
-    if (!expected) assert.equal(context.dofExcludedViews[0].reason, 'water-source-radiance-pending');
   }
+});
+
+test('source and final output bindings cannot overwrite raw exposure HDR', () => {
+  const pipeline = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
+  const start = pipeline.indexOf('    function createDofOutputBindGroups('), end = pipeline.indexOf('    function validateSpecularBypass', start);
+  assert.ok(start > 0 && end > start);
+  const descriptors = [], views = { fxColorView: {}, fxScratchView: {}, fxTempView: {}, sceneOutView: {}, focusOutView: {} };
+  const context = { device: { createBindGroup(d) { descriptors.push(d); return d; } },
+    proBufferLayouts: { finish: {} }, PRO_BUFFER_BINDINGS: { finish: [0, 1, 2, 3, 5, 6, 7] },
+    PRO_BUFFER_VIEW_KEYS: ['h0', 'h1', 'h2', 'h3', 'lit', 'fxColorView', 'sceneOutView', 'focusOutView'] };
+  vm.runInNewContext(pipeline.slice(start, end) + 'this.create=createDofOutputBindGroups;', context);
+  context.create(views);
+  const binding = (index, slot) => descriptors[index].entries.find(e => e.binding === slot).resource;
+  assert.equal(binding(0, 5), views.fxColorView); assert.equal(binding(0, 6), views.fxScratchView);
+  assert.equal(binding(1, 5), views.fxTempView); assert.equal(binding(1, 6), views.sceneOutView);
+  assert.equal(binding(1, 7), views.focusOutView);
+});
+
+test('turning DOF off while source pipeline compiles stops the next stage', async () => {
+  const pipeline = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
+  const start = pipeline.indexOf('      prepareDofRadiance('), end = pipeline.indexOf('      hasDofRadiance()', start);
+  assert.ok(start > 0 && end > start);
+  const calls = []; let wanted = true;
+  const context = { foregroundScope: work => work(), compilePass: async id => { calls.push(id); wanted = false; } };
+  vm.runInNewContext('this.api=({' + pipeline.slice(start, end) + '});', context);
+  await context.api.prepareDofRadiance(() => false); assert.deepEqual(calls, []);
+  await context.api.prepareDofRadiance(() => wanted); assert.deepEqual(calls, ['outputRadiance']);
+});
+
+test('cloud bank publication precedes DOF readiness and cold replacement falls back', () => {
+  const begin = source.slice(source.indexOf('      beginFrame(nextFrame)'), source.indexOf('      drawView(view)'));
+  assert.ok(begin.indexOf('publishCloudTransport()') >= 0);
+  assert.ok(begin.indexOf('updateDofDemand();') > begin.indexOf('publishCloudTransport()'));
+  assert.ok(begin.indexOf('updateDofDemand();') > begin.indexOf('publishCore()'));
+  let ready = true; const requests = [];
+  const context = { frame: { dofMode: 3, aperture: .4 }, needsOutputDof: () => true,
+    dofOwner: { getStatus: () => ({ ready: true }) }, proPipelines: { isCoreReady: () => true, hasDofRadiance: () => ready },
+    dofFrameActive: false, dofDemand: false, dofFailureReported: false, lastDofActive: false,
+    dofSerial: 0, dofFrameApplied: false, disposed: false,
+    ensureOutputDofPipeline: () => { requests.push('prepare'); return Promise.resolve(); } };
+  vm.runInNewContext(section('    function updateDofDemand()', '    function dispatchFinalOutput(') + 'this.update=updateDofDemand;', context);
+  context.update(); assert.equal(context.dofFrameActive, true);
+  ready = false; context.frame.frameAlpha = .1; context.frame.resetMotionBlur = false;
+  context.update(); assert.equal(context.dofFrameActive, false); assert.equal(context.frame.frameAlpha, 1);
+  assert.equal(context.frame.resetMotionBlur, true); assert.deepEqual(requests, ['prepare']);
+  ready = true; context.update(); assert.equal(context.dofFrameActive, true);
 });

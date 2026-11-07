@@ -44,10 +44,20 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- DOF water source ordering successor: docs/dof-source-radiance-2026-11-07.md.
+  Opt-in rawHDR ->source correction scratch ->DOF temp ->resolved optics now
+  replaces wet/late exclusion below, preserving raw meter HDR/alpha/provenance.
+  Exactc03ae029 source D3D12 gate12controls PASS, errors0; not whole-game/FPS.
+  Readiness moved after cloud/core publication; cold bank sharp fallback/reset
+  regression passes. RHI222pass/4skip; offline Cargo/Naga shared exports pass.
+  Focused DOF79pass; final build180.5s/app.d0e51d6640.js includes bank correction.
+  Fresh full Node cohort (`--test-concurrency=2 --test-reporter=dot`) exit0.
+  Native runtime, ordinary image/FPS and full-chain water blur still OPEN.
+
 - Opt-in ordinary browser DOF routing is connected (`?layeredDof=1`):
   docs/dof-browser-routing-2026-11-07.md. Late surfaces -> scratch HDR -> optics,
   raw exposure input retained, old DOF not doubled. Compare demand per-view;
-  water +late actors explicitly excluded pending source attenuation correction.
+  original water/late exclusion is superseded by source correction above.
   RHI219pass/4skip; production build and native standalone Naga pass. Native
   runtime, live ordinary images/console/FPS and XR remain unverified. Default
   and production remain unchanged; do not declare screenshot fixed or deploy.

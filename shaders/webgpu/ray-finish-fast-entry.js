@@ -92,11 +92,31 @@ fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
 `;
   }
 
+  function createRayOutputRadianceEntryWGSL() {
+    return `
+@compute @workgroup_size(8, 8)
+fn outputRadianceMain(@builtin(global_invocation_id) gid: vec3u) {
+  if (gid.z != 0u || gid.x >= u32(uResolution().x) || gid.y >= u32(uResolution().y)) { return; }
+  let pixel = proPixelCoord(gid);
+  if (any(vec2u(pixel) >= textureDimensions(gbufHit0)) ||
+      any(vec2u(pixel) >= textureDimensions(gbufHit2)) ||
+      any(vec2u(pixel) >= textureDimensions(fxColor)) ||
+      any(vec2u(pixel) >= textureDimensions(sceneOut))) { return; }
+  let original = textureLoad(fxColor, pixel);
+  let distance = textureLoad(gbufHit0, pixel).w;
+  let lateRaster = proLateRasterFlag(textureLoad(gbufHit2, pixel).b);
+  let color = attenuateLateRasterCharacter(uCamPos(), distance, lateRaster, original.rgb);
+  textureStore(sceneOut, pixel, vec4f(color, original.a));
+}
+`;
+  }
+
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
     createThinLensCocWGSL,
     createRayFinishFastEntryWGSL,
     createRayFocusMetadataWGSL,
     createRayFocusMetadataEntryWGSL,
+    createRayOutputRadianceEntryWGSL,
   });
 })();

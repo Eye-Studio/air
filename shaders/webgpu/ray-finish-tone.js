@@ -1,6 +1,7 @@
 (function () {
-  function createRayFinishToneWGSL() {
-    return `
+  function createRayFinishToneWGSL({ resolvedRadiance = false } = {}) {
+    if (typeof resolvedRadiance !== 'boolean') throw TypeError('Resolved radiance must be boolean');
+    const source = `
 fn proLateRasterFlag(flags: f32) -> f32 {
   return f32(i32(flags + 0.01) / 16) % 2.0;
 }
@@ -43,6 +44,18 @@ fn proFinishTone(color: vec3f, uv: vec2f, forward: vec3f, right: vec3f, up: vec3
   return finishOptics(color, uv, forward, right, up, fovScale, hit1);
 }
 `;
+    if (!resolvedRadiance) return source;
+    const original = `fn proOutputRadiance(pixel: vec2i) -> vec3f {
+  let color = textureLoad(fxColor, pixel).rgb;
+  let hit = loadPrimaryHit(pixel);
+  let flags = textureLoad(gbufHit2, pixel).b;
+  let lateRaster = proLateRasterFlag(flags);
+  return attenuateLateRasterCharacter(uCamPos(), hit.t, lateRaster, color);
+}`;
+    if (source.split(original).length !== 2) throw Error('Resolved output radiance source changed');
+    return source.replace(original, `fn proOutputRadiance(pixel: vec2i) -> vec3f {
+  return textureLoad(fxColor, pixel).rgb;
+}`);
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

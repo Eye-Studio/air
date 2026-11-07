@@ -35,6 +35,8 @@
     atmosphereClouds: 'atmosphere',
     output: 'finish',
     outputDof: 'finish',
+    outputRadiance: 'finish',
+    outputResolved: 'finish',
   };
 
   const PRO_BUFFER_LAYOUT_ENTRIES = {
@@ -832,10 +834,15 @@
       return groups;
     }
 
-    function createDofOutputBindGroup(proViews) {
-      return device.createBindGroup({ layout: proBufferLayouts.finish, entries: PRO_BUFFER_BINDINGS.finish.map(binding => ({
-        binding, resource: binding === 5 ? proViews.fxScratchView : proViews[PRO_BUFFER_VIEW_KEYS[binding]],
-      })) });
+    function createDofOutputBindGroups(proViews) {
+      const group = overrides => device.createBindGroup({ layout: proBufferLayouts.finish,
+        entries: PRO_BUFFER_BINDINGS.finish.map(binding => ({ binding,
+          resource: overrides[binding] || proViews[PRO_BUFFER_VIEW_KEYS[binding]],
+        })) });
+      return {
+        source: group({ 6: proViews.fxScratchView }),
+        output: group({ 5: proViews.fxTempView }),
+      };
     }
 
     function validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular }) {
@@ -1028,7 +1035,16 @@
       },
       createSceneBindGroup,
       createProBufferBindGroups,
-      createDofOutputBindGroup,
+      createDofOutputBindGroups,
+      prepareDofRadiance(wanted = () => true) {
+        return foregroundScope(async () => {
+          if (!wanted()) return;
+          await compilePass('outputRadiance');
+          if (!wanted()) return;
+          await compilePass('outputResolved');
+        });
+      },
+      hasDofRadiance() { return Boolean(pipelines.outputRadiance && pipelines.outputResolved); },
       createDirectTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,

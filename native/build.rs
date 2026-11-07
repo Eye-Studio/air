@@ -443,6 +443,24 @@ fn validate_dof_wgsl(manifest: &Path) {
         }
     }
     println!("cargo:warning=Validated standalone shared DOF WGSL (no native dispatch or GPU execution)");
+    for (file, entry) in [
+        ("dof_source_radiance.wgsl", "outputRadianceMain"),
+        ("dof_resolved_output.wgsl", "outputMain"),
+    ] {
+        let source = std::fs::read_to_string(manifest.join("shaders/generated").join(file))
+            .unwrap_or_else(|e| panic!("read DOF radiance {file}: {e}"));
+        let module = naga::front::wgsl::parse_str(&source)
+            .unwrap_or_else(|e| panic!("parse DOF radiance {file}: {e}"));
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(), naga::valid::Capabilities::default(),
+        ).validate(&module).unwrap_or_else(|e| panic!("validate DOF radiance {file}: {e}"));
+        assert_eq!(module.entry_points.len(), 1, "{file} entry count");
+        let ep = &module.entry_points[0];
+        assert_eq!(ep.name, entry, "{file} entry");
+        assert_eq!(ep.stage, naga::ShaderStage::Compute, "{file} stage");
+        assert_eq!(ep.workgroup_size, [8, 8, 1], "{file} workgroup");
+    }
+    println!("cargo:warning=Validated shared DOF source radiance and resolved optics (no native dispatch)");
 }
 
 fn validate_exposure_meter_wgsl(manifest: &Path) {

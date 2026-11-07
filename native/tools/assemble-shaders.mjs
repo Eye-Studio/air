@@ -281,6 +281,16 @@ for (const [file, factory] of [
 }
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
+// Same optional source-radiance and resolved-optics stages as the browser.
+// Export/validation only: native host dispatch is not activated by these files.
+for (const [file, pass] of [
+  ['dof_source_radiance.wgsl', 'outputRadiance'],
+  ['dof_resolved_output.wgsl', 'outputResolved'],
+]) {
+  writeFileSync(join(outDir, file), manifest.buildRayPassWGSL(ray, pass, {
+    maxSpheres: 32, worldGeometry: true, primaryWater: true, globalRelief: false, cloudTransport: false,
+  }));
+}
 writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);
 writeFileSync(join(outDir, 'ray-scene-abi.rs'), emitSceneAbiRust(sceneAbi));
 writeFileSync(join(outDir, 'ray-resource-contract.json'),
