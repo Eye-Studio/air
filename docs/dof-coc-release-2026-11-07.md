@@ -24,3 +24,10 @@ ordinary Pro character composition uses the shared output DOF pass.
 
 Selected-base tests/build and deployment status must be recorded after they
 actually complete. This candidate document is not a successful deployment receipt.
+
+Selected-base full Node suite (concurrency2) passed with exit0; the five focused
+lens tests also pass. Selected `outputDof` and `focusMetadata` source exactly
+matches Naga-checked research output (SHA b99fa5a7... and5ee40a21... respectively).
+The first clean bundle attempt stopped at its undeclared WASM-directory link;
+the guard was not weakened. A fresh packaging checkout with ordinary generated
+WASM files is used for the final build; its result is still pending here.

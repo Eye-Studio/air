@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+DOF radius repair: `../../docs/dof-coc-release-2026-11-07.md`. Shared staged
+gather/focus metadata use inverse-depth radius with actual projection scale and
+radial-ray off-axis correction, not the3200 heuristic. Sky taps/center normalize
+misses identically. Five lens/projection tests and actual nine-case D3D12 scalar
+evidence do not prove all-mode scene image, near/far edge quality or FPS.
+
 Appearance control cuts: docs/render-setting-history-2026-11-05.md. Explicit
 render controls use listenRenderSetting, not generic input/physics listeners.
 Set forceResetAccumulation BEFORE callback; existing motionCutRequested capture
