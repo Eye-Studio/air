@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Current asset/crowd audit: `../../docs/character-scale-audit-2026-11-07.md`.
+Actual FBX/shared preparation: 65,691 vertices, 94,800 triangles, 52 bones,
+one material group. Raster is full-detail CPU-skinned; legacy ray subset is
+not topology-safe LOD. Per-view culling happens after pose preparation. No
+crowd instancing or animation budget was found; do not promise crowd FPS from
+single-actor rendering. Follow the audit's shared-asset/LOD/consumer gates.
+
 Exact native CPU fusion: docs/native-cpu-skin-fusion-2026-11-06.md. Pose's
 positions_and_normals shares influence reads, preserves per-stream f64 order/
 f32 outputs and normal-zero branch; original standalone APIs remain. Full-mesh

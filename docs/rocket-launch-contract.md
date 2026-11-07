@@ -1,5 +1,44 @@
 # Rocket Launch Scene Contract
 
+## Exhaust And Persistent Smoke Acceptance (2026-11-07)
+
+User requirement, NOT delivered: exhaust should appear dazzling, especially
+at night, illuminate nearby surfaces, and illuminate dense atmospheric smoke
+that remains in billows well after the rocket passes.
+
+Current implementation is bounded billboard coverage in
+`shaders/webgpu/rocket-plume.mjs`, fed by shared Rust state in
+`physics_wasm/src/rocket_plume.rs`. The documented default smoke lifetime is
+6 seconds, with 192 smoke particles. HDR billboard emission does not itself
+inject a light into surface transport. This baseline does not satisfy the
+new requirement; increasing emission or particle count alone is insufficient.
+
+Required integration gates:
+
+- Author exhaust radiance and local light power together in shared effect
+  data. Consume the light through the common lighting layer, not a browser-only
+  brightness overlay or one new light per smoke particle. Engine cutoff must
+  remove active exhaust lighting immediately while existing smoke persists.
+- Preserve linear HDR until exposure/optics/output. Judge glare in matched
+  day/night exposure tests; apparent brightness is exposure-dependent, not an
+  instruction to equal the Sun's physical luminosity or white out every view.
+- Advect emitted smoke in the world frame with wind and buoyancy. Enforce
+  bounded storage, conservative aggregation/LOD, expiry and bounded pixel work;
+  longer persistence must not mean unbounded simulation or transparent overdraw.
+- Derive opacity from optical depth, with extinction and in-scattering from
+  exhaust and environmental light. Dense overlapping billows should obscure
+  the background without arbitrary flat opaque sprites. Account for attenuation
+  inside smoke, rather than adding flame color uniformly to every puff.
+- No new smoke emission in vacuum. Existing smoke follows its own lifetime;
+  floating-origin changes must not move an emitted trail with the rocket.
+- Validate moving launch/cutoff, atmosphere/vacuum, wind, day/night, near/far
+  cameras, occlusion and browser/native agreement. Record CPU/GPU pass time,
+  peak storage and sustained-flight cost against effects disabled. No new
+  shader demand or allocation in scenes without rocket effects.
+
+Status: source audit and acceptance recorded only. No new visual, runtime,
+performance or deployment acceptance is claimed for these requirements.
+
 Follow-camera addition2026-10-25: docs/rocket-follow-camera-2026-10-25.md.
 Ordinary web Rocket now has a selectable active-vehicle follow view with mouse
 orbit and40..2000m distance. Local actual climb checked; native/staging/mission
