@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Frame-local integration owner: `../../docs/dof-aperture-owner-2026-11-07.md`.
+Bounded tile pool, immutable uniform slots/one upload, ordered samples and
+fenced reuse. Late unused compilation cannot block teardown or publish after
+close. Equal-area disc sampler is deterministic. 17 CPU tests and six local
+D3D12 retained-input controls pass; NOT fresh optical image, game FPS or
+ordinary activation. Legacy screenshot duplicates remain an open visual bug.
+
 Optical HDR integration: `../../docs/dof-aperture-integration-2026-11-07.md`.
 Two tiny shared kernels,48Bframe. Frame-local F32mean/privatecount; index0reset,
 completecount-only resolve with originalalpha. Croppedmask+activeextent mayuse

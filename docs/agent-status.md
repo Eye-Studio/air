@@ -49,6 +49,15 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Optical owner candidate: `docs/dof-aperture-owner-2026-11-07.md`.
+  Bounded tile pool, dynamic uniform arena/one upload, fences and deterministic
+  equal-area disc samples. 17 focused CPU tests and six local actual D3D12
+  retained-input controls pass; no ordinary activation/deploy or image/FPS
+  acceptance. User screenshot shows displaced spheres/shadows with legacy
+  bokeh. Next gate is a complete fresh optical image and frame budget, not
+  more claims based on arithmetic controls. Pending compiler teardown is
+  nonblocking, not compiler cancellation. Cursor breaker remains closed.
+
 - Frame-local optical HDR integration:
   docs/dof-aperture-integration-2026-11-07.md. Two tinyshared kernels/48Bframe,
   equal F32 mean+privatecount ->resolvedF16 with originalalpha; index0 reset,

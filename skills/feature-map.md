@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical integration ownership: `docs/dof-aperture-owner-2026-11-07.md`.
+Bounded tile means/immutable slots/fenced arenas and deterministic disc samples;
+CPU and local retained-HDR GPU controls only. Ordinary bokeh remains open.
 Native aux/profile/DX12 bridge: `docs/native-dof-auxiliary-and-query-fix-2026-11-07.md`.
 Three constructors,15pipelines per Vulkan/FXC/DXC; storage-query naming fix.
 No complete native split execution; separate generated-output mutation tests.
