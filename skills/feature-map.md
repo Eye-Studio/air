@@ -19,6 +19,9 @@ enable/visibility gating; extended-atmosphere doorway irradiance remains open.
 Point diffuse sky: `docs/point-diffuse-sky-2026-11-07.md`. Shared indirect-only
 origin correction, unchanged other-pass bytes; no completed aperture GI/FPS gate.
 
+One-bounce energy/occlusion: `docs/indirect-energy-2026-11-07.md`. Actual generated
+scalar branch tests cover constant sky and opaque blocking, not GPU scene quality.
+
 ## Current Performance Evidence
 
 Controlled current Primary camera batch:

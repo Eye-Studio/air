@@ -42,6 +42,12 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Ordinary indirect now selects normalized one-bounce energy and removes the
+  unoccluded secondary-hit sky approximation. docs/indirect-energy-2026-11-07.md.
+  Nineteen focused tests, full Node suite, Naga/Cargo check and web build pass;
+  analytic aperture irradiance, variance reduction,
+  multiple sky bounces, ordinary images/FPS and production promotion remain open.
+
 - Latest requests: dense walkable forest with fog opaque by about 100m;
   atmosphere-as-extended-light visible-sky irradiance at the doorway; dazzling
   HDR rocket exhaust and persistent lit smoke. Forest and sky integration are

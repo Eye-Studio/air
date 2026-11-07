@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+One-bounce energy: `../../docs/indirect-energy-2026-11-07.md`. Ordinary indirect
+uses mean cosine-sampled radiance, without .32 suppression/1.15 miss boost or
+unoccluded .030 secondary-hit sky. Emission/direct Sun remain. Ambient OFF is
+required for energy comparisons; authored BRDF remains heuristic, narrow-aperture
+variance/multiple bounces and real GPU/FPS acceptance remain open.
+
 Point-origin diffuse sky: `../../docs/point-diffuse-sky-2026-11-07.md`.
 Ordinary shared indirect uses secondary `ro`/`pos`, not camera origin. Source
 generation reuses canonical integration and DCE leaves only one heavy core.

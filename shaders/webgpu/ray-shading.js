@@ -1,7 +1,8 @@
 (function () {
-  function createRayShadingWGSL({ pointDiffuseSky = false } = {}) {
+  function createRayShadingWGSL({ pointDiffuseSky = false, physicalIndirect = false } = {}) {
     if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
-    const source = `
+    if (typeof physicalIndirect !== 'boolean') throw TypeError('Physical indirect must be boolean');
+    let source = `
 fn headlampSpotFactor(pos: vec3f) -> f32 {
   let beamDir = uPlayerLightDir();
   let toSurface = pos - u.playerLightPosIntensity.xyz;
@@ -586,13 +587,24 @@ fn blurredReflection(origin: vec3f, reflDir: vec3f, baseHit: Hit, uv: vec2f) -> 
   return acc / max(wsum, 0.001);
 }
 `;
+    if (physicalIndirect) {
+      const missEnergy = 'return getDiffuseSkyColor(rd) * 1.15;';
+      const hitSky = '  let sky = h.color * getDiffuseSkyColor(normalize(h.normal + sunDir * 0.18)) * 0.030;\n  return direct + sky;';
+      const average = 'return diffuseSurface * indirect * (0.25 * 0.32);';
+      for (const token of [missEnergy, hitSky, average]) {
+        if (source.split(token).length !== 2) throw Error('Indirect energy sites changed');
+      }
+      source = source.replace(missEnergy, 'return getDiffuseSkyColor(rd);')
+        .replace(hitSky, '  return direct;')
+        .replace(average, 'return diffuseSurface * indirect * 0.25;');
+    }
     if (!pointDiffuseSky) return source;
     const start = source.indexOf('fn secondaryBounceRadiance(');
     const end = source.indexOf('\nfn pathMixBits(', start);
     const bounce = source.slice(start, end);
     const miss = 'getDiffuseSkyColor(rd)';
     const surface = 'getDiffuseSkyColor(normalize(h.normal + sunDir * 0.18))';
-    if (start < 0 || end < 0 || bounce.split(miss).length !== 2 || bounce.split(surface).length !== 2) {
+    if (start < 0 || end < 0 || bounce.split(miss).length !== 2 || bounce.split(surface).length !== (physicalIndirect ? 1 : 2)) {
       throw Error('Point diffuse bounce sites changed');
     }
     return source.slice(0, start) + bounce
