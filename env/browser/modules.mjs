@@ -32,6 +32,7 @@ import '../../shaders/webgpu/ray-dof-coherent.js';
 import '../../shaders/webgpu/ray-dof-split.js';
 import '../../shaders/webgpu/ray-dof-reactive.js';
 import '../../shaders/webgpu/ray-dof-composite.js';
+import '../../shaders/webgpu/ray-aperture-integration.js';
 import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi/primary-glass-demand.mjs';
 import {attachPrimaryGlassDemandQA} from './primary-glass-demand-qa.mjs';
 import {createProgressiveCore} from '../../rhi/progressive-core.mjs';

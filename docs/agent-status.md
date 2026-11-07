@@ -49,6 +49,19 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Frame-local optical HDR integration:
+  docs/dof-aperture-integration-2026-11-07.md. Two tinyshared kernels/48Bframe,
+  equal F32 mean+privatecount ->resolvedF16 with originalalpha; index0 reset,
+  countmismatch/incomplete fallback. Capacity supports tiledmeanpool (128²pair
+  512KiB, NOTtotalrenderer/actualRHIowner). Croppedmask/currentgeneration is
+  caller-owned, counts NOTprovenance. ActualD3D12 ninecontrols inclmax65504,
+  signed/faintHDR and NaNsamplealpha; source/originalunchanged, rawreceipts9pass.
+  Two nativeNaga exports; web211.8s/Cargo11.09s/fullNode4622pass38skip0fail.
+  Three retainedleft/right/central means are NOTuniformdisc/filledbokeh or
+  temporal acceptance. No ordinaryactivation/deploy. Next boundedsequence/
+  RHIownership, opticalsampledistribution, conservative demand, remaining
+  effects/late-raster and finalimage/framebudget; full goal remains intact.
+
 - Sampled-ray Direct component: docs/dof-aperture-direct-2026-11-07.md.
   Optional5stage drycompact adaptor keeps16Bscratch/group2tile, optical packet/
   mask group3. Audited camera legs sampled; nominal worldprecisionanchors and

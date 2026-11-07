@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Optical HDR integration: `../../docs/dof-aperture-integration-2026-11-07.md`.
+Two tiny shared kernels,48Bframe. Frame-local F32mean/privatecount; index0reset,
+completecount-only resolve with originalalpha. Croppedmask+activeextent mayuse
+capacity pool; generation/sequence ownership NOTproved bycounts/capacity.
+Actual9GPUcontrols inclsigned/maxHDR/NaNsamplealpha pass. Three arithmeticsamples
+are NOTuniformdisc/filledbokeh/history/FPS acceptance. Owner/distribution/all
+sampledeffects/ordinary/native/mobile/XR remain open; no default activation.
+
 Sampled Direct: `../../docs/dof-aperture-direct-2026-11-07.md`. Optional5dry
 stages/16Bscratch; same optical packet+mask atgroup3. Entries and audited camera
 legs use sampledorigin, NOMINALprecisionanchors stay unchanged. Actual12Lab

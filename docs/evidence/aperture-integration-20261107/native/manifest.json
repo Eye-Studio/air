@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "file": "accumulate.wgsl",
+      "factory": "createRayApertureAccumulateWGSL",
+      "entryPoint": "apertureAccumulateMain",
+      "sha256": "8604c769dcc5cc29e20688cee85852d96bc3d8024671eeff7d918efc6e80ad57",
+      "bytes": 2297,
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "resolve.wgsl",
+      "factory": "createRayApertureResolveWGSL",
+      "entryPoint": "apertureResolveMain",
+      "sha256": "c11782a6ce2a8677e05194978177fc9b298c6f9078e7cad85752102422b4fb82",
+      "bytes": 1981,
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "frameBytes": 48,
+  "workgroupSize": [
+    8,
+    8,
+    1
+  ],
+  "group": 0,
+  "meanFormat": "rgba32float",
+  "outputFormat": "rgba16float",
+  "maxSamples": 4096,
+  "countIsPrivateNotOriginalAlpha": true,
+  "frameLocalNotTemporal": true,
+  "activeMeanOrigin": [
+    0,
+    0
+  ],
+  "demand": "cropped to the integration rectangle; upper-left active tiles of a capacity texture",
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650"
+}

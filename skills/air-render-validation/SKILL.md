@@ -483,6 +483,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Opticalintegration: docs/dof-aperture-integration-2026-11-07.md.133file4source
+receipt; actual9GPUcontrols recomputeF32means/counts, exactfinite-normalalpha,
+fallback/Off/capacity/sourceimmutability/max+signedHDR. NaN SAMPLEalpha ignored;
+notNaNmetadata-payload preservation. Threearithmeticinputs NOTuniformdisc or
+filledbokeh/FPS acceptance; capacity/counts NOTcurrentpublication evidence.
+
 Optical Direct: docs/dof-aperture-direct-2026-11-07.md. Freshvisibility +5real
 stages,12Labcontrols; CPUray reference exactF16, wrongpinhole rejects41pixels
 under SAME tolerance. Separate immutable referenceuniforms; physical lampfixed.

@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optical integration: `../../docs/dof-aperture-integration-2026-11-07.md`.
+Shared48B rect/sequence ABI; meanRGBA32F pingpong separate from original/output
+F16HDR. Activeextent vscapacity permits128²pool512KiB (NOTtotalrenderer).
+Mask local to integrationrect must be cropped/repacked; counts NOTgeneration.
+Frame reset/immutable sequence/submission/discard/fencedresize owner stillopen.
+ActualGPU+2Naga exports do NOTactivate ordinary/native rendering.
+
 Sampled Direct: `../../docs/dof-aperture-direct-2026-11-07.md`. Reuses5compact
 dry modules/16B record and group2 tileABI; opticalpacket/mask move togroup3.
 Sameimmutable snapshot required across visibility+all5stages. No globaluCamPos

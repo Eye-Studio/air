@@ -179,6 +179,12 @@ and the relevant knowledge together; documentation must not outrun acceptance.
 
 ## Latest DOF Visibility Evidence
 
+`docs/dof-aperture-integration-2026-11-07.md` maps shared integration kernels,
+48B pure frame packet, optional native export and actual HDR/alpha/count/raw
+controls. Cropped-mask correspondence and frame/generation/sequence ownership
+remain explicit caller duties. Three arithmetic samples are not an accepted
+optical distribution; ordinary/full-effect integration and frame budget remain.
+
 `docs/dof-aperture-direct-2026-11-07.md` maps the shared five-stage dry Direct
 adaptor, optional native export and actual visibility->HDR/reference controls.
 Sampled camera legs must not change nominal precision anchors or authored
