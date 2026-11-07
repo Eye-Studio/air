@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Geometric visibility oracle: `../../docs/dof-geometric-occlusion-2026-11-07.md`.
+Actual split owner vs independent1024aperture-ray sphere/floor reference;
+256convergence mean.000686/max.009987. Continuous blur but boundary residuals
+remain, quality NOTaccepted. Retain F32 reference for metrics and verify PNG
+from readbacks. Next isolate depth-order/hidden-fill errors, not more point-only
+or pipeline-only evidence. Ordinary legacy still sparse; no default promotion.
+
 Native aux bridge: `../../docs/native-dof-auxiliary-and-query-fix-2026-11-07.md`.
 Per-profile correction/resolved/metadata compile on Vulkan+FXC+DXC; Naga query
 name collision fixed without changing WGSL/math. Compilation is NOT auxiliary

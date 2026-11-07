@@ -49,6 +49,15 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Geometric DOF visibility: docs/dof-geometric-occlusion-2026-11-07.md.
+  Independent sphere/floor aperture-ray oracle vs actual shared split owner.
+  1024ray reference/256convergence retained; mean.0006857/max.009987.
+  ActualGPU finite/alpha/offexact/errors0, seven receipt/math tests pass.
+  Continuous blur but residual near/hiddenbackground boundaries remain;
+  qualityAccepted:false. No default/public activation. Next isolate visibility
+  boundary vs hidden-fill, then bounded depth-aware aperture reconstruction;
+  do not repeat pipeline-only or unchanged point-impulse experiments.
+
 - Native optical auxiliary bridge/compiler fix:
   docs/native-dof-auxiliary-and-query-fix-2026-11-07.md. Three per-profile
   constructors/catalog8 exported, no default startup activation. Real15pipeline

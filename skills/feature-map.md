@@ -176,3 +176,12 @@ repository reference, not only in chat/worker output:
 Promote reviewed worker discoveries into tracked references before closing the
 milestone. Keep unverified findings as candidates. Update this routing index
 and the relevant knowledge together; documentation must not outrun acceptance.
+
+## Latest DOF Visibility Evidence
+
+`docs/dof-geometric-occlusion-2026-11-07.md` maps the independent geometric
+oracle (`tools/dof-occlusion-reference.mjs`), actual shared-owner execution
+(`tools/dof-occlusion-gpu.mjs`), retained F32/GPU/PNG evidence and seven math/
+receipt checks. Spherical camera focus and nearest-hit visibility are explicit;
+finite quadrature convergence is measured, not assumed. Current near depth
+ordering/hidden-background errors remain unaccepted; no default/public change.

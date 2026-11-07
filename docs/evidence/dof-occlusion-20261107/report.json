@@ -1,0 +1,212 @@
+{
+  "executionPassed": true,
+  "qualityAccepted": false,
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "scene": {
+    "width": 192,
+    "height": 128,
+    "apertureDiameter": 0.5,
+    "focusDistance": 4,
+    "fovScale": 0.5773502691896257,
+    "spheres": [
+      {
+        "center": [
+          -0.27,
+          -0.05,
+          1.55
+        ],
+        "radius": 0.31,
+        "color": [
+          0.75,
+          0.14,
+          0.08
+        ]
+      },
+      {
+        "center": [
+          0.32,
+          0.02,
+          2.25
+        ],
+        "radius": 0.46,
+        "color": [
+          0.06,
+          0.65,
+          0.55
+        ]
+      },
+      {
+        "center": [
+          -0.8,
+          0.9,
+          4.1
+        ],
+        "radius": 0.35,
+        "color": [
+          0.12,
+          0.2,
+          0.8
+        ]
+      }
+    ]
+  },
+  "samples": 1024,
+  "convergence": {
+    "samples": [
+      256,
+      1024
+    ],
+    "meanAbsolute": 0.0006857073506883656,
+    "maximumAbsolute": 0.009987205266952515,
+    "meanBound": 0.0025,
+    "maximumBound": 0.04
+  },
+  "records": [
+    {
+      "name": "off",
+      "finite": true,
+      "alphaExact": true,
+      "region": [
+        {
+          "object": -1,
+          "components": 16398,
+          "meanAbsolute": 0.025425376715180584,
+          "maximumAbsolute": 0.2594298720359802
+        },
+        {
+          "object": 0,
+          "components": 19644,
+          "meanAbsolute": 0.05695457717216405,
+          "maximumAbsolute": 0.429651141166687
+        },
+        {
+          "object": 1,
+          "components": 18234,
+          "meanAbsolute": 0.03238656728619253,
+          "maximumAbsolute": 0.28827306628227234
+        },
+        {
+          "object": 2,
+          "components": 2850,
+          "meanAbsolute": 0.04347297817860779,
+          "maximumAbsolute": 0.29688671231269836
+        },
+        {
+          "object": 3,
+          "components": 16602,
+          "meanAbsolute": 0.05343444985532212,
+          "maximumAbsolute": 0.31026020646095276
+        }
+      ]
+    },
+    {
+      "name": "split",
+      "finite": true,
+      "alphaExact": true,
+      "region": [
+        {
+          "object": -1,
+          "components": 16398,
+          "meanAbsolute": 0.005791692904458277,
+          "maximumAbsolute": 0.13725924491882324
+        },
+        {
+          "object": 0,
+          "components": 19644,
+          "meanAbsolute": 0.016336738463336456,
+          "maximumAbsolute": 0.09093897044658661
+        },
+        {
+          "object": 1,
+          "components": 18234,
+          "meanAbsolute": 0.007296961979213005,
+          "maximumAbsolute": 0.051900263875722885
+        },
+        {
+          "object": 2,
+          "components": 2850,
+          "meanAbsolute": 0.011140017712063957,
+          "maximumAbsolute": 0.10156553983688354
+        },
+        {
+          "object": 3,
+          "components": 16602,
+          "meanAbsolute": 0.008528925832991514,
+          "maximumAbsolute": 0.07753345370292664
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "scope": "Finite geometric thin-lens visibility diagnostic, not ordinary game/FPS or quality admission",
+  "pins": {
+    "sharp.bin": {
+      "sha256": "3c36dec43cf199fc9c0140aefcfd13d98d064ae4c0c8086f5f96fef84d663ad5",
+      "bytes": 196608
+    },
+    "depth.bin": {
+      "sha256": "78f9fa13d917dffd479e756bba2deda8bc40bc896857e7de43d299c10659ce79",
+      "bytes": 393216
+    },
+    "reference.bin": {
+      "sha256": "035743368461383062540716f4766a18ba92a4a8017265bcc7c5edf14420b99b",
+      "bytes": 196608
+    },
+    "objects.bin": {
+      "sha256": "08b061d43296600a58aebaffd97f6f46c0ee3f1b557c51d418e6a561dc3568dc",
+      "bytes": 24576
+    },
+    "reference-f32.bin": {
+      "sha256": "afaa74d367b99ed1d3c9251883353254723ddee37d563ea3302e926be12a618d",
+      "bytes": 393216
+    },
+    "reference-256-f32.bin": {
+      "sha256": "a4ee0fb35017222f1d2dd8e3227f9cabd0d40046a0b3ce9f9aa59efefd32da65",
+      "bytes": 393216
+    },
+    "oracle.mjs.txt": {
+      "sha256": "5cf988ea9a9e69f477ef983ed44382e39346d1c98a309ffb61053dad591f4116",
+      "bytes": 3718
+    },
+    "owner.mjs.txt": {
+      "sha256": "130ef6ef81a3e1c09791208d8032cb858926b71118ca0c0a81e0fe109ca507ac",
+      "bytes": 18630
+    },
+    "prefilter.wgsl": {
+      "sha256": "26d569101253126a1cafb302b1723674ca2c5dae9236c29f3a971ea44dc7a0c6",
+      "bytes": 3477
+    },
+    "reduce.wgsl": {
+      "sha256": "610e85002b5ec0dad4b56eee04a9c78cbd878180bc830533c1302c196206c574",
+      "bytes": 2726
+    },
+    "gather.wgsl": {
+      "sha256": "a711d23f9cfff313b595f6569f268b15cbf6211b16681134345d4d2941c9e0d1",
+      "bytes": 6102
+    },
+    "coarseGather.wgsl": {
+      "sha256": "d0bda48abd4ccee751c01196dd6837fad2cfef1f4cd5fc8937b0fac8cba6afcd",
+      "bytes": 6180
+    },
+    "reconstruct.wgsl": {
+      "sha256": "59ad63e1b63f27772c6bae52240dd62a8001f334babd35d5baf6432f4e09c965",
+      "bytes": 1386
+    },
+    "composite.wgsl": {
+      "sha256": "ae802f192695221bc9e40da8b345b7b2815ecd085ec63c782c2ee33252635842",
+      "bytes": 3362
+    },
+    "off.bin": {
+      "sha256": "3c36dec43cf199fc9c0140aefcfd13d98d064ae4c0c8086f5f96fef84d663ad5",
+      "bytes": 196608
+    },
+    "split.bin": {
+      "sha256": "7dd9bf9d233d6fe7960a0e7e10a3ddb27606a199d6f7e05b74e75dfb9e45adf8",
+      "bytes": 196608
+    },
+    "sharp-split-reference.png": {
+      "sha256": "fe62b85f10bd77bc7f62a931879c6c5a7bb640a0ee026835a8599fa182917be3",
+      "bytes": 50444
+    }
+  }
+}

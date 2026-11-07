@@ -483,6 +483,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+GeometricDOF: docs/dof-geometric-occlusion-2026-11-07.md. Actual split owner
+and independent1024lens-ray visibility reference,256convergence retained.
+Metrics must use saved F32 (not quantized F16) and PNG must match readbacks.
+Execution/off/alpha pass is NOT occlusion quality; near/hidden-fill residuals
+remain. Assert every intended object is visible; first draft hid one sphere.
+
 World-domain projection gate: docs/relief-world-domain-gpu-2026-11-07.md.
 GPUinputs worldrays/T,not observations; match actualsamples byray/leaf/point.
 0sampleescapes does not prove universalbounds: review found minNormal defect,
