@@ -1,4 +1,4 @@
-# DOF Radius Release Candidate
+# DOF Radius Release
 
 Base: main908d502ca. Only two runtime shader factories are selected:
 `shaders/webgpu/ray-finish-entry.js` and `ray-finish-fast-entry.js`.
@@ -22,12 +22,16 @@ sample-count, optics-order, projection or native platform branch was added.
 Legacy monolithic and legacy character-fsMain CoC still need separate review;
 ordinary Pro character composition uses the shared output DOF pass.
 
-Selected-base tests/build and deployment status must be recorded after they
-actually complete. This candidate document is not a successful deployment receipt.
+## Executed Release
 
-Selected-base full Node suite (concurrency2) passed with exit0; the five focused
-lens tests also pass. Selected `outputDof` and `focusMetadata` source exactly
-matches Naga-checked research output (SHA b99fa5a7... and5ee40a21... respectively).
-The first clean bundle attempt stopped at its undeclared WASM-directory link;
-the guard was not weakened. A fresh packaging checkout with ordinary generated
-WASM files is used for the final build; its result is still pending here.
+Selected-base full Node suite (concurrency2) and five focused lens tests passed.
+Selected outputDof/focusMetadata source exactly matches the Naga-checked research
+source (SHA b99fa5a7... /5ee40a21...). An initial packaging attempt rejected an
+undeclared WASM directory link; no guard was weakened. A fresh clean checkout
+with ordinary identical generated WASM files bundled successfully in155.9s.
+
+Runtime89c5271502924b25458dc5402f2aa1ba905ddd2a is published. Deploy42366917675
+completed SUCCESS; independent trusted HTTPS revision/HTML/bundle/UI verification
+passed on airengine.tech. Public app is app.beba336335.js (1821334bytes).
+This confirms delivery, not live browser GPU execution, final bokeh image or FPS.
+Indirect-light changes from the research branch were deliberately NOT selected.
