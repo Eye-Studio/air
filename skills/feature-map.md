@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Exact Solar inputs/progress: tools/solar-root-arguments.mjs;
+docs/solar-root-arguments-2026-11-07.md.22bit-exact words/two targets, rawquery/
+bounds exports.1024advances/0retry/0repeatT; point-support reachcaps~1m despite
+field4..6km. Next ray-specific support exclusion proof/cost; no cap bypass yet.
+
 Solar long-root observer: tools/solar-long-root-observer.mjs;
 docs/solar-long-root-observer-2026-11-07.md. Actual post-wrap1024/sample0/
 budgetExhausted/fixed0 at236,256 and559,453. Rootargs/progress NOTcaptured;

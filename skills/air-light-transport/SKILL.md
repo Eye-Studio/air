@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact longroot args: docs/solar-root-arguments-2026-11-07.md. BOTH1024real
+advances/0retry/0repeatT; positivefield4..6km with metre-scale trace.z. Cap is
+point-footprint supportentry distance, not unconditional gridstep. Next qualified
+ray-specific whole-segment support exclusion, not dropping cap or stationary
+exit. Prior point/fine-domain and Solar-prefix costs rejected; audit beforetrial.
+
 Long volume roots: docs/solar-long-root-observer-2026-11-07.md. Actual post-wrap
 two pixels exhaust1024 at atmosphere sample0, but fixedbit-state count0. No
 stationary guard justified; next exact args/progression. QAobserver preserves

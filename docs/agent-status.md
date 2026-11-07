@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: exact22word longroot args/progress,
+docs/solar-root-arguments-2026-11-07.md. Child24144exit1/71.089s,2same finite
+diagnostic images43b97c61..., no cleanup/GPUerrors. Capture024ae6f2/EXE1fbfebb7.
+BOTHsample0/exhaust1024;0retries/0repeatedT/1024accepted advances. Field~4148
+grows to5868/5469 but reach~1.3..2.8m caps steps. Sourceaudit: pointfootprint
+cone/meridian entrydistance, NOT generic gridstep; no removal justified.
+17focusedtestsPASS/0skip incl Naga/bitpack/reversibility/runtimeexports;
+raw176B args/64Bqueries/16Bbounds retained. Next actualray support-entry/exclusion
+qualification preservingwhole source/root/cost gates, audit closedroutes first.
+ApproxF64coordinateoutsideedges is NOT GPUproof. Priorac05f98b7 PROGRESS/pushed.
+No stationaryexit/budgetcuts/ordinary/FPS/deploy. FullgoalACTIVE/incomplete.
+
 Latest continuation PROGRESS: actual post-wrap long-root observer,
 docs/solar-long-root-observer-2026-11-07.md. Child29980exit1/31.629s,2identical
 finite diagnosticimages01df2160.../0cleanup. BOTHtargets236,256/559,453 show

@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Args/progress: docs/solar-root-arguments-2026-11-07.md.22f32words split into
+exactRGBA16F u8lanes; raw176B/queries64B/bounds16B stored, decimaldisplay notABI.
+NaNstate classified withwordbits/healthflags; protocol/counters staystrict.
+Actual2queries1024accepted/0retry/0repeatT, fieldgrows but supportreachcap~1m.
+No stationaryguard or cap removal fromthis alone.17tests inclactualGPUretention.
+
 Actual terminal observer: docs/solar-long-root-observer-2026-11-07.md;
 tools/solar-long-root-observer.mjs. Two post-wrap targets BOTH1024/sample0/
 class6exhaust/fixed0. Fixed0 observes only boundednonretry t+trace bit equality,
