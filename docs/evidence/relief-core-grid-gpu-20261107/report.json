@@ -1,0 +1,118 @@
+{
+  "ok": true,
+  "errors": [],
+  "cleanupErrors": [],
+  "analysis": {
+    "normal": {
+      "records": 10682,
+      "accepted": 10280,
+      "fallback": 402,
+      "actualAccepted": 10274,
+      "boundaryAccepted": 6
+    },
+    "changed": {
+      "records": 10682,
+      "accepted": 10280,
+      "fallback": 402,
+      "actualAccepted": 10274,
+      "boundaryAccepted": 6
+    },
+    "invalid": {
+      "records": 10682,
+      "accepted": 0,
+      "fallback": 10682,
+      "actualAccepted": 0,
+      "boundaryAccepted": 0
+    },
+    "outside": {
+      "records": 10682,
+      "accepted": 0,
+      "fallback": 10682,
+      "actualAccepted": 0,
+      "boundaryAccepted": 0
+    },
+    "omitted": {
+      "omitted": true,
+      "accepted": 0,
+      "fallback": 0,
+      "records": 10682
+    },
+    "changedFieldRecords": 10280,
+    "repeatIdentical": true
+  },
+  "pipelineMs": 19.696899999999914,
+  "adapterInfo": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114",
+    "isFallbackAdapter": false
+  },
+  "artifacts": [
+    {
+      "name": "grid.bin",
+      "bytes": 16384,
+      "sha256": "7400b0298f0de6936499bbd49066a84a246ed21d2a8fcfa814752fc632260cc5"
+    },
+    {
+      "name": "inputs.bin",
+      "bytes": 170912,
+      "sha256": "2d15f3b0a2ac8d286560a5d734a81c7149e2e4409a4d223f2346192de972b91d"
+    },
+    {
+      "name": "stage.json",
+      "bytes": 4777,
+      "sha256": "4022dbf0c8ba9febd32f98138668e6c5fd7dc20e39df0ead2a3cc7a6e172680e"
+    },
+    {
+      "name": "normal.bin",
+      "bytes": 341952,
+      "sha256": "fc1120905d35c087fcd57ae04f14ca46ba43fd8854655a7656d71523907b539a"
+    },
+    {
+      "name": "repeat.bin",
+      "bytes": 341952,
+      "sha256": "fc1120905d35c087fcd57ae04f14ca46ba43fd8854655a7656d71523907b539a"
+    },
+    {
+      "name": "changed-grid.bin",
+      "bytes": 16384,
+      "sha256": "d46dedf4904951f8e37c5290261f429a02714f241fefa7efe53ef99d74751240"
+    },
+    {
+      "name": "changed.bin",
+      "bytes": 341952,
+      "sha256": "cb20bb5983a320718d071f7de5322d51c38d99dcca471a60444e54bae41d1e65"
+    },
+    {
+      "name": "invalid-grid.bin",
+      "bytes": 16384,
+      "sha256": "fd159359d48a6de229cca2915eba9c3a099500a6ca53d582cc7a07df4326e308"
+    },
+    {
+      "name": "invalid.bin",
+      "bytes": 341952,
+      "sha256": "d8edb845060eac1137a60deb31dee2f5f9cf157acaa2178dbc25084f9b2c2668"
+    },
+    {
+      "name": "outside-inputs.bin",
+      "bytes": 170912,
+      "sha256": "fb40c9875ffdd27e796f759eef46cc367e393760b4aec88b8f936b65b6d5ad49"
+    },
+    {
+      "name": "outside.bin",
+      "bytes": 341952,
+      "sha256": "d8edb845060eac1137a60deb31dee2f5f9cf157acaa2178dbc25084f9b2c2668"
+    },
+    {
+      "name": "omitted.bin",
+      "bytes": 341952,
+      "sha256": "f7aad993a61479c52276d5f4eebd827edc9d4ba9e203593b7765c2a29279d7dc"
+    }
+  ],
+  "sourceSha256": "70b80009de9ca202cc051dba709e16d6a4b9b78be9909ee6172932cd5c7d2b2d",
+  "timestamps": false,
+  "canRejectRay": false,
+  "performanceAccepted": false,
+  "scope": "Actual shared source-grid lookup/field bounds only; no world ray-domain traversal, skipping, root/image/FPS or ordinary acceptance"
+}

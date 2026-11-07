@@ -348,6 +348,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Shared-grid GPU gate: docs/relief-core-grid-gpu-2026-11-07.md. Check BOTH bound
+containment and bounded outward width; huge intervals must fail. Changedtable
+controls need perrecord stable status/cell and changedfieldlanes, not aggregates.
+Cleanup actions must remain independent after one throws. Retained10280accepted
+outputs pass; no ray skipping/fullscene FPS acceptance from conditionallookup.
+
 Per-query counters: docs/relief-query-counters-2026-11-06.md. Integer source-loop
 counts preserve every root; direction/omission and4record poison tail controls
 are separate. Packet utilization is only arithmetic, not GPU occupancy or FPS.

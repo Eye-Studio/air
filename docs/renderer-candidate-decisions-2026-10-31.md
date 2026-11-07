@@ -1,5 +1,13 @@
 # Renderer Candidate Decisions
 
+## Direct Source Grid: Conditional GPU Consumer Passes, Skip/Cost Open
+
+ActualRTX3060Ti/D3D12 validates10274recorded source cases+6boundary controls;
+tablemutation affects everyacceptedfieldpair with stable perrecordstatus/cell,
+invalid/outside/omitted+tailcontrols pass. This consumes observedcoord/radial,
+not worldray intervals; no skippedwork/FPS/ordinarychange. Actualartifacts and
+remaining boundary/root/image/cost gates: docs/relief-core-grid-gpu-2026-11-07.md.
+
 ## Source-Coordinate Core Bounds: Useful Overlap, GPU Cost Open
 
 Shared immutable1023nodes in actor source coordinates retain rounded bilinear

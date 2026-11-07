@@ -65,6 +65,10 @@ $modeCases = @(@('normal', $false, $false, $false, $false, $false, $false, ''),
     @('stepobserver', $false, $false, $false, $true, $false, $false, 'queries.bin'),
     @('stepobserver-context', $false, $false, $true, $true, $false, $false, 'queries.bin'),
     @('stepobserver-profiler', $false, $false, $false, $false, $false, $false, 'queries.bin'),
+    @('coregrid', $false, $false, $false, $true, $false, $false, 'queries.bin'),
+    @('coregrid-context', $false, $false, $true, $true, $false, $false, 'queries.bin'),
+    @('coregrid-profiler', $false, $false, $false, $false, $false, $false, 'queries.bin'),
+    @('coregrid-stepobserver', $false, $false, $false, $true, $false, $false, 'queries.bin'),
     @('context-plus-frame', $false, $true, $true, $true, $false, $false, 'queries.bin'),
     @('context-profiler', $false, $false, $true, $false, $false, $false, 'queries.bin'),
     @('two-transports', $true, $true, $false, $true, $false, $false, 'queries.bin'),
@@ -76,7 +80,8 @@ $modeCases = @(@('normal', $false, $false, $false, $false, $false, $false, ''),
     $name, $ReliefTexture, $ReliefFrame, $ReliefRootContext, $Standalone, $BackendLabels, $FirstFused, $RootQueries = $_
     $ReliefQueryCounters = $name.StartsWith('counters')
     $ReliefSegmentObserver = $name.StartsWith('observer')
-    $ReliefStepObserver = $name.StartsWith('stepobserver')
+    $ReliefStepObserver = $name.StartsWith('stepobserver') -or $name -eq 'coregrid-stepobserver'
+    $ReliefCoreGrid = $name.StartsWith('coregrid')
     $rejected = $false
     try { Invoke-Expression $modeGuard[0].Extent.Text } catch { $rejected = $true }
     [pscustomobject]@{ name = $name; rejected = $rejected }
@@ -477,6 +482,10 @@ test('relief diagnostics require one standalone transport and exact query input,
     { name: 'stepobserver', rejected: false },
     { name: 'stepobserver-context', rejected: true },
     { name: 'stepobserver-profiler', rejected: true },
+    { name: 'coregrid', rejected: false },
+    { name: 'coregrid-context', rejected: true },
+    { name: 'coregrid-profiler', rejected: true },
+    { name: 'coregrid-stepobserver', rejected: true },
     { name: 'context-plus-frame', rejected: true }, { name: 'context-profiler', rejected: true },
     { name: 'two-transports', rejected: true },
     { name: 'profiler', rejected: true }, { name: 'labels', rejected: true },

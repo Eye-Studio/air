@@ -3,11 +3,22 @@
 ## State
 
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
-Publication pending: code/evidence commit3d51ac773 is LOCAL. Two bounded push
-attempts returned GitHub InternalServerError; ls-remote between them confirmed
-remote26ad1a9c4. No forcepush/credentials change. Next recheck remote/service
-before retrying publication; do not repeat these experiments to fix delivery.
-Latest continuation PROGRESS: shared source-coordinate bounds, exact unit-weight
+Publication: earlier pending commits throughf8bdbc5a0 now PUSHED using per-command
+HTTP/1.1; no globalconfig/credentials/remote change. Earlier500cause not proven.
+Latest continuation PROGRESS: actual direct-grid GPUconsumer passes RTX3060Ti/
+Dawn0.6.2D3D12. docs/relief-core-grid-gpu-2026-11-07.md. Child22980terminal/exit0,
+1.892s/errors+cleanup0.10274actual+6boundary accepted/402fallback; repeatexact,
+all10280accepted fieldpairs respondto changedtable, invalid/outside allfallback,
+omitted+tailpoison pass.12artifacts+report/guard retained. Pipeline19.697ms host,
+NOTGPUcost/coldcompile/FPS. Review fixes boundedfieldwidth,perrecordstatus+cell
+mutation check andindependentcleanup; retained replay validates everyrecord.
+63focused/related tests pass/0skip, serialized, retainedlog; Proassembly succeeds.
+Only standalonegrid stage GPUcompiled/executed; no fullsuite/native/Metal claim.
+Next rounded WORLD-ray interval containment +amortized skip/canonicalfallback,
+not observed-coordinate/radial substitution. Live source/frame owner,firstroot/
+image andALL-passA/B/Acost remainopen. No ordinary/game/default change/deploy.
+
+Prior PROGRESS: shared source-coordinate bounds, exact unit-weight
 proof under roundedratio saturation +FINITEparent. docs/relief-core-source-cover-2026-11-07.md.
 1023nodes/512leaves,21positive WHOLE intervals/1066actual events overlap;2980
 positive POINT queries is separate.0escapes/unsafe/root-containing positives.
@@ -17,7 +28,7 @@ Exact32x16 regular-grid export16KiB prepared, no GPUconsumer or runtime activati
 Independent Codex review no findings; both complete arms retained/reproducible.
 34focused/related tests pass/0skip, serialized; retainedlog. Assembly succeeds,
 not GPUcompile. Historical34old audit-pin failures not refreshed/no fullsuite claim.
-No new GPU/native/browser process, runtime/default change or production deploy.
+No native/browser process, runtime/default change or production deploy.
 Next implement amortized GPUdomain traversal +rounded boundary containment using
 shared source bounds/direct-cell lookup, not all-level per-sample scans. Cache
 owner must distinguish heightcontent/blend vs camera/rebase frame-only changes.

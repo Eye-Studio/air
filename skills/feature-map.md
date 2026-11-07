@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual GPU shared-grid consumer: tools/relief-core-grid-stage.mjs,
+relief-core-grid-cases.mjs, relief-core-grid-dawn.mjs;
+docs/relief-core-grid-gpu-2026-11-07.md.10274actual+6boundary, allcontrols pass,
+RTX3060Ti/D3D12. Observedcoord/radial inputs only; raydomain/skip/cost gates open.
+
 Core source-coordinate bounds: tools/relief-core-source-bound.mjs,
 relief-core-source-cover.mjs, probe-relief-core-source-cover.mjs;
 docs/relief-core-source-cover-2026-11-07.md. Rounded saturation/finite-parent

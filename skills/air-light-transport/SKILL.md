@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual direct-grid GPUconsumer: docs/relief-core-grid-gpu-2026-11-07.md.
+RTX3060Ti D3D12:10274actual+6boundary cases, boundedfield/source containment,
+perrecordchangedtable/status/cell controls pass. Observedcoord/radial inputs
+only: no WORLD-ray domain/skip/root/image/FPS acceptance or livecache owner.
+
 Shared source-coordinate support: docs/relief-core-source-cover-2026-11-07.md.
 Rounded-ratio saturation proves exact unit actor weight under the literal tree
 and FINITE parent. Source-owned1023nodes:21whole intervals positive/1066actual
