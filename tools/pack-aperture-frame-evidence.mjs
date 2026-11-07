@@ -56,15 +56,24 @@ const transportSources = [...specularSources, 'tools/aperture-transport-frame-gp
   'shaders/webgpu/aperture-lens-glossy.mjs', 'shaders/webgpu/glossy-dry-compact.mjs',
   'shaders/webgpu/optical-stage-camera.mjs', 'shaders/webgpu/character-bvh-visibility.mjs',
   'tools/helpers/character-visibility-reference.mjs', 'native/tools/export-aperture-transport.mjs'];
+const motionSources = [...characterSources, 'engine/character/previous-geometry.mjs',
+  'engine/render/optical-motion-frame.mjs', 'shaders/webgpu/aperture-primary-tile.mjs',
+  'shaders/webgpu/optical-primary-motion.mjs', 'shaders/webgpu/optical-focus-motion.mjs',
+  'tools/optical-motion-reference.mjs', 'tools/optical-primary-motion-gpu.mjs',
+  'tools/optical-focus-motion-gpu.mjs', 'native/tools/export-optical-motion.mjs'];
 
 export async function pack([input, output, mode = 'frame', native, priorRun]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
-  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport'].includes(mode));
-  if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport'].includes(mode) && isAbsolute(native));
-  if (priorRun) assert.ok(mode === 'transport' && isAbsolute(priorRun));
+  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion'].includes(mode));
+  if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion'].includes(mode) && isAbsolute(native));
+  if (priorRun) assert.ok(['transport', 'optical-motion'].includes(mode) && isAbsolute(priorRun));
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
-  if (mode === 'transport') {
+  if (mode === 'optical-motion') {
+    assert.ok(priorRun && native); assert.equal(report.sameCocDepth, true); assert.equal(report.actualVectorAndMask, true);
+    assert.equal(report.receipts.length, 9); assert.ok(report.receipts.find(r => r.id === 'static').legacyStaticCharacterErrors > 32);
+    assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false); assert.deepEqual(report.errors, []);
+  } else if (mode === 'transport') {
     assert.equal(report.batchByteExact, true); assert.equal(report.receipts.length, 4);
     assert.deepEqual(report.receipts.map(r => r.mode), ['warmup', 'serial-a', 'batch', 'serial-b']);
     for (const r of report.receipts) assert.ok(r.parity.maximum <= .004 && r.defocusDifference.maximum > .01);
@@ -131,7 +140,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  const selectedSources = mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
+  const selectedSources = mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     await writeFile(join(output, file), bytes, { flag: 'wx' }); sources[path] = { file, bytes: bytes.length, sha256: sha(bytes) };
@@ -139,7 +148,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
   const nativeArtifacts = {};
   if (native) {
     const manifestBytes = await readFile(join(native, 'manifest.json')), manifest = JSON.parse(manifestBytes);
-    assert.equal(manifest.records.length, mode === 'lens' ? 24 : mode === 'character' ? 6 : mode === 'transport' ? 18 : 15); assert.equal(manifest.nagaValidated, true);
+    assert.equal(manifest.records.length, mode === 'lens' ? 24 : ['character', 'optical-motion'].includes(mode) ? 6 : mode === 'transport' ? 18 : 15); assert.equal(manifest.nagaValidated, true);
     assert.equal(manifest.runtimeActivated, false); assert.equal(manifest.gpuExecuted, false);
     const files = [['manifest.json', manifestBytes]];
     for (const pin of manifest.records) {
@@ -162,12 +171,19 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
     const rawReport = await readFile(join(priorRun, 'report.json')), previous = JSON.parse(rawReport);
     assert.equal(previous.executionPassed, true); assert.equal(previous.qualityAccepted, false); assert.equal(previous.performanceAccepted, false);
     const priorEntries = [['report.json', rawReport]];
-    for (const name of ['mean4.bin', 'mean16.bin', 'mean64.bin', 'sharp64.bin', 'samples4.bin', 'samples16.bin', 'samples64.bin', 'reference4-f64.bin', 'reference16-f64.bin', 'reference64-f64.bin']) {
+    if (mode === 'optical-motion') {
+      assert.equal(sha(rawReport), report.inputReportSha256); assert.equal(previous.ordinaryAccepted, false);
+      assert.deepEqual(previous.errors, []); assert.equal(previous.receipts.length, 9);
+      for (const r of previous.receipts.filter(r => r.referenceCount)) assert.ok(r.maximumReferenceQuantizationUnits <= 1);
+    }
+    const priorNames = mode === 'optical-motion' ? Object.keys(previous.pins) : ['mean4.bin', 'mean16.bin', 'mean64.bin', 'sharp64.bin', 'samples4.bin', 'samples16.bin', 'samples64.bin', 'reference4-f64.bin', 'reference16-f64.bin', 'reference64-f64.bin'];
+    for (const name of priorNames) {
+      assert.equal(basename(name), name); assert.ok(!name.includes('\\'));
       const b = await readFile(join(priorRun, name)), pin = previous.pins[name];
       assert.equal(b.length, pin.bytes); assert.equal(sha(b), pin.sha256); priorEntries.push([name, b]);
       bytesRead += b.length; assert.ok(bytesRead < 64 * 1024 ** 2);
     }
-    assert.equal(sha(priorEntries.find(([n]) => n === 'mean16.bin')[1]), report.pins['prior-serial-mean16.bin'].sha256);
+    if (mode === 'transport') assert.equal(sha(priorEntries.find(([n]) => n === 'mean16.bin')[1]), report.pins['prior-serial-mean16.bin'].sha256);
     await mkdir(join(output, 'prior'));
     for (const [name, b] of priorEntries) {
       const compressed = b.length > 32768, stored = compressed ? gzipSync(b, { level: 9 }) : b;

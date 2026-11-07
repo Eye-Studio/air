@@ -3,6 +3,13 @@ name: air-character-rendering
 description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning, ray/raster character agreement, depth occlusion, and animated shadow silhouettes in Eye-Studio/air."
 ---
 
+Previous-pose optical correspondence: `../../docs/dof-optical-motion-2026-11-08.md`.
+`engine/character/previous-geometry.mjs` copies original indexed topology and
+prior pose,64Bheader/generation/topology validation,1.926MBpacket/.788MBupdate.
+Nearest fullBVH tri+bary reuses prior indexed vertices, no proxy/secondtraversal.
+Both poses/cameras use CURRENT render origin. Actual371actorpixels/256CPUrows;
+not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
+
 # Air Character Rendering
 
 Ray-primary decoder boundary: `../../docs/dof-complete-transport-2026-11-08.md`.

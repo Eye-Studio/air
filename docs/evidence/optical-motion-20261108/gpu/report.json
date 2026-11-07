@@ -1,0 +1,445 @@
+{
+  "executionPassed": true,
+  "size": [
+    96,
+    64
+  ],
+  "receipts": [
+    {
+      "id": "static",
+      "unsafe": 6,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 371
+    },
+    {
+      "id": "animated",
+      "unsafe": 7,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    },
+    {
+      "id": "translation",
+      "unsafe": 140,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    },
+    {
+      "id": "roll",
+      "unsafe": 384,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    },
+    {
+      "id": "bad-topology",
+      "unsafe": 377,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    },
+    {
+      "id": "bad-generation",
+      "unsafe": 377,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    },
+    {
+      "id": "frame-gap",
+      "unsafe": 6144,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    },
+    {
+      "id": "disabled",
+      "unsafe": 6144,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    },
+    {
+      "id": "wrong-lens",
+      "unsafe": 1228,
+      "nonzeroCoc": 6144,
+      "legacyStaticCharacterErrors": 0
+    }
+  ],
+  "inputReportSha256": "1dd680ede5bc2477eb36e259800a0865a5b41b0c9d5ce7664988226140444671",
+  "sameCocDepth": true,
+  "actualVectorAndMask": true,
+  "errors": [],
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Actual focus metadata consumes retained optical primary motion and emits local reactive mask; original CoC/depth preserved and legacy material-as-motion rejected. Not full temporal reconstruction, game routing, history dilation, native GPU or FPS acceptance.",
+  "pins": {
+    "input-scene-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "184df968d6b98c5da2df0f8c7ebe817ccb56aa957d5bce36d5827a4546a66bf7"
+    },
+    "focus-motion.wgsl": {
+      "bytes": 12383,
+      "sha256": "3edc12e3b2f7b0be5ad97b0bd5eea9d79acc20b5336c2ed03185daec8a7d38f5"
+    },
+    "focus-legacy-control.wgsl": {
+      "bytes": 15171,
+      "sha256": "9dbc75611a1559039bd0a100155199c1536b151390d555a82bc4f9978c4bd016"
+    },
+    "input-static-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-static-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-static-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-static-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-static-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "c42d24e575921afc91ace5ff947ad5c70bc60236a4f1b64a2d66983e137e1eff"
+    },
+    "input-static-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c80c180aacc2937c64a510954c8fcc2212a48ee78d70180bc6b3483ead7c2dd7"
+    },
+    "static-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cb3baaba2ebd024a92ef722340521584bf62a4d0a8454e25d342b88227363c16"
+    },
+    "static-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "9dac681550d201daffe4c8685b141d04f0df0ddcb2e2776c5fd1c2c24d9bd86c"
+    },
+    "static-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "b49fd454c722f0056b7e16acafeda5699ecc2603b4b1184bc5e55815d904fa3d"
+    },
+    "static-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "aaf8a53f12a31c6a2a1f6e2b3c51ae4c9dfbd4b3e4d7766dbbd63f53315ecbae"
+    },
+    "input-animated-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-animated-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-animated-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-animated-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "1dfb03b29b699ae62e6edd7b0d937831edd73ba8d245013a8296d2e0e029edbc"
+    },
+    "input-animated-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-animated-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c80c180aacc2937c64a510954c8fcc2212a48ee78d70180bc6b3483ead7c2dd7"
+    },
+    "animated-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cb3baaba2ebd024a92ef722340521584bf62a4d0a8454e25d342b88227363c16"
+    },
+    "animated-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "57d9ebb06598da7ed3fc39d88962ebdb6165342741d9d4a951a5da81887cbddd"
+    },
+    "animated-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "ee1b235f0cc852b3c387ca9e3f248014f87ff0a9d4569e507ed3aeb9310335a1"
+    },
+    "animated-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "aaf8a53f12a31c6a2a1f6e2b3c51ae4c9dfbd4b3e4d7766dbbd63f53315ecbae"
+    },
+    "input-translation-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-translation-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-translation-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-translation-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-translation-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "eeb656a167b0c5e4a0dff05914f24b618d035545081fe1d87a42e735f0cde0b6"
+    },
+    "input-translation-uniform.bin": {
+      "bytes": 512,
+      "sha256": "446a9da7b35fbb7aafffa1e53ea961e50bec3b3491548de4265b4d32389ac45d"
+    },
+    "translation-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "b877286ce20077e10a62c254fee7a638a5a98e196ca4fe4434edbd44d5311fed"
+    },
+    "translation-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "426a9730d966d45d7502a2237dce84e3ea201499b6037eddb1b5f03e34776e09"
+    },
+    "translation-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "b479f76ec9f70aeba801f38095ca1e227ec02ba0b832577e0c8d78369b474a51"
+    },
+    "translation-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "327cfb3dd2e1c69fe552a39382256b2920c3ec86f90b2af115b63361cfe6f057"
+    },
+    "input-roll-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-roll-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-roll-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-roll-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-roll-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "192ab1ac37694e604f90aadf27ed4d9e1fb3c8b0cee7dd368e1b2511ec766b2a"
+    },
+    "input-roll-uniform.bin": {
+      "bytes": 512,
+      "sha256": "348b4fb636054bffd50267292403c831b94ae6a01bc846f4a1032ae21b178cfe"
+    },
+    "roll-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "368df57327b3cfb8a99f452d896a1ec82d3536b0ff15e81c978887ea512ce98c"
+    },
+    "roll-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "a40f12a475567992859e5abafdb33b10c6a6dcebdbdfb2c10dba98cd246b085c"
+    },
+    "roll-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "0136130b2988dadebba31980b6ff99e9c1aee2163418e2348fc63bba02a28a01"
+    },
+    "roll-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "e26e7dd1450cdf2e50040a84fe7f793714b3a65afd067c5348b98f2b4a7a994a"
+    },
+    "input-bad-topology-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-bad-topology-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-bad-topology-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-bad-topology-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-bad-topology-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "bd6b9616a476af2809cece8a2b53e407c373cde93ed183552691e9fa6b664cc6"
+    },
+    "input-bad-topology-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c80c180aacc2937c64a510954c8fcc2212a48ee78d70180bc6b3483ead7c2dd7"
+    },
+    "bad-topology-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cb3baaba2ebd024a92ef722340521584bf62a4d0a8454e25d342b88227363c16"
+    },
+    "bad-topology-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "989befcf84c8675060b40836ce71b6024ddfaae1f2904a0291e65eff2c67bbb7"
+    },
+    "bad-topology-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "b081103dea4a18ed5c7be39bed797079c8d3dd7aa54601c016349c25615389b0"
+    },
+    "bad-topology-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "aaf8a53f12a31c6a2a1f6e2b3c51ae4c9dfbd4b3e4d7766dbbd63f53315ecbae"
+    },
+    "input-bad-generation-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-bad-generation-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-bad-generation-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-bad-generation-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-bad-generation-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "bd6b9616a476af2809cece8a2b53e407c373cde93ed183552691e9fa6b664cc6"
+    },
+    "input-bad-generation-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c80c180aacc2937c64a510954c8fcc2212a48ee78d70180bc6b3483ead7c2dd7"
+    },
+    "bad-generation-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cb3baaba2ebd024a92ef722340521584bf62a4d0a8454e25d342b88227363c16"
+    },
+    "bad-generation-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "989befcf84c8675060b40836ce71b6024ddfaae1f2904a0291e65eff2c67bbb7"
+    },
+    "bad-generation-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "b081103dea4a18ed5c7be39bed797079c8d3dd7aa54601c016349c25615389b0"
+    },
+    "bad-generation-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "aaf8a53f12a31c6a2a1f6e2b3c51ae4c9dfbd4b3e4d7766dbbd63f53315ecbae"
+    },
+    "input-frame-gap-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-frame-gap-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-frame-gap-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-frame-gap-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-frame-gap-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "ee71c3db580dff875fc2c73ef95324fd14c45122c1d19af89539dede565e8c4c"
+    },
+    "input-frame-gap-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c80c180aacc2937c64a510954c8fcc2212a48ee78d70180bc6b3483ead7c2dd7"
+    },
+    "frame-gap-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cb3baaba2ebd024a92ef722340521584bf62a4d0a8454e25d342b88227363c16"
+    },
+    "frame-gap-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "989befcf84c8675060b40836ce71b6024ddfaae1f2904a0291e65eff2c67bbb7"
+    },
+    "frame-gap-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "662200a192785c77ab1c05592edf37ebb5d2cc5efb42622f3660afa795be0af0"
+    },
+    "frame-gap-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "aaf8a53f12a31c6a2a1f6e2b3c51ae4c9dfbd4b3e4d7766dbbd63f53315ecbae"
+    },
+    "input-disabled-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-disabled-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-disabled-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-disabled-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-disabled-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "ee71c3db580dff875fc2c73ef95324fd14c45122c1d19af89539dede565e8c4c"
+    },
+    "input-disabled-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c80c180aacc2937c64a510954c8fcc2212a48ee78d70180bc6b3483ead7c2dd7"
+    },
+    "disabled-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cb3baaba2ebd024a92ef722340521584bf62a4d0a8454e25d342b88227363c16"
+    },
+    "disabled-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "989befcf84c8675060b40836ce71b6024ddfaae1f2904a0291e65eff2c67bbb7"
+    },
+    "disabled-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "662200a192785c77ab1c05592edf37ebb5d2cc5efb42622f3660afa795be0af0"
+    },
+    "disabled-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "aaf8a53f12a31c6a2a1f6e2b3c51ae4c9dfbd4b3e4d7766dbbd63f53315ecbae"
+    },
+    "input-wrong-lens-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "d39c44b295e51e17eef30eb5e53b3540c139dc56ee78f19a9a9b4c5fe8b86ac0"
+    },
+    "input-wrong-lens-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "9f7d3a1fe4554d58db35820ec6a96a987cd1b552ecc81fde71e05b76c24e11f8"
+    },
+    "input-wrong-lens-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "cb15d4c89c3f83819fbc9ccba1dd4559a4723bdcd5039ea713756ec304f24649"
+    },
+    "input-wrong-lens-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "6995f3571ee4a478e805e521c240383577206a77c34f3154fd19c081bb3834ce"
+    },
+    "input-wrong-lens-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "638b6634dc2a8b8fa7dc7e5b26471c3573a79724ecc68724f3013f905ba9e550"
+    },
+    "input-wrong-lens-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c80c180aacc2937c64a510954c8fcc2212a48ee78d70180bc6b3483ead7c2dd7"
+    },
+    "wrong-lens-focus-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cb3baaba2ebd024a92ef722340521584bf62a4d0a8454e25d342b88227363c16"
+    },
+    "wrong-lens-actual-focus.bin": {
+      "bytes": 49152,
+      "sha256": "22d37b30d3a45f1db0bd12dc0a8bfd58b42b1fcf7a7402b52a8321db397e82fb"
+    },
+    "wrong-lens-actual-mask.bin": {
+      "bytes": 24576,
+      "sha256": "80b7e92f855bce4dbb722b97f6f87e69445cd6dacca57b6b0e01633e5f19c611"
+    },
+    "wrong-lens-legacy-focus.bin": {
+      "bytes": 49152,
+      "sha256": "aaf8a53f12a31c6a2a1f6e2b3c51ae4c9dfbd4b3e4d7766dbbd63f53315ecbae"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "records": [
+    {
+      "file": "lab/optical-primary-motion.wgsl",
+      "bytes": 63085,
+      "sha256": "ec20b3b57819b14d2f5f62048410224a5c98cd5f767c110cdef38164830defdb",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/optical-focus-motion.wgsl",
+      "bytes": 12383,
+      "sha256": "3edc12e3b2f7b0be5ad97b0bd5eea9d79acc20b5336c2ed03185daec8a7d38f5",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/optical-primary-motion.wgsl",
+      "bytes": 78923,
+      "sha256": "64f21a1f03b14d4f04ccac8b3cf845a6bfdf8316729028b1097bc0877937ee89",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/optical-focus-motion.wgsl",
+      "bytes": 12383,
+      "sha256": "3edc12e3b2f7b0be5ad97b0bd5eea9d79acc20b5336c2ed03185daec8a7d38f5",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/optical-primary-motion.wgsl",
+      "bytes": 87901,
+      "sha256": "5e39e5b861dc574044738ca56d1739f25cadd0c4a83d9579c38990e732a1b6b4",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/optical-focus-motion.wgsl",
+      "bytes": 12383,
+      "sha256": "3edc12e3b2f7b0be5ad97b0bd5eea9d79acc20b5336c2ed03185daec8a7d38f5",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional optical primary surface-correspondence and explicit focus-motion sources across three profiles; no complete temporal reconstruction, native runtime, visual or performance acceptance."
+}

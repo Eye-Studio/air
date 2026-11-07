@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical motion/focus bridge: `docs/dof-optical-motion-2026-11-08.md`. Actual
+full-mesh previous-pose correspondence and separate motion/reactive targets;
+material-as-motion rejected, CoC/depth preserved. No ordinary activation,
+complete temporal reconstruction, final bokeh/FPS or deployment acceptance.
 Complete optical HDR/cost rejection: `docs/dof-complete-transport-2026-11-08.md`.
 Actual fullcharacter/material+Direct/Spec/Gloss+boundedmeans, byte-exact batching;
 batchspeed gate FAILS. Next budgetedreconstruction and focus/motion ABI, not more

@@ -21,10 +21,23 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Optical motion/focus bridge: `docs/dof-optical-motion-2026-11-08.md`.
+  Actual full indexed prior pose + stored-lens primary + explicit focus motion;
+  no ray material-as-motion. 9 D3D12 cases,256 independent CPU reference rows,
+  all CoC/depth unchanged; legacy falsely moves371 staticactor pixels.
+  21focusedtests/6Naga pass. Group3/b2 avoids relief18 collision; reject actual
+  projection depth, not Xsentinel. F16 tolerance one step+.002px, NOT universal .01.
+  Archive94focus+89primary+7native/27sources. Default resource/routing unchanged;
+  not temporal visibility/reconstruction, ordinary bokeh/FPS or native dispatch.
+  Full Node4778pass/38skip/0fail/exit0; independent review no scoped blocker.
+  Owned GPU/native/test handles terminal; no paid Cursor retry.
+  Next bounded reconstruction with occlusion/CoC gates; no batch/count retries.
+
 - Complete dry HDR chain: `docs/dof-complete-transport-2026-11-08.md`.
   Full actor + Direct5/Specular5/Glossy5 + F32 integration, global tile coordinates.
   Filled blur still has sparse grain. Ray-primary loader preserves material;
-  ordinary raster unchanged. proStoreFocus/Hit2 motion ABI remains OPEN.
+  ordinary raster unchanged. Opt-in focus/motion bridge now verified above;
+  ordinary integration and complete temporal-history acceptance remain OPEN.
   GPU A/B/A 41.484/42.271/37.224ms, drift10.82%, gain-13.56%: PERF REJECTED.
   No unchanged batch/count retries. Single64x64 records6.23MB; optional4slots
   24.9MB unadmitted. Explicit dry Lab fixture only, not game FPS or all effects.

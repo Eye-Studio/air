@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Optical motion/focus: `../../docs/dof-optical-motion-2026-11-08.md`. Separate
+8B motion +4B reactive planes, previous indexed pose, actual9D3D12cases/256CPU
+rows/21tests/6Naga. Preserve CoC/depth; NEVER read rayHit2 material as motion.
+Project both surface points, not opticalpixel-prevUV; depth>0.01 before project.
+Previous geometry group3/b2 (group0/b18 isrelief). One F16step+.002px tolerance.
+Opt-in only; temporalocclusion/CoC support/reconstruction/ordinary/FPS remainOPEN.
+
 Complete dry HDR: `../../docs/dof-complete-transport-2026-11-08.md`. Actual full
 actor+Direct/Spec/Gloss and boundedmeans agree; capturedfilledblurstillnoisy.
 PERFREJECTED:41.484/42.271/37.224ms,drift10.82%,nogain. No batch/countretries.
