@@ -2,6 +2,17 @@
 
 ## State
 
+Latest continuation PROGRESS: actual GPUcorrelatedradial over worldray/T,
+docs/relief-radial-domain-gpu-2026-11-07.md. Child30300 terminal/exit0;
+2284supported/10668actualsamples/0escapes, all mutation/fallback/poison controls.
+GPUradial+projection/CPUsource-parent composition retains21intervals/1066events,
+0violations. QA pipeline host7601ms: NOT production activation/startup/FPS.
+47focused tests pass/0skip; Proassembly passes, not ordinaryGPUcompile.
+Next amortizedGPUdomain traversal/source-cell range lookup +canonicalfallback,
+whole-component firstroot/image/cost gates. No ordinary/default/deploy change.
+Previous acknowledgment-only turn was NO PROGRESS; revalidated state and
+executed this bounded GPU test instead of repeating a status/wait.
+
 Full original goal in docs/platform-parity-goal.md remains ACTIVE/incomplete.
 Publication: earlier pending commits through61a08a498 now PUSHED using per-command
 HTTP/1.1; no globalconfig/credentials/remote change. Earlier500cause not proven.

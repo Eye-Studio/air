@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+GPU correlated radial port: docs/relief-radial-domain-gpu-2026-11-07.md.
+Worldray/T+raw32Bframe only; GPUderivesup, quadratic androundoffbounds.
+2284supported/10668actualsamples/0escapes; mixedfield21intervals/1066events.
+QA-only7601ms pipeline: do NOT activate in game or claim cost/FPS acceptance.
+Next amortizeddomain traversal/sourcecelllookup andwholecomponent A/B/A gates.
+
 Latest relief gate: docs/relief-world-domain-field-2026-11-07.md. GPUprojection
 +CPUcorrelatedradial/source retains21wholeintervals/1066actualevents,samebaseline;
 not savedwork/FPS. Next GPUradial/field/rectanglelookup +amortizedskip/fallback,

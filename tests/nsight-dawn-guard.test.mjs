@@ -686,3 +686,47 @@ $rows | ConvertTo-Json -Compress -Depth 4
       ...(samples ? ['--samples'] : []), ...(geography ? ['--geography'] : [])]);
   }
 });
+
+test('WorldRadial exhaustively requires standalone world-domain mode and routes only --radial', options, () => {
+  const script = String.raw`
+$ErrorActionPreference='Stop'; $tokens=$null; $errors=$null
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($env:AIR_GUARD_PATH,[ref]$tokens,[ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$parameter=@($ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'WorldRadial' })
+if ($parameter.Count -ne 1 -or $parameter[0].StaticType -ne [System.Management.Automation.SwitchParameter]) { throw 'Expected WorldRadial switch parameter' }
+$guard=@($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and
+  $_.Extent.Text.Contains("throw 'WorldRadial requires") })
+$route=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and
+  $n.Clauses[0].Item1.Extent.Text -eq '$WorldRadial' },$true))
+$target=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+  $n.Left.Extent.Text -eq '$targetScript' },$true))
+if ($guard.Count -ne 1 -or $route.Count -ne 1 -or $target.Count -ne 1) { throw 'Expected unique radial guard, route and target selection' }
+$ReliefTexture=$false; $ReliefFrame=$false; $ReliefRootContext=$false; $ReliefQueryCounters=$false
+$ReliefSegmentObserver=$false; $ReliefStepObserver=$false; $ReliefCoreGrid=$false
+$rows=@()
+for ($bits=0; $bits -lt 8; $bits++) {
+  $WorldRadial=[bool]($bits -band 1); $Standalone=[bool]($bits -band 2); $ReliefWorldDomain=[bool]($bits -band 4)
+  $reliefQa=$ReliefWorldDomain
+  $targetArgs=@('fixture','original','ray-dump','dawn-index','output','queries'); $rejected=$false
+  try { Invoke-Expression $guard[0].Extent.Text } catch { $rejected=$true }
+  Invoke-Expression $target[0].Extent.Text
+  if (-not $rejected) { Invoke-Expression $route[0].Extent.Text }
+  $rows += [pscustomobject]@{ bits=$bits; rejected=$rejected; target=$targetScript; args=@($targetArgs) }
+}
+$rows | ConvertTo-Json -Compress -Depth 4
+`;
+  const run = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    env: { ...process.env, AIR_GUARD_PATH: fileURLToPath(new URL('../native/tools/profile-dawn-sky.ps1', import.meta.url)) },
+    encoding: 'utf8', windowsHide: true, timeout: 15000,
+  });
+  assert.equal(run.status, 0, run.stderr || run.error?.message);
+  const rows = JSON.parse(run.stdout); assert.equal(rows.length, 8);
+  assert.deepEqual(rows.map(row => row.bits), [0, 1, 2, 3, 4, 5, 6, 7]);
+  for (const row of rows) {
+    const [enabled, standalone, worldDomain] = [1, 2, 4].map(mask => Boolean(row.bits & mask));
+    assert.equal(row.rejected, enabled && !(standalone && worldDomain), `mode bits ${row.bits}`);
+    assert.equal(row.target, worldDomain ? 'tools/relief-world-domain-dawn.mjs' : 'tools/sky-query-color-dawn-qa.mjs');
+    assert.deepEqual(row.args, ['fixture', 'original', 'ray-dump', 'dawn-index', 'output', 'queries',
+      ...(!row.rejected && enabled ? ['--radial'] : [])]);
+  }
+});

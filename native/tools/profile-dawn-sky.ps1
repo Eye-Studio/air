@@ -15,12 +15,14 @@ param(
     [switch]$ReliefStepObserver,
     [switch]$ReliefCoreGrid,
     [switch]$ReliefWorldDomain,
+    [switch]$WorldRadial,
     [switch]$ObserverCoordinates,
     [switch]$ObserverSamples,
     [switch]$ObserverGeography,
     [string]$RootQueries
 )
 $ErrorActionPreference = 'Stop'
+if ($WorldRadial -and -not ($Standalone -and $ReliefWorldDomain)) { throw 'WorldRadial requires Standalone ReliefWorldDomain.' }
 if ($ObserverGeography -and -not $ObserverSamples) { throw 'ObserverGeography requires ObserverSamples.' }
 if ($ObserverSamples -and -not $ObserverCoordinates) { throw 'ObserverSamples requires ObserverCoordinates.' }
 if ($ObserverCoordinates -and -not ($Standalone -and $ReliefSegmentObserver)) {
@@ -235,6 +237,7 @@ if ($ReliefQueryCounters) { $targetArgs += '--query-counters' }
 if ($ObserverCoordinates) { $targetArgs += '--coordinates' }
 if ($ObserverSamples) { $targetArgs += '--samples' }
 if ($ObserverGeography) { $targetArgs += '--geography' }
+if ($WorldRadial) { $targetArgs += '--radial' }
 if ($BackendLabels) { $targetArgs += '--backend-labels' }
 if ($FirstFused) { $targetArgs += '--first-fused' }
 $arguments = @('--activity', 'GPU Trace Profiler', '--exe', $node, '--dir', $repo,

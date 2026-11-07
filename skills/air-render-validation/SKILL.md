@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+GPU radial gate: docs/relief-radial-domain-gpu-2026-11-07.md.
+64Brecords preserve48Bprojection prefix; radialuniform32Brawframe.
+Check retainedactualcontainment, fullrepeat, H+128consumption, source-radius
+mismatchfallback, independentprojectionmutation, poison/tails andnonvacuity.
+7601ms hostpipeline is NOTGPUtime/productionstartup/FPS; noordinaryactivation.
+
 Latest mixed-field gate: docs/relief-world-domain-field-2026-11-07.md.
 Zero violations with zero support/positive overlap is NOT success: keep safety
 and nonvacuous coverage separate. Changed original-root-parameter points are

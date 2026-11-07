@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+GPU correlated radial: tools/relief-radial-domain-stage.mjs,
+relief-radial-domain-wgsl.mjs, relief-radial-world-frame.mjs,
+relief-radial-readback.mjs, probe-relief-radial-domain.mjs;
+docs/relief-radial-domain-gpu-2026-11-07.md.2284supported/10668actualvalues/
+0escapes; mixedsource-parent21intervals/1066events unchanged. QAcompile7601ms,
+NOT ordinary activation, completeGPUfield, skipping or FPS acceptance.
+
 Mixed world-domain fields: tools/relief-world-domain-field.mjs,
 probe-relief-world-domain-field.mjs; docs/relief-world-domain-field-2026-11-07.md.
 ActualGPUprojection +CPUradial/finite-parent/source retains21positiveintervals/
