@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Secondary solar demand: `../../docs/secondary-solar-demand-2026-11-07.md`.
+`secondaryBounceRadiance` honors primary Sun enable/intensity thresholds and
+queries atmospheric extinction after nonzero visibility. Eight source-derived
+branch tests and Naga checks are not GPU/FPS acceptance. Dark-doorway extended
+sky irradiance, point-origin sky evaluation and normalization remain open;
+do not substitute ambient brightening or claim the redundant-query fix solves GI.
+
 Start with `../../docs/agent-status.md` and `../feature-map.md`. Load only the
 topic references needed. The full goal remains `../../docs/platform-parity-goal.md`.
 Dated discoveries and failed experiments are preserved in

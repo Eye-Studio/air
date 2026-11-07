@@ -42,6 +42,16 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Latest requests: dense walkable forest with fog opaque by about 100m;
+  atmosphere-as-extended-light visible-sky irradiance at the doorway; dazzling
+  HDR rocket exhaust and persistent lit smoke. Forest and sky integration are
+  NOT implemented. Rocket gates: docs/rocket-launch-contract.md. Actual actor
+  complexity/crowd gaps: docs/character-scale-audit-2026-11-07.md.
+- Shared secondary Sun enable/visibility demand correction is on this work branch;
+  docs/secondary-solar-demand-2026-11-07.md records Naga and branch evidence,
+  full Node exit0 and web build PASS, with browser/GPU/FPS acceptance open.
+  No production promotion. Do not label it a doorway lighting fix.
+
 - New contiguous Primary A/horizon/A is a QUALIFIED baseline: child34400/0,
   25passes/one submission/map,24finiteexact outputs, original restored exactly.
   Medians.80576/6.05504/.80672ms; control drift.119%, allwithin<=1.81%.

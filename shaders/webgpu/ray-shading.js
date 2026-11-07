@@ -166,12 +166,13 @@ fn secondaryBounceRadiance(ro: vec3f, rd: vec3f, h: Hit) -> vec3f {
   let sunDir = normalize(u.sunDirIntensity.xyz);
   let sunDiff = max(dot(h.normal, sunDir), 0.0);
   var sunColor = vec3f(1.0);
-  if (u.atmosphereParams.z > 0.5) {
-    sunColor = sunAtmosphereColor(pos);
-  }
   var sunVisible = 0.0;
-  if (sunDiff > 0.0001) {
+  if (u.atmosphereParams.x > 0.5 && u.sunDirIntensity.w > 0.001 && sunDiff > 0.0001) {
     sunVisible = indirectSunVisibility(pos, h.normal, sunDir);
+  }
+  // Extinction cannot contribute when this bounce has no direct solar light.
+  if (sunVisible != 0.0 && u.atmosphereParams.z > 0.5) {
+    sunColor = sunAtmosphereColor(pos);
   }
   let direct = h.color * sunColor * sunDiff * sunVisible * solarDiffuseRadianceScale(u.sunDirIntensity.w);
   let sky = h.color * getDiffuseSkyColor(normalize(h.normal + sunDir * 0.18)) * 0.030;

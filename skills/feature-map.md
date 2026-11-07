@@ -6,6 +6,16 @@ Current handoff: `docs/agent-status.md`. Full acceptance scope:
 Historical implementation/evidence details remain in
 `skills/references/feature-map-through-2026-11-07.md`; search them selectively.
 
+Rocket exhaust/persistent smoke: `docs/rocket-launch-contract.md`, acceptance
+added 2026-11-07. Existing shared Rust billboard state is not surface lighting
+or volumetric smoke transport; the HDR/local-light/persistence gates remain open.
+
+Astronaut geometry/crowd scale: `docs/character-scale-audit-2026-11-07.md`.
+Actual FBX counts match cooked assets; no raster LOD or crowd FPS acceptance.
+
+Secondary Sun demand: `docs/secondary-solar-demand-2026-11-07.md`. Shared shader
+enable/visibility gating; extended-atmosphere doorway irradiance remains open.
+
 ## Current Performance Evidence
 
 Controlled current Primary camera batch:
