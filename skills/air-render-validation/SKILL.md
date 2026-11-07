@@ -17,6 +17,9 @@ reactive successor: docs/dof-reactive-history-2026-11-07.md; moving-game OPEN.
 Mixed-source successor: docs/dof-coherent-sources-2026-11-07.md.64actualGPU
 controls pass; source4integration component COST FAILS9.67-27.20ms960x544.
 Do not activate based on quality alone; no unchanged reheating/timing repeats.
+Closed exact optimizations: docs/dof-exact-optimization-rejection-2026-11-07.md.
+Unroll preserves bytes but has no cost admission; tiled64quality controls pass
+but24-28ms fails. Archive-only WGSL, no shipping generators or native claims.
 
 Contiguous Primary view baseline: docs/primary-camera-batch-2026-11-07.md.
 One submission/map,A/horizon/A8each, medians.806/6.055/.807ms, drift.119%.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -25,12 +25,16 @@ function moments(bytes, channel) {
   }
   return { mass, center, second: second / mass };
 }
-async function main([modulePath, output]) {
+async function main([modulePath, output, variant = 'coherent']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
+  assert.ok(['coherent', 'unrolled', 'tiled'].includes(variant));
   const { ray } = await loadRayTransport('glass');
+  // Cost-rejected candidates are retained fixtures, not shipping factories.
+  const gatherSource = variant === 'coherent' ? ray.createRayDofCoherentGatherWGSL()
+    : await readFile(new URL(`../docs/evidence/dof-${variant}-mixed-20261107/coherent-gather.wgsl`, import.meta.url), 'utf8');
   const variants = {
     old: { prefilter: ray.createRayDofLayerPrefilterWGSL(), reduce: ray.createRayDofReduceWGSL(), gather: ray.createRayDofAreaGatherWGSL() },
-    coherent: { prefilter: ray.createRayDofCoherentPrefilterWGSL(), reduce: ray.createRayDofCoherentReduceWGSL(), gather: ray.createRayDofCoherentGatherWGSL() },
+    coherent: { prefilter: ray.createRayDofCoherentPrefilterWGSL(), reduce: ray.createRayDofCoherentReduceWGSL(), gather: gatherSource },
   };
   const sources = {}, pins = [];
   const save = async (file, data) => { const bytes = Buffer.from(data.buffer ?? data, data.byteOffset ?? 0, data.byteLength ?? data.length);
@@ -65,7 +69,7 @@ async function main([modulePath, output]) {
         const pipelines = {};
         for (const [stage, source] of Object.entries(stages)) {
           const module = device.createShaderModule({ code: source });
-          const info = await module.getCompilationInfo(); assert.deepEqual(info.messages.filter(m => m.type === 'error'), [], stage);
+          const info = await module.getCompilationInfo(); assert.deepEqual(info.messages.filter(m => m.type === 'error').map(m => m.message), [], stage);
           let layout = 'auto';
           if (stage === 'prefilter') layout = device.createPipelineLayout({ bindGroupLayouts: [device.createBindGroupLayout({ entries: [
             { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', minBindingSize: 48 } },
@@ -139,7 +143,7 @@ async function main([modulePath, output]) {
         if (smallRadius >= 1) assert.ok(find('old', true).red.second > 60, 'Control did not reproduce radius inheritance');
       }
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
-      return { passed: true, results, sourceHashes: sources, errors, cleanupErrors: [], pins,
+      return { passed: true, variant, results, sourceHashes: sources, errors, cleanupErrors: [], pins,
         ordinaryAccepted: false, performanceAccepted: false,
         scope: 'Actual prefilter, mip reduction and gather; no composite/history/game or timing acceptance' };
     } finally { closing = true; owned.reverse().forEach(r => r.destroy()); device.destroy(); }

@@ -49,6 +49,13 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Exact DOF optimization closures:
+  docs/dof-exact-optimization-rejection-2026-11-07.md. Unrolled32output packets
+  byte-exact but cost/drift reject. Shared tiled64quality controls pass yet
+  cost24-28ms. Both generators removed from runtime; archived WGSL QA only.
+  Next bounded CoC-aware tile/ring/mip policy, not further exhaustive-loop
+  optimizations or unchanged warmup sweeps. Default/public engine untouched.
+
 - Source-coherent DOF: docs/dof-coherent-sources-2026-11-07.md. Actual64GPU
   mixed2x2/phase/faint controls and current owner+history chain pass; default
   owner replay byte-exact. Querycoherent only. COST REJECTED9.67-27.20ms960x544,

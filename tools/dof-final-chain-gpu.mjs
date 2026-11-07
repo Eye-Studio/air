@@ -23,19 +23,21 @@ function half(value) {
 
 export async function runDofFinalChain([modulePath, output, fixtureMode = 'default', gatherVariant = 'binned']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output), 'Require absolute Dawn index.js and NEW output directory');
-  assert.ok(fixtureMode === 'default' || fixtureMode === 'cost', 'Optional third argument must be cost');
-  assert.ok(['binned', 'disc', 'area', 'coherent'].includes(gatherVariant), 'Unknown DOF gather variant');
-  const coherent = gatherVariant === 'coherent';
+  assert.ok(['default', 'cost'].includes(fixtureMode), 'Unknown fixture mode');
+  assert.ok(['binned', 'disc', 'area', 'coherent', 'unrolled', 'tiled'].includes(gatherVariant), 'Unknown DOF gather variant');
+  const coherent = ['coherent', 'unrolled', 'tiled'].includes(gatherVariant);
   const cost = fixtureMode === 'cost', W = cost ? 960 : 128, H = cost ? 544 : 80, ROW = W * 8;
   assert.equal(ROW % 256, 0);
   await mkdir(output);
   const h = await loadRayTransport('specular'), ray = h.ray;
+  const retainedGather = ['unrolled', 'tiled'].includes(gatherVariant)
+    ? await readFile(new URL(`../docs/evidence/dof-${gatherVariant}-mixed-20261107/coherent-gather.wgsl`, import.meta.url), 'utf8') : null;
   const build = pass => h.manifest.buildRayPassWGSL(ray, pass, { maxSpheres: 32,
     worldGeometry: true, primaryWater: true, globalRelief: false, cloudTransport: false });
   const sources = { source: build('outputRadiance'), final: build('outputResolved') };
   const factories = { prefilter: coherent ? ray.createRayDofCoherentPrefilterWGSL : ray.createRayDofLayerPrefilterWGSL,
     reduce: coherent ? ray.createRayDofCoherentReduceWGSL : ray.createRayDofReduceWGSL,
-    gather: coherent ? ray.createRayDofCoherentGatherWGSL : gatherVariant === 'area' ? ray.createRayDofAreaGatherWGSL : gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+    gather: retainedGather ? () => retainedGather : coherent ? ray.createRayDofCoherentGatherWGSL : gatherVariant === 'area' ? ray.createRayDofAreaGatherWGSL : gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
   for (const [id, factory] of Object.entries(factories)) sources[id] = factory();
   for (const [id, code] of Object.entries(sources)) await writeFile(join(output, id + '.wgsl'), code, { flag: 'wx' });
   const uniformStruct = /struct FrameUniforms\s*\{([^}]+)\}/.exec(h.window.EngineWgslModuleSelector.maskStageComments(sources.final))[1];

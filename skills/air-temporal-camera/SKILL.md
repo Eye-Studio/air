@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Exact traversal closures: `../../docs/dof-exact-optimization-rejection-2026-11-07.md`.
+Unrolled four-lane source is byte-exact but cost/drift reject;12KiB shared tiled
+source passes64controls but costs24-28ms. Generators removed from runtime,
+pinned WGSL is QA-replay only. No repeated trials. Next bounded CoC-aware
+tile/ring/mip policy; see primary AMD reference and mandatory quality gates.
+
 Source-coherent successor: `../../docs/dof-coherent-sources-2026-11-07.md`.
 Packed4signed f32 CoCs +original HDR preserve2x2 source positions/radii;64 GPU
 mixed/phase/faint controls and full history chain pass. Querycoherent QA only.

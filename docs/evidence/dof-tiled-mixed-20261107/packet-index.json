@@ -1,0 +1,691 @@
+{
+  "format": "packets.json.gz is a gzip-compressed JSON object mapping original .bin names to base64 bytes; hashes refer to original artifacts",
+  "totalRawBytes": 9258934,
+  "files": [
+    {
+      "file": "coherent-gather.wgsl",
+      "bytes": 7591,
+      "sha256": "dc2b3fa2a628d078e0b93ca9088571851a7d450def0b53be93d07b963bf483df"
+    },
+    {
+      "file": "coherent-prefilter.wgsl",
+      "bytes": 3477,
+      "sha256": "26d569101253126a1cafb302b1723674ca2c5dae9236c29f3a971ea44dc7a0c6"
+    },
+    {
+      "file": "coherent-reduce.wgsl",
+      "bytes": 2726,
+      "sha256": "610e85002b5ec0dad4b56eee04a9c78cbd878180bc830533c1302c196206c574"
+    },
+    {
+      "file": "far-phase0-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "2cb3eb1e2778e20ac2beefccec7a304a9e70122e98e97f3eaa7f89aa4875e034"
+    },
+    {
+      "file": "far-phase0-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1644ab0a45610cc46bbe1e0a79803fd8b67c0daafe888f77c9eb0fd9f68f412d"
+    },
+    {
+      "file": "far-phase0-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "84bb81238a0c752be0196a6b4a21e6585a6c9935feea7a055eadc4c67403e392"
+    },
+    {
+      "file": "far-phase0-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "61c69feef4c6f9b5ade005fa62881aeb5335e4741fe6c6e000be8d49f0f8d4e6"
+    },
+    {
+      "file": "far-phase0-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "0ce2a7d315074993b4c57b8d0f1b286dba591bd52c564dd6b66cb8db1a7299e7"
+    },
+    {
+      "file": "far-phase0-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "8d72a1cc9facb76b5a7cb3f784a5742daa7ae2323e2ef806fda1b8b94654629f"
+    },
+    {
+      "file": "far-phase0-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "ed1a0b8c156ac3a8f1346956508f94cf9061343c6a4e1a34b2b8f01692829b71"
+    },
+    {
+      "file": "far-phase0-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "far-phase0-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "bb7b2ef9d4097807f5f643be831268744047ea27bac23256ce23f37115485b6c"
+    },
+    {
+      "file": "far-phase0-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1644ab0a45610cc46bbe1e0a79803fd8b67c0daafe888f77c9eb0fd9f68f412d"
+    },
+    {
+      "file": "far-phase0-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "b0eb078cfb96b15a9a823ec69edb9305d8438d2eedff530339e88ed0522edebb"
+    },
+    {
+      "file": "far-phase0-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "c5f34b3a7180d3bd1f442ffca315128b3e0cdd75d4160076d75830c13c4c2a60"
+    },
+    {
+      "file": "far-phase0-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "5ba52c0c012c3f7e52e952e0326e2f19a629ee5786cb360dfa03cb749f56b065"
+    },
+    {
+      "file": "far-phase0-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "8d72a1cc9facb76b5a7cb3f784a5742daa7ae2323e2ef806fda1b8b94654629f"
+    },
+    {
+      "file": "far-phase0-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "5e1390b67be7259fb9dd186131d6da18558aea3995f27e1af950ad50aef7fb84"
+    },
+    {
+      "file": "far-phase0-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "far-phase1-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "3b843d69aced753a8fdf44004d7bb8847a995da6ce53f06857cd12399d64efb4"
+    },
+    {
+      "file": "far-phase1-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "81b45cedc98138e53cd7010c52018832182ad4b9fd8cec7f5b3d0a97799051a7"
+    },
+    {
+      "file": "far-phase1-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "61a0ae15fce62769c251a21682bbfc30aee2501ceadac5cda61ac6139f1d13a1"
+    },
+    {
+      "file": "far-phase1-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "b14375660881beead9f7c9c23bfa16b2e4ce2775193433f9dc9cc83d22916515"
+    },
+    {
+      "file": "far-phase1-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "6b0473de6d7b83f9dc94c62d200a23087c697ad3c40588a51d3c7cd7f928e74c"
+    },
+    {
+      "file": "far-phase1-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "f974ae2ecd46a263f55a101f5674173f92c8eb2feb6c571c50d820325ce4c6d0"
+    },
+    {
+      "file": "far-phase1-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "b3965df988132aecf28faf0326f3778f86113b418c441670c73f831cbec0f3bc"
+    },
+    {
+      "file": "far-phase1-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "far-phase1-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "aaa5d838436f61ac8eb20e5fb0bda744e4cb262f0b757bd07d634ab326e97fa7"
+    },
+    {
+      "file": "far-phase1-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "81b45cedc98138e53cd7010c52018832182ad4b9fd8cec7f5b3d0a97799051a7"
+    },
+    {
+      "file": "far-phase1-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "ed49daa66661a83b557b3b1dd1873cf7d876039692b4b5a1a75f51ed6b679359"
+    },
+    {
+      "file": "far-phase1-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "81ef0a25cf1e40e697c5e47768d1a40ff2b27aaa42af8d86a0e6d3a235cca9ad"
+    },
+    {
+      "file": "far-phase1-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "0b09266c25c2a20ad84040d253b8eb628955217da3506a4ed03af41dd1733f65"
+    },
+    {
+      "file": "far-phase1-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "f974ae2ecd46a263f55a101f5674173f92c8eb2feb6c571c50d820325ce4c6d0"
+    },
+    {
+      "file": "far-phase1-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "5e1390b67be7259fb9dd186131d6da18558aea3995f27e1af950ad50aef7fb84"
+    },
+    {
+      "file": "far-phase1-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "far-phase2-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "3847f45a96df5e43b7688a025b36ddc944da8dfa760563418fc90b7688b30a44"
+    },
+    {
+      "file": "far-phase2-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1dfb86df70b20cd86b68fa84ab151b8a2cbdf40beff51dec79fd343b188aedf6"
+    },
+    {
+      "file": "far-phase2-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "1db76b30e30e0c673c375ae107584475c6df1ec1a68e5938f6d997cfcdb4af00"
+    },
+    {
+      "file": "far-phase2-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "61c69feef4c6f9b5ade005fa62881aeb5335e4741fe6c6e000be8d49f0f8d4e6"
+    },
+    {
+      "file": "far-phase2-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "b8f9d3bdcf37b08077dd017240c1951c3b595f1c9f909a0bb12300247c0769d6"
+    },
+    {
+      "file": "far-phase2-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "5d744baf25c278529e136958108f41539b9159935700047f814eb8dc2411bff6"
+    },
+    {
+      "file": "far-phase2-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "59bce313a8e9820e86486777cd182f3a08ae3ad0dec9887e8364deb039f7a648"
+    },
+    {
+      "file": "far-phase2-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "far-phase2-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "0c63b7943f44583fe811e83c866255de735e83d48bd48a3a3f5fe6b7310966b6"
+    },
+    {
+      "file": "far-phase2-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1dfb86df70b20cd86b68fa84ab151b8a2cbdf40beff51dec79fd343b188aedf6"
+    },
+    {
+      "file": "far-phase2-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "a65ac583a3292e0dbf7d0cbb6d3425806f1f07571c5485da4995e350d1725b47"
+    },
+    {
+      "file": "far-phase2-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "b7d0b50cdff410b2adb90982c7cc4e21185a9180d1cd84ae96169ab55ce0e759"
+    },
+    {
+      "file": "far-phase2-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "23b2088dd1545c8b1dbaeb62278d500cf150835ae934ef14b4218f60ef25e446"
+    },
+    {
+      "file": "far-phase2-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "5d744baf25c278529e136958108f41539b9159935700047f814eb8dc2411bff6"
+    },
+    {
+      "file": "far-phase2-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "96c40896f281d2318bd8a95405e51374d12e803523fe29d0f8abe94df44cac95"
+    },
+    {
+      "file": "far-phase2-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "far-phase3-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "6b7b1d822b9ff1d3135e93cd0f2ea65f74a28f43773bd9a373922110cb53b4c6"
+    },
+    {
+      "file": "far-phase3-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1fc036e37bdf93bddb0a42d7914982aebbd2e5d74ca45d56d2d20f702736e7fe"
+    },
+    {
+      "file": "far-phase3-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "aa35398b3283995b9af93a62fb79e1c44625eee7a936c85d7f641a88ca2904f9"
+    },
+    {
+      "file": "far-phase3-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "ec6d5ee2f2a46fbe37d39b516f298014aba02913ec509aebac2ef154c3ac4b74"
+    },
+    {
+      "file": "far-phase3-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "31db3bb989e14a0314c13a6e1cd1bc1e87708fd907f2783c78498b7a14a0ee3b"
+    },
+    {
+      "file": "far-phase3-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "412ead53ff5ad722142412937c2e814c3aa3de46c2d47cdba33fbaee6253ae9a"
+    },
+    {
+      "file": "far-phase3-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "94856ea4b6856496aba773d95bf9472de9d218b6853fa8d38f3f33b203533af8"
+    },
+    {
+      "file": "far-phase3-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "far-phase3-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "90349154e5485e793c6d92e8d43a1802394a5cf104f0bbc1b8bb22c297d114a8"
+    },
+    {
+      "file": "far-phase3-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1fc036e37bdf93bddb0a42d7914982aebbd2e5d74ca45d56d2d20f702736e7fe"
+    },
+    {
+      "file": "far-phase3-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "97c35525a85247e6dfcde166924a9e4d7fd444f5e50fdbbc7f7052e6b4ceb3be"
+    },
+    {
+      "file": "far-phase3-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "5c2e319e2e95c0fce6f52cfaeeaa97cf0a924f207b4a85fe0677a667f0e06836"
+    },
+    {
+      "file": "far-phase3-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "b07b56fd5f3c5b687f337f2a30ce2ba37ce11289af40ce05171de24090efb075"
+    },
+    {
+      "file": "far-phase3-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "412ead53ff5ad722142412937c2e814c3aa3de46c2d47cdba33fbaee6253ae9a"
+    },
+    {
+      "file": "far-phase3-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "96c40896f281d2318bd8a95405e51374d12e803523fe29d0f8abe94df44cac95"
+    },
+    {
+      "file": "far-phase3-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "frame.bin",
+      "bytes": 48,
+      "sha256": "7f25e4acb8537dd2fba403216644282c70c28f0ff63aea717dc39c41d37882f1"
+    },
+    {
+      "file": "near-phase0-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "3bd7df90b2e7cdcb72aded35f1a693b2b47c917fa33d4ce514f12569461df610"
+    },
+    {
+      "file": "near-phase0-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1644ab0a45610cc46bbe1e0a79803fd8b67c0daafe888f77c9eb0fd9f68f412d"
+    },
+    {
+      "file": "near-phase0-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "f9b4b6b649264b3b1d0469b07ef68d5f82e26719db0398d9945b09bbe1f042c4"
+    },
+    {
+      "file": "near-phase0-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "b14375660881beead9f7c9c23bfa16b2e4ce2775193433f9dc9cc83d22916515"
+    },
+    {
+      "file": "near-phase0-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "fe36c857f48ef462817ac5a800d9fb74e075026155c92c462e5d089731dade0e"
+    },
+    {
+      "file": "near-phase0-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "8d72a1cc9facb76b5a7cb3f784a5742daa7ae2323e2ef806fda1b8b94654629f"
+    },
+    {
+      "file": "near-phase0-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "959e4ea02afafa2216cf3a1207ef2075d434a0a3df4e83d938850337464892bc"
+    },
+    {
+      "file": "near-phase0-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "near-phase0-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "18ba92919d24da6f0e968b97d0f275e68eab6f1be8189ffc3162bdb885bc15e3"
+    },
+    {
+      "file": "near-phase0-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1644ab0a45610cc46bbe1e0a79803fd8b67c0daafe888f77c9eb0fd9f68f412d"
+    },
+    {
+      "file": "near-phase0-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "3d84f60601bd789403d327b7d49df2c9a3dffd09c4c8c15a579747580500a278"
+    },
+    {
+      "file": "near-phase0-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "fac9378cf537af8e077e363a97f84cf174edd78a0141b82e3a91ecbf3b9266ab"
+    },
+    {
+      "file": "near-phase0-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "5ba52c0c012c3f7e52e952e0326e2f19a629ee5786cb360dfa03cb749f56b065"
+    },
+    {
+      "file": "near-phase0-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "8d72a1cc9facb76b5a7cb3f784a5742daa7ae2323e2ef806fda1b8b94654629f"
+    },
+    {
+      "file": "near-phase0-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "1873439f41bce0d9f98440e83d45522e52cffbdc5049641e6b0314f6255eab5e"
+    },
+    {
+      "file": "near-phase0-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "near-phase1-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "7539696d5329d29ff1ba138e0360442d136261812f136a48314c0381688ff86d"
+    },
+    {
+      "file": "near-phase1-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "81b45cedc98138e53cd7010c52018832182ad4b9fd8cec7f5b3d0a97799051a7"
+    },
+    {
+      "file": "near-phase1-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "34b0a8b39f4d425ff9bbce88e993f0c83b1c7608fe14cd8d41ae19dd9076a943"
+    },
+    {
+      "file": "near-phase1-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "b14375660881beead9f7c9c23bfa16b2e4ce2775193433f9dc9cc83d22916515"
+    },
+    {
+      "file": "near-phase1-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "0fb44da7525417ff298d0e62669cd324b920c58021ee82b5c2835af6bf370e3f"
+    },
+    {
+      "file": "near-phase1-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "f974ae2ecd46a263f55a101f5674173f92c8eb2feb6c571c50d820325ce4c6d0"
+    },
+    {
+      "file": "near-phase1-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "68bb80ba1de82b7895a4dfd159b30616798b730c5e3001f4f9ab4ea852d652ee"
+    },
+    {
+      "file": "near-phase1-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "near-phase1-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "aaa5d838436f61ac8eb20e5fb0bda744e4cb262f0b757bd07d634ab326e97fa7"
+    },
+    {
+      "file": "near-phase1-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "81b45cedc98138e53cd7010c52018832182ad4b9fd8cec7f5b3d0a97799051a7"
+    },
+    {
+      "file": "near-phase1-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "d09d76c2f9302be07cb4f621b3bbcbc768e51f8d14197cb47dfe630380f14f1f"
+    },
+    {
+      "file": "near-phase1-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "fd23a024caeb0535f874c20d5e06d191cd9af8e5c26d9e21d7dc2b4a4394c17e"
+    },
+    {
+      "file": "near-phase1-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "0b09266c25c2a20ad84040d253b8eb628955217da3506a4ed03af41dd1733f65"
+    },
+    {
+      "file": "near-phase1-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "f974ae2ecd46a263f55a101f5674173f92c8eb2feb6c571c50d820325ce4c6d0"
+    },
+    {
+      "file": "near-phase1-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "1873439f41bce0d9f98440e83d45522e52cffbdc5049641e6b0314f6255eab5e"
+    },
+    {
+      "file": "near-phase1-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "near-phase2-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "3847f45a96df5e43b7688a025b36ddc944da8dfa760563418fc90b7688b30a44"
+    },
+    {
+      "file": "near-phase2-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1dfb86df70b20cd86b68fa84ab151b8a2cbdf40beff51dec79fd343b188aedf6"
+    },
+    {
+      "file": "near-phase2-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "d37c26712c3bb3111f4ac89654d2c2f50705d7d779c20b2b2d31ba2377cc5083"
+    },
+    {
+      "file": "near-phase2-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "61c69feef4c6f9b5ade005fa62881aeb5335e4741fe6c6e000be8d49f0f8d4e6"
+    },
+    {
+      "file": "near-phase2-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "b8f9d3bdcf37b08077dd017240c1951c3b595f1c9f909a0bb12300247c0769d6"
+    },
+    {
+      "file": "near-phase2-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "5d744baf25c278529e136958108f41539b9159935700047f814eb8dc2411bff6"
+    },
+    {
+      "file": "near-phase2-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "d8e3d6f36210f8322510e793feea76210589c407f740d3225a817edda67060af"
+    },
+    {
+      "file": "near-phase2-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "near-phase2-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "0c63b7943f44583fe811e83c866255de735e83d48bd48a3a3f5fe6b7310966b6"
+    },
+    {
+      "file": "near-phase2-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1dfb86df70b20cd86b68fa84ab151b8a2cbdf40beff51dec79fd343b188aedf6"
+    },
+    {
+      "file": "near-phase2-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "36b3bff96c1e28c24ff4cb1a6f41441e26f40ccab2a324bcc0446029a2b32fb4"
+    },
+    {
+      "file": "near-phase2-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "5e04f3a5c1f29259384bbe724b14afa6a2dcd048f331078e477a50b36c6d89ed"
+    },
+    {
+      "file": "near-phase2-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "23b2088dd1545c8b1dbaeb62278d500cf150835ae934ef14b4218f60ef25e446"
+    },
+    {
+      "file": "near-phase2-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "5d744baf25c278529e136958108f41539b9159935700047f814eb8dc2411bff6"
+    },
+    {
+      "file": "near-phase2-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "88da73ba5fef59dae2a4d91270ae4ebea0703f0107fb2c8f2dc98218d3fd4483"
+    },
+    {
+      "file": "near-phase2-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "near-phase3-mixed-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "a37299d44259392278abc1e11ae7f1dbd7f1e4460d543e39a224d9a3143f9569"
+    },
+    {
+      "file": "near-phase3-mixed-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1fc036e37bdf93bddb0a42d7914982aebbd2e5d74ca45d56d2d20f702736e7fe"
+    },
+    {
+      "file": "near-phase3-mixed-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "41421c64a9cff13e212d61e7bb0aaa9736fa4370695d2f72c22e771ce4210321"
+    },
+    {
+      "file": "near-phase3-mixed-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "61c69feef4c6f9b5ade005fa62881aeb5335e4741fe6c6e000be8d49f0f8d4e6"
+    },
+    {
+      "file": "near-phase3-mixed-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "31db3bb989e14a0314c13a6e1cd1bc1e87708fd907f2783c78498b7a14a0ee3b"
+    },
+    {
+      "file": "near-phase3-mixed-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "412ead53ff5ad722142412937c2e814c3aa3de46c2d47cdba33fbaee6253ae9a"
+    },
+    {
+      "file": "near-phase3-mixed-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "c8138ec8ade1494143595a589461dbb221d2ffd04eb5f241798982dd3f26464c"
+    },
+    {
+      "file": "near-phase3-mixed-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "8017cc8b1b265a55aa83867887f3bb44f7f35f34129346de7ffdfac8ab44a462"
+    },
+    {
+      "file": "near-phase3-same-faint-coherent.bin",
+      "bytes": 20480,
+      "sha256": "38d65db1045873832d0dae307583b398e100aafafd72e90d0d62c61c1331acc3"
+    },
+    {
+      "file": "near-phase3-same-faint-color.bin",
+      "bytes": 81920,
+      "sha256": "1fc036e37bdf93bddb0a42d7914982aebbd2e5d74ca45d56d2d20f702736e7fe"
+    },
+    {
+      "file": "near-phase3-same-faint-depth.bin",
+      "bytes": 163840,
+      "sha256": "7a8203c7439fdcf362604bcff956faa1c98e341bcbe3510720bddcfc9164e6e8"
+    },
+    {
+      "file": "near-phase3-same-faint-old.bin",
+      "bytes": 20480,
+      "sha256": "0470fda9115ec6be381b0d454a5148688b2e1ee61247d8f5f4fdd29fbf0a506c"
+    },
+    {
+      "file": "near-phase3-same-normal-coherent.bin",
+      "bytes": 20480,
+      "sha256": "b07b56fd5f3c5b687f337f2a30ce2ba37ce11289af40ce05171de24090efb075"
+    },
+    {
+      "file": "near-phase3-same-normal-color.bin",
+      "bytes": 81920,
+      "sha256": "412ead53ff5ad722142412937c2e814c3aa3de46c2d47cdba33fbaee6253ae9a"
+    },
+    {
+      "file": "near-phase3-same-normal-depth.bin",
+      "bytes": 163840,
+      "sha256": "88da73ba5fef59dae2a4d91270ae4ebea0703f0107fb2c8f2dc98218d3fd4483"
+    },
+    {
+      "file": "near-phase3-same-normal-old.bin",
+      "bytes": 20480,
+      "sha256": "259f040c7c9a96b8108c05dcde673fdf82cbf6155d9e5198ce0007495b1a9aef"
+    },
+    {
+      "file": "old-gather.wgsl",
+      "bytes": 4486,
+      "sha256": "559e3a902a37760f6ce44e7ae1d1eec1d2b7be1f653340989ebc221a95075b8f"
+    },
+    {
+      "file": "old-prefilter.wgsl",
+      "bytes": 3388,
+      "sha256": "a600a233c51980e0b39e2c3094eb2ff490b4f251f34b998d4ef0bfb99da8b01c"
+    },
+    {
+      "file": "old-reduce.wgsl",
+      "bytes": 2741,
+      "sha256": "724671ec05526dd5518ff38569f0cd726b1e5b4bae3f3b640883355df3b60807"
+    },
+    {
+      "file": "report.json",
+      "bytes": 59437,
+      "sha256": "78b00347ba401accab11fe5beea613d3ad82cb670dbe77d71d7adf29a05e0f4d"
+    }
+  ],
+  "packetArchive": {
+    "file": "packets.json.gz",
+    "bytes": 61077,
+    "sha256": "6af615ed5de54b1f5938617682c8635445212c8cf3f5adf31260b8f453925f33"
+  }
+}
