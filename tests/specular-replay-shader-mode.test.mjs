@@ -13,7 +13,7 @@ const section = (start, end) => {
   return source.slice(first, last);
 };
 const parser = section('fn optimized_shader_mode(', 'fn replay_shader_flags(');
-const flags = section('fn replay_shader_flags(', 'fn n(');
+const flags = section('fn replay_shader_flags(', 'fn half(');
 const main = section('fn main()', '#[cfg(test)]');
 
 test('shader mode parser accepts only absent/build/optimized, rejecting non-Unicode too', () => {

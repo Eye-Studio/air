@@ -42,6 +42,19 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- New Primary component observer is terminal: child9364/exit0/11.605s; literal
+  current trace/retainedscene, whole99x70/independent4outputs, omitpoison and
+  eight finite exact repeats pass. Rawplanes/source/report are retained.
+  IMPORTANT: albedo shows OVERHEAD house/balls, not problematic ground/horizon
+  view. Times1.99->4.26ms monotonically increase; descriptive3.357median is NOT
+  steady cost and cannot exclude expensive ground Primary. Next controlled
+  low-camera uniforms and contiguousGPUbatch (no CPUreadbacks between draws),
+  not repeated warmups or clock changes. Atmosphere role mapping/uncaptured
+  adaptive activation limits: docs/retained-primary-profile-2026-11-07.md.
+  Shared QA owner extraction also has actual rebuiltSpecular regression:
+  child22856/strict1, all8native images exact6b935...,460browserdiff remains.
+  No production source change or new website release in this diagnostic step.
+
 - Shared post-target isolation implemented:resolve/output/DOF omit unused relief
   declarations while retaining all executable functions/optical world semantics.
   docs/post-target-relief-isolation-2026-11-07.md. Real-source fake-GPU lifecycle

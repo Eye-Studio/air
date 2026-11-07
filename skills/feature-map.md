@@ -8,6 +8,14 @@ Historical implementation/evidence details remain in
 
 ## Current Performance Evidence
 
+Isolated current Primary over retained scene:
+`docs/retained-primary-profile-2026-11-07.md`,
+`native/src/bin/primary-replay.rs`, shared QA resource owner
+`native/src/bin/specular-replay/resources.rs`. Exact finite repeats/omission
+pass, but timing trends1.99->4.26ms and camera is overhead, not ground view.
+No steady/FPS conclusion; next explicit view/batch qualification. Production
+source is unchanged by this QA route; shader/scene inputs remain shared.
+
 Post-target source/cache isolation:
 `docs/post-target-relief-isolation-2026-11-07.md`. Shared manifest omits unused
 relief declarations for resolve/output/DOF, preserving all executable functions.
