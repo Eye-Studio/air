@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Per-tile Specular timing: native/src/bin/specular-replay.rs::decode_profile_timestamps;
+docs/specular-tile-profile-2026-11-07.md.60rows/repeat, decimalu64ticks/period,
+sameGPUgraph,480actualintervals. HotExpand6/Solar4+6; previousquerytile5 not
+representative of maxima.31Rust+32Nodepass; native/browser image mismatch remains.
+
 Coarse complete Specular profile: native/src/bin/specular-replay.rs profile-stages;
 docs/specular-coarse-profile-2026-11-07.md. Captureb223/full12tiles/5stages:
 Expand+Solar >90% each later sample.8native hashes identical,460browserdiff/exit1

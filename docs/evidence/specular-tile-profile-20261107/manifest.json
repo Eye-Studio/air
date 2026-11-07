@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "stdout.log.gz",
+      "bytes": 128836,
+      "sha256": "b4b1824b22d3a722835ab7514c7423c17b23b1dab7a7afba13e3eb1ce041a8ac"
+    },
+    {
+      "file": "stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "guard.json.gz",
+      "bytes": 522,
+      "sha256": "c55d44a23542e084226502443cd31106b8cca012307db7cc652953a32d12ed05"
+    },
+    {
+      "file": "rust-tests.log.gz",
+      "bytes": 38850,
+      "sha256": "8c0b25c02755f0dd3b7bcfcff91ddd21a3aec61a3f9499aef1118e8162ae9807"
+    },
+    {
+      "file": "build.log.gz",
+      "bytes": 36198,
+      "sha256": "885eb11ed631a70bac899b6ab352749c65468977abc0d24a6367ae721170f33d"
+    }
+  ]
+}

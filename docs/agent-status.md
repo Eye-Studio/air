@@ -2,6 +2,18 @@
 
 ## State
 
+Latest continuation PROGRESS: native per-tile timestamp readback,
+docs/specular-tile-profile-2026-11-07.md. Existing profile-stages now emits
+60orderedrows/decimalu64ticks/tilemetadata; GPUencoding/source unchanged.
+31Rusttests/32relatedNode tests pass/0skip; buildPASS, independentreview clear.
+NewEXE1fbfebb7, old92d9ff44 preserved. Child31724exit1/8.171s, historical
+460browserdiff/0nonfinite/all8samehash; strictFAIL retained.480intervals valid,
+all8whole19.362..19.708ms, median19.550ms NOTwholeframe/FPS/speedup.
+HotExpand tile6~1.722ms; Solar4~2.028/6~2.023ms vs prior tile5~1.371ms.
+Next actualtile6/internalray+termination inspection (+Solar4), not more tile5
+cache/cooperative retries. No ordinary/deploy. Prior6613269ce PROGRESS/pushed.
+FullgoalACTIVE/incomplete.
+
 Latest continuation PROGRESS: full5stage/12tile Vulkan Specular attribution,
 docs/specular-coarse-profile-2026-11-07.md. Child25724exit1/42.795s, expected
 460browserhalfword differences/0nonfinite/all8 same native hash; strictFAIL kept.

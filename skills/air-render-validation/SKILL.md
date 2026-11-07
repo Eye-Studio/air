@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Per-tile native profile: docs/specular-tile-profile-2026-11-07.md.
+profile-stages emits existing60pairs/decimalu64strings/period/tilemetadata;
+decode validates outerbounds/order/extent and preserves old accumulation.
+480actualintervals, all8same nativehash/460browserdiff stillFAIL. HotExpand6/
+Solar4+6, not priorquerytile5. Unequaledgeareas matter. Next realhot-tile caller/
+termination cost; medians do not prove divergence/stalls. No FPS/deploy claim.
+
 Coarse complete transport: docs/specular-coarse-profile-2026-11-07.md.
 NativeVulkan captureb223 5stages/12tiles,8outputs same native hash but460browser
 differences/exit1 retained. Expand+Solar >90% all7later samples; first79mskept.

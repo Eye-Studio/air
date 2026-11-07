@@ -238,6 +238,64 @@ fn profile_query_count(stages: usize, tiles: usize, enabled: bool) -> Result<u32
         .ok_or("Profile exceeds query budget")?;
     Ok(count as u32)
 }
+struct ProfileTimestamps {
+    stage_sums: Vec<f64>,
+    tile_stage_dispatch_ms: Vec<Value>,
+}
+
+fn decode_profile_timestamps(
+    packet: &[u8],
+    stages: &[Value],
+    tiles: &[Value],
+    period_ns: f64,
+) -> Result<ProfileTimestamps> {
+    let count = profile_query_count(stages.len(), tiles.len(), true)? as usize;
+    if stages.is_empty() || tiles.is_empty() || packet.len() != count * 8 {
+        return Err("Invalid profile timestamp packet extent".into());
+    }
+    if !period_ns.is_finite() || period_ns <= 0.0 {
+        return Err("Invalid timestamp period".into());
+    }
+    for stage in stages {
+        if stage["id"].as_str().filter(|id| !id.is_empty()).is_none() {
+            return Err("Missing profile stage id".into());
+        }
+    }
+    let tick = |index: usize| -> u64 {
+        u64::from_le_bytes(packet[index * 8..index * 8 + 8].try_into().unwrap())
+    };
+    let outer_start = tick(0);
+    let outer_end = tick(1);
+    if outer_end < outer_start {
+        return Err("Invalid GPU timestamp order".into());
+    }
+    let mut stage_sums = vec![0.0; stages.len()];
+    let mut rows = Vec::with_capacity((count - 2) / 2);
+    let mut previous_end = outer_start;
+    for (tile_index, tile) in tiles.iter().enumerate() {
+        for (index, sum) in stage_sums.iter_mut().enumerate() {
+            let pair = 2 + (tile_index * stages.len() + index) * 2;
+            let start = tick(pair);
+            let end = tick(pair + 1);
+            if start < previous_end || end < start || end > outer_end {
+                return Err("Invalid stage timestamp order or outer bounds".into());
+            }
+            let ms = (end - start) as f64 * period_ns / 1e6;
+            // Preserve the original tile-major accumulation and conversion order.
+            *sum += ms;
+            if !ms.is_finite() || !sum.is_finite() || (end > start && !(ms > 0.0)) {
+                return Err("Nonfinite or underflowed profile duration".into());
+            }
+            rows.push(json!({"tileIndex":tile_index,"stageIndex":index,
+                "id":stages[index]["id"],"tile":tile,
+                "startTick":start.to_string(),"endTick":end.to_string(),
+                "ms":if end > start { Some(ms) } else { None },
+                "measurable":end > start}));
+            previous_end = end;
+        }
+    }
+    Ok(ProfileTimestamps { stage_sums, tile_stage_dispatch_ms: rows })
+}
 fn bounded_count(value: Option<&str>, default: u32, min: u32, max: u32) -> Result<u32> {
     let n = match value {
         Some(v) => v.parse::<u32>()?,
@@ -799,22 +857,14 @@ fn main() -> Result<()> {
         } else {
             None
         };
-        let mut stage_sums = vec![0.0; stages.len()];
-        if profile_stages {
-            for tile_index in 0..tiles.len() {
-                for (index, sum) in stage_sums.iter_mut().enumerate() {
-                    let byte =
-                        image_bytes as usize + (2 + (tile_index * stages.len() + index) * 2) * 8;
-                    let start = u64::from_le_bytes(mapped[byte..byte + 8].try_into()?);
-                    let end = u64::from_le_bytes(mapped[byte + 8..byte + 16].try_into()?);
-                    *sum += end
-                        .checked_sub(start)
-                        .ok_or("Invalid stage timestamp order")? as f64
-                        * queue.get_timestamp_period() as f64
-                        / 1e6;
-                }
-            }
-        }
+        let profile = if profile_stages {
+            Some(decode_profile_timestamps(
+                &mapped[image_bytes as usize..], stages, tiles,
+                queue.get_timestamp_period() as f64,
+            )?)
+        } else {
+            None
+        };
         // Diagnostic raw half-float bytes only: no row padding or timestamps.
         let dump_bytes = dump_paths.as_ref().map(|_| {
             let mut bytes = Vec::with_capacity(width as usize * height as usize * 8);
@@ -836,7 +886,7 @@ fn main() -> Result<()> {
         }
         println!(
             "{}",
-            json!({"outputSha256":output_sha256,"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":if profile_stages { Some(stages.iter().zip(&stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()) } else { None },"performanceAccepted":false})
+            json!({"outputSha256":output_sha256,"repeat":repeat,"mismatchedHalfWords":mismatch,"nonfiniteHalfWords":nonfinite,"maxAbsoluteError":max_error,"firstMismatch":first,"exact":mismatch==0&&nonfinite==0,"gpuDispatchMs":gpu_ms,"stageDispatchMs":profile.as_ref().map(|p| stages.iter().zip(&p.stage_sums).map(|(s,ms)|json!({"id":s["id"],"ms":ms})).collect::<Vec<_>>()),"tileStageDispatchMs":profile.as_ref().map(|p| &p.tile_stage_dispatch_ms),"timestampPeriodNs":if profile_stages { Some(queue.get_timestamp_period() as f64) } else { None },"performanceAccepted":false})
         );
         failed |= mismatch != 0 || nonfinite != 0;
         if let Some(plan) = &ray_dump {
@@ -928,5 +978,75 @@ mod profile_tests {
         );
         assert!(profile_query_count(usize::MAX, 12, true).is_err());
         assert!(profile_query_count(5, 1000, true).is_err());
+    }
+
+    fn timestamp_packet(ticks: &[u64]) -> Vec<u8> {
+        ticks.iter().flat_map(|tick| tick.to_le_bytes()).collect()
+    }
+
+    #[test]
+    fn profile_rows_preserve_ticks_metadata_and_original_sums() {
+        let stages = vec![json!({"id":"expand"}), json!({"id":"solar"})];
+        let tiles = vec![json!({"x":0,"width":8}), json!({"x":8,"width":3})];
+        let base = (1u64 << 53) + 17;
+        let offsets = [0, 200, 1, 14, 15, 15, 20, 39, 40, 101];
+        let ticks: Vec<u64> = offsets.iter().map(|offset| base + offset).collect();
+        let period = 2.75;
+        let decoded = decode_profile_timestamps(
+            &timestamp_packet(&ticks), &stages, &tiles, period,
+        ).unwrap();
+        let mut old_sums = vec![0.0; stages.len()];
+        for tile_index in 0..tiles.len() {
+            for (index, sum) in old_sums.iter_mut().enumerate() {
+                let pair = 2 + (tile_index * stages.len() + index) * 2;
+                *sum += ticks[pair + 1].checked_sub(ticks[pair]).unwrap() as f64
+                    * period / 1e6;
+            }
+        }
+        for (actual, old) in decoded.stage_sums.iter().zip(old_sums) {
+            assert_eq!(actual.to_bits(), old.to_bits());
+        }
+        assert_eq!(decoded.tile_stage_dispatch_ms.len(), 4);
+        for (ordinal, row) in decoded.tile_stage_dispatch_ms.iter().enumerate() {
+            let pair = 2 + ordinal * 2;
+            assert_eq!(row["tileIndex"], json!(ordinal / 2));
+            assert_eq!(row["stageIndex"], json!(ordinal % 2));
+            assert_eq!(row["id"], stages[ordinal % 2]["id"]);
+            assert_eq!(row["tile"], tiles[ordinal / 2]);
+            assert_eq!(row["startTick"], ticks[pair].to_string());
+            assert_eq!(row["endTick"], ticks[pair + 1].to_string());
+        }
+        assert_eq!(decoded.tile_stage_dispatch_ms[0]["measurable"], true);
+        assert_eq!(decoded.tile_stage_dispatch_ms[0]["ms"], json!(13.0 * period / 1e6));
+        assert_eq!(decoded.tile_stage_dispatch_ms[1]["measurable"], false);
+        assert!(decoded.tile_stage_dispatch_ms[1]["ms"].is_null());
+    }
+
+    #[test]
+    fn profile_packet_rejects_extent_order_and_outer_bound_errors() {
+        let stages = vec![json!({"id":"a"}), json!({"id":"b"})];
+        let tiles = vec![json!({"x":0}), json!({"x":1})];
+        let valid = [100, 200, 110, 120, 120, 130, 140, 150, 160, 170];
+        let packet = timestamp_packet(&valid);
+        for length in [0, 16, packet.len() - 1] {
+            assert!(decode_profile_timestamps(&packet[..length], &stages, &tiles, 1.0).is_err());
+        }
+        let mut extra = packet.clone();
+        extra.push(0);
+        assert!(decode_profile_timestamps(&extra, &stages, &tiles, 1.0).is_err());
+        for (index, value) in [(1, 99), (2, 99), (3, 109), (4, 119), (9, 201)] {
+            let mut invalid = valid;
+            invalid[index] = value;
+            assert!(decode_profile_timestamps(
+                &timestamp_packet(&invalid), &stages, &tiles, 1.0,
+            ).is_err(), "tick {index}");
+        }
+        for period in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::MAX, f64::from_bits(1)] {
+            assert!(decode_profile_timestamps(&packet, &stages, &tiles, period).is_err());
+        }
+        assert!(decode_profile_timestamps(&timestamp_packet(&[0, 0]), &[], &tiles, 1.0).is_err());
+        assert!(decode_profile_timestamps(&timestamp_packet(&[0, 0]), &stages, &[], 1.0).is_err());
+        assert!(decode_profile_timestamps(&packet, &stages, &vec![json!({}); 3000], 1.0).is_err());
+        assert!(decode_profile_timestamps(&packet, &[json!({}), json!({"id":"b"})], &tiles, 1.0).is_err());
     }
 }
