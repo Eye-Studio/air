@@ -1,4 +1,24 @@
 use super::uniforms::{write_uniforms, FrameState, ViewState};
+
+#[test]
+fn completed_optics_only_suppresses_post_dof_without_mutating_frame_or_metadata() {
+    use super::uniforms::{write_post_uniforms, PostCameraState, PostDofInput};
+    use crate::constants::post_abi as abi;
+    let camera = PostCameraState { fov: 60., ray_y_sign: -1., cam_pos: [0.; 3],
+        cam_forward: [0., 0., 1.], cam_right: [1., 0., 0.], cam_up: [0., 1., 0.] };
+    for mode in [0., 1., 2., 3.] {
+        let frame = FrameState { dof_mode: mode, frame_alpha: 0.25, motion_blur_amount: 0.7, ..Default::default() };
+        let mut sharp = vec![f32::NAN; abi::FLOATS];
+        let mut resolved = sharp.clone();
+        write_post_uniforms(&mut sharp, 63., 80., &frame, &camera, &camera, false, PostDofInput::Sharp);
+        write_post_uniforms(&mut resolved, 63., 80., &frame, &camera, &camera, false, PostDofInput::Defocused);
+        assert_eq!(frame.dof_mode, mode);
+        for i in 0..abi::FLOATS {
+            assert_eq!(resolved[i], if i == abi::DOF_MODE { 0. } else { sharp[i] }, "post slot {i}");
+        }
+        assert_eq!(sharp[abi::DOF_MODE], mode);
+    }
+}
 #[test]
 fn solver_settings_survive_scene_presets_and_gate_optional_indirect() {
     use super::pro_frame::FrameOptions;
@@ -224,6 +244,7 @@ fn post_uniforms_include_shared_rect_projection_and_previous_fov() {
         &camera,
         &previous,
         true,
+        super::uniforms::PostDofInput::Sharp,
     );
     assert!(words.iter().all(|v| v.is_finite()));
     assert_eq!(

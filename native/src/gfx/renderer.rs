@@ -19,7 +19,7 @@ use crate::gfx::ray_init::{
 };
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
-use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
+use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, PostDofInput, ViewState};
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
@@ -747,6 +747,12 @@ impl GpuRenderer {
                 .write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);
 
             let graph = self.graph.as_ref().expect("ready Pro graph");
+            let options = FrameOptions::from_frame(&self.frame_state);
+            let post_dof_input = if graph.uses_dof_output(options) {
+                PostDofInput::Defocused
+            } else {
+                PostDofInput::Sharp
+            };
             let encode_result = (|| -> Result<(), String> {
                 let surface_shift = anchor.sub(camera_pos);
                 self.scene_buffers.encode_surface_rebase(
@@ -777,7 +783,7 @@ impl GpuRenderer {
                     &mut encoder,
                     &captured,
                     self.graph_targets.as_mut().unwrap(),
-                    FrameOptions::from_frame(&self.frame_state),
+                    options,
                     self.character
                         .as_ref()
                         .zip(character_uniforms.as_ref())
@@ -813,6 +819,7 @@ impl GpuRenderer {
                 &post_cam,
                 &prev_cam,
                 reset_motion,
+                post_dof_input,
             );
             self.queue.write_buffer(
                 &self.post_uniform_buffer,

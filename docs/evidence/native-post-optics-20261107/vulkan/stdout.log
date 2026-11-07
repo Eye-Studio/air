@@ -1,0 +1,7 @@
+
+running 1 test
+test gfx::frame_targets::gpu_tests::native_post_gpu ... PASS native post Vulkan: 780 constant pixels; optical input changed components [931, 0]; resolved HDR exact. Not game bokeh/FPS acceptance
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 209 filtered out; finished in 0.26s
+

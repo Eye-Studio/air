@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Native post DOF input: `docs/dof-native-post-policy-2026-11-07.md`. Removes small
+postdenoise only after actual optical output; Vulkan/DX12 raw HDR bypass passes.
+Native full split execution/history and ordinary visual acceptance remain open.
 Split-resolution DOF: `docs/dof-split-resolution-2026-11-07.md`. Source-weighted
 two-resolution operator passes1280GPU controls and stable paired component
 speed; browser querysplit QA, no game/native/default acceptance yet.

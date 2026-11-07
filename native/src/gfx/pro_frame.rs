@@ -352,6 +352,9 @@ impl ProFrameGraph {
             OptionalKind::Dof => self.dof.is_some(),
         }
     }
+    pub fn uses_dof_output(&self, options: FrameOptions) -> bool {
+        options.dof && self.dof.is_some()
+    }
     pub fn attach(&mut self, passes: OptionalPasses) {
         match passes {
             OptionalPasses::Reflections { glass, specular } => {
@@ -775,7 +778,7 @@ impl ProFrameGraph {
         if let Some(p) = profile {
             p.stamp(encoder, 8);
         }
-        if options.dof && self.dof.is_some() {
+        if self.uses_dof_output(options) {
             self.dof.as_ref().unwrap().encode(
                 encoder,
                 view,

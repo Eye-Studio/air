@@ -1,0 +1,168 @@
+{
+  "binarySha256": "1070e9bd6ad74295c1b2ab7498a7a29428588754d481a75e9a8f481e2022b4cc",
+  "sources": [
+    {
+      "path": "native/src/gfx/uniforms.rs",
+      "file": "sources/native_src_gfx_uniforms.rs.txt",
+      "sha256": "34e6cc45ef4eb6a0b9bcab60ea618aedc6e622463d30e3fcb8d3498a06125453"
+    },
+    {
+      "path": "native/src/gfx/pro_frame.rs",
+      "file": "sources/native_src_gfx_pro_frame.rs.txt",
+      "sha256": "04b5036b553d40bb1f94ec93e729d430c59e88cd563aa08e127e191a04b6ffb3"
+    },
+    {
+      "path": "native/src/gfx/renderer.rs",
+      "file": "sources/native_src_gfx_renderer.rs.txt",
+      "sha256": "a19ab6c0f69d4bcf112efabb46dfb94b993de393f9ce8b1ef442c3a578fc06ad"
+    },
+    {
+      "path": "native/src/gfx/post_gpu_tests.rs",
+      "file": "sources/native_src_gfx_post_gpu_tests.rs.txt",
+      "sha256": "df8b928b209a74d80dbdef6d40737959ea7e03f4a3405e4b2275fd7f50a2ff67"
+    },
+    {
+      "path": "native/src/gfx/scene_abi_tests.rs",
+      "file": "sources/native_src_gfx_scene_abi_tests.rs.txt",
+      "sha256": "1f8fa83b266120c5cea6c310adab05f4eda7dcdd0fc4c4ff452d7cdb71b882bc"
+    },
+    {
+      "path": "shaders/webgpu/post.js",
+      "file": "sources/shaders_webgpu_post.js.txt",
+      "sha256": "5b6a861a234ee84e88040c973515cb2dddd7df7771174e545b6ef4fa0cd946e6"
+    }
+  ],
+  "files": [
+    {
+      "file": "vulkan/stdout.log",
+      "bytes": 312,
+      "sha256": "e3c166fbe8bc0bf908f662ef5740acf52878ed15da65ad5d16dce87cf736eb80"
+    },
+    {
+      "file": "vulkan/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "vulkan/input-color.bin",
+      "bytes": 5016,
+      "sha256": "290867f271337e452ec5fe533887931f1e3234cea4dfe7027b2bd12ec0540b8a"
+    },
+    {
+      "file": "vulkan/input-focus.bin",
+      "bytes": 5016,
+      "sha256": "ed87fa1d5cc5bc722abea7496cb039a33b161047656005d5a13299986132445b"
+    },
+    {
+      "file": "vulkan/sharp-uniform.bin",
+      "bytes": 208,
+      "sha256": "a3f01bfb9dc24c46fe39f58e12f1a8400db54385be89c3818e6fe8d3dffcc594"
+    },
+    {
+      "file": "vulkan/defocused-uniform.bin",
+      "bytes": 208,
+      "sha256": "e81efe4c891c0247df43d6b1340e55b37ead83feb3d5262d330d37783c7a2dee"
+    },
+    {
+      "file": "vulkan/sharp-post.bin",
+      "bytes": 5016,
+      "sha256": "34406edfb561eaae057a953a208f15720bffae73db869896f9e5e9a719274f00"
+    },
+    {
+      "file": "vulkan/defocused-post.bin",
+      "bytes": 5016,
+      "sha256": "290867f271337e452ec5fe533887931f1e3234cea4dfe7027b2bd12ec0540b8a"
+    },
+    {
+      "file": "vulkan/post.wgsl",
+      "bytes": 17932,
+      "sha256": "9ec03b6e5620adeb52365fa0dc305d1c6a624c44ba1f5cf80b620b8f90cabaa6"
+    },
+    {
+      "file": "vulkan/report.json",
+      "bytes": 332,
+      "sha256": "9fa9a18af1b197a720d7e20197c41b0a81a043775550890204721f9f927ec60b"
+    },
+    {
+      "file": "dx12/stdout.log",
+      "bytes": 310,
+      "sha256": "bbf3aca39616391175c791c5e4b1a3c95efaaa5712601d1b049c3b151da70ab9"
+    },
+    {
+      "file": "dx12/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "dx12/input-color.bin",
+      "bytes": 5016,
+      "sha256": "290867f271337e452ec5fe533887931f1e3234cea4dfe7027b2bd12ec0540b8a"
+    },
+    {
+      "file": "dx12/input-focus.bin",
+      "bytes": 5016,
+      "sha256": "ed87fa1d5cc5bc722abea7496cb039a33b161047656005d5a13299986132445b"
+    },
+    {
+      "file": "dx12/sharp-uniform.bin",
+      "bytes": 208,
+      "sha256": "a3f01bfb9dc24c46fe39f58e12f1a8400db54385be89c3818e6fe8d3dffcc594"
+    },
+    {
+      "file": "dx12/defocused-uniform.bin",
+      "bytes": 208,
+      "sha256": "e81efe4c891c0247df43d6b1340e55b37ead83feb3d5262d330d37783c7a2dee"
+    },
+    {
+      "file": "dx12/sharp-post.bin",
+      "bytes": 5016,
+      "sha256": "34406edfb561eaae057a953a208f15720bffae73db869896f9e5e9a719274f00"
+    },
+    {
+      "file": "dx12/defocused-post.bin",
+      "bytes": 5016,
+      "sha256": "290867f271337e452ec5fe533887931f1e3234cea4dfe7027b2bd12ec0540b8a"
+    },
+    {
+      "file": "dx12/post.wgsl",
+      "bytes": 17932,
+      "sha256": "9ec03b6e5620adeb52365fa0dc305d1c6a624c44ba1f5cf80b620b8f90cabaa6"
+    },
+    {
+      "file": "dx12/report.json",
+      "bytes": 330,
+      "sha256": "35bab642b669c5cd3b73a054965ee8e790bf867da8f1d75f2ee94ea3068b4dd8"
+    },
+    {
+      "file": "sources/native_src_gfx_uniforms.rs.txt",
+      "bytes": 23635,
+      "sha256": "34e6cc45ef4eb6a0b9bcab60ea618aedc6e622463d30e3fcb8d3498a06125453"
+    },
+    {
+      "file": "sources/native_src_gfx_pro_frame.rs.txt",
+      "bytes": 29373,
+      "sha256": "04b5036b553d40bb1f94ec93e729d430c59e88cd563aa08e127e191a04b6ffb3"
+    },
+    {
+      "file": "sources/native_src_gfx_renderer.rs.txt",
+      "bytes": 36974,
+      "sha256": "a19ab6c0f69d4bcf112efabb46dfb94b993de393f9ce8b1ef442c3a578fc06ad"
+    },
+    {
+      "file": "sources/native_src_gfx_post_gpu_tests.rs.txt",
+      "bytes": 12462,
+      "sha256": "df8b928b209a74d80dbdef6d40737959ea7e03f4a3405e4b2275fd7f50a2ff67"
+    },
+    {
+      "file": "sources/native_src_gfx_scene_abi_tests.rs.txt",
+      "bytes": 12970,
+      "sha256": "1f8fa83b266120c5cea6c310adab05f4eda7dcdd0fc4c4ff452d7cdb71b882bc"
+    },
+    {
+      "file": "sources/shaders_webgpu_post.js.txt",
+      "bytes": 25708,
+      "sha256": "5b6a861a234ee84e88040c973515cb2dddd7df7771174e545b6ef4fa0cd946e6"
+    }
+  ],
+  "scope": "Native Vulkan/DX12 post input policy only; no full game, bokeh beauty or FPS acceptance"
+}

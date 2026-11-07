@@ -656,6 +656,12 @@ pub struct PostCameraState {
     pub cam_up: [f32; 3],
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PostDofInput {
+    Sharp,
+    Defocused,
+}
+
 pub fn write_post_uniforms(
     post: &mut [f32],
     width: f32,
@@ -664,6 +670,7 @@ pub fn write_post_uniforms(
     cam: &PostCameraState,
     prev: &PostCameraState,
     reset_motion_blur: bool,
+    dof_input: PostDofInput,
 ) {
     use crate::constants::post_abi as abi;
     assert_eq!(
@@ -677,7 +684,12 @@ pub fn write_post_uniforms(
     post[abi::SHARPNESS] = frame.compute_sharpness;
     post[abi::FRAME_ALPHA] = frame.frame_alpha;
     post[abi::RESET_ACCUM] = if reset_motion_blur { 1.0 } else { 0.0 };
-    post[abi::DOF_MODE] = frame.dof_mode;
+    // A completed optical pass already applied the aperture. Focus metadata
+    // still carries CoC for other consumers; it must not trigger a second blur.
+    post[abi::DOF_MODE] = match dof_input {
+        PostDofInput::Sharp => frame.dof_mode,
+        PostDofInput::Defocused => 0.0,
+    };
     post[abi::MOTION_BLUR_STRENGTH] = frame.motion_blur_amount;
     post[abi::FOV] = frame.fov;
     post[abi::RAY_Y_SIGN] = cam.ray_y_sign;

@@ -1,0 +1,15 @@
+{
+  "backend": "Vulkan",
+  "changed_components": [
+    931,
+    0
+  ],
+  "constant_pixels": 780,
+  "height": 19,
+  "ordinary_accepted": false,
+  "passed": true,
+  "post_dof_word": 10,
+  "scope": "Actual native post shader and host packing only; not full DOF, game image or FPS acceptance",
+  "validation_errors": [],
+  "width": 33
+}

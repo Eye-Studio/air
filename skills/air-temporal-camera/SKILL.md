@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Native post input policy: `../../docs/dof-native-post-policy-2026-11-07.md`.
+Demand+ready shared graph predicate selects Sharp/Defocused packing only after
+successful encode. Only post DOF_MODE suppressed, CoC retained. Both native
+Vulkan/DX12 structuredHDR bypass exact; extra filter was22%denoise, NOT another
+fullaperture. Native split/history and ordinary quality still OPEN.
+
 Split-resolution successor: `../../docs/dof-split-resolution-2026-11-07.md`.
 Per-source4..8px complementary bands, exact small/quarter large area gathers,
 dense separate dispatches and linear reconstruction.1280GPU/16phase controls,

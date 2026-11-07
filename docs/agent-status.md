@@ -49,6 +49,14 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Native post optical policy: docs/dof-native-post-policy-2026-11-07.md.
+  Mandatory Sharp/Defocused input suppresses ONLY small post Smooth filter
+  after actual demand+ready OutputDof. Not a second full aperture; potential
+  sparse-sample visibility remains a game-image gate.181CPU/29ignored pass;
+  actual Vulkan+DX12 structuredHDR:931control changes, resolved2508halfwords
+  exact. Native debug build passes; no window restart/deployment. Full split
+  owner/runtime integration and native reactive/history remain OPEN; seam in doc.
+
 - Split-resolution DOF successor: docs/dof-split-resolution-2026-11-07.md.
   Querysplit QA only: complementary per-source4..8px bands, dense half/quarter
   gathers and reconstruction.1280GPUcontrols/16phase,32filleddisc and32CoC

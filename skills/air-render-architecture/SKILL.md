@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native DOF seam/post policy: `../../docs/dof-native-post-policy-2026-11-07.md`.
+After late raster -> correctedHDR -> optional owned split chain -> resolved
+output. Storage-only ProImagePass cannot represent standalone sampled/mip ABI.
+Current native only suppresses extra postdenoise after actual OutputDof; shared
+predicate/mandatory input tested Vulkan+DX12. No native split execution claim.
+
 Opt-in final HDR/DOF seam: `../../docs/dof-source-radiance-2026-11-07.md`.
 Shared source correction ->layered DOF ->resolved optics preserves meter raw HDR,
 alpha/provenance and per-eye bounds; existing scratch/temp textures are borrowed.

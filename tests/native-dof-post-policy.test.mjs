@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { createHash } from 'node:crypto';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const scope = { window: {} };
+for (const file of ['wgsl-module-selector', 'ray-finish-entry', 'post'])
+  vm.runInNewContext(read(`shaders/webgpu/${file}.js`), scope);
+const selector = scope.window.EngineWgslModuleSelector;
+const dof = scope.window.EngineShaderChunks.webgpuRay.createRayFinishDofWGSL();
+const post = scope.window.EngineShaderChunks.webgpuPost.createPostWGSL('rgba16float');
+
+test('retained native Vulkan/DX12 packets prove bypass without a vacuous control', () => {
+  const base = new URL('../docs/evidence/native-post-optics-20261107/', import.meta.url);
+  const index = JSON.parse(readFileSync(new URL('index.json', base)));
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  for (const pin of index.files) {
+    const bytes = readFileSync(new URL(pin.file, base));
+    assert.equal(bytes.length, pin.bytes); assert.equal(hash(bytes), pin.sha256);
+  }
+  for (const pin of index.sources) {
+    const source = Buffer.from(read(pin.path).replaceAll('\r\n', '\n'));
+    assert.equal(hash(source), pin.sha256);
+    assert.deepEqual(source, readFileSync(new URL(pin.file, base)));
+  }
+  for (const [id, backend] of [['vulkan', 'Vulkan'], ['dx12', 'Dx12']]) {
+    const bytes = name => readFileSync(new URL(id + '/' + name, base));
+    const report = JSON.parse(bytes('report.json'));
+    assert.equal(report.passed, true); assert.equal(report.backend, backend);
+    assert.deepEqual(report.validation_errors, []); assert.equal(report.ordinary_accepted, false);
+    assert.equal(bytes('post.wgsl').toString(), post);
+    const input = bytes('input-color.bin'), sharp = bytes('sharp-post.bin'), resolved = bytes('defocused-post.bin');
+    assert.equal(input.length, 33 * 19 * 8); assert.equal(sharp.length, input.length);
+    assert.deepEqual(resolved, input);
+    let changed = 0;
+    for (let i = 0; i < input.length; i += 2) changed += Number(input.readUInt16LE(i) !== sharp.readUInt16LE(i));
+    assert.ok(changed > 0); assert.deepEqual(report.changed_components, [changed, 0]);
+    const a = bytes('sharp-uniform.bin'), b = bytes('defocused-uniform.bin');
+    assert.equal(a.length, b.length); assert.equal(a.readFloatLE(report.post_dof_word * 4), 3);
+    assert.equal(b.readFloatLE(report.post_dof_word * 4), 0);
+    for (let i = 0; i < a.length; i++) if (i < report.post_dof_word * 4 || i >= report.post_dof_word * 4 + 4) assert.equal(a[i], b[i]);
+  }
+});
+const fn = (source, name) => selector.functionRange(source, name).text;
+
+test('native OutputDof already gathers a full Smooth aperture and publishes the nonzero CoC', () => {
+  const gather = fn(dof, 'proScreenDofColor'), entry = fn(dof, 'outputDofMain');
+  assert.match(gather, /if \(u.flags1.w > 2\.5\)/);
+  assert.match(gather, /i < 16/);
+  assert.match(gather, /sqrt\(\(fi \+ 0\.5\) \/ 16\.0\) \* centerCoc/);
+  assert.match(gather, /proGatherSample\(pixel,/);
+  assert.match(entry, /let sceneCol = proScreenDofColor\(/);
+  assert.match(entry, /finishOptics\(sceneCol,/);
+  assert.match(entry, /focusRadiusPx = focusRadiusPx \+ proCocPixels\(focusDepth, pixel\)/);
+  assert.match(entry, /proStoreFocus\(pixel, hit, focusRadiusPx\)/);
+});
+
+test('post Smooth is a separate 16-tap denoising filter, not a complementary half-aperture', () => {
+  const main = fn(post, 'postMain');
+  const condition = /if \((post.coveragePhase < 1\.5 && post.dofMode > 2\.5 && centerCoc > 0\.1)\)/.exec(main);
+  assert.ok(condition);
+  const enabled = new Function('post', 'centerCoc', `return ${condition[1]};`);
+  for (const mode of [0, 1, 2, 3]) assert.equal(enabled({ coveragePhase: 0, dofMode: mode }, 8), mode === 3);
+  assert.equal(enabled({ coveragePhase: 0, dofMode: 3 }, 0), false);
+  assert.equal(enabled({ coveragePhase: 2, dofMode: 3 }, 8), false);
+  assert.match(main, /let denoiseRadius = clamp\(centerCoc \* 0\.08 \+ 0\.75, 0\.75, 2\.25\)/);
+  assert.match(main, /let sampleWeight = max\(depthWeight \* cocWeight \* spatialWeight, 0\.0\)/);
+  assert.match(main, /filtered = filtered \+ loadClamped\(sampleP\).rgb \* sampleWeight/);
+  assert.match(main, /color = mix\(color, filtered \/ max\(weight, 0\.001\), 0\.22\)/);
+});
+
+// Balanced source ranges are contract checks, not execution of Rust code.
+function block(source, marker) {
+  const masked = selector.maskStageComments(source), start = masked.indexOf(marker);
+  assert.ok(start >= 0, marker);
+  const open = masked.indexOf('{', start); assert.ok(open >= 0);
+  let depth = 1, end = open + 1;
+  for (; depth && end < masked.length; end++) {
+    if (masked[end] === '{') depth++;
+    if (masked[end] === '}') depth--;
+  }
+  assert.equal(depth, 0);
+  return source.slice(start, end);
+}
+
+test('mandatory Sharp/Defocused packing changes only the post DOF mode policy', () => {
+  const source = read('native/src/gfx/uniforms.rs');
+  assert.match(source, /pub enum PostDofInput\s*\{\s*Sharp,\s*Defocused,\s*\}/);
+  const pack = block(source, 'pub fn write_post_uniforms(');
+  assert.match(pack, /reset_motion_blur: bool,\s*dof_input: PostDofInput,\s*\)/);
+  const assignment = /post\[abi::DOF_MODE\] = match dof_input\s*\{\s*PostDofInput::Sharp => (frame.dof_mode),\s*PostDofInput::Defocused => (0\.0),\s*\};/.exec(pack);
+  assert.ok(assignment);
+  assert.equal((pack.match(/post\[abi::DOF_MODE\]\s*=/g) || []).length, 1);
+  const sharp = new Function('frame', `return ${assignment[1]};`);
+  const defocused = new Function('frame', `return ${assignment[2]};`);
+  for (const mode of [0, 1, 2, 3]) {
+    assert.equal(sharp({ dof_mode: mode }), mode);
+    assert.equal(defocused({ dof_mode: mode }), 0);
+  }
+  const remaining = pack.replace('dof_input: PostDofInput,', '').replace(assignment[0], '');
+  assert.doesNotMatch(selector.maskStageComments(remaining), /\bdof_input\b/);
+  assert.match(pack, /post\[abi::FRAME_ALPHA\] = frame.frame_alpha/);
+  assert.match(pack, /post\[abi::RESET_ACCUM\] = if reset_motion_blur/);
+  assert.match(pack, /post\[abi::MOTION_BLUR_STRENGTH\] = frame.motion_blur_amount/);
+});
+
+test('the graph exposes and uses the same demand-plus-ready predicate at final output', () => {
+  const source = read('native/src/gfx/pro_frame.rs');
+  const predicate = block(source, 'pub fn uses_dof_output(');
+  assert.match(predicate, /options: FrameOptions\) -> bool\s*\{\s*options.dof && self.dof.is_some\(\)\s*\}/);
+  const final = block(source, 'if self.uses_dof_output(options)');
+  assert.match(final, /self.dof.as_ref\(\).unwrap\(\).encode\(/);
+  assert.match(final, /targets.dof.as_ref\(\).ok_or\("DOF bindings missing"\)\?/);
+  assert.match(source.slice(source.indexOf(final) + final.length), /^ else \{\s*self.output.encode\(encoder, view, &targets.output\)\?;/);
+  const options = block(source, 'pub fn from_frame(');
+  assert.match(options, /dof: f.dof_mode > 0\.5 && f.aperture > 0\.0001/);
+  const expression = predicate.slice(predicate.indexOf('{') + 1, predicate.lastIndexOf('}')).trim()
+    .replace('self.dof.is_some()', 'ready');
+  const actualPredicate = new Function('options', 'ready', `return ${expression};`);
+  const demandExpression = /dof: ([^,]+),/.exec(options)[1];
+  const actualDemand = new Function('f', `return ${demandExpression};`);
+  for (const mode of [0, 1, 2, 3]) for (const aperture of [0, .0001, .06]) for (const ready of [false, true]) {
+    const demand = actualDemand({ dof_mode: mode, aperture });
+    assert.equal(actualPredicate({ dof: demand }, ready), ready && mode > .5 && aperture > .0001);
+  }
+});
+
+test('renderer packs the snapshotted graph policy only after successful frame encoding', () => {
+  const source = read('native/src/gfx/renderer.rs');
+  assert.match(source, /use crate::gfx::uniforms::\{[^}]*PostDofInput/);
+  const snapshot = source.indexOf('let options = FrameOptions::from_frame(&self.frame_state);');
+  const policy = source.indexOf('let post_dof_input = if graph.uses_dof_output(options)', snapshot);
+  assert.ok(snapshot >= 0 && policy > snapshot);
+  assert.match(block(source, 'let post_dof_input = if graph.uses_dof_output(options)'), /PostDofInput::Defocused/);
+  assert.match(source.slice(policy), /PostDofInput::Defocused\s*\} else \{\s*PostDofInput::Sharp/);
+  const encode = source.indexOf('let encode_result =', policy);
+  const call = source.indexOf('graph.encode_scene_profiled(', encode);
+  const failed = source.indexOf('if let Err(error) = encode_result', call);
+  const pack = source.indexOf('write_post_uniforms(', failed);
+  const upload = source.indexOf('&self.post_uniform_buffer,', pack);
+  assert.ok(policy < encode && encode < call && call < failed && failed < pack && pack < upload);
+  assert.match(source.slice(call, failed), /self.graph_targets.as_mut\(\).unwrap\(\),\s*options,/);
+  const failure = block(source, 'if let Err(error) = encode_result');
+  assert.match(failure, /return Err\(wgpu::SurfaceError::Other\)/);
+  assert.doesNotMatch(failure, /write_post_uniforms|queue.write_buffer/);
+  assert.match(source.slice(pack, upload), /reset_motion,\s*post_dof_input,\s*\);/);
+});
