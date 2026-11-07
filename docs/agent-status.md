@@ -44,6 +44,20 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Optical-history +continuous-area successor:
+  docs/dof-optical-history-and-area-2026-11-07.md. Area559e3a90 changes only QA
+  queryarea; radius continuity L1.8889disc ->.000489area PASS, energy/shape PASS.
+  Actual owner odd-eye/Off and960x544fullchain2.294ms pass (not game FPS).
+  Shared f32 transactional optical guard now handles autofocus/compare/actual
+  pipeline promotion in browser, clears resize, commits only real submissions.
+  KNOWN NEXT: prefilter2x2 merges mixed-CoC colors under max radius; moving
+  character halo does not propagate temporal eligibility to receiver/vacated
+  pixels. Fix these, not more unchanged impulse sweeps. Native history/runtime,
+  UI/method distinction, ordinary motion/image/FPS and XR remain OPEN.
+  Final build198.9s/app.95ddef8f3f.js; Cargo/Naga pass. DOF107pass, RHI233pass/4skip;
+  full Node cohort exit0 plus new GPU-receipt tests independently pass. Kernel
+  default/public release unchanged; browser history repair not yet promoted.
+
 - Filled-disc QA successor: docs/dof-disc-candidate-2026-11-07.md.
   Exact9cb0e1aa passes unchanged21energy/12shape gates; zero dark core. Actual
   owner bytes/odd63/65eyes/Off pass. Source->owner->optics960x544median1.704ms,

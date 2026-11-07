@@ -14,12 +14,15 @@
   const RESOLVE_SLOT_BYTES = 256;
 
   function layeredDofRequested() {
-    try { return typeof location !== 'undefined' && ['1', 'disc'].includes(new URLSearchParams(location.search || '').get('layeredDof')); }
+    try { return typeof location !== 'undefined' && ['1', 'disc', 'area'].includes(new URLSearchParams(location.search || '').get('layeredDof')); }
     catch (_) { return false; }
   }
 
   function layeredDofKernelRequested() {
-    try { return typeof location !== 'undefined' && new URLSearchParams(location.search || '').get('layeredDof') === 'disc' ? 'disc' : 'binned'; }
+    try {
+      const value = typeof location !== 'undefined' ? new URLSearchParams(location.search || '').get('layeredDof') : null;
+      return value === 'area' ? 'area' : value === 'disc' ? 'disc' : 'binned';
+    }
     catch (_) { return 'binned'; }
   }
 
@@ -302,7 +305,7 @@ async function createWebGPURHI(canvas, {
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
-    if (!['binned', 'disc'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
+    if (!['binned', 'disc', 'area'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -361,7 +364,7 @@ async function createWebGPURHI(canvas, {
     let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
-    let dofOwner = null;
+    let dofOwner = null, dofHistory = null, dofMotionCut = false, dofOpticalFrameCut = false;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
@@ -497,13 +500,15 @@ async function createWebGPURHI(canvas, {
       onError: error => console.warn('HDR exposure meter unavailable', error),
     }) ?? null;
     let proBufferBindGroups = null;
+    dofHistory = window.EngineDofHistory.create();
     let dofOutputBindGroup = null, dofFrameActive = false, dofFrameApplied = false, lastDofActive = false, dofSerial = 0, dofFailureReported = false, dofDemand = false;
     const dofViewActive = [];
     if (layeredDof) {
       const ray = window.EngineShaderChunks.webgpuRay;
       dofOwner = window.EngineWebGPUDof.create({ device, shaderFactories: {
         prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
-        gather: layeredDofKernel === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL,
+        gather: layeredDofKernel === 'area' ? ray.createRayDofAreaGatherWGSL
+          : layeredDofKernel === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL,
         composite: ray.createRayDofCompositeWGSL,
       } });
     }
@@ -930,6 +935,7 @@ async function createWebGPURHI(canvas, {
         characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
+        if (dofHistory?.frameOpen) dofHistory.discardFrame();
         if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
         const dofStopped = dofOwner?.dispose();
         const compilationStopped = proPipelines.stopCompilation();
@@ -1002,6 +1008,7 @@ async function createWebGPURHI(canvas, {
         proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
         dofOutputBindGroup = null;
         dofViewActive.length = 0;
+        dofHistory.clear();
       },
       updateSurfaceImagery(sample) {
         if(disposed)throw Error('Renderer disposed');
@@ -1037,6 +1044,7 @@ async function createWebGPURHI(canvas, {
             characterPass?.abort?.(encoder);
             abortTransmissionSample();
             encoder = null;
+            if (dofHistory?.frameOpen) dofHistory.discardFrame();
             if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
@@ -1122,6 +1130,9 @@ async function createWebGPURHI(canvas, {
         // Bookend begin: timestamps span scene/character/post/blit on this encoder.
         gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);
+        dofHistory.beginFrame({ realFrame: !frame.skipSceneRender });
+        dofMotionCut = false;
+        dofOpticalFrameCut = false;
         if (dofOwner && !frame.skipSceneRender) dofOwner.beginFrame();
         if (!frame.skipSceneRender && needsTransmissionObservation()) {
           try {
@@ -1140,6 +1151,21 @@ async function createWebGPURHI(canvas, {
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
         specularRequested = glossyRequested || indirectRequested || window.EngineReflectionDemand.needsSpecular(frame, { primaryWater, forceGlossy, forceIndirect });
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
+        const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
+        const viewHeight = Math.max(1, view.height ?? view.resolutionHeight ?? targets.state.targetHeight);
+        dofMotionCut = dofHistory.observeView(view.viewId ?? viewSlot, {
+          enabled: needsOutputDof(frame) && (layeredDof ? dofFrameActive : proPipelines.isCoreReady() && proPipelines.hasOutputDof()), mode: frame.dofMode || 0,
+          apertureDiameter: frame.aperture ?? 0, focusDistance: frame.focusDist, fov: frame.fov,
+          rect: [Math.trunc(Math.fround(view.eyeOffsetX ?? view.x ?? 0)), view.y || 0, viewWidth, viewHeight],
+        });
+        if (dofMotionCut) {
+          dofOpticalFrameCut = true;
+          // Do not mutate the host's previous presented-camera snapshot.
+          view = { ...view, prevMotion: { ...(view.prevMotion || frame.prevMotion), valid: 0 } };
+        }
+        // Compare-side assignment can restore the original frame packet. Retain
+        // an earlier eye's optical cut through the final shared post pass.
+        if (dofOpticalFrameCut) { frame.frameAlpha = 1; frame.resetMotionBlur = true; }
         const eligibleDofView = dofFrameActive && needsOutputDof(frame);
         if (layeredDof) {
           const previous = dofViewActive[viewSlot];
@@ -1163,8 +1189,6 @@ async function createWebGPURHI(canvas, {
           terrainTileUniform: sceneTextures.terrainTileUniform,
         });
 
-        const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
-        const viewHeight = Math.max(1, view.height ?? view.resolutionHeight ?? targets.state.targetHeight);
         {
           if (!proBufferBindGroups) {
             proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
@@ -1321,6 +1345,7 @@ async function createWebGPURHI(canvas, {
         if (!frame || !characterPass || frame.characterInRayScene) return;
         if (!drawState || !lighting || frame.skipSceneRender) return;
         if (!encoder) return;
+        if (dofMotionCut) drawState = { ...drawState, motionValid: false };
         let start = timings ? performance.now() : 0;
 
         // Mono scene-copy: sample scene/focus copies, never the live attachment.
@@ -1516,7 +1541,8 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); throw error; }
+        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        if (dofHistory?.frameOpen) dofHistory.afterSubmit();
         if (dofOwner?.getStatus().frameOpen) dofOwner.afterSubmit();
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
@@ -1557,6 +1583,7 @@ async function createWebGPURHI(canvas, {
       await transmissionObserver?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
         if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
+        if (dofHistory?.frameOpen) dofHistory.discardFrame();
         await dofOwner?.dispose();
         await exposureMeter?.dispose();
         await refitPass?.dispose();

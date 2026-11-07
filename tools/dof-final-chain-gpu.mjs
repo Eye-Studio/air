@@ -24,7 +24,7 @@ function half(value) {
 export async function runDofFinalChain([modulePath, output, fixtureMode = 'default', gatherVariant = 'binned']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output), 'Require absolute Dawn index.js and NEW output directory');
   assert.ok(fixtureMode === 'default' || fixtureMode === 'cost', 'Optional third argument must be cost');
-  assert.ok(['binned', 'disc'].includes(gatherVariant), 'Optional fourth argument must be binned or disc');
+  assert.ok(['binned', 'disc', 'area'].includes(gatherVariant), 'Optional fourth argument must be binned, disc or area');
   const cost = fixtureMode === 'cost', W = cost ? 960 : 128, H = cost ? 544 : 80, ROW = W * 8;
   assert.equal(ROW % 256, 0);
   await mkdir(output);
@@ -33,7 +33,7 @@ export async function runDofFinalChain([modulePath, output, fixtureMode = 'defau
     worldGeometry: true, primaryWater: true, globalRelief: false, cloudTransport: false });
   const sources = { source: build('outputRadiance'), final: build('outputResolved') };
   const factories = { prefilter: ray.createRayDofLayerPrefilterWGSL, reduce: ray.createRayDofReduceWGSL,
-    gather: gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
+    gather: gatherVariant === 'area' ? ray.createRayDofAreaGatherWGSL : gatherVariant === 'disc' ? ray.createRayDofDiscGatherWGSL : ray.createRayDofBinnedGatherWGSL, composite: ray.createRayDofCompositeWGSL };
   for (const [id, factory] of Object.entries(factories)) sources[id] = factory();
   for (const [id, code] of Object.entries(sources)) await writeFile(join(output, id + '.wgsl'), code, { flag: 'wx' });
   const uniformStruct = /struct FrameUniforms\s*\{([^}]+)\}/.exec(h.window.EngineWgslModuleSelector.maskStageComments(sources.final))[1];

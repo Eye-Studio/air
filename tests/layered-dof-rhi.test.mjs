@@ -37,7 +37,7 @@ test('ordinary final output encodes DOF before optics, preserves raw HDR and act
 });
 
 test('character and rigid final layers run before the single DOF finish', () => {
-  const events = [], context = { encoder: {}, frame: { proCharacterOutput: { viewSlot: 0 }, rasterRigidPending: false },
+  const events = [], context = { encoder: {}, dofMotionCut: false, frame: { proCharacterOutput: { viewSlot: 0 }, rasterRigidPending: false },
     characterPass: { draw() { events.push('character'); } },
     targets: { state: {}, copySceneForCharacter() { events.push('snapshot'); } },
     dispatchFinalOutput() { events.push('finish'); }, performance,

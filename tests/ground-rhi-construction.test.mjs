@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { setImmediate as tick } from 'node:timers/promises';
 import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
+import {createDofHistoryGuard} from '../engine/render/dof-history.mjs';
 
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const deferred = () => {
@@ -23,6 +24,7 @@ function host({ devicePromise, reflection = Promise.resolve(), failPost = false 
       requestDevice: () => devicePromise ?? Promise.resolve(device) }), getPreferredCanvasFormat: () => 'bgra8unorm' } },
     window: {
       EngineAdaptiveAerial: {create:createAdaptiveAerial},
+      EngineDofHistory: {create:createDofHistoryGuard},
       EngineRHIUtils: {}, EngineWebGPUUniforms: {},
       EngineWebGPUTextures: { createWebGPUSceneTextures: async () => ({ dispose: () => events.push('textures') }) },
       EngineWebGPUSceneBuffers: { createWebGPUSceneBuffers: () => ({ dispose: () => events.push('buffers') }) },

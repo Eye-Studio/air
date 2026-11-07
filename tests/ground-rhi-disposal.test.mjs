@@ -32,7 +32,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
-    primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null,
+    primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: null,
@@ -107,7 +107,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
     lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
     transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
       close() { events.push('observer:close'); return maps; } },
-    primaryReadback:null,adaptiveAerialOwner:null,dofOwner:null,lease:null,characterPass:null,reflectionCompilePromise:null,optionalJobs:{},outputDofPromise:null,
+    primaryReadback:null,adaptiveAerialOwner:null,dofOwner:null,dofHistory:null,lease:null,characterPass:null,reflectionCompilePromise:null,optionalJobs:{},outputDofPromise:null,
     proPipelines:{stopCompilation(){events.push('compiler:stop');return Promise.resolve();},disposeSkyFrame(){}},
     postPipelines:{stopUpscaleCompilation(){}},rigidLifetime:{abort(){}},rigidUploads:[],
     rigidPreparation:null,rocketPlumePreparation:null,rigidPass:null,rocketPlumePass:null,rigidTextures:new Set(),
@@ -142,7 +142,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const events = [];
   const resource = { dispose() {}, destroy() {} };
   const context = {
-    primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null,
+    primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: { onDeviceLost(value) { assert.equal(value, null); }, async release({ discard }) {

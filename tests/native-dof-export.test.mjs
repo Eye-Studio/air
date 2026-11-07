@@ -11,6 +11,7 @@ const specs = [
   ['ray-dof-reduce.js', 'dof_reduce.wgsl', 'createRayDofReduceWGSL', 'dofReduceMain'],
   ['ray-dof-binned-gather.js', 'dof_gather.wgsl', 'createRayDofBinnedGatherWGSL', 'dofGatherMain'],
   ['ray-dof-disc-gather.js', 'dof_disc_gather.wgsl', 'createRayDofDiscGatherWGSL', 'dofGatherMain'],
+  ['ray-dof-area-gather.js', 'dof_area_gather.wgsl', 'createRayDofAreaGatherWGSL', 'dofGatherMain'],
   ['ray-dof-composite.js', 'dof_composite.wgsl', 'createRayDofCompositeWGSL', 'dofCompositeMain'],
 ];
 

@@ -11,11 +11,13 @@ import { packDofGatherFrame } from '../engine/render/dof-gather-frame.mjs';
 import { measureDofImpulse } from './dof-energy-metrics.mjs';
 import { assessDofImpulseResults } from './dof-impulse-acceptance.mjs';
 
-export function buildDofImpulseCases() {
+export function buildDofImpulseCases({ radii = [2, 8, 24], mixed = true } = {}) {
+  assert.ok(Array.isArray(radii) && radii.length > 0 && radii.every(r => Number.isFinite(r) && r >= .5 && r <= 32));
+  assert.equal(new Set(radii).size, radii.length); assert.equal(typeof mixed, 'boolean');
   const width = 64, height = 64, center = [30, 32], neighbor = [38, 32];
   const cases = [];
-  for (const kind of ['near', 'far']) for (const radius of [2, 8, 24]) cases.push({ name: `${kind}-${radius}`, kind, radius, mixed: false });
-  cases.push({ name: 'near-mixed', kind: 'near', radius: 2, mixed: true });
+  for (const kind of ['near', 'far']) for (const radius of radii) cases.push({ name: `${kind}-${radius}`, kind, radius, mixed: false });
+  if (mixed) cases.push({ name: 'near-mixed', kind: 'near', radius: 2, mixed: true });
   for (const spec of cases) {
     const planes = Array.from({ length: 3 }, () => new Float32Array(width * height * 4));
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -48,12 +50,14 @@ function encodeHalf(value) {
   return (exponent + 15) * 1024 + Math.round((value / 2 ** exponent - 1) * 1024);
 }
 
-async function main([modulePath, output, variant = 'baseline']) {
+async function main([modulePath, output, variant = 'baseline', suite = 'energy']) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output));
-  assert.ok(['baseline', 'binned', 'disc'].includes(variant));
-  const fixture = buildDofImpulseCases(), context = { window: {} };
-  const file = variant === 'disc' ? 'ray-dof-disc-gather.js' : variant === 'binned' ? 'ray-dof-binned-gather.js' : 'ray-dof-gather.js';
-  const factory = variant === 'disc' ? 'createRayDofDiscGatherWGSL' : variant === 'binned' ? 'createRayDofBinnedGatherWGSL' : 'createRayDofGatherWGSL';
+  assert.ok(['baseline', 'binned', 'disc', 'area'].includes(variant));
+  assert.ok(['energy', 'continuity'].includes(suite));
+  const fixture = buildDofImpulseCases(suite === 'continuity' ? { radii: [2.828125, 2.830078125], mixed: false } : undefined), context = { window: {} };
+  const file = variant === 'area' ? 'ray-dof-area-gather.js' : variant === 'disc' ? 'ray-dof-disc-gather.js' : variant === 'binned' ? 'ray-dof-binned-gather.js' : 'ray-dof-gather.js';
+  const factory = variant === 'area' ? 'createRayDofAreaGatherWGSL' : variant === 'disc' ? 'createRayDofDiscGatherWGSL' : variant === 'binned' ? 'createRayDofBinnedGatherWGSL' : 'createRayDofGatherWGSL';
+  if (variant === 'area') vm.runInNewContext(await readFile(new URL('../shaders/webgpu/ray-dof-disc-gather.js', import.meta.url), 'utf8'), context);
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/' + file, import.meta.url), 'utf8'), context);
   const source = context.window.EngineShaderChunks.webgpuRay[factory]();
   await writeFile(join(output, 'gather.wgsl'), source);
@@ -77,7 +81,7 @@ async function main([modulePath, output, variant = 'baseline']) {
         { binding: 0, resource: { buffer: frame } }, ...inputs.map((t, i) => ({ binding: i + 1, resource: t.createView() })),
         { binding: 4, resource: sampler }, ...outputs.map((t, i) => ({ binding: i + 5, resource: t.createView() })),
       ] });
-      const results = [];
+      const results = [], means = new Map();
       for (const spec of fixture.cases) {
         for (let level = 0; level < 6; level++) for (let p = 0; p < 3; p++) {
           const size = 64 >> level, values = Uint16Array.from(spec.levels[level][p], encodeHalf);
@@ -101,14 +105,30 @@ async function main([modulePath, output, variant = 'baseline']) {
           const metrics = measureDofImpulse({ width: 64, height: 64, rgba: mean, channel: 0, center: fixture.center });
           const neighborMetrics = spec.mixed ? measureDofImpulse({ width: 64, height: 64, rgba: mean, channel: 2, center: fixture.neighbor }) : null;
           results.push({ name: spec.name, kind: spec.kind, radius: spec.radius, mode, frames, inputMass: fixture.inputMass, metrics, neighborMetrics });
+          if (suite === 'continuity') means.set(`${spec.name}-${mode}`, mean);
         }
       }
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
-      return { executionPassed: true, variant, scope: 'Actual isolated gather impulse energy and mixed-radius response; supplied CPU mip inputs, not full optical game or FPS', sourceSha256: createHash('sha256').update(source).digest('hex'), adapter: adapter.info.description, results, errors };
+      let continuity = null;
+      if (suite === 'continuity') {
+        const checks = [];
+        for (const kind of ['near', 'far']) for (const mode of [1, 2, 3]) {
+          const a = means.get(`${kind}-2.828125-${mode}`), b = means.get(`${kind}-2.830078125-${mode}`);
+          let massA = 0, massB = 0;
+          for (let p = 0; p < fixture.width * fixture.height; p++) { massA += a[p * 4]; massB += b[p * 4]; }
+          assert.ok(massA > 0 && massB > 0);
+          let normalizedL1 = 0;
+          for (let p = 0; p < fixture.width * fixture.height; p++) normalizedL1 += Math.abs(a[p * 4] / massA - b[p * 4] / massB);
+          checks.push({ kind, mode, normalizedL1, maximum: .01, massA, massB,
+            passed: normalizedL1 <= .01 && Math.abs(massA / 8 - 1) <= .05 && Math.abs(massB / 8 - 1) <= .05 });
+        }
+        continuity = { passed: checks.every(c => c.passed), radii: [2.828125, 2.830078125], checks };
+      }
+      return { executionPassed: true, variant, suite, continuity, scope: 'Actual isolated gather impulse energy and mixed-radius response; supplied CPU mip inputs, not full optical game or FPS', sourceSha256: createHash('sha256').update(source).digest('hex'), adapter: adapter.info.description, results, errors };
     } finally { owned.forEach(r => r.destroy()); closing = true; device.destroy(); }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
-  await writeFile(join(output, 'assessment.json'), JSON.stringify(assessDofImpulseResults({ results: report.results, center: fixture.center }), null, 2));
+  await writeFile(join(output, 'assessment.json'), JSON.stringify(report.continuity || assessDofImpulseResults({ results: report.results, center: fixture.center }), null, 2));
   console.log(JSON.stringify({ ...report, results: report.results.map(r => ({ name: r.name, mode: r.mode, frames: r.frames, metrics: r.metrics })) }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)

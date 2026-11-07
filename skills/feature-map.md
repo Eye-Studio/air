@@ -32,6 +32,9 @@ R24 (15-53% dark core). Existing energy gates are insufficient; do not activate.
 Filled-disc successor: `docs/dof-disc-candidate-2026-11-07.md`; explicit query
 `layeredDof=disc` passes unchanged energy/shape and owner GPU gates, ~1.70ms
 full-chain controlled960x544 component. Default/public/method/XR gates stay open.
+Continuous-area/autofocus successor: `docs/dof-optical-history-and-area-2026-11-07.md`.
+`layeredDof=area` fixes adjacent-CoC popping; real-submit optical history guard
+handles autofocus/compare/compile promotion. Mixed2x2 and moving halo bugs OPEN.
 
 Opt-in ordinary DOF routing: `docs/dof-browser-routing-2026-11-07.md`.
 Shared owner before final optics, raw exposure HDR retained, compare snapshots,

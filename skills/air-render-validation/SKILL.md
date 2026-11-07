@@ -10,6 +10,9 @@ from valid shaders, conserved energy or tiny128x80 GPU timestamps.
 Successor docs/dof-disc-candidate-2026-11-07.md passes BOTH exact energy and
 shape gates; screen-sized960x544component1.70ms is still not game FPS. Distinct
 methods/borders/phase/occlusion/ordinary/native/XR acceptance remain open.
+Continuity successor: docs/dof-optical-history-and-area-2026-11-07.md. Adjacent
+half-CoC test fails lattice L1.8889, area passes.000489; energy/shape still pass.
+Keep autofocus history reset distinct from moving-halo provenance: latter OPEN.
 
 Contiguous Primary view baseline: docs/primary-camera-batch-2026-11-07.md.
 One submission/map,A/horizon/A8each, medians.806/6.055/.807ms, drift.119%.

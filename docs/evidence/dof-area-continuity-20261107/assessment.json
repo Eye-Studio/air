@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "radii": [
+    2.828125,
+    2.830078125
+  ],
+  "checks": [
+    {
+      "kind": "near",
+      "mode": 1,
+      "normalizedL1": 0.0004885197850512668,
+      "maximum": 0.01,
+      "massA": 7.99609375,
+      "massB": 7.99609375,
+      "passed": true
+    },
+    {
+      "kind": "near",
+      "mode": 2,
+      "normalizedL1": 0.0004885197850512668,
+      "maximum": 0.01,
+      "massA": 7.99609375,
+      "massB": 7.99609375,
+      "passed": true
+    },
+    {
+      "kind": "near",
+      "mode": 3,
+      "normalizedL1": 0.0004885197850512668,
+      "maximum": 0.01,
+      "massA": 7.99609375,
+      "massB": 7.99609375,
+      "passed": true
+    },
+    {
+      "kind": "far",
+      "mode": 1,
+      "normalizedL1": 0.0004885197850512668,
+      "maximum": 0.01,
+      "massA": 7.99609375,
+      "massB": 7.99609375,
+      "passed": true
+    },
+    {
+      "kind": "far",
+      "mode": 2,
+      "normalizedL1": 0.0004885197850512668,
+      "maximum": 0.01,
+      "massA": 7.99609375,
+      "massB": 7.99609375,
+      "passed": true
+    },
+    {
+      "kind": "far",
+      "mode": 3,
+      "normalizedL1": 0.0004885197850512668,
+      "maximum": 0.01,
+      "massA": 7.99609375,
+      "massB": 7.99609375,
+      "passed": true
+    }
+  ]
+}

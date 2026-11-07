@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { assessRetainedDofShape } from '../tools/dof-shape-assessment.mjs';
 import { assessDofImpulseResults } from '../tools/dof-impulse-acceptance.mjs';
 import { measureDofImpulse } from '../tools/dof-energy-metrics.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
+import { readDofMeanFrames } from './helpers/dof-mean-frames.mjs';
 
 const root = name => new URL(`../docs/evidence/dof-${name}-20261107/`, import.meta.url);
 const read = (name, file) => readFileSync(new URL(file, root(name)));
@@ -22,12 +22,7 @@ test('exact disc candidate passes unchanged energy and filled-disc gates on actu
   const report = json('disc-impulse'); assert.equal(report.sourceSha256, sourceSha); assert.deepEqual(report.errors, []);
   const results = [];
   for (const result of report.results) {
-    const mean = new Float64Array(64 * 64 * 4);
-    for (let seed = 0; seed < result.frames; seed++) {
-      const bytes = gunzipSync(read('disc-impulse', `${result.name}-${result.mode}-${seed}.bin.gz`));
-      assert.equal(bytes.length, mean.length * 2);
-      for (let i = 0; i < mean.length; i++) mean[i] += decodeHalf(bytes.readUInt16LE(i * 2)) / result.frames;
-    }
+    const mean = readDofMeanFrames(root('disc-impulse'), result);
     const metrics = measureDofImpulse({ width: 64, height: 64, rgba: mean, channel: 0, center: [30, 32] });
     assert.deepEqual(metrics, result.metrics); results.push({ ...result, metrics });
   }

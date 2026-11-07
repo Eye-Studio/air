@@ -5,6 +5,15 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Optical history +continuous aperture: `../../docs/dof-optical-history-and-area-2026-11-07.md`.
+Pure transactional f32 per-view guard cuts on autofocus/optics/readiness changes,
+commits only after real submit, preserves compare cuts, clears on resize.
+`?layeredDof=area` integrates circle/pixel area: adjacent-CoC L1 .8889 ->.000489;
+unchanged energy/shape gates pass, controlled960x544full-chain2.294ms (not FPS).
+Original disc/default sources unchanged; native WGSL/Naga export only.
+KNOWN bugs: prefilter2x2 mixed-CoC aggregation and dynamic halo history provenance
+remain. Area continuity does NOT close subpixel geometry/occlusion/game/VR gates.
+
 Filled-disc QA successor: `../../docs/dof-disc-candidate-2026-11-07.md`.
 `?layeredDof=disc` uses exact source radius/color +257lattice-count normalizer;
 source9cb0e1aa passes unchanged21energy/12shape gates (no dark core), complete
@@ -12,7 +21,7 @@ owner odd-eye/Off checks and960x544full-chain component execution (~1.70ms).
 All3selectors currently ONE deterministic operator, not distinct Noise/methods.
 Clamp-border/phase/occlusion/moving-game/FPS/native/XR still open; default stays.
 
-Current bokeh SHAPE gate FAILS: `../../docs/dof-final-chain-and-shape-2026-11-07.md`.
+Rejected binned SHAPE gate: `../../docs/dof-final-chain-and-shape-2026-11-07.md`.
 Exact binned805c7e7b conserves energy but R24 dark aperture core is15-53%; Noise
 already averages16frames. All3methods FAIL the new filled-disc gate. Do not
 activate/release it as a fix. Full shared correction->owner->optics GPU30controls
