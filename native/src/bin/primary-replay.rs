@@ -1,4 +1,6 @@
 //! Isolated current Primary over retained scene bytes, not an ordinary frame/FPS.
+#[path = "primary-replay/batch.rs"]
+mod batch;
 #[path = "specular-replay/capture_io.rs"]
 mod capture_io;
 #[path = "../gfx/dxc_discovery.rs"]
@@ -22,6 +24,7 @@ use std::{
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const CAPTURE: &str = "bedb82a5c29a9902aed0dd931e0006b9ff75cfb18a15ad23937730e2ca50d68b";
 const SOURCE: &str = "cfd6712d96424c3a52543adaab33dbb6ba498e6f17d781de07f30f1d02ee6b78";
+const REGIONAL_SOURCE: &str = "d6222739fed970f2fff875b4d043067bf8144ed882a3183b14977cdfa37c1c2f";
 const WIDTH: u32 = 788;
 const HEIGHT: u32 = 559;
 const DRAWS: usize = 8;
@@ -57,8 +60,8 @@ struct Target {
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     require(
-        args.len() == 4,
-        "Usage: primary-replay CAPTURE STAGE_JSON EMPTY_OUTPUT vulkan|dx12",
+        args.len() == 4 || args.len() == 6 && args[4] == "--batch",
+        "Usage: primary-replay CAPTURE STAGE_JSON EMPTY_OUTPUT vulkan|dx12 [--batch CAMERA_PLAN]",
     )?;
     let output = Path::new(&args[2]);
     require(
@@ -67,6 +70,16 @@ fn main() -> Result<()> {
     )?;
     let capture = capture_io::load(Path::new(&args[0]))?;
     require(capture.sha256 == CAPTURE, "Exact retained capture required")?;
+    let batch_plan = if args.len() == 6 {
+        require(
+            fs::metadata(&args[5])?.len() <= 64 * 1024,
+            "Bounded camera plan required",
+        )?;
+        let plan: Value = serde_json::from_slice(&fs::read(&args[5])?)?;
+        Some(batch::validate_plan(&capture, &plan)?)
+    } else {
+        None
+    };
     require(
         fs::metadata(&args[1])?.len() <= 2 * 1024 * 1024,
         "Bounded stage file required",
@@ -82,9 +95,21 @@ fn main() -> Result<()> {
         "Explicit isolated diagnostic contract required",
     )?;
     let code = stage["code"].as_str().ok_or("Missing source")?;
+    let selected_source = if stage["sourceVariant"].is_null() {
+        SOURCE
+    } else if stage["sourceVariant"] == "primary-regional-parent-elision"
+        && stage["qaOnly"] == true
+        && stage["baseSourceSha256"] == SOURCE
+        && batch_plan.is_some()
+        && stage["candidateAdmission"]["performanceAccepted"] == false
+    {
+        REGIONAL_SOURCE
+    } else {
+        return Err("Unadmitted Primary source variant".into());
+    };
     require(
-        format!("{:x}", Sha256::digest(code.as_bytes())) == SOURCE
-            && stage["sourceSha256"] == SOURCE,
+        format!("{:x}", Sha256::digest(code.as_bytes())) == selected_source
+            && stage["sourceSha256"] == selected_source,
         "Exact current Primary source required",
     )?;
     require(
@@ -269,6 +294,40 @@ fn main() -> Result<()> {
         return Err(error.into());
     }
     device.push_error_scope(wgpu::ErrorFilter::Validation);
+    if let Some(plan) = batch_plan {
+        let mut report = batch::run(
+            batch::Context {
+                device: &device,
+                queue: &queue,
+                pipeline: &pipeline,
+                scene: &scene,
+                outputs: &target_group,
+                targets: &targets,
+                captured: &captured,
+                output,
+                source_sha: selected_source,
+            },
+            &plan,
+        )?;
+        if let Some(error) = pollster::block_on(device.pop_error_scope()) {
+            return Err(error.into());
+        }
+        require(
+            errors.lock().unwrap().is_empty(),
+            "Uncaptured batch device errors",
+        )?;
+        device.destroy();
+        device.poll(wgpu::Maintain::Wait);
+        report["adapter"] = json!(info.name);
+        report["backend"] = json!(format!("{:?}", info.backend));
+        report["compileMs"] = json!(compile_ms);
+        save(
+            &output.join("report.json"),
+            serde_json::to_vec_pretty(&report)?.as_slice(),
+        )?;
+        println!("{report}");
+        return Ok(());
+    }
     let query = device.create_query_set(&wgpu::QuerySetDescriptor {
         label: Some("isolated-primary-timing"),
         ty: wgpu::QueryType::Timestamp,

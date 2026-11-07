@@ -8,6 +8,12 @@ Historical implementation/evidence details remain in
 
 ## Current Performance Evidence
 
+Controlled current Primary camera batch:
+`docs/primary-camera-batch-2026-11-07.md`, single-submit native owner in
+`native/src/bin/primary-replay/batch.rs`. Qualified orientation sensitivity7.5x,
+not ground-clearance/FPS proof. Shared primary regional elision remains QA-only
+and UNADMITTED after native timing drift; `docs/primary-regional-elision-2026-11-07.md`.
+
 Isolated current Primary over retained scene:
 `docs/retained-primary-profile-2026-11-07.md`,
 `native/src/bin/primary-replay.rs`, shared QA resource owner

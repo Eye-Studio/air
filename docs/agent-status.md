@@ -42,6 +42,20 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- New contiguous Primary A/horizon/A is a QUALIFIED baseline: child34400/0,
+  25passes/one submission/map,24finiteexact outputs, original restored exactly.
+  Medians.80576/6.05504/.80672ms; control drift.119%, allwithin<=1.81%.
+  Horizon costs7.5x downward at SAME retainedposition/radialheight370m; not a
+  true low-eye/terrain-clearance or live-frame FPS result. Native/CPU admit only
+  nine axis words; WORLDup derivedfrombodycenter, notY. Next investigate actual
+  Primary work near horizon or explicit low-camera clearance, not overhead-only
+  assumptions. docs/primary-camera-batch-2026-11-07.md.
+- Shared regional elision for PRIMARY was separately tested (not priorSolar):
+  compiler4.705->4.743s passes1.10. Allnativeimages exact, BUT candidate internal
+  timing drifts63% A/57% horizon: NOT ADMITTED; stop before after-control or
+  activation, no source/warmup sweep. docs/primary-regional-elision-2026-11-07.md.
+  All four owned compiler/GPU jobs terminal; production remains5f7f4a87d.
+
 - New Primary component observer is terminal: child9364/exit0/11.605s; literal
   current trace/retainedscene, whole99x70/independent4outputs, omitpoison and
   eight finite exact repeats pass. Rawplanes/source/report are retained.

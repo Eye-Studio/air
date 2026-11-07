@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Contiguous Primary view baseline: docs/primary-camera-batch-2026-11-07.md.
+One submission/map,A/horizon/A8each, medians.806/6.055/.807ms, drift.119%.
+Onlyaxes change, not370mradialheight/terrainclearance. Camera/worldup notY.
+Primaryregionalsharedkernel compilerpasses butnative timingfails63%drift:
+docs/primary-regional-elision-2026-11-07.md. Exactimages NOTspeedadmission;
+noafter/activation/warmupsweep. Originalsite/FPSgoalremainsopen.
+
 Retained Primary: docs/retained-primary-profile-2026-11-07.md. Literaltrace,
 whole99x70 dispatch (NOT12Speculartiles), independent4targets; poisonomit and
 8finiteexactrepeats pass. Samples1.99->4.26ms trend, no steady/FPS ranking.

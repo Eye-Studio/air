@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "stdout.log.gz",
+      "bytes": 16201,
+      "sha256": "2378d88d981439970205298e817d6c119c55150f7389dee242b49028e7d73e97"
+    },
+    {
+      "file": "stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "guard.json.gz",
+      "bytes": 539,
+      "sha256": "fbb0a55259f55a2469814bbbec96ff360e7ef955cb8d7f38fded9464c5c986f6"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 24300,
+      "sha256": "563d771c70fe469e545383dc0f83529b28ca10457a097db8e11ea3d0ffde5d8e"
+    },
+    {
+      "file": "camera-plan.json.gz",
+      "bytes": 6914,
+      "sha256": "f2e934fc181b6d22678866b37d231554db4100e0b3114a5e8e9b85945d80545d"
+    },
+    {
+      "file": "horizon-albedo.png.gz",
+      "bytes": 11534,
+      "sha256": "c5a2d6dcd8b5b43c5da5e661751fd9738b6f58a68a8551a288ad6b3e45880acc"
+    },
+    {
+      "file": "horizon-hit0.bin.gz",
+      "bytes": 7047872,
+      "sha256": "f70e7641ee39d4e54d45c523c341f2de3af89da4bb4b520852cb1ab6b7f51502"
+    },
+    {
+      "file": "horizon-hit1.bin.gz",
+      "bytes": 3523936,
+      "sha256": "11606f2e3ba363a28053fd89b5bad07eb580156b8af6ad663282d73ff1de0b6b"
+    },
+    {
+      "file": "horizon-hit2.bin.gz",
+      "bytes": 3523936,
+      "sha256": "3e6c46addb854f0d52dc5bc713444b2516b0660afd95fe971e9d03a1c7936d3b"
+    },
+    {
+      "file": "horizon-hit3.bin.gz",
+      "bytes": 3523936,
+      "sha256": "a78d8efe419d55a7fc7d07764a5be2d15995bdb6ce4740b186abd988910b3f7c"
+    },
+    {
+      "file": "focused-tests.log.gz",
+      "bytes": 2227,
+      "sha256": "eee075ccf39dd32c2be02640b962bef7ea9b29be18c6ebef45d9df67939f6101"
+    },
+    {
+      "file": "native-tests.log.gz",
+      "bytes": 37980,
+      "sha256": "cfd9737f5cff12096826ad5994e40513b48c924839c35ee76f0314d50aa2496c"
+    }
+  ]
+}
