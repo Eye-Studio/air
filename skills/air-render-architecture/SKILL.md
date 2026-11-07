@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sampled Direct: `../../docs/dof-aperture-direct-2026-11-07.md`. Reuses5compact
+dry modules/16B record and group2 tileABI; opticalpacket/mask move togroup3.
+Sameimmutable snapshot required across visibility+all5stages. No globaluCamPos
+override: precisionanchor funcs use NOMINALframe while explicit camera legs
+move. ActualLab HDR controls pass,15Naga exports only; no ordinaryowner/default.
+
 Optical visibility producer: `../../docs/dof-aperture-visibility-producer-2026-11-07.md`.
 ManifestapertureVisibility is demand-only/notstartup. Group2sample16B + sampled
 uint8x8tilemask; separate primary-format4Gbuffers. Off/unselected untouched,

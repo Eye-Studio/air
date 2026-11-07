@@ -179,6 +179,12 @@ and the relevant knowledge together; documentation must not outrun acceptance.
 
 ## Latest DOF Visibility Evidence
 
+`docs/dof-aperture-direct-2026-11-07.md` maps the shared five-stage dry Direct
+adaptor, optional native export and actual visibility->HDR/reference controls.
+Sampled camera legs must not change nominal precision anchors or authored
+lights. Automatic demand/owner, other sampled effects, multi-sample integration,
+history and ordinary image/frame-budget acceptance remain open.
+
 `docs/dof-aperture-visibility-producer-2026-11-07.md` maps shared manifest pass,
 `ray-primary-entry.js`, immutable `engine/render/aperture-visibility-frame.mjs`,
 explicit native export, actual sphere visibility GPU controls and raw receipts.

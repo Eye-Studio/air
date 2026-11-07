@@ -49,6 +49,21 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Sampled-ray Direct component: docs/dof-aperture-direct-2026-11-07.md.
+  Optional5stage drycompact adaptor keeps16Bscratch/group2tile, optical packet/
+  mask group3. Audited camera legs sampled; nominal worldprecisionanchors and
+  physical lights unchanged, unknownconsumers/deferredsky/wet failclosed.
+  ActualD3D12 12cases: F16HDR equals CPU-camera reference, central ordinary
+  byteexact, wrongpinhole control fails41pixels;8realhiddenHDR witnesses.
+  196file6source receipt,9tests pass,15nativeNaga exports pass; no worldGPU/
+  atmosphericSun/lineLight acceptance. Cargo11.10s/web151.0s pass;
+  fullNode4613pass/38skip/0fail, independent finalreview no blocker. All owned
+  GPU/build/test processes terminal. Actual lens support is NOT bounded by
+  legacy32px postCoC cap; future demand must be genuinely conservative.
+  No default/radiance owner/autodemand/DOF integration/deploy. Next conservative
+  owner+demand, sample integration/history and remaining sampled effects/late
+  raster; do not use ordinary pinhole passes for them. Full goal remains intact.
+
 - Shared aperture visibility producer:
   docs/dof-aperture-visibility-producer-2026-11-07.md. Actual scene trace from
   per-view16B lens packet +8x8uint demand, separate4Gbuffers. Nine D3D12

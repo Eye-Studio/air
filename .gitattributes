@@ -59,3 +59,5 @@ docs/evidence/native-dof-auxiliary-20261107/** -text whitespace=cr-at-eol,-blank
 docs/evidence/dof-occlusion-20261107/** -text whitespace=cr-at-eol,-blank-at-eof
 docs/evidence/aperture-visibility-20261107/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/aperture-visibility-20261107/**/*.bin binary
+docs/evidence/aperture-direct-20261107/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/aperture-direct-20261107/**/*.bin binary

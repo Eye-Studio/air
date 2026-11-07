@@ -1,13 +1,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
-export async function pack([gpu, native, output]) {
+export async function pack([gpu, native, output, mode = 'visibility']) {
   if (![gpu, native, output].every(p => typeof p === 'string' && isAbsolute(p))) throw RangeError('Require absolute GPU/native/NEW archive paths');
+  if (!['visibility', 'direct'].includes(mode)) throw RangeError('Unknown aperture evidence mode');
   await mkdir(output);
   const files = [], sources = [], sha = b => createHash('sha256').update(b).digest('hex');
   const save = async (name, bytes) => {
+    await mkdir(dirname(join(output, name)), { recursive: true });
     await writeFile(join(output, name), bytes, { flag: 'wx' }); files.push({ file: name, bytes: bytes.length, sha256: sha(bytes) });
   };
   const report = JSON.parse(await readFile(join(gpu, 'report.json'), 'utf8'));
@@ -21,20 +23,29 @@ export async function pack([gpu, native, output]) {
   await save('gpu/report.json', await readFile(join(gpu, 'report.json')));
   const catalog = JSON.parse(await readFile(join(native, 'manifest.json'), 'utf8'));
   for (const record of catalog.records) {
-    if (!/^[\w.-]+\.wgsl$/.test(record.file)) throw Error('Unsafe native path');
+    if (!/^(?:[\w-]+\/)?[\w.-]+\.wgsl$/.test(record.file)) throw Error('Unsafe native path');
     const bytes = await readFile(join(native, record.file));
     if (bytes.length !== record.bytes || sha(bytes) !== record.sha256) throw Error('Native source pin mismatch');
     await save(`native/${record.file}`, bytes);
   }
-  for (const file of ['manifest.json', 'naga.json']) await save(`native/${file}`, await readFile(join(native, file)));
-  for (const path of ['shaders/webgpu/ray-primary-entry.js', 'shaders/webgpu/ray-pass-manifest.js',
-    'engine/render/aperture-visibility-frame.mjs', 'native/tools/export-aperture-visibility.mjs', 'tools/aperture-visibility-gpu.mjs']) {
+  await save('native/manifest.json', await readFile(join(native, 'manifest.json')));
+  if (mode === 'visibility') await save('native/naga.json', await readFile(join(native, 'naga.json')));
+  else for (const profile of new Set(catalog.records.map(r => r.profile))) {
+    if (!['lab', 'world-dry', 'world-dry-relief'].includes(profile)) throw Error('Unexpected optical Direct profile');
+    await save(`native/${profile}/graph.json`, await readFile(join(native, profile, 'graph.json')));
+  }
+  const sourcePaths = mode === 'visibility' ? ['shaders/webgpu/ray-primary-entry.js', 'shaders/webgpu/ray-pass-manifest.js',
+    'engine/render/aperture-visibility-frame.mjs', 'native/tools/export-aperture-visibility.mjs', 'tools/aperture-visibility-gpu.mjs']
+    : ['shaders/webgpu/ray-direct-transport-builder.js', 'shaders/webgpu/ray-pro-gbuffer.js', 'shaders/webgpu/ray-header.js',
+      'engine/render/aperture-visibility-frame.mjs', 'native/tools/export-aperture-direct.mjs', 'tools/aperture-direct-gpu.mjs'];
+  for (const path of sourcePaths) {
     const bytes = Buffer.from((await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n'));
     const file = `sources/${sources.length}.txt`; await save(file, bytes);
     sources.push({ path, file, sha256: sha(bytes) });
   }
   const index = { schemaVersion: 1, files, sources,
-    scope: 'Actual D3D12 unshaded aperture visibility; five shared Naga exports. No full DOF/native-runtime/FPS acceptance.' };
+    scope: mode === 'visibility' ? 'Actual D3D12 unshaded aperture visibility; five shared Naga exports. No full DOF/native-runtime/FPS acceptance.'
+      : 'Actual D3D12 five-stage dry optical Direct HDR; fifteen shared Naga exports. No full DOF/native-runtime/FPS acceptance.' };
   await writeFile(join(output, 'index.json'), JSON.stringify(index, null, 2), { flag: 'wx' });
   return index;
 }

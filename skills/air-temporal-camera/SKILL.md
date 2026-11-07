@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Sampled Direct: `../../docs/dof-aperture-direct-2026-11-07.md`. Optional5dry
+stages/16Bscratch; same optical packet+mask atgroup3. Entries and audited camera
+legs use sampledorigin, NOMINALprecisionanchors stay unchanged. Actual12Lab
+GPUcases matchCPU-camera HDR; wrongpinhole control41pixelsFAIL, central exact.
+15Naga exports are NOT worldGPU/Sun/atmosphere acceptance. Owner/autodemand/
+integration/history/water/late-raster/other sampled effects remain open.
+
 Shared optical visibility: `../../docs/dof-aperture-visibility-producer-2026-11-07.md`.
 Canonical scene trace from16B per-view lens packet +8x8R32Uint demand; separate
 four Gbuffers, selected pixels only, central sample bitexact after pinhole fastpath.

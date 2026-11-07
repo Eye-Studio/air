@@ -483,6 +483,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Optical Direct: docs/dof-aperture-direct-2026-11-07.md. Freshvisibility +5real
+stages,12Labcontrols; CPUray reference exactF16, wrongpinhole rejects41pixels
+under SAME tolerance. Separate immutable referenceuniforms; physical lampfixed.
+RawHDR/scratch/eye/partialmask verified;15Naga exports are NOT worldGPU/Sun/
+atmosphere acceptance. Keep source anchors vs runtime camera proof distinct.
+
 Optical producer: docs/dof-aperture-visibility-producer-2026-11-07.md. Actual
 canonical+aperture primary pipelines, nine controls, all4rawplanes independently
 checked. Central exact, selected69/full117/Off0; rear4pixelreveal. First central

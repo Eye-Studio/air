@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "profile": "lab",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "lab/direct-prepare.wgsl",
+      "bytes": 31700,
+      "sha256": "004220bcd0b89c10d563256151fb91bea8aa655a93bd06a1d078f682a194e833"
+    },
+    {
+      "profile": "lab",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "lab/direct-lighting.wgsl",
+      "bytes": 44801,
+      "sha256": "937d7adf0f50f2893c4319522d00ca711cfcede543bf0b070ba3a1a73779d579"
+    },
+    {
+      "profile": "lab",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "lab/direct-solar-visibility.wgsl",
+      "bytes": 33529,
+      "sha256": "2e91ed6ba3bb37f0a45684e87289f9b921fd6342fb351e10d9001fc67d7eeb54"
+    },
+    {
+      "profile": "lab",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "lab/direct-solar-lighting.wgsl",
+      "bytes": 23588,
+      "sha256": "40f6889850e9ba5eadf7a120cc75ab951669411ddba4e6b4a9d370a3a5b3a72c"
+    },
+    {
+      "profile": "lab",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "lab/direct-compose.wgsl",
+      "bytes": 21145,
+      "sha256": "36ad9c270bd8bb03e27f0fdc94e902df873be8fc4b36897dd187f480a892349c"
+    },
+    {
+      "profile": "world-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "world-dry/direct-prepare.wgsl",
+      "bytes": 47000,
+      "sha256": "5793923af8f367e2c3483c49c1c9f9f9d03c610215ec67ff371b319c0d3e72f2"
+    },
+    {
+      "profile": "world-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "world-dry/direct-lighting.wgsl",
+      "bytes": 52954,
+      "sha256": "df290157c87b9f6c1f3fa586c1c27193a3e75766681d8d5606d9ebdf657c21b4"
+    },
+    {
+      "profile": "world-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "world-dry/direct-solar-visibility.wgsl",
+      "bytes": 49349,
+      "sha256": "87bfc4ca56956829bfa321e90061fb382aa2ffe83e624be8e290635ef0ca85d8"
+    },
+    {
+      "profile": "world-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "world-dry/direct-solar-lighting.wgsl",
+      "bytes": 38888,
+      "sha256": "508c5f06ed41d22f5362afc88d07c2c1de47d8b8f2b2799722969b1f46a2c3b5"
+    },
+    {
+      "profile": "world-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false
+      },
+      "file": "world-dry/direct-compose.wgsl",
+      "bytes": 21127,
+      "sha256": "8e0786ee260be1975645b23ee6445b6e5a1caea5f945ec72677d52538705e1d8"
+    },
+    {
+      "profile": "world-dry-relief",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false,
+        "globalRelief": true,
+        "reliefSourceCapability": "overview-v1"
+      },
+      "file": "world-dry-relief/direct-prepare.wgsl",
+      "bytes": 55034,
+      "sha256": "51d476f5fe81803fc90e329755e9811bfaa0a9ecd8096588ef601a6540ea3690"
+    },
+    {
+      "profile": "world-dry-relief",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false,
+        "globalRelief": true,
+        "reliefSourceCapability": "overview-v1"
+      },
+      "file": "world-dry-relief/direct-lighting.wgsl",
+      "bytes": 60988,
+      "sha256": "da01a709e1b2b6895757f575c9f32212ec6f2b97a8bc9e4834c87aa1853a3588"
+    },
+    {
+      "profile": "world-dry-relief",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false,
+        "globalRelief": true,
+        "reliefSourceCapability": "overview-v1"
+      },
+      "file": "world-dry-relief/direct-solar-visibility.wgsl",
+      "bytes": 57383,
+      "sha256": "9785cca9db734ae74adb8df4da25117ab4751c520f78e063ded46b2bd5fda102"
+    },
+    {
+      "profile": "world-dry-relief",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false,
+        "globalRelief": true,
+        "reliefSourceCapability": "overview-v1"
+      },
+      "file": "world-dry-relief/direct-solar-lighting.wgsl",
+      "bytes": 46922,
+      "sha256": "5e1f86023f9bb523228930607de8c05c6f5f522de6d1b6371752676960276b04"
+    },
+    {
+      "profile": "world-dry-relief",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "primaryWater": false,
+        "lineLighting": false,
+        "cloudTransport": false,
+        "primarySkyDeferred": false,
+        "globalRelief": true,
+        "reliefSourceCapability": "overview-v1"
+      },
+      "file": "world-dry-relief/direct-compose.wgsl",
+      "bytes": 21758,
+      "sha256": "e4356aacc7e2d256692bbbbec99b073e3c1f6e958107bfb77f7887173973a216"
+    }
+  ],
+  "validations": [
+    {
+      "file": "lab/direct-prepare.wgsl",
+      "sha256": "004220bcd0b89c10d563256151fb91bea8aa655a93bd06a1d078f682a194e833",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "lab/direct-lighting.wgsl",
+      "sha256": "937d7adf0f50f2893c4319522d00ca711cfcede543bf0b070ba3a1a73779d579",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "lab/direct-solar-visibility.wgsl",
+      "sha256": "2e91ed6ba3bb37f0a45684e87289f9b921fd6342fb351e10d9001fc67d7eeb54",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "lab/direct-solar-lighting.wgsl",
+      "sha256": "40f6889850e9ba5eadf7a120cc75ab951669411ddba4e6b4a9d370a3a5b3a72c",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "lab/direct-compose.wgsl",
+      "sha256": "36ad9c270bd8bb03e27f0fdc94e902df873be8fc4b36897dd187f480a892349c",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry/direct-prepare.wgsl",
+      "sha256": "5793923af8f367e2c3483c49c1c9f9f9d03c610215ec67ff371b319c0d3e72f2",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry/direct-lighting.wgsl",
+      "sha256": "df290157c87b9f6c1f3fa586c1c27193a3e75766681d8d5606d9ebdf657c21b4",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry/direct-solar-visibility.wgsl",
+      "sha256": "87bfc4ca56956829bfa321e90061fb382aa2ffe83e624be8e290635ef0ca85d8",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry/direct-solar-lighting.wgsl",
+      "sha256": "508c5f06ed41d22f5362afc88d07c2c1de47d8b8f2b2799722969b1f46a2c3b5",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry/direct-compose.wgsl",
+      "sha256": "8e0786ee260be1975645b23ee6445b6e5a1caea5f945ec72677d52538705e1d8",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry-relief/direct-prepare.wgsl",
+      "sha256": "51d476f5fe81803fc90e329755e9811bfaa0a9ecd8096588ef601a6540ea3690",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry-relief/direct-lighting.wgsl",
+      "sha256": "da01a709e1b2b6895757f575c9f32212ec6f2b97a8bc9e4834c87aa1853a3588",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry-relief/direct-solar-visibility.wgsl",
+      "sha256": "9785cca9db734ae74adb8df4da25117ab4751c520f78e063ded46b2bd5fda102",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry-relief/direct-solar-lighting.wgsl",
+      "sha256": "5e1f86023f9bb523228930607de8c05c6f5f522de6d1b6371752676960276b04",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    },
+    {
+      "file": "world-dry-relief/direct-compose.wgsl",
+      "sha256": "e4356aacc7e2d256692bbbbec99b073e3c1f6e958107bfb77f7887173973a216",
+      "exitCode": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "stderr": ""
+    }
+  ],
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "shaderCompiled": false,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional shared five-stage dry optical Direct export; not final HDR effects, native dispatch or complete DOF"
+}

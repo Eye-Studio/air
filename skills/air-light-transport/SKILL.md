@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Optical Direct: `../../docs/dof-aperture-direct-2026-11-07.md`. Reuses5small
+dry stages, no clonedlighting. Explicit sampled entryray and audited sky/
+cameraSun/atmospherecamera legs; authoredlights and nominal precisionanchors
+unchanged. Unknownconsumers/wet/deferredsky reject. ActualLab headlamp+emission
+reference exact; wrongpinhole rejects41pixels. SunOFF fixture does NOT prove
+world/Solar/atmospheric transport; remaining effects/runtime owner still open.
+
 One-bounce energy: `../../docs/indirect-energy-2026-11-07.md`. Ordinary indirect
 uses mean cosine-sampled radiance, without .32 suppression/1.15 miss boost or
 unoccluded .030 secondary-hit sky. Emission/direct Sun remain. Ambient OFF is

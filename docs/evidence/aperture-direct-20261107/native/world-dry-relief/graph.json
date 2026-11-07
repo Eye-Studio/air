@@ -1,0 +1,400 @@
+{
+  "diagnosticOnly": true,
+  "primaryWater": false,
+  "entryPoint": "directMain",
+  "workgroupSize": [
+    8,
+    8,
+    1
+  ],
+  "binding": {
+    "group": 2,
+    "binding": 0,
+    "prepare": "read_write",
+    "lighting": "read_write",
+    "compose": "read",
+    "solarLighting": "read_write",
+    "solarVisibility": "read_write"
+  },
+  "stages": [
+    "direct-prepare.wgsl",
+    "direct-lighting.wgsl",
+    "direct-solar-visibility.wgsl",
+    "direct-solar-lighting.wgsl",
+    "direct-compose.wgsl"
+  ],
+  "stageOrder": [
+    "prepare",
+    "lighting",
+    "solarVisibility",
+    "solarLighting",
+    "compose"
+  ],
+  "retainedResourceGroups": [
+    0,
+    1
+  ],
+  "layouts": {
+    "Hit": {
+      "members": [
+        {
+          "name": "t",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "normal",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "color",
+          "type": "vec3f",
+          "offset": 32,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "reflectivity",
+          "type": "f32",
+          "offset": 44,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "roughness",
+          "type": "f32",
+          "offset": 48,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "emission",
+          "type": "f32",
+          "offset": 52,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isGravityBody",
+          "type": "f32",
+          "offset": 56,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isCharacter",
+          "type": "f32",
+          "offset": 60,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isRing",
+          "type": "f32",
+          "offset": 64,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isWater",
+          "type": "f32",
+          "offset": 68,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "uv",
+          "type": "vec2f",
+          "offset": 72,
+          "size": 8,
+          "alignment": 8
+        },
+        {
+          "name": "sphereId",
+          "type": "f32",
+          "offset": 80,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "alignment": 16,
+      "size": 96,
+      "stride": 96
+    },
+    "DirectContinuationLeaf": {
+      "members": [
+        {
+          "name": "ro",
+          "type": "vec3f",
+          "offset": 0,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "rd",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "hit",
+          "type": "Hit",
+          "offset": 32,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "inWater",
+          "type": "f32",
+          "offset": 128,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "waterPath",
+          "type": "f32",
+          "offset": 132,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "status",
+          "type": "f32",
+          "offset": 136,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "solarVisibility",
+          "type": "f32",
+          "offset": 140,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "color",
+          "type": "vec3f",
+          "offset": 144,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "weight",
+          "type": "f32",
+          "offset": 156,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "alignment": 16,
+      "size": 160,
+      "stride": 160
+    },
+    "DirectContinuationParent": {
+      "members": [
+        {
+          "name": "exiting",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "fresnel",
+          "type": "f32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "rayCount",
+          "type": "f32",
+          "offset": 8,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "leaves",
+          "type": "array<DirectContinuationLeaf, 4>",
+          "offset": 16,
+          "size": 640,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 656,
+      "stride": 656
+    },
+    "DirectStageBase": {
+      "members": [
+        {
+          "name": "modeSky",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "modeRing",
+          "type": "f32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "modeWater",
+          "type": "f32",
+          "offset": 8,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "modeOrdinary",
+          "type": "f32",
+          "offset": 12,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "camPos",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "rd",
+          "type": "vec3f",
+          "offset": 32,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "primaryHit",
+          "type": "Hit",
+          "offset": 48,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "preparedColor",
+          "type": "vec3f",
+          "offset": 144,
+          "size": 12,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 160,
+      "stride": 160
+    },
+    "DirectContinuationPixel": {
+      "members": [
+        {
+          "name": "base",
+          "type": "DirectStageBase",
+          "offset": 0,
+          "size": 160,
+          "alignment": 16
+        },
+        {
+          "name": "parent",
+          "type": "DirectContinuationParent",
+          "offset": 160,
+          "size": 656,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 816,
+      "stride": 816
+    },
+    "DirectCompactPixel": {
+      "members": [
+        {
+          "name": "color",
+          "type": "vec3f",
+          "offset": 0,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "solarVisibility",
+          "type": "f32",
+          "offset": 12,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "alignment": 16,
+      "size": 16,
+      "stride": 16
+    }
+  },
+  "bytesPerPixel": 16,
+  "memoryExamples": [
+    {
+      "width": 128,
+      "height": 128,
+      "bytes": 262144,
+      "MiB": 0.25
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "bytes": 33177600,
+      "MiB": 31.640625
+    }
+  ],
+  "execution": "For each tile: prepare -> local -> solar visibility -> solar color -> compose; immutable primary Gbuffer reloaded per stage, one compact color/visibility record. No primary water topology. Same immutable aperture packet/demand as optical visibility; all five stages must complete before consumption.",
+  "limitations": [
+    "Full-frame storage is unsuitable; production requires bounded tiles/worklists.",
+    "No GPU image/equivalence or compile-time acceptance. One shadeInternal site shades ordinary and water leaves with main=player=1.",
+    "Optional dry optical Direct only: no ordinary owner, automatic demand, reflections, indirect, late-raster optical visibility or final DOF integration.",
+    "Primary-sky deferral is rejected until a matching optical atmosphere owner exists."
+  ],
+  "tileABI": {
+    "group": 2,
+    "binding": 1,
+    "type": "uniform",
+    "bytes": 16,
+    "dynamicOffset": true,
+    "fields": [
+      "localOriginX",
+      "localOriginY",
+      "width",
+      "height"
+    ],
+    "defaultExtent": [
+      128,
+      128
+    ]
+  },
+  "recordType": "DirectCompactPixel",
+  "primarySkyDeferred": false,
+  "apertureSampleABI": {
+    "group": 3,
+    "binding": 0,
+    "bytes": 16,
+    "fields": [
+      "lensX",
+      "lensY",
+      "enabled",
+      "reservedZero"
+    ]
+  },
+  "apertureDemandABI": {
+    "group": 3,
+    "binding": 1,
+    "format": "r32uint",
+    "tileSize": 8,
+    "viewLocal": true,
+    "bit": 0
+  }
+}

@@ -427,7 +427,93 @@ function compactOpaqueDirectTransport(graph, { primarySkyDeferred = false } = {}
   } };
 }
 
+// Optional camera specialization AFTER ordinary stage splitting/compaction.
+// Default builders stay byte-identical; sampled hits require matching ray transport.
+function createApertureDirectTransport(graph) {
+  const names = ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-solar-visibility.wgsl',
+    'direct-solar-lighting.wgsl', 'direct-compose.wgsl'];
+  if (!graph?.files || Object.keys(graph.files).join() !== names.join()
+      || graph.manifest?.bytesPerPixel !== 16 || graph.manifest?.recordType !== 'DirectCompactPixel'
+      || graph.manifest?.primaryWater !== false || graph.manifest?.primarySkyDeferred !== false
+      || graph.manifest?.tileABI?.group !== 2 || graph.manifest?.tileABI?.binding !== 1) {
+    throw Error('Aperture Direct requires a complete nondeferred dry compact tiled graph');
+  }
+  const common = window.EngineShaderChunks.webgpuRay.createRayProGBufferCommonWGSL();
+  const canonicalRay = functionRange(common, 'proCameraRay').text;
+  const canonicalOrigin = functionRange(common, 'proCameraPos').text;
+  const getter = 'fn uCamPos() -> vec3f { return u.camPosFov.xyz; }';
+  const helpers = `
+@group(3) @binding(0) var<uniform> apertureSample: vec4f;
+@group(3) @binding(1) var apertureDemand: texture_2d<u32>;
+fn apertureDirectOpticalOn() -> f32 {
+  return select(0.0, 1.0, any(apertureSample.xy != vec2f(0.0)));
+}
+${getter.replace('fn uCamPos(', 'fn aperturePinholeCamPos(')}
+${canonicalOrigin.replace('fn proCameraPos(', 'fn apertureDirectOrigin(').replaceAll('uCamPos()', 'aperturePinholeCamPos()')}
+fn apertureDirectCameraPos() -> vec3f {
+  return apertureDirectOrigin(vec2f(0.0), apertureSample.xy, apertureDirectOpticalOn());
+}
+fn apertureDirectSelected(gid: vec3u) -> bool {
+  if (gid.z != 0u || apertureSample.z != 1.0 || apertureSample.w != 0.0 ||
+      !(dot(apertureSample.xy, apertureSample.xy) <= 1.0) ||
+      !(uAperture() > 0.0001) || !(uFocusDist() > 0.0)) { return false; }
+  let viewSize = vec2u(uResolution());
+  if (any(glassTile.origin >= viewSize) || any(gid.xy >= glassTile.extent) ||
+      any(gid.xy >= viewSize - glassTile.origin) ||
+      any(textureDimensions(apertureDemand) != (viewSize + 7u) / 8u)) { return false; }
+  let local = glassTile.origin + gid.xy;
+  return (textureLoad(apertureDemand, vec2i(local / 8u), 0).r & 1u) != 0u;
+}
+`;
+  const files = {};
+  for (const name of names) {
+    let code = graph.files[name];
+    if (/@group\(3\)/.test(code) || /apertureDirect|aperturePinholeCamPos|apertureSample|apertureDemand/.test(code))
+      throw Error('Aperture Direct ABI/name collision');
+    const originalGetter = functionRange(code, 'uCamPos').text;
+    const originalRay = functionRange(code, 'proCameraRay').text;
+    if (normalizePolicy(originalGetter) !== normalizePolicy(getter)
+        || normalizePolicy(originalRay) !== normalizePolicy(canonicalRay))
+      throw Error('Canonical camera policy changed; requalify aperture transport');
+    // Keep precision anchors paired with nominal frame metadata. Only camera
+    // legs move to the lens point; changing uCamPos globally corrupts rebasing.
+    const cameraLegs = new Set(['integrateAtmosphereSegment', 'sunVisibilityFromCamera',
+      'sunVisibilityFromScene', 'getSkyColorInternal', 'getPrimarySkyColorFromProMiss']);
+    const anchors = new Set(['uCamPos', 'proCameraRay', 'intersectGravityBodyShellRange',
+      'heightAboveGravityBody', 'orbitalLocalPoint', 'globalReliefRadialAltitude',
+      'globalReliefDirection', 'directMain']);
+    const masked = window.EngineWgslModuleSelector.maskStageComments(code);
+    for (const match of masked.matchAll(/\bfn\s+(\w+)\s*\(/g)) {
+      const body = functionRange(code, match[1]).text;
+      if (!body.includes('uCamPos()')) continue;
+      if (cameraLegs.has(match[1])) code = code.replace(body, body.replaceAll('uCamPos()', 'apertureDirectCameraPos()'));
+      else if (!anchors.has(match[1])) throw Error(`Unaudited camera-origin consumer: ${match[1]}`);
+    }
+    const entry = functionRange(code, 'directMain').text;
+    const cameraCall = 'proCameraRay(baseUv, vec2f(0.0), 0.0)';
+    splitOnce(entry, cameraCall);
+    const open = entry.indexOf('{') + 1;
+    splitOnce(entry, 'let camPos = uCamPos();');
+    const selected = entry.slice(0, open) + '\n  if (!apertureDirectSelected(gid)) { return; }'
+      + entry.slice(open).replace(cameraCall, 'proCameraRay(baseUv, apertureSample.xy, apertureDirectOpticalOn())')
+        .replace('let camPos = uCamPos();', 'let camPos = apertureDirectCameraPos();');
+    code = helpers + code.replace(entry, selected);
+    const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
+    if (typeof select !== 'function') throw Error('Shared module selector required');
+    files[name] = select(code, 'directMain');
+  }
+  return { ...graph, files, manifest: { ...graph.manifest,
+    apertureSampleABI: { group: 3, binding: 0, bytes: 16, fields: ['lensX', 'lensY', 'enabled', 'reservedZero'] },
+    apertureDemandABI: { group: 3, binding: 1, format: 'r32uint', tileSize: 8, viewLocal: true, bit: 0 },
+    execution: graph.manifest.execution + ' Same immutable aperture packet/demand as optical visibility; all five stages must complete before consumption.',
+    limitations: [...graph.manifest.limitations,
+      'Optional dry optical Direct only: no ordinary owner, automatic demand, reflections, indirect, late-raster optical visibility or final DOF integration.',
+      'Primary-sky deferral is rejected until a matching optical atmosphere owner exists.'],
+  } };
+}
+
 window.EngineDirectTransportBuilder = Object.freeze({
   functionRange, layout, declaration, generateDirectContinuations, createTiledDirectTransport, compactOpaqueDirectTransport,
+  createApertureDirectTransport,
 });
 })();
