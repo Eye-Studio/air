@@ -41,14 +41,36 @@ const glassSources = [...lensSources, 'tools/aperture-glass-gpu.mjs',
   'shaders/webgpu/aperture-lens-glass.mjs', 'shaders/webgpu/optical-stage-camera.mjs',
   'shaders/webgpu/ray-glass-transport-builder.js', 'shaders/webgpu/ray-lighting-stage-builder.js',
   'shaders/webgpu/ray-shading.js', 'native/tools/export-aperture-glass.mjs'];
+const characterSources = ['tools/character-bvh-visibility-gpu.mjs',
+  'tools/helpers/character-visibility-reference.mjs', 'tools/helpers/character-optical-primary-fixture.mjs',
+  'shaders/webgpu/character-bvh-visibility.mjs', 'shaders/webgpu/ray-character.js',
+  'engine/character/shadow-bvh.mjs', 'engine/character/skinning.mjs', 'engine/character/prepare-model.mjs',
+  'engine/character/material-textures.json', 'shaders/webgpu/ray-header.js', 'shaders/webgpu/ray-scene.js',
+  'shaders/webgpu/ray-pro-gbuffer.js', 'shaders/webgpu/aperture-pixel-transport.mjs',
+  'shaders/webgpu/aperture-lens-state.mjs', 'engine/render/aperture-pixel-samples.mjs',
+  'tools/dof-occlusion-reference.mjs', 'tools/aperture-frame-reference.mjs', 'native/tools/export-character-visibility.mjs'];
 
 export async function pack([input, output, mode = 'frame', native]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
-  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass'].includes(mode));
-  if (native) assert.ok(['lens', 'specular', 'glossy', 'glass'].includes(mode) && isAbsolute(native));
+  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character'].includes(mode));
+  if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character'].includes(mode) && isAbsolute(native));
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
-  if (mode === 'frame') {
+  if (mode === 'character') {
+    assert.equal(report.poses.length, 2); assert.equal(report.rayCount, 256);
+    for (const p of report.poses) {
+      assert.equal(p.triangles, 94800); assert.equal(p.vertices, 65691);
+      assert.ok(p.hits > 20 && p.misses > 20 && p.maximumDistanceError <= .0001 && p.maximumUvError <= .001);
+    }
+    assert.ok(report.opticalPrimary.characterPixels > 100 && report.opticalPrimary.wrongSilhouettePixels > 100);
+    assert.ok(report.opticalPrimary.maximumDistanceError <= .0001 && report.opticalPrimary.maximumMaterialError <= .004);
+    assert.equal(report.opticalPrimary.lateRaster, false); assert.equal(report.opticalPrimary.raySubsetTriangles, 0);
+    assert.equal(report.opticalPrimary.fullMeshTriangles, 94800);
+    assert.deepEqual(report.invalidMetadataControls, ['absent', 'invalid-range', 'fractional']);
+    assert.ok(report.equalDistanceTie.hits > 0); assert.equal(report.equalDistanceTie.preferredTriangle, 0);
+    assert.equal(report.equalDistanceTie.reversedLeafOrder, true);
+    assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
+  } else if (mode === 'frame') {
     assert.equal(report.geometryMismatches, 0); assert.ok(report.geometryWitnesses > 100);
   } else if (mode === 'pixel') {
     assert.equal(report.parity.length, 2);
@@ -95,7 +117,7 @@ export async function pack([input, output, mode = 'frame', native]) {
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  const selectedSources = mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : specularSources;
+  const selectedSources = mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     await writeFile(join(output, file), bytes, { flag: 'wx' }); sources[path] = { file, bytes: bytes.length, sha256: sha(bytes) };
@@ -103,7 +125,7 @@ export async function pack([input, output, mode = 'frame', native]) {
   const nativeArtifacts = {};
   if (native) {
     const manifestBytes = await readFile(join(native, 'manifest.json')), manifest = JSON.parse(manifestBytes);
-    assert.equal(manifest.records.length, mode === 'lens' ? 24 : 15); assert.equal(manifest.nagaValidated, true);
+    assert.equal(manifest.records.length, mode === 'lens' ? 24 : mode === 'character' ? 6 : 15); assert.equal(manifest.nagaValidated, true);
     assert.equal(manifest.runtimeActivated, false); assert.equal(manifest.gpuExecuted, false);
     const files = [['manifest.json', manifestBytes]];
     for (const pin of manifest.records) {

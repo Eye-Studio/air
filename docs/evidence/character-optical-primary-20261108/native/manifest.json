@@ -1,0 +1,69 @@
+{
+  "records": [
+    {
+      "file": "lab/character-primary.wgsl",
+      "bytes": 52883,
+      "sha256": "06628faf5a3537f007f580a2e118a6c6fb08a3a2c1a7efc325092d45b14c5063",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/character-optical-primary.wgsl",
+      "bytes": 56712,
+      "sha256": "4f10a43b02ad954cee42f10fe0bd4a6734da323e2ae22b8ef59825d45b263b34",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/character-primary.wgsl",
+      "bytes": 68721,
+      "sha256": "9204a8b58b81500883827e2a45af10e84b22efde3c060ee25f12213d8ef90318",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/character-optical-primary.wgsl",
+      "bytes": 72550,
+      "sha256": "0f60b02cf82f20de92bbeec65a9621e57376bccac7caae58b88a7c0446cf074b",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/character-primary.wgsl",
+      "bytes": 77699,
+      "sha256": "ee29454556ec40c3023619d4e4b784ff67ab63d5cc170c1d11b0b39c4bcb91db",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/character-optical-primary.wgsl",
+      "bytes": 81528,
+      "sha256": "427761ee397da88fd26a7d32b68218b8da8e5800a2c7df79811a721b433b56ba",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Shared full-mesh BVH character ordinary/optical primary source; no native runtime or final optical frame acceptance."
+}

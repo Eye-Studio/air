@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Full optical primary candidate: `../../docs/dof-character-primary-2026-11-08.md`.
+ReusefullshadowBVH16floatpositions+UV; nearesthitbeforecanonicalmaterial,
+stablelowestindexonties. Actual94800tri/2poses+CPUbrute512rays and1039optical
+pixels pass; no subset/lateoverlay. Optionalonly, producer-demand/rasterparity/
+fullDOF/FPS remainopen; don't enablelegacylinear sampledmesh for optics.
+
 Current asset/crowd audit: `../../docs/character-scale-audit-2026-11-07.md`.
 Actual FBX/shared preparation: 65,691 vertices, 94,800 triangles, 52 bones,
 one material group. Raster is full-detail CPU-skinned; legacy ray subset is

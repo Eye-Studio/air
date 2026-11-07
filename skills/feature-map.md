@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Character optical primary: `docs/dof-character-primary-2026-11-08.md`. Actual
+fullmesh BVH/UV/material, CPUbrute and complete primary optical-ray controls;
+no ordinary producer/raster parity, fullDOF or performance acceptance yet.
 Optical Glass: `docs/dof-staged-glass-2026-11-08.md`. Shared physical medium
 predicates preserve world anchors, real tube GPU/CPUcamera agrees. Ordinary
 bokeh remains open; next character/rigid ownership and whole-image integration.

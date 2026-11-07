@@ -1,0 +1,241 @@
+{
+  "executionPassed": true,
+  "rayCount": 256,
+  "poses": [
+    {
+      "seconds": 0,
+      "hits": 73,
+      "misses": 183,
+      "maximumDistanceError": 6.206106566430947e-7,
+      "maximumUvError": 1.0233454017516408e-7,
+      "vertices": 65691,
+      "triangles": 94800,
+      "nodes": 189599,
+      "triangleOffset": 1516792
+    },
+    {
+      "seconds": 0.4,
+      "hits": 73,
+      "misses": 183,
+      "maximumDistanceError": 0.000001037893663013989,
+      "maximumUvError": 1.7560912701775067e-7,
+      "vertices": 65691,
+      "triangles": 94800,
+      "nodes": 189599,
+      "triangleOffset": 1516792
+    }
+  ],
+  "opticalPrimary": {
+    "size": [
+      96,
+      64
+    ],
+    "sequence": {
+      "sampleIndex": 0,
+      "count": 4,
+      "seed": 0,
+      "enabled": true
+    },
+    "characterPixels": 1039,
+    "wrongSilhouettePixels": 555,
+    "maximumDistanceError": 0.000001430511474609375,
+    "maximumMaterialError": 0.00048828125,
+    "raySubsetTriangles": 0,
+    "lateRaster": false,
+    "fullMeshTriangles": 94800
+  },
+  "sourceAsset": {
+    "path": "assets/character/breathing-idle-mesh.fbx",
+    "bytes": 17450288,
+    "sha256": "6263cbce830f9290bc7c813743125afe82d08197173588f746865ae462292916"
+  },
+  "invalidMetadataControls": [
+    "absent",
+    "invalid-range",
+    "fractional"
+  ],
+  "equalDistanceTie": {
+    "hits": 167,
+    "preferredTriangle": 0,
+    "reversedLeafOrder": true
+  },
+  "errors": [],
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Actual full FBX/CPU-skinned poses, shared BVH/material and optical primary. Independent brute-indexed CPU nearest-hit/UV, absent-packet and supplied optical-ray/pinhole controls; no full transport/reconstruction, raster parity, ordinary FPS or activation.",
+  "pins": {
+    "rays.bin": {
+      "bytes": 8192,
+      "sha256": "9bc91365f0160a1172e4ca76be61195ec885ca4577031706728ea23b989ed3b1"
+    },
+    "pose0-packet.bin": {
+      "bytes": 12134368,
+      "sha256": "4609035fa5a2a0fcec1bc3e7ed5bd747799fb83f20a368b67352eb7a240b5190"
+    },
+    "pose0-positions.bin": {
+      "bytes": 788292,
+      "sha256": "7ae630f8376c1c4b7f68fc27a9ee6afe5ea55710aa5265e962d830275ba8e897"
+    },
+    "pose0-expected-f64.bin": {
+      "bytes": 8192,
+      "sha256": "4c58f68e73144750873915dd429169f7910c376da892ff6e5abf8b9f2bbc4fc7"
+    },
+    "indices.bin": {
+      "bytes": 1137600,
+      "sha256": "4b4cccdc0d23fc5ab46cf941260495d23e73bfdf262bb00a7f4df408e3d1dcd1"
+    },
+    "uv.bin": {
+      "bytes": 525528,
+      "sha256": "c77dcf8f7a9d409debd6ad5943f75c32f41fd9fae4bff41da2d0178ce1fda03a"
+    },
+    "pose1-packet.bin": {
+      "bytes": 12134368,
+      "sha256": "1c8daac35417762fdbb4898c1157325548030e4c9b3a9426938ea32d456cc505"
+    },
+    "pose1-positions.bin": {
+      "bytes": 788292,
+      "sha256": "95665dcc75b2edc24afd3f89d6059d9e8c0b91e2e0fc598c8aa7cad9b755d7cb"
+    },
+    "pose1-expected-f64.bin": {
+      "bytes": 8192,
+      "sha256": "0dfd0dc99f01bd92a8e8166768ae9999e79d07b1ef51f4f09c8ee84c4bbdd360"
+    },
+    "character-visibility.wgsl": {
+      "bytes": 17449,
+      "sha256": "61d18ebd7904fd3dc6025b45e643f1b456172b7eb6c9223aaeed6a13f89df79e"
+    },
+    "texture-color.png": {
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    "texture-normal.png": {
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    "texture-roughness.png": {
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    "pose0-uniform.bin": {
+      "bytes": 512,
+      "sha256": "6bd5b5fe37b3afdccfd07411f786f1e422ba08f7f007669759894ff9dd5cd908"
+    },
+    "pose0-actual.bin": {
+      "bytes": 12288,
+      "sha256": "0400052a9e1333b865534d414ea1a150275ce77f84c83ba707e658120646965b"
+    },
+    "pose0-absent.bin": {
+      "bytes": 12288,
+      "sha256": "5aab84233284371f29f7c69133365cb1452536162c84c563b83b95780c6ad1e1"
+    },
+    "pose0-invalid-range.bin": {
+      "bytes": 12288,
+      "sha256": "5aab84233284371f29f7c69133365cb1452536162c84c563b83b95780c6ad1e1"
+    },
+    "pose0-fractional.bin": {
+      "bytes": 12288,
+      "sha256": "5aab84233284371f29f7c69133365cb1452536162c84c563b83b95780c6ad1e1"
+    },
+    "pose1-uniform.bin": {
+      "bytes": 512,
+      "sha256": "6bd5b5fe37b3afdccfd07411f786f1e422ba08f7f007669759894ff9dd5cd908"
+    },
+    "pose1-actual.bin": {
+      "bytes": 12288,
+      "sha256": "41395305ba60ccfa0b90ce9f8b726c90d00e046d59d2eee780d4bfdac4787d1f"
+    },
+    "pose1-absent.bin": {
+      "bytes": 12288,
+      "sha256": "5aab84233284371f29f7c69133365cb1452536162c84c563b83b95780c6ad1e1"
+    },
+    "pose1-invalid-range.bin": {
+      "bytes": 12288,
+      "sha256": "5aab84233284371f29f7c69133365cb1452536162c84c563b83b95780c6ad1e1"
+    },
+    "pose1-fractional.bin": {
+      "bytes": 12288,
+      "sha256": "5aab84233284371f29f7c69133365cb1452536162c84c563b83b95780c6ad1e1"
+    },
+    "tie-packet.bin": {
+      "bytes": 224,
+      "sha256": "78737c220bf4890be85d89c0bf3b7b6de149d96452a666601f0066c1ac120cc1"
+    },
+    "tie-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c13e61a161432dac611407cc11785b0c270c1e8f5910f03b2581635b4985990a"
+    },
+    "tie-actual.bin": {
+      "bytes": 12288,
+      "sha256": "273cad9c9ea2be57dd2186a263f51ef5bae1075a945e7e3adce6c505d81e4ad7"
+    },
+    "optical-uniform.bin": {
+      "bytes": 512,
+      "sha256": "225f32c7898152e3d4210dde7409917c1353a54610ef340da54d290e802ab5b1"
+    },
+    "optical-actual.wgsl": {
+      "bytes": 56712,
+      "sha256": "4f10a43b02ad954cee42f10fe0bd4a6734da323e2ae22b8ef59825d45b263b34"
+    },
+    "optical-reference.wgsl": {
+      "bytes": 53117,
+      "sha256": "ecf74dcd184923b99689f7f825926de5e665aab136d5e532a9822e5ed6dd8d14"
+    },
+    "optical-wrong.wgsl": {
+      "bytes": 52883,
+      "sha256": "06628faf5a3537f007f580a2e118a6c6fb08a3a2c1a7efc325092d45b14c5063"
+    },
+    "optical-actual-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "dfb8bc4658227fb8f5189445716507e022b8c8af9c762c3e70c73d87bfd45de3"
+    },
+    "optical-actual-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "a6694a8c25c8a625fc36119f52c4cc41169a4acf1b529f3b3e2e5c2167d97f8b"
+    },
+    "optical-actual-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "9b9424945061b1c373131432af0be07e9eb9786bcb085a450ce94028d0d06a00"
+    },
+    "optical-actual-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "e27c8622e260fe10d152a840e839152a00af2afd9f0ce4974b149a4c6cf5b51c"
+    },
+    "optical-reference-rays.bin": {
+      "bytes": 196608,
+      "sha256": "001ab5a7a83466c3c3742e31a42b910e44d3fad86f8b7d37b43aec380a0fa147"
+    },
+    "optical-reference-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "4db4c9cf70ed353579a81e9835c2b6e91d50f3e7a62f91a2a0d090fc1695a2ca"
+    },
+    "optical-reference-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "c61035c312ea02ddfa651e970c53f83557ee5c920fabd59773c135229c84fb7a"
+    },
+    "optical-reference-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "9b9424945061b1c373131432af0be07e9eb9786bcb085a450ce94028d0d06a00"
+    },
+    "optical-reference-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "041b064da75d64985a561fba14a4f1ac3b8ff70826f7b04ce3361f3653c80290"
+    },
+    "optical-wrong-hit0.bin": {
+      "bytes": 98304,
+      "sha256": "3d9ad2a141387e617d953764c87015fb283cfabd3f718bbc5ff8cdb439bcecc9"
+    },
+    "optical-wrong-hit1.bin": {
+      "bytes": 49152,
+      "sha256": "18568beb1368f25e984ac40f82e74ab801d5d1ec618cef7f013e445c9c3e5691"
+    },
+    "optical-wrong-hit2.bin": {
+      "bytes": 49152,
+      "sha256": "8b732361dd779c5ea6fb7e20076e74b93319697b2036ef307330c5e0f5912e6c"
+    },
+    "optical-wrong-hit3.bin": {
+      "bytes": 49152,
+      "sha256": "e38ee15e8f51d61b27b9169916ee424ba0ba5f7bda536d0b6961ac99087aacb9"
+    }
+  }
+}

@@ -81,3 +81,6 @@ docs/evidence/aperture-glossy-20261108/**/*.bin binary
 docs/evidence/aperture-glass-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/aperture-glass-20261108/**/*.gz binary
 docs/evidence/aperture-glass-20261108/**/*.bin binary
+docs/evidence/character-optical-primary-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/character-optical-primary-20261108/**/*.gz binary
+docs/evidence/character-optical-primary-20261108/**/*.bin binary

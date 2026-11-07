@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Full character optical primary: `../../docs/dof-character-primary-2026-11-08.md`.
+Shared fullBVH nearest/UV/canonicalmaterial; actualFBX2poses/CPUbrute andstored
+lens1039pixels agree, wrongpinhole555pixels. No lateoverlay/subset infixture,
+not ordinaryintegration/noise/FPS. Next complete transport+boundedreconstruction.
+
 Optical Glass: `../../docs/dof-staged-glass-2026-11-08.md`. Five1104B stages,
 Z1/1/3/3/1; physical medium at storedlens, nominalworldanchors unchanged.
 Actual canonical torus3487hits/bothmedia/3legs/CPUcamera max.000244; not whole

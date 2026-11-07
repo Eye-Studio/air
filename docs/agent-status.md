@@ -21,6 +21,17 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Latest character primary: `docs/dof-character-primary-2026-11-08.md`. Optional
+  fullshadowBVH visibility, no linear subset; canonicalmaterial onceatnearesthit.
+  ActualFBX2poses94800tri/65691v/189599nodes,512CPUbruterays depths1.04e-6/UV1.76e-7;
+  opticalprimary1039pixels CPUcamera exactsilhouette/t1.43e-6/material.000488,
+  wrongpinhole555pixels; no lateoverlay/subset.167reversedleaf UVties retaintri0.
+  Invalidmetadata controls pass/errors0.6Naga exports/11focusedtests pass.
+  FullNodesuite exits0;reviewtieissue fixedwithactual167hitcontrol;ownedhandles terminal.
+  Archive44GPU+7native/18sources. No ordinary producer/rasterparity/fullDOF/FPS/
+  deploy acceptance. Next COMPLETE optical transport+boundedreconstruction,
+  immutablefullmesh-demand ownership; water/cloud/rigid and finalquality open.
+
 - Latest optical Glass: `docs/dof-staged-glass-2026-11-08.md`. Five1104B stages,
   physicalmedium/lens acrossZ1/1/3/3/1. Actual canonical torus3487hits:2314inside/
   1173outside lenspoints; all3legs/refracted,1987transmitted. CPUcamera max.000244,
