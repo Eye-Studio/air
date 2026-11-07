@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Dry optical Glossy: `docs/dof-staged-glossy-2026-11-08.md`. Shared camera adapter,
+five-stage1120B instead of5344B, actual byte-exact compaction/CPU-camera controls.
+Ordinary screenshot still has unaccepted bokeh; no activation or measured FPS.
 Staged optical reflections: `docs/dof-staged-specular-2026-11-08.md`. Five-stage
 stored-lens Specular agrees with CPU camera and rejects wrong-lens control;
 no additional stage/default activation or game performance acceptance.

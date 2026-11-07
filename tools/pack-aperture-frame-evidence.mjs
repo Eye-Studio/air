@@ -32,11 +32,15 @@ const specularSources = ['tools/aperture-specular-gpu.mjs', 'tools/helpers/apert
   'shaders/webgpu/ray-header.js', 'tools/helpers/aperture-pixel-fixture.mjs',
   'tools/dof-occlusion-reference.mjs', 'tools/aperture-frame-reference.mjs'];
 const sha = b => createHash('sha256').update(b).digest('hex');
+const glossySources = [...specularSources, 'tools/aperture-glossy-gpu.mjs',
+  'tools/helpers/aperture-glossy-fixture.mjs', 'shaders/webgpu/glossy-dry-compact.mjs',
+  'shaders/webgpu/aperture-lens-glossy.mjs', 'shaders/webgpu/optical-stage-camera.mjs',
+  'shaders/webgpu/ray-glossy-transport-builder.js', 'native/tools/export-aperture-glossy.mjs'];
 
 export async function pack([input, output, mode = 'frame', native]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
-  assert.ok(['frame', 'pixel', 'lens', 'specular'].includes(mode));
-  if (native) assert.ok(['lens', 'specular'].includes(mode) && isAbsolute(native));
+  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy'].includes(mode));
+  if (native) assert.ok(['lens', 'specular', 'glossy'].includes(mode) && isAbsolute(native));
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
   if (mode === 'frame') {
@@ -52,7 +56,11 @@ export async function pack([input, output, mode = 'frame', native]) {
     assert.equal(report.stateABI.additionalTextureBytes, 0);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   } else {
-    assert.equal(report.stageCount, 5); assert.equal(report.recordBytesPerPixel, 384);
+    assert.equal(report.stageCount, 5); assert.equal(report.recordBytesPerPixel, mode === 'glossy' ? 1120 : 384);
+    if (mode === 'glossy') {
+      assert.equal(report.compactionByteExact, true); assert.equal(report.originalRecordBytesPerPixel, 5344);
+      assert.equal(report.maximumRays, 6); assert.ok(report.multiRayPixels > 0);
+    }
     assert.ok(report.parity.maximum <= .004 && report.directParity.maximum <= .004);
     assert.ok(report.wrongError.maximum > .004 && report.contribution.maximum > .01);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
@@ -77,7 +85,7 @@ export async function pack([input, output, mode = 'frame', native]) {
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  const selectedSources = mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : specularSources;
+  const selectedSources = mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     await writeFile(join(output, file), bytes, { flag: 'wx' }); sources[path] = { file, bytes: bytes.length, sha256: sha(bytes) };
@@ -85,7 +93,7 @@ export async function pack([input, output, mode = 'frame', native]) {
   const nativeArtifacts = {};
   if (native) {
     const manifestBytes = await readFile(join(native, 'manifest.json')), manifest = JSON.parse(manifestBytes);
-    assert.equal(manifest.records.length, mode === 'specular' ? 15 : 24); assert.equal(manifest.nagaValidated, true);
+    assert.equal(manifest.records.length, mode === 'lens' ? 24 : 15); assert.equal(manifest.nagaValidated, true);
     assert.equal(manifest.runtimeActivated, false); assert.equal(manifest.gpuExecuted, false);
     const files = [['manifest.json', manifestBytes]];
     for (const pin of manifest.records) {

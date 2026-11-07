@@ -1,0 +1,32 @@
+{
+  "sourceSize": [
+    96,
+    64
+  ],
+  "viewRect": [
+    0,
+    0,
+    96,
+    64
+  ],
+  "generation": 0,
+  "generationNotGpuProof": true,
+  "storageFormat": "rgba16float",
+  "lensChannels": [
+    2,
+    3
+  ],
+  "additionalTextureBytes": 0,
+  "requiresQuantizationBeforeTrace": true,
+  "requiresExclusivePrimaryOwnership": true,
+  "requiresImmutableOpticalFrame": true,
+  "frame": {
+    "sampleIndex": 0,
+    "count": 4,
+    "seed": 0,
+    "enabled": true
+  },
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false
+}

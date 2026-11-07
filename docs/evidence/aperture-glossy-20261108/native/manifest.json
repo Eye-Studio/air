@@ -1,0 +1,159 @@
+{
+  "records": [
+    {
+      "file": "lab/glossy-prepare.wgsl",
+      "bytes": 21926,
+      "sha256": "d193fc4340329af4b48b1a0ef65b8cdce2c3d67146dcdf52ddba4d2ebdf8f2f8",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glossy-center.wgsl",
+      "bytes": 54504,
+      "sha256": "a56297ffa670b7c1662a2d667130c450016f43e8124f0b4026d36028f3847794",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glossy-rays.wgsl",
+      "bytes": 54468,
+      "sha256": "4b2dc615b55ca1e70569ef81c6d491613d6400a2ebd6eb5738cbc1c352aba7d4",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glossy-lighting.wgsl",
+      "bytes": 64143,
+      "sha256": "23913ba870a3de8df271f6c7d5da86c3c0d8d4f81d2e0e677075b3a7a04819ec",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/glossy-compose.wgsl",
+      "bytes": 23780,
+      "sha256": "d495766d29b251cd497daf1248d0ea9645febd728f3ed9769d626fb4b954e9f8",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glossy-prepare.wgsl",
+      "bytes": 21908,
+      "sha256": "634edf28464db787f7e81734fcaf1518483491017d3131e8238712b7ad743429",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glossy-center.wgsl",
+      "bytes": 70324,
+      "sha256": "85ee6d14773b506478119dd2425021df034143ca91273207e3f50431e5f82a66",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glossy-rays.wgsl",
+      "bytes": 70288,
+      "sha256": "34a4aabf850308c1889cad1171eaa14d888f03c366bd570efe242491b36bb277",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glossy-lighting.wgsl",
+      "bytes": 71362,
+      "sha256": "f89cd72c1de67e4e2d82fb50de03ed8789adcf005ce187a59c0bd309f8614a7d",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/glossy-compose.wgsl",
+      "bytes": 23762,
+      "sha256": "ec59e6da3dc1459fb541db0cc388e3cb8a29d138c8bd5a1bc0e8a30ca5534a1c",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glossy-prepare.wgsl",
+      "bytes": 22539,
+      "sha256": "ad35189279be5e56615aa62d8f262fcee72e0d8c2e666843ba8af9133011cd82",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glossy-center.wgsl",
+      "bytes": 79302,
+      "sha256": "5756f214bc149adfeb73a91a1c150bcd63c58d5a91f409679687184deda51f4e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glossy-rays.wgsl",
+      "bytes": 79266,
+      "sha256": "4e7d7a4478ab0a3362f6ddbcf7c814f24e19ad70decb37ce3cddd1696c828cc5",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glossy-lighting.wgsl",
+      "bytes": 79396,
+      "sha256": "917bcc0c92b1b838c84719fd682127b89bcbbc0089f62b28a5b61b5f2599ade6",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/glossy-compose.wgsl",
+      "bytes": 24393,
+      "sha256": "2a282bb757a181c32bee8a69b3ecf98be9443f680778d81690371974bbbf5dd9",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "nagaValidated": true,
+  "gpuExecuted": false,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional five-stage dry optical Glossy1120B/group2 continuation ABI; no native runtime or full optics acceptance."
+}

@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Dry optical Glossy: `../../docs/dof-staged-glossy-2026-11-08.md`. Common audited
+camera adapter preserves multi-lane Z1/1/5/6/1;1120B dry graph matches original
+5344B byte-exact on actual D3D12,2417 six-ray pixels/CPU-ray controls. No ordinary
+bokeh/noise/FPS/deploy acceptance. Check isGlossy AND applyReflection for records.
+
 Staged reflections: `../../docs/dof-staged-specular-2026-11-08.md`. Authoritative
 storedlens nowflows through5Specular stages, actualCPUcamera/control evidence;
 NOT finalnoise/default/FPS. No rollhistorybug established: existingpost rejects

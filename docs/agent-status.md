@@ -21,6 +21,15 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Latest bounded optical milestone: `docs/dof-staged-glossy-2026-11-08.md`.
+  Dry rough reflections share stored F16 primary lens across all five stages,
+  Z1/1/5/6/1.1120B compact/original5344B output byte-exact on actual D3D12;
+  independentCPU max.000977,wrong2.756,2417six-ray pixels.15Naga modules pass.
+  FullNode4702pass/38skip/0fail,16focusedchecks;independentreviewfoundnobug.
+  No ordinary/runtime/deploy acceptance; user's rotated sphere/shadow copies
+  remain OPEN. Next remaining Glass/water/cloud/late-character camera ownership,
+  then bounded whole-image/noise/cost acceptance. Do not repeat closed checks.
+
 - DOF local reactive history candidate: `docs/dof-reactive-history-2026-11-07.md`.
   Actual D3D12 moving/vacated character halo + safe history pass; area QA only.
   Default owner replay byte-exact, native Naga passes. Ordinary image/FPS,
