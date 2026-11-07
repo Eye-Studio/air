@@ -10,13 +10,26 @@ const sourceFiles = ['tools/aperture-frame-gpu.mjs', 'tools/aperture-frame-refer
   'rhi/webgpu-aperture-integration-owner.mjs', 'shaders/webgpu/ray-aperture-integration.js',
   'shaders/webgpu/ray-primary-entry.js', 'shaders/webgpu/ray-pro-gbuffer.js',
   'shaders/webgpu/ray-direct-transport-builder.js'];
+const pixelSources = ['tools/aperture-pixel-frame-gpu.mjs', 'tools/helpers/aperture-pixel-fixture.mjs',
+  'engine/render/aperture-pixel-samples.mjs', 'shaders/webgpu/ray-aperture-pixel-sampling.js',
+  'shaders/webgpu/aperture-pixel-transport.mjs', 'rhi/webgpu-aperture-integration-owner.mjs',
+  'native/tools/export-aperture-pixel.mjs', 'tools/dof-occlusion-reference.mjs',
+  'tools/aperture-frame-reference.mjs', 'shaders/webgpu/ray-pro-gbuffer.js',
+  'shaders/webgpu/ray-direct-transport-builder.js'];
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-export async function pack([input, output]) {
+export async function pack([input, output, mode = 'frame']) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
+  assert.ok(mode === 'frame' || mode === 'pixel');
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
-  assert.equal(report.geometryMismatches, 0); assert.ok(report.geometryWitnesses > 100);
+  if (mode === 'frame') {
+    assert.equal(report.geometryMismatches, 0); assert.ok(report.geometryWitnesses > 100);
+  } else {
+    assert.equal(report.parity.length, 2);
+    for (const p of report.parity) assert.ok(p.error.maximum <= .004);
+    assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
+  }
   const entries = [];
   let bytesRead = 0;
   for (const [name, pin] of Object.entries(report.pins)) {
@@ -37,12 +50,13 @@ export async function pack([input, output]) {
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  for (const path of sourceFiles) {
+  const selectedSources = mode === 'frame' ? sourceFiles : pixelSources;
+  for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     await writeFile(join(output, file), bytes, { flag: 'wx' }); sources[path] = { file, bytes: bytes.length, sha256: sha(bytes) };
   }
-  await writeFile(join(output, 'index.json'), JSON.stringify({ scope: report.scope, artifacts, sources }, null, 2), { flag: 'wx' });
-  console.log(JSON.stringify({ files: entries.length, sources: sourceFiles.length, rawBytes: bytesRead,
+  await writeFile(join(output, 'index.json'), JSON.stringify({ mode, scope: report.scope, artifacts, sources }, null, 2), { flag: 'wx' });
+  console.log(JSON.stringify({ files: entries.length, sources: selectedSources.length, rawBytes: bytesRead,
     storedBytes: entries.reduce((n, e) => n + e.stored.length, 0) }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)

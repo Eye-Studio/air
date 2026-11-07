@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Per-pixel optical sampling: `docs/dof-pixel-estimator-2026-11-07.md`.
+Same physical ray across visibility/Direct, CPU origin/direction comparison;
+noise not accepted final bokeh. Shared ray-state/all-effects integration open.
 Fresh optical image: `docs/dof-fresh-frame-2026-11-07.md`. Real per-lens shared
 visibility/Direct plus independent CPU rays/F64 averaging; sixteen samples
 still ghost, split fails overlapping reconstruction. No default/deploy/FPS.

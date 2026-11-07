@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Per-pixel optical estimator: docs/dof-pixel-estimator-2026-11-07.md. Actual
+fresh visibility/Direct agrees with CPU per-pixel origins/directions +F64means;
+private lens set before camera reads, reference bounds before storage fetch.
+Grain remains quality-unaccepted; 4/16points is not a finished camera effect.
+41artifact/11source receipts,12tests;18Naga exports are NOT native image/FPS.
+
 Fresh optical images: docs/dof-fresh-frame-2026-11-07.md. Shared per-lens
 visibility/Direct -> optical integration compared to independent CPU rays and
 F64 means; actual sphere/floor distances+IDs, source/raw/PNG receipts pass.

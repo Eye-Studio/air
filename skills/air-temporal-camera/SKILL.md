@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Per-pixel optics: `../../docs/dof-pixel-estimator-2026-11-07.md`. Shared uint16B
+sequence/private invocation lens matches actual visibility+Direct5 and CPU
+origins/directions.4/16grain replaces clones; visual/cost/default still OPEN.
+12focused tests,41GPUartifacts/11sources,18optionalNaga exports. Next common
+ray-state: Hit3.zw isspareBUTF16; quantize BEFOREtrace or usebudgetedF32.
+Latecharacter/rigidraster isstillpinhole; cannot omit it from final acceptance.
+
 Fresh optical frame: `../../docs/dof-fresh-frame-2026-11-07.md`.
 Actual shared sphere/floor visibility+Direct per lens, independent CPU rays
 and F64 HDR average. Same16 parity max .000977; 16/64 vs finite256 means

@@ -49,6 +49,19 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Per-pixel optical estimator: `docs/dof-pixel-estimator-2026-11-07.md`.
+  Shared uint16B sequence / stratified hashed per-pixel lens, same private ray
+  across actual visibility and Direct5. Controlled images replace coherent
+  copies with grain; quality remains UNACCEPTED. Fresh CPU origin/direction
+  +F64 mean max parity .001709/.000973 for4/16points, strict .004gate passes.
+  Errors vs prior exact-scene finite256 remain .1486/.05365. Archive41files/
+  11sources,12focused tests; native optional18modules Naga passes, no native
+  runtime/default/deploy/FPS. Next authoritative ray-state graph contract:
+  spareHit3.zw isF16 so trace quantizedlens too OR budgetseparateF32; all
+  effects+latecharacter raster must agree. Do not exclude astronaut as final
+  fix or repeat highercount/retainedinput-only trials. Cursor breaker closed.
+  FullNode4659pass38skip0fail; ownedGPU/export/testhandles terminal.
+
 - Fresh complete controlled optical image: `docs/dof-fresh-frame-2026-11-07.md`.
   Source f56955171 successor tools render actual shared sphere/floor visibility
   and five-stage Direct per lens. Independent CPU-ray/F64-average same16 max
