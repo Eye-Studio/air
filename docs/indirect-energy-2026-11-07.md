@@ -68,3 +68,33 @@ also passed in the final 19-test focused run.
 
 Independent Codex review confirmed cosine/PDF normalization and highlighted
 ambient overlap, truncation and narrow-opening variance. No GPU review ran.
+
+## Executed Numeric GPU Gate
+
+`tools/indirect-energy-gpu.mjs` now executes exact production-selected
+`secondaryBounceRadiance`, `pathMixBits`, `pathCosineSample` and `pathIndirect`
+function bodies through official Dawn 0.6.2 on a hardware D3D12 adapter. Eight
+controlled cases use colored sky radiance, colored albedo and zero through four
+visible rays; closed white walls, emission, direct Sun and atmosphere OFF are
+included. Geometry, environmental radiance and solar visibility are fixture
+dependencies, NOT the actual planetary atmosphere/house. GPU energy validation
+must not be described as atmosphere-origin or real-doorway acceptance.
+
+One owned hidden job: child34732, exit0, wall0.740s; 6GiB job memory cap,
+120s wall, 4GiB available-memory floor, 256MiB output cap. The runtime did not
+change driver, TDR, security, clock or counter-access settings. No job remains
+running. Wall time is not GPU pass time or FPS. Adapter receipt is D3D12 driver
+32.0.16.2114; fallback adapters are explicitly rejected by the runner.
+
+All 64 current readback floats match independent analytic expectations within
+2e-6. The deliberate old `.32*1.15` energy-bias control fails comparison, and
+omitted dispatch retains all64 poison values for both pipelines. GPU validation
+scope and uncaptured errors are empty. Exact WGSL, binary planes and report are
+in `docs/evidence/indirect-energy-gpu-20261107/`; current WGSL SHA-256 is
+`e20b2e03276482001526dc47d279fcd29a98d6a464f1c21fe5856efd9d666cc3`.
+
+`tests/indirect-energy-gpu-fixture.test.mjs` checks production function identity,
+all retained source/binary/receipt data, and stale/nonfinite/biased negative
+controls. It does not rerun a GPU by default. Full renderer images, real sky
+core at different origins, repeated-dispatch stability and performance remain
+separate open gates. No production deployment was performed by this QA step.

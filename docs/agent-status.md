@@ -42,6 +42,12 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- Actual one-bounce GPU numeric gate now PASS: hidden owned child34732/exit0,
+  Dawn D3D12, 8cases/64floats, independent expected values plus energy-bias and
+  omission controls. docs/indirect-energy-2026-11-07.md. Geometry/sky are controlled
+  fixture inputs, NOT real house/atmosphere/FPS. Job is terminal; do not rerun
+  unchanged or treat it as completed doorway/prod acceptance.
+
 - Ordinary indirect now selects normalized one-bounce energy and removes the
   unoccluded secondary-hit sky approximation. docs/indirect-energy-2026-11-07.md.
   Nineteen focused tests, full Node suite, Naga/Cargo check and web build pass;

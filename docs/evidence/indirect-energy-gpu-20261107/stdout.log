@@ -1,0 +1,1 @@
+{"passed":true,"adapter":"D3D12 driver version 32.0.16.2114","sourceSha256":"e20b2e03276482001526dc47d279fcd29a98d6a464f1c21fe5856efd9d666cc3","scope":"Controlled numeric WGSL fixture; not scene rendering or FPS"}

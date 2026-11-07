@@ -10,6 +10,9 @@ uses mean cosine-sampled radiance, without .32 suppression/1.15 miss boost or
 unoccluded .030 secondary-hit sky. Emission/direct Sun remain. Ambient OFF is
 required for energy comparisons; authored BRDF remains heuristic, narrow-aperture
 variance/multiple bounces and real GPU/FPS acceptance remain open.
+Actual D3D12 numeric estimator gate now passes8 controlled cases/64floats,
+including bias/omitted-dispatch controls. Stub sky/geometry does not validate
+the atmosphere core, doorway image or frame cost; retain those open gates.
 
 Point-origin diffuse sky: `../../docs/point-diffuse-sky-2026-11-07.md`.
 Ordinary shared indirect uses secondary `ro`/`pos`, not camera origin. Source
