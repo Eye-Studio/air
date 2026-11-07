@@ -2,15 +2,16 @@ import { coreGridPoison } from './relief-core-grid-cases.mjs';
 import { analyzeReliefStepOverlap } from './relief-step-overlap.mjs';
 const check = (ok, text) => { if (!ok) throw Error('Domain cache readback: ' + text); };
 const bytes = (b, n) => Buffer.isBuffer(b) && !(b.buffer instanceof SharedArrayBuffer) && b.length === n;
-export function readReliefDomainCacheTiming(raw, hasProducer) {
-  check(bytes(raw, 32) && typeof hasProducer === 'boolean', 'Exact timestamp packet and phase mode required');
-  const ns = Array.from({ length: 4 }, (_, i) => raw.readBigUInt64LE(i * 8));
+export function readReliefDomainCacheTiming(raw, hasProducer, hasFallback = false) {
+  check(typeof hasFallback === 'boolean' && bytes(raw, hasFallback ? 48 : 32) && typeof hasProducer === 'boolean', 'Exact timestamp packet and phase mode required');
+  const ns = Array.from({ length: hasFallback ? 6 : 4 }, (_, i) => raw.readBigUInt64LE(i * 8));
   check(ns[3] >= ns[2] && (!hasProducer || ns[1] >= ns[0] && ns[2] >= ns[1]), 'GPU timestamp order differs');
   check(ns[3] > ns[2] && (!hasProducer || ns[1] > ns[0]), 'Unmeasurable GPU timestamp duration');
-  const combined = ns[3]-ns[hasProducer ? 0 : 2];
+  if (hasFallback) check(ns[5] > ns[4] && ns[4] >= ns[3], 'Fallback timestamp order/duration differs');
+  const combined = ns[hasFallback ? 5 : 3]-ns[hasProducer ? 0 : 2];
   check(combined <= 120000000000n, 'Timestamp interval exceeds guarded diagnostic wall cap');
   return { producerMs: hasProducer ? Number(ns[1]-ns[0])/1e6 : 0,
-    consumerMs: Number(ns[3]-ns[2])/1e6, combinedMs: Number(combined)/1e6 };
+    consumerMs: Number(ns[3]-ns[2])/1e6, ...(hasFallback ? { fallbackMs: Number(ns[5]-ns[4])/1e6 } : {}), combinedMs: Number(combined)/1e6 };
 }
 export function analyzeReliefDomainCache({ headers, records, queries, admission, model, stats, steps }) {
   check(bytes(admission, 16), 'Exact admission required');

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Masked canonicalfallback COSTFAIL:
+docs/relief-domain-masked-gpu-2026-11-07.md.12exactroots/2190loops butfullGPU
+12.976vs9.634ms=1.34694xslower;fast+fallbackalone>reference. Bothcacheforms
+closedforunchangedrepeat/sweep; nextrepresentativeframe/querytilecanonical
+costprofile,notanothercacheparameterchange. Noquality/budgetcuts.
+
 Split cache GPUcostFAIL: docs/relief-domain-cache-gpu-2026-11-07.md.
 12exactroots butproducer+consumer17.826vs13.500msmeanreference,1.320xslower.
 Consumeralone15.139ms;doNOTrepeatunchanged/sweepslots/optimizeproduceronly.

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Masked fallback isolation COSTREJECTED: tools/relief-domain-mask-stages.mjs,
+relief-domain-mask-readback.mjs; docs/relief-domain-masked-gpu-2026-11-07.md.
+GPUcompletionmask8ready/4deferred,missingfast/stalemaskforces12canonical.
+Fullproducer+fast+fallback12.976vs9.634msmeanreference=1.34694xSLOWER.
+DoNOTrepeat/sweepcachevariants; nextrepresentativeframe/querytileprofile.
+
 Separated domain cache COSTREJECTED: tools/relief-domain-cache-{abi,producer,
 consumer,readback}.mjs; docs/relief-domain-cache-gpu-2026-11-07.md. GPUonly
 requests/publication/passboundary/tagguards,12exactroots/2190vs4192loops.

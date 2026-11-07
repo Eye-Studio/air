@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Masked fallback also COSTFAIL: docs/relief-domain-masked-gpu-2026-11-07.md.
+Producer->fast->canonicalfallback,16Bcompletionbinding12;resultbeforemask,
+passcompletionbeforeconsumer. Missingfast/staletagsforcecanonical ALLqueries.
+MaskisfallbackINPUTnotfinalpresentationreadyflag. FullGPU1.34694xslower;
+noordinaryactivation/repeatsweeps. Representativeframeprofilenext.
+
 Split domain cache rejected on actual GPUcost:
 docs/relief-domain-cache-gpu-2026-11-07.md. Header64B/record32B/admission16B;
 frame/source/querybits+tags+membershiprequired. ProducerpasscompletionNOT

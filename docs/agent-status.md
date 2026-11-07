@@ -2,6 +2,20 @@
 
 ## State
 
+Latest continuation PROGRESS: GPUmaskedcanonicalfallback isolation,
+docs/relief-domain-masked-gpu-2026-11-07.md. Child14768exit0/16.95s;
+8completed/4deferred,12bitexactroots,1739fast+451fallback=2190vs4192loops.
+FULLGPUA/B/A9.8304/9.4372ms reference vsproducer2.0972+fast8.3231+fallback2.5559
+=12.9761ms=1.34694xSLOWER: COSTREJECTED. Fast+fallbackalone>reference, so
+neitherinline-recovery nor masked-recovery cacheintegration is accepted.
+No unchangedrepeat/slot/span/margin sweeps. Next representativecapturedframe/
+querytile profiling ofcanonicalcost/occupancy BEFORE anotheralgorithmchange;
+12selectedrays not fullframegate. Missingfast/stalecompletionforceall12/4192
+canonicalwork. Initialzero-noopmeasurementfailure retained; timingonlyfor
+substantive/costlabels, strictpositivephasechecks retained.40focusedtests pass/
+0skip;Proassembly succeeds. No ordinary/default/deploy/native/Metal/image/FPS
+acceptance. Prior5bcc1bc13 was PROGRESS/pushed. FullgoalACTIVE/incomplete.
+
 Latest continuation PROGRESS: split GPUdomain producer/cacheconsumer executed;
 docs/relief-domain-cache-gpu-2026-11-07.md. Finalchild24668exit0/16.55s;
 12/12roots exact,243supported/202positivecache records,2661canonicaleventoverlap,

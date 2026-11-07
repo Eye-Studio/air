@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Masked fallback: docs/relief-domain-masked-gpu-2026-11-07.md.
+Sixendpoints combined0to5includesproducer+fast+fallback+bothgaps. Neverinfer
+speedupfromabsolute timesacrossdifferentjobs; usesamejobA/B/A(1.34694xFAIL).
+Zero-workphaseunmeasurable ->excludecontrolfromcostratio,NOTfake0ms.
+Checkfullcanonicalcounterpacket/tail/calls/overflowbeforeworkcomparisons;
+missingfast/stalecompletionmustrecomputeallqueries. NoFPS/ordinaryacceptance.
+
 Split cache rejection: docs/relief-domain-cache-gpu-2026-11-07.md.
 GPUtimestamps producer0/1consumer2/3; combined0to3includesgap+recovery.
 Rejectzero/unmeasurabledurations. Fixed12queryA/B/A17.826/13.500ms=1.320xFAIL,
