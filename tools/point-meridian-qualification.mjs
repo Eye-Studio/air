@@ -16,12 +16,17 @@ function values(input, length) {
   return copy;
 }
 
-export function qualifyPointMeridian(frame, origin, direction, minT, maxT) {
+export function pointMeridianInputs(frame, origin, direction, minT, maxT) {
   const f = values(frame, 32), ro = values(origin, 3), rd = values(direction, 3);
   if (!rd.some(v => v !== 0) || !Number.isFinite(minT) || !Number.isFinite(maxT)
       || minT < 0 || minT > maxT || maxT > 1e12) throw RangeError('Bounded nonzero ray required');
   if (![f[7], f[11]].every(v => Number.isInteger(v) && v >= 3 && v <= 1025)
       || !(f[18] > 0)) throw RangeError('Valid point widths and positive longitude scale required');
+  return Object.freeze({ frame: Object.freeze(f), origin: Object.freeze(ro), direction: Object.freeze(rd) });
+}
+
+export function qualifyPointMeridian(frame, origin, direction, minT, maxT) {
+  const { frame: f, origin: ro, direction: rd } = pointMeridianInputs(frame, origin, direction, minT, maxT);
   const dot = (v, offset) => v.reduce((sum, x, i) => sum + x * f[offset + i], 0);
   const q = ro.map((v, i) => v - f[i]);
   const x = Object.freeze([dot(q, 4), dot(rd, 4)]);

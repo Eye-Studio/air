@@ -53,6 +53,9 @@ Directional whole-root point-support qualification is recorded in
 covers only one retained root; it is not a rounded-WGSL certificate. Excluding
 point support does not exclude parent/regional terrain or authorize a ray miss.
 Do not lift the support cap without complete interval arithmetic/error coverage.
+The conditional rounded-tree cover and incoming-vs-shell-clipped limit distinction
+are in `../../docs/point-meridian-tree-envelope-2026-11-07.md`; observed-prefix
+coverage is not whole-root acceptance, and arbitrary reassociation remains open.
 
 ## Shadow Invariants
 
