@@ -9,9 +9,9 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Published State
 
-- Runtime: `d97584d12`; docs-only main successor: `825e87a84`.
-- Deploy `42340552501` succeeded; trusted public HTTPS revision/bundles/UI bytes
-  verified. See `docs/regional-parent-elision-release-2026-11-07.md`.
+- Runtime: `5f7f4a87d` (post-target relief isolation).
+- Deploy `42355771161` succeeded; independent trusted public HTTPS revision/
+  bundles/UI bytes verified. See `docs/post-target-relief-isolation-2026-11-07.md`.
 - Shared regional coarse elision is active only in dry fused single-point
   SpecularExpand. Other four passes stay unchanged; explicit opt-out is exact.
 - Full prior source tests: 4281 pass, 39 skip, zero failures. Clean selected
@@ -48,15 +48,18 @@ closed outcomes. Search the dated evidence before proposing the same method.
   shows Lab/Earth42->41requests, return0; Earth cohort34requests/8hits unchanged.
   Independent review caught boolean-validation bypass; fixed with negatives.
   Broad4364pass/39skip/0fail; final focused9pass; native check/web build pass.
-  Publication remains pending until a separately selected main release is
-  tested/pushed and its actual trusted public revision is verified. Not FPS.
+  Selected5path main release5f7f4a87d is now PUBLISHED and independently verified.
+  Clean selected3203total/3154pass/49skip/0fail. Earlier setup/test-only failures
+  remain in evidence; no rejected release was pushed. All owned checks terminal.
+  This closes the small source/cache correction, NOT Earth GPU cost or FPS.
 
 - Use the refreshed source baseline for remaining Solar/Expand and startup
   investigations. Three additional source/compiler hypotheses below are closed;
-  no further variant is justified just by shorter source. Next integrated
-  startup/preparation check should use existing device-session cache diagnostics
-  to identify actual duplicate builds/inappropriate demand before changing
-  lifecycle. This is distinct from the unresolved Earth GPU execution cost.
+  no further variant is justified just by shorter source. Source/lifecycle
+  audit found no unconditional device recreation or normal Lab reentry rebuild.
+  Do not tune cache capacity/lifetime without actual ordinary misses. Next
+  performance work must address measured Solar/Expand execution cost or obtain
+  ordinary frame/startup evidence, not repeat this completed cache audit.
 - Directional point-cap predicate is now REJECTED: actual current Solar compiler
   24.240->41.527s, fails<=1.10; no native/image/cost matrix. Both owned jobs
   terminal. `docs/point-meridian-candidate-2026-11-07.md`. Do not retry constants
