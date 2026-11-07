@@ -359,6 +359,8 @@
 
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
   const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere']);
+  // These entries consume existing frame targets, never intersect terrain.
+  const POST_TARGET_PASSES = new Set(['resolve', 'output', 'outputDof']);
 
   // Only dry world profiles guarantee a terminal atmosphere pass on both
   // hosts. Lab and water/underwater topologies retain the original sky owner.
@@ -380,6 +382,9 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if (params?.globalRelief !== undefined && typeof params.globalRelief !== 'boolean') {
+      throw TypeError('globalRelief must be boolean');
+    }
     const pass = PASSES[passId];
     if (!pass) {
       throw new Error(`Unknown ray pass: ${passId}`);
@@ -388,7 +393,15 @@
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
-    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
+    const resolvedParams = {
+      ...params,
+      primarySkyDeferred: primarySkyDeferred(params),
+      skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true },
+      rayIntersectionsOptions: {
+        worldGeometry: params?.worldGeometry,
+        globalRelief: POST_TARGET_PASSES.has(passId) ? false : params?.globalRelief,
+      },
+    };
     const assembled = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
     const source = assembled;
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
