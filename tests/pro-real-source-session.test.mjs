@@ -24,7 +24,7 @@ for(const legacyPostRelief of [true,false])test(`real Lab/Earth/Lab lifecycle: $
   assert.equal(second.hits,legacyPostRelief?0:1);
   assert.equal(third.hits,legacyPostRelief?21:22);
   assert.equal(f.modules,beforeReturn,'Lab reentry must reuse all requested real-source pipelines');
-  assert.equal(third.evictions,0);
+  assert.equal(third.entries,second.observedModuleCalls,'every built pipeline remains retained');
   for(const name of Object.keys(lab.pipelines))assert.equal(returned.pipelines[name],lab.pipelines[name],name);
   await returned.stopCompilation();
 });
