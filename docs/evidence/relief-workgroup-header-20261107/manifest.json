@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "before-stdout.log.gz",
+      "bytes": 1223,
+      "sha256": "e4a571ff418a660bdbbc736c91880b65e8453379ee2cfc456caab1bd680d455c"
+    },
+    {
+      "file": "before-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "before-guard.json.gz",
+      "bytes": 553,
+      "sha256": "34532eb6e71903fbe2440670b221a039b32abbc9dcbc605b4dd5292d62f138d9"
+    },
+    {
+      "file": "candidate-stdout.log.gz",
+      "bytes": 1243,
+      "sha256": "ce9f567fa802f81374c794cfea8fd17c40454145aa03e7ad5fda4d8ba00d1b74"
+    },
+    {
+      "file": "candidate-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "candidate-guard.json.gz",
+      "bytes": 553,
+      "sha256": "5f0647e2b00e1a45e43e4f4724d00f2cb158a45433a3c3df2738f37190e5708f"
+    },
+    {
+      "file": "tests.log.gz",
+      "bytes": 765,
+      "sha256": "0994b0c00e1665373dd7d7f9bd0b88b987f909e5b3148f50a66f5486374e0e84"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 845,
+      "sha256": "4f29cd9fc809213bc9e11dd8485649ba9ee2ca3fe422922c57844ecce9490950"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "vulkan-stdout.log.gz",
+      "bytes": 128826,
+      "sha256": "07c42f26308716fb5d50d7d447c3b7c245245afea940463ae69b05c32342795c"
+    },
+    {
+      "file": "vulkan-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "vulkan-guard.json.gz",
+      "bytes": 538,
+      "sha256": "e04b47f20a00a0822fe1f6b0c76a5d88253b79b81fd81052909147be2979dd73"
+    },
+    {
+      "file": "dawn-stdout.log.gz",
+      "bytes": 1242,
+      "sha256": "6dd233c3449153d1e2011bb2e8ad01fe90f4d3f4c587a4cb63dcfea65d4abb8c"
+    },
+    {
+      "file": "dawn-stderr.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "dawn-guard.json.gz",
+      "bytes": 557,
+      "sha256": "d01634df1c30178a7e0626cb88243c45224aa6deb620f5999dafd9d56f1816f8"
+    },
+    {
+      "file": "tests.log.gz",
+      "bytes": 1979,
+      "sha256": "1a23917f3fbb29810c4c5caf0fd81a753fa0c602a28c0080f4d273d338b9ebea"
+    },
+    {
+      "file": "report.json.gz",
+      "bytes": 4277,
+      "sha256": "aeda9ccb00f8c54ce8ad1d6ce1a2c8390db3a93dadc624de49fb8693d98bfeff"
+    },
+    {
+      "file": "regional-before-stdout.log.gz",
+      "bytes": 320293,
+      "sha256": "e9a42572a62a972c71751828cf8bbbe25ae3a68c7790f3023193af723694043b"
+    },
+    {
+      "file": "regional-before-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "regional-before-guard.json.gz",
+      "bytes": 542,
+      "sha256": "a2623ce817adf7d30973c8d441c8161a0d0a7e97ec36f6f07a60916a63a506f5"
+    },
+    {
+      "file": "regional-default-stdout.log.gz",
+      "bytes": 320325,
+      "sha256": "87bd23bae16a36d2ed670b748b89e12ccb0ae5fe0853cce506c1ec8b42708981"
+    },
+    {
+      "file": "regional-default-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "regional-default-guard.json.gz",
+      "bytes": 543,
+      "sha256": "b76b7570839902b520cb52d91071737ef34ac957827c94ad3c9d3cf80112f2a2"
+    },
+    {
+      "file": "regional-after-stdout.log.gz",
+      "bytes": 320151,
+      "sha256": "ae5626ec9cade8da44f5384ba9bcb85f27c42f8fd46b6ab28c62c819796cea53"
+    },
+    {
+      "file": "regional-after-stderr.log.gz",
+      "bytes": 75,
+      "sha256": "f5acba20061db533085424357b7437f3ea3e9b14ff5ab51ca7478486ae7eca38"
+    },
+    {
+      "file": "regional-after-guard.json.gz",
+      "bytes": 541,
+      "sha256": "303694abe450da47138256a5b69ed24f28d3900be64c7c635f5874086dfab3be"
+    },
+    {
+      "file": "cleanup.json.gz",
+      "bytes": 2733,
+      "sha256": "047c3591ea45b882c051f26551e677991cfbb30fc751bb0f6e0f484474d70d71"
+    },
+    {
+      "file": "regional-cleanup.json.gz",
+      "bytes": 17793,
+      "sha256": "87bc18493005daf9f8bbfa43709c7699f43780a7e6fefd6bdb110ef34c43094e"
+    }
+  ]
+}

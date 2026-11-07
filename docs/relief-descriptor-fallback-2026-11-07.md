@@ -75,3 +75,8 @@ sweeps. Workgroup-uniform header preflight is distinct from the closed private
 invocation cache, but entry/barrier/ownership feasibility is NOT qualified:
 source search alone does not justify its implementation or GPU launch.
 Public runtime remains d97584d12; the whole goal remains incomplete.
+
+Source-scope correction: the f811 Solar tested here predates the already
+published single-Sky-call fusion. Current Solar is7955dc48..., qualified in
+docs/current-specular-source-2026-11-07.md. This rejection is historical-source
+evidence, not a measurement or disproof of current-source compiler performance.
