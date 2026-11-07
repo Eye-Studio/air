@@ -78,6 +78,47 @@ dispatch acceptance above is D3D12 only.
 
 ## Required Next Integration
 
+### Footprint Reduction Implemented
+
+`shaders/webgpu/ray-dof-reduce.js` provides standalone `dofReduceMain`.
+Four sampled input planes and four rgba16float write-only output planes contain
+near/far/background premultiplied HDR/coverage and near/far radius maxima.
+The background plane is reserved for the next prefilter/composition extension;
+the existing three-output prefilter has not silently changed its accepted ABI.
+
+Each invocation integrates the exact source area of a floor-half mip cell.
+Integer boundary numerators avoid floating boundary ownership errors; dimensions
+over65535 are rejected before products, keeping u32 arithmetic bounded. At most
+3x3 positive-overlap cells contribute, including the last odd row/column.
+Color AND coverage are averaged together, not unpremultiplied. Radii take max
+and remain measured in full-resolution pixels. Output/source size mismatch
+returns without stores. Each view must own separate textures; source and output
+must use distinct mip subresources with matching dimensions across all planes.
+
+Three source/specification tests pass. Exact-source real D3D12 pipeline and
+dispatch in owned job31952 exited0 in0.577s under the existing guard. Cases5x3,
+1x9,9x1,1x1,4x4 cover all four planes, HDR values and odd-edge radius impulses.
+Readbacks match an independent area oracle within binary16 tolerance. Omitted
+dispatch retains active NaN poison; validation/device errors are empty.
+Source SHA724671ec05526dd5518ff38569f0cd726b1e5b4bae3f3b640883355df3b60807.
+Evidence: `docs/evidence/dof-reduce-20261107/`; reproducible runner:
+`tools/dof-reduce-gpu.mjs` (use the owned GPU guard, never an unbounded job).
+This is standalone dispatch evidence, not actual mip-chain view transitions,
+stereo routing, final bokeh images, game FPS or native integration acceptance.
+
+Radius inputs in the intended chain are rgba16float from the prefilter; max
+selects an already representable value and stores it unchanged. However the
+INITIAL prefilter conversion can round the true radius down. Before gather
+support relies on that bound, upward quantization at the producer or explicit
+half-ULP support padding is required. Current integer-radius GPU cases do not
+prove that gate. Four-plane input values must fit binary16; HDR overflow above
+65504 and cumulative color/coverage rounding are not solved by this reduction.
+Read-only independent review confirmed integer ownership/ABI and surfaced the
+radius-storage support caveat. No game quality or performance acceptance follows.
+
+Focused CoC/prefilter/reducer/image-receipt tests now21PASS; no unchanged full
+bundle/native build was repeated for this unregistered standalone module.
+
 This is NOT a replacement DOF implementation yet. The browser HTML, ordinary
 render graph/targets, native exporter/host and settings do not route this pass.
 Do not deploy it as fixed bokeh or silently allocate its targets in every scene.

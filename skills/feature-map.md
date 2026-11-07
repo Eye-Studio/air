@@ -27,7 +27,8 @@ DOF radius/sky-depth: `docs/dof-coc-repair-2026-11-07.md`. Shared gather/metadat
 CoC correction and real scalar GPU evidence; all-mode visual acceptance open.
 
 Layered DOF candidate: `docs/dof-layered-prefilter-2026-11-07.md`. Actual controlled
-image reveals remaining gather artifacts; standalone near/far prefilter works,
+image reveals remaining gather artifacts; standalone near/far prefilter and
+four-plane area mip reduction pass exact-source D3D12 dispatch gates,
 but ordinary browser/native filtering/composition/resources are not integrated.
 
 ## Current Performance Evidence

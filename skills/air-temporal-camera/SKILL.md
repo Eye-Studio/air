@@ -6,6 +6,10 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 # Air Temporal Camera
 
 Layered DOF foundation: `../../docs/dof-layered-prefilter-2026-11-07.md`.
+Area-weighted four-plane mip reduction now passes exact-source D3D12 dispatch
+on five odd/degenerate/even cases. Integer boundaries retain odd-edge energy;
+premultiplied HDR/coverage average, full-pixel CoC takes maxima. Per-eye separate
+textures and distinct mip subresources are required; no ordinary routing yet.
 Actual three-mode GPU image baseline FAILS strong-blur quality (point copies,
 sharp-center bias). Candidate shared48B near/far prefilter passes a standalone
 D3D12 dispatch/poison gate; NOT wired to browser/native/HTML/ordinary targets.

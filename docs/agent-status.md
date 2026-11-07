@@ -44,6 +44,13 @@ closed outcomes. Search the dated evidence before proposing the same method.
 
 ## Next Work
 
+- DOF footprint reduction implemented in ray-dof-reduce.js; exact-source D3D12
+  dispatch5cases/4planes passes, source724671ec, owned31952 exit0/0.577s.
+  Integer overlap bounds, HDR/coverage averaging and conservative CoC maxima;
+  docs/evidence/dof-reduce-20261107. Not connected to ordinary rendering.
+  Next background-fill prefilter, mip-aware normalized aperture gather/composite,
+  then demand-only browser/native routing and same-baseline image/cost gates.
+
 - Controlled actual GPU DOF image confirms remaining quality FAIL even after
   published CoC repair: sharp center and sparse point copies. New candidate
   near/far prefilter +48B packet passes one real D3D12 dispatch/poison case;
