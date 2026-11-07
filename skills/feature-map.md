@@ -47,6 +47,7 @@ there is no implemented WebGL fallback or MetalFX. Native uses wgpu24.
 - Optional reflection/base-preserving demand: `docs/glossy-demand.md`.
 - Secondary footprints/filtering: `docs/mip-runtime-review-2026-10-01.md`.
 - Actual cache/bank identities: `docs/shader-bank-identity-audit-2026-11-07.md`.
+- Bounded cache lifecycle counters: `docs/pipeline-cache-diagnostics-2026-11-07.md`.
 - Native/mobile/XR/store limits: `docs/mobile-and-xr-readiness.md`,
   `docs/demo-store-readiness.md` and the full goal.
 - HTTPS/LAN: `docs/lan-webgpu.md`; HTTP200 does not prove remote WebGPU access.

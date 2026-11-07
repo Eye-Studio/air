@@ -48,6 +48,10 @@ closed outcomes. Search the dated evidence before proposing the same method.
   depend on structural shader inputs, not tile coordinates/content revisions.
   See `docs/shader-bank-identity-audit-2026-11-07.md`. Useful missing evidence is
   actual startup misses/requested banks, not a guessed cache-key patch.
+- Cache snapshots now distinguish pending/ready hits, eviction, overflow,
+  attempted module/pipeline creation and outstanding/rejected builds. Reuse the
+  existing global session snapshot; see `docs/pipeline-cache-diagnostics-2026-11-07.md`.
+  69 focused checks pass. No live browser startup trace or new FPS claim yet.
 - Ordinary browser execution is unavailable in this session. Do not bypass
   prior URL policy stops or repeatedly ask the user to reconnect it.
 - All coordinator GPU/compiler jobs are terminal. One refreshed baseline and

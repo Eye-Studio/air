@@ -19,6 +19,9 @@ test('same exact contract shares pending and ready pipeline promises without sce
  assert.equal(a,b);const p=await a;assert.equal(await c.getCompute(d,request()),p);
  assert.equal(d.calls.pipelines,1);assert.equal(c.snapshot(d).hits,2);
  assert.equal(d.calls.layouts,1);
+ assert.equal(c.snapshot(d).pendingHits,1);assert.equal(c.snapshot(d).readyHits,1);
+ assert.equal(c.snapshot(d).moduleRequests,1);assert.equal(c.snapshot(d).pipelineRequests,1);
+ assert.equal(c.snapshot(d).activeBuilds,0);assert.equal(c.snapshot(d).peakActiveBuilds,1);
 });
 test('source, entry, constants, layout and device changes cannot collide',async()=>{
  const c=cache(10),d=device(),other=device();
@@ -42,6 +45,7 @@ test('LRU bounds completed pipelines and their layout registry',async()=>{
  const c=cache(2),d=device();await c.getCompute(d,request('a'));await c.getCompute(d,request('b'));
  await c.getCompute(d,request('a'));await c.getCompute(d,request('c'));await c.getCompute(d,request('b'));
  assert.equal(d.calls.pipelines,4);assert.equal(c.snapshot(d).entries,2);
+ assert.equal(c.snapshot(d).evictions,2);
  for(let i=0;i<10;i++)await c.getCompute(d,request('a',{bindGroups:[{entries:[{binding:i,visibility:4,buffer:{type:'storage'}}]}]}));
  assert.equal(c.snapshot(d).layouts,2);
 });
@@ -59,9 +63,12 @@ test('all-pending capacity overflow remains uncached and settles without droppin
  assert.equal(first,same);
  while(waiters.length<2)await new Promise(resolve=>setImmediate(resolve));
  assert.equal(c.snapshot(d).entries,1);assert.equal(c.snapshot(d).pending,1);
+ assert.equal(c.snapshot(d).activeBuilds,2);assert.equal(c.snapshot(d).peakActiveBuilds,2);
+ assert.equal(c.snapshot(d).uncachedBuilds,1);assert.equal(c.snapshot(d).evictions,0);
  waiters[1]();await overflow;assert.equal(c.snapshot(d).entries,1);
  waiters[0]();await first;assert.equal(await c.getCompute(d,request('a')),await first);
  assert.equal(c.snapshot(d).entries,1);assert.equal(c.snapshot(d).layouts,1);
+ assert.equal(c.snapshot(d).activeBuilds,0);
 });
 test('device loss evicts entries and cannot spill into a replacement device',async()=>{
  const c=cache(),d=device();await c.getCompute(d,request());d.lose();await Promise.resolve();
@@ -86,6 +93,53 @@ test('scene retirement during module validation cannot admit a new GPU pipeline'
  await ready;open=false;finish({messages:[]});
  await assert.rejects(pending,/scene closed/);
  assert.equal(d.calls.pipelines,0);assert.equal(c.snapshot(d).entries,0);
+ assert.equal(c.snapshot(d).moduleRequests,1);assert.equal(c.snapshot(d).pipelineRequests,0);
+ assert.equal(c.snapshot(d).rejectedBuilds,1);assert.equal(c.snapshot(d).activeBuilds,0);
  open=true;await c.getCompute(d,request('source'));
+ assert.equal(d.calls.pipelines,1);
+});
+
+test('diagnostics are frozen value snapshots and do not acquire or compile a device',async()=>{
+ const c=cache(),d=device(),empty=c.snapshot(d);
+ assert.equal(Object.isFrozen(empty),true);assert.equal(empty.activeBuilds,0);
+ assert.equal(empty.moduleRequests,0);assert.equal(d.calls.modules,0);
+ await c.getCompute(d,request());
+ const ready=c.snapshot(d);
+ assert.equal(Object.isFrozen(ready),true);assert.equal(empty.misses,0);
+ assert.equal(ready.misses,1);assert.equal(ready.pipelineRequests,1);
+ c.snapshot(d);assert.equal(d.calls.modules,1);assert.equal(d.calls.pipelines,1);
+});
+
+test('rejected diagnostics distinguish validation from pipeline invocation and drain every build',async()=>{
+ const c=cache(),d=device();
+ d.createShaderModule=()=>{throw Error('module rejected');};
+ await assert.rejects(c.getCompute(d,request()),/module rejected/);
+ let status=c.snapshot(d);
+ assert.equal(status.moduleRequests,1);assert.equal(status.pipelineRequests,0);
+ assert.equal(status.rejectedBuilds,1);assert.equal(status.activeBuilds,0);
+ const other=device();other.reject(true);
+ await assert.rejects(c.getCompute(other,request()),/pipeline rejected/);
+ status=c.snapshot(other);
+ assert.equal(status.moduleRequests,1);assert.equal(status.pipelineRequests,1);
+ assert.equal(status.rejectedBuilds,1);assert.equal(status.activeBuilds,0);
+ assert.equal(c.snapshot(d).rejectedBuilds,1);
+});
+
+test('retirement retains live-build accounting until actual pending work settles',async()=>{
+ const c=cache(),d=device(),held=d.hold(),pending=c.getCompute(d,request());
+ while(!held.resolve)await new Promise(resolve=>setImmediate(resolve));
+ c.retire(d);
+ assert.equal(c.snapshot(d).pending,0);assert.equal(c.snapshot(d).activeBuilds,1);
+ held.resolve();await assert.rejects(pending,/retired/);
+ assert.equal(c.snapshot(d).activeBuilds,0);assert.equal(c.snapshot(d).rejectedBuilds,1);
+ const next=device();assert.equal(c.snapshot(next).rejectedBuilds,0);
+});
+
+test('synchronous sparse descriptor rejection neither starts a build nor evicts ready work',async()=>{
+ const c=cache(1),d=device();await c.getCompute(d,request());
+ const before=c.snapshot(d);
+ assert.throws(()=>c.getCompute(d,request('invalid',{bindGroups:Array(2)})),/JSON|Unexpected/);
+ assert.deepEqual(c.snapshot(d),before);
+ assert.equal(await c.getCompute(d,request()) instanceof Object,true);
  assert.equal(d.calls.pipelines,1);
 });

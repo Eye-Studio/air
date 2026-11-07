@@ -727,6 +727,12 @@ contracts, not matching directory names, establish portability.
 
 ## Workflow
 
+For browser startup/cache diagnosis, reuse the existing device-session snapshot
+and bounded counters documented in `../../docs/pipeline-cache-diagnostics-2026-11-07.md`.
+Pending cached entries differ from all outstanding builds; retirement does not
+cancel driver work. Counters are per-device and do not establish compile times,
+per-bank attribution or disk persistence. Check device identity before comparing.
+
 1. Identify the active frontend and renderer mode. Shader generation does not
    imply native execution of that pass. Check both the manifest and its caller.
 2. Before changing a resource, list producers, consumers, lifetime, format,

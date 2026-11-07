@@ -16,11 +16,15 @@
   function create({ capacity = 64 } = {}) {
     if (!Number.isSafeInteger(capacity) || capacity < 1) throw TypeError('Positive pipeline cache capacity required');
     const devices = new WeakMap();
+    const counters = () => ({ pendingHits: 0, readyHits: 0, evictions: 0,
+      uncachedBuilds: 0, activeBuilds: 0, peakActiveBuilds: 0,
+      moduleRequests: 0, pipelineRequests: 0, rejectedBuilds: 0 });
     function record(device) {
       if (!device || typeof device.createComputePipelineAsync !== 'function') throw TypeError('WebGPU device required');
       let state = devices.get(device);
       if (!state) {
-        state = { entries: new Map(), layouts: new Map(), retired: false, hits: 0, misses: 0 };
+        state = { entries: new Map(), layouts: new Map(), retired: false, hits: 0, misses: 0,
+          counters: counters() };
         devices.set(device, state);
         device.lost?.then(() => { state.retired = true; state.entries.clear(); state.layouts.clear(); });
       }
@@ -51,40 +55,47 @@
       const previous = state.entries.get(key);
       if (previous) {
         state.hits++;
+        state.counters[previous.ready ? 'readyHits' : 'pendingHits']++;
         state.entries.delete(key); state.entries.set(key, previous);
         return previous.promise;
       }
+      const admitted = JSON.parse(descriptorKey);
+      const entry = { promise: null, ready: false, layoutKeys: admitted.bindGroups.map(canonical) };
       state.misses++;
       // Pending builds are not evicted/restarted. Admission beyond their bound is uncached.
       if (state.entries.size >= capacity) {
         for (const [oldKey, entry] of state.entries) {
-          if (entry.ready) { state.entries.delete(oldKey); break; }
+          if (entry.ready) { state.entries.delete(oldKey); state.counters.evictions++; break; }
         }
       }
       const cached = state.entries.size < capacity;
+      if (!cached) state.counters.uncachedBuilds++;
+      state.counters.activeBuilds++;
+      state.counters.peakActiveBuilds = Math.max(state.counters.peakActiveBuilds, state.counters.activeBuilds);
       const generation = state;
-      const admitted = JSON.parse(descriptorKey);
-      const entry = { promise: null, ready: false, layoutKeys: admitted.bindGroups.map(canonical) };
       entry.promise = Promise.resolve().then(async () => {
         if (generation.retired) throw Error('Pipeline cache device is retired');
         assertOpen?.();
         const groups = admitted.bindGroups.map(group => layout(state, device, group));
         const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: groups });
+        state.counters.moduleRequests++;
         const module = device.createShaderModule({ code });
         const diagnostics = await module.getCompilationInfo();
         const errors = diagnostics.messages.filter(message => message.type === 'error');
         if (errors.length) throw Error(errors.map(message => message.message).join('\n'));
         if (generation.retired) throw Error('Pipeline cache device is retired');
         assertOpen?.();
+        state.counters.pipelineRequests++;
         const pipeline = await device.createComputePipelineAsync({ layout: pipelineLayout,
           compute: { module, entryPoint: admitted.entryPoint, constants: admitted.constants } });
         if (generation.retired) throw Error('Pipeline cache device is retired');
         entry.ready = true;
         return pipeline;
       }).catch(error => {
+        state.counters.rejectedBuilds++;
         if (state.entries.get(key) === entry) state.entries.delete(key);
         throw error;
-      }).finally(() => pruneLayouts(state));
+      }).finally(() => { state.counters.activeBuilds--; pruneLayouts(state); });
       if (cached) state.entries.set(key, entry);
       pruneLayouts(state);
       return entry.promise;
@@ -97,8 +108,9 @@
     function snapshot(device) {
       const state = devices.get(device);
       return state ? Object.freeze({ entries: state.entries.size, hits: state.hits, misses: state.misses,
-        retired: state.retired, layouts: state.layouts.size, pending: [...state.entries.values()].filter(entry => !entry.ready).length })
-        : Object.freeze({ entries: 0, hits: 0, misses: 0, retired: false, layouts: 0, pending: 0 });
+        retired: state.retired, layouts: state.layouts.size, pending: [...state.entries.values()].filter(entry => !entry.ready).length,
+        ...state.counters })
+        : Object.freeze({ entries: 0, hits: 0, misses: 0, retired: false, layouts: 0, pending: 0, ...counters() });
     }
     return Object.freeze({ getCompute, retire, snapshot });
   }
