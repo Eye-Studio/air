@@ -1,0 +1,570 @@
+{
+  "executionPassed": true,
+  "size": [
+    96,
+    64
+  ],
+  "tiles": [
+    [
+      0,
+      0,
+      48,
+      32
+    ],
+    [
+      48,
+      0,
+      48,
+      32
+    ],
+    [
+      0,
+      32,
+      48,
+      32
+    ],
+    [
+      48,
+      32,
+      48,
+      32
+    ]
+  ],
+  "sampleRow": 512,
+  "sampleBytes": 16384,
+  "receipts": [
+    {
+      "mode": "warmup",
+      "count": 16,
+      "parity": {
+        "mean": 0.00010899614385885393,
+        "p99": 0.000675201416015625,
+        "maximum": 0.000972747802734375
+      },
+      "defocusDifference": {
+        "mean": 0.22221851354050967,
+        "p99": 1.18505859375,
+        "maximum": 2.166015625
+      },
+      "gpuMilliseconds": 258.146304
+    },
+    {
+      "mode": "serial-a",
+      "count": 16,
+      "parity": {
+        "mean": 0.00010899614385885393,
+        "p99": 0.000675201416015625,
+        "maximum": 0.000972747802734375
+      },
+      "defocusDifference": {
+        "mean": 0.22221851354050967,
+        "p99": 1.18505859375,
+        "maximum": 2.166015625
+      },
+      "gpuMilliseconds": 41.484288
+    },
+    {
+      "mode": "batch",
+      "count": 16,
+      "parity": {
+        "mean": 0.00010899614385885393,
+        "p99": 0.000675201416015625,
+        "maximum": 0.000972747802734375
+      },
+      "defocusDifference": {
+        "mean": 0.22221851354050967,
+        "p99": 1.18505859375,
+        "maximum": 2.166015625
+      },
+      "gpuMilliseconds": 42.27072
+    },
+    {
+      "mode": "serial-b",
+      "count": 16,
+      "parity": {
+        "mean": 0.00010899614385885393,
+        "p99": 0.000675201416015625,
+        "maximum": 0.000972747802734375
+      },
+      "defocusDifference": {
+        "mean": 0.22221851354050967,
+        "p99": 1.18505859375,
+        "maximum": 2.166015625
+      },
+      "gpuMilliseconds": 37.224448
+    }
+  ],
+  "batchByteExact": true,
+  "timing": {
+    "serialA": 41.484288,
+    "batch": 42.27072,
+    "serialB": 37.224448,
+    "driftPercent": 10.824313072439626,
+    "minimumGainPercent": -13.556338028169002
+  },
+  "speedGate": false,
+  "beforeOff": {
+    "ready": false,
+    "requested": false,
+    "closed": false,
+    "capacity": [
+      64,
+      64
+    ],
+    "maxTiles": 4,
+    "recordBytes": 0,
+    "output": null,
+    "scope": null,
+    "ordinaryAccepted": false,
+    "failure": null,
+    "stages": []
+  },
+  "transport": {
+    "ready": true,
+    "requested": true,
+    "closed": false,
+    "capacity": [
+      64,
+      64
+    ],
+    "maxTiles": 4,
+    "recordBytes": 24903680,
+    "output": "scratch",
+    "scope": "dry-lab-hdr",
+    "ordinaryAccepted": false,
+    "failure": null,
+    "stages": [
+      {
+        "id": "primary",
+        "state": "ready",
+        "milliseconds": 365.51319999999987
+      },
+      {
+        "id": "center",
+        "state": "ready",
+        "milliseconds": 333.0135
+      },
+      {
+        "id": "direct:direct-prepare.wgsl",
+        "state": "ready",
+        "milliseconds": 120.70710000000008
+      },
+      {
+        "id": "direct:direct-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 439.80380000000014
+      },
+      {
+        "id": "direct:direct-solar-visibility.wgsl",
+        "state": "ready",
+        "milliseconds": 294.4421000000002
+      },
+      {
+        "id": "direct:direct-solar-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 72.88720000000012
+      },
+      {
+        "id": "direct:direct-compose.wgsl",
+        "state": "ready",
+        "milliseconds": 37.3784999999998
+      },
+      {
+        "id": "specular:specular-prepare.wgsl",
+        "state": "ready",
+        "milliseconds": 46.07629999999972
+      },
+      {
+        "id": "specular:specular-expand.wgsl",
+        "state": "ready",
+        "milliseconds": 305.41780000000017
+      },
+      {
+        "id": "specular:specular-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 399.049
+      },
+      {
+        "id": "specular:specular-solar-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 378.6372999999994
+      },
+      {
+        "id": "specular:specular-compose.wgsl",
+        "state": "ready",
+        "milliseconds": 52.516599999999926
+      },
+      {
+        "id": "glossy:glossy-prepare.wgsl",
+        "state": "ready",
+        "milliseconds": 53.20750000000044
+      },
+      {
+        "id": "glossy:glossy-center.wgsl",
+        "state": "ready",
+        "milliseconds": 316.3184999999994
+      },
+      {
+        "id": "glossy:glossy-rays.wgsl",
+        "state": "ready",
+        "milliseconds": 311.10480000000007
+      },
+      {
+        "id": "glossy:glossy-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 688.4503999999997
+      },
+      {
+        "id": "glossy:glossy-compose.wgsl",
+        "state": "ready",
+        "milliseconds": 55.517399999999725
+      }
+    ]
+  },
+  "integrations": [
+    {
+      "ready": true,
+      "requested": true,
+      "closed": false,
+      "lost": false,
+      "frameOpen": false,
+      "frameSealed": false,
+      "lastSubmittedGeneration": 3,
+      "retainedBytes": 135680,
+      "cpuStagingBytes": 4352,
+      "arenaBytes": 4352,
+      "poolBytes": 131328,
+      "arenas": 1,
+      "pendingArenas": 0,
+      "quarantinedArenas": 0,
+      "encodedTiles": 0,
+      "encodedPackets": 0,
+      "encodedGroups": 0,
+      "failure": null,
+      "stages": [
+        {
+          "id": "accumulate",
+          "state": "ready",
+          "milliseconds": 11.722200000000157
+        },
+        {
+          "id": "resolve",
+          "state": "ready",
+          "milliseconds": 9.936899999999696
+        }
+      ]
+    },
+    {
+      "ready": true,
+      "requested": true,
+      "closed": false,
+      "lost": false,
+      "frameOpen": false,
+      "frameSealed": false,
+      "lastSubmittedGeneration": 3,
+      "retainedBytes": 135680,
+      "cpuStagingBytes": 4352,
+      "arenaBytes": 4352,
+      "poolBytes": 131328,
+      "arenas": 1,
+      "pendingArenas": 0,
+      "quarantinedArenas": 0,
+      "encodedTiles": 0,
+      "encodedPackets": 0,
+      "encodedGroups": 0,
+      "failure": null,
+      "stages": [
+        {
+          "id": "accumulate",
+          "state": "ready",
+          "milliseconds": 0.15030000000024302
+        },
+        {
+          "id": "resolve",
+          "state": "ready",
+          "milliseconds": 0.06999999999970896
+        }
+      ]
+    },
+    {
+      "ready": true,
+      "requested": true,
+      "closed": false,
+      "lost": false,
+      "frameOpen": false,
+      "frameSealed": false,
+      "lastSubmittedGeneration": 3,
+      "retainedBytes": 135680,
+      "cpuStagingBytes": 4352,
+      "arenaBytes": 4352,
+      "poolBytes": 131328,
+      "arenas": 1,
+      "pendingArenas": 0,
+      "quarantinedArenas": 0,
+      "encodedTiles": 0,
+      "encodedPackets": 0,
+      "encodedGroups": 0,
+      "failure": null,
+      "stages": [
+        {
+          "id": "accumulate",
+          "state": "ready",
+          "milliseconds": 0.05879999999979191
+        },
+        {
+          "id": "resolve",
+          "state": "ready",
+          "milliseconds": 0.05249999999978172
+        }
+      ]
+    },
+    {
+      "ready": true,
+      "requested": true,
+      "closed": false,
+      "lost": false,
+      "frameOpen": false,
+      "frameSealed": false,
+      "lastSubmittedGeneration": 3,
+      "retainedBytes": 135680,
+      "cpuStagingBytes": 4352,
+      "arenaBytes": 4352,
+      "poolBytes": 131328,
+      "arenas": 1,
+      "pendingArenas": 0,
+      "quarantinedArenas": 0,
+      "encodedTiles": 0,
+      "encodedPackets": 0,
+      "encodedGroups": 0,
+      "failure": null,
+      "stages": [
+        {
+          "id": "accumulate",
+          "state": "ready",
+          "milliseconds": 0.07529999999951542
+        },
+        {
+          "id": "resolve",
+          "state": "ready",
+          "milliseconds": 0.050700000000688306
+        }
+      ]
+    }
+  ],
+  "characterTriangles": 94800,
+  "errors": [],
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Stage-batched and serial dry fixture HDR with full character and four bounded F32 integration pools. Same-owner serial/batch/serial byte parity, controlled timestamps; not final bokeh, ordinary activation, native GPU or game FPS acceptance.",
+  "pins": {
+    "input-scene-uniform.bin": {
+      "bytes": 512,
+      "sha256": "9401c835c526fcd544b904e36c61a65c13c03c7cc610b6041c13ef51732a23c0"
+    },
+    "input-scene-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "2940b2bf967f689dfcf1976f2f28e9309f332a28452f4e6d28a28d8f5744c761"
+    },
+    "input-scene-boxes.bin": {
+      "bytes": 96,
+      "sha256": "9a77e489a865c559a07f663b4062166d996d126314c65eb66e20345a7439bc46"
+    },
+    "character-packet.bin": {
+      "bytes": 12134368,
+      "sha256": "1c8daac35417762fdbb4898c1157325548030e4c9b3a9426938ea32d456cc505"
+    },
+    "scene-uniform.bin": {
+      "bytes": 512,
+      "sha256": "d4d5c0c4e7f696bdc799d41cc6d5a2dd739441f4b1fdfae059168c3b8b91a1fb"
+    },
+    "scene-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "fcd3144298f5cdec9c16fedc123a6a454639127565154503c27c5a60ef9086a8"
+    },
+    "scene-boxes.bin": {
+      "bytes": 96,
+      "sha256": "f430c5d3d7f1b9883824316a9d8623845d817edce0279c4618c09c54475d2068"
+    },
+    "texture-color.png": {
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    "texture-normal.png": {
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    "texture-roughness.png": {
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    "input-scene-binding12.bin": {
+      "bytes": 48,
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "input-scene-binding16.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "input-scene-binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "input-dummy-texture.bin": {
+      "bytes": 4,
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e"
+    },
+    "transport-primary.wgsl": {
+      "bytes": 57266,
+      "sha256": "28555a88854bcafe1627997eaa51f3ed6588ef47323635761760048f05dfba4c"
+    },
+    "transport-center.wgsl": {
+      "bytes": 56997,
+      "sha256": "373b8fddacc333f015e0578af663ac9bf4e1a4a666aa250c8cc4b199f09a8cbf"
+    },
+    "transport-direct-direct-prepare.wgsl.wgsl": {
+      "bytes": 33737,
+      "sha256": "e3203517f44de394f3d8f6ed08380bd0a685e0371b0f1068703b62ea7e1f176d"
+    },
+    "transport-direct-direct-lighting.wgsl.wgsl": {
+      "bytes": 38757,
+      "sha256": "718928fdd97fd2311f24f342f8cf08738897e6d11c7e31fce1eaf2bd414683a6"
+    },
+    "transport-direct-direct-solar-visibility.wgsl.wgsl": {
+      "bytes": 35566,
+      "sha256": "f0015a4ab797546b13f9dc538c74fec3a16a54dc4cf97d23d880682d69f723da"
+    },
+    "transport-direct-direct-solar-lighting.wgsl.wgsl": {
+      "bytes": 25625,
+      "sha256": "494aab208007c66258c395a146ed082ae32bbd6335eaf26974068f0cb400b36a"
+    },
+    "transport-direct-direct-compose.wgsl.wgsl": {
+      "bytes": 23182,
+      "sha256": "8168ced00159447aa161d3a42d84eb0cb6a5e6c3c45d0d272a27e1a5a1a152a1"
+    },
+    "transport-specular-specular-prepare.wgsl.wgsl": {
+      "bytes": 21202,
+      "sha256": "c8a1019dd27c142afac529190b7106e71d60778f8965c40fbb316e255e96b8d4"
+    },
+    "transport-specular-specular-expand.wgsl.wgsl": {
+      "bytes": 56270,
+      "sha256": "683da933c9b43d32ac91fbc1c0444501d9b06546177d0fba8ba8281f457859c3"
+    },
+    "transport-specular-specular-lighting.wgsl.wgsl": {
+      "bytes": 34308,
+      "sha256": "5be200c38409d9babbad03f57ae3c62a4c3c21fa93b28b83178755ea6916e245"
+    },
+    "transport-specular-specular-solar-lighting.wgsl.wgsl": {
+      "bytes": 47766,
+      "sha256": "cbf94b72bdb5cead8abe70f2da2701d5ff4bd0f84895f45c5f72fd16afc34ba5"
+    },
+    "transport-specular-specular-compose.wgsl.wgsl": {
+      "bytes": 23035,
+      "sha256": "d74bd9edcb43198ddde0b08f550ad6e50c6730210fddf7cfcbd924acf7ab0567"
+    },
+    "transport-glossy-glossy-prepare.wgsl.wgsl": {
+      "bytes": 21855,
+      "sha256": "a043ebda5d3a96e46162a2935e703353d7b65d80270c26d0cba4a2cbb650cd38"
+    },
+    "transport-glossy-glossy-center.wgsl.wgsl": {
+      "bytes": 57378,
+      "sha256": "68a4e6b003a6b881980ab4a3117e88d5e1dc62b157093d474c84d749aaf65bd0"
+    },
+    "transport-glossy-glossy-rays.wgsl.wgsl": {
+      "bytes": 57342,
+      "sha256": "e408b436f3fdb645b0cc7dcb27a0be650460434da23b9f5fe62edbcf83a38ee8"
+    },
+    "transport-glossy-glossy-lighting.wgsl.wgsl": {
+      "bytes": 56047,
+      "sha256": "05fee11a86b72d255c4408f874a4903de570cb6cb2796a898bdc7437abbf3708"
+    },
+    "transport-glossy-glossy-compose.wgsl.wgsl": {
+      "bytes": 23709,
+      "sha256": "94935bab0080eb2457107b3a07a9b8eb8511818671e3f8df4ae697f91142fe0b"
+    },
+    "samples-warmup.bin": {
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70"
+    },
+    "sharp-warmup.bin": {
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1"
+    },
+    "mean-warmup.bin": {
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613"
+    },
+    "timestamps-warmup.bin": {
+      "bytes": 16,
+      "sha256": "79c280c3d32f2ff410870d7ca45c2c837eece5fe7d4b64a34f3985d7f751fdbb"
+    },
+    "reference-warmup-f64.bin": {
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e"
+    },
+    "samples-serial-a.bin": {
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70"
+    },
+    "sharp-serial-a.bin": {
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1"
+    },
+    "mean-serial-a.bin": {
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613"
+    },
+    "timestamps-serial-a.bin": {
+      "bytes": 16,
+      "sha256": "96e2c803941b5e9ddfea9510500d2d611c585ffd55ccda45b3a18677a8bb327c"
+    },
+    "reference-serial-a-f64.bin": {
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e"
+    },
+    "samples-batch.bin": {
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70"
+    },
+    "sharp-batch.bin": {
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1"
+    },
+    "mean-batch.bin": {
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613"
+    },
+    "timestamps-batch.bin": {
+      "bytes": 16,
+      "sha256": "56ffea21b0017651db86c6245b897dd00c4449774e3c5d46cbe831b2dc6cbda0"
+    },
+    "reference-batch-f64.bin": {
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e"
+    },
+    "samples-serial-b.bin": {
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70"
+    },
+    "sharp-serial-b.bin": {
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1"
+    },
+    "mean-serial-b.bin": {
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613"
+    },
+    "timestamps-serial-b.bin": {
+      "bytes": 16,
+      "sha256": "9aac765c3233ef9dda0b6d2b2c3cb2211291d67aa3b720d9bee02d192c07dcfa"
+    },
+    "reference-serial-b-f64.bin": {
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e"
+    },
+    "prior-serial-mean16.bin": {
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613"
+    }
+  }
+}

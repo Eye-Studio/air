@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Complete dry HDR: `../../docs/dof-complete-transport-2026-11-08.md`. Actual full
+actor+Direct/Spec/Gloss and boundedmeans agree; capturedfilledblurstillnoisy.
+PERFREJECTED:41.484/42.271/37.224ms,drift10.82%,nogain. No batch/countretries.
+Next budgetedreconstruction; rayHit2.xy ismaterial, NOT rastermotion/focusinput.
+
 Full character optical primary: `../../docs/dof-character-primary-2026-11-08.md`.
 Shared fullBVH nearest/UV/canonicalmaterial; actualFBX2poses/CPUbrute andstored
 lens1039pixels agree, wrongpinhole555pixels. No lateoverlay/subset infixture,

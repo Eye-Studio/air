@@ -1,0 +1,811 @@
+{
+  "mode": "transport",
+  "scope": "Stage-batched and serial dry fixture HDR with full character and four bounded F32 integration pools. Same-owner serial/batch/serial byte parity, controlled timestamps; not final bokeh, ordinary activation, native GPU or game FPS acceptance.",
+  "artifacts": {
+    "input-scene-uniform.bin": {
+      "file": "gpu/input-scene-uniform.bin",
+      "compressed": false,
+      "bytes": 512,
+      "sha256": "9401c835c526fcd544b904e36c61a65c13c03c7cc610b6041c13ef51732a23c0",
+      "storedBytes": 512,
+      "storedSha256": "9401c835c526fcd544b904e36c61a65c13c03c7cc610b6041c13ef51732a23c0"
+    },
+    "input-scene-spheres.bin": {
+      "file": "gpu/input-scene-spheres.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "2940b2bf967f689dfcf1976f2f28e9309f332a28452f4e6d28a28d8f5744c761",
+      "storedBytes": 2048,
+      "storedSha256": "2940b2bf967f689dfcf1976f2f28e9309f332a28452f4e6d28a28d8f5744c761"
+    },
+    "input-scene-boxes.bin": {
+      "file": "gpu/input-scene-boxes.bin",
+      "compressed": false,
+      "bytes": 96,
+      "sha256": "9a77e489a865c559a07f663b4062166d996d126314c65eb66e20345a7439bc46",
+      "storedBytes": 96,
+      "storedSha256": "9a77e489a865c559a07f663b4062166d996d126314c65eb66e20345a7439bc46"
+    },
+    "character-packet.bin": {
+      "file": "gpu/character-packet.bin.gz",
+      "compressed": true,
+      "bytes": 12134368,
+      "sha256": "1c8daac35417762fdbb4898c1157325548030e4c9b3a9426938ea32d456cc505",
+      "storedBytes": 4394056,
+      "storedSha256": "21e0086cfd2af578cbf09475f6e95ea0b7e0502159d54e207f56c8bbb238ef97"
+    },
+    "scene-uniform.bin": {
+      "file": "gpu/scene-uniform.bin",
+      "compressed": false,
+      "bytes": 512,
+      "sha256": "d4d5c0c4e7f696bdc799d41cc6d5a2dd739441f4b1fdfae059168c3b8b91a1fb",
+      "storedBytes": 512,
+      "storedSha256": "d4d5c0c4e7f696bdc799d41cc6d5a2dd739441f4b1fdfae059168c3b8b91a1fb"
+    },
+    "scene-spheres.bin": {
+      "file": "gpu/scene-spheres.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "fcd3144298f5cdec9c16fedc123a6a454639127565154503c27c5a60ef9086a8",
+      "storedBytes": 2048,
+      "storedSha256": "fcd3144298f5cdec9c16fedc123a6a454639127565154503c27c5a60ef9086a8"
+    },
+    "scene-boxes.bin": {
+      "file": "gpu/scene-boxes.bin",
+      "compressed": false,
+      "bytes": 96,
+      "sha256": "f430c5d3d7f1b9883824316a9d8623845d817edce0279c4618c09c54475d2068",
+      "storedBytes": 96,
+      "storedSha256": "f430c5d3d7f1b9883824316a9d8623845d817edce0279c4618c09c54475d2068"
+    },
+    "texture-color.png": {
+      "file": "gpu/texture-color.png",
+      "compressed": false,
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d",
+      "storedBytes": 4838537,
+      "storedSha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    "texture-normal.png": {
+      "file": "gpu/texture-normal.png",
+      "compressed": false,
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6",
+      "storedBytes": 2786115,
+      "storedSha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    "texture-roughness.png": {
+      "file": "gpu/texture-roughness.png",
+      "compressed": false,
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7",
+      "storedBytes": 2235679,
+      "storedSha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    "input-scene-binding12.bin": {
+      "file": "gpu/input-scene-binding12.bin",
+      "compressed": false,
+      "bytes": 48,
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+      "storedBytes": 48,
+      "storedSha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "input-scene-binding16.bin": {
+      "file": "gpu/input-scene-binding16.bin",
+      "compressed": false,
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "storedBytes": 64,
+      "storedSha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "input-scene-binding17.bin": {
+      "file": "gpu/input-scene-binding17.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+      "storedBytes": 128,
+      "storedSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "input-dummy-texture.bin": {
+      "file": "gpu/input-dummy-texture.bin",
+      "compressed": false,
+      "bytes": 4,
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+      "storedBytes": 4,
+      "storedSha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e"
+    },
+    "transport-primary.wgsl": {
+      "file": "gpu/transport-primary.wgsl",
+      "compressed": false,
+      "bytes": 57266,
+      "sha256": "28555a88854bcafe1627997eaa51f3ed6588ef47323635761760048f05dfba4c",
+      "storedBytes": 57266,
+      "storedSha256": "28555a88854bcafe1627997eaa51f3ed6588ef47323635761760048f05dfba4c"
+    },
+    "transport-center.wgsl": {
+      "file": "gpu/transport-center.wgsl",
+      "compressed": false,
+      "bytes": 56997,
+      "sha256": "373b8fddacc333f015e0578af663ac9bf4e1a4a666aa250c8cc4b199f09a8cbf",
+      "storedBytes": 56997,
+      "storedSha256": "373b8fddacc333f015e0578af663ac9bf4e1a4a666aa250c8cc4b199f09a8cbf"
+    },
+    "transport-direct-direct-prepare.wgsl.wgsl": {
+      "file": "gpu/transport-direct-direct-prepare.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 33737,
+      "sha256": "e3203517f44de394f3d8f6ed08380bd0a685e0371b0f1068703b62ea7e1f176d",
+      "storedBytes": 33737,
+      "storedSha256": "e3203517f44de394f3d8f6ed08380bd0a685e0371b0f1068703b62ea7e1f176d"
+    },
+    "transport-direct-direct-lighting.wgsl.wgsl": {
+      "file": "gpu/transport-direct-direct-lighting.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 38757,
+      "sha256": "718928fdd97fd2311f24f342f8cf08738897e6d11c7e31fce1eaf2bd414683a6",
+      "storedBytes": 38757,
+      "storedSha256": "718928fdd97fd2311f24f342f8cf08738897e6d11c7e31fce1eaf2bd414683a6"
+    },
+    "transport-direct-direct-solar-visibility.wgsl.wgsl": {
+      "file": "gpu/transport-direct-direct-solar-visibility.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 35566,
+      "sha256": "f0015a4ab797546b13f9dc538c74fec3a16a54dc4cf97d23d880682d69f723da",
+      "storedBytes": 35566,
+      "storedSha256": "f0015a4ab797546b13f9dc538c74fec3a16a54dc4cf97d23d880682d69f723da"
+    },
+    "transport-direct-direct-solar-lighting.wgsl.wgsl": {
+      "file": "gpu/transport-direct-direct-solar-lighting.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 25625,
+      "sha256": "494aab208007c66258c395a146ed082ae32bbd6335eaf26974068f0cb400b36a",
+      "storedBytes": 25625,
+      "storedSha256": "494aab208007c66258c395a146ed082ae32bbd6335eaf26974068f0cb400b36a"
+    },
+    "transport-direct-direct-compose.wgsl.wgsl": {
+      "file": "gpu/transport-direct-direct-compose.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 23182,
+      "sha256": "8168ced00159447aa161d3a42d84eb0cb6a5e6c3c45d0d272a27e1a5a1a152a1",
+      "storedBytes": 23182,
+      "storedSha256": "8168ced00159447aa161d3a42d84eb0cb6a5e6c3c45d0d272a27e1a5a1a152a1"
+    },
+    "transport-specular-specular-prepare.wgsl.wgsl": {
+      "file": "gpu/transport-specular-specular-prepare.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 21202,
+      "sha256": "c8a1019dd27c142afac529190b7106e71d60778f8965c40fbb316e255e96b8d4",
+      "storedBytes": 21202,
+      "storedSha256": "c8a1019dd27c142afac529190b7106e71d60778f8965c40fbb316e255e96b8d4"
+    },
+    "transport-specular-specular-expand.wgsl.wgsl": {
+      "file": "gpu/transport-specular-specular-expand.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 56270,
+      "sha256": "683da933c9b43d32ac91fbc1c0444501d9b06546177d0fba8ba8281f457859c3",
+      "storedBytes": 56270,
+      "storedSha256": "683da933c9b43d32ac91fbc1c0444501d9b06546177d0fba8ba8281f457859c3"
+    },
+    "transport-specular-specular-lighting.wgsl.wgsl": {
+      "file": "gpu/transport-specular-specular-lighting.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 34308,
+      "sha256": "5be200c38409d9babbad03f57ae3c62a4c3c21fa93b28b83178755ea6916e245",
+      "storedBytes": 34308,
+      "storedSha256": "5be200c38409d9babbad03f57ae3c62a4c3c21fa93b28b83178755ea6916e245"
+    },
+    "transport-specular-specular-solar-lighting.wgsl.wgsl": {
+      "file": "gpu/transport-specular-specular-solar-lighting.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 47766,
+      "sha256": "cbf94b72bdb5cead8abe70f2da2701d5ff4bd0f84895f45c5f72fd16afc34ba5",
+      "storedBytes": 47766,
+      "storedSha256": "cbf94b72bdb5cead8abe70f2da2701d5ff4bd0f84895f45c5f72fd16afc34ba5"
+    },
+    "transport-specular-specular-compose.wgsl.wgsl": {
+      "file": "gpu/transport-specular-specular-compose.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 23035,
+      "sha256": "d74bd9edcb43198ddde0b08f550ad6e50c6730210fddf7cfcbd924acf7ab0567",
+      "storedBytes": 23035,
+      "storedSha256": "d74bd9edcb43198ddde0b08f550ad6e50c6730210fddf7cfcbd924acf7ab0567"
+    },
+    "transport-glossy-glossy-prepare.wgsl.wgsl": {
+      "file": "gpu/transport-glossy-glossy-prepare.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 21855,
+      "sha256": "a043ebda5d3a96e46162a2935e703353d7b65d80270c26d0cba4a2cbb650cd38",
+      "storedBytes": 21855,
+      "storedSha256": "a043ebda5d3a96e46162a2935e703353d7b65d80270c26d0cba4a2cbb650cd38"
+    },
+    "transport-glossy-glossy-center.wgsl.wgsl": {
+      "file": "gpu/transport-glossy-glossy-center.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 57378,
+      "sha256": "68a4e6b003a6b881980ab4a3117e88d5e1dc62b157093d474c84d749aaf65bd0",
+      "storedBytes": 57378,
+      "storedSha256": "68a4e6b003a6b881980ab4a3117e88d5e1dc62b157093d474c84d749aaf65bd0"
+    },
+    "transport-glossy-glossy-rays.wgsl.wgsl": {
+      "file": "gpu/transport-glossy-glossy-rays.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 57342,
+      "sha256": "e408b436f3fdb645b0cc7dcb27a0be650460434da23b9f5fe62edbcf83a38ee8",
+      "storedBytes": 57342,
+      "storedSha256": "e408b436f3fdb645b0cc7dcb27a0be650460434da23b9f5fe62edbcf83a38ee8"
+    },
+    "transport-glossy-glossy-lighting.wgsl.wgsl": {
+      "file": "gpu/transport-glossy-glossy-lighting.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 56047,
+      "sha256": "05fee11a86b72d255c4408f874a4903de570cb6cb2796a898bdc7437abbf3708",
+      "storedBytes": 56047,
+      "storedSha256": "05fee11a86b72d255c4408f874a4903de570cb6cb2796a898bdc7437abbf3708"
+    },
+    "transport-glossy-glossy-compose.wgsl.wgsl": {
+      "file": "gpu/transport-glossy-glossy-compose.wgsl.wgsl",
+      "compressed": false,
+      "bytes": 23709,
+      "sha256": "94935bab0080eb2457107b3a07a9b8eb8511818671e3f8df4ae697f91142fe0b",
+      "storedBytes": 23709,
+      "storedSha256": "94935bab0080eb2457107b3a07a9b8eb8511818671e3f8df4ae697f91142fe0b"
+    },
+    "samples-warmup.bin": {
+      "file": "gpu/samples-warmup.bin.gz",
+      "compressed": true,
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70",
+      "storedBytes": 430936,
+      "storedSha256": "f3d5c782e9f0a9a6ed2095bd6cce5c27e61fb84ed04f4c26439eb7edee3ac03d"
+    },
+    "sharp-warmup.bin": {
+      "file": "gpu/sharp-warmup.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1",
+      "storedBytes": 25646,
+      "storedSha256": "ebe381ff414393ae11d130eb4d9973c7d81198963d2c5b2d7b410cc35e100226"
+    },
+    "mean-warmup.bin": {
+      "file": "gpu/mean-warmup.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613",
+      "storedBytes": 38939,
+      "storedSha256": "b7a7569e9648327eda1f94ac630010f7203f75baecbb8af39a28aa177923af5f"
+    },
+    "timestamps-warmup.bin": {
+      "file": "gpu/timestamps-warmup.bin",
+      "compressed": false,
+      "bytes": 16,
+      "sha256": "79c280c3d32f2ff410870d7ca45c2c837eece5fe7d4b64a34f3985d7f751fdbb",
+      "storedBytes": 16,
+      "storedSha256": "79c280c3d32f2ff410870d7ca45c2c837eece5fe7d4b64a34f3985d7f751fdbb"
+    },
+    "reference-warmup-f64.bin": {
+      "file": "gpu/reference-warmup-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e",
+      "storedBytes": 68938,
+      "storedSha256": "2b7457909eedd71f3cb30e9aa1cf227728f91804f08cda1283dd80536d527de2"
+    },
+    "samples-serial-a.bin": {
+      "file": "gpu/samples-serial-a.bin.gz",
+      "compressed": true,
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70",
+      "storedBytes": 430936,
+      "storedSha256": "f3d5c782e9f0a9a6ed2095bd6cce5c27e61fb84ed04f4c26439eb7edee3ac03d"
+    },
+    "sharp-serial-a.bin": {
+      "file": "gpu/sharp-serial-a.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1",
+      "storedBytes": 25646,
+      "storedSha256": "ebe381ff414393ae11d130eb4d9973c7d81198963d2c5b2d7b410cc35e100226"
+    },
+    "mean-serial-a.bin": {
+      "file": "gpu/mean-serial-a.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613",
+      "storedBytes": 38939,
+      "storedSha256": "b7a7569e9648327eda1f94ac630010f7203f75baecbb8af39a28aa177923af5f"
+    },
+    "timestamps-serial-a.bin": {
+      "file": "gpu/timestamps-serial-a.bin",
+      "compressed": false,
+      "bytes": 16,
+      "sha256": "96e2c803941b5e9ddfea9510500d2d611c585ffd55ccda45b3a18677a8bb327c",
+      "storedBytes": 16,
+      "storedSha256": "96e2c803941b5e9ddfea9510500d2d611c585ffd55ccda45b3a18677a8bb327c"
+    },
+    "reference-serial-a-f64.bin": {
+      "file": "gpu/reference-serial-a-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e",
+      "storedBytes": 68938,
+      "storedSha256": "2b7457909eedd71f3cb30e9aa1cf227728f91804f08cda1283dd80536d527de2"
+    },
+    "samples-batch.bin": {
+      "file": "gpu/samples-batch.bin.gz",
+      "compressed": true,
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70",
+      "storedBytes": 430936,
+      "storedSha256": "f3d5c782e9f0a9a6ed2095bd6cce5c27e61fb84ed04f4c26439eb7edee3ac03d"
+    },
+    "sharp-batch.bin": {
+      "file": "gpu/sharp-batch.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1",
+      "storedBytes": 25646,
+      "storedSha256": "ebe381ff414393ae11d130eb4d9973c7d81198963d2c5b2d7b410cc35e100226"
+    },
+    "mean-batch.bin": {
+      "file": "gpu/mean-batch.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613",
+      "storedBytes": 38939,
+      "storedSha256": "b7a7569e9648327eda1f94ac630010f7203f75baecbb8af39a28aa177923af5f"
+    },
+    "timestamps-batch.bin": {
+      "file": "gpu/timestamps-batch.bin",
+      "compressed": false,
+      "bytes": 16,
+      "sha256": "56ffea21b0017651db86c6245b897dd00c4449774e3c5d46cbe831b2dc6cbda0",
+      "storedBytes": 16,
+      "storedSha256": "56ffea21b0017651db86c6245b897dd00c4449774e3c5d46cbe831b2dc6cbda0"
+    },
+    "reference-batch-f64.bin": {
+      "file": "gpu/reference-batch-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e",
+      "storedBytes": 68938,
+      "storedSha256": "2b7457909eedd71f3cb30e9aa1cf227728f91804f08cda1283dd80536d527de2"
+    },
+    "samples-serial-b.bin": {
+      "file": "gpu/samples-serial-b.bin.gz",
+      "compressed": true,
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70",
+      "storedBytes": 430936,
+      "storedSha256": "f3d5c782e9f0a9a6ed2095bd6cce5c27e61fb84ed04f4c26439eb7edee3ac03d"
+    },
+    "sharp-serial-b.bin": {
+      "file": "gpu/sharp-serial-b.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1",
+      "storedBytes": 25646,
+      "storedSha256": "ebe381ff414393ae11d130eb4d9973c7d81198963d2c5b2d7b410cc35e100226"
+    },
+    "mean-serial-b.bin": {
+      "file": "gpu/mean-serial-b.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613",
+      "storedBytes": 38939,
+      "storedSha256": "b7a7569e9648327eda1f94ac630010f7203f75baecbb8af39a28aa177923af5f"
+    },
+    "timestamps-serial-b.bin": {
+      "file": "gpu/timestamps-serial-b.bin",
+      "compressed": false,
+      "bytes": 16,
+      "sha256": "9aac765c3233ef9dda0b6d2b2c3cb2211291d67aa3b720d9bee02d192c07dcfa",
+      "storedBytes": 16,
+      "storedSha256": "9aac765c3233ef9dda0b6d2b2c3cb2211291d67aa3b720d9bee02d192c07dcfa"
+    },
+    "reference-serial-b-f64.bin": {
+      "file": "gpu/reference-serial-b-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e",
+      "storedBytes": 68938,
+      "storedSha256": "2b7457909eedd71f3cb30e9aa1cf227728f91804f08cda1283dd80536d527de2"
+    },
+    "prior-serial-mean16.bin": {
+      "file": "gpu/prior-serial-mean16.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613",
+      "storedBytes": 38939,
+      "storedSha256": "b7a7569e9648327eda1f94ac630010f7203f75baecbb8af39a28aa177923af5f"
+    },
+    "report.json": {
+      "file": "gpu/report.json",
+      "compressed": false,
+      "bytes": 16011,
+      "sha256": "b80780069344877843b2566d20156e59b4eaba344d7c51ce8cdac483a89990c2",
+      "storedBytes": 16011,
+      "storedSha256": "b80780069344877843b2566d20156e59b4eaba344d7c51ce8cdac483a89990c2"
+    }
+  },
+  "sources": {
+    "tools/aperture-specular-gpu.mjs": {
+      "file": "sources/tools__aperture-specular-gpu.mjs.txt",
+      "bytes": 10254,
+      "sha256": "362716d5cc01e501779cbced4b5769894dea7c9192ee332253a1d47cedad0e08"
+    },
+    "tools/helpers/aperture-specular-fixture.mjs": {
+      "file": "sources/tools__helpers__aperture-specular-fixture.mjs.txt",
+      "bytes": 6971,
+      "sha256": "d2e6332bef425533ada010bbaed1b9548d0ab51d1edf17fb5f467dede91081df"
+    },
+    "shaders/webgpu/aperture-lens-specular.mjs": {
+      "file": "sources/shaders__webgpu__aperture-lens-specular.mjs.txt",
+      "bytes": 6597,
+      "sha256": "65fd31f00a16665a3726a967d6985cec176c685296d48c90cd43e761eb409271"
+    },
+    "native/tools/export-aperture-specular.mjs": {
+      "file": "sources/native__tools__export-aperture-specular.mjs.txt",
+      "bytes": 2628,
+      "sha256": "2992d8cfc9da61c34244f16f3edf9cd8053eceed6963af4fda1c821cddcc5e90"
+    },
+    "native/tools/export-aperture-direct.mjs": {
+      "file": "sources/native__tools__export-aperture-direct.mjs.txt",
+      "bytes": 3440,
+      "sha256": "976589223a9aa967d5b8fc095c8ef16de7773608287e0fd8b87ab0b51575695f"
+    },
+    "engine/render/aperture-lens-state-plan.mjs": {
+      "file": "sources/engine__render__aperture-lens-state-plan.mjs.txt",
+      "bytes": 2795,
+      "sha256": "2b240d5798747d59bb417c83ccd02fa4ce09698b5e9c0f1b59000002d80351cf"
+    },
+    "shaders/webgpu/aperture-lens-state.mjs": {
+      "file": "sources/shaders__webgpu__aperture-lens-state.mjs.txt",
+      "bytes": 5183,
+      "sha256": "6f96eb77bb64d313f4abbecdbac69f3c93387cdd100296f29dad79732c64389a"
+    },
+    "shaders/webgpu/ray-specular-transport-builder.js": {
+      "file": "sources/shaders__webgpu__ray-specular-transport-builder.js.txt",
+      "bytes": 22592,
+      "sha256": "0f778e60496eeb3adca13268e7a1a2da4784bdf3cb8271d2a63f5b0cd692297c"
+    },
+    "shaders/webgpu/ray-lighting-stage-builder.js": {
+      "file": "sources/shaders__webgpu__ray-lighting-stage-builder.js.txt",
+      "bytes": 13855,
+      "sha256": "b2380e50f6608bf17614a1fdcc46f96e763e5e7c94a13b9a09619a490acfe41b"
+    },
+    "shaders/webgpu/ray-pro-effects-reflect.js": {
+      "file": "sources/shaders__webgpu__ray-pro-effects-reflect.js.txt",
+      "bytes": 2516,
+      "sha256": "5feb65c90dacd7cb9621ba4b537f46b27ddcaf9889e1ae583e713265a4eaf30f"
+    },
+    "shaders/webgpu/ray-header.js": {
+      "file": "sources/shaders__webgpu__ray-header.js.txt",
+      "bytes": 10118,
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e"
+    },
+    "tools/helpers/aperture-pixel-fixture.mjs": {
+      "file": "sources/tools__helpers__aperture-pixel-fixture.mjs.txt",
+      "bytes": 12643,
+      "sha256": "bf6456303728f04918d4adc3045d670f1de1e2d22f3bdcac1ce641bf0ad1902d"
+    },
+    "tools/dof-occlusion-reference.mjs": {
+      "file": "sources/tools__dof-occlusion-reference.mjs.txt",
+      "bytes": 3718,
+      "sha256": "5cf988ea9a9e69f477ef983ed44382e39346d1c98a309ffb61053dad591f4116"
+    },
+    "tools/aperture-frame-reference.mjs": {
+      "file": "sources/tools__aperture-frame-reference.mjs.txt",
+      "bytes": 3191,
+      "sha256": "5bad79836a48cff32ff0b5045b87668466ec1adbda4252df61886f0cfc662c78"
+    },
+    "tools/aperture-transport-frame-gpu.mjs": {
+      "file": "sources/tools__aperture-transport-frame-gpu.mjs.txt",
+      "bytes": 15541,
+      "sha256": "484b9725b2df9fd76b3b63a3bf1de81137aa84b6b1645c9cf4d404d4b3ed62b3"
+    },
+    "tools/aperture-transport-batch-gpu.mjs": {
+      "file": "sources/tools__aperture-transport-batch-gpu.mjs.txt",
+      "bytes": 17151,
+      "sha256": "906b5f3ce135ea0f67b0b8d5b0faca8f37e02dfc64636e40f6fe6c52925ac240"
+    },
+    "rhi/webgpu-aperture-transport.mjs": {
+      "file": "sources/rhi__webgpu-aperture-transport.mjs.txt",
+      "bytes": 13107,
+      "sha256": "c697a5614af876b0805289bf639f4f1913eab08ec32d5749196f88ef44cdea30"
+    },
+    "rhi/webgpu-aperture-integration-owner.mjs": {
+      "file": "sources/rhi__webgpu-aperture-integration-owner.mjs.txt",
+      "bytes": 16296,
+      "sha256": "0048947024e8d4e673d927975ec90f37b196315b3afeb2cfed1449212968ea08"
+    },
+    "shaders/webgpu/aperture-transport-graph.mjs": {
+      "file": "sources/shaders__webgpu__aperture-transport-graph.mjs.txt",
+      "bytes": 3489,
+      "sha256": "8ce8e2942b25629dc8dd37857eb3df5d39181f4dca1ad09480b01029b3fb619f"
+    },
+    "shaders/webgpu/aperture-primary-tile.mjs": {
+      "file": "sources/shaders__webgpu__aperture-primary-tile.mjs.txt",
+      "bytes": 2221,
+      "sha256": "65ec0fb516ff6e6678a8e544e7518ac021d0942c629aaa9f8cadf596628d3078"
+    },
+    "shaders/webgpu/ray-primary-gbuffer.mjs": {
+      "file": "sources/shaders__webgpu__ray-primary-gbuffer.mjs.txt",
+      "bytes": 1141,
+      "sha256": "67b24ed6ddedfc8a826a980c791c141225b60abbda5af549bef6d2f672280319"
+    },
+    "shaders/webgpu/aperture-lens-glossy.mjs": {
+      "file": "sources/shaders__webgpu__aperture-lens-glossy.mjs.txt",
+      "bytes": 1068,
+      "sha256": "ed780e4434971d3c10f6bd8d412419ad34104aef9327b85ba9203b93abf695c1"
+    },
+    "shaders/webgpu/glossy-dry-compact.mjs": {
+      "file": "sources/shaders__webgpu__glossy-dry-compact.mjs.txt",
+      "bytes": 7378,
+      "sha256": "a9fa970441e5284dcd962b960868cff2abedcf26337737fab35829f487b08547"
+    },
+    "shaders/webgpu/optical-stage-camera.mjs": {
+      "file": "sources/shaders__webgpu__optical-stage-camera.mjs.txt",
+      "bytes": 5675,
+      "sha256": "1b70de5ae27a5b8b5a388b44ba16bf95e36691b95cbac538c9d402943d5f0e76"
+    },
+    "shaders/webgpu/character-bvh-visibility.mjs": {
+      "file": "sources/shaders__webgpu__character-bvh-visibility.mjs.txt",
+      "bytes": 5687,
+      "sha256": "1e536fb6acd8600779d1d7555d556db5abfa4711d86518e8aa47cbec0d3991b7"
+    },
+    "tools/helpers/character-visibility-reference.mjs": {
+      "file": "sources/tools__helpers__character-visibility-reference.mjs.txt",
+      "bytes": 5133,
+      "sha256": "9ce60b2ce80aa581a18ce26730d2e70b31d804a74a8de63448625679f0f22348"
+    },
+    "native/tools/export-aperture-transport.mjs": {
+      "file": "sources/native__tools__export-aperture-transport.mjs.txt",
+      "bytes": 2615,
+      "sha256": "ee7e9ee3a74db450455b6df83df3bb7762a3a7478c7835fb99825867f79d149a"
+    }
+  },
+  "nativeArtifacts": {
+    "manifest.json": {
+      "file": "native/manifest.json",
+      "compressed": false,
+      "bytes": 5925,
+      "sha256": "c196361b44289711d205966e1aa57b9ff6d8445b7616c03867996e2772304619",
+      "storedBytes": 5925,
+      "storedSha256": "c196361b44289711d205966e1aa57b9ff6d8445b7616c03867996e2772304619"
+    },
+    "lab/primary.wgsl": {
+      "file": "native/lab/primary.wgsl.gz",
+      "compressed": true,
+      "bytes": 57266,
+      "sha256": "28555a88854bcafe1627997eaa51f3ed6588ef47323635761760048f05dfba4c",
+      "storedBytes": 16509,
+      "storedSha256": "b5447173f414d568cdcd3b4aa4bbfdf5eb3037bd9a2153ed362a69dc9e32864f"
+    },
+    "lab/center.wgsl": {
+      "file": "native/lab/center.wgsl.gz",
+      "compressed": true,
+      "bytes": 56997,
+      "sha256": "373b8fddacc333f015e0578af663ac9bf4e1a4a666aa250c8cc4b199f09a8cbf",
+      "storedBytes": 16396,
+      "storedSha256": "06f571433071482ea36510538658da2df4076a46c0cd2b4341cd52d1939b768d"
+    },
+    "lab/direct-direct-prepare.wgsl": {
+      "file": "native/lab/direct-direct-prepare.wgsl.gz",
+      "compressed": true,
+      "bytes": 33737,
+      "sha256": "e3203517f44de394f3d8f6ed08380bd0a685e0371b0f1068703b62ea7e1f176d",
+      "storedBytes": 10825,
+      "storedSha256": "0c77cbef95664da5fc0564203f0a6e5b6506e97c8ecb5defdd31104dd9cd793b"
+    },
+    "lab/direct-direct-lighting.wgsl": {
+      "file": "native/lab/direct-direct-lighting.wgsl.gz",
+      "compressed": true,
+      "bytes": 38757,
+      "sha256": "718928fdd97fd2311f24f342f8cf08738897e6d11c7e31fce1eaf2bd414683a6",
+      "storedBytes": 11796,
+      "storedSha256": "9eb3c3b8b7a41fc9c000190e3db7c4e4e89011e0fee817e29595b81bbebf63ff"
+    },
+    "lab/direct-direct-solar-visibility.wgsl": {
+      "file": "native/lab/direct-direct-solar-visibility.wgsl.gz",
+      "compressed": true,
+      "bytes": 35566,
+      "sha256": "f0015a4ab797546b13f9dc538c74fec3a16a54dc4cf97d23d880682d69f723da",
+      "storedBytes": 10963,
+      "storedSha256": "e955fa4325cdbadff20e1dbec270b479734562a25417b8e70eff9d1000950aea"
+    },
+    "lab/direct-direct-solar-lighting.wgsl": {
+      "file": "native/lab/direct-direct-solar-lighting.wgsl",
+      "compressed": false,
+      "bytes": 25625,
+      "sha256": "494aab208007c66258c395a146ed082ae32bbd6335eaf26974068f0cb400b36a",
+      "storedBytes": 25625,
+      "storedSha256": "494aab208007c66258c395a146ed082ae32bbd6335eaf26974068f0cb400b36a"
+    },
+    "lab/direct-direct-compose.wgsl": {
+      "file": "native/lab/direct-direct-compose.wgsl",
+      "compressed": false,
+      "bytes": 23182,
+      "sha256": "8168ced00159447aa161d3a42d84eb0cb6a5e6c3c45d0d272a27e1a5a1a152a1",
+      "storedBytes": 23182,
+      "storedSha256": "8168ced00159447aa161d3a42d84eb0cb6a5e6c3c45d0d272a27e1a5a1a152a1"
+    },
+    "lab/specular-specular-prepare.wgsl": {
+      "file": "native/lab/specular-specular-prepare.wgsl",
+      "compressed": false,
+      "bytes": 21202,
+      "sha256": "c8a1019dd27c142afac529190b7106e71d60778f8965c40fbb316e255e96b8d4",
+      "storedBytes": 21202,
+      "storedSha256": "c8a1019dd27c142afac529190b7106e71d60778f8965c40fbb316e255e96b8d4"
+    },
+    "lab/specular-specular-expand.wgsl": {
+      "file": "native/lab/specular-specular-expand.wgsl.gz",
+      "compressed": true,
+      "bytes": 56270,
+      "sha256": "683da933c9b43d32ac91fbc1c0444501d9b06546177d0fba8ba8281f457859c3",
+      "storedBytes": 16281,
+      "storedSha256": "3cc24dc4c3bee02848c234720a283f1669e60d836e51f6de861c8b9de5bac9fa"
+    },
+    "lab/specular-specular-lighting.wgsl": {
+      "file": "native/lab/specular-specular-lighting.wgsl.gz",
+      "compressed": true,
+      "bytes": 34308,
+      "sha256": "5be200c38409d9babbad03f57ae3c62a4c3c21fa93b28b83178755ea6916e245",
+      "storedBytes": 10360,
+      "storedSha256": "8b12e0ab3a213eede7b722f595a6fbf2176b45ca5e4873ebb24c5f28a0fa76af"
+    },
+    "lab/specular-specular-solar-lighting.wgsl": {
+      "file": "native/lab/specular-specular-solar-lighting.wgsl.gz",
+      "compressed": true,
+      "bytes": 47766,
+      "sha256": "cbf94b72bdb5cead8abe70f2da2701d5ff4bd0f84895f45c5f72fd16afc34ba5",
+      "storedBytes": 13587,
+      "storedSha256": "d648579661433bd3dfb9becc3dcf5265838d95b01bebd6a6baf220300ed6e35a"
+    },
+    "lab/specular-specular-compose.wgsl": {
+      "file": "native/lab/specular-specular-compose.wgsl",
+      "compressed": false,
+      "bytes": 23035,
+      "sha256": "d74bd9edcb43198ddde0b08f550ad6e50c6730210fddf7cfcbd924acf7ab0567",
+      "storedBytes": 23035,
+      "storedSha256": "d74bd9edcb43198ddde0b08f550ad6e50c6730210fddf7cfcbd924acf7ab0567"
+    },
+    "lab/glossy-glossy-prepare.wgsl": {
+      "file": "native/lab/glossy-glossy-prepare.wgsl",
+      "compressed": false,
+      "bytes": 21855,
+      "sha256": "a043ebda5d3a96e46162a2935e703353d7b65d80270c26d0cba4a2cbb650cd38",
+      "storedBytes": 21855,
+      "storedSha256": "a043ebda5d3a96e46162a2935e703353d7b65d80270c26d0cba4a2cbb650cd38"
+    },
+    "lab/glossy-glossy-center.wgsl": {
+      "file": "native/lab/glossy-glossy-center.wgsl.gz",
+      "compressed": true,
+      "bytes": 57378,
+      "sha256": "68a4e6b003a6b881980ab4a3117e88d5e1dc62b157093d474c84d749aaf65bd0",
+      "storedBytes": 16546,
+      "storedSha256": "7a1e80acd356e350bb3fd2eb8d70ceafa33cd4d3333da6dbfc1141f8c6f5c786"
+    },
+    "lab/glossy-glossy-rays.wgsl": {
+      "file": "native/lab/glossy-glossy-rays.wgsl.gz",
+      "compressed": true,
+      "bytes": 57342,
+      "sha256": "e408b436f3fdb645b0cc7dcb27a0be650460434da23b9f5fe62edbcf83a38ee8",
+      "storedBytes": 16627,
+      "storedSha256": "e3bdaa7cf573f57de0fe40a9c47be197b819c1f88d16c2c2bcb44cf715b158e7"
+    },
+    "lab/glossy-glossy-lighting.wgsl": {
+      "file": "native/lab/glossy-glossy-lighting.wgsl.gz",
+      "compressed": true,
+      "bytes": 56047,
+      "sha256": "05fee11a86b72d255c4408f874a4903de570cb6cb2796a898bdc7437abbf3708",
+      "storedBytes": 15009,
+      "storedSha256": "00a0acb19e689169a1e270b7d742edb4560e7b243663dafb6bdbe14f761760eb"
+    },
+    "lab/glossy-glossy-compose.wgsl": {
+      "file": "native/lab/glossy-glossy-compose.wgsl",
+      "compressed": false,
+      "bytes": 23709,
+      "sha256": "94935bab0080eb2457107b3a07a9b8eb8511818671e3f8df4ae697f91142fe0b",
+      "storedBytes": 23709,
+      "storedSha256": "94935bab0080eb2457107b3a07a9b8eb8511818671e3f8df4ae697f91142fe0b"
+    },
+    "lab/base.wgsl": {
+      "file": "native/lab/base.wgsl",
+      "compressed": false,
+      "bytes": 994,
+      "sha256": "76bc2269302b7238b84fd052159795a1731865d15a24c90b0268131d1b691b08",
+      "storedBytes": 994,
+      "storedSha256": "76bc2269302b7238b84fd052159795a1731865d15a24c90b0268131d1b691b08"
+    }
+  },
+  "priorArtifacts": {
+    "report.json": {
+      "file": "prior/report.json",
+      "compressed": false,
+      "bytes": 12423,
+      "sha256": "7f579c00aa8ab65c82fa542242c3145e005506de28a3d1f210b6a8ecc8098828",
+      "storedBytes": 12423,
+      "storedSha256": "7f579c00aa8ab65c82fa542242c3145e005506de28a3d1f210b6a8ecc8098828"
+    },
+    "mean4.bin": {
+      "file": "prior/mean4.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "5769f382489485f4e9fe8090804ecbda3958dc8ecc7f08d24cc6bcc46ca2d86c",
+      "storedBytes": 35857,
+      "storedSha256": "4350b129a718838089bf9a7dba7f53a6c4c679d65e3f0b069773efa87e74baef"
+    },
+    "mean16.bin": {
+      "file": "prior/mean16.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "098c2871a6a273b4bb9a2d093aaaf6d98095aba27e8e11062e0f2450197a4613",
+      "storedBytes": 38939,
+      "storedSha256": "b7a7569e9648327eda1f94ac630010f7203f75baecbb8af39a28aa177923af5f"
+    },
+    "mean64.bin": {
+      "file": "prior/mean64.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "3f0bc21d798b9cdb897b4fee8b9e60d01fd733927495b5a8829152407c8f9914",
+      "storedBytes": 40565,
+      "storedSha256": "51dcc91f84eb217a20de7722211aa36b2ab34ae0eeaa535f907c61ae7f5ebc9f"
+    },
+    "sharp64.bin": {
+      "file": "prior/sharp64.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "c376441b60b6b919d3e88795b5ed1fc2d6370dcff139f73599f225c3840284f1",
+      "storedBytes": 25646,
+      "storedSha256": "ebe381ff414393ae11d130eb4d9973c7d81198963d2c5b2d7b410cc35e100226"
+    },
+    "samples4.bin": {
+      "file": "prior/samples4.bin.gz",
+      "compressed": true,
+      "bytes": 262144,
+      "sha256": "29e48e5ae7a679ca47952d6b4ed202f20c26df07e9691c92054fcf1425f47790",
+      "storedBytes": 110705,
+      "storedSha256": "7904775fde85de5c3df06fa58b93166412b403505554f75820d71c161febfb0c"
+    },
+    "samples16.bin": {
+      "file": "prior/samples16.bin.gz",
+      "compressed": true,
+      "bytes": 1048576,
+      "sha256": "32df66f8138c04d16ce8d706aad4ebb8b9019e5b1648595f6e319c63e2df0d70",
+      "storedBytes": 430936,
+      "storedSha256": "f3d5c782e9f0a9a6ed2095bd6cce5c27e61fb84ed04f4c26439eb7edee3ac03d"
+    },
+    "samples64.bin": {
+      "file": "prior/samples64.bin.gz",
+      "compressed": true,
+      "bytes": 4194304,
+      "sha256": "92eace2c1ed998ee74ee862edf27e5099ce1e28e2990f20ec82e151037c5f2bc",
+      "storedBytes": 1712153,
+      "storedSha256": "19481eb77e6e759c906d3de0fb00e370626656dbb40ac931dd1b05ea6e594b81"
+    },
+    "reference4-f64.bin": {
+      "file": "prior/reference4-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "19f0702bc125888937931263b0f3f419b83439ea747e4bd1a3c529205d8722fa",
+      "storedBytes": 57448,
+      "storedSha256": "2fe3666fd5ecdfb535d775dc98bab2b0a2dc8703d65870aed4006ad9c9738a31"
+    },
+    "reference16-f64.bin": {
+      "file": "prior/reference16-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "36174459a34cdf36e9bf0bfb0f99eb2959d3aa15e576f47d8cce5e2468900c8e",
+      "storedBytes": 68938,
+      "storedSha256": "2b7457909eedd71f3cb30e9aa1cf227728f91804f08cda1283dd80536d527de2"
+    },
+    "reference64-f64.bin": {
+      "file": "prior/reference64-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "464c179de1c9e026fdc0d833049a88585556711283183acb0bb54a812df8e014",
+      "storedBytes": 76908,
+      "storedSha256": "64c1e581ae0820036b09f2c391aef349195262a3980b3b33d014a798772f9319"
+    }
+  }
+}

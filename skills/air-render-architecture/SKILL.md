@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Boundedopticalexecutor: `../../docs/dof-complete-transport-2026-11-08.md`.
+64x64records6.23MB; optional4slot24.9MB stagefrontier isPERFREJECTED/nogain.
+Offzeroallocation, immutableborrowedpackets, sameownerfailurelatch/no retry.
+ScopeexplicitdryLabHDR, no ordinaryconsumer/wholegame/nativeperformanceclaim.
+
 Optical ray state: `../../docs/dof-lens-state-2026-11-08.md`. SharedABI reserves
 Hit3.zw F16lens: quantize BEFOREtrace, keepUVxy; noextra target. Exclusive ray
 primary/no lateRaster required; labels/lensbounds NOTGPUfreshnessproof. Actual

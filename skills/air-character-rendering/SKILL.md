@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Ray-primary decoder boundary: `../../docs/dof-complete-transport-2026-11-08.md`.
+Scopedload preservesactualroughness/emission insteadofrasterHit2motionpolicy.
+Ordinarybankunchanged. proStoreFocusstillassumesrastermotion: OPENbeforetemporal
+opticalintegration. WholeHDRworksbutcost/noiseNOTaccepted; no defaultactivation.
+
 Full optical primary candidate: `../../docs/dof-character-primary-2026-11-08.md`.
 ReusefullshadowBVH16floatpositions+UV; nearesthitbeforecanonicalmaterial,
 stablelowestindexonties. Actual94800tri/2poses+CPUbrute512rays and1039optical

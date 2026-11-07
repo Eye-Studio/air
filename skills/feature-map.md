@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Complete optical HDR/cost rejection: `docs/dof-complete-transport-2026-11-08.md`.
+Actual fullcharacter/material+Direct/Spec/Gloss+boundedmeans, byte-exact batching;
+batchspeed gate FAILS. Next budgetedreconstruction and focus/motion ABI, not more
+whole-scene samples. No ordinary route/deploy or final bokeh/FPS acceptance.
 Character optical primary: `docs/dof-character-primary-2026-11-08.md`. Actual
 fullmesh BVH/UV/material, CPUbrute and complete primary optical-ray controls;
 no ordinary producer/raster parity, fullDOF or performance acceptance yet.

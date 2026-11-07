@@ -21,6 +21,19 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Complete dry HDR chain: `docs/dof-complete-transport-2026-11-08.md`.
+  Full actor + Direct5/Specular5/Glossy5 + F32 integration, global tile coordinates.
+  Filled blur still has sparse grain. Ray-primary loader preserves material;
+  ordinary raster unchanged. proStoreFocus/Hit2 motion ABI remains OPEN.
+  GPU A/B/A 41.484/42.271/37.224ms, drift10.82%, gain-13.56%: PERF REJECTED.
+  No unchanged batch/count retries. Single64x64 records6.23MB; optional4slots
+  24.9MB unadmitted. Explicit dry Lab fixture only, not game FPS or all effects.
+  18 Naga modules,30 focused tests, full Node suite exit0; all owned handles terminal.
+  Archive53GPU+19native+27sources+11prior in aperture-transport-material-20261108.
+  Prior untracked pre-material pack is NOT staged/accepted. Next fix focus/motion
+  ABI, then budgeted sparse/temporal reconstruction and actual scene quality/cost.
+  No ordinary activation, deployment or new public scene acceptance.
+
 - Latest character primary: `docs/dof-character-primary-2026-11-08.md`. Optional
   fullshadowBVH visibility, no linear subset; canonicalmaterial onceatnearesthit.
   ActualFBX2poses94800tri/65691v/189599nodes,512CPUbruterays depths1.04e-6/UV1.76e-7;
