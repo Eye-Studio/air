@@ -1,9 +1,11 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createOpticalEvidenceReader } from '../tools/helpers/optical-evidence-reader.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { createLabSparseGather } from '../tools/dof-lab-reconstruction-gpu.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
@@ -19,7 +21,7 @@ const load = async name => (await reader).readArtifact(name);
 const report = async role => JSON.parse(await load(`${role}/report.json`));
 const median = values => { const s = [...values].sort((a, b) => a - b); return (s[3] + s[4]) / 2; };
 
-test('all archived bytes authenticate and both original report pin maps remain intact', async () => {
+test('entry-v0 historical: all archived bytes authenticate and both original report pin maps remain intact', async () => {
   const r = await reader;
   for (const name of Object.keys(r.index.artifacts)) await load(name);
   for (const role of ['sharp', 'reconstruction']) {
@@ -51,7 +53,7 @@ test('all archived bytes authenticate and both original report pin maps remain i
   }
 });
 
-test('all 150 timestamp packets independently reconstruct ten intervals and warm-two medians', async t => {
+test('entry-v0 historical: all 150 timestamp packets independently reconstruct ten intervals and warm-two medians', async t => {
   const value = await report('reconstruction'); assert.equal(value.records.length, 15);
   const medians = [];
   for (const record of value.records) {
@@ -76,7 +78,7 @@ test('all 150 timestamp packets independently reconstruct ten intervals and warm
   t.diagnostic(JSON.stringify({ rawDerivedWarmTwoMedians: medians, performanceAccepted: false }));
 });
 
-test('same sharp inputs, finite RGB and exact source alpha; split selectors are one operator', async () => {
+test('entry-v0 historical: same sharp inputs, finite RGB and exact source alpha; split selectors are one operator', async () => {
   const value = await report('reconstruction');
   for (const frame of [16, 32, 48]) {
     const color = await load(`sharp/frame${frame}-color.bin`);
@@ -104,7 +106,7 @@ test('same sharp inputs, finite RGB and exact source alpha; split selectors are 
   }
 });
 
-test('focused character-center witness retains depth and aperture, and exactly preserves center RGB', async () => {
+test('entry-v0 historical: focused character-center witness retains depth and aperture, and exactly preserves center RGB', async () => {
   const value = await report('reconstruction');
   for (const frame of [16, 32, 48]) {
     const material = await load(`sharp/frame${frame}-material.bin`), depth = await load(`sharp/frame${frame}-depth.bin`);
@@ -129,7 +131,7 @@ test('focused character-center witness retains depth and aperture, and exactly p
   }
 });
 
-test('executed source snapshots and generated shader bodies match current factories without exemptions', async () => {
+test('entry-v0 historical: executed source snapshots and generated shader bodies match current factories without exemptions', async () => {
   const h = await loadRayTransport('glass');
   const factories = { prefilter: 'createRayDofCoherentPrefilterWGSL', reduce: 'createRayDofCoherentReduceWGSL',
     gather: 'createRayDofSplitGatherWGSL', coarseGather: 'createRayDofSplitCoarseGatherWGSL',
@@ -160,7 +162,7 @@ test('executed source snapshots and generated shader bodies match current factor
     assert.equal((await load(`sharp/${role.id}-${name}.wgsl`)).toString(), code);
 });
 
-test('actual BVH, uniforms and scene bindings match original scheduling Lab; all stored lenses are zero', async () => {
+test('entry-v0 historical: actual BVH, uniforms and scene bindings match original scheduling Lab; all stored lenses are zero', async () => {
   const original = await createOpticalEvidenceReader(new URL('../docs/evidence/optical-scheduling-lab-20261108/', import.meta.url));
   assert.deepEqual(await load('sharp/input-index.json'), original.indexBytes);
   for (const name of ['executed-binding1.bin', 'executed-binding6.bin', 'executed-binding12.bin',

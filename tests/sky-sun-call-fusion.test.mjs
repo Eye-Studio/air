@@ -1,9 +1,11 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { transformSkySunCallFusion as transform, SKY_SUN_CALL_FUSION_MANIFEST } from '../tools/sky-sun-call-fusion.mjs';
 
@@ -13,7 +15,7 @@ const changed = transform(original, selector);
 const fn = (code, name) => selector.functionRange(code, name).text;
 const names = code => [...selector.maskStageComments(code).matchAll(/\bfn\s+(\w+)\s*\(/g)].map(m => m[1]);
 
-test('one camera/volume optical-depth call; all retained original functions stay byte-identical', () => {
+test('entry-v0 historical: one camera/volume optical-depth call; all retained original functions stay byte-identical', () => {
   const masked = selector.maskStageComments(changed);
   assert.equal((masked.match(/\bopticalDepthToSun\s*\(/g) || []).length, 3);
   assert.equal((selector.maskStageComments(original).match(/\bopticalDepthToSun\s*\(/g) || []).length, 4);
@@ -29,7 +31,7 @@ test('one camera/volume optical-depth call; all retained original functions stay
   assert.doesNotMatch(masked, /var<private>|workgroupBarrier/);
 });
 
-test('getSky edit is exactly reversible; camera extinction and double bias stay original', () => {
+test('entry-v0 historical: getSky edit is exactly reversible; camera extinction and double bias stay original', () => {
   const insertion = `  let qaSkySun = qaSkySunFused(rd, bodyBlockRay, uCamPos() + localUp * SURFACE_RAY_BIAS,
     sunDir, atmosphereRadiusForSun, scaleHeightForSun);
 `;
@@ -42,7 +44,7 @@ test('getSky edit is exactly reversible; camera extinction and double bias stay 
   assert.match(fn(changed, 'qaSkySunPrepareVolume'), /let extinction = betaR \+ betaM;/);
 });
 
-test('volume quadrature and sequential reduction expressions are retained', () => {
+test('entry-v0 historical: volume quadrature and sequential reduction expressions are retained', () => {
   const old = fn(original, 'integrateAtmosphereSegment'), fused = fn(changed, 'qaSkySunFused');
   const start = old.indexOf('    if (odSun >= 0.0) {'), end = old.indexOf('\n  }\n  let alpha =');
   assert.ok(fused.includes(old.slice(start, end)));
@@ -79,7 +81,7 @@ function scalarHelper() {
     return { queries, output };
   };
 }
-test('actual helper policy preserves counts 0/1/12/13, half threshold and empty paths', () => {
+test('entry-v0 historical: actual helper policy preserves counts 0/1/12/13, half threshold and empty paths', () => {
   const run = scalarHelper();
   for (const z of [0, 0.49, 0.5, 0.51, 1, NaN]) for (const range of [{x:0,y:12},{x:2,y:1},{x:0,y:0.00001}]) {
     const r = run(z, range), camera = z > 0.5 ? 1 : 0;
@@ -95,7 +97,7 @@ test('actual helper policy preserves counts 0/1/12/13, half threshold and empty 
   assert.equal(run(1,{x:0,y:12},0.00001).queries.length,1);
 });
 
-test('pins/collisions reject and metadata never admits production or performance', () => {
+test('entry-v0 historical: pins/collisions reject and metadata never admits production or performance', () => {
   for (const text of [original+' ', original+'\nconst qaSkySunFused = 0u;', original.replace('12.0;', '11.0;')]) assert.throws(()=>transform(text,selector));
   assert.throws(()=>transform(original,{}));
   assert.ok(Object.isFrozen(SKY_SUN_CALL_FUSION_MANIFEST));
@@ -107,7 +109,7 @@ const validator = process.env.AIR_WGSL_VALIDATOR || process.env.AIR_WGSL_VALIDAT
   || [fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url)),
     'C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/wgsl-validate.exe',
     'C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/wgsl-validate.exe'].find(existsSync);
-test('existing Naga validates fused current Solar without GPU execution', {skip:!validator||!existsSync(validator)},()=>{
+test('entry-v0 historical: existing Naga validates fused current Solar without GPU execution', {skip:!validator||!existsSync(validator)},()=>{
   const run=spawnSync(validator,[],{input:changed,encoding:'utf8',windowsHide:true,timeout:30000});
   assert.ifError(run.error);assert.equal(run.status,0,run.stdout+run.stderr);
 });

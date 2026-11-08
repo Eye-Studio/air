@@ -1,0 +1,218 @@
+[
+  {
+    "name": "inside-0--1",
+    "expected": [
+      -1,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "name": "inside-0-1",
+    "expected": [
+      1,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "name": "inside-1--1",
+    "expected": [
+      0,
+      -1,
+      0,
+      1
+    ]
+  },
+  {
+    "name": "inside-1-1",
+    "expected": [
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "name": "inside-2--1",
+    "expected": [
+      0,
+      0,
+      -1,
+      1
+    ]
+  },
+  {
+    "name": "inside-2-1",
+    "expected": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "name": "inside-exit-axis-differs-from-entry",
+    "expected": [
+      1,
+      0,
+      0,
+      0.5000001117587073
+    ]
+  },
+  {
+    "name": "near-entry--1.0005",
+    "expected": [
+      1,
+      0,
+      0,
+      2.000499963760376
+    ]
+  },
+  {
+    "name": "near-entry--1",
+    "expected": [
+      1,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "name": "near-entry--0.9995",
+    "expected": [
+      1,
+      0,
+      0,
+      1.9994999766349792
+    ]
+  },
+  {
+    "name": "near-entry--1.002",
+    "expected": [
+      -1,
+      0,
+      0,
+      0.001999974250793457
+    ]
+  },
+  {
+    "name": "outside-entry",
+    "expected": [
+      -1,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "name": "outside-negative-entry",
+    "expected": [
+      1,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "name": "entry-corner-tie",
+    "expected": [
+      -1,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "name": "exit-corner-tie",
+    "expected": [
+      1,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "name": "parallel-miss",
+    "expected": [
+      0,
+      0,
+      0,
+      -1
+    ]
+  },
+  {
+    "name": "boundary-outward-miss",
+    "expected": [
+      0,
+      0,
+      0,
+      -1
+    ]
+  },
+  {
+    "name": "exit-at-threshold-miss",
+    "expected": [
+      0,
+      0,
+      0,
+      -1
+    ]
+  },
+  {
+    "name": "rotated-0.37-inside",
+    "expected": [
+      0.932327347820314,
+      0.36161542625604254,
+      0,
+      0.5123472791108988
+    ]
+  },
+  {
+    "name": "rotated-0.37-outside",
+    "expected": [
+      -0.932327347820314,
+      -0.36161542625604254,
+      0,
+      1.5009746958936998
+    ]
+  },
+  {
+    "name": "rotated-1.12-inside",
+    "expected": [
+      0.4356824351116419,
+      0.9001004475808185,
+      0,
+      0.5123472951521884
+    ]
+  },
+  {
+    "name": "rotated-1.12-outside",
+    "expected": [
+      -0.4356824351116419,
+      -0.9001004475808185,
+      0,
+      1.5009748735844881
+    ]
+  },
+  {
+    "name": "rotated-2.31-inside",
+    "expected": [
+      -0.6736996308476981,
+      0.7390052823868549,
+      0,
+      0.5123480449841392
+    ]
+  },
+  {
+    "name": "rotated-2.31-outside",
+    "expected": [
+      0.6736996308476981,
+      -0.7390052823868549,
+      0,
+      1.500974581924909
+    ]
+  }
+]

@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { historicalPreWrapGraph } from './helpers/pre-wrap-relief-fixture.mjs';
 import { ownedTerrainExpand, ownedTerrainCapture } from '../tools/specular-terrain-ownership.mjs';
 
@@ -32,7 +34,7 @@ const early = `
     return out;
   }`;
 
-test('three pinned sources change only the hit wrapper and append three ownership helpers', () => {
+test('entry-v0 historical: three pinned sources change only the hit wrapper and append three ownership helpers', () => {
   assert.equal(new Set(variants.map(v => v.source)).size, 3);
   for (const { name, source, hash } of variants) {
     assert.equal(createHash('sha256').update(source).digest('hex'), hash, name);
@@ -56,7 +58,7 @@ test('three pinned sources change only the hit wrapper and append three ownershi
   }
 });
 
-test('exact terrain query is hoisted once after radius guard, with strict floor and unchanged fallback', () => {
+test('entry-v0 historical: exact terrain query is hoisted once after radius guard, with strict floor and unchanged fallback', () => {
   for (const { source } of variants) {
     const candidate = ownedTerrainExpand(source, range), body = fn(candidate, 'intersectGravityBodyHit');
     assert.equal(body.split(query).length, 2);
@@ -72,7 +74,7 @@ test('exact terrain query is hoisted once after radius guard, with strict floor 
   }
 });
 
-test('source guard contract uses bounded finite geometry, same base and existing atlas validation', () => {
+test('entry-v0 historical: source guard contract uses bounded finite geometry, same base and existing atlas validation', () => {
   const candidate = ownedTerrainExpand(variants[0].source, range);
   const component = fn(candidate, 'terrainOwnsPrefixAt'), prefix = fn(candidate, 'terrainOwnsPrefix');
   for (const fragment of ['if (!terrainPatchPayloadOkAt(base)) { return false; }',
@@ -130,7 +132,7 @@ function actualMask(p, ro, rd, t, center = [0, -10000, 0]) {
     && dot(local, p.south) >= p.bounds[2] && dot(local, p.south) <= p.bounds[3];
 }
 
-test('selected f32 certified prefixes satisfy separately evaluated normalized mask at sampled parameters', () => {
+test('entry-v0 historical: selected f32 certified prefixes satisfy separately evaluated normalized mask at sampled parameters', () => {
   const fixtures = [
     [patch(), [0, 0, 0], [1, 0, 0], 50, [0, -10000, 0]],
     [patch(), [0, 0, 0], [-1, 0.5, 0.25], 50, [0, -10000, 0]],
@@ -150,7 +152,7 @@ test('selected f32 certified prefixes satisfy separately evaluated normalized ma
   assert.equal(samples, 1028);
 });
 
-test('rectangle margins, hemisphere crossings and cancellation reject conservatively in selected controls', () => {
+test('entry-v0 historical: rectangle margins, hemisphere crossings and cancellation reject conservatively in selected controls', () => {
   for (const x of [-100, -99, 99, 100]) {
     assert.equal(certificate(patch(), [x, 0, 0], [0, 0, 0], 1), false);
   }
@@ -162,7 +164,7 @@ test('rectangle margins, hemisphere crossings and cancellation reject conservati
   assert.equal(certificate(patch({ up: [0, 0, 0] }), [0, 0, 0], [0, 0, 0], 1), false);
 });
 
-test('two endpoint-owning components separated by a gap cannot jointly certify a prefix', () => {
+test('entry-v0 historical: two endpoint-owning components separated by a gap cannot jointly certify a prefix', () => {
   const patches = [patch({ bounds: [-100, -10, -100, 100] }), patch({ bounds: [10, 100, -100, 100] })];
   const ro = [-50, 0, 0], rd = [1, 0, 0], t = 100;
   assert.equal(actualMask(patches[0], ro, rd, 1), true);
@@ -171,7 +173,7 @@ test('two endpoint-owning components separated by a gap cannot jointly certify a
   assert.equal(patches.some(p => certificate(p, ro, rd, t)), false);
 });
 
-test('invalid headers/payloads, nonfinite geometry and range guard violations fall back in CPU controls', () => {
+test('entry-v0 historical: invalid headers/payloads, nonfinite geometry and range guard violations fall back in CPU controls', () => {
   const invalid = [patch({ payloadOk: false }), patch({ bounds: [100, -100, -100, 100] })];
   for (const field of ['origin', 'east', 'up', 'south', 'bounds']) {
     for (const value of [NaN, Infinity, -Infinity]) {
@@ -187,7 +189,7 @@ test('invalid headers/payloads, nonfinite geometry and range guard violations fa
   }
 });
 
-test('strict position-scaled terrain floor, root self threshold and ties preserve selected distance controls', () => {
+test('entry-v0 historical: strict position-scaled terrain floor, root self threshold and ties preserve selected distance controls', () => {
   const floor = ro => Math.max(F(1e-4), F(Math.max(1, maxabs(ro)) * F(1e-6)));
   for (const ro of [[0, 0, 0], [100000, 0, 0], [1000000, 0, 0]]) {
     const minT = floor(ro);
@@ -221,7 +223,7 @@ function encode(meta) {
   return Buffer.concat([header, json, payload]);
 }
 
-test('refactored capture preserves input, full payload and every field except Expand code', () => {
+test('entry-v0 historical: refactored capture preserves input, full payload and every field except Expand code', () => {
   for (const { graph } of variants) {
     const meta = fixture(graph), input = encode(meta), saved = Buffer.from(input);
     const output = ownedTerrainCapture(input, range), size = output.readUInt32LE(8);
@@ -237,7 +239,7 @@ test('refactored capture preserves input, full payload and every field except Ex
   }
 });
 
-test('source drift, reinjection, boundary drift and bad capture admission fail closed', () => {
+test('entry-v0 historical: source drift, reinjection, boundary drift and bad capture admission fail closed', () => {
   for (const { source } of variants) {
     for (const input of [null, '', source + '\n', ownedTerrainExpand(source, range)]) {
       assert.throws(() => ownedTerrainExpand(input, () => assert.fail('range called on source drift')),

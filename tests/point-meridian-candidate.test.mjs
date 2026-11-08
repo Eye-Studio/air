@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { pointMeridianCandidateSource as transform, pointMeridianCandidateCapture,
   POINT_MERIDIAN_HELPERS, POINT_MERIDIAN_MANIFEST } from '../tools/point-meridian-candidate.mjs';
@@ -19,7 +21,7 @@ const names = text => [...selector.maskStageComments(text).matchAll(/\bfn\s+(\w+
 const rootName = 'intersectGlobalReliefDistance';
 const inserted = '  let qaMeridianExcluded = qaMeridianPointExcluded(ro, rd, tEnter, tExit);\n';
 
-test('current source pin and exact reversibility preserve every original function except root', () => {
+test('entry-v0 historical: current source pin and exact reversibility preserve every original function except root', () => {
   assert.equal(createHash('sha256').update(source).digest('hex'), '7955dc48bc46f6749a9206776d4fd4f62a5cb36f00cbd118fd9d7d4ec3c7e7cd');
   for (const name of names(source).filter(n => n !== rootName)) assert.equal(fn(changed, name), fn(source, name), name);
   let reversed = fn(changed, rootName);
@@ -37,7 +39,7 @@ test('current source pin and exact reversibility preserve every original functio
   assert.equal(changed, expected);
 });
 
-test('wrapper calls canonical trace once and conditionally changes only the spatial cap', () => {
+test('entry-v0 historical: wrapper calls canonical trace once and conditionally changes only the spatial cap', () => {
   const wrapper = fn(changed, 'qaMeridianTrace');
   assert.equal(wrapper, `fn qaMeridianTrace(pos: vec3f, rd: vec3f, tangentSpeed: f32, pointExcluded: bool) -> vec4f {
   var trace = globalReliefTraceSample(pos, rd, tangentSpeed);
@@ -51,7 +53,7 @@ test('wrapper calls canonical trace once and conditionally changes only the spat
   assert.match(fn(changed, 'pointFusionLocalTrace'), /coordinate - lower <= vec2f\(0\.125\)/);
 });
 
-test('preflight uses actual root interval with bounded endpoints and no scheduling or budget changes', () => {
+test('entry-v0 historical: preflight uses actual root interval with bounded endpoints and no scheduling or budget changes', () => {
   const root = fn(changed, rootName), preflight = fn(changed, 'qaMeridianPointExcluded');
   assert.ok(root.indexOf(inserted) > root.indexOf('if (!(rdLen > 1.0e-12))'));
   assert.ok(root.indexOf(inserted) < root.indexOf('var trace = qaMeridianTrace'));
@@ -69,7 +71,7 @@ test('preflight uses actual root interval with bounded endpoints and no scheduli
   assert.deepEqual(resources(changed), resources(source));
 });
 
-test('mutated source, namespaces, selectors and non-pinned captures fail closed; policy stays unadmitted', () => {
+test('entry-v0 historical: mutated source, namespaces, selectors and non-pinned captures fail closed; policy stays unadmitted', () => {
   for (const mutated of [source + ' ', source.replace('tExit = min(maxT, shell.y)', 'tExit = maxT'),
     source + '\nconst qaMeridianTrace = 0u;', source.replace('singlePointReliefSource:v3-parent1-no-camera', 'unsupported')]) {
     assert.throws(() => transform(mutated, selector));
@@ -88,7 +90,7 @@ const validator = process.env.AIR_WGSL_VALIDATOR || process.env.AIR_WGSL_VALIDAT
   || [fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url)),
     'C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/wgsl-validate.exe',
     'C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/wgsl-validate.exe'].find(existsSync);
-test('existing Naga validates current Solar candidate without a GPU', { skip: !validator || !existsSync(validator) }, () => {
+test('entry-v0 historical: existing Naga validates current Solar candidate without a GPU', { skip: !validator || !existsSync(validator) }, () => {
   const run = spawnSync(validator, [], { input: changed, encoding: 'utf8', windowsHide: true, timeout: 30000 });
   assert.ifError(run.error); assert.equal(run.status, 0, run.stdout + run.stderr);
 });

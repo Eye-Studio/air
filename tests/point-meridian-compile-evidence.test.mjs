@@ -1,12 +1,14 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { verifiedEvidence } from './helpers/verified-evidence.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { pointMeridianCandidateSource } from '../tools/point-meridian-candidate.mjs';
 
-test('actual current-source experimental predicate fails its fixed compiler gate without runtime admission', async () => {
+test('entry-v0 historical: actual current-source experimental predicate fails its fixed compiler gate without runtime admission', async () => {
   const { get, json } = verifiedEvidence(new URL('../docs/evidence/point-meridian-candidate-20261107/', import.meta.url));
   const report = json('report.json');
   const host = await loadRayTransport('specular');

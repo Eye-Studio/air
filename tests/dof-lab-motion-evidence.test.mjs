@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -6,7 +8,7 @@ import { gunzipSync } from 'node:zlib';
 import vm from 'node:vm';
 import { createOpticalEvidenceReader } from '../tools/helpers/optical-evidence-reader.mjs';
 import { loadOpticalLabMotionFrames } from '../tools/helpers/optical-lab-motion-frames.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
@@ -31,7 +33,7 @@ async function decoded(role, report, name) {
   assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256); return raw;
 }
 
-test('all archive/report pins authenticate, preserve scope, share prior assets and retire all resources', async () => {
+test('entry-v0 historical: all archive/report pins authenticate, preserve scope, share prior assets and retire all resources', async () => {
   const a = await reader, values = await reports;
   for (const name of Object.keys(a.index.artifacts)) await a.readArtifact(name);
   assert.equal(a.index.packerSha256, sha(await readFile(new URL('../tools/pack-dof-motion-evidence.mjs', import.meta.url))));
@@ -58,7 +60,7 @@ test('all archive/report pins authenticate, preserve scope, share prior assets a
   assert.deepEqual(values[0].adapterInfo, values[1].adapterInfo);
 });
 
-test('all 384 decoded readbacks and all executed WGSL are identical across eager/deferred schedules', async () => {
+test('entry-v0 historical: all 384 decoded readbacks and all executed WGSL are identical across eager/deferred schedules', async () => {
   const [eager, deferred] = await reports;
   assert.deepEqual(Object.keys(eager.readbacks).sort(), Object.keys(deferred.readbacks).sort());
   for (const name of Object.keys(eager.readbacks))
@@ -69,7 +71,7 @@ test('all 384 decoded readbacks and all executed WGSL are identical across eager
   for (const name of shaders) assert.deepEqual(await load('eager', name), await load('deferred', name), name);
 });
 
-test('64 true frames retain exact uniform/pose/root/camera/BVH continuity and timing samples, not a speed gate', async t => {
+test('entry-v0 historical: 64 true frames retain exact uniform/pose/root/camera/BVH continuity and timing samples, not a speed gate', async t => {
   const fixture = await loadOpticalLabMotionFrames(), values = await reports;
   const times = [[], []];
   for (const frame of fixture.frames) {
@@ -101,7 +103,7 @@ test('64 true frames retain exact uniform/pose/root/camera/BVH continuity and ti
     scope: 'CPU schedule changed; no A/B/A, engine gain, clock causality or FPS acceptance' }));
 });
 
-test('full 64-frame post oracle rederives local masks, motion, exact alpha and thresholded protected/escaped responses', async () => {
+test('entry-v0 historical: full 64-frame post oracle rederives local masks, motion, exact alpha and thresholded protected/escaped responses', async () => {
   const [, r] = await reports; let previous = [null, null], priorScene = null, totalProtected = 0, totalEscaped = 0;
   let totalAnyNumericEscaped = 0;
   for (let f = 1; f <= 64; f++) {
@@ -167,7 +169,7 @@ test('full 64-frame post oracle rederives local masks, motion, exact alpha and t
   // this sequence only, never general visibility or image-quality acceptance.
 });
 
-test('current helper/source snapshots and generated shader identities are strict; only eager driver is historical', async () => {
+test('entry-v0 historical: current helper/source snapshots and generated shader identities are strict; only eager driver is historical', async () => {
   const [eager, deferred] = await reports;
   for (const name of Object.keys(deferred.pins).filter(n => /^(?:motion-host-)?source-/.test(n))) {
     const path = name.replace(/^(?:motion-host-)?source-/, '').replace(/\.txt$/, '').replaceAll('__', '/');

@@ -1,0 +1,58 @@
+{
+  "executionPassed": true,
+  "caseCount": 24,
+  "inputStride": 128,
+  "outputStride": 16,
+  "compileMs": 42.634900000000016,
+  "messages": [],
+  "maxNormalError": 2.2008414868324166e-8,
+  "maxDistanceError": 1.391947477280553e-7,
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "errors": [],
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Extracted current production box intersection only; CPU face-plane reference, not whole-renderer, image or FPS acceptance.",
+  "pins": {
+    "source-tools__ray-box-exit-gpu.mjs.txt": {
+      "bytes": 10876,
+      "sha256": "db0e3f5964353cdeb0163784c34da264fc8ba8c5f032d1f984d242cbfe8d2b36"
+    },
+    "source-shaders__webgpu__ray-scene.js.txt": {
+      "bytes": 10258,
+      "sha256": "a5cfa4ccb6c4a7e8ec52c7005ab4e0b5ccdb21cb2cab4e799d7507ef5d424761"
+    },
+    "source-shaders__webgpu__ray-header.js.txt": {
+      "bytes": 10118,
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e"
+    },
+    "source-tests__helpers__ray-transport.mjs.txt": {
+      "bytes": 2721,
+      "sha256": "35e73dc891bc539da0bb8ccd638f6c59a96fd013f4744bfffbb16d2796d5fbd3"
+    },
+    "ray-box-exit.wgsl": {
+      "bytes": 3203,
+      "sha256": "512b7eb3cf7d6ff2eaeb99d7b440c6ebe72b209aee9e384e0e20dce8dbb09298"
+    },
+    "inputs.bin": {
+      "bytes": 3072,
+      "sha256": "77b2977a73fcfa76b3c085f2d93606890e3b31ed47b77906781f53d3657925d8"
+    },
+    "expected.bin": {
+      "bytes": 384,
+      "sha256": "74d7170d535cf43e32bbb8a6f0d1cd77a265ccf28b19a4c5d4178536d18920df"
+    },
+    "cases.json": {
+      "bytes": 2810,
+      "sha256": "75e360f2f02d00bdd91c503e278879cb7efaa854b43630555fc5db97b85ee0b8"
+    },
+    "results.bin": {
+      "bytes": 384,
+      "sha256": "62f3526c549f320959a29509352ffb0e1a0817b167cecce93a8d3b67eba9dec2"
+    }
+  }
+}

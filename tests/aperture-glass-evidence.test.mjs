@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -6,7 +8,7 @@ import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { imageError, opticalFrameScene as scene } from '../tools/aperture-frame-reference.mjs';
 import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createLensStateGlass } from '../shaders/webgpu/aperture-lens-glass.mjs';
 import { createGlassCpuCameraReference } from '../tools/helpers/glass-cpu-camera-reference.mjs';
@@ -24,7 +26,7 @@ async function load(name, native = false) {
 const report = JSON.parse(await load('report.json')), [W, H] = report.size;
 const hdr = b => Float64Array.from({ length: W * H * 4 }, (_, i) => decodeHalf(b.readUInt16LE(i * 2)));
 
-test('Glass GPU inputs, current sources and Naga exports retain their exact pins', async () => {
+test('entry-v0 historical: Glass GPU inputs, current sources and Naga exports retain their exact pins', async () => {
   assert.equal(index.mode, 'glass'); assert.equal(Object.keys(index.artifacts).length, 41);
   assert.equal(Object.keys(index.nativeArtifacts).length, 16); assert.equal(Object.keys(index.sources).length, 25);
   for (const [name, pin] of Object.entries(report.pins)) {
@@ -43,7 +45,7 @@ test('Glass GPU inputs, current sources and Naga exports retain their exact pins
   }
 });
 
-test('regenerated optical and independent reference stages match the actual executed modules', async () => {
+test('entry-v0 historical: regenerated optical and independent reference stages match the actual executed modules', async () => {
   const h = withApertureLensState(await loadRayTransport('glass'));
   const params = { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false, cloudTransport: false, primarySkyDeferred: false };
   const canonical = h.manifest.buildGlassTransportWGSL(h.ray, params), before = JSON.stringify(canonical);
@@ -55,7 +57,7 @@ test('regenerated optical and independent reference stages match the actual exec
   assert.equal(JSON.stringify(canonical), before); assert.equal(report.stageCount, 5);
 });
 
-test('independent rays and real primary hits straddle the torus medium boundary', async () => {
+test('entry-v0 historical: independent rays and real primary hits straddle the torus medium boundary', async () => {
   const state = await load('primary-state.bin'), flags = await load('primary-flags.bin'), rays = await load('reference-rays.bin');
   const uniform = await load('scene-uniform.bin');
   assert.deepEqual([0, 4, 8].map(n => uniform.readFloatLE(224 + n)), [0, Math.fround(-124.8), -201000]);
@@ -75,7 +77,7 @@ test('independent rays and real primary hits straddle the torus medium boundary'
   assert.ok(insideLenses > 0 && outsideLenses > 0);
 });
 
-test('actual records prove three legs, changed transmission direction and nonzero transmitted radiance', async () => {
+test('entry-v0 historical: actual records prove three legs, changed transmission direction and nonzero transmitted radiance', async () => {
   const records = await load('actual-records.bin'), rays = await load('reference-rays.bin');
   assert.equal(records.length, W * H * 1104);
   let refractedPixels = 0, transmittedPixels = 0, threeLegPixels = 0;
@@ -93,7 +95,7 @@ test('actual records prove three legs, changed transmission direction and nonzer
   assert.ok(refractedPixels > 0 && transmittedPixels > 0 && threeLegPixels > 0);
 });
 
-test('Glass HDR reproduces CPU-ray parity and rejects the nominal-camera negative control', async () => {
+test('entry-v0 historical: Glass HDR reproduces CPU-ray parity and rejects the nominal-camera negative control', async () => {
   const actual = hdr(await load('actual-hdr.bin')), reference = hdr(await load('reference-hdr.bin'));
   const wrong = hdr(await load('wrong-hdr.bin')), direct = hdr(await load('direct-hdr.bin'));
   for (const data of [actual, reference, wrong, direct]) assert.ok(data.every(Number.isFinite));

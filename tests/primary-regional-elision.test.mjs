@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { REGIONAL_HEIGHT_ORIGINAL, REGIONAL_HEIGHT_SINGLE_CALL, elideRegionalCoarseParent } from '../shaders/webgpu/regional-parent-elision.mjs';
 import { transformPrimaryRegionalStage as transform, PRIMARY_REGIONAL_BASE_SHA256,
@@ -23,7 +25,7 @@ const stage={schemaVersion:1,kind:'isolated-primary-from-retained-scene',
   extra:{retained:['untouched']}};
 const fn=(s,n)=>selector.functionRange(s,n).text;
 
-test('fresh default Primary generator matches frozen base and exact shared candidate',()=>{
+test('entry-v0 historical: fresh default Primary generator matches frozen base and exact shared candidate',()=>{
   assert.equal(sha(code),PRIMARY_REGIONAL_BASE_SHA256);
   assert.equal(PRIMARY_REGIONAL_BASE_SHA256,'cfd6712d96424c3a52543adaab33dbb6ba498e6f17d781de07f30f1d02ee6b78');
   const candidate=transform(stage,selector);
@@ -36,7 +38,7 @@ test('fresh default Primary generator matches frozen base and exact shared candi
   assert.equal(host.manifest.buildRayPassWGSL(host.ray,'trace',CURRENT_SPECULAR_PARAMS),code);
 });
 
-test('one exact reversible kernel edit leaves every other function and all ABI unchanged',()=>{
+test('entry-v0 historical: one exact reversible kernel edit leaves every other function and all ABI unchanged',()=>{
   const candidate=transform(stage,selector);
   assert.equal(candidate.code.replace(REGIONAL_HEIGHT_SINGLE_CALL,REGIONAL_HEIGHT_ORIGINAL),code);
   for(const [,name]of selector.maskStageComments(code).matchAll(/\bfn\s+(\w+)\s*\(/g)){
@@ -50,7 +52,7 @@ test('one exact reversible kernel edit leaves every other function and all ABI u
   assert.ok(Object.isFrozen(PRIMARY_REGIONAL_MANIFEST));
 });
 
-test('caller data/layouts remain owned and complete sidecar/source drift rejects',()=>{
+test('entry-v0 historical: caller data/layouts remain owned and complete sidecar/source drift rejects',()=>{
   const original=structuredClone(stage),candidate=transform(stage,selector);
   candidate.bindGroups[1].entries[0].storageTexture.access='read-only';candidate.extra.retained.push('new');
   assert.deepEqual(stage,original);
@@ -62,7 +64,7 @@ test('caller data/layouts remain owned and complete sidecar/source drift rejects
   assert.throws(()=>transform(bad,selector));
 });
 
-test('compile CLI accepts only explicit modes and absolute local index.js paths without launching Dawn',()=>{
+test('entry-v0 historical: compile CLI accepts only explicit modes and absolute local index.js paths without launching Dawn',()=>{
   const modulePath=fileURLToPath(new URL('../node_modules/webgpu/index.js',import.meta.url));
   for(const mode of ['original','candidate'])assert.deepEqual(parsePrimaryRegionalCompileArgs(['stage.json',modulePath,mode]),{file:'stage.json',modulePath,mode});
   for(const args of [[],['stage.json',modulePath,'auto'],['stage.json','index.js','original'],
@@ -74,7 +76,7 @@ const validator=process.env.AIR_WGSL_VALIDATOR||process.env.AIR_WGSL_VALIDATE
   ||[fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe',import.meta.url)),
     'C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/wgsl-validate.exe',
     'C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/wgsl-validate.exe'].find(existsSync);
-test('existing Naga validates original and candidate Primary without GPU execution',{skip:!validator||!existsSync(validator)},()=>{
+test('entry-v0 historical: existing Naga validates original and candidate Primary without GPU execution',{skip:!validator||!existsSync(validator)},()=>{
   for(const source of [code,transform(stage,selector).code]){
     const r=spawnSync(validator,[],{input:source,encoding:'utf8',windowsHide:true,timeout:30000});
     assert.ifError(r.error);assert.equal(r.status,0,r.stdout+r.stderr);

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Box exits and planar optical sources:
+`../../docs/dof-planar-source-2026-11-08.md`. Box tMax selects its own outward
+face normal; outside entry/tie/threshold behavior remains. Planar finite
+mirror sources unfold about the half-bias plane only with explicit geometry
+certification; local curved normals and Glossy offsets are not planes.
+
 Reactive transport bounds: `../../docs/dof-optical-reactive-support-2026-11-08.md`.
 Finite emitter AABBs and clipped caster bounds project to receiver-plane masks;
 these reject HISTORY only, NEVER substitute for actual mesh shadows. Line

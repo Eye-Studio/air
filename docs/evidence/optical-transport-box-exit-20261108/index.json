@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 1,
+  "scope": "Current exit-v1 full Lab transport preserves all six prior HDR controls. No whole-frame image/FPS admission.",
+  "artifacts": {
+    "source-tools__optical-transport-aov-gpu.mjs.txt": {
+      "file": "../optical-transport-aov-20261108/source-tools__optical-transport-aov-gpu.mjs.txt",
+      "compressed": false,
+      "bytes": 18835,
+      "sha256": "c578e68e73524792974bcc95976b7b78ba7d0842fa9cdb1076b92c8b6a9d0599",
+      "storedBytes": 18835,
+      "storedSha256": "c578e68e73524792974bcc95976b7b78ba7d0842fa9cdb1076b92c8b6a9d0599"
+    },
+    "source-shaders__webgpu__optical-transport-aov.mjs.txt": {
+      "file": "../optical-transport-aov-20261108/source-shaders__webgpu__optical-transport-aov.mjs.txt",
+      "compressed": false,
+      "bytes": 9337,
+      "sha256": "93cb49e47bf876ea996f5354a9dcb667d952937b8f940b5638ac1014adfd190c",
+      "storedBytes": 9337,
+      "storedSha256": "93cb49e47bf876ea996f5354a9dcb667d952937b8f940b5638ac1014adfd190c"
+    },
+    "source-rhi__webgpu-aperture-transport.mjs.txt": {
+      "file": "../optical-transport-aov-20261108/source-rhi__webgpu-aperture-transport.mjs.txt",
+      "compressed": false,
+      "bytes": 19849,
+      "sha256": "14b9df079b6ec5c04a08b1e5bb04164c2dba8b105970c9e9dcd9e1888b66b76f",
+      "storedBytes": 19849,
+      "storedSha256": "14b9df079b6ec5c04a08b1e5bb04164c2dba8b105970c9e9dcd9e1888b66b76f"
+    },
+    "source-shaders__webgpu__ray-specular-transport-builder.js.txt": {
+      "file": "../optical-transport-aov-20261108/source-shaders__webgpu__ray-specular-transport-builder.js.txt",
+      "compressed": false,
+      "bytes": 22592,
+      "sha256": "0f778e60496eeb3adca13268e7a1a2da4784bdf3cb8271d2a63f5b0cd692297c",
+      "storedBytes": 22592,
+      "storedSha256": "0f778e60496eeb3adca13268e7a1a2da4784bdf3cb8271d2a63f5b0cd692297c"
+    },
+    "source-shaders__webgpu__ray-glossy-transport-builder.js.txt": {
+      "file": "../optical-transport-aov-20261108/source-shaders__webgpu__ray-glossy-transport-builder.js.txt",
+      "compressed": false,
+      "bytes": 32016,
+      "sha256": "0bb2fdd9513f7a20ec8d13a8b29c9a07e8c780b4f5370169011c1929cdb366b4",
+      "storedBytes": 32016,
+      "storedSha256": "0bb2fdd9513f7a20ec8d13a8b29c9a07e8c780b4f5370169011c1929cdb366b4"
+    },
+    "source-shaders__webgpu__glossy-dry-compact.mjs.txt": {
+      "file": "../optical-transport-aov-20261108/source-shaders__webgpu__glossy-dry-compact.mjs.txt",
+      "compressed": false,
+      "bytes": 7378,
+      "sha256": "a9fa970441e5284dcd962b960868cff2abedcf26337737fab35829f487b08547",
+      "storedBytes": 7378,
+      "storedSha256": "a9fa970441e5284dcd962b960868cff2abedcf26337737fab35829f487b08547"
+    },
+    "source-tools__helpers__optical-lab-motion-host.mjs.txt": {
+      "file": "../optical-transport-aov-20261108/source-tools__helpers__optical-lab-motion-host.mjs.txt",
+      "compressed": false,
+      "bytes": 16805,
+      "sha256": "5614d648526d2906c5e40efdeef9aed8b0b1d8b3ef94fab0d5fa9d8b4dbc5f82",
+      "storedBytes": 16805,
+      "storedSha256": "5614d648526d2906c5e40efdeef9aed8b0b1d8b3ef94fab0d5fa9d8b4dbc5f82"
+    },
+    "source-tools__helpers__optical-lab-motion-frames.mjs.txt": {
+      "file": "../optical-transport-aov-20261108/source-tools__helpers__optical-lab-motion-frames.mjs.txt",
+      "compressed": false,
+      "bytes": 4889,
+      "sha256": "7661f93173d6c3e4b54cc6f237aeeecd956ec08d77990c38432c6a4dd7103f2c",
+      "storedBytes": 4889,
+      "storedSha256": "7661f93173d6c3e4b54cc6f237aeeecd956ec08d77990c38432c6a4dd7103f2c"
+    },
+    "tiles.json": {
+      "file": "../optical-transport-aov-20261108/tiles.json",
+      "compressed": false,
+      "bytes": 1339,
+      "sha256": "8629201dbf2591231f023082f292fb00752d0ed49327b1cb2f07eee8615d2239",
+      "storedBytes": 1339,
+      "storedSha256": "8629201dbf2591231f023082f292fb00752d0ed49327b1cb2f07eee8615d2239"
+    },
+    "specular-step8.wgsl": {
+      "file": "../optical-transport-aov-20261108/specular-step8.wgsl",
+      "compressed": false,
+      "bytes": 18880,
+      "sha256": "c2b02e78c404a9e26f5b56156f41d85079f4889dd71aedf9db49d8c99de0a7c4",
+      "storedBytes": 18880,
+      "storedSha256": "c2b02e78c404a9e26f5b56156f41d85079f4889dd71aedf9db49d8c99de0a7c4"
+    },
+    "specular-step8-manifest.json": {
+      "file": "../optical-transport-aov-20261108/specular-step8-manifest.json",
+      "compressed": false,
+      "bytes": 2135,
+      "sha256": "dda1f7d8841af4e3b85003308ab92da44cfeeba2133b08c8a42c7c787ab9a7a3",
+      "storedBytes": 2135,
+      "storedSha256": "dda1f7d8841af4e3b85003308ab92da44cfeeba2133b08c8a42c7c787ab9a7a3"
+    },
+    "specular-step1.wgsl": {
+      "file": "../optical-transport-aov-20261108/specular-step1.wgsl",
+      "compressed": false,
+      "bytes": 18880,
+      "sha256": "b1f9b53d4dbde31b8abaf8a670f86b60b1de3c80ae7cc03aaafb92b2268b828e",
+      "storedBytes": 18880,
+      "storedSha256": "b1f9b53d4dbde31b8abaf8a670f86b60b1de3c80ae7cc03aaafb92b2268b828e"
+    },
+    "specular-step1-manifest.json": {
+      "file": "../optical-transport-aov-20261108/specular-step1-manifest.json",
+      "compressed": false,
+      "bytes": 2136,
+      "sha256": "15dc2b855ac9b0bcbad2b11d1db638c6c42283dc8ae92c32351aba9b2b5e70a6",
+      "storedBytes": 2136,
+      "storedSha256": "15dc2b855ac9b0bcbad2b11d1db638c6c42283dc8ae92c32351aba9b2b5e70a6"
+    },
+    "glossy-step8.wgsl": {
+      "file": "../optical-transport-aov-20261108/glossy-step8.wgsl",
+      "compressed": false,
+      "bytes": 19888,
+      "sha256": "6946cbacfa81d31cffd9f3ab5bb3e267f0d0e4935b55996b84e503fdccc11359",
+      "storedBytes": 19888,
+      "storedSha256": "6946cbacfa81d31cffd9f3ab5bb3e267f0d0e4935b55996b84e503fdccc11359"
+    },
+    "glossy-step8-manifest.json": {
+      "file": "../optical-transport-aov-20261108/glossy-step8-manifest.json",
+      "compressed": false,
+      "bytes": 2129,
+      "sha256": "b44a0cc058f219936f69d8d51fd15a884faf629034d5d4214b184221bc4d25a5",
+      "storedBytes": 2129,
+      "storedSha256": "b44a0cc058f219936f69d8d51fd15a884faf629034d5d4214b184221bc4d25a5"
+    },
+    "glossy-step1.wgsl": {
+      "file": "../optical-transport-aov-20261108/glossy-step1.wgsl",
+      "compressed": false,
+      "bytes": 19888,
+      "sha256": "ab4fb2614bf61151c03916fd6b4b49718d72df9e3ee294a65021da9c67a8280e",
+      "storedBytes": 19888,
+      "storedSha256": "ab4fb2614bf61151c03916fd6b4b49718d72df9e3ee294a65021da9c67a8280e"
+    },
+    "glossy-step1-manifest.json": {
+      "file": "../optical-transport-aov-20261108/glossy-step1-manifest.json",
+      "compressed": false,
+      "bytes": 2130,
+      "sha256": "e564416a01b583c3a6a5d88995b58e721363ad19a07a274bb5e059cd4e0ed8cf",
+      "storedBytes": 2130,
+      "storedSha256": "e564416a01b583c3a6a5d88995b58e721363ad19a07a274bb5e059cd4e0ed8cf"
+    },
+    "authored-uniform.bin": {
+      "file": "../optical-transport-aov-20261108/authored-uniform.bin",
+      "compressed": false,
+      "bytes": 512,
+      "sha256": "7e9448fe4dcafe38b5664a71086b8e41b69a318da97a00c111ca6170ea8efe13",
+      "storedBytes": 512,
+      "storedSha256": "7e9448fe4dcafe38b5664a71086b8e41b69a318da97a00c111ca6170ea8efe13"
+    },
+    "authored-center-specular-aov.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-specular-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "835c2a6a4fe7b0875072a9ea71873eeebaf201edc86d7fde519c3ed512546e9d",
+      "storedBytes": 187015,
+      "storedSha256": "e5a593662fa58b0f2fb00a31dd792ab86ae86129670cab09589e3113fa112137"
+    },
+    "authored-center-specular-before.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "c9d94048de6e1742a9aa51b9f96739af3831356ed90667061043c99a824568b6",
+      "storedBytes": 941832,
+      "storedSha256": "f206547b2abdcb3e2f2b7f13603bbf64f0c424e72db88a2f663e3a66e3bc7082"
+    },
+    "authored-center-specular-after.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "c9d94048de6e1742a9aa51b9f96739af3831356ed90667061043c99a824568b6",
+      "storedBytes": 941832,
+      "storedSha256": "f206547b2abdcb3e2f2b7f13603bbf64f0c424e72db88a2f663e3a66e3bc7082"
+    },
+    "authored-center-specular-dense-tile.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-specular-dense-tile.bin.gz",
+      "compressed": true,
+      "bytes": 8388608,
+      "sha256": "4b077043d3d4f1286df5dd1dc74e31776f35fbd6e659cc55b149b5ee0d8eab52",
+      "storedBytes": 602028,
+      "storedSha256": "e5dcb072f7a80a837b12e883580d74a8d8a2dd8bb35cb7a29cb3df180725ec09"
+    },
+    "authored-center-glossy-aov.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-glossy-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "f53b62106d0801690a3a21d1d182676f876900e2434647299e2e2ae761be8d84",
+      "storedBytes": 109732,
+      "storedSha256": "355399610b01c6b88daf4d1396c28a29fbc46aace9d8775095d886d74d6494b4"
+    },
+    "authored-center-glossy-before.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-glossy-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "83aee90e674f56e4a7a3ae405cf17bd01ff1310ed018495631022d6bfc27051e",
+      "storedBytes": 946203,
+      "storedSha256": "d70e50e2504e9da7b8250035e79862fa8a0e76156c1773abc97112fc41ac1720"
+    },
+    "authored-center-glossy-after.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-glossy-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "83aee90e674f56e4a7a3ae405cf17bd01ff1310ed018495631022d6bfc27051e",
+      "storedBytes": 946203,
+      "storedSha256": "d70e50e2504e9da7b8250035e79862fa8a0e76156c1773abc97112fc41ac1720"
+    },
+    "authored-center-glossy-dense-tile.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-specular-dense-tile.bin.gz",
+      "compressed": true,
+      "bytes": 8388608,
+      "sha256": "4b077043d3d4f1286df5dd1dc74e31776f35fbd6e659cc55b149b5ee0d8eab52",
+      "storedBytes": 602028,
+      "storedSha256": "e5dcb072f7a80a837b12e883580d74a8d8a2dd8bb35cb7a29cb3df180725ec09"
+    },
+    "authored-center-primary-probes.bin": {
+      "file": "../optical-transport-aov-20261108/authored-center-primary-probes.bin.gz",
+      "compressed": true,
+      "bytes": 81920,
+      "sha256": "9351ac3bfa0f19bff91546348c88f475230ce265283bf7d4edd6d9ee619c7ac9",
+      "storedBytes": 32428,
+      "storedSha256": "43c14173dac20e6ffde45724d922383afe0eade9fc573d2a27d7f107a84ea4d6"
+    },
+    "authored-sample0-specular-aov.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample0-specular-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "22e359693c97bac020e4645a2d339d0a4e149431e884a6469463353a3abc1e24",
+      "storedBytes": 210121,
+      "storedSha256": "922cb01d471bf7adfdc44dce76a39a7c23312e873482034fdbc36cea70af1b4b"
+    },
+    "authored-sample0-specular-before.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample0-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "43cfa587a835382e72654159d623178b317aa26606fd5a9a28da410793b315ab",
+      "storedBytes": 960936,
+      "storedSha256": "e17a4ad2be45302e75219012c0246fc106884a5393e2edf8bd9bdcc09ab3fbf2"
+    },
+    "authored-sample0-specular-after.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample0-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "43cfa587a835382e72654159d623178b317aa26606fd5a9a28da410793b315ab",
+      "storedBytes": 960936,
+      "storedSha256": "e17a4ad2be45302e75219012c0246fc106884a5393e2edf8bd9bdcc09ab3fbf2"
+    },
+    "authored-sample0-glossy-aov.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample0-glossy-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "7c977158a30d23b7f4299326fac41e507a81d722ad4bde3dbb76ca8f8c4a7244",
+      "storedBytes": 131489,
+      "storedSha256": "bea515f330b472b1d96b58af5c718ba64048db2b100f475fc1741161d676af72"
+    },
+    "authored-sample0-glossy-before.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample0-glossy-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "5be311f0261e05abb22805cd1dac7f8b9ae439742175432808b75a52ca5b1182",
+      "storedBytes": 965198,
+      "storedSha256": "21d9f3adc27ecba41107f71bb5bdd01e6f2ee728bf9e9e6e2d8d96d8ea2397bc"
+    },
+    "authored-sample0-glossy-after.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample0-glossy-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "5be311f0261e05abb22805cd1dac7f8b9ae439742175432808b75a52ca5b1182",
+      "storedBytes": 965198,
+      "storedSha256": "21d9f3adc27ecba41107f71bb5bdd01e6f2ee728bf9e9e6e2d8d96d8ea2397bc"
+    },
+    "authored-sample0-primary-probes.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample0-primary-probes.bin.gz",
+      "compressed": true,
+      "bytes": 81920,
+      "sha256": "218620560738ee08d7745a45a2761035208971ca0a3e5c7ad4045854334f3f5e",
+      "storedBytes": 32985,
+      "storedSha256": "5f344a64e6dfdf042d9c6d1453d6dd6b72fdc00fc6f5f975e56cbdb18b7bf7cb"
+    },
+    "authored-sample31-specular-aov.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample31-specular-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "1098f2580eaa2f13db299a27bee254f1981a5dcc29560a56a597c209e226f3a6",
+      "storedBytes": 211477,
+      "storedSha256": "968d39ea835bf6da829e2e5bbc3e514af4b7dbcb5a802d27909d82519cb34886"
+    },
+    "authored-sample31-specular-before.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample31-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "580f4811f6ceeca7555c93cbba404353ccd359dcc3f3bf69a594b5c893495805",
+      "storedBytes": 1003667,
+      "storedSha256": "2be381b15ce665ef9fd0964067eb98ff970ac01108d0b9cc7a9d57daac7029c6"
+    },
+    "authored-sample31-specular-after.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample31-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "580f4811f6ceeca7555c93cbba404353ccd359dcc3f3bf69a594b5c893495805",
+      "storedBytes": 1003667,
+      "storedSha256": "2be381b15ce665ef9fd0964067eb98ff970ac01108d0b9cc7a9d57daac7029c6"
+    },
+    "authored-sample31-glossy-aov.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample31-glossy-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "f125c49f40997d8a72ceced86dd6ec304c3800e402109fa9826f71972b6689d8",
+      "storedBytes": 131259,
+      "storedSha256": "ac09b6a3ebbe5ce2d7e7016fee82e0ffc57c2e85c9187b55f323e057ba87888f"
+    },
+    "authored-sample31-glossy-before.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample31-glossy-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "69c256c1f510ec1dee29385e354a8ea3a477f45b849b11cf41c91ed870565c4a",
+      "storedBytes": 1007566,
+      "storedSha256": "6c16687a6cee5cd9fa034515f0b6305a0099983262625284796633950084d100"
+    },
+    "authored-sample31-glossy-after.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample31-glossy-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "69c256c1f510ec1dee29385e354a8ea3a477f45b849b11cf41c91ed870565c4a",
+      "storedBytes": 1007566,
+      "storedSha256": "6c16687a6cee5cd9fa034515f0b6305a0099983262625284796633950084d100"
+    },
+    "authored-sample31-primary-probes.bin": {
+      "file": "../optical-transport-aov-20261108/authored-sample31-primary-probes.bin.gz",
+      "compressed": true,
+      "bytes": 81920,
+      "sha256": "b7e100cce7e46531b71d52a5bd5a82d43468af56c40246880cb77cab920fad84",
+      "storedBytes": 33472,
+      "storedSha256": "8dfab2c667bb51cf51fab919ddb5176d707c747c9c0a6ff592f550060559b922"
+    },
+    "downward-uniform.bin": {
+      "file": "../optical-transport-aov-20261108/downward-uniform.bin",
+      "compressed": false,
+      "bytes": 512,
+      "sha256": "a886505d4c33d30d18bccea7bf56455ec16d72240a6ac08d7649c4400e4ca0d2",
+      "storedBytes": 512,
+      "storedSha256": "a886505d4c33d30d18bccea7bf56455ec16d72240a6ac08d7649c4400e4ca0d2"
+    },
+    "downward-center-specular-aov.bin": {
+      "file": "../optical-transport-aov-20261108/downward-center-specular-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "a59357e23e8301db814be7ae8327b6912b5d8381f78264ceb58f83f45d5d22e1",
+      "storedBytes": 247655,
+      "storedSha256": "983bb36eec8bc4a61425e1df18034d0e2a4379c28e979211ab7efb90de3c5acb"
+    },
+    "downward-center-specular-before.bin": {
+      "file": "../optical-transport-aov-20261108/downward-center-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "66eb6dbfcf9e56bc5a722ec46db3f47d509f280118d9422f0f1732334716502a",
+      "storedBytes": 1025733,
+      "storedSha256": "8414ae64a13bdcb23f56ba7dcc28c21243c6f7c2b6bc83de0c51aedc00825f35"
+    },
+    "downward-center-specular-after.bin": {
+      "file": "../optical-transport-aov-20261108/downward-center-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "66eb6dbfcf9e56bc5a722ec46db3f47d509f280118d9422f0f1732334716502a",
+      "storedBytes": 1025733,
+      "storedSha256": "8414ae64a13bdcb23f56ba7dcc28c21243c6f7c2b6bc83de0c51aedc00825f35"
+    },
+    "downward-center-glossy-aov.bin": {
+      "file": "../optical-transport-aov-20261108/downward-center-glossy-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "644cbab1c2a2cd8ed843bde801c417aafdc5499921f7f0e359ff250eee8a2152",
+      "storedBytes": 101039,
+      "storedSha256": "14d0ace91c81760e44a95db7580b0f6f9b0a8e90806d5d83caf119f35e1a9fcd"
+    },
+    "downward-center-glossy-before.bin": {
+      "file": "../optical-transport-aov-20261108/downward-center-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "66eb6dbfcf9e56bc5a722ec46db3f47d509f280118d9422f0f1732334716502a",
+      "storedBytes": 1025733,
+      "storedSha256": "8414ae64a13bdcb23f56ba7dcc28c21243c6f7c2b6bc83de0c51aedc00825f35"
+    },
+    "downward-center-glossy-after.bin": {
+      "file": "../optical-transport-aov-20261108/downward-center-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "66eb6dbfcf9e56bc5a722ec46db3f47d509f280118d9422f0f1732334716502a",
+      "storedBytes": 1025733,
+      "storedSha256": "8414ae64a13bdcb23f56ba7dcc28c21243c6f7c2b6bc83de0c51aedc00825f35"
+    },
+    "downward-center-primary-probes.bin": {
+      "file": "../optical-transport-aov-20261108/downward-center-primary-probes.bin.gz",
+      "compressed": true,
+      "bytes": 81920,
+      "sha256": "64ab7cf1345afe922ef0dcbbfa52ab94baba18c3fc1c13a7ebda1b2ded6dfd01",
+      "storedBytes": 27661,
+      "storedSha256": "1319166446a864d6eedb6e8fb0de5cfbd05cc80ab7be6d1d77628c2682b72aca"
+    },
+    "downward-sample0-specular-aov.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample0-specular-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "4bf0e8d8cac1b29b6e3243b53f312eede8c1ce36f2d21bbfc2565cffd7e20c6b",
+      "storedBytes": 282618,
+      "storedSha256": "a08b2e6fcc355ec5d047134243d6be385bc76b53d18ec7e2c35fa86eb8a3cd8b"
+    },
+    "downward-sample0-specular-before.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample0-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "f1e22be6b08f32bdd8e1484d082dd7e297d2799ca59e95e82a75d5d3fce7133a",
+      "storedBytes": 1037264,
+      "storedSha256": "6567de12246f4f39f72584e8ec3e1d22a4ee0c770c5afc358b4e03df8947d960"
+    },
+    "downward-sample0-specular-after.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample0-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "f1e22be6b08f32bdd8e1484d082dd7e297d2799ca59e95e82a75d5d3fce7133a",
+      "storedBytes": 1037264,
+      "storedSha256": "6567de12246f4f39f72584e8ec3e1d22a4ee0c770c5afc358b4e03df8947d960"
+    },
+    "downward-sample0-glossy-aov.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample0-glossy-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "842f995db18fed10b888fd283c2a0d1914af8c4cdcca645152d1e5b92645a40b",
+      "storedBytes": 129122,
+      "storedSha256": "706e0be5adcb8d33d09c8bb8430458dfe249927485ea8c5ea556aa7bf97a9413"
+    },
+    "downward-sample0-glossy-before.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample0-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "f1e22be6b08f32bdd8e1484d082dd7e297d2799ca59e95e82a75d5d3fce7133a",
+      "storedBytes": 1037264,
+      "storedSha256": "6567de12246f4f39f72584e8ec3e1d22a4ee0c770c5afc358b4e03df8947d960"
+    },
+    "downward-sample0-glossy-after.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample0-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "f1e22be6b08f32bdd8e1484d082dd7e297d2799ca59e95e82a75d5d3fce7133a",
+      "storedBytes": 1037264,
+      "storedSha256": "6567de12246f4f39f72584e8ec3e1d22a4ee0c770c5afc358b4e03df8947d960"
+    },
+    "downward-sample0-primary-probes.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample0-primary-probes.bin.gz",
+      "compressed": true,
+      "bytes": 81920,
+      "sha256": "f2603ac148d03122fe87cefe5dc3455840236307ebe225ac02b1fe1c44967ce4",
+      "storedBytes": 28025,
+      "storedSha256": "3415468fdd393804fb187da4dcb713c497816624b028ea353522dc51b5604fa7"
+    },
+    "downward-sample31-specular-aov.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample31-specular-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "92f7eab74c094ee95431ca3ae7cea33ad9681db42cf7586eca6450fb5f8f4848",
+      "storedBytes": 284229,
+      "storedSha256": "d34c029416f335cb79640ccb71ced8d765ead93fffb9d7439324bfc2ad1987b0"
+    },
+    "downward-sample31-specular-before.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample31-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "119ab3cbb3ec3098731a8e7d4998aed5ba925d08d3694edb65f4ded2e85d5b07",
+      "storedBytes": 1052804,
+      "storedSha256": "c3aa417f3d3c94af44eaa2696f2fdc570608dd004d54abe6bafb8506dbb89de9"
+    },
+    "downward-sample31-specular-after.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample31-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "119ab3cbb3ec3098731a8e7d4998aed5ba925d08d3694edb65f4ded2e85d5b07",
+      "storedBytes": 1052804,
+      "storedSha256": "c3aa417f3d3c94af44eaa2696f2fdc570608dd004d54abe6bafb8506dbb89de9"
+    },
+    "downward-sample31-glossy-aov.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample31-glossy-aov.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "cde2acb31cf74d7cb8908ed1c520e7952020e33d102332670972a19b044500dd",
+      "storedBytes": 130163,
+      "storedSha256": "e7c947220cce111660ae13b8d8dfba108aae579f6652c97da7934939df545516"
+    },
+    "downward-sample31-glossy-before.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample31-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "119ab3cbb3ec3098731a8e7d4998aed5ba925d08d3694edb65f4ded2e85d5b07",
+      "storedBytes": 1052804,
+      "storedSha256": "c3aa417f3d3c94af44eaa2696f2fdc570608dd004d54abe6bafb8506dbb89de9"
+    },
+    "downward-sample31-glossy-after.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample31-specular-before.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "119ab3cbb3ec3098731a8e7d4998aed5ba925d08d3694edb65f4ded2e85d5b07",
+      "storedBytes": 1052804,
+      "storedSha256": "c3aa417f3d3c94af44eaa2696f2fdc570608dd004d54abe6bafb8506dbb89de9"
+    },
+    "downward-sample31-primary-probes.bin": {
+      "file": "../optical-transport-aov-20261108/downward-sample31-primary-probes.bin.gz",
+      "compressed": true,
+      "bytes": 81920,
+      "sha256": "222bf999dd6859914df569c87e99217e5cb62fb1286faccab244d6753c43f6d5",
+      "storedBytes": 28327,
+      "storedSha256": "4edd8a88bc8da70ae466913fd6d13f00e2e1d16bf728e197d3e98e5291e0e371"
+    },
+    "report.json": {
+      "file": "report.json",
+      "compressed": false,
+      "bytes": 36000,
+      "storedBytes": 36000,
+      "sha256": "48a53487b99f11cd7622bec9c0fe82ccb82746bd1adf3c5c84c2d590c776d857",
+      "storedSha256": "48a53487b99f11cd7622bec9c0fe82ccb82746bd1adf3c5c84c2d590c776d857"
+    },
+    "source-shaders__webgpu__ray-scene.js.txt": {
+      "file": "source-shaders__webgpu__ray-scene.js.txt",
+      "compressed": false,
+      "bytes": 10258,
+      "storedBytes": 10258,
+      "sha256": "a5cfa4ccb6c4a7e8ec52c7005ab4e0b5ccdb21cb2cab4e799d7507ef5d424761",
+      "storedSha256": "a5cfa4ccb6c4a7e8ec52c7005ab4e0b5ccdb21cb2cab4e799d7507ef5d424761"
+    },
+    "source-tests__helpers__ray-transport.mjs.txt": {
+      "file": "source-tests__helpers__ray-transport.mjs.txt",
+      "compressed": false,
+      "bytes": 3676,
+      "storedBytes": 3676,
+      "sha256": "523cd6da92486adcc0527aa4475380e6532b6f13da788123a8d361ec133138d5",
+      "storedSha256": "523cd6da92486adcc0527aa4475380e6532b6f13da788123a8d361ec133138d5"
+    }
+  }
+}

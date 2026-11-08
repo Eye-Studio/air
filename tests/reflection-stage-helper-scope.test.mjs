@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import { restoreSolarEnergyHistory } from './helpers/solar-energy-history.mjs';
 import { restoreSecondarySolarHistory } from './helpers/secondary-solar-history.mjs';
@@ -8,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { restoreLeafLightingHistory } from './helpers/leaf-lighting-history.mjs';
 import vm from 'node:vm';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-history.mjs';
 import {restoreOrbitalRibFilterHistory} from './helpers/orbital-rib-filter-history.mjs';
 import {restoreRigidRasterHistory} from './helpers/rigid-raster-history.mjs';
@@ -36,7 +38,7 @@ function restoreCharacterSlabHistory(source) {
   return source.replace(query, query.slice(0, begin) + scalar + query.slice(end));
 }
 
-test('rigid historical projection admits only the exact independently reviewed decoder',()=>{
+test('entry-v0 historical: rigid historical projection admits only the exact independently reviewed decoder',()=>{
   const scope={window:{}};
   vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-pro-gbuffer.js',import.meta.url),'utf8'),scope);
   const current=scope.window.EngineShaderChunks.webgpuRay.createRayProGBufferLoadWGSL();
@@ -48,20 +50,20 @@ test('rigid historical projection admits only the exact independently reviewed d
   }
 });
 
-test('helper closure retains exact bodies, transitive calls and declaration order', () => {
+test('entry-v0 historical: helper closure retains exact bodies, transitive calls and declaration order', () => {
   const pool = 'fn b() -> f32 { return a(); }\nfn unused() {}\nfn a() -> f32 { return 1.0; }';
   assert.equal(select(pool, 'fn entry() { let x = b(); }', 'fn entry() {}'),
     'fn b() -> f32 { return a(); }\nfn a() -> f32 { return 1.0; }');
   assert.deepEqual(names(select(pool, 'fn entry() {}', 'fn entry() {}\nfn shared() { let x = b(); }')), ['b', 'a']);
 });
 
-test('nested block and line comments cannot add or truncate dependencies', () => {
+test('entry-v0 historical: nested block and line comments cannot add or truncate dependencies', () => {
   const pool = '/* fn phantom() { /* } */ } */\nfn kept() { /* unused() /* } */ */ }\nfn unused() {}';
   assert.deepEqual(names(select(pool, 'fn entry() { kept(); // unused()\n}', 'fn entry() {}')), ['kept']);
   assert.throws(() => select('/* unclosed', '', ''), /Unclosed.*comment/);
 });
 
-test('unknown calls, duplicate names, collisions and nonfunction pool content fail closed', () => {
+test('entry-v0 historical: unknown calls, duplicate names, collisions and nonfunction pool content fail closed', () => {
   for (const entry of ['fn entry() { missing(); }', 'fn entry() {}']) {
     assert.throws(() => select('fn unused() { missing(); }', entry, 'fn entry() {}'), /Unknown.*missing/);
   }
@@ -72,7 +74,7 @@ test('unknown calls, duplicate names, collisions and nonfunction pool content fa
   assert.throws(() => select(null, '', ''), /source strings/);
 });
 
-test('removing wrappers rejects any live retained caller', () => {
+test('entry-v0 historical: removing wrappers rejects any live retained caller', () => {
   const source = 'fn removed() {}\nfn caller() { removed(); }';
   assert.throws(() => removeStageWrappers(source, ['removed']), /Retained stage call/);
   assert.equal(removeStageWrappers(source, ['caller', 'removed']).trim(), '');

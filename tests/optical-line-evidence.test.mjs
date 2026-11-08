@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
@@ -22,7 +24,7 @@ async function archive(role) {
   return { root, index, load, report: JSON.parse(await load('report.json')) };
 }
 
-test('line role captures authenticate current shared sources, actual authored lamps and active effect policies', async () => {
+test('entry-v0 historical: line role captures authenticate current shared sources, actual authored lamps and active effect policies', async () => {
   for (const role of ['direct', 'specular', 'glossy']) {
     const a = await archive(role), r = a.report;
     assert.equal(a.index.mode, 'optical-line'); assert.equal(r.executionPassed, true); assert.deepEqual(r.errors, []);
@@ -47,7 +49,7 @@ test('line role captures authenticate current shared sources, actual authored la
   }
 });
 
-test('actual shared graph keeps every qualified line stage and bounded role/lane layout', async () => {
+test('entry-v0 historical: actual shared graph keeps every qualified line stage and bounded role/lane layout', async () => {
   const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass')));
   for (const role of ['direct', 'specular', 'glossy']) {
     const a = await archive(role), g = createApertureTransportGraph({ h, params: a.report.params, features: { reflections: true, glossy: true } });
@@ -60,7 +62,7 @@ test('actual shared graph keeps every qualified line stage and bounded role/lane
   }
 });
 
-test('raw HDR independently proves CPU-camera parity, wrong-lens rejection and illumination of non-emitting receivers', async () => {
+test('entry-v0 historical: raw HDR independently proves CPU-camera parity, wrong-lens rejection and illumination of non-emitting receivers', async () => {
   for (const role of ['direct', 'specular', 'glossy']) {
     const a = await archive(role), [actual, reference, wrong, zero, material, darkMaterial, hit] = await Promise.all(
       ['actual-hdr.bin', 'reference-hdr.bin', 'wrong-pinhole-hdr.bin', 'lamps-zero-hdr.bin', 'primary-hit2.bin', 'lamps-zero-hit2.bin', 'primary-hit0.bin'].map(a.load));

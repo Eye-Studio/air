@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "scope": "Extracted current production box intersection only; CPU face-plane reference, not whole-renderer, image or FPS acceptance.",
+  "artifacts": {
+    "source-tools__ray-box-exit-gpu.mjs.txt": {
+      "file": "source-tools__ray-box-exit-gpu.mjs.txt",
+      "compressed": false,
+      "bytes": 10876,
+      "storedBytes": 10876,
+      "sha256": "db0e3f5964353cdeb0163784c34da264fc8ba8c5f032d1f984d242cbfe8d2b36",
+      "storedSha256": "db0e3f5964353cdeb0163784c34da264fc8ba8c5f032d1f984d242cbfe8d2b36"
+    },
+    "source-shaders__webgpu__ray-scene.js.txt": {
+      "file": "source-shaders__webgpu__ray-scene.js.txt",
+      "compressed": false,
+      "bytes": 10258,
+      "storedBytes": 10258,
+      "sha256": "a5cfa4ccb6c4a7e8ec52c7005ab4e0b5ccdb21cb2cab4e799d7507ef5d424761",
+      "storedSha256": "a5cfa4ccb6c4a7e8ec52c7005ab4e0b5ccdb21cb2cab4e799d7507ef5d424761"
+    },
+    "source-shaders__webgpu__ray-header.js.txt": {
+      "file": "source-shaders__webgpu__ray-header.js.txt",
+      "compressed": false,
+      "bytes": 10118,
+      "storedBytes": 10118,
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e",
+      "storedSha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e"
+    },
+    "source-tests__helpers__ray-transport.mjs.txt": {
+      "file": "source-tests__helpers__ray-transport.mjs.txt",
+      "compressed": false,
+      "bytes": 2721,
+      "storedBytes": 2721,
+      "sha256": "35e73dc891bc539da0bb8ccd638f6c59a96fd013f4744bfffbb16d2796d5fbd3",
+      "storedSha256": "35e73dc891bc539da0bb8ccd638f6c59a96fd013f4744bfffbb16d2796d5fbd3"
+    },
+    "ray-box-exit.wgsl": {
+      "file": "ray-box-exit.wgsl",
+      "compressed": false,
+      "bytes": 3203,
+      "storedBytes": 3203,
+      "sha256": "512b7eb3cf7d6ff2eaeb99d7b440c6ebe72b209aee9e384e0e20dce8dbb09298",
+      "storedSha256": "512b7eb3cf7d6ff2eaeb99d7b440c6ebe72b209aee9e384e0e20dce8dbb09298"
+    },
+    "inputs.bin": {
+      "file": "inputs.bin",
+      "compressed": false,
+      "bytes": 3072,
+      "storedBytes": 3072,
+      "sha256": "77b2977a73fcfa76b3c085f2d93606890e3b31ed47b77906781f53d3657925d8",
+      "storedSha256": "77b2977a73fcfa76b3c085f2d93606890e3b31ed47b77906781f53d3657925d8"
+    },
+    "expected.bin": {
+      "file": "expected.bin",
+      "compressed": false,
+      "bytes": 384,
+      "storedBytes": 384,
+      "sha256": "74d7170d535cf43e32bbb8a6f0d1cd77a265ccf28b19a4c5d4178536d18920df",
+      "storedSha256": "74d7170d535cf43e32bbb8a6f0d1cd77a265ccf28b19a4c5d4178536d18920df"
+    },
+    "cases.json": {
+      "file": "cases.json",
+      "compressed": false,
+      "bytes": 2810,
+      "storedBytes": 2810,
+      "sha256": "75e360f2f02d00bdd91c503e278879cb7efaa854b43630555fc5db97b85ee0b8",
+      "storedSha256": "75e360f2f02d00bdd91c503e278879cb7efaa854b43630555fc5db97b85ee0b8"
+    },
+    "results.bin": {
+      "file": "results.bin",
+      "compressed": false,
+      "bytes": 384,
+      "storedBytes": 384,
+      "sha256": "62f3526c549f320959a29509352ffb0e1a0817b167cecce93a8d3b67eba9dec2",
+      "storedSha256": "62f3526c549f320959a29509352ffb0e1a0817b167cecce93a8d3b67eba9dec2"
+    },
+    "report.json": {
+      "file": "report.json",
+      "compressed": false,
+      "bytes": 1946,
+      "storedBytes": 1946,
+      "sha256": "74966e34911e532b426f644f2894bd8d58251c1a0aa62212ddbcd30c3694fc88",
+      "storedSha256": "74966e34911e532b426f644f2894bd8d58251c1a0aa62212ddbcd30c3694fc88"
+    },
+    "historical-ray-scene.js.txt": {
+      "file": "historical-ray-scene.js.txt",
+      "compressed": false,
+      "bytes": 9700,
+      "storedBytes": 9700,
+      "sha256": "a2dd8c514f269b0cb7e961384a1f5b21854b7410117b9c9bc16bcbb5c4d70564",
+      "storedSha256": "a2dd8c514f269b0cb7e961384a1f5b21854b7410117b9c9bc16bcbb5c4d70564"
+    }
+  }
+}

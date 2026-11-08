@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -5,7 +7,7 @@ import { createOpticalEvidenceReader } from '../tools/helpers/optical-evidence-r
 import { loadOpticalLabMotionFrames } from '../tools/helpers/optical-lab-motion-frames.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { planCharacterBackground } from '../engine/render/character-background-plan.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withCharacterBackgroundPrimary } from '../shaders/webgpu/character-background-primary.mjs';
@@ -17,7 +19,7 @@ const load = async name => (await reader).readArtifact(name);
 const report = load('report.json').then(b => JSON.parse(b));
 const sourceText = b => b.toString().replaceAll('\r\n', '\n');
 
-test('all retained artifacts and source pins authenticate, report gates stay producer-only, resources retire', async () => {
+test('entry-v0 historical: all retained artifacts and source pins authenticate, report gates stay producer-only, resources retire', async () => {
   const archive = await reader, r = await report;
   for (const name of Object.keys(archive.index.artifacts)) await load(name);
   for (const path of Object.keys(archive.index.sources)) {
@@ -37,7 +39,7 @@ test('all retained artifacts and source pins authenticate, report gates stay pro
   assert.equal(r.hostAfter.inputs.bytes, 0); assert.equal(r.backgroundAfter.recordBytes, 0);
 });
 
-test('sparse/dense/sparse exactness, demand tile union and farther revealed surfaces rederive from raw flags/depth', async () => {
+test('entry-v0 historical: sparse/dense/sparse exactness, demand tile union and farther revealed surfaces rederive from raw flags/depth', async () => {
   const r = await report;
   for (const record of r.records) {
     const f = record.frame;
@@ -79,7 +81,7 @@ test('sparse/dense/sparse exactness, demand tile union and farther revealed surf
   }
 });
 
-test('original three views stay unchanged; downward witness isolates only primary visibility and retains secondary effects', async () => {
+test('entry-v0 historical: original three views stay unchanged; downward witness isolates only primary visibility and retains secondary effects', async () => {
   const { frames } = await loadOpticalLabMotionFrames(), r = await report;
   for (const record of r.records) {
     const f = record.frame, frame = frames[f - 1], uniform = await load(`frame${f}-uniform.bin`);
@@ -111,7 +113,7 @@ test('original three views stay unchanged; downward witness isolates only primar
   // equality was checked by the GPU tool, but no separate control-depth raw is archived.
 });
 
-test('all 144 timestamp intervals reproduce report values with four warmups, without speed admission', async () => {
+test('entry-v0 historical: all 144 timestamp intervals reproduce report values with four warmups, without speed admission', async () => {
   const r = await report;
   for (const record of r.records) {
     assert.deepEqual(record.cohorts.map(c => c.label), ['sparse-before', 'dense', 'sparse-after']);
@@ -130,7 +132,7 @@ test('all 144 timestamp intervals reproduce report values with four warmups, wit
   assert.equal(r.performanceAccepted, false);
 });
 
-test('current tool/helper text and generated background stages preserve canonical shading exactly', async () => {
+test('entry-v0 historical: current tool/helper text and generated background stages preserve canonical shading exactly', async () => {
   const r = await report;
   assert.equal(sourceText(await load('tool-source.mjs.txt')), sourceText(await readFile(new URL('../tools/dof-hidden-character-gpu.mjs', import.meta.url))));
   for (const name of Object.keys(r.pins).filter(n => /^(?:motion-host-)?source-/.test(n))) {

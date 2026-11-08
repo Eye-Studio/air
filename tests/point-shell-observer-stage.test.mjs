@@ -1,9 +1,11 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { buildPointShellObserverStage as build } from '../tools/point-shell-observer-stage.mjs';
 
 const loaded = await loadRayTransport('specular');
@@ -21,7 +23,7 @@ for (const [, g, b, qualifier] of code.matchAll(/@group\((\d+)\)\s*@binding\((\d
 const stage = { code, bindGroups, entryPoint: 'specularMain', extra: { values: [1] } };
 const result = build(code, selector, bindGroups);
 
-test('canonical shell closure is byte-identical and only frame uniforms survive', () => {
+test('entry-v0 historical: canonical shell closure is byte-identical and only frame uniforms survive', () => {
   const names = [...selector.maskStageComments(result.code).matchAll(/\bfn\s+(\w+)\s*\(/g)].map(m => m[1]);
   assert.ok(names.includes('intersectGravityBodyShellRange'));
   for (const n of names.filter(n => n !== result.entryPoint)) {
@@ -35,7 +37,7 @@ test('canonical shell closure is byte-identical and only frame uniforms survive'
   assert.ok(result.code.length < 32768, `selected shell module bounded: ${result.code.length} bytes`);
 });
 
-test('entry ABI has full output write, exact clipping and independent dispatch bounds', () => {
+test('entry-v0 historical: entry ABI has full output write, exact clipping and independent dispatch bounds', () => {
   assert.match(result.code, /origin: vec3f, minT: f32, direction: vec3f, maxT: f32/);
   assert.match(result.code, /var<uniform> qaShellHeader: vec4f;/);
   assert.match(result.code, /gid.y != 0u \|\| gid.z != 0u/);
@@ -48,7 +50,7 @@ test('entry ABI has full output write, exact clipping and independent dispatch b
   for (const key of ['canRejectRay', 'portableWgslCertificate', 'qualityAccepted', 'performanceAccepted']) assert.equal(result.manifest[key], false);
 });
 
-test('source/layout/collision drift fail closed and caller metadata remains owned', () => {
+test('entry-v0 historical: source/layout/collision drift fail closed and caller metadata remains owned', () => {
   const before = structuredClone(stage), fresh = build(code, selector, bindGroups);
   fresh.bindGroups[0].entries[0].buffer.type = 'storage';
   assert.deepEqual(stage, before);
@@ -66,7 +68,7 @@ const validator = process.env.AIR_WGSL_VALIDATOR || process.env.AIR_WGSL_VALIDAT
   || [fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url)),
     'C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/wgsl-validate.exe',
     'C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/wgsl-validate.exe'].find(existsSync);
-test('existing Naga validates shell-only observer', { skip: !validator || !existsSync(validator) }, () => {
+test('entry-v0 historical: existing Naga validates shell-only observer', { skip: !validator || !existsSync(validator) }, () => {
   const run = spawnSync(validator, [], { input: result.code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
   assert.ifError(run.error); assert.equal(run.status, 0, run.stdout + run.stderr);
 });

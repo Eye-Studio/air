@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createOpticalCentralGuide } from '../shaders/webgpu/optical-central-guide.mjs';
@@ -26,7 +28,7 @@ async function load(name, kind = 'artifacts') {
 const report = JSON.parse(await load('report.json')), [W, H] = report.size;
 const f32 = b => Float32Array.from({ length: b.length / 4 }, (_, i) => b.readFloatLE(i * 4));
 
-test('central-guide source/GPU receipts and four native modules authenticate', async () => {
+test('entry-v0 historical: central-guide source/GPU receipts and four native modules authenticate', async () => {
   assert.equal(index.mode, 'central-guide');
   for (const kind of ['artifacts', 'nativeArtifacts']) for (const name of Object.keys(index[kind])) await load(name, kind);
   for (const [path, pin] of Object.entries(index.sources)) {
@@ -45,7 +47,7 @@ test('central-guide source/GPU receipts and four native modules authenticate', a
   for (const k of ['qualityAccepted', 'performanceAccepted', 'ordinaryAccepted']) assert.equal(report[k], false);
 });
 
-test('actual F16 normal history ignores planetary-scale Hit0 distance in its alpha lane', async () => {
+test('entry-v0 historical: actual F16 normal history ignores planetary-scale Hit0 distance in its alpha lane', async () => {
   const packed = await load('guide-normal-far-control.bin');
   for (let i = 0; i < W * H; i++) {
     assert.equal(packed.readUInt16LE(i * 8 + 6), 0);
@@ -53,7 +55,7 @@ test('actual F16 normal history ignores planetary-scale Hit0 distance in its alp
   }
 });
 
-test('all actual central outputs are seed-invariant and differ from real sampled visibility', async () => {
+test('entry-v0 historical: all actual central outputs are seed-invariant and differ from real sampled visibility', async () => {
   for (let i = 0; i < 6; i++) assert.deepEqual(await load(`static-hit${i}.bin`), await load(`seed-hit${i}.bin`));
   const sampled = await load('input-static-hit0.bin'), center = await load('static-hit0.bin'); let differences = 0;
   for (let i = 0; i < W * H; i++) differences += +(sampled.readFloatLE(i * 16 + 12) !== center.readFloatLE(i * 16 + 12));
@@ -71,7 +73,7 @@ test('all actual central outputs are seed-invariant and differ from real sampled
   assert.equal(report.receipts.find(c => c.id === 'disabled').invalid, W * H);
 });
 
-test('actual full indexed previous-pose correspondence and CPU projection rows remain reproducible', async () => {
+test('entry-v0 historical: actual full indexed previous-pose correspondence and CPU projection rows remain reproducible', async () => {
   const positions = f32(await load('input-current-positions.bin')), priorPositions = f32(await load('input-previous-positions.bin'));
   const ib = await load('input-indices.bin'), indices = Uint32Array.from({ length: ib.length / 4 }, (_, i) => ib.readUInt32LE(i * 4)), uvs = f32(await load('input-uv.bin'));
   const current = { positions, indices, uvs }, previous = { positions: priorPositions, indices, uvs };
@@ -97,7 +99,7 @@ test('actual full indexed previous-pose correspondence and CPU projection rows r
   }
 });
 
-test('actual central GPU guides feed the temporal kernel with bounded F32 error against retained HDR mean', async () => {
+test('entry-v0 historical: actual central GPU guides feed the temporal kernel with bounded F32 error against retained HDR mean', async () => {
   const actual = await load('temporal-actual-central-mean64.bin'), reference = await load('temporal-input-reference64-f64.bin');
   let maximum = 0, minimumCount = Infinity;
   for (let i = 0; i < W * H; i++) {

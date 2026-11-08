@@ -20,6 +20,8 @@ Search it only for the specific implementation, prior rejection or receipt neede
 
 ## Current Decision Boundaries
 
+- [Planar virtual sources](../../docs/dof-planar-source-2026-11-08.md) unfold
+  certified finite mirror paths about the half-bias plane; not curved/rough DOF.
 - [Transport path capture](../../docs/dof-transport-aov-2026-11-08.md) retains
   canonical pre-mix radiance/weights read-only; it is NOT optical-depth assignment
   or a completed DOF image. Never label base lighting diffuse-only.

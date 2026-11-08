@@ -1,12 +1,14 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { verifiedEvidence } from './helpers/verified-evidence.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { buildFixedReliefStage } from '../tools/relief-fixed-storage.mjs';
 
-test('fixed storage fails compiler gate against independent layout and reused original controls',async()=>{
+test('entry-v0 historical: fixed storage fails compiler gate against independent layout and reused original controls',async()=>{
   const evidence=verifiedEvidence(new URL('../docs/evidence/relief-fixed-storage-20261107/',import.meta.url));
   const sky=verifiedEvidence(new URL('../docs/evidence/sky-sun-call-fusion-20261107/',import.meta.url));
   for(const name of ['stdout.log','stderr.log','guard.json']) assert.ok(evidence.get('before-'+name).equals(sky.get('before-'+name)));

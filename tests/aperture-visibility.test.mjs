@@ -1,10 +1,11 @@
+// Only the literal old trace hash uses entry-v0; active exports use current WGSL.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadRayTransport, loadEntryNormalV0Transport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { exportApertureVisibility, profiles } from '../native/tools/export-aperture-visibility.mjs';
 import { packApertureVisibilityFrame, APERTURE_VISIBILITY_FRAME_BYTES, APERTURE_VISIBILITY_TILE_SIZE }
@@ -22,7 +23,7 @@ test('optical packet is immutable16B with f32 unit-disc admission and explicit O
     { lens: Array(2) }, { lens: [0, 0], enabled: 1 }]) assert.throws(() => packApertureVisibilityFrame(options), RangeError);
 });
 
-test('optical visibility uses canonical geometry and lens origin/direction after demand guards', async () => {
+test('current optical visibility uses canonical geometry and lens origin/direction after demand guards', async () => {
   const { ray, manifest, builder } = await loadRayTransport('glass');
   const code = manifest.buildRayPassWGSL(ray, 'apertureVisibility', profiles[1].params);
   const entry = builder.functionRange(code, 'apertureVisibilityMain').text;
@@ -41,13 +42,13 @@ test('optical visibility uses canonical geometry and lens origin/direction after
   assert.equal(Array.from(manifest.PRO_RENDER_AUXILIARY_ORDER).includes('apertureVisibility'), false);
 });
 
-test('ordinary current trace source is unchanged by optional producer registration', async () => {
-  const { ray, manifest } = await loadRayTransport('glass');
+test('entry-v0 historical: ordinary current trace source is unchanged by optional producer registration', async () => {
+  const { ray, manifest } = await loadEntryNormalV0Transport('glass');
   const code = manifest.buildRayPassWGSL(ray, 'trace', CURRENT_SPECULAR_PARAMS);
   assert.equal(createHash('sha256').update(code).digest('hex'), 'cfd6712d96424c3a52543adaab33dbb6ba498e6f17d781de07f30f1d02ee6b78');
 });
 
-test('all native optional exports equal the same shared source and do not request runtime', async () => {
+test('all native optional exports equal the same current shared source and do not request runtime', async () => {
   const temp = await mkdtemp(join(tmpdir(), 'air-aperture-export-'));
   try {
     const output = join(temp, 'new'), result = await exportApertureVisibility(output);

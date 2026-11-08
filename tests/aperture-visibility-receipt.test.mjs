@@ -1,8 +1,10 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { packApertureVisibilityFrame } from '../engine/render/aperture-visibility-frame.mjs';
@@ -13,7 +15,7 @@ const report = JSON.parse(await read('gpu/report.json'));
 const index = JSON.parse(await read('index.json'));
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-test('aperture visibility evidence authenticates77 files and5 current source snapshots', async () => {
+test('entry-v0 historical: aperture visibility evidence authenticates77 files and5 current source snapshots', async () => {
   assert.equal(index.files.length, 77); assert.equal(index.sources.length, 5);
   assert.equal(new Set(index.files.map(f => f.file)).size, 77);
   for (const pin of index.files) {
@@ -26,7 +28,7 @@ test('aperture visibility evidence authenticates77 files and5 current source sna
   }
 });
 
-test('GPU and native aperture sources equal shared manifest; five profiles passed Naga only', async () => {
+test('entry-v0 historical: GPU and native aperture sources equal shared manifest; five profiles passed Naga only', async () => {
   const { ray, manifest } = await loadRayTransport('glass');
   for (const id of ['trace', 'apertureVisibility'])
     assert.equal((await read(`gpu/${id}.wgsl`)).toString(), manifest.buildRayPassWGSL(ray, id, report.params));
@@ -42,7 +44,7 @@ test('GPU and native aperture sources equal shared manifest; five profiles passe
   }
 });
 
-test('actual four-plane readbacks match geometry, demand, partial tiles and eye isolation', async () => {
+test('entry-v0 historical: actual four-plane readbacks match geometry, demand, partial tiles and eye isolation', async () => {
   const [w, h] = report.targetSize, [eye, , vw, vh] = report.inputRect;
   assert.deepEqual([w, h, eye, vw, vh], [20, 12, 3, 13, 9]);
   const config = { width: vw, height: vh, apertureDiameter: .5, focusDistance: 4, fovScale: Math.tan(Math.PI / 6) };
@@ -94,7 +96,7 @@ test('actual four-plane readbacks match geometry, demand, partial tiles and eye 
   assert.deepEqual(report.errors, []); assert.deepEqual(report.cleanupErrors, []);
 });
 
-test('sample actually reveals material occluded by the pinhole foreground', async () => {
+test('entry-v0 historical: sample actually reveals material occluded by the pinhole foreground', async () => {
   const canonical = await read('gpu/canonical-hit2.bin'), revealed = {};
   for (const name of ['lens-left', 'lens-right']) {
     const optical = await read(`gpu/${name}-hit2.bin`); let count = 0;

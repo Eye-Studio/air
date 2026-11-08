@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -6,7 +8,7 @@ import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { imageError, opticalFrameScene as scene } from '../tools/aperture-frame-reference.mjs';
 import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createLensStateGlossy } from '../shaders/webgpu/aperture-lens-glossy.mjs';
 
@@ -23,7 +25,7 @@ async function load(name, native = false) {
 const report = JSON.parse(await load('report.json')), [W, H] = report.size;
 const hdr = b => Float64Array.from({ length: W * H * 4 }, (_, i) => decodeHalf(b.readUInt16LE(i * 2)));
 
-test('staged optical Glossy artifacts, Naga exports and current source snapshots retain their exact pins', async () => {
+test('entry-v0 historical: staged optical Glossy artifacts, Naga exports and current source snapshots retain their exact pins', async () => {
   assert.equal(index.mode, 'glossy'); assert.equal(Object.keys(index.artifacts).length, 80);
   assert.equal(Object.keys(index.nativeArtifacts).length, 16); assert.equal(Object.keys(index.sources).length, 21);
   for (const [name, pin] of Object.entries(report.pins)) {
@@ -45,7 +47,7 @@ test('staged optical Glossy artifacts, Naga exports and current source snapshots
   }
 });
 
-test('current five-stage WGSL matches the actual executed GPU modules without changing ordinary source', async () => {
+test('entry-v0 historical: current five-stage WGSL matches the actual executed GPU modules without changing ordinary source', async () => {
   const base = await loadRayTransport('glass'), h = withApertureLensState(base);
   const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, lineLighting: false, cloudTransport: false, primarySkyDeferred: false };
   const canonical = h.manifest.buildGlossyTransportWGSL(h.ray, params), before = JSON.stringify(canonical);
@@ -55,7 +57,7 @@ test('current five-stage WGSL matches the actual executed GPU modules without ch
   assert.equal(report.fixtureRecordBytes.actual, W * H * 1120); assert.equal(report.stageCount, 5);
 });
 
-test('active reflection parity and wrong-camera rejection reproduce from complete HDR readbacks', async () => {
+test('entry-v0 historical: active reflection parity and wrong-camera rejection reproduce from complete HDR readbacks', async () => {
   const actual = hdr(await load('actual-hdr.bin')), reference = hdr(await load('reference-hdr.bin'));
   const wrong = hdr(await load('wrong-hdr.bin')), direct = hdr(await load('specular-input-hdr.bin'));
   const referenceDirect = hdr(await load('reference-direct-hdr.bin'));
@@ -73,7 +75,7 @@ test('active reflection parity and wrong-camera rejection reproduce from complet
   for (const flag of ['qualityAccepted', 'performanceAccepted', 'ordinaryAccepted']) assert.equal(report[flag], false);
 });
 
-test('independent reference rays reconstruct every authoritative F16 lens point', async () => {
+test('entry-v0 historical: independent reference rays reconstruct every authoritative F16 lens point', async () => {
   const state = await load('actual-state.bin'), rays = await load('reference-rays.bin');
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = y * W + x, lens = [4, 6].map(c => decodeHalf(state.readUInt16LE(p * 8 + c)));
@@ -85,7 +87,7 @@ test('independent reference rays reconstruct every authoritative F16 lens point'
 
 
 
-test('active compact records exercise all six rough-reflection lanes', async () => {
+test('entry-v0 historical: active compact records exercise all six rough-reflection lanes', async () => {
   const records = await load('actual-records.bin');
   let multiRayPixels = 0, maximumRays = 0;
   assert.equal(records.length, W * H * 1120);

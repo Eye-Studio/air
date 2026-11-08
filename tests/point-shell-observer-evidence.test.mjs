@@ -1,17 +1,19 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { verifiedEvidence } from './helpers/verified-evidence.mjs';
 import { coverPointMeridianTree } from '../tools/point-meridian-tree-envelope.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { buildPointShellObserverStage } from '../tools/point-shell-observer-stage.mjs';
 
 const evidence = verifiedEvidence(new URL('../docs/evidence/point-shell-observer-20261107/', import.meta.url));
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-test('actual shell readback retains current-source/frame, bounded owner and negative controls', async () => {
+test('entry-v0 historical: actual shell readback retains current-source/frame, bounded owner and negative controls', async () => {
   const report = evidence.json('report.json'), stage = evidence.json('stage.json'), guard = evidence.json('guard.json');
   const { window, manifest, ray } = await loadRayTransport('specular');
   const solar = manifest.buildSpecularTransportWGSL(ray, CURRENT_SPECULAR_PARAMS).files['specular-solar-lighting.wgsl'];
@@ -49,7 +51,7 @@ test('actual shell readback retains current-source/frame, bounded owner and nega
   for (const key of ['performanceAccepted', 'portableWgslCertificate', 'ordinaryAccepted']) assert.equal(report[key], false);
 });
 
-test('query words match actual root arguments and only second observed shell interval is tree-excluded', () => {
+test('entry-v0 historical: query words match actual root arguments and only second observed shell interval is tree-excluded', () => {
   const inputs = JSON.parse(readFileSync(new URL('../docs/evidence/point-meridian-qualification-20261107/inputs.json', import.meta.url)));
   const frame = Buffer.alloc(128); inputs.frameWords.forEach((w, i) => frame.writeUInt32LE(w, i * 4));
   assert.equal(sha(frame), inputs.frameSha256);

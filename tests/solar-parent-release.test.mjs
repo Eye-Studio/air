@@ -1,8 +1,10 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 
 const h = await loadRayTransport('specular');
 const solar = 'specular-solar-lighting.wgsl';
@@ -69,7 +71,7 @@ function undoAcceptedWrapAndFusion(source) {
   return source.slice(0, leaf.start) + historical + source.slice(leaf.end);
 }
 
-test('release Solar matches measured source after reversing only accepted wrap/fusion, with no other stage changes', () => {
+test('entry-v0 historical: release Solar matches measured source after reversing only accepted wrap/fusion, with no other stage changes', () => {
   const hashes = ['51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b',
     'eb35bd5a32fdc8a0417296fcb0bace1962891526902ea7b02ce2555dd9bebbdc'];
   for (const lineLighting of [false, true]) {
@@ -87,7 +89,7 @@ test('release Solar matches measured source after reversing only accepted wrap/f
   }
 });
 
-test('disabled preserves prior source; wet, cloudy and non-world use cannot lose features', () => {
+test('entry-v0 historical: disabled preserves prior source; wet, cloudy and non-world use cannot lose features', () => {
   for (const extra of [{}, { primaryWater: true }, { cloudTransport: true },
     { globalRelief: false, worldGeometry: false, reliefDirectionalBounds: false }]) {
     const params = { ...base, ...extra };
@@ -97,7 +99,7 @@ test('disabled preserves prior source; wet, cloudy and non-world use cannot lose
   }
 });
 
-test('ordinary owner snapshots eligibility and forwards only clear-bank capability', () => {
+test('entry-v0 historical: ordinary owner snapshots eligibility and forwards only clear-bank capability', () => {
   const pro = read('rhi/webgpu-pro-pipelines.js');
   const start = pro.indexOf('    const { reliefDirectionalBounds =');
   const end = pro.indexOf('    if (typeof proPrimarySkyMiss', start);

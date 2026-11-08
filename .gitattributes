@@ -158,3 +158,6 @@ docs/evidence/aperture-visibility-coverage-20261108/** -text whitespace=cr-at-eo
 docs/evidence/dof-radiance-reuse-rejected-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-hybrid-geometry-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-transport-aov-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/planar-optical-source-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/ray-box-exit-normal-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-transport-box-exit-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

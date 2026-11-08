@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, openSync, readSync, closeSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { REGIONAL_HEIGHT_ORIGINAL, REGIONAL_HEIGHT_SINGLE_CALL,
   elideRegionalCoarseParent } from '../shaders/webgpu/regional-parent-elision.mjs';
 
@@ -21,7 +23,7 @@ const disabled = build({ regionalParentElision: false });
 const enabled = build({});
 const sha = value => createHash('sha256').update(value).digest('hex');
 
-test('shared function text matches the independently pinned measured single-call shape', () => {
+test('entry-v0 historical: shared function text matches the independently pinned measured single-call shape', () => {
   assert.equal(loaded.window.EnginePointSampleFusion.elideRegionalCoarseParent, elideRegionalCoarseParent);
   assert.equal(sha(REGIONAL_HEIGHT_ORIGINAL), 'a70d299798658e5578ee826a16419e66366345852009ca3c187cb4544cb4df4a');
   assert.equal(sha(REGIONAL_HEIGHT_SINGLE_CALL), '3b90e829b3dbbe9b187a43a5b1a4ead46e6fd05071aee2a529763bf8fdd99fbf');
@@ -30,7 +32,7 @@ test('shared function text matches the independently pinned measured single-call
   assert.equal(range(enabled.files[file], 'globalReliefPrimaryHeight').text, REGIONAL_HEIGHT_SINGLE_CALL);
 });
 
-test('default, explicit true and undefined enable only final SpecularExpand; false is exact baseline', () => {
+test('entry-v0 historical: default, explicit true and undefined enable only final SpecularExpand; false is exact baseline', () => {
   assert.deepEqual(build({ regionalParentElision: true }), enabled);
   assert.deepEqual(build({ regionalParentElision: undefined }), enabled);
   assert.deepEqual(build({ regionalParentElision: false }), disabled);
@@ -45,7 +47,7 @@ test('default, explicit true and undefined enable only final SpecularExpand; fal
   assert.deepEqual({ ...enabled, files: undefined }, { ...disabled, files: undefined }, 'all graph metadata/layouts unchanged');
 });
 
-test('directional and point-parent settings do not widen or suppress the qualified regional route', () => {
+test('entry-v0 historical: directional and point-parent settings do not widen or suppress the qualified regional route', () => {
   for (const options of [
     { reliefDirectionalBounds: false, solarParentDirectionalBounds: false },
     { pointParentElision: false },
@@ -61,7 +63,7 @@ test('directional and point-parent settings do not widen or suppress the qualifi
   }
 });
 
-test('unfused and unsupported capability graphs remain byte-identical regardless of requested enable', () => {
+test('entry-v0 historical: unfused and unsupported capability graphs remain byte-identical regardless of requested enable', () => {
   for (const options of [
     { pointSampleFusion: false },
     { pointSampleFusion: false, reliefSourceCapability: 'full' },
@@ -78,7 +80,7 @@ test('unfused and unsupported capability graphs remain byte-identical regardless
   }
 });
 
-test('Direct, Glass and Glossy roles never acquire the Expand-only rewrite', async () => {
+test('entry-v0 historical: Direct, Glass and Glossy roles never acquire the Expand-only rewrite', async () => {
   for (const kind of ['direct', 'glass', 'glossy']) {
     const host = await loadRayTransport(kind);
     const method = 'build' + kind[0].toUpperCase() + kind.slice(1) + 'TransportWGSL';
@@ -89,14 +91,14 @@ test('Direct, Glass and Glossy roles never acquire the Expand-only rewrite', asy
   }
 });
 
-test('defined nonboolean options fail closed, including otherwise unsupported graphs', () => {
+test('entry-v0 historical: defined nonboolean options fail closed, including otherwise unsupported graphs', () => {
   for (const value of [null, 0, 1, 'true', 'false', [], {}, () => true]) {
     assert.throws(() => build({ regionalParentElision: value }), /regional|boolean/i);
     assert.throws(() => build({ pointSampleFusion: false, regionalParentElision: value }), /regional|boolean/i);
   }
 });
 
-test('shared helper rejects function/selector drift and leaves caller source unchanged', () => {
+test('entry-v0 historical: shared helper rejects function/selector drift and leaves caller source unchanged', () => {
   const source = disabled.files[file], copy = source.slice();
   const output = elideRegionalCoarseParent(source, range);
   assert.equal(source, copy);
@@ -124,7 +126,7 @@ function readCaptureMetadata(path) {
 }
 const originalCapture = fileURLToPath(new URL('../.air-agents/relief-wrap-217-20261106.airspc', import.meta.url));
 const measuredCapture = fileURLToPath(new URL('../.air-agents/relief-regional-expand-20261107.airspc', import.meta.url));
-test('retained measured Expand matches generated output after only exact wrap-function restoration',
+test('entry-v0 historical: retained measured Expand matches generated output after only exact wrap-function restoration',
   { skip: !existsSync(originalCapture) || !existsSync(measuredCapture) }, () => {
     // Read metadata only, not either 400+ MiB payload. These pins attest source, not GPU execution.
     const original = readCaptureMetadata(originalCapture).manifest.stages.find(s => s.id === 'specularExpand').code;
@@ -148,7 +150,7 @@ const validator = process.env.AIR_WGSL_VALIDATOR || process.env.AIR_WGSL_VALIDAT
     'C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/wgsl-validate.exe',
     'C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/wgsl-validate.exe']
     .find(path => existsSync(path));
-test('actual Naga accepts generated default and disable-control Expand sources',
+test('entry-v0 historical: actual Naga accepts generated default and disable-control Expand sources',
   { skip: !validator || !existsSync(validator) }, () => {
     for (const graph of [enabled, disabled]) {
       const result = spawnSync(validator, [], { input: graph.files[file], encoding: 'utf8',

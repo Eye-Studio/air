@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { historicalPreWrapGraph } from './helpers/pre-wrap-relief-fixture.mjs';
 import { nearestReliefExpand, nearestReliefCapture } from '../tools/specular-relief-nearest.mjs';
 
@@ -29,7 +31,7 @@ const loopCheck = '    if (t > reliefNearestLimit + max(0.1, abs(t) * 2.0e-6)) {
 const assignment = '  reliefNearestLimit = select(1.0e12, hit.t, hit.t > 0.0 && hit.t < 1.0e12);\n';
 const declaration = '\nvar<private> reliefNearestLimit: f32;\n';
 
-test('all three actual pinned sources have exactly four reversible injections', () => {
+test('entry-v0 historical: all three actual pinned sources have exactly four reversible injections', () => {
   assert.equal(new Set(variants.map(v => v.source)).size, 3);
   for (const { name, source, hash } of variants) {
     assert.equal(createHash('sha256').update(source).digest('hex'), hash, name);
@@ -51,7 +53,7 @@ test('all three actual pinned sources have exactly four reversible injections', 
   }
 });
 
-test('source pins reject drift, extra root consumers and reinjection before range access', () => {
+test('entry-v0 historical: source pins reject drift, extra root consumers and reinjection before range access', () => {
   for (const { source } of variants) {
     const extraConsumer = source.replace('fn globalReliefNormal(pos: vec3f) -> vec3f {',
       'fn globalReliefNormal(pos: vec3f) -> vec3f {\n let extra = intersectGlobalReliefDistance(pos, pos, 0.01, 1.0e12);');
@@ -64,7 +66,7 @@ test('source pins reject drift, extra root consumers and reinjection before rang
   }
 });
 
-test('cutoff placement retains canonical interval, budget, retry progress and patch/bodyDistance chain', () => {
+test('entry-v0 historical: cutoff placement retains canonical interval, budget, retry progress and patch/bodyDistance chain', () => {
   for (const { source } of variants) {
     const candidate = nearestReliefExpand(source, range);
     const root = fn(candidate, 'intersectGlobalReliefDistance');
@@ -108,7 +110,7 @@ function encode(meta) {
   return Buffer.concat([header, json, payload]);
 }
 
-test('capture preserves input, payload, Solar and every metadata field except Expand code', () => {
+test('entry-v0 historical: capture preserves input, payload, Solar and every metadata field except Expand code', () => {
   for (const { graph } of variants) {
     const meta = fixture(graph), input = encode(meta), saved = Buffer.from(input);
     const output = nearestReliefCapture(input, range);
@@ -125,7 +127,7 @@ test('capture preserves input, payload, Solar and every metadata field except Ex
   }
 });
 
-test('capture framing, metadata, stage ordering and source drift fail closed', () => {
+test('entry-v0 historical: capture framing, metadata, stage ordering and source drift fail closed', () => {
   const bytes = encode(fixture());
   for (const input of [null, new Uint8Array(bytes), Buffer.alloc(15), Buffer.from(bytes).fill(0, 0, 8)]) {
     assert.throws(() => nearestReliefCapture(input, range), /Capture framing/);
@@ -151,7 +153,7 @@ test('capture framing, metadata, stage ordering and source drift fail closed', (
 });
 
 // Selected rounded arithmetic controls, not a universal WGSL/compiler proof.
-test('F32 finite forward opposite-sign brackets do not interpolate below current t in selected controls', () => {
+test('entry-v0 historical: F32 finite forward opposite-sign brackets do not interpolate below current t in selected controls', () => {
   const F = Math.fround;
   let cases = 0;
   for (const start of [0.01, 1, 1000, 1e7, 1e12 - 1e6]) {
@@ -178,7 +180,7 @@ test('F32 finite forward opposite-sign brackets do not interpolate below current
   assert.ok(cases > 100);
 });
 
-test('selected positive-rate nonnegative-domain steps are monotonic', () => {
+test('entry-v0 historical: selected positive-rate nonnegative-domain steps are monotonic', () => {
   const F = Math.fround;
   for (const t of [F(0.01), F(1), F(1e7)]) for (const f of [F(-100), F(0.051), F(100)]) {
     for (const rate of [F(0.01), F(1), F(1e6)]) for (const domain of [F(0), F(1), F(1e6)]) {

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "scope": "Finite one-bounce canonical mirror unfolding on caller-certified fixed planes. Not curved/rough optics, finite-face visibility, completed DOF, native or FPS.",
+  "artifacts": {
+    "cases.json": {
+      "file": "cases.json",
+      "compressed": false,
+      "bytes": 1325083,
+      "storedBytes": 1325083,
+      "sha256": "f4398a0ecee23a53bb1558fb8f2c5f6522ba8d03accf48ce801a3ff442bf7493",
+      "storedSha256": "f4398a0ecee23a53bb1558fb8f2c5f6522ba8d03accf48ce801a3ff442bf7493"
+    },
+    "inputs.bin": {
+      "file": "inputs.bin",
+      "compressed": false,
+      "bytes": 1139936,
+      "storedBytes": 1139936,
+      "sha256": "34236118476d519bc1f130ac342f1697bb6aea116c1ba94aefc337db9aef51b5",
+      "storedSha256": "34236118476d519bc1f130ac342f1697bb6aea116c1ba94aefc337db9aef51b5"
+    },
+    "shader.wgsl": {
+      "file": "shader.wgsl",
+      "compressed": false,
+      "bytes": 2947,
+      "storedBytes": 2947,
+      "sha256": "ecca64f068c593be5f17c3a47162480fa341368da653c50ce4be6222b086564a",
+      "storedSha256": "ecca64f068c593be5f17c3a47162480fa341368da653c50ce4be6222b086564a"
+    },
+    "source-tools__planar-optical-source-gpu.mjs.txt": {
+      "file": "source-tools__planar-optical-source-gpu.mjs.txt",
+      "compressed": false,
+      "bytes": 5949,
+      "storedBytes": 5949,
+      "sha256": "e81868001b8b3b506e2923b7d3736a47ae60b120280c56655d5c987301892733",
+      "storedSha256": "e81868001b8b3b506e2923b7d3736a47ae60b120280c56655d5c987301892733"
+    },
+    "source-tools__helpers__planar-optical-cases.mjs.txt": {
+      "file": "source-tools__helpers__planar-optical-cases.mjs.txt",
+      "compressed": false,
+      "bytes": 4583,
+      "storedBytes": 4583,
+      "sha256": "4f7e36154de2483596c0da6fefdab46c1b979720fa351fedf9c2a85ceab81e26",
+      "storedSha256": "4f7e36154de2483596c0da6fefdab46c1b979720fa351fedf9c2a85ceab81e26"
+    },
+    "source-shaders__webgpu__planar-optical-source.mjs.txt": {
+      "file": "source-shaders__webgpu__planar-optical-source.mjs.txt",
+      "compressed": false,
+      "bytes": 2961,
+      "storedBytes": 2961,
+      "sha256": "50b04403db126199bf24db7874a30173413cb13ad884af39a277c2be3f1fa10b",
+      "storedSha256": "50b04403db126199bf24db7874a30173413cb13ad884af39a277c2be3f1fa10b"
+    },
+    "outputs.bin": {
+      "file": "outputs.bin",
+      "compressed": false,
+      "bytes": 325696,
+      "storedBytes": 325696,
+      "sha256": "0e06c7423e83bbda6cebc2d3622266804233598fe86893510cc0b2c81a485747",
+      "storedSha256": "0e06c7423e83bbda6cebc2d3622266804233598fe86893510cc0b2c81a485747"
+    },
+    "report.json": {
+      "file": "report.json",
+      "compressed": false,
+      "bytes": 3052,
+      "storedBytes": 3052,
+      "sha256": "a35716168cb781e3e9e2fe06f98d42562f8319e2fb216986d38133c166b37600",
+      "storedSha256": "a35716168cb781e3e9e2fe06f98d42562f8319e2fb216986d38133c166b37600"
+    }
+  }
+}

@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { createOpticalEvidenceReader } from '../tools/helpers/optical-evidence-reader.mjs';
 import { loadOpticalLabMotionFrames } from '../tools/helpers/optical-lab-motion-frames.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { createTiledAperturePrimary } from '../shaders/webgpu/aperture-primary-tile.mjs';
@@ -18,7 +20,7 @@ const report = load('report.json').then(b => JSON.parse(b));
 const text = b => b.toString().replaceAll('\r\n', '\n');
 const character = word => (Math.floor(decodeHalf(word) + .01) & 2) !== 0;
 
-test('all stored/raw hashes and source text authenticate; coverage-only scope and cleanup remain explicit', async () => {
+test('entry-v0 historical: all stored/raw hashes and source text authenticate; coverage-only scope and cleanup remain explicit', async () => {
   const a = await reader, r = await report;
   for (const name of Object.keys(a.index.artifacts)) await load(name);
   for (const [name, pin] of Object.entries(r.pins)) {
@@ -41,7 +43,7 @@ test('all stored/raw hashes and source text authenticate; coverage-only scope an
   assert.equal(r.hostAfter.inputs.bytes, 0); assert.equal(r.hostAfter.pose.bytes, 0);
 });
 
-test('all flags rederive exact 64-sample counts conditional on live depth validity; independent grid probes are valid', async () => {
+test('entry-v0 historical: all flags rederive exact 64-sample counts conditional on live depth validity; independent grid probes are valid', async () => {
   const r = await report; assert.equal(r.invalidSamples, 0);
   // Full positive finite depths were checked live. They are NOT retained for
   // every pixel; this count reconstruction explicitly conditions on that fact.
@@ -80,7 +82,7 @@ test('all flags rederive exact 64-sample counts conditional on live depth validi
   assert.equal(totalCharacter, r.characterSamples); assert.equal(invalid, r.invalidSamples);
 });
 
-test('saturated history rejects with -1 and central reset classifies independently of rejected history', async () => {
+test('entry-v0 historical: saturated history rejects with -1 and central reset classifies independently of rejected history', async () => {
   const rejected = await load('overflow-control.bin'), counts = await load('center-counts.bin'), material = await load('center-material.bin');
   assert.equal(rejected.length, N * 16); assert.equal(counts.length, N * 16); assert.equal(material.length, N * 8);
   for (let p = 0; p < N; p++) {
@@ -94,7 +96,7 @@ test('saturated history rejects with -1 and central reset classifies independent
   // not injected controls in this retained GPU execution.
 });
 
-test('all 64 primary-plus-reducer timestamp intervals reproduce the reported range, not a frame budget', async () => {
+test('entry-v0 historical: all 64 primary-plus-reducer timestamp intervals reproduce the reported range, not a frame budget', async () => {
   const r = await report, times = await load('times.bin'); assert.equal(times.length, SAMPLES * 16);
   const ms = []; let previousEnd = 0n;
   for (let i = 0; i < SAMPLES; i++) {
@@ -106,7 +108,7 @@ test('all 64 primary-plus-reducer timestamp intervals reproduce the reported ran
   assert.equal(r.performanceAccepted, false);
 });
 
-test('executed sampled/central/reducer WGSL matches current factories and the pitched authenticated frame', async () => {
+test('entry-v0 historical: executed sampled/central/reducer WGSL matches current factories and the pitched authenticated frame', async () => {
   const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass')));
   const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, primarySkyDeferred: false, cloudTransport: false, lineLighting: true };
   const sampled = createTiledAperturePrimary({ h, params });
@@ -122,7 +124,7 @@ test('executed sampled/central/reducer WGSL matches current factories and the pi
   assert.deepEqual(await load('uniform.bin'), uniform);
 });
 
-test('authenticated sibling parity and grid transitions expose nearer/farther replacements without identifying occluders', async () => {
+test('entry-v0 historical: authenticated sibling parity and grid transitions expose nearer/farther replacements without identifying occluders', async () => {
   const sibling = await createOpticalEvidenceReader(new URL('../docs/evidence/dof-hidden-character-20261108/', import.meta.url));
   const centerMaterial = await load('center-material.bin'), depth = await sibling.readArtifact('frame64-main-depth.bin');
   assert.deepEqual(centerMaterial, await sibling.readArtifact('frame64-main-material.bin'));

@@ -53,6 +53,7 @@ fn intersectBox(ro: vec3f, rd: vec3f, b: BoxPrim) -> Hit {
   var tMin = -1.0e20;
   var tMax = 1.0e20;
   var nLocal = vec3f(0.0);
+  var exitNormal = vec3f(0.0);
   for (var axis = 0; axis < 3; axis = axis + 1) {
     let o = select(select(lo.z, lo.y, axis == 1), lo.x, axis == 0);
     let d = select(select(ld.z, ld.y, axis == 1), ld.x, axis == 0);
@@ -75,6 +76,9 @@ fn intersectBox(ro: vec3f, rd: vec3f, b: BoxPrim) -> Hit {
         tMin = t1;
         nLocal = select(select(vec3f(0.0, 0.0, signN), vec3f(0.0, signN, 0.0), axis == 1), vec3f(signN, 0.0, 0.0), axis == 0);
       }
+      if (t2 < tMax) {
+        exitNormal = select(select(vec3f(0.0, 0.0, -signN), vec3f(0.0, -signN, 0.0), axis == 1), vec3f(-signN, 0.0, 0.0), axis == 0);
+      }
       tMax = min(tMax, t2);
       if (tMin > tMax) {
         return hit;
@@ -86,7 +90,8 @@ fn intersectBox(ro: vec3f, rd: vec3f, b: BoxPrim) -> Hit {
     return hit;
   }
   hit.t = t;
-  hit.normal = normalize(ax * nLocal.x + ay * nLocal.y + az * nLocal.z);
+  let selectedNormal = select(exitNormal, nLocal, tMin > 0.001);
+  hit.normal = normalize(ax * selectedNormal.x + ay * selectedNormal.y + az * selectedNormal.z);
   hit.color = b.colorRoughness.xyz;
   let refl = b.axisZReflectivity.w;
   hit.reflectivity = select(refl, 0.0, refl < 0.0);

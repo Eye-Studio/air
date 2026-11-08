@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
@@ -20,7 +22,7 @@ async function load(name) {
   const raw = pin.compressed ? gunzipSync(stored) : stored;
   assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256); return raw;
 }
-test('controlled game GPU archive pins current executed sources without claiming ordinary game or performance acceptance', async () => {
+test('entry-v0 historical: controlled game GPU archive pins current executed sources without claiming ordinary game or performance acceptance', async () => {
   assert.equal(index.mode, 'optical-game');
   for (const name of Object.keys(index.artifacts)) await load(name);
   for (const [path, pin] of Object.entries(index.sources)) {
@@ -43,7 +45,7 @@ test('controlled game GPU archive pins current executed sources without claiming
     assert.equal(record.view.graph.temporal.lastSubmittedGeneration, i + 1);
   }
 });
-test('executed primary, complete transport legs and output regenerate from the shared scoped factories', async () => {
+test('entry-v0 historical: executed primary, complete transport legs and output regenerate from the shared scoped factories', async () => {
   const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass')));
   const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false,
     cloudTransport: false, primarySkyDeferred: false, lineLighting: false };
@@ -54,7 +56,7 @@ test('executed primary, complete transport legs and output regenerate from the s
     assert.equal((await load(`transport-${role.id}-${name}.wgsl`)).toString(), code);
   assert.equal((await load('output-presentation.wgsl')).toString(), createOpticalPresentationWGSL({ h, params }));
 });
-test('GPU captures contain finite newly integrated HDR, stable central depth/motion, and no second post blur/history', async () => {
+test('entry-v0 historical: GPU captures contain finite newly integrated HDR, stable central depth/motion, and no second post blur/history', async () => {
   let previousFocus;
   const colorHashes = [];
   for (const frame of [1, 16, 64]) {

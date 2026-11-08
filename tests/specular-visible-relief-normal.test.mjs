@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { historicalPreWrapGraph } from './helpers/pre-wrap-relief-fixture.mjs';
 import { visibleReliefNormalExpand, visibleReliefNormalCapture } from '../tools/specular-visible-relief-normal.mjs';
 import { transformDryExpandCapture } from '../tools/dry-specular-capture.mjs';
@@ -36,7 +38,7 @@ const after = `    let reliefT = intersectGlobalReliefDistance(ro, rd, 0.01, 1.0
       globalNormal = globalReliefNormal(ro + rd * reliefT);
     }`;
 
-test('three actual source pins permit exactly one reversible hit-wrapper block replacement', () => {
+test('entry-v0 historical: three actual source pins permit exactly one reversible hit-wrapper block replacement', () => {
   assert.equal(new Set(variants.map(v => v.source)).size, 3);
   for (const { name, hash, source } of variants) {
     assert.equal(createHash('sha256').update(source).digest('hex'), hash, name);
@@ -63,7 +65,7 @@ test('three actual source pins permit exactly one reversible hit-wrapper block r
   }
 });
 
-test('root interval and normal position are exactly those in the original wrapper', () => {
+test('entry-v0 historical: root interval and normal position are exactly those in the original wrapper', () => {
   for (const { source } of variants) {
     const wrapper = fn(source, 'intersectGlobalRelief');
     assert.match(wrapper, /let t = intersectGlobalReliefDistance\(ro, rd, minT, maxT\);/);
@@ -78,7 +80,7 @@ test('root interval and normal position are exactly those in the original wrappe
   }
 });
 
-test('selected scalar block controls preserve outputs and omit only unused normal evaluations', () => {
+test('entry-v0 historical: selected scalar block controls preserve outputs and omit only unused normal evaluations', () => {
   // Execute the extracted block with scalar positions; not a GPU or vector-arithmetic oracle.
   const compile = block => new Function('intersectGlobalRelief', 'intersectGlobalReliefDistance',
     'gravityBodySphereRootMasked', 'globalReliefNormal', 'ro', 'rd',
@@ -111,7 +113,7 @@ test('selected scalar block controls preserve outputs and omit only unused norma
   }
 });
 
-test('source drift and reinjection reject before range callback; block drift rejects explicitly', () => {
+test('entry-v0 historical: source drift and reinjection reject before range callback; block drift rejects explicitly', () => {
   for (const { source } of variants) {
     for (const input of [null, '', source + '\n', source.replace('0.01, 1.0e12', '0.02, 1.0e12'),
       visibleReliefNormalExpand(source, range)]) {
@@ -141,7 +143,7 @@ function encode(meta) {
   return Buffer.concat([header, json, payload]);
 }
 
-test('capture input, full binary payload, four other stages and all other metadata remain identical', () => {
+test('entry-v0 historical: capture input, full binary payload, four other stages and all other metadata remain identical', () => {
   for (const { graph } of variants) {
     const meta = fixture(graph), input = encode(meta), saved = Buffer.from(input);
     const output = visibleReliefNormalCapture(input, range), size = output.readUInt32LE(8);
@@ -158,7 +160,7 @@ test('capture input, full binary payload, four other stages and all other metada
   }
 });
 
-test('bad framing, JSON and canonical metadata never invoke transform or range callbacks', () => {
+test('entry-v0 historical: bad framing, JSON and canonical metadata never invoke transform or range callbacks', () => {
   const bytes = encode(fixture()), oversized = Buffer.from(bytes);
   oversized.writeUInt32LE(16 * 1024 * 1024 + 1, 8);
   const malformed = Buffer.from(bytes); malformed[16] = 0;
@@ -185,7 +187,7 @@ test('bad framing, JSON and canonical metadata never invoke transform or range c
     /Audited single-ray Expand source required/);
 });
 
-test('shared capture transform validates callback and its returned code without mutating input', () => {
+test('entry-v0 historical: shared capture transform validates callback and its returned code without mutating input', () => {
   const bytes = encode(fixture()), saved = Buffer.from(bytes);
   assert.throws(() => transformDryExpandCapture(bytes, null), /Expand transform required/);
   for (const value of [null, undefined, '', 1, {}]) {

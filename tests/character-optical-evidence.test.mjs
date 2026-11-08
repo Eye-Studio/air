@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -7,7 +9,8 @@ import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
 import { opticalFrameScene as scene } from '../tools/aperture-frame-reference.mjs';
 import { bruteCharacterRay } from '../tools/helpers/character-visibility-reference.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
+import { assertBoxSourceRevision } from './helpers/box-source-revision.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createPixelApertureVisibility } from '../shaders/webgpu/aperture-pixel-transport.mjs';
@@ -25,7 +28,7 @@ async function load(name, native = false) {
 const report = JSON.parse(await load('report.json'));
 const array = (raw, Type) => new Type(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
 
-test('actual asset, archived GPU artifacts, current sources and six Naga exports authenticate', async () => {
+test('entry-v0 historical: actual asset, archived GPU artifacts, current sources and six Naga exports authenticate', async () => {
   assert.equal(index.mode, 'character'); assert.equal(Object.keys(index.artifacts).length, 44);
   assert.equal(Object.keys(index.nativeArtifacts).length, 7); assert.equal(Object.keys(index.sources).length, 18);
   const asset = await readFile(new URL('../' + report.sourceAsset.path, import.meta.url));
@@ -33,7 +36,9 @@ test('actual asset, archived GPU artifacts, current sources and six Naga exports
   for (const [name, pin] of Object.entries(report.pins)) { const raw = await load(name); assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256); }
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)), current = await readFile(new URL('../' + path, import.meta.url));
-    assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256); assert.equal(normalize(current), normalize(saved), path);
+    assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
+    if (path === 'shaders/webgpu/ray-scene.js') assertBoxSourceRevision(normalize(saved), normalize(current));
+    else assert.equal(normalize(current), normalize(saved), path);
   }
   const native = JSON.parse(await load('manifest.json', true)); assert.equal(native.records.length, 6);
   assert.equal(native.nagaValidated, true); assert.equal(native.runtimeActivated, false); assert.equal(native.gpuExecuted, false);
@@ -43,7 +48,7 @@ test('actual asset, archived GPU artifacts, current sources and six Naga exports
   }
 });
 
-test('current full-BVH optical module and character helpers match actual GPU source', async () => {
+test('entry-v0 historical: current full-BVH optical module and character helpers match actual GPU source', async () => {
   const base = withCharacterBvhVisibility(await loadRayTransport('glass')), h = withApertureLensState(base);
   const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, lineLighting: false, cloudTransport: false, primarySkyDeferred: false };
   assert.equal(normalize(createPixelApertureVisibility({ h, params })), normalize(await load('optical-actual.wgsl')));
@@ -53,7 +58,7 @@ test('current full-BVH optical module and character helpers match actual GPU sou
     assert.equal(range(source, name).text, range(character, name).text);
 });
 
-test('both full animated poses independently reproduce brute indexed CPU distances, UVs and silhouettes', async () => {
+test('entry-v0 historical: both full animated poses independently reproduce brute indexed CPU distances, UVs and silhouettes', async () => {
   const rays = array(await load('rays.bin'), Float32Array), indices = array(await load('indices.bin'), Uint32Array), uvs = array(await load('uv.bin'), Float32Array);
   assert.equal(indices.length / 3, 94800); assert.equal(rays.length / 8, 256);
   assert.notDeepEqual(await load('pose0-packet.bin'), await load('pose1-packet.bin'));
@@ -79,7 +84,7 @@ test('both full animated poses independently reproduce brute indexed CPU distanc
   }
 });
 
-test('exact coplanar UV ties retain lowest original triangle ID despite reversed leaf order', async () => {
+test('entry-v0 historical: exact coplanar UV ties retain lowest original triangle ID despite reversed leaf order', async () => {
   const packet = array(await load('tie-packet.bin'), Float32Array), actual = await load('tie-actual.bin');
   assert.equal(packet[15], 1); assert.equal(packet[23], 0);
   let hits = 0; for (let r = 0; r < 256; r++) if (actual.readFloatLE(r * 48) > 0) {
@@ -89,7 +94,7 @@ test('exact coplanar UV ties retain lowest original triangle ID despite reversed
   assert.equal(report.equalDistanceTie.preferredTriangle, 0); assert.equal(report.equalDistanceTie.reversedLeafOrder, true);
 });
 
-test('actual full-mesh optical primary matches supplied CPU rays, rejects pinhole silhouette and preserves all material fields', async () => {
+test('entry-v0 historical: actual full-mesh optical primary matches supplied CPU rays, rejects pinhole silhouette and preserves all material fields', async () => {
   const actual = await Promise.all([0, 1, 2, 3].map(i => load(`optical-actual-hit${i}.bin`)));
   const reference = await Promise.all([0, 1, 2, 3].map(i => load(`optical-reference-hit${i}.bin`)));
   const wrong = await load('optical-wrong-hit2.bin'), rays = await load('optical-reference-rays.bin');

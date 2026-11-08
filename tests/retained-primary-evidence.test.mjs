@@ -1,16 +1,18 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { verifiedEvidence } from './helpers/verified-evidence.mjs';
 import { analyzeRetainedPrimary } from '../tools/retained-primary-analysis.mjs';
 import { buildRetainedPrimaryStage } from '../tools/retained-primary-stage.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 
 const e=verifiedEvidence(new URL('../docs/evidence/retained-primary-profile-20261107/',import.meta.url),8*1024*1024);
 const report=e.json('report.json');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 
-test('actual Vulkan Primary repeats retain finite raw planes and honest historical differences',()=>{
+test('entry-v0 historical: actual Vulkan Primary repeats retain finite raw planes and honest historical differences',()=>{
   const differences=[];
   for(let plane=0;plane<4;plane++){
     const actual=e.get(`primary-hit${plane}.bin`),old=e.get(`historical-hit${plane}.bin`),word=plane===0?4:2;
@@ -34,7 +36,7 @@ test('actual Vulkan Primary repeats retain finite raw planes and honest historic
   }
   assert.deepEqual(differences,[426878,16556,6,0]);
 });
-test('all native timing samples are retained but upward drift does not establish steady cost',()=>{
+test('entry-v0 historical: all native timing samples are retained but upward drift does not establish steady cost',()=>{
   const analysis=analyzeRetainedPrimary(report);
   assert.deepEqual(analysis,e.json('analysis.json'));
   assert.deepEqual(analysis.times,[1.99376,2.27344,2.624896,2.835392,3.104128,3.60976,3.900864,4.260704]);
@@ -47,7 +49,7 @@ test('all native timing samples are retained but upward drift does not establish
   assert.equal(guard.jobBytes,6*1024**3);assert.equal(guard.wallSeconds,120);assert.equal(guard.outputBytes,256*1024**2);
   assert.equal(guard.binarySha256,'f644b5602c55814b6344e5023bf3ead2d2fb5534b49e0e3c2f44e53a21f3e87e');
 });
-test('zero intervals, wrong provenance, coverage holes and nonidentical repeats cannot certify timing',()=>{
+test('entry-v0 historical: zero intervals, wrong provenance, coverage holes and nonidentical repeats cannot certify timing',()=>{
   for(const change of [r=>r.captureSha256='0'.repeat(64),r=>r.sourceSha256='0'.repeat(64),r=>r.ordinaryFrame=true,
     r=>r.observations.pop(),r=>r.observations[1].planes[0].nonfiniteWords=1,
     r=>r.observations[2].planes[0].sha256='0'.repeat(64),r=>r.observations[3].gpuMs=0]){
@@ -59,7 +61,7 @@ test('zero intervals, wrong provenance, coverage holes and nonidentical repeats 
   missing.medianGpuMs=null;
   assert.equal(analyzeRetainedPrimary(missing).steadyTimingEstablished,false);
 });
-test('retained stage source is regenerated from the shared current factory',async()=>{
+test('entry-v0 historical: retained stage source is regenerated from the shared current factory',async()=>{
   const stage=e.json('stage.json'),host=await loadRayTransport('specular');
   const ids=['specularPrepare','specularExpand','specularLighting','specularSolarLighting','specularCompose'];
   const metadata={schemaVersion:1,kind:'single-frame-specular-capture',validationErrors:[],
@@ -68,7 +70,7 @@ test('retained stage source is regenerated from the shared current factory',asyn
     manifest:{stages:ids.map(id=>({id,entryPoint:'specularMain',code:'fn specularMain() {}',bindGroups:[stage.bindGroups[0]]}))}};
   assert.deepEqual(buildRetainedPrimaryStage(metadata,host),stage);
 });
-test('shared-resource extraction keeps rebuilt Specular native control identity without waiving browser mismatch',()=>{
+test('entry-v0 historical: shared-resource extraction keeps rebuilt Specular native control identity without waiving browser mismatch',()=>{
   const guard=e.json('resource-guard.json'),comparison=e.json('resource-comparison.json');
   assert.equal(guard.childId,22856);assert.equal(guard.exitCode,1);assert.equal(guard.failure,null);
   assert.deepEqual(guard.cleanupErrors,[]);assert.equal(guard.clockPolicy,'unaltered');

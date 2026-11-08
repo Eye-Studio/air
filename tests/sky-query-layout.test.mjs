@@ -1,7 +1,9 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { skyFirstQueryLayout, buildSkyQueryLayoutCandidate } from '../tools/sky-query-layout-candidate.mjs';
 import { buildSkyBodyQueryGather } from '../shaders/webgpu/sky-body-query-gather.mjs';
 import { buildSkyVolumeQueryGather } from '../shaders/webgpu/sky-volume-query-gather.mjs';
@@ -91,7 +93,7 @@ function addresses(layout, recordIndex, count, admission = count) {
   };
 }
 
-test('layout enum is exact and fails closed without coercing objects, numbers or null', () => {
+test('entry-v0 historical: layout enum is exact and fails closed without coercing objects, numbers or null', () => {
   assert.deepEqual(skyFirstQueryLayout(), skyFirstQueryLayout('interleaved'));
   for (const [layout, abiVersion] of [['interleaved', 2], ['coherent', 3], ['shared-sun', 4]]) {
     const contract = skyFirstQueryLayout(layout);
@@ -138,7 +140,7 @@ for (const layout of ['interleaved', 'coherent']) {
   });
 }
 
-test('coherent tool candidates select exact view/Sun expressions and retain the generic ABI and twelve volume slots', () => {
+test('entry-v0 historical: coherent tool candidates select exact view/Sun expressions and retain the generic ABI and twelve volume slots', () => {
   const [gather, volume, color] = stages.coherent;
   assert.equal(gather.manifest.abiVersion, 3);
   assert.equal(gather.manifest.queryStride, 32);
@@ -159,7 +161,7 @@ test('coherent tool candidates select exact view/Sun expressions and retain the 
   assert.deepEqual(groups, groupSnapshot);
 });
 
-test('coherent stage bytes differ only at declared addresses and explicit bounds guards', () => {
+test('entry-v0 historical: coherent stage bytes differ only at declared addresses and explicit bounds guards', () => {
   const restore = code => code
     .replace('  if (slot + bodyQueryAdmission.count / 2u >= count) { return; }\n', '')
     .replace('  if (firstSlot + skyFirstAdmission.count / 2u >= min(skyFirstAdmission.count, arrayLength(&skyFirstRoots))) { return; }\n', '')
@@ -172,7 +174,7 @@ test('coherent stage bytes differ only at declared addresses and explicit bounds
   for (let i = 0; i < factories.length; i++) assert.equal(restore(stages.coherent[i].code), stages.interleaved[i].code);
 });
 
-test('generated readiness addresses and nonzero/current-generation guards are retained', () => {
+test('entry-v0 historical: generated readiness addresses and nonzero/current-generation guards are retained', () => {
   for (const layout of layouts) {
     const [gather, volume, color] = stages[layout];
     const producer = fn(gather.code, gather.entryPoint);
@@ -219,7 +221,7 @@ test(`${layout} clones restore byte-for-byte to canonical math after root/signat
 });
 }
 
-test('default WGSL matches historical pre-layout control bytes without any local capture dependency', () => {
+test('entry-v0 historical: default WGSL matches historical pre-layout control bytes without any local capture dependency', () => {
   // Generated with the same fixed source/options above and factories from
   // a23b76831b8e224f5cd5043daf2c8d30e80e01f3, before the layout option existed.
   const pins = [
@@ -236,7 +238,7 @@ test('default WGSL matches historical pre-layout control bytes without any local
   assert.equal(candidates.interleaved.resolvedSource, buildResolvedSkySource(source, selector));
 });
 
-test('tool candidate SHA pins retain exact pre-removal factory variant source equality', () => {
+test('entry-v0 historical: tool candidate SHA pins retain exact pre-removal factory variant source equality', () => {
   // Independently compared all eight complete strings with the option-bearing
   // shared factories before their removal, not just with the tool's own output.
   const pins = {
@@ -266,7 +268,7 @@ test('tool candidate SHA pins retain exact pre-removal factory variant source eq
   }
 });
 
-test('candidate transformations reject missing and ambiguous generated entry contracts', () => {
+test('entry-v0 historical: candidate transformations reject missing and ambiguous generated entry contracts', () => {
   for (const layout of ['coherent', 'shared-sun']) {
     for (const replacement of ['', 'let slot = recordIndex * 2u;\n  let slot = recordIndex * 2u;']) {
       const changedSelector = { ...selector };
@@ -330,7 +332,7 @@ for (const layout of ['coherent', 'shared-sun']) {
   });
 }
 
-test('shared-sun has one canonical Sun writer before record-zero sky eligibility and all consumers agree', () => {
+test('entry-v0 historical: shared-sun has one canonical Sun writer before record-zero sky eligibility and all consumers agree', () => {
   assert.equal(stages['shared-sun'][0].manifest.abiVersion, 4);
   assert.equal(stages['shared-sun'][0].manifest.queryStride, 32);
   assert.equal(stages['shared-sun'][1].manifest.slotsPerRecord, 12);

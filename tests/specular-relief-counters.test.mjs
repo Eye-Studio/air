@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { assertAuditedSingleRayExpand } from '../tools/specular-relief-queue.mjs';
 import { countedReliefExpand, countedReliefCapture } from '../tools/specular-relief-counters.mjs';
 import { RELIEF_WRAP_FAST_PATH } from '../tools/relief-wrap-capture.mjs';
@@ -49,7 +51,7 @@ function stripCounters(source) {
     .replace(' reliefCounterClass = 5u;', '');
 }
 
-test('historical pre-wrap fixtures change only the exact wrap function in three heavy files', () => {
+test('entry-v0 historical: historical pre-wrap fixtures change only the exact wrap function in three heavy files', () => {
   for (const { graph, current } of variants) {
     for (const [file, code] of Object.entries(current.files)) {
       const historical = graph.files[file];
@@ -73,7 +75,7 @@ test('historical pre-wrap fixtures change only the exact wrap function in three 
   }
 });
 
-test('historical full/single/fused instrumentation is reversible with only one scene-helper assignment', () => {
+test('entry-v0 historical: historical full/single/fused instrumentation is reversible with only one scene-helper assignment', () => {
   assert.equal(new Set(variants.map(v => v.source)).size, 3);
   for (const { name, source, hash } of variants) {
     assert.equal(createHash('sha256').update(source).digest('hex'), hash, name);
@@ -109,7 +111,7 @@ test('historical full/single/fused instrumentation is reversible with only one s
   }
 });
 
-test('foreground flag is reset per ray and alpha is one for class zero, one plus flag otherwise', () => {
+test('entry-v0 historical: foreground flag is reset per ray and alpha is one for class zero, one plus flag otherwise', () => {
   for (const { graph, source } of variants) {
     const counted = countedReliefExpand(source, range), entry = fn(counted, 'specularMain');
     assert.equal(entry.split('reliefCounterForeground = 0u;').length, 2);
@@ -130,7 +132,7 @@ test('foreground flag is reset per ray and alpha is one for class zero, one plus
   }
 });
 
-test('counter sites preserve iteration/retry semantics and classify every root return', () => {
+test('entry-v0 historical: counter sites preserve iteration/retry semantics and classify every root return', () => {
   for (const { name, source } of variants) {
     const counted = countedReliefExpand(source, range), root = fn(counted, rootName);
     assert.match(source, /const GLOBAL_RELIEF_MAX_STEPS: i32 = 192;/);
@@ -160,7 +162,7 @@ test('counter sites preserve iteration/retry semantics and classify every root r
   assert.equal(retries, 512);
 });
 
-test('all bounded counter tuples pack exactly into f32 and decode without overlapping fields', () => {
+test('entry-v0 historical: all bounded counter tuples pack exactly into f32 and decode without overlapping fields', () => {
   const max = 1024 | (512 << 11) | (6 << 21);
   assert.ok(max < 2 ** 24);
   // Include unreachable tuples too, making this stronger than the retry bound.
@@ -200,7 +202,7 @@ function encode(meta) {
 }
 const decode = bytes => JSON.parse(bytes.subarray(16, 16 + bytes.readUInt32LE(8)));
 
-test('capture changes only Expand/Compose and adds exact original-byte provenance; payload/input immutable', () => {
+test('entry-v0 historical: capture changes only Expand/Compose and adds exact original-byte provenance; payload/input immutable', () => {
   for (const { name, graph } of variants) {
     const meta = fixture(graph), input = encode(meta), original = Buffer.from(input);
     const output = countedReliefCapture(input, range), actual = decode(output);
@@ -243,7 +245,7 @@ for (const stage of [1, 2, 3, 4]) {
   });
 }
 
-test('shared audited-source gate rejects all drift before range lookup', () => {
+test('entry-v0 historical: shared audited-source gate rejects all drift before range lookup', () => {
   for (const { source } of variants) {
     const helper = range(source, 'globalReliefNormal');
     const extra = helper.text.replace('{', '{\n let poison = intersectGlobalReliefDistance(pos, vec3f(0.0, 1.0, 0.0), 0.01, 1.0e12);');
@@ -257,7 +259,7 @@ test('shared audited-source gate rejects all drift before range lookup', () => {
   }
 });
 
-test('capture framing, metadata, stage order and changed publication anchors fail closed', () => {
+test('entry-v0 historical: capture framing, metadata, stage order and changed publication anchors fail closed', () => {
   const bytes = encode(fixture());
   for (const input of [null, new Uint8Array(bytes), Buffer.alloc(15), Buffer.from(bytes).fill(0, 0, 8)]) {
     assert.throws(() => countedReliefCapture(input, range), /Capture framing/);

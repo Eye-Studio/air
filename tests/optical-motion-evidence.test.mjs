@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -5,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { motionHalfStep } from '../tools/optical-motion-reference.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createOpticalMotionPrimary } from '../shaders/webgpu/optical-primary-motion.mjs';
@@ -27,7 +29,7 @@ const report = JSON.parse(await load('report.json'));
 const priorBytes = await load('report.json', 'priorArtifacts'), prior = JSON.parse(priorBytes);
 const pixels = report.size[0] * report.size[1];
 
-test('motion/focus GPU artifacts and six native modules authenticate without claiming game acceptance', async () => {
+test('entry-v0 historical: motion/focus GPU artifacts and six native modules authenticate without claiming game acceptance', async () => {
   assert.equal(index.mode, 'optical-motion'); assert.equal(sha(priorBytes), report.inputReportSha256);
   for (const kind of ['artifacts', 'priorArtifacts', 'nativeArtifacts'])
     for (const name of Object.keys(index[kind])) await load(name, kind);
@@ -45,7 +47,7 @@ test('motion/focus GPU artifacts and six native modules authenticate without cla
   }
 });
 
-test('current factories reproduce actual executed GPU sources', async () => {
+test('entry-v0 historical: current factories reproduce actual executed GPU sources', async () => {
   const base = await loadRayTransport('glass');
   const h = withApertureLensState(withCharacterBvhVisibility(base));
   const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, cloudTransport: false, primarySkyDeferred: false, lineLighting: false };
@@ -55,7 +57,7 @@ test('current factories reproduce actual executed GPU sources', async () => {
   assert.ok((await Promise.all(names.map(n => load(n, 'priorArtifacts')))).some(b => normalize(b) === source));
 });
 
-test('all actual focus pixels retain canonical CoC/depth and use explicit motion with local rejection', async () => {
+test('entry-v0 historical: all actual focus pixels retain canonical CoC/depth and use explicit motion with local rejection', async () => {
   for (const c of report.receipts) {
     const actual = await load(`${c.id}-actual-focus.bin`), legacy = await load(`${c.id}-legacy-focus.bin`);
     const mask = await load(`${c.id}-actual-mask.bin`), motion = await load(`input-${c.id}-hit4.bin`);
@@ -73,7 +75,7 @@ test('all actual focus pixels retain canonical CoC/depth and use explicit motion
   assert.equal(report.receipts.find(c => c.id === 'static').legacyStaticCharacterErrors, 371);
 });
 
-test('independent CPU-reference rows remain within one F16 step plus F32 projection tolerance', async () => {
+test('entry-v0 historical: independent CPU-reference rows remain within one F16 step plus F32 projection tolerance', async () => {
   const rows = JSON.parse(await load('reference-rows.json', 'priorArtifacts'));
   assert.equal(rows.length, 256);
   for (const row of rows) {

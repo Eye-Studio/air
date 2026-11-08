@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Planar source focus/intersection normals: `docs/dof-planar-source-2026-11-08.md`.
+Shared `shaders/webgpu/planar-optical-source.mjs`; actual path/GPU controls,
+not completed DOF. `ray-scene.js` selects matching box exit distance/normal.
+
 Optical pre-mix path data: `docs/dof-transport-aov-2026-11-08.md`.
 Shared readonly factory `shaders/webgpu/optical-transport-aov.mjs`, actual GPU
 capture `tools/optical-transport-aov-gpu.mjs`; no runtime/image/FPS admission.

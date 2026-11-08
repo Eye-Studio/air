@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { assertBoxSourceRevision } from './box-source-revision.mjs';
 
 const root = new URL('../../docs/evidence/optical-receiver-domain-live-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -36,6 +37,11 @@ assert.equal(normalize(await readFile(new URL('../../' + domainPath, import.meta
  * is not a blanket source-pin exemption; future edits still fail closed. */
 export async function assertRequalifiedOpticalSource(path, current, archived) {
   if (normalize(current) === normalize(archived)) return;
+  // Only the separately tested box kernel advances; historical whole-frame
+  // GPU/native claims stay on entry-v0. Everything outside that function is exact.
+  if (path === 'shaders/webgpu/ray-scene.js') {
+    assertBoxSourceRevision(normalize(archived), normalize(current)); return;
+  }
   assert.ok(evolved.has(path), `Unqualified optical source drift: ${path}`);
   const pin = index.sources[path]; assert.ok(pin, path);
   const approved = await readFile(new URL(pin.file, root));

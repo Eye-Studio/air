@@ -1,9 +1,11 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS, refreshCurrentSpecularCapture, currentRegionalDisableControl } from '../tools/current-specular-capture.mjs';
 
 const { manifest, ray, window } = await loadRayTransport('specular');
@@ -13,7 +15,7 @@ const bytes = existsSync(path) ? readFileSync(path) : null;
 const parse = b => JSON.parse(b.subarray(16, 16 + b.readUInt32LE(8)));
 const publicHelper = new URL('../.air-agents/regional-parent-release-check-20261107/tests/helpers/ray-transport.mjs', import.meta.url);
 
-test('current modules equal the separately exported published d97584d12 tree',
+test('entry-v0 historical: current modules equal the separately exported published d97584d12 tree',
   { skip: !existsSync(publicHelper) }, async () => {
     const host = await (await import(publicHelper.href)).loadRayTransport('specular');
     const publicGraph = host.manifest.buildSpecularTransportWGSL(host.ray, CURRENT_SPECULAR_PARAMS);
@@ -21,7 +23,7 @@ test('current modules equal the separately exported published d97584d12 tree',
     assert.equal(JSON.stringify(graph.manifest), JSON.stringify(publicGraph.manifest));
   });
 
-test('refresh reproduces all five live generator modules with exact historic payload/metadata', { skip: !bytes }, () => {
+test('entry-v0 historical: refresh reproduces all five live generator modules with exact historic payload/metadata', { skip: !bytes }, () => {
   const next = refreshCurrentSpecularCapture(bytes, graph, selector), before = parse(bytes), after = parse(next);
   assert.deepEqual(next.subarray(16 + next.readUInt32LE(8)), bytes.subarray(16 + bytes.readUInt32LE(8)));
   const codes = Object.values(graph.files);
@@ -32,7 +34,7 @@ test('refresh reproduces all five live generator modules with exact historic pay
   assert.throws(() => refreshCurrentSpecularCapture(next, graph, selector));
 });
 
-test('changed graph/math/feature scope cannot enter the fixed current-source baseline', { skip: !bytes }, () => {
+test('entry-v0 historical: changed graph/math/feature scope cannot enter the fixed current-source baseline', { skip: !bytes }, () => {
   for (const patch of [{ regionalParentElision: false }, { solarParentDirectionalBounds: false }]) {
     assert.throws(() => refreshCurrentSpecularCapture(bytes,
       manifest.buildSpecularTransportWGSL(ray, { ...CURRENT_SPECULAR_PARAMS, ...patch }), selector));
@@ -45,7 +47,7 @@ test('changed graph/math/feature scope cannot enter the fixed current-source bas
   assert.throws(() => refreshCurrentSpecularCapture(bytes, reordered, selector));
 });
 
-test('current disable control equals actual opt-out generator with the same current Solar', { skip: !bytes }, () => {
+test('entry-v0 historical: current disable control equals actual opt-out generator with the same current Solar', { skip: !bytes }, () => {
   const current = refreshCurrentSpecularCapture(bytes, graph, selector);
   const control = currentRegionalDisableControl(current, selector), before = parse(current), after = parse(control);
   const disabled = manifest.buildSpecularTransportWGSL(ray, { ...CURRENT_SPECULAR_PARAMS, regionalParentElision: false });
@@ -58,7 +60,7 @@ test('current disable control equals actual opt-out generator with the same curr
 });
 
 const validator = 'C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/wgsl-validate.exe';
-test('Naga validates all five current-source baseline modules', { skip: !existsSync(validator) }, () => {
+test('entry-v0 historical: Naga validates all five current-source baseline modules', { skip: !existsSync(validator) }, () => {
   for (const code of Object.values(graph.files)) {
     const run = spawnSync(validator, [], { input: code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
     assert.ifError(run.error); assert.equal(run.status, 0, run.stdout + run.stderr);

@@ -1,9 +1,11 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { CURRENT_SPECULAR_PARAMS } from '../tools/current-specular-capture.mjs';
 import { transformGlobalFieldReuseExit as transform, GLOBAL_FIELD_REUSE_MANIFEST, GLOBAL_FIELD_REUSE_EXIT_MANIFEST,
   GLOBAL_FIELD_REUSE_PARENT_ORIGINAL, GLOBAL_FIELD_REUSE_PARENT, GLOBAL_FIELD_REUSE_EXIT_CHECK } from '../tools/global-field-reuse-exit.mjs';
@@ -14,7 +16,7 @@ const changed = transform(original, selector);
 const fn = (code, name) => selector.functionRange(code, name).text;
 const names = code => [...selector.maskStageComments(code).matchAll(/\bfn\s+(\w+)\s*\(/g)].map(m => m[1]);
 
-test('exact reversible two-function change preserves all other bytes and canonical call counts', () => {
+test('entry-v0 historical: exact reversible two-function change preserves all other bytes and canonical call counts', () => {
   const restoredTrace = fn(changed, 'globalReliefTraceSample').replace(GLOBAL_FIELD_REUSE_PARENT, GLOBAL_FIELD_REUSE_PARENT_ORIGINAL);
   const restoredRoot = fn(changed, 'intersectGlobalReliefDistance').replace(GLOBAL_FIELD_REUSE_EXIT_CHECK, '');
   assert.equal(restoredTrace, fn(original, 'globalReliefTraceSample'));
@@ -29,7 +31,7 @@ test('exact reversible two-function change preserves all other bytes and canonic
   assert.doesNotMatch(GLOBAL_FIELD_REUSE_EXIT_CHECK, /globalReliefField\(/);
 });
 
-test('only post-coordinate spatial fallback is tagged; broad and ERP returns stay exact', () => {
+test('entry-v0 historical: only post-coordinate spatial fallback is tagged; broad and ERP returns stay exact', () => {
   const old = fn(original, 'globalReliefTraceSample'), next = fn(changed, 'globalReliefTraceSample');
   const anchor = '    let frame = globalReliefPointFrameAt(d);';
   assert.equal(next.slice(0, next.indexOf(anchor)), old.slice(0, old.indexOf(anchor)));
@@ -41,7 +43,7 @@ test('only post-coordinate spatial fallback is tagged; broad and ERP returns sta
   assert.ok(fn(changed, 'intersectGlobalReliefDistance').indexOf(GLOBAL_FIELD_REUSE_EXIT_CHECK) > fn(changed, 'intersectGlobalReliefDistance').indexOf('if (abs(f) <= max(0.05'));
 });
 
-test('CPU tag predicate rejects broad/ERP, zero/subnormal, boundary and unresolved coordinates', () => {
+test('entry-v0 historical: CPU tag predicate rejects broad/ERP, zero/subnormal, boundary and unresolved coordinates', () => {
   // A scalar control model, not rounded-context or portable WGSL proof.
   const tag = ({coordinate = [-1, 2], height = 100, broad = false, erp = false} = {}) =>
     !broad && !erp && coordinate.every(v => Math.abs(v) <= 1e30)
@@ -56,7 +58,7 @@ test('CPU tag predicate rejects broad/ERP, zero/subnormal, boundary and unresolv
     'abs(qaReuseParentHeight) <= 12000.0']) assert.ok(GLOBAL_FIELD_REUSE_PARENT.includes(text));
 });
 
-test('CPU ball test uses full bound and strict maximum-interval tolerance', () => {
+test('entry-v0 historical: CPU ball test uses full bound and strict maximum-interval tolerance', () => {
   const rejects = (f, globalL, rdLen, t, exit, w = -1) => w < -0.5
     && f > globalL * rdLen * (exit-t) * 1.00001 + Math.max(0.05,Math.max(Math.abs(t),Math.abs(exit))*1e-6);
   const boundary = 2 * 10 * 1.00001 + 0.05;
@@ -72,7 +74,7 @@ test('CPU ball test uses full bound and strict maximum-interval tolerance', () =
   assert.match(GLOBAL_FIELD_REUSE_EXIT_CHECK, /max\(0\.05, max\(abs\(t\), abs\(tExit\)\) \* 1\.0e-6\)/);
 });
 
-test('no resources/private state/budget change; source and selector drift fail closed', () => {
+test('entry-v0 historical: no resources/private state/budget change; source and selector drift fail closed', () => {
   const attrs = s => selector.maskStageComments(s).match(/@(?:group|binding|compute|workgroup_size)\b[^\n]*/g);
   assert.deepEqual(attrs(changed), attrs(original));
   assert.doesNotMatch(GLOBAL_FIELD_REUSE_PARENT + GLOBAL_FIELD_REUSE_EXIT_CHECK, /var<private>|@binding|@group|stepLimit\s*=/);
@@ -88,7 +90,7 @@ const validator = process.env.AIR_WGSL_VALIDATOR || process.env.AIR_WGSL_VALIDAT
   || [fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url)),
     'C:/Users/f-sai/dev/gl/.air-agents/native-source-cargo-target-20261017/debug/wgsl-validate.exe',
     'C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/wgsl-validate.exe'].find(existsSync);
-test('existing Naga validates current-Solar field reuse without GPU execution', {skip:!validator||!existsSync(validator)},()=>{
+test('entry-v0 historical: existing Naga validates current-Solar field reuse without GPU execution', {skip:!validator||!existsSync(validator)},()=>{
   const run=spawnSync(validator,[],{input:changed,encoding:'utf8',windowsHide:true,timeout:30000});
   assert.ifError(run.error); assert.equal(run.status,0,run.stdout+run.stderr);
 });

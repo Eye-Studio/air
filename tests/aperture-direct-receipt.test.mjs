@@ -1,8 +1,10 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { packApertureVisibilityFrame } from '../engine/render/aperture-visibility-frame.mjs';
@@ -13,7 +15,7 @@ const report = JSON.parse(await read('gpu/report.json'));
 const index = JSON.parse(await read('index.json'));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
-test('196 retained optical Direct files and six current source snapshots authenticate', async () => {
+test('entry-v0 historical: 196 retained optical Direct files and six current source snapshots authenticate', async () => {
   assert.equal(index.files.length, 196); assert.equal(index.sources.length, 6);
   assert.equal(new Set(index.files.map(p => p.file)).size, 196);
   for (const pin of index.files) {
@@ -26,7 +28,7 @@ test('196 retained optical Direct files and six current source snapshots authent
   }
 });
 
-test('actual shader inputs and15 Naga exports use the same shared five-stage specialization', async () => {
+test('entry-v0 historical: actual shader inputs and15 Naga exports use the same shared five-stage specialization', async () => {
   const host = await loadRayTransport('direct'), builder = host.window.EngineDirectTransportBuilder;
   const ordinary = host.manifest.buildDirectTransportWGSL(host.ray, report.params);
   const optical = builder.createApertureDirectTransport(ordinary);
@@ -52,7 +54,7 @@ test('actual shader inputs and15 Naga exports use the same shared five-stage spe
   }
 });
 
-test('CPU camera directions, immutable frame shifts and authored light positions are retained exactly', async () => {
+test('entry-v0 historical: CPU camera directions, immutable frame shifts and authored light positions are retained exactly', async () => {
   const base = await read('gpu/lighting-uniform.bin');
   const prior = JSON.parse(await readFile(new URL('../docs/evidence/aperture-visibility-20261107/gpu/report.json', import.meta.url)));
   const cameraOffset = prior.fieldOffsets.camPosFov;
@@ -73,7 +75,7 @@ test('CPU camera directions, immutable frame shifts and authored light positions
   }
 });
 
-test('raw HDR/scratch reproduce active117/partial69/Off0 and exact central/CPU-reference controls', async () => {
+test('entry-v0 historical: raw HDR/scratch reproduce active117/partial69/Off0 and exact central/CPU-reference controls', async () => {
   assert.equal(report.records.length, 12); let revealWitnesses = 0;
   const pinhole = await readFile(new URL('../docs/evidence/aperture-visibility-20261107/gpu/canonical-hit2.bin', import.meta.url));
   for (const c of report.records) {
@@ -122,7 +124,7 @@ test('raw HDR/scratch reproduce active117/partial69/Off0 and exact central/CPU-r
   for (const flag of ['qualityAccepted', 'performanceAccepted', 'ordinaryAccepted']) assert.equal(report[flag], false);
 });
 
-test('wrong pinhole shading is rejected in41 pixels under the SAME reference tolerance', async () => {
+test('entry-v0 historical: wrong pinhole shading is rejected in41 pixels under the SAME reference tolerance', async () => {
   const wrong = await read('gpu/headlamp-right-pinhole-control-hdr.bin');
   const reference = await read('gpu/headlamp-right-reference-hdr.bin'); let rejected = 0;
   for (let y = 0; y < 9; y++) for (let x = 0; x < 13; x++) {

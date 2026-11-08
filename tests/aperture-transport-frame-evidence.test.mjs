@@ -1,3 +1,5 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -5,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { imageError } from '../tools/aperture-frame-reference.mjs';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
@@ -25,7 +27,7 @@ const report = JSON.parse(await load('report.json')), prior = JSON.parse(await l
 const [W, H] = report.size;
 const hdr = b => Float64Array.from({ length: W * H * 4 }, (_, i) => decodeHalf(b.readUInt16LE(i * 2)));
 
-test('whole-frame GPU inputs, source snapshots, prior images and native modules authenticate', async () => {
+test('entry-v0 historical: whole-frame GPU inputs, source snapshots, prior images and native modules authenticate', async () => {
   assert.equal(index.mode, 'transport'); assert.equal(Object.keys(index.artifacts).length, 53);
   assert.equal(Object.keys(index.nativeArtifacts).length, 19); assert.equal(Object.keys(index.sources).length, 27); assert.equal(Object.keys(index.priorArtifacts).length, 11);
   for (const kind of ['artifacts', 'nativeArtifacts', 'priorArtifacts']) for (const name of Object.keys(index[kind])) await load(name, kind);
@@ -39,7 +41,7 @@ test('whole-frame GPU inputs, source snapshots, prior images and native modules 
   for (const r of native.records) { assert.equal(sha(await load(r.file, 'nativeArtifacts')), r.sha256); assert.equal(r.validation.exitCode, 0); }
 });
 
-test('current full transport WGSL exactly matches every actual executed stage', async () => {
+test('entry-v0 historical: current full transport WGSL exactly matches every actual executed stage', async () => {
   const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass')));
   const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, cloudTransport: false, primarySkyDeferred: false, lineLighting: false };
   const graph = createApertureTransportGraph({ h, params, features: { reflections: true, glossy: true } });
@@ -60,7 +62,7 @@ async function verifyMean(raw, sharp, actual, count) {
   }
   assert.ok(actualHdr.every(Number.isFinite)); return { expected, actualHdr, sharpHdr };
 }
-test('all serial/batch frames independently reproduce F64 HDR averaging and original alpha', async () => {
+test('entry-v0 historical: all serial/batch frames independently reproduce F64 HDR averaging and original alpha', async () => {
   for (const receipt of report.receipts) {
     const { expected, actualHdr, sharpHdr } = await verifyMean(await load(`samples-${receipt.mode}.bin`), await load(`sharp-${receipt.mode}.bin`), await load(`mean-${receipt.mode}.bin`), 16);
     const saved = await load(`reference-${receipt.mode}-f64.bin`);
@@ -72,7 +74,7 @@ test('all serial/batch frames independently reproduce F64 HDR averaging and orig
   assert.deepEqual(await load('mean-batch.bin'), await load('mean16.bin', 'priorArtifacts'));
 });
 
-test('prior4/16/64 images retain complete raw-sample averages, not fabricated previews', async () => {
+test('entry-v0 historical: prior4/16/64 images retain complete raw-sample averages, not fabricated previews', async () => {
   const sharp = await load('sharp64.bin', 'priorArtifacts'), images = new Map();
   for (const receipt of prior.receipts) {
     const { count } = receipt;
@@ -85,7 +87,7 @@ test('prior4/16/64 images retain complete raw-sample averages, not fabricated pr
   assert.ok(prior.finiteReferenceErrors[1].error.mean < prior.finiteReferenceErrors[0].error.mean);
 });
 
-test('raw timestamp counters reproduce the rejected A/B/A performance gate without claiming a gain', async () => {
+test('entry-v0 historical: raw timestamp counters reproduce the rejected A/B/A performance gate without claiming a gain', async () => {
   for (const r of report.receipts) {
     const b = await load(`timestamps-${r.mode}.bin`);
     assert.equal(Number(b.readBigUInt64LE(8) - b.readBigUInt64LE(0)) / 1e6, r.gpuMilliseconds);

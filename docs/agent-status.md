@@ -12,15 +12,29 @@ This short handoff does not replace or narrow that objective.
 
 - Last verified public runtime `89c527150`, successful deploy `42366917675`;
   see `docs/dof-coc-release-2026-11-07.md`. This is only the partial CoC/sky fix.
-- Working branch `codex/packed-light-shadow-release`, scheduling checkpoint
-  `b74268122`: measured scheduling gain, not a production DOF activation.
+- Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
+  current checkpoint. No production DOF activation is claimed.
 - Existing trusted localhost HTTPS server PID5772/port4173 serves the last
-  checked build: app.4fc8f828de.js / character.e69f6e95be.js, exact trustedHTTPS
-  bytes; revision221da5f30+localQA changes. Hybrid not runtime-activated.
+  checked build: app.3188c2b1bd.js / character.e69f6e95be.js, exact trustedHTTPS
+  bytes1863739/SHA3188c2b1bd039c9a064825e3a7dca46107058d8e0e062e0bba8a9340721438b7;
+  revision4882ddcdf+local exit-normal changes. Hybrid not runtime-activated.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Planar virtual sources: `docs/dof-planar-source-2026-11-08.md`.
+Small shared WGSL unfolds explicitly certified finite planar mirror paths
+about the canonical half-bias plane;10038 actual paths plus128 lens controls
+and12 rejections execute on RTX3060Ti/D3D12. Not a universal optical depth or
+completed image. Next split actual radiance contributions before filtering;
+do not attach virtual depth to already-combined HDR. Found/fixed box inside
+exit using entry normal; outside entry behavior unchanged. Full goal OPEN.
+Current full Lab transport6controls remain byte-exact withprior HDR. Historical
+entry-v0 tests now explicitly versioned; defaultloader exit-v1. Strict pinned
+old/new function pair and full-chunk equality rejectunrelated changes. Node
+5233pass/38skip/0fail, plusnew post-run retained-controltest pass; sharedassembly,
+Cargo activebanks and webbuild146.2s pass. Browser/native image/FPS stillOPEN.
 
 Readonly pre-mix transport data: `docs/dof-transport-aov-2026-11-08.md`.
 Canonical Specular/Glossy weights/colors/path geometry captured before mix,

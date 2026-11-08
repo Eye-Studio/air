@@ -1,10 +1,12 @@
+// Historical entry-v0 receipts: hashes and raw outputs remain immutable.
+// Current exit-v1 kernel is checked separately; this is not current GPU/image proof.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-transport.mjs';
 import { historicalPreWrapGraph } from './helpers/pre-wrap-relief-fixture.mjs';
 import { createGlobalReliefStepper } from '../tools/global-relief-stepper.mjs';
 import { queuedReliefExpand, queuedReliefCapture } from '../tools/specular-relief-queue.mjs';
@@ -65,7 +67,7 @@ function rootPaths(s) {
   return paths;
 }
 
-test('three whitelisted actual sources have exactly the same single-ray root closure', () => {
+test('entry-v0 historical: three whitelisted actual sources have exactly the same single-ray root closure', () => {
   const expected = [['specularMain', 'traceScene', 'traceSceneEx', 'traceSceneResult',
     'traceOpaqueSceneResult', 'intersectGravityBodyHit', 'intersectGlobalRelief', rootName]];
   assert.equal(new Set(variants.map(v => v.source)).size, 3);
@@ -84,7 +86,7 @@ test('three whitelisted actual sources have exactly the same single-ray root clo
   }
 });
 
-test('only canonical scalar root and entry change; original geometry and extracted stepper survive', () => {
+test('entry-v0 historical: only canonical scalar root and entry change; original geometry and extracted stepper survive', () => {
   for (const { name, source: s } of variants) {
     const queued = queuedReliefExpand(s, range);
     assert.equal(body(fn(queued, rootName)).trim(), 'return queueReliefCached;', name);
@@ -102,7 +104,7 @@ test('only canonical scalar root and entry change; original geometry and extract
   }
 });
 
-test('whole-source drift rejects before range lookup, including an additional different-ray helper call', () => {
+test('entry-v0 historical: whole-source drift rejects before range lookup, including an additional different-ray helper call', () => {
   for (const { source: s } of variants) {
     const helper = range(s, 'globalReliefNormal');
     const extra = helper.text.replace('{', '{\n let poison = intersectGlobalReliefDistance(pos, vec3f(0.0, 1.0, 0.0), 0.01, 1.0e12);');
@@ -116,14 +118,14 @@ test('whole-source drift rejects before range lookup, including an additional di
   }
 });
 
-test('entry admission rejects invalid ranges even for an audited source', () => {
+test('entry-v0 historical: entry admission rejects invalid ranges even for an audited source', () => {
   assert.throws(() => queuedReliefExpand(source, () => null), /Canonical compact dry Expand required/);
   const badRange = (s, name) => name === 'specularMain'
     ? { ...range(s, name), text: range(s, name).text.replace('traceScene(', 'traceWater(') } : range(s, name);
   assert.throws(() => queuedReliefExpand(source, badRange), /Canonical compact dry Expand required/);
 });
 
-test('eligibility preserves original threshold and NaN semantics', () => {
+test('entry-v0 historical: eligibility preserves original threshold and NaN semantics', () => {
   const queued = queuedReliefExpand(source, range);
   const eligible = fn(queued, 'queueReliefEligible');
   const expression = eligible.slice(eligible.indexOf('  return ')).replace(/^\s*return /, '').replace(/;\s*}$/, '')
@@ -137,7 +139,7 @@ test('eligibility preserves original threshold and NaN semantics', () => {
   }
 });
 
-test('original 8x8 dispatch covers odd tiles once with 64 lanes/256 jobs, clipped to view and image', () => {
+test('entry-v0 historical: original 8x8 dispatch covers odd tiles once with 64 lanes/256 jobs, clipped to view and image', () => {
   const queued = queuedReliefExpand(source, range), entry = fn(queued, 'specularMain');
   assert.match(entry, /wid\.x % 2u != 0u \|\| wid\.y % 2u != 0u \|\| wid\.z != 0u/);
   assert.match(entry, /let block = wid\.xy \* 8u;/);
@@ -196,7 +198,7 @@ function encode(meta) {
 }
 const decode = bytes => JSON.parse(bytes.subarray(16, 16 + bytes.readUInt32LE(8)));
 
-test('capture changes only Expand code, leaving input, payload and all other metadata immutable', () => {
+test('entry-v0 historical: capture changes only Expand code, leaving input, payload and all other metadata immutable', () => {
   for (const { graph } of variants) {
     const meta = fixture(graph), input = encode(meta), original = Buffer.from(input);
     const output = queuedReliefCapture(input, range), actual = decode(output);
@@ -212,7 +214,7 @@ test('capture changes only Expand code, leaving input, payload and all other met
   }
 });
 
-test('capture framing, extents, metadata, stage ordering and source admission fail closed', () => {
+test('entry-v0 historical: capture framing, extents, metadata, stage ordering and source admission fail closed', () => {
   const bytes = encode(fixture());
   for (const input of [null, new Uint8Array(bytes), Buffer.alloc(15), Buffer.from(bytes).fill(0, 0, 8)]) {
     assert.throws(() => queuedReliefCapture(input, range), /Capture framing/);

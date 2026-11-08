@@ -6,8 +6,14 @@ import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-r
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-export async function loadRayTransport(kind) {
+export async function loadRayTransport(kind, options = {}) {
   if (!['glass', 'direct', 'specular', 'glossy'].includes(kind)) throw new Error('Unsupported transport');
+  if (!options || typeof options !== 'object' || Array.isArray(options)
+    || Object.keys(options).some(key => key !== 'boxRevision')) throw TypeError('Transport source options required');
+  const boxRevision = options.boxRevision === undefined ? 'exit-v1' : options.boxRevision;
+  if (!['entry-v0', 'exit-v1'].includes(boxRevision)) throw TypeError('Unsupported box source revision');
+  const restoreScene = boxRevision === 'entry-v0'
+    ? (await import('./box-source-revision.mjs')).restoreEntryNormalV0Scene : null;
   const context = { window: {} };
   registerPointPairReliefSource(context.window);
   registerPointSampleFusion(context.window);
@@ -27,12 +33,20 @@ export async function loadRayTransport(kind) {
   const files = readdirSync(directory).filter(name => name.startsWith('ray-') && name.endsWith('.js')
     && name !== 'ray-pass-manifest.js').sort();
   files.push('ray-pass-manifest.js');
-  for (const file of files) vm.runInContext(readFileSync(resolve(directory, file), 'utf8'), context);
+  for (const file of files) {
+    let chunk = readFileSync(resolve(directory, file), 'utf8');
+    if (file === 'ray-scene.js' && restoreScene) chunk = restoreScene(chunk);
+    vm.runInContext(chunk, context);
+  }
   const name = kind[0].toUpperCase() + kind.slice(1);
   const builder = context.window['Engine' + name + 'TransportBuilder'];
   const source = context.window.EngineRayPassManifest.buildRayPassWGSL(
     context.window.EngineShaderChunks.webgpuRay, kind, { maxSpheres: 32 });
-  return { builder, source, window: context.window, lightingBuilder: context.window.EngineLightingStageBuilder, result: builder['generate' + name + 'Continuations'](source),
+  return { builder, source, sourceRevision: Object.freeze({ boxRevision, historical: boxRevision === 'entry-v0',
+    scope: 'Box scene revision only; all other factories current; not GPU/native requalification' }),
+    window: context.window, lightingBuilder: context.window.EngineLightingStageBuilder, result: builder['generate' + name + 'Continuations'](source),
     tileWGSL: context.window.EngineShaderChunks.webgpuRay.createRayGlassTileWGSL(),
     ray:context.window.EngineShaderChunks.webgpuRay,manifest:context.window.EngineRayPassManifest };
 }
+
+export const loadEntryNormalV0Transport = kind => loadRayTransport(kind, { boxRevision: 'entry-v0' });
