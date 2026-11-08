@@ -22,6 +22,7 @@ import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
 import {createRocketPlumePass} from '../../rhi/rocket-plume-pass.mjs';
 import {createExposureMeter} from '../../rhi/exposure-meter.mjs';
 import {createWebGPUDofOwner} from '../../rhi/webgpu-dof-owner.mjs';
+import {createWebGPUOpticalCharacterInputs} from '../../rhi/webgpu-optical-character-inputs.mjs';
 import {createWebGPUApertureIntegrationOwner} from '../../rhi/webgpu-aperture-integration-owner.mjs';
 import {buildApertureSamples} from '../../engine/render/aperture-samples.mjs';
 import {createDofHistoryGuard} from '../../engine/render/dof-history.mjs';
@@ -63,6 +64,7 @@ window.EngineAerialComparisonQA=Object.freeze({attach:attachAerialComparisonQA})
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});
 window.EngineExposureMeter=Object.freeze({create:createExposureMeter});
 window.EngineWebGPUDof=Object.freeze({create:createWebGPUDofOwner});
+window.EngineOpticalCharacterInputs=Object.freeze({create:createWebGPUOpticalCharacterInputs});
 window.EngineWebGPUApertureIntegration=Object.freeze({create:createWebGPUApertureIntegrationOwner});
 window.EngineApertureSamples=Object.freeze({build:buildApertureSamples});
 window.EngineDofHistory=Object.freeze({create:createDofHistoryGuard});

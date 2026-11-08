@@ -32,6 +32,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
+    opticalCharacterInputs: null, abortOpticalCharacterInputs() {},
     primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
@@ -104,6 +105,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
   const events = [], sampled = {};
   const resource = name => ({ dispose() { events.push(name); }, destroy() { events.push(name); } });
   const context = {
+    opticalCharacterInputs: null, abortOpticalCharacterInputs() {},
     lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
     transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
       close() { events.push('observer:close'); return maps; } },
@@ -142,6 +144,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const events = [];
   const resource = { dispose() {}, destroy() {} };
   const context = {
+    opticalCharacterInputs: null, abortOpticalCharacterInputs() {},
     primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },

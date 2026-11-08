@@ -127,3 +127,5 @@ docs/evidence/optical-sparse-all-20261108/** -text whitespace=cr-at-eol,-blank-a
 docs/evidence/optical-sparse-empty-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-sparse-provenance-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-sparse-owned-default-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-character-inputs-managed-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-character-inputs-ring-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

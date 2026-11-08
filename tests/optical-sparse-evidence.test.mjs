@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 async function archive(mode) {
@@ -27,7 +28,7 @@ test('actual sparse captures authenticate current shared sources without ordinar
     for (const [path, pin] of Object.entries(index.sources)) {
       const saved = await readFile(new URL(pin.file, root)), current = await readFile(new URL('../' + path, import.meta.url));
       assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
-      assert.equal(current.toString().replaceAll('\r\n', '\n'), saved.toString().replaceAll('\r\n', '\n'), path);
+      await assertRequalifiedOpticalSource(path, current, saved);
     }
   }
 });

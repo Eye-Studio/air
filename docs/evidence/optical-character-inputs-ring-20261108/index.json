@@ -1,0 +1,130 @@
+{
+  "mode": "character-inputs",
+  "scope": "Actual shader reads of three immutable in-flight geometry/policy slots, prefix reuse and discard-only shutdown. Not a rendered character, ordinary optics or FPS measurement.",
+  "artifacts": {
+    "source-rhi__webgpu-optical-character-inputs.mjs.txt": {
+      "file": "gpu/source-rhi__webgpu-optical-character-inputs.mjs.txt",
+      "compressed": false,
+      "bytes": 9501,
+      "sha256": "ad4a4d27b758343d2da5bc8bfb5d0e69ed7af7e465924a2aae6a5d55cf8905da",
+      "storedBytes": 9501,
+      "storedSha256": "ad4a4d27b758343d2da5bc8bfb5d0e69ed7af7e465924a2aae6a5d55cf8905da"
+    },
+    "source-tools__optical-character-inputs-gpu.mjs.txt": {
+      "file": "gpu/source-tools__optical-character-inputs-gpu.mjs.txt",
+      "compressed": false,
+      "bytes": 7652,
+      "sha256": "e3c19294f2dc3da4b7b486dff27d31f312e3f1f119c459b47da9a5aa4f1a3084",
+      "storedBytes": 7652,
+      "storedSha256": "e3c19294f2dc3da4b7b486dff27d31f312e3f1f119c459b47da9a5aa4f1a3084"
+    },
+    "consumer.wgsl": {
+      "file": "gpu/consumer.wgsl",
+      "compressed": false,
+      "bytes": 382,
+      "sha256": "fa34be7164e0b706c96c06ef4ad214944d33bf08239ea781b0bff401276e04aa",
+      "storedBytes": 382,
+      "storedSha256": "fa34be7164e0b706c96c06ef4ad214944d33bf08239ea781b0bff401276e04aa"
+    },
+    "frame1-expected.bin": {
+      "file": "gpu/frame1-expected.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "84f8c2ee45609fe323abc863cf3272f5fd956f5f1ad0cc4f080c08f0d8914e52",
+      "storedBytes": 128,
+      "storedSha256": "84f8c2ee45609fe323abc863cf3272f5fd956f5f1ad0cc4f080c08f0d8914e52"
+    },
+    "frame1-actual.bin": {
+      "file": "gpu/frame1-actual.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "84f8c2ee45609fe323abc863cf3272f5fd956f5f1ad0cc4f080c08f0d8914e52",
+      "storedBytes": 128,
+      "storedSha256": "84f8c2ee45609fe323abc863cf3272f5fd956f5f1ad0cc4f080c08f0d8914e52"
+    },
+    "frame2-expected.bin": {
+      "file": "gpu/frame2-expected.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "e3dafe13293c2ee8e105078ffad666834ae64748ec1f4df823dda14d84700899",
+      "storedBytes": 128,
+      "storedSha256": "e3dafe13293c2ee8e105078ffad666834ae64748ec1f4df823dda14d84700899"
+    },
+    "frame2-actual.bin": {
+      "file": "gpu/frame2-actual.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "e3dafe13293c2ee8e105078ffad666834ae64748ec1f4df823dda14d84700899",
+      "storedBytes": 128,
+      "storedSha256": "e3dafe13293c2ee8e105078ffad666834ae64748ec1f4df823dda14d84700899"
+    },
+    "frame3-expected.bin": {
+      "file": "gpu/frame3-expected.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "04ae342574e5ee782901954494d4c72afb27c8d4cd75240ce13f64528a5530db",
+      "storedBytes": 128,
+      "storedSha256": "04ae342574e5ee782901954494d4c72afb27c8d4cd75240ce13f64528a5530db"
+    },
+    "frame3-actual.bin": {
+      "file": "gpu/frame3-actual.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "04ae342574e5ee782901954494d4c72afb27c8d4cd75240ce13f64528a5530db",
+      "storedBytes": 128,
+      "storedSha256": "04ae342574e5ee782901954494d4c72afb27c8d4cd75240ce13f64528a5530db"
+    },
+    "frame4-expected.bin": {
+      "file": "gpu/frame4-expected.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "889121949cbb0e966787e276c5fd58cefa858642368026c6da36c13d0b082da5",
+      "storedBytes": 128,
+      "storedSha256": "889121949cbb0e966787e276c5fd58cefa858642368026c6da36c13d0b082da5"
+    },
+    "frame4-actual.bin": {
+      "file": "gpu/frame4-actual.bin",
+      "compressed": false,
+      "bytes": 128,
+      "sha256": "889121949cbb0e966787e276c5fd58cefa858642368026c6da36c13d0b082da5",
+      "storedBytes": 128,
+      "storedSha256": "889121949cbb0e966787e276c5fd58cefa858642368026c6da36c13d0b082da5"
+    },
+    "report.json": {
+      "file": "gpu/report.json",
+      "compressed": false,
+      "bytes": 3446,
+      "sha256": "0ec46d99094dcd4007e8c897dc10b20204b145feba03e42f90b27dd38f0abcc5",
+      "storedBytes": 3446,
+      "storedSha256": "0ec46d99094dcd4007e8c897dc10b20204b145feba03e42f90b27dd38f0abcc5"
+    }
+  },
+  "sources": {
+    "rhi/webgpu-optical-character-inputs.mjs": {
+      "file": "sources/rhi__webgpu-optical-character-inputs.mjs.txt",
+      "bytes": 9501,
+      "sha256": "ad4a4d27b758343d2da5bc8bfb5d0e69ed7af7e465924a2aae6a5d55cf8905da"
+    },
+    "engine/character/previous-geometry.mjs": {
+      "file": "sources/engine__character__previous-geometry.mjs.txt",
+      "bytes": 3203,
+      "sha256": "2a4100b4178abd7f1e7d5677ac2748e6c54f344915580cf1fa71f9abdddf3d82"
+    },
+    "engine/render/optical-motion-frame.mjs": {
+      "file": "sources/engine__render__optical-motion-frame.mjs.txt",
+      "bytes": 1221,
+      "sha256": "ebd75fbd8b64117112f809d530bb17a21641a2b391284cbd27aa87eab7c719f2"
+    },
+    "tools/optical-character-inputs-gpu.mjs": {
+      "file": "sources/tools__optical-character-inputs-gpu.mjs.txt",
+      "bytes": 7652,
+      "sha256": "e3c19294f2dc3da4b7b486dff27d31f312e3f1f119c459b47da9a5aa4f1a3084"
+    },
+    "tools/dawn-runtime-owner.mjs": {
+      "file": "sources/tools__dawn-runtime-owner.mjs.txt",
+      "bytes": 397,
+      "sha256": "3fa4c7eb52bafc3b173153a5fdd37dc0c6be023aedf54e13413706723685054c"
+    }
+  },
+  "nativeArtifacts": {}
+}

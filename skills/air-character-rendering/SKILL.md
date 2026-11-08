@@ -12,6 +12,12 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+GPU previous-pose input owner: `../../docs/dof-character-gpu-inputs-2026-11-08.md`.
+Complete shared packet validation and immutable submitted slots; actual full-mesh
+optical graph parity plus three concurrent GPU consumers. Actual slot1,925,972B,
+three-slot reservation5,777,916B, additional to optical graph/scene budgets.
+No ordinary ray-primary activation or native host parity yet.
+
 Production optical pose bridge: `../../docs/dof-character-pose-bridge-2026-11-08.md`.
 Explicit lazy demand; copied local skin, root and F64 origin; private presented
 commit with discard/reset/Off/gap handling. CPU/GPU refit inputs use the pending

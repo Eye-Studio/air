@@ -9,6 +9,7 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createWebGPUOpticalCameraGraph } from '../rhi/webgpu-optical-camera-graph.mjs';
+import { createWebGPUOpticalCharacterInputs } from '../rhi/webgpu-optical-character-inputs.mjs';
 import { planOpticalReactiveSupport } from '../engine/render/optical-reactive-plan.mjs';
 import { createCharacterPreviousGeometry } from '../engine/character/previous-geometry.mjs';
 import { packOpticalMotionFrame } from '../engine/render/optical-motion-frame.mjs';
@@ -22,9 +23,10 @@ const camera = (position = [0, 0, 0], orbit = false) => {
   const x = orbit ? -.02 / Math.hypot(.02, 1) : 0, z = orbit ? 1 / Math.hypot(.02, 1) : 1;
   return { position, forward: [x, 0, z], right: [z, 0, -x], up: [0, 1, 0], width: W, height: H, fov: 60, apertureDiameter: .3, focusDistance: 4, ySign: -1 };
 };
-export async function run([modulePath, output, baselineArchive, bindingCache = 'off', sampling = 'dense']) {
+export async function run([modulePath, output, baselineArchive, bindingCache = 'off', sampling = 'dense', characterInputMode = 'direct']) {
   assert.ok(['off', 'on'].includes(bindingCache));
   assert.ok(['dense', 'all', 'empty'].includes(sampling));
+  assert.ok(['direct', 'managed'].includes(characterInputMode));
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const b = typeof value === 'string' ? Buffer.from(value) : Buffer.from(value.buffer ?? value, value.byteOffset ?? 0, value.byteLength ?? value.length);
@@ -61,7 +63,7 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' }); assert.ok(adapter && !adapter.info.isFallbackAdapter);
     const timestamp = adapter.features.has('timestamp-query'), device = await adapter.requestDevice({ requiredFeatures: timestamp ? ['timestamp-query'] : [], requiredLimits: { maxStorageTexturesPerShaderStage: 7 } });
-    const owned = [], errors = []; let graph, closing = false, failure; const own = r => (owned.push(r), r);
+    const owned = [], errors = []; let graph, closing = false, failure, characterInputs; const own = r => (owned.push(r), r);
     device.addEventListener('uncapturederror', e => errors.push(String(e.error.message))); device.lost.then(info => { if (!closing || info.reason !== 'destroyed') errors.push(info.message); });
     const buffer = (data, usage) => { const b = own(device.createBuffer({ size: typeof data === 'number' ? data : data.byteLength, usage })); if (typeof data !== 'number') device.queue.writeBuffer(b, 0, data); return b; };
     const storage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST, uniformUsage = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST;
@@ -80,7 +82,9 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
       const sceneGroup = device.createBindGroup({ layout, entries: Array.from({ length: 18 }, (_, binding) => ({ binding,
         resource: sceneBuffers.has(binding) ? { buffer: sceneBuffers.get(binding) } : binding === 2 ? device.createSampler({ minFilter: 'linear', magFilter: 'linear' }) : mapped.get(binding) ?? dummy.createView() })) });
       const previous = createCharacterPreviousGeometry({ indices: poses[0].indices, vertexCount: poses[0].vertexCount }); previous.update({ positions: poses[0].positions, poseGeneration: 0 });
-      const previousBuffer = buffer(previous.data, storage), policyBuffer = buffer(16, uniformUsage);
+      const previousBuffer = characterInputMode === 'direct' ? buffer(previous.data, storage) : null;
+      const policyBuffer = characterInputMode === 'direct' ? buffer(16, uniformUsage) : null;
+      if (characterInputMode === 'managed') { characterInputs = createWebGPUOpticalCharacterInputs({ device }); await characterInputs.prepare({ enabled: true }); }
       const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass'))), params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, cloudTransport: false, primarySkyDeferred: false, lineLighting: false };
       graph = createWebGPUOpticalCameraGraph({ device, h, params, features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, bindingCache: bindingCache === 'on', sparseSamples: sampling !== 'dense', saveSource: (id, code) => save(`${id}.wgsl`, code) });
       const fallback = sampling !== 'dense' ? own(device.createTexture({ size: [W, H], format: 'rgba32float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST })) : null;
@@ -101,22 +105,26 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
         write(432, [...prevCamera.position, 60]); write(448, [...prevCamera.forward, 1]); write(464, [...prevCamera.right, -1]); write(480, [...prevCamera.up, 0]);
         device.queue.writeBuffer(sceneBuffers.get(0), 0, bytes); if (poseId !== prevPose) device.queue.writeBuffer(sceneBuffers.get(7), 0, poses[poseId].packet.data);
         spheres.writeFloatLE(baseSphereX + shift, 0); spheres.writeFloatLE(baseSphereX + prevShift, 48); device.queue.writeBuffer(sceneBuffers.get(1), 0, spheres);
-        previous.update({ positions: poses[prevPose].positions, poseGeneration: f }); device.queue.writeBuffer(previousBuffer, 0, previous.data.buffer, 0, previous.uploadBytes);
-        device.queue.writeBuffer(policyBuffer, 0, packOpticalMotionFrame({ currentGeneration: f + 1, previousGeneration: f, topologyId: previous.topologyId, enabled: true, staticWorld: true, spheres: true }));
+        previous.update({ positions: poses[prevPose].positions, poseGeneration: f });
+        if (characterInputMode === 'direct') {
+          device.queue.writeBuffer(previousBuffer, 0, previous.data.buffer, 0, previous.uploadBytes);
+          device.queue.writeBuffer(policyBuffer, 0, packOpticalMotionFrame({ currentGeneration: f + 1, previousGeneration: f, topologyId: previous.topologyId, enabled: true, staticWorld: true, spheres: true }));
+        }
         const dynamicBounds = []; if (poseId !== prevPose) dynamicBounds.push({ current: bounds(poses[poseId].positions), previous: bounds(poses[prevPose].positions) });
         if (shift !== prevShift) { const radius = spheres.readFloatLE(12), y = spheres.readFloatLE(4), z = spheres.readFloatLE(8); dynamicBounds.push({ current: { min: [baseSphereX + shift - radius, y - radius, z - radius], max: [baseSphereX + shift + radius, y + radius, z + radius] }, previous: { min: [baseSphereX + prevShift - radius, y - radius, z - radius], max: [baseSphereX + prevShift + radius, y + radius, z + radius] } }); }
         const reactivePlan = planOpticalReactiveSupport({ camera: currentCamera, previousCamera: prevCamera, maxDilationRadius: graph.reactiveDilationLimit, historyAvailable: f > 0, sceneClearanceLowerBound: .5, dynamicBounds,
           lights: [{ min: [-1, 2, -.5], max: [-1, 2, -.5] }], receiverPlanes: [{ normal: [0, 1, 0], constant: .55 }], planesComplete: true,
           features: { reflections: true, indirect: false, transmission: false, participatingMedia: false } });
         device.pushErrorScope('validation'); const e = device.createCommandEncoder();
+        const inputTicket = characterInputs?.stage({ encoder: e, pose: { generation: f + 1, previousGeneration: f, previousValid: true, previousGeometry: previous }, staticWorld: true, spheres: true });
         if (query) { const p = e.beginComputePass({ timestampWrites: { querySet: query, beginningOfPassWriteIndex: f * 2 } }); p.end(); }
         const ticket = graph.encode({ encoder: e, sceneGroup, frame: { generation: f + 1, viewId: 'camera', sceneEpoch: 1, opticsEpoch: f >= 72 ? 2 : 1, transportEpoch: 1, originEpoch: 1 },
-          sequence: { sampleIndex: f % 64, count: 64, seed: 0 }, guidePolicyBuffer: policyBuffer, previousGeometryBuffer: previousBuffer, reactivePlan,
+          sequence: { sampleIndex: f % 64, count: 64, seed: 0 }, guidePolicyBuffer: inputTicket?.guidePolicyBuffer ?? policyBuffer, previousGeometryBuffer: inputTicket?.previousGeometryBuffer ?? previousBuffer, reactivePlan,
           ...(fallback ? { fallback, physicalDemand: new Uint32Array(graph.plan.tileMaskWords).fill(sampling === 'all' ? 1 : 0) } : {}) });
         if (query) { const p = e.beginComputePass({ timestampWrites: { querySet: query, endOfPassWriteIndex: f * 2 + 1 } }); p.end(); e.resolveQuerySet(query, f * 2, 2, queryBuffer, f * 256); e.copyBufferToBuffer(queryBuffer, f * 256, readQuery, f * 256, 16); }
         const snapshot = f === 0 || f >= 64 || [3, 15, 31, 63].includes(f), specs = [['sample', ticket.inspection.sample, 8], ...(snapshot ? [['guide', ticket.inspection.guide, 16], ['normal', ticket.inspection.normal, 8], ['motion', ticket.inspection.motion, 8], ['mask', ticket.inspection.reactive, 4], ['mean', ticket.inspection.mean, 16], ['display', ticket.output, 8]] : [])];
         const reads = specs.map(([id, t, bpp]) => { const row = Math.ceil(W * bpp / 256) * 256, b = buffer(row * H, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ); e.copyTextureToBuffer({ texture: t }, { buffer: b, bytesPerRow: row }, [W, H]); return { id, b, row, bpp }; });
-        device.queue.submit([e.finish()]); await ticket.afterSubmit(device.popErrorScope()); const raw = {};
+        device.queue.submit([e.finish()]); await Promise.all([ticket.afterSubmit(device.popErrorScope()), inputTicket?.afterSubmit(e)]); const raw = {};
         for (const { id, b, row, bpp } of reads) { await b.mapAsync(GPUMapMode.READ); try { const data = new Uint8Array(b.getMappedRange()); raw[id] = Buffer.concat(Array.from({ length: H }, (_, y) => Buffer.from(data.subarray(y * row, y * row + W * bpp)))); } finally { b.unmap(); } if (snapshot) await save(`frame${f + 1}-${id}.bin`, raw[id]); }
         for (let i = 0; i < N * 4; i++) assert.ok(Number.isFinite(decodeHalf(raw.sample.readUInt16LE(i * 2))), 'Fresh physical HDR must be finite');
         if (baseline) {
@@ -153,14 +161,16 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
       if (query) { await readQuery.mapAsync(GPUMapMode.READ); try { await save('timestamps.bin', Buffer.from(new Uint8Array(readQuery.getMappedRange()))); } finally { readQuery.unmap(); } }
       const preview = new PNG({ width: W * 3, height: H * 2 });
       for (const [slot, frame] of [4, 16, 64, 65, 69, 73].entries()) { const data = images.find(i => i.frame === frame).bytes; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x, q = ((Math.floor(slot / 3) * H + y) * W * 3 + slot % 3 * W + x) * 4; for (let c = 0; c < 3; c++) { const v = Math.max(0, decodeHalf(data.readUInt16LE(p * 8 + c * 2))); preview.data[q + c] = Math.round(255 * (v / (1 + v)) ** (1 / 2.2)); } preview.data[q + 3] = 255; } } await save('preview.png', PNG.sync.write(preview));
-      assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []); const beforeDispose = graph.getStatus(); await graph.dispose();
-      return { executionPassed: true, size: [W, H], frames: 74, sampling, sourceAsset: poses[0].sourceAsset, characterTriangles: 94800, freshTransport: sampling !== 'empty', retainedHdrInputs: false,
+      assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []); const beforeDispose = graph.getStatus(), characterInputsBefore = characterInputs?.getStatus() ?? null;
+      await graph.dispose(); await characterInputs?.dispose();
+      return { executionPassed: true, size: [W, H], frames: 74, sampling, characterInputMode, characterInputsBefore, characterInputsAfter: characterInputs?.getStatus() ?? null,
+        sourceAsset: poses[0].sourceAsset, characterTriangles: 94800, freshTransport: sampling !== 'empty', retainedHdrInputs: false,
         records, maxMeanError, before, beforeDispose, afterDispose: graph.getStatus(), timestamp, errors,
         baselineComparison: baseline ? { byteExactReadbacks: comparedReadbacks, sampleFrames: sampling === 'empty' ? 0 : 74, baselineArchive: baselineArchive.split(/[\\/]/).at(-1), savedBytes: baseline.before.budgetBytes - before.budgetBytes } : null,
         qualityAccepted: false, performanceAccepted: false, ordinaryAccepted: false,
         scope: 'Fresh Direct/Specular/Glossy physical sample, central full-mesh guide, transport support and temporal owner in one graph with real pose/sphere/camera/optics changes. Controlled dry point-lit scene, not ordinary game/line/world/water/indirect/native GPU or game FPS.' };
     } catch (e) { failure = e; throw e; }
-    finally { const cleanup = []; if (graph) try { await graph.dispose(); } catch (e) { cleanup.push(e); } for (const r of owned) try { r.destroy(); } catch (e) { cleanup.push(e); } closing = true; let timer;
+    finally { const cleanup = []; if (graph) try { await graph.dispose(); } catch (e) { cleanup.push(e); } if (characterInputs) try { await characterInputs.dispose(); } catch (e) { cleanup.push(e); } for (const r of owned) try { r.destroy(); } catch (e) { cleanup.push(e); } closing = true; let timer;
       try { device.destroy(); await Promise.race([device.lost, new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Live graph destruction deadline')), 2000); })]); } catch (e) { cleanup.push(e); } finally { clearTimeout(timer); }
       if (cleanup.length) throw new AggregateError(failure ? [failure, ...cleanup] : cleanup, 'Live graph cleanup'); }
   });

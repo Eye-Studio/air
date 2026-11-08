@@ -82,6 +82,7 @@ const opticalSupportSources = ['engine/render/optical-reactive-plan.mjs',
   'engine/render/optical-temporal-settings.mjs', 'tools/optical-reactive-support-gpu.mjs',
   'native/tools/export-optical-reactive-support.mjs', 'tools/dawn-runtime-owner.mjs'];
 const opticalLiveSources = [...new Set([...opticalSupportSources, ...temporalOwnerSources,
+  'rhi/webgpu-optical-character-inputs.mjs', 'tools/optical-character-inputs-gpu.mjs',
   'shaders/webgpu/optical-temporal-sparse.mjs', 'engine/render/optical-physical-demand.mjs', 'tools/optical-sparse-gpu.mjs',
   'shaders/webgpu/optical-reactive-steps.mjs', 'engine/render/optical-dilation-plan.mjs',
   ...transportSources, 'engine/render/optical-live-plan.mjs',
@@ -90,10 +91,12 @@ const opticalLiveSources = [...new Set([...opticalSupportSources, ...temporalOwn
   'shaders/webgpu/optical-central-guide.mjs', 'shaders/webgpu/optical-primary-motion.mjs',
   'shaders/webgpu/optical-guide-normal.mjs', 'tools/optical-live-graph-gpu.mjs',
   'tools/verify-optical-live-readbacks.mjs'])];
+const characterInputSources = ['rhi/webgpu-optical-character-inputs.mjs', 'engine/character/previous-geometry.mjs',
+  'engine/render/optical-motion-frame.mjs', 'tools/optical-character-inputs-gpu.mjs', 'tools/dawn-runtime-owner.mjs'];
 
 export async function pack([input, output, mode = 'frame', native, priorRun, sharedArchive]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
-  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support', 'optical-live', 'optical-sparse'].includes(mode));
+  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support', 'optical-live', 'optical-sparse', 'character-inputs'].includes(mode));
   if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support'].includes(mode) && isAbsolute(native));
   if (priorRun) assert.ok(['transport', 'optical-motion'].includes(mode) && isAbsolute(priorRun));
   let sharedIndex;
@@ -110,6 +113,12 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
     assert.ok(!native && !priorRun);
     const { verifyOpticalLiveReadbacks } = await import('./verify-optical-live-readbacks.mjs');
     await verifyOpticalLiveReadbacks(input);
+    assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
+  } else if (mode === 'character-inputs') {
+    assert.ok(!native && !priorRun && !sharedArchive);
+    assert.equal(report.records.length, 4); assert.deepEqual(report.records.map(r => r.generation), [1, 2, 3, 4]);
+    assert.equal(report.simultaneousSlots, 3); assert.equal(report.reusedFirstSlot, true);
+    assert.equal(report.afterOff.bytes, 0); assert.equal(report.afterDispose.bytes, 0); assert.deepEqual(report.errors, []);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   } else if (mode === 'optical-sparse') {
     assert.ok(!native && !priorRun); assert.deepEqual(report.errors, []);
@@ -227,7 +236,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  const selectedSources = ['optical-live', 'optical-sparse'].includes(mode) ? opticalLiveSources : mode === 'optical-support' ? opticalSupportSources : mode === 'temporal-owner' ? temporalOwnerSources : mode === 'central-guide' ? centralGuideSources : mode === 'temporal' ? temporalSources : mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
+  const selectedSources = mode === 'character-inputs' ? characterInputSources : ['optical-live', 'optical-sparse'].includes(mode) ? opticalLiveSources : mode === 'optical-support' ? opticalSupportSources : mode === 'temporal-owner' ? temporalOwnerSources : mode === 'central-guide' ? centralGuideSources : mode === 'temporal' ? temporalSources : mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     const shared = sharedIndex?.sources[path];

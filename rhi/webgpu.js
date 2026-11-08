@@ -366,6 +366,18 @@ async function createWebGPURHI(canvas, {
     let exposureMeter = null;
     let dofOwner = null, dofHistory = null, dofMotionCut = false, dofOpticalFrameCut = false;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
+    let opticalCharacterInputs = null, opticalCharacterTicket = null;
+    function abortOpticalCharacterInputs() {
+      if (!opticalCharacterTicket) return;
+      const ticket = opticalCharacterTicket; opticalCharacterTicket = null;
+      try { ticket.discard(); }
+      catch (error) {
+        // Loss/failed retirement can invalidate an encoded ticket before the
+        // host abandons its encoder. Continue cleanup without freeing its slot.
+        const state = opticalCharacterInputs?.getStatus();
+        if (!state?.lost && !state?.closed && !state?.failed) throw error;
+      }
+    }
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
@@ -951,9 +963,28 @@ async function createWebGPURHI(canvas, {
       ensureOutputDofPipeline,
       getLayeredDofStatus() { return dofOwner ? { ...dofOwner.getStatus(), active: dofFrameApplied,
         kernel: layeredDofKernel, radianceReady: proPipelines.hasDofRadiance({ reactive: dofOwner.reactive }) } : null; },
+      prepareOpticalCharacterInputs({ enabled = false } = {}) {
+        if (typeof enabled !== 'boolean') throw TypeError('Explicit optical character input demand required');
+        if (disposed || encoder) throw Error('Prepare optical character inputs outside an active frame');
+        if (!opticalCharacterInputs) {
+          if (!enabled) return Promise.resolve(false);
+          if (typeof window.EngineOpticalCharacterInputs?.create !== 'function') throw Error('Optical character input module unavailable');
+          opticalCharacterInputs = window.EngineOpticalCharacterInputs.create({ device });
+        }
+        return opticalCharacterInputs.prepare({ enabled });
+      },
+      stageOpticalCharacterSnapshot(pose, { staticWorld = false, spheres = false } = {}) {
+        if (disposed || !encoder || !frame || frame.skipSceneRender || opticalCharacterTicket || !opticalCharacterInputs)
+          throw Error('Optical character inputs require one prepared active scene frame');
+        opticalCharacterTicket = opticalCharacterInputs.stage({ encoder, pose, staticWorld, spheres });
+        return Object.freeze({ previousGeometryBuffer: opticalCharacterTicket.previousGeometryBuffer,
+          guidePolicyBuffer: opticalCharacterTicket.guidePolicyBuffer });
+      },
+      getOpticalCharacterInputStatus() { return opticalCharacterInputs?.getStatus() ?? null; },
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
+        abortOpticalCharacterInputs();
         lease?.onDeviceLost(null);
         rigidLifetime.abort();
         abortTransmissionSample();
@@ -978,6 +1009,7 @@ async function createWebGPURHI(canvas, {
           await Promise.allSettled([dofStopped, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
+          await opticalCharacterInputs?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
@@ -1071,6 +1103,7 @@ async function createWebGPURHI(canvas, {
             // and history; the next host packet rebuilds the exact CPU BVH.
             gpuTimer?.cancelActive();
             characterPass?.abort?.(encoder);
+            abortOpticalCharacterInputs();
             abortTransmissionSample();
             encoder = null;
             if (dofHistory?.frameOpen) dofHistory.discardFrame();
@@ -1570,7 +1603,11 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        if (opticalCharacterTicket) {
+          const ticket = opticalCharacterTicket; opticalCharacterTicket = null;
+          ticket.afterSubmit(encoder).catch(error => { if (!disposed) console.error('Optical character input retirement failed:', error); });
+        }
         if (dofHistory?.frameOpen) dofHistory.afterSubmit();
         if (dofOwner?.getStatus().frameOpen) dofOwner.afterSubmit();
         targets.afterAerialComparisonSubmit?.();
@@ -1614,6 +1651,7 @@ async function createWebGPURHI(canvas, {
         if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame();
         if (dofHistory?.frameOpen) dofHistory.discardFrame();
         await dofOwner?.dispose();
+        await opticalCharacterInputs?.dispose();
         await exposureMeter?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();

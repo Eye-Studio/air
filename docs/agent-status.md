@@ -21,6 +21,23 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Optical character GPU inputs: `docs/dof-character-gpu-inputs-2026-11-08.md`.
+  New bounded owner registered lazily in browser modules and wired to RHI
+  prepare/stage/submit/discard/dispose. At most3 geometry/policy slots, full
+  packet/topology checks; prefix uploads only after unchanged topology proof.
+  Fresh teardown fence includes discarded writes, failures quarantine until
+  actual loss. Abort handles owner-invalidated tickets without skipping cleanup.
+  Actual managed74frame full-mesh graph105outputs+74hashes exact, separate3slot
+  concurrent GPU consumer/reuse/discard controls pass, zeroGPUerrors/ownedexit0.
+  Slot1,925,972B/reserve5,777,916B additional tograph; CPUcost not admitted.
+  Ordinary bank/primary/output/demand wiring remains OPEN; no new public release.
+  Next qualify optical line-light transport before routing the real Lab (cannot
+  silently drop its lamps), and remove the packet validators' implicit SAB-global
+  assumption before unisolated-browser rollout. No ordinary image/FPS claim.
+  FinalNode4996pass/38skip/0fail; webbuild147.0s, offlineCargo/passassembly pass.
+  Disposal harnesses explicitly include optical owner; optical failure retains
+  borrowed resources for retry. Independent review confirms loss-abort fix.
+
 - Production character pose bridge: `docs/dof-character-pose-bridge-2026-11-08.md`.
   Newshared optical-pose-history, lazyexplicitdemand incharacter/index.js;
   ownpresented root/local/F64origin, never rastereye matrices. CPU/GPU BVHinput

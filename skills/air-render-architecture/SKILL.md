@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optical character GPU input bridge: `../../docs/dof-character-gpu-inputs-2026-11-08.md`.
+Lazy RHI prepare/stage, at most three separate geometry/policy slots, exact ABI
+and topology checks, full initial/prefix reuse upload. Submit before fence hook;
+queue completion is NOT validation. Fresh teardown fence includes discarded
+writes; failures quarantine until loss. Abort tolerates already-invalidated
+tickets without freeing slots. Actual managed graph105 outputs/74 hashes exact,
+three concurrent GPU consumers pass. Ordinary bank/output/native remain open.
+
 Sparse optical input ownership: `../../docs/dof-sparse-provenance-2026-11-08.md`.
 Optional graph physical-demand texture DISTINCT from allones centralguide mask.
 Borrowed reconstructed fallback never physicalcount/history. Skip empty tiles,

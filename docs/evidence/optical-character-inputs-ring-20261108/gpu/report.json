@@ -1,0 +1,120 @@
+{
+  "executionPassed": true,
+  "records": [
+    {
+      "generation": 1,
+      "bytes": 128,
+      "sha256": "84f8c2ee45609fe323abc863cf3272f5fd956f5f1ad0cc4f080c08f0d8914e52"
+    },
+    {
+      "generation": 2,
+      "bytes": 128,
+      "sha256": "e3dafe13293c2ee8e105078ffad666834ae64748ec1f4df823dda14d84700899"
+    },
+    {
+      "generation": 3,
+      "bytes": 128,
+      "sha256": "04ae342574e5ee782901954494d4c72afb27c8d4cd75240ce13f64528a5530db"
+    },
+    {
+      "generation": 4,
+      "bytes": 128,
+      "sha256": "889121949cbb0e966787e276c5fd58cefa858642368026c6da36c13d0b082da5"
+    }
+  ],
+  "beforeOff": {
+    "enabled": true,
+    "closed": false,
+    "lost": false,
+    "ready": true,
+    "pending": false,
+    "failed": false,
+    "slots": 3,
+    "inFlight": 0,
+    "reservedBytes": 384,
+    "bytes": 384,
+    "lastSubmittedGeneration": 4,
+    "submissionValidation": "not-observed"
+  },
+  "afterOff": {
+    "enabled": false,
+    "closed": false,
+    "lost": false,
+    "ready": false,
+    "pending": false,
+    "failed": false,
+    "slots": 0,
+    "inFlight": 0,
+    "reservedBytes": 0,
+    "bytes": 0,
+    "lastSubmittedGeneration": 4,
+    "submissionValidation": "not-observed"
+  },
+  "afterDispose": {
+    "enabled": false,
+    "closed": true,
+    "lost": false,
+    "ready": false,
+    "pending": false,
+    "failed": false,
+    "slots": 0,
+    "inFlight": 0,
+    "reservedBytes": 0,
+    "bytes": 0,
+    "lastSubmittedGeneration": 4,
+    "submissionValidation": "not-observed"
+  },
+  "errors": [],
+  "simultaneousSlots": 3,
+  "reusedFirstSlot": true,
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Actual shader reads of three immutable in-flight geometry/policy slots, prefix reuse and discard-only shutdown. Not a rendered character, ordinary optics or FPS measurement.",
+  "pins": {
+    "source-rhi__webgpu-optical-character-inputs.mjs.txt": {
+      "bytes": 9501,
+      "sha256": "ad4a4d27b758343d2da5bc8bfb5d0e69ed7af7e465924a2aae6a5d55cf8905da"
+    },
+    "source-tools__optical-character-inputs-gpu.mjs.txt": {
+      "bytes": 7652,
+      "sha256": "e3c19294f2dc3da4b7b486dff27d31f312e3f1f119c459b47da9a5aa4f1a3084"
+    },
+    "consumer.wgsl": {
+      "bytes": 382,
+      "sha256": "fa34be7164e0b706c96c06ef4ad214944d33bf08239ea781b0bff401276e04aa"
+    },
+    "frame1-expected.bin": {
+      "bytes": 128,
+      "sha256": "84f8c2ee45609fe323abc863cf3272f5fd956f5f1ad0cc4f080c08f0d8914e52"
+    },
+    "frame1-actual.bin": {
+      "bytes": 128,
+      "sha256": "84f8c2ee45609fe323abc863cf3272f5fd956f5f1ad0cc4f080c08f0d8914e52"
+    },
+    "frame2-expected.bin": {
+      "bytes": 128,
+      "sha256": "e3dafe13293c2ee8e105078ffad666834ae64748ec1f4df823dda14d84700899"
+    },
+    "frame2-actual.bin": {
+      "bytes": 128,
+      "sha256": "e3dafe13293c2ee8e105078ffad666834ae64748ec1f4df823dda14d84700899"
+    },
+    "frame3-expected.bin": {
+      "bytes": 128,
+      "sha256": "04ae342574e5ee782901954494d4c72afb27c8d4cd75240ce13f64528a5530db"
+    },
+    "frame3-actual.bin": {
+      "bytes": 128,
+      "sha256": "04ae342574e5ee782901954494d4c72afb27c8d4cd75240ce13f64528a5530db"
+    },
+    "frame4-expected.bin": {
+      "bytes": 128,
+      "sha256": "889121949cbb0e966787e276c5fd58cefa858642368026c6da36c13d0b082da5"
+    },
+    "frame4-actual.bin": {
+      "bytes": 128,
+      "sha256": "889121949cbb0e966787e276c5fd58cefa858642368026c6da36c13d0b082da5"
+    }
+  }
+}

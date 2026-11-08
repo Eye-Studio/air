@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical character GPU inputs: `docs/dof-character-gpu-inputs-2026-11-08.md`.
+Bounded immutable packet/policy slots, fresh fences and actual RHI lifecycle;
+managed full-mesh105 readbacks/74 hashes exact, three concurrent consumers pass.
+Not ordinary optics, GPU validation attestation, native parity or FPS acceptance.
+
 Production character optical pose bridge: `docs/dof-character-pose-bridge-2026-11-08.md`.
 Presented root/local/F64-origin ownership, lazy typed payload, CPU/GPU BVH
 snapshots and actual host commit/discard. Full-asset CPU parity only; ordinary
