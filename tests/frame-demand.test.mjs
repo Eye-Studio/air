@@ -60,7 +60,7 @@ test('actual host gate follows simulation/audio/pose/HUD but precedes GPU packet
     'characterLayer.update(characterDt', 'renderClockHud(clockHud, simulationDate, timeScale)']) {
     assert.ok(app.indexOf(before) < start && app.indexOf(before) >= 0, before);
   }
-  for (const after of ['characterLayer.buildShadowBvh()', 'rocketWorld?.captureFrame()',
+  for (const after of ['characterLayer.buildShadowBvh()', '(rocketWorld??forestWorld)?.captureFrame()',
     'window.EnginePresenter.presentFrame(rhi, framePacket', 'characterLayer.commitPresentedPose()', 'motionHistory?.commit(key,']) {
     assert.ok(app.indexOf(after) > end, after);
   }

@@ -1,6 +1,11 @@
 (function () {
-  function createRaySceneWGSL() {
-    return `
+  function createRaySceneWGSL(options = {}) {
+    if (!options || typeof options !== 'object' || Array.isArray(options)
+        || Object.keys(options).some(key => key !== 'orbitalGeometry')
+        || options.orbitalGeometry !== undefined && typeof options.orbitalGeometry !== 'boolean') {
+      throw TypeError('Ray scene orbitalGeometry must be boolean');
+    }
+    const source = `
 fn sampleGroundTexture(normal: vec3f, footprint: f32) -> vec3f {
   // Body-fixed Air coordinates: +Z Greenwich, +X 90E, +Y north.
   let uTex = atan2(normal.x, normal.z) / 6.2831853 + 0.5;
@@ -261,6 +266,15 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
   return traceSceneEx(ro, rd, 0.0);
 }
 `;
+    if (options.orbitalGeometry !== false) return source;
+    const marker = '\n  if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {';
+    const start = source.indexOf(marker);
+    const end = source.indexOf('\n  let bodyHit = intersectGravityBodyHit(ro, rd);', start);
+    if (start < 0 || end < start || source.indexOf(marker, start + 1) !== -1) {
+      throw Error('Canonical orbital scene branch changed');
+    }
+    // Topology only: retain the planet and every ordinary object query.
+    return source.slice(0, start) + source.slice(end);
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

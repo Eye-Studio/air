@@ -213,7 +213,7 @@
         primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
       gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
       litColorTexture = createProStorageTexture(width, height, 'rgba16float');
-      fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true);
+      fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true, GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST);
       characterDepthTexture = device.createTexture({
         size: [width, height], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT,
       });
@@ -394,6 +394,7 @@
           focusOutView: state.focusStorageView,
         };
       },
+      getLocalFogTextures() { return { color: fxColorTexture, depth: gbufHit0 }; },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
         if(proPassOptions.deferOutput!==undefined&&typeof proPassOptions.deferOutput!=='boolean')throw TypeError('Pro deferOutput must be boolean');
         if(proPassOptions.deferOutput&&proPassOptions.outputOnly)throw Error('Cannot defer output-only dispatch');

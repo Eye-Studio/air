@@ -3,6 +3,17 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Forest prototype: docs/forest-prototype-2026-11-08.md. Browserregistration and
+LANbuild now exist:624trees/one46000tri mergedmesh, sharedtrunkcolliders,
+astronaut/free, localfog afterraster beforeoptics. No Earth imagery/detailIO.
+ActualisolatedGPUimage is NOT ordinarybrowser/planet/native/FPS acceptance.
+Secondarytreevisibility/shadows, realisticfoliage/LOD andfoglighting remainOPEN.
+Atmosphere toggle disablesfog. Keep next ordinary/native acceptance explicit.
+Scene defaults/contact follow-up: docs/forest-contacts-settings-2026-11-08.md.
+Temporary Lab DOM overrides restoreonclose, except explicit userinput; don't
+turn globallydisabled Atmosphere on merely to make fog visible. Actual installed
+Jolt checks selected forest contacts/rebases with runtime.36m sphere proxy.
+
 Geographic first-turn basis: docs/geographic-camera-handedness-2026-11-04.md.
 ENU east is NOT the engine's authored optical right: geographic view now uses
 -east to match forward cross right = up. Old basis mirrored on first effective

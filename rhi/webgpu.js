@@ -279,7 +279,7 @@ async function createWebGPURHI(canvas, {
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
-    primaryTransmission = true, primaryWater = true, worldGeometry = true,
+    primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
@@ -305,6 +305,7 @@ async function createWebGPURHI(canvas, {
     if (typeof cooperativeAtmosphere !== 'boolean') throw new TypeError('cooperativeAtmosphere must be boolean');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw new TypeError('Cooperative atmosphere requires a dry world');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
@@ -349,6 +350,7 @@ async function createWebGPURHI(canvas, {
     let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
+    let localFogPass=null,localFogPreparation=null;
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
     if(signal?.aborted)rigidLifetime.abort();
@@ -467,6 +469,7 @@ async function createWebGPURHI(canvas, {
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,
+      orbitalGeometry,
       globalRelief,
       cooperativeAtmosphere,
       cloudTransport,
@@ -871,10 +874,11 @@ async function createWebGPURHI(canvas, {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
+          await localFogPass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
           await refitPass?.dispose();
@@ -989,7 +993,13 @@ async function createWebGPURHI(canvas, {
         if (!cloudTransport && !lazyCloudTransport && nextFrame.cloudLayer?.enabled) {
           throw new Error('Scene requires cloud transport; recreate the renderer with that capability');
         }
-        if (!primaryTransmission && ((nextFrame.gravityBodyRadius ?? 6371000) > 0.5 || nextFrame.waterBodies?.length)) {
+        if (nextFrame.orbitalGeometry !== undefined && typeof nextFrame.orbitalGeometry !== 'boolean') {
+          throw new TypeError('Frame orbitalGeometry must be boolean');
+        }
+        if (!orbitalGeometry && nextFrame.orbitalGeometry !== false) {
+          throw new Error('Scene topology requires an explicit absent orbital geometry declaration');
+        }
+        if (!primaryTransmission && ((orbitalGeometry && (nextFrame.gravityBodyRadius ?? 6371000) > 0.5) || nextFrame.waterBodies?.length)) {
           throw new Error('Scene topology requires primary transmission; recreate the renderer with that capability');
         }
         if (!worldGeometry && nextFrame.gravityBodyRadius !== 0) {
@@ -1053,7 +1063,7 @@ async function createWebGPURHI(canvas, {
           } catch (error) { console.error('Transmission observation start failed:', error); requestTransmission('observer-start'); }
         }
         characterPass?.beginFrame?.({mappedUploadAllowed: frame.characterMappedUploadAllowed === true});
-        rigidPass?.beginFrame();rocketPlumePass?.beginFrame();
+        rigidPass?.beginFrame();rocketPlumePass?.beginFrame();localFogPass?.beginFrame();
       },
       drawView(view) {
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
@@ -1178,6 +1188,20 @@ async function createWebGPURHI(canvas, {
         const created=await rocketPlumePreparation;
         if(disposed){created.dispose();throw Error('Rocket plume closed during creation');}
         rocketPlumePass=created;
+      },
+      async prepareLocalFog(){
+        mutableRigidResources();
+        if(!localFogPreparation)localFogPreparation=onStage('Local fog',()=>window.EngineLocalFog.create(device));
+        const created=await localFogPreparation;
+        if(disposed){await created.dispose();throw Error('Local fog closed during preparation');}
+        localFogPass=created;
+      },
+      drawLocalFog(volume,view,viewport){
+        if(!localFogPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Local fog requires unfinished real view');
+        const up=volume.axes[1],sun=frame.sunDir,altitude=sun?up[0]*sun.x+up[1]*sun.y+up[2]*sun.z:0;
+        const sky=frame.enableSun?Math.max(0,(frame.sunIntensity??0)/36)*Math.max(.02,altitude):.01;
+        localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
+          sourceRadiance:[.10*sky+.002,.13*sky+.003,.15*sky+.004]});
       },
       uploadRigidMesh(mesh,{colorURL,flipY=false}={}){
         mutableRigidResources();

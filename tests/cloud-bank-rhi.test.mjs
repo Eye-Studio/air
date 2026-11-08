@@ -14,7 +14,7 @@ function host({ lazy = true } = {}) {
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
     needsTransmissionObservation:()=>false,exposureMeter:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
-    primaryWater: true, primaryTransmission: true, worldGeometry: true,
+    primaryWater: true, primaryTransmission: true, worldGeometry: true, orbitalGeometry: true,
     cloudTransport: false, lazyCloudTransport: lazy,
     proPipelines: { cloudTransport: false,
       publishCore: () => false, isCoreReady: () => true,
@@ -22,7 +22,7 @@ function host({ lazy = true } = {}) {
       publishCloudTransport() { events.push('publish'); this.cloudTransport = state.ready; return state.ready; } },
     ensureCloudAtmosphere() { events.push('cloudAtmosphere'); },
     refitPublication: null, overlayViews: [], gpuTimer: null,
-    characterPass: null, rigidPass: null, rocketPlumePass: null,
+    characterPass: null, rigidPass: null, rocketPlumePass: null, localFogPass: null,
     device: { createCommandEncoder() { events.push('encoder'); return {}; } },
     targets: { beginFrame(frame) { events.push(['frame', frame.cloudLayer?.enabled]); } },
   };

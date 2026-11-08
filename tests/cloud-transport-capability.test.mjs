@@ -64,7 +64,7 @@ test('RHI forwards cloud capability to every shader family and rejects enabled c
   const start = host.indexOf('if (!cloudTransport && !lazyCloudTransport && nextFrame.cloudLayer?.enabled)');
   const end = host.indexOf('if (!primaryTransmission', start);
   assert.ok(start > 0 && end > start && end < host.indexOf('frame = nextFrame;', end));
-  const guard = new Function('nextFrame', 'cloudTransport', 'lazyCloudTransport = false', host.slice(start, end));
+  const guard = new Function('nextFrame', 'cloudTransport', 'lazyCloudTransport = false', 'orbitalGeometry = true', host.slice(start, end));
   guard({}, false);
   guard({ cloudLayer: { enabled: false } }, false);
   guard({ cloudLayer: { enabled: true } }, true);

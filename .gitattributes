@@ -12,3 +12,5 @@ docs/evidence/aerial-ground-8cd90-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/transmission-earth-f5c14-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/compiler-foreground-release-2026-11-02/** -text whitespace=cr-at-eol
 docs/evidence/native-reflection-demand-main-gpu-20261105.log -text whitespace=cr-at-eol,-blank-at-eof
+docs/evidence/local-fog-volume-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/forest-prototype-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

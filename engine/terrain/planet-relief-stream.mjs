@@ -12,8 +12,8 @@ const ROOT = '/assets/world/terrain/global';
 const SHA = '28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b';
 const SIZE = 9331232;
 
-async function loadBaseRelief({ fetch: fetchPort = globalThis.fetch,
-  crypto = globalThis.crypto, signal, radius, detail } = {}) {
+async function loadOverviewRelief({ fetch: fetchPort, crypto, signal }) {
+  signal?.throwIfAborted();
   const abort = new AbortController();
   const stop = () => abort.abort(signal?.reason);
   signal?.addEventListener('abort', stop, { once: true });
@@ -21,7 +21,9 @@ async function loadBaseRelief({ fetch: fetchPort = globalThis.fetch,
   const timer = setTimeout(() => abort.abort(Error('Global relief deadline')), 30000);
   let reader;
   try {
+    abort.signal.throwIfAborted();
     const response = await fetchPort(`${ROOT}/relief-10min.airdem`, { signal: abort.signal, cache: 'force-cache' });
+    abort.signal.throwIfAborted();
     if (!response.ok) throw Error(`Global relief HTTP ${response.status}`);
     const length = response.headers.get('content-length');
     if (length !== null && Number(length) !== SIZE) throw Error('Global relief transfer size');
@@ -32,22 +34,42 @@ async function loadBaseRelief({ fetch: fetchPort = globalThis.fetch,
       if (used + value.byteLength > SIZE || ++chunks > 16384) throw Error('Global relief transfer budget');
       bytes.set(value, used); used += value.byteLength;
     }
-    if (used !== SIZE || abort.signal.aborted) throw Error('Global relief incomplete or cancelled');
+    abort.signal.throwIfAborted();
+    if (used !== SIZE) throw Error('Global relief incomplete transfer');
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    abort.signal.throwIfAborted();
     if (Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== SHA) throw Error('Global relief integrity');
-    if (abort.signal.aborted) throw abort.signal.reason;
     const overview = decodeGlobalRelief(bytes);
-    let relief = overview;
-    if (detail) relief = await loadFineRelief(relief, { ...detail, radius, signal: abort.signal, fetch: fetchPort, crypto });
-    return Object.freeze({ overview, relief, packet: relief.gpuPacket(radius), source: relief.detail
-      ? 'NOAA ETOPO 2022 / 60 arcsecond window + global overview'
-      : 'NOAA ETOPO 2022 / 10 arcminute overview' });
+    abort.signal.throwIfAborted();
+    return overview;
   } catch (error) {
-    await reader?.cancel(error).catch(() => {});
+    await reader?.cancel(abort.signal.aborted ? abort.signal.reason : error).catch(() => {});
+    abort.signal.throwIfAborted();
     throw error;
   } finally {
     reader?.releaseLock(); clearTimeout(timer); signal?.removeEventListener('abort', stop);
   }
+}
+
+async function loadBaseRelief({ fetch: fetchPort = globalThis.fetch,
+  crypto = globalThis.crypto, signal, radius, detail } = {}) {
+  // Overview transfer/verification owns only its own deadline. Fine relief has
+  // a separate bounded lifetime; never pass it the almost-expired overview one.
+  const overview = await loadOverviewRelief({ fetch: fetchPort, crypto, signal });
+  signal?.throwIfAborted();
+  let relief = overview;
+  try {
+    if (detail) relief = await loadFineRelief(overview, { ...detail, radius, signal, fetch: fetchPort, crypto });
+  } catch (error) {
+    signal?.throwIfAborted();
+    throw error;
+  }
+  signal?.throwIfAborted();
+  const packet = relief.gpuPacket(radius);
+  signal?.throwIfAborted();
+  return Object.freeze({ overview, relief, packet, source: relief.detail
+    ? 'NOAA ETOPO 2022 / 60 arcsecond window + global overview'
+    : 'NOAA ETOPO 2022 / 10 arcminute overview' });
 }
 
 export async function loadGlobalRelief(options = {}) {

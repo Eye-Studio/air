@@ -36,7 +36,7 @@ test('production selector removes water geometry only for explicit water-free to
   assert.doesNotMatch(reduced.files['direct-prepare.wgsl'], /fn traceWaterSecondaryGeometry\(/);
   assert.ok(reduced.files['direct-prepare.wgsl'].length < full.files['direct-prepare.wgsl'].length);
   const pipelineSource = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-  assert.match(pipelineSource, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability,\s*pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'\s*&& primaryWater === false && bank.cloudTransport === false \}\)/);
+  assert.match(pipelineSource, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability,\s*pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'\s*&& primaryWater === false && bank.cloudTransport === false \}\)/);
 });
 
 test('water capability is independent of ring transmission and rejects later water before encoder work', () => {
@@ -46,7 +46,7 @@ test('water capability is independent of ring transmission and rejects later wat
   const end = rhi.indexOf('        frame = nextFrame;', start);
   assert.ok(end > start);
   const guard = new Function('nextFrame', 'primaryWater', 'primaryTransmission',
-    `const disposed=false, encoder=null, worldGeometry=true, cloudTransport=true; ${rhi.slice(start, end)}`);
+    `const disposed=false, encoder=null, worldGeometry=true, orbitalGeometry=true, cloudTransport=true; ${rhi.slice(start, end)}`);
   guard({ gravityBodyRadius: 6371000, waterBodies: [] }, false, true);
   assert.throws(() => guard({ gravityBodyRadius: 6371000, waterBodies: [{}] }, false, true), /primary water/);
   guard({ gravityBodyRadius: 6371000, waterBodies: [{}] }, true, true);

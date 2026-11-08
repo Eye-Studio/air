@@ -17,7 +17,7 @@
     while (teardownJobs.size) await Promise.allSettled([...teardownJobs]);
     if (teardownError) throw teardownError;
   }
-  const SCENES = new Set(['earth', 'rocket', 'orbit', 'lake', 'lab-room', 'glass-liquid']);
+  const SCENES = new Set(['earth', 'rocket', 'orbit', 'lake', 'forest', 'lab-room', 'glass-liquid']);
   const groundRoute = /^\/ground(?:\/|$)/.test(location.pathname);
   const initialUrl = new URL(location.href);
   const documentOwnsGlass = initialUrl.searchParams.get('scene') === 'glass-liquid'

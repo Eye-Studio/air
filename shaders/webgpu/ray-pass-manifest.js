@@ -26,7 +26,7 @@
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
-    { fn: 'createRaySceneWGSL' },
+    { fn: 'createRaySceneWGSL', args: ['sceneOptions'] },
     { fn: 'createRayShadowSamplingWGSL' },
     { fn: 'createRayShadowLocalWGSL' },
     { fn: 'createRayLineLightShadingWGSL', args: ['lineLighting'] },
@@ -55,7 +55,7 @@
 
   const TRACE_SCENE = [
     { fn: 'createRayCharacterWGSL' },
-    { fn: 'createRaySceneWGSL' },
+    { fn: 'createRaySceneWGSL', args: ['sceneOptions'] },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
   ];
@@ -82,7 +82,7 @@
         { fn: 'createRayCharacterWGSL' },
         { fn: 'createRayLineLightsWGSL' },
         { fn: 'createRayBoxMaterialsWGSL' },
-        { fn: 'createRaySceneWGSL' },
+        { fn: 'createRaySceneWGSL', args: ['sceneOptions'] },
         { fn: 'createRayPrimaryEntryWGSL' },
       ],
     },
@@ -100,7 +100,7 @@
         ...SKY_STACK,
         { fn: 'createRayLineLightsWGSL' },
         { fn: 'createRayBoxMaterialsWGSL' },
-        { fn: 'createRaySceneWGSL' },
+        { fn: 'createRaySceneWGSL', args: ['sceneOptions'] },
         { fn: 'createRayAmbientWGSL' },
         ...SHADING,
         ...SHADOWS,
@@ -382,6 +382,9 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if (params?.orbitalGeometry !== undefined && typeof params.orbitalGeometry !== 'boolean') {
+      throw TypeError('orbitalGeometry must be boolean');
+    }
     if (params?.globalRelief !== undefined && typeof params.globalRelief !== 'boolean') {
       throw TypeError('globalRelief must be boolean');
     }
@@ -395,6 +398,7 @@
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
     const resolvedParams = {
       ...params,
+      sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false },
       primarySkyDeferred: primarySkyDeferred(params),
       skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true },
       rayIntersectionsOptions: {
