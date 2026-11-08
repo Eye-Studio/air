@@ -8,6 +8,7 @@ import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-tr
 import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { packApertureVisibilityFrame } from '../engine/render/aperture-visibility-frame.mjs';
+import { restoreDefaultOrbitalManifestWiring } from './helpers/box-source-revision.mjs';
 
 const root = new URL('../docs/evidence/aperture-visibility-20261107/', import.meta.url);
 const read = name => readFile(new URL(name, root));
@@ -23,7 +24,10 @@ test('entry-v0 historical: aperture visibility evidence authenticates77 files an
     const bytes = await read(pin.file); assert.equal(bytes.length, pin.bytes); assert.equal(sha(bytes), pin.sha256);
   }
   for (const pin of index.sources) {
-    const current = (await readFile(new URL('../' + pin.path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    let current = (await readFile(new URL('../' + pin.path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    if (pin.path === 'shaders/webgpu/ray-pass-manifest.js') {
+      current = restoreDefaultOrbitalManifestWiring(current);
+    }
     assert.equal(current, (await read(pin.file)).toString()); assert.equal(sha(current), pin.sha256);
   }
 });

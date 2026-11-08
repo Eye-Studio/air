@@ -256,7 +256,7 @@
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
@@ -285,6 +285,7 @@
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
@@ -370,7 +371,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
@@ -499,7 +500,7 @@
         const fieldStage = Boolean(AERIAL_FIELD_ENTRIES[passId]);
         if (fieldStage && !bank.aerialFieldGraph) {
           if (bank.cloudTransport || bank.reliefSourceCapability !== 'full') throw Error('Aerial field source requires full clear bank');
-          const source = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry: true,
+          const source = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry: true, orbitalGeometry,
             primaryWater: false, lineLighting, globalRelief, cloudTransport: false,
             primarySkyDeferred: false, pruneStageFunctions: false });
           const graph = window.EngineAerialField.build(source);
@@ -508,7 +509,7 @@
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
         const code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
-          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,

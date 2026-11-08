@@ -15,7 +15,7 @@ function host({ lazy = true } = {}) {
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
     needsTransmissionObservation:()=>false,exposureMeter:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
-    primaryWater: true, primaryTransmission: true, worldGeometry: true,
+    primaryWater: true, primaryTransmission: true, worldGeometry: true, orbitalGeometry: true,
     cloudTransport: false, lazyCloudTransport: lazy,
     proPipelines: { cloudTransport: false,
       publishCore: () => false, isCoreReady: () => true,

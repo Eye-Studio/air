@@ -8,6 +8,7 @@ import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { createOpticalPresentationWGSL } from '../shaders/webgpu/optical-presentation.mjs';
 import { withRayPrimaryGBuffer } from '../shaders/webgpu/ray-primary-gbuffer.mjs';
 import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
+import { restoreDefaultOrbitalSceneWrapper, restoreDefaultOrbitalManifestWiring } from './helpers/box-source-revision.mjs';
 
 const root = new URL('../docs/evidence/optical-presentation-ray-primary-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -19,12 +20,16 @@ async function load(name) {
   const raw = pin.compressed ? gunzipSync(stored) : stored;
   assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256); return raw;
 }
-test('actual presentation receipts authenticate current sources and unchanged canonical optics', async () => {
+test('historical presentation receipts authenticate reviewed default-source evolution and unchanged canonical optics', async () => {
   assert.equal(index.mode, 'optical-presentation');
   for (const name of Object.keys(index.artifacts)) await load(name);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
-    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), saved);
+    let current=await readFile(new URL('../' + path, import.meta.url));
+    // Only default JS routing evolves here; no new GPU claim for absence mode.
+    if(path==='shaders/webgpu/ray-scene.js')current=restoreDefaultOrbitalSceneWrapper(current.toString());
+    if(path==='shaders/webgpu/ray-pass-manifest.js')current=restoreDefaultOrbitalManifestWiring(current.toString());
+    await assertRequalifiedOpticalSource(path, current, saved);
   }
   for (const [name, path] of [['tool-source.mjs.txt', 'tools/optical-presentation-gpu.mjs'],
     ['presentation-owner-source.mjs.txt', 'rhi/webgpu-optical-presentation.mjs'],

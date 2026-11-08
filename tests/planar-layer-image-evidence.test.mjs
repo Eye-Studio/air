@@ -14,6 +14,7 @@ import { createAdditiveDofCompositeWGSL } from '../shaders/webgpu/dof-additive-c
 import { createOpticalHybridCompositeWGSL } from '../shaders/webgpu/optical-hybrid-composite.mjs';
 import { packPlanarOpticalFaces } from '../engine/render/planar-optical-faces.mjs';
 import { planOpticalGeometryDemand, planOpticalGeometryTransition } from '../engine/render/optical-geometry-demand.mjs';
+import { restoreDefaultOrbitalSceneWrapper, restoreDefaultOrbitalManifestWiring } from './helpers/box-source-revision.mjs';
 
 const W = 512, H = 320, N = W * H;
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -58,7 +59,7 @@ for (const label of ['authored', 'downward']) {
   const transition = planOpticalGeometryTransition({ plan: core, transitionPixels: 16 });
   const selected = p => transition.words[Math.floor(Math.floor(p / W) / 8) * (W / 8) + Math.floor((p % W) / 8)] === 1;
 
-  test(`${label}: all 73 artifacts/current sources authenticate independently of repacked gzip storage`, async () => {
+  test(`${label}: all 73 historical artifacts and default-source revisions authenticate independently of repacked gzip storage`, async () => {
     assert.equal(Object.keys(archive.index.artifacts).length, 73);
     for (const name of Object.keys(archive.index.artifacts)) await load(name);
     for (const [name, pin] of Object.entries(report.pins)) {
@@ -67,7 +68,10 @@ for (const label of ['authored', 'downward']) {
       // archive blobs. The reader separately authenticates archive storage.
       if (name.startsWith('source-')) {
         const path = name.slice(7, -4).replaceAll('__', '/');
-        const current=text(await readFile(new URL('../' + path, import.meta.url)));
+        let current=text(await readFile(new URL('../' + path, import.meta.url)));
+        // Authenticated archived execution stays on the old default JS wrapper.
+        if(path==='shaders/webgpu/ray-scene.js')current=restoreDefaultOrbitalSceneWrapper(current);
+        if(path==='shaders/webgpu/ray-pass-manifest.js')current=restoreDefaultOrbitalManifestWiring(current);
         if(path==='shaders/webgpu/specular-planar-sources.mjs'){
           // Exact reviewed host extension, not new GPU evidence: default WGSL
           // and manifest remain compared byte/deep-exact below. The new guide

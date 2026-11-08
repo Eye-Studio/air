@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createOpticalEvidenceReader } from '../tools/helpers/optical-evidence-reader.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { restoreDefaultOrbitalSceneWrapper } from './helpers/box-source-revision.mjs';
 
 const archive = await createOpticalEvidenceReader(new URL('../docs/evidence/ray-box-exit-normal-20261108/', import.meta.url));
 const load = name => archive.readArtifact(name);
@@ -13,7 +14,7 @@ const text = b => b.toString().replaceAll('\r\n', '\n');
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
 const near = (a, b, e = 1e-12) => assert.ok(Math.abs(a - b) <= e, `${a} != ${b}`);
 
-test('current full Lab transport keeps all six prior HDR controls exact without whole-frame acceptance', async () => {
+test('archived exit-v1 full Lab transport keeps all six prior HDR controls exact without whole-frame acceptance', async () => {
   const current = await createOpticalEvidenceReader(new URL('../docs/evidence/optical-transport-box-exit-20261108/', import.meta.url));
   const previous = await createOpticalEvidenceReader(new URL('../docs/evidence/optical-transport-aov-20261108/', import.meta.url));
   for (const name of Object.keys(current.index.artifacts)) await current.readArtifact(name);
@@ -23,7 +24,8 @@ test('current full Lab transport keeps all six prior HDR controls exact without 
   for (const flag of ['ordinaryAccepted', 'qualityAccepted', 'performanceAccepted']) assert.equal(r[flag], false);
   for (const path of ['shaders/webgpu/ray-scene.js', 'tests/helpers/ray-transport.mjs'])
     assert.equal(text(await current.readArtifact('source-' + path.replaceAll('/', '__') + '.txt')),
-      text(await readFile(new URL('../' + path, import.meta.url))), path);
+      path==='shaders/webgpu/ray-scene.js'?restoreDefaultOrbitalSceneWrapper(text(await readFile(new URL('../' + path, import.meta.url)))):
+        text(await readFile(new URL('../' + path, import.meta.url))), path);
   for (const record of r.records) for (const role of record.roles) {
     const name = `${record.cameraCase}-${record.phase}-${role.role}-after.bin`;
     assert.deepEqual(await current.readArtifact(name), await previous.readArtifact(name));
@@ -44,7 +46,8 @@ test('all archive and report pins authenticate; recorded execution is only a D3D
   assert.match(report.scope, /not whole-renderer, image or FPS acceptance/);
   for (const path of ['shaders/webgpu/ray-scene.js', 'shaders/webgpu/ray-header.js'])
     assert.equal(text(await load('source-' + path.replaceAll('/', '__') + '.txt')),
-      text(await readFile(new URL('../' + path, import.meta.url))), path);
+      path==='shaders/webgpu/ray-scene.js'?restoreDefaultOrbitalSceneWrapper(text(await readFile(new URL('../' + path, import.meta.url)))):
+        text(await readFile(new URL('../' + path, import.meta.url))), path);
   // The archived loader snapshot is authenticated above, not compared with the
   // later loader that added explicit historical-revision selection.
 });

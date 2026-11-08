@@ -1,0 +1,41 @@
+[
+  {
+    "name": "inside-orbital-tube",
+    "origin": [
+      6571000,
+      0,
+      0
+    ],
+    "direction": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "name": "planet-preserved",
+    "origin": [
+      6371100,
+      0,
+      0
+    ],
+    "direction": [
+      -1,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "opaque-sphere-preserved",
+    "origin": [
+      6571000,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ]
+  }
+]

@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Explicit orbital absence / forest first-frame admission:
+`docs/orbital-geometry-absence-2026-11-08.md`. Shared manifest/host/frame capability,
+branch-only elision, default byte parity and actual D3D12 planet/object controls.
+Not ordinary browser/FPS acceptance or native absence-profile activation.
 Native production profile: `docs/native-release-profile-2026-11-08.md`.
 Release Jolt window~122FPS selectedforest vs dev~81; scoped launcher profile/
 resource root, validated log-summary tool. No universalFPS/startup/package gate.

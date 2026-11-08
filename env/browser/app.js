@@ -1739,6 +1739,7 @@ async function initRHI() {
     nightTextureURL,
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
+    orbitalGeometry: Boolean(orbitalRing),
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
     characterMappedUploads: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('characterMappedUploads') === '1',
@@ -3344,6 +3345,7 @@ function render(timeMs) {
     characterInRayScene,
     characterTriCount: 0,
     gravityBodyRadius: sceneMode === 'lab-room' ? 0 : gravityBody.radius,
+    orbitalGeometry: Boolean(orbitalRing),
     useLabMaterials: sceneMode === 'lab-room',
     lineLightDrawGeometry: false,
   };

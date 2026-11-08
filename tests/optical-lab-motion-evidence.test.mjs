@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { summarizeOpticalPassTimestamps } from '../tools/helpers/optical-pass-profiler.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
+import { restoreDefaultOrbitalSceneWrapper, restoreDefaultOrbitalManifestWiring } from './helpers/box-source-revision.mjs';
 
 const root = new URL('../docs/evidence/optical-scheduling-lab-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -17,12 +18,16 @@ async function load(name, prior = false) {
   assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256); return raw;
 }
 
-test('moving authored Lab authenticates current execution, historical uninstrumented control and exact pixel parity', async () => {
+test('historical moving authored Lab authenticates execution, default-source evolution and exact uninstrumented pixel parity', async () => {
   for (const name of Object.keys(index.artifacts)) await load(name);
   for (const name of Object.keys(index.priorArtifacts)) await load(name, true);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
-    assert.equal((await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n'), saved.toString().replaceAll('\r\n', '\n'), path);
+    let current=(await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    // Compare historical default bytes, not a new orbital-absence execution.
+    if(path==='shaders/webgpu/ray-scene.js')current=restoreDefaultOrbitalSceneWrapper(current);
+    if(path==='shaders/webgpu/ray-pass-manifest.js')current=restoreDefaultOrbitalManifestWiring(current);
+    assert.equal(current, saved.toString().replaceAll('\r\n', '\n'), path);
   }
   const report = JSON.parse(await load('report.json')), prior = JSON.parse(await load('report.json', true));
   assert.equal(report.scenario, 'lab-profile'); assert.equal(prior.scenario, 'lab-motion');

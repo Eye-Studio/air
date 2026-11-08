@@ -56,6 +56,14 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Forest boundary contract: local fog density fades smoothly from its core to
+the ellipsoid edge; visibility is exp(-integrated extinction) along each ray,
+not a global camera-inside switch. Leaving the forest clears open directions
+gradually but still obscures views through the forest. The100m/1% target applies
+to paths inside the dense core, not every edge path. See
+`../../docs/local-fog-relief-deadline-2026-11-08.md` and
+`../../docs/orbital-geometry-absence-2026-11-08.md` for first-frame admission.
+
 Manual-focus demand: docs/disabled-feature-demand-2026-11-06.md. Only automatic
 focus scans scene intersections; shared forward/character visibility preparation
 must remain outside the guard. Preserve re-enable smoothing, cap/hidden player,

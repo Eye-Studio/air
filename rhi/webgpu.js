@@ -294,7 +294,7 @@ async function createWebGPURHI(canvas, {
     layeredDofKernel = layeredDofKernelRequested(),
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
-    primaryTransmission = true, primaryWater = true, worldGeometry = true,
+    primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
@@ -322,6 +322,7 @@ async function createWebGPURHI(canvas, {
     if (typeof cooperativeAtmosphere !== 'boolean') throw new TypeError('cooperativeAtmosphere must be boolean');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw new TypeError('Cooperative atmosphere requires a dry world');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
@@ -514,6 +515,7 @@ async function createWebGPURHI(canvas, {
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,
+      orbitalGeometry,
       globalRelief,
       cooperativeAtmosphere,
       cloudTransport,
@@ -1228,7 +1230,13 @@ async function createWebGPURHI(canvas, {
         if (!cloudTransport && !lazyCloudTransport && nextFrame.cloudLayer?.enabled) {
           throw new Error('Scene requires cloud transport; recreate the renderer with that capability');
         }
-        if (!primaryTransmission && ((nextFrame.gravityBodyRadius ?? 6371000) > 0.5 || nextFrame.waterBodies?.length)) {
+        if (nextFrame.orbitalGeometry !== undefined && typeof nextFrame.orbitalGeometry !== 'boolean') {
+          throw new TypeError('Frame orbitalGeometry must be boolean');
+        }
+        if (!orbitalGeometry && nextFrame.orbitalGeometry !== false) {
+          throw new Error('Scene topology requires an explicit absent orbital geometry declaration');
+        }
+        if (!primaryTransmission && ((orbitalGeometry && (nextFrame.gravityBodyRadius ?? 6371000) > 0.5) || nextFrame.waterBodies?.length)) {
           throw new Error('Scene topology requires primary transmission; recreate the renderer with that capability');
         }
         if (!worldGeometry && nextFrame.gravityBodyRadius !== 0) {

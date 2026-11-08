@@ -14,15 +14,26 @@ This short handoff does not replace or narrow that objective.
   see `docs/dof-coc-release-2026-11-07.md`. This is only the partial CoC/sky fix.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Existing localhost HTTPS4173 serves app.33ce326946.js and
-  character.2f8d638c84.js after149.6s build (6506ad515+settingsrestore).
+- Existing localhost HTTPS4173 serves app.16a36e92d1.js and
+  character.2f8d638c84.js after152.7s build (2425c6d0b+orbital absence).
   TrustedHTTPS bothbundles200 exactdisk; forestcard/atlases previouslyverified.
-  See docs/forest-prototype-2026-11-08.md for hashes. New optics unactivated;
+  See docs/orbital-geometry-absence-2026-11-08.md for hashes. New optics unactivated;
   publicversion above unchanged. Ordinarybrowser/FPS unverified.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Orbital absence: docs/orbital-geometry-absence-2026-11-08.md. Browser forest
+ring:null did NOT suppress implicit WGSL orbital geometry; first-frame RHI
+transmission guard rejected it. Shared strict orbitalGeometry option now removes
+only the hoop/tube branch, declared at bank+frame, forwarded all graph routes.
+Default true WGSL exact. Real owned D3D12 six dispatches: orbit hit124.68->miss,
+planet100m exact, opaque sphere995m correct; zero errors, exit0/2.21s. Receipt
+and10 focused tests pass. Final fullNode5351pass/38skip/0fail114.95s; assembly,
+offline nativecheck13.33s and webbuild152.7s pass. Trusted4173base-resolved scripts
+200/exactdisk. Native absence not activated; ordinary browser/FPS unavailable,
+no new public deploy. Full goal unchanged. No active GPU/Cargo job remains.
 
 Native release: docs/native-release-profile-2026-11-08.md. First offline Jolt
 releasebuild4m51s success; localEXE35806208B/SHA7c7478ba... (fullhashindoc).

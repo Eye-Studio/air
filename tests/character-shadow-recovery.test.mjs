@@ -124,7 +124,7 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
       setScene: (_frame, scene) => events.push(scene.characterShadowBvh ? 'upload:cpu-full-mesh' : 'upload:other'),
     },
     gpuTimer: { wrapEncoder: raw => raw, beginEncoder: () => events.push('timer:begin'), cancelActive: () => events.push('timer:cancel') },
-    primaryWater: true, primaryTransmission: true, worldGeometry: true, lineLighting: true, cloudTransport: true, lazyCloudTransport: false,
+    primaryWater: true, primaryTransmission: true, worldGeometry: true, orbitalGeometry: true, lineLighting: true, cloudTransport: true, lazyCloudTransport: false,
     device: { createCommandEncoder: () => ({}) },
     proPipelines: { publishCore: () => false, isCoreReady: () => true, publishTransmission: () => false },
     targets: { beginFrame: () => events.push('targets:begin') },

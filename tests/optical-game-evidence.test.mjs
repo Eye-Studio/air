@@ -11,6 +11,7 @@ import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
 import { createOpticalPresentationWGSL } from '../shaders/webgpu/optical-presentation.mjs';
+import { restoreDefaultOrbitalSceneWrapper, restoreDefaultOrbitalManifestWiring } from './helpers/box-source-revision.mjs';
 
 const root = new URL('../docs/evidence/optical-scheduling-default-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -22,13 +23,16 @@ async function load(name) {
   const raw = pin.compressed ? gunzipSync(stored) : stored;
   assert.equal(raw.length, pin.bytes); assert.equal(sha(raw), pin.sha256); return raw;
 }
-test('entry-v0 historical: controlled game GPU archive pins current executed sources without claiming ordinary game or performance acceptance', async () => {
+test('entry-v0 historical: controlled game GPU archive authenticates execution and reviewed default-source evolution without ordinary or performance acceptance', async () => {
   assert.equal(index.mode, 'optical-game');
   for (const name of Object.keys(index.artifacts)) await load(name);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
-    const current = await readFile(new URL('../' + path, import.meta.url));
-    assert.equal(current.toString().replaceAll('\r\n', '\n'), saved.toString().replaceAll('\r\n', '\n'), path);
+    let current = (await readFile(new URL('../' + path, import.meta.url))).toString().replaceAll('\r\n', '\n');
+    // Reviewed default-only JS reversal; archive hashes and executed WGSL stay exact.
+    if(path==='shaders/webgpu/ray-scene.js')current=restoreDefaultOrbitalSceneWrapper(current);
+    if(path==='shaders/webgpu/ray-pass-manifest.js')current=restoreDefaultOrbitalManifestWiring(current);
+    assert.equal(current, saved.toString().replaceAll('\r\n', '\n'), path);
   }
   assert.equal((await load('tool-source.mjs.txt')).toString().replaceAll('\r\n', '\n'),
     (await readFile(new URL('../tools/optical-game-gpu.mjs', import.meta.url), 'utf8')).replaceAll('\r\n', '\n'));

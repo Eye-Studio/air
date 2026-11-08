@@ -1,0 +1,202 @@
+{
+  "executionPassed": true,
+  "params": {
+    "maxSpheres": 1,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "cloudTransport": false,
+    "lineLighting": false
+  },
+  "cases": 3,
+  "variants": 2,
+  "dispatches": 6,
+  "outputStride": 32,
+  "outputRows": [
+    "normal.xyz, t",
+    "sphereId, isRing, isGravityBody, emission"
+  ],
+  "outputs": {
+    "orbital": [
+      [
+        0,
+        1,
+        0,
+        124.68000030517578,
+        -1,
+        0,
+        0,
+        0.03500000014901161
+      ],
+      [
+        0.9999999403953552,
+        0,
+        0,
+        100,
+        -1,
+        0,
+        1,
+        0
+      ],
+      [
+        -0.9999998807907104,
+        0,
+        0,
+        124.68000030517578,
+        -1,
+        0,
+        0,
+        0.03500000014901161
+      ]
+    ],
+    "absent": [
+      [
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0
+      ],
+      [
+        0.9999999403953552,
+        0,
+        0,
+        100,
+        -1,
+        0,
+        1,
+        0
+      ],
+      [
+        -1,
+        0,
+        0,
+        995,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "compileMs": {
+    "orbital": 817.2750000000001,
+    "absent": 580.6926000000001
+  },
+  "diagnostics": {
+    "orbital": [],
+    "absent": []
+  },
+  "defaultEqualsTrue": true,
+  "errors": [],
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Actual manifest opaque trace closure with orbital topology on/off; planet and opaque sphere preservation. No Glass pruning, image, browser/native runtime or FPS acceptance.",
+  "resourcesAfterDispose": 0,
+  "pins": {
+    "source-tools__orbital-geometry-gpu.mjs.txt": {
+      "bytes": 11740,
+      "sha256": "a91dd20485e0a5c84834acba093957dcecbe6052d3a87b1d89262ceadfcbfb53"
+    },
+    "source-shaders__webgpu__ray-scene.js.txt": {
+      "bytes": 11244,
+      "sha256": "98ff404aca16790ec6cbab7d09729a89a4cd2849668dfa7505ce11d7a83820bd"
+    },
+    "source-shaders__webgpu__ray-header.js.txt": {
+      "bytes": 10118,
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e"
+    },
+    "source-shaders__webgpu__ray-intersections.js.txt": {
+      "bytes": 48478,
+      "sha256": "0cf11a6a85af5f0b57720efec7879ec3148e49284fd3c3d35b77bf2b27d74528"
+    },
+    "source-shaders__webgpu__ray-pass-manifest.js.txt": {
+      "bytes": 30124,
+      "sha256": "a313cedc980275e587e0aec4c599e92a8d8aac2d34dee0ee8a12cc7b4c76f370"
+    },
+    "source-tests__helpers__ray-transport.mjs.txt": {
+      "bytes": 3676,
+      "sha256": "523cd6da92486adcc0527aa4475380e6532b6f13da788123a8d361ec133138d5"
+    },
+    "orbital-canonical-trace.wgsl": {
+      "bytes": 66113,
+      "sha256": "74040a499590148264cd3189bbaa5cde37d73ac4f7f96c75f026f77244f6b4d2"
+    },
+    "orbital-executed.wgsl": {
+      "bytes": 53634,
+      "sha256": "c327654feb07dd53a27d83e62c1c6c1b5a3a7e721ed1c553bee2ca09a009f026"
+    },
+    "absent-canonical-trace.wgsl": {
+      "bytes": 57628,
+      "sha256": "d573a8cc783e33a1c1b3191cc34289b2fbeeb5e928fa9c568c388c7af47d96af"
+    },
+    "absent-executed.wgsl": {
+      "bytes": 45149,
+      "sha256": "e6f21dafb45c4fa94e565aa62dcc6ec5fc82721d647a969fc3e34e7afae553ed"
+    },
+    "rays.bin": {
+      "bytes": 96,
+      "sha256": "280251709ad31d5af05826f171b61f7a30d44ecf06c6f6a9f052709eb10eadae"
+    },
+    "cases.json": {
+      "bytes": 455,
+      "sha256": "35895c0fa6f3dfe1d433e91ce6224d1b334faea6561bad2e0a7250d3bab9e5f7"
+    },
+    "binding1.bin": {
+      "bytes": 64,
+      "sha256": "8046c2940d9fcfe8a079eea8582ad77e6f504101b4ff92e41c8f3bd3357260f6"
+    },
+    "binding6.bin": {
+      "bytes": 96,
+      "sha256": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4"
+    },
+    "binding7.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "binding12.bin": {
+      "bytes": 48,
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "binding16.bin": {
+      "bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    "binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "case0-uniform.bin": {
+      "bytes": 512,
+      "sha256": "18edc7d02abe99fc326e43ff5b146eb08ea823d20d6600a7ecd9f66f3bf0c9b5"
+    },
+    "case1-uniform.bin": {
+      "bytes": 512,
+      "sha256": "825b1beb05fbfd9b7ad6e4ccd94d230d0b91e46c3f0e4a4b21c5b345846b0908"
+    },
+    "case2-uniform.bin": {
+      "bytes": 512,
+      "sha256": "18edc7d02abe99fc326e43ff5b146eb08ea823d20d6600a7ecd9f66f3bf0c9b5"
+    },
+    "dummy-rgba8.bin": {
+      "bytes": 4,
+      "sha256": "79dfad351f79ef0e65a11fff0a9ed44bf628f9390ff06b92ee4ee5e2477616ea"
+    },
+    "orbital-results.bin": {
+      "bytes": 96,
+      "sha256": "ff7ff12a39619d76bfa408486c31179ef4c4b6a85c1e7d07a1e348e3ebf8f551"
+    },
+    "absent-results.bin": {
+      "bytes": 96,
+      "sha256": "36c6a5e69bb647ef5c021174eb20abf3c1e93ed958fddf3d21d0bbe560b25e81"
+    }
+  }
+}
