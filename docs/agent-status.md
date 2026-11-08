@@ -21,6 +21,14 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Hidden-background successor: `docs/dof-hidden-character-background-2026-11-08.md`.
+Real character-excluded PRIMARY, canonical full-character SECONDARY transport;
+four snapshots, GPU8x8 sparse/dense/sparse color/depth/material byte-exact.
+Strict whole-root/lens-axis bound; downward camera gives68698 lighting witnesses.
+Not final composition or sphere-copy screenshot fix. Depth ordering/support and
+ordinary/native integration remain OPEN. Frame16 timing drift59%, no blanket
+speed claim. All GPU jobs terminal, owned resources0. Archive retained.
+
 `docs/dof-consecutive-lab-motion-2026-11-08.md` covers actual64 consecutive Lab
 frames: full posed BVH/real materials -> sharp central transport -> split DOF ->
 actual motion/reactive final -> production post. First-only reset, alpha.25.

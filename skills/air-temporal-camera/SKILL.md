@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Hidden background: `../../docs/dof-hidden-character-background-2026-11-08.md`.
+Scoped primary exclusion preserves canonical full-character secondary lighting;
+GPU 8x8 character demand matches dense background byte-exact in four snapshots.
+Whole posed root + normalized-lens-axis operator norm + margin strictly before
+focus; invalid inputs fail closed. Reflected boots/shadows intentionally remain.
+Not final composition: naive character-over-floor can violate depth ordering.
+Screenshot sphere copies, ordinary/native activation and full FPS remain OPEN.
+
 Consecutive Lab optics: `../../docs/dof-consecutive-lab-motion-2026-11-08.md`.
 Actual64 posed/camera frames -> split/reactive/productionpost; first-onlyreset,
 alpha.25, independentcontrol history. Ray Hit2.xy is NOT motion: newdryprofile

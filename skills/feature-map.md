@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Hidden optical background: `docs/dof-hidden-character-background-2026-11-08.md`.
+Scoped character-primary exclusion, full secondary shadows/reflections, bounded
+near-side admission and GPU sparse/dense equivalence. Final layered composition,
+sphere overlap and ordinary screenshot acceptance remain open.
 Consecutive Lab DOF/history: `docs/dof-consecutive-lab-motion-2026-11-08.md`.
 Full posed-mesh64frames, actual ray motion metadata, split/reactive/final/post
 and independent negative history.384exact arrays and changed-pixel witness

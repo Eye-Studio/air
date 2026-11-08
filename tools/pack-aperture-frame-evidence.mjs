@@ -110,13 +110,22 @@ const opticalGameSources = [...new Set([...opticalPresentationSources, 'env/brow
   'native/tools/export-lab-scene.mjs', 'native/tools/export-planet-scene.mjs',
   'engine/scene-lab-room.js', 'engine/world.js', 'engine/player.js',
   'engine/character/shadow-bvh.mjs', 'engine/character/prepare-model.mjs', 'engine/character/skinning.mjs'])];
+const hiddenBackgroundSources = ['tools/dof-hidden-character-gpu.mjs', 'tools/helpers/optical-lab-motion-host.mjs',
+  'tools/helpers/optical-lab-motion-frames.mjs', 'tools/helpers/optical-evidence-reader.mjs',
+  'shaders/webgpu/character-background-primary.mjs', 'engine/render/character-background-plan.mjs',
+  'rhi/webgpu-aperture-transport.mjs', 'rhi/gpu-buffer-retirement.mjs',
+  'rhi/webgpu-optical-character-inputs.mjs', 'engine/character/optical-pose-history.mjs',
+  'engine/character/previous-geometry.mjs', 'engine/character/shadow-bvh.mjs',
+  'shaders/webgpu/aperture-transport-graph.mjs', 'shaders/webgpu/aperture-lens-state.mjs',
+  'shaders/webgpu/character-bvh-visibility.mjs', 'shaders/webgpu/optical-central-guide.mjs'];
 const sourcesByMode = { frame: sourceFiles, pixel: pixelSources, lens: lensSources,
   specular: specularSources, glossy: glossySources, glass: glassSources, character: characterSources,
   transport: transportSources, 'optical-motion': motionSources, temporal: temporalSources,
   'central-guide': centralGuideSources, 'temporal-owner': temporalOwnerSources,
   'optical-support': opticalSupportSources, 'optical-live': opticalLiveSources,
   'optical-sparse': opticalLiveSources, 'character-inputs': characterInputSources,
-  'optical-line': opticalLineSources, 'optical-presentation': opticalPresentationSources, 'optical-game': opticalGameSources };
+  'optical-line': opticalLineSources, 'optical-presentation': opticalPresentationSources, 'optical-game': opticalGameSources,
+  'hidden-background': hiddenBackgroundSources };
 
 export async function pack([input, output, mode = 'frame', native, priorRun, sharedArchive]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
@@ -125,16 +134,30 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
   if (priorRun) assert.ok(['transport', 'optical-motion', 'optical-game'].includes(mode) && isAbsolute(priorRun));
   let sharedIndex;
   if (sharedArchive) {
-    assert.ok(['optical-live', 'optical-sparse', 'optical-line', 'optical-presentation', 'optical-game', 'temporal-owner'].includes(mode) && isAbsolute(sharedArchive));
+    assert.ok(['optical-live', 'optical-sparse', 'optical-line', 'optical-presentation', 'optical-game', 'temporal-owner', 'hidden-background'].includes(mode) && isAbsolute(sharedArchive));
     assert.equal(dirname(sharedArchive), dirname(output), 'Shared evidence must be a sibling archive');
     assert.notEqual(sharedArchive, output);
     sharedIndex = JSON.parse(await readFile(join(sharedArchive, 'index.json')));
-    if (mode === 'optical-game') assert.ok(['optical-game', 'optical-live'].includes(sharedIndex.mode));
+    if (mode === 'optical-game' || mode === 'hidden-background') assert.ok(['optical-game', 'optical-live'].includes(sharedIndex.mode));
     else assert.equal(sharedIndex.mode, mode === 'optical-presentation' ? 'optical-line' : ['optical-sparse', 'optical-line'].includes(mode) ? 'optical-live' : mode);
   }
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
-  if (mode === 'optical-live') {
+  if (mode === 'hidden-background') {
+    assert.ok(!native && !priorRun); assert.deepEqual(report.errors, []);
+    assert.equal(report.width, 512); assert.equal(report.height, 320);
+    assert.deepEqual(report.records.map(r => r.frame), [16, 32, 48, 64]);
+    assert.equal(report.backgroundAfter.recordBytes, 0); assert.equal(report.hostAfter.resources, 0);
+    assert.equal(report.hostAfter.inputs.bytes, 0);
+    assert.ok(report.records.some(r => r.lightingWitnesses > 0));
+    for (const r of report.records) {
+      assert.equal(r.policy.admitted, true); assert.ok(r.characterPixels > 0 && r.characterPixels === r.changedVisibility);
+      assert.ok(r.demandedTiles > 0 && r.demandedTiles < 2560);
+      assert.deepEqual(r.cohorts.map(c => c.label), ['sparse-before', 'dense', 'sparse-after']);
+      for (const c of r.cohorts) { assert.equal(c.warmups, 4); assert.equal(c.milliseconds.length, 12); }
+    }
+    assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
+  } else if (mode === 'optical-live') {
     assert.ok(!native && !priorRun);
     const { verifyOpticalLiveReadbacks } = await import('./verify-optical-live-readbacks.mjs');
     await verifyOpticalLiveReadbacks(input);
@@ -260,7 +283,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   }
   const entries = [];
-  const maxArtifactBytes = mode === 'optical-game' && ['lab-motion', 'lab-profile'].includes(report.scenario)
+  const maxArtifactBytes = mode === 'hidden-background' || mode === 'optical-game' && ['lab-motion', 'lab-profile'].includes(report.scenario)
     ? 256 * 1024 ** 2 : 64 * 1024 ** 2;
   let bytesRead = 0;
   for (const [name, pin] of Object.entries(report.pins)) {
@@ -276,9 +299,9 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
   await mkdir(output); await mkdir(join(output, 'gpu')); await mkdir(join(output, 'sources'));
   const artifacts = {}; let storedArtifactBytes = 0, sharedArtifactFiles = 0, deduplicatedArtifactFiles = 0;
   for (const e of entries) {
-    const own = mode === 'optical-game' ? Object.values(artifacts).find(pin => pin.bytes === e.bytes.length && pin.sha256 === sha(e.bytes)) : undefined;
+    const own = ['optical-game', 'hidden-background'].includes(mode) ? Object.values(artifacts).find(pin => pin.bytes === e.bytes.length && pin.sha256 === sha(e.bytes)) : undefined;
     if (own) { artifacts[e.name] = { ...own }; deduplicatedArtifactFiles++; continue; }
-    const shared = sharedIndex?.artifacts[e.name] ?? (['optical-line', 'optical-presentation', 'optical-game'].includes(mode)
+    const shared = sharedIndex?.artifacts[e.name] ?? (['optical-line', 'optical-presentation', 'optical-game', 'hidden-background'].includes(mode)
       ? Object.values(sharedIndex?.artifacts ?? {}).find(pin => pin.bytes === e.bytes.length && pin.sha256 === sha(e.bytes)) : undefined);
     if (shared && shared.bytes === e.bytes.length && shared.sha256 === sha(e.bytes)) {
       const stored = await readFile(join(sharedArchive, shared.file));

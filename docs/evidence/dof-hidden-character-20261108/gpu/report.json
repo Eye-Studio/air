@@ -1,0 +1,1244 @@
+{
+  "executionPassed": true,
+  "width": 512,
+  "height": 320,
+  "records": [
+    {
+      "frame": 16,
+      "cameraCase": "authored",
+      "policy": {
+        "admitted": true,
+        "reason": "whole-character-strictly-near",
+        "maxDistance": 3.3686551502956745,
+        "apertureRadius": 0.15000000596046448,
+        "lensRadiusBound": 0.1500000059604698,
+        "margin": 0.01,
+        "focusDistance": 4
+      },
+      "characterPixels": 24983,
+      "demandedTiles": 450,
+      "changedVisibility": 24983,
+      "lightingWitnesses": 0,
+      "cohorts": [
+        {
+          "label": "sparse-before",
+          "warmups": 4,
+          "milliseconds": [
+            18.219008,
+            14.680064,
+            14.024704,
+            13.959168,
+            22.085632,
+            14.09024,
+            14.09024,
+            13.893632,
+            14.155776,
+            14.155776,
+            10.289152,
+            7.340032
+          ]
+        },
+        {
+          "label": "dense",
+          "warmups": 4,
+          "milliseconds": [
+            15.269888,
+            15.335424,
+            17.825792,
+            15.269888,
+            15.138816,
+            15.40096,
+            15.40096,
+            14.942208,
+            12.910592,
+            13.1072,
+            13.1072,
+            12.910592
+          ]
+        },
+        {
+          "label": "sparse-after",
+          "warmups": 4,
+          "milliseconds": [
+            5.767168,
+            5.57056,
+            5.963776,
+            7.53664,
+            5.767168,
+            5.636096,
+            5.89824,
+            5.832704,
+            6.356992,
+            5.57056,
+            5.767168,
+            5.701632
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 32,
+      "cameraCase": "authored",
+      "policy": {
+        "admitted": true,
+        "reason": "whole-character-strictly-near",
+        "maxDistance": 3.416432941009116,
+        "apertureRadius": 0.15000000596046448,
+        "lensRadiusBound": 0.1500000059604698,
+        "margin": 0.01,
+        "focusDistance": 4
+      },
+      "characterPixels": 25135,
+      "demandedTiles": 466,
+      "changedVisibility": 25135,
+      "lightingWitnesses": 0,
+      "cohorts": [
+        {
+          "label": "sparse-before",
+          "warmups": 4,
+          "milliseconds": [
+            2.031616,
+            2.097152,
+            2.031616,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.031616,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.031616,
+            2.097152
+          ]
+        },
+        {
+          "label": "dense",
+          "warmups": 4,
+          "milliseconds": [
+            3.801088,
+            3.866624,
+            3.866624,
+            3.866624,
+            3.866624,
+            3.801088,
+            3.866624,
+            3.866624,
+            3.866624,
+            3.866624,
+            3.801088,
+            3.866624
+          ]
+        },
+        {
+          "label": "sparse-after",
+          "warmups": 4,
+          "milliseconds": [
+            2.031616,
+            2.031616,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.031616,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.031616,
+            2.097152,
+            2.031616
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 48,
+      "cameraCase": "authored",
+      "policy": {
+        "admitted": true,
+        "reason": "whole-character-strictly-near",
+        "maxDistance": 3.4140756145436235,
+        "apertureRadius": 0.15000000596046448,
+        "lensRadiusBound": 0.1500000059604698,
+        "margin": 0.01,
+        "focusDistance": 4
+      },
+      "characterPixels": 25041,
+      "demandedTiles": 462,
+      "changedVisibility": 25041,
+      "lightingWitnesses": 0,
+      "cohorts": [
+        {
+          "label": "sparse-before",
+          "warmups": 4,
+          "milliseconds": [
+            2.031616,
+            2.097152,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.031616,
+            2.097152,
+            2.031616
+          ]
+        },
+        {
+          "label": "dense",
+          "warmups": 4,
+          "milliseconds": [
+            3.866624,
+            4.390912,
+            4.128768,
+            3.866624,
+            4.325376,
+            3.866624,
+            3.866624,
+            3.866624,
+            3.801088,
+            3.866624,
+            3.866624,
+            3.866624
+          ]
+        },
+        {
+          "label": "sparse-after",
+          "warmups": 4,
+          "milliseconds": [
+            2.031616,
+            2.097152,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.031616,
+            2.097152,
+            2.031616,
+            2.097152,
+            2.031616
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 64,
+      "cameraCase": "downward-shadow-witness",
+      "policy": {
+        "admitted": true,
+        "reason": "whole-character-strictly-near",
+        "maxDistance": 3.4088549373372437,
+        "apertureRadius": 0.15000000596046448,
+        "lensRadiusBound": 0.1500000059604698,
+        "margin": 0.01,
+        "focusDistance": 4
+      },
+      "characterPixels": 11042,
+      "demandedTiles": 211,
+      "changedVisibility": 11042,
+      "lightingWitnesses": 68698,
+      "cohorts": [
+        {
+          "label": "sparse-before",
+          "warmups": 4,
+          "milliseconds": [
+            1.769472,
+            1.835008,
+            1.769472,
+            1.835008,
+            1.769472,
+            1.835008,
+            1.769472,
+            1.835008,
+            1.769472,
+            1.835008,
+            1.769472,
+            1.835008
+          ]
+        },
+        {
+          "label": "dense",
+          "warmups": 4,
+          "milliseconds": [
+            5.24288,
+            5.24288,
+            5.24288,
+            5.24288,
+            5.24288,
+            5.177344,
+            5.24288,
+            5.24288,
+            5.24288,
+            5.701632,
+            5.57056,
+            5.24288
+          ]
+        },
+        {
+          "label": "sparse-after",
+          "warmups": 4,
+          "milliseconds": [
+            1.835008,
+            1.769472,
+            1.835008,
+            1.769472,
+            1.835008,
+            1.769472,
+            1.6384,
+            1.703936,
+            1.6384,
+            1.703936,
+            1.6384,
+            1.703936
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "adapterInfo": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114",
+    "isFallbackAdapter": false
+  },
+  "hostAfter": {
+    "closed": true,
+    "lost": false,
+    "failed": false,
+    "pending": false,
+    "submittedFrames": 4,
+    "lastGeneration": 64,
+    "lastBvhSha256": "021c259990339d27b5c17908ea415bbff2c9186a1d166e2a57e3be303b9353c9",
+    "latestBvhSha256": "021c259990339d27b5c17908ea415bbff2c9186a1d166e2a57e3be303b9353c9",
+    "latestGeneration": 64,
+    "centralGuideCompileMs": 356.5005000000001,
+    "resources": 0,
+    "transport": {
+      "ready": false,
+      "requested": false,
+      "closed": true,
+      "capacity": [
+        128,
+        128
+      ],
+      "maxTiles": 1,
+      "recordBytes": 0,
+      "bindingCache": {
+        "enabled": true,
+        "hits": {
+          "io": 47,
+          "optical": 47,
+          "tile": 36,
+          "records": 216
+        },
+        "misses": {
+          "io": 1,
+          "optical": 1,
+          "tile": 12,
+          "records": 72
+        },
+        "ioBundles": 0,
+        "opticalBundles": 0,
+        "tileEntries": 0,
+        "tileLimit": 256,
+        "recordGroups": 0
+      },
+      "output": "scratch",
+      "scope": "dry-lab-hdr",
+      "ordinaryAccepted": false,
+      "failure": null,
+      "stages": [
+        {
+          "id": "primary",
+          "state": "ready",
+          "milliseconds": 284.03600000000006
+        },
+        {
+          "id": "center",
+          "state": "ready",
+          "milliseconds": 276.61760000000004
+        },
+        {
+          "id": "direct:direct-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 104.9639000000002
+        },
+        {
+          "id": "direct:direct-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 1125.0181000000002
+        },
+        {
+          "id": "direct:direct-solar-visibility.wgsl",
+          "state": "ready",
+          "milliseconds": 272
+        },
+        {
+          "id": "direct:direct-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 44.330799999999726
+        },
+        {
+          "id": "direct:direct-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 37.736799999999675
+        },
+        {
+          "id": "specular:specular-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 118.65499999999975
+        },
+        {
+          "id": "specular:specular-expand.wgsl",
+          "state": "ready",
+          "milliseconds": 388.8890000000001
+        },
+        {
+          "id": "specular:specular-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 1257.1406000000006
+        },
+        {
+          "id": "specular:specular-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 379.6809999999996
+        },
+        {
+          "id": "specular:specular-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 48.34270000000015
+        },
+        {
+          "id": "glossy:glossy-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 37.01850000000013
+        },
+        {
+          "id": "glossy:glossy-center.wgsl",
+          "state": "ready",
+          "milliseconds": 298.0596999999998
+        },
+        {
+          "id": "glossy:glossy-rays.wgsl",
+          "state": "ready",
+          "milliseconds": 418.5593999999992
+        },
+        {
+          "id": "glossy:glossy-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 1888.434000000001
+        },
+        {
+          "id": "glossy:glossy-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 52.33190000000104
+        }
+      ]
+    },
+    "inputs": {
+      "enabled": false,
+      "closed": true,
+      "lost": false,
+      "ready": false,
+      "pending": false,
+      "failed": false,
+      "slots": 0,
+      "inFlight": 0,
+      "reservedBytes": 0,
+      "bytes": 0,
+      "lastSubmittedGeneration": 64,
+      "submissionValidation": "not-observed"
+    },
+    "pose": {
+      "enabled": false,
+      "pending": false,
+      "closed": true,
+      "lastGeneration": 64,
+      "bytes": 0,
+      "maxRetainedBytes": 8388608,
+      "vertexCount": 65691,
+      "triangleCount": 94800
+    },
+    "submissionValidation": "caller-owned-not-observed",
+    "ordinaryAccepted": false
+  },
+  "backgroundAfter": {
+    "ready": false,
+    "requested": false,
+    "closed": true,
+    "capacity": [
+      128,
+      128
+    ],
+    "maxTiles": 1,
+    "recordBytes": 0,
+    "bindingCache": {
+      "enabled": true,
+      "hits": {
+        "io": 1775,
+        "optical": 1760,
+        "tile": 1764,
+        "records": 10584
+      },
+      "misses": {
+        "io": 1,
+        "optical": 16,
+        "tile": 12,
+        "records": 72
+      },
+      "ioBundles": 0,
+      "opticalBundles": 0,
+      "tileEntries": 0,
+      "tileLimit": 256,
+      "recordGroups": 0
+    },
+    "output": "scratch",
+    "scope": "dry-lab-hdr",
+    "ordinaryAccepted": false,
+    "failure": null,
+    "stages": [
+      {
+        "id": "primary",
+        "state": "ready",
+        "milliseconds": 285.84060000000136
+      },
+      {
+        "id": "center",
+        "state": "ready",
+        "milliseconds": 241.08290000000125
+      },
+      {
+        "id": "direct:direct-prepare.wgsl",
+        "state": "ready",
+        "milliseconds": 1.4161000000003696
+      },
+      {
+        "id": "direct:direct-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 0.8855000000003201
+      },
+      {
+        "id": "direct:direct-solar-visibility.wgsl",
+        "state": "ready",
+        "milliseconds": 1.239400000000387
+      },
+      {
+        "id": "direct:direct-solar-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 6.217899999999645
+      },
+      {
+        "id": "direct:direct-compose.wgsl",
+        "state": "ready",
+        "milliseconds": 0.6015999999999622
+      },
+      {
+        "id": "specular:specular-prepare.wgsl",
+        "state": "ready",
+        "milliseconds": 0.5161000000007334
+      },
+      {
+        "id": "specular:specular-expand.wgsl",
+        "state": "ready",
+        "milliseconds": 0.8467000000000553
+      },
+      {
+        "id": "specular:specular-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 0.7132999999994354
+      },
+      {
+        "id": "specular:specular-solar-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 0.7819999999992433
+      },
+      {
+        "id": "specular:specular-compose.wgsl",
+        "state": "ready",
+        "milliseconds": 0.5803999999989173
+      },
+      {
+        "id": "glossy:glossy-prepare.wgsl",
+        "state": "ready",
+        "milliseconds": 0.6448999999993248
+      },
+      {
+        "id": "glossy:glossy-center.wgsl",
+        "state": "ready",
+        "milliseconds": 0.8777000000009139
+      },
+      {
+        "id": "glossy:glossy-rays.wgsl",
+        "state": "ready",
+        "milliseconds": 0.8469999999997526
+      },
+      {
+        "id": "glossy:glossy-lighting.wgsl",
+        "state": "ready",
+        "milliseconds": 0.9555000000000291
+      },
+      {
+        "id": "glossy:glossy-compose.wgsl",
+        "state": "ready",
+        "milliseconds": 1.1463000000003376
+      }
+    ]
+  },
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Actual character-excluded primary background, canonical full-character secondary lighting. Sparse/dense equivalence, not completed DOF composition, arbitrary depth peeling or ordinary/native FPS.",
+  "pins": {
+    "tool-source.mjs.txt": {
+      "bytes": 21014,
+      "sha256": "b0977463dfe0594c5049968c68b035d4514f0adaa4c93b56e779cf457005530d"
+    },
+    "source-shaders__webgpu__character-background-primary.mjs.txt": {
+      "bytes": 1798,
+      "sha256": "63f70070a2707730ca1a608eaa7495b58dc4f0655d241909e448f0e1b1825979"
+    },
+    "source-engine__render__character-background-plan.mjs.txt": {
+      "bytes": 3765,
+      "sha256": "3db1ecfed2b6ed7b1a440ef71cb829095db0cb4d96a8b998377ef276edc53cf8"
+    },
+    "motion-host-input-index.json": {
+      "bytes": 91389,
+      "sha256": "c61465a922b572057a9f4d6d59cc957ee55edc29c1aea51a9ab063496a973c4b"
+    },
+    "motion-host-input-report.json": {
+      "bytes": 500549,
+      "sha256": "491a31da176da669b1d29ae07a6bc12aa989eb7f7995d8f504750ad8a5e570f2"
+    },
+    "motion-host-source-tools__helpers__optical-lab-motion-host.mjs.txt": {
+      "bytes": 16805,
+      "sha256": "5614d648526d2906c5e40efdeef9aed8b0b1d8b3ef94fab0d5fa9d8b4dbc5f82"
+    },
+    "motion-host-source-tools__helpers__optical-evidence-reader.mjs.txt": {
+      "bytes": 4055,
+      "sha256": "a6f3b8744bb2dd03fb1425996a8bbd804deb47a6161cb0c88d92e426a4b17bd2"
+    },
+    "motion-host-source-rhi__webgpu-aperture-transport.mjs.txt": {
+      "bytes": 19849,
+      "sha256": "14b9df079b6ec5c04a08b1e5bb04164c2dba8b105970c9e9dcd9e1888b66b76f"
+    },
+    "motion-host-source-rhi__webgpu-optical-character-inputs.mjs.txt": {
+      "bytes": 9498,
+      "sha256": "cb4ced3a3670ca406538d83aaf808796f11d12fb35cfd30620b9b18ae05adac7"
+    },
+    "motion-host-source-engine__character__optical-pose-history.mjs.txt": {
+      "bytes": 7351,
+      "sha256": "e0fca6c15efdafd88bc1688dd6d65c82ea0951004354561b1a165008f9cd611d"
+    },
+    "motion-host-source-engine__character__previous-geometry.mjs.txt": {
+      "bytes": 3197,
+      "sha256": "4b4e058d961d27d1142fea57b7df67b43886ec47b97ebba948be2119e5c2fbe5"
+    },
+    "motion-host-source-engine__character__shadow-bvh.mjs.txt": {
+      "bytes": 12732,
+      "sha256": "c8cfc76997a4fb25db88f54e78c6d4c7d69162463856a9d86d29d1152ec2fa01"
+    },
+    "motion-host-source-tools__helpers__optical-lab-motion-frames.mjs.txt": {
+      "bytes": 4889,
+      "sha256": "7661f93173d6c3e4b54cc6f237aeeecd956ec08d77990c38432c6a4dd7103f2c"
+    },
+    "motion-host-source-engine__render__optical-motion-frame.mjs.txt": {
+      "bytes": 1221,
+      "sha256": "ebd75fbd8b64117112f809d530bb17a21641a2b391284cbd27aa87eab7c719f2"
+    },
+    "motion-host-source-engine__render__aperture-pixel-samples.mjs.txt": {
+      "bytes": 2380,
+      "sha256": "ce853929dbcfe2a85025d21dd9ac94b696cc5d3b66696788e057117f7d7ff51b"
+    },
+    "motion-host-source-shaders__webgpu__aperture-transport-graph.mjs.txt": {
+      "bytes": 3500,
+      "sha256": "669e35cdf74da7f6ba5d453ffe1e2ff62e3d9aced70034d3b7b032afee2b3770"
+    },
+    "motion-host-source-shaders__webgpu__optical-central-guide.mjs.txt": {
+      "bytes": 2900,
+      "sha256": "a8524d64093fe65e74d82185112efbf2d5d19ff334ed5a86356185eee44936ad"
+    },
+    "motion-host-source-shaders__webgpu__optical-primary-motion.mjs.txt": {
+      "bytes": 5928,
+      "sha256": "76796c3c6e126ace2a90b41b57c998d9b7eec652276e00acbe9970e61f8295af"
+    },
+    "motion-host-source-shaders__webgpu__aperture-lens-state.mjs.txt": {
+      "bytes": 5183,
+      "sha256": "6f96eb77bb64d313f4abbecdbac69f3c93387cdd100296f29dad79732c64389a"
+    },
+    "motion-host-source-shaders__webgpu__character-bvh-visibility.mjs.txt": {
+      "bytes": 5687,
+      "sha256": "1e536fb6acd8600779d1d7555d556db5abfa4711d86518e8aa47cbec0d3991b7"
+    },
+    "motion-host-input-input-indices.bin": {
+      "bytes": 1137600,
+      "sha256": "4b4cccdc0d23fc5ab46cf941260495d23e73bfdf262bb00a7f4df408e3d1dcd1"
+    },
+    "motion-host-input-frame1-uniform.bin": {
+      "bytes": 512,
+      "sha256": "c4161a48f216201b83abe97f03f36ef04a7189918f94efcd8125f5cf5c428078"
+    },
+    "motion-host-input-frame1-bvh.bin": {
+      "bytes": 12134368,
+      "sha256": "037c7a977ae23251da2471461a7473a55873c6486fc3d644048dee6922cfad32"
+    },
+    "motion-host-input-executed-binding1.bin": {
+      "bytes": 2048,
+      "sha256": "6f603fe9767e49008135b89daaaa81492a35f12317a26c0119c53a784bc180bc"
+    },
+    "motion-host-input-executed-binding6.bin": {
+      "bytes": 3072,
+      "sha256": "c840b146b69079dae5077c5bbc6c87166187b3755c58438fe68821bb42f9466c"
+    },
+    "motion-host-input-executed-binding12.bin": {
+      "bytes": 384,
+      "sha256": "f7fbe0fcdf2288716ffdf17d3aa952bf628e4543829cc4d46a6f354c5d87e481"
+    },
+    "motion-host-input-input-input-scene-binding16.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "motion-host-input-input-input-scene-binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "motion-host-input-input-input-dummy-texture.bin": {
+      "bytes": 4,
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e"
+    },
+    "motion-host-input-input-texture-color.png": {
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    "motion-host-input-input-texture-normal.png": {
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    "motion-host-input-input-texture-roughness.png": {
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    "motion-host-input-lab-texture13.png": {
+      "bytes": 2065047,
+      "sha256": "2d4cb0de863222a4fa24c90dd332be6224e2813ac61e7407eba1a7a1a4a25f90"
+    },
+    "motion-host-input-lab-texture14.jpg": {
+      "bytes": 828790,
+      "sha256": "d3fe43282859ab7293ad41f2fa3c29f02df077e5bc326cf90a65cc588a4ac5a4"
+    },
+    "motion-host-demand.bin": {
+      "bytes": 10240,
+      "sha256": "15570727ad74ada01389791470337dc6d0a9b29eb68db9f2dd56f116450d6f5a"
+    },
+    "motion-host-tiles.json": {
+      "bytes": 199,
+      "sha256": "5c1f33b32d0f84d24535e7d90ce3e0d7a406b6b237e97ef54d75ed5e16590b7d"
+    },
+    "motion-host-primary.wgsl": {
+      "bytes": 57266,
+      "sha256": "28555a88854bcafe1627997eaa51f3ed6588ef47323635761760048f05dfba4c"
+    },
+    "motion-host-center.wgsl": {
+      "bytes": 56997,
+      "sha256": "373b8fddacc333f015e0578af663ac9bf4e1a4a666aa250c8cc4b199f09a8cbf"
+    },
+    "motion-host-direct-direct-prepare.wgsl.wgsl": {
+      "bytes": 33755,
+      "sha256": "e153d4c2784d013d712f8059f5c366e9279ddfea21a90e9f24eba04ab9e68674"
+    },
+    "motion-host-direct-direct-lighting.wgsl.wgsl": {
+      "bytes": 46856,
+      "sha256": "3ec4f4100452b28d021dcbc657383219234c92cbdba2f6d6108c96b67849d12c"
+    },
+    "motion-host-direct-direct-solar-visibility.wgsl.wgsl": {
+      "bytes": 35584,
+      "sha256": "a01c813a615c077016cfbfea5b27c9a475495dc104cb3bcffb7c9dd78b0c3169"
+    },
+    "motion-host-direct-direct-solar-lighting.wgsl.wgsl": {
+      "bytes": 25643,
+      "sha256": "6d1a7b1844c1cec2bbc5657a9df8b859ef6937b3e5511b0c2792f776904846c6"
+    },
+    "motion-host-direct-direct-compose.wgsl.wgsl": {
+      "bytes": 23200,
+      "sha256": "37ba15700f2f88f6693eb0ffe96caaf583021b3b28285d4b86a6efb4e21ddb5c"
+    },
+    "motion-host-specular-specular-prepare.wgsl.wgsl": {
+      "bytes": 21220,
+      "sha256": "95edff93f11bf146cb5006cb72111591d892293ceb75416dca9b824186080054"
+    },
+    "motion-host-specular-specular-expand.wgsl.wgsl": {
+      "bytes": 56288,
+      "sha256": "0464bf4c6dc356f94ba47e7d7afc5af00eaaad2af3b68e6bcdb09080c71beaf7"
+    },
+    "motion-host-specular-specular-lighting.wgsl.wgsl": {
+      "bytes": 42407,
+      "sha256": "5f3171201519b449a581f57389c75b9134666b156883d73bc54298f6bda52bd1"
+    },
+    "motion-host-specular-specular-solar-lighting.wgsl.wgsl": {
+      "bytes": 47784,
+      "sha256": "1076f8490b53162b37c50aace33141ff3fa2d56a3910ee7a84766ddd44189045"
+    },
+    "motion-host-specular-specular-compose.wgsl.wgsl": {
+      "bytes": 23053,
+      "sha256": "aedb7ab53e2376561ff4dee00678192096c3012b7e7ab079bb71d6d848eef336"
+    },
+    "motion-host-glossy-glossy-prepare.wgsl.wgsl": {
+      "bytes": 21873,
+      "sha256": "601947ed0e0a8875de26eba91ec82aa72ea8e660a3ed04234f93f25f5573f276"
+    },
+    "motion-host-glossy-glossy-center.wgsl.wgsl": {
+      "bytes": 57396,
+      "sha256": "cf220e49d3c9b9d53459bd0e3647acf1dbe8ed148933eaf8d665245c115bc615"
+    },
+    "motion-host-glossy-glossy-rays.wgsl.wgsl": {
+      "bytes": 57360,
+      "sha256": "7c181acb4734db27d9a652862a8e251f41434787a42347d0388c19af32602576"
+    },
+    "motion-host-glossy-glossy-lighting.wgsl.wgsl": {
+      "bytes": 64146,
+      "sha256": "1008a070333d321cf4bcd91b952e6e0e65bbcfdbc7c60912d6104acc602c7522"
+    },
+    "motion-host-glossy-glossy-compose.wgsl.wgsl": {
+      "bytes": 23727,
+      "sha256": "4ebe4f2bc25ef797a047d54439a937f7f80fff8dbff9565ff071ebc4e0330ad0"
+    },
+    "motion-host-central-guide.wgsl": {
+      "bytes": 65039,
+      "sha256": "1d6b8a8b5b887d910494f22cb886380e94c6fcc87c9d9ac53287318eae06c5d9"
+    },
+    "background-primary.wgsl": {
+      "bytes": 57257,
+      "sha256": "9737e7a43349b00f32c02789ff3cdf3c825265e2a403e50ccdb8a2e79576bcab"
+    },
+    "background-center.wgsl": {
+      "bytes": 56988,
+      "sha256": "4bfc04b69d1180e15482b38c0031b8e98956b7ddc0422d42e07999c64c4c30c1"
+    },
+    "background-direct-direct-prepare.wgsl.wgsl": {
+      "bytes": 33755,
+      "sha256": "e153d4c2784d013d712f8059f5c366e9279ddfea21a90e9f24eba04ab9e68674"
+    },
+    "background-direct-direct-lighting.wgsl.wgsl": {
+      "bytes": 46856,
+      "sha256": "3ec4f4100452b28d021dcbc657383219234c92cbdba2f6d6108c96b67849d12c"
+    },
+    "background-direct-direct-solar-visibility.wgsl.wgsl": {
+      "bytes": 35584,
+      "sha256": "a01c813a615c077016cfbfea5b27c9a475495dc104cb3bcffb7c9dd78b0c3169"
+    },
+    "background-direct-direct-solar-lighting.wgsl.wgsl": {
+      "bytes": 25643,
+      "sha256": "6d1a7b1844c1cec2bbc5657a9df8b859ef6937b3e5511b0c2792f776904846c6"
+    },
+    "background-direct-direct-compose.wgsl.wgsl": {
+      "bytes": 23200,
+      "sha256": "37ba15700f2f88f6693eb0ffe96caaf583021b3b28285d4b86a6efb4e21ddb5c"
+    },
+    "background-specular-specular-prepare.wgsl.wgsl": {
+      "bytes": 21220,
+      "sha256": "95edff93f11bf146cb5006cb72111591d892293ceb75416dca9b824186080054"
+    },
+    "background-specular-specular-expand.wgsl.wgsl": {
+      "bytes": 56288,
+      "sha256": "0464bf4c6dc356f94ba47e7d7afc5af00eaaad2af3b68e6bcdb09080c71beaf7"
+    },
+    "background-specular-specular-lighting.wgsl.wgsl": {
+      "bytes": 42407,
+      "sha256": "5f3171201519b449a581f57389c75b9134666b156883d73bc54298f6bda52bd1"
+    },
+    "background-specular-specular-solar-lighting.wgsl.wgsl": {
+      "bytes": 47784,
+      "sha256": "1076f8490b53162b37c50aace33141ff3fa2d56a3910ee7a84766ddd44189045"
+    },
+    "background-specular-specular-compose.wgsl.wgsl": {
+      "bytes": 23053,
+      "sha256": "aedb7ab53e2376561ff4dee00678192096c3012b7e7ab079bb71d6d848eef336"
+    },
+    "background-glossy-glossy-prepare.wgsl.wgsl": {
+      "bytes": 21873,
+      "sha256": "601947ed0e0a8875de26eba91ec82aa72ea8e660a3ed04234f93f25f5573f276"
+    },
+    "background-glossy-glossy-center.wgsl.wgsl": {
+      "bytes": 57396,
+      "sha256": "cf220e49d3c9b9d53459bd0e3647acf1dbe8ed148933eaf8d665245c115bc615"
+    },
+    "background-glossy-glossy-rays.wgsl.wgsl": {
+      "bytes": 57360,
+      "sha256": "7c181acb4734db27d9a652862a8e251f41434787a42347d0388c19af32602576"
+    },
+    "background-glossy-glossy-lighting.wgsl.wgsl": {
+      "bytes": 64146,
+      "sha256": "1008a070333d321cf4bcd91b952e6e0e65bbcfdbc7c60912d6104acc602c7522"
+    },
+    "background-glossy-glossy-compose.wgsl.wgsl": {
+      "bytes": 23727,
+      "sha256": "4ebe4f2bc25ef797a047d54439a937f7f80fff8dbff9565ff071ebc4e0330ad0"
+    },
+    "demand.wgsl": {
+      "bytes": 788,
+      "sha256": "b0c82e4a5f5841bb52507a6f8cb816b8751565388af354aaf3b52b7bd0d29042"
+    },
+    "control-primary.wgsl": {
+      "bytes": 56997,
+      "sha256": "373b8fddacc333f015e0578af663ac9bf4e1a4a666aa250c8cc4b199f09a8cbf"
+    },
+    "display.wgsl": {
+      "bytes": 726,
+      "sha256": "1b62862eae4b06f91628e7e891c4e8bda1ae79cd74e8c1a120a61fb0be63ba22"
+    },
+    "frame16-demand.bin": {
+      "bytes": 10240,
+      "sha256": "fa59eeda58ac33674566cafdde762a0d89b175aa02a9fa23c8b64d8c5286c90d"
+    },
+    "frame16-main-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "80d3c4ded7d2e317b354865a413cfa9071343e63dda759cb17aec9026a70c5c2"
+    },
+    "frame16-main-material.bin": {
+      "bytes": 1310720,
+      "sha256": "9faa8be066975a55d7a094d1e34b1ddf0e19ec231eb46d9c76dcffbc9dc61568"
+    },
+    "frame16-uniform.bin": {
+      "bytes": 512,
+      "sha256": "7e9448fe4dcafe38b5664a71086b8e41b69a318da97a00c111ca6170ea8efe13"
+    },
+    "frame16-sparse-before-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame16-sparse-before-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "0ebd772a4081ac4cc2df3a6ed24bf3a8cdc7087ae61ae4f94bfb5cedbd30d543"
+    },
+    "frame16-sparse-before-material.bin": {
+      "bytes": 1310720,
+      "sha256": "5cb25f5f02466d6fdbf7c28987e1ced9f734830fe6cfb31764a185ff8302faf8"
+    },
+    "frame16-sparse-before-times.bin": {
+      "bytes": 192,
+      "sha256": "7cea198e7e2d0e6d362d1d8ccddcaca6723135faaaad454e06462b02bb53c447"
+    },
+    "frame16-sparse-before.png": {
+      "bytes": 163612,
+      "sha256": "6c8f38349d4b2fc75a6a60fb4d28d243c42c3ed7cb16e7907086ff61697a93f0"
+    },
+    "frame16-dense-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame16-dense-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "0ebd772a4081ac4cc2df3a6ed24bf3a8cdc7087ae61ae4f94bfb5cedbd30d543"
+    },
+    "frame16-dense-material.bin": {
+      "bytes": 1310720,
+      "sha256": "5cb25f5f02466d6fdbf7c28987e1ced9f734830fe6cfb31764a185ff8302faf8"
+    },
+    "frame16-dense-times.bin": {
+      "bytes": 192,
+      "sha256": "64de8fc592fbb4eb00d011cfcba0dc797ecaecb9a8f0113bb03887792d6939f5"
+    },
+    "frame16-dense.png": {
+      "bytes": 163612,
+      "sha256": "6c8f38349d4b2fc75a6a60fb4d28d243c42c3ed7cb16e7907086ff61697a93f0"
+    },
+    "frame16-sparse-after-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame16-sparse-after-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "0ebd772a4081ac4cc2df3a6ed24bf3a8cdc7087ae61ae4f94bfb5cedbd30d543"
+    },
+    "frame16-sparse-after-material.bin": {
+      "bytes": 1310720,
+      "sha256": "5cb25f5f02466d6fdbf7c28987e1ced9f734830fe6cfb31764a185ff8302faf8"
+    },
+    "frame16-sparse-after-times.bin": {
+      "bytes": 192,
+      "sha256": "2871fa7940ba49b0a2d01ece169b14f66764de09c7e7ec5f3eb44a16c2fcba2b"
+    },
+    "frame16-sparse-after.png": {
+      "bytes": 163612,
+      "sha256": "6c8f38349d4b2fc75a6a60fb4d28d243c42c3ed7cb16e7907086ff61697a93f0"
+    },
+    "frame16-wrong-uniform.bin": {
+      "bytes": 512,
+      "sha256": "8159246449c22425f1eb09aee9deabe5a7e2fec9d1cd171c16dbcbcc91e090f3"
+    },
+    "frame16-wrong-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame16-primary-only-uniform.bin": {
+      "bytes": 512,
+      "sha256": "313273712554638f60e5c34a7456c9ab029c664efe4631021ba336021a4d0321"
+    },
+    "frame32-demand.bin": {
+      "bytes": 10240,
+      "sha256": "ab2e514fb6c1b6033c946c1822d10e3a6553d531d075544706a15d3591177563"
+    },
+    "frame32-main-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "2d922636addfb342a14ec94468cf11c34364ae97208a1cd5051bbceb4a0271f3"
+    },
+    "frame32-main-material.bin": {
+      "bytes": 1310720,
+      "sha256": "7c9f63f0e50a6c814bf40a6c1bc3f2f59211fa36d3e38a1020cd76ebca5de9a2"
+    },
+    "frame32-uniform.bin": {
+      "bytes": 512,
+      "sha256": "7e9448fe4dcafe38b5664a71086b8e41b69a318da97a00c111ca6170ea8efe13"
+    },
+    "frame32-sparse-before-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame32-sparse-before-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "0ebd772a4081ac4cc2df3a6ed24bf3a8cdc7087ae61ae4f94bfb5cedbd30d543"
+    },
+    "frame32-sparse-before-material.bin": {
+      "bytes": 1310720,
+      "sha256": "5cb25f5f02466d6fdbf7c28987e1ced9f734830fe6cfb31764a185ff8302faf8"
+    },
+    "frame32-sparse-before-times.bin": {
+      "bytes": 192,
+      "sha256": "8b02796d7255f8554b27f3bb45bc4b4e3b1cf5cdaa47d31f7475d755c388d244"
+    },
+    "frame32-sparse-before.png": {
+      "bytes": 163612,
+      "sha256": "6c8f38349d4b2fc75a6a60fb4d28d243c42c3ed7cb16e7907086ff61697a93f0"
+    },
+    "frame32-dense-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame32-dense-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "0ebd772a4081ac4cc2df3a6ed24bf3a8cdc7087ae61ae4f94bfb5cedbd30d543"
+    },
+    "frame32-dense-material.bin": {
+      "bytes": 1310720,
+      "sha256": "5cb25f5f02466d6fdbf7c28987e1ced9f734830fe6cfb31764a185ff8302faf8"
+    },
+    "frame32-dense-times.bin": {
+      "bytes": 192,
+      "sha256": "b1938890b97464d61eb772c22844c703df4b8ad2daa565c549d332071aa8b831"
+    },
+    "frame32-dense.png": {
+      "bytes": 163612,
+      "sha256": "6c8f38349d4b2fc75a6a60fb4d28d243c42c3ed7cb16e7907086ff61697a93f0"
+    },
+    "frame32-sparse-after-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame32-sparse-after-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "0ebd772a4081ac4cc2df3a6ed24bf3a8cdc7087ae61ae4f94bfb5cedbd30d543"
+    },
+    "frame32-sparse-after-material.bin": {
+      "bytes": 1310720,
+      "sha256": "5cb25f5f02466d6fdbf7c28987e1ced9f734830fe6cfb31764a185ff8302faf8"
+    },
+    "frame32-sparse-after-times.bin": {
+      "bytes": 192,
+      "sha256": "4d8ccd3e422f4e9edffa0b918dbd7e422fb6801325509a8619b2b31ca41242f9"
+    },
+    "frame32-sparse-after.png": {
+      "bytes": 163612,
+      "sha256": "6c8f38349d4b2fc75a6a60fb4d28d243c42c3ed7cb16e7907086ff61697a93f0"
+    },
+    "frame32-wrong-uniform.bin": {
+      "bytes": 512,
+      "sha256": "8159246449c22425f1eb09aee9deabe5a7e2fec9d1cd171c16dbcbcc91e090f3"
+    },
+    "frame32-wrong-color.bin": {
+      "bytes": 1310720,
+      "sha256": "70dc3ef454ae8e8d0c7484a0a5e05c276e7633178f77a0504f5ce79b92b0429a"
+    },
+    "frame32-primary-only-uniform.bin": {
+      "bytes": 512,
+      "sha256": "313273712554638f60e5c34a7456c9ab029c664efe4631021ba336021a4d0321"
+    },
+    "frame48-demand.bin": {
+      "bytes": 10240,
+      "sha256": "1b62b10b1b7cfd1a0b886371ca41733c668257fdeb847d26589101905116e68b"
+    },
+    "frame48-main-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "73c038ec4d69b5fb5da519f6fc0556af7e4335550bbc188d1a94f4d44b0da929"
+    },
+    "frame48-main-material.bin": {
+      "bytes": 1310720,
+      "sha256": "ec1f222e8455befb1e27eff3fe3eba804164da185023a9eedb5df101f99ec9ee"
+    },
+    "frame48-uniform.bin": {
+      "bytes": 512,
+      "sha256": "469ee8693c03bb2dc2330f0df6369b8706204807fbfb58631beb3db7fb98e899"
+    },
+    "frame48-sparse-before-color.bin": {
+      "bytes": 1310720,
+      "sha256": "7e942d187dfee1096d428b72c8025b22c5bcfe1d178ab911e827b6789747c1f5"
+    },
+    "frame48-sparse-before-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "8efe2e67d83c848b6be906dc26216d05403c881e0993e28dd9d6268aee85fb21"
+    },
+    "frame48-sparse-before-material.bin": {
+      "bytes": 1310720,
+      "sha256": "12c93869e95d177e76ac6e7aa8c0bd9deef0a04a3a72c6a45ef4b0c9793db7c5"
+    },
+    "frame48-sparse-before-times.bin": {
+      "bytes": 192,
+      "sha256": "09cd6689755a7edbbf508859a33471950707bde16f57e63e0be6b2512577467c"
+    },
+    "frame48-sparse-before.png": {
+      "bytes": 163723,
+      "sha256": "25e95adda3a3d639fce4a443719912e74c7b7b0504e568999f00e0a92e48c17d"
+    },
+    "frame48-dense-color.bin": {
+      "bytes": 1310720,
+      "sha256": "7e942d187dfee1096d428b72c8025b22c5bcfe1d178ab911e827b6789747c1f5"
+    },
+    "frame48-dense-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "8efe2e67d83c848b6be906dc26216d05403c881e0993e28dd9d6268aee85fb21"
+    },
+    "frame48-dense-material.bin": {
+      "bytes": 1310720,
+      "sha256": "12c93869e95d177e76ac6e7aa8c0bd9deef0a04a3a72c6a45ef4b0c9793db7c5"
+    },
+    "frame48-dense-times.bin": {
+      "bytes": 192,
+      "sha256": "c969ab8b1417d4cb6c4f3c2bd58f011d096fc582a6bf3c9f270987f9fa6e1d17"
+    },
+    "frame48-dense.png": {
+      "bytes": 163723,
+      "sha256": "25e95adda3a3d639fce4a443719912e74c7b7b0504e568999f00e0a92e48c17d"
+    },
+    "frame48-sparse-after-color.bin": {
+      "bytes": 1310720,
+      "sha256": "7e942d187dfee1096d428b72c8025b22c5bcfe1d178ab911e827b6789747c1f5"
+    },
+    "frame48-sparse-after-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "8efe2e67d83c848b6be906dc26216d05403c881e0993e28dd9d6268aee85fb21"
+    },
+    "frame48-sparse-after-material.bin": {
+      "bytes": 1310720,
+      "sha256": "12c93869e95d177e76ac6e7aa8c0bd9deef0a04a3a72c6a45ef4b0c9793db7c5"
+    },
+    "frame48-sparse-after-times.bin": {
+      "bytes": 192,
+      "sha256": "c63387a17c984a706653e22e57f52d36900c29d4a9018a717895707f67edc867"
+    },
+    "frame48-sparse-after.png": {
+      "bytes": 163723,
+      "sha256": "25e95adda3a3d639fce4a443719912e74c7b7b0504e568999f00e0a92e48c17d"
+    },
+    "frame48-wrong-uniform.bin": {
+      "bytes": 512,
+      "sha256": "ff5c7589e1cd77f548828eab24c0be252a3a401c25b136ed2ade1eb181d60dbc"
+    },
+    "frame48-wrong-color.bin": {
+      "bytes": 1310720,
+      "sha256": "7e942d187dfee1096d428b72c8025b22c5bcfe1d178ab911e827b6789747c1f5"
+    },
+    "frame48-primary-only-uniform.bin": {
+      "bytes": 512,
+      "sha256": "1c1add015d0b8d34cdf2209983cd95216646b19a6a1aad8dc4c9d7bc250ac816"
+    },
+    "frame64-demand.bin": {
+      "bytes": 10240,
+      "sha256": "2898452e16e496b5c8df7def7734d8ec03253ffb3eaa0d4013266f7c615653ec"
+    },
+    "frame64-main-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "a222e2d39e782fc77e5398af637be4e7726d4161077b8c033d4773244c438a4e"
+    },
+    "frame64-main-material.bin": {
+      "bytes": 1310720,
+      "sha256": "ee49276d88381db030df2948d0ea8148283fe0225d7b09ffe702ae23651c5eae"
+    },
+    "frame64-uniform.bin": {
+      "bytes": 512,
+      "sha256": "a886505d4c33d30d18bccea7bf56455ec16d72240a6ac08d7649c4400e4ca0d2"
+    },
+    "frame64-sparse-before-color.bin": {
+      "bytes": 1310720,
+      "sha256": "bea2e1aa729dedee8fffa6254c4807162cdf126ee9348172adfb6e0bcc587369"
+    },
+    "frame64-sparse-before-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "7e7fa0c2eca55fad53bb023e071dbf221799a522793dc37908fed470c04a077e"
+    },
+    "frame64-sparse-before-material.bin": {
+      "bytes": 1310720,
+      "sha256": "c9f23ce0c2145080841719222a95c2988b64a1a71e5b89bcab41f05107b47544"
+    },
+    "frame64-sparse-before-times.bin": {
+      "bytes": 192,
+      "sha256": "d3095cacd5d26425b3d61ba474122984e411d66bd3c83fddf61683b32d2070ee"
+    },
+    "frame64-sparse-before.png": {
+      "bytes": 221255,
+      "sha256": "79b97fff891ca2780ac0c2e52ecb6b88509a62eec3af50ea1c40b66526706144"
+    },
+    "frame64-dense-color.bin": {
+      "bytes": 1310720,
+      "sha256": "bea2e1aa729dedee8fffa6254c4807162cdf126ee9348172adfb6e0bcc587369"
+    },
+    "frame64-dense-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "7e7fa0c2eca55fad53bb023e071dbf221799a522793dc37908fed470c04a077e"
+    },
+    "frame64-dense-material.bin": {
+      "bytes": 1310720,
+      "sha256": "c9f23ce0c2145080841719222a95c2988b64a1a71e5b89bcab41f05107b47544"
+    },
+    "frame64-dense-times.bin": {
+      "bytes": 192,
+      "sha256": "353d281b94995e2251899eb0c266cef1bc38ea774e4dc60ee5e2c44c033e8954"
+    },
+    "frame64-dense.png": {
+      "bytes": 221255,
+      "sha256": "79b97fff891ca2780ac0c2e52ecb6b88509a62eec3af50ea1c40b66526706144"
+    },
+    "frame64-sparse-after-color.bin": {
+      "bytes": 1310720,
+      "sha256": "bea2e1aa729dedee8fffa6254c4807162cdf126ee9348172adfb6e0bcc587369"
+    },
+    "frame64-sparse-after-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "7e7fa0c2eca55fad53bb023e071dbf221799a522793dc37908fed470c04a077e"
+    },
+    "frame64-sparse-after-material.bin": {
+      "bytes": 1310720,
+      "sha256": "c9f23ce0c2145080841719222a95c2988b64a1a71e5b89bcab41f05107b47544"
+    },
+    "frame64-sparse-after-times.bin": {
+      "bytes": 192,
+      "sha256": "a1bb84f25f9895240717934471c5562e62d57def437498bc8906a04606bff987"
+    },
+    "frame64-sparse-after.png": {
+      "bytes": 221255,
+      "sha256": "79b97fff891ca2780ac0c2e52ecb6b88509a62eec3af50ea1c40b66526706144"
+    },
+    "frame64-wrong-uniform.bin": {
+      "bytes": 512,
+      "sha256": "47ed6115af103d50fbd70121b52cb4829b4b292d68a7a067e31b61d400a5f196"
+    },
+    "frame64-wrong-color.bin": {
+      "bytes": 1310720,
+      "sha256": "089e405f6312a5d26c831c9f6a17449926f2aa341231b968a7427ea448399f41"
+    },
+    "frame64-primary-only-uniform.bin": {
+      "bytes": 512,
+      "sha256": "b91c03b8b61728df85bf692bb8d520149c9763109cc1a4309ca2b666a03f8e9c"
+    }
+  }
+}
