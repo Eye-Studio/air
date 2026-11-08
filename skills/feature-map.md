@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Finite optical receiver domains: `docs/dof-finite-receiver-domains-2026-11-08.md`.
+Coplanar finite face unions, normalized dual-basis clearance, bounded unresolved
+shadow support and conservative emitter/domain hull exclusion. Full moving
+Lab GPU/image/frame-budget acceptance remains open.
 Optical shadow invalidation: `docs/dof-shadow-height-hull-2026-11-08.md`.
 Conservative binary64 height-hull pair rejection before crossing-plane FULL;
 actual Lab face inventory and byte-exact live/game GPU requalification.

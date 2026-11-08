@@ -26,6 +26,7 @@ function bounds(positions) {
   return box(min, max);
 }
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const around = (p, r) => box(p.map(v => v - r), p.map(v => v + r));
 
 /** CPU geometry/support snapshot only, not a rendered shadow, complete scene
@@ -69,7 +70,7 @@ export function snapshotOpticalSceneSupport({ scene, pose, cameraPosition, headl
     if (currentWords[i + axis] !== previousWords[i + axis]) changed = true;
   }
   const character = Object.freeze({ current: bounds(current), previous: bounds(previous), changed });
-  const geometry = [character.current], spheres = [], lights = [], receiverPlanes = [], planeKeys = new Set();
+  const geometry = [character.current], spheres = [], lights = [], receiverPlanes = [], planeKeys = new Map();
   let planesComplete = true;
   function light(b) { if (lights.length === 16) throw RangeError('Support emitter limit 16'); lights.push(b); }
   for (let i = 0; i < ns; i++) {
@@ -85,17 +86,35 @@ export function snapshotOpticalSceneSupport({ scene, pose, cameraPosition, headl
     if (half.some(v => v < 0) || axes.some(a => Math.abs(dot(a, a) - 1) > 1e-6)
         || Math.abs(dot(axes[0], axes[1])) > 1e-6 || Math.abs(dot(axes[0], axes[2])) > 1e-6 || Math.abs(dot(axes[1], axes[2])) > 1e-6)
       throw RangeError('Orthonormal support box axes/nonnegative half extents required');
-    const extent = [0, 1, 2].map(c => axes.reduce((s, axis, a) => s + Math.abs(axis[c] * half[a]), 0));
-    geometry.push(box(center.map((v, c) => v - extent[c]), center.map((v, c) => v + extent[c])));
+    const normals = axes.map(axis => { const norm = Math.hypot(...axis); return axis.map(v => v / norm); });
+    // Inverse of the normalized row basis: unlike summing the input axes,
+    // this also encloses faces of slightly nonorthogonal packed F32 bases.
+    const cofactors = [cross(normals[1], normals[2]), cross(normals[2], normals[0]), cross(normals[0], normals[1])];
+    const determinant = dot(normals[0], cofactors[0]);
+    const dual = cofactors.map(axis => axis.map(v => v / determinant));
+    const extent = [0, 1, 2].map(c => dual.reduce((sum, axis, k) => sum + Math.abs(axis[c] * half[k]), 0));
+    const slack = center.map((v, c) => 128 * Number.EPSILON * (Math.abs(v) + extent[c]) + 128 * Number.MIN_VALUE);
+    geometry.push(box(center.map((v, c) => v - extent[c] - slack[c]), center.map((v, c) => v + extent[c] + slack[c])));
     for (let a = 0; a < 3; a++) for (const sign of [-1, 1]) {
-      const norm = Math.hypot(...axes[a]); let normal = axes[a].map(v => v / norm);
+      let normal = normals[a].slice();
       let constant = -dot(normal, center) - sign * half[a];
       if (normal.find(v => v !== 0) < 0) { normal = normal.map(v => -v); constant = -constant; }
       normal = normal.map(v => v === 0 ? 0 : v); if (constant === 0) constant = 0;
       if (!Number.isFinite(constant)) throw RangeError('Support plane overflow');
-      const key = [...normal, constant].join(','); if (planeKeys.has(key)) continue; planeKeys.add(key);
-      if (receiverPlanes.length < 32) receiverPlanes.push(Object.freeze({ normal: frozenVector(normal), constant }));
-      else planesComplete = false;
+      const tangentAxes = [0, 1, 2].filter(axis => axis !== a);
+      const corners = Array.from({ length: 4 }, (_, bits) => center.map((v, c) =>
+        v + sign * half[a] * dual[a][c] + tangentAxes.reduce((sum, axis, k) =>
+          sum + (bits & (1 << k) ? 1 : -1) * half[axis] * dual[axis][c], 0)));
+      const domain = box([0, 1, 2].map(c => Math.min(...corners.map(p => p[c])) - slack[c]),
+        [0, 1, 2].map(c => Math.max(...corners.map(p => p[c])) + slack[c]));
+      const key = [...normal, constant].join(','), existing = planeKeys.get(key);
+      if (existing) {
+        existing.bounds = box(existing.bounds.min.map((v, c) => Math.min(v, domain.min[c])),
+          existing.bounds.max.map((v, c) => Math.max(v, domain.max[c])));
+      } else if (receiverPlanes.length < 32) {
+        const record = { normal: frozenVector(normal), constant, bounds: domain };
+        receiverPlanes.push(record); planeKeys.set(key, record);
+      } else planesComplete = false;
     }
   }
   for (let i = 0; i < nl; i++) {
@@ -109,5 +128,5 @@ export function snapshotOpticalSceneSupport({ scene, pose, cameraPosition, headl
   if (headlamp.intensity > 0) light(around(lampPosition, headlamp.radius));
   const clearance = geometry.reduce((d, b) => Math.min(d, Math.hypot(...camera.map((v, c) => Math.max(b.min[c] - v, v - b.max[c], 0)))), Infinity);
   return Object.freeze({ clearance, character, spheres: Object.freeze(spheres), lights: Object.freeze(lights),
-    receiverPlanes: Object.freeze(receiverPlanes), planesComplete });
+    receiverPlanes: Object.freeze(receiverPlanes.map(Object.freeze)), planesComplete });
 }

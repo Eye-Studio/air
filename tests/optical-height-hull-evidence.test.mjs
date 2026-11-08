@@ -20,8 +20,8 @@ async function archive(name) {
   return { root, index, load };
 }
 
-test('height-hull successor authenticates actual 105 readbacks and all 74 sample payloads against baseline', async () => {
-  const current = await archive('optical-height-hull-live-20261108');
+test('receiver-domain successor authenticates actual 105 readbacks and all 74 sample payloads against baseline', async () => {
+  const current = await archive('optical-receiver-domain-live-20261108');
   const baseline = await archive('optical-live-graph-20261108');
   assert.equal(current.index.mode, 'optical-live');
   for (const name of Object.keys(current.index.artifacts)) await current.load(name);

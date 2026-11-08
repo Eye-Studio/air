@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-const root = new URL('../../docs/evidence/optical-height-hull-live-20261108/', import.meta.url);
+const root = new URL('../../docs/evidence/optical-receiver-domain-live-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const normalize = b => b.toString().replaceAll('\r\n', '\n');
@@ -25,6 +25,11 @@ const hullPin = index.sources[hullPath]; assert.ok(hullPin);
 const hullSource = await readFile(new URL(hullPin.file, root));
 assert.equal(hullSource.length, hullPin.bytes); assert.equal(sha(hullSource), hullPin.sha256);
 assert.equal(normalize(await readFile(new URL('../../' + hullPath, import.meta.url))), normalize(hullSource));
+const domainPath = 'engine/render/optical-shadow-domain.mjs';
+const domainPin = index.sources[domainPath]; assert.ok(domainPin);
+const domainSource = await readFile(new URL(domainPin.file, root));
+assert.equal(domainSource.length, domainPin.bytes); assert.equal(sha(domainSource), domainPin.sha256);
+assert.equal(normalize(await readFile(new URL('../../' + domainPath, import.meta.url))), normalize(domainSource));
 
 /** Historical artifacts stay immutable. ONLY these reviewed JS revisions
  * may advance to the separately authenticated, GPU-requalified snapshot. This

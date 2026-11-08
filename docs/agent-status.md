@@ -21,7 +21,26 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
-- Optical shadow height-hull rejection:
+- Finite optical receiver domains:
+  `docs/dof-finite-receiver-domains-2026-11-08.md`. Production support snapshots
+  now carry finite face bounds with coplanar unions; normalized dual-basis
+  whole-box clearance fixes skew-axis overestimation. Planner clips regular
+  shadow envelopes to domains, projects finite domains for unresolved pairs,
+  and uses conservative emitter/domain hull exclusion. Absent domains retain
+  legacy FULL. Independent review found/fixed the clearance inconsistency.
+  Authored Lab CPU case: no crossing FULL, 320 true shadow/lens witnesses
+  covered. BUT .3m aperture/512x320 still dirties2480/2560tiles; not performance
+  or moving-quality acceptance. NEXT actual two-line moving Lab GPU/image/frame
+  budget, not another static-only qualification or aperture reduction.
+  Requalified live74:105readbacks/74actualsample hashes exact. Game64:all pixel/
+  image/shader bytes exact,63/66 shared artifacts. Both guarded GPU jobs terminal
+  exit0. Full Node5082pass/38skip/0fail; unchanged shared shader assembly pass.
+  Web build206.1s passed; localhost HTTPS page + app.8cde4f0745.js and
+  character.09b985647a.js disk hashes exact, existing serverPID5772/4173.
+  Browser Use unavailable. No ordinary/default/public/native activation or
+  completion of original world/water/performance/mobile/XR/store goal gates.
+
+- Prior optical shadow height-hull rejection (finite-domain successor above):
   `docs/dof-shadow-height-hull-2026-11-08.md`. Implemented padded binary64
   caster/light/plane height separation before crossing-plane FULL. Five helper
   tests, integrated fallback regression and full authored-Lab inventory pass.

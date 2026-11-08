@@ -50,8 +50,9 @@ test('current transform preserves translation-first cancellation before the fina
 test('rotated OBB AABB clearance and exact unoriented plane deduplication', () => {
   const f = fixture(), s = Math.SQRT1_2;
   boxes(f, [0, 0, 0], [2, 1, 1], [s, s, 0, -s, s, 0, 0, 0, 1]); f.cameraPosition = [5, 0, 0];
-  const result = snapshot(f), sf = Math.fround(s);
-  assert.equal(result.clearance, 5 - 3 * sf); assert.equal(result.receiverPlanes.length, 6);
+  const result = snapshot(f);
+  assert.ok(result.clearance <= 5 - 3 * s && result.clearance > 5 - 3 * s - 1e-10);
+  assert.equal(result.receiverPlanes.length, 6);
   assert.ok(result.receiverPlanes.every(p => Math.abs(Math.hypot(...p.normal) - 1) < 1e-12));
   boxes(f, [0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1], [1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0, 0, -1, 0, 0, 0, -1]);
   assert.equal(snapshot(f).receiverPlanes.length, 6);
@@ -67,6 +68,25 @@ test('all geometry limits clearance, including nonemitting lines; sphere prior b
   Object.assign(f.scene, { lineLightCount: 1, lineLightP0: new Float32Array([0, 2, 0]), lineLightP1: new Float32Array([0, 3, 0]), lineLightMeta: new Float32Array([.5, 0]) });
   result = snapshot(f); assert.equal(result.clearance, 1.5);
   f.cameraPosition = [3, 0, 0]; assert.equal(snapshot(f).clearance, 0);
+});
+
+test('coplanar finite receiver domains enclose every authored face before deduplication', () => {
+  const f = fixture(); boxes(f, [0, 0, 0, 4, 0, 0], [1, 1, 1, 1, 1, 1]);
+  const result = snapshot(f);
+  const top = result.receiverPlanes.find(p => p.normal[1] === 1 && p.constant === -1);
+  assert.ok(top && Object.isFrozen(top) && Object.isFrozen(top.bounds.min));
+  assert.ok(top.bounds.min[0] <= -1 && top.bounds.max[0] >= 5, 'do not keep only the first coplanar face');
+  assert.ok(top.bounds.min[1] <= 1 && top.bounds.max[1] >= 1);
+  f.scene.boxCenters[0] = 100;
+  assert.ok(top.bounds.max[0] < 6, 'domain is an owned snapshot');
+});
+
+test('clearance uses the same inverse normalized basis as slightly skew finite faces', () => {
+  const f = fixture(); boxes(f, [0, 0, 0], [1, 1, 1], [1, 0, 0, 4e-7, 1, 0, 0, 0, 1]);
+  f.cameraPosition = [0, 3, 0];
+  const result = snapshot(f), n = Math.fround(4e-7);
+  const trueYExtent = Math.sqrt(1 + n * n) + n;
+  assert.ok(result.clearance <= 3 - trueYExtent && result.clearance > 3 - trueYExtent - 1e-10);
 });
 
 test('emitter boxes include emitting spheres, capsule radius and finite headlamp; limit never truncates', () => {

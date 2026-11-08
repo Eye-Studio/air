@@ -70,6 +70,11 @@ console or frame-time acceptance. No browser/terminal window was opened.
 
 ## Remaining Work
 
+Successor implementation: `dof-finite-receiver-domains-2026-11-08.md` adds finite
+domains and removes the representative Lab's crossing-plane FULL on CPU while
+retaining real witnesses. The new stress mask is still nearly full-screen;
+whole moving-Lab GPU quality/performance acceptance remains open.
+
 Whole moving-Lab support still reaches FULL due to the unresolved pairs above.
 The next correction requires bounded FINITE receiving faces (including the
 union of coplanar authored faces), not pretending every face is an infinite

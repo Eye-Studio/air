@@ -1,4 +1,5 @@
 import { isOutsideLightReceiverHeightHull } from './optical-shadow-height-hull.mjs';
+import { isOutsideLightReceiverDomainHull } from './optical-shadow-domain.mjs';
 
 const MAX_RADIUS = 384;
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
@@ -64,7 +65,7 @@ export function planOpticalReactiveSupport({ camera, previousCamera, sceneCleara
     const normal = vector(p?.normal, 'plane normal');
     if (Math.abs(dot(normal, normal) - 1) > 1e-6 || !Number.isFinite(p.constant) || Math.abs(p.constant) > 1e9)
       throw RangeError('Unit finite receiver plane required');
-    return { normal, constant: p.constant };
+    return { normal, constant: p.constant, bounds: p.bounds === undefined ? null : box(p.bounds) };
   });
   // Dynamic geometry also invalidates nonplanar receiver classes; finite-plane
   // rectangles cover only the caller-declared planar receiving surfaces.
@@ -103,24 +104,38 @@ export function planOpticalReactiveSupport({ camera, previousCamera, sceneCleara
     }
   }
   function projectBox(b) { project(clipBox(b, p => dot(sub(p, position), forward) - minForward)); }
+  const projectedReceivers = new Set();
+  function unresolvedReceiver(plane, reason) {
+    if (!plane.bounds) { full(reason); return; }
+    if (projectedReceivers.has(plane)) return;
+    projectedReceivers.add(plane);
+    projectBox(plane.bounds);
+  }
   if (!(flags & 1)) for (const caster of casters) for (const b of [caster.current, caster.previous]) {
     projectBox(b);
     for (const plane of planes) for (const light of emitters) {
+      if (plane.bounds && isOutsideLightReceiverDomainHull(b, light, plane.bounds)) continue;
       if (isOutsideLightReceiverHeightHull(b, light, plane)) continue;
       const height = p => dot(p, plane.normal) + plane.constant;
       const lv = vertices(light), lh = lv.map(height);
       const sign = Math.min(...lh) > 0 ? 1 : Math.max(...lh) < 0 ? -1 : 0;
-      if (!sign) { full('light-crosses-receiver'); continue; }
+      if (!sign) { unresolvedReceiver(plane, 'light-crosses-receiver'); continue; }
       const ph = vertices(b).map(p => sign * height(p)), lowL = Math.min(...lh.map(v => sign * v));
       if (Math.max(...ph) < 0 || Math.min(...ph) > Math.max(...lh.map(v => sign * v))) continue;
-      if (Math.max(...ph) >= lowL) { full('occluder-light-height-overlap'); continue; }
+      if (Math.max(...ph) >= lowL) { unresolvedReceiver(plane, 'occluder-light-height-overlap'); continue; }
       const pv = clipBox(b, p => sign * height(p)), shadow = [];
       for (const p of pv) for (const l of lv) {
         const hl = sign * height(l), hp = sign * height(p), t = hl / (hl - hp);
         shadow.push(l.map((v, i) => v + t * (p[i] - v)));
       }
-      if (shadow.some(p => !p.every(Number.isFinite))) { full('nonfinite-shadow'); continue; }
+      if (shadow.some(p => !p.every(Number.isFinite))) { unresolvedReceiver(plane, 'nonfinite-shadow'); continue; }
       if (shadow.length) {
+        if (plane.bounds) {
+          const clipped = { min: [0, 1, 2].map(c => Math.max(plane.bounds.min[c], Math.min(...shadow.map(p => p[c])))),
+            max: [0, 1, 2].map(c => Math.min(plane.bounds.max[c], Math.max(...shadow.map(p => p[c])))) };
+          if (clipped.min.every((v, c) => v <= clipped.max[c])) projectBox(clipped);
+          continue;
+        }
         // With positive denominators, every product-interior shadow point is
         // a positive weighted combination of these product-vertex projections.
         // Avoid introducing impossible AABB corners when all points are in

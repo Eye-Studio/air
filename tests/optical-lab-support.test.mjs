@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { isOutsideLightReceiverHeightHull as outside } from '../engine/render/optical-shadow-height-hull.mjs';
 import { planOpticalReactiveSupport } from '../engine/render/optical-reactive-plan.mjs';
+import { snapshotOpticalSceneSupport } from '../engine/render/optical-scene-support.mjs';
+import { createCharacterPreviousGeometry } from '../engine/character/previous-geometry.mjs';
 
 const root = {};
 vm.runInNewContext(readFileSync(new URL('../engine/scene-lab-room.js', import.meta.url), 'utf8'), { window: root });
@@ -95,4 +97,58 @@ test('authored plane inventory still reports crossing fallback; underside fix is
   assert.ok(result.reasons.includes('light-crosses-receiver'));
   assert.ok(!result.reasons.includes('incomplete-receiver-planes'));
   assert.equal(result.global, true);
+});
+
+test('actual finite Lab support stays local while covering current and previous actor shadows', t => {
+  const positions = Float32Array.from(corners(actor).flat());
+  const previousGeometry = createCharacterPreviousGeometry({ vertexCount: 8, indices: new Uint32Array([0, 1, 2]) });
+  previousGeometry.update({ positions, poseGeneration: 0 });
+  const scene = { sphereCount: 0, centers: new Float32Array(0), prevCenters: new Float32Array(0),
+    radii: new Float32Array(0), emissions: new Float32Array(0), boxCount: boxes.length,
+    boxCenters: Float32Array.from(boxes.flatMap(b => b.center)), boxAxes: Float32Array.from(boxes.flatMap(b => b.axes.flat())),
+    boxHalves: Float32Array.from(boxes.flatMap(b => b.half)), lineLightCount: lights.length,
+    lineLightP0: Float32Array.from(lab.sceneObjects.filter(o => o.type === 'lineLight').flatMap(o => xyz(o.p0))),
+    lineLightP1: Float32Array.from(lab.sceneObjects.filter(o => o.type === 'lineLight').flatMap(o => xyz(o.p1))),
+    lineLightMeta: Float32Array.from(lab.sceneObjects.filter(o => o.type === 'lineLight').flatMap(o => [o.radius, o.emission])) };
+  const camera = { position: [0, 1.6, -22], forward: [0, 0, 1], right: [1, 0, 0], up: [0, 1, 0],
+    width: 512, height: 320, fov: 60, apertureDiameter: .3, focusDistance: 4, ySign: -1 };
+  const support = snapshotOpticalSceneSupport({ scene,
+    pose: { currentPositions: positions, currentModelMatrix: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), previousGeometry },
+    cameraPosition: camera.position, headlamp: { position: [0, 1.6, -22], radius: .05, intensity: 0 } });
+  const previous = { min: actor.min.map((v, c) => v - (c === 0 ? .1 : 0)), max: actor.max.map((v, c) => v - (c === 0 ? .1 : 0)) };
+  const result = planOpticalReactiveSupport({ camera, previousCamera: camera, sceneClearanceLowerBound: support.clearance,
+    dynamicBounds: [{ current: actor, previous }], lights: support.lights, receiverPlanes: support.receiverPlanes,
+    planesComplete: support.planesComplete, historyAvailable: true, maxDilationRadius: 16383,
+    features: { reflections: true, indirect: false, transmission: false, participatingMedia: false } });
+  assert.equal(result.global, false, JSON.stringify(result.reasons));
+  const affectedTiles = result.tileBytes.reduce((sum, v) => sum + v, 0);
+  assert.ok(affectedTiles > 0 && affectedTiles < result.tileBytes.length, 'not FULL disguised as an all-ones local mask');
+  let state = 713, witnesses = 0;
+  const random = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  function covered(receiver) {
+    const p = receiver.map((v, c) => v - camera.position[c]);
+    const angle = random() * 2 * Math.PI, radius = Math.sqrt(random()) * camera.apertureDiameter / 2;
+    const lens = [Math.cos(angle) * radius, Math.sin(angle) * radius, 0], d = p.map((v, c) => v - lens[c]);
+    const a = dot(d, d), b = dot(d, lens), cc = dot(lens, lens) - camera.focusDistance ** 2;
+    const time = (-b + Math.sqrt(b * b - a * cc)) / a;
+    const q = lens.map((v, c) => v + time * d[c]);
+    if (q[2] <= 0) return true;
+    const focal = camera.height / Math.tan(camera.fov * Math.PI / 360);
+    const x = camera.width / 2 + focal * q[0] / q[2], y = camera.height / 2 - focal * q[1] / q[2];
+    return x < 0 || y < 0 || x >= camera.width || y >= camera.height
+      || result.rects.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1);
+  }
+  for (const face of faces) for (const light of lights) for (const caster of [actor, previous]) for (let sample = 0; sample < 40; sample++) {
+    const p = caster.min.map((v, c) => v + random() * (caster.max[c] - v));
+    const l = light.min.map((v, c) => v + random() * (light.max[c] - v));
+    const hl = dot(face.normal, l) + face.constant, hp = dot(face.normal, p) + face.constant;
+    const time = hl / (hl - hp);
+    if (!Number.isFinite(time) || time < 1) continue;
+    const receiver = l.map((v, c) => v + time * (p[c] - v));
+    const delta = receiver.map((v, c) => v - face.box.center[c]);
+    if (face.box.axes.some((axis, c) => Math.abs(dot(axis, delta)) > face.box.half[c] + 1e-9)) continue;
+    assert.ok(covered(receiver)); witnesses++;
+  }
+  assert.ok(witnesses > 20);
+  t.diagnostic(JSON.stringify({ affectedTiles, totalTiles: result.tileBytes.length, witnesses }));
 });

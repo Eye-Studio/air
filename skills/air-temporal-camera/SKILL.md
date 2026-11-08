@@ -5,11 +5,19 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Finite receiver domains: `../../docs/dof-finite-receiver-domains-2026-11-08.md`.
+Support snapshots carry finite face AABBs, coplanar unions and dual-basis box
+clearance. Planner bounds unresolved shadows to those domains; legacy absent
+bounds remains FULL. Padded emitter/domain hull exclusion never claims a hit.
+Actual Lab CPU witness320 covered/no crossing FULL, but dirty2480/2560tiles at
+.3m aperture is NOT cost admission. Requalified point-lit GPU74+64 frames retain
+pixel outputs; real two-line moving Lab/image/FPS/native/default still OPEN.
+
 Shadow invalidation height hull: `../../docs/dof-shadow-height-hull-2026-11-08.md`.
 Before crossing-plane FULL, reject only caster intervals strictly outside the
 outward-padded hull of receiver height0 and finite emitter heights. Boundaries/
-unknowns fail closed. Actual authored Lab inventory: underside false crossings
-skip, but end planes/other overlaps still require finite receiver domains.
+unknowns fail closed. The prior height-only Lab inventory left end-plane and
+other overlaps unresolved; the finite-domain successor above addresses them.
 74-frame GPU replay105readbacks/74sample hashes exact; game64frames exact
 images. Not whole-Lab motion, ordinary image/FPS/native or public admission.
 

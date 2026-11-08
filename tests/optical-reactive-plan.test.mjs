@@ -153,6 +153,28 @@ test('a crossing Lab fixture plane does not reset history for a caster outside e
   assert.ok(plan(input).reasons.includes('light-crosses-receiver'), 'unresolved contact must still reset');
 });
 
+test('finite receiver domains bound unresolved light crossings and height overlap without weakening legacy FULL', () => {
+  for (const light of [bounds([-2, -1, 2], [2, 1, 3]), bounds([-2, .2, 2], [2, .5, 3])]) {
+    const input = fixture();
+    input.lights = [light];
+    input.dynamicBounds = [{ current: bounds([-.3, -.2, 3.5], [.3, .4, 5.5]),
+      previous: bounds([-.4, -.2, 3.5], [.2, .4, 5.5]) }];
+    const plane = { normal: [0, 1, 0], constant: 0 };
+    input.receiverPlanes = [plane];
+    assert.equal(plan(input).global, true, 'without finite domain uncertainty must stay FULL');
+    const domain = bounds([-1, 0, 5], [1, 0, 6]);
+    plane.bounds = domain;
+    const before = structuredClone(input), result = plan(input);
+    assert.equal(result.global, false); assert.deepEqual(input, before);
+    for (let i = 0; i < 2000; i++) {
+      const receiver = [-1 + random() * 2, 0, 5 + random()];
+      assert.ok(contains(result, lensProject(receiver, input.camera)));
+    }
+    assert.ok(result.tileBytes.some(v => v === 0), 'finite receiver must not claim full-view coverage here');
+    domain.min[0] = NaN; assert.throws(() => plan(input));
+  }
+});
+
 test('unsafe geometry/transport and capacity limits use explicit FULL with zero dilation and zero tiles', () => {
   const changes = [
     x => { delete x.sceneClearanceLowerBound; }, x => { x.sceneClearanceLowerBound = NaN; },

@@ -140,3 +140,5 @@ docs/evidence/optical-game-view-20261108/** -text whitespace=cr-at-eol,-blank-at
 docs/evidence/optical-game-cancel-safe-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-height-hull-live-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-height-hull-game-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-receiver-domain-live-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-receiver-domain-game-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
