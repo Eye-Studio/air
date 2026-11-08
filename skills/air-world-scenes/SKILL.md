@@ -9,6 +9,10 @@ astronaut/free, localfog afterraster beforeoptics. No Earth imagery/detailIO.
 ActualisolatedGPUimage is NOT ordinarybrowser/planet/native/FPS acceptance.
 Secondarytreevisibility/shadows, realisticfoliage/LOD andfoglighting remainOPEN.
 Atmosphere toggle disablesfog. Keep next ordinary/native acceptance explicit.
+Scene defaults/contact follow-up: docs/forest-contacts-settings-2026-11-08.md.
+Temporary Lab DOM overrides restoreonclose, except explicit userinput; don't
+turn globallydisabled Atmosphere on merely to make fog visible. Actual installed
+Jolt checks selected forest contacts/rebases with runtime.36m sphere proxy.
 
 Geographic first-turn basis: docs/geographic-camera-handedness-2026-11-04.md.
 ENU east is NOT the engine's authored optical right: geographic view now uses

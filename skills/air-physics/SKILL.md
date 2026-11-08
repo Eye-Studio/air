@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Forest contact qualification: docs/forest-contacts-settings-2026-11-08.md.
+Real installed Jolt1.1.0,624statictrunks+ground, selected120step walk/trunk,
+1e9worldtranslation and220mout/returnrebases pass. Actual EnginePlayer proxy is
+a.36m sphere/GROUND_OFFSET=.36, not skeletal/capsule.20/24m interest is test
+input, not a measured live scene/FPS policy. Preserve that qualification scope.
+
 Android Jolt build: docs/android-host-main-2026-11-06.md. Vendored joltc-sys0.3.1
 Jolt5.0.0 source/build-only patch: Cargo TARGET OS/env, Android NDK ABI/API/PIC/
 c++_shared, x86 optional ISA off with matching bridge SSE macros. native/build.rs

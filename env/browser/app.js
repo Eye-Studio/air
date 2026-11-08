@@ -138,6 +138,7 @@ if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
 let rocketWorld = null;
 let forestWorld = null, forestSpec = null;
+let sceneSettingOverrides = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
 let bootPromise = null;
@@ -187,6 +188,7 @@ listenScene(window, 'air:return-to-menu', () => {
   opticalGame?.dispose();
   if (window.__airOpticalGameQA?.scope === scope) delete window.__airOpticalGameQA;
   sceneLifetime.abort();
+  sceneSettingOverrides?.restore();sceneSettingOverrides=null;
   if (bootPromise) window.EngineSceneMenu?.trackTeardown(bootPromise);
   if (sceneFrameRequest !== null) cancelAnimationFrame(sceneFrameRequest);
   if (sceneRenderTimer !== null) clearTimeout(sceneRenderTimer);
@@ -489,17 +491,16 @@ let reflectionBlurMethod = reflectionBlurMethodSelect.value === 'noise' ? 1 : (r
 let enableReflectionShadows = enableReflectionShadowsCheckbox.checked;
 let ambientMethod = ambientMethodSelect.value === 'flat' ? 1 : (ambientMethodSelect.value === 'hemi' ? 2 : 0);
 if (ACTIVE_SCENE === 'lab-room') {
-  ambientMethodSelect.value = 'flat';
+  sceneSettingOverrides = window.EngineSceneSettingOverrides.create([
+    {element:ambientMethodSelect,value:'flat'}, {element:enableSunCheckbox,value:false},
+    {element:enableAtmosphereCheckbox,value:false}, {element:enableShadowsCheckbox,value:true},
+    {element:webgpuFrameGenCheckbox,value:false}, {element:renderSolverSelect,value:'ray'},
+  ]);
   ambientMethod = 1;
-  enableSunCheckbox.checked = false;
   enableSun = false;
-  enableAtmosphereCheckbox.checked = false;
   enableAtmosphere = false;
-  enableShadowsCheckbox.checked = true;
   enableShadows = true;
-  webgpuFrameGenCheckbox.checked = false;
   webgpuFrameGen = false;
-  renderSolverSelect.value = 'ray';
   renderSolverMode = 0;
 }
 let autoISO = autoISOCheckbox.checked;

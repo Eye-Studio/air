@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Forest contacts/settings: `docs/forest-contacts-settings-2026-11-08.md`.
+Real Jolt selected trunk/walk/rebase cases; temporary Lab control restore
+preserves user preferences and forest fog. No ordinary/native/FPS acceptance.
+
 Forest prototype: `docs/forest-prototype-2026-11-08.md`. Browser scene/menu,
 624lowpolytrees/one mergedmesh, sharedcolliders/actor/free, localfog afterMRT.
 ActualisolatedGPUimage+raw/CPU witnesses, trustedLAN build; NOT ordinary/FPS/

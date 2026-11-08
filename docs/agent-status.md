@@ -14,15 +14,23 @@ This short handoff does not replace or narrow that objective.
   see `docs/dof-coc-release-2026-11-07.md`. This is only the partial CoC/sky fix.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Existing localhost HTTPS4173 serves app.d7fb119881.js and
-  character.f2b0cfa9b8.js after149.4s build (b999562c2+forest).
-  TrustedHTTPS HTML forestcard + bothbundles/palette/ground SVG200 exactdisk.
+- Existing localhost HTTPS4173 serves app.33ce326946.js and
+  character.2f8d638c84.js after149.6s build (6506ad515+settingsrestore).
+  TrustedHTTPS bothbundles200 exactdisk; forestcard/atlases previouslyverified.
   See docs/forest-prototype-2026-11-08.md for hashes. New optics unactivated;
   publicversion above unchanged. Ordinarybrowser/FPS unverified.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Forest contacts/settings: docs/forest-contacts-settings-2026-11-08.md.
+RealJolt WASM with actual.36m player sphere:624trunks+ground bodies,120step
+walk and wallcontacts,1e9translation/220mrebases pass; selectedoverlap<.02mm.
+Not skeletal/capsule/fullinteractive/FPS/nativeacceptance. Lab's temporaryDOM
+Sun/Atmosphere/etc values nowrestoreonclose unlessuseredited; originaloff stays
+off. DOM/reentry8pass, finalactualJolt5pass; fullNode5325pass/38skip beforefinal
+workerconsttestupdate. Build149.6s + trustedLAN bytes, no publicdeployment.
 
 Forest prototype registered/localbuilt: docs/forest-prototype-2026-11-08.md.
 624lowpoly3Dtrees/46176triangles/onemergedmesh, trunkcolliders sharedphysics,
