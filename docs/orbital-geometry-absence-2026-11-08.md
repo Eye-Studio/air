@@ -57,6 +57,10 @@ checks are not relabeled as execution of the new absence variant.
 Independent bounded read-only integration review found no actionable
 correctness issues; this is not additional runtime acceptance. Retained
 evidence is marked `-text` so Git cannot change authenticated line endings.
+The first commit's index still held normalized source snapshots staged before
+that attribute was added. Explicit `git add --renormalize` restored original
+artifact bytes in the follow-up; every staged artifact was then read back with
+`git show :path` and checked against the unchanged report pins before commit.
 
 Assembly check `node native/tools/validate-pro-passes.mjs` passes; offline native
 `cargo check --manifest-path native/Cargo.toml --bin gl-native` passes in13.33s
