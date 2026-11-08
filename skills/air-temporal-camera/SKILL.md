@@ -20,6 +20,12 @@ Search it only for the specific implementation, prior rejection or receipt neede
 
 ## Current Decision Boundaries
 
+- [Per-lens component guides](../../docs/dof-component-guides-2026-11-08.md):
+  opt-in96B planar output has actual virtual secondary normal/material/depth;
+  default64B remains exact. Accumulate/filter base/reflection independently then
+  addRGB, never count/alpha blend. Real4/8 images still fail emitter-grain/cost
+  gates. Next coverage/conditional radiance or analytic emitter footprint, not
+  combined-HDR gain tuning. No runtime activation or deployment admission.
 - [Low-sample rejection](../../docs/dof-low-sample-rejection-2026-11-08.md):
   actual4/8 samples plus empirical/spatial variance filtering still fail image,
   energy and runtime gates. Quarter-turn spread is not confidence; radial strata

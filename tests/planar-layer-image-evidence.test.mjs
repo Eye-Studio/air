@@ -67,7 +67,14 @@ for (const label of ['authored', 'downward']) {
       // archive blobs. The reader separately authenticates archive storage.
       if (name.startsWith('source-')) {
         const path = name.slice(7, -4).replaceAll('__', '/');
-        assert.equal(text(raw), text(await readFile(new URL('../' + path, import.meta.url))), path);
+        const current=text(await readFile(new URL('../' + path, import.meta.url)));
+        if(path==='shaders/webgpu/specular-planar-sources.mjs'){
+          // Exact reviewed host extension, not new GPU evidence: default WGSL
+          // and manifest remain compared byte/deep-exact below. The new guide
+          // option has its own current GPU receipt. Unknown source drift fails.
+          assert.equal(sha(text(raw)),'67beedee106bc8e1d1072016186d44431cd02e7bebfdc03bb845a1352200b6b7');
+          assert.equal(sha(current),'bf56980ff8e48d4fecfb691d4a7695d9f741582393b68d333c15554c91956814');
+        }else assert.equal(text(raw),current,path);
       }
     }
     assert.equal(report.executionPassed, true); assert.deepEqual(report.errors, []);

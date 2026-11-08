@@ -11,8 +11,9 @@ export async function packOpticalLowSample(output,inputs){
   assert.ok(isAbsolute(output));await mkdir(output);await mkdir(join(output,'blobs'));
   const known=new Map(),blobs=new Map(),reports=[];
   let inputBytes=0,rawBytes=0,storedBytes=0,artifactCount=0;
-  for(const view of ['authored','downward']){
-    const root=fileURLToPath(new URL(`../docs/evidence/planar-layer-images-qualified-20261108/${view}/`,import.meta.url));
+  for(const path of ['planar-layer-images-qualified-20261108/authored','planar-layer-images-qualified-20261108/downward',
+    'optical-low-sample-rejection-20261108/empirical-down','optical-low-sample-rejection-20261108/spatial-down']){
+    const root=fileURLToPath(new URL(`../docs/evidence/${path}/`,import.meta.url));
     const reader=await createOpticalEvidenceReader(root);
     for(const [name,pin]of Object.entries(reader.index.artifacts))known.set(pin.sha256,{reader,name,pin,root});
   }

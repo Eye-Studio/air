@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Per-lens optical guides: `docs/dof-component-guides-2026-11-08.md`.
+Optional96B Specular source rows, isolated RHI layer exporter, actual secondary
+normal/material plus virtual depth, independent physical component moments and
+additive sum. Default64B byte-exact; real4/8 images/cost stillFAIL, no activation.
+
 Low-sample optical reconstruction rejected: `docs/dof-low-sample-rejection-2026-11-08.md`.
 Actual4/8 samples, physical F32 moments, optional radial strata and separate
 spatial uncertainty proxy have retained GPU/CPU receipts. Lower HDR RMSE still

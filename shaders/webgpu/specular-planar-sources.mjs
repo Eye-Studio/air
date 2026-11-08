@@ -8,7 +8,8 @@ function once(source, before, after) {
 
 /** Read-only source representation candidate. Faces are caller-certified finite
  * oriented planes, not inferred from local shading normals. No runtime routing. */
-export function createSpecularPlanarSources({ h, params } = {}) {
+export function createSpecularPlanarSources({ h, params, includeSecondaryGuides = false } = {}) {
+  if (typeof includeSecondaryGuides !== 'boolean') throw TypeError('Secondary guide option must be boolean');
   const aov = createOpticalTransportAov({ h, params, role: 'specular', sampleStep: 1 });
   const range = h.builder.functionRange;
   let code = aov.code;
@@ -90,22 +91,37 @@ fn specularPlanarSourcesMain(@builtin(global_invocation_id) gid:vec3u){
   }
 }
 `;
+  let selectedProbe = probe;
+  if (includeSecondaryGuides) {
+    selectedProbe = once(selectedProbe, 'let outputIndex=recordIndex*4u;', 'let outputIndex=recordIndex*6u;');
+    selectedProbe = once(selectedProbe, 'outputLength-outputIndex<4u', 'outputLength-outputIndex<6u');
+    selectedProbe = once(selectedProbe, 'for(var row=0u;row<4u;row++)', 'for(var row=0u;row<6u;row++)');
+    const finalRow = '    planarSourceOutput[outputIndex+3u]=vec4f(unfolded.relativePositionAndDistance.xyz,a);';
+    selectedProbe = once(selectedProbe, finalRow, finalRow + `
+    planarSourceOutput[outputIndex+4u]=vec4f(reflect(pixelRecord.leaf.hit.normal,base.primaryHit.normal),pixelRecord.leaf.hit.t);
+    planarSourceOutput[outputIndex+5u]=vec4f(pixelRecord.leaf.hit.roughness,pixelRecord.leaf.hit.emission,packHitFlags(pixelRecord.leaf.hit),pixelRecord.leaf.hit.sphereId);`);
+  }
   code = h.window.EngineWgslModuleSelector.selectStageModuleSource(
-    code + '\n' + createPlanarOpticalSourceWGSL() + probe, 'specularPlanarSourcesMain');
+    code + '\n' + createPlanarOpticalSourceWGSL() + selectedProbe, 'specularPlanarSourcesMain');
   if ((code.match(/@compute\b/g) ?? []).length !== 1 || /\bfn\s+opticalTransportAovMain\b/.test(code))
     throw Error('Specular planar source entry drift');
   const bytesForTile = (width, height) => {
     if (![width, height].every(v => Number.isInteger(v) && v >= 1 && v <= 128)) throw RangeError('Planar source tile must be 1..128');
-    return width * height * 64;
+    return width * height * (includeSecondaryGuides ? 96 : 64);
   };
   return { code, entryPoint: 'specularPlanarSourcesMain', bytesForTile,
     manifest: { diagnosticOnly: true, role: 'specular', recordType: 'SpecularCompactPixel', recordStride: 384,
-      outputStride: 64, rowsPerPixel: 4, maxTileSize: 128, maxOutputBytes: 1024 ** 2,
+      outputStride: includeSecondaryGuides ? 96 : 64, rowsPerPixel: includeSecondaryGuides ? 6 : 4,
+      maxTileSize: 128, maxOutputBytes: 128 * 128 * (includeSecondaryGuides ? 96 : 64),
       maxFaces: 48, faceStride: 64, uniformBytes: 3088, faceBinding: { group: 2, binding: 2 },
       directionTolerance: 1e-4, callerCertifiedFiniteFacesRequired: true,
       statuses: { unavailable: -1, noReflection: 0, certified: 1, unsupportedReflection: 2 },
       rows: [['baseContributionRGB', 'primaryT'], ['reflectionContributionRGB', 'virtualRadialDepth'],
-        ['canonicalMixedRGB', 'status'], ['virtualRelativeXYZ', 'mixWeight']],
+        ['canonicalMixedRGB', 'status'], ['virtualRelativeXYZ', 'mixWeight'],
+        ...(includeSecondaryGuides ? [['virtualSecondaryNormalXYZ', 'secondaryHitT'],
+          ['secondaryRoughness', 'secondaryEmission', 'secondaryPackedFlags', 'secondarySphereId']] : [])],
       ordinaryAccepted: false, qualityAccepted: false, performanceAccepted: false,
-      scope: 'Single canonical mirror path on caller-certified finite faces; no curved/Glossy optics, complete visibility or DOF acceptance.' } };
+      scope: 'Single canonical mirror path on caller-certified finite faces; no curved/Glossy optics, complete visibility or DOF acceptance.',
+      ...(includeSecondaryGuides ? { includeSecondaryGuides: true,
+        secondaryGuideScope: 'Certified branch only; mirrored local-world normal and actual secondary attributes, not temporal correspondence or aperture visibility proof' } : {}) } };
 }

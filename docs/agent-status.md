@@ -23,6 +23,18 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Per-lens component guides: docs/dof-component-guides-2026-11-08.md.
+Optional96B planar export appends actual mirrored secondary normal/material;
+default64B code/manifest exact. Actual4/8 samples now accumulate/filter separate
+base/reflection guides thenaddRGB; physicaltransportunchanged. IndependentCPU
+moments/partition/geometryreceipts; empiricalenergy loss~.4/.7%, but HDRoutliers
+43/23 and tracecomponents14.5/28.8ms stillFAIL. Noactivate/deploy. Next sparse
+reflection visibility/conditionalradiance oranalyticemitterfootprint, not more
+combinedHDRtuning. Two initial producer/ABI failures corrected; successfulGPU
+jobs terminal, ownersdisposed. Hostfailed-fence cleanup subsequentlymocktested.
+FullNode5295pass/38skip/0fail then strengthened componentreceipt6/6; assemblypass.
+Historicalhostextensionexplicitlypinned, defaultWGSL/manifestexact. No newbuild.
+
 Low-sample reconstruction REJECTED: docs/dof-low-sample-rejection-2026-11-08.md.
 Actual4/8 Lab radial lens samples + empirical/spatial reconstruction execute,
 but worstHDR errors43/22 and selected-mean energy loss~5%/2% remain. All samples,
