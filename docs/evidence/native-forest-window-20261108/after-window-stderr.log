@@ -1,0 +1,416 @@
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::instance] InstanceFlags::VALIDATION requested, but unable to find layer: VK_LAYER_KHRONOS_validation
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	vkCreateInstance: applicationName: "wgpu", applicationVersion: 1, engineName: "wgpu-hal", engineVersion: 2, apiVersion: 1.3.0
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	vkCreateInstance: Requested 0 instance layer(s):
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	vkCreateInstance: Requested 5 instance extension(s):
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_KHR_surface
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_KHR_win32_surface
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_EXT_debug_utils
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_EXT_swapchain_colorspace
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_KHR_get_physical_device_properties2
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	No valid vk_loader_settings.json file found, no loader settings will be active
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_get_app_package_manifest_path: Failed to find mapping layers packages by family name
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Searching for implicit layer manifest files
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   In following locations:
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   Found no files
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Checking for Layer Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_add_json_entry: Located json file "C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json" from PnP registry: E
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Located json file "C:\Program Files (x86)\Epic Games\Epic Online Services\managedArtifacts\98bc04bc842e4906993fd6d6644ffb8d\EOSOverlayVkLayer-Win64.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Located json file "C:\Program Files (x86)\Steam\SteamOverlayVulkanLayer64.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Located json file "C:\Program Files (x86)\Steam\SteamFossilizeVulkanLayer64.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Located json file "C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_nomad_release_public_2026_3_1.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Located json file "C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_GPU_Trace_release_public_2026_3_1.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Located json file "C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_ngfx_capture_release_public_2026_3_1.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Located json file "C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_shader_debugger_release_public_2026_3_1.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ImplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json (file version 1.0.1)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\Program Files (x86)\Epic Games\Epic Online Services\managedArtifacts\98bc04bc842e4906993fd6d6644ffb8d\EOSOverlayVkLayer-Win64.json (file version 1.1.2)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\Program Files (x86)\Steam\SteamOverlayVulkanLayer64.json (file version 1.0.0)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\Program Files (x86)\Steam\SteamFossilizeVulkanLayer64.json (file version 1.0.0)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_nomad_release_public_2026_3_1.json (file version 1.1.0)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_GPU_Trace_release_public_2026_3_1.json (file version 1.1.0)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_ngfx_capture_release_public_2026_3_1.json (file version 1.1.0)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found manifest file C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\target\windows-desktop-nomad-x64\VK_LAYER_NV_shader_debugger_release_public_2026_3_1.json (file version 1.2.1)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Searching for explicit layer manifest files
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   In following locations:
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   Found no files
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Checking for Layer Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\ExplicitLayers
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_get_device_registry_files: opening device PCI\VEN_10DE&DEV_2489&SUBSYS_1389196E&REV_A1\4&22f77229&0&0008
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanExplicitLayers"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_get_device_registry_files: Opening child device 3 - DISPLAY\XMI3446\5&2650A2FC&0&UID4355
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_get_device_registry_files: found no registry files
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found no registry files in HKEY_CURRENT_USER\SOFTWARE\Khronos\Vulkan\ExplicitLayers
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_get_app_package_manifest_path: Failed to find mapping layers packages by family name
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Searching for driver manifest files
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   In following locations:
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   Found no files
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	windows_add_json_entry: Located json file "C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json" from PnP registry: E
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found no registry files in HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Found ICD manifest file C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json, version 1.0.1
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Insert instance layer "VK_LAYER_NV_present" (C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Insert instance layer "VK_LAYER_NV_optimus" (C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	vkCreateInstance layer callstack setup to:
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   <Application>
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   <Loader>
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_LAYER_NV_optimus
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Type: Implicit
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Enabled By: Implicit Layer
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	               Disable Env Var:  DISABLE_LAYER_NV_OPTIMUS_1
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Manifest: C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Library:  C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_LAYER_NV_present
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Type: Implicit
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Enabled By: Implicit Layer
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	               Disable Env Var:  DISABLE_LAYER_NV_PRESENT_1
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Manifest: C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Library:  C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   <Drivers>
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] Enabling debug utils
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Inserted device layer "VK_LAYER_NV_present" (C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	Inserted device layer "VK_LAYER_NV_optimus" (C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	vkCreateDevice layer callstack setup to:
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   <Application>
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   <Loader>
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_LAYER_NV_optimus
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Type: Implicit
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Enabled By: Implicit Layer
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	               Disable Env Var:  DISABLE_LAYER_NV_OPTIMUS_1
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Manifest: C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Library:  C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   VK_LAYER_NV_present
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Type: Implicit
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Enabled By: Implicit Layer
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	               Disable Env Var:  DISABLE_LAYER_NV_PRESENT_1
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Manifest: C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nv-vk64.json
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	           Library:  C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	     ||
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	   <Device>
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+    	       Using "NVIDIA GeForce RTX 3060 Ti" with driver: "C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_cee48bd6d33f95ab\nvoglv64.dll"
+[2026-11-08T18:40:49Z INFO  wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x26878690090, name: ?)
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:40:49Z INFO  air_native::gfx::renderer] Creating post/blit pipelines…
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("applyCrosshair")
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("presentationUv")
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("presentationSample")
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("presentationAA")
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("applyCrosshair")
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("presentationUv")
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("presentationSample")
+[2026-11-08T18:40:49Z INFO  naga::back::spv::writer] Skip function Some("presentationAA")
+[2026-11-08T18:40:49Z INFO  air_native::gfx::renderer] GPU backend: Vulkan
+[2026-11-08T18:40:49Z INFO  air_native::gfx::renderer] GPU adapter: NVIDIA GeForce RTX 3060 Ti
+[2026-11-08T18:40:49Z INFO  air_native::gfx::renderer] Surface Bgra8Unorm 1280x800
+[2026-11-08T18:40:49Z INFO  air_native::gfx::renderer] Scene texture cap: 4096px
+[2026-11-08T18:40:49Z INFO  air_native::gfx::renderer] frame-profile enabled=true
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:40:49Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:41:15Z INFO  air_native::gfx::renderer] Starting shared Pro warmup: world-dry
+[2026-11-08T18:41:15Z INFO  air_native::gfx::textures] texture "spacesuit_3d_model_metallic.PNG": 2048x2048 -> 2048x2048, decode=426.9ms resize=0.0ms rgba=2.5ms
+[2026-11-08T18:41:16Z INFO  air_native::gfx::textures] texture "Normal.png": 2048x2048 -> 2048x2048, decode=364.3ms resize=0.0ms rgba=2.6ms
+[2026-11-08T18:41:16Z INFO  air_native::gfx::textures] texture "spacesuit_3d_model_metallic.PNG": 2048x2048 -> 2048x2048, decode=431.3ms resize=0.0ms rgba=2.5ms
+[2026-11-08T18:41:16Z INFO  air_native::gfx::textures] texture "spacesuit_3d_model_roughness.PNG": 2048x2048 -> 2048x2048, decode=364.3ms resize=0.0ms rgba=2.5ms
+[2026-11-08T18:41:17Z INFO  air_native::gfx::textures] Lab material mip levels: floor=1 wall=1 ceiling=1
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling directPrepare profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] ready directPrepare (62ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling directLighting profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] ready directLighting (63ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling directSolarVisibility profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] ready directSolarVisibility (60ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling directSolarLighting profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] ready directSolarLighting (40ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling directCompose profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] ready directCompose (12ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_image_pass] compiling atmosphere profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_image_pass] ready atmosphere (50ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_image_pass] compiling output profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_image_pass] ready output (35ms)
+[2026-11-08T18:41:17Z INFO  naga::back::spv::writer] Skip function Some("characterReflectionDepth")
+[2026-11-08T18:41:17Z INFO  naga::back::spv::writer] Skip function Some("characterReflectedScene")
+[2026-11-08T18:41:17Z INFO  naga::back::spv::writer] Skip function Some("characterRadiance")
+[2026-11-08T18:41:17Z INFO  air_native::gfx::renderer] Shared Pro base ready: WarmupRequest { profile: WorldDry, actors: Forest }
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling glassPrepare profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] ready glassPrepare (145ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling glassExpand profile=world-dry
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] ready glassExpand (109ms)
+[2026-11-08T18:41:17Z INFO  air_native::gfx::pro_transport] compiling glassLighting profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready glassLighting (65ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] compiling glassSolarLighting profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready glassSolarLighting (111ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] compiling glassCompose profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready glassCompose (44ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] compiling specularPrepare profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready specularPrepare (12ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] compiling specularExpand profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready specularExpand (104ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] compiling specularLighting profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready specularLighting (62ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] compiling specularSolarLighting profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready specularSolarLighting (108ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] compiling specularCompose profile=world-dry
+[2026-11-08T18:41:18Z INFO  air_native::gfx::pro_transport] ready specularCompose (15ms)
+[2026-11-08T18:41:18Z INFO  air_native::gfx::renderer] Shared Pro optional ready: Reflections profile=world-dry
+[2026-11-08T18:41:19Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09775, 5.28015, 0.0776, 5.5634, 0.19069999999999998, 0.1779]
+[2026-11-08T18:41:19Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.081344, 0.34304, 0.809984, 0.001024, 0.001024, 0.273408, 0.095744, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:21Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09839999999999999, 5.2676, 0.07735, 5.5466999999999995, 0.1901, 0.17735]
+[2026-11-08T18:41:21Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038400000000000004, 1.05216, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.096256, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:22Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09620000000000001, 5.3245, 0.07880000000000001, 5.56335, 0.19335, 0.18309999999999998]
+[2026-11-08T18:41:22Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.0562559999999999, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:24Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09484999999999999, 5.29805, 0.07694999999999999, 5.57155, 0.192, 0.18025000000000002]
+[2026-11-08T18:41:24Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.073664, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:25Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09705, 5.3223, 0.07805000000000001, 5.5717, 0.1924, 0.18075000000000002]
+[2026-11-08T18:41:25Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.053184, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:27Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09785, 5.3307, 0.07735, 5.5788, 0.19010000000000002, 0.1835]
+[2026-11-08T18:41:27Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.071104, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:28Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0996, 5.3264000000000005, 0.07999999999999999, 5.56345, 0.19065, 0.18614999999999998]
+[2026-11-08T18:41:28Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.05728, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.09216, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:29Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.098, 5.29255, 0.0769, 5.5572, 0.19215000000000002, 0.18469999999999998]
+[2026-11-08T18:41:29Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.07008, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.096256, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:31Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09705, 5.2738499999999995, 0.07865, 5.5375, 0.18635000000000002, 0.18135]
+[2026-11-08T18:41:31Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.055744, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:32Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09720000000000001, 5.2775, 0.0774, 5.5318000000000005, 0.18675, 0.18415]
+[2026-11-08T18:41:32Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.060352, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.093184, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:34Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0963, 5.357200000000001, 0.07905000000000001, 5.57905, 0.19165, 0.18295]
+[2026-11-08T18:41:34Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038400000000000004, 1.067008, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:35Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.1084, 5.6365, 0.08655000000000002, 5.66505, 0.19945000000000002, 0.19274999999999998]
+[2026-11-08T18:41:35Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.046528, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.09216, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:37Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.10105, 5.39165, 0.0804, 5.6244, 0.1932, 0.1871]
+[2026-11-08T18:41:37Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.0716160000000001, 0.34304, 0.809984, 0.001024, 0.001024, 0.273408, 0.09216, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:38Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0964, 5.34455, 0.0786, 5.5846, 0.18914999999999998, 0.1842]
+[2026-11-08T18:41:38Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.0828799999999998, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:39Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0958, 5.2993999999999994, 0.07744999999999999, 5.52205, 0.18905, 0.18159999999999998]
+[2026-11-08T18:41:40Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.053184, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:41Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09484999999999999, 5.27505, 0.07719999999999999, 5.5321, 0.1914, 0.18045]
+[2026-11-08T18:41:41Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.051648, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:42Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0997, 5.3094, 0.07835, 5.562749999999999, 0.1914, 0.1811]
+[2026-11-08T18:41:42Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.08032, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.093184, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:44Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09765000000000001, 5.3285, 0.07844999999999999, 5.6075, 0.191, 0.18095]
+[2026-11-08T18:41:44Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.0552320000000002, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.09472, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:45Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0966, 5.2700499999999995, 0.07705000000000001, 5.5578, 0.1897, 0.18255]
+[2026-11-08T18:41:45Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038400000000000004, 1.0695679999999999, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:47Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09655, 5.32535, 0.07730000000000001, 5.561450000000001, 0.1894, 0.18195]
+[2026-11-08T18:41:47Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.051648, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.09216, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:48Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0976, 5.3429, 0.0781, 5.5755, 0.19014999999999999, 0.1844]
+[2026-11-08T18:41:48Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.08032, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.096256, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:49Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0955, 5.2839, 0.07644999999999999, 5.558, 0.1884, 0.18275]
+[2026-11-08T18:41:49Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.052672, 0.34304, 0.809984, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:51Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09634999999999999, 5.29565, 0.0776, 5.6177, 0.189, 0.18455]
+[2026-11-08T18:41:51Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038400000000000004, 1.0624, 0.34304, 0.809984, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:52Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09605, 5.3164, 0.07725, 5.5947499999999994, 0.18825, 0.18134999999999998]
+[2026-11-08T18:41:52Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.072128, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:54Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.10120000000000001, 5.4447, 0.0812, 5.636050000000001, 0.1931, 0.18795]
+[2026-11-08T18:41:54Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.037888, 1.0496, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.09216, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:55Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09935, 5.35215, 0.07894999999999999, 5.5626999999999995, 0.1904, 0.18315]
+[2026-11-08T18:41:55Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.0695679999999999, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.093184, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:57Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.10075, 5.41005, 0.0809, 5.58555, 0.19265, 0.1871]
+[2026-11-08T18:41:57Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.075712, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:41:58Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0987, 5.3271999999999995, 0.0792, 5.54955, 0.19125, 0.18430000000000002]
+[2026-11-08T18:41:58Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.054208, 0.34304, 0.809984, 0.001024, 0.001024, 0.273408, 0.09676799999999999, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:42:00Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09625, 5.27595, 0.0761, 5.5192, 0.1889, 0.1829]
+[2026-11-08T18:42:00Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.055744, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.096256, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:42:01Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09625, 5.3355, 0.0787, 5.573499999999999, 0.1902, 0.18285]
+[2026-11-08T18:42:01Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.0664959999999999, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.094208, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:42:02Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.0991, 5.3359000000000005, 0.07830000000000001, 5.60175, 0.18975, 0.18175]
+[2026-11-08T18:42:02Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.0593279999999998, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:42:04Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09595000000000001, 5.31995, 0.0777, 5.579899999999999, 0.18975, 0.18430000000000002]
+[2026-11-08T18:42:04Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.0593279999999998, 0.34304, 0.809984, 0.001024, 0.001024, 0.273408, 0.093696, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:42:05Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09459999999999999, 5.3415, 0.0784, 5.586550000000001, 0.19090000000000001, 0.18405]
+[2026-11-08T18:42:05Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038400000000000004, 1.056768, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.09216, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:42:07Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09755, 5.374499999999999, 0.07905000000000001, 5.6068999999999996, 0.19155, 0.18574999999999997]
+[2026-11-08T18:42:07Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038912, 1.07776, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095744, 0.060416, 0.08192, 0.00512]
+[2026-11-08T18:42:08Z INFO  air_native::gfx::frame_profile] frame-profile CPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 prepare/character/acquire/encode/submit/present median-ms=[0.09770000000000001, 5.30865, 0.07830000000000001, 5.5464, 0.18989999999999999, 0.18275]
+[2026-11-08T18:42:08Z INFO  air_native::gfx::frame_profile] frame-profile GPU Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.038400000000000004, 1.051648, 0.34304, 0.80896, 0.001024, 0.001024, 0.273408, 0.095232, 0.060416, 0.08192, 0.00512]

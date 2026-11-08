@@ -24,6 +24,17 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Ordinary native window + BVH: docs/native-window-bvh-2026-11-08.md.
+Actual1280x800 Vulkan forest menu/freeC/settingsTab/AtmosphereOFF inspected,
+HUD76-81FPS/render640x400. First owned session capped120s (notcrash), second
+Mmenu+AltF4 normalexit0/97.2s; no native app currently running. UI still oldegui,
+notFigma parity. Bvh now transforms65691unique vertices vs284400corners with
+788292B scratch; oldrefit cooked idle/running parity (2 tests) passes; all21 Vulkan rawframe
+artifacts byte-exact. Charactercategory~5.7->5.3ms but no controlledFPSgain.
+Next production release-profile comparison (gl-native devopt2, wgpu deps not
+uniformly optimized) before further algorithm changes. Keep all goal gates.
+Final fullNode5331pass/38skip/0fail,114.05s. No active Cargo/GPU/native job left.
+
 Actual native forest capture: docs/native-forest-capture-2026-11-08.md.
 Vulkan3060Ti realplanet/trees/astronaut/Jolt/fog images at640x400, no errors;
 OFF/ON/OFF rawHDR/metric/PNG +query data retained,400 CPU fog rays pass. Later

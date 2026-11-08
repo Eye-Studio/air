@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Native window/exact BVH refit: `docs/native-window-bvh-2026-11-08.md`.
+Menu/forest/free/settings tested in real window; per-vertex scratch eliminates
+repeated corner transforms with exact cooked-pose and21 Vulkan binary parity.
+Observed~81FPS is not100FPS/sustained acceptance; release profiling next.
 Actual native forest graph image: `docs/native-forest-capture-2026-11-08.md`.
 Planet/624trees/astronaut/Jolt/fog, raw640x400 A/B/A and400 CPU rays retained.
 GPU query later blocks~3ms but first baseline nonstationary; no window/FPS claim.

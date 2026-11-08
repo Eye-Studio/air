@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Ordinary native window: docs/native-window-bvh-2026-11-08.md. Actual menu/forest/
+free toggle/settings/AtmosphereOFF inspected, HUD76-81FPS at1280x800/render640x400;
+not sustained100FPS acceptance. First session capped120s, second normalexit0.
+Retained productionCPU/GPU logs, exact refit+21binary replay parity. Character
+category~5.7->5.3ms is uncontrolled, no proven FPS gain; compare release profile.
+
 Native forest actual capture: docs/native-forest-capture-2026-11-08.md.
 Real authored planet+trees+astronaut/Jolt+fog,640x400 Vulkan HDR/PNG/query data;
 400 independent CPU fog rays and exact OFF-return/geometry/alpha pass. First

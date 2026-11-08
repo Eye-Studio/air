@@ -12,6 +12,13 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Exact native BVH refit: `../../docs/native-window-bvh-2026-11-08.md`.
+Transform each unique posed vertex once into reusable scratch, then gather
+triangles; preserve translation-first F32 order, UV/metadata/bounds, validation
+and presented history. No pose/refit skipping. Actual cooked idle/running old-
+refit bit parity and21 full Vulkan frame artifacts exact. Operation-count
+reduction is NOT frame-speedup; ordinary character category includes skin/upload.
+
 Opt-in game optical producer: `../../docs/dof-game-route-2026-11-08.md`.
 Preparegeometry beforeupdate, snapshot only afterpresentationadmission before
 fullBVH/refit, force geometry withshadowsOff; skiplegacy subset andraster only

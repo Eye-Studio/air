@@ -1,0 +1,113 @@
+{
+  "beforeReportSha256": "54e803a837eb160bf0f2f7c7cf6c9b2a34e49c0d41d38786d897d05008803c5c",
+  "afterReportSha256": "4a3c9ab4e9b8fe9d61362a908f95d387866554954d5a775973275360d6ec2cb2",
+  "exact": true,
+  "artifacts": [
+    {
+      "name": "character-shadow.bin",
+      "bytes": 12134368,
+      "sha256": "430a47aaa23d24d23693c0a9638cfa20607dc638cbbb0dda9d638950028841c6"
+    },
+    {
+      "name": "character-uniform.bin",
+      "bytes": 512,
+      "sha256": "eb37c9ed4531d869ac8c161b939ecde44543a8ebf88ddbf68f0cdc8b34d669ad"
+    },
+    {
+      "name": "fog-frame.bin",
+      "bytes": 128,
+      "sha256": "0237606f306001be9c54bd7b8afca6cadd1dcb82dde28932f358c331e838b704"
+    },
+    {
+      "name": "fog-off-depth.bin",
+      "bytes": 4096000,
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    {
+      "name": "fog-off-focus.bin",
+      "bytes": 2048000,
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    {
+      "name": "fog-off-hdr.bin",
+      "bytes": 2048000,
+      "sha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699"
+    },
+    {
+      "name": "fog-off-material.bin",
+      "bytes": 2048000,
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    {
+      "name": "fog-off-return-depth.bin",
+      "bytes": 4096000,
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    {
+      "name": "fog-off-return-focus.bin",
+      "bytes": 2048000,
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    {
+      "name": "fog-off-return-hdr.bin",
+      "bytes": 2048000,
+      "sha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699"
+    },
+    {
+      "name": "fog-off-return-material.bin",
+      "bytes": 2048000,
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    {
+      "name": "fog-off-return-scene.bin",
+      "bytes": 2048000,
+      "sha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365"
+    },
+    {
+      "name": "fog-off-scene.bin",
+      "bytes": 2048000,
+      "sha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365"
+    },
+    {
+      "name": "fog-on-depth.bin",
+      "bytes": 4096000,
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    {
+      "name": "fog-on-focus.bin",
+      "bytes": 2048000,
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    {
+      "name": "fog-on-hdr.bin",
+      "bytes": 2048000,
+      "sha256": "6cecdf99bba303fe873a0e85288a09f9609d5d9697c468225ed401b02a826388"
+    },
+    {
+      "name": "fog-on-material.bin",
+      "bytes": 2048000,
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    {
+      "name": "fog-on-scene.bin",
+      "bytes": 2048000,
+      "sha256": "a52f436e105dad8ab461c5cf78caa3b236ff7c2c71e551c37358787f39f151e6"
+    },
+    {
+      "name": "forest-mesh.bin",
+      "bytes": 4987024,
+      "sha256": "1e70ed24bd3965ff59ed3ede9e6004e9f5d2942f31a4cd541d81aef27d201110"
+    },
+    {
+      "name": "frame-uniform.bin",
+      "bytes": 496,
+      "sha256": "34c08b3037fe56995d08d4fc535c9544dfedc87130a7f0a6148ce61f7ac0f906"
+    },
+    {
+      "name": "rigid-frame.bin",
+      "bytes": 416,
+      "sha256": "da2caae6ead4041cdae136ce3233bde269c04d42689559432b403bfea75e6d71"
+    }
+  ],
+  "scope": "Exact binary replay identity, not a CPU speedup or application FPS measurement."
+}

@@ -1,0 +1,27 @@
+
+running 1 test
+test gfx::pro_frame::forest_capture_gpu_tests::native_forest_capture_gpu ... FOREST_CAPTURE_STAGE instance/device
+FOREST_CAPTURE_STAGE shared scene / Jolt settle
+FOREST_CAPTURE_STAGE character texture decode/upload
+FOREST_CAPTURE_STAGE NativeCharacter compile/load
+FOREST_CAPTURE_STAGE character pose / shadow upload
+FOREST_CAPTURE_STAGE forest rigid compile/upload
+FOREST_CAPTURE_STAGE local fog compile
+FOREST_CAPTURE_STAGE WorldDry base graph compile
+FOREST_CAPTURE_STAGE optional Reflections compile
+FOREST_CAPTURE_STAGE targets / immutable capture
+FOREST_CAPTURE_STAGE fog-off encode 4 warm + 16 timestamped graphs
+FOREST_CAPTURE_STAGE fog-off timing map (16 intervals)
+FOREST_CAPTURE_STAGE fog-off readback/PNG
+FOREST_CAPTURE_STAGE fog-on encode 4 warm + 16 timestamped graphs
+FOREST_CAPTURE_STAGE fog-on timing map (16 intervals)
+FOREST_CAPTURE_STAGE fog-on readback/PNG
+FOREST_CAPTURE_STAGE fog-off-return encode 4 warm + 16 timestamped graphs
+FOREST_CAPTURE_STAGE fog-off-return timing map (16 intervals)
+FOREST_CAPTURE_STAGE fog-off-return readback/PNG
+FOREST_CAPTURE_STAGE complete
+{"changed_pixels":256000,"errors":0,"max_rgb_delta":0.615234375,"ordinary_accepted":false,"output":"C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\optical-height-hull-20261108\\nativeforest-vulkan-4-bvh\\gpu"}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 265 filtered out; finished in 4.76s
+
