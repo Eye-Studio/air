@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Selected main-based Forest release: `docs/forest-selected-release-2026-11-08.md`.
+Commit96478624b excludes research optics/native, preserves main default WGSL;
+selectedNode3205/Naga26/Dawncontrols pass. Deploy42520369034 SUCCESS and trusted
+public revision/bundles/menu/SVG checks pass; ordinary browser/FPS remains open.
 Native forest without Glass: `docs/native-forest-absence-2026-11-08.md`.
 Shared absence profile, CPU topology admission, unified transmission predicate;
 actual Vulkan Specular retained/Glass absent and21 binary artifacts exact.

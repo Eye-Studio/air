@@ -10,8 +10,9 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Last verified public runtime `89c527150`, successful deploy `42366917675`;
-  see `docs/dof-coc-release-2026-11-07.md`. This is only the partial CoC/sky fix.
+- Last verified public runtime `96478624b`, successful deploy `42520369034`;
+  see `docs/forest-selected-release-2026-11-08.md`. Forest/fog added without
+  research optics/native; the earlier partial CoC fix is retained, not completed.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
 - Existing localhost HTTPS4173 serves app.16a36e92d1.js and
@@ -23,6 +24,23 @@ This short handoff does not replace or narrow that objective.
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Selected Forest publication: docs/forest-selected-release-2026-11-08.md.
+Clean main-based commit96478624b (no optics/native research) pushed once to main.
+Deploy42520369034 SUCCESS, build128852349595/deploy128853854464 completed;
+watcher45000 terminal0. Selected fullNode3205pass/40skip,
+Naga26modules, clean webbuild129.7s. Actual candidateDawn trace6 +forest component
+pass; authenticated63GPUartifacts+selection/delivery receipts retained on research.
+Independent trustedHTTPS revision/UI/bundles/Forestcard/exactcommittedSVG checks
+PASS. Public app.b40eca3fc2.js1825944B, module23348c4bc81042978B. All4dataset
+stages actuallyCACHED. Do not repeat successful deployment/notification checks.
+BrowserUse remains unavailable; full goal ACTIVE. Candidate worktree lives at
+.air-agents/forest-web-release-20261108; cleancommit96478624b, QA logs outside in
+.air-agents/forest-web-release-evidence-20261108. No local GPU/Cargo job active.
+Main/release HEADcba02ca74 is docs/receipts-only, runtime remains96478624b.
+Root retained selection+delivery test3PASS; all watcher/build/GPU handles terminal.
+Do not replay Forest QA/deploy unchanged. Next full-goal Earth performance /
+actual bokeh quality and atmospheric indirect-light gates remain open.
 
 Native forest absence: docs/native-forest-absence-2026-11-08.md. Shared fifth
 profile forest/worldtrue/orbitalfalse; all188 legacy WGSL files exact. CPU-only

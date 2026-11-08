@@ -5,6 +5,14 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Selected Forest release: `../../docs/forest-selected-release-2026-11-08.md`.
+Main96478624b contains isolated forest/fog/absence/deadline/settings changes,
+not the optics/native research branch. Deploy42520369034 SUCCESS; exacttrusted
+public revision/bundles/menu/SVG verification passed, all4datasetstages CACHED.
+Never repeat this successful push/deploy or Telegram/network-test cards.
+Root .air-agents/forest-web-release-20261108 is the selected clean checkout;
+its main default WGSL hash differs from research's later box-normal revision.
+
 Generation isolation: native Cargo build.rs writes native/shaders/generated.
 Do not overlap it with Node tests that snapshot that directory's bytes/mtimes
 to prove --out-dir nonmutation. Use serial phases or isolated output roots;

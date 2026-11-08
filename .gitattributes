@@ -173,3 +173,4 @@ docs/evidence/native-forest-window-20261108/** -text whitespace=cr-at-eol,-blank
 docs/evidence/native-release-profile-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/orbital-geometry-absence-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/native-forest-absence-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/forest-selected-release-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

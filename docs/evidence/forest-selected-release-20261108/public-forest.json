@@ -1,0 +1,22 @@
+{
+  "revision": "96478624b7fc25e353be30c59df7ce4d42dcee03",
+  "card": "Лес (прототип) Хвойный лес, прогулка и локальный туман с плавной границей",
+  "assets": [
+    {
+      "path": "assets/forest/ground.svg",
+      "status": 200,
+      "bytes": 208,
+      "sha256": "5ca86aaa7327f5c2da7b0de4aee2a87febb4ecf1f605e07ed73c9811b50320cc",
+      "type": "image/svg+xml"
+    },
+    {
+      "path": "assets/forest/palette.svg",
+      "status": 200,
+      "bytes": 535,
+      "sha256": "252dfbc411b5ee20162c6c0585b134a2450283b570a18130e38aefb070064158",
+      "type": "image/svg+xml"
+    }
+  ],
+  "gpuExecution": false,
+  "scope": "Trusted HTTPS menu and exact committed SVG bytes; not browser image or FPS"
+}

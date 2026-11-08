@@ -1,0 +1,170 @@
+{
+  "executionPassed": true,
+  "width": 512,
+  "height": 320,
+  "treePixels": 69115,
+  "skyPixels": 4408,
+  "groundPixels": 90317,
+  "changedPixels": 163840,
+  "maxFogError": 0.00012191460574115243,
+  "probeCount": 160,
+  "frontFace": "cw",
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "errors": [],
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Actual isolated forest mesh and constant-source local fog; synthetic local ground/sky. No planet, browser frame, native parity, shadowed in-scattering or FPS acceptance.",
+  "displayTransfer": "pow(max(HDR,0)/(max(HDR,0)+1), .4545); no exposure",
+  "resourcesAfterDispose": 0,
+  "pins": {
+    "source-engine__world.js.txt": {
+      "bytes": 18189,
+      "sha256": "ad7852806ffcc88cc3057e713c8f5787ad431379368529ef28282d1f66b171be"
+    },
+    "source-engine__scene.js.txt": {
+      "bytes": 12330,
+      "sha256": "46b9fb86a8cd46d7fed86f3c838c08f5e70a52482dadfa37f54c5c5461cd4778"
+    },
+    "source-engine__character__math.js.txt": {
+      "bytes": 10072,
+      "sha256": "cec4063d4950e965e6972f950cae5d68a6fbd15756b18b57e1d99142f0d35b47"
+    },
+    "source-tools__forest-scene-gpu.mjs.txt": {
+      "bytes": 15349,
+      "sha256": "ab01099e829ada4bbb8abfcd9c7522db1c39ca7b974c6273a297806734727dd7"
+    },
+    "source-engine__game__forest-scene.mjs.txt": {
+      "bytes": 7871,
+      "sha256": "48a8d1fbd71435dbc8729982bc2bf483eec684e4dd04475da08ce6e410a54aeb"
+    },
+    "source-engine__render__static-world-layer.mjs.txt": {
+      "bytes": 2238,
+      "sha256": "18c8f0749a36ae72a592a62a3d0a7b2c85a8e0acc643d87bd6fb434202a8836e"
+    },
+    "source-rhi__rigid-pro-pass.mjs.txt": {
+      "bytes": 4966,
+      "sha256": "af474872d6ad3ac2b1995d9fd004e38340000fb2a9312fc07fa0512b72c6691c"
+    },
+    "source-rhi__rigid-surface-pass.mjs.txt": {
+      "bytes": 5531,
+      "sha256": "5ed29e3369bfe085f791753f70ef707ddf430fe58821ec28ec0a82617aa44b92"
+    },
+    "source-rhi__webgpu-local-fog.mjs.txt": {
+      "bytes": 4086,
+      "sha256": "c339c1fd1e6840298bce6cbde2d44482e943b4e0ee6484538807dffeb2e94900"
+    },
+    "source-rhi__gpu-buffer-retirement.mjs.txt": {
+      "bytes": 1804,
+      "sha256": "649ec7dbc7d08e6b797afdac4ce368a82ef49e7bf5e89fc73e1f4915bc008c54"
+    },
+    "source-shaders__webgpu__rigid-pro-surface.mjs.txt": {
+      "bytes": 2647,
+      "sha256": "49ed572779fb4a62eaef141e5d5f590c6ffdaa22f8536a028a37365970ae9757"
+    },
+    "source-shaders__webgpu__local-fog-compose.mjs.txt": {
+      "bytes": 1468,
+      "sha256": "d567b45fbd54a0b38bc7ff97c3d6f7f0552a15fcc845709dbfc2b437ff141bd6"
+    },
+    "source-shaders__webgpu__local-fog-volume.mjs.txt": {
+      "bytes": 2021,
+      "sha256": "2cbf89760de7d31a87abdfbd8eca06f3f066d43605689583d0ae8fa5700d9f4e"
+    },
+    "source-engine__world__local-fog-volume.mjs.txt": {
+      "bytes": 4444,
+      "sha256": "e9659669522db496c1d68bfed6c76a8534c36282196a3c731b467073f057c1ae"
+    },
+    "palette.svg": {
+      "bytes": 545,
+      "sha256": "6ecd6c358ea939efeb36fb47de5d83e074c5fa64725b1dcb871d629c3065610b"
+    },
+    "palette-rgba8.bin": {
+      "bytes": 32,
+      "sha256": "1bf0783008977e77472cd400fb45cd4e3161f9bcffe4c957385e693f3d212caa"
+    },
+    "mesh-positions.bin": {
+      "bytes": 1662336,
+      "sha256": "414694a1458390ffcfd1800cb66fe24bce773b16b10681aa0d476004da1cfc98"
+    },
+    "mesh-normals.bin": {
+      "bytes": 1662336,
+      "sha256": "b7ec6006e1a003b57a90817cc2732831c9f98638b17c14c86ad1acbdc2ad1bfb"
+    },
+    "mesh-uvs.bin": {
+      "bytes": 1108224,
+      "sha256": "d7539efb09be1ffa5611856cf39af0363191ab34e2f356b6e278b76a67dca730"
+    },
+    "mesh-indices.bin": {
+      "bytes": 554112,
+      "sha256": "c8af1e783fdbc5b0dce8dbb75ffb4313d88fc87cc948248828cc484493cf9ad9"
+    },
+    "fixture.json": {
+      "bytes": 2000,
+      "sha256": "4b54ae3edf8206a243c2cad6a4c3ea7a66f9154e60b39745a6767f1cd405b6a8"
+    },
+    "background.wgsl": {
+      "bytes": 1128,
+      "sha256": "ea55ffbf0ed0745b7472d0d7907387c2c893862107746e86a4caa5bbe09487d3"
+    },
+    "rigid.wgsl": {
+      "bytes": 3268,
+      "sha256": "7cfb7c948ecff81ff2c6d6838725a8377bb28c55fa2fb4c916783c1b47dc8d76"
+    },
+    "fog.wgsl": {
+      "bytes": 2831,
+      "sha256": "55f24869e476ae2127584f667f96ef9d2901900da12f33107fb6ba1afe075841"
+    },
+    "background-frame.bin": {
+      "bytes": 112,
+      "sha256": "70ee4c58424c739a47f777051d2be2ad1a5bda2596f8ac3fc79b49917abed35f"
+    },
+    "rigid-frame.bin": {
+      "bytes": 416,
+      "sha256": "8340f7fdf2e7d582c915ca0c616c58a9d1bf6356c9ebd0685c32572413f68a35"
+    },
+    "fog-frame.bin": {
+      "bytes": 128,
+      "sha256": "66e57896716aa38329d8a348428dd62e35b550e2c983a7fcd0c99d06cc0e8e56"
+    },
+    "background-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "1faded5222813a919459afb479f124942e0af5720ce57b49bfa69a055e7259e0"
+    },
+    "before-fog.bin": {
+      "bytes": 1310720,
+      "sha256": "ebd0a5548057d6edbd2d30fc422ef935f7db0df8bcdeab6aad284a66ad40e3b3"
+    },
+    "depth.bin": {
+      "bytes": 2621440,
+      "sha256": "c56671101d7c17585a0d5b299d97e8591097607a8a22578d6f4d513963b483d0"
+    },
+    "material.bin": {
+      "bytes": 1310720,
+      "sha256": "b6db0b2742d4230acec40784057ec6289379f2fa0b185c02f3311d552147d768"
+    },
+    "after-fog.bin": {
+      "bytes": 1310720,
+      "sha256": "eb32e711262e4cef8d5fe6e48b7584da0695b24b0eba65b594c75773bf6eb1c0"
+    },
+    "after-depth.bin": {
+      "bytes": 2621440,
+      "sha256": "c56671101d7c17585a0d5b299d97e8591097607a8a22578d6f4d513963b483d0"
+    },
+    "after-material.bin": {
+      "bytes": 1310720,
+      "sha256": "b6db0b2742d4230acec40784057ec6289379f2fa0b185c02f3311d552147d768"
+    },
+    "fog-probes.json": {
+      "bytes": 44573,
+      "sha256": "9d74336ac02652495e2c585730c56208d5af37cb78029840289727fbd97b4318"
+    },
+    "before-fog.png": {
+      "bytes": 14260,
+      "sha256": "7cf48173770288acf7644f1aa8e9347f073d60684009201c428990501ec8a451"
+    },
+    "after-fog.png": {
+      "bytes": 22228,
+      "sha256": "a7d4d872ac37f35eb74617981be8f093fed229e7f1b8f84555446656bf0d9907"
+    }
+  }
+}

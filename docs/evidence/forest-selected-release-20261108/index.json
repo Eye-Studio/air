@@ -1,0 +1,574 @@
+{
+  "artifacts": {
+    "forest/source-engine__world.js.txt": {
+      "file": "../forest-prototype-20261108/source-engine__world.js.txt",
+      "compressed": false,
+      "storedBytes": 18189,
+      "bytes": 18189,
+      "storedSha256": "ad7852806ffcc88cc3057e713c8f5787ad431379368529ef28282d1f66b171be",
+      "sha256": "ad7852806ffcc88cc3057e713c8f5787ad431379368529ef28282d1f66b171be"
+    },
+    "forest/source-engine__scene.js.txt": {
+      "file": "../forest-prototype-20261108/source-engine__scene.js.txt",
+      "compressed": false,
+      "storedBytes": 12330,
+      "bytes": 12330,
+      "storedSha256": "46b9fb86a8cd46d7fed86f3c838c08f5e70a52482dadfa37f54c5c5461cd4778",
+      "sha256": "46b9fb86a8cd46d7fed86f3c838c08f5e70a52482dadfa37f54c5c5461cd4778"
+    },
+    "forest/source-engine__character__math.js.txt": {
+      "file": "../forest-prototype-20261108/source-engine__character__math.js.txt",
+      "compressed": false,
+      "storedBytes": 10072,
+      "bytes": 10072,
+      "storedSha256": "cec4063d4950e965e6972f950cae5d68a6fbd15756b18b57e1d99142f0d35b47",
+      "sha256": "cec4063d4950e965e6972f950cae5d68a6fbd15756b18b57e1d99142f0d35b47"
+    },
+    "forest/source-tools__forest-scene-gpu.mjs.txt": {
+      "file": "forest/source-tools__forest-scene-gpu.mjs.txt",
+      "compressed": false,
+      "storedBytes": 15349,
+      "bytes": 15349,
+      "storedSha256": "ab01099e829ada4bbb8abfcd9c7522db1c39ca7b974c6273a297806734727dd7",
+      "sha256": "ab01099e829ada4bbb8abfcd9c7522db1c39ca7b974c6273a297806734727dd7"
+    },
+    "forest/source-engine__game__forest-scene.mjs.txt": {
+      "file": "forest/source-engine__game__forest-scene.mjs.txt",
+      "compressed": false,
+      "storedBytes": 7871,
+      "bytes": 7871,
+      "storedSha256": "48a8d1fbd71435dbc8729982bc2bf483eec684e4dd04475da08ce6e410a54aeb",
+      "sha256": "48a8d1fbd71435dbc8729982bc2bf483eec684e4dd04475da08ce6e410a54aeb"
+    },
+    "forest/source-engine__render__static-world-layer.mjs.txt": {
+      "file": "forest/source-engine__render__static-world-layer.mjs.txt",
+      "compressed": false,
+      "storedBytes": 2238,
+      "bytes": 2238,
+      "storedSha256": "18c8f0749a36ae72a592a62a3d0a7b2c85a8e0acc643d87bd6fb434202a8836e",
+      "sha256": "18c8f0749a36ae72a592a62a3d0a7b2c85a8e0acc643d87bd6fb434202a8836e"
+    },
+    "forest/source-rhi__rigid-pro-pass.mjs.txt": {
+      "file": "../forest-prototype-20261108/source-rhi__rigid-pro-pass.mjs.txt",
+      "compressed": false,
+      "storedBytes": 4966,
+      "bytes": 4966,
+      "storedSha256": "af474872d6ad3ac2b1995d9fd004e38340000fb2a9312fc07fa0512b72c6691c",
+      "sha256": "af474872d6ad3ac2b1995d9fd004e38340000fb2a9312fc07fa0512b72c6691c"
+    },
+    "forest/source-rhi__rigid-surface-pass.mjs.txt": {
+      "file": "../forest-prototype-20261108/source-rhi__rigid-surface-pass.mjs.txt",
+      "compressed": false,
+      "storedBytes": 5531,
+      "bytes": 5531,
+      "storedSha256": "5ed29e3369bfe085f791753f70ef707ddf430fe58821ec28ec0a82617aa44b92",
+      "sha256": "5ed29e3369bfe085f791753f70ef707ddf430fe58821ec28ec0a82617aa44b92"
+    },
+    "forest/source-rhi__webgpu-local-fog.mjs.txt": {
+      "file": "forest/source-rhi__webgpu-local-fog.mjs.txt",
+      "compressed": false,
+      "storedBytes": 4086,
+      "bytes": 4086,
+      "storedSha256": "c339c1fd1e6840298bce6cbde2d44482e943b4e0ee6484538807dffeb2e94900",
+      "sha256": "c339c1fd1e6840298bce6cbde2d44482e943b4e0ee6484538807dffeb2e94900"
+    },
+    "forest/source-rhi__gpu-buffer-retirement.mjs.txt": {
+      "file": "../forest-prototype-20261108/source-rhi__gpu-buffer-retirement.mjs.txt",
+      "compressed": false,
+      "storedBytes": 1804,
+      "bytes": 1804,
+      "storedSha256": "649ec7dbc7d08e6b797afdac4ce368a82ef49e7bf5e89fc73e1f4915bc008c54",
+      "sha256": "649ec7dbc7d08e6b797afdac4ce368a82ef49e7bf5e89fc73e1f4915bc008c54"
+    },
+    "forest/source-shaders__webgpu__rigid-pro-surface.mjs.txt": {
+      "file": "../forest-prototype-20261108/source-shaders__webgpu__rigid-pro-surface.mjs.txt",
+      "compressed": false,
+      "storedBytes": 2647,
+      "bytes": 2647,
+      "storedSha256": "49ed572779fb4a62eaef141e5d5f590c6ffdaa22f8536a028a37365970ae9757",
+      "sha256": "49ed572779fb4a62eaef141e5d5f590c6ffdaa22f8536a028a37365970ae9757"
+    },
+    "forest/source-shaders__webgpu__local-fog-compose.mjs.txt": {
+      "file": "forest/source-shaders__webgpu__local-fog-compose.mjs.txt",
+      "compressed": false,
+      "storedBytes": 1468,
+      "bytes": 1468,
+      "storedSha256": "d567b45fbd54a0b38bc7ff97c3d6f7f0552a15fcc845709dbfc2b437ff141bd6",
+      "sha256": "d567b45fbd54a0b38bc7ff97c3d6f7f0552a15fcc845709dbfc2b437ff141bd6"
+    },
+    "forest/source-shaders__webgpu__local-fog-volume.mjs.txt": {
+      "file": "forest/source-shaders__webgpu__local-fog-volume.mjs.txt",
+      "compressed": false,
+      "storedBytes": 2021,
+      "bytes": 2021,
+      "storedSha256": "2cbf89760de7d31a87abdfbd8eca06f3f066d43605689583d0ae8fa5700d9f4e",
+      "sha256": "2cbf89760de7d31a87abdfbd8eca06f3f066d43605689583d0ae8fa5700d9f4e"
+    },
+    "forest/source-engine__world__local-fog-volume.mjs.txt": {
+      "file": "forest/source-engine__world__local-fog-volume.mjs.txt",
+      "compressed": false,
+      "storedBytes": 4444,
+      "bytes": 4444,
+      "storedSha256": "e9659669522db496c1d68bfed6c76a8534c36282196a3c731b467073f057c1ae",
+      "sha256": "e9659669522db496c1d68bfed6c76a8534c36282196a3c731b467073f057c1ae"
+    },
+    "forest/palette.svg": {
+      "file": "forest/palette.svg",
+      "compressed": false,
+      "storedBytes": 545,
+      "bytes": 545,
+      "storedSha256": "6ecd6c358ea939efeb36fb47de5d83e074c5fa64725b1dcb871d629c3065610b",
+      "sha256": "6ecd6c358ea939efeb36fb47de5d83e074c5fa64725b1dcb871d629c3065610b"
+    },
+    "forest/palette-rgba8.bin": {
+      "file": "../forest-prototype-20261108/palette-rgba8.bin",
+      "compressed": false,
+      "storedBytes": 32,
+      "bytes": 32,
+      "storedSha256": "1bf0783008977e77472cd400fb45cd4e3161f9bcffe4c957385e693f3d212caa",
+      "sha256": "1bf0783008977e77472cd400fb45cd4e3161f9bcffe4c957385e693f3d212caa"
+    },
+    "forest/mesh-positions.bin": {
+      "file": "../forest-prototype-20261108/mesh-positions.bin",
+      "compressed": false,
+      "storedBytes": 1662336,
+      "bytes": 1662336,
+      "storedSha256": "414694a1458390ffcfd1800cb66fe24bce773b16b10681aa0d476004da1cfc98",
+      "sha256": "414694a1458390ffcfd1800cb66fe24bce773b16b10681aa0d476004da1cfc98"
+    },
+    "forest/mesh-normals.bin": {
+      "file": "../forest-prototype-20261108/mesh-normals.bin",
+      "compressed": false,
+      "storedBytes": 1662336,
+      "bytes": 1662336,
+      "storedSha256": "b7ec6006e1a003b57a90817cc2732831c9f98638b17c14c86ad1acbdc2ad1bfb",
+      "sha256": "b7ec6006e1a003b57a90817cc2732831c9f98638b17c14c86ad1acbdc2ad1bfb"
+    },
+    "forest/mesh-uvs.bin": {
+      "file": "../forest-prototype-20261108/mesh-uvs.bin",
+      "compressed": false,
+      "storedBytes": 1108224,
+      "bytes": 1108224,
+      "storedSha256": "d7539efb09be1ffa5611856cf39af0363191ab34e2f356b6e278b76a67dca730",
+      "sha256": "d7539efb09be1ffa5611856cf39af0363191ab34e2f356b6e278b76a67dca730"
+    },
+    "forest/mesh-indices.bin": {
+      "file": "../forest-prototype-20261108/mesh-indices.bin",
+      "compressed": false,
+      "storedBytes": 554112,
+      "bytes": 554112,
+      "storedSha256": "c8af1e783fdbc5b0dce8dbb75ffb4313d88fc87cc948248828cc484493cf9ad9",
+      "sha256": "c8af1e783fdbc5b0dce8dbb75ffb4313d88fc87cc948248828cc484493cf9ad9"
+    },
+    "forest/fixture.json": {
+      "file": "../forest-prototype-20261108/fixture.json",
+      "compressed": false,
+      "storedBytes": 2000,
+      "bytes": 2000,
+      "storedSha256": "4b54ae3edf8206a243c2cad6a4c3ea7a66f9154e60b39745a6767f1cd405b6a8",
+      "sha256": "4b54ae3edf8206a243c2cad6a4c3ea7a66f9154e60b39745a6767f1cd405b6a8"
+    },
+    "forest/background.wgsl": {
+      "file": "../forest-prototype-20261108/background.wgsl",
+      "compressed": false,
+      "storedBytes": 1128,
+      "bytes": 1128,
+      "storedSha256": "ea55ffbf0ed0745b7472d0d7907387c2c893862107746e86a4caa5bbe09487d3",
+      "sha256": "ea55ffbf0ed0745b7472d0d7907387c2c893862107746e86a4caa5bbe09487d3"
+    },
+    "forest/rigid.wgsl": {
+      "file": "../forest-prototype-20261108/rigid.wgsl",
+      "compressed": false,
+      "storedBytes": 3268,
+      "bytes": 3268,
+      "storedSha256": "7cfb7c948ecff81ff2c6d6838725a8377bb28c55fa2fb4c916783c1b47dc8d76",
+      "sha256": "7cfb7c948ecff81ff2c6d6838725a8377bb28c55fa2fb4c916783c1b47dc8d76"
+    },
+    "forest/fog.wgsl": {
+      "file": "../forest-prototype-20261108/fog.wgsl",
+      "compressed": false,
+      "storedBytes": 2831,
+      "bytes": 2831,
+      "storedSha256": "55f24869e476ae2127584f667f96ef9d2901900da12f33107fb6ba1afe075841",
+      "sha256": "55f24869e476ae2127584f667f96ef9d2901900da12f33107fb6ba1afe075841"
+    },
+    "forest/background-frame.bin": {
+      "file": "../forest-prototype-20261108/background-frame.bin",
+      "compressed": false,
+      "storedBytes": 112,
+      "bytes": 112,
+      "storedSha256": "70ee4c58424c739a47f777051d2be2ad1a5bda2596f8ac3fc79b49917abed35f",
+      "sha256": "70ee4c58424c739a47f777051d2be2ad1a5bda2596f8ac3fc79b49917abed35f"
+    },
+    "forest/rigid-frame.bin": {
+      "file": "../forest-prototype-20261108/rigid-frame.bin",
+      "compressed": false,
+      "storedBytes": 416,
+      "bytes": 416,
+      "storedSha256": "8340f7fdf2e7d582c915ca0c616c58a9d1bf6356c9ebd0685c32572413f68a35",
+      "sha256": "8340f7fdf2e7d582c915ca0c616c58a9d1bf6356c9ebd0685c32572413f68a35"
+    },
+    "forest/fog-frame.bin": {
+      "file": "../forest-prototype-20261108/fog-frame.bin",
+      "compressed": false,
+      "storedBytes": 128,
+      "bytes": 128,
+      "storedSha256": "66e57896716aa38329d8a348428dd62e35b550e2c983a7fcd0c99d06cc0e8e56",
+      "sha256": "66e57896716aa38329d8a348428dd62e35b550e2c983a7fcd0c99d06cc0e8e56"
+    },
+    "forest/background-depth.bin": {
+      "file": "../forest-prototype-20261108/background-depth.bin",
+      "compressed": false,
+      "storedBytes": 2621440,
+      "bytes": 2621440,
+      "storedSha256": "1faded5222813a919459afb479f124942e0af5720ce57b49bfa69a055e7259e0",
+      "sha256": "1faded5222813a919459afb479f124942e0af5720ce57b49bfa69a055e7259e0"
+    },
+    "forest/before-fog.bin": {
+      "file": "../forest-prototype-20261108/before-fog.bin",
+      "compressed": false,
+      "storedBytes": 1310720,
+      "bytes": 1310720,
+      "storedSha256": "ebd0a5548057d6edbd2d30fc422ef935f7db0df8bcdeab6aad284a66ad40e3b3",
+      "sha256": "ebd0a5548057d6edbd2d30fc422ef935f7db0df8bcdeab6aad284a66ad40e3b3"
+    },
+    "forest/depth.bin": {
+      "file": "../forest-prototype-20261108/depth.bin",
+      "compressed": false,
+      "storedBytes": 2621440,
+      "bytes": 2621440,
+      "storedSha256": "c56671101d7c17585a0d5b299d97e8591097607a8a22578d6f4d513963b483d0",
+      "sha256": "c56671101d7c17585a0d5b299d97e8591097607a8a22578d6f4d513963b483d0"
+    },
+    "forest/material.bin": {
+      "file": "../forest-prototype-20261108/material.bin",
+      "compressed": false,
+      "storedBytes": 1310720,
+      "bytes": 1310720,
+      "storedSha256": "b6db0b2742d4230acec40784057ec6289379f2fa0b185c02f3311d552147d768",
+      "sha256": "b6db0b2742d4230acec40784057ec6289379f2fa0b185c02f3311d552147d768"
+    },
+    "forest/after-fog.bin": {
+      "file": "../forest-prototype-20261108/after-fog.bin",
+      "compressed": false,
+      "storedBytes": 1310720,
+      "bytes": 1310720,
+      "storedSha256": "eb32e711262e4cef8d5fe6e48b7584da0695b24b0eba65b594c75773bf6eb1c0",
+      "sha256": "eb32e711262e4cef8d5fe6e48b7584da0695b24b0eba65b594c75773bf6eb1c0"
+    },
+    "forest/after-depth.bin": {
+      "file": "../forest-prototype-20261108/after-depth.bin",
+      "compressed": false,
+      "storedBytes": 2621440,
+      "bytes": 2621440,
+      "storedSha256": "c56671101d7c17585a0d5b299d97e8591097607a8a22578d6f4d513963b483d0",
+      "sha256": "c56671101d7c17585a0d5b299d97e8591097607a8a22578d6f4d513963b483d0"
+    },
+    "forest/after-material.bin": {
+      "file": "../forest-prototype-20261108/after-material.bin",
+      "compressed": false,
+      "storedBytes": 1310720,
+      "bytes": 1310720,
+      "storedSha256": "b6db0b2742d4230acec40784057ec6289379f2fa0b185c02f3311d552147d768",
+      "sha256": "b6db0b2742d4230acec40784057ec6289379f2fa0b185c02f3311d552147d768"
+    },
+    "forest/fog-probes.json": {
+      "file": "../forest-prototype-20261108/fog-probes.json",
+      "compressed": false,
+      "storedBytes": 44573,
+      "bytes": 44573,
+      "storedSha256": "9d74336ac02652495e2c585730c56208d5af37cb78029840289727fbd97b4318",
+      "sha256": "9d74336ac02652495e2c585730c56208d5af37cb78029840289727fbd97b4318"
+    },
+    "forest/before-fog.png": {
+      "file": "../forest-prototype-20261108/before-fog.png",
+      "compressed": false,
+      "storedBytes": 14260,
+      "bytes": 14260,
+      "storedSha256": "7cf48173770288acf7644f1aa8e9347f073d60684009201c428990501ec8a451",
+      "sha256": "7cf48173770288acf7644f1aa8e9347f073d60684009201c428990501ec8a451"
+    },
+    "forest/after-fog.png": {
+      "file": "../forest-prototype-20261108/after-fog.png",
+      "compressed": false,
+      "storedBytes": 22228,
+      "bytes": 22228,
+      "storedSha256": "a7d4d872ac37f35eb74617981be8f093fed229e7f1b8f84555446656bf0d9907",
+      "sha256": "a7d4d872ac37f35eb74617981be8f093fed229e7f1b8f84555446656bf0d9907"
+    },
+    "forest/report.json": {
+      "file": "forest/report.json",
+      "compressed": false,
+      "storedBytes": 6097,
+      "bytes": 6097,
+      "storedSha256": "9a4d822c6ab80dc2765c1fb5a0850a1bcef2a5d4475b832e9563a228284a5003",
+      "sha256": "9a4d822c6ab80dc2765c1fb5a0850a1bcef2a5d4475b832e9563a228284a5003"
+    },
+    "orbital/source-tools__orbital-geometry-gpu.mjs.txt": {
+      "file": "orbital/source-tools__orbital-geometry-gpu.mjs.txt",
+      "compressed": false,
+      "storedBytes": 11881,
+      "bytes": 11881,
+      "storedSha256": "b265f2cf056d430d07b790cf36747c8956bd0a6b4d60185410c85f84875f1785",
+      "sha256": "b265f2cf056d430d07b790cf36747c8956bd0a6b4d60185410c85f84875f1785"
+    },
+    "orbital/source-shaders__webgpu__ray-scene.js.txt": {
+      "file": "orbital/source-shaders__webgpu__ray-scene.js.txt",
+      "compressed": false,
+      "storedBytes": 10867,
+      "bytes": 10867,
+      "storedSha256": "06c330da47b2863e1789c31aa7e53c2982c4e81a22af3074334c754341ced34b",
+      "sha256": "06c330da47b2863e1789c31aa7e53c2982c4e81a22af3074334c754341ced34b"
+    },
+    "orbital/source-shaders__webgpu__ray-header.js.txt": {
+      "file": "../orbital-geometry-absence-20261108/source-shaders__webgpu__ray-header.js.txt",
+      "compressed": false,
+      "storedBytes": 10118,
+      "bytes": 10118,
+      "storedSha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e",
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e"
+    },
+    "orbital/source-shaders__webgpu__ray-intersections.js.txt": {
+      "file": "../orbital-geometry-absence-20261108/source-shaders__webgpu__ray-intersections.js.txt",
+      "compressed": false,
+      "storedBytes": 48478,
+      "bytes": 48478,
+      "storedSha256": "0cf11a6a85af5f0b57720efec7879ec3148e49284fd3c3d35b77bf2b27d74528",
+      "sha256": "0cf11a6a85af5f0b57720efec7879ec3148e49284fd3c3d35b77bf2b27d74528"
+    },
+    "orbital/source-shaders__webgpu__ray-pass-manifest.js.txt": {
+      "file": "orbital/source-shaders__webgpu__ray-pass-manifest.js.txt",
+      "compressed": false,
+      "storedBytes": 27180,
+      "bytes": 27180,
+      "storedSha256": "7403d6b1aaa2eeaadf7f46ce9ce6a03f74e4031ecb6f3eb199d65d6884b48c19",
+      "sha256": "7403d6b1aaa2eeaadf7f46ce9ce6a03f74e4031ecb6f3eb199d65d6884b48c19"
+    },
+    "orbital/source-tests__helpers__ray-transport.mjs.txt": {
+      "file": "orbital/source-tests__helpers__ray-transport.mjs.txt",
+      "compressed": false,
+      "storedBytes": 2721,
+      "bytes": 2721,
+      "storedSha256": "35e73dc891bc539da0bb8ccd638f6c59a96fd013f4744bfffbb16d2796d5fbd3",
+      "sha256": "35e73dc891bc539da0bb8ccd638f6c59a96fd013f4744bfffbb16d2796d5fbd3"
+    },
+    "orbital/orbital-canonical-trace.wgsl": {
+      "file": "orbital/orbital-canonical-trace.wgsl",
+      "compressed": false,
+      "storedBytes": 65828,
+      "bytes": 65828,
+      "storedSha256": "3264375626696bd05b268b166b402098d712b1923e55851ae65a799b6e710ecd",
+      "sha256": "3264375626696bd05b268b166b402098d712b1923e55851ae65a799b6e710ecd"
+    },
+    "orbital/orbital-executed.wgsl": {
+      "file": "orbital/orbital-executed.wgsl",
+      "compressed": false,
+      "storedBytes": 53349,
+      "bytes": 53349,
+      "storedSha256": "13425ddf03e5e2eb0cf7759f39f782628be19f3fd4160b529daf836b107129f1",
+      "sha256": "13425ddf03e5e2eb0cf7759f39f782628be19f3fd4160b529daf836b107129f1"
+    },
+    "orbital/absent-canonical-trace.wgsl": {
+      "file": "orbital/absent-canonical-trace.wgsl",
+      "compressed": false,
+      "storedBytes": 57343,
+      "bytes": 57343,
+      "storedSha256": "33a9bea0e37271926a2017433e87bd0a64c00bb8d81f52dd5be3bd30755f8200",
+      "sha256": "33a9bea0e37271926a2017433e87bd0a64c00bb8d81f52dd5be3bd30755f8200"
+    },
+    "orbital/absent-executed.wgsl": {
+      "file": "orbital/absent-executed.wgsl",
+      "compressed": false,
+      "storedBytes": 44864,
+      "bytes": 44864,
+      "storedSha256": "45fb7986c67edc249395b5394b0ed71ede42e1429e3fd21266926644e0eb8c68",
+      "sha256": "45fb7986c67edc249395b5394b0ed71ede42e1429e3fd21266926644e0eb8c68"
+    },
+    "orbital/rays.bin": {
+      "file": "../orbital-geometry-absence-20261108/rays.bin",
+      "compressed": false,
+      "storedBytes": 96,
+      "bytes": 96,
+      "storedSha256": "280251709ad31d5af05826f171b61f7a30d44ecf06c6f6a9f052709eb10eadae",
+      "sha256": "280251709ad31d5af05826f171b61f7a30d44ecf06c6f6a9f052709eb10eadae"
+    },
+    "orbital/cases.json": {
+      "file": "../orbital-geometry-absence-20261108/cases.json",
+      "compressed": false,
+      "storedBytes": 455,
+      "bytes": 455,
+      "storedSha256": "35895c0fa6f3dfe1d433e91ce6224d1b334faea6561bad2e0a7250d3bab9e5f7",
+      "sha256": "35895c0fa6f3dfe1d433e91ce6224d1b334faea6561bad2e0a7250d3bab9e5f7"
+    },
+    "orbital/binding1.bin": {
+      "file": "../orbital-geometry-absence-20261108/binding1.bin",
+      "compressed": false,
+      "storedBytes": 64,
+      "bytes": 64,
+      "storedSha256": "8046c2940d9fcfe8a079eea8582ad77e6f504101b4ff92e41c8f3bd3357260f6",
+      "sha256": "8046c2940d9fcfe8a079eea8582ad77e6f504101b4ff92e41c8f3bd3357260f6"
+    },
+    "orbital/binding6.bin": {
+      "file": "../orbital-geometry-absence-20261108/binding6.bin",
+      "compressed": false,
+      "storedBytes": 96,
+      "bytes": 96,
+      "storedSha256": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+      "sha256": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4"
+    },
+    "orbital/binding7.bin": {
+      "file": "../orbital-geometry-absence-20261108/binding7.bin",
+      "compressed": false,
+      "storedBytes": 64,
+      "bytes": 64,
+      "storedSha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "orbital/binding12.bin": {
+      "file": "../orbital-geometry-absence-20261108/binding12.bin",
+      "compressed": false,
+      "storedBytes": 48,
+      "bytes": 48,
+      "storedSha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "orbital/binding16.bin": {
+      "file": "../orbital-geometry-absence-20261108/binding16.bin",
+      "compressed": false,
+      "storedBytes": 512,
+      "bytes": 512,
+      "storedSha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    "orbital/binding17.bin": {
+      "file": "../orbital-geometry-absence-20261108/binding17.bin",
+      "compressed": false,
+      "storedBytes": 128,
+      "bytes": 128,
+      "storedSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "orbital/case0-uniform.bin": {
+      "file": "../orbital-geometry-absence-20261108/case0-uniform.bin",
+      "compressed": false,
+      "storedBytes": 512,
+      "bytes": 512,
+      "storedSha256": "18edc7d02abe99fc326e43ff5b146eb08ea823d20d6600a7ecd9f66f3bf0c9b5",
+      "sha256": "18edc7d02abe99fc326e43ff5b146eb08ea823d20d6600a7ecd9f66f3bf0c9b5"
+    },
+    "orbital/case1-uniform.bin": {
+      "file": "../orbital-geometry-absence-20261108/case1-uniform.bin",
+      "compressed": false,
+      "storedBytes": 512,
+      "bytes": 512,
+      "storedSha256": "825b1beb05fbfd9b7ad6e4ccd94d230d0b91e46c3f0e4a4b21c5b345846b0908",
+      "sha256": "825b1beb05fbfd9b7ad6e4ccd94d230d0b91e46c3f0e4a4b21c5b345846b0908"
+    },
+    "orbital/case2-uniform.bin": {
+      "file": "../orbital-geometry-absence-20261108/case2-uniform.bin",
+      "compressed": false,
+      "storedBytes": 512,
+      "bytes": 512,
+      "storedSha256": "18edc7d02abe99fc326e43ff5b146eb08ea823d20d6600a7ecd9f66f3bf0c9b5",
+      "sha256": "18edc7d02abe99fc326e43ff5b146eb08ea823d20d6600a7ecd9f66f3bf0c9b5"
+    },
+    "orbital/dummy-rgba8.bin": {
+      "file": "../orbital-geometry-absence-20261108/dummy-rgba8.bin",
+      "compressed": false,
+      "storedBytes": 4,
+      "bytes": 4,
+      "storedSha256": "79dfad351f79ef0e65a11fff0a9ed44bf628f9390ff06b92ee4ee5e2477616ea",
+      "sha256": "79dfad351f79ef0e65a11fff0a9ed44bf628f9390ff06b92ee4ee5e2477616ea"
+    },
+    "orbital/orbital-results.bin": {
+      "file": "../orbital-geometry-absence-20261108/orbital-results.bin",
+      "compressed": false,
+      "storedBytes": 96,
+      "bytes": 96,
+      "storedSha256": "ff7ff12a39619d76bfa408486c31179ef4c4b6a85c1e7d07a1e348e3ebf8f551",
+      "sha256": "ff7ff12a39619d76bfa408486c31179ef4c4b6a85c1e7d07a1e348e3ebf8f551"
+    },
+    "orbital/absent-results.bin": {
+      "file": "../orbital-geometry-absence-20261108/absent-results.bin",
+      "compressed": false,
+      "storedBytes": 96,
+      "bytes": 96,
+      "storedSha256": "36c6a5e69bb647ef5c021174eb20abf3c1e93ed958fddf3d21d0bbe560b25e81",
+      "sha256": "36c6a5e69bb647ef5c021174eb20abf3c1e93ed958fddf3d21d0bbe560b25e81"
+    },
+    "orbital/report.json": {
+      "file": "orbital/report.json",
+      "compressed": false,
+      "storedBytes": 5259,
+      "bytes": 5259,
+      "storedSha256": "8a9aa4a99162bc74b5ba9bbcf52034370604719be2d5c428d515b95e1f3b66cb",
+      "sha256": "8a9aa4a99162bc74b5ba9bbcf52034370604719be2d5c428d515b95e1f3b66cb"
+    },
+    "selected-node.log": {
+      "file": "selected-node.log.gz",
+      "compressed": true,
+      "bytes": 305649,
+      "storedBytes": 101689,
+      "sha256": "2041de54beae31a4a2abaa27ae2bd292cae4d1dc3fe65b0ee284663590e1c626",
+      "storedSha256": "4d3061cc7ad318f188b92721e8473ea70a87102b98378713abe628cec8616dce"
+    },
+    "selected-naga.log": {
+      "file": "selected-naga.log.gz",
+      "compressed": true,
+      "bytes": 103,
+      "storedBytes": 120,
+      "sha256": "50632e73a7f604bd86bc4a0ce54bc78cfd1508b4ee03199f851305f8e807f34a",
+      "storedSha256": "98ed839f3cade66a2e5aab5044ab72ece0e0754c6662adc2c2d40243dd23235f"
+    },
+    "selected-clean-build.log": {
+      "file": "selected-clean-build.log.gz",
+      "compressed": true,
+      "bytes": 3563,
+      "storedBytes": 1493,
+      "sha256": "88f872c09b6d8891b23e4469baa3506849bb3bf7e7885e64bf0e4b3cfcf4f7db",
+      "storedSha256": "c9a2addcb07f0d8e99442906a538307039f5905a3424ab7c32b086d5bd2a90e7"
+    },
+    "selected-build-info.json": {
+      "file": "selected-build-info.json",
+      "compressed": false,
+      "bytes": 1072,
+      "storedBytes": 1072,
+      "sha256": "bd8be5bb980454ad5041b1c90301573346f5bf59ccf64c44bdb76c68d174917b",
+      "storedSha256": "bd8be5bb980454ad5041b1c90301573346f5bf59ccf64c44bdb76c68d174917b"
+    },
+    "deployment.json": {
+      "file": "deployment.json",
+      "compressed": false,
+      "bytes": 4853,
+      "storedBytes": 4853,
+      "sha256": "1f045a5647fa1f9cec69158babd2ee0b519c73b21172a204b364044147e1990a",
+      "storedSha256": "1f045a5647fa1f9cec69158babd2ee0b519c73b21172a204b364044147e1990a"
+    },
+    "public-verification.json": {
+      "file": "public-verification.json",
+      "compressed": false,
+      "bytes": 1386,
+      "storedBytes": 1386,
+      "sha256": "0476700cedebc72c0532f99f4489f0d4b57b29ee3caa6b8adbe5cff28e5c0f73",
+      "storedSha256": "0476700cedebc72c0532f99f4489f0d4b57b29ee3caa6b8adbe5cff28e5c0f73"
+    },
+    "public-forest.json": {
+      "file": "public-forest.json",
+      "compressed": false,
+      "bytes": 783,
+      "storedBytes": 783,
+      "sha256": "c7b003b0292a98c7afbcea3cbf9951a069840fe40aa969473b680ae980f00d6c",
+      "storedSha256": "c7b003b0292a98c7afbcea3cbf9951a069840fe40aa969473b680ae980f00d6c"
+    },
+    "build-job.log": {
+      "file": "build-job.log.gz",
+      "compressed": true,
+      "bytes": 63388,
+      "storedBytes": 14779,
+      "sha256": "a0dc5265ca29cc8b6ca00a8679758f23e2f733987bee6a4666c1d8f1761e5276",
+      "storedSha256": "5ecab593fccf8bc22feb3ec81eba33f8c4f78b80e0e48dc2f2d12bc2223b4a18"
+    }
+  },
+  "sources": {},
+  "scope": "Actual selected main-based Forest and orbital-absence GPU execution; no ordinary browser/FPS acceptance."
+}
