@@ -114,3 +114,6 @@ docs/evidence/optical-live-graph-20261108/**/*.bin binary
 
 docs/evidence/optical-borrowed-guides-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-owned-guides-requalification-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+
+docs/evidence/optical-bindings-motion-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-view-budget-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

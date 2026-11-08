@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Representative cost/quality failure: `../../docs/dof-view-budget-2026-11-08.md`.
+At960x544,.3m aperture physicalsupport exceeds384 => unconditional FULL even
+static, count1/no accumulation. Fix support capacity/conditional fallback,
+never clamp physicalradius or reduceaperture to pass. Bounded binding reuse
+cuts CPU encode46%incontrolledgraph, NOT GPU/FPS or finalbokeh acceptance.
+
 Borrowed guide successor: `../../docs/dof-borrowed-guides-2026-11-08.md`.
 Temporal guideHistory:'borrowed' uses explicit previousGuide/previousNormal;
 compatible references MUST match last submitted current pair. Owns48B/px vs96;

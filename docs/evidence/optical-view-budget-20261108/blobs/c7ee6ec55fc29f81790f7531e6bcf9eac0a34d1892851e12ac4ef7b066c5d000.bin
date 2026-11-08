@@ -1,0 +1,51 @@
+{
+  "executionPassed": true,
+  "size": [
+    960,
+    544
+  ],
+  "comparison": "bindings",
+  "sequence": [
+    "off",
+    "on",
+    "off"
+  ],
+  "measurement": "whole",
+  "comparedReadbacks": 14,
+  "before": {
+    "wholeGpuMs": 25.165824,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 38.10110000000077,
+    "finishMs": 0.44689999999991414,
+    "groups": {}
+  },
+  "candidate": {
+    "wholeGpuMs": 21.364736,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 20.4461999999985,
+    "finishMs": 0.44760000000133005,
+    "groups": {}
+  },
+  "repeat": {
+    "wholeGpuMs": 22.020096,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 38.28150000000096,
+    "finishMs": 0.426499999997759,
+    "groups": {}
+  },
+  "gpuDrift": 0.13333333333333341,
+  "cpuDrift": 0.004723588880194875,
+  "gpuGain": 0.09444444444444433,
+  "cpuEncodeGain": 0.46463723413452707,
+  "stableGpu": false,
+  "stableCpu": true,
+  "schedulingAccepted": false,
+  "staticAccumulationAccepted": false,
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Same complete fresh transport; only bounded bind-group reuse differ. Unwrapped CPU encode and two GPU marker passes. Not ordinary game FPS, camera-motion quality or whole-goal acceptance."
+}

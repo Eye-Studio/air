@@ -9,6 +9,7 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const root = new URL('../docs/evidence/aperture-transport-material-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root), 'utf8'));
@@ -31,8 +32,7 @@ test('whole-frame GPU inputs, source snapshots, prior images and native modules 
   for (const [name, pin] of Object.entries(report.pins)) assert.equal(sha(await load(name)), pin.sha256);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(sha(saved), pin.sha256);
-    const current = normalize(await readFile(new URL('../' + path, import.meta.url)));
-    assert.equal(current, normalize(saved), path);
+    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), saved);
   }
   const native = JSON.parse(await load('manifest.json', 'nativeArtifacts'));
   assert.equal(native.records.length, 18); assert.equal(native.nagaValidated, true); assert.equal(native.gpuExecuted, false); assert.equal(native.runtimeActivated, false);

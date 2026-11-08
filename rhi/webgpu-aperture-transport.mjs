@@ -2,15 +2,20 @@ import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transpo
 import { createGpuBufferRetirement } from './gpu-buffer-retirement.mjs';
 
 /** Reusable bounded continuation storage. Caller owns immutable scene/sample/tile
- * packets, full-view targets, submission and exclusive primary visibility. */
+ * packets, full-view targets, submission and exclusive primary visibility.
+ * Optional encode pass is borrowed: it is never begun or ended by this owner. */
 export function createWebGPUApertureTransport({ device, h, params, features, sceneLayout,
-  capacity = [64, 64], maxTiles = 1, maxRecordBytes = 32 * 1024 ** 2, admitCompile = work => work(), saveSource } = {}) {
+  capacity = [64, 64], maxTiles = 1, maxRecordBytes = 32 * 1024 ** 2, admitCompile = work => work(), saveSource, bindingCache = false } = {}) {
+  if (typeof bindingCache !== 'boolean') throw TypeError('Optical bindingCache must be boolean');
   if (!device?.queue || !sceneLayout || typeof admitCompile !== 'function') throw TypeError('Optical transport device/layout/compiler required');
   if (!Array.isArray(capacity) || capacity.length !== 2 || ![0, 1].every(i => Object.hasOwn(capacity, i)) || !capacity.every(n => Number.isSafeInteger(n) && n > 0 && n <= 128)
       || !Number.isSafeInteger(maxTiles) || maxTiles < 1 || maxTiles > 16
       || !Number.isSafeInteger(maxRecordBytes) || maxRecordBytes <= 0) throw RangeError('Invalid optical continuation budget');
   params = { ...params }; features = { ...features }; capacity = [...capacity];
   const retirement = createGpuBufferRetirement(device), bank = new Map(), layouts = {}, records = new Map(), stageRecords = new Map(), stages = [];
+  const tileBindings = new Map(), tileCacheLimit = Math.max(1, Math.floor(256 / maxTiles)); let ioBinding, opticalBinding;
+  const hits = { io: 0, optical: 0, tile: 0, records: 0 }, misses = { io: 0, optical: 0, tile: 0, records: 0 };
+  const clearBindings = () => { ioBinding = undefined; opticalBinding = undefined; tileBindings.clear(); };
   let graph, pending, closed = false, requested = false, ready = false, recordBytes = 0, disposal, failure;
   const live = () => {
     retirement.assertLive(); if (closed) throw Error('Optical transport disposed');
@@ -89,11 +94,13 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
     })().catch(error => { failure ||= error; ready = false; throw error; }).finally(() => { pending = null; });
     pending.catch(() => {}); return pending;
   }
-  function encodeBatchSample({ encoder, sceneGroup, primary, colors, demand, sequenceBuffer, tiles,
+  function encodeBatchSample({ encoder, pass, sceneGroup, primary, colors, demand, sequenceBuffer, tiles,
     center = false, primaryOwner, lateRaster } = {}) {
     live(); if (!ready || !requested) throw Error('Optical transport is not requested and ready');
     if (primaryOwner !== 'ray-aperture' || lateRaster !== false) throw Error('Exclusive optical primary required');
-    if (!encoder?.beginComputePass || !sceneGroup || !Array.isArray(primary) || primary.length !== 4 || typeof center !== 'boolean') throw TypeError('Optical sample resources required');
+    if (pass !== undefined && (!pass || !['setPipeline', 'setBindGroup', 'dispatchWorkgroups'].every(key => typeof pass[key] === 'function')))
+      throw TypeError('Borrowed optical compute pass required');
+    if ((pass === undefined && typeof encoder?.beginComputePass !== 'function') || !sceneGroup || !Array.isArray(primary) || primary.length !== 4 || typeof center !== 'boolean') throw TypeError('Optical sample resources required');
     if (!Array.isArray(tiles) || tiles.length < 1 || tiles.length > maxTiles || !Array.from({ length: tiles.length }, (_, i) => Object.hasOwn(tiles, i)).every(Boolean)) throw RangeError('Optical tile slot limit');
     const [width, height] = [primary[0].width, primary[0].height];
     for (const [i, work] of tiles.entries()) {
@@ -109,42 +116,76 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
     if (!demand?.createView || demand.format !== 'r32uint' || demand.width !== Math.ceil(width / 8) || demand.height !== Math.ceil(height / 8)
         || !(demand.usage & GPUTextureUsage.TEXTURE_BINDING)) throw TypeError('Full-view optical demand required');
     for (const b of [sequenceBuffer, ...tiles.map(t => t.tileBuffer)]) if (!b || b.size < 16 || !(b.usage & GPUBufferUsage.UNIFORM)) throw TypeError('Borrowed immutable optical packet required');
-    const optical = device.createBindGroup({ layout: layouts.optical, entries: [{ binding: 0, resource: { buffer: sequenceBuffer, size: 16 } }, { binding: 1, resource: demand.createView() }] });
-    const tiled = tiles.map(({ tileBuffer }) => device.createBindGroup({ layout: layouts.tile, entries: [{ binding: 0, resource: { buffer: tileBuffer, size: 16 } }] }));
-    const views = primary.map((t, binding) => ({ binding, resource: t.createView() }));
-    const group = (io, extra) => device.createBindGroup({ layout: layouts[io], entries: extra });
-    const io = { primary: group('primary', views), direct: group('direct', [...views, { binding: 4, resource: colors.lit.createView() }]),
-      specular: group('specular', [...views, { binding: 4, resource: colors.lit.createView() }, { binding: 8, resource: colors.scratch.createView() }, { binding: 9, resource: colors.temp.createView() }]),
-      glossy: group('glossy', [...views, { binding: 8, resource: colors.scratch.createView() }, { binding: 9, resource: colors.temp.createView() }]),
-      base: group('base', [{ binding: 0, resource: primary[0].createView() }, { binding: 4, resource: colors.lit.createView() }, { binding: 8, resource: colors.scratch.createView() }]) };
+    // All borrowed resource/packet validation above runs even on cache hits.
+    let optical;
+    if (bindingCache && opticalBinding?.sequenceBuffer === sequenceBuffer && opticalBinding.demand === demand) {
+      hits.optical++; optical = opticalBinding.group;
+    } else {
+      optical = device.createBindGroup({ layout: layouts.optical, entries: [{ binding: 0, resource: { buffer: sequenceBuffer, size: 16 } }, { binding: 1, resource: demand.createView() }] });
+      if (bindingCache) { misses.optical++; opticalBinding = { sequenceBuffer, demand, group: optical }; }
+    }
+    const tileEntries = tiles.map(({ tileBuffer }) => {
+      if (bindingCache && tileBindings.has(tileBuffer)) {
+        const entry = tileBindings.get(tileBuffer); hits.tile++;
+        tileBindings.delete(tileBuffer); tileBindings.set(tileBuffer, entry); return entry;
+      }
+      const entry = { group: device.createBindGroup({ layout: layouts.tile, entries: [{ binding: 0, resource: { buffer: tileBuffer, size: 16 } }] }), records: new Map() };
+      if (bindingCache) {
+        misses.tile++; tileBindings.set(tileBuffer, entry);
+        if (tileBindings.size > tileCacheLimit) tileBindings.delete(tileBindings.keys().next().value);
+      }
+      return entry;
+    });
+    let io;
+    if (bindingCache && ioBinding && all.every((t, i) => t === ioBinding.textures[i])) {
+      hits.io++; io = ioBinding.groups;
+    } else {
+      const views = primary.map((t, binding) => ({ binding, resource: t.createView() }));
+      const group = (name, entries) => device.createBindGroup({ layout: layouts[name], entries });
+      io = { primary: group('primary', views), direct: group('direct', [...views, { binding: 4, resource: colors.lit.createView() }]),
+        specular: group('specular', [...views, { binding: 4, resource: colors.lit.createView() }, { binding: 8, resource: colors.scratch.createView() }, { binding: 9, resource: colors.temp.createView() }]),
+        glossy: group('glossy', [...views, { binding: 8, resource: colors.scratch.createView() }, { binding: 9, resource: colors.temp.createView() }]),
+        base: group('base', [{ binding: 0, resource: primary[0].createView() }, { binding: 4, resource: colors.lit.createView() }, { binding: 8, resource: colors.scratch.createView() }]) };
+      if (bindingCache) { misses.io++; ioBinding = { textures: all.slice(), groups: io }; }
+    }
     const groups = new Map();
     for (const stage of stages) {
       if ((stage.id === 'primary' && center) || (stage.id === 'center' && !center)) continue;
-      const p = encoder.beginComputePass();
+      const p = pass ?? encoder.beginComputePass();
       try { p.setPipeline(bank.get(stage.id)); p.setBindGroup(0, sceneGroup); p.setBindGroup(1, io[stage.io]);
         for (const [slot, { tile, tileBuffer }] of tiles.entries()) {
-          const key = stage.role + ':' + stage.access + ':' + slot;
+          const { size, stride } = stage.role ? stageRecords.get(stage.role) : {};
+          const key = `${stage.role}:${stage.access}:${slot}:${slot * stride}:${size}`;
           if (stage.role && !groups.has(key)) {
-            const { size, stride } = stageRecords.get(stage.role);
-            groups.set(key, device.createBindGroup({ layout: layouts[stage.access], entries: [
-              { binding: 0, resource: { buffer: records.get(stage.role), offset: slot * stride, size } },
-              { binding: 1, resource: { buffer: tileBuffer, size: 16 } },
-            ] }));
+            const cached = tileEntries[slot].records.get(key);
+            if (bindingCache && cached) { hits.records++; groups.set(key, cached); }
+            else {
+              const group = device.createBindGroup({ layout: layouts[stage.access], entries: [
+                { binding: 0, resource: { buffer: records.get(stage.role), offset: slot * stride, size } },
+                { binding: 1, resource: { buffer: tileBuffer, size: 16 } },
+              ] });
+              groups.set(key, group);
+              if (bindingCache) { misses.records++; tileEntries[slot].records.set(key, group); }
+            }
           }
-          if (stage.io === 'primary') { p.setBindGroup(2, optical); p.setBindGroup(3, tiled[slot]); }
-          else { p.setBindGroup(2, stage.role ? groups.get(key) : tiled[slot]); p.setBindGroup(3, optical); }
+          if (stage.io === 'primary') { p.setBindGroup(2, optical); p.setBindGroup(3, tileEntries[slot].group); }
+          else { p.setBindGroup(2, stage.role ? groups.get(key) : tileEntries[slot].group); p.setBindGroup(3, optical); }
           p.dispatchWorkgroups(Math.ceil(tile[2] / 8), Math.ceil(tile[3] / 8), stage.z ?? 1);
         }
-      } finally { p.end(); }
+      } finally { if (pass === undefined) p.end(); }
     }
     return colors[graph.output];
   }
   const encodeSample = options => encodeBatchSample({ ...options, tiles: [{ tile: options?.tile, tileBuffer: options?.tileBuffer }] });
   function dispose() {
     if (disposal) return disposal; closed = true; requested = false; ready = false;
+    clearBindings();
     disposal = retirement.dispose().then(() => { records.clear(); recordBytes = 0; bank.clear(); }); return disposal;
   }
   return { prepare, encodeSample, encodeBatchSample, dispose, getStatus: () => ({ ready, requested, closed, capacity: [...capacity], maxTiles, recordBytes,
+    bindingCache: { enabled: bindingCache, hits: { ...hits }, misses: { ...misses }, ioBundles: ioBinding ? 1 : 0,
+      opticalBundles: opticalBinding ? 1 : 0, tileEntries: tileBindings.size, tileLimit: tileCacheLimit,
+      recordGroups: [...tileBindings.values()].reduce((n, entry) => n + entry.records.size, 0) },
     output: graph?.output ?? null, scope: graph?.scope ?? null, ordinaryAccepted: false,
     failure: failure ? String(failure.message ?? failure) : null,
     stages: stages.map(({ id, state, milliseconds }) => ({ id, state, milliseconds })) }) };

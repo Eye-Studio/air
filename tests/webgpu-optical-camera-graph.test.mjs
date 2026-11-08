@@ -30,8 +30,8 @@ function fake() {
   async createComputePipelineAsync(d) { calls.push('pipeline'); pipelines.push(d);
     if (paused && (!paused.label || paused.label === d.compute.module.label)) { const p = paused; paused = null; await p.promise; } return d; } };
   const encoder = () => ({ passes: [], beginComputePass() {
-    const p = { groups: [], setPipeline(v) { this.pipeline = v; }, setBindGroup(i, v) { this.groups[i] = v; },
-      dispatchWorkgroups(...v) { this.dispatch = v; }, end() { this.ended = true; } };
+    const p = { groups: [], dispatches: [], setPipeline(v) { this.pipeline = v; }, setBindGroup(i, v) { this.groups[i] = v; },
+      dispatchWorkgroups(...v) { this.dispatch = v; this.dispatches.push({ pipeline: this.pipeline, groups: this.groups.slice(), dispatch: v }); }, end() { this.ended = true; } };
     this.passes.push(p); return p;
   } });
   const payloadBytes = () => resources.filter(r => !r.destroyed).reduce((s, r) => s + (r.format
@@ -86,9 +86,11 @@ test('exact own/child payload matches aligned-role and static-demand plan with p
 });
 
 test('sample shading completes before central overwrite, normal, reactive and temporal/display in that order', async () => {
-  const f = fake(), g = await ready(f), o = input(g, f), t = g.encode(o), passes = o.encoder.passes;
+  const f = fake(), g = await ready(f, { transportPass: 'view' }), o = input(g, f), t = g.encode(o), passes = o.encoder.passes;
   const guide = passes.findIndex(p => label(p) === 'optical-camera-guide');
-  assert.ok(guide > 0); assert.ok(passes.slice(0, guide).some(p => p.pipeline.compute.entryPoint === 'directMain'));
+  assert.equal(guide, 1, 'All transport tiles complete in one pass before central overwrite');
+  assert.ok(passes.slice(0, guide).flatMap(p => p.dispatches).some(p => p.pipeline.compute.entryPoint === 'directMain'));
+  assert.equal(passes[0].dispatches.length, g.plan.tileCount * 7, 'Primary, Direct5 and base remain present for every tile');
   assert.deepEqual(passes.slice(guide).map(label), ['optical-camera-guide', 'optical-camera-normal',
     'optical-reactive-seed', 'optical-temporal-resolve', 'optical-temporal-display']);
   assert.ok(passes.every(p => p.ended));
@@ -148,9 +150,10 @@ test('reflection/glossy demand retains all six Glossy lanes and accounts aligned
   assert.equal(g.getStatus().transport.recordBytes, 9472);
   assert.equal(g.getStatus().retainedBytes, f.payloadBytes());
   const o = input(g, f), ticket = g.encode(o);
-  const glossy = o.encoder.passes.filter(p => p.pipeline.compute.entryPoint === 'glossyMain');
+  const dispatches = o.encoder.passes.flatMap(p => p.dispatches);
+  const glossy = dispatches.filter(p => p.pipeline.compute.entryPoint === 'glossyMain');
   assert.ok(glossy.length > 0 && glossy.some(p => p.dispatch[2] === 6));
-  assert.ok(o.encoder.passes.some(p => p.pipeline.compute.entryPoint === 'specularMain'));
+  assert.ok(dispatches.some(p => p.pipeline.compute.entryPoint === 'specularMain'));
   ticket.discard(); await g.dispose(); assert.equal(f.payloadBytes(), 0);
 });
 

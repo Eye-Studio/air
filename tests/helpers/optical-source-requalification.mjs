@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-const root = new URL('../../docs/evidence/optical-borrowed-guides-20261108/', import.meta.url);
+const root = new URL('../../docs/evidence/optical-bindings-motion-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const normalize = b => b.toString().replaceAll('\r\n', '\n');
@@ -14,9 +14,9 @@ assert.equal(report.executionPassed, true); assert.deepEqual(report.errors, []);
 assert.deepEqual(report.baselineComparison, { byteExactReadbacks: 105, sampleFrames: 74,
   baselineArchive: 'optical-live-graph-20261108', savedBytes: 96 * 64 * 48 });
 const evolved = new Set(['rhi/webgpu-optical-temporal-owner.mjs', 'rhi/webgpu-optical-camera-graph.mjs',
-  'engine/render/optical-live-plan.mjs', 'tools/optical-live-graph-gpu.mjs']);
+  'engine/render/optical-live-plan.mjs', 'tools/optical-live-graph-gpu.mjs', 'rhi/webgpu-aperture-transport.mjs']);
 
-/** Historical artifacts stay immutable. ONLY these four reviewed JS revisions
+/** Historical artifacts stay immutable. ONLY these reviewed JS revisions
  * may advance to the separately authenticated, GPU-requalified snapshot. This
  * is not a blanket source-pin exemption; future edits still fail closed. */
 export async function assertRequalifiedOpticalSource(path, current, archived) {

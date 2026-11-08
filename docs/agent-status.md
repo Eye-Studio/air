@@ -21,6 +21,22 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Representative optical cost: `docs/dof-view-budget-2026-11-08.md`.
+  Actual960x544/135tiles/94800tri, fresh12frames/perpass+wholemarkers. Binding
+  reuse opt-in reduces cleanCPUencode38.10/20.45/38.28ms(46.46%,drift.472%).
+  GPU25.17/21.36/22.02ms drift13.33% => NO GPUgain/FPS admission. Viewpass
+  candidate14readbacks exact but31.63%GPUdrift/costREJECTED; staged staysdefault.
+  CacheboundedONEIO/ONEoptical/tileLRU256/maxTiles; defaultOff. Moving74frames
+  cacheON all105readbacks+74samplehashes exact. Archiveoptical-view-budget
+  341artifacts/132blobs7.79MB; optical-bindings-motion172/49pins sharedsibling.
+  IMPORTANT newactualqualityfailure: .3m aperture at960x544 causes plannerFULL
+  reason dilation-capacity (384limit), static all522240pixelsreactive/count1.
+  Next FIX wide-support dilation/fallback WITHOUTclampingphysicalsupport or
+  reducingaperture; then actualstatic/movinglargeimage+budget. No more tiny
+  fixture-only work. Existingfullgoal preserved, public89c unchanged/no deploy.
+  FinalfullNode4918pass/38skip/0fail; productionwebbuild153.1s, offlineCargo and
+  passassembly pass. Scopedindependentreview no cachebound/lifecycle blocker.
+
 - Borrowed optical guides: `docs/dof-borrowed-guides-2026-11-08.md`.
   Live graph now180B/px vs228; removes duplicate temporalguide/normalcopies,
   keeps F32 guides/means and exact accumulation. Actual74freshframes all105

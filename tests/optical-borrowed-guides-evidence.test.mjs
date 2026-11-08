@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { createOpticalTemporalBorrowedGuidesWGSL } from '../shaders/webgpu/optical-temporal-borrowed-guides.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const root = new URL('../docs/evidence/', import.meta.url);
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -34,7 +35,7 @@ test('borrowed guide graph preserves 105 actual readbacks and 74 fresh transport
   for (let f = 0; f < 74; f++) assert.equal(a.report.records[f].sampleSha256, old.report.records[f].sampleSha256);
   for (const [path, pin] of Object.entries(a.index.sources)) {
     const bytes = await readFile(new URL(pin.file, a.base)); assert.equal(bytes.length, pin.bytes); assert.equal(sha(bytes), pin.sha256);
-    assert.equal(normalize(await readFile(new URL('../' + path, import.meta.url))), normalize(bytes), path);
+    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), bytes);
   }
   assert.equal(normalize(await a.load('temporal-resolve.wgsl')), normalize(createOpticalTemporalBorrowedGuidesWGSL()));
   assert.equal(a.report.afterDispose.retainedBytes, 0);

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optical recording cost: `../../docs/dof-view-budget-2026-11-08.md`.
+Binding cache: ONEIO(7identities), ONEoptical(sequence+demand), tileLRU256/maxTiles;
+recordkeys include role/access/slot/range. Validate onhits, clear ondispose.
+Borrowed compute pass never endedbyowner; all dispatches preserved. Viewpass
+costREJECTED/defaultstaged; cachedefaultOff. CPUgain is NOT wholeframe FPS.
+
 Borrowed optical history: `../../docs/dof-borrowed-guides-2026-11-08.md`.
 Graph owns centralguide/normalpairs; temporal borrows submitted references and
 never destroys them.48B/px temporal,180B/px whole optical view plus records.

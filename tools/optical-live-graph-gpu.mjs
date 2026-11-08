@@ -22,7 +22,8 @@ const camera = (position = [0, 0, 0], orbit = false) => {
   const x = orbit ? -.02 / Math.hypot(.02, 1) : 0, z = orbit ? 1 / Math.hypot(.02, 1) : 1;
   return { position, forward: [x, 0, z], right: [z, 0, -x], up: [0, 1, 0], width: W, height: H, fov: 60, apertureDiameter: .3, focusDistance: 4, ySign: -1 };
 };
-export async function run([modulePath, output, baselineArchive]) {
+export async function run([modulePath, output, baselineArchive, bindingCache = 'off']) {
+  assert.ok(['off', 'on'].includes(bindingCache));
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const b = typeof value === 'string' ? Buffer.from(value) : Buffer.from(value.buffer ?? value, value.byteOffset ?? 0, value.byteLength ?? value.length);
@@ -80,7 +81,7 @@ export async function run([modulePath, output, baselineArchive]) {
       const previous = createCharacterPreviousGeometry({ indices: poses[0].indices, vertexCount: poses[0].vertexCount }); previous.update({ positions: poses[0].positions, poseGeneration: 0 });
       const previousBuffer = buffer(previous.data, storage), policyBuffer = buffer(16, uniformUsage);
       const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass'))), params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, cloudTransport: false, primarySkyDeferred: false, lineLighting: false };
-      graph = createWebGPUOpticalCameraGraph({ device, h, params, features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, saveSource: (id, code) => save(`${id}.wgsl`, code) });
+      graph = createWebGPUOpticalCameraGraph({ device, h, params, features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, bindingCache: bindingCache === 'on', saveSource: (id, code) => save(`${id}.wgsl`, code) });
       assert.equal(await graph.prepare(), false); assert.equal(graph.getStatus().retainedBytes, 0); assert.equal(await graph.prepare({ enabled: true }), true);
       const before = graph.getStatus(), query = timestamp ? own(device.createQuerySet({ type: 'timestamp', count: 148 })) : null;
       const queryBuffer = query ? buffer(74 * 256, GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC) : null;

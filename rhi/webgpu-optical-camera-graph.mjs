@@ -13,7 +13,9 @@ import { prepareOpticalReactivePipelines, encodeOpticalReactiveSupport } from '.
  * this graph; the admission budget excludes borrowed scene assets and uniforms. */
 export function createWebGPUOpticalCameraGraph({ device, h, params, features, sceneLayout,
   width, height, capacity = [64, 64], maxBytes, maxInFlightFrames = 3,
-  admitCompile = work => work(), saveSource, inspect = false } = {}) {
+  admitCompile = work => work(), saveSource, inspect = false, transportPass = 'staged', bindingCache = false } = {}) {
+  if (!['view', 'staged'].includes(transportPass)) throw TypeError('Optical transport pass policy required');
+  if (typeof bindingCache !== 'boolean') throw TypeError('Explicit optical binding cache policy required');
   const plan = planOpticalLiveView({ width, height, capacity, features, ...(maxBytes === undefined ? {} : { maxBytes }), maxInFlightFrames,
     storageAlignment: device?.limits?.minStorageBufferOffsetAlignment ?? 256 });
   if (!device?.queue?.onSubmittedWorkDone || !sceneLayout || typeof admitCompile !== 'function' || typeof inspect !== 'boolean') throw TypeError('Optical graph device/layout/compiler required');
@@ -82,7 +84,7 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
     if (pool) return Promise.resolve(true); if (preparation) return preparation;
     preparation = (async () => {
       // The complete nominal payload was admitted before ANY compilation/allocation.
-      transport = createWebGPUApertureTransport({ device: childDevice, h, params, features, sceneLayout, capacity: plan.capacity, maxTiles: 1, admitCompile,
+      transport = createWebGPUApertureTransport({ device: childDevice, h, params, features, sceneLayout, capacity: plan.capacity, maxTiles: 1, admitCompile, bindingCache,
         saveSource: saveSource ? (id, code) => saveSource(`transport-${id}`, code) : undefined });
       temporal = createWebGPUOpticalTemporalOwner({ device: childDevice, guideHistory: 'borrowed', maxInFlightFrames, maxRetainedBytes: plan.temporalBytes + maxInFlightFrames * 32, admitCompile,
         saveSource: saveSource ? (id, code) => saveSource(`temporal-${id}`, code) : undefined });
@@ -129,8 +131,13 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
     try {
       device.queue.writeBuffer(slot.sequence, 0, sequenceData); device.queue.writeBuffer(slot.reactiveFrame, 0, frameBytes); device.queue.writeBuffer(slot.reactiveTiles, 0, reactivePlan.tileBytes);
       let sample;
-      for (const work of pool.tiles) sample = transport.encodeSample({ encoder, sceneGroup, primary: pool.primary, colors: pool.colors, demand: pool.demand,
-        sequenceBuffer: slot.sequence, ...work, primaryOwner: 'ray-aperture', lateRaster: false });
+      // Each dispatch retains its own WebGPU usage scope. Keep tile-major
+      // dependencies and the single record slot, without 16 pass breaks/tile.
+      const transportEncoder = transportPass === 'view' ? encoder.beginComputePass() : null;
+      try {
+        for (const work of pool.tiles) sample = transport.encodeSample({ encoder, ...(transportEncoder ? { pass: transportEncoder } : {}), sceneGroup, primary: pool.primary, colors: pool.colors, demand: pool.demand,
+          sequenceBuffer: slot.sequence, ...work, primaryOwner: 'ray-aperture', lateRaster: false });
+      } finally { transportEncoder?.end(); }
       const bind = (layout, entries) => device.createBindGroup({ layout, entries });
       const guideIO = bind(aux.guideIO, [...pool.primary, pool.motion, pool.guide[write]].map((t, binding) => ({ binding, resource: t.createView() })));
       const optical = bind(aux.optical, [{ binding: 0, resource: { buffer: slot.sequence, size: 16 } }, { binding: 1, resource: pool.demand.createView() }]);
@@ -158,6 +165,6 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
   return { prepare, encode, dispose, plan, getStatus: () => ({ requested, closed, ready: !!pool && !closed && !failure, inFlight: jobs.size, encoded: !!pending,
     retainedBytes: (resources.size ? plan.fullViewBytes + plan.demandBytes + plan.staticTileBytes + (48 + plan.tileMaskBytes) * maxInFlightFrames : 0)
       + (temporal?.getStatus().retainedBytes ?? 0) + (transport?.getStatus().recordBytes ?? 0),
-    budgetBytes: plan.totalBytes, resources: resources.size, temporal: temporal?.getStatus() ?? null, transport: transport?.getStatus() ?? null,
+    budgetBytes: plan.totalBytes, resources: resources.size, transportPass, temporal: temporal?.getStatus() ?? null, transport: transport?.getStatus() ?? null,
     failure: failure ? String(failure.message ?? failure) : null, stages: stages.map(s => ({ ...s })), ordinaryAccepted: false }) };
 }

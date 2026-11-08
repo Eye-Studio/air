@@ -1,0 +1,50 @@
+{
+  "executionPassed": true,
+  "size": [
+    960,
+    544
+  ],
+  "sequence": [
+    "staged",
+    "view",
+    "staged"
+  ],
+  "measurement": "whole",
+  "comparedReadbacks": 14,
+  "before": {
+    "wholeGpuMs": 30.47424,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 37.66139999999996,
+    "finishMs": 0.42379999999957363,
+    "groups": {}
+  },
+  "view": {
+    "wholeGpuMs": 29.16352,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 34.23620000000119,
+    "finishMs": 0.4061999999994441,
+    "groups": {}
+  },
+  "repeat": {
+    "wholeGpuMs": 22.151168,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 36.50149999999849,
+    "finishMs": 0.41489999999976135,
+    "groups": {}
+  },
+  "gpuDrift": 0.3163138231631384,
+  "cpuDrift": 0.031279790838855966,
+  "gpuGain": -0.1083437110834371,
+  "cpuEncodeGain": 0.07672973953278772,
+  "stableGpu": false,
+  "stableCpu": true,
+  "schedulingAccepted": false,
+  "staticAccumulationAccepted": false,
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Same complete fresh transport, only compute pass boundaries differ. Unwrapped CPU encode and two GPU marker passes. Not ordinary game FPS, camera-motion quality or whole-goal acceptance."
+}

@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Representative optical cost: `docs/dof-view-budget-2026-11-08.md`. Actual960x544
+identifies CPU binding churn and static-history failure at384support cap.
+Bounded opt-in binding reuse cuts CPU recording46%; GPU speed not admitted.
+View-pass consolidation rejected. No ordinary bokeh/FPS/default/deploy claim.
 Borrowed optical history: `docs/dof-borrowed-guides-2026-11-08.md`. Removes
 duplicate guide/normal history without precision/math changes; live180B/px.
 Actual74freshframes/105readbacks and owned-default requalification exact.
