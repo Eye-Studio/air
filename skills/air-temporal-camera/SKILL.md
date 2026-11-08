@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Temporal accumulator: `../../docs/dof-temporal-accumulator-2026-11-08.md`.
+One physicalHDRsample +CENTRALguide,4independently depth/normal/key/CoC-gated
+bilinear taps, countcap64, no RGBneighborhoodclamp. OppositeCoCsigns compare
+directly (F32productunderflows). Actual64retained HDRmeans/15controls pass,
+13tests/2Naga; guides synthetic, not livecamera/image/FPS. Owner/wholeoptical
+supportreactivity/memory88Bhistory perpx remainOPEN; no ordinaryactivation.
+
 Optical motion/focus: `../../docs/dof-optical-motion-2026-11-08.md`. Separate
 8B motion +4B reactive planes, previous indexed pose, actual9D3D12cases/256CPU
 rows/21tests/6Naga. Preserve CoC/depth; NEVER read rayHit2 material as motion.

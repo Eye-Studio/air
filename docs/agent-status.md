@@ -21,6 +21,18 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Optical temporal accumulator: `docs/dof-temporal-accumulator-2026-11-08.md`.
+  Two small shared kernels, actual64 retained physical HDR samples =>F32mean
+  max1.669e-6 vsF64;15GPU rejection/bilinear/localdepth/tinysign controls agree
+  with independentCPU max2.385e-7. 13focusedtests/2Naga pass; preview stillnoisy.
+  FIXED SYNTHETIC center guides only: no liveguide, owner, supportreactivity,
+  moving image or FPS acceptance. History88B/px +display8B +borrowedcurrent
+  inputs; no defaultallocation/activation. Archive43GPU+3native/5sources.
+  FullNode4791pass/38skip/0fail/exit0; tightened receipts13focused pass.
+  Review sign/cleanup/receipt findings fixed; owned handles terminal.
+  Next actual center guideproducer +budgeted submitted-history owner, then
+  moving overlap/occlusion quality and cost. Public unchanged; wholegoal open.
+
 - Optical motion/focus bridge: `docs/dof-optical-motion-2026-11-08.md`.
   Actual full indexed prior pose + stored-lens primary + explicit focus motion;
   no ray material-as-motion. 9 D3D12 cases,256 independent CPU reference rows,

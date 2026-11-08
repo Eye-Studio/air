@@ -1,0 +1,29 @@
+{
+  "records": [
+    {
+      "file": "lab/temporal.wgsl",
+      "bytes": 4637,
+      "sha256": "205c6c12d19b1d761c3f370b63148ff36f9c9848215c245f0d4317d8cd8c36e6",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/display.wgsl",
+      "bytes": 538,
+      "sha256": "45e9d3883b79fd71a2fae699b3e1d42e84f31f34aea0eae804778155ca3b55b0",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "gpuExecuted": false,
+  "nagaValidated": true,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional shared optical temporal resolve/display source validation only; no guide producer, history owner, native GPU, visual or performance acceptance."
+}

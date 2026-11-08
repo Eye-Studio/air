@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical temporal accumulator: `docs/dof-temporal-accumulator-2026-11-08.md`.
+Small shared bounded resolve/display; actual retained HDRmeans and15GPUcontrols
+agree with independentCPU. CENTRALguides mandatory; liveproducer, footprint
+reactivity, submitted owner, moving images and performance still OPEN.
 Optical motion/focus bridge: `docs/dof-optical-motion-2026-11-08.md`. Actual
 full-mesh previous-pose correspondence and separate motion/reactive targets;
 material-as-motion rejected, CoC/depth preserved. No ordinary activation,
