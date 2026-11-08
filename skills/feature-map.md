@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Physical geometry demand: `docs/dof-geometry-demand-2026-11-08.md`.
+Shared source-bound policy independent of history, tiny guarded tile weights,
+actual sparse colored transport and reference parity. Full reflection optics,
+motion and runtime/frame budget remain OPEN despite component savings.
 Rejected optical HDR reuse: `docs/dof-radiance-reuse-rejection-2026-11-08.md`.
 Actual colored two-cache/fallback candidate fails HDR quality and transport cost;
 live code removed. Preserve selective ray demand vs history-reactivity distinction.

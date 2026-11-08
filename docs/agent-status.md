@@ -15,36 +15,29 @@ This short handoff does not replace or narrow that objective.
 - Working branch `codex/packed-light-shadow-release`, scheduling checkpoint
   `b74268122`: measured scheduling gain, not a production DOF activation.
 - Existing trusted localhost HTTPS server PID5772/port4173 serves the last
-  checked build: app.0e5d356250.js / character.e69f6e95be.js, exact disk hashes.
+  checked build: app.4fc8f828de.js / character.e69f6e95be.js, exact trustedHTTPS
+  bytes; revision221da5f30+localQA changes. Hybrid not runtime-activated.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
 
-Rejected coloredcache: `docs/dof-radiance-reuse-rejection-2026-11-08.md`.
-Real sampledprimary + sharp main/peeledHDR reuse + exacttilefallback tested.
-Tangentplane gate fixes grazingfalsemiss, but HDRerror max56.25/5.03 and cost
-6.36vs5.77 /8.03vs7.27ms FAIL. Tonemappedmeans look similar, notqualityproof.
-Live candidate/tool removed, onlyarchivedsources/evidence/rejectiontests remain.
-Next selective PHYSICAL shaded-ray demand nearocclusion + coherentpostelsewhere;
-do not reuse broad reactive masks as physical demand or revive unsafeHDRcache.
-AllGPUjobs terminal, resources0; no ordinary/native/public activation.
+Geometry/sparse color: `docs/dof-geometry-demand-2026-11-08.md`.
+New independent F64 source-projection planner (dualbasis/skewlens/bothY), no
+32/384clamp. Tilegrid fade preservescore1; char+31spheres physical shading.
+Selected3raw samples matchfullref;64mean F32boundpasses. Stabletransport A/B/A
+~16/47%component savings, NOT FPS; CPUcold3ms stillnotfullbudgetadmission.
+Fullimage STILLFAILS: floorreflection blur differs betweenphysical andpost
+regions. Singleprimarydepth+combinedHDR insufficientforcomponentoptics.
+Keepnewplanner aslistedgeometrypolicy, notwhole-scene radianceproof; preserve
+transportcomponent/path information next. Alljobs terminal/resources0.
 
-Correlated visibility: `docs/dof-correlated-visibility-2026-11-08.md`.
-Shared count-only reducer after canonical64 primary lens rays. Actual8960mixed
-pixels/707182characterhits; exactCPUcounts, center andoverflowcontrols pass.
-Sameframe64 geometry has22 closer-noncharacter probes: naivechar-over-BG fails.
-Correctcoverage ALONE is not conditionalradiance/composition. 64sample sum114.88ms
-is reference cost, NOT gameFPS/defaultadmission. Compact~1.98MBreceipt; alljobs
-terminal/resources0. Next preserve correlatedsourcevisibility+color efficiently.
-
-Hidden-background successor: `docs/dof-hidden-character-background-2026-11-08.md`.
-Real character-excluded PRIMARY, canonical full-character SECONDARY transport;
-four snapshots, GPU8x8 sparse/dense/sparse color/depth/material byte-exact.
-Strict whole-root/lens-axis bound; downward camera gives68698 lighting witnesses.
-Not final composition or sphere-copy screenshot fix. Depth ordering/support and
-ordinary/native integration remain OPEN. Frame16 timing drift59%, no blanket
-speed claim. All GPU jobs terminal, owned resources0. Archive retained.
+Prior `docs/dof-radiance-reuse-rejection-2026-11-08.md`: combined sharpHDRreuse
+fails linearHDR/cost despite similar toneimages; livecandidate removed, doNOTrevive.
+`docs/dof-correlated-visibility-2026-11-08.md`:8960mixedpixels and22closer-occluder
+probes disprove naivecharoverBG. Countcoverage alone isnot conditionalradiance.
+`docs/dof-hidden-character-background-2026-11-08.md`: truechar-primary exclusion
+preservessecondarylighting, sparse/dense exact; nofinalcomposition/FPSclaim.
 
 Prior `docs/dof-consecutive-lab-motion-2026-11-08.md`: actual64frames through
 sharp/split/reactive/realmotion/post;106791 protected change witnesses,0escaped
