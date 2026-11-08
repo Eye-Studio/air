@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Production point-atmosphere ABI gate: `docs/point-world-atmosphere-2026-11-09.md`.
+Actual D3D12 canonical world/height queries and F64-rebased packets,11cases,
+six old-camera witnesses; no stub geometry, no doorway/FPS/runtime activation.
 Selected main-based Forest release: `docs/forest-selected-release-2026-11-08.md`.
 Commit96478624b excludes research optics/native, preserves main default WGSL;
 selectedNode3205/Naga26/Dawncontrols pass. Deploy42520369034 SUCCESS and trusted

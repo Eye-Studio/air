@@ -1,0 +1,7 @@
+{
+  "sourceSha256": "34fc20a44a33ab14095cf7e3fa84bba4db7e59acb87dfd52aea6749113b6c598",
+  "exitCode": 0,
+  "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+  "stderr": "",
+  "gpuExecution": false
+}

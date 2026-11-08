@@ -63,6 +63,10 @@ gradually but still obscures views through the forest. The100m/1% target applies
 to paths inside the dense core, not every edge path. See
 `../../docs/local-fog-relief-deadline-2026-11-08.md` and
 `../../docs/orbital-geometry-absence-2026-11-08.md` for first-frame admission.
+`tests/local-fog-volume.test.mjs` also sweeps a fixed exterior target across the
+boundary at25cm intervals, checks monotonic bounded changes, and confirms that
+moving outside does not clear the inward view. This is CPU extinction coverage,
+not full-scene lighting or visual/FPS acceptance.
 
 Manual-focus demand: docs/disabled-feature-demand-2026-11-06.md. Only automatic
 focus scans scene intersections; shared forward/character visibility preparation

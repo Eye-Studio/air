@@ -1,0 +1,657 @@
+{
+  "executionPassed": true,
+  "params": {
+    "maxSpheres": 1,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "orbitalGeometry": false,
+    "globalRelief": false,
+    "cloudTransport": false,
+    "lineLighting": false,
+    "pointDiffuseSky": true,
+    "physicalIndirect": true,
+    "pruneStageFunctions": false
+  },
+  "cases": [
+    {
+      "height": 64,
+      "view": "colocated",
+      "camera": [
+        0,
+        64,
+        0
+      ],
+      "enabled": true
+    },
+    {
+      "height": 64,
+      "view": "nearby",
+      "camera": [
+        1000,
+        144,
+        500
+      ],
+      "enabled": true
+    },
+    {
+      "height": 64,
+      "view": "farther",
+      "camera": [
+        12000,
+        12064,
+        5000
+      ],
+      "enabled": true
+    },
+    {
+      "height": 2048,
+      "view": "colocated",
+      "camera": [
+        0,
+        2048,
+        0
+      ],
+      "enabled": true
+    },
+    {
+      "height": 2048,
+      "view": "nearby",
+      "camera": [
+        1000,
+        2128,
+        500
+      ],
+      "enabled": true
+    },
+    {
+      "height": 2048,
+      "view": "farther",
+      "camera": [
+        12000,
+        14048,
+        5000
+      ],
+      "enabled": true
+    },
+    {
+      "height": 30000,
+      "view": "colocated",
+      "camera": [
+        0,
+        30000,
+        0
+      ],
+      "enabled": true
+    },
+    {
+      "height": 30000,
+      "view": "nearby",
+      "camera": [
+        1000,
+        30080,
+        500
+      ],
+      "enabled": true
+    },
+    {
+      "height": 30000,
+      "view": "farther",
+      "camera": [
+        12000,
+        42000,
+        5000
+      ],
+      "enabled": true
+    },
+    {
+      "height": 2048,
+      "view": "off-colocated",
+      "camera": [
+        0,
+        2048,
+        0
+      ],
+      "enabled": false
+    },
+    {
+      "height": 2048,
+      "view": "off-shifted",
+      "camera": [
+        12000,
+        14048,
+        5000
+      ],
+      "enabled": false
+    }
+  ],
+  "outputs": [
+    [
+      0.26427924633026123,
+      0.29513704776763916,
+      0.3539368212223053,
+      0.14926165342330933,
+      0.26427924633026123,
+      0.29513704776763916,
+      0.3539368212223053,
+      0.14926165342330933
+    ],
+    [
+      0.26427924633026123,
+      0.29513704776763916,
+      0.35393670201301575,
+      0.14926165342330933,
+      0.2619990110397339,
+      0.292751669883728,
+      0.35155969858169556,
+      0.14798671007156372
+    ],
+    [
+      0.26427891850471497,
+      0.29513704776763916,
+      0.3539367616176605,
+      0.14926159381866455,
+      0.0690302923321724,
+      0.08064074069261551,
+      0.108268603682518,
+      0.03928643465042114
+    ],
+    [
+      0.21318522095680237,
+      0.24099165201187134,
+      0.29793691635131836,
+      0.12064838409423828,
+      0.21318522095680237,
+      0.24099165201187134,
+      0.29793691635131836,
+      0.12064838409423828
+    ],
+    [
+      0.21318522095680237,
+      0.2409917563199997,
+      0.29793691635131836,
+      0.12064838409423828,
+      0.21131272614002228,
+      0.23898015916347504,
+      0.29577621817588806,
+      0.1195974349975586
+    ],
+    [
+      0.21318522095680237,
+      0.2409917563199997,
+      0.29793691635131836,
+      0.12064838409423828,
+      0.05497298762202263,
+      0.06441963464021683,
+      0.08717193454504013,
+      0.031301796436309814
+    ],
+    [
+      0.008641698397696018,
+      0.01023181900382042,
+      0.014209741726517677,
+      0.004927694797515869,
+      0.008641698397696018,
+      0.01023181900382042,
+      0.014209741726517677,
+      0.004927694797515869
+    ],
+    [
+      0.008641698397696018,
+      0.01023169606924057,
+      0.014209741726517677,
+      0.004927694797515869,
+      0.008560406975448132,
+      0.010135828517377377,
+      0.014076968654990196,
+      0.004881381988525391
+    ],
+    [
+      0.008641698397696018,
+      0.01023169606924057,
+      0.014209742657840252,
+      0.004927694797515869,
+      0.0021172715350985527,
+      0.0025099730119109154,
+      0.0034983851946890354,
+      0.0012071728706359863
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "outputStride": 32,
+  "outputRows": [
+    "point-origin RGBA",
+    "legacy camera-origin RGBA"
+  ],
+  "tolerance": {
+    "absolute": 0.00002,
+    "relative": 0.001
+  },
+  "comparisons": [
+    {
+      "case": 0,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.0002842792463302612
+    },
+    {
+      "case": 0,
+      "channel": 1,
+      "delta": 0,
+      "limit": 0.0003151370477676392
+    },
+    {
+      "case": 0,
+      "channel": 2,
+      "delta": 0,
+      "limit": 0.0003739368212223053
+    },
+    {
+      "case": 0,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.00016926165342330933
+    },
+    {
+      "case": 1,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.0002842792463302612
+    },
+    {
+      "case": 1,
+      "channel": 1,
+      "delta": 0,
+      "limit": 0.0003151370477676392
+    },
+    {
+      "case": 1,
+      "channel": 2,
+      "delta": 1.1920928955078125e-7,
+      "limit": 0.0003739368212223053
+    },
+    {
+      "case": 1,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.00016926165342330933
+    },
+    {
+      "case": 2,
+      "channel": 0,
+      "delta": 3.2782554626464844e-7,
+      "limit": 0.0002842792463302612
+    },
+    {
+      "case": 2,
+      "channel": 1,
+      "delta": 0,
+      "limit": 0.0003151370477676392
+    },
+    {
+      "case": 2,
+      "channel": 2,
+      "delta": 5.960464477539063e-8,
+      "limit": 0.0003739368212223053
+    },
+    {
+      "case": 2,
+      "channel": 3,
+      "delta": 5.960464477539063e-8,
+      "limit": 0.00016926165342330933
+    },
+    {
+      "case": 3,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.00023318522095680237
+    },
+    {
+      "case": 3,
+      "channel": 1,
+      "delta": 0,
+      "limit": 0.00026099165201187133
+    },
+    {
+      "case": 3,
+      "channel": 2,
+      "delta": 0,
+      "limit": 0.00031793691635131834
+    },
+    {
+      "case": 3,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.0001406483840942383
+    },
+    {
+      "case": 4,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.00023318522095680237
+    },
+    {
+      "case": 4,
+      "channel": 1,
+      "delta": 1.043081283569336e-7,
+      "limit": 0.00026099165201187133
+    },
+    {
+      "case": 4,
+      "channel": 2,
+      "delta": 0,
+      "limit": 0.00031793691635131834
+    },
+    {
+      "case": 4,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.0001406483840942383
+    },
+    {
+      "case": 5,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.00023318522095680237
+    },
+    {
+      "case": 5,
+      "channel": 1,
+      "delta": 1.043081283569336e-7,
+      "limit": 0.00026099165201187133
+    },
+    {
+      "case": 5,
+      "channel": 2,
+      "delta": 0,
+      "limit": 0.00031793691635131834
+    },
+    {
+      "case": 5,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.0001406483840942383
+    },
+    {
+      "case": 6,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.000028641698397696018
+    },
+    {
+      "case": 6,
+      "channel": 1,
+      "delta": 0,
+      "limit": 0.00003023181900382042
+    },
+    {
+      "case": 6,
+      "channel": 2,
+      "delta": 0,
+      "limit": 0.00003420974172651768
+    },
+    {
+      "case": 6,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.00002492769479751587
+    },
+    {
+      "case": 7,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.000028641698397696018
+    },
+    {
+      "case": 7,
+      "channel": 1,
+      "delta": 1.2293457984924316e-7,
+      "limit": 0.00003023181900382042
+    },
+    {
+      "case": 7,
+      "channel": 2,
+      "delta": 0,
+      "limit": 0.00003420974172651768
+    },
+    {
+      "case": 7,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.00002492769479751587
+    },
+    {
+      "case": 8,
+      "channel": 0,
+      "delta": 0,
+      "limit": 0.000028641698397696018
+    },
+    {
+      "case": 8,
+      "channel": 1,
+      "delta": 1.2293457984924316e-7,
+      "limit": 0.00003023181900382042
+    },
+    {
+      "case": 8,
+      "channel": 2,
+      "delta": 9.313225746154785e-10,
+      "limit": 0.00003420974172651768
+    },
+    {
+      "case": 8,
+      "channel": 3,
+      "delta": 0,
+      "limit": 0.00002492769479751587
+    }
+  ],
+  "legacyDifferenceThreshold": 0.0001,
+  "legacyWitnesses": 6,
+  "litHeights": 3,
+  "compileMs": 1706.6662999999999,
+  "diagnostics": [],
+  "errors": [],
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "nativeAccepted": false,
+  "scope": "Actual production body/shell/height integration ABI across camera anchors, no stub dependencies. No doorway/image/FPS or below-horizon acceptance.",
+  "resourcesAfterDispose": 0,
+  "pins": {
+    "source-tools__point-world-atmosphere-gpu.mjs.txt": {
+      "bytes": 12423,
+      "sha256": "2fafb4404c61d0380d1af35f5f1e7be00ce05eaa66e55b56daf1b9f97f0dc8b8"
+    },
+    "source-tools__dawn-runtime-owner.mjs.txt": {
+      "bytes": 397,
+      "sha256": "3fa4c7eb52bafc3b173153a5fdd37dc0c6be023aedf54e13413706723685054c"
+    },
+    "source-tests__helpers__ray-transport.mjs.txt": {
+      "bytes": 3676,
+      "sha256": "523cd6da92486adcc0527aa4475380e6532b6f13da788123a8d361ec133138d5"
+    },
+    "source-rhi__webgpu-uniforms.js.txt": {
+      "bytes": 7402,
+      "sha256": "dd2a267be0bc3af396f2dc358b301260a0ef3f1a1e8b489a3cf94f2fd08603ff"
+    },
+    "source-shaders__webgpu__ray-header.js.txt": {
+      "bytes": 10118,
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e"
+    },
+    "source-shaders__webgpu__ray-intersections.js.txt": {
+      "bytes": 48478,
+      "sha256": "0cf11a6a85af5f0b57720efec7879ec3148e49284fd3c3d35b77bf2b27d74528"
+    },
+    "source-shaders__webgpu__ray-atmosphere.js.txt": {
+      "bytes": 4904,
+      "sha256": "9e3ec10c24d3a10ac79f89c355229b5102eaca29cd84e43cf542bc66c5bcfe81"
+    },
+    "source-shaders__webgpu__ray-pass-manifest.js.txt": {
+      "bytes": 30124,
+      "sha256": "a313cedc980275e587e0aec4c599e92a8d8aac2d34dee0ee8a12cc7b4c76f370"
+    },
+    "source-shaders__webgpu__wgsl-module-selector.js.txt": {
+      "bytes": 12962,
+      "sha256": "b83608e92e0f81e45cd9b95249b75666258d47f3df0ba019bc73a51786c4764f"
+    },
+    "canonical-indirect.wgsl": {
+      "bytes": 172165,
+      "sha256": "83b06a4a066678e0ade450d278bc434a0bbbcddccc1bfcb5faafb40d483e91e0"
+    },
+    "probe.wgsl": {
+      "bytes": 562,
+      "sha256": "8cc8c09bc007841d3a8d65ac347d16ed0003cbb2ffcbab7fdfa875f910752293"
+    },
+    "executed.wgsl": {
+      "bytes": 33993,
+      "sha256": "34fc20a44a33ab14095cf7e3fa84bba4db7e59acb87dfd52aea6749113b6c598"
+    },
+    "binding1.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "binding6.bin": {
+      "bytes": 96,
+      "sha256": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4"
+    },
+    "binding7.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "binding12.bin": {
+      "bytes": 48,
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "binding16.bin": {
+      "bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    "binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "case0-uniform.bin": {
+      "bytes": 512,
+      "sha256": "d1b1d5676a06f6b3c6d224aab13fd6200b79a1ec1912f1ebe72a19091be2c508"
+    },
+    "case0-probe.bin": {
+      "bytes": 48,
+      "sha256": "76e49fea0952d50ecce92ede6dbce527d00a1f4f7ffe7532a3dd49fa6320296e"
+    },
+    "case1-uniform.bin": {
+      "bytes": 512,
+      "sha256": "bdd97ac6f1537fe49f1fc1d2994cc837a77219ae286edba4f178edfe769ed98a"
+    },
+    "case1-probe.bin": {
+      "bytes": 48,
+      "sha256": "b1b2d702391c714ddd504720620edd1b852779de347af6d416197ec079717f57"
+    },
+    "case2-uniform.bin": {
+      "bytes": 512,
+      "sha256": "0e071c9a7da84114a7a6ec348115cd24bc7b96b74246c845e9780eba5c3e2007"
+    },
+    "case2-probe.bin": {
+      "bytes": 48,
+      "sha256": "36ff6087038f15158aa555768a1163f5cb5d0c1032565b062070b7d819ac2859"
+    },
+    "case3-uniform.bin": {
+      "bytes": 512,
+      "sha256": "6ae7355b717a2ce44fd52eb86b8a706d0aac6ba2ccf5ee737ae4407b0bcbf592"
+    },
+    "case3-probe.bin": {
+      "bytes": 48,
+      "sha256": "9cb9d6c7e818a2f37f6e0d7b183dbc3f3b4049d5cbc4d387bee99cc2cac7ac33"
+    },
+    "case4-uniform.bin": {
+      "bytes": 512,
+      "sha256": "dd30a4b41174deebbe251dfdeb0f96fce5a213094f64fb7fb550fe63de0d524d"
+    },
+    "case4-probe.bin": {
+      "bytes": 48,
+      "sha256": "3b42985e981d4f5d067aeec972059aa36ba8ebfe238a6809303fcf9bfd470373"
+    },
+    "case5-uniform.bin": {
+      "bytes": 512,
+      "sha256": "5ae04227b02c586370e298d6a06b797dea2c67a344be18c40e902b41d35444e6"
+    },
+    "case5-probe.bin": {
+      "bytes": 48,
+      "sha256": "2c654b01b2a740408b89047b1514f4957b187bf2099ca61bfe03698836b8cf5b"
+    },
+    "case6-uniform.bin": {
+      "bytes": 512,
+      "sha256": "7136c45fc3150df4e8a6fbfa8b55edb98922381a4093fda1e7871de1ca1e89ac"
+    },
+    "case6-probe.bin": {
+      "bytes": 48,
+      "sha256": "507a793d02ecad9acf5c9e6070fef80f1634c4cd4381f4a0cb3dcd72a3126a5d"
+    },
+    "case7-uniform.bin": {
+      "bytes": 512,
+      "sha256": "f7b25b2b61b345fae47ad6baecfa21df2c1f5d9ab46de212dc39363e90aaabca"
+    },
+    "case7-probe.bin": {
+      "bytes": 48,
+      "sha256": "dfc15f164d50ef84c3ffb9f18cce4997e1361836f46743f29bb62ed3d9c06c91"
+    },
+    "case8-uniform.bin": {
+      "bytes": 512,
+      "sha256": "b189d8ddb12f9210ecba06b82815e01e2dfd613a4bbab1b114c1d2b3d353653a"
+    },
+    "case8-probe.bin": {
+      "bytes": 48,
+      "sha256": "209f2ef18586ec8c1a3ff3c48da87fb194945d991975598a882cdf1b16df81ac"
+    },
+    "case9-uniform.bin": {
+      "bytes": 512,
+      "sha256": "da7d520ae7016ca7491ea7705a539b1e6539f6c0f3872bcb7baca6e34351d084"
+    },
+    "case9-probe.bin": {
+      "bytes": 48,
+      "sha256": "8e742e1cfea1c1dd6a29d442eeb953253c4fe8332129c4e3c8fc5e6388800b1d"
+    },
+    "case10-uniform.bin": {
+      "bytes": 512,
+      "sha256": "6512ea2e1032a6769c04fd9e4f760506554429723b91f82180e31c1ebb594f8a"
+    },
+    "case10-probe.bin": {
+      "bytes": 48,
+      "sha256": "e36679d7855e4ea9164c440707c9d54fe5fd1df19f2179c73d3bf5a3b50c355b"
+    },
+    "cases.json": {
+      "bytes": 1424,
+      "sha256": "8ec5c46dfc6a4053936159ac31d54e156244aae678ad8288f4c805e3f4488e3f"
+    },
+    "dummy-rgba8.bin": {
+      "bytes": 4,
+      "sha256": "79dfad351f79ef0e65a11fff0a9ed44bf628f9390ff06b92ee4ee5e2477616ea"
+    },
+    "results.bin": {
+      "bytes": 352,
+      "sha256": "91f06701a93ecc070b339d44961b688b71c05d2b4361bbae9ed0b4ac19e494e1"
+    }
+  }
+}

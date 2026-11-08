@@ -25,6 +25,19 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Production point atmosphere gate: docs/point-world-atmosphere-2026-11-09.md.
+New tools/point-world-atmosphere-gpu.mjs uses actual production body/shell/height
+WGSL/512B ABI, not old stub sphere helpers. Real ownedDawn11cases/RTX3060Ti exit0
+2.72s; six old-camera RGB witnesses, maxpointviewdelta3.2783e-7, OFFzero, noerrors.
+ExactmoduleNaga +4receipt/ABI tests pass. No engine/runtime changes or newdeploy;
+public96478624b remains accepted. Suspected aerial/orbital guard issue NOT
+reproduced: atmosphere lacks scene chunk, no patch needed. Next actual authored
+Earth doorway/visible-sky image+cost gate, then budgeted diffuse-sky caching;
+do not repeat stub numeric proofs or imply a LUT replaces geometric visibility.
+FullNode5368pass/38skip/0fail122.02s in .point-world-node-final-20261109.log;
+no Cargo/GPU live. Follow-up forest boundary trajectory regression checks smooth
+outward visibility and persistent inward attenuation; no shader change needed.
+
 Selected Forest publication: docs/forest-selected-release-2026-11-08.md.
 Clean main-based commit96478624b (no optics/native research) pushed once to main.
 Deploy42520369034 SUCCESS, build128852349595/deploy128853854464 completed;

@@ -23,6 +23,24 @@ test('optical depth is reciprocal, additive along ray segments and monotonic wit
   near(localFogOpticalDepth(v,[0,30,0],d,100),0);
 });
 
+test('walking out of fog clears a fixed exterior target continuously but does not clear the forest behind',()=>{
+  const volume=createLocalFogVolume({radii:[250,40,250]}),step=.25,target=600;
+  let previous=localFogTransmittance(volume,[175,0,0],[1,0,0],target-175);
+  assert.ok(previous<.5,'The start of the transition still obscures the exterior target');
+  for(let x=175+step;x<=275;x+=step){
+    const transmission=localFogTransmittance(volume,[x,0,0],[1,0,0],target-x);
+    assert.ok(transmission>=previous-1e-12,'Visibility must improve toward the exterior');
+    assert.ok(transmission-previous<=volume.extinction*step+1e-12,'No camera-boundary opacity jump');
+    previous=transmission;
+  }
+  near(previous,1);
+  const inward=localFogTransmittance(volume,[250,0,0],[-1,0,0],250);
+  assert.ok(inward<.01,'Leaving the medium must not clear the inward view');
+  for(const x of [250.001,251,260,300]){
+    near(localFogTransmittance(volume,[x,0,0],[-1,0,0],x),inward);
+  }
+});
+
 test('piecewise degree-six integration agrees with independent dense midpoint integration for oblique rays',()=>{
   const v=createLocalFogVolume({radii:[80,25,100],coreRadius:.6}),steps=20000;
   for(let i=0;i<24;i++){

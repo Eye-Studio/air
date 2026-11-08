@@ -1,0 +1,112 @@
+[
+  {
+    "height": 64,
+    "view": "colocated",
+    "camera": [
+      0,
+      64,
+      0
+    ],
+    "enabled": true
+  },
+  {
+    "height": 64,
+    "view": "nearby",
+    "camera": [
+      1000,
+      144,
+      500
+    ],
+    "enabled": true
+  },
+  {
+    "height": 64,
+    "view": "farther",
+    "camera": [
+      12000,
+      12064,
+      5000
+    ],
+    "enabled": true
+  },
+  {
+    "height": 2048,
+    "view": "colocated",
+    "camera": [
+      0,
+      2048,
+      0
+    ],
+    "enabled": true
+  },
+  {
+    "height": 2048,
+    "view": "nearby",
+    "camera": [
+      1000,
+      2128,
+      500
+    ],
+    "enabled": true
+  },
+  {
+    "height": 2048,
+    "view": "farther",
+    "camera": [
+      12000,
+      14048,
+      5000
+    ],
+    "enabled": true
+  },
+  {
+    "height": 30000,
+    "view": "colocated",
+    "camera": [
+      0,
+      30000,
+      0
+    ],
+    "enabled": true
+  },
+  {
+    "height": 30000,
+    "view": "nearby",
+    "camera": [
+      1000,
+      30080,
+      500
+    ],
+    "enabled": true
+  },
+  {
+    "height": 30000,
+    "view": "farther",
+    "camera": [
+      12000,
+      42000,
+      5000
+    ],
+    "enabled": true
+  },
+  {
+    "height": 2048,
+    "view": "off-colocated",
+    "camera": [
+      0,
+      2048,
+      0
+    ],
+    "enabled": false
+  },
+  {
+    "height": 2048,
+    "view": "off-shifted",
+    "camera": [
+      12000,
+      14048,
+      5000
+    ],
+    "enabled": false
+  }
+]

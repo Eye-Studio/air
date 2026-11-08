@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Production point-origin gate: `../../docs/point-world-atmosphere-2026-11-09.md`.
+Actual body/shell/height ABI, F64-before-F32 packets and eleven D3D12 cases pass
+with max selected cross-view delta3.2783e-7 and six old-camera RGB witnesses.
+This supersedes the old stub-world precision limit only for those cases: no
+relief/night/doorway/image/FPS acceptance. Sky LUTs accelerate radiance, never
+replace actual visibility of door/window/actor occluders. Corrections remain
+research-only until authored coupled image/cost gates; no new publication.
+
 Box exits and planar optical sources:
 `../../docs/dof-planar-source-2026-11-08.md`. Box tMax selects its own outward
 face normal; outside entry/tie/threshold behavior remains. Planar finite
