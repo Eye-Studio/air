@@ -102,7 +102,7 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
         device.queue.writeBuffer(policyBuffer, 0, packOpticalMotionFrame({ currentGeneration: f + 1, previousGeneration: f, topologyId: previous.topologyId, enabled: true, staticWorld: true, spheres: true }));
         const dynamicBounds = []; if (poseId !== prevPose) dynamicBounds.push({ current: bounds(poses[poseId].positions), previous: bounds(poses[prevPose].positions) });
         if (shift !== prevShift) { const radius = spheres.readFloatLE(12), y = spheres.readFloatLE(4), z = spheres.readFloatLE(8); dynamicBounds.push({ current: { min: [baseSphereX + shift - radius, y - radius, z - radius], max: [baseSphereX + shift + radius, y + radius, z + radius] }, previous: { min: [baseSphereX + prevShift - radius, y - radius, z - radius], max: [baseSphereX + prevShift + radius, y + radius, z + radius] } }); }
-        const reactivePlan = planOpticalReactiveSupport({ camera: currentCamera, previousCamera: prevCamera, historyAvailable: f > 0, sceneClearanceLowerBound: .5, dynamicBounds,
+        const reactivePlan = planOpticalReactiveSupport({ camera: currentCamera, previousCamera: prevCamera, maxDilationRadius: graph.reactiveDilationLimit, historyAvailable: f > 0, sceneClearanceLowerBound: .5, dynamicBounds,
           lights: [{ min: [-1, 2, -.5], max: [-1, 2, -.5] }], receiverPlanes: [{ normal: [0, 1, 0], constant: .55 }], planesComplete: true,
           features: { reflections: true, indirect: false, transmission: false, participatingMedia: false } });
         device.pushErrorScope('validation'); const e = device.createCommandEncoder();

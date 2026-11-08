@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Wide support successor: `../../docs/dof-wide-support-2026-11-08.md`.
+Newgraph negotiates16383radius via maxDilationRadius, exact powers+residual
+3tapORsteps, canonicalseed and final-onlycoarsetileOR. No384clamp or aperture
+reduction. Actual960x544staticALLcount11 vs1;9wideGPUcontrols and moving74frame
+parity pass. Legacy384defaultunchanged. Ordinarybokeh/FPS/native stillOPEN.
+
 Representative cost/quality failure: `../../docs/dof-view-budget-2026-11-08.md`.
 At960x544,.3m aperture physicalsupport exceeds384 => unconditional FULL even
 static, count1/no accumulation. Fix support capacity/conditional fallback,

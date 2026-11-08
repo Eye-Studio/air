@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-const root = new URL('../../docs/evidence/optical-bindings-motion-20261108/', import.meta.url);
+const root = new URL('../../docs/evidence/optical-wide-motion-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const normalize = b => b.toString().replaceAll('\r\n', '\n');
@@ -12,9 +12,10 @@ assert.equal(sha(reportBytes), reportPin.sha256);
 const report = JSON.parse(reportBytes);
 assert.equal(report.executionPassed, true); assert.deepEqual(report.errors, []);
 assert.deepEqual(report.baselineComparison, { byteExactReadbacks: 105, sampleFrames: 74,
-  baselineArchive: 'optical-live-graph-20261108', savedBytes: 96 * 64 * 48 });
+  baselineArchive: 'optical-live-graph-20261108', savedBytes: 96 * 64 * 48 - 13 * 32 * 3 });
 const evolved = new Set(['rhi/webgpu-optical-temporal-owner.mjs', 'rhi/webgpu-optical-camera-graph.mjs',
-  'engine/render/optical-live-plan.mjs', 'tools/optical-live-graph-gpu.mjs', 'rhi/webgpu-aperture-transport.mjs']);
+  'engine/render/optical-live-plan.mjs', 'tools/optical-live-graph-gpu.mjs', 'rhi/webgpu-aperture-transport.mjs',
+  'engine/render/optical-reactive-plan.mjs', 'rhi/webgpu-optical-reactive.mjs']);
 
 /** Historical artifacts stay immutable. ONLY these reviewed JS revisions
  * may advance to the separately authenticated, GPU-requalified snapshot. This

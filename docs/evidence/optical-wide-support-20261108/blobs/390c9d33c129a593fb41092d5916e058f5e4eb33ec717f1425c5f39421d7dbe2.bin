@@ -1,0 +1,725 @@
+{
+  "executionPassed": true,
+  "size": [
+    960,
+    544
+  ],
+  "records": [
+    {
+      "id": "empty-wide",
+      "radii": [
+        959,
+        543
+      ],
+      "points": [],
+      "steps": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          128,
+          0
+        ],
+        [
+          256,
+          0
+        ],
+        [
+          448,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          0,
+          64
+        ],
+        [
+          0,
+          128
+        ],
+        [
+          0,
+          256
+        ],
+        [
+          0,
+          32
+        ]
+      ],
+      "pixels": 0
+    },
+    {
+      "id": "corner-wide",
+      "radii": [
+        532,
+        532
+      ],
+      "points": [
+        [
+          0,
+          0
+        ]
+      ],
+      "steps": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          128,
+          0
+        ],
+        [
+          256,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          0,
+          64
+        ],
+        [
+          0,
+          128
+        ],
+        [
+          0,
+          256
+        ],
+        [
+          0,
+          21
+        ]
+      ],
+      "pixels": 284089
+    },
+    {
+      "id": "middle-asymmetric",
+      "radii": [
+        385,
+        17
+      ],
+      "points": [
+        [
+          480,
+          272
+        ]
+      ],
+      "steps": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          128,
+          0
+        ],
+        [
+          130,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "pixels": 26985
+    },
+    {
+      "id": "last-row",
+      "radii": [
+        959,
+        0
+      ],
+      "points": [
+        [
+          959,
+          543
+        ]
+      ],
+      "steps": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          128,
+          0
+        ],
+        [
+          256,
+          0
+        ],
+        [
+          448,
+          0
+        ]
+      ],
+      "pixels": 960
+    },
+    {
+      "id": "first-column",
+      "radii": [
+        0,
+        543
+      ],
+      "points": [
+        [
+          0,
+          0
+        ]
+      ],
+      "steps": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          0,
+          64
+        ],
+        [
+          0,
+          128
+        ],
+        [
+          0,
+          256
+        ],
+        [
+          0,
+          32
+        ]
+      ],
+      "pixels": 544
+    },
+    {
+      "id": "tiles-only",
+      "radii": [
+        532,
+        532
+      ],
+      "points": [],
+      "tiles": [
+        [
+          2,
+          2
+        ]
+      ],
+      "steps": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          128,
+          0
+        ],
+        [
+          256,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          0,
+          64
+        ],
+        [
+          0,
+          128
+        ],
+        [
+          0,
+          256
+        ],
+        [
+          0,
+          21
+        ]
+      ],
+      "pixels": 64
+    },
+    {
+      "id": "zero-radius",
+      "radii": [
+        0,
+        0
+      ],
+      "points": [
+        [
+          480,
+          272
+        ]
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ]
+      ],
+      "steps": [],
+      "pixels": 65
+    },
+    {
+      "id": "overlap-and-tile",
+      "radii": [
+        193,
+        67
+      ],
+      "points": [
+        [
+          15,
+          15
+        ],
+        [
+          500,
+          260
+        ],
+        [
+          959,
+          543
+        ]
+      ],
+      "tiles": [
+        [
+          80,
+          1
+        ]
+      ],
+      "steps": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          66,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "pixels": 82848
+    },
+    {
+      "id": "cold-full",
+      "radii": [
+        0,
+        0
+      ],
+      "points": [],
+      "full": true,
+      "steps": [],
+      "pixels": 522240
+    }
+  ],
+  "errors": [],
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "scope": "Actual wide binary support masks vs independent rectangle-union reference, not scene lighting, bokeh convergence, native execution or FPS.",
+  "pins": {
+    "seed.wgsl": {
+      "bytes": 3313,
+      "sha256": "9d2a82a94536c66b6f82aef1dc952c3636bffde47366ea60f48fc4163ce40899"
+    },
+    "step.wgsl": {
+      "bytes": 935,
+      "sha256": "54b4748ab375cdd7c77d1fd707d916cfa7333c61e65d76c44d6facc4c9ec4450"
+    },
+    "finish.wgsl": {
+      "bytes": 1076,
+      "sha256": "f7a00dce93b63dbbba279e894aee46e6a1edf5fc67ccdd28ff4514bb83110a6a"
+    },
+    "empty-wide-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "f3325e5c5ee33d9fe7176e23ff4f33815246eb001cc40a4496749416c666595e"
+    },
+    "empty-wide-frame.bin": {
+      "bytes": 32,
+      "sha256": "9f43047b519d1b868c52df668be13a9848c837814d9990214dd8422de7c7d045"
+    },
+    "empty-wide-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "9e50e08d8a58f8949c5afd7ceb3d9938e21e1dc7f18b96eae3ae02456e7f7988"
+    },
+    "corner-wide-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "3a9ca813ce24b829bff7ba5edf4b2cd2a81026342c405e4818d0cc0cbb5de543"
+    },
+    "corner-wide-frame.bin": {
+      "bytes": 32,
+      "sha256": "81e93d3dda64959c4e2a3784da480437397e64fed40066fdf3e5f094dd72d0db"
+    },
+    "corner-wide-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "9e50e08d8a58f8949c5afd7ceb3d9938e21e1dc7f18b96eae3ae02456e7f7988"
+    },
+    "middle-asymmetric-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "2245bfe2d0f4d425df30e16f84ece71701732b107be4f7f9f32200ceaddc11ee"
+    },
+    "middle-asymmetric-frame.bin": {
+      "bytes": 32,
+      "sha256": "524b8ad8acf2d1cfbcc0117d9c9d01dc29150dad47779ddabb34d624a27e280c"
+    },
+    "middle-asymmetric-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "9e50e08d8a58f8949c5afd7ceb3d9938e21e1dc7f18b96eae3ae02456e7f7988"
+    },
+    "last-row-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "e8bc77cb4ab5f7d728092e604eeeb3a833743a971bd768d60c97077a20a67eaf"
+    },
+    "last-row-frame.bin": {
+      "bytes": 32,
+      "sha256": "c828a3745e539b824965b314de028d2f3fe60ca99de0f85ef6bc3799788368af"
+    },
+    "last-row-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "9e50e08d8a58f8949c5afd7ceb3d9938e21e1dc7f18b96eae3ae02456e7f7988"
+    },
+    "first-column-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "6122d43239723075ada31c2805160943c26870b7ae1c75eb89a60ddbc6a214f6"
+    },
+    "first-column-frame.bin": {
+      "bytes": 32,
+      "sha256": "581684aa58c95bc703e6df5bc6bcc79bcc764a86e7635c6c306de16c7c3b08fd"
+    },
+    "first-column-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "9e50e08d8a58f8949c5afd7ceb3d9938e21e1dc7f18b96eae3ae02456e7f7988"
+    },
+    "tiles-only-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "4035a174ff54fc74188960d55757810391019b340c49ee0d15834b4b701d75dd"
+    },
+    "tiles-only-frame.bin": {
+      "bytes": 32,
+      "sha256": "81e93d3dda64959c4e2a3784da480437397e64fed40066fdf3e5f094dd72d0db"
+    },
+    "tiles-only-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "d6d07acbf13c87ae4f5685b87b5c97d81ea07a9a4a92ed27f998af7c423fb8fb"
+    },
+    "zero-radius-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "0de04f6afd0e5e56f39e45fcce73b2ef80e3eb798c4da57b39fbc903a51358d1"
+    },
+    "zero-radius-frame.bin": {
+      "bytes": 32,
+      "sha256": "0ff9ccf3522fbac0ea17434d4eed503d5c4a4d1426fae12bb374adad392eb112"
+    },
+    "zero-radius-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "9cba47427d670476b7c071aafebb942d21eaf47b67dc9b976f6480cc1855fe34"
+    },
+    "overlap-and-tile-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "2f5d0460a8ec0ff964cc65d570b6016ef9378bd30550a0e81cc0a26f6a74468b"
+    },
+    "overlap-and-tile-frame.bin": {
+      "bytes": 32,
+      "sha256": "f86e57d3198dde8284ae4efd8aaa1e68c01e6fc3de7d2e68030ad10e64af566c"
+    },
+    "overlap-and-tile-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "11a4429bed86412451a0b06763ec0fdeae3d152510e6edeeb8919add2e4cdb86"
+    },
+    "cold-full-mask.bin": {
+      "bytes": 2088960,
+      "sha256": "3a4a6964d6b8f839d1f1d315533ed9a606c3acaa91f0e9b64584b3c6a90f3e96"
+    },
+    "cold-full-frame.bin": {
+      "bytes": 32,
+      "sha256": "e4c3f2d28b06011832a36e1a0f0307370ad1947715dbef61345dd3823b584076"
+    },
+    "cold-full-tiles.bin": {
+      "bytes": 32640,
+      "sha256": "9e50e08d8a58f8949c5afd7ceb3d9938e21e1dc7f18b96eae3ae02456e7f7988"
+    }
+  }
+}

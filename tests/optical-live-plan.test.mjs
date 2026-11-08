@@ -29,9 +29,10 @@ test('exact nominal accounting reserves full continuation capacity, three packet
   assert.equal(p.tileMaskWords, 17 * 9); assert.equal(p.tileMaskBytes, mask);
   assert.equal(p.demandBytes, mask); assert.equal(p.storageAlignment, 256);
   assert.deepEqual(p.recordRoleBytes, { direct: 4096 * 16, specular: 4096 * 384, glossy: 4096 * 1120 });
-  assert.equal(p.perInFlightBytes, 16 + 32 + 32 + mask);
-  assert.equal(p.inFlightBytes, 3 * (80 + mask)); assert.equal(p.staticTileBytes, 7 * 16);
-  const expected = 180 * area + 64 * 64 * 1520 + mask + (80 + mask) * 3 + 16 * 7;
+  assert.equal(p.reactiveStepCount, 15); assert.equal(p.reactiveStepBytes, 15 * 32);
+  assert.equal(p.perInFlightBytes, 16 + 32 + 32 + mask + 15 * 32);
+  assert.equal(p.inFlightBytes, 3 * (80 + mask + 15 * 32)); assert.equal(p.staticTileBytes, 7 * 16);
+  const expected = 180 * area + 64 * 64 * 1520 + mask + (80 + mask + 15 * 32) * 3 + 16 * 7;
   assert.equal(p.totalBytes, expected); assert.equal(p.continuationSlots, 1);
   assert.equal(plan({ ...options(), maxBytes: expected }).totalBytes, expected);
   assert.throws(() => plan({ ...options(), maxBytes: expected - 1 }), /budget/);

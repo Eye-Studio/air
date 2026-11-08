@@ -21,6 +21,22 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Wide support fixed inside optionalgraph: `docs/dof-wide-support-2026-11-08.md`.
+  PureexactO(logR)3tapOR schedule +canonicalseed +final-onlytileOR. Caller
+  negotiates maxDilationRadius=graph.reactiveDilationLimit16383; legacydefault384
+  unchanged.3masktextures reused, immutable32BstepUBs perflight budgeted/fenced.
+  Actual960x544/.3maperture12freshframes ALLcount11 (previouslyALL1), mask0,
+  motion0, F64meanfrom11savedfreshsamples maxerror1.409e-6; noGPUerrors.
+  Actual9wideGPUmaskcases everypixelcorrect radii959/543 incltileOR64notexpanded.
+ 3newWGSL NagaPASS; moving74frames all105readbacks+74hashes exact vsbaseline.
+  Archivesoptical-wide-support105artifacts/91blobs31.6MB; optical-wide-motion
+ 172/51pins,168sharedartifacts. Adds1248B/1920B only at96/960 for3flightUBs.
+  Staticcapacitybug closed in newgraph, NOT finalbokeh/game/native/FPS/deploy.
+  ControlledGPU22.54ms/CPU20.52ms remains too costly. Next targeted optical
+  visibility/reconstruction +ordinarysceneintegration, not moretinyfixtures or
+  samplecountincrease. Fulloriginalgoal preserved; public89c unchanged.
+  FinalNode4935pass/38skip/0fail; webbuild157.1s, offlineCargo/passassembly pass.
+
 - Representative optical cost: `docs/dof-view-budget-2026-11-08.md`.
   Actual960x544/135tiles/94800tri, fresh12frames/perpass+wholemarkers. Binding
   reuse opt-in reduces cleanCPUencode38.10/20.45/38.28ms(46.46%,drift.472%).

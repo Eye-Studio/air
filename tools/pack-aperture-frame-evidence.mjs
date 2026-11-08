@@ -81,6 +81,7 @@ const opticalSupportSources = ['engine/render/optical-reactive-plan.mjs',
   'engine/render/optical-temporal-settings.mjs', 'tools/optical-reactive-support-gpu.mjs',
   'native/tools/export-optical-reactive-support.mjs', 'tools/dawn-runtime-owner.mjs'];
 const opticalLiveSources = [...new Set([...opticalSupportSources, ...temporalOwnerSources,
+  'shaders/webgpu/optical-reactive-steps.mjs', 'engine/render/optical-dilation-plan.mjs',
   ...transportSources, 'engine/render/optical-live-plan.mjs',
   'rhi/webgpu-optical-camera-graph.mjs', 'shaders/webgpu/optical-static-correspondence.mjs',
   'shaders/webgpu/optical-temporal-borrowed-guides.mjs',

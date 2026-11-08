@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Wide optical masks: `../../docs/dof-wide-support-2026-11-08.md`.3textures,
+ceil(log2W)+ceil(log2H) maximum32BUBs perflight, each immutable/fenced. Caller
+negotiates graph.reactiveDilationLimit; legacylinear384API unchanged. Added
+nominal1920B at960x544/3flights, no fullviewtexture. Seed+step+finish smallWGSL.
+
 Optical recording cost: `../../docs/dof-view-budget-2026-11-08.md`.
 Binding cache: ONEIO(7identities), ONEoptical(sequence+demand), tileLRU256/maxTiles;
 recordkeys include role/access/slot/range. Validate onhits, clear ondispose.

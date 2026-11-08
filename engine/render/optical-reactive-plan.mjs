@@ -32,7 +32,9 @@ function clipBox(b, height) {
  * geometry or a WGSL rounding certificate. Completeness, bounds and clearance
  * are caller contracts. Packet bytes are fresh mutable upload snapshots. */
 export function planOpticalReactiveSupport({ camera, previousCamera, sceneClearanceLowerBound: clearance,
-  dynamicBounds, lights, receiverPlanes, planesComplete, historyAvailable, features } = {}) {
+  dynamicBounds, lights, receiverPlanes, planesComplete, historyAvailable, features, maxDilationRadius = MAX_RADIUS } = {}) {
+  if (!Number.isInteger(maxDilationRadius) || maxDilationRadius < 0 || maxDilationRadius > 16383)
+    throw RangeError('Optical maximum dilation radius must be 0..16383');
   if (!camera || camera.ySign !== -1) throw TypeError('Canonical camera ySign -1 required');
   const position = vector(camera.position, 'position'), forward = vector(camera.forward, 'forward');
   const right = vector(camera.right, 'right'), up = vector(camera.up, 'up');
@@ -78,7 +80,7 @@ export function planOpticalReactiveSupport({ camera, previousCamera, sceneCleara
   if (!historyAvailable) full('missing-submitted-guides');
   if (viewChanged && (features.transmission || features.participatingMedia)) full('unsupported-view-transport');
   if (!Number.isFinite(radius) || minForward <= 0) full('unsupported-clearance-or-focus');
-  if (radii.some(n => n > MAX_RADIUS)) full('dilation-capacity');
+  if (radii.some(n => n > maxDilationRadius)) full('dilation-capacity');
   if (casters.length) {
     if (!planesComplete) { flags |= 8; full('incomplete-receiver-planes'); }
     if (features.indirect || features.transmission || features.participatingMedia) full('unsupported-dynamic-transport');
@@ -127,8 +129,8 @@ export function planOpticalReactiveSupport({ camera, previousCamera, sceneCleara
     }
   }
   const global = !!(flags & 1), finalRects = global ? [[0, 0, W, H]] : rects;
-  const rx = global ? 0 : Math.min(MAX_RADIUS, radii[0]);
-  const ry = global ? 0 : Math.min(MAX_RADIUS, radii[1]);
+  const rx = global ? 0 : Math.min(maxDilationRadius, radii[0]);
+  const ry = global ? 0 : Math.min(maxDilationRadius, radii[1]);
   const tileWidth = Math.ceil(W / 8), tileHeight = Math.ceil(H / 8);
   const tileBytes = new Uint32Array(tileWidth * tileHeight);
   if (!global) {

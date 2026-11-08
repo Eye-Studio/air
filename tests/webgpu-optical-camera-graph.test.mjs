@@ -114,7 +114,7 @@ test('guide history flips only on submit; discard resets history without consumi
   assert.notEqual(next.inspection.guide, retry.inspection.guide);
   const seed = nextInput.encoder.passes.find(p => label(p) === 'optical-reactive-seed');
   assert.equal(entry(seed, 0, 5).texture, retry.inspection.guide);
-  assert.ok(nextInput.encoder.passes.some(p => label(p) === 'optical-reactive-horizontal'));
+  assert.ok(nextInput.encoder.passes.some(p => label(p) === 'optical-reactive-step'));
   const reactiveFrame = f.writes.findLast(w => w.buffer === entry(seed, 0, 0).buffer);
   assert.equal(new Uint32Array(reactiveFrame.bytes.buffer)[6], 16);
   next.discard(); assert.throws(() => g.encode(input(g, f, 1)), /increase/);

@@ -6,6 +6,7 @@ import { createOpticalGuideNormalWGSL } from '../shaders/webgpu/optical-guide-no
 import { createWebGPUApertureTransport } from './webgpu-aperture-transport.mjs';
 import { createWebGPUOpticalTemporalOwner } from './webgpu-optical-temporal-owner.mjs';
 import { prepareOpticalReactivePipelines, encodeOpticalReactiveSupport } from './webgpu-optical-reactive.mjs';
+import { planOpticalDilation } from '../engine/render/optical-dilation-plan.mjs';
 
 /** Optional fixed-size single-view graph. Caller supplies freshly uploaded scene,
  * previous posed geometry and a complete CPU support plan in the SAME snapshot.
@@ -76,7 +77,8 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
       guide: [texture('rgba32float'), texture('rgba32float')], normal: [texture('rgba16float'), texture('rgba16float')],
       motion: texture('rgba16float'), masks: [0, 1, 2].map(() => texture('rgba8unorm')) };
     for (let i = 0; i < maxInFlightFrames; i++) slots.push({ state: 'free', sequence: buffer(16, uniformUsage),
-      reactiveFrame: buffer(32, uniformUsage), reactiveTiles: buffer(plan.tileMaskBytes, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST) });
+      reactiveFrame: buffer(32, uniformUsage), reactiveTiles: buffer(plan.tileMaskBytes, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST),
+      reactiveSteps: Array.from({ length: plan.reactiveStepCount }, () => buffer(32, uniformUsage)) });
   }
   function prepare({ enabled = false } = {}) {
     live(); if (typeof enabled !== 'boolean') throw TypeError('Explicit optical graph demand required'); requested = enabled;
@@ -90,7 +92,7 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
         saveSource: saveSource ? (id, code) => saveSource(`temporal-${id}`, code) : undefined });
       if (!await transport.prepare({ enabled: true }) || closed) return false;
       if (!await temporal.prepare({ enabled: true }) || closed) return false;
-      aux.reactive = await prepareOpticalReactivePipelines({ device, h, admitCompile, shouldContinue: () => !closed && requested,
+      aux.reactive = await prepareOpticalReactivePipelines({ device, h, admitCompile, dilation: 'steps', shouldContinue: () => !closed && requested,
         saveSource: saveSource ? (id, code) => saveSource(`reactive-${id}`, code) : undefined });
       if (!aux.reactive || closed) return false;
       const uniform = binding => ({ binding, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', minBindingSize: 16 } });
@@ -116,7 +118,7 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
     const sequenceData = packAperturePixelFrame({ ...sequence, enabled: true });
     if (!(reactivePlan?.frameBytes instanceof Uint8Array) || reactivePlan.frameBytes.byteLength !== 32 || !(reactivePlan.tileBytes instanceof Uint32Array) || reactivePlan.tileBytes.length !== plan.tileMaskWords) throw TypeError('Complete optical reactive plan required');
     const frameBytes = reactivePlan.frameBytes.slice(), words = new Uint32Array(frameBytes.buffer);
-    if (words[0] || words[1] || words[2] !== width || words[3] !== height || words[4] > 384 || words[5] > 384 || words[6] > 31 || words[7] !== plan.tileMaskWords) throw RangeError('Optical reactive view mismatch');
+    if (words[0] || words[1] || words[2] !== width || words[3] !== height || words[4] >= width || words[5] >= height || words[6] > 31 || words[7] !== plan.tileMaskWords) throw RangeError('Optical reactive view mismatch');
     if (!compatible) { words[4] = 0; words[5] = 0; words[6] = (words[6] | 1) & ~16; }
     const slot = slots.find(s => s.state === 'free'); if (!slot) throw RangeError('Optical graph in-flight limit');
     slot.state = 'encoded'; const write = 1 - guideRead; let temporalTicket, state = 'encoded';
@@ -130,6 +132,10 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
     } }; pending = ticket;
     try {
       device.queue.writeBuffer(slot.sequence, 0, sequenceData); device.queue.writeBuffer(slot.reactiveFrame, 0, frameBytes); device.queue.writeBuffer(slot.reactiveTiles, 0, reactivePlan.tileBytes);
+      if (!(words[6] & 1)) for (const [i, [dx, dy]] of planOpticalDilation({ width, height, radiusX: words[4], radiusY: words[5] }).entries()) {
+        const packet = frameBytes.slice(); new Uint32Array(packet.buffer).set([dx, dy], 4);
+        device.queue.writeBuffer(slot.reactiveSteps[i], 0, packet);
+      }
       let sample;
       // Each dispatch retains its own WebGPU usage scope. Keep tile-major
       // dependencies and the single record slot, without 16 pass breaks/tile.
@@ -146,7 +152,7 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
       const normal = encoder.beginComputePass(); try { normal.setPipeline(aux.normal); normal.setBindGroup(0, bind(aux.normalIO, [{ binding: 0, resource: pool.primary[0].createView() }, { binding: 1, resource: pool.normal[write].createView() }])); normal.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8)); } finally { normal.end(); }
       const reactive = encodeOpticalReactiveSupport({ device, encoder, bank: aux.reactive, plan: { frameBytes },
         inputs: { guide: pool.guide[write], material: pool.primary[1], motion: pool.motion, normal: pool.normal[write], previousGuide: pool.guide[guideRead], previousNormal: pool.normal[guideRead] },
-        masks: pool.masks, frameBuffer: slot.reactiveFrame, tileBuffer: slot.reactiveTiles });
+        masks: pool.masks, frameBuffer: slot.reactiveFrame, tileBuffer: slot.reactiveTiles, stepBuffers: slot.reactiveSteps });
       temporalTicket = temporal.encode({ encoder, frame: current, inputs: { sample, guide: pool.guide[write], normal: pool.normal[write], motion: pool.motion, reactive,
         previousGuide: pool.guide[guideRead], previousNormal: pool.normal[guideRead] },
         supportReady: true, primaryOwner: 'ray-aperture', lateRaster: false });
@@ -162,8 +168,8 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
     }).catch(e => { failure ||= e; throw e; });
     disposal.catch(() => {}); return disposal;
   }
-  return { prepare, encode, dispose, plan, getStatus: () => ({ requested, closed, ready: !!pool && !closed && !failure, inFlight: jobs.size, encoded: !!pending,
-    retainedBytes: (resources.size ? plan.fullViewBytes + plan.demandBytes + plan.staticTileBytes + (48 + plan.tileMaskBytes) * maxInFlightFrames : 0)
+  return { prepare, encode, dispose, plan, reactiveDilationLimit: 16383, getStatus: () => ({ requested, closed, ready: !!pool && !closed && !failure, inFlight: jobs.size, encoded: !!pending,
+    retainedBytes: (resources.size ? plan.fullViewBytes + plan.demandBytes + plan.staticTileBytes + (48 + plan.tileMaskBytes + plan.reactiveStepBytes) * maxInFlightFrames : 0)
       + (temporal?.getStatus().retainedBytes ?? 0) + (transport?.getStatus().recordBytes ?? 0),
     budgetBytes: plan.totalBytes, resources: resources.size, transportPass, temporal: temporal?.getStatus() ?? null, transport: transport?.getStatus() ?? null,
     failure: failure ? String(failure.message ?? failure) : null, stages: stages.map(s => ({ ...s })), ordinaryAccepted: false }) };

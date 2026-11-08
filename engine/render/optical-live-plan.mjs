@@ -44,7 +44,8 @@ export function planOpticalLiveView(options = {}) {
   const fullViewBytes = 132 * pixels, temporalBytes = 48 * pixels;
   const tileMaskWords = Math.ceil(width / 8) * Math.ceil(height / 8), tileMaskBytes = tileMaskWords * 4;
   const demandBytes = tileMaskBytes;
-  const perInFlightBytes = 80 + tileMaskBytes, inFlightBytes = perInFlightBytes * maxInFlightFrames;
+  const reactiveStepCount = Math.ceil(Math.log2(width)) + Math.ceil(Math.log2(height)), reactiveStepBytes = reactiveStepCount * 32;
+  const perInFlightBytes = 80 + tileMaskBytes + reactiveStepBytes, inFlightBytes = perInFlightBytes * maxInFlightFrames;
   const staticTileBytes = 16 * (tileCount + 1);
   const totalBytes = fullViewBytes + temporalBytes + recordBytes + demandBytes + inFlightBytes + staticTileBytes;
   // Admit before creating tile arrays, including the unused edge-slot capacity.
@@ -55,7 +56,7 @@ export function planOpticalLiveView(options = {}) {
   return Object.freeze({ width, height, size: Object.freeze([width, height]), capacity: Object.freeze([cw, ch]),
     features: Object.freeze({ reflections, glossy }), tiles: Object.freeze(tiles),
     centralTile: Object.freeze([0, 0, width, height]), tileCount, recordStride, recordBytes, recordRoleBytes, storageAlignment,
-    fullViewBytes, temporalBytes, tileMaskWords, tileMaskBytes, demandBytes, perInFlightBytes, inFlightBytes, staticTileBytes,
+    fullViewBytes, temporalBytes, tileMaskWords, tileMaskBytes, demandBytes, reactiveStepCount, reactiveStepBytes, perInFlightBytes, inFlightBytes, staticTileBytes,
     totalBytes, maxBytes, maxInFlightFrames, continuationSlots: 1,
     nominalPayloadOnly: true, borrowedSceneResourcesIncluded: false,
     ordinaryAccepted: false, performanceAccepted: false });

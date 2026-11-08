@@ -23,8 +23,9 @@ const median = values => [...values].sort((a, b) => a - b)[values.length >> 1];
 /** Fresh shader execution from authenticated geometry/material inputs. Retained
  * radiance is NEVER an input. No browser presentation or whole-game FPS claim. */
 export async function run([modulePath, output, transportPass = 'staged', measurement = 'stages', bindingCache = 'off']) {
-  assert.ok(['view', 'staged'].includes(transportPass) && ['stages', 'whole'].includes(measurement) && ['off', 'on'].includes(bindingCache));
+  assert.ok(['view', 'staged'].includes(transportPass) && ['stages', 'whole', 'convergence'].includes(measurement) && ['off', 'on'].includes(bindingCache));
   const perPass = measurement === 'stages';
+  const convergence = measurement === 'convergence';
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
   const pins = {}, inputs = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : Buffer.from(value.buffer ?? value, value.byteOffset ?? 0, value.byteLength ?? value.length);
@@ -95,13 +96,14 @@ export async function run([modulePath, output, transportPass = 'staged', measure
         features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, transportPass, bindingCache: bindingCache === 'on',
         saveSource: (id, code) => save(`${id}.wgsl`, code) });
       const prepareStart = performance.now(); await graph.prepare({ enabled: true }); const preparationMs = performance.now() - prepareStart;
-      const before = graph.getStatus(), records = [], maxPasses = perPass ? graph.plan.tileCount * 16 + 8 : 2;
+      const before = graph.getStatus(), records = [], maxPasses = perPass ? graph.plan.tileCount * 16 + graph.plan.reactiveStepCount + 8 : 2;
       const camera = { position: [0, 0, 0], forward: [0, 0, 1], right: [1, 0, 0], up: [0, 1, 0], width: W, height: H, fov: 60, apertureDiameter: .3, focusDistance: 4, ySign: -1 };
-      let final = {};
+      let final = {}, maxMeanError = null;
+      const reference = convergence ? new Float64Array(W * H * 3) : null;
       for (let f = 0; f < FRAMES; f++) {
         previous.update({ positions, poseGeneration: f }); device.queue.writeBuffer(previousBuffer, 0, previous.data.buffer, 0, previous.uploadBytes);
         device.queue.writeBuffer(policyBuffer, 0, packOpticalMotionFrame({ currentGeneration: f + 1, previousGeneration: f, topologyId: previous.topologyId, enabled: true, staticWorld: true, spheres: true }));
-        const reactivePlan = planOpticalReactiveSupport({ camera, previousCamera: camera, historyAvailable: f > 0, sceneClearanceLowerBound: .5, dynamicBounds: [],
+        const reactivePlan = planOpticalReactiveSupport({ camera, previousCamera: camera, maxDilationRadius: graph.reactiveDilationLimit, historyAvailable: f > 0, sceneClearanceLowerBound: .5, dynamicBounds: [],
           lights: [{ min: [-1, 2, -.5], max: [-1, 2, -.5] }], receiverPlanes: [{ normal: [0, 1, 0], constant: .55 }], planesComplete: true,
           features: { reflections: true, indirect: false, transmission: false, participatingMedia: false } });
         device.pushErrorScope('validation');
@@ -120,11 +122,11 @@ export async function run([modulePath, output, transportPass = 'staged', measure
           const active = Math.min(2048, count - i * 2048); if (active > 0) rawEncoder.resolveQuerySet(queries[i], 0, active * 2, queryBuffer, i * 2048 * 16);
         }
         rawEncoder.copyBufferToBuffer(queryBuffer, 0, readQuery, 0, count * 16);
-        const reads = f === FRAMES - 1 ? Object.entries({ ...ticket.inspection, display: ticket.output }).map(([name, texture]) => {
+        const reads = (f === FRAMES - 1 ? Object.entries({ ...ticket.inspection, display: ticket.output }) : convergence ? [['sample', ticket.inspection.sample]] : []).map(([name, texture]) => {
           const bpp = { rgba32float: 16, rgba16float: 8, rgba8unorm: 4 }[texture.format], row = Math.ceil(W * bpp / 256) * 256;
           const b = buffer(row * H, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
           rawEncoder.copyTextureToBuffer({ texture }, { buffer: b, bytesPerRow: row }, [W, H]); return { name, b, bpp, row };
-        }) : [];
+        });
         const finishStart = performance.now(), commands = rawEncoder.finish(), finishMs = performance.now() - finishStart;
         device.queue.submit([commands]); await ticket.afterSubmit(device.popErrorScope());
         await readQuery.mapAsync(GPUMapMode.READ); let timing;
@@ -135,11 +137,16 @@ export async function run([modulePath, output, transportPass = 'staged', measure
           await b.mapAsync(GPUMapMode.READ);
           try { const bytes = new Uint8Array(b.getMappedRange()); final[name] = Buffer.concat(Array.from({ length: H }, (_, y) => Buffer.from(bytes.subarray(y * row, y * row + W * bpp)))); }
           finally { b.unmap(); destroy(b); }
-          await save(`final-${name}.bin`, final[name]);
+          await save(f === FRAMES - 1 ? `final-${name}.bin` : `frame${f + 1}-${name}.bin`, final[name]);
+          if (convergence && name === 'sample' && f >= 1) for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) {
+            const value = decodeHalf(final[name].readUInt16LE(i * 8 + c * 2)); assert.ok(Number.isFinite(value));
+            reference[i * 3 + c] += value / (FRAMES - 1);
+          }
         }
         queries.forEach(destroy); destroy(queryBuffer); destroy(readQuery);
       }
       const png = new PNG({ width: W, height: H }), expectedCount = records.at(-1).global ? 1 : FRAMES - 1;
+      if (convergence) { assert.equal(expectedCount, FRAMES - 1, 'Convergence cannot pass through unconditional FULL fallback'); maxMeanError = 0; }
       let maxMotion = 0, reactivePixels = 0;
       for (let i = 0; i < W * H; i++) {
         assert.equal(final.mean.readFloatLE(i * 16 + 12), expectedCount);
@@ -148,11 +155,16 @@ export async function run([modulePath, output, transportPass = 'staged', measure
         reactivePixels += final.reactive[i * 4] > 0;
         for (let c = 0; c < 3; c++) {
           const value = final.mean.readFloatLE(i * 16 + c * 4); assert.ok(Number.isFinite(value) && value >= 0);
+          if (convergence) {
+            const error = Math.abs(value - reference[i * 3 + c]); maxMeanError = Math.max(maxMeanError, error);
+            assert.ok(error <= 64 * 2 ** -23 * Math.max(1, reference[i * 3 + c]), 'Fresh aperture mean must match independent F64 accumulation');
+          }
           png.data[i * 4 + c] = Math.round(255 * (value / (1 + value)) ** (1 / 2.2));
         }
         png.data[i * 4 + 3] = 255;
       }
       assert.equal(maxMotion, 0); assert.equal(reactivePixels, records.at(-1).global ? W * H : 0); await save('preview.png', PNG.sync.write(png));
+      if (convergence) await save('fresh-reference-f64.bin', reference);
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []);
       const measured = records.slice(WARMUP), names = Object.keys(measured[0].groups), beforeDispose = graph.getStatus();
       const medians = { wholeGpuMs: median(measured.map(r => r.wholeGpuMs)), passGpuMs: perPass ? median(measured.map(r => r.passGpuMs)) : null,
@@ -161,7 +173,7 @@ export async function run([modulePath, output, transportPass = 'staged', measure
       await graph.dispose();
       return { executionPassed: true, size: [W, H], frames: FRAMES, warmupFrames: WARMUP, tileCount: graph.plan.tileCount, transportPass, measurement, bindingCache,
         characterTriangles: 94800, freshTransport: true, retainedHdrInputs: false, preparationMs, before, beforeDispose, afterDispose: graph.getStatus(),
-        adapter: adapter.info, records, medians, errors, maxMotion, reactivePixels, expectedCount, staticAccumulationAccepted: expectedCount > 1,
+        adapter: adapter.info, records, medians, errors, maxMotion, reactivePixels, expectedCount, staticAccumulationAccepted: expectedCount > 1, maxMeanError,
         ordinaryAccepted: false, qualityAccepted: false, performanceAccepted: false,
         scope: `960x544 fresh dry point-lit optical graph, full character and reflection roles; ${perPass ? 'per-pass timestamps and instrumented CPU encode' : 'whole-region timestamps and unwrapped CPU encode'}. No ordinary game, world/line/water/native parity, motion quality or presentation FPS acceptance.` };
     } catch (e) { failure = e; throw e; }
@@ -175,7 +187,8 @@ export async function run([modulePath, output, transportPass = 'staged', measure
     }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify({ ...report, inputs, pins }, null, 2), { flag: 'wx' });
-  console.log(JSON.stringify({ executionPassed: report.executionPassed, size: report.size, frames: report.frames, tileCount: report.tileCount, medians: report.medians, errors: report.errors }));
+  console.log(JSON.stringify({ executionPassed: report.executionPassed, size: report.size, frames: report.frames, tileCount: report.tileCount, medians: report.medians,
+    staticAccumulationAccepted: report.staticAccumulationAccepted, expectedCount: report.expectedCount, maxMeanError: report.maxMeanError, errors: report.errors }));
   return { ...report, inputs, pins };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) run(process.argv.slice(2)).catch(error => { console.error(error?.message ?? String(error)); if (error?.stack) console.error(error.stack); process.exitCode = 1; });
