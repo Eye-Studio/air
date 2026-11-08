@@ -21,6 +21,18 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Fresh optical graph: `docs/dof-live-graph-2026-11-08.md`.
+  Actual74fresh96x64 frames, full94800tri actor, Direct/Spec/Gloss, central
+  guides/support/temporal in one optional graph; no retained HDR. Static count63
+  maxmean4.042e-6; pose/sphere/camera/focus changes reset fresh, zeroGPUerrors.
+  28focused+3archive pass. 172GPUartifacts/48sources in optical-live-graph-20261108.
+  FullNode4886pass/38skip/0fail; webbuild/passassembly/offlineCargo pass.
+  Final alias/device-loss lifecycle fixes mock-only after capture. Tiny-view
+  timestamps4.915ms NOT FPS admission.228B/px+records too costly for ordinary
+  activation. No ordinary hook/default/deploy; user duplicate screenshot OPEN.
+  Next reduce live storage/work and wire real scene snapshot/change inventory;
+  actual moving image/fullframe budget before activation. Preserve full goal.
+
 - Bounded optical support: `docs/dof-optical-reactive-support-2026-11-08.md`.
   F64 current/prior bounds + whole finite-area emitter shadows ->8x8 tileunion;
   explicit4tap previous-depth/normal/key/CoC seed and shared unchangedhorizontal

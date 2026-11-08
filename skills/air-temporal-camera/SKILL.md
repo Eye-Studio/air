@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Fresh integrated graph: `../../docs/dof-live-graph-2026-11-08.md`.
+One sampled HDRframe then central overwrite, normal/support, submitted temporal.
+Exact nine-position-word identity avoids false static mesh microvelocity, NOT
+camera motion. Actual74fresh frames pass; coldframe64count63,maxmean4.042e-6.
+228B/px+records and96x64timestamp4.915ms are NOT ordinary performance admission.
+No ordinary hook/default/deploy. Screenshot duplicates remain OPEN. Off closes
+this fixed-size graph; resize/re-enable replaces after fence. See limits.
+
 Optical reactivity: `../../docs/dof-optical-reactive-support-2026-11-08.md`.
 Use physical aperture support, NOT clamped guide CoC. Previous depth/normal/
 key mismatches must seed dilation before accumulation. Camera pose can change

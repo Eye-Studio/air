@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Fresh optical graph: `docs/dof-live-graph-2026-11-08.md`. Full-mesh sampled
+HDR -> central guides -> support -> submitted temporal, actual74fresh GPUframes.
+Strict nominal budget, exact static correspondence and lifecycle controls. Not
+ordinary integration, final bokeh, whole-frame FPS or deployment acceptance.
 Bounded optical reactive support: `docs/dof-optical-reactive-support-2026-11-08.md`.
 Whole finite-light shadow bounds, physical lens support, disocclusion/reflection
 seeds and reused separable dilation feed submitted history. Actual GPU masks
