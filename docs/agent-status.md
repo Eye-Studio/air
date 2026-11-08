@@ -21,6 +21,14 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Correlated visibility: `docs/dof-correlated-visibility-2026-11-08.md`.
+Shared count-only reducer after canonical64 primary lens rays. Actual8960mixed
+pixels/707182characterhits; exactCPUcounts, center andoverflowcontrols pass.
+Sameframe64 geometry has22 closer-noncharacter probes: naivechar-over-BG fails.
+Correctcoverage ALONE is not conditionalradiance/composition. 64sample sum114.88ms
+is reference cost, NOT gameFPS/defaultadmission. Compact~1.98MBreceipt; alljobs
+terminal/resources0. Next preserve correlatedsourcevisibility+color efficiently.
+
 Hidden-background successor: `docs/dof-hidden-character-background-2026-11-08.md`.
 Real character-excluded PRIMARY, canonical full-character SECONDARY transport;
 four snapshots, GPU8x8 sparse/dense/sparse color/depth/material byte-exact.
@@ -29,35 +37,15 @@ Not final composition or sphere-copy screenshot fix. Depth ordering/support and
 ordinary/native integration remain OPEN. Frame16 timing drift59%, no blanket
 speed claim. All GPU jobs terminal, owned resources0. Archive retained.
 
-`docs/dof-consecutive-lab-motion-2026-11-08.md` covers actual64 consecutive Lab
-frames: full posed BVH/real materials -> sharp central transport -> split DOF ->
-actual motion/reactive final -> production post. First-only reset, alpha.25.
-New shared `ray-output-motion.mjs` replaces ONLY the canonical character-motion
-load: ray Hit2.xy is roughness/emission, not raster velocity. No default route
-is activated. CPU helper reproduces five archived uniforms/BVHs exactly.
-
-Full64 post mixture/bypass and motion/alpha/mask oracles pass:106791 protected
-changed-pixel witnesses,0escaped at absHDRdelta>.01. Independent stronger audit
-also finds0 after ANY positive numeric source-RGB change. This is NOT arbitrary
-scene/hidden-surface/ordinary image acceptance. Material masks are conservative,
-cover~64% ofstatic view andallview during camera movement. Safe areas notreset.
-All split selectors STILLone deterministic operator; radial focus and hidden
-background approximation remain open.
-
-Initial per-frame CPU assessment/gzip cadence measured71.663616ms GPU median;
-moving assessment after64 submissions measured12.484608ms (warm8,56sample EVEN
-medians). All384decoded arrays +WGSL exact. NOT enginegain, A/B/A, clockcausality
-or FPS admission. Main interval includes extra guide,metadata,split/reactive/
-final/post/historycopy; excludes negativecontrol/readback/upload/CPU/appUI.
-Still exceeds10ms. Deferred copied CPUreadbacks443MiB bounded, not mappedviews.
-
-Archive `dof-lab-motion-qualified-20261108`:1308entries/354blobs/182parentrefs,
-48.36MBstored. Current deferred source strict; eager driver historical only.
-11focusedtests PASS; stronger zero-threshold receipt separately5/5PASS.
-Full Node exit0, assemblypass; offlineCargo/Naga activebankspass(58warnings).
-Newadapter GPU-tested onDawn, not native-scheduler activated. All owned jobs terminal.
-Earlier actualsnapshot work: `docs/dof-actual-lab-reconstruction-2026-11-08.md`.
-No production deployment, ordinary browser/native activation or full-goal claim.
+Prior `docs/dof-consecutive-lab-motion-2026-11-08.md`: actual64frames through
+sharp/split/reactive/realmotion/post;106791 protected change witnesses,0escaped
+even at positiveRGBdelta. Ray Hit2.xy is roughness/emission, not velocity;
+newray-output-motion adapter uses real correspondence. No default/native route.
+Deferred CPUcapture cadence71.66->12.48ms median is NOT enginegain/A-B-A/FPS;
+384arrays exact,443MiBcopiedCPUreadbacks. Archive48.36MB, strictsources/tests.
+Masks conservative, split selectors STILLoneoperator; full10ms/image gatesOPEN.
+FullNode/assembly/Cargo activebanks passed; not newadapter nativeexecution.
+Earlier snapshots: `docs/dof-actual-lab-reconstruction-2026-11-08.md`.
 
 ## Next Acceptance Work
 

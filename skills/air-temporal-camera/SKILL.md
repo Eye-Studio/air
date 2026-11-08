@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Correlated visibility: `../../docs/dof-correlated-visibility-2026-11-08.md`.
+Actual64 primary lens rays -> shared count reducer; 8960 fractional pixels,
+22 retained closer-occluder probes invalidate naive character-over-BG. Shared
+near RGBA loses source depth; even correct coverage is insufficient without
+correlated visible radiance. Reference64sample cost exceeds frame budget; no
+default/native/color acceptance. Full flags retained, geometry only grid probes.
+
 Hidden background: `../../docs/dof-hidden-character-background-2026-11-08.md`.
 Scoped primary exclusion preserves canonical full-character secondary lighting;
 GPU 8x8 character demand matches dense background byte-exact in four snapshots.

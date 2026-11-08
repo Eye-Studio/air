@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Correlated optical visibility: `docs/dof-correlated-visibility-2026-11-08.md`.
+Shared count-only reducer of canonical64 primary rays; real closer-occluder
+counterexamples and compact raw receipt. Not final color or default activation.
 Hidden optical background: `docs/dof-hidden-character-background-2026-11-08.md`.
 Scoped character-primary exclusion, full secondary shadows/reflections, bounded
 near-side admission and GPU sparse/dense equivalence. Final layered composition,
