@@ -10,9 +10,9 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Last verified public runtime `75fc1a995`, successful deploy `42532561213`;
-  see `docs/indirect-selected-release-2026-11-09.md`. Point-origin atmospheric
-  indirect/one-bounce energy correction is published; Forest/fog retained.
+- Last verified public runtime `38d29799d`, successful deploy `42536138987`;
+  see `docs/indirect-render-sample-tick-2026-11-09.md`. Render-owned indirect
+  serial is published; prior point-origin/energy correction and Forest retained.
   Research sky cache, bounded-secondary, optics and native changes NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
@@ -34,10 +34,11 @@ and compare uploads; generated repeats do not advance. Actual D3D12 path-body
 cases pass0.794s/noerrors; old-time mutant fails. Native packing preserves every
 other word. Root Node5473pass/38skip/0fail123.908s; focused final receipt18pass.
 Selected clean main-based38d29799d: Node3219pass/40skip, native check22.96s and
-packing unit pass, build196.0s/dirtyfalse. Main pushed, deploy42536138987 is
-currently observed by exec40607; inspect exact live handle/run, never restart
-on an observation timeout. Last verified PUBLIC revision remains75fc above
-until trusted verification succeeds. Root historical receipts stay immutable;
+packing unit pass, build196.0s/dirtyfalse. Deploy42536138987 SUCCESS, independent
+trusted public revision/HTML/bundles/UI verified; all4data preparation stages
+CACHED (39lines total). Exec40607 and all GPU/Node/build/Cargo handles terminal.
+Do NOT repeat delivery or Telegram tests. Root historical receipts stay immutable;
+Main docs-only follow-up09b367617 pushed; final5delivery/receipt tests PASS.
 only whole-file-SHA-guarded exact source reversal is admitted, not fresh GPU
 requalification. Four-point-net CPU candidate REJECTED: deep-room variance1.118x;
 no engine activation. Next practical visible-sky irradiance/full-frame cost.

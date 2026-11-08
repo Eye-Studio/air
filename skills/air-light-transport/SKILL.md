@@ -6,6 +6,7 @@ description: "Implement or debug lighting, real character shadows, analytic area
 # Air Light Transport
 
 Render-owned indirect identity: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
+Published38d29799d/Deploy42536138987 SUCCESS, trusted public bytes verified.
 Staged indirect accepts exact serial in prevCamUp.w/word123; serial0 preserves
 time fallback. Four rays/weights/visibility remain unchanged. Actual controlled
 D3D12 path-body serial cases pass and time-only mutant fails, not full-scene

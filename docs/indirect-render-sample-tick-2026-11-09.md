@@ -1,5 +1,24 @@
 # Render-owned indirect sample identity
 
+## Publication
+
+Runtime38d29799d9e5dff6bebc4818835d44f8a4d06dae is published on airengine.tech.
+Deploy42536138987 succeeded (build128900745541/deploy128901558472); independent
+trusted HTTPS verified the exact revision, HTML entrypoints, bundles and UI.
+All four geographic preparation stages were CACHED (39 CACHED lines total).
+Never repeat the successful deployment or send extra Telegram network tests.
+
+Selected main-based suite3219pass/40skip/0fail55.931s; native check22.96s and
+packing unit passed; clean web build196.0s. Root suite5473pass/38skip/0fail123.908s,
+then18focused final receipt/source-revision tests passed. The initial root run
+had26failures: old VM mocks lacked new lexical state and historical source
+assertions needed an explicit, whole-file-SHA-guarded pre-tick reconstruction.
+Archived outputs and hash pins were NOT changed. Reconstructed history is
+not fresh GPU/whole-frame requalification. Source/evidence checkpoint1f0ee07b8
+is pushed on codex/packed-light-shadow-release.
+Final delivery/receipt suite5pass also verifies all four actual CACHED stages.
+Main documentation follow-up09b367617 was pushed without a second deployment.
+
 ## Cause And Shared Contract
 
 The staged indirect pass used `floor(uTime()*60)` to choose four secondary

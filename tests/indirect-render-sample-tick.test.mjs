@@ -77,3 +77,18 @@ test('selected clean build uses the actual GPU-checked functions and retains aut
   assert.match(logs['selected-node-final.log.gz'], /fail 0\b/);
   assert.match(logs['selected-native-test.log.gz'], /test result: ok\. 1 passed; 0 failed/);
 });
+
+test('render tick release is delivered and geographic preparation is actually cached', async () => {
+  const base = new URL('../docs/evidence/indirect-render-tick-20261109/', import.meta.url);
+  const run = JSON.parse(await readFile(new URL('deployment.json', base)));
+  const web = JSON.parse(await readFile(new URL('public-verification.json', base)));
+  assert.equal(run.id, 42536138987); assert.equal(run.conclusion, 'success');
+  assert.equal(run.revision, '38d29799d9e5dff6bebc4818835d44f8a4d06dae');
+  assert.equal(web.revision, run.revision);
+  for (const id of [128900745541, 128901558472])
+    assert.equal(run.jobs.find(job => job.id === id)?.conclusion, 'success');
+  assert.ok(web.bundles.some(bundle => bundle.name === 'app.116d5ccb43.js'));
+  const log = gunzipSync(await readFile(new URL('build-job.log.gz', base))).toString();
+  for (const stage of ['terrain', 'imagery', 'imagery-lod', 'imagery-detail'])
+    assert.match(log, new RegExp('\\[' + stage + ' [^\\n]+RUN [^\\n]+\\r?\\n[^\\n]+CACHED'));
+});

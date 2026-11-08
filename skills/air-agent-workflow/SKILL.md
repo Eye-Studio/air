@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Render tick publication: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
+38d29799d/Deploy42536138987 SUCCESS and independent public HTTPS verified. All4
+data preparation stages CACHED; no duplicate push/redeploy/Telegram test. Root
+historical pins are immutable, exact source reversal is not GPU requalification.
+All associated build/GPU/Node/worker handles terminal; full goal remains ACTIVE.
+
 Selected indirect release: `../../docs/indirect-selected-release-2026-11-09.md`.
 Runtime75fc1a995/CI42532561213 SUCCESS/public trusted bytes verified. Four shader
 files+test only; no unrelated optics/native/cache experiments. Preserve selected
