@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { createOpticalReactiveStepSupport } from '../shaders/webgpu/optical-reactive-steps.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 const root = new URL('../docs/evidence/optical-wide-support-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root))), sha = data => createHash('sha256').update(data).digest('hex');
 async function load(name) {
@@ -18,7 +19,16 @@ test('wide support authenticates actual full-size execution and shared source wi
   for (const name of Object.keys(index.artifacts)) await load(name);
   for (const [path, name] of Object.entries(index.sources)) {
     const saved = await load(name), current = await readFile(new URL('../' + path, import.meta.url));
-    assert.equal(current.toString().replaceAll('\r\n', '\n'), saved.toString().replaceAll('\r\n', '\n'), path);
+    if (path === 'tools/optical-live-budget-gpu.mjs') {
+      const nextRoot = new URL('../docs/evidence/optical-primary-hoist-20261108/', import.meta.url);
+      const nextIndex = JSON.parse(await readFile(new URL('index.json', nextRoot)));
+      const pin = nextIndex.artifacts['candidate/source-tools__optical-live-budget-gpu.mjs.txt'];
+      const stored = await readFile(new URL(pin.file, nextRoot));
+      assert.equal(sha(stored), pin.storedSha256);
+      const approved = pin.compressed ? gunzipSync(stored) : stored;
+      assert.equal(approved.length, pin.bytes); assert.equal(sha(approved), pin.sha256);
+      assert.equal(current.toString().replaceAll('\r\n', '\n'), approved.toString().replaceAll('\r\n', '\n'));
+    } else await assertRequalifiedOpticalSource(path, current, saved);
   }
   const shaders = createOpticalReactiveStepSupport({ h: await loadRayTransport('glass') });
   for (const name of ['seed', 'step', 'finish']) assert.equal((await load(`masks/${name}.wgsl`)).toString(), shaders[name]);

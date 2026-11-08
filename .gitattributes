@@ -120,3 +120,5 @@ docs/evidence/optical-view-budget-20261108/** -text whitespace=cr-at-eol,-blank-
 
 docs/evidence/optical-wide-support-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-wide-motion-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-primary-hoist-motion-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-primary-hoist-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

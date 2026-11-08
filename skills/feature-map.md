@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Exact full-view optical primary: `docs/dof-primary-hoist-2026-11-08.md`.
+One visibility dispatch before tiled shading, opaque ticket and no new storage.
+Actual960 A/B/A19.4%GPUgain/3.26%drift,14exact outputs; current74moving frames
+105outputs+74hashes exact. Not ordinary bokeh/FPS/native or deployment.
+
 Wide optical support: `docs/dof-wide-support-2026-11-08.md`. Exact logarithmic
 dilation removes384capacity resets in optionalgraph. Actual960x544count11,
 F64freshmean and9wideGPUmaskcontrols pass; no ordinarybokeh/FPS/deploy claim.

@@ -21,6 +21,20 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Exact primary hoist: `docs/dof-primary-hoist-2026-11-08.md`. Optional graph
+  full-view primary then tiled shade, opaque same-encoder/resource ticket,
+  no WGSL/ray/sample/memory change. Actual960x544 A/B/A GPU22.479/17.826/21.758ms,
+  gain19.4%, drift3.26%, CPU20.772/20.118/20.535ms. Fourteen outputs exact.
+  Current-source moving74frame/105readback/74hash requalification passes,
+  F64mean error4.042e-6, zero errors/disposal bytes. Ordinary bokeh remains OPEN:
+  3/1/16 displaced sharp-HDR taps make repeated contours. Do not activate based
+  on component-only evidence or count reused sharp fallback as physical samples.
+  Earlier mislaunched motion-policy QA failed, not accepted; corrected integrated
+  job completed exit0. Full goal unchanged; no new public release.
+  FullNode4944pass/38skip/0fail; finalstrongerreceipt2/2 andgraph15/15 pass.
+  Webbuild154.4s, offlineCargo/passassembly pass. Independentread-only review
+  no lifecycle blocker. Newpreview visually inspected: filled but grainy.
+
 - Wide support fixed inside optionalgraph: `docs/dof-wide-support-2026-11-08.md`.
   PureexactO(logR)3tapOR schedule +canonicalseed +final-onlytileOR. Caller
   negotiates maxDilationRadius=graph.reactiveDilationLimit16383; legacydefault384

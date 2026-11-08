@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Exact primary scheduling: `../../docs/dof-primary-hoist-2026-11-08.md`.
+Optional graph uses one full-view primary then tiled shading, owner-local opaque
+encoder/resource ticket, immutable packets/exclusive targets. No new allocation
+or WGSL. Actual960 A/B/A GPU22.479/17.826/21.758ms (19.4%,3.26%drift),14 exact
+outputs; current74frame moving requalification105outputs+74hashes exact.
+NOT ordinary bokeh/FPS/native/deploy. Ordinary3/1/16HDR taps still make copies;
+do not count reconstructed sharp fallback as fresh physical aperture samples.
+
 Wide support successor: `../../docs/dof-wide-support-2026-11-08.md`.
 Newgraph negotiates16383radius via maxDilationRadius, exact powers+residual
 3tapORsteps, canonicalseed and final-onlycoarsetileOR. No384clamp or aperture

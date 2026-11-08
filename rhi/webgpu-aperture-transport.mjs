@@ -16,7 +16,7 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
   const tileBindings = new Map(), tileCacheLimit = Math.max(1, Math.floor(256 / maxTiles)); let ioBinding, opticalBinding;
   const hits = { io: 0, optical: 0, tile: 0, records: 0 }, misses = { io: 0, optical: 0, tile: 0, records: 0 };
   const clearBindings = () => { ioBinding = undefined; opticalBinding = undefined; tileBindings.clear(); };
-  let graph, pending, closed = false, requested = false, ready = false, recordBytes = 0, disposal, failure;
+  let graph, pending, closed = false, requested = false, ready = false, recordBytes = 0, disposal, failure, primaryState;
   const live = () => {
     retirement.assertLive(); if (closed) throw Error('Optical transport disposed');
     if (failure) throw Error(`Optical transport failed: ${failure.message ?? failure}`);
@@ -64,7 +64,7 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
   }
   function prepare({ enabled = false } = {}) {
     live(); if (typeof enabled !== 'boolean') throw TypeError('Optical demand must be boolean'); requested = enabled;
-    if (!enabled) return Promise.resolve(false);
+    if (!enabled) { primaryState = undefined; return Promise.resolve(false); }
     if (ready) return Promise.resolve(true); if (pending) return pending;
     pending = (async () => {
       if (!graph) initialize();
@@ -94,7 +94,45 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
     })().catch(error => { failure ||= error; ready = false; throw error; }).finally(() => { pending = null; });
     pending.catch(() => {}); return pending;
   }
-  function encodeBatchSample({ encoder, pass, sceneGroup, primary, colors, demand, sequenceBuffer, tiles,
+  /** One full-view visibility dispatch, independent of continuation capacity.
+   * tileBuffer must contain immutable [0,0,width,height]. The token attests only
+   * this owner's CPU command order/identities, never GPU packet contents. */
+  function encodePrimary({ encoder, sceneGroup, primary, demand, sequenceBuffer, tileBuffer,
+    center = false, primaryOwner, lateRaster } = {}) {
+    live(); if (!ready || !requested) throw Error('Optical transport is not requested and ready');
+    primaryState = undefined;
+    if (primaryOwner !== 'ray-aperture' || lateRaster !== false) throw Error('Exclusive optical primary required');
+    if (typeof encoder?.beginComputePass !== 'function' || !sceneGroup || typeof center !== 'boolean'
+      || !Array.isArray(primary) || primary.length !== 4 || ![0, 1, 2, 3].every(i => Object.hasOwn(primary, i)))
+      throw TypeError('Full-view optical primary resources required');
+    const width = primary[0]?.width, height = primary[0]?.height;
+    if (![width, height].every(n => Number.isSafeInteger(n) && n > 0 && n <= 16384) || width * height > 4 * 1024 ** 2
+      || width > device.limits.maxTextureDimension2D || height > device.limits.maxTextureDimension2D)
+      throw RangeError('Full-view optical primary extent');
+    if (new Set(primary).size !== 4 || primary.some((t, i) => typeof t?.createView !== 'function' || t.width !== width || t.height !== height
+      || t.format !== (i === 0 ? 'rgba32float' : 'rgba16float') || !(t.usage & GPUTextureUsage.STORAGE_BINDING)
+      || (t.dimension ?? '2d') !== '2d' || (t.depthOrArrayLayers ?? 1) !== 1 || (t.sampleCount ?? 1) !== 1))
+      throw TypeError('Distinct full-view optical primary targets required');
+    if (typeof demand?.createView !== 'function' || demand.format !== 'r32uint' || demand.width !== Math.ceil(width / 8) || demand.height !== Math.ceil(height / 8)
+      || !(demand.usage & GPUTextureUsage.TEXTURE_BINDING) || (demand.dimension ?? '2d') !== '2d'
+      || (demand.depthOrArrayLayers ?? 1) !== 1 || (demand.sampleCount ?? 1) !== 1) throw TypeError('Full-view optical demand required');
+    if (sequenceBuffer === tileBuffer || [sequenceBuffer, tileBuffer].some(b => !b || !Number.isSafeInteger(b.size) || b.size < 16 || !(b.usage & GPUBufferUsage.UNIFORM)))
+      throw TypeError('Distinct borrowed immutable optical primary packets required');
+    const io = device.createBindGroup({ layout: layouts.primary, entries: primary.map((t, binding) => ({ binding, resource: t.createView() })) });
+    const optical = device.createBindGroup({ layout: layouts.optical, entries: [{ binding: 0, resource: { buffer: sequenceBuffer, size: 16 } },
+      { binding: 1, resource: demand.createView() }] });
+    const tiled = device.createBindGroup({ layout: layouts.tile, entries: [{ binding: 0, resource: { buffer: tileBuffer, size: 16 } }] });
+    const pass = encoder.beginComputePass();
+    try {
+      pass.setPipeline(bank.get(center ? 'center' : 'primary')); pass.setBindGroup(0, sceneGroup);
+      pass.setBindGroup(1, io); pass.setBindGroup(2, optical); pass.setBindGroup(3, tiled);
+      pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8), 1);
+    } finally { pass.end(); }
+    const ticket = Object.freeze({});
+    primaryState = { ticket, encoder, sceneGroup, primary: primary.slice(), demand, sequenceBuffer, center };
+    return ticket;
+  }
+  function encodeBatchSample({ encoder, pass, sceneGroup, primary, colors, demand, sequenceBuffer, tiles, primaryTicket,
     center = false, primaryOwner, lateRaster } = {}) {
     live(); if (!ready || !requested) throw Error('Optical transport is not requested and ready');
     if (primaryOwner !== 'ray-aperture' || lateRaster !== false) throw Error('Exclusive optical primary required');
@@ -116,6 +154,11 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
     if (!demand?.createView || demand.format !== 'r32uint' || demand.width !== Math.ceil(width / 8) || demand.height !== Math.ceil(height / 8)
         || !(demand.usage & GPUTextureUsage.TEXTURE_BINDING)) throw TypeError('Full-view optical demand required');
     for (const b of [sequenceBuffer, ...tiles.map(t => t.tileBuffer)]) if (!b || b.size < 16 || !(b.usage & GPUBufferUsage.UNIFORM)) throw TypeError('Borrowed immutable optical packet required');
+    if (primaryTicket !== undefined) {
+      if (!primaryState || primaryTicket !== primaryState.ticket || encoder !== primaryState.encoder || sceneGroup !== primaryState.sceneGroup
+        || demand !== primaryState.demand || sequenceBuffer !== primaryState.sequenceBuffer || center !== primaryState.center
+        || !primary.every((t, i) => t === primaryState.primary[i])) throw Error('Invalid or stale optical primary ticket identities/order');
+    } else primaryState = undefined;
     // All borrowed resource/packet validation above runs even on cache hits.
     let optical;
     if (bindingCache && opticalBinding?.sequenceBuffer === sequenceBuffer && opticalBinding.demand === demand) {
@@ -151,6 +194,7 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
     const groups = new Map();
     for (const stage of stages) {
       if ((stage.id === 'primary' && center) || (stage.id === 'center' && !center)) continue;
+      if (primaryTicket !== undefined && stage.io === 'primary') continue;
       const p = pass ?? encoder.beginComputePass();
       try { p.setPipeline(bank.get(stage.id)); p.setBindGroup(0, sceneGroup); p.setBindGroup(1, io[stage.io]);
         for (const [slot, { tile, tileBuffer }] of tiles.entries()) {
@@ -179,10 +223,11 @@ export function createWebGPUApertureTransport({ device, h, params, features, sce
   const encodeSample = options => encodeBatchSample({ ...options, tiles: [{ tile: options?.tile, tileBuffer: options?.tileBuffer }] });
   function dispose() {
     if (disposal) return disposal; closed = true; requested = false; ready = false;
+    primaryState = undefined;
     clearBindings();
     disposal = retirement.dispose().then(() => { records.clear(); recordBytes = 0; bank.clear(); }); return disposal;
   }
-  return { prepare, encodeSample, encodeBatchSample, dispose, getStatus: () => ({ ready, requested, closed, capacity: [...capacity], maxTiles, recordBytes,
+  return { prepare, encodePrimary, encodeSample, encodeBatchSample, dispose, getStatus: () => ({ ready, requested, closed, capacity: [...capacity], maxTiles, recordBytes,
     bindingCache: { enabled: bindingCache, hits: { ...hits }, misses: { ...misses }, ioBundles: ioBinding ? 1 : 0,
       opticalBundles: opticalBinding ? 1 : 0, tileEntries: tileBindings.size, tileLimit: tileCacheLimit,
       recordGroups: [...tileBindings.values()].reduce((n, entry) => n + entry.records.size, 0) },

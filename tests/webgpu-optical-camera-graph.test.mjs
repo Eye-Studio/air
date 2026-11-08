@@ -59,6 +59,8 @@ test('constructor admits complete budget before GPU calls; Off allocates nothing
   const f = fake(); assert.throws(() => make(f, { maxBytes: 1 }), /budget/); assert.deepEqual(f.calls, []);
   assert.throws(() => make(f, { h: { ...h, characterVisibility: null } }), /primary contracts/);
   assert.throws(() => make(f, { h: { ...h, opticalLensStateABI: null } }), /primary contracts/);
+  for (const fullViewPrimary of [null, 0, 1, 'true'])
+    assert.throws(() => make(f, { fullViewPrimary }), /primary scheduling policy/);
   const g = make(f); assert.equal(await g.prepare(), false); assert.deepEqual(f.calls, []);
   assert.equal(g.getStatus().retainedBytes, 0); await g.dispose();
   for (const key of ['worldGeometry', 'primaryWater', 'cloudTransport', 'lineLighting', 'primarySkyDeferred']) {
@@ -66,6 +68,16 @@ test('constructor admits complete budget before GPU calls; Off allocates nothing
     await assert.rejects(graph.prepare({ enabled: true }), /dry Lab/);
     assert.equal(bad.resources.length, 0); assert.equal(bad.pipelines.length, 0); await graph.dispose();
   }
+});
+
+test('explicit tiled primary retains the original per-tile schedule for controlled comparisons', async () => {
+  const f = fake(), g = await ready(f, { fullViewPrimary: false, transportPass: 'view' });
+  const o = input(g, f), t = g.encode(o);
+  assert.equal(g.getStatus().fullViewPrimary, false);
+  const guide = o.encoder.passes.findIndex(p => label(p) === 'optical-camera-guide');
+  assert.equal(guide, 1);
+  assert.equal(o.encoder.passes[0].dispatches.length, g.plan.tileCount * 7);
+  t.discard(); await g.dispose();
 });
 
 test('exact own/child payload matches aligned-role and static-demand plan with persistent readiness timings', async () => {
@@ -88,9 +100,11 @@ test('exact own/child payload matches aligned-role and static-demand plan with p
 test('sample shading completes before central overwrite, normal, reactive and temporal/display in that order', async () => {
   const f = fake(), g = await ready(f, { transportPass: 'view' }), o = input(g, f), t = g.encode(o), passes = o.encoder.passes;
   const guide = passes.findIndex(p => label(p) === 'optical-camera-guide');
-  assert.equal(guide, 1, 'All transport tiles complete in one pass before central overwrite');
+  assert.equal(guide, 2, 'Full primary and all tile shading complete before central overwrite');
   assert.ok(passes.slice(0, guide).flatMap(p => p.dispatches).some(p => p.pipeline.compute.entryPoint === 'directMain'));
-  assert.equal(passes[0].dispatches.length, g.plan.tileCount * 7, 'Primary, Direct5 and base remain present for every tile');
+  assert.equal(passes[0].dispatches.length, 1, 'One full-view primary dispatch');
+  assert.deepEqual(passes[0].dispatch, [Math.ceil(g.plan.width / 8), Math.ceil(g.plan.height / 8), 1]);
+  assert.equal(passes[1].dispatches.length, g.plan.tileCount * 6, 'Direct5 and base remain present for every tile without retracing primary');
   assert.deepEqual(passes.slice(guide).map(label), ['optical-camera-guide', 'optical-camera-normal',
     'optical-reactive-seed', 'optical-temporal-resolve', 'optical-temporal-display']);
   assert.ok(passes.every(p => p.ended));

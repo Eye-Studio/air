@@ -1,0 +1,51 @@
+{
+  "executionPassed": true,
+  "size": [
+    960,
+    544
+  ],
+  "comparison": "primary",
+  "sequence": [
+    "tiled",
+    "view",
+    "tiled"
+  ],
+  "measurement": "whole",
+  "comparedReadbacks": 14,
+  "before": {
+    "wholeGpuMs": 22.478848,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 20.77230000000054,
+    "finishMs": 0.44650000000001455,
+    "groups": {}
+  },
+  "candidate": {
+    "wholeGpuMs": 17.825792,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 20.11789999999928,
+    "finishMs": 0.4235000000007858,
+    "groups": {}
+  },
+  "repeat": {
+    "wholeGpuMs": 21.757952,
+    "passGpuMs": null,
+    "betweenPassMs": null,
+    "encodeMs": 20.534599999999045,
+    "finishMs": 0.4418000000005122,
+    "groups": {}
+  },
+  "gpuDrift": 0.03259259259259258,
+  "cpuDrift": 0.011508973077209779,
+  "gpuGain": 0.19407407407407418,
+  "cpuEncodeGain": 0.02593029251774004,
+  "stableGpu": true,
+  "stableCpu": true,
+  "schedulingAccepted": true,
+  "staticAccumulationAccepted": true,
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Same complete fresh transport; only full-view versus tiled primary visibility dispatch differ. Unwrapped CPU encode and two GPU marker passes. Not ordinary game FPS, camera-motion quality or whole-goal acceptance."
+}

@@ -22,8 +22,8 @@ const median = values => [...values].sort((a, b) => a - b)[values.length >> 1];
 
 /** Fresh shader execution from authenticated geometry/material inputs. Retained
  * radiance is NEVER an input. No browser presentation or whole-game FPS claim. */
-export async function run([modulePath, output, transportPass = 'staged', measurement = 'stages', bindingCache = 'off']) {
-  assert.ok(['view', 'staged'].includes(transportPass) && ['stages', 'whole', 'convergence'].includes(measurement) && ['off', 'on'].includes(bindingCache));
+export async function run([modulePath, output, transportPass = 'staged', measurement = 'stages', bindingCache = 'off', primary = 'tiled']) {
+  assert.ok(['view', 'staged'].includes(transportPass) && ['stages', 'whole', 'convergence'].includes(measurement) && ['off', 'on'].includes(bindingCache) && ['view', 'tiled'].includes(primary));
   const perPass = measurement === 'stages';
   const convergence = measurement === 'convergence';
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
@@ -93,7 +93,7 @@ export async function run([modulePath, output, transportPass = 'staged', measure
       const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass'))), profiler = createOpticalPassProfiler(device);
       graph = createWebGPUOpticalCameraGraph({ device: profiler.device, h,
         params: { maxSpheres: 32, worldGeometry: false, primaryWater: false, cloudTransport: false, primarySkyDeferred: false, lineLighting: false },
-        features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, transportPass, bindingCache: bindingCache === 'on',
+        features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, transportPass, bindingCache: bindingCache === 'on', fullViewPrimary: primary === 'view',
         saveSource: (id, code) => save(`${id}.wgsl`, code) });
       const prepareStart = performance.now(); await graph.prepare({ enabled: true }); const preparationMs = performance.now() - prepareStart;
       const before = graph.getStatus(), records = [], maxPasses = perPass ? graph.plan.tileCount * 16 + graph.plan.reactiveStepCount + 8 : 2;
@@ -171,7 +171,7 @@ export async function run([modulePath, output, transportPass = 'staged', measure
         betweenPassMs: perPass ? median(measured.map(r => r.betweenPassMs)) : null, encodeMs: median(measured.map(r => r.encodeMs)), finishMs: median(measured.map(r => r.finishMs)),
         groups: Object.fromEntries(names.map(name => [name, median(measured.map(r => r.groups[name]?.gpuMs ?? 0))])) };
       await graph.dispose();
-      return { executionPassed: true, size: [W, H], frames: FRAMES, warmupFrames: WARMUP, tileCount: graph.plan.tileCount, transportPass, measurement, bindingCache,
+      return { executionPassed: true, size: [W, H], frames: FRAMES, warmupFrames: WARMUP, tileCount: graph.plan.tileCount, transportPass, measurement, bindingCache, primary,
         characterTriangles: 94800, freshTransport: true, retainedHdrInputs: false, preparationMs, before, beforeDispose, afterDispose: graph.getStatus(),
         adapter: adapter.info, records, medians, errors, maxMotion, reactivePixels, expectedCount, staticAccumulationAccepted: expectedCount > 1, maxMeanError,
         ordinaryAccepted: false, qualityAccepted: false, performanceAccepted: false,
