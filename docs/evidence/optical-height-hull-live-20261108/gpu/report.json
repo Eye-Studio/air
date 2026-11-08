@@ -1,0 +1,4028 @@
+{
+  "executionPassed": true,
+  "size": [
+    96,
+    64
+  ],
+  "frames": 74,
+  "sampling": "dense",
+  "characterInputMode": "managed",
+  "characterInputsBefore": {
+    "enabled": true,
+    "closed": false,
+    "lost": false,
+    "ready": true,
+    "pending": false,
+    "failed": false,
+    "slots": 1,
+    "inFlight": 0,
+    "reservedBytes": 5777916,
+    "bytes": 1925972,
+    "lastSubmittedGeneration": 74,
+    "submissionValidation": "not-observed"
+  },
+  "characterInputsAfter": {
+    "enabled": false,
+    "closed": true,
+    "lost": false,
+    "ready": false,
+    "pending": false,
+    "failed": false,
+    "slots": 0,
+    "inFlight": 0,
+    "reservedBytes": 0,
+    "bytes": 0,
+    "lastSubmittedGeneration": 74,
+    "submissionValidation": "not-observed"
+  },
+  "sourceAsset": {
+    "path": "assets/character/breathing-idle-mesh.fbx",
+    "bytes": 17450288,
+    "sha256": "6263cbce830f9290bc7c813743125afe82d08197173588f746865ae462292916"
+  },
+  "characterTriangles": 94800,
+  "freshTransport": true,
+  "retainedHdrInputs": false,
+  "records": [
+    {
+      "frame": 1,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": true,
+      "maskPixels": 6144,
+      "maxMotion": 0,
+      "minimumCount": 1,
+      "sampleSha256": "64dc5d5667a9d851817305d714b269ce8f77ed53ab862d940b145625f1fb9386"
+    },
+    {
+      "frame": 2,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "3dcbb5d35c6971f8deaad9c00036e45053b2f3c2e062042a71904f0b1e8694e8"
+    },
+    {
+      "frame": 3,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "1380ec330bfd18182a74e627bde5ff0d54ddf3d7b821cd3a526510421cf03891"
+    },
+    {
+      "frame": 4,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 3,
+      "sampleSha256": "fc558fd534ebd26308a696dc0cd16ebc6742422c4093976bd3df48fcb4285384"
+    },
+    {
+      "frame": 5,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "0dc9b0e2402928b6d947f289028dcb7979913fd5fb7ddcecb9dfe5f9a27ea462"
+    },
+    {
+      "frame": 6,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "bd9632be1fcba53d7d26ec1739677149aaa869dc03812e09c88c95fe90dd34f2"
+    },
+    {
+      "frame": 7,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "f78fe0059514aa61f10dd898546916e19b4bc8df4a1e2f54161e68e4c8c9e632"
+    },
+    {
+      "frame": 8,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "0614816d0d8363e8a0fd74e2651634d167882c93c953c348cafce39d788b88fe"
+    },
+    {
+      "frame": 9,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "32b73e46a17862168cbc73a10e226dcb0438df56384096bf9fe5278a3f18a92a"
+    },
+    {
+      "frame": 10,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "0d84e44c0f07e2b4365a90513edd70d63a659ac8e2a12a75f32625a6a1c084f9"
+    },
+    {
+      "frame": 11,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "2f361fd649c76634c9cbe296e1ae1af4c80cd205733e5f7114b543dfc9d40c93"
+    },
+    {
+      "frame": 12,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "115ae40c3937b3b48e4dba0056ef4e2ff11d996ab00efe346c3ca0e0be06f390"
+    },
+    {
+      "frame": 13,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "770a844c5a757f9af94ab6751c89f29d54e6f00a2e036cfc4bae84726fbe84b2"
+    },
+    {
+      "frame": 14,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "2f18fda6aa330c5897405a566e3110a0abfe246d42107743d29dcb45e130dd31"
+    },
+    {
+      "frame": 15,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "dec7ccd28bdd913ce68286aaa80e63fe338644a0ccd2e0375e31ad0fe479ebf0"
+    },
+    {
+      "frame": 16,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 15,
+      "sampleSha256": "6737a26b903342218a199faee93fb267935f6c3b24051aef0c49fc97cfda37e3"
+    },
+    {
+      "frame": 17,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "db4ca83412fb29f0643261da8bc1073892625ad0ea151bf8ba6494c8d92ecbfd"
+    },
+    {
+      "frame": 18,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "5e197cbe68f3471e651f0e3311c98df8502fa74d8b38b3375d2a22ecfb7d9e86"
+    },
+    {
+      "frame": 19,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "37e8fb67a337e04af02376e36a39944200ed5336bd99977bf6f2124dc4c34081"
+    },
+    {
+      "frame": 20,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "00d4d94e1dbeea92eaa791f78d54355bc71a51f6295eb61d17c6a49d6f5424b4"
+    },
+    {
+      "frame": 21,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "264d8cd9bc19b67caea77bae491193202b97f5578185c875f97cee11b9a7faf0"
+    },
+    {
+      "frame": 22,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "adbf3379e017dbdb7520b5cd95a779b2f207467daed80f5eb3f65aa4c5bc69d3"
+    },
+    {
+      "frame": 23,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "473cf7166dfa61924d36b510037d7b0707b639acbcc0173828135f485e335d11"
+    },
+    {
+      "frame": 24,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "5127e80cd4a03a7994afce1bd732c6d800db5b6d416dd1e28ee17dcdaca881ef"
+    },
+    {
+      "frame": 25,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "534f5499e5f541d781690c849dd4505eaa7aeadc6106248998a0e0e73776b1a9"
+    },
+    {
+      "frame": 26,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "8b6ddf511fd4f772bf022afc731d6298de9137deae2e98e42018d438abcae356"
+    },
+    {
+      "frame": 27,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "8a73dca8536a5d16edbb1f16ca16a619e720fccfe9a21af822a71e1c65c481b8"
+    },
+    {
+      "frame": 28,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "c1f5e9e623eb3484f908bb478230c3d3c0e551c4c3498a4ef9e206717dff2f53"
+    },
+    {
+      "frame": 29,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "72a317e8574d8bc9d1a9792f2f88eeb7d4d0c8cf6a5879425a2a35593215f076"
+    },
+    {
+      "frame": 30,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "d0654aaf96a84d73cf6c20409f28efa32017ece4ec0188a74850d5cd0a69ff7d"
+    },
+    {
+      "frame": 31,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "9ff3a1d64e8fb5466bea89f39751d8f6f66c7145473126948d25fe9f75a165e6"
+    },
+    {
+      "frame": 32,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 31,
+      "sampleSha256": "7eead6b7d1e71ac79d5b77ad76136a3206cd026a81d8b91150b46e4e8349d3a1"
+    },
+    {
+      "frame": 33,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "cde5c80d3d3a576f25940c37da4e37152bf1e535823542f45d1ec4627d478728"
+    },
+    {
+      "frame": 34,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "e8e7a86b6f9764f07d85b2c548e289343b21c63c1621cb5235d27bd2767fa849"
+    },
+    {
+      "frame": 35,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "2e3f35d7fdee7b2d107f2ed58d01a5bd093b557966720b06738c2600b7adf46f"
+    },
+    {
+      "frame": 36,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "0febfcc564b934b31c2bc5b233e08a6fed9b686c5f5ace5b76055acd104c6486"
+    },
+    {
+      "frame": 37,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "aff56e1c4f614ed6a929582680b0ee98c0d607d46e13e5eb8e86dc2afa4b61da"
+    },
+    {
+      "frame": 38,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "b732f548c046174bc1254e9bcca1a7dbb90addf2e3198b8bda24f6c4dd17654f"
+    },
+    {
+      "frame": 39,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "e0774a3ccb584abdf298494e110db04c03faeb6f6093f83f13504848d4377742"
+    },
+    {
+      "frame": 40,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "b14ba464162942cd33e2535457febb874eef37a09a92fc5121a9918e56a97dec"
+    },
+    {
+      "frame": 41,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "6d1f76b849e603169601173d765cf6e6d5af473d090b924a3870b89e39510a38"
+    },
+    {
+      "frame": 42,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "d3dac964bdb323869291e7c8bd62dbb677e35f676323ef9b45586886fd9190a1"
+    },
+    {
+      "frame": 43,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "a0b4d829ff9cf8d455a61d818ef5ab475c83da4501a72dcb85d8c4a1d95867ac"
+    },
+    {
+      "frame": 44,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "26ea29ca3c19e0a44fd3ca3004e1662eaecc4539091b88b7bd29489d7faaff34"
+    },
+    {
+      "frame": 45,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "bb1d9bee0bc1e1bc4a212784cb360c9976d997e43b3fea9dc84b3acdd0cf4280"
+    },
+    {
+      "frame": 46,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "258b2e0367d5356bdb76171ca5d935db54bd8ca5825f548a1ed2eba0336ffc49"
+    },
+    {
+      "frame": 47,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "a668f6e6e91050548774478b2eb1d3d1f5cf5a01a01ba1c03fb1edf8fc3e1c6f"
+    },
+    {
+      "frame": 48,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "5d751a5c2933ad06bdbb3b0b9302ba5f0ae8aff5ac0ff0376bd32b287377e421"
+    },
+    {
+      "frame": 49,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "8306020834d07d0a8a9aec712dfbf591f8a16437179e8296bea1f7953631eb0d"
+    },
+    {
+      "frame": 50,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "ed94bde2c4727f708408758561f6e7f6ebc9da7339829c12293cdd538fc8c8c3"
+    },
+    {
+      "frame": 51,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "aa5e8749941b750e97c142577ce5ab1c66068d7bcfb65493b5152e19a580db8a"
+    },
+    {
+      "frame": 52,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "1aaef4ce301b3255fcd2c429ff90c3416880095d374a9281551ca2567363566c"
+    },
+    {
+      "frame": 53,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "0f0103e4616025333d8b6e455bb7b08cc06005d0f60dd700da45346710df91b4"
+    },
+    {
+      "frame": 54,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "0ddf8562c8341a74f77f68347fc40285b985a0bd7fe947a79fa682a95d822d36"
+    },
+    {
+      "frame": 55,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "b80e4871b0683644be48b7f5aacc8ca3d5c1727f85f63032014b586f0dc85d89"
+    },
+    {
+      "frame": 56,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "42a75da9585b8d824c83f40c7df61de8e1e54001d39946fad5eec3178fddfae6"
+    },
+    {
+      "frame": 57,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "478a6d7c8cd765c5ee4d8d7c820c2e91c34a4108b79d27b04193f33b7a5b94a3"
+    },
+    {
+      "frame": 58,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "5a104bfd241e3a2be43958fa8a9b93cdfdcf5533ac3a71bfa08f6af6b06644c6"
+    },
+    {
+      "frame": 59,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "19304eb81cd590fe2bfa1b68409f5a071216f2791d692a93914f21d7f8c770d3"
+    },
+    {
+      "frame": 60,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "b18e05f7ac32e755cb3d19dc961f2872ea90366fd5a1e7ba7f5437343a8cb165"
+    },
+    {
+      "frame": 61,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "cfa06815037436cf1d479e83376d09e59e8b578c9ade1aefe63f9890ae180c4d"
+    },
+    {
+      "frame": 62,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "ecc10619c580d550f1dba7fa5164d572ec8fa88f6953090965b140d8452a3cd1"
+    },
+    {
+      "frame": 63,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": null,
+      "maxMotion": null,
+      "minimumCount": null,
+      "sampleSha256": "a3aa0f099f8278d7c61b3c0845cd8adbdc9aa55a7746db953404e31f48dc63ac"
+    },
+    {
+      "frame": 64,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 63,
+      "sampleSha256": "0bc1ae13db2309bc04b495307a7c83e858f31a942126a8eba0e760b89b14fe99"
+    },
+    {
+      "frame": 65,
+      "poseId": 1,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 6144,
+      "maxMotion": 17.875,
+      "minimumCount": 1,
+      "sampleSha256": "37c01ba21bb3156394440d743027c1d485887eeaed96ff7d527df798a03319a7"
+    },
+    {
+      "frame": 66,
+      "poseId": 1,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 1,
+      "sampleSha256": "64431cb758391eb77be6b8295b46e6443fb17f686a57eba8d210f35e66e0a5f5"
+    },
+    {
+      "frame": 67,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 6144,
+      "maxMotion": 17.875,
+      "minimumCount": 1,
+      "sampleSha256": "1380ec330bfd18182a74e627bde5ff0d54ddf3d7b821cd3a526510421cf03891"
+    },
+    {
+      "frame": 68,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 1,
+      "sampleSha256": "fc558fd534ebd26308a696dc0cd16ebc6742422c4093976bd3df48fcb4285384"
+    },
+    {
+      "frame": 69,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0.03,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 6144,
+      "maxMotion": 2.681640625,
+      "minimumCount": 1,
+      "sampleSha256": "c2c8b17f79f414e26f4c17e408801844b225a1055a78eae90c849d342fc18a45"
+    },
+    {
+      "frame": 70,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0.03,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 1,
+      "sampleSha256": "67a96c26985060fccd66759555871deb4a8269be91f59ad0a088fedac567f177"
+    },
+    {
+      "frame": 71,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0.06,
+          0,
+          0
+        ],
+        "forward": [
+          -0.01999600119960014,
+          0,
+          0.9998000599800071
+        ],
+        "right": [
+          0.9998000599800071,
+          0,
+          0.01999600119960014
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 6144,
+      "maxMotion": 2.6611046017892592,
+      "minimumCount": 1,
+      "sampleSha256": "2f2576470b33291228bdc0abcdea859bfbeee808ba33381f22334211f539957d"
+    },
+    {
+      "frame": 72,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0.06,
+          0,
+          0
+        ],
+        "forward": [
+          -0.01999600119960014,
+          0,
+          0.9998000599800071
+        ],
+        "right": [
+          0.9998000599800071,
+          0,
+          0.01999600119960014
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 4,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 1,
+      "sampleSha256": "072d90a0ce847484d90876a30943b68174fb6672f1aedb15e4b8f21a4d8df48f"
+    },
+    {
+      "frame": 73,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0.06,
+          0,
+          0
+        ],
+        "forward": [
+          -0.01999600119960014,
+          0,
+          0.9998000599800071
+        ],
+        "right": [
+          0.9998000599800071,
+          0,
+          0.01999600119960014
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 3,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 6144,
+      "maxMotion": 0,
+      "minimumCount": 1,
+      "sampleSha256": "95812b8969fd03183a1e9548fa946467042eb5803de5d2da352c2f4229a05003"
+    },
+    {
+      "frame": 74,
+      "poseId": 0,
+      "camera": {
+        "position": [
+          0.06,
+          0,
+          0
+        ],
+        "forward": [
+          -0.01999600119960014,
+          0,
+          0.9998000599800071
+        ],
+        "right": [
+          0.9998000599800071,
+          0,
+          0.01999600119960014
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "width": 96,
+        "height": 64,
+        "fov": 60,
+        "apertureDiameter": 0.3,
+        "focusDistance": 3,
+        "ySign": -1
+      },
+      "global": false,
+      "maskPixels": 0,
+      "maxMotion": 0,
+      "minimumCount": 1,
+      "sampleSha256": "662ac7ce83b908dcc0192c93f3aa6c847f26c1eec8e16f358d0f1ce4e69ec8c7"
+    }
+  ],
+  "maxMeanError": 0.000004041762579731767,
+  "before": {
+    "requested": true,
+    "closed": false,
+    "ready": true,
+    "inFlight": 0,
+    "encoded": false,
+    "retainedBytes": 7334816,
+    "budgetBytes": 7334912,
+    "resources": 67,
+    "transportPass": "staged",
+    "fullViewPrimary": true,
+    "sparseSamples": false,
+    "temporal": {
+      "requested": true,
+      "closed": false,
+      "lost": false,
+      "changing": false,
+      "guideHistory": "borrowed",
+      "sampling": "dense",
+      "ready": true,
+      "retainedBytes": 294912,
+      "maxRetainedBytes": 295008,
+      "inFlight": 0,
+      "encoded": false,
+      "previousGeneration": null,
+      "lastSubmittedGeneration": -1,
+      "size": [
+        96,
+        64
+      ],
+      "failure": null,
+      "ordinaryAccepted": false,
+      "stages": [
+        {
+          "id": "resolve",
+          "state": "ready",
+          "milliseconds": 38.32930000000124
+        },
+        {
+          "id": "display",
+          "state": "ready",
+          "milliseconds": 6.2752999999993335
+        }
+      ]
+    },
+    "transport": {
+      "ready": true,
+      "requested": true,
+      "closed": false,
+      "capacity": [
+        64,
+        64
+      ],
+      "maxTiles": 1,
+      "recordBytes": 6225920,
+      "bindingCache": {
+        "enabled": false,
+        "hits": {
+          "io": 0,
+          "optical": 0,
+          "tile": 0,
+          "records": 0
+        },
+        "misses": {
+          "io": 0,
+          "optical": 0,
+          "tile": 0,
+          "records": 0
+        },
+        "ioBundles": 0,
+        "opticalBundles": 0,
+        "tileEntries": 0,
+        "tileLimit": 256,
+        "recordGroups": 0
+      },
+      "output": "scratch",
+      "scope": "dry-lab-hdr",
+      "ordinaryAccepted": false,
+      "failure": null,
+      "stages": [
+        {
+          "id": "primary",
+          "state": "ready",
+          "milliseconds": 308.8685999999998
+        },
+        {
+          "id": "center",
+          "state": "ready",
+          "milliseconds": 393.991
+        },
+        {
+          "id": "direct:direct-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 110.10980000000018
+        },
+        {
+          "id": "direct:direct-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 253.14840000000004
+        },
+        {
+          "id": "direct:direct-solar-visibility.wgsl",
+          "state": "ready",
+          "milliseconds": 219.96219999999994
+        },
+        {
+          "id": "direct:direct-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 43.86440000000039
+        },
+        {
+          "id": "direct:direct-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 39.44470000000001
+        },
+        {
+          "id": "specular:specular-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 34.22410000000036
+        },
+        {
+          "id": "specular:specular-expand.wgsl",
+          "state": "ready",
+          "milliseconds": 507.84120000000075
+        },
+        {
+          "id": "specular:specular-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 276.90080000000034
+        },
+        {
+          "id": "specular:specular-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 328.33470000000034
+        },
+        {
+          "id": "specular:specular-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 42.91619999999966
+        },
+        {
+          "id": "glossy:glossy-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 35.345800000000054
+        },
+        {
+          "id": "glossy:glossy-center.wgsl",
+          "state": "ready",
+          "milliseconds": 502.7312000000002
+        },
+        {
+          "id": "glossy:glossy-rays.wgsl",
+          "state": "ready",
+          "milliseconds": 309.03169999999955
+        },
+        {
+          "id": "glossy:glossy-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 935.7584000000006
+        },
+        {
+          "id": "glossy:glossy-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 52.5671999999995
+        }
+      ]
+    },
+    "failure": null,
+    "stages": [
+      {
+        "id": "guide",
+        "state": "ready",
+        "milliseconds": 370.3690999999999
+      },
+      {
+        "id": "normal",
+        "state": "ready",
+        "milliseconds": 5.702900000000227
+      }
+    ],
+    "ordinaryAccepted": false
+  },
+  "beforeDispose": {
+    "requested": true,
+    "closed": false,
+    "ready": true,
+    "inFlight": 0,
+    "encoded": false,
+    "retainedBytes": 7334848,
+    "budgetBytes": 7334912,
+    "resources": 67,
+    "transportPass": "staged",
+    "fullViewPrimary": true,
+    "sparseSamples": false,
+    "temporal": {
+      "requested": true,
+      "closed": false,
+      "lost": false,
+      "changing": false,
+      "guideHistory": "borrowed",
+      "sampling": "dense",
+      "ready": true,
+      "retainedBytes": 294944,
+      "maxRetainedBytes": 295008,
+      "inFlight": 0,
+      "encoded": false,
+      "previousGeneration": 74,
+      "lastSubmittedGeneration": 74,
+      "size": [
+        96,
+        64
+      ],
+      "failure": null,
+      "ordinaryAccepted": false,
+      "stages": [
+        {
+          "id": "resolve",
+          "state": "ready",
+          "milliseconds": 38.32930000000124
+        },
+        {
+          "id": "display",
+          "state": "ready",
+          "milliseconds": 6.2752999999993335
+        }
+      ]
+    },
+    "transport": {
+      "ready": true,
+      "requested": true,
+      "closed": false,
+      "capacity": [
+        64,
+        64
+      ],
+      "maxTiles": 1,
+      "recordBytes": 6225920,
+      "bindingCache": {
+        "enabled": false,
+        "hits": {
+          "io": 0,
+          "optical": 0,
+          "tile": 0,
+          "records": 0
+        },
+        "misses": {
+          "io": 0,
+          "optical": 0,
+          "tile": 0,
+          "records": 0
+        },
+        "ioBundles": 0,
+        "opticalBundles": 0,
+        "tileEntries": 0,
+        "tileLimit": 256,
+        "recordGroups": 0
+      },
+      "output": "scratch",
+      "scope": "dry-lab-hdr",
+      "ordinaryAccepted": false,
+      "failure": null,
+      "stages": [
+        {
+          "id": "primary",
+          "state": "ready",
+          "milliseconds": 308.8685999999998
+        },
+        {
+          "id": "center",
+          "state": "ready",
+          "milliseconds": 393.991
+        },
+        {
+          "id": "direct:direct-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 110.10980000000018
+        },
+        {
+          "id": "direct:direct-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 253.14840000000004
+        },
+        {
+          "id": "direct:direct-solar-visibility.wgsl",
+          "state": "ready",
+          "milliseconds": 219.96219999999994
+        },
+        {
+          "id": "direct:direct-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 43.86440000000039
+        },
+        {
+          "id": "direct:direct-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 39.44470000000001
+        },
+        {
+          "id": "specular:specular-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 34.22410000000036
+        },
+        {
+          "id": "specular:specular-expand.wgsl",
+          "state": "ready",
+          "milliseconds": 507.84120000000075
+        },
+        {
+          "id": "specular:specular-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 276.90080000000034
+        },
+        {
+          "id": "specular:specular-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 328.33470000000034
+        },
+        {
+          "id": "specular:specular-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 42.91619999999966
+        },
+        {
+          "id": "glossy:glossy-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 35.345800000000054
+        },
+        {
+          "id": "glossy:glossy-center.wgsl",
+          "state": "ready",
+          "milliseconds": 502.7312000000002
+        },
+        {
+          "id": "glossy:glossy-rays.wgsl",
+          "state": "ready",
+          "milliseconds": 309.03169999999955
+        },
+        {
+          "id": "glossy:glossy-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 935.7584000000006
+        },
+        {
+          "id": "glossy:glossy-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 52.5671999999995
+        }
+      ]
+    },
+    "failure": null,
+    "stages": [
+      {
+        "id": "guide",
+        "state": "ready",
+        "milliseconds": 370.3690999999999
+      },
+      {
+        "id": "normal",
+        "state": "ready",
+        "milliseconds": 5.702900000000227
+      }
+    ],
+    "ordinaryAccepted": false
+  },
+  "afterDispose": {
+    "requested": false,
+    "closed": true,
+    "ready": false,
+    "inFlight": 0,
+    "encoded": false,
+    "retainedBytes": 0,
+    "budgetBytes": 7334912,
+    "resources": 0,
+    "transportPass": "staged",
+    "fullViewPrimary": true,
+    "sparseSamples": false,
+    "temporal": {
+      "requested": false,
+      "closed": true,
+      "lost": false,
+      "changing": false,
+      "guideHistory": "borrowed",
+      "sampling": "dense",
+      "ready": true,
+      "retainedBytes": 0,
+      "maxRetainedBytes": 295008,
+      "inFlight": 0,
+      "encoded": false,
+      "previousGeneration": null,
+      "lastSubmittedGeneration": 74,
+      "size": null,
+      "failure": null,
+      "ordinaryAccepted": false,
+      "stages": [
+        {
+          "id": "resolve",
+          "state": "ready",
+          "milliseconds": 38.32930000000124
+        },
+        {
+          "id": "display",
+          "state": "ready",
+          "milliseconds": 6.2752999999993335
+        }
+      ]
+    },
+    "transport": {
+      "ready": false,
+      "requested": false,
+      "closed": true,
+      "capacity": [
+        64,
+        64
+      ],
+      "maxTiles": 1,
+      "recordBytes": 0,
+      "bindingCache": {
+        "enabled": false,
+        "hits": {
+          "io": 0,
+          "optical": 0,
+          "tile": 0,
+          "records": 0
+        },
+        "misses": {
+          "io": 0,
+          "optical": 0,
+          "tile": 0,
+          "records": 0
+        },
+        "ioBundles": 0,
+        "opticalBundles": 0,
+        "tileEntries": 0,
+        "tileLimit": 256,
+        "recordGroups": 0
+      },
+      "output": "scratch",
+      "scope": "dry-lab-hdr",
+      "ordinaryAccepted": false,
+      "failure": null,
+      "stages": [
+        {
+          "id": "primary",
+          "state": "ready",
+          "milliseconds": 308.8685999999998
+        },
+        {
+          "id": "center",
+          "state": "ready",
+          "milliseconds": 393.991
+        },
+        {
+          "id": "direct:direct-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 110.10980000000018
+        },
+        {
+          "id": "direct:direct-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 253.14840000000004
+        },
+        {
+          "id": "direct:direct-solar-visibility.wgsl",
+          "state": "ready",
+          "milliseconds": 219.96219999999994
+        },
+        {
+          "id": "direct:direct-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 43.86440000000039
+        },
+        {
+          "id": "direct:direct-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 39.44470000000001
+        },
+        {
+          "id": "specular:specular-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 34.22410000000036
+        },
+        {
+          "id": "specular:specular-expand.wgsl",
+          "state": "ready",
+          "milliseconds": 507.84120000000075
+        },
+        {
+          "id": "specular:specular-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 276.90080000000034
+        },
+        {
+          "id": "specular:specular-solar-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 328.33470000000034
+        },
+        {
+          "id": "specular:specular-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 42.91619999999966
+        },
+        {
+          "id": "glossy:glossy-prepare.wgsl",
+          "state": "ready",
+          "milliseconds": 35.345800000000054
+        },
+        {
+          "id": "glossy:glossy-center.wgsl",
+          "state": "ready",
+          "milliseconds": 502.7312000000002
+        },
+        {
+          "id": "glossy:glossy-rays.wgsl",
+          "state": "ready",
+          "milliseconds": 309.03169999999955
+        },
+        {
+          "id": "glossy:glossy-lighting.wgsl",
+          "state": "ready",
+          "milliseconds": 935.7584000000006
+        },
+        {
+          "id": "glossy:glossy-compose.wgsl",
+          "state": "ready",
+          "milliseconds": 52.5671999999995
+        }
+      ]
+    },
+    "failure": null,
+    "stages": [
+      {
+        "id": "guide",
+        "state": "ready",
+        "milliseconds": 370.3690999999999
+      },
+      {
+        "id": "normal",
+        "state": "ready",
+        "milliseconds": 5.702900000000227
+      }
+    ],
+    "ordinaryAccepted": false
+  },
+  "timestamp": true,
+  "errors": [],
+  "baselineComparison": {
+    "byteExactReadbacks": 105,
+    "sampleFrames": 74,
+    "baselineArchive": "optical-live-graph-20261108",
+    "savedBytes": 293664
+  },
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Fresh Direct/Specular/Glossy physical sample, central full-mesh guide, transport support and temporal owner in one graph with real pose/sphere/camera/optics changes. Controlled dry point-lit scene, not ordinary game/line/world/water/indirect/native GPU or game FPS.",
+  "pins": {
+    "input-scene-uniform.bin": {
+      "bytes": 512,
+      "sha256": "9401c835c526fcd544b904e36c61a65c13c03c7cc610b6041c13ef51732a23c0"
+    },
+    "input-scene-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "2940b2bf967f689dfcf1976f2f28e9309f332a28452f4e6d28a28d8f5744c761"
+    },
+    "input-scene-boxes.bin": {
+      "bytes": 96,
+      "sha256": "9a77e489a865c559a07f663b4062166d996d126314c65eb66e20345a7439bc46"
+    },
+    "pose0-packet.bin": {
+      "bytes": 12134368,
+      "sha256": "1c8daac35417762fdbb4898c1157325548030e4c9b3a9426938ea32d456cc505"
+    },
+    "pose0-positions.bin": {
+      "bytes": 788292,
+      "sha256": "95665dcc75b2edc24afd3f89d6059d9e8c0b91e2e0fc598c8aa7cad9b755d7cb"
+    },
+    "pose1-packet.bin": {
+      "bytes": 12134368,
+      "sha256": "4609035fa5a2a0fcec1bc3e7ed5bd747799fb83f20a368b67352eb7a240b5190"
+    },
+    "pose1-positions.bin": {
+      "bytes": 788292,
+      "sha256": "7ae630f8376c1c4b7f68fc27a9ee6afe5ea55710aa5265e962d830275ba8e897"
+    },
+    "indices.bin": {
+      "bytes": 1137600,
+      "sha256": "4b4cccdc0d23fc5ab46cf941260495d23e73bfdf262bb00a7f4df408e3d1dcd1"
+    },
+    "uv.bin": {
+      "bytes": 525528,
+      "sha256": "c77dcf8f7a9d409debd6ad5943f75c32f41fd9fae4bff41da2d0178ce1fda03a"
+    },
+    "scene-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "scene-boxes.bin": {
+      "bytes": 96,
+      "sha256": "f430c5d3d7f1b9883824316a9d8623845d817edce0279c4618c09c54475d2068"
+    },
+    "texture-color.png": {
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    "texture-normal.png": {
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    "texture-roughness.png": {
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    "input-scene-binding12.bin": {
+      "bytes": 48,
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "input-scene-binding16.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "input-scene-binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "input-dummy-texture.bin": {
+      "bytes": 4,
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e"
+    },
+    "transport-primary.wgsl": {
+      "bytes": 57266,
+      "sha256": "28555a88854bcafe1627997eaa51f3ed6588ef47323635761760048f05dfba4c"
+    },
+    "transport-center.wgsl": {
+      "bytes": 56997,
+      "sha256": "373b8fddacc333f015e0578af663ac9bf4e1a4a666aa250c8cc4b199f09a8cbf"
+    },
+    "transport-direct-direct-prepare.wgsl.wgsl": {
+      "bytes": 33737,
+      "sha256": "e3203517f44de394f3d8f6ed08380bd0a685e0371b0f1068703b62ea7e1f176d"
+    },
+    "transport-direct-direct-lighting.wgsl.wgsl": {
+      "bytes": 38757,
+      "sha256": "718928fdd97fd2311f24f342f8cf08738897e6d11c7e31fce1eaf2bd414683a6"
+    },
+    "transport-direct-direct-solar-visibility.wgsl.wgsl": {
+      "bytes": 35566,
+      "sha256": "f0015a4ab797546b13f9dc538c74fec3a16a54dc4cf97d23d880682d69f723da"
+    },
+    "transport-direct-direct-solar-lighting.wgsl.wgsl": {
+      "bytes": 25625,
+      "sha256": "494aab208007c66258c395a146ed082ae32bbd6335eaf26974068f0cb400b36a"
+    },
+    "transport-direct-direct-compose.wgsl.wgsl": {
+      "bytes": 23182,
+      "sha256": "8168ced00159447aa161d3a42d84eb0cb6a5e6c3c45d0d272a27e1a5a1a152a1"
+    },
+    "transport-specular-specular-prepare.wgsl.wgsl": {
+      "bytes": 21202,
+      "sha256": "c8a1019dd27c142afac529190b7106e71d60778f8965c40fbb316e255e96b8d4"
+    },
+    "transport-specular-specular-expand.wgsl.wgsl": {
+      "bytes": 56270,
+      "sha256": "683da933c9b43d32ac91fbc1c0444501d9b06546177d0fba8ba8281f457859c3"
+    },
+    "transport-specular-specular-lighting.wgsl.wgsl": {
+      "bytes": 34308,
+      "sha256": "5be200c38409d9babbad03f57ae3c62a4c3c21fa93b28b83178755ea6916e245"
+    },
+    "transport-specular-specular-solar-lighting.wgsl.wgsl": {
+      "bytes": 47766,
+      "sha256": "cbf94b72bdb5cead8abe70f2da2701d5ff4bd0f84895f45c5f72fd16afc34ba5"
+    },
+    "transport-specular-specular-compose.wgsl.wgsl": {
+      "bytes": 23035,
+      "sha256": "d74bd9edcb43198ddde0b08f550ad6e50c6730210fddf7cfcbd924acf7ab0567"
+    },
+    "transport-glossy-glossy-prepare.wgsl.wgsl": {
+      "bytes": 21855,
+      "sha256": "a043ebda5d3a96e46162a2935e703353d7b65d80270c26d0cba4a2cbb650cd38"
+    },
+    "transport-glossy-glossy-center.wgsl.wgsl": {
+      "bytes": 57378,
+      "sha256": "68a4e6b003a6b881980ab4a3117e88d5e1dc62b157093d474c84d749aaf65bd0"
+    },
+    "transport-glossy-glossy-rays.wgsl.wgsl": {
+      "bytes": 57342,
+      "sha256": "e408b436f3fdb645b0cc7dcb27a0be650460434da23b9f5fe62edbcf83a38ee8"
+    },
+    "transport-glossy-glossy-lighting.wgsl.wgsl": {
+      "bytes": 56047,
+      "sha256": "05fee11a86b72d255c4408f874a4903de570cb6cb2796a898bdc7437abbf3708"
+    },
+    "transport-glossy-glossy-compose.wgsl.wgsl": {
+      "bytes": 23709,
+      "sha256": "94935bab0080eb2457107b3a07a9b8eb8511818671e3f8df4ae697f91142fe0b"
+    },
+    "temporal-resolve.wgsl": {
+      "bytes": 4285,
+      "sha256": "a80c5e812a6a0b1fab604096a2d3fb1f3a4fa8f1abeb16da57e72976e508a314"
+    },
+    "temporal-display.wgsl": {
+      "bytes": 538,
+      "sha256": "45e9d3883b79fd71a2fae699b3e1d42e84f31f34aea0eae804778155ca3b55b0"
+    },
+    "reactive-seed.wgsl": {
+      "bytes": 3313,
+      "sha256": "9d2a82a94536c66b6f82aef1dc952c3636bffde47366ea60f48fc4163ce40899"
+    },
+    "reactive-step.wgsl": {
+      "bytes": 935,
+      "sha256": "54b4748ab375cdd7c77d1fd707d916cfa7333c61e65d76c44d6facc4c9ec4450"
+    },
+    "reactive-finish.wgsl": {
+      "bytes": 1076,
+      "sha256": "f7a00dce93b63dbbba279e894aee46e6a1edf5fc67ccdd28ff4514bb83110a6a"
+    },
+    "guide.wgsl": {
+      "bytes": 66143,
+      "sha256": "81a24d2440abc116a0a8711950c39dc7a1baada719c83f36b86005178e09b384"
+    },
+    "normal.wgsl": {
+      "bytes": 418,
+      "sha256": "7e2b55e75abf917423c788bac5cc71b627678f7e4ec6d584b497b44b1ecf11a8"
+    },
+    "frame1-sample.bin": {
+      "bytes": 49152,
+      "sha256": "64dc5d5667a9d851817305d714b269ce8f77ed53ab862d940b145625f1fb9386"
+    },
+    "frame1-guide.bin": {
+      "bytes": 98304,
+      "sha256": "271ad9317b3af919592894e7956fc44130f095ad792c0053bec1d1e1901b1a10"
+    },
+    "frame1-normal.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "frame1-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame1-mask.bin": {
+      "bytes": 24576,
+      "sha256": "0f9e284e586ec71ae0ac89673cee97d693d549c768c8221e6719c8a6a928945d"
+    },
+    "frame1-mean.bin": {
+      "bytes": 98304,
+      "sha256": "c1bd9e7dc5ac066a0eb23ee73a845082fa6c1a0ec313e4bc884457c40a00a0c6"
+    },
+    "frame1-display.bin": {
+      "bytes": 49152,
+      "sha256": "64dc5d5667a9d851817305d714b269ce8f77ed53ab862d940b145625f1fb9386"
+    },
+    "frame4-sample.bin": {
+      "bytes": 49152,
+      "sha256": "fc558fd534ebd26308a696dc0cd16ebc6742422c4093976bd3df48fcb4285384"
+    },
+    "frame4-guide.bin": {
+      "bytes": 98304,
+      "sha256": "271ad9317b3af919592894e7956fc44130f095ad792c0053bec1d1e1901b1a10"
+    },
+    "frame4-normal.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "frame4-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame4-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame4-mean.bin": {
+      "bytes": 98304,
+      "sha256": "a17c8e45581552c0630cba48bdaec3f900cf1fcefc714e07065e48a5927d1fea"
+    },
+    "frame4-display.bin": {
+      "bytes": 49152,
+      "sha256": "cb1b284137ab9c86723716f16ad0bcd6ca97fea0e3c063bcc70209b50c63c008"
+    },
+    "frame16-sample.bin": {
+      "bytes": 49152,
+      "sha256": "6737a26b903342218a199faee93fb267935f6c3b24051aef0c49fc97cfda37e3"
+    },
+    "frame16-guide.bin": {
+      "bytes": 98304,
+      "sha256": "271ad9317b3af919592894e7956fc44130f095ad792c0053bec1d1e1901b1a10"
+    },
+    "frame16-normal.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "frame16-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame16-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame16-mean.bin": {
+      "bytes": 98304,
+      "sha256": "1df6178398e87d1711748ccc7e0a121fb801167e2903a3e964d2cbec764e30dc"
+    },
+    "frame16-display.bin": {
+      "bytes": 49152,
+      "sha256": "9757487415de215f9769430bb2475dc485285a64fcffdd433b4716b975b2686b"
+    },
+    "frame32-sample.bin": {
+      "bytes": 49152,
+      "sha256": "7eead6b7d1e71ac79d5b77ad76136a3206cd026a81d8b91150b46e4e8349d3a1"
+    },
+    "frame32-guide.bin": {
+      "bytes": 98304,
+      "sha256": "271ad9317b3af919592894e7956fc44130f095ad792c0053bec1d1e1901b1a10"
+    },
+    "frame32-normal.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "frame32-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame32-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame32-mean.bin": {
+      "bytes": 98304,
+      "sha256": "1495e5146433f2a7a7d882a97f54e7b37e637226c8e692e897950265256a5bc0"
+    },
+    "frame32-display.bin": {
+      "bytes": 49152,
+      "sha256": "4728779b607f0660dee32cdac40310d31ed84351eacc996a8df29dd84fd4c854"
+    },
+    "frame64-sample.bin": {
+      "bytes": 49152,
+      "sha256": "0bc1ae13db2309bc04b495307a7c83e858f31a942126a8eba0e760b89b14fe99"
+    },
+    "frame64-guide.bin": {
+      "bytes": 98304,
+      "sha256": "271ad9317b3af919592894e7956fc44130f095ad792c0053bec1d1e1901b1a10"
+    },
+    "frame64-normal.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "frame64-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame64-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame64-mean.bin": {
+      "bytes": 98304,
+      "sha256": "146d7e92d9b61a33fc5fc5d7d306784142f9c712e7c1238c63f416eb132ee56f"
+    },
+    "frame64-display.bin": {
+      "bytes": 49152,
+      "sha256": "2615433c2e10759175c0225e4fcee12782816378bfc392e48f884faac57545a5"
+    },
+    "static-reference-f64.bin": {
+      "bytes": 147456,
+      "sha256": "2ffc332cf8fbc00370f5cbe9b37e2ff52beb76194c5456cb9cdf679505b765a4"
+    },
+    "frame65-sample.bin": {
+      "bytes": 49152,
+      "sha256": "37c01ba21bb3156394440d743027c1d485887eeaed96ff7d527df798a03319a7"
+    },
+    "frame65-guide.bin": {
+      "bytes": 98304,
+      "sha256": "f155ee5dda0acb7178bfb7c0558ef28858e249e0377491ed83bab2c5c38ccd74"
+    },
+    "frame65-normal.bin": {
+      "bytes": 49152,
+      "sha256": "8f333621f5649baebe29ae5c7216dc7f6d7e9450bdefc49e60773b50b1f40c29"
+    },
+    "frame65-motion.bin": {
+      "bytes": 49152,
+      "sha256": "4be7309256066f30b7b78d46085803224a08556a0306d5052fe5ecdee5aafdba"
+    },
+    "frame65-mask.bin": {
+      "bytes": 24576,
+      "sha256": "0f9e284e586ec71ae0ac89673cee97d693d549c768c8221e6719c8a6a928945d"
+    },
+    "frame65-mean.bin": {
+      "bytes": 98304,
+      "sha256": "1717e29030dda255b97f6d8344c62c30f4bded1ac265dafa5e39f3bd72607904"
+    },
+    "frame65-display.bin": {
+      "bytes": 49152,
+      "sha256": "37c01ba21bb3156394440d743027c1d485887eeaed96ff7d527df798a03319a7"
+    },
+    "frame65-uniform.bin": {
+      "bytes": 512,
+      "sha256": "59af5ebc39e2ec93c4d7a740984e11e5bb45c60eae9d13ba1b469b48cd0fd71b"
+    },
+    "frame65-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "17e2d7d8cbc443b0d62cb7fb381fc2049bf80ffd03c2e4761178dddd1dd0e4de"
+    },
+    "frame66-sample.bin": {
+      "bytes": 49152,
+      "sha256": "64431cb758391eb77be6b8295b46e6443fb17f686a57eba8d210f35e66e0a5f5"
+    },
+    "frame66-guide.bin": {
+      "bytes": 98304,
+      "sha256": "f630f81d83474e11c2815d5e5b1c8db533474ce9956a85e4b380ec5f320a030a"
+    },
+    "frame66-normal.bin": {
+      "bytes": 49152,
+      "sha256": "8f333621f5649baebe29ae5c7216dc7f6d7e9450bdefc49e60773b50b1f40c29"
+    },
+    "frame66-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame66-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame66-mean.bin": {
+      "bytes": 98304,
+      "sha256": "75382c735689fa0745fe75ec8357494569b2479b078c52875ac6ac55cadcd1f6"
+    },
+    "frame66-display.bin": {
+      "bytes": 49152,
+      "sha256": "64431cb758391eb77be6b8295b46e6443fb17f686a57eba8d210f35e66e0a5f5"
+    },
+    "frame66-uniform.bin": {
+      "bytes": 512,
+      "sha256": "59af5ebc39e2ec93c4d7a740984e11e5bb45c60eae9d13ba1b469b48cd0fd71b"
+    },
+    "frame66-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "cf04fd92f77b75a08f6908e288e1fa39c56389cdbd95c2807f7d51dd2f594288"
+    },
+    "frame67-sample.bin": {
+      "bytes": 49152,
+      "sha256": "1380ec330bfd18182a74e627bde5ff0d54ddf3d7b821cd3a526510421cf03891"
+    },
+    "frame67-guide.bin": {
+      "bytes": 98304,
+      "sha256": "d8f239bec10490bebedca3b7166ea7d4271e586c7cf134603a3a68e3077b1a76"
+    },
+    "frame67-normal.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "frame67-motion.bin": {
+      "bytes": 49152,
+      "sha256": "b6dc012eb265bcf632bdc4efe73f3c5f0364da2c0ff8044ee5e259f44b850068"
+    },
+    "frame67-mask.bin": {
+      "bytes": 24576,
+      "sha256": "0f9e284e586ec71ae0ac89673cee97d693d549c768c8221e6719c8a6a928945d"
+    },
+    "frame67-mean.bin": {
+      "bytes": 98304,
+      "sha256": "6c09445a81b00601a32f3a340639736fd4ea4ee298ea60f3eefd9e00593172cc"
+    },
+    "frame67-display.bin": {
+      "bytes": 49152,
+      "sha256": "1380ec330bfd18182a74e627bde5ff0d54ddf3d7b821cd3a526510421cf03891"
+    },
+    "frame67-uniform.bin": {
+      "bytes": 512,
+      "sha256": "59af5ebc39e2ec93c4d7a740984e11e5bb45c60eae9d13ba1b469b48cd0fd71b"
+    },
+    "frame67-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "300f36366984f73f2341b21ab4f551d06b06e876999937ac0d817894ac01883e"
+    },
+    "frame68-sample.bin": {
+      "bytes": 49152,
+      "sha256": "fc558fd534ebd26308a696dc0cd16ebc6742422c4093976bd3df48fcb4285384"
+    },
+    "frame68-guide.bin": {
+      "bytes": 98304,
+      "sha256": "271ad9317b3af919592894e7956fc44130f095ad792c0053bec1d1e1901b1a10"
+    },
+    "frame68-normal.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "frame68-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame68-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame68-mean.bin": {
+      "bytes": 98304,
+      "sha256": "03cee9ea010a94cfe569221acf5d80dac6d26aaf0cebe35b6458a0fcddec0c83"
+    },
+    "frame68-display.bin": {
+      "bytes": 49152,
+      "sha256": "fc558fd534ebd26308a696dc0cd16ebc6742422c4093976bd3df48fcb4285384"
+    },
+    "frame68-uniform.bin": {
+      "bytes": 512,
+      "sha256": "59af5ebc39e2ec93c4d7a740984e11e5bb45c60eae9d13ba1b469b48cd0fd71b"
+    },
+    "frame68-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "frame69-sample.bin": {
+      "bytes": 49152,
+      "sha256": "c2c8b17f79f414e26f4c17e408801844b225a1055a78eae90c849d342fc18a45"
+    },
+    "frame69-guide.bin": {
+      "bytes": 98304,
+      "sha256": "879d5b723b6bd5dcbbb6a7b2aae8dc6c03e67b6915426859c57705834c4658c5"
+    },
+    "frame69-normal.bin": {
+      "bytes": 49152,
+      "sha256": "235421e38b2a7d9a5dc199861066e157a7ba9ef100000fad5a62508602099b30"
+    },
+    "frame69-motion.bin": {
+      "bytes": 49152,
+      "sha256": "7c600e84d447016f4da0eeacbc72426dd379abb5a3d9248a722c95640673cc20"
+    },
+    "frame69-mask.bin": {
+      "bytes": 24576,
+      "sha256": "0f9e284e586ec71ae0ac89673cee97d693d549c768c8221e6719c8a6a928945d"
+    },
+    "frame69-mean.bin": {
+      "bytes": 98304,
+      "sha256": "7ec00146c3ff9c6f1b9abcf4a7f76a2a3327ca2aca88c08ec96a42a98c8fb1d6"
+    },
+    "frame69-display.bin": {
+      "bytes": 49152,
+      "sha256": "c2c8b17f79f414e26f4c17e408801844b225a1055a78eae90c849d342fc18a45"
+    },
+    "frame69-uniform.bin": {
+      "bytes": 512,
+      "sha256": "65fd9e0c42b96004608848f87b6ba87bc3880eda3ff0101c59f34f1294d25805"
+    },
+    "frame69-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "frame70-sample.bin": {
+      "bytes": 49152,
+      "sha256": "67a96c26985060fccd66759555871deb4a8269be91f59ad0a088fedac567f177"
+    },
+    "frame70-guide.bin": {
+      "bytes": 98304,
+      "sha256": "879d5b723b6bd5dcbbb6a7b2aae8dc6c03e67b6915426859c57705834c4658c5"
+    },
+    "frame70-normal.bin": {
+      "bytes": 49152,
+      "sha256": "235421e38b2a7d9a5dc199861066e157a7ba9ef100000fad5a62508602099b30"
+    },
+    "frame70-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame70-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame70-mean.bin": {
+      "bytes": 98304,
+      "sha256": "e4609ec8160b8926a1b58801dff514a8439771ef11317f7f638cabefda78a4d2"
+    },
+    "frame70-display.bin": {
+      "bytes": 49152,
+      "sha256": "67a96c26985060fccd66759555871deb4a8269be91f59ad0a088fedac567f177"
+    },
+    "frame70-uniform.bin": {
+      "bytes": 512,
+      "sha256": "b8aad39bb8263e0014305f34c8bae975e63a3e5b7e12ea7a0efbc3369a71c6bf"
+    },
+    "frame70-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "frame71-sample.bin": {
+      "bytes": 49152,
+      "sha256": "2f2576470b33291228bdc0abcdea859bfbeee808ba33381f22334211f539957d"
+    },
+    "frame71-guide.bin": {
+      "bytes": 98304,
+      "sha256": "0c40c326ca659cf6d3754657cb2159daa31cf6052036bdbe50f0859e95d54609"
+    },
+    "frame71-normal.bin": {
+      "bytes": 49152,
+      "sha256": "bcd9d0ae479e20c4f95deea47bec2e08813e8e09e94da4c22c2477a9f35d36de"
+    },
+    "frame71-motion.bin": {
+      "bytes": 49152,
+      "sha256": "bf4cd1e6ba8a85f57d96f27ee4f689da411a57c532188e0e0d0fef215a223fd2"
+    },
+    "frame71-mask.bin": {
+      "bytes": 24576,
+      "sha256": "0f9e284e586ec71ae0ac89673cee97d693d549c768c8221e6719c8a6a928945d"
+    },
+    "frame71-mean.bin": {
+      "bytes": 98304,
+      "sha256": "c7072ca3afac93663a504974b3481141f0a34ff0e2b5867815c6d0f36a34e855"
+    },
+    "frame71-display.bin": {
+      "bytes": 49152,
+      "sha256": "2f2576470b33291228bdc0abcdea859bfbeee808ba33381f22334211f539957d"
+    },
+    "frame71-uniform.bin": {
+      "bytes": 512,
+      "sha256": "fca6f5f1f2a0301f209e1d081bbcddf43648779e9422e949248886e2d2af235c"
+    },
+    "frame71-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "frame72-sample.bin": {
+      "bytes": 49152,
+      "sha256": "072d90a0ce847484d90876a30943b68174fb6672f1aedb15e4b8f21a4d8df48f"
+    },
+    "frame72-guide.bin": {
+      "bytes": 98304,
+      "sha256": "ee878f3654be469a44bfd55afacafc65682ac638f8c4a24d48a9dc4507a164b2"
+    },
+    "frame72-normal.bin": {
+      "bytes": 49152,
+      "sha256": "bcd9d0ae479e20c4f95deea47bec2e08813e8e09e94da4c22c2477a9f35d36de"
+    },
+    "frame72-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame72-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame72-mean.bin": {
+      "bytes": 98304,
+      "sha256": "bb4f39521752f8ec8d1dcecf9dba4a33a2da58feabb09aa5aa115ec9be82382c"
+    },
+    "frame72-display.bin": {
+      "bytes": 49152,
+      "sha256": "072d90a0ce847484d90876a30943b68174fb6672f1aedb15e4b8f21a4d8df48f"
+    },
+    "frame72-uniform.bin": {
+      "bytes": 512,
+      "sha256": "fb5904e858da35030a6bc4f1b641b93f39cc97e36b4e503c1fc0d8a100c6eb1f"
+    },
+    "frame72-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "frame73-sample.bin": {
+      "bytes": 49152,
+      "sha256": "95812b8969fd03183a1e9548fa946467042eb5803de5d2da352c2f4229a05003"
+    },
+    "frame73-guide.bin": {
+      "bytes": 98304,
+      "sha256": "1a8925e16cf8fdd9f41e501aa8889b7328189b42a78c8b2d477b4c21768dae79"
+    },
+    "frame73-normal.bin": {
+      "bytes": 49152,
+      "sha256": "bcd9d0ae479e20c4f95deea47bec2e08813e8e09e94da4c22c2477a9f35d36de"
+    },
+    "frame73-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame73-mask.bin": {
+      "bytes": 24576,
+      "sha256": "0f9e284e586ec71ae0ac89673cee97d693d549c768c8221e6719c8a6a928945d"
+    },
+    "frame73-mean.bin": {
+      "bytes": 98304,
+      "sha256": "e5a83de0c5cf3199f68316b8452b1f66b52228ea205552ad11c9f41164266838"
+    },
+    "frame73-display.bin": {
+      "bytes": 49152,
+      "sha256": "95812b8969fd03183a1e9548fa946467042eb5803de5d2da352c2f4229a05003"
+    },
+    "frame73-uniform.bin": {
+      "bytes": 512,
+      "sha256": "24ba781796129532a8bf782b14a730cff32a12471b99165f3785de61eaee36d4"
+    },
+    "frame73-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "frame74-sample.bin": {
+      "bytes": 49152,
+      "sha256": "662ac7ce83b908dcc0192c93f3aa6c847f26c1eec8e16f358d0f1ce4e69ec8c7"
+    },
+    "frame74-guide.bin": {
+      "bytes": 98304,
+      "sha256": "1a8925e16cf8fdd9f41e501aa8889b7328189b42a78c8b2d477b4c21768dae79"
+    },
+    "frame74-normal.bin": {
+      "bytes": 49152,
+      "sha256": "bcd9d0ae479e20c4f95deea47bec2e08813e8e09e94da4c22c2477a9f35d36de"
+    },
+    "frame74-motion.bin": {
+      "bytes": 49152,
+      "sha256": "1d73649bf31fac164340bd20e457b7f6b50c14e8147e214adeff4d76a69e40d1"
+    },
+    "frame74-mask.bin": {
+      "bytes": 24576,
+      "sha256": "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+    },
+    "frame74-mean.bin": {
+      "bytes": 98304,
+      "sha256": "703bda4ff6c9b61cbf67396c73b51d5c835f2283f7ffe5fee0f8694fb3b136fa"
+    },
+    "frame74-display.bin": {
+      "bytes": 49152,
+      "sha256": "662ac7ce83b908dcc0192c93f3aa6c847f26c1eec8e16f358d0f1ce4e69ec8c7"
+    },
+    "frame74-uniform.bin": {
+      "bytes": 512,
+      "sha256": "24ba781796129532a8bf782b14a730cff32a12471b99165f3785de61eaee36d4"
+    },
+    "frame74-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "static-samples.bin": {
+      "bytes": 3145728,
+      "sha256": "25fb8f1d6776e459bc20e570769cb4351dd64ea17e26d35c5b86569a29473da0"
+    },
+    "timestamps.bin": {
+      "bytes": 18944,
+      "sha256": "83689a95e9ffb6e4e96acca2c143b1827b081c37f1927963490c4542f146e91d"
+    },
+    "preview.png": {
+      "bytes": 50595,
+      "sha256": "15f4dba7df903414305a44b1436bd8b459dc446c0fa502ad17fcd6e84e5b749e"
+    }
+  }
+}

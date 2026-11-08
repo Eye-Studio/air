@@ -21,6 +21,25 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Optical shadow height-hull rejection:
+  `docs/dof-shadow-height-hull-2026-11-08.md`. Implemented padded binary64
+  caster/light/plane height separation before crossing-plane FULL. Five helper
+  tests, integrated fallback regression and full authored-Lab inventory pass.
+  All 96 face/emitter pairs audited: 40 safely skip, 8 crossing-unresolved,
+  24 height-overlap-unresolved, 24 regular. All four underside pairs skip;
+  whole moving Lab still FULL. NEXT finite receiving-face domains, not ignoring
+  crossings or weakening history. New live74 GPU execution: 105readbacks and
+  74sample hashes exact. New game64 execution: 64/66 artifacts shared/exact,
+  including every image/shader/readback. New helper/plan source pins accepted
+  only through authenticated successor archives; historical evidence untouched.
+  Full Node5070pass/38skip/0fail, shared shader assembly pass.
+  Final independent artifact/source/105readback/74sample-payload receipt test
+  passes too. Web build208.9s, app.d31a8d2410.js/character.814fc4351c.js;
+  trusted localhost HTTPS page/bundle SHA256 verified, same serverPID5772.
+  Both owned GPU jobs terminal exit0, no remaining job-owned processes. Ordinary image/FPS,
+  actual two-line moving Lab, Earth/water/native/default/public remain OPEN.
+  Browser Use unavailable. Original full-goal gates are unchanged.
+
 - Game optical route: `docs/dof-game-route-2026-11-08.md`.
   Localhost-only `opticalDof=1`, explicit dry Lab mono QA. App prepares full
   geometry before update, snapshots after foreground/slot gates and keeps full

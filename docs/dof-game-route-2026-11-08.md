@@ -144,4 +144,6 @@ and enumerate all actual Lab pairs before changing production planning.
 Lamp end planes also cross emitter support and can still require finite-face
 receiver domains. Do not simply ignore crossing planes or retain invalid
 history; no aperture reduction, tolerance weakening or FULL suppression is
-accepted. This correction is NOT implemented in this milestone.
+accepted. The height-hull rejection is now implemented and requalified in
+`docs/dof-shadow-height-hull-2026-11-08.md`. Finite-face support remains open;
+the new authored-Lab test explicitly proves whole-Lab FULL still occurs.

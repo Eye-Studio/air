@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical shadow invalidation: `docs/dof-shadow-height-hull-2026-11-08.md`.
+Conservative binary64 height-hull pair rejection before crossing-plane FULL;
+actual Lab face inventory and byte-exact live/game GPU requalification.
+Finite receiver domains/moving-Lab quality remain open.
 Opt-in game optics: `docs/dof-game-route-2026-11-08.md`.
 Localhost dryLab host/controller, actual full-pose/packed-scene support and
 submit ownership. Actual512x320static64frames/26WGSL pass; ordinary browser,

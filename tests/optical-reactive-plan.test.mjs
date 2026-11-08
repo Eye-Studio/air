@@ -140,6 +140,19 @@ test('near-plane clipping and wholly behind/beyond light cases remain finite and
   }
 });
 
+test('a crossing Lab fixture plane does not reset history for a caster outside every light segment', () => {
+  const input = fixture();
+  input.dynamicBounds = [{ current: bounds([-.5, 0, 4], [.5, 1.8, 5]),
+    previous: bounds([-.6, 0, 4], [.4, 1.8, 5]) }];
+  input.lights = [bounds([-12.025, 12.165, -16.025], [12.025, 12.215, -15.975])];
+  input.receiverPlanes = [{ normal: [0, 1, 0], constant: -12.2 }];
+  const result = plan(input);
+  assert.equal(result.global, false);
+  assert.deepEqual(result.rects, plan({ ...input, lights: [] }).rects);
+  input.dynamicBounds[0].current = bounds([-.5, 12.18, 4], [.5, 12.21, 5]);
+  assert.ok(plan(input).reasons.includes('light-crosses-receiver'), 'unresolved contact must still reset');
+});
+
 test('unsafe geometry/transport and capacity limits use explicit FULL with zero dilation and zero tiles', () => {
   const changes = [
     x => { delete x.sceneClearanceLowerBound; }, x => { x.sceneClearanceLowerBound = NaN; },

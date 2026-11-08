@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Shadow invalidation height hull: `../../docs/dof-shadow-height-hull-2026-11-08.md`.
+Before crossing-plane FULL, reject only caster intervals strictly outside the
+outward-padded hull of receiver height0 and finite emitter heights. Boundaries/
+unknowns fail closed. Actual authored Lab inventory: underside false crossings
+skip, but end planes/other overlaps still require finite receiver domains.
+74-frame GPU replay105readbacks/74sample hashes exact; game64frames exact
+images. Not whole-Lab motion, ordinary image/FPS/native or public admission.
+
 Game route: `../../docs/dof-game-route-2026-11-08.md`.
 Transport epochs must include actual packed object membership, not just the
 authored scene or object counts. Capture selected sphere/box/line identities

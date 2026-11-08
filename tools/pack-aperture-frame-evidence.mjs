@@ -76,6 +76,7 @@ const temporalOwnerSources = ['rhi/webgpu-optical-temporal-owner.mjs',
   'shaders/webgpu/optical-temporal-resolve.mjs', 'tools/optical-temporal-owner-gpu.mjs',
   'native/tools/export-optical-temporal.mjs'];
 const opticalSupportSources = ['engine/render/optical-reactive-plan.mjs',
+  'engine/render/optical-shadow-height-hull.mjs',
   'shaders/webgpu/optical-reactive-support.mjs', 'shaders/webgpu/ray-dof-reactive.js',
   'rhi/webgpu-optical-reactive.mjs', 'rhi/webgpu-optical-temporal-owner.mjs',
   'shaders/webgpu/optical-temporal-resolve.mjs', 'engine/render/optical-temporal-frame.mjs',

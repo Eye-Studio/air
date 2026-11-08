@@ -1,3 +1,5 @@
+import { isOutsideLightReceiverHeightHull } from './optical-shadow-height-hull.mjs';
+
 const MAX_RADIUS = 384;
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
 const sub = (a, b) => a.map((v, i) => v - b[i]);
@@ -104,6 +106,7 @@ export function planOpticalReactiveSupport({ camera, previousCamera, sceneCleara
   if (!(flags & 1)) for (const caster of casters) for (const b of [caster.current, caster.previous]) {
     projectBox(b);
     for (const plane of planes) for (const light of emitters) {
+      if (isOutsideLightReceiverHeightHull(b, light, plane)) continue;
       const height = p => dot(p, plane.normal) + plane.constant;
       const lv = vertices(light), lh = lv.map(height);
       const sign = Math.min(...lh) > 0 ? 1 : Math.max(...lh) < 0 ? -1 : 0;
