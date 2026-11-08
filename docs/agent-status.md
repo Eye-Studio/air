@@ -36,10 +36,16 @@ handoff is not a replacement or reduced definition of that goal.
   Controlled wrapper/point lamp/static archived pose, NOT ordinary browser RHI,
   actual Lab two lamps/live animation or the user's Earth/water screenshot.
   NEXT full Lab/motion/frame budget, then world/water/indirect/native gates.
+  Review isolated one moving-Lab FULL cause: fixture underside y=12.20 crosses
+  emitter support [12.165,12.215]. See the route doc's height-hull rejection
+  candidate and finite-face limits before changing the pinned reactive planner.
   No default/public promotion or whole-goal completion. Browser Use unavailable.
   Cancel-safe archive shares 64/66 artifacts with the earlier static capture.
   Prior Node 5055 pass/38 skip/0 fail; final 13 focused tests, offline Cargo and
   shared assembly pass. Membership repair has separate final verification below.
+  Checkpoint 32966e8b0 pushed to the working branch. New complete Node run:
+  5060 pass/38 skip/0 fail; final debug geometry extension app-route 5/5.
+  Final web build 149.3s, app.b1d782e68d.js; no main deployment.
   One hidden HTTPS server PID 5772/4173 serves dist; verify process freshly.
   Trusted localhost/LAN HTTP 200 and served bundle hashes checked. QA host gate
   remains localhost-only; ordinary LAN access is unaffected.

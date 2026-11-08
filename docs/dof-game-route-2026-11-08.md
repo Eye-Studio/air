@@ -56,6 +56,13 @@ original defect before promotion.
 The complete membership run passed 5,060 tests with 38 skips and no failures.
 The final debug-position/radius extension passed all five app-route tests.
 Shared shader assembly still passes; no shader source changed in this repair.
+Implementation commit `32966e8b0` is pushed to `codex/packed-light-shadow-release`.
+Its final web build passed in 149.3 seconds (`app.b1d782e68d.js`, unchanged
+`character.def09f29ec.js`). This is a working-branch checkpoint, not a main
+deployment or acceptance of the user's Earth/water bokeh image.
+Trusted localhost HTTPS returned the new page and both bundles exactly matching
+their disk SHA-256 hashes; the existing port-4173 listener still belongs to
+PID 5772. No new server, browser window or terminal window was opened.
 
 `engine/render/optical-scene-support.mjs` derives full posed-mesh current/prior
 bounds in the current origin. It compares every F32 position word: equal AABBs
@@ -119,3 +126,22 @@ case is explicitly unexecuted. Default game output, Earth/water/indirect, three
 method semantics, native/XR, full support efficiency and original goal gates are
 still OPEN. Browser Use is unavailable; no ordinary Chrome image/FPS claim and
 no public promotion/deployment. Preserve `docs/platform-parity-goal.md`.
+
+## Next Moving-Lab Blocker
+
+Independent source review found a deterministic conservative reset in the
+authored Lab: the fixture underside is y=12.20, while the finite-radius line
+emitter spans y=[12.165,12.215] (center 12.19, radius .025). Its support AABB
+crosses that receiver plane, so a moving caster reaches the planner's
+`light-crosses-receiver` FULL fallback even when entirely below the fixture.
+This is not a GPU observation or proof that other FULL reasons are absent.
+
+A candidate safe rejection is to test the caster height interval against
+`hull(0, lightHeightInterval)` BEFORE the crossing fallback. All segments from
+the light to that infinite receiver plane remain in this hull; a caster
+strictly outside cannot occlude them. Qualify with independent segment tests
+and enumerate all actual Lab pairs before changing production planning.
+Lamp end planes also cross emitter support and can still require finite-face
+receiver domains. Do not simply ignore crossing planes or retain invalid
+history; no aperture reduction, tolerance weakening or FULL suppression is
+accepted. This correction is NOT implemented in this milestone.
