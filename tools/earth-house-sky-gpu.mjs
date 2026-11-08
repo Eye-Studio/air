@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {buildEarthHouseSkyFixture,cpuGeometricSkyReference} from './earth-house-sky-fixture.mjs';
+import {createWebGPUSkyRadianceField,packSkyRadianceFieldBake} from '../rhi/webgpu-sky-radiance-field.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const probe=`
@@ -32,7 +33,7 @@ struct HouseSkyRay { origin:vec4f, direction:vec4f }
 /** Actual authored geometry and atmosphere; direct sky only, not full path transport. */
 export async function run([dawn,output,fixturePath,mode='dense']){
  assert.ok([dawn,output].every(p=>typeof p==='string'&&isAbsolute(p)));
- assert.ok(mode==='dense'||mode==='field');const fieldMode=mode==='field';
+ assert.ok(['dense','field','owner'].includes(mode));const fieldMode=mode!=='dense',ownerMode=mode==='owner';
  if(fixturePath)assert.ok(isAbsolute(fixturePath));
  let fixtureBytes;
  if(fixturePath)fixtureBytes=await readFile(fixturePath);
@@ -58,6 +59,8 @@ export async function run([dawn,output,fixturePath,mode='dense']){
  };
  await save('fixture.json',fixtureBytes);
  await save('tool-source.mjs',await readFile(new URL('./earth-house-sky-gpu.mjs',import.meta.url)));
+ if(ownerMode)for(const path of ['rhi/webgpu-sky-radiance-field.mjs','engine/render/sky-radiance-field-state.mjs','shaders/webgpu/diffuse-sky-field.mjs'])
+  await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
  const params={maxSpheres:geometry.spheres.length,worldGeometry:true,primaryWater:false,orbitalGeometry:false,
   globalRelief:false,cloudTransport:false,lineLighting:false,pointDiffuseSky:true,physicalIndirect:true,pruneStageFunctions:false};
  const h=await loadRayTransport('glass'),selector=h.window.EngineWgslModuleSelector;
@@ -132,7 +135,7 @@ export async function run([dawn,output,fixturePath,mode='dense']){
   assert.ok(adapter&&!adapter.info.isFallbackAdapter);
   if(fieldMode)assert.ok(adapter.features.has('timestamp-query'),'GPU timestamps required for field comparison');
   const device=await adapter.requestDevice({requiredFeatures:fieldMode?['timestamp-query']:[]}),owned=[],errors=[];
-  let closing=false,scoped=false;
+  let closing=false,scoped=false,ownerAdapter=null,ownerLease=null,ownerChecks=null;
   const lost=device.lost.then(info=>{if(!closing||info.reason!=='destroyed')errors.push(String(info.message));});
   const onError=e=>errors.push(String(e.error.message));device.addEventListener('uncapturederror',onError);
   const own=r=>(owned.push(r),r),buffer=(data,usage)=>{
@@ -166,7 +169,56 @@ export async function run([dawn,output,fixturePath,mode='dense']){
    let field,configBuffer,bakePipeline,bakeGroup,referencePipeline,referenceGroup,referenceOutput,referenceRead,queries,queryResolve,queryRead,fieldRead;
    let referenceCompileMs,bakeCompileMs;
    if(fieldMode){
-    field=own(device.createTexture({size:fieldSize,format:'rgba32float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC}));
+    if(ownerMode){
+     const descriptor={enabled:true,indirectEnabled:true,atmosphereEnabled:true,sunEnabled:true,
+      bodyId:'earth',modelRevision:'sky-component-v1',bodyCenter:fixture.worldCenter,radius:geometry.body_radius,
+      anchor:fixture.samples[0].position.map((v,i)=>v+fixture.renderOrigin[i]),
+      east:fixture.east,up:fixture.up,north:fixture.north,sunDirection:sun,sunIntensity:36,
+      atmosphereDensity:1,atmosphereThickness:1,resolution:fieldSize};
+     ownerAdapter=createWebGPUSkyRadianceField({device,canonical,selectStageModuleSource:selector.selectStageModuleSource,
+      revision:'sky-component-v1',copySource:true,
+      compile:async({code,layout,entryPoint})=>{
+       await save('owner-bake.wgsl',code);
+       const module=device.createShaderModule({code});
+       assert.deepEqual((await module.getCompilationInfo()).messages.filter(m=>m.type==='error'),[]);
+       return device.createComputePipelineAsync({layout,compute:{module,entryPoint}});
+      },
+      submit:async encoder=>{device.queue.submit([encoder.finish()]);await device.queue.onSubmittedWorkDone();},
+     });
+     const capture=async(resource,name)=>{
+      const read=buffer(fieldSize[0]*fieldSize[1]*16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+      const encoder=device.createCommandEncoder();encoder.copyTextureToBuffer({texture:resource.texture},
+       {buffer:read,bytesPerRow:fieldSize[0]*16},fieldSize);device.queue.submit([encoder.finish()]);await device.queue.onSubmittedWorkDone();
+      await read.mapAsync(GPUMapMode.READ);let bytes;
+      try{bytes=Buffer.from(new Uint8Array(read.getMappedRange()));}finally{read.unmap();}
+      await save(name,bytes);return bytes;
+     };
+     const packed=packSkyRadianceFieldBake(descriptor);
+     await save('owner-frame.bin',packed.frame);await save('owner-config.bin',packed.config);
+     ownerAdapter.set(descriptor);assert.equal(ownerAdapter.acquire(descriptor),null);await ownerAdapter.idle();
+     const first=ownerAdapter.acquire(descriptor);assert.ok(first,'Actual owner field must be ready');
+     const firstBytes=await capture(first.resource,'owner-first-field.bin');
+     const dimmer={...descriptor,sunIntensity:18};ownerAdapter.set(dimmer);
+     assert.equal(ownerAdapter.acquire(descriptor),null);await ownerAdapter.idle();
+     const second=ownerAdapter.acquire(dimmer);assert.ok(second);
+     const secondBytes=await capture(second.resource,'owner-dimmer-field.bin');
+     for(let i=0;i<firstBytes.length;i+=16)for(let c=0;c<3;c++)
+      assert.equal(secondBytes.readFloatLE(i+c*4),firstBytes.readFloatLE(i+c*4)*.5,'Actual Sun intensity invalidation');
+     const moved={...descriptor,anchor:descriptor.anchor.map((v,i)=>v+descriptor.up[i]*1000)};
+     ownerAdapter.set(moved);assert.equal(ownerAdapter.acquire(dimmer),null);await ownerAdapter.idle();
+     const third=ownerAdapter.acquire(moved);assert.ok(third);
+     const movedBytes=await capture(third.resource,'owner-moved-field.bin');
+     assert.notDeepEqual(movedBytes,firstBytes,'Moving the physical anchor must recompute atmospheric radiance');
+     await save('owner-moved-frame.bin',packSkyRadianceFieldBake(moved).frame);
+     ownerAdapter.set({...descriptor,atmosphereEnabled:false});assert.equal(ownerAdapter.acquire(dimmer),null);
+     assert.equal(ownerAdapter.status().phase,'disabled');assert.equal(ownerAdapter.status().liveResources,3,'Three GPU consumer leases fill the resource cap');
+     first.release();second.release();third.release();await ownerAdapter.idle();
+     assert.equal(ownerAdapter.status().textureRetirements,3);
+     ownerAdapter.set(descriptor);await ownerAdapter.idle();ownerLease=ownerAdapter.acquire(descriptor);assert.ok(ownerLease);
+     const returned=await capture(ownerLease.resource,'owner-return-field.bin');assert.deepEqual(returned,firstBytes);
+     field=ownerLease.resource.texture;ownerChecks={sunHalfExact:true,anchorMovementChangesRadiance:true,
+      offDropsAdmission:true,returnExact:true,statusBeforeDispose:ownerAdapter.status()};
+    }else field=own(device.createTexture({size:fieldSize,format:'rgba32float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC}));
     configBuffer=buffer(fieldConfig,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
     const bakeLayout=device.createBindGroupLayout({entries:[{binding:12,visibility:GPUShaderStage.COMPUTE,
      storageTexture:{access:'write-only',format:'rgba32float'}},configEntry]});
@@ -191,7 +243,8 @@ export async function run([dawn,output,fixturePath,mode='dense']){
     for(let i=0;i<repetitions;i++)pass.dispatchWorkgroups(...workgroups);pass.end();
    };
    if(fieldMode){
-    dispatch(bakePipeline,bakeGroup,0,[Math.ceil(fieldSize[0]/8),Math.ceil(fieldSize[1]/8)],32);
+    if(ownerMode){const empty=encoder.beginComputePass({timestampWrites:{querySet:queries,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});empty.end();}
+    else dispatch(bakePipeline,bakeGroup,0,[Math.ceil(fieldSize[0]/8),Math.ceil(fieldSize[1]/8)],32);
     for(let round=0;round<12;round++)for(const leg of (round%2===0?[0,1]:[1,0]))
      dispatch(leg?pipeline:referencePipeline,leg?group1:referenceGroup,2+round*4+leg*2,[Math.ceil(fixture.rays.length/32)],128);
     encoder.copyBufferToBuffer(referenceOutput,0,referenceRead,0,fixture.rays.length*32);
@@ -227,8 +280,8 @@ export async function run([dawn,output,fixturePath,mode='dense']){
     }
     for(let i=0;i<fieldBytes.length;i+=4)assert.ok(Number.isFinite(fieldBytes.readFloatLE(i)));
     fieldComparison={fieldSize,anchor:fixture.samples[0].position,bakeCompileMs,referenceCompileMs,
-     repetitions:{bake:32,transport:128},rawGpuSpansMs:timings,
-     bakeGpuMs:timings[0]/32,referenceGpuMs:Array.from({length:12},(_,i)=>timings[1+i*2]/128),cachedGpuMs:Array.from({length:12},(_,i)=>timings[2+i*2]/128),
+     repetitions:{bake:ownerMode?0:32,transport:128},rawGpuSpansMs:timings,
+     bakeGpuMs:ownerMode?null:timings[0]/32,referenceGpuMs:Array.from({length:12},(_,i)=>timings[1+i*2]/128),cachedGpuMs:Array.from({length:12},(_,i)=>timings[2+i*2]/128),
      errorsBySample,maxRayAbsoluteError,scope:'Selected daytime local receivers only; no global interpolation or amortized whole-frame speedup claim.'};
    }
    const rows=fixture.rays.map((_,i)=>Array.from({length:8},(_,c)=>raw.readFloatLE(i*32+c*4)));
@@ -246,11 +299,13 @@ export async function run([dawn,output,fixturePath,mode='dense']){
     return {name:s.name,count,cosineVisibility:visibility,unitAlbedoDiffuseRadiance:total,unoccludedDiffuseRadiance:open};
    });
    assert.ok(samples[0].cosineVisibility>samples[1].cosineVisibility,'Doorway must expose more cosine-weighted sky than deep interior');
-   return {executionPassed:true,params,mode,compileMs,diagnostics,errors,rows,samples,mismatches,...(fieldComparison?{fieldComparison}:{}),ordinaryAccepted:false,performanceAccepted:false,
+   return {executionPassed:true,params,mode,compileMs,diagnostics,errors,rows,samples,mismatches,...(fieldComparison?{fieldComparison}:{}),...(ownerChecks?{ownerChecks}:{}),ordinaryAccepted:false,performanceAccepted:false,
     scope:'Direct scattered sky through actual authored boxes/spheres; no astronaut mesh, terrain occlusion, secondary surface bounces, direct solar or full-frame acceptance.'};
   }finally{
    try{await device.queue.onSubmittedWorkDone();if(scoped){const e=await device.popErrorScope();if(e)errors.push(e.message);}}
    finally{
+    if(ownerAdapter){ownerLease?.release();await ownerAdapter.dispose();
+     if(ownerChecks)ownerChecks.statusAfterDispose=ownerAdapter.status();}
     for(const resource of owned.reverse())resource.destroy();closing=true;device.destroy();
     let timer;try{await Promise.race([lost,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Device destruction deadline')),2000);})]);}
     finally{clearTimeout(timer);device.removeEventListener('uncapturederror',onError);}

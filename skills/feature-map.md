@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+GPU sky-field owner: `docs/sky-radiance-gpu-owner-2026-11-09.md`.
+Actual shared stage +RHI buffers/textures/fences, D3D12 Sun/movement/OFF/return
+and4/4 retirement; no game-graph/native/scene-FPS activation.
 Sky field lifecycle: `docs/sky-radiance-field-lifecycle-2026-11-09.md`.
 Exact invalidation, serialized preparation, ready leases, cap/retirement/quarantine;
 CPU race tests, not actual frontend adapter/fence acceptance or activation.

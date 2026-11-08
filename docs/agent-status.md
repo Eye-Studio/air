@@ -25,6 +25,16 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Actual sky GPU owner: docs/sky-radiance-gpu-owner-2026-11-09.md. Shared bake
+factory +RHI adapter, minimalG0bindings0/16, immutable anchor-relativeF64->F32
+packets, lazy pipeline, validated submission callbacks/fences. OwnedD3D12
+child15884 exit0/3.14s/noerrors: A->halfSunB->anchor+1000mC->OFF->A, exacthalf/
+return, three leases pin cap, fourtextures allocated/retired, zero liveafter.
+Selected3072rayvisibility unchanged and meanRGBerror<.66%, not whole-scene/FPS.
+Sevenmockadapter+fourretainedGPUtests PASS; independentreview no seriousfinding.
+No scene activation/native parity or deploy. FullNode5417pass/38skip/0fail115.76s
+in .sky-radiance-owner-node-20261109.log; all GPU/Node/worker handles terminal.
+
 Sky field lifecycle: docs/sky-radiance-field-lifecycle-2026-11-09.md. New pure
 engine owner uses exact immutableF64 dependencies, serialized aborted builds,
 ready-only leases, deferred retirement, cap3 resources (including retiring and

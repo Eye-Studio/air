@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+GPU sky owner: `../../docs/sky-radiance-gpu-owner-2026-11-09.md`.
+Actual shared spherical-atmosphere bake/texture sequence qualifies Sun intensity
+and anchor invalidation/OFF/return, without replacing local geometry visibility.
+Moving anchor1000m proves rebake, NOT spatial reuse accuracy. No scene activation,
+night/domain/frame-cost acceptance or new production release yet.
+
 Sky-field state: `../../docs/sky-radiance-field-lifecycle-2026-11-09.md`.
 Exact dependency invalidation and bounded resource lifecycle now implemented;
 not runtime integration or spatial reuse certification. Pending/invalid/domain-

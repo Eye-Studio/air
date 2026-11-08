@@ -48,6 +48,44 @@ fn diffuseSkyFieldSample(field: texture_2d<f32>, direction: vec3f, east: vec3f, 
 `;
 }
 
+/** Select the canonical point-atmosphere bake; resource ownership stays with the host. */
+export function createDiffuseSkyFieldBakeWGSL({ canonical, selectStageModuleSource } = {}) {
+  if (typeof canonical !== 'string' || !canonical.trim()
+    || typeof selectStageModuleSource !== 'function') {
+    throw TypeError('Canonical WGSL and stage selector required');
+  }
+  const bake = `struct HouseSkyFieldConfig { origin:vec4f, east:vec4f, up:vec4f, north:vec4f }
+@group(1) @binding(13) var<uniform> houseSkyFieldConfig:HouseSkyFieldConfig;
+@group(1) @binding(12) var houseSkyFieldWrite:texture_storage_2d<rgba32float,write>;
+@compute @workgroup_size(8,8) fn bakeHouseSkyField(@builtin(global_invocation_id) id:vec3u){
+ let size=textureDimensions(houseSkyFieldWrite);
+ if(any(id.xy>=size)){return;}
+ let rd=diffuseSkyFieldDirection(id.xy,size,houseSkyFieldConfig.east.xyz,houseSkyFieldConfig.up.xyz,houseSkyFieldConfig.north.xyz);
+ textureStore(houseSkyFieldWrite,vec2i(id.xy),vec4f(getDiffuseSkyColorAt(houseSkyFieldConfig.origin.xyz,rd),1.0));
+}`;
+  let code = selectStageModuleSource(canonical + '\n' + createDiffuseSkyFieldWGSL() + '\n' + bake, 'bakeHouseSkyField');
+  if (typeof code !== 'string' || !/fn bakeHouseSkyField\(/.test(code)) {
+    throw Error('Bake stage selector returned no bake entry');
+  }
+  const knownMRT = new Set(['gbufHit0', 'gbufHit1', 'gbufHit2', 'gbufHit3', 'litColor', 'fxScratch', 'fxTemp']);
+  for (const [declaration, name] of [...code.matchAll(/^@group\(1\) @binding\(\d+\) var (\w+): texture_storage_2d<[^;]+;\r?\n/gm)]) {
+    if (name === 'houseSkyFieldWrite') continue;
+    if (!knownMRT.has(name)) throw Error(`Unknown bake MRT: ${name}`);
+    if ((code.match(new RegExp('\\b' + name + '\\b', 'g')) ?? []).length !== 1) {
+      throw Error(`Referenced bake MRT: ${name}`);
+    }
+    code = code.replace(declaration, '');
+  }
+  // Formatting or resource-contract changes must not silently escape pruning.
+  for (const match of code.matchAll(/@group\s*\(\s*1\s*\)\s*@binding\s*\(\s*(\d+)\s*\)\s*([^;]+);/g)) {
+    const expected = match[1] === '12'
+      ? 'var houseSkyFieldWrite:texture_storage_2d<rgba32float,write>'
+      : match[1] === '13' ? 'var<uniform> houseSkyFieldConfig:HouseSkyFieldConfig' : null;
+    if (match[2].trim() !== expected) throw Error(`Unexpected bake group1 binding: ${match[1]}`);
+  }
+  return code;
+}
+
 const TAU = 2 * Math.PI;
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
 

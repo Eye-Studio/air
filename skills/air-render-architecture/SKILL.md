@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Actual sky-field adapter: `../../docs/sky-radiance-gpu-owner-2026-11-09.md`.
+Shared bake builder +minimalG0(0/16)/G1(12/13), immutable512/64/512B buffers,
+F64 anchor-relative packing, central compiler/submit callbacks, final queue fence.
+Actual D3D12 A/halfSun/movedAnchor/OFF/A controls and4/4 texture retirement pass.
+No active game graph/native parity or whole-frame acceptance. Consumers still
+need exact fallback/domain policy and real occlusion. No independent private
+async error-scope stacks; callback contracts must be validated by frontend.
+
 Sky field lifecycle: `../../docs/sky-radiance-field-lifecycle-2026-11-09.md`.
 Backend-neutral exactF64 dependency state, one serialized build, stale completion
 rejection, consumer leases and deferred retirement. Default cap3 includes pinned/

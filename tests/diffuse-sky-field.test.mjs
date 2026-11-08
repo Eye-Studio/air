@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {
-  createDiffuseSkyFieldWGSL, diffuseSkyFieldDirection,
+  createDiffuseSkyFieldWGSL, createDiffuseSkyFieldBakeWGSL, diffuseSkyFieldDirection,
   diffuseSkyFieldCoordinates, diffuseSkyFieldSample,
 } from '../shaders/webgpu/diffuse-sky-field.mjs';
 
@@ -101,4 +103,68 @@ test('rotated frame preserves mapping and bilinear interpolation; pole rows clam
   close(diffuseSkyFieldSample(size, load, u, e, u, n), [8, 16, 24]);
   // A rounded dot product can slightly exceed one even with unit inputs.
   close(sample(load, [0, 1 + Number.EPSILON, 0]), [8, 16, 24]);
+});
+
+const transport = loadRayTransport('glass');
+async function bakeInputs() {
+  const h = await transport;
+  const canonical = h.manifest.buildRayPassWGSL(h.ray, 'indirect', {
+    maxSpheres: 32, worldGeometry: true, primaryWater: false, orbitalGeometry: false,
+    globalRelief: false, cloudTransport: false, lineLighting: false,
+    pointDiffuseSky: true, physicalIndirect: true, pruneStageFunctions: false,
+  });
+  const selector = h.window.EngineWgslModuleSelector;
+  return { canonical, selector, selectStageModuleSource: selector.selectStageModuleSource };
+}
+
+test('shared resource-free helper remains receipt-byte-identical', () => {
+  assert.equal(createHash('sha256').update(createDiffuseSkyFieldWGSL()).digest('hex'),
+    '532153a9f084e7fe868c7e4e059b28799b35c799762963652fa71143552dc4ad');
+});
+
+test('production bake selects actual canonical atmosphere with qualified resource ABI', async () => {
+  const { canonical, selector, selectStageModuleSource } = await bakeInputs();
+  const code = createDiffuseSkyFieldBakeWGSL({ canonical, selectStageModuleSource });
+  assert.equal(code, createDiffuseSkyFieldBakeWGSL({ canonical, selectStageModuleSource }));
+  for (const name of ['getDiffuseSkyColorAt', 'integrateAtmosphereSegmentAt', 'heightAboveGravityBody']) {
+    assert.equal(selector.functionRange(code, name).text, selector.functionRange(canonical, name).text, name);
+  }
+  assert.equal(selector.functionRange(code, 'diffuseSkyFieldDirection').text,
+    selector.functionRange(createDiffuseSkyFieldWGSL(), 'diffuseSkyFieldDirection').text);
+  assert.match(code, /struct HouseSkyFieldConfig \{ origin:vec4f, east:vec4f, up:vec4f, north:vec4f \}/);
+  assert.match(code, /@group\(1\) @binding\(12\) var houseSkyFieldWrite:texture_storage_2d<rgba32float,write>;/);
+  assert.match(code, /@group\(1\) @binding\(13\) var<uniform> houseSkyFieldConfig:HouseSkyFieldConfig;/);
+  assert.equal((code.match(/@group\(1\)/g) ?? []).length, 2);
+  assert.match(code, /@compute @workgroup_size\(8,8\) fn bakeHouseSkyField/);
+  assert.match(code, /if\(any\(id.xy>=size\)\)\{return;\}/);
+  assert.match(code, /getDiffuseSkyColorAt\(houseSkyFieldConfig.origin.xyz,rd\)/);
+  assert.doesNotMatch(code, /fn diffuseSkyFieldSample\(|fn main\(/);
+});
+
+test('bake fails closed for unknown, referenced or changed MRT declarations', async () => {
+  const { canonical, selectStageModuleSource } = await bakeInputs();
+  const selected = createDiffuseSkyFieldBakeWGSL({ canonical, selectStageModuleSource });
+  const known = '@group(1) @binding(0) var gbufHit0: texture_storage_2d<rgba32float,write>;\n';
+  assert.equal(createDiffuseSkyFieldBakeWGSL({ canonical,
+    selectStageModuleSource: () => known + selected }), selected);
+  for (const [addition, expected] of [
+    [known.replace('gbufHit0', 'unknownTarget'), /Unknown bake MRT/],
+    [known + 'fn badReference(){textureStore(gbufHit0,vec2i(0),vec4f(0.0));}\n', /Referenced bake MRT/],
+    [known.replace('var gbufHit0:', 'var  gbufHit0:'), /Unexpected bake group1 binding/],
+    ['@group(1) @binding(14) var<uniform> extra:vec4f;\n', /Unexpected bake group1 binding/],
+  ]) {
+    assert.throws(() => createDiffuseSkyFieldBakeWGSL({ canonical,
+      selectStageModuleSource: () => addition + selected }), expected);
+  }
+});
+
+test('bake rejects missing inputs or a selector without the bake entry', () => {
+  for (const options of [undefined, {}, { canonical: '', selectStageModuleSource() {} },
+    { canonical: 'source' }, { canonical: 1, selectStageModuleSource() {} }]) {
+    assert.throws(() => createDiffuseSkyFieldBakeWGSL(options), /Canonical WGSL/);
+  }
+  for (const output of [null, '', 'fn unrelated() {}']) {
+    assert.throws(() => createDiffuseSkyFieldBakeWGSL({ canonical: 'source',
+      selectStageModuleSource: () => output }), /no bake entry/);
+  }
 });
