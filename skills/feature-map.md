@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Guarded sky consumer: `docs/sky-radiance-consumer-2026-11-09.md`.
+Shared exact fallback +RHI group2 ticket inputs; actual3088ray/nonzero lower/
+unready/outside/OFF controls; no game graph/native/default/scene-FPS activation.
 GPU sky-field owner: `docs/sky-radiance-gpu-owner-2026-11-09.md`.
 Actual shared stage +RHI buffers/textures/fences, D3D12 Sun/movement/OFF/return
 and4/4 retirement; no game-graph/native/scene-FPS activation.

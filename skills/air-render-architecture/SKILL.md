@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sky consumer input: `../../docs/sky-radiance-consumer-2026-11-09.md`.
+Group2 texture+immutable80B uniform, F64 current-origin subtraction and exact-key
+lease; stage/submit/fence or pre-submit abort, max3tickets, loss quarantine.
+Null input requires canonical pass, never missing light. Actual GPUfallback
+controls pass, not game-graph/native/image/frame-cost acceptance. Tiny tested
+domain is not room-sized spatial qualification; canonical core stays compiled.
+
 Actual sky-field adapter: `../../docs/sky-radiance-gpu-owner-2026-11-09.md`.
 Shared bake builder +minimalG0(0/16)/G1(12/13), immutable512/64/512B buffers,
 F64 anchor-relative packing, central compiler/submit callbacks, final queue fence.

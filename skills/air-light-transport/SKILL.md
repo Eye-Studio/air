@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Guarded consumer: `../../docs/sky-radiance-consumer-2026-11-09.md`.
+Canonical getDiffuseSkyColorAtExact preserved; explicit group2 field wrapper
+falls back for unready/invalid/outside/lower/OFF cases. Actual3088 GPUqueries:
+unready/outside exactbytes,16nonzero lower witnesses, OFFzero. Only.001m anchor
+admitted; no practical spatial reuse/whole-scene/FPS/default activation claim.
+
 GPU sky owner: `../../docs/sky-radiance-gpu-owner-2026-11-09.md`.
 Actual shared spherical-atmosphere bake/texture sequence qualifies Sun intensity
 and anchor invalidation/OFF/return, without replacing local geometry visibility.

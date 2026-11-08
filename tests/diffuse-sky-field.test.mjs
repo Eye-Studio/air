@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {
-  createDiffuseSkyFieldWGSL, createDiffuseSkyFieldBakeWGSL, diffuseSkyFieldDirection,
+  createDiffuseSkyFieldWGSL, createDiffuseSkyFieldBakeWGSL, createDiffuseSkyFieldConsumerWGSL, diffuseSkyFieldDirection,
   diffuseSkyFieldCoordinates, diffuseSkyFieldSample,
 } from '../shaders/webgpu/diffuse-sky-field.mjs';
 
@@ -167,4 +167,58 @@ test('bake rejects missing inputs or a selector without the bake entry', () => {
     assert.throws(() => createDiffuseSkyFieldBakeWGSL({ canonical: 'source',
       selectStageModuleSource: () => output }), /no bake entry/);
   }
+});
+
+test('consumer keeps exact canonical function body and all other retained functions unchanged', async () => {
+  const { canonical, selector, selectStageModuleSource } = await bakeInputs();
+  const code = createDiffuseSkyFieldConsumerWGSL({ canonical, selectStageModuleSource });
+  assert.equal(selector.functionRange(code, 'getDiffuseSkyColorAtExact').text,
+    selector.functionRange(canonical, 'getDiffuseSkyColorAt').text.replace('fn getDiffuseSkyColorAt(', 'fn getDiffuseSkyColorAtExact('));
+  let compared = 0;
+  for (const [, name] of canonical.matchAll(/\bfn (\w+)\(/g)) {
+    if (name === 'getDiffuseSkyColorAt' || !new RegExp('\\bfn ' + name + '\\(').test(code)) continue;
+    assert.equal(selector.functionRange(code, name).text, selector.functionRange(canonical, name).text, name);
+    compared++;
+  }
+  assert.ok(compared > 10);
+  assert.match(code, /fn indirectMain\(/);
+  assert.match(code, /struct DiffuseSkyFieldDomain \{ anchor:vec4f, east:vec4f, up:vec4f, north:vec4f, domain:vec4f \}/);
+  assert.match(code, /@group\(2\) @binding\(0\) var diffuseSkyFieldTexture:texture_2d<f32>;/);
+  assert.match(code, /@group\(2\) @binding\(1\) var<uniform> diffuseSkyFieldDomain:DiffuseSkyFieldDomain;/);
+});
+
+test('consumer routes every unsupported branch to exact atmosphere, never black', async () => {
+  const { canonical, selector, selectStageModuleSource } = await bakeInputs();
+  const code = createDiffuseSkyFieldConsumerWGSL({ canonical, selectStageModuleSource });
+  const wrapper = selector.functionRange(code, 'getDiffuseSkyColorAt').text;
+  for (const branch of ['u.atmosphereParams.z < 0.5', 'diffuseSkyFieldDomain.domain.x < 0.5',
+    'diffuseSkyFieldDomain.domain.y < 0.0', 'dot(rd, diffuseSkyFieldDomain.up.xyz) < 0.0',
+    'distance(origin, diffuseSkyFieldDomain.anchor.xyz) > diffuseSkyFieldDomain.domain.y']) {
+    assert.ok(wrapper.includes(branch), branch);
+  }
+  assert.match(wrapper, /\) \{\s*return getDiffuseSkyColorAtExact\(origin, rd\);\s*\}/);
+  assert.doesNotMatch(wrapper, /vec3f\(0/);
+  assert.ok(wrapper.indexOf('return getDiffuseSkyColorAtExact') < wrapper.indexOf('return diffuseSkyFieldSample'));
+  const custom = canonical + '\n@compute @workgroup_size(1) fn customSkyMain(){let sky=getDiffuseSkyColorAt(vec3f(0.0),vec3f(0.0,1.0,0.0));}\n';
+  const selected = createDiffuseSkyFieldConsumerWGSL({ canonical: custom, selectStageModuleSource, entryPoint: 'customSkyMain' });
+  assert.match(selected, /fn customSkyMain\(/);
+  assert.doesNotMatch(selected, /fn indirectMain\(/);
+});
+
+test('consumer rejects signature drift, occupied group2, name collisions and malformed options', async () => {
+  const { canonical, selectStageModuleSource } = await bakeInputs();
+  for (const changed of [canonical.replace('origin: vec3f, rd: vec3f) -> vec3f {', 'origin: vec4f, rd: vec3f) -> vec3f {'),
+    canonical + '\nfn getDiffuseSkyColorAt(origin: vec3f, rd: vec3f) -> vec3f {return rd;}']) {
+    assert.throws(() => createDiffuseSkyFieldConsumerWGSL({ canonical: changed, selectStageModuleSource }), /signature/);
+  }
+  for (const extra of ['@group ( 2 ) @binding(7) var<uniform> occupied:vec4f;',
+    'fn getDiffuseSkyColorAtExact(){}', 'struct DiffuseSkyFieldDomain { value:vec4f }',
+    'fn diffuseSkyFieldSample(){}']) {
+    assert.throws(() => createDiffuseSkyFieldConsumerWGSL({ canonical: canonical + '\n' + extra, selectStageModuleSource }), /resource ABI/);
+  }
+  for (const options of [undefined, {}, { canonical, selectStageModuleSource, entryPoint: 'bad()' },
+    { canonical, selectStageModuleSource: null }]) {
+    assert.throws(() => createDiffuseSkyFieldConsumerWGSL(options), /Canonical WGSL/);
+  }
+  assert.throws(() => createDiffuseSkyFieldConsumerWGSL({ canonical, selectStageModuleSource: () => '' }), /no requested entry/);
 });

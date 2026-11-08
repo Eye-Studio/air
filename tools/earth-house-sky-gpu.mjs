@@ -5,8 +5,9 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
-import {buildEarthHouseSkyFixture,cpuGeometricSkyReference} from './earth-house-sky-fixture.mjs';
+import {buildEarthHouseSkyFixture,cpuGeometricSkyReference,geometricSkyVisibility} from './earth-house-sky-fixture.mjs';
 import {createWebGPUSkyRadianceField,packSkyRadianceFieldBake} from '../rhi/webgpu-sky-radiance-field.mjs';
+import {createWebGPUSkyRadianceInput,skyRadianceInputLayoutDescriptor} from '../rhi/webgpu-sky-radiance-input.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const probe=`
@@ -33,16 +34,23 @@ struct HouseSkyRay { origin:vec4f, direction:vec4f }
 /** Actual authored geometry and atmosphere; direct sky only, not full path transport. */
 export async function run([dawn,output,fixturePath,mode='dense']){
  assert.ok([dawn,output].every(p=>typeof p==='string'&&isAbsolute(p)));
- assert.ok(['dense','field','owner'].includes(mode));const fieldMode=mode!=='dense',ownerMode=mode==='owner';
+ assert.ok(['dense','field','owner','consumer'].includes(mode));
+ const fieldMode=mode!=='dense',ownerMode=mode==='owner'||mode==='consumer',consumerMode=mode==='consumer';
  if(fixturePath)assert.ok(isAbsolute(fixturePath));
  let fixtureBytes;
  if(fixturePath)fixtureBytes=await readFile(fixturePath);
  else{
   const actual=await buildEarthHouseSkyFixture({directionCount:1024}),reference=cpuGeometricSkyReference(actual);
   const sun=actual.up.map((v,i)=>v*.82+actual.east[i]*.35+actual.north[i]*.45),length=Math.hypot(...sun);
-  fixtureBytes=Buffer.from(JSON.stringify({...actual,sun_direction:sun.map(v=>v/length),reference,
-   rays:actual.samples.flatMap((s,index)=>actual.directions.map((d,j)=>({position:s.position,direction:d.direction,
-    sample_index:index,weight:d.weight,expected_visible:reference[index].visible[j]})))}));
+  const generatedRays=actual.samples.flatMap((s,index)=>actual.directions.map((d,j)=>({position:s.position,direction:d.direction,
+    sample_index:index,weight:d.weight,expected_visible:reference[index].visible[j]})));
+  if(consumerMode)for(let i=0;i<16;i++){
+   const upper=actual.directions[i*64].direction,mu=upper.reduce((sum,v,j)=>sum+v*actual.up[j],0);
+   const direction=upper.map((v,j)=>v-2*mu*actual.up[j]),position=actual.samples[0].position;
+   generatedRays.push({position,direction,sample_index:0,weight:0,lowerHemisphereControl:true,
+    expected_visible:geometricSkyVisibility(actual.geometry,position,direction)});
+  }
+  fixtureBytes=Buffer.from(JSON.stringify({...actual,sun_direction:sun.map(v=>v/length),reference,rays:generatedRays}));
  }
  const fixture=JSON.parse(fixtureBytes);
  assert.ok(fixture.geometry?.boxes?.length&&fixture.geometry?.spheres?.length);
@@ -61,6 +69,7 @@ export async function run([dawn,output,fixturePath,mode='dense']){
  await save('tool-source.mjs',await readFile(new URL('./earth-house-sky-gpu.mjs',import.meta.url)));
  if(ownerMode)for(const path of ['rhi/webgpu-sky-radiance-field.mjs','engine/render/sky-radiance-field-state.mjs','shaders/webgpu/diffuse-sky-field.mjs'])
   await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
+ if(consumerMode)await save('source-rhi__webgpu-sky-radiance-input.mjs',await readFile(new URL('../rhi/webgpu-sky-radiance-input.mjs',import.meta.url)));
  const params={maxSpheres:geometry.spheres.length,worldGeometry:true,primaryWater:false,orbitalGeometry:false,
   globalRelief:false,cloudTransport:false,lineLighting:false,pointDiffuseSky:true,physicalIndirect:true,pruneStageFunctions:false};
  const h=await loadRayTransport('glass'),selector=h.window.EngineWgslModuleSelector;
@@ -99,8 +108,11 @@ export async function run([dawn,output,fixturePath,mode='dense']){
   const lookup=`${config}
 @group(1) @binding(12) var houseSkyFieldRead:texture_2d<f32>;\n`+probe.replace('getDiffuseSkyColorAt(ro,rd)',
    'diffuseSkyFieldSample(houseSkyFieldRead,rd,houseSkyFieldConfig.east.xyz,houseSkyFieldConfig.up.xyz,houseSkyFieldConfig.north.xyz)');
-  code=select(canonical+'\n'+fieldSource+'\n'+lookup,'houseSkyMain');
-  assert.ok(!code.includes('fn integrateAtmosphere'),'Lookup must not retain expensive integration');
+  if(consumerMode){
+   const {createDiffuseSkyFieldConsumerWGSL}=await import('../shaders/webgpu/diffuse-sky-field.mjs');
+   code=createDiffuseSkyFieldConsumerWGSL({canonical:canonical+'\n'+probe,selectStageModuleSource:select,entryPoint:'houseSkyMain'});
+  }else code=select(canonical+'\n'+fieldSource+'\n'+lookup,'houseSkyMain');
+  if(!consumerMode)assert.ok(!code.includes('fn integrateAtmosphere'),'Lookup must not retain expensive integration');
   for(const name of ['getDiffuseSkyColorAt','integrateAtmosphereSegmentAt','heightAboveGravityBody'])
    assert.equal(selector.functionRange(bakeCode,name).text,selector.functionRange(canonical,name).text,name);
   fieldConfig=new Float32Array(16);fieldConfig.set(fixture.samples[0].position);fieldConfig.set(fixture.east,4);
@@ -136,6 +148,7 @@ export async function run([dawn,output,fixturePath,mode='dense']){
   if(fieldMode)assert.ok(adapter.features.has('timestamp-query'),'GPU timestamps required for field comparison');
   const device=await adapter.requestDevice({requiredFeatures:fieldMode?['timestamp-query']:[]}),owned=[],errors=[];
   let closing=false,scoped=false,ownerAdapter=null,ownerLease=null,ownerChecks=null;
+  let inputBridge=null,inputTickets=[],consumerChecks=null;
   const lost=device.lost.then(info=>{if(!closing||info.reason!=='destroyed')errors.push(String(info.message));});
   const onError=e=>errors.push(String(e.error.message));device.addEventListener('uncapturederror',onError);
   const own=r=>(owned.push(r),r),buffer=(data,usage)=>{
@@ -154,20 +167,21 @@ export async function run([dawn,output,fixturePath,mode='dense']){
    const configEntry={binding:13,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}};
    const g1=device.createBindGroupLayout({entries:[...baseEntries,...(fieldMode?[
     {binding:12,visibility:GPUShaderStage.COMPUTE,texture:{sampleType:'unfilterable-float'}},configEntry]:[])]});
-   const compile=async(source,layout,entryPoint)=>{
+   const consumerLayout=consumerMode?device.createBindGroupLayout(skyRadianceInputLayoutDescriptor()):null;
+   const compile=async(source,layout,entryPoint,extra=[])=>{
     const started=performance.now(),module=device.createShaderModule({code:source});
     const diagnostics=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:String(m.message)}));
     assert.deepEqual(diagnostics.filter(m=>m.type==='error'),[]);
-    const pipeline=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[g0,layout]}),compute:{module,entryPoint}});
+    const pipeline=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[g0,layout,...extra]}),compute:{module,entryPoint}});
     return {pipeline,compileMs:performance.now()-started,diagnostics};
    };
-   const {pipeline,compileMs,diagnostics}=await compile(code,g1,'houseSkyMain');
+   const {pipeline,compileMs,diagnostics}=await compile(code,g1,'houseSkyMain',consumerMode?[consumerLayout]:[]);
    const input=buffer(rays,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
    const outputBuffer=buffer(new Float32Array(fixture.rays.length*8).fill(NaN),GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
    const readback=buffer(fixture.rays.length*32,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
    const group0=device.createBindGroup({layout:g0,entries:Array.from({length:18},(_,binding)=>({binding,resource:buffers.has(binding)?{buffer:buffers.get(binding)}:binding===2?sampler:view}))});
    let field,configBuffer,bakePipeline,bakeGroup,referencePipeline,referenceGroup,referenceOutput,referenceRead,queries,queryResolve,queryRead,fieldRead;
-   let referenceCompileMs,bakeCompileMs;
+   let referenceCompileMs,bakeCompileMs,consumerDescriptor,consumerInput;
    if(fieldMode){
     if(ownerMode){
      const descriptor={enabled:true,indirectEnabled:true,atmosphereEnabled:true,sunEnabled:true,
@@ -218,6 +232,7 @@ export async function run([dawn,output,fixturePath,mode='dense']){
      const returned=await capture(ownerLease.resource,'owner-return-field.bin');assert.deepEqual(returned,firstBytes);
      field=ownerLease.resource.texture;ownerChecks={sunHalfExact:true,anchorMovementChangesRadiance:true,
       offDropsAdmission:true,returnExact:true,statusBeforeDispose:ownerAdapter.status()};
+     consumerDescriptor=descriptor;
     }else field=own(device.createTexture({size:fieldSize,format:'rgba32float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC}));
     configBuffer=buffer(fieldConfig,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
     const bakeLayout=device.createBindGroupLayout({entries:[{binding:12,visibility:GPUShaderStage.COMPUTE,
@@ -236,10 +251,17 @@ export async function run([dawn,output,fixturePath,mode='dense']){
    }
    const group1=device.createBindGroup({layout:g1,entries:[{binding:10,resource:{buffer:input}},{binding:11,resource:{buffer:outputBuffer}},
     ...(fieldMode?[{binding:12,resource:field.createView()},{binding:13,resource:{buffer:configBuffer}}]:[])]});
+   if(consumerMode){
+    inputBridge=createWebGPUSkyRadianceInput({device,fieldOwner:ownerAdapter,layout:consumerLayout});
+    consumerInput=inputBridge.stage({descriptor:consumerDescriptor,renderOrigin:fixture.renderOrigin,maxDistance:.001});
+    assert.ok(consumerInput?.ready);inputTickets.push(consumerInput);
+    await save('consumer-config.bin',consumerInput.configuration);
+   }
    const encoder=device.createCommandEncoder();
    const dispatch=(selected,group,index,workgroups,repetitions=1)=>{
     const pass=encoder.beginComputePass({...(queries?{timestampWrites:{querySet:queries,beginningOfPassWriteIndex:index,endOfPassWriteIndex:index+1}}:{})});
     pass.setPipeline(selected);pass.setBindGroup(0,group0);pass.setBindGroup(1,group);
+    if(consumerMode&&selected===pipeline)pass.setBindGroup(2,consumerInput.bindGroup);
     for(let i=0;i<repetitions;i++)pass.dispatchWorkgroups(...workgroups);pass.end();
    };
    if(fieldMode){
@@ -252,7 +274,8 @@ export async function run([dawn,output,fixturePath,mode='dense']){
     encoder.copyTextureToBuffer({texture:field},{buffer:fieldRead,bytesPerRow:fieldSize[0]*16},fieldSize);
    }else dispatch(pipeline,group1,0,[Math.ceil(fixture.rays.length/32)]);
    encoder.copyBufferToBuffer(outputBuffer,0,readback,0,fixture.rays.length*32);
-   device.queue.submit([encoder.finish()]);await device.queue.onSubmittedWorkDone();
+   device.queue.submit([encoder.finish()]);
+   if(consumerMode)await consumerInput.submitted();else await device.queue.onSubmittedWorkDone();
    const validation=await device.popErrorScope();scoped=false;assert.equal(validation,null,validation?.message);assert.deepEqual(errors,[]);
    await readback.mapAsync(GPUMapMode.READ);let raw;
    try{raw=Buffer.from(new Uint8Array(readback.getMappedRange()));}finally{readback.unmap();}
@@ -279,6 +302,41 @@ export async function run([dawn,output,fixturePath,mode='dense']){
      assert.ok(sample.relative.every(v=>v<.02),'Selected receiver sky error exceeds preset2% budget');
     }
     for(let i=0;i<fieldBytes.length;i+=4)assert.ok(Number.isFinite(fieldBytes.readFloatLE(i)));
+    if(consumerMode){
+     device.pushErrorScope('validation');scoped=true;
+     const lower=fixture.rays.flatMap((r,i)=>r.lowerHemisphereControl?[i]:[]);
+     assert.equal(lower.length,16);let nonzeroLower=0;
+     for(const i of lower){
+      assert.deepEqual(raw.subarray(i*32,i*32+32),reference.subarray(i*32,i*32+32),'Lower hemisphere exact fallback');
+      if([0,1,2].some(c=>reference.readFloatLE(i*32+16+c*4)>1e-8))nonzeroLower++;
+     }
+     assert.ok(nonzeroLower>0,'Black lower-hemisphere sentinel must fail this control');
+     // Every original receiver beyond the tiny admitted anchor domain uses
+     // canonical transport; this is not a three-point spatial reuse claim.
+     for(let i=1024;i<3072;i++)assert.deepEqual(raw.subarray(i*32,i*32+32),reference.subarray(i*32,i*32+32));
+     for(const control of ['unready','outside','atmosphere-off']){
+      const ticket=inputBridge.stage({descriptor:control==='unready'?{...consumerDescriptor,sunIntensity:37}:consumerDescriptor,
+       renderOrigin:control==='outside'?fixture.renderOrigin.map((v,i)=>v+fixture.up[i]*1000):fixture.renderOrigin,maxDistance:.001});
+      assert.ok(ticket);inputTickets.push(ticket);
+      assert.equal(ticket.ready,control!=='unready');await save(`consumer-${control}-config.bin`,ticket.configuration);
+      let selectedGroup0=group0;
+      if(control==='atmosphere-off'){
+       const off=new Float32Array(u);off[46]=0;await save('consumer-off-frame.bin',off);
+       const uniform=buffer(off,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+       selectedGroup0=device.createBindGroup({layout:g0,entries:Array.from({length:18},(_,binding)=>({binding,
+        resource:binding===0?{buffer:uniform}:buffers.has(binding)?{buffer:buffers.get(binding)}:binding===2?sampler:view}))});
+      }
+      const read=buffer(fixture.rays.length*32,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST),encoder=device.createCommandEncoder();
+      const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,selectedGroup0);pass.setBindGroup(1,group1);pass.setBindGroup(2,ticket.bindGroup);
+      pass.dispatchWorkgroups(Math.ceil(fixture.rays.length/32));pass.end();encoder.copyBufferToBuffer(outputBuffer,0,read,0,fixture.rays.length*32);
+      device.queue.submit([encoder.finish()]);await ticket.submitted();const controlBytes=await mapped(read,`consumer-${control}-results.bin`);
+      if(control==='atmosphere-off')for(let i=0;i<fixture.rays.length;i++)for(const c of [0,1,2,4,5,6])assert.equal(controlBytes.readFloatLE(i*32+c*4),0);
+      else assert.deepEqual(controlBytes,reference,'Exact transport on unavailable/outside-domain field');
+     }
+     consumerChecks={nonzeroLowerWitnesses:nonzeroLower,lowerCount:16,deepAndExteriorFallbackExact:true,
+      unreadyFallbackExact:true,outsideFallbackExact:true,atmosphereOffZero:true,statusBeforeDispose:inputBridge.status()};
+     const validation=await device.popErrorScope();scoped=false;assert.equal(validation,null,validation?.message);assert.deepEqual(errors,[]);
+    }
     fieldComparison={fieldSize,anchor:fixture.samples[0].position,bakeCompileMs,referenceCompileMs,
      repetitions:{bake:ownerMode?0:32,transport:128},rawGpuSpansMs:timings,
      bakeGpuMs:ownerMode?null:timings[0]/32,referenceGpuMs:Array.from({length:12},(_,i)=>timings[1+i*2]/128),cachedGpuMs:Array.from({length:12},(_,i)=>timings[2+i*2]/128),
@@ -299,11 +357,13 @@ export async function run([dawn,output,fixturePath,mode='dense']){
     return {name:s.name,count,cosineVisibility:visibility,unitAlbedoDiffuseRadiance:total,unoccludedDiffuseRadiance:open};
    });
    assert.ok(samples[0].cosineVisibility>samples[1].cosineVisibility,'Doorway must expose more cosine-weighted sky than deep interior');
-   return {executionPassed:true,params,mode,compileMs,diagnostics,errors,rows,samples,mismatches,...(fieldComparison?{fieldComparison}:{}),...(ownerChecks?{ownerChecks}:{}),ordinaryAccepted:false,performanceAccepted:false,
+   return {executionPassed:true,params,mode,compileMs,diagnostics,errors,rows,samples,mismatches,...(fieldComparison?{fieldComparison}:{}),...(ownerChecks?{ownerChecks}:{}),...(consumerChecks?{consumerChecks}:{}),ordinaryAccepted:false,performanceAccepted:false,
     scope:'Direct scattered sky through actual authored boxes/spheres; no astronaut mesh, terrain occlusion, secondary surface bounces, direct solar or full-frame acceptance.'};
   }finally{
    try{await device.queue.onSubmittedWorkDone();if(scoped){const e=await device.popErrorScope();if(e)errors.push(e.message);}}
    finally{
+    if(inputBridge){for(const ticket of inputTickets)try{ticket.abort();}catch{}await inputBridge.dispose();
+     if(consumerChecks)consumerChecks.statusAfterDispose=inputBridge.status();}
     if(ownerAdapter){ownerLease?.release();await ownerAdapter.dispose();
      if(ownerChecks)ownerChecks.statusAfterDispose=ownerAdapter.status();}
     for(const resource of owned.reverse())resource.destroy();closing=true;device.destroy();

@@ -25,6 +25,19 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Guarded sky consumer: docs/sky-radiance-consumer-2026-11-09.md. Shared canonical
+wrapper +group2(0texture/1uniform80B) and RHI staged input/fence/lease/cap3.
+Actual D3D12 child6608 exit0/4.35s/noerrors:3088rays,16nonzero lower controls,
+unready/outside canonical bytes exact, AtmosphereOFFzero despite boundtable.
+Only .001m anchor domain admitted; no room-sized reuse or scene-FPS claim.
+Consumer drain0tickets, field4/4retirement. Sixmock+fourGPUreceipt tests PASS.
+No game graph/native activation or release. FullNode5430pass/38skip/0fail118.10s
+in .sky-radiance-consumer-node-20261109.log; all GPU/Node handles terminal.
+Independent input review no concrete findings. Next actual coupled Earth indirect
+image/frame-cost gate, not another isolated point/control replay. Existing
+tools/optical-game-gpu.mjs only admits point/Lab fixtures; extend with the real
+Earth export rather than claiming its Lab images cover planetary transport.
+
 Actual sky GPU owner: docs/sky-radiance-gpu-owner-2026-11-09.md. Shared bake
 factory +RHI adapter, minimalG0bindings0/16, immutable anchor-relativeF64->F32
 packets, lazy pipeline, validated submission callbacks/fences. OwnedD3D12

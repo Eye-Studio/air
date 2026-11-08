@@ -86,6 +86,45 @@ export function createDiffuseSkyFieldBakeWGSL({ canonical, selectStageModuleSour
   return code;
 }
 
+/** Explicit opt-in local-radiance consumer; every unsupported domain stays exact. */
+export function createDiffuseSkyFieldConsumerWGSL({ canonical, selectStageModuleSource, entryPoint = 'indirectMain' } = {}) {
+  if (typeof canonical !== 'string' || !canonical.trim()
+    || typeof selectStageModuleSource !== 'function'
+    || typeof entryPoint !== 'string' || !/^[A-Za-z_]\w*$/.test(entryPoint)) {
+    throw TypeError('Canonical WGSL, stage selector and valid entry point required');
+  }
+  const signature = 'fn getDiffuseSkyColorAt(origin: vec3f, rd: vec3f) -> vec3f {';
+  if ((canonical.match(/\bfn\s+getDiffuseSkyColorAt\s*\(/g) ?? []).length !== 1
+    || canonical.split(signature).length !== 2) {
+    throw Error('Unexpected canonical getDiffuseSkyColorAt signature');
+  }
+  if (/@group\s*\(\s*2\s*\)/.test(canonical)
+    || /\b(?:getDiffuseSkyColorAtExact|DiffuseSkyFieldDomain|diffuseSkyFieldTexture|diffuseSkyFieldDomain|diffuseSkyFieldDirection|diffuseSkyFieldSample)\b/.test(canonical)) {
+    throw Error('Unexpected canonical sky field resource ABI or reserved name');
+  }
+  const renamed = canonical.replace(signature, signature.replace('getDiffuseSkyColorAt(', 'getDiffuseSkyColorAtExact('));
+  const consumer = `
+struct DiffuseSkyFieldDomain { anchor:vec4f, east:vec4f, up:vec4f, north:vec4f, domain:vec4f }
+@group(2) @binding(0) var diffuseSkyFieldTexture:texture_2d<f32>;
+@group(2) @binding(1) var<uniform> diffuseSkyFieldDomain:DiffuseSkyFieldDomain;
+fn getDiffuseSkyColorAt(origin: vec3f, rd: vec3f) -> vec3f {
+  if (u.atmosphereParams.z < 0.5 || diffuseSkyFieldDomain.domain.x < 0.5
+    || diffuseSkyFieldDomain.domain.y < 0.0
+    || dot(rd, diffuseSkyFieldDomain.up.xyz) < 0.0
+    || distance(origin, diffuseSkyFieldDomain.anchor.xyz) > diffuseSkyFieldDomain.domain.y) {
+    return getDiffuseSkyColorAtExact(origin, rd);
+  }
+  return diffuseSkyFieldSample(diffuseSkyFieldTexture, rd, diffuseSkyFieldDomain.east.xyz,
+    diffuseSkyFieldDomain.up.xyz, diffuseSkyFieldDomain.north.xyz);
+}
+`;
+  const code = selectStageModuleSource(renamed + '\n' + createDiffuseSkyFieldWGSL() + '\n' + consumer, entryPoint);
+  if (typeof code !== 'string' || !new RegExp('\\bfn\\s+' + entryPoint + '\\s*\\(').test(code)) {
+    throw Error('Consumer selector returned no requested entry');
+  }
+  return code;
+}
+
 const TAU = 2 * Math.PI;
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
 
