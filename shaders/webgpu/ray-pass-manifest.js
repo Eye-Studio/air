@@ -391,6 +391,9 @@
     if (params?.physicalIndirect !== undefined && typeof params.physicalIndirect !== 'boolean') {
       throw TypeError('physicalIndirect must be boolean');
     }
+    if (params?.renderSampleTick !== undefined && typeof params.renderSampleTick !== 'boolean') {
+      throw TypeError('renderSampleTick must be boolean');
+    }
     if (params?.globalRelief !== undefined && typeof params.globalRelief !== 'boolean') {
       throw TypeError('globalRelief must be boolean');
     }
@@ -408,7 +411,8 @@
       sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false },
       primarySkyDeferred: primarySkyDeferred(params),
       atmosphereOptions: { pointDiffuseSky },
-      shadingOptions: { pointDiffuseSky, physicalIndirect: passId === 'indirect' && params?.physicalIndirect !== false },
+      shadingOptions: { pointDiffuseSky, physicalIndirect: passId === 'indirect' && params?.physicalIndirect !== false,
+        renderSampleTick: passId === 'indirect' && params?.renderSampleTick !== false },
       skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true, pointDiffuseSky },
       rayIntersectionsOptions: {
         worldGeometry: params?.worldGeometry,

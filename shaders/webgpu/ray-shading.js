@@ -1,7 +1,8 @@
 (function () {
-  function createRayShadingWGSL({ pointDiffuseSky = false, physicalIndirect = false } = {}) {
+  function createRayShadingWGSL({ pointDiffuseSky = false, physicalIndirect = false, renderSampleTick = false } = {}) {
     if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
     if (typeof physicalIndirect !== 'boolean') throw TypeError('Physical indirect must be boolean');
+    if (typeof renderSampleTick !== 'boolean') throw TypeError('Render sample tick must be boolean');
     let source = `
 fn headlampSpotFactor(pos: vec3f) -> f32 {
   let beamDir = uPlayerLightDir();
@@ -586,6 +587,14 @@ fn blurredReflection(origin: vec3f, reflDir: vec3f, baseHit: Hit, uv: vec2f) -> 
   return acc / max(wsum, 0.001);
 }
 `;
+    if (renderSampleTick) {
+      const tick = '  let tick = u32(max(floor(uTime() * 60.0), 0.0));';
+      if (source.split(tick).length !== 2) throw Error('Indirect sample tick site changed');
+      source = source.replace(tick, `  var tick = u32(max(floor(uTime() * 60.0), 0.0));
+  // Zero preserves external fixture/older-host time sampling. Real hosts send
+  // one exactly represented serial per real frame, shared by all its views.
+  if (u.prevCamUp.w >= 1.0) { tick = u32(u.prevCamUp.w) - 1u; }`);
+    }
     if (physicalIndirect) {
       const legacySun = `  var sunColor = vec3f(1.0);
   if (u.atmosphereParams.z > 0.5) {

@@ -4,7 +4,7 @@
   const { createWebGPUSceneBuffers } = window.EngineWebGPUSceneBuffers;
   const { createWebGPUPostPipelines } = window.EngineWebGPUPipelines;
   const { createWebGPUProRenderPipelines } = window.EngineWebGPUProPipelines;
-  const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
+  const { writeWebGPUUniforms, nextStochasticSampleTick } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
 
   const FRAME_GPU_TIMING_SLOTS = 8;
@@ -662,6 +662,7 @@ async function createWebGPURHI(canvas, {
     checkOpen();
 
     let frame = null;
+    let stochasticSampleTick = 0;
     let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
     let lastAerialSelection = null;
     const aerialSelectionByView = [];
@@ -1055,6 +1056,9 @@ async function createWebGPURHI(canvas, {
         encoder = gpuTimer ? gpuTimer.wrapEncoder(rawEncoder) : rawEncoder;
         // Bookend begin: timestamps span scene/character/post/blit on this encoder.
         gpuTimer?.beginEncoder(encoder);
+        // One serial for all real-frame views, including stereo and comparison.
+        if (!frame.skipSceneRender) stochasticSampleTick = nextStochasticSampleTick(stochasticSampleTick);
+        frame.stochasticSampleTick = stochasticSampleTick;
         targets.beginFrame(frame);
         if (!frame.skipSceneRender && needsTransmissionObservation()) {
           try {
@@ -1085,6 +1089,8 @@ async function createWebGPURHI(canvas, {
           viewCameraBasis,
           uniformData,
           frame,
+          // Compare-side packet restoration must not replace the RHI serial.
+          stochasticSampleTick,
           view,
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,

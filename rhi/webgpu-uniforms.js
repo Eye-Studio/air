@@ -1,4 +1,19 @@
 (function () {
+  const MAX_STOCHASTIC_SAMPLE_TICK = 0xffffff;
+
+  function packStochasticSampleTick(raw) {
+    const tick = raw ?? 0;
+    if (!Number.isInteger(tick) || tick < 0 || tick > MAX_STOCHASTIC_SAMPLE_TICK) {
+      throw new RangeError('stochasticSampleTick must be an integer in 0..=16777215');
+    }
+    return tick;
+  }
+
+  function nextStochasticSampleTick(previous) {
+    const tick = packStochasticSampleTick(previous);
+    return tick < MAX_STOCHASTIC_SAMPLE_TICK ? tick + 1 : 1;
+  }
+
   function packCoverageSampleIndex(raw) {
     const index = raw == null ? 0 : raw;
     if (!Number.isInteger(index) || index < 0 || index > 4) {
@@ -10,6 +25,7 @@
   function writeWebGPUUniforms(options) {
     const { device, viewCameraBasis, uniformData, frame, view, buffer, terrainTileUniform } = options;
     packCoverageSampleIndex(view.coverageSampleIndex);
+    const stochasticSampleTick = packStochasticSampleTick(options.stochasticSampleTick ?? frame.stochasticSampleTick);
     uniformData.fill(0);
     uniformData[0] = view.resolutionWidth;
     uniformData[1] = view.resolutionHeight;
@@ -151,8 +167,11 @@
       uniformData[121] = prevMotion.up?.y ?? 1;
       uniformData[122] = prevMotion.up?.z ?? 0;
     }
+    // prevCamUp.w is independent of camera history; zero retains legacy time sampling.
+    uniformData[123] = stochasticSampleTick;
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 
-  window.EngineWebGPUUniforms = { writeWebGPUUniforms, packCoverageSampleIndex };
+  window.EngineWebGPUUniforms = { writeWebGPUUniforms, packCoverageSampleIndex,
+    packStochasticSampleTick, nextStochasticSampleTick };
 })();

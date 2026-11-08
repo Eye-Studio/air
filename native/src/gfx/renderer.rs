@@ -55,6 +55,7 @@ pub struct GpuRenderer {
 
     post_uniform_data: Vec<f32>,
     frame_state: FrameState,
+    stochastic_sample_tick: u32,
     scene_gpu_base: SceneGpuData,
     prev_post_camera: PostCameraState,
     post_camera_valid: bool,
@@ -200,6 +201,7 @@ impl GpuRenderer {
             frame_targets,
             post_uniform_data: vec![0.0; crate::constants::post_abi::FLOATS],
             frame_state: FrameState::default(),
+            stochastic_sample_tick: 0,
             scene_gpu_base: SceneGpuData {
                 sphere_count: 0,
                 box_count: 0,
@@ -742,6 +744,13 @@ impl GpuRenderer {
         }
 
         if draw_scene && ray_ready {
+            // Advance once before view capture, never on menu/preparation frames.
+            self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff {
+                self.stochastic_sample_tick + 1
+            } else {
+                1
+            };
+            self.frame_state.stochastic_sample_tick = self.stochastic_sample_tick;
             self.frame_targets.begin_frame();
             self.frame_targets
                 .write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);

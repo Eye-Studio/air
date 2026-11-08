@@ -10,6 +10,7 @@ const method = source.slice(source.indexOf('      beginFrame(nextFrame)'), sourc
 function host({ lazy = true } = {}) {
   const events = [], state = { ready: false };
   const context = { disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
+    stochasticSampleTick: 0, nextStochasticSampleTick: tick => tick < 0xffffff ? tick + 1 : 1,
     adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
     needsTransmissionObservation:()=>false,exposureMeter:null,

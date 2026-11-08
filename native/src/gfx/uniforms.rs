@@ -5,6 +5,8 @@ use crate::settings::Settings;
 
 pub struct FrameState {
     pub time: f32,
+    /// Exact f32 integer in prevCamUp.w; zero selects compatibility time sampling.
+    pub stochastic_sample_tick: u32,
     pub fov: f32,
     pub aperture: f32,
     pub focus_dist: f32,
@@ -68,6 +70,7 @@ impl Default for FrameState {
     fn default() -> Self {
         Self {
             time: 0.0,
+            stochastic_sample_tick: 0,
             fov: 120.0,
             aperture: 0.06,
             focus_dist: 6.0,
@@ -419,6 +422,7 @@ pub struct ViewState {
 }
 
 pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewState) {
+    assert!(frame.stochastic_sample_tick <= 0x00ff_ffff);
     use crate::constants::scene_abi::frame_uniforms as abi;
     assert_eq!(uniform_data.len(), UNIFORM_BUFFER_SIZE / 4);
     assert!(
@@ -639,7 +643,9 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
             frame
                 .previous_camera
                 .as_ref()
-                .map_or(vector(up, 0.), |p| vector(p.cam_up, 0.)),
+                .map_or(vector(up, frame.stochastic_sample_tick as f32), |p| {
+                    vector(p.cam_up, frame.stochastic_sample_tick as f32)
+                }),
         ),
     ] {
         uniform_data[slot..slot + 4].copy_from_slice(&value);
