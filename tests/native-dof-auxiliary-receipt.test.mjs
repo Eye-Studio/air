@@ -15,7 +15,7 @@ const index = JSON.parse(indexBytes);
 const passes = { outputRadiance: 'outputRadianceMain', outputResolved: 'outputMain', focusMetadata: 'focusMetadataMain' };
 const profiles = ['full', 'lab', 'world-dry', 'world-dry-relief', 'world-water'];
 
-test('all 74 retained files and eight current source pins authenticate exactly', () => {
+test('all 74 retained files and eight source pins authenticate, with only the explicit later fog assembly extension', () => {
   assert.equal(index.files.length, 74); assert.equal(new Set(index.files.map(p => p.file)).size, 74);
   for (const pin of index.files) {
     assert.doesNotMatch(pin.file, /(?:^|\/)\.\.(?:\/|$)/);
@@ -24,7 +24,33 @@ test('all 74 retained files and eight current source pins authenticate exactly',
   }
   assert.equal(index.sources.length, 8);
   for (const pin of index.sources) {
-    const source = readFileSync(new URL(pin.path, root), 'utf8').replaceAll('\r\n', '\n');
+    let source = readFileSync(new URL(pin.path, root), 'utf8').replaceAll('\r\n', '\n');
+    if (pin.path === 'native/tools/assemble-shaders.mjs') {
+      // Historical DOF receipt predates the independent local-fog output.
+      // Remove exactly those two additions, not arbitrary changed host code.
+      for (const addition of [
+        "import { createLocalFogComposeWGSL } from '../../shaders/webgpu/local-fog-compose.mjs';\n",
+        "writeFileSync(join(outDir, 'local-fog-compose.wgsl'), createLocalFogComposeWGSL());\n",
+      ]) {
+        assert.equal(source.split(addition).length, 2, 'one exact later fog addition');
+        source = source.replace(addition, '');
+      }
+    }
+    if (pin.path === 'native/build.rs') {
+      for (const [start, end, digest] of [
+        ['    for path in ["tools/export-forest-scene.mjs"', '    println!("cargo:rerun-if-changed=tools/scene-abi.mjs");', '51f078f8594d9a35909a84d0b5faabaf2a09b4cbd0a44d311c581815237fcccf'],
+        ['fn validate_local_fog_wgsl(', 'fn validate_plume_wgsl(', '3778b2edbf3759fcb7c45544d89f2fe6d7c2429ace9928c6ccb91027f96d05db'],
+      ]) {
+        assert.equal(source.split(start).length, 2);
+        const first = source.indexOf(start), last = source.indexOf(end, first);
+        assert.ok(last > first);
+        assert.equal(sha(source.slice(first, last)), digest, 'exact later forest/fog build block');
+        source = source.slice(0, first) + source.slice(last);
+      }
+      const call = '    validate_local_fog_wgsl(manifest);\n';
+      assert.equal(source.split(call).length, 2);
+      source = source.replace(call, '');
+    }
     assert.equal(sha(source), pin.sha256, pin.path);
     assert.equal(source, read(pin.file).toString(), pin.path);
   }

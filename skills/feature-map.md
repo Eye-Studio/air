@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Shared native forest admission: `docs/forest-native-authoring-2026-11-08.md`.
+Actual shared factory/mesh/palette export, strict Rust loader, all624 colliders,
+F32 size boundary regressions, shared fog Naga/ABI; native runtime still open.
 Forest contacts/settings: `docs/forest-contacts-settings-2026-11-08.md`.
 Real Jolt selected trunk/walk/rebase cases; temporary Lab control restore
 preserves user preferences and forest fog. No ordinary/native/FPS acceptance.
@@ -12,7 +15,8 @@ native or complete tree shadows/reflections/volumetric lighting acceptance.
 
 Forest/local medium and relief deadline: `docs/local-fog-relief-deadline-2026-11-08.md`.
 Shared smooth ellipsoid extinction CPU/WGSL with512actualGPU cases exists;
-forest scene/trees/in-scattering still NOT implemented. Overview/fine30s
+forest scene/trees were not yet implemented at that earlier checkpoint; see
+the later prototype above. Full in-scattering lighting remains open. Overview/fine30s
 deadlines separated, verified new LAN build; public/browser recovery unclaimed.
 
 Per-lens optical guides: `docs/dof-component-guides-2026-11-08.md`.

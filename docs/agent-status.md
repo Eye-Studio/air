@@ -24,6 +24,13 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Shared native forest admission: docs/forest-native-authoring-2026-11-08.md.
+Actual shared JS factory exports mesh/palette/fog/all624colliders at Cargo build;
+strict Rust loader retains F64 frames and rejects malformed/F32-underflow sizes.
+Focused Node11pass; Rust4pass; shared fog Naga128B ABI passes. Native menu/render/
+physics not registered, no visual/FPS claim. Next generic native static rigid
+owner + fog composition, not another Rust tree generator or MAX_BOXES truncation.
+
 Forest contacts/settings: docs/forest-contacts-settings-2026-11-08.md.
 RealJolt WASM with actual.36m player sphere:624trunks+ground bodies,120step
 walk and wallcontacts,1e9translation/220mrebases pass; selectedoverlap<.02mm.

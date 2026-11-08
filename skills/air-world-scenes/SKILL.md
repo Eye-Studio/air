@@ -3,6 +3,12 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Shared native forest admission: docs/forest-native-authoring-2026-11-08.md.
+Cargo exports the actual JS factory/rigid packing and all624 colliders; strict
+Rust admission preserves F64 frames and rejects F32 size underflow. Shared fog
+WGSL passes Naga/128B ABI. This is NOT native menu/render/physics acceptance;
+keep colliders separate from MAX_BOXES32 and remove rocket-only rigid coupling.
+
 Forest prototype: docs/forest-prototype-2026-11-08.md. Browserregistration and
 LANbuild now exist:624trees/one46000tri mergedmesh, sharedtrunkcolliders,
 astronaut/free, localfog afterraster beforeoptics. No Earth imagery/detailIO.

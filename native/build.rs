@@ -168,6 +168,15 @@ fn main() {
             .success(),
         "Lake authoring export failed"
     );
+    for path in ["tools/export-forest-scene.mjs", "../engine/game/forest-scene.mjs", "../engine/world/local-fog-volume.mjs",
+        "../engine/scene.js", "../engine/world.js", "../engine/player.js", "../rhi/rigid-surface-pass.mjs",
+        "../assets/forest/palette.svg", "../assets/forest/ground.svg"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let out = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"));
+    assert!(Command::new("node").arg("tools/export-forest-scene.mjs")
+        .arg(out.join("forest-scene.json")).arg(out.join("forest-mesh.bin"))
+        .current_dir(manifest).status().expect("Node forest authoring exporter").success(), "Forest authoring export failed");
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     for path in [
         "tools/export-orbit-contract.mjs",
@@ -212,6 +221,7 @@ fn main() {
     validate_character_wgsl(manifest);
     validate_rigid_wgsl(manifest);
     validate_plume_wgsl(manifest);
+    validate_local_fog_wgsl(manifest);
     validate_global_relief_wgsl(manifest);
     validate_cooperative_atmosphere_wgsl(manifest);
     emit_post_abi(manifest);
@@ -318,6 +328,21 @@ fn validate_global_relief_wgsl(manifest: &Path) {
     assert!(module.global_variables.iter().any(|(_, v)| v.name.as_deref() == Some("globalRelief")
         && v.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 18)));
     println!("cargo:warning=Validated shared opt-in global relief trace (not native runtime parity)");
+}
+
+fn validate_local_fog_wgsl(manifest: &Path) {
+    for path in ["../shaders/webgpu/local-fog-compose.mjs", "../shaders/webgpu/local-fog-volume.mjs"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let source=std::fs::read_to_string(manifest.join("shaders/generated/local-fog-compose.wgsl")).expect("shared local fog source");
+    let module=naga::front::wgsl::parse_str(&source).expect("parse shared local fog");
+    naga::valid::Validator::new(naga::valid::ValidationFlags::all(),naga::valid::Capabilities::default())
+        .validate(&module).expect("validate shared local fog");
+    assert_eq!(struct_location_count(&module,"FogFrame").0,128);
+    assert!(module.entry_points.iter().any(|e|e.name=="localFogComposeMain" && e.workgroup_size==[8,8,1]));
+    let bindings=module.global_variables.iter().filter_map(|(_,v)|v.binding.as_ref()).map(|b|(b.group,b.binding)).collect::<BTreeSet<_>>();
+    assert_eq!(bindings,[(0,0),(0,1),(0,2),(0,3)].into_iter().collect());
+    println!("cargo:warning=Validated shared local fog WGSL/128B ABI (not native render integration)");
 }
 
 fn validate_plume_wgsl(manifest: &Path) {
