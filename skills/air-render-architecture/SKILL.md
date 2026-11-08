@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Submitted temporal owner: `../../docs/dof-temporal-owner-2026-11-08.md`.
+RHI ownership is separate from pure epoch policy. Immutable 32 B slots use
+fenced reuse; history/display cost 96 B/pixel, default cap 64 MiB per view.
+Off/dispose release resources. Preserve lifetime generations after discard;
+afterSubmit is a CALLER assertion, not proof of submission. Cleanup failures
+retain resources/budget; a failed fence never authorizes freeing them. Actual
+three-frame batches and 28 tests pass, not live producers/reactivity/FPS/native.
+
 Boundedopticalexecutor: `../../docs/dof-complete-transport-2026-11-08.md`.
 64x64records6.23MB; optional4slot24.9MB stagefrontier isPERFREJECTED/nogain.
 Offzeroallocation, immutableborrowedpackets, sameownerfailurelatch/no retry.

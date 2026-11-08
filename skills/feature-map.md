@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Submitted optical history: `docs/dof-temporal-owner-2026-11-08.md`. Pureframe
+epochs and boundedRHIowner, actual3-frame batches/cuts/Off release pass. Not
+livegameproducer scheduling, full reactive support, moving images or FPS.
 Actual central optical guides: `docs/dof-central-guides-2026-11-08.md`.
 Stable fullmesh/previouspose depth+CoC+motion drives retained HDR accumulation;
 separate xyz/zeroalpha normal pack avoids planetary distance F16overflow.

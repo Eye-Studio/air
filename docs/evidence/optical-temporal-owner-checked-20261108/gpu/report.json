@@ -1,0 +1,182 @@
+{
+  "executionPassed": true,
+  "size": [
+    96,
+    64
+  ],
+  "frames": 64,
+  "maximum": 0.00004035234451293945,
+  "minimumCount": 63.999996185302734,
+  "maximumCount": 64,
+  "maximumDisplayQuantizationUnits": 0.9998779296875,
+  "transitions": [
+    {
+      "id": "optics",
+      "generation": 65
+    },
+    {
+      "id": "scene",
+      "generation": 66
+    },
+    {
+      "id": "transport",
+      "generation": 67
+    },
+    {
+      "id": "origin",
+      "generation": 68
+    },
+    {
+      "id": "view",
+      "generation": 69
+    },
+    {
+      "id": "gap",
+      "generation": 72
+    }
+  ],
+  "uniformSlots": 3,
+  "staleAfterDiscardRejected": true,
+  "beforeOff": {
+    "requested": true,
+    "closed": false,
+    "lost": false,
+    "changing": false,
+    "ready": true,
+    "retainedBytes": 589920,
+    "maxRetainedBytes": 67108864,
+    "inFlight": 0,
+    "encoded": false,
+    "previousGeneration": 73,
+    "lastSubmittedGeneration": 73,
+    "size": [
+      96,
+      64
+    ],
+    "failure": null,
+    "ordinaryAccepted": false,
+    "stages": [
+      {
+        "id": "resolve",
+        "state": "ready",
+        "milliseconds": 30.974699999999984
+      },
+      {
+        "id": "display",
+        "state": "ready",
+        "milliseconds": 6.4541000000000395
+      }
+    ]
+  },
+  "afterDispose": {
+    "requested": false,
+    "closed": true,
+    "lost": false,
+    "changing": false,
+    "ready": true,
+    "retainedBytes": 0,
+    "maxRetainedBytes": 67108864,
+    "inFlight": 0,
+    "encoded": false,
+    "previousGeneration": null,
+    "lastSubmittedGeneration": 73,
+    "size": null,
+    "failure": null,
+    "ordinaryAccepted": false,
+    "stages": [
+      {
+        "id": "resolve",
+        "state": "ready",
+        "milliseconds": 30.974699999999984
+      },
+      {
+        "id": "display",
+        "state": "ready",
+        "milliseconds": 6.4541000000000395
+      }
+    ]
+  },
+  "errors": [],
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Actual owner dispatch/submission/epoch cuts using retained physical HDR and captured central guides, bounded resource release. Not live transport/moving image/reactive support generation, native GPU or FPS acceptance.",
+  "pins": {
+    "input-temporal-input-samples64.bin": {
+      "bytes": 4194304,
+      "sha256": "92eace2c1ed998ee74ee862edf27e5099ce1e28e2990f20ec82e151037c5f2bc"
+    },
+    "input-temporal-input-reference64-f64.bin": {
+      "bytes": 196608,
+      "sha256": "464c179de1c9e026fdc0d833049a88585556711283183acb0bb54a812df8e014"
+    },
+    "input-temporal-input-report.json": {
+      "bytes": 12423,
+      "sha256": "7f579c00aa8ab65c82fa542242c3145e005506de28a3d1f210b6a8ecc8098828"
+    },
+    "input-static-hit5.bin": {
+      "bytes": 98304,
+      "sha256": "819414f6847dbdc216b4898643c9f2539acf95ffd269c72a7a2f271542fb8cdd"
+    },
+    "input-guide-normal-far-control.bin": {
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9"
+    },
+    "input-static-hit4.bin": {
+      "bytes": 49152,
+      "sha256": "e22e41d7b47e6e2c6f50172a003f21639e4eef1460cd6477017e2fcafc407ff7"
+    },
+    "owner-resolve.wgsl": {
+      "bytes": 4637,
+      "sha256": "205c6c12d19b1d761c3f370b63148ff36f9c9848215c245f0d4317d8cd8c36e6"
+    },
+    "owner-display.wgsl": {
+      "bytes": 538,
+      "sha256": "45e9d3883b79fd71a2fae699b3e1d42e84f31f34aea0eae804778155ca3b55b0"
+    },
+    "packet-1.bin": {
+      "bytes": 32,
+      "sha256": "1a17ba3a8fd746839b2334153c7869ee30286056d23a7b9c107d11eec9d039cc"
+    },
+    "packet-2.bin": {
+      "bytes": 32,
+      "sha256": "8b88a348191ac300083b73d08ebe24dbda7c0f38759b7694f07be3dba6d11461"
+    },
+    "packet-64.bin": {
+      "bytes": 32,
+      "sha256": "8b88a348191ac300083b73d08ebe24dbda7c0f38759b7694f07be3dba6d11461"
+    },
+    "owner-mean64.bin": {
+      "bytes": 98304,
+      "sha256": "e3d0e38385cb006017e0517c589bd5de51410434e3d9e978b5eebf799aaecfc6"
+    },
+    "owner-display64.bin": {
+      "bytes": 49152,
+      "sha256": "7d5fc7abee0e15e58eac34076adf0412f0c53261af27a36a2ff6707814d3f5a6"
+    },
+    "cut-optics.bin": {
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003"
+    },
+    "cut-scene.bin": {
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003"
+    },
+    "cut-transport.bin": {
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003"
+    },
+    "cut-origin.bin": {
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003"
+    },
+    "cut-view.bin": {
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003"
+    },
+    "cut-gap.bin": {
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003"
+    }
+  }
+}

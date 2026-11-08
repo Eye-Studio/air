@@ -99,3 +99,7 @@ docs/evidence/optical-temporal-20261108/**/*.bin binary
 docs/evidence/optical-central-guide-normal-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-central-guide-normal-20261108/**/*.gz binary
 docs/evidence/optical-central-guide-normal-20261108/**/*.bin binary
+
+docs/evidence/optical-temporal-owner-checked-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-temporal-owner-checked-20261108/**/*.gz binary
+docs/evidence/optical-temporal-owner-checked-20261108/**/*.bin binary

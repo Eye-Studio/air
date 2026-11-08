@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Submitted history: `../../docs/dof-temporal-owner-2026-11-08.md`. One owner per
+eye/view; afterSubmit asserts submission and validation, fences protect slots.
+Sample generations remain monotonic after discard/resize/Off. Epochs cut on
+scene/optics/transport/origin/view changes, not camera motion. Consume borrowed
+output in the SAME command buffer; NEVER submit a discarded encoder. Actual
+three-frame batches pass; 96 B/pixel plus slots and missing complete reactive
+support still prohibit ordinary activation.
+
 Actual central guides: `../../docs/dof-central-guides-2026-11-08.md`. FullBVH
 previousposedvertex, zeroPRETRACE lens, canonical signedCoC, CLASSkeys only.
 7actualcases/320CPUrows/11tests/4Naga; actualcentralguide->retained64HDRmean

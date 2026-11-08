@@ -21,6 +21,21 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Submitted temporal owner: `docs/dof-temporal-owner-2026-11-08.md`.
+  Separate shared epochpolicy/RHI lifecycle; actual64HDR/capturedcentral guides
+  through owner in THREE-frame batches,3immutable32Bslots, maxmean4.036e-5,
+  sixactualcutsfreshcount1/staleframesrejected. Off/dispose release589920B.
+  Nominal96B/px+slots, default64MiB perowner, not allengine/driverbudget.
+  Failed fence/validation/destruction quarantined; resize/Off wait; latecompile
+  cannotpublish.28focusedtests;20GPU+3priorunchangednative/6source archive.
+  Final archive optical-temporal-owner-checked-20261108 includes displayRGB
+  adjacentF16step/perpixelcountupperbound checks. FullNode4830pass/38skip/0fail,
+  exit0; final28focusedrerun pass; ownedhandles terminal. Prioruntrackedpacknotstaged.
+  No liveproducers/fullsupportreactivity/movingimage/FPS/nativeowner/default/deploy.
+  Next actual live chain+reactive-support policy, then moving image/cost gates.
+  Reuse existing ray-dof-reactive dilation cautiously: OLD seed reads motionzw,
+  newplane motionxy/validreactivezw. Oldplan is image-domain, NOTtransport support.
+
 - Actual central guides: `docs/dof-central-guides-2026-11-08.md`.
   FullBVH+previousindexedpose centralprimary, canonical signedCoC, keys are
   CLASSES not rigidinstances. 7actualD3D12cases/320CPUrows/386actorpixels;
