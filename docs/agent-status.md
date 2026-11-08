@@ -21,6 +21,19 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Production character pose bridge: `docs/dof-character-pose-bridge-2026-11-08.md`.
+  Newshared optical-pose-history, lazyexplicitdemand incharacter/index.js;
+  ownpresented root/local/F64origin, never rastereye matrices. CPU/GPU BVHinput
+  usespending copiedpose. Hostcommits opticalwithout rasterdraw onlysuccessful
+  scene submissions; failed/generatedframes don'tadvance.4,291,008Btypedpayload
+  onactual65691vertex/94800tri asset, JSmetadataexcluded.7helper+4productionVM+
+  1fullFBX CPUtests pass; everyBVHtri exact and1e12originreference agrees.
+  Ordinaryrenderer doesn'trequest it yet; bank/GPUpacket/scene/output bridge,
+  automaticdemand andalloriginalgoalgates OPEN. No newpublic release.
+  BroadNode4972pass/38skip/0fail; final19focused pass after review-required
+  currentroot F32overflow guard (before publishing packet/slot). Webbuild154.1s,
+  offlineCargo/passassembly pass. Independent review confirms no further blocker.
+
 - Sparse physical provenance: `docs/dof-sparse-provenance-2026-11-08.md`.
   Explicit sparse owner/graph; no absent sampleloads/count increments; accepted
   history only, fallback separate. SnapshotCPU8x8mask, omit emptytransport tiles,

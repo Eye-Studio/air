@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Production character pose input: `../../docs/dof-character-pose-bridge-2026-11-08.md`.
+Explicit character prepare/snapshot, independently presented root/origin (NOT
+raster eye matrices), private commit after successful scene submission, discard
+on failure. The same copied current pose feeds CPU/GPU BVH. Full-asset CPU parity
+is not GPU optics or ordinary bokeh activation; packet fencing, bank and output
+integration remain open.
+
 Sparse physical provenance: `../../docs/dof-sparse-provenance-2026-11-08.md`.
 Explicit sparse owner/graph; tile8R32Uint binding14, fallback display3+mask4.
 Never fetch absent samples or increment their physical counts. Carry only

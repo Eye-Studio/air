@@ -182,7 +182,7 @@ test('lazy observation is aborted with the discarded refit encoder, not left for
 
 test('host recovery discards rigid packet and does not commit motion or swallow unrelated errors', () => {
   const begin = app.indexOf('  let presentTiming;');
-  const finish = app.indexOf('  if (!skipSceneRender && characterDraw', begin);
+  const finish = app.indexOf('  if (!skipSceneRender && (characterDraw', begin);
   assert.ok(begin > 0 && finish > begin);
   for (const code of ['AIR_CHARACTER_REFIT_RETRY_CPU', 'UNRELATED']) {
     const events = [], context = {
@@ -190,6 +190,7 @@ test('host recovery discards rigid packet and does not commit motion or swallow 
       window: { EnginePresenter: { presentFrame: () => { const error = Error('failed'); error.code = code; throw error; } } },
       rhi: {}, graphicsCompare: null, enableStereo: false, renderWidth: 1, renderHeight: 1, framePerf: null,
       forceResetAccumulation: false, updateCharacterShadowBackendStatus: () => events.push('status'),
+      characterLayer: { discardOpticalGeometrySnapshot: () => events.push('optical-discard') },
       console: { warn: () => events.push('warning') },
     };
     const run = () => vm.runInNewContext(`(function () { ${app.slice(begin, finish)} return 'committed'; })()`, context);
@@ -197,8 +198,9 @@ test('host recovery discards rigid packet and does not commit motion or swallow 
     else {
       assert.equal(run(), undefined);
       assert.equal(context.forceResetAccumulation, true);
-      assert.deepEqual(events, ['discard', 'status', 'warning']);
+      assert.deepEqual(events, ['discard', 'optical-discard', 'status', 'warning']);
     }
     assert.equal(events.includes('commit'), false);
+    assert.equal(events.filter(e => e === 'optical-discard').length, 1);
   }
 });

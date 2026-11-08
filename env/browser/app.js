@@ -3497,6 +3497,7 @@ function render(timeMs) {
   });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
+    characterLayer?.discardOpticalGeometrySnapshot?.();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
       forceResetAccumulation = true;
       updateCharacterShadowBackendStatus();
@@ -3506,7 +3507,7 @@ function render(timeMs) {
     throw error;
   }
 
-  if (!skipSceneRender && characterDraw && characterLayer?.commitPresentedPose) {
+  if (!skipSceneRender && (characterDraw || characterLayer?.hasPendingOpticalPose?.()) && characterLayer?.commitPresentedPose) {
     characterLayer.commitPresentedPose();
   }
 

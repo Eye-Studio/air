@@ -4,6 +4,7 @@ import { prepareCharacterModel } from './prepare-model.mjs';
 import { prepareBindSkinData, skinVertices } from './skinning.mjs';
 import { createCharacterShadowBvh } from './shadow-bvh.mjs';
 import { createCharacterShadowGpuPlan } from './shadow-gpu-plan.mjs';
+import { createCharacterOpticalPoseHistory } from './optical-pose-history.mjs';
 import materialTextures from './material-textures.json' with { type: 'json' };
 
 const ASSET_BASE = 'assets/character/';
@@ -431,6 +432,7 @@ async function createCharacterSystem() {
   const prevModelMatrix = new Float32Array(16);
   const viewProjMatrix = new Float32Array(16);
   const prevViewProjMatrix = new Float32Array(16);
+  let opticalPoseHistory = null, pendingOpticalPose = null, opticalPoseEnabled = false, opticalOriginValid = false, opticalRenderOrigin = null;
   createMat4Identity(prevModelMatrix);
   createMat4Identity(prevViewProjMatrix);
   prevPositions.set(positions);
@@ -653,6 +655,12 @@ async function createCharacterSystem() {
         y: state.playerPos.y - state.renderOrigin.y + up.y * (physicsProfile.height * 0.55),
         z: state.playerPos.z - state.renderOrigin.z + up.z * (physicsProfile.height * 0.55),
       };
+      if (opticalPoseEnabled) {
+        opticalRenderOrigin.x = state.renderOrigin.x;
+        opticalRenderOrigin.y = state.renderOrigin.y;
+        opticalRenderOrigin.z = state.renderOrigin.z;
+        opticalOriginValid = true;
+      }
     },
     getShadowSphere() {
       return shadowSphere;
@@ -698,7 +706,36 @@ async function createCharacterSystem() {
     noteCulledView(drawState) {
       viewMotionApi.noteCulledView(drawState);
     },
+    /** Explicit optical demand only; ordinary raster frames allocate no pose bridge. */
+    prepareOpticalGeometry({ enabled = false } = {}) {
+      if (typeof enabled !== 'boolean') throw TypeError('Explicit optical character demand required');
+      if (!enabled) {
+        opticalPoseHistory?.prepare({ enabled: false });
+        pendingOpticalPose = null; opticalPoseEnabled = false; opticalOriginValid = false; opticalRenderOrigin = null;
+        return false;
+      }
+      if (!opticalPoseHistory) opticalPoseHistory = createCharacterOpticalPoseHistory({ indices, vertexCount });
+      opticalPoseHistory.prepare({ enabled: true });
+      if (!opticalPoseEnabled) { opticalRenderOrigin = { x: 0, y: 0, z: 0 }; opticalOriginValid = false; }
+      opticalPoseEnabled = true;
+      return true;
+    },
+    createOpticalGeometrySnapshot({ generation } = {}) {
+      if (!opticalPoseEnabled || !opticalOriginValid) throw Error('Update the enabled optical character before snapshot');
+      const ticket = opticalPoseHistory.snapshot({ positions, modelMatrix, renderOrigin: opticalRenderOrigin, generation });
+      pendingOpticalPose = ticket;
+      // Commit is deliberately private to successful presentation below.
+      return Object.freeze({ generation: ticket.generation, previousGeneration: ticket.previousGeneration,
+        previousValid: ticket.previousValid, previousGeometry: ticket.previousGeometry,
+        currentPositions: ticket.currentPositions, currentModelMatrix: ticket.currentModelMatrix, currentRenderOrigin: ticket.currentRenderOrigin,
+        discard() { ticket.discard(); if (pendingOpticalPose === ticket) pendingOpticalPose = null; } });
+    },
+    hasPendingOpticalPose() { return pendingOpticalPose !== null; },
+    discardOpticalGeometrySnapshot() {
+      if (pendingOpticalPose) { pendingOpticalPose.discard(); pendingOpticalPose = null; }
+    },
     commitPresentedPose() {
+      if (pendingOpticalPose) { pendingOpticalPose.commit(); pendingOpticalPose = null; }
       prevPositions.set(positions);
       const last = viewMotionApi.commitPresentedViews();
       if (last) {
@@ -710,6 +747,7 @@ async function createCharacterSystem() {
       }
     },
     resetMotionCorrespondence() {
+      opticalPoseHistory?.reset(); pendingOpticalPose = null; opticalOriginValid = false;
       viewMotionApi.resetMotionCorrespondence();
       prevPositions.set(positions);
       prevModelMatrix.set(modelMatrix);
@@ -724,13 +762,14 @@ async function createCharacterSystem() {
     },
     buildShadowBvh() {
       shadowBvh ??= createCharacterShadowBvh(positions, indices);
-      return shadowBvh.refit(positions, uvs, modelMatrix);
+      return shadowBvh.refit(pendingOpticalPose?.currentPositions ?? positions, uvs, pendingOpticalPose?.currentModelMatrix ?? modelMatrix);
     },
     getShadowGpuInput() {
       shadowBvh ??= createCharacterShadowBvh(positions, indices);
       shadowGpuPlan ??= createCharacterShadowGpuPlan(shadowBvh, indices, positions.length / 3);
       // The RHI snapshots these mutable animation arrays before GPU writes.
-      return { plan: shadowGpuPlan, positions, uvs, model: modelMatrix };
+      return { plan: shadowGpuPlan, positions: pendingOpticalPose?.currentPositions ?? positions, uvs,
+        model: pendingOpticalPose?.currentModelMatrix ?? modelMatrix };
     },
     buildRayMesh({
       screenPx,

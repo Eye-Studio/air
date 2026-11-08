@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Production character optical pose bridge: `docs/dof-character-pose-bridge-2026-11-08.md`.
+Presented root/local/F64-origin ownership, lazy typed payload, CPU/GPU BVH
+snapshots and actual host commit/discard. Full-asset CPU parity only; ordinary
+optics remain open.
+
 Sparse optical provenance: `docs/dof-sparse-provenance-2026-11-08.md`.
 Explicit physical-validity/fallback separation, no false samplecount increment,
 independent fullguide demand, emptytile omission and byte admission. ActualGPU
