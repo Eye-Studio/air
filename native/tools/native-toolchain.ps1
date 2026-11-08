@@ -2,7 +2,7 @@
 # Callers must save before initialization and restore in finally, including on failure.
 function Save-NativeToolchainEnvironment {
     $map = @{}
-    foreach ($name in @('PATH', 'LIBCLANG_PATH', 'CMAKE_GENERATOR', 'BINDGEN_EXTRA_CLANG_ARGS', 'CARGO_TARGET_DIR')) {
+    foreach ($name in @('PATH', 'LIBCLANG_PATH', 'CMAKE_GENERATOR', 'BINDGEN_EXTRA_CLANG_ARGS', 'CARGO_TARGET_DIR', 'AIR_RESOURCE_ROOT')) {
         $map[$name] = [System.Environment]::GetEnvironmentVariable($name, 'Process')
     }
     return $map

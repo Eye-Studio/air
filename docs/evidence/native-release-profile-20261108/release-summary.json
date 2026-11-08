@@ -1,0 +1,207 @@
+{
+  "scope": "Aggregates of reported window medians, not raw frame percentiles, total frame time or FPS.",
+  "groups": [
+    {
+      "kind": "CPU",
+      "label": "Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=0",
+      "windowCount": 11,
+      "framesRepresented": 1320,
+      "fields": {
+        "prepare": {
+          "medianOfWindowMediansMs": 0.0632,
+          "minWindowMedianMs": 0.059,
+          "maxWindowMedianMs": 0.0662
+        },
+        "character": {
+          "medianOfWindowMediansMs": 4.69135,
+          "minWindowMedianMs": 4.53355,
+          "maxWindowMedianMs": 5.01365
+        },
+        "acquire": {
+          "medianOfWindowMediansMs": 1.9287,
+          "minWindowMedianMs": 0.046,
+          "maxWindowMedianMs": 2.1669
+        },
+        "encode": {
+          "medianOfWindowMediansMs": 0.7717,
+          "minWindowMedianMs": 0.7584500000000001,
+          "maxWindowMedianMs": 0.7826
+        },
+        "submit": {
+          "medianOfWindowMediansMs": 0.1188,
+          "minWindowMedianMs": 0.11345,
+          "maxWindowMedianMs": 0.12215000000000001
+        },
+        "present": {
+          "medianOfWindowMediansMs": 0.17880000000000001,
+          "minWindowMedianMs": 0.1709,
+          "maxWindowMedianMs": 0.18345
+        }
+      }
+    },
+    {
+      "kind": "GPU",
+      "label": "Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=0",
+      "windowCount": 8,
+      "framesRepresented": 960,
+      "fields": {
+        "trace": {
+          "medianOfWindowMediansMs": 0.038912,
+          "minWindowMedianMs": 0.038912,
+          "maxWindowMedianMs": 0.038912
+        },
+        "direct": {
+          "medianOfWindowMediansMs": 1.272576,
+          "minWindowMedianMs": 1.065472,
+          "maxWindowMedianMs": 1.290752
+        },
+        "glass": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "specular": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "glossy": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "indirect": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "atmosphere": {
+          "medianOfWindowMediansMs": 0.37785599999999997,
+          "minWindowMedianMs": 0.275456,
+          "maxWindowMedianMs": 0.483328
+        },
+        "character": {
+          "medianOfWindowMediansMs": 0.091136,
+          "minWindowMedianMs": 0.088064,
+          "maxWindowMedianMs": 0.09216
+        },
+        "output": {
+          "medianOfWindowMediansMs": 0.05632,
+          "minWindowMedianMs": 0.05632,
+          "maxWindowMedianMs": 0.05632
+        },
+        "post": {
+          "medianOfWindowMediansMs": 0.082944,
+          "minWindowMedianMs": 0.082944,
+          "maxWindowMedianMs": 0.082944
+        },
+        "ui": {
+          "medianOfWindowMediansMs": 0.00512,
+          "minWindowMedianMs": 0.00512,
+          "maxWindowMedianMs": 0.00512
+        }
+      }
+    },
+    {
+      "kind": "CPU",
+      "label": "Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1",
+      "windowCount": 53,
+      "framesRepresented": 6360,
+      "fields": {
+        "prepare": {
+          "medianOfWindowMediansMs": 0.06534999999999999,
+          "minWindowMedianMs": 0.06380000000000001,
+          "maxWindowMedianMs": 0.0703
+        },
+        "character": {
+          "medianOfWindowMediansMs": 4.482,
+          "minWindowMedianMs": 4.31315,
+          "maxWindowMedianMs": 4.8726
+        },
+        "acquire": {
+          "medianOfWindowMediansMs": 1.859,
+          "minWindowMedianMs": 0.041749999999999995,
+          "maxWindowMedianMs": 2.08535
+        },
+        "encode": {
+          "medianOfWindowMediansMs": 1.1268,
+          "minWindowMedianMs": 1.1164,
+          "maxWindowMedianMs": 1.15165
+        },
+        "submit": {
+          "medianOfWindowMediansMs": 0.1199,
+          "minWindowMedianMs": 0.11704999999999999,
+          "maxWindowMedianMs": 0.13085000000000002
+        },
+        "present": {
+          "medianOfWindowMediansMs": 0.16515000000000002,
+          "minWindowMedianMs": 0.15860000000000002,
+          "maxWindowMedianMs": 0.17535
+        }
+      }
+    },
+    {
+      "kind": "GPU",
+      "label": "Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1",
+      "windowCount": 39,
+      "framesRepresented": 4680,
+      "fields": {
+        "trace": {
+          "medianOfWindowMediansMs": 0.038912,
+          "minWindowMedianMs": 0.038912,
+          "maxWindowMedianMs": 0.038912
+        },
+        "direct": {
+          "medianOfWindowMediansMs": 1.255424,
+          "minWindowMedianMs": 1.065472,
+          "maxWindowMedianMs": 1.273856
+        },
+        "glass": {
+          "medianOfWindowMediansMs": 0.534528,
+          "minWindowMedianMs": 0.334848,
+          "maxWindowMedianMs": 0.541696
+        },
+        "specular": {
+          "medianOfWindowMediansMs": 0.816128,
+          "minWindowMedianMs": 0.812032,
+          "maxWindowMedianMs": 0.816128
+        },
+        "glossy": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "indirect": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "atmosphere": {
+          "medianOfWindowMediansMs": 0.274432,
+          "minWindowMedianMs": 0.272384,
+          "maxWindowMedianMs": 0.274432
+        },
+        "character": {
+          "medianOfWindowMediansMs": 0.090112,
+          "minWindowMedianMs": 0.088064,
+          "maxWindowMedianMs": 0.093184
+        },
+        "output": {
+          "medianOfWindowMediansMs": 0.05632,
+          "minWindowMedianMs": 0.055296,
+          "maxWindowMedianMs": 0.05632
+        },
+        "post": {
+          "medianOfWindowMediansMs": 0.082944,
+          "minWindowMedianMs": 0.082944,
+          "maxWindowMedianMs": 0.082944
+        },
+        "ui": {
+          "medianOfWindowMediansMs": 0.00512,
+          "minWindowMedianMs": 0.00512,
+          "maxWindowMedianMs": 0.00512
+        }
+      }
+    }
+  ]
+}

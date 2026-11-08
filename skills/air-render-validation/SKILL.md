@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Production-profile comparison: docs/native-release-profile-2026-11-08.md.
+Actual release forest HUD~122FPS vs dev~81 (same640x400render). Logged encode
+window-median aggregate5.57->1.13ms; no raw cadence/all-scene claim. Compare
+production profile before blaming architecture; gl-native devopt2 is not the
+whole dependency build. Preserve Vsync/acquire and cold shader-stage limits.
+Launcher explicit -BuildProfile Release and scoped resource mount; standalone
+release AssetRoot remains fail-closed. Bare target EXE is not a package.
+
 Ordinary native window: docs/native-window-bvh-2026-11-08.md. Actual menu/forest/
 free toggle/settings/AtmosphereOFF inspected, HUD76-81FPS at1280x800/render640x400;
 not sustained100FPS acceptance. First session capped120s, second normalexit0.

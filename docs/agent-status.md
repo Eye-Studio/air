@@ -24,6 +24,19 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Native release: docs/native-release-profile-2026-11-08.md. First offline Jolt
+releasebuild4m51s success; localEXE35806208B/SHA7c7478ba... (fullhashindoc).
+Actual Vulkan window1280x800/render640x400forest HUD~122FPS vsdev~81; encode
+window-median aggregate5.57->1.13ms, character5.32->4.48ms, acquirewait1.86ms.
+No sustained/allsceneFPS gate. Mounted run Mmenu+AltF4 exit0/117.26s; noneleft.
+Unmounted release correctly rejected missingpackagedassets; launcher now sets
+explicit reporoot onlyif envabsent/empty, restores it, preserves callerinvalid
+root. Do NOT weaken releaseAssetRoot or claim bareEXEpackaged. Explicit launcher
+-BuildProfile Dev|Release defaultDev; actualPowerShell mocks/summary tests pass.
+Final fullNode5339pass/38skip/0fail118.0s. Real launcher BuildOnly/Release success
+(cachedCargo.40s), no launch. No active Cargo/GPU/native process remains.
+Next sharedEarth performance/absentfeature demand, not repeated forest controls.
+
 Ordinary native window + BVH: docs/native-window-bvh-2026-11-08.md.
 Actual1280x800 Vulkan forest menu/freeC/settingsTab/AtmosphereOFF inspected,
 HUD76-81FPS/render640x400. First owned session capped120s (notcrash), second

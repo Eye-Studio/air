@@ -1,6 +1,7 @@
 # Build and launch the existing windowed native app with Jolt explicitly enabled.
 # -BuildOnly, -CheckOnly and -TestOnly are mutually exclusive and never launch it.
 # -CheckOnly covers every native binary and test target, not just the game.
+# -BuildProfile Release is explicit; Dev remains the default for every mode.
 [CmdletBinding()]
 param(
     [switch]$NoJolt,
@@ -8,7 +9,9 @@ param(
     [switch]$CheckOnly,
     [switch]$TestOnly,
     [string]$LibClangPath = '',
-    [string]$CargoTargetDir = ''
+    [string]$CargoTargetDir = '',
+    [ValidateSet('Dev', 'Release')]
+    [string]$BuildProfile = 'Dev'
 )
 
 Set-StrictMode -Version Latest
@@ -24,9 +27,15 @@ try {
     if ($CargoTargetDir) { $CargoTargetDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CargoTargetDir) }
     Initialize-NativeToolchain -LibClangPath $LibClangPath -CargoTargetDir $CargoTargetDir -NoJolt:$NoJolt
     $nativeRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+    # Release asset discovery stays fail-closed. This repository launcher names
+    # its resource root explicitly; never replace a caller's nonempty choice.
+    if ([string]::IsNullOrEmpty($env:AIR_RESOURCE_ROOT)) {
+        $env:AIR_RESOURCE_ROOT = Split-Path -Parent $nativeRoot
+    }
     Push-Location $nativeRoot
     try {
         $cargoArgs = @('--offline', '--manifest-path', '.\Cargo.toml')
+        if ($BuildProfile -eq 'Release') { $cargoArgs += '--release' }
         if ($CheckOnly) { $cargoArgs += '--all-targets' }
         elseif ($TestOnly) { $cargoArgs += '--lib' }
         else { $cargoArgs += @('--bin', 'gl-native') }

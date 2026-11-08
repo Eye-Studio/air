@@ -1,0 +1,22 @@
+[2026-11-08T18:55:40Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:55:40Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:55:40Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:55:40Z INFO  air_native::gfx::renderer] Creating post/blit pipelines…
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("applyCrosshair")
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("presentationUv")
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("presentationSample")
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("presentationAA")
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("applyCrosshair")
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("presentationUv")
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("presentationSample")
+[2026-11-08T18:55:41Z INFO  naga::back::spv::writer] Skip function Some("presentationAA")
+[2026-11-08T18:55:41Z INFO  air_native::gfx::renderer] GPU backend: Vulkan
+[2026-11-08T18:55:41Z INFO  air_native::gfx::renderer] GPU adapter: NVIDIA GeForce RTX 3060 Ti
+[2026-11-08T18:55:41Z INFO  air_native::gfx::renderer] Surface Bgra8Unorm 1280x800
+[2026-11-08T18:55:41Z INFO  air_native::gfx::renderer] Scene texture cap: 4096px
+[2026-11-08T18:55:41Z INFO  air_native::gfx::renderer] frame-profile enabled=true
+[2026-11-08T18:55:41Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:55:41Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:55:41Z WARN  wgpu_hal::vulkan::conv] Unrecognized present mode 1000361000
+[2026-11-08T18:56:07Z INFO  air_native::gfx::renderer] Starting shared Pro warmup: world-dry
+[2026-11-08T18:56:07Z ERROR air_native::gfx::ray_init] ray-warmup failed: texture decode: No packaged assets found beside C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\native\target\release\gl-native.exe; set AIR_RESOURCE_ROOT to an absolute resource directory

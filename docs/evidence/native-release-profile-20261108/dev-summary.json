@@ -1,0 +1,106 @@
+{
+  "scope": "Aggregates of reported window medians, not raw frame percentiles, total frame time or FPS.",
+  "groups": [
+    {
+      "kind": "CPU",
+      "label": "Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1",
+      "windowCount": 35,
+      "framesRepresented": 4200,
+      "fields": {
+        "prepare": {
+          "medianOfWindowMediansMs": 0.09720000000000001,
+          "minWindowMedianMs": 0.09459999999999999,
+          "maxWindowMedianMs": 0.1084
+        },
+        "character": {
+          "medianOfWindowMediansMs": 5.3245,
+          "minWindowMedianMs": 5.2676,
+          "maxWindowMedianMs": 5.6365
+        },
+        "acquire": {
+          "medianOfWindowMediansMs": 0.07830000000000001,
+          "minWindowMedianMs": 0.0761,
+          "maxWindowMedianMs": 0.08655000000000002
+        },
+        "encode": {
+          "medianOfWindowMediansMs": 5.57155,
+          "minWindowMedianMs": 5.5192,
+          "maxWindowMedianMs": 5.66505
+        },
+        "submit": {
+          "medianOfWindowMediansMs": 0.1904,
+          "minWindowMedianMs": 0.18635000000000002,
+          "maxWindowMedianMs": 0.19945000000000002
+        },
+        "present": {
+          "medianOfWindowMediansMs": 0.18295,
+          "minWindowMedianMs": 0.17735,
+          "maxWindowMedianMs": 0.19274999999999998
+        }
+      }
+    },
+    {
+      "kind": "GPU",
+      "label": "Лес с туманом 640x400 warming=false reflections=true solver=Ray revision=1",
+      "windowCount": 35,
+      "framesRepresented": 4200,
+      "fields": {
+        "trace": {
+          "medianOfWindowMediansMs": 0.038912,
+          "minWindowMedianMs": 0.037888,
+          "maxWindowMedianMs": 0.038912
+        },
+        "direct": {
+          "medianOfWindowMediansMs": 1.0593279999999998,
+          "minWindowMedianMs": 1.046528,
+          "maxWindowMedianMs": 1.0828799999999998
+        },
+        "glass": {
+          "medianOfWindowMediansMs": 0.34304,
+          "minWindowMedianMs": 0.34304,
+          "maxWindowMedianMs": 0.34304
+        },
+        "specular": {
+          "medianOfWindowMediansMs": 0.80896,
+          "minWindowMedianMs": 0.80896,
+          "maxWindowMedianMs": 0.809984
+        },
+        "glossy": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "indirect": {
+          "medianOfWindowMediansMs": 0.001024,
+          "minWindowMedianMs": 0.001024,
+          "maxWindowMedianMs": 0.001024
+        },
+        "atmosphere": {
+          "medianOfWindowMediansMs": 0.273408,
+          "minWindowMedianMs": 0.273408,
+          "maxWindowMedianMs": 0.273408
+        },
+        "character": {
+          "medianOfWindowMediansMs": 0.094208,
+          "minWindowMedianMs": 0.09216,
+          "maxWindowMedianMs": 0.09676799999999999
+        },
+        "output": {
+          "medianOfWindowMediansMs": 0.060416,
+          "minWindowMedianMs": 0.060416,
+          "maxWindowMedianMs": 0.060416
+        },
+        "post": {
+          "medianOfWindowMediansMs": 0.08192,
+          "minWindowMedianMs": 0.08192,
+          "maxWindowMedianMs": 0.08192
+        },
+        "ui": {
+          "medianOfWindowMediansMs": 0.00512,
+          "minWindowMedianMs": 0.00512,
+          "maxWindowMedianMs": 0.00512
+        }
+      }
+    }
+  ]
+}
