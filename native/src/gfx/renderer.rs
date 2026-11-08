@@ -61,6 +61,7 @@ pub struct GpuRenderer {
     character: Option<super::native_character::NativeCharacter>,
     rigid: Option<super::native_rigid::NativeRigid>,
     plume: Option<super::rocket_plume::PlumePass>,
+    fog: Option<super::local_fog::LocalFog>,
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
@@ -222,6 +223,7 @@ impl GpuRenderer {
             character: None,
             rigid: None,
             plume: None,
+            fog: None,
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
@@ -267,6 +269,7 @@ impl GpuRenderer {
                     self.character = ready.character;
                     self.rigid = ready.rigid;
                     self.plume = ready.plume;
+                    self.fog = ready.fog;
                     self.ready_warmup = Some(ready.request);
                     self.reset_character = true;
                     log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
@@ -439,6 +442,8 @@ impl GpuRenderer {
             settings,
             if scene.kind() == crate::scene::GameSceneKind::Rocket {
                 SceneActors::Rocket
+            } else if scene.kind() == crate::scene::GameSceneKind::Forest {
+                SceneActors::Forest
             } else {
                 SceneActors::Astronaut
             },
@@ -481,6 +486,7 @@ impl GpuRenderer {
             self.character = None;
             self.rigid = None;
             self.plume = None;
+            self.fog = None;
             self.graph = None;
             self.graph_targets = None;
             self.optional_failures.clear();
@@ -697,9 +703,13 @@ impl GpuRenderer {
         let rigid_frame = if draw_scene && ray_ready {
             self.rigid
                 .as_ref()
-                .zip(rocket)
-                .map(|(rigid, pose)| {
-                    rigid.prepare(
+                .map(|rigid| {
+                    if let ActiveScene::Planet(p) = scene {
+                        if let Some(forest)=p.forest.as_ref() {
+                            return rigid.prepare_static(forest,camera,scene,&self.frame_state,render_w,render_h,reset_motion).map(Some);
+                        }
+                    }
+                    rocket.map(|pose|rigid.prepare(
                         pose,
                         camera,
                         scene,
@@ -707,13 +717,13 @@ impl GpuRenderer {
                         render_w,
                         render_h,
                         reset_motion,
-                    )
+                    )).transpose()
                 })
                 .transpose()
                 .map_err(|error| {
                     log::error!("Rigid preparation: {error}");
                     wgpu::SurfaceError::Other
-                })?
+                })?.flatten()
         } else {
             None
         };
@@ -722,6 +732,14 @@ impl GpuRenderer {
             .transpose().map_err(|error| {
                 log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
             })?;
+        let fog_frame = if self.frame_state.enable_atmosphere > 0.5 && draw_scene && ray_ready {
+            match scene {
+                ActiveScene::Planet(p)=>p.forest.as_ref().map(|forest|
+                    super::local_fog::pack_forest_frame(forest,camera,scene,&self.frame_state,render_w,render_h)
+                ).transpose().map_err(|error|{log::error!("Local fog frame: {error}");wgpu::SurfaceError::Other})?,
+                _=>None,
+            }
+        } else {None};
         let output = self.surface.get_current_texture()?;
         let acquired_at = std::time::Instant::now();
         let canvas_view = output
@@ -782,7 +800,7 @@ impl GpuRenderer {
                     &self.scene_buffers,
                     &self.scene_textures,
                 )?;
-                graph.encode_scene_profiled(
+                graph.encode_scene_fog_profiled(
                     &self.device,
                     &mut encoder,
                     &captured,
@@ -806,6 +824,7 @@ impl GpuRenderer {
                             sampler: &asset.sampler,
                             plume:self.plume.as_ref().zip(plume_frame.as_ref()),
                         }),
+                    self.fog.as_mut().zip(fog_frame.as_ref()),
                     profile_slot.and(self.frame_profile.as_ref()),
                 )
             })();

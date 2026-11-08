@@ -1,0 +1,7 @@
+
+running 1 test
+test gfx::local_fog::gpu_tests::native_local_fog_gpu ... {"adapter":"NVIDIA GeForce RTX 3060 Ti","alpha_bits":13804,"backend":"Vulkan","checked_pixels":1141,"immutable_uniforms":true,"max_half_error":0.00006103515625,"ordinary_accepted":false,"performance_accepted":false,"quality_accepted":false,"scratch_resize_before_submit":true,"validation_errors":0}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.57s
+

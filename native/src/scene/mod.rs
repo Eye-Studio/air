@@ -34,6 +34,7 @@ pub enum GameSceneKind {
     Orbit,
     Lake,
     Rocket,
+    Forest,
 }
 
 impl GameSceneKind {
@@ -44,6 +45,7 @@ impl GameSceneKind {
             Self::Orbit => "Орбита",
             Self::Lake => "Озеро",
             Self::Rocket => "Ракета",
+            Self::Forest => "Лес с туманом",
         }
     }
 
@@ -54,6 +56,7 @@ impl GameSceneKind {
             Self::Orbit => "Внутри стеклянного кольца на высоте 200 км",
             Self::Lake => "Остров, рельеф дна и вода с волнами",
             Self::Rocket => "Запуск с Земли: тяга, наклон и камера слежения; ступени ещё в работе",
+            Self::Forest => "Прототип леса: деревья, космонавт и локальный туман",
         }
     }
 }
@@ -169,6 +172,7 @@ impl ActiveScene {
             GameSceneKind::LabRoom => Self::LabRoom(LabRoomScene::default_spawn()),
             GameSceneKind::Orbit => Self::Planet(PlanetScene::orbit_spawn()),
             GameSceneKind::Lake => Self::Planet(PlanetScene::lake_spawn()),
+            GameSceneKind::Forest => Self::Planet(PlanetScene::forest_spawn()),
             GameSceneKind::Rocket => {
                 let mut scene = PlanetScene::default_spawn();
                 scene.rocket = true;
@@ -182,6 +186,8 @@ impl ActiveScene {
             Self::Planet(p) => {
                 if p.rocket {
                     GameSceneKind::Rocket
+                } else if p.forest.is_some() {
+                    GameSceneKind::Forest
                 } else if p.lake.is_some() {
                     GameSceneKind::Lake
                 } else if p.ring.is_some() {
@@ -297,6 +303,9 @@ impl ActiveScene {
     }
 
     pub fn to_gpu(&self) -> SceneGpuData {
+        if let Self::Planet(p) = self {
+            if p.forest.is_some() { return pack_scene_gpu(&p.spheres, &[], &p.line_lights); }
+        }
         let (spheres, boxes, line_lights) = match self {
             Self::Planet(s) => (&s.spheres, &s.boxes, &s.line_lights),
             Self::LabRoom(s) => (&s.spheres, &s.boxes, &s.line_lights),

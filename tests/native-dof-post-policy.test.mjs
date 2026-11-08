@@ -22,7 +22,31 @@ test('retained native Vulkan/DX12 packets prove bypass without a vacuous control
   }
   for (const pin of index.sources) {
     let current = read(pin.path).replaceAll('\r\n', '\n');
+    const retained = readFileSync(new URL(pin.file, base)).toString();
+    const reverseBlock = (start,end,digest) => {
+      assert.equal(current.split(start).length,2);
+      const a=current.indexOf(start), b=current.indexOf(end,a);
+      assert.ok(b>a);assert.equal(hash(current.slice(a,b)),digest,'exact later forest host block');
+      const oldA=retained.indexOf(start),oldB=retained.indexOf(end,oldA);
+      const old=oldA<0?'':retained.slice(oldA,oldB);
+      if(oldA>=0)assert.ok(oldB>oldA);
+      current=current.slice(0,a)+old+current.slice(b);
+    };
+    if (pin.path === 'native/src/gfx/pro_frame.rs') {
+      const wrapper='        self.encode_scene_fog_profiled(device,encoder,view,targets,options,character,rigid,None,profile)\n    }\n    pub fn encode_scene_fog_profiled(\n        &self,\n        device: &wgpu::Device,\n        encoder: &mut wgpu::CommandEncoder,\n        view: &ProTraceView,\n        targets: &mut ProFrameTargets,\n        options: FrameOptions,\n        character: Option<CharacterComposition<\'_>>,\n        rigid: Option<RigidComposition<\'_>>,\n        fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,\n        profile: Option<&super::frame_profile::FrameProfile>,\n    ) -> Result<(), String> {\n';
+      const compose='        if let Some((fog,frame))=fog {\n            fog.encode(device,encoder,&targets._fx,&targets.primary.textures()[0],frame)?;\n        }\n';
+      for(const addition of [wrapper,compose]){assert.equal(current.split(addition).length,2);current=current.replace(addition,'');}
+    }
     if (pin.path === 'native/src/gfx/renderer.rs') {
+      reverseBlock('        let rigid_frame =','        let plume_frame=','65be509f5ed2e646ce32219276f88910e211b095b76d0ad54cd73bba4990c12f');
+      reverseBlock('        let fog_frame =','        let output =','ec0a1ec2dbd6a7b9516fcb8339b63efbe6a9b31ea349f82b92d22fc609eea4fc');
+      for(const [after,before] of [
+        ['    fog: Option<super::local_fog::LocalFog>,\n',''],['            fog: None,\n',''],
+        ['                    self.fog = ready.fog;\n',''],['            self.fog = None;\n',''],
+        ['            } else if scene.kind() == crate::scene::GameSceneKind::Forest {\n                SceneActors::Forest\n',''],
+        ['graph.encode_scene_fog_profiled(','graph.encode_scene_profiled('],
+        ['                    self.fog.as_mut().zip(fog_frame.as_ref()),\n',''],
+      ]){assert.equal(current.split(after).length,2);current=current.replace(after,before);}
       // The retained optical capture predates separate plume ownership.
       // Reverse only the exact later host edits; all old bytes still authenticate.
       for (const [after, before] of [
@@ -153,7 +177,7 @@ test('renderer packs the snapshotted graph policy only after successful frame en
   assert.match(block(source, 'let post_dof_input = if graph.uses_dof_output(options)'), /PostDofInput::Defocused/);
   assert.match(source.slice(policy), /PostDofInput::Defocused\s*\} else \{\s*PostDofInput::Sharp/);
   const encode = source.indexOf('let encode_result =', policy);
-  const call = source.indexOf('graph.encode_scene_profiled(', encode);
+  const call = source.indexOf('graph.encode_scene_fog_profiled(', encode);
   const failed = source.indexOf('if let Err(error) = encode_result', call);
   const pack = source.indexOf('write_post_uniforms(', failed);
   const upload = source.indexOf('&self.post_uniform_buffer,', pack);

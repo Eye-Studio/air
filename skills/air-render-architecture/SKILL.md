@@ -5,12 +5,18 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native forest/fog integration: `../../docs/native-forest-integration-2026-11-08.md`.
+Shared WGSL, immutable128B per encode, distinct scratch+copyback after actor MRT
+before DOF. Mono full-view only. Matching warmup publishes/clears all owners.
+Actual Vulkan attenuation/alpha/resize-before-submit pass; not ordinary scene
+image/FPS/XR acceptance. Never substitute shader validation for those gates.
+
 Native rigid ownership: `../../docs/native-rigid-ownership-2026-11-08.md`.
 Generic admitted mesh+RGBA upload is separate from rocket-only plume ownership.
 Choose sampling explicitly: rocket mip/repeat/aniso8; palette one mip/nearest/
 clamp without mipmap compilation. Publish/clear plume with matching warmup;
-require actual owner+rocket pose+rigid frame for composition. Static forest
-frame/fog/runtime integration is still open; CPU checks are not GPU acceptance.
+require actual owner+rocket pose+rigid frame for composition. Later forest
+frame/fog integration is recorded above; CPU checks are not GPU acceptance.
 
 Production RHI optical route: `../../docs/dof-rhi-scene-bridge-2026-11-08.md`.
 Explicit idle prepare/status, immutable stage after scene/refit, exclusive mono

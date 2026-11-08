@@ -539,6 +539,20 @@ impl ProFrameGraph {
         rigid: Option<RigidComposition<'_>>,
         profile: Option<&super::frame_profile::FrameProfile>,
     ) -> Result<(), String> {
+        self.encode_scene_fog_profiled(device,encoder,view,targets,options,character,rigid,None,profile)
+    }
+    pub fn encode_scene_fog_profiled(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProFrameTargets,
+        options: FrameOptions,
+        character: Option<CharacterComposition<'_>>,
+        rigid: Option<RigidComposition<'_>>,
+        fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,
+        profile: Option<&super::frame_profile::FrameProfile>,
+    ) -> Result<(), String> {
         if !std::sync::Arc::ptr_eq(&self.owner, &targets.owner) || targets.revision != self.revision
         {
             return Err("Pro frame targets must match graph owner and pipeline revision".into());
@@ -777,6 +791,9 @@ impl ProFrameGraph {
         }
         if let Some(p) = profile {
             p.stamp(encoder, 8);
+        }
+        if let Some((fog,frame))=fog {
+            fog.encode(device,encoder,&targets._fx,&targets.primary.textures()[0],frame)?;
         }
         if self.uses_dof_output(options) {
             self.dof.as_ref().unwrap().encode(

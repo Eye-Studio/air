@@ -3,11 +3,18 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Native forest runtime route: docs/native-forest-integration-2026-11-08.md.
+Menu/scene/sharedstaticmesh/astronaut/fog now wired; all624 Jolt trunks stay
+out of rayboxes. No Earthmap/relief/water/plume loading. Native Jolt spawn/support
+and actual isolated Vulkan fog pass; ordinary native image/controls/FPS still
+OPEN. Fog owner is mono only; tree secondary shadows/LOD remain missing.
+
 Shared native forest admission: docs/forest-native-authoring-2026-11-08.md.
 Cargo exports the actual JS factory/rigid packing and all624 colliders; strict
 Rust admission preserves F64 frames and rejects F32 size underflow. Shared fog
-WGSL passes Naga/128B ABI. This is NOT native menu/render/physics acceptance;
-keep colliders separate from MAX_BOXES32 and remove rocket-only rigid coupling.
+WGSL passes Naga/128B ABI. That admission checkpoint alone was NOT runtime
+acceptance; the subsequent route above adds integration. Keep colliders separate
+from MAX_BOXES32 and rigid uploads independent of rocket plume ownership.
 
 Forest prototype: docs/forest-prototype-2026-11-08.md. Browserregistration and
 LANbuild now exist:624trees/one46000tri mergedmesh, sharedtrunkcolliders,

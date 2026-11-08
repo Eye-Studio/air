@@ -24,6 +24,15 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Native forest route: docs/native-forest-integration-2026-11-08.md.
+Menu and sharedscene/staticrigid/astronaut/localfog wired, all624colliders out of
+rayboxes, no Earthmaps/terrain/water/plume. Full Rust196pass/31ignored; Node5329
+pass/38skip; bincheck pass. Actual Vulkan3060Ti fog1141pixels/alphaexact/zeroGPU
+errors; configured nativeJolt all624/spawn/120support pass. Local libclang wheel
+recovered with verifiedSHA; use native-toolchain process scope. No ordinary
+native window/image/FPS/control acceptance, no new prod deployment; next those
+checks and tree secondary lighting/LOD. Fog owner full-view mono, not XR.
+
 Native rigid separation: docs/native-rigid-ownership-2026-11-08.md.
 Generic mesh+RGBA upload no longer compiles/owns plume; explicit nearest/clamped
 single-mip palette vs unchanged rocket mip/repeat/aniso8. Plume owned separately

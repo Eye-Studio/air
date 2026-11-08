@@ -420,6 +420,20 @@ mod tests {
     use super::*;
     #[cfg(feature = "native-jolt")]
     #[test]
+    fn real_shared_forest_player_keeps_trunks_and_walks_on_planet() {
+        let scene=ActiveScene::new(crate::scene::GameSceneKind::Forest);
+        let ActiveScene::Planet(p)=&scene else {unreachable!()};
+        let mut player=GamePlayer::new(&scene).unwrap().unwrap();
+        assert_eq!(player.scene.boxes.len(),624);
+        assert_eq!(player.scene.spheres.len(),1);
+        let start=p.render_origin.add(p.surface_player_center().unwrap());
+        assert!(player.position.sub(start).length()<1e-6);
+        for _ in 0..120 {player.advance(1./120.,0.,[0.,0.],false,true,false).unwrap();}
+        assert!(player.controller.grounded);
+        assert!((player.position.sub(p.body_center).length()-p.body_radius-RADIUS).abs()<0.005);
+    }
+    #[cfg(feature = "native-jolt")]
+    #[test]
     fn real_shared_lake_player_uses_authored_spawn_and_bottom_contacts() {
         let scene = ActiveScene::new(crate::scene::GameSceneKind::Lake);
         let ActiveScene::Planet(p) = &scene else {
