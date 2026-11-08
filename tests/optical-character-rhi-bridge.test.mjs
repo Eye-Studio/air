@@ -9,7 +9,7 @@ globalThis.GPUBufferUsage = { STORAGE: 1, UNIFORM: 2, COPY_DST: 4 };
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const methods = source.slice(source.indexOf('      prepareOpticalCharacterInputs('), source.indexOf('      dispose() {', source.indexOf('      prepareOpticalCharacterInputs(')));
 const abort = source.slice(source.indexOf('    function abortOpticalCharacterInputs()'), source.indexOf('    let rigidPass='));
-const submitBegin = source.indexOf('        try { device.queue.submit([encoder.finish()]); }');
+const submitBegin = source.indexOf('        try { device.queue.submit([encoder.finish()]);');
 const submitEnd = source.indexOf('        if (dofHistory?.frameOpen) dofHistory.afterSubmit();', submitBegin);
 assert.ok(methods.length > 100 && abort.length > 100 && submitBegin > 0 && submitEnd > submitBegin);
 const pose = () => {
@@ -24,6 +24,7 @@ function fixture() {
     queue: { writeBuffer() { events.push('write'); }, onSubmittedWorkDone() { events.push('fence'); return new Promise(resolve => fences.push(resolve)); },
       submit() { events.push('submit'); if (fail) throw Error('submission rejected'); } } };
   const context = { device, targets: {}, exposureMeter: null, characterPass: null, dofOwner: null, dofHistory: null,
+    opticalViewTicket: null, frameSubmitted: false, abortOpticalView() {},
     abortTransmissionSample() {}, console: { error: (...args) => events.push(args[0]) },
     window: { EngineOpticalCharacterInputs: { create(options) { creates++; return createWebGPUOpticalCharacterInputs(options); } } } };
   const api = vm.runInNewContext(`(() => {

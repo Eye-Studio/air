@@ -20,6 +20,7 @@ function fixture(failingOwner) {
   });
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
+    opticalView: failingOwner === 'view' ? owner('view') : null, opticalViewJob: null, abortOpticalView() {},
     opticalCharacterInputs: failingOwner === 'optical' ? owner('optical') : null, abortOpticalCharacterInputs() {},
     primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
@@ -52,7 +53,7 @@ function fixture(failingOwner) {
     rhi: context.rhi, state: context.state, recover() { fail = false; } };
 }
 
-for (const failed of ['refit', 'monitor', 'admission', 'optical']) {
+for (const failed of ['refit', 'monitor', 'admission', 'optical', 'view']) {
   test(`RHI retains borrowed resources when ${failed} retirement fails and permits retry`, async () => {
     const f = fixture(failed);
     const first = f.rhi.dispose();
@@ -63,7 +64,7 @@ for (const failed of ['refit', 'monitor', 'admission', 'optical']) {
     assert.equal(f.state().refitPending, false);
     assert.equal(f.state().refitPublication, null);
     assert.deepEqual(f.events.filter(e => typeof e === 'string'),
-      failed === 'optical' ? ['optical'] : failed === 'refit' ? ['refit'] : failed === 'monitor' ? ['refit', 'monitor'] : ['refit', 'monitor', 'admission']);
+      failed === 'view' ? ['view'] : failed === 'optical' ? ['optical'] : failed === 'refit' ? ['refit'] : failed === 'monitor' ? ['refit', 'monitor'] : ['refit', 'monitor', 'admission']);
     assert.deepEqual(f.events.filter(Array.isArray), [['abort', 'refit', 'pending'], ['abort', 'monitor', 'pending']]);
     f.recover();
     const retry = f.rhi.dispose();

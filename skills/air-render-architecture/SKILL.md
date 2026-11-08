@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Production RHI optical route: `../../docs/dof-rhi-scene-bridge-2026-11-08.md`.
+Explicit idle prepare/status, immutable stage after scene/refit, exclusive mono
+draw into actual scene/focus, rawHDR meter and no repeated postDOF/history.
+Private ticket retires only afterqueue.submit; pre-submit abort tries all owners,
+submitted slots never discarded. Readiness includes inputowner; dispose drains
+preparation/graph before borrowed scene. VM tests only; game producer, actual
+RHI GPU/image/FPS and default/native acceptance remain OPEN.
+
 Optical output bridge: `../../docs/dof-presentation-bridge-2026-11-08.md`.
 Lazy registry/view owner shares production bank scene layout/compiler admission.
 Ticket-scoped presentation uses same encoder/central primary and borrowed targets;

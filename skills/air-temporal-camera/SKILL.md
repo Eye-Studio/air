@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+RHI/presenter optical route: `../../docs/dof-rhi-scene-bridge-2026-11-08.md`.
+OpticalFrame packet stages after actual scene/refit publication. Exact f32 view/
+feature admission; original HDR feeds meter, focusmotion feeds MB, no oldDOF/
+pathdenoise/secondhistory. Epoch/sequence/reactive CPUcopies; private submitted
+ticket validation scope covers graph, not earlier inputuploads. App pose/demand
+producer and real ordinary image/FPS still OPEN; no public activation.
+
 Output bridge: `../../docs/dof-presentation-bridge-2026-11-08.md`.
 Canonical resolved optics, ray-primary material decode, separate optical motion,
 zero post CoC/history eligibility. Mono only, no late raster/duplicate postDOF.

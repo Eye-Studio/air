@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical RHI/presenter routing: `docs/dof-rhi-scene-bridge-2026-11-08.md`.
+Idle prepare/status, immutable frame snapshot/stage, actual scene/focus target
+dispatch, submit/error cleanup and rawHDR metering. Production methods tested
+in VM; app producer/automatic demand and realGPU ordinary image/FPS remain OPEN.
+
 Optical final output: `docs/dof-presentation-bridge-2026-11-08.md`.
 Shared presentation shader/owner, pending graph ticket borrow and production
 bank/registry factory. Actual output512pixel parity, guarded graph105/74 exact;

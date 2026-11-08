@@ -21,6 +21,20 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- RHI/presenter optical route: `docs/dof-rhi-scene-bridge-2026-11-08.md`.
+  Explicit idle prepare/status +inputreadiness, CPU packet snapshot, stage after
+  actualscene/refit, exclusive mono branch into ordinaryscene/focus targets.
+  RawHDR metering, no repeatedDOF/pathdenoise/history. Privatequeue-submit graph
+  retirement and best-effortpre-submitabort; submittedslots quarantined notfreed.
+  Presenter begin/stage/draw/end errors all crossabortboundary. ProductionVM/
+  CPUtests only; no actual RHI GPU/image/FPS acceptance or publicactivation.
+  NEXT app prepareOpticalGeometry beforeupdate, snapshotafter, forcefullBVH even
+  shadowsOff, avoidlegacy subset, automaticepochs/resize/reactivephysicalsupport,
+  opt-in routing and controlled actualsceneGPUimage/framebudget. Allgoalopen.
+  CheckedfullNode5033pass/38skip/0fail, final5retirementcontrolspass; webbuild,
+  offlineCargo/sharedpassassembly pass. No GPUnewrun thismilestone; shader source
+  unchanged, RHI/presenter VMchecks are not runtimeimage/performance evidence.
+
 - Optical output bridge: `docs/dof-presentation-bridge-2026-11-08.md`.
   New shared canonical-resolved presentation shader/owner; explicit optical
   motion, no duplicate postDOF/history, ray-primary material decode. Actual

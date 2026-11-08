@@ -116,6 +116,7 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
     lazyPrimaryTransmission:lazyTransmission,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
     needsTransmissionObservation:()=>false,
     abortOpticalCharacterInputs() {},
+    opticalFrameInput: null, opticalViewTicket: null, opticalScenePublished: false, frameSubmitted: false, abortOpticalView() {},
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     refitEnabled: true, refitFailure: null, refitPending: false, refitPublication: null, refitStatusMonitor: null,
     sceneBuffers: {

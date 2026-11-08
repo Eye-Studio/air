@@ -533,6 +533,14 @@
         : [{ view: baseView, side: 'base' }]
       : [];
     baseFrame.primaryViewCount = skipSceneRender || !scene ? 0 : enableStereo ? views.length : compareItems.length;
+    const opticalFrame = packet.render.opticalFrame;
+    if (opticalFrame != null) {
+      if (skipSceneRender || !scene || enableStereo || compareEnabled || baseFrame.primaryViewCount !== 1
+          || rasterCharacter || packet.render.characterInRayScene !== true || packet.render.rigidDraw
+          || typeof rhi.stageOpticalFrame !== 'function')
+        throw Error('Optical presentation requires an exclusive real mono scene packet');
+      baseFrame.opticalFrameRequested = true;
+    }
 
     baseFrame.rasterCharacterPending = rasterCharacter;
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
@@ -543,11 +551,13 @@
       baseFrame.viewDofDemand = compareEnabled && !enableStereo
         ? ['left', 'right'].some(side => needsDof(graphicsCompare.apply(baseFrame, side))) : needsDof(baseFrame);
     }
+    try {
     rhi.beginFrame(baseFrame);
     finishPhase?.('begin');
 
     if (!skipSceneRender && scene) {
       rhi.setScene(scene);
+      if (opticalFrame != null) rhi.stageOpticalFrame(opticalFrame);
       finishPhase?.('scene-upload');
 
       if (!enableStereo) {
@@ -578,6 +588,11 @@
 
     // skipSceneRender must not draw/advance character correspondence.
     rhi.endFrame();
+    } catch (error) {
+      try { rhi.abortFrame?.(); }
+      catch (cleanup) { throw new AggregateError([error, cleanup], 'Presentation and frame abort failed'); }
+      throw error;
+    }
     finishPhase?.('finish-submit');
 
     if (!measureCpu) return null;

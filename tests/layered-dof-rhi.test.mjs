@@ -100,11 +100,11 @@ test('progressive preview is not deferred; candidate post never applies old Smoo
   context.frame.rasterCharacterPending = false; context.frame.rasterRigidPending = true; assert.equal(context.defer(), true);
   const post = source.match(/postUniformData\[10\] = [^;]+;/)[0];
   for (const layeredDof of [false, true]) {
-    const host = { layeredDof, postUniformData: new Float32Array(16), frame: { dofMode: 3 } };
+    const host = { layeredDof, opticalViewTicket: null, postUniformData: new Float32Array(16), frame: { dofMode: 3 } };
     vm.runInNewContext(post, host); assert.equal(host.postUniformData[10], layeredDof ? 0 : 3);
   }
   assert.match(source, /if \(dofOwner && !frame.skipSceneRender\) dofOwner.beginFrame\(\)/);
-  assert.match(source, /exposureMeter\?\.encode\(encoder, targets.state.fxColorView/);
+  assert.match(source, /exposureMeter\?\.encode\(encoder, opticalViewTicket\?\.output.createView\(\) \?\? targets.state.fxColorView/);
   assert.ok(source.indexOf('device.queue.submit([encoder.finish()])') < source.indexOf('dofOwner.afterSubmit()'));
 });
 
@@ -130,7 +130,7 @@ test('scene module registration bundles optional sources without starting a devi
 
 test('compare demand includes enabled sides and final output consumes the immutable side optics', () => {
   const presenter = readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8');
-  const start = presenter.indexOf('    if (rhi.layeredDofEnabled)'), end = presenter.indexOf('    rhi.beginFrame(baseFrame);', start);
+  const start = presenter.indexOf('    if (rhi.layeredDofEnabled)'), end = presenter.indexOf('    try {', start);
   const host = { rhi: { layeredDofEnabled: true }, compareEnabled: true, enableStereo: false,
     baseFrame: { dofMode: 0, aperture: .4 }, graphicsCompare: { apply(base, side) { return { ...base, dofMode: side === 'right' ? 3 : 0 }; } } };
   vm.runInNewContext(presenter.slice(start, end), host); assert.equal(host.baseFrame.viewDofDemand, true);
