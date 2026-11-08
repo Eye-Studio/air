@@ -3,6 +3,10 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Native forest capture: docs/native-forest-capture-2026-11-08.md. Actual shared
+planet/trees/astronaut/fog Vulkan image now retained and CPU checked. Ordinary
+window/controls/post/FPS still not accepted; first timing baseline unstable.
+
 Native forest runtime route: docs/native-forest-integration-2026-11-08.md.
 Menu/scene/sharedstaticmesh/astronaut/fog now wired; all624 Jolt trunks stay
 out of rayboxes. No Earthmap/relief/water/plume loading. Native Jolt spawn/support

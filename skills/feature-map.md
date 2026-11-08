@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Actual native forest graph image: `docs/native-forest-capture-2026-11-08.md`.
+Planet/624trees/astronaut/Jolt/fog, raw640x400 A/B/A and400 CPU rays retained.
+GPU query later blocks~3ms but first baseline nonstationary; no window/FPS claim.
 Native forest scene route: `docs/native-forest-integration-2026-11-08.md`.
 Shared mesh/palette, full624 Jolt membership, F64 placement, astronaut and mono
 fog beforeDOF; native Jolt support + actual Vulkan fog pass, ordinary image/FPS open.

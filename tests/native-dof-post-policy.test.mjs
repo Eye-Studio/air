@@ -33,6 +33,8 @@ test('retained native Vulkan/DX12 packets prove bypass without a vacuous control
       current=current.slice(0,a)+old+current.slice(b);
     };
     if (pin.path === 'native/src/gfx/pro_frame.rs') {
+      const forestTest='#[cfg(all(test, feature = "native-jolt"))]\n#[path = "forest_capture_gpu_tests.rs"]\nmod forest_capture_gpu_tests;\n';
+      assert.equal(current.split(forestTest).length,2);current=current.replace(forestTest,'');
       const wrapper='        self.encode_scene_fog_profiled(device,encoder,view,targets,options,character,rigid,None,profile)\n    }\n    pub fn encode_scene_fog_profiled(\n        &self,\n        device: &wgpu::Device,\n        encoder: &mut wgpu::CommandEncoder,\n        view: &ProTraceView,\n        targets: &mut ProFrameTargets,\n        options: FrameOptions,\n        character: Option<CharacterComposition<\'_>>,\n        rigid: Option<RigidComposition<\'_>>,\n        fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,\n        profile: Option<&super::frame_profile::FrameProfile>,\n    ) -> Result<(), String> {\n';
       const compose='        if let Some((fog,frame))=fog {\n            fog.encode(device,encoder,&targets._fx,&targets.primary.textures()[0],frame)?;\n        }\n';
       for(const addition of [wrapper,compose]){assert.equal(current.split(addition).length,2);current=current.replace(addition,'');}

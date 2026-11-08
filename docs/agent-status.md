@@ -24,6 +24,17 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Actual native forest capture: docs/native-forest-capture-2026-11-08.md.
+Vulkan3060Ti realplanet/trees/astronaut/Jolt/fog images at640x400, no errors;
+OFF/ON/OFF rawHDR/metric/PNG +query data retained,400 CPU fog rays pass. Later
+ON2.963ms/returnOFF2.924ms but firstOFF14.033ms NONSTATIONARY: not a fogcost/
+speedup or applicationFPS gate. Focused receipt7pass; native feature build pass.
+Final fullNode5330pass/38skip/0fail,119.78s. No ordinary native game process is
+currently running (Get-Process gl-native/GROUND found none); don't assume an old
+window exists or close unrelated apps when beginning live acceptance.
+Next ordinary window/input/post-chain acceptance and tree lighting/LOD, not
+repeating the same cold timing control. No production deployment/runtime change.
+
 Native forest route: docs/native-forest-integration-2026-11-08.md.
 Menu and sharedscene/staticrigid/astronaut/localfog wired, all624colliders out of
 rayboxes, no Earthmaps/terrain/water/plume. Full Rust196pass/31ignored; Node5329

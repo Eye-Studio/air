@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native forest actual capture: docs/native-forest-capture-2026-11-08.md.
+Real authored planet+trees+astronaut/Jolt+fog,640x400 Vulkan HDR/PNG/query data;
+400 independent CPU fog rays and exact OFF-return/geometry/alpha pass. First
+OFF14ms vs returnOFF2.9ms is NONSTATIONARY: no fog speedup/cost or displayFPS
+claim. Selected later graph spans~3ms exclude CPU/post/display. Ordinary native
+window/input, foliage/shadows, volumetric lighting and full-performance gates OPEN.
+
 Source revision boundary: `../../docs/dof-planar-source-2026-11-08.md`.
 Historical entry-v0 receipts regenerate explicitly through a pinned test-only
 loader; default generators remain current exit-v1. Authenticate old raw bytes
