@@ -192,7 +192,7 @@ test('host recovery discards rigid packet and does not commit motion or swallow 
       window: { EnginePresenter: { presentFrame: () => { const error = Error('failed'); error.code = code; throw error; } } },
       rhi: {}, graphicsCompare: null, enableStereo: false, renderWidth: 1, renderHeight: 1, framePerf: null,
       forceResetAccumulation: false, updateCharacterShadowBackendStatus: () => events.push('status'),
-      characterLayer: { discardOpticalGeometrySnapshot: () => events.push('optical-discard') },
+      characterLayer: { discardOpticalGeometrySnapshot: () => events.push('optical-discard') }, opticalGame: null,
       console: { warn: () => events.push('warning') },
     };
     const run = () => vm.runInNewContext(`(function () { ${app.slice(begin, finish)} return 'committed'; })()`, context);

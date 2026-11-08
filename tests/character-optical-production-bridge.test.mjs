@@ -86,7 +86,7 @@ test('actual host presentation commits ray-owned poses without raster draws, nev
     let commits = 0, discards = 0;
     const context = { window: { EnginePresenter: { presentFrame() { if (failure) throw Error('submission failed'); return {}; } } },
       rhi: {}, framePacket: { render: {} }, graphicsCompare: false, enableStereo: false, renderWidth: 100, renderHeight: 100,
-      framePerf: null, timeMs: 1, skipSceneRender, characterDraw,
+      framePerf: null, timeMs: 1, skipSceneRender, characterDraw, opticalGame: null, opticalActive: false,
       characterLayer: { hasPendingOpticalPose: () => pending, commitPresentedPose() { commits++; }, discardOpticalGeometrySnapshot() { discards++; } } };
     const execute = () => vm.runInNewContext(`(() => { ${app.slice(start, finish)} })()`, context);
     if (failure) assert.throws(execute, /submission failed/); else execute();

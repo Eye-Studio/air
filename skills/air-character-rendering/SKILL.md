@@ -12,6 +12,13 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Opt-in game optical producer: `../../docs/dof-game-route-2026-11-08.md`.
+Preparegeometry beforeupdate, snapshot only afterpresentationadmission before
+fullBVH/refit, force geometry withshadowsOff; skiplegacy subset andraster only
+afterready. Commit/discard both poseandplanner withactualsubmitresult. Support
+change compares allposedF32words, notbbox. ControlledGPU64staticframes usesfull
+asset, not livebrowseranimation/crowd/ordinarybokeh/FPS acceptance.
+
 GPU previous-pose input owner: `../../docs/dof-character-gpu-inputs-2026-11-08.md`.
 Complete shared packet validation and immutable submitted slots; actual full-mesh
 optical graph parity plus three concurrent GPU consumers. Actual slot1,925,972B,

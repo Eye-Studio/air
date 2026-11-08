@@ -68,7 +68,7 @@ test('actual host gate follows simulation/audio/pose/HUD but precedes GPU packet
     let reached = 0, skipped = 0;
     vm.runInNewContext(`(function(){${app.slice(start, end)} reached();})();`, {
       window, timeMs: 1001, lastPresentTimeMs: 1000, document: {visibilityState: 'visible', hasFocus: () => focused},
-      showCharacterLayer:false,characterLayer:null,
+      showCharacterLayer:false,characterLayer:null,opticalActive:false,
       enableStereo: false, precisionQA: false, performance: {now: () => 1},
       framePerf: {noteBackgroundSkip() {skipped++;}}, reached() {reached++;},
     });

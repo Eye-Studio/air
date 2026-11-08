@@ -4,14 +4,14 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
-const start=app.indexOf('  if (showCharacterLayer && characterLayer && !enableStereo && !graphicsCompare.state.enabled && !webgpuFrameGen');
+const start=app.indexOf('  if (!opticalActive && showCharacterLayer && characterLayer && !enableStereo && !graphicsCompare.state.enabled && !webgpuFrameGen');
 const end=app.indexOf('  // ==== ',start);
 assert.ok(start>0&&end>start);
 const guard=app.slice(start,end);
 
 function run({busy=true,stereo=false,compare=false,frameGen=false,missing=false,actor=true}={}) {
   let probes=0,notes=0,elapsed;
-  const context={showCharacterLayer:actor,characterLayer:actor?{}:null,enableStereo:stereo,graphicsCompare:{state:{enabled:compare}},webgpuFrameGen:frameGen,
+  const context={opticalActive:false,showCharacterLayer:actor,characterLayer:actor?{}:null,enableStereo:stereo,graphicsCompare:{state:{enabled:compare}},webgpuFrameGen:frameGen,
     rhi:missing?{}:{canStageCharacterFrame(){probes++;return !busy;}},
     performance:{now:()=>37},document:{},cpuT0:3,
     framePerf:{noteUploadBusy(now,doc,ms){assert.equal(now,37);notes++;elapsed=ms;}},history:0};

@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Opt-in game optics: `docs/dof-game-route-2026-11-08.md`.
+Localhost dryLab host/controller, actual full-pose/packed-scene support and
+submit ownership. Actual512x320static64frames/26WGSL pass; ordinary browser,
+motion, performance, world/water/native and default activation remain OPEN.
+
 Optical RHI/presenter routing: `docs/dof-rhi-scene-bridge-2026-11-08.md`.
 Idle prepare/status, immutable frame snapshot/stage, actual scene/focus target
 dispatch, submit/error cleanup and rawHDR metering. Production methods tested

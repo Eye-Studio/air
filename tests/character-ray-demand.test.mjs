@@ -20,6 +20,7 @@ function execute({ rayVisible = false, gpu = false, shown = true, perf = false,
   let ticks = 0;
   const normalize3 = v => { const n = Math.hypot(v.x, v.y, v.z); return { x: v.x / n, y: v.y / n, z: v.z / n }; };
   const context = {
+    opticalActive: false,
     sceneObjects: packObjects, sceneMode: scene, MAX_LINE_LIGHTS: limit,
     characterInRayScene: rayVisible, showCharacterLayer: shown,
     rhi: { backend: 'webgpu', characterGpuRefit: gpu }, framePerf: perf,
@@ -53,7 +54,7 @@ function execute({ rayVisible = false, gpu = false, shown = true, perf = false,
 }
 
 test('ordinary host keeps ray actor disabled and builds no unused subset or projected-size inputs', () => {
-  assert.match(source.slice(begin - 60, begin), /let characterInRayScene = false;/);
+  assert.match(source.slice(begin - 60, begin), /let characterInRayScene = opticalActive;/);
   for (const gpu of [false, true]) for (const perf of [false, true]) {
     const x = execute({ gpu, perf });
     assert.deepEqual(x.calls, { bvh: gpu ? 0 : 1, gpu: gpu ? 1 : 0, subset: 0, estimate: 0, profile: 0 });

@@ -21,6 +21,29 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Game optical route: `docs/dof-game-route-2026-11-08.md`.
+  Localhost-only `opticalDof=1`, explicit dry Lab mono QA. App prepares full
+  geometry before update, snapshots after foreground/slot gates and keeps full
+  BVH even with shadows Off. No legacy subset/late raster in the admitted path.
+  Successful submission commits pose/planner; failures discard both.
+  Full posed F32 support, rebased previous camera, optics/transport epochs,
+  fresh 64-sample cycles. Reviewed repair includes actual packed membership in
+  transport identity: equal-count culling replacements reset history, ordinary
+  rebasing does not. Real app-packing VM tests cover this distinction.
+  Conservative FULL support still hurts moving accumulation; not accepted.
+  D3D12 controller -> shared view -> presentation: 64 static 512x320 frames,
+  fresh HDR/no GPU errors, filled but noisy image; 26 captured WGSL Naga pass.
+  Controlled wrapper/point lamp/static archived pose, NOT ordinary browser RHI,
+  actual Lab two lamps/live animation or the user's Earth/water screenshot.
+  NEXT full Lab/motion/frame budget, then world/water/indirect/native gates.
+  No default/public promotion or whole-goal completion. Browser Use unavailable.
+  Cancel-safe archive shares 64/66 artifacts with the earlier static capture.
+  Prior Node 5055 pass/38 skip/0 fail; final 13 focused tests, offline Cargo and
+  shared assembly pass. Membership repair has separate final verification below.
+  One hidden HTTPS server PID 5772/4173 serves dist; verify process freshly.
+  Trusted localhost/LAN HTTP 200 and served bundle hashes checked. QA host gate
+  remains localhost-only; ordinary LAN access is unaffected.
+
 - RHI/presenter optical route: `docs/dof-rhi-scene-bridge-2026-11-08.md`.
   Explicit idle prepare/status +inputreadiness, CPU packet snapshot, stage after
   actualscene/refit, exclusive mono branch into ordinaryscene/focus targets.

@@ -25,6 +25,9 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
 
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
+const opticalGameQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('opticalDof') === '1';
+let opticalGame = null, opticalWasActive = false;
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lab-light-radiometry', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
 const forcePrimaryTransmission = precisionQA
@@ -180,6 +183,8 @@ listenScene(window, 'air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
   scope.closed = true;
+  opticalGame?.dispose();
+  if (window.__airOpticalGameQA?.scope === scope) delete window.__airOpticalGameQA;
   sceneLifetime.abort();
   if (bootPromise) window.EngineSceneMenu?.trackTeardown(bootPromise);
   if (sceneFrameRequest !== null) cancelAnimationFrame(sceneFrameRequest);
@@ -2503,6 +2508,18 @@ function render(timeMs) {
   };
 
   const renderOrigin = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
+  if (opticalGameQA && !opticalGame) {
+    opticalGame = window.EngineOpticalGame.create();
+    window.__airOpticalGameQA = { scope, getStatus: () => opticalGame.getStatus() };
+  }
+  const opticalActive = opticalGame?.beforeUpdate({ rhi, character: characterLayer, sceneMode,
+    visible: showCharacterLayer, width: renderWidth, height: renderHeight,
+    stereo: enableStereo, compare: graphicsCompare.state.enabled, frameGeneration: webgpuFrameGen,
+    solverMode: renderSolverMode, dofMode, aperture, reflections: enableReflections,
+    glossy: enableReflections && reflectionBlurMethod >= .5,
+    forced: forcePrimaryTransmission || forceWorldGeometry || forceGlossyPass || forceIndirectPass,
+    clouds: cloudLayer.enabled === true, water: waterBodies.length > 0, rigid: !!rocketWorld }) ?? false;
+  if (opticalActive !== opticalWasActive) { forceResetAccumulation = true; opticalWasActive = opticalActive; }
   const cpuBeforeCharacter = framePerf ? performance.now() : 0;
   if (showCharacterLayer && characterLayer) {
     const qaTurn = precisionQA && precisionQAView === 'lab-turn';
@@ -2594,7 +2611,10 @@ function render(timeMs) {
     return;
   }
 
-  if (showCharacterLayer && characterLayer && !enableStereo && !graphicsCompare.state.enabled && !webgpuFrameGen
+  if (opticalActive && !opticalGame.canPresent()) {
+    const now = performance.now(); framePerf?.noteUploadBusy(now, document, now - cpuT0); return;
+  }
+  if (!opticalActive && showCharacterLayer && characterLayer && !enableStereo && !graphicsCompare.state.enabled && !webgpuFrameGen
     && rhi.canStageCharacterFrame?.() === false) {
     const now = performance.now();
     framePerf?.noteUploadBusy(now, document, now - cpuT0);
@@ -2602,6 +2622,7 @@ function render(timeMs) {
   }
 
   // ==== подготовка данных для шейдера ====
+  if (opticalActive) opticalGame.snapshotAfterUpdate();
   const playerLightIntensity = headlamp.enabled ? headlamp.intensity : 0.0;
   const playerLensIntensity = playerLightIntensity > 0.001 && (thirdPerson || cameraMode === 'free')
     ? playerLightIntensity * sourceVisibilityFromSceneJS(viewCamPos, headlamp.pos, window.EnginePlayer.HEADLAMP_RADIUS, PLAYER_INDEX)
@@ -2658,8 +2679,9 @@ function render(timeMs) {
   const lineLightP1 = new Float32Array(MAX_LINE_LIGHTS * 3);
   const lineLightMeta = new Float32Array(MAX_LINE_LIGHTS * 2);
   const lineLightColors = new Float32Array(MAX_LINE_LIGHTS * 3);
+  const opticalMembership = opticalActive ? { lines: [], spheres: [], boxes: [], hitbox: false } : null;
   let lineLightOutIndex = 0;
-  for (const obj of sceneObjects) {
+  for (const [objectIndex, obj] of sceneObjects.entries()) {
     if (obj.type !== 'lineLight' || lineLightOutIndex >= MAX_LINE_LIGHTS) continue;
     const objDist = Math.hypot(
       0.5 * (obj.p0.x + obj.p1.x) - renderOrigin.x,
@@ -2667,6 +2689,7 @@ function render(timeMs) {
       0.5 * (obj.p0.z + obj.p1.z) - renderOrigin.z
     );
     if (objDist > localPropMaxDist) continue;
+    opticalMembership?.lines.push(objectIndex);
     lineLightP0[lineLightOutIndex * 3 + 0] = obj.p0.x - renderOrigin.x;
     lineLightP0[lineLightOutIndex * 3 + 1] = obj.p0.y - renderOrigin.y;
     lineLightP0[lineLightOutIndex * 3 + 2] = obj.p0.z - renderOrigin.z;
@@ -2681,7 +2704,7 @@ function render(timeMs) {
     lineLightOutIndex++;
   }
 
-  let characterInRayScene = false;
+  let characterInRayScene = opticalActive;
   let characterDraw = null;
   let characterShadow = null;
   let characterShadowCapsules = null;
@@ -2700,7 +2723,7 @@ function render(timeMs) {
         renderSolverMode: rhi?.backend === 'webgpu' && renderSolverMode > 0 ? 1 : 0,
         lineLightCount: lineLightOutIndex,
       });
-    if (shadowNeeded) {
+    if (shadowNeeded || opticalActive) {
       if (rhi?.characterGpuRefit) {
         characterShadowGpu = characterLayer.getShadowGpuInput();
         if (framePerf) cpuShadowGpuInputMs = performance.now() - cpuBeforeShadowBvh;
@@ -2717,7 +2740,7 @@ function render(timeMs) {
   }
   // Raster owns the ordinary actor; full BVH above still owns its real shadows.
   // Build the legacy ray subset only when a ray-visible actor actually consumes it.
-  if (showCharacterLayer && characterLayer && characterInRayScene) {
+  if (showCharacterLayer && characterLayer && characterInRayScene && !opticalActive) {
     const shadowProfile = characterLayer.getPhysicsProfile?.() || null;
     const charHeightM = Math.max(
       shadowProfile?.height ?? 0,
@@ -2803,6 +2826,7 @@ function render(timeMs) {
       );
       if (propDist > localPropMaxDist) continue;
     }
+    opticalMembership?.spheres.push(i);
     centers[outIndex*3 + 0] = s.pos.x - renderOrigin.x;
     centers[outIndex*3 + 1] = s.pos.y - renderOrigin.y;
     centers[outIndex*3 + 2] = s.pos.z - renderOrigin.z;
@@ -2826,6 +2850,7 @@ function render(timeMs) {
   }
   const hitboxDebug = showCharacterLayer ? playerCtrl.getHitboxDebugState?.() : null;
   if (hitboxDebug && outIndex < MAX_SPHERES) {
+    if (opticalMembership) opticalMembership.hitbox = [hitboxDebug.center, hitboxDebug.radius];
     centers[outIndex * 3 + 0] = hitboxDebug.center.x - renderOrigin.x;
     centers[outIndex * 3 + 1] = hitboxDebug.center.y - renderOrigin.y;
     centers[outIndex * 3 + 2] = hitboxDebug.center.z - renderOrigin.z;
@@ -2842,7 +2867,7 @@ function render(timeMs) {
     outIndex++;
   }
   let boxOutIndex = 0;
-  for (const obj of sceneObjects) {
+  for (const [objectIndex, obj] of sceneObjects.entries()) {
     if (obj.type !== 'box' || boxOutIndex >= MAX_BOXES) continue;
     const boxDist = Math.hypot(
       obj.center.x - renderOrigin.x,
@@ -2850,6 +2875,7 @@ function render(timeMs) {
       obj.center.z - renderOrigin.z
     );
     if (boxDist > localPropMaxDist) continue;
+    opticalMembership?.boxes.push(objectIndex);
     boxCenters[boxOutIndex * 3 + 0] = obj.center.x - renderOrigin.x;
     boxCenters[boxOutIndex * 3 + 1] = obj.center.y - renderOrigin.y;
     boxCenters[boxOutIndex * 3 + 2] = obj.center.z - renderOrigin.z;
@@ -2875,7 +2901,7 @@ function render(timeMs) {
     boxMaterials[boxOutIndex * 3 + 2] = obj.materialType || 0;
     boxOutIndex++;
   }
-  if (showCharacterLayer && characterLayer) {
+  if (showCharacterLayer && characterLayer && !opticalActive) {
     const isLab = sceneMode === 'lab-room';
     const charW = renderWidth;
     const charH = renderHeight;
@@ -3487,6 +3513,17 @@ function render(timeMs) {
   }
 
   const cpuAfterPacket = framePerf ? performance.now() : 0;
+  if (opticalActive) {
+    const physicalTransportKey = JSON.stringify([opticalMembership, sceneObjects,
+      spheres.map(sphere => [sphere.radius, sphere.color, sphere.reflectivity, sphere.roughness, sphere.emission,
+        sphere.emission > .001 ? sphere.pos : null]),
+      [enableShadows, shadowMethod, enableReflections, enableSmartReflections, reflectionBlurMethod,
+        enableReflectionShadows, ambientMethod, reflectionMaxDist, lightIntensity, lightColor],
+      enableSun ? [Math.fround(sunDir.x), Math.fround(sunDir.y), Math.fround(sunDir.z), sunIntensity] : null,
+      headlamp.enabled ? [headlamp.pos, headlamp.dir, playerLightIntensity, headlamp.lampRadius, headlamp.cosOuter] : null]);
+    try { opticalGame.buildPacket(framePacket, { transportKey: physicalTransportKey }); }
+    catch (error) { characterLayer.discardOpticalGeometrySnapshot(); opticalGame.discard(); throw error; }
+  }
   let presentTiming;
   try{presentTiming = window.EnginePresenter.presentFrame(rhi, framePacket, {
     graphicsCompare,
@@ -3498,6 +3535,7 @@ function render(timeMs) {
   catch(error){
     framePacket.render.rigidDraw?.discard();
     characterLayer?.discardOpticalGeometrySnapshot?.();
+    opticalGame?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
       forceResetAccumulation = true;
       updateCharacterShadowBackendStatus();
@@ -3510,6 +3548,7 @@ function render(timeMs) {
   if (!skipSceneRender && (characterDraw || characterLayer?.hasPendingOpticalPose?.()) && characterLayer?.commitPresentedPose) {
     characterLayer.commitPresentedPose();
   }
+  if (opticalActive && !skipSceneRender) opticalGame.commit();
 
   // Commit presented motion state only after an actual scene render submission.
   // Frame-gen skips must not advance camera/sphere/pose correspondence.

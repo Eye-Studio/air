@@ -5,6 +5,20 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Game route: `../../docs/dof-game-route-2026-11-08.md`.
+Transport epochs must include actual packed object membership, not just the
+authored scene or object counts. Capture selected sphere/box/line identities
+after culling/capacity gates and debug geometry presence. Never hash rebased
+positions as membership: ordinary origin translation must preserve history.
+Real app-packing VM regression covers equal-count replacement and rebase.
+Localhostopt-in opticalDof=1, dryLabmono only. App prepares beforecharupdate,
+snapshots afterforeground/slot gates, forcesfullBVH even shadowsOff, no subset/
+late raster. Physicalsupport fromfullF32posedvertices/actualscene; exactposechange,
+rebasedpreviouscamera, F32optics/authoredtransportepochs, fresh64samplecycles.
+ExplicitFULL overflow/Sun/incomplete support; not efficient motion acceptance.
+Actual512x320static64framecontroller->viewGPU passes, imagefilled/noisy,26Naga.
+RealbrowserLab/motion/FPS/three modes/world/native/default acceptance stillOPEN.
+
 RHI/presenter optical route: `../../docs/dof-rhi-scene-bridge-2026-11-08.md`.
 OpticalFrame packet stages after actual scene/refit publication. Exact f32 view/
 feature admission; original HDR feeds meter, focusmotion feeds MB, no oldDOF/
