@@ -21,6 +21,21 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Bounded optical support: `docs/dof-optical-reactive-support-2026-11-08.md`.
+  F64 current/prior bounds + whole finite-area emitter shadows ->8x8 tileunion;
+  explicit4tap previous-depth/normal/key/CoC seed and shared unchangedhorizontal
+  dilation, verticalOR avoidsdoubleexpansion. Camera reflections evenat0motion;
+  characterANDsphere nonplanar receivers. No geometry replaced by proxyshadows.
+  12GPUcases/30452realmesh/lens/lightwitnesses(14432shadow), synthetic3frame
+  history16128reject/16640safeaccum. LowareaLamp22528affected keptaswidecontrol.
+  25focused/3Naga pass; fullNode4855pass/38skip/0fail exit0 beforelastreceiver
+  predicate, final25+GPU rerun pass. Archive73GPU+4native/11sources ONLY final
+  optical-reactive-support-receivers-20261108; prioruntrackedpacksnotstaged.
+  No livechangeinventory/movingrenderedradiance/FPS/wholeworld/default/deploy.
+  Next livegraph integration +hidden/subpixel geometry/camera/transport changes,
+  actual moving images and budget. Clearance/completeness are callercontracts,
+  not certificates; Sun/nonplanar imports/media need adapters/fallback.
+
 - Submitted temporal owner: `docs/dof-temporal-owner-2026-11-08.md`.
   Separate shared epochpolicy/RHI lifecycle; actual64HDR/capturedcentral guides
   through owner in THREE-frame batches,3immutable32Bslots, maxmean4.036e-5,

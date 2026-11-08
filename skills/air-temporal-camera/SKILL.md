@@ -5,6 +5,15 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Optical reactivity: `../../docs/dof-optical-reactive-support-2026-11-08.md`.
+Use physical aperture support, NOT clamped guide CoC. Previous depth/normal/
+key mismatches must seed dilation before accumulation. Camera pose can change
+reflections even with zero screen velocity. Include character key1 as a
+non-planar RECEIVER, not only moving casters/spheres. Reuse old horizontal
+dilation; OR pre-expanded8x8 transport tiles at final vertical store only.
+FULL returns seed texture. Real mesh/lens/light witnesses and synthetic-history
+tests pass; actual live change inventory/moving image/FPS/Sun remain unverified.
+
 Submitted history: `../../docs/dof-temporal-owner-2026-11-08.md`. One owner per
 eye/view; afterSubmit asserts submission and validation, fences protect slots.
 Sample generations remain monotonic after discard/resize/Off. Epochs cut on

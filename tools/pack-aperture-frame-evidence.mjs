@@ -73,15 +73,27 @@ const temporalOwnerSources = ['rhi/webgpu-optical-temporal-owner.mjs',
   'engine/render/optical-temporal-frame.mjs', 'engine/render/optical-temporal-settings.mjs',
   'shaders/webgpu/optical-temporal-resolve.mjs', 'tools/optical-temporal-owner-gpu.mjs',
   'native/tools/export-optical-temporal.mjs'];
+const opticalSupportSources = ['engine/render/optical-reactive-plan.mjs',
+  'shaders/webgpu/optical-reactive-support.mjs', 'shaders/webgpu/ray-dof-reactive.js',
+  'rhi/webgpu-optical-reactive.mjs', 'rhi/webgpu-optical-temporal-owner.mjs',
+  'shaders/webgpu/optical-temporal-resolve.mjs', 'engine/render/optical-temporal-frame.mjs',
+  'engine/render/optical-temporal-settings.mjs', 'tools/optical-reactive-support-gpu.mjs',
+  'native/tools/export-optical-reactive-support.mjs', 'tools/dawn-runtime-owner.mjs'];
 
 export async function pack([input, output, mode = 'frame', native, priorRun]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
-  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner'].includes(mode));
-  if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner'].includes(mode) && isAbsolute(native));
+  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support'].includes(mode));
+  if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support'].includes(mode) && isAbsolute(native));
   if (priorRun) assert.ok(['transport', 'optical-motion'].includes(mode) && isAbsolute(priorRun));
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
-  if (mode === 'temporal-owner') {
+  if (mode === 'optical-support') {
+    assert.ok(native); assert.equal(report.records.length, 12);
+    assert.deepEqual(report.records.map(r => r.id), ['static', 'dynamic', 'wide-penumbra', 'reflection', 'nonplanar', 'camera-motion', 'camera-reflection', 'invalid-normal', 'disocclusion', 'normal-disocclusion', 'history-missing', 'indirect-full']);
+    assert.ok(report.witnesses >= 30000 && report.shadowWitnesses >= 14000);
+    assert.ok(report.rejected > 0 && report.accumulated > 0); assert.equal(report.rejected + report.accumulated, report.size[0] * report.size[1]);
+    assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false); assert.deepEqual(report.errors, []);
+  } else if (mode === 'temporal-owner') {
     assert.equal(report.frames, 64); assert.ok(report.maximum < .0001 && report.minimumCount >= 64 - 2 ** -17);
     assert.ok(report.maximumCount <= 64 && report.maximumDisplayQuantizationUnits <= 1);
     assert.deepEqual(report.transitions.map(r => r.id), ['optics', 'scene', 'transport', 'origin', 'view', 'gap']);
@@ -171,7 +183,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  const selectedSources = mode === 'temporal-owner' ? temporalOwnerSources : mode === 'central-guide' ? centralGuideSources : mode === 'temporal' ? temporalSources : mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
+  const selectedSources = mode === 'optical-support' ? opticalSupportSources : mode === 'temporal-owner' ? temporalOwnerSources : mode === 'central-guide' ? centralGuideSources : mode === 'temporal' ? temporalSources : mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     await writeFile(join(output, file), bytes, { flag: 'wx' }); sources[path] = { file, bytes: bytes.length, sha256: sha(bytes) };
@@ -179,7 +191,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
   const nativeArtifacts = {};
   if (native) {
     const manifestBytes = await readFile(join(native, 'manifest.json')), manifest = JSON.parse(manifestBytes);
-    assert.equal(manifest.records.length, mode === 'central-guide' ? 4 : ['temporal', 'temporal-owner'].includes(mode) ? 2 : mode === 'lens' ? 24 : ['character', 'optical-motion'].includes(mode) ? 6 : mode === 'transport' ? 18 : 15); assert.equal(manifest.nagaValidated, true);
+    assert.equal(manifest.records.length, mode === 'optical-support' ? 3 : mode === 'central-guide' ? 4 : ['temporal', 'temporal-owner'].includes(mode) ? 2 : mode === 'lens' ? 24 : ['character', 'optical-motion'].includes(mode) ? 6 : mode === 'transport' ? 18 : 15); assert.equal(manifest.nagaValidated, true);
     assert.equal(manifest.runtimeActivated, false); assert.equal(manifest.gpuExecuted, false);
     const files = [['manifest.json', manifestBytes]];
     for (const pin of manifest.records) {

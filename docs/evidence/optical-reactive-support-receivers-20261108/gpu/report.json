@@ -1,0 +1,428 @@
+{
+  "executionPassed": true,
+  "size": [
+    256,
+    128
+  ],
+  "records": [
+    {
+      "id": "static",
+      "count": 0,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 0
+    },
+    {
+      "id": "dynamic",
+      "count": 16128,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 4
+    },
+    {
+      "id": "wide-penumbra",
+      "count": 22528,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 4
+    },
+    {
+      "id": "reflection",
+      "count": 17028,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 4
+    },
+    {
+      "id": "nonplanar",
+      "count": 17088,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 4
+    },
+    {
+      "id": "camera-motion",
+      "count": 5632,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 0
+    },
+    {
+      "id": "camera-reflection",
+      "count": 900,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 0
+    },
+    {
+      "id": "invalid-normal",
+      "count": 525,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 0
+    },
+    {
+      "id": "disocclusion",
+      "count": 525,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 0
+    },
+    {
+      "id": "normal-disocclusion",
+      "count": 525,
+      "global": false,
+      "radii": [
+        12,
+        12
+      ],
+      "rectCount": 0
+    },
+    {
+      "id": "history-missing",
+      "count": 32768,
+      "global": true,
+      "radii": [
+        0,
+        0
+      ],
+      "rectCount": 1
+    },
+    {
+      "id": "indirect-full",
+      "count": 32768,
+      "global": true,
+      "radii": [
+        0,
+        0
+      ],
+      "rectCount": 1
+    }
+  ],
+  "witnesses": 30452,
+  "shadowWitnesses": 14432,
+  "rejected": 16128,
+  "accumulated": 16640,
+  "errors": [],
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false,
+  "scope": "Actual GPU mask/old shared dilation with full-FBX bounds, independent thin-lens object/finite-area shadow witnesses and synthetic-radiance submitted-history rejection. Not actual moving rendered radiance, complete game receiver inventory, WGSL precision certificate, native GPU or FPS.",
+  "pins": {
+    "input-previous-positions.bin": {
+      "bytes": 788292,
+      "sha256": "7ae630f8376c1c4b7f68fc27a9ee6afe5ea55710aa5265e962d830275ba8e897"
+    },
+    "input-current-positions.bin": {
+      "bytes": 788292,
+      "sha256": "95665dcc75b2edc24afd3f89d6059d9e8c0b91e2e0fc598c8aa7cad9b755d7cb"
+    },
+    "input-indices.bin": {
+      "bytes": 1137600,
+      "sha256": "4b4cccdc0d23fc5ab46cf941260495d23e73bfdf262bb00a7f4df408e3d1dcd1"
+    },
+    "planner-options.json": {
+      "bytes": 922,
+      "sha256": "e421b1fc91e6dbb5571e8cfebde0be8eacb6cb29bd08fbda3400d137c534720d"
+    },
+    "seed.wgsl": {
+      "bytes": 3313,
+      "sha256": "9d2a82a94536c66b6f82aef1dc952c3636bffde47366ea60f48fc4163ce40899"
+    },
+    "horizontal.wgsl": {
+      "bytes": 1357,
+      "sha256": "bf08b1b54bcc5ef20f53d3c355a66aada78fe7d2015c1733d6a9c88281fe923e"
+    },
+    "vertical.wgsl": {
+      "bytes": 1718,
+      "sha256": "a750752432a0b798416cbf66cef797402d5bffb3de26637a9561a2bc3a9baf53"
+    },
+    "static-frame.bin": {
+      "bytes": 32,
+      "sha256": "346e3ef710b9155487cb8ad8a20864ee04a2f0bc5e9ee8fb555d28b942899be1"
+    },
+    "static-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "static-plan.json": {
+      "bytes": 67,
+      "sha256": "653aa8b0a0a0584b371888d6d0ae90890bb76513963ee0eab27a6302947c98ce"
+    },
+    "static-mask.bin": {
+      "bytes": 131072,
+      "sha256": "fa43239bcee7b97ca62f007cc68487560a39e19f74f3dde7486db3f98df8e471"
+    },
+    "static-reference.bin": {
+      "bytes": 32768,
+      "sha256": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479"
+    },
+    "dynamic-frame.bin": {
+      "bytes": 32,
+      "sha256": "9e5586a7108730d8a3500c4d3afdf89757da80b70be6cd574291354619c1b071"
+    },
+    "dynamic-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "6b634c237fab7d2710f3e5ad0d1cb3b9f4ef110ea14749830dc116168b420624"
+    },
+    "dynamic-plan.json": {
+      "bytes": 128,
+      "sha256": "d774241870b77d80bcfa308d674bf1fbcd51242f1e87bfa16f6199b6689a64f0"
+    },
+    "dynamic-mask.bin": {
+      "bytes": 131072,
+      "sha256": "ffc9aaf53d0e5f46f8fefbe68e69aa16ece6ebb93e1a0f71584e45a5af80212d"
+    },
+    "dynamic-reference.bin": {
+      "bytes": 32768,
+      "sha256": "c03f141616b0c45ba6f7bcef775d6280d00db9f61dfb8cae5d0a28b1c5acee62"
+    },
+    "wide-penumbra-frame.bin": {
+      "bytes": 32,
+      "sha256": "9e5586a7108730d8a3500c4d3afdf89757da80b70be6cd574291354619c1b071"
+    },
+    "wide-penumbra-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "7c7027caddb4799ac04091a376c391436549689c0fe7b986bca4dd3cb7a0de3a"
+    },
+    "wide-penumbra-plan.json": {
+      "bytes": 126,
+      "sha256": "f67e1cd28d39cf6c8c6545592f6f964270f198d0a6b02c09b58bf82ce6faa160"
+    },
+    "wide-penumbra-mask.bin": {
+      "bytes": 131072,
+      "sha256": "5d13ee740d2f98388fb5c2c2327c7a958ff1de03f6aa298efba0125ea461bc1c"
+    },
+    "wide-penumbra-reference.bin": {
+      "bytes": 32768,
+      "sha256": "d08acddc5bd234d2a062a0bd4def494d828b6176d06c459c26b46231b9f6e0d6"
+    },
+    "reflection-frame.bin": {
+      "bytes": 32,
+      "sha256": "f6a8703939d3cc87748551362299aa47ae011d9a8ed990bbce873f6cbf204576"
+    },
+    "reflection-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "6b634c237fab7d2710f3e5ad0d1cb3b9f4ef110ea14749830dc116168b420624"
+    },
+    "reflection-plan.json": {
+      "bytes": 128,
+      "sha256": "98b87ecd5f357aa21230855ae772d8b8a5de1fc3625dd4146b83edbd10d90131"
+    },
+    "reflection-mask.bin": {
+      "bytes": 131072,
+      "sha256": "7815ab1806faa2d2123a6eff2576810b10d3b9a81006d532915dc41a29525054"
+    },
+    "reflection-reference.bin": {
+      "bytes": 32768,
+      "sha256": "7c5ba9a6d2add146f168955e1fa7cbce9e8e69d4acbbef4bb6d5ff8e747b9703"
+    },
+    "nonplanar-frame.bin": {
+      "bytes": 32,
+      "sha256": "9e5586a7108730d8a3500c4d3afdf89757da80b70be6cd574291354619c1b071"
+    },
+    "nonplanar-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "6b634c237fab7d2710f3e5ad0d1cb3b9f4ef110ea14749830dc116168b420624"
+    },
+    "nonplanar-plan.json": {
+      "bytes": 128,
+      "sha256": "d774241870b77d80bcfa308d674bf1fbcd51242f1e87bfa16f6199b6689a64f0"
+    },
+    "nonplanar-mask.bin": {
+      "bytes": 131072,
+      "sha256": "4f6e7949b206a6ba9166401f58a572881bf5dcb9f36abf37d06f09d391bad2b1"
+    },
+    "nonplanar-reference.bin": {
+      "bytes": 32768,
+      "sha256": "e03ff5c1dfe57862cff7fe5eaaef78c5671bae5a2786a2f8d3171d284f5e6d8b"
+    },
+    "camera-motion-frame.bin": {
+      "bytes": 32,
+      "sha256": "346e3ef710b9155487cb8ad8a20864ee04a2f0bc5e9ee8fb555d28b942899be1"
+    },
+    "camera-motion-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "camera-motion-plan.json": {
+      "bytes": 67,
+      "sha256": "653aa8b0a0a0584b371888d6d0ae90890bb76513963ee0eab27a6302947c98ce"
+    },
+    "camera-motion-mask.bin": {
+      "bytes": 131072,
+      "sha256": "b4fc145bf598a1f4185eac5ef027c68427099b08e76c9fbd3f1ecc7ab0c0acb3"
+    },
+    "camera-motion-reference.bin": {
+      "bytes": 32768,
+      "sha256": "d77b272ee7d964fae0860d01748ad64a5edf637d6b4f2e0e50d0d287d8d2672b"
+    },
+    "camera-reflection-frame.bin": {
+      "bytes": 32,
+      "sha256": "44f20f6bb124a034c97025c218fc1495b9a2731ce80f50c0b1f9a10217123879"
+    },
+    "camera-reflection-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "camera-reflection-plan.json": {
+      "bytes": 67,
+      "sha256": "359337bdb5b0fcf1b5fbecd62370c5809b51f7b58ad70b6a5732c5be87c36b48"
+    },
+    "camera-reflection-mask.bin": {
+      "bytes": 131072,
+      "sha256": "efee475c2d8fa031d306a985f4bd27b5d9024d2a4cf2b2b955e5cba992b10663"
+    },
+    "camera-reflection-reference.bin": {
+      "bytes": 32768,
+      "sha256": "60547240bacb8911453259dee096fb66c4d7d57f6d6256be981555d05fa48e04"
+    },
+    "invalid-normal-frame.bin": {
+      "bytes": 32,
+      "sha256": "346e3ef710b9155487cb8ad8a20864ee04a2f0bc5e9ee8fb555d28b942899be1"
+    },
+    "invalid-normal-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "invalid-normal-plan.json": {
+      "bytes": 67,
+      "sha256": "653aa8b0a0a0584b371888d6d0ae90890bb76513963ee0eab27a6302947c98ce"
+    },
+    "invalid-normal-mask.bin": {
+      "bytes": 131072,
+      "sha256": "5866a77bd3a8b4068f3b825022964e17d63525042baec8227f1b9cbd391fe68c"
+    },
+    "invalid-normal-reference.bin": {
+      "bytes": 32768,
+      "sha256": "212d0825e8651a87a09d135f203624aa9159d5071996f2431323e992021b8442"
+    },
+    "disocclusion-frame.bin": {
+      "bytes": 32,
+      "sha256": "346e3ef710b9155487cb8ad8a20864ee04a2f0bc5e9ee8fb555d28b942899be1"
+    },
+    "disocclusion-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "disocclusion-plan.json": {
+      "bytes": 67,
+      "sha256": "653aa8b0a0a0584b371888d6d0ae90890bb76513963ee0eab27a6302947c98ce"
+    },
+    "disocclusion-mask.bin": {
+      "bytes": 131072,
+      "sha256": "5866a77bd3a8b4068f3b825022964e17d63525042baec8227f1b9cbd391fe68c"
+    },
+    "disocclusion-reference.bin": {
+      "bytes": 32768,
+      "sha256": "212d0825e8651a87a09d135f203624aa9159d5071996f2431323e992021b8442"
+    },
+    "normal-disocclusion-frame.bin": {
+      "bytes": 32,
+      "sha256": "346e3ef710b9155487cb8ad8a20864ee04a2f0bc5e9ee8fb555d28b942899be1"
+    },
+    "normal-disocclusion-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "normal-disocclusion-plan.json": {
+      "bytes": 67,
+      "sha256": "653aa8b0a0a0584b371888d6d0ae90890bb76513963ee0eab27a6302947c98ce"
+    },
+    "normal-disocclusion-mask.bin": {
+      "bytes": 131072,
+      "sha256": "5866a77bd3a8b4068f3b825022964e17d63525042baec8227f1b9cbd391fe68c"
+    },
+    "normal-disocclusion-reference.bin": {
+      "bytes": 32768,
+      "sha256": "212d0825e8651a87a09d135f203624aa9159d5071996f2431323e992021b8442"
+    },
+    "history-missing-frame.bin": {
+      "bytes": 32,
+      "sha256": "d3c69e63af5e0466fb03552a4b817ef0926abb382cf79fc899c7fd2304e93211"
+    },
+    "history-missing-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "history-missing-plan.json": {
+      "bytes": 102,
+      "sha256": "e95d875122d1732ee278713f8a4f1f4e794db46644fa0bd5dfb51d6bedd8595a"
+    },
+    "history-missing-mask.bin": {
+      "bytes": 131072,
+      "sha256": "9c0800d42f9d23240385ed2d50c48ef6994f95994915b8368bae8926e6ca336e"
+    },
+    "history-missing-reference.bin": {
+      "bytes": 32768,
+      "sha256": "bfa5a24faa8ddf576edcc46f4f05e2459ee4a383b8dc14ff7dba0056b9c59ed0"
+    },
+    "indirect-full-frame.bin": {
+      "bytes": 32,
+      "sha256": "1965cb4136167cb9741d6ebeaa64229099aecc0c2c51c6e6a356398bf604b004"
+    },
+    "indirect-full-tiles.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "indirect-full-plan.json": {
+      "bytes": 108,
+      "sha256": "8cb200ecea868828fc52e650ac5951e79c5f377bf4353642a7da7b059f2e13e8"
+    },
+    "indirect-full-mask.bin": {
+      "bytes": 131072,
+      "sha256": "9c0800d42f9d23240385ed2d50c48ef6994f95994915b8368bae8926e6ca336e"
+    },
+    "indirect-full-reference.bin": {
+      "bytes": 32768,
+      "sha256": "bfa5a24faa8ddf576edcc46f4f05e2459ee4a383b8dc14ff7dba0056b9c59ed0"
+    },
+    "surface-shadow-witnesses.json": {
+      "bytes": 402391,
+      "sha256": "0b731d036f753c9918d44d4f54fdbba29ee382ea2a8e1da0bd8f31c789ee9d3c"
+    },
+    "history-0.bin": {
+      "bytes": 524288,
+      "sha256": "c339deb9ac68a6976cfd2b595d9c855c07dd51e387ad7e821b470d427650c39c"
+    },
+    "history-1.bin": {
+      "bytes": 524288,
+      "sha256": "8a9ab43f5b5a7adcae1af2843003070e9c4a81b12dd2ef8c3acd1644e89e3b47"
+    },
+    "history-2.bin": {
+      "bytes": 524288,
+      "sha256": "b4b24d3c76043c36623f4f7a79b025ab82e98f4107eabce9656bc768c83b9043"
+    },
+    "support-preview.png": {
+      "bytes": 440,
+      "sha256": "d4ff87fc1b8c4b036e561dcea130b0f0efffee321357dacf561d6f32adf7bc98"
+    }
+  }
+}

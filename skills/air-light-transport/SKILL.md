@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Reactive transport bounds: `../../docs/dof-optical-reactive-support-2026-11-08.md`.
+Finite emitter AABBs and clipped caster bounds project to receiver-plane masks;
+these reject HISTORY only, NEVER substitute for actual mesh shadows. Line
+emitter extent is covered as a whole. Reflection view changes, non-planar
+character/sphere receivers and aperture/disocclusion halos require coverage.
+Sun, arbitrary receivers, indirect/media changes still need adapters or explicit
+FULL fallback; caller bounds/clearance are not full-scene proof or GPU timing.
+
 Optical Glass: `../../docs/dof-staged-glass-2026-11-08.md`. Physical inside/outside
 predicate uses actual lens, not nominal camera. Real torus GPU/control and
 independent CPU origins preserve world anchors; five1104B stages/Z1/1/3/3/1.

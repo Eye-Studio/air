@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Bounded optical reactive support: `docs/dof-optical-reactive-support-2026-11-08.md`.
+Whole finite-light shadow bounds, physical lens support, disocclusion/reflection
+seeds and reused separable dilation feed submitted history. Actual GPU masks
+and real-mesh geometric witnesses pass; not live rendered imagery or FPS.
 Submitted optical history: `docs/dof-temporal-owner-2026-11-08.md`. Pureframe
 epochs and boundedRHIowner, actual3-frame batches/cuts/Off release pass. Not
 livegameproducer scheduling, full reactive support, moving images or FPS.

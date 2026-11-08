@@ -1,0 +1,39 @@
+{
+  "records": [
+    {
+      "file": "lab/seed.wgsl",
+      "bytes": 3313,
+      "sha256": "9d2a82a94536c66b6f82aef1dc952c3636bffde47366ea60f48fc4163ce40899",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/horizontal.wgsl",
+      "bytes": 1357,
+      "sha256": "bf08b1b54bcc5ef20f53d3c355a66aada78fe7d2015c1733d6a9c88281fe923e",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/vertical.wgsl",
+      "bytes": 1718,
+      "sha256": "a750752432a0b798416cbf66cef797402d5bffb3de26637a9561a2bc3a9baf53",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "gpuExecuted": false,
+  "nagaValidated": true,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional local optical reactive seed/dilation source validation. No rendered shadow geometry, caller completeness proof, ordinary integration, image or performance acceptance."
+}
