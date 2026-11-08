@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Atmospheric indirect release: `../../docs/indirect-selected-release-2026-11-09.md`.
+Published75fc1a995/CI42532561213 SUCCESS. Secondary sky uses receiver origin;
+physicalIndirect removes arbitrary suppression/boost/unoccluded fill. Keep Sun
+demand guard physicalIndirect-only:52other stage outputs stay byte-identical.
+Selected image still noisy; no scene-FPS/full-quality/native-parity acceptance.
+Research sky cache/bounded/optics changes were not promoted.
+
 Regional coarse elision: shaders/webgpu/regional-parent-elision.mjs through
 shared registration/finalizeStageGraph. ONLY dry fused single-point-v3 Expand;
 regionalParentElision:false is exact baseline. Other passes/ABI/detail unchanged.

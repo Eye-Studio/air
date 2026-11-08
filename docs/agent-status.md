@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Published Atmospheric Indirect
+
+Latest public runtime75fc1a995, Deploy42532561213 SUCCESS; trusted public
+revision/landing/game/bundles/UI verified. See docs/indirect-selected-release-2026-11-09.md.
+Point-origin diffuse sky and one-bounce energy corrected only in indirect;
+52other stage outputs unchanged. Selected Node3212pass/Naga152modules/build pass;
+actual selected D3D12 image still noisy, no ordinary frontend/FPS acceptance.
+All4datasetstages CACHED. No research cache/optics/native promotion. Do not
+repeat deployment/Telegram tests. Full goal remains ACTIVE and incomplete.
+
 ## Published Forest
 
 Runtime96478624b is published via successful Deploy42520369034; trusted public

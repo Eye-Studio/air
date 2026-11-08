@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Selected indirect publication: `../../docs/indirect-selected-release-2026-11-09.md`.
+Runtime75fc1a995 delivered successfully in42532561213; trusted public revision
+and bundles verified. All4geodata preparation stages CACHED. Do not repeat
+this deployment or Telegram tests. Documentation HEAD is not runtime revision.
+
 Forest publication: `../../docs/forest-web-release-2026-11-08.md`.
 Runtime96478624b/Deploy42520369034 SUCCESS; exact trusted HTTPS revision/bundles/
 UI/Forestcard/SVG checks passed, all4geographic dataset preparations CACHED.
