@@ -21,7 +21,29 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
-- Finite optical receiver domains:
+- Moving Lab optics: `docs/dof-moving-lab-cost-2026-11-08.md`.
+  Actual canonical31spheres/8boxes/2line lamps, parquet/wall textures and full
+  FBX at two posed states;64frames with root/pose/camera changes. Real controller
+  -> shared view -> presentation executes without GPU errors; only firstframe
+  FULL. Captured triangle geometry exact, real motion stops during finalhold.
+  QUALITY FAIL: strong grain during movement, residual grain after16framehold.
+  COST FAIL: unprofiled encoderGPU median17.760ms512x320; CPU pose/plan~11ms,
+  fullBVHrefit/uploadcall~6ms. These exclude app/post/UI; not ordinary FPS.
+  Profiled frame32 has624passes; main measured costs reflection expansion and
+  direct/specular lighting. Quantization65.536us limits small-group attribution.
+  All30 instrumented/control images/buffers exact. Durable qualified archive
+  stores actual prior toolsource rather than claiming current source executed
+  historically; independent tests rederive rawtimings and fullmesh refits.
+  NEXT fuse redundant CPU support scans without weakening mutable-packet
+  validation; then measured GPU work + motion/noise reconstruction. Do not
+  promote the noisy physical path or accept broken published3/1/16tap gather.
+  Full Node5089pass/38skip/0fail; final strengthened receipt3/3 also passes.
+  QA tools/evidence only this milestone: NO runtime/WGSL/default changes,
+  no web rebuild/deploy needed or performed. Existing localhost HTTPS build
+  remains the preceding finite-domain version. All owned GPU jobs terminal;
+  Browser Use unavailable. Full original goal remains active/incomplete.
+
+- Prior finite optical receiver domains (moving Lab cost result above):
   `docs/dof-finite-receiver-domains-2026-11-08.md`. Production support snapshots
   now carry finite face bounds with coplanar unions; normalized dual-basis
   whole-box clearance fixes skew-axis overestimation. Planner clips regular

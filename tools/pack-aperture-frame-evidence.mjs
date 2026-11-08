@@ -104,7 +104,12 @@ const opticalPresentationSources = [...new Set([...opticalLiveSources,
   'shaders/webgpu/ray-finish-tone.js', 'shaders/webgpu/ray-pass-manifest.js'])];
 const opticalGameSources = [...new Set([...opticalPresentationSources, 'env/browser/optical-game.mjs',
   'engine/render/optical-scene-support.mjs', 'engine/character/optical-pose-history.mjs',
-  'rhi/webgpu-optical-view.mjs', 'tools/optical-game-gpu.mjs'])];
+  'rhi/webgpu-optical-view.mjs', 'tools/optical-game-gpu.mjs',
+  'tools/helpers/optical-lab-fixture.mjs', 'tools/helpers/character-visibility-reference.mjs',
+  'tools/helpers/optical-pass-profiler.mjs',
+  'native/tools/export-lab-scene.mjs', 'native/tools/export-planet-scene.mjs',
+  'engine/scene-lab-room.js', 'engine/world.js', 'engine/player.js',
+  'engine/character/shadow-bvh.mjs', 'engine/character/prepare-model.mjs', 'engine/character/skinning.mjs'])];
 const sourcesByMode = { frame: sourceFiles, pixel: pixelSources, lens: lensSources,
   specular: specularSources, glossy: glossySources, glass: glassSources, character: characterSources,
   transport: transportSources, 'optical-motion': motionSources, temporal: temporalSources,
@@ -117,7 +122,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
   assert.ok(isAbsolute(input) && isAbsolute(output));
   assert.ok(Object.hasOwn(sourcesByMode, mode));
   if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support'].includes(mode) && isAbsolute(native));
-  if (priorRun) assert.ok(['transport', 'optical-motion'].includes(mode) && isAbsolute(priorRun));
+  if (priorRun) assert.ok(['transport', 'optical-motion', 'optical-game'].includes(mode) && isAbsolute(priorRun));
   let sharedIndex;
   if (sharedArchive) {
     assert.ok(['optical-live', 'optical-sparse', 'optical-line', 'optical-presentation', 'optical-game', 'temporal-owner'].includes(mode) && isAbsolute(sharedArchive));
@@ -135,7 +140,8 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
     await verifyOpticalLiveReadbacks(input);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   } else if (mode === 'optical-game') {
-    assert.ok(!native && !priorRun); assert.deepEqual(report.errors, []);
+    assert.ok(!native); assert.deepEqual(report.errors, []);
+    if (priorRun) assert.equal(report.scenario, 'lab-profile');
     assert.ok((report.width === 96 && report.height === 64) || (report.width === 512 && report.height === 320));
     assert.equal(report.frames, 64); assert.equal(report.records.length, 64);
     assert.equal(report.retainedHdrInputs, false); assert.equal(report.afterDispose.graph.retainedBytes, 0);
@@ -254,11 +260,13 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   }
   const entries = [];
+  const maxArtifactBytes = mode === 'optical-game' && ['lab-motion', 'lab-profile'].includes(report.scenario)
+    ? 256 * 1024 ** 2 : 64 * 1024 ** 2;
   let bytesRead = 0;
   for (const [name, pin] of Object.entries(report.pins)) {
     assert.equal(basename(name), name); assert.ok(!name.includes('\\'));
     const bytes = await readFile(join(input, name)); bytesRead += bytes.length;
-    assert.ok(bytesRead < 64 * 1024 ** 2); assert.equal(bytes.length, pin.bytes); assert.equal(sha(bytes), pin.sha256);
+    assert.ok(bytesRead < maxArtifactBytes); assert.equal(bytes.length, pin.bytes); assert.equal(sha(bytes), pin.sha256);
     const compressed = name.endsWith('.bin') && bytes.length > 32768;
     entries.push({ name, file: name + (compressed ? '.gz' : ''), bytes,
       stored: compressed ? gzipSync(bytes, { level: 9 }) : bytes, compressed });
@@ -266,8 +274,10 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
   entries.push({ name: 'report.json', file: 'report.json', bytes: reportBytes, stored: reportBytes, compressed: false });
   // Validate GPU inputs before creating the immutable destination.
   await mkdir(output); await mkdir(join(output, 'gpu')); await mkdir(join(output, 'sources'));
-  const artifacts = {}; let storedArtifactBytes = 0, sharedArtifactFiles = 0;
+  const artifacts = {}; let storedArtifactBytes = 0, sharedArtifactFiles = 0, deduplicatedArtifactFiles = 0;
   for (const e of entries) {
+    const own = mode === 'optical-game' ? Object.values(artifacts).find(pin => pin.bytes === e.bytes.length && pin.sha256 === sha(e.bytes)) : undefined;
+    if (own) { artifacts[e.name] = { ...own }; deduplicatedArtifactFiles++; continue; }
     const shared = sharedIndex?.artifacts[e.name] ?? (['optical-line', 'optical-presentation', 'optical-game'].includes(mode)
       ? Object.values(sharedIndex?.artifacts ?? {}).find(pin => pin.bytes === e.bytes.length && pin.sha256 === sha(e.bytes)) : undefined);
     if (shared && shared.bytes === e.bytes.length && shared.sha256 === sha(e.bytes)) {
@@ -314,36 +324,49 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
       nativeArtifacts[name] = { file, compressed, bytes: bytes.length, sha256: sha(bytes), storedBytes: stored.length, storedSha256: sha(stored) };
     }
   }
-  const priorArtifacts = {};
+  const priorArtifacts = {}; let storedPriorBytes = 0;
   if (priorRun) {
     const rawReport = await readFile(join(priorRun, 'report.json')), previous = JSON.parse(rawReport);
     assert.equal(previous.executionPassed, true); assert.equal(previous.qualityAccepted, false); assert.equal(previous.performanceAccepted, false);
     const priorEntries = [['report.json', rawReport]];
+    if (mode === 'optical-game') {
+      assert.equal(previous.scenario, 'lab-motion'); assert.deepEqual(previous.errors, []);
+      assert.equal(previous.width, report.width); assert.equal(previous.height, report.height);
+      assert.equal(previous.frames, 64); assert.equal(previous.ordinaryAccepted, false);
+      const names = Object.keys(report.pins).filter(name => /^frame\d+-(scene|focus|resolved|uniform|bvh)\.bin$|^frame\d+\.png$/.test(name));
+      assert.equal(names.length, 30);
+      for (const name of names) assert.equal(report.pins[name].sha256, previous.pins[name].sha256, name);
+    }
     if (mode === 'optical-motion') {
       assert.equal(sha(rawReport), report.inputReportSha256); assert.equal(previous.ordinaryAccepted, false);
       assert.deepEqual(previous.errors, []); assert.equal(previous.receipts.length, 9);
       for (const r of previous.receipts.filter(r => r.referenceCount)) assert.ok(r.maximumReferenceQuantizationUnits <= 1);
     }
-    const priorNames = mode === 'optical-motion' ? Object.keys(previous.pins) : ['mean4.bin', 'mean16.bin', 'mean64.bin', 'sharp64.bin', 'samples4.bin', 'samples16.bin', 'samples64.bin', 'reference4-f64.bin', 'reference16-f64.bin', 'reference64-f64.bin'];
+    const priorNames = ['optical-motion', 'optical-game'].includes(mode) ? Object.keys(previous.pins) : ['mean4.bin', 'mean16.bin', 'mean64.bin', 'sharp64.bin', 'samples4.bin', 'samples16.bin', 'samples64.bin', 'reference4-f64.bin', 'reference16-f64.bin', 'reference64-f64.bin'];
     for (const name of priorNames) {
       assert.equal(basename(name), name); assert.ok(!name.includes('\\'));
       const b = await readFile(join(priorRun, name)), pin = previous.pins[name];
       assert.equal(b.length, pin.bytes); assert.equal(sha(b), pin.sha256); priorEntries.push([name, b]);
-      bytesRead += b.length; assert.ok(bytesRead < 64 * 1024 ** 2);
+      bytesRead += b.length; assert.ok(bytesRead < maxArtifactBytes);
     }
     if (mode === 'transport') assert.equal(sha(priorEntries.find(([n]) => n === 'mean16.bin')[1]), report.pins['prior-serial-mean16.bin'].sha256);
     await mkdir(join(output, 'prior'));
     for (const [name, b] of priorEntries) {
+      if (mode === 'optical-game') {
+        const shared = Object.values(artifacts).find(pin => pin.bytes === b.length && pin.sha256 === sha(b));
+        if (shared) { priorArtifacts[name] = { ...shared }; continue; }
+      }
       const compressed = b.length > 32768, stored = compressed ? gzipSync(b, { level: 9 }) : b;
       const file = `prior/${name}${compressed ? '.gz' : ''}`; await writeFile(join(output, file), stored, { flag: 'wx' });
+      storedPriorBytes += stored.length;
       priorArtifacts[name] = { file, compressed, bytes: b.length, sha256: sha(b), storedBytes: stored.length, storedSha256: sha(stored) };
     }
   }
   await writeFile(join(output, 'index.json'), JSON.stringify({ mode, scope: report.scope, artifacts, sources, nativeArtifacts, ...(priorRun ? { priorArtifacts } : {}), ...(sharedArchive ? { sharedArchive: basename(sharedArchive) } : {}) }, null, 2), { flag: 'wx' });
   console.log(JSON.stringify({ gpuFiles: entries.length, nativeFiles: Object.keys(nativeArtifacts).length,
-    sources: selectedSources.length, priorFiles: Object.keys(priorArtifacts).length, rawBytes: bytesRead, sharedArtifactFiles,
+    sources: selectedSources.length, priorFiles: Object.keys(priorArtifacts).length, rawBytes: bytesRead, sharedArtifactFiles, deduplicatedArtifactFiles,
     storedBytes: storedArtifactBytes + Object.values(nativeArtifacts).reduce((n, e) => n + e.storedBytes, 0)
-      + Object.values(priorArtifacts).reduce((n, e) => n + e.storedBytes, 0) }));
+      + storedPriorBytes }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   pack(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });

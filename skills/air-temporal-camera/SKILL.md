@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Moving Lab cost/quality failure: `../../docs/dof-moving-lab-cost-2026-11-08.md`.
+Actual authored31spheres/8boxes/2lamps + full FBX root/pose/camera64frames.
+No GPUerrors; captured geometry exact. Moving image has severe grain; recovery
+still noisy. Encoder-onlyGPU median17.760ms512x320, CPU pose/plan~11ms + BVHrefit
+~6ms: NOT100FPS admission. Profile624passes; all30image/buffer controls exact.
+Next safe CPU scan fusion + measured GPU tracing/lighting work; retain fast
+production reconstruction requirements, no fake history or smaller aperture.
+
 Finite receiver domains: `../../docs/dof-finite-receiver-domains-2026-11-08.md`.
 Support snapshots carry finite face AABBs, coplanar unions and dual-basis box
 clearance. Planner bounds unresolved shadows to those domains; legacy absent

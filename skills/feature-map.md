@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Moving Lab optical qualification: `docs/dof-moving-lab-cost-2026-11-08.md`.
+Canonical authoring/full FBX poses, real GPU timestamps,624-pass profile and
+30 exact instrumented/control artifacts. Quality and cost FAIL, not promotion.
 Finite optical receiver domains: `docs/dof-finite-receiver-domains-2026-11-08.md`.
 Coplanar finite face unions, normalized dual-basis clearance, bounded unresolved
 shadow support and conservative emitter/domain hull exclusion. Full moving

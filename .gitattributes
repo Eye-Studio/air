@@ -142,3 +142,5 @@ docs/evidence/optical-height-hull-live-20261108/** -text whitespace=cr-at-eol,-b
 docs/evidence/optical-height-hull-game-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-receiver-domain-live-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-receiver-domain-game-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-lab-tool-qualified-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-lab-motion-qualified-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
