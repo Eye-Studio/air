@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Line-lit optical transport: `docs/dof-line-transport-2026-11-08.md`.
+Explicit dry line profile, actual three-role GPU controls and point-default
+requalification. Optional graph only; ordinary duplicate-silhouette bokeh
+remains open. Non-isolated browser packet guards no longer require SAB global.
+
 Optical character GPU inputs: `docs/dof-character-gpu-inputs-2026-11-08.md`.
 Bounded immutable packet/policy slots, fresh fences and actual RHI lifecycle;
 managed full-mesh105 readbacks/74 hashes exact, three concurrent consumers pass.

@@ -10,6 +10,7 @@ import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visi
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createOpticalMotionPrimary } from '../shaders/webgpu/optical-primary-motion.mjs';
 import { createOpticalFocusMotion } from '../shaders/webgpu/optical-focus-motion.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const root = new URL('../docs/evidence/optical-motion-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -32,7 +33,7 @@ test('motion/focus GPU artifacts and six native modules authenticate without cla
     for (const name of Object.keys(index[kind])) await load(name, kind);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(sha(saved), pin.sha256);
-    assert.equal(normalize(await readFile(new URL('../' + path, import.meta.url))), normalize(saved), path);
+    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), saved);
   }
   const native = JSON.parse(await load('manifest.json', 'nativeArtifacts'));
   assert.equal(native.records.length, 6); assert.equal(native.nagaValidated, true);

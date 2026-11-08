@@ -21,6 +21,16 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Line-lit optical qualification: `docs/dof-line-transport-2026-11-08.md`.
+  Actual Direct/Specular/Glossy GPU roles pass canonical CPU-camera parity,
+  wrong-ray sensitivity and non-emitting receiver contribution controls.
+  18 actual WGSL modules pass Naga. Managed point-default105readbacks/74hashes
+  exact. Optional graph only; ordinary screenshot duplicates remain OPEN.
+  Removed optional SharedArrayBuffer-global dependency in three packet guards;
+  real shared buffers still reject. No public activation or deployment.
+  Next: ordinary scene/primary/output integration and live quality/frame-time
+  acceptance, not another claim that isolated receipts fix ordinary bokeh.
+
 - Optical character GPU inputs: `docs/dof-character-gpu-inputs-2026-11-08.md`.
   New bounded owner registered lazily in browser modules and wired to RHI
   prepare/stage/submit/discard/dispose. At most3 geometry/policy slots, full

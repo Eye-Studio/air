@@ -1,0 +1,482 @@
+{
+  "diagnosticOnly": true,
+  "primaryWater": false,
+  "entryPoint": "specularMain",
+  "workgroupSize": [
+    8,
+    8,
+    1
+  ],
+  "binding": {
+    "group": 2,
+    "binding": 0,
+    "prepare": "read_write",
+    "expand": "read_write",
+    "lighting": "read_write",
+    "compose": "read",
+    "solarLighting": "read_write"
+  },
+  "stages": [
+    "specular-prepare.wgsl",
+    "specular-expand.wgsl",
+    "specular-lighting.wgsl",
+    "specular-solar-lighting.wgsl",
+    "specular-compose.wgsl"
+  ],
+  "retainedResourceGroups": [
+    0,
+    1
+  ],
+  "layouts": {
+    "Hit": {
+      "members": [
+        {
+          "name": "t",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "normal",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "color",
+          "type": "vec3f",
+          "offset": 32,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "reflectivity",
+          "type": "f32",
+          "offset": 44,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "roughness",
+          "type": "f32",
+          "offset": 48,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "emission",
+          "type": "f32",
+          "offset": 52,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isGravityBody",
+          "type": "f32",
+          "offset": 56,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isCharacter",
+          "type": "f32",
+          "offset": 60,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isRing",
+          "type": "f32",
+          "offset": 64,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isWater",
+          "type": "f32",
+          "offset": 68,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "uv",
+          "type": "vec2f",
+          "offset": 72,
+          "size": 8,
+          "alignment": 8
+        },
+        {
+          "name": "sphereId",
+          "type": "f32",
+          "offset": 80,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "alignment": 16,
+      "size": 96,
+      "stride": 96
+    },
+    "SpecularStageBase": {
+      "members": [
+        {
+          "name": "applyReflection",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "reflectionFade",
+          "type": "f32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "mixFactor",
+          "type": "f32",
+          "offset": 8,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "useShaded",
+          "type": "f32",
+          "offset": 12,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "camPos",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "rd",
+          "type": "vec3f",
+          "offset": 32,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "reflOrigin",
+          "type": "vec3f",
+          "offset": 48,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "reflDir",
+          "type": "vec3f",
+          "offset": 64,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "primaryHit",
+          "type": "Hit",
+          "offset": 80,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "baseColor",
+          "type": "vec3f",
+          "offset": 176,
+          "size": 12,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 192,
+      "stride": 192
+    },
+    "SpecularContinuationLeaf": {
+      "members": [
+        {
+          "name": "ro",
+          "type": "vec3f",
+          "offset": 0,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "rd",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "hit",
+          "type": "Hit",
+          "offset": 32,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "useShaded",
+          "type": "f32",
+          "offset": 128,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "useApprox",
+          "type": "f32",
+          "offset": 132,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "inWater",
+          "type": "f32",
+          "offset": 136,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "waterPath",
+          "type": "f32",
+          "offset": 140,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "status",
+          "type": "f32",
+          "offset": 144,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "color",
+          "type": "vec3f",
+          "offset": 160,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "weight",
+          "type": "f32",
+          "offset": 172,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "alignment": 16,
+      "size": 176,
+      "stride": 176
+    },
+    "SpecularContinuationParent": {
+      "members": [
+        {
+          "name": "reflected",
+          "type": "Hit",
+          "offset": 0,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "waterMode",
+          "type": "f32",
+          "offset": 96,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "exiting",
+          "type": "f32",
+          "offset": 100,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "fresnel",
+          "type": "f32",
+          "offset": 104,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "rayCount",
+          "type": "f32",
+          "offset": 108,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "leaves",
+          "type": "array<SpecularContinuationLeaf, 4>",
+          "offset": 112,
+          "size": 704,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 816,
+      "stride": 816
+    },
+    "SpecularContinuationPixel": {
+      "members": [
+        {
+          "name": "isSpecular",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "usePassThrough",
+          "type": "f32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "atmosphereDist",
+          "type": "f32",
+          "offset": 8,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "pad",
+          "type": "f32",
+          "offset": 12,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "base",
+          "type": "SpecularStageBase",
+          "offset": 16,
+          "size": 192,
+          "alignment": 16
+        },
+        {
+          "name": "parent",
+          "type": "SpecularContinuationParent",
+          "offset": 208,
+          "size": 816,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 1024,
+      "stride": 1024
+    },
+    "SpecularCompactPixel": {
+      "members": [
+        {
+          "name": "isSpecular",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "usePassThrough",
+          "type": "f32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "atmosphereDist",
+          "type": "f32",
+          "offset": 8,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "pad",
+          "type": "f32",
+          "offset": 12,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "base",
+          "type": "SpecularStageBase",
+          "offset": 16,
+          "size": 192,
+          "alignment": 16
+        },
+        {
+          "name": "leaf",
+          "type": "SpecularContinuationLeaf",
+          "offset": 208,
+          "size": 176,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 384,
+      "stride": 384
+    }
+  },
+  "bytesPerPixel": 384,
+  "memoryExamples": [
+    {
+      "width": 128,
+      "height": 128,
+      "bytes": 6291456,
+      "MiB": 6
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "bytes": 796262400,
+      "MiB": 759.375
+    }
+  ],
+  "execution": "Water-free Specular: same five tiled stages, one opaque leaf, unchanged local/solar shade and both primary attenuation sites.",
+  "limitations": [
+    "Full-frame storage is unsuitable; production requires bounded tiles/worklists.",
+    "No GPU image/equivalence or compile-time acceptance. Uses opaqueReflectionHitColor, not glassOpaqueShade."
+  ],
+  "tileABI": {
+    "group": 2,
+    "binding": 1,
+    "type": "uniform",
+    "bytes": 16,
+    "dynamicOffset": true,
+    "fields": [
+      "localOriginX",
+      "localOriginY",
+      "width",
+      "height"
+    ],
+    "defaultExtent": [
+      128,
+      128
+    ]
+  },
+  "stageOrder": [
+    "prepare",
+    "expand",
+    "lighting",
+    "solarLighting",
+    "compose"
+  ],
+  "recordType": "SpecularCompactPixel",
+  "apertureLensState": {
+    "group": 3,
+    "sequenceBinding": 0,
+    "demandBinding": 1,
+    "sequenceBytes": 16,
+    "source": "gbufHit3.zw",
+    "format": "rgba16float",
+    "requiresExclusivePrimaryOwnership": true
+  },
+  "qaOnly": true,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "ordinaryAccepted": false
+}

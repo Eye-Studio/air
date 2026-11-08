@@ -13,6 +13,7 @@ import { createOpticalGuideNormalWGSL } from '../shaders/webgpu/optical-guide-no
 import { previousCharacterPoint, motionHalfStep } from '../tools/optical-motion-reference.mjs';
 import { cameraRay } from '../tools/dof-occlusion-reference.mjs';
 import { opticalFrameScene as scene } from '../tools/aperture-frame-reference.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const root = new URL('../docs/evidence/optical-central-guide-normal-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -30,7 +31,7 @@ test('central-guide source/GPU receipts and four native modules authenticate', a
   for (const kind of ['artifacts', 'nativeArtifacts']) for (const name of Object.keys(index[kind])) await load(name, kind);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(sha(saved), pin.sha256);
-    assert.equal(normalize(await readFile(new URL('../' + path, import.meta.url))), normalize(saved), path);
+    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), saved);
   }
   const native = JSON.parse(await load('manifest.json', 'nativeArtifacts')); assert.equal(native.records.length, 4);
   assert.equal(native.nagaValidated, true); assert.equal(native.runtimeActivated, false); assert.equal(native.gpuExecuted, false);

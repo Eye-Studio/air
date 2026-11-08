@@ -101,7 +101,7 @@ test('constructor admits complete budget before GPU calls; Off allocates nothing
     assert.throws(() => make(f, { fullViewPrimary }), /primary scheduling policy/);
   const g = make(f); assert.equal(await g.prepare(), false); assert.deepEqual(f.calls, []);
   assert.equal(g.getStatus().retainedBytes, 0); await g.dispose();
-  for (const key of ['worldGeometry', 'primaryWater', 'cloudTransport', 'lineLighting', 'primarySkyDeferred']) {
+  for (const key of ['worldGeometry', 'primaryWater', 'cloudTransport', 'primarySkyDeferred']) {
     const bad = fake(), graph = make(bad, { params: { ...params, [key]: true } });
     await assert.rejects(graph.prepare({ enabled: true }), /dry Lab/);
     assert.equal(bad.resources.length, 0); assert.equal(bad.pipelines.length, 0); await graph.dispose();

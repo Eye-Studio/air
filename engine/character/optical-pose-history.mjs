@@ -6,7 +6,7 @@ function object(value, allowed, required = []) {
     throw TypeError('Invalid optical pose options');
 }
 function finiteF32(value, length, name) {
-  if (!(value instanceof Float32Array) || value.buffer instanceof SharedArrayBuffer || value.length !== length
+  if (!(value instanceof Float32Array) || !(value.buffer instanceof ArrayBuffer) || value.length !== length
     || !value.every(Number.isFinite)) throw TypeError(`Finite nonshared optical ${name} required`);
 }
 
@@ -20,7 +20,7 @@ export function createCharacterOpticalPoseHistory(options = {}) {
   const { indices, vertexCount, maxRetainedBytes = 8 * 1024 ** 2 } = options;
   if (!Number.isInteger(vertexCount) || vertexCount < 1 || vertexCount > abi.maxVertices)
     throw RangeError('Optical pose vertex count');
-  if (!(indices instanceof Uint16Array || indices instanceof Uint32Array) || indices.buffer instanceof SharedArrayBuffer)
+  if (!(indices instanceof Uint16Array || indices instanceof Uint32Array) || !(indices.buffer instanceof ArrayBuffer))
     throw TypeError('Nonshared indexed optical topology required');
   if (!indices.length || indices.length % 3 || indices.length / 3 > abi.maxTriangles
     || !indices.every(i => i < vertexCount)) throw RangeError('Optical pose topology bounds');

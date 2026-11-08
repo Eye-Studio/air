@@ -1,0 +1,500 @@
+{
+  "diagnosticOnly": true,
+  "entryPoint": "glossyMain",
+  "workgroupSize": [
+    8,
+    8,
+    1
+  ],
+  "binding": {
+    "group": 2,
+    "binding": 0,
+    "prepare": "read_write",
+    "center": "read_write",
+    "rays": "read_write",
+    "expand": "read_write",
+    "lighting": "read_write",
+    "compose": "read"
+  },
+  "stages": [
+    "glossy-prepare.wgsl",
+    "glossy-center.wgsl",
+    "glossy-rays.wgsl",
+    "glossy-expand.wgsl",
+    "glossy-lighting.wgsl",
+    "glossy-compose.wgsl"
+  ],
+  "stageOrder": [
+    "prepare",
+    "center",
+    "rays",
+    "expand",
+    "lighting",
+    "compose"
+  ],
+  "dispatchWorkgroupsZ": {
+    "prepare": 1,
+    "center": 1,
+    "rays": 5,
+    "expand": 6,
+    "lighting": 12,
+    "compose": 1
+  },
+  "retainedResourceGroups": [
+    0,
+    1
+  ],
+  "layouts": {
+    "Hit": {
+      "members": [
+        {
+          "name": "t",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "normal",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "color",
+          "type": "vec3f",
+          "offset": 32,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "reflectivity",
+          "type": "f32",
+          "offset": 44,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "roughness",
+          "type": "f32",
+          "offset": 48,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "emission",
+          "type": "f32",
+          "offset": 52,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isGravityBody",
+          "type": "f32",
+          "offset": 56,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isCharacter",
+          "type": "f32",
+          "offset": 60,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isRing",
+          "type": "f32",
+          "offset": 64,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "isWater",
+          "type": "f32",
+          "offset": 68,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "uv",
+          "type": "vec2f",
+          "offset": 72,
+          "size": 8,
+          "alignment": 8
+        },
+        {
+          "name": "sphereId",
+          "type": "f32",
+          "offset": 80,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "alignment": 16,
+      "size": 96,
+      "stride": 96
+    },
+    "GlossyStageBase": {
+      "members": [
+        {
+          "name": "applyReflection",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "reflectionFade",
+          "type": "f32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "mixFactor",
+          "type": "f32",
+          "offset": 8,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "useShaded",
+          "type": "f32",
+          "offset": 12,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "initialSamples",
+          "type": "f32",
+          "offset": 16,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "initialBlur",
+          "type": "f32",
+          "offset": 20,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "camPos",
+          "type": "vec3f",
+          "offset": 32,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "rd",
+          "type": "vec3f",
+          "offset": 48,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "uv",
+          "type": "vec2f",
+          "offset": 64,
+          "size": 8,
+          "alignment": 8
+        },
+        {
+          "name": "reflOrigin",
+          "type": "vec3f",
+          "offset": 80,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "reflDir",
+          "type": "vec3f",
+          "offset": 96,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "primaryHit",
+          "type": "Hit",
+          "offset": 112,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "baseColor",
+          "type": "vec3f",
+          "offset": 208,
+          "size": 12,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 224,
+      "stride": 224
+    },
+    "GlossyContinuationLeaf": {
+      "members": [
+        {
+          "name": "ro",
+          "type": "vec3f",
+          "offset": 0,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "rd",
+          "type": "vec3f",
+          "offset": 16,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "hit",
+          "type": "Hit",
+          "offset": 32,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "useShaded",
+          "type": "f32",
+          "offset": 128,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "useApprox",
+          "type": "f32",
+          "offset": 132,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "inWater",
+          "type": "f32",
+          "offset": 136,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "waterPath",
+          "type": "f32",
+          "offset": 140,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "status",
+          "type": "f32",
+          "offset": 144,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "color",
+          "type": "vec3f",
+          "offset": 160,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "weight",
+          "type": "f32",
+          "offset": 172,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "alignment": 16,
+      "size": 176,
+      "stride": 176
+    },
+    "GlossyContinuationSample": {
+      "members": [
+        {
+          "name": "hit",
+          "type": "Hit",
+          "offset": 0,
+          "size": 96,
+          "alignment": 16
+        },
+        {
+          "name": "sampleDir",
+          "type": "vec3f",
+          "offset": 96,
+          "size": 12,
+          "alignment": 16
+        },
+        {
+          "name": "useApprox",
+          "type": "f32",
+          "offset": 108,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "baseWeight",
+          "type": "f32",
+          "offset": 112,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "waterMode",
+          "type": "f32",
+          "offset": 116,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "exiting",
+          "type": "f32",
+          "offset": 120,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "fresnel",
+          "type": "f32",
+          "offset": 124,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "rayCount",
+          "type": "f32",
+          "offset": 128,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "leaves",
+          "type": "array<GlossyContinuationLeaf, 4>",
+          "offset": 144,
+          "size": 704,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 848,
+      "stride": 848
+    },
+    "GlossyContinuationPixel": {
+      "members": [
+        {
+          "name": "isGlossy",
+          "type": "f32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "usePassThrough",
+          "type": "f32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "atmosphereDist",
+          "type": "f32",
+          "offset": 8,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "pad",
+          "type": "f32",
+          "offset": 12,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "rayCount",
+          "type": "f32",
+          "offset": 16,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "centerHitDist",
+          "type": "f32",
+          "offset": 20,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "centerIsEmissive",
+          "type": "f32",
+          "offset": 24,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "blurAmount",
+          "type": "f32",
+          "offset": 28,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "base",
+          "type": "GlossyStageBase",
+          "offset": 32,
+          "size": 224,
+          "alignment": 16
+        },
+        {
+          "name": "samples",
+          "type": "array<GlossyContinuationSample, 6>",
+          "offset": 256,
+          "size": 5088,
+          "alignment": 16
+        }
+      ],
+      "alignment": 16,
+      "size": 5344,
+      "stride": 5344
+    }
+  },
+  "bytesPerPixel": 5344,
+  "memoryExamples": [
+    {
+      "width": 128,
+      "height": 128,
+      "bytes": 87556096,
+      "MiB": 83.5
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "bytes": 11081318400,
+      "MiB": 10567.96875
+    }
+  ],
+  "execution": "For each tile: glossy-prepare.wgsl -> glossy-center.wgsl -> glossy-rays.wgsl -> glossy-expand.wgsl -> glossy-lighting.wgsl -> glossy-compose.wgsl; one immutable aligned parameter snapshot per view, shared bounded scratch reused only after composition.",
+  "limitations": [
+    "Full-frame storage is unsuitable; production requires bounded tiles/worklists.",
+    "No GPU image/equivalence or compile-time acceptance. Uses blurredReflection/applyGlossyReflection, not glossyReflection.",
+    "Diagnostic only; production glossy dispatch remains monolithic."
+  ],
+  "tileABI": {
+    "group": 2,
+    "binding": 1,
+    "type": "uniform",
+    "bytes": 16,
+    "dynamicOffset": true,
+    "fields": [
+      "localOriginX",
+      "localOriginY",
+      "width",
+      "height"
+    ],
+    "defaultExtent": [
+      128,
+      128
+    ]
+  }
+}

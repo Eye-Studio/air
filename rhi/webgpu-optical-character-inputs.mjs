@@ -4,7 +4,7 @@ import { packOpticalMotionFrame } from '../engine/render/optical-motion-frame.mj
 function snapshot(pose) {
   if (!pose || typeof pose !== 'object' || typeof pose.previousValid !== 'boolean') throw TypeError('Optical pose required');
   const packet = pose.previousGeometry, original = packet?.data;
-  if (!(original instanceof Uint32Array) || original.buffer instanceof SharedArrayBuffer
+  if (!(original instanceof Uint32Array) || !(original.buffer instanceof ArrayBuffer)
     || original.byteLength < 64 || original.byteLength > abi.maxBytes) throw TypeError('Owned geometry packet required');
   const data = original.slice();
   const [magic, version, vertices, triangles, positions, indices, words, generation, topologyId] = data;

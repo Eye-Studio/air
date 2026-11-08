@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Line-lit optical qualification: `../../docs/dof-line-transport-2026-11-08.md`.
+Explicit boolean lineLighting now admitted in dry graph, unchanged five-stage
+roles and records. Actual three-role GPU parity and wrong-ray/non-emitting
+receiver controls pass; point-default105readbacks/74hashes exact. No ordinary
+activation/image/FPS/native acceptance. Ordinary HDR gather still duplicates
+silhouettes/shadows. Buffer guards require ArrayBuffer without referencing an
+optional SharedArrayBuffer global; actual shared storage still rejects.
+
 Production character pose input: `../../docs/dof-character-pose-bridge-2026-11-08.md`.
 Explicit character prepare/snapshot, independently presented root/origin (NOT
 raster eye matrices), private commit after successful scene submission, discard

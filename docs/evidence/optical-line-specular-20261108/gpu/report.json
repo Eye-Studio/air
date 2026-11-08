@@ -1,0 +1,219 @@
+{
+  "role": "specular",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": false,
+    "primaryWater": false,
+    "cloudTransport": false,
+    "primarySkyDeferred": false,
+    "lineLighting": true
+  },
+  "width": 32,
+  "height": 16,
+  "triangleCount": 94800,
+  "nodeCount": 189599,
+  "compileMs": {
+    "primary": 305.97900000000027,
+    "actual-specular-prepare.wgsl": 34.57789999999977,
+    "actual-specular-expand.wgsl": 256.5482000000002,
+    "actual-specular-lighting.wgsl": 1325.3408000000004,
+    "actual-specular-solar-lighting.wgsl": 428.16669999999976,
+    "actual-specular-compose.wgsl": 46.67690000000039,
+    "reference-specular-prepare.wgsl": 26.06840000000011,
+    "reference-specular-expand.wgsl": 257.04269999999997,
+    "reference-specular-lighting.wgsl": 1179.9126999999999,
+    "reference-specular-solar-lighting.wgsl": 438.7583000000004,
+    "reference-specular-compose.wgsl": 36.58880000000045
+  },
+  "maximum": 0,
+  "wrongPixels": 89,
+  "contribution": 2.341064453125,
+  "errors": [],
+  "executionPassed": true,
+  "qualityAccepted": false,
+  "ordinaryAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Single-role dry Lab line-light optical parity against canonical CPU-camera code; no world-anchor, complete image or FPS acceptance.",
+  "pins": {
+    "source-tools__optical-line-transport-gpu.mjs.txt": {
+      "bytes": 19625,
+      "sha256": "1de48c459ab5ad848eb0753af158a9fe900ebbd1f7bd53ef03549a2dd0c1c7fb"
+    },
+    "input-index.json": {
+      "bytes": 68131,
+      "sha256": "90cad057ad2ed0c659eb9889b6c0854ff7e83ec4d9ef389751f5faa6848bb795"
+    },
+    "input-input-scene-uniform.bin": {
+      "bytes": 512,
+      "sha256": "9401c835c526fcd544b904e36c61a65c13c03c7cc610b6041c13ef51732a23c0"
+    },
+    "input-pose0-packet.bin": {
+      "bytes": 12134368,
+      "sha256": "1c8daac35417762fdbb4898c1157325548030e4c9b3a9426938ea32d456cc505"
+    },
+    "input-scene-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "input-scene-boxes.bin": {
+      "bytes": 96,
+      "sha256": "f430c5d3d7f1b9883824316a9d8623845d817edce0279c4618c09c54475d2068"
+    },
+    "scene-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cfecd469511bf3c1761b03555d025f233ee60446617fa99f0c1e7d1d7489b120"
+    },
+    "lamps.bin": {
+      "bytes": 96,
+      "sha256": "4034cf493d6c8623e6453ddd433dacbe946e05be73d5f72ab8d0fac4815c2b0d"
+    },
+    "lamps-zero.bin": {
+      "bytes": 96,
+      "sha256": "7f90d108ad39f4fa987eec36b391b79e9f46a4b023186068005ea6f77a968eae"
+    },
+    "actual-manifest.json": {
+      "bytes": 10123,
+      "sha256": "d6b8447ba5f636bb105fbc58554c6b1f6e33df3071159b2b8f7e805c3983bd6b"
+    },
+    "reference-manifest.json": {
+      "bytes": 9791,
+      "sha256": "4e4e2424730d9f3a8b35759df2e9757bb3c92560faf146bfd015a6394882c33c"
+    },
+    "tile.bin": {
+      "bytes": 16,
+      "sha256": "e5b3ce8bcd27a2617d553d1a71a02158945a62f626ee7f37a3383f55327b9bbe"
+    },
+    "demand.bin": {
+      "bytes": 32,
+      "sha256": "1645dafaadd8b1075dbb65a6a961a05d28e40d93da92293ce602dca244e85d6b"
+    },
+    "sequence.bin": {
+      "bytes": 16,
+      "sha256": "1bd3e4e85f4a06b1bdb4cba80ca66e1f428592c38f09cc91b130959b4f10c561"
+    },
+    "input-hdr.bin": {
+      "bytes": 4096,
+      "sha256": "c6fef42fc2fb8ac5547ea9b66cd2bf63def55829fa6710d23b91683f3d7fcba0"
+    },
+    "input-input-scene-binding16.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "input-input-scene-binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "input-texture-color.png": {
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    "input-texture-normal.png": {
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    "input-texture-roughness.png": {
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    "primary.wgsl": {
+      "bytes": 57266,
+      "sha256": "28555a88854bcafe1627997eaa51f3ed6588ef47323635761760048f05dfba4c"
+    },
+    "primary-hit0.bin": {
+      "bytes": 8192,
+      "sha256": "935f96edb313ab8dc1c42d5bef52b0cf2b9ee26ce83841cb1624cb720505cfe7"
+    },
+    "primary-hit1.bin": {
+      "bytes": 4096,
+      "sha256": "390736bd94537eb07e8052b59e406c60caaa55a3160f1ea427b4b2f257d786fd"
+    },
+    "primary-hit2.bin": {
+      "bytes": 4096,
+      "sha256": "a9b618e8006989fe3563ca7f20c6c7b2a6f2b781637aab4fbea86ac9f2e46ac4"
+    },
+    "primary-hit3.bin": {
+      "bytes": 4096,
+      "sha256": "1da74475b3ce318190cfaefa7dd54f4d5f554246c1d6d030ffcc20a022f19c04"
+    },
+    "rays.bin": {
+      "bytes": 16384,
+      "sha256": "ab4bf14ebc4de14469aa2ba47891c03c52cc6af6e4b1e4bfd1efee3c44160ae6"
+    },
+    "rays-pinhole.bin": {
+      "bytes": 16384,
+      "sha256": "8e3325e73851894ed8d874da441412da3e95bb29eade1143e0190f252472811a"
+    },
+    "actual-specular-prepare.wgsl.wgsl": {
+      "bytes": 21220,
+      "sha256": "95edff93f11bf146cb5006cb72111591d892293ceb75416dca9b824186080054"
+    },
+    "actual-specular-expand.wgsl.wgsl": {
+      "bytes": 56288,
+      "sha256": "0464bf4c6dc356f94ba47e7d7afc5af00eaaad2af3b68e6bcdb09080c71beaf7"
+    },
+    "actual-specular-lighting.wgsl.wgsl": {
+      "bytes": 42407,
+      "sha256": "5f3171201519b449a581f57389c75b9134666b156883d73bc54298f6bda52bd1"
+    },
+    "actual-specular-solar-lighting.wgsl.wgsl": {
+      "bytes": 47784,
+      "sha256": "1076f8490b53162b37c50aace33141ff3fa2d56a3910ee7a84766ddd44189045"
+    },
+    "actual-specular-compose.wgsl.wgsl": {
+      "bytes": 23053,
+      "sha256": "aedb7ab53e2376561ff4dee00678192096c3012b7e7ab079bb71d6d848eef336"
+    },
+    "reference-specular-prepare.wgsl.wgsl": {
+      "bytes": 19137,
+      "sha256": "8907ded161545431b06f344d458ffc1789d90b30774a9822fa15b80912d400df"
+    },
+    "reference-specular-expand.wgsl.wgsl": {
+      "bytes": 54727,
+      "sha256": "6c97f10794442b83d0dd23cdb5055a65b99b989bffb1e1632dc56a6685d95abe"
+    },
+    "reference-specular-lighting.wgsl.wgsl": {
+      "bytes": 41525,
+      "sha256": "c732f2bc34517f1dac3be047750d87caa8c31942455b891532f225bb3443dfbc"
+    },
+    "reference-specular-solar-lighting.wgsl.wgsl": {
+      "bytes": 46104,
+      "sha256": "362a1a010bf4a6af585aee2cae6aedee6fecbd014d274d3e6a33b2fe4d332e3c"
+    },
+    "reference-specular-compose.wgsl.wgsl": {
+      "bytes": 20970,
+      "sha256": "fc886ae4ad96720f35320584746584ea081404b37f5e8d172fef1d8220dc467e"
+    },
+    "actual-hdr.bin": {
+      "bytes": 4096,
+      "sha256": "bd14d6c72f6badb21bfcb13886132555f073a9c9ec837ee958cb6b104b53f79d"
+    },
+    "reference-hdr.bin": {
+      "bytes": 4096,
+      "sha256": "bd14d6c72f6badb21bfcb13886132555f073a9c9ec837ee958cb6b104b53f79d"
+    },
+    "wrong-pinhole-hdr.bin": {
+      "bytes": 4096,
+      "sha256": "79300c55cb8264fb9f4eed9197699d1d3610861584e754f0399592652cde8653"
+    },
+    "lamps-zero-hdr.bin": {
+      "bytes": 4096,
+      "sha256": "aa89b4ba571987b931fc00ea3e3b67584035da17a48e6c5212f35bc32540ef9b"
+    },
+    "lamps-zero-hit0.bin": {
+      "bytes": 8192,
+      "sha256": "935f96edb313ab8dc1c42d5bef52b0cf2b9ee26ce83841cb1624cb720505cfe7"
+    },
+    "lamps-zero-hit1.bin": {
+      "bytes": 4096,
+      "sha256": "390736bd94537eb07e8052b59e406c60caaa55a3160f1ea427b4b2f257d786fd"
+    },
+    "lamps-zero-hit2.bin": {
+      "bytes": 4096,
+      "sha256": "a9b618e8006989fe3563ca7f20c6c7b2a6f2b781637aab4fbea86ac9f2e46ac4"
+    },
+    "lamps-zero-hit3.bin": {
+      "bytes": 4096,
+      "sha256": "1da74475b3ce318190cfaefa7dd54f4d5f554246c1d6d030ffcc20a022f19c04"
+    }
+  }
+}

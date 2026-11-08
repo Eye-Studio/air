@@ -73,7 +73,7 @@ test('feature graph prunes unwanted roles and selects proper output without impl
     assert.equal(graph.base !== null, !features.reflections);
     assert.equal(graph.ordinaryAccepted, false);
   }
-  for (const patch of [{ worldGeometry: true }, { primaryWater: true }, { cloudTransport: true }, { lineLighting: true }])
+  for (const patch of [{ worldGeometry: true }, { primaryWater: true }, { cloudTransport: true }, { lineLighting: undefined }, { lineLighting: 1 }])
     assert.throws(() => createApertureTransportGraph({ h, params: { ...params, ...patch }, features: offFeatures }));
   for (const features of [{}, { reflections: 1, glossy: false }, { ...offFeatures, path: true }])
     assert.throws(() => createApertureTransportGraph({ h, params, features }));

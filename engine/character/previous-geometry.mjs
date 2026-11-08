@@ -11,7 +11,7 @@ export function createCharacterPreviousGeometry({ indices, vertexCount } = {}) {
   if (!Number.isInteger(vertexCount) || vertexCount < 1 || vertexCount > abi.maxVertices)
     throw RangeError('Invalid previous character vertex count');
   if (!(indices instanceof Uint16Array || indices instanceof Uint32Array)
-      || indices.buffer instanceof SharedArrayBuffer)
+      || !(indices.buffer instanceof ArrayBuffer))
     throw TypeError('Previous character indices must be owned nonshared Uint16Array/Uint32Array');
   if (!indices.length || indices.length % 3 || indices.length / 3 > abi.maxTriangles)
     throw RangeError('Invalid previous character triangle count');
@@ -30,7 +30,7 @@ export function createCharacterPreviousGeometry({ indices, vertexCount } = {}) {
   const positionData = new Float32Array(data.buffer, positionsOffset * 4, vertexCount * 3);
   return Object.freeze({ data, topologyId, vertexCount, triangleCount, uploadBytes: indicesOffset * 4,
     update({ positions, poseGeneration } = {}) {
-      if (!(positions instanceof Float32Array) || positions.buffer instanceof SharedArrayBuffer)
+      if (!(positions instanceof Float32Array) || !(positions.buffer instanceof ArrayBuffer))
         throw TypeError('Previous character positions must be nonshared Float32Array');
       if (positions.length !== vertexCount * 3 || !Number.isInteger(poseGeneration)
           || poseGeneration < 0 || poseGeneration > 0xfffffffe)

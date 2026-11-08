@@ -7,7 +7,7 @@ import { withRayPrimaryGBuffer } from './ray-primary-gbuffer.mjs';
 /** Dry Lab HDR chain only. Unsupported effects must not silently disappear. */
 export function createApertureTransportGraph({ h, params, features } = {}) {
   if (params?.worldGeometry !== false || params?.primaryWater !== false || params?.cloudTransport !== false
-      || params?.primarySkyDeferred !== false || params?.lineLighting !== false)
+      || params?.primarySkyDeferred !== false || typeof params?.lineLighting !== 'boolean')
     throw Error('Optical transport graph currently qualifies only the explicit dry Lab profile');
   if (!features || Object.keys(features).sort().join(',') !== 'glossy,reflections'
       || typeof features.reflections !== 'boolean' || typeof features.glossy !== 'boolean')
