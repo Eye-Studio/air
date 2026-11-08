@@ -23,6 +23,19 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Actual planar layers: `docs/dof-planar-layer-images-2026-11-08.md`.
+Read-only64B source split+real16B Glossy eligibility+additive source RGB. Frozen
+realLab2views: fullHDR RMSE authored10.2103->.00335/down1.65656->.29921 after
+actual sparse64 transport on character/spheres/lamps. Means matchdense64 exactly
+wherepresent; central unsupported outside support0. NOT completevisibility or
+runtimecost admission: down lampedge/noise remain, all3method/motion/native/world
+gatesOPEN. No runtimeactivation. Next visibility-aware low-sample reconstruction
+and whole-frame budget; never justenable64 inplay. GPUchildren terminal/owners0.
+Qualified archive `docs/evidence/planar-layer-images-qualified-20261108` retains
+actual17transport+sixDOFmodules/view, rawRGB/status/means andPNG.146artifacts,
+79newblobs31.5MB+26priorrefs. FullNode5257pass/38skip/0fail; assemblypass.
+No newweb/nativebankbuild: lasttrustedHTTPSbuildabove remains unchanged.
+
 Planar virtual sources: `docs/dof-planar-source-2026-11-08.md`.
 Small shared WGSL unfolds explicitly certified finite planar mirror paths
 about the canonical half-bias plane;10038 actual paths plus128 lens controls

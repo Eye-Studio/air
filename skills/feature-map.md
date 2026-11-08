@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Actual split planar radiance images: `docs/dof-planar-layer-images-2026-11-08.md`.
+`specular-planar-sources.mjs`64B/pixel, real `glossy-optical-eligibility.mjs`,
+`dof-additive-composite.mjs`; explicit face certificates and sparse true transport.
+Both full-view HDR controls improve, but noise/edge/motion/cost remain unaccepted.
+
 Planar source focus/intersection normals: `docs/dof-planar-source-2026-11-08.md`.
 Shared `shaders/webgpu/planar-optical-source.mjs`; actual path/GPU controls,
 not completed DOF. `ray-scene.js` selects matching box exit distance/normal.

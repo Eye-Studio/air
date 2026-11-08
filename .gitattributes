@@ -161,3 +161,4 @@ docs/evidence/optical-transport-aov-20261108/** -text whitespace=cr-at-eol,-blan
 docs/evidence/planar-optical-source-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/ray-box-exit-normal-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-transport-box-exit-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/planar-layer-images-qualified-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
