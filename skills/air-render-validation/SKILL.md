@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Selected indirect release: docs/indirect-selected-release-2026-11-09.md.
+Index authenticates raw selected-source GPU inputs and reused earlier evidence;
+artifact hashes are exact bytes (disable text normalization), not LF-normalized.
+Node3212pass/Naga152modules/build/publicdelivery are separate gates; actual
+128x96D3D12 image remains qualityfalse/noactor/nofrontend/FPS. Combined QA direct
+compile54s is not production tiled-direct evidence. Never relabel it scene FPS.
+
 Production-profile comparison: docs/native-release-profile-2026-11-08.md.
 Actual release forest HUD~122FPS vs dev~81 (same640x400render). Logged encode
 window-median aggregate5.57->1.13ms; no raw cadence/all-scene claim. Compare

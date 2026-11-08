@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Selected indirect release: `../../docs/indirect-selected-release-2026-11-09.md`.
+Runtime75fc1a995/CI42532561213 SUCCESS/public trusted bytes verified. Four shader
+files+test only; no unrelated optics/native/cache experiments. Preserve selected
+clean worktree provenance: root research ray-scene differs from selected main.
+Do NOT regenerate selected receipt with root loader or repeat delivered deploy.
+Initial9 frozen-source failures fixed in implementation, never repinned away.
+
 Selected Forest release: `../../docs/forest-selected-release-2026-11-08.md`.
 Main96478624b contains isolated forest/fog/absence/deadline/settings changes,
 not the optics/native research branch. Deploy42520369034 SUCCESS; exacttrusted

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Published point-origin/energy correction: `../../docs/indirect-selected-release-2026-11-09.md`.
+Runtime75fc1a995/CI42532561213 SUCCESS, trusted public bytes verified. Only the
+indirect variant changes;52other outputs exact. Secondary sky uses receiver
+origin, no arbitrary .32 suppression/1.15 boost/.030 unoccluded fill. Sun guard
+must stay physicalIndirect-only. Selected GPU image remains noisy; no full-scene
+FPS/analytic visibility acceptance. Sky cache/bounded/optics research NOT shipped.
+
 Rejected bounded secondary clone: `../../docs/bounded-secondary-rejected-2026-11-09.md`.
 Actual49152F32Hit comparisons/16A-B-Aframes exact but NOspeedup; lowdrift ratios
 1.0..1.05, compilation worse. Quarantined tools/research; never activate or
@@ -55,8 +62,9 @@ Actual body/shell/height ABI, F64-before-F32 packets and eleven D3D12 cases pass
 with max selected cross-view delta3.2783e-7 and six old-camera RGB witnesses.
 This supersedes the old stub-world precision limit only for those cases: no
 relief/night/doorway/image/FPS acceptance. Sky LUTs accelerate radiance, never
-replace actual visibility of door/window/actor occluders. Corrections remain
-research-only until authored coupled image/cost gates; no new publication.
+replace actual visibility of door/window/actor occluders. The point-origin and
+energy correction is now published as75fc1a995 (see release above); this older
+gate alone did not prove publication. Field reuse and full-scene cost remain open.
 
 Box exits and planar optical sources:
 `../../docs/dof-planar-source-2026-11-08.md`. Box tMax selects its own outward

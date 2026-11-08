@@ -4,6 +4,7 @@ import {isAbsolute,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
+import {execFileSync} from 'node:child_process';
 import {PNG} from 'pngjs';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {buildEarthHouseImageFixture} from './helpers/earth-house-image-fixture.mjs';
@@ -14,7 +15,7 @@ import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
-export async function run([dawn,output,variant='baseline']){
+export async function run([dawn,output,variant='baseline',sourceRoot]){
  assert.ok([dawn,output].every(isAbsolute));await mkdir(output);
  assert.ok(['baseline','bounded'].includes(variant));const boundedMode=variant==='bounded';
  const pins={},save=async(name,data)=>{
@@ -26,8 +27,27 @@ export async function run([dawn,output,variant='baseline']){
  await save('fixture.json',JSON.stringify(fixture));await save('frame.bin',fixture.frame);
  for(const path of ['tools/earth-indirect-image-gpu.mjs','tools/helpers/earth-house-image-fixture.mjs','rhi/webgpu-pro-pipelines.js'])
   await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
- const h=await loadRayTransport('glass'),selector=h.window.EngineWgslModuleSelector;
- vm.runInNewContext(await readFile(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8'),{window:h.window});
+ let loader=loadRayTransport,selectedSource;
+ if(sourceRoot){
+  assert.ok(isAbsolute(sourceRoot));
+  const git=args=>execFileSync('git',['-C',sourceRoot,...args],{encoding:'utf8',windowsHide:true}).trim();
+  assert.equal(git(['status','--porcelain','--untracked-files=no']),'','Selected source must be committed and clean');
+  loader=(await import(pathToFileURL(join(sourceRoot,'tests/helpers/ray-transport.mjs')).href)).loadRayTransport;
+  const {buildEarthScenePacket}=await import(pathToFileURL(join(sourceRoot,'native/tools/export-earth-scene.mjs')).href);
+  const actual=await buildEarthScenePacket();
+  assert.deepEqual(JSON.parse(JSON.stringify(actual.geometry)),JSON.parse(JSON.stringify(geometry)));
+  assert.deepEqual(actual.render_origin,sky.render_origin);assert.deepEqual(actual.terrain,fixture.terrain);
+  const paths=['shaders/webgpu/ray-atmosphere.js','shaders/webgpu/ray-sky.js','shaders/webgpu/ray-shading.js',
+   'shaders/webgpu/ray-pass-manifest.js','shaders/webgpu/ray-scene.js','engine/scene.js','rhi/webgpu-pro-pipelines.js'];
+  for(const path of paths)await save('selected-'+path.replaceAll('/','__'),await readFile(join(sourceRoot,path)));
+  selectedSource={root:sourceRoot,revision:git(['rev-parse','HEAD']),cleanTracked:true,
+   authoredGeometryAndTerrainExact:true,scope:'Committed selected shader/scene sources; external QA host, not packaged browser execution.'};
+  await save('selected-source.json',JSON.stringify(selectedSource,null,2));
+ }
+ const h=await loader('glass'),selector=h.window.EngineWgslModuleSelector;
+ const contractSource=sourceRoot?await readFile(join(sourceRoot,'rhi/webgpu-pro-pipelines.js'),'utf8'):
+  await readFile(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8');
+ vm.runInNewContext(contractSource,{window:h.window});
  const contracts=h.window.EngineWebGPUProPipelines.getProResourceContracts();await save('contracts.json',JSON.stringify(contracts));
  const params={maxSpheres:geometry.spheres.length,worldGeometry:true,orbitalGeometry:false,primaryWater:false,
   globalRelief:false,cloudTransport:false,lineLighting:false,pointDiffuseSky:true,physicalIndirect:true};
@@ -200,7 +220,8 @@ export async function run([dawn,output,variant='baseline']){
    }
    assert.ok(hitPixels>100&&positivePixels>100&&indirectEnergy>0);
    const relativeL1=absolute/energy;assert.ok(relativeL1<.02,'Preset selected image relative L1 budget');
-   return {executionPassed:true,variant,width:W,height:H,params,compileTimes,order,hitPixels,positivePixels,...(secondaryComparison?{secondaryComparison}:{}),
+   return {executionPassed:true,variant,width:W,height:H,params,compileTimes,order,hitPixels,positivePixels,
+    ...(selectedSource?{selectedSource}:{}),...(secondaryComparison?{secondaryComparison}:{}),
     indirectEnergy,...(boundedMode?{referenceReturnEnergy:legacyEnergy}:{legacyEnergy}),relativeL1,errors,ordinaryAccepted:false,qualityAccepted:false,performanceAccepted:false,
     scope:'Actual DEM/factory planet, house, props and canonical trace/direct/indirect kernels; neutral placeholder textures, no astronaut/reflections/optics/atmosphere composite, not frontend graph or FPS acceptance.'};
   }finally{

@@ -1,0 +1,926 @@
+{
+  "revision": "75fc1a995",
+  "moduleCount": 152,
+  "allPassed": true,
+  "gpuExecution": false,
+  "excluded": [
+    {
+      "file": "liquid-interface.wgsl",
+      "reason": "resource-dependent helper fragment, not standalone"
+    }
+  ],
+  "modules": [
+    {
+      "file": "atmosphere-composite-cooperative.wgsl",
+      "bytes": 71671,
+      "sha256": "e8f6eb122dc262190d927a1c36c03902c3d1977fbdaee67b0aadd43b62882055",
+      "exitCode": 0
+    },
+    {
+      "file": "atmosphere-segment-cooperative.wgsl",
+      "bytes": 62074,
+      "sha256": "a57c6a763dd48560fe675354a804ab00373ff4b1f0a95b0db3a999074662f220",
+      "exitCode": 0
+    },
+    {
+      "file": "blit-upscale.wgsl",
+      "bytes": 7135,
+      "sha256": "2fee7e1939584205df7898c5877fcf2ce7280102eaf05d01169028c35be6efb2",
+      "exitCode": 0
+    },
+    {
+      "file": "blit.wgsl",
+      "bytes": 5825,
+      "sha256": "9a833161ed523bbb764e4058eff165f9d7a2fc03dc316467ceeb6cfe8ef9b36f",
+      "exitCode": 0
+    },
+    {
+      "file": "character.wgsl",
+      "bytes": 14194,
+      "sha256": "7d6f310c2edf0cf2f1a1a8383fa5211ea32dd96ced08128f9e94448a3c3c72c6",
+      "exitCode": 0
+    },
+    {
+      "file": "exposure-meter.wgsl",
+      "bytes": 1028,
+      "sha256": "5f4f747523313f1952c32b498b52f2d704e919c7e8fd20e48c93c629a2b94c6b",
+      "exitCode": 0
+    },
+    {
+      "file": "global-relief-trace.wgsl",
+      "bytes": 94682,
+      "sha256": "99b2a09b4a2e9750640b613b57a10c39c01694743f07ebfd41daf7570ed47dd8",
+      "exitCode": 0
+    },
+    {
+      "file": "mipmap.wgsl",
+      "bytes": 655,
+      "sha256": "97c693aa7348ee5f7795709f7dafac94cf2746b7715381a039d88089e125040e",
+      "exitCode": 0
+    },
+    {
+      "file": "post-tiles.wgsl",
+      "bytes": 7485,
+      "sha256": "c40107243402ec49d2e2657619a5846b7131fecce3a93b4c1b4156082dd1b0f0",
+      "exitCode": 0
+    },
+    {
+      "file": "post.wgsl",
+      "bytes": 17932,
+      "sha256": "9ec03b6e5620adeb52365fa0dc305d1c6a624c44ba1f5cf80b620b8f90cabaa6",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-atmosphere.wgsl",
+      "bytes": 42688,
+      "sha256": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-direct.wgsl",
+      "bytes": 183705,
+      "sha256": "ef6fa3425a79d90c83fbf40511b94674bf70ab9682fb8c5abd28838152c4e53f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-glass.wgsl",
+      "bytes": 183746,
+      "sha256": "f678f89d0a12fc2010a0f040096fa303d2d2844799165645b0a2b5ccb7ce1f5f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-glossy.wgsl",
+      "bytes": 185869,
+      "sha256": "236bf70ea3753b5a8d5759024ad6374e3cadbee417db6e8c0fd0a5410ba32375",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-indirect.wgsl",
+      "bytes": 81925,
+      "sha256": "05ea17bcf91f4f019a44ce52c91140691b9a73f91d3abd8cf45b18b98892df42",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-output.wgsl",
+      "bytes": 31537,
+      "sha256": "1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-outputDof.wgsl",
+      "bytes": 36268,
+      "sha256": "b99fa5a7fbdac4a152dcb42dcb1e2ca19dffb7591977ee5b3380e2969ec6cd02",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/direct-compose.wgsl",
+      "bytes": 19609,
+      "sha256": "c32a734895d3728503fef8e829cb145b9d4c305350b68b2806dd4a847eb0228f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/direct-lighting.wgsl",
+      "bytes": 43265,
+      "sha256": "bf9494bf5ef1cced3413401c8821ec6dc32338bcfbbbbe6516e0e2519a5d0ec7",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/direct-prepare.wgsl",
+      "bytes": 35737,
+      "sha256": "465d32ada27142f6a56d4c371dfb4bb710ca6177c5f63d61b5ff9d135b42ded9",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/direct-solar-lighting.wgsl",
+      "bytes": 25059,
+      "sha256": "b121a9f51620751ab56e6b1ad4a93f6dc8993d70f4875e31802a00fdbd1b2f17",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/direct-solar-visibility.wgsl",
+      "bytes": 31993,
+      "sha256": "ff6bfa3d284adcbd36bd01f4630ff3d6049c4215067690aa5e6ea0f87b6d5a09",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glass-compose.wgsl",
+      "bytes": 27262,
+      "sha256": "932ca96defc6b8e18bffed1a3faa0eeadc56d48e01459aac275592cb22efd862",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glass-expand.wgsl",
+      "bytes": 52096,
+      "sha256": "835c3bc5bd968ba7f390034e5f2098fccdca875be04359897d980c46ec9b292a",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glass-lighting.wgsl",
+      "bytes": 41404,
+      "sha256": "a9891cef3a37d797d95644c454c75258286560266132eb6debf6d537641841b7",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glass-prepare.wgsl",
+      "bytes": 63000,
+      "sha256": "7157e29e46555865238c0c7799d84513cdc0395b42525fd037c53427e386a509",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glass-solar-lighting.wgsl",
+      "bytes": 51554,
+      "sha256": "ca2097c5d80bf8002816551c68ac0d167777f3727e2bf7cb8bdc5e2a4db05684",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glossy-center.wgsl",
+      "bytes": 52768,
+      "sha256": "02b732dbbc037e7ebc520de462f924f0bf110e3eddb61ed3893df2966b8b121c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glossy-compose.wgsl",
+      "bytes": 22552,
+      "sha256": "a4a540473ca743dc24ec90a0473b94f914d08decc40327da4fbf6f68e14223c1",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glossy-expand.wgsl",
+      "bytes": 66277,
+      "sha256": "739854fe45ed7e3f052059b0a0bad54274c2b2f8b99f3ca51fc148225cc4a40b",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glossy-lighting.wgsl",
+      "bytes": 68066,
+      "sha256": "d2dc4e9063a47593d3b8198e3a115988939c033a3dbf14fc939bd8b95fe6273a",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glossy-prepare.wgsl",
+      "bytes": 20181,
+      "sha256": "3a29cc3c003e85996c53792efe07acc0f1d223c11de38dd053abd9fbeb468e7c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/glossy-rays.wgsl",
+      "bytes": 52723,
+      "sha256": "2b3d735f68b1091f046f0d5b6c44e5b76fad2b5157937c45b3da8a802ccbf6ee",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/ray-atmosphere.wgsl",
+      "bytes": 27370,
+      "sha256": "de26d32f9eb3ab4bbe0d589b3106bb2cf3ea4b984d73d1c2b1d1771b3cb8bd77",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/ray-indirect.wgsl",
+      "bytes": 66607,
+      "sha256": "2539773b5bd3449d9379c2aedafa4c75bf3a71c2f2b669c5e6b0af9fe92811f6",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/ray-output.wgsl",
+      "bytes": 31521,
+      "sha256": "c80d918b7d5c457801c610291ce77369669374cef8a942000d2c78254956e233",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/ray-outputDof.wgsl",
+      "bytes": 36252,
+      "sha256": "8fa1ec8a79db12ecf19c3b704dee87d2f3d7a2814ef1afd38c3d1cb49574aa39",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/ray-resolve.wgsl",
+      "bytes": 8051,
+      "sha256": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/ray-trace.wgsl",
+      "bytes": 49991,
+      "sha256": "af821b9087c81f12bcbf3b0c50ee9609cdc848691dbf948080dc375be3f2da5a",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/specular-compose.wgsl",
+      "bytes": 21305,
+      "sha256": "76d89aeb54f46d2aa3052a8d2b6fe41c3bc2b9dd7dabaafe4ebea1e3da12d685",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/specular-expand.wgsl",
+      "bytes": 51561,
+      "sha256": "155a26acc0f5709878febcc46a79c00c3bd92f9e2db76ee452ceb093bc11dc74",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/specular-lighting.wgsl",
+      "bytes": 41239,
+      "sha256": "c524108d2d146e531a44b23097c90350eafe9861d9ba3f440c11e82ecba34639",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/specular-prepare.wgsl",
+      "bytes": 19472,
+      "sha256": "36a3c38f13f8ab6b3437e325481e678724d8e5e186d2df9b3f47c854544ac2fc",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/lab/specular-solar-lighting.wgsl",
+      "bytes": 51466,
+      "sha256": "5ee72e2a91db3655b30478e7c4cfc18be99bf0780da1eb6c84fa7339624c6c57",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/direct-compose.wgsl",
+      "bytes": 20223,
+      "sha256": "2cb48357dc11c6bfc9093b5d0790413bf5ae916639cea3fb298aa053dee674f5",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/direct-lighting.wgsl",
+      "bytes": 59453,
+      "sha256": "064ff1c351709969b0c48fc7e1eaf236c9c086d99ccd2bc7d3ee0639f6238229",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/direct-prepare.wgsl",
+      "bytes": 59082,
+      "sha256": "64d94d0cc3029d8400e8dfeb93db8cafb9ca31a4a637aff9407ab0f1b97eface",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/direct-solar-lighting.wgsl",
+      "bytes": 48394,
+      "sha256": "3763799fac377e17fffc4832f5a8ff8f7637e25bbac0154e6d492dd7d754e5c1",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/direct-solar-visibility.wgsl",
+      "bytes": 55848,
+      "sha256": "8f9046e1da2c1cfabf6fc132a5ac45dcb28310e63ba8be02e58527e9b02ba145",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glass-compose.wgsl",
+      "bytes": 50596,
+      "sha256": "a64d0ccbf104f8da6cb877ef97fc4256d6fea784780677f73f07dfe2b186d3ca",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glass-expand.wgsl",
+      "bytes": 76894,
+      "sha256": "3a9a28f10d0ecf9edf37eb59d263f2b60e1a76aa27dd232071160ac396912d9a",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glass-lighting.wgsl",
+      "bytes": 57640,
+      "sha256": "72732191339da033123fdc01e24b17fe0c38b3a6610843ac31fa13c274f82c67",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glass-prepare.wgsl",
+      "bytes": 87798,
+      "sha256": "b70752f2dbe67a290800238d0125df0431dcdb66d88dc5b006fbd356815275e8",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glass-solar-lighting.wgsl",
+      "bytes": 74888,
+      "sha256": "3004b32833c04849053363894e27c38ee921e677af2473dd8fdf1119ae1463e7",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glossy-center.wgsl",
+      "bytes": 77566,
+      "sha256": "590f2d3ca22bc7540dd621f208961280baf6839d748c88aacacc5ee1178e8e64",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glossy-compose.wgsl",
+      "bytes": 23165,
+      "sha256": "cb32393b7c99b967e5a0262bd1817e47ff9dcbd55988ca9a228295193e489d5e",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glossy-expand.wgsl",
+      "bytes": 91075,
+      "sha256": "2f7b522e811ffe360fd7b24d6e2975b235d0729d2dfce93e3f7781cc90176f10",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glossy-lighting.wgsl",
+      "bytes": 83319,
+      "sha256": "43074742c15111b99b83251f5b9af76cef4ba3151dc664fab1e2a56e9ede0923",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glossy-prepare.wgsl",
+      "bytes": 20794,
+      "sha256": "9fd7538f99cac3c9e22faf294fc4c020acf66da560c58dde7e96716e0ae4dd4e",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/glossy-rays.wgsl",
+      "bytes": 77521,
+      "sha256": "0beeb640a67902ec8591fc6b3147e526cec83a4989b7e35675f10b290d76ef22",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/ray-atmosphere.wgsl",
+      "bytes": 50722,
+      "sha256": "50a5f48c639adbe811c748c698506d61197f60085ee7f01dbee518ce39e53fac",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/ray-indirect.wgsl",
+      "bytes": 92306,
+      "sha256": "ae9f6cb99bdcfd17a3c66d21d6ce991435cb04cea8c72cae80f79b5d5e7f244f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/ray-output.wgsl",
+      "bytes": 31537,
+      "sha256": "1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/ray-outputDof.wgsl",
+      "bytes": 36268,
+      "sha256": "b99fa5a7fbdac4a152dcb42dcb1e2ca19dffb7591977ee5b3380e2969ec6cd02",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/ray-resolve.wgsl",
+      "bytes": 8051,
+      "sha256": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/ray-trace.wgsl",
+      "bytes": 74807,
+      "sha256": "87d2b802055fc0eeafb58e7449db16f2c90190a133e8fbdaf47054d5df2cc37d",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/specular-compose.wgsl",
+      "bytes": 21918,
+      "sha256": "1b711649895e37ee90dde20d3b20c749ac21c749de9dcd9cb07d9dbdb2a0cc3f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/specular-expand.wgsl",
+      "bytes": 76361,
+      "sha256": "d0ec09b01a9fc8eabeb180e58a4868bdc2757cf7d91067734a8ffe6b5b597793",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/specular-lighting.wgsl",
+      "bytes": 57475,
+      "sha256": "a82f88c143e5ef6865170c1611317de2ecccb65225204c913d741cb974eb9a6c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/specular-prepare.wgsl",
+      "bytes": 20085,
+      "sha256": "6264d60ef502966fbaebe34d548a7f64b459ffed8c4599838847de9d40643701",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry-relief/specular-solar-lighting.wgsl",
+      "bytes": 74800,
+      "sha256": "43d35e321468383639b28bb6d9bc614d89ed28a1f2242409d5c2773d87c76c63",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/direct-compose.wgsl",
+      "bytes": 19592,
+      "sha256": "35b5b0be61c9d041d328c39344b1840e5604a023d5ee92f1aebcb9ef42dcd2fe",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/direct-lighting.wgsl",
+      "bytes": 51419,
+      "sha256": "95f46e141f0cc30ad8faff0c833323fb5305868f982cb3f3cb98a25e9f747298",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/direct-prepare.wgsl",
+      "bytes": 51048,
+      "sha256": "0ff97e9be86bf0528e3727a86ed529bbaa70a226c46db2c153411077a2667aaa",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/direct-solar-lighting.wgsl",
+      "bytes": 40360,
+      "sha256": "d1cf3f2d7e399616e3746e52ee90c1468a76243945bf100fe289e3170adcaddf",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/direct-solar-visibility.wgsl",
+      "bytes": 47814,
+      "sha256": "afeab7baed55c79e7d4fc0616286eb92641cda1be777ca2b4f78c672c2292357",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glass-compose.wgsl",
+      "bytes": 42562,
+      "sha256": "ab45a4b648847d650834e326982eaab998cf11174df81d59052586951beaad26",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glass-expand.wgsl",
+      "bytes": 67916,
+      "sha256": "7190adf44a8a7b1b4ee4a870888ed0d2f06da6792600ddd442114032c3da34fa",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glass-lighting.wgsl",
+      "bytes": 49606,
+      "sha256": "c8405234eee10b515fb4a52b29905a53bb296ef29b5f6a90cad6c6deccd40668",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glass-prepare.wgsl",
+      "bytes": 78820,
+      "sha256": "c0b6265dc7eb2cef9d3d12fa22c21aadd14c8a467b5177d54917e60b3f05180c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glass-solar-lighting.wgsl",
+      "bytes": 66854,
+      "sha256": "2309726e435e1179437a8f3e4b7981c97460ff0cbb546d6b996727740f0e57fb",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glossy-center.wgsl",
+      "bytes": 68588,
+      "sha256": "11b8e9f74f8a0461332b15ac4faf2348b44780ff76610c3e7e5872da0a4c76c9",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glossy-compose.wgsl",
+      "bytes": 22534,
+      "sha256": "a7b787d384023e4394ba815e96222bf39fe6abe42187bea0ec1cc6254263e101",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glossy-expand.wgsl",
+      "bytes": 82097,
+      "sha256": "3a6ccd389124182fe52f7b6eb63f4b5209666e4f20311aadad58e6aa5cdcba24",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glossy-lighting.wgsl",
+      "bytes": 75285,
+      "sha256": "fa03edf34ad0c77e8244d1d57fdbc643a198e186b976731432d5da656a5ce6ef",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glossy-prepare.wgsl",
+      "bytes": 20163,
+      "sha256": "0cb20bcc7bddb6ad7fae63a707e9afbff72f1aacd41274b1a4477951dd809d40",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/glossy-rays.wgsl",
+      "bytes": 68543,
+      "sha256": "85d2df5eb850973e02051aadfb5f4aea7268f1c38750b835c7c475b43585115d",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/ray-atmosphere.wgsl",
+      "bytes": 42688,
+      "sha256": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/ray-indirect.wgsl",
+      "bytes": 81907,
+      "sha256": "ffa4658781ff4c04b12d7e10737b75a816ffa4f7e5a24a27a57417478cce0242",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/ray-output.wgsl",
+      "bytes": 31537,
+      "sha256": "1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/ray-outputDof.wgsl",
+      "bytes": 36268,
+      "sha256": "b99fa5a7fbdac4a152dcb42dcb1e2ca19dffb7591977ee5b3380e2969ec6cd02",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/ray-resolve.wgsl",
+      "bytes": 8051,
+      "sha256": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/ray-trace.wgsl",
+      "bytes": 65829,
+      "sha256": "ac6db0c9d5ff7adad9f0be49507d1ae111db93a04035b455eeb351aa10036b90",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/specular-compose.wgsl",
+      "bytes": 21287,
+      "sha256": "3a7159a2c71f32869ba979c3b42138e3ea91b778768ef3398debac2258ec5288",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/specular-expand.wgsl",
+      "bytes": 67381,
+      "sha256": "1bdd125f026f7540d1b8238db52c31c4ebd9e7e706a6b7572904b070f75afe01",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/specular-lighting.wgsl",
+      "bytes": 49441,
+      "sha256": "69d3b60f0ff130b4fc172afc74ad0edf0f222a4abd595f46aa4863233016f3c3",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/specular-prepare.wgsl",
+      "bytes": 19454,
+      "sha256": "0c3ad73edcb752dd8192977ed886ab454ca97119a2123b9df01e85641978f8a6",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-dry/specular-solar-lighting.wgsl",
+      "bytes": 66766,
+      "sha256": "c3ca0c4077838e2ab056e5fde8734ec388965916cc3b6b2d7836a1e781f73808",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/direct-compose.wgsl",
+      "bytes": 21815,
+      "sha256": "797d11aa607cfe40508a0c3bf7ee8f5cdae9f19bc873f0854801595cf4db8148",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/direct-lighting.wgsl",
+      "bytes": 48862,
+      "sha256": "ffc3a3c29f2cdf8641cf4ac27625b4e5089a1f58cb00fdec0a8597ed6cc2d5b6",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/direct-prepare.wgsl",
+      "bytes": 103461,
+      "sha256": "ef05e9a49e6ecda8483725a5c9e4a800869f32f4e26dfe0ebdee17dddd11db8b",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/direct-solar-lighting.wgsl",
+      "bytes": 51994,
+      "sha256": "45d5de916a649df341f15a5a62494f11ddeadd4ab61228a9487cd43ed6ed99f0",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/direct-solar-visibility.wgsl",
+      "bytes": 45235,
+      "sha256": "3fca4f82b41d7840e59d25f6ca266fddc0d68742047309add4c0489d3c7216b0",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glass-compose.wgsl",
+      "bytes": 43161,
+      "sha256": "eb95f0aedf5bea32e582eb644f7752c4e28b044d402d5748c1a7405d78712a08",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glass-expand.wgsl",
+      "bytes": 82856,
+      "sha256": "f76df2fd209bb2137ed23340187120f6bfcbc2b826dcb9f07471b018fef7a60e",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glass-lighting.wgsl",
+      "bytes": 49708,
+      "sha256": "0d95b90ff867fbab660608c56ffdfb06475a30b79c63236ce423217519f1de57",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glass-prepare.wgsl",
+      "bytes": 78636,
+      "sha256": "3cc279da3983205c1b97af47e5f3341e2ce4460e8a44ee3e8df34c72c3824701",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glass-solar-lighting.wgsl",
+      "bytes": 66956,
+      "sha256": "97734f1e502cc5764bccb623d28014003b183c9d1b5e8a42e21710c90b87ed76",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glossy-center.wgsl",
+      "bytes": 68588,
+      "sha256": "11b8e9f74f8a0461332b15ac4faf2348b44780ff76610c3e7e5872da0a4c76c9",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glossy-compose.wgsl",
+      "bytes": 22534,
+      "sha256": "a7b787d384023e4394ba815e96222bf39fe6abe42187bea0ec1cc6254263e101",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glossy-expand.wgsl",
+      "bytes": 82097,
+      "sha256": "3a6ccd389124182fe52f7b6eb63f4b5209666e4f20311aadad58e6aa5cdcba24",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glossy-lighting.wgsl",
+      "bytes": 75285,
+      "sha256": "fa03edf34ad0c77e8244d1d57fdbc643a198e186b976731432d5da656a5ce6ef",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glossy-prepare.wgsl",
+      "bytes": 20163,
+      "sha256": "0cb20bcc7bddb6ad7fae63a707e9afbff72f1aacd41274b1a4477951dd809d40",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/glossy-rays.wgsl",
+      "bytes": 68543,
+      "sha256": "85d2df5eb850973e02051aadfb5f4aea7268f1c38750b835c7c475b43585115d",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/ray-atmosphere.wgsl",
+      "bytes": 42688,
+      "sha256": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/ray-indirect.wgsl",
+      "bytes": 81907,
+      "sha256": "ffa4658781ff4c04b12d7e10737b75a816ffa4f7e5a24a27a57417478cce0242",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/ray-output.wgsl",
+      "bytes": 31537,
+      "sha256": "1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/ray-outputDof.wgsl",
+      "bytes": 36268,
+      "sha256": "b99fa5a7fbdac4a152dcb42dcb1e2ca19dffb7591977ee5b3380e2969ec6cd02",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/ray-resolve.wgsl",
+      "bytes": 8051,
+      "sha256": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/ray-trace.wgsl",
+      "bytes": 65829,
+      "sha256": "ac6db0c9d5ff7adad9f0be49507d1ae111db93a04035b455eeb351aa10036b90",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/specular-compose.wgsl",
+      "bytes": 21653,
+      "sha256": "116fc7660152e6222778e227a55d8093e16b670e0dea42cfe954a2837f67a684",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/specular-expand.wgsl",
+      "bytes": 82518,
+      "sha256": "4ba109626ed9aa82355e6c8b8520b29ce369770834d86bfab6e31443706dfb93",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/specular-lighting.wgsl",
+      "bytes": 49565,
+      "sha256": "886e1793a3e69d27ed4f56a666a0bbc79300d32f0a9b4aa491c7779476b2e239",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/specular-prepare.wgsl",
+      "bytes": 19294,
+      "sha256": "22b28fffe2ab0855f26defe821cbb5ff6a753ffc2d6399251dd5eeaeefa93ab7",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-profiles/world-water/specular-solar-lighting.wgsl",
+      "bytes": 66890,
+      "sha256": "3b3b73f8fa97bb006e8f14ff04c9f0a1415ec5629d5d70699d3dc40b56a5b5d1",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-resolve.wgsl",
+      "bytes": 8051,
+      "sha256": "fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-specular.wgsl",
+      "bytes": 186144,
+      "sha256": "4a303dc018bb3adf44203a1af135685b79cd1fee3f912aafc892c8cb55e89be8",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/direct-compose.wgsl",
+      "bytes": 21833,
+      "sha256": "f08fcbe1615332691df426468406fdde8c35599eb1a3de53537c881a6dceff00",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/direct-lighting.wgsl",
+      "bytes": 56961,
+      "sha256": "1d543293476595689282a3b2626f3c0976e5466efbdec7d858667b7e6e09d140",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/direct-prepare.wgsl",
+      "bytes": 103479,
+      "sha256": "fee74939c182fd8a65bcbcbf6031307884536200be07533cf872f09be7be359e",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/direct-solar-lighting.wgsl",
+      "bytes": 52012,
+      "sha256": "01b058229db58e2d77ccdc0499aa61394014d3b56f5ca763c6b0522a2492bbad",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/direct-solar-visibility.wgsl",
+      "bytes": 45253,
+      "sha256": "47dd4bf421392a0ca5a5bf99f4938762ae4101a196e45c4c42a002c842a09b4f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glass-compose.wgsl",
+      "bytes": 43179,
+      "sha256": "216512ba15fc9e4eeea9f6c74e5ea4eb0d77d95dfa24e7c15da632e60d27b080",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glass-expand.wgsl",
+      "bytes": 82874,
+      "sha256": "2472727c318ae3edb18ecc6630d6276c29b689cfc648c009fe0d820206a180f3",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glass-lighting.wgsl",
+      "bytes": 57807,
+      "sha256": "5f6c5b3dd7a2746afb7237bc7f51efaf5a38c8d8f742f68744d2a9df0141fcdf",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glass-prepare.wgsl",
+      "bytes": 78654,
+      "sha256": "57c16d05483856a27b52d2bf87c661661fe958ecacafd33e6f5a95988ff6853f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glass-solar-lighting.wgsl",
+      "bytes": 66974,
+      "sha256": "bbb541d5be31b537f1788e699a0047c9b39b38da09dbc1df640c26faaae84fca",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glossy-center.wgsl",
+      "bytes": 68606,
+      "sha256": "2b1db547be795dc8a699f92b0d54adc6893954ccaf73c44c32fecbb552caea2e",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glossy-compose.wgsl",
+      "bytes": 22552,
+      "sha256": "a4a540473ca743dc24ec90a0473b94f914d08decc40327da4fbf6f68e14223c1",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glossy-expand.wgsl",
+      "bytes": 82115,
+      "sha256": "e752336dc814f515c4135ac5a36809b36303d2bd723f4e6f36d4ba25a4e8fd87",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glossy-lighting.wgsl",
+      "bytes": 83384,
+      "sha256": "a6ac4558ac62d208f1f49ed0b0a280b96f07864f74b26565fc6c8f97a5344272",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glossy-prepare.wgsl",
+      "bytes": 20181,
+      "sha256": "3a29cc3c003e85996c53792efe07acc0f1d223c11de38dd053abd9fbeb468e7c",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/glossy-rays.wgsl",
+      "bytes": 68561,
+      "sha256": "e03096b54fc206cdd4e0d091cd30cf1a7e0696bbed9ce648d0b69bcb89256d21",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/specular-compose.wgsl",
+      "bytes": 21671,
+      "sha256": "24e983f92ed62fdfd062cddc0f7be53419ad32ac9cbb27f077fd3233510cf44f",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/specular-expand.wgsl",
+      "bytes": 82536,
+      "sha256": "9cf8248bf49fa2f86ce5cf23e157dc1f9559c0bde33eeb8d6e870dc907e4eb80",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/specular-lighting.wgsl",
+      "bytes": 57664,
+      "sha256": "5d6bef96ab8f4430988c6113045bb287b24d4924d1f8bfe753a829e88fb24996",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/specular-prepare.wgsl",
+      "bytes": 19312,
+      "sha256": "ba30c5d55ccdc4258ab30e43e7e481b69a40c055ee7aa5f8eff45ba4b5a1db4d",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-staged/specular-solar-lighting.wgsl",
+      "bytes": 66908,
+      "sha256": "6ec86673e439c4e4c5c81a26dd92b53b411058f059aa5e4c61c71d8094a1bd13",
+      "exitCode": 0
+    },
+    {
+      "file": "ray-trace.wgsl",
+      "bytes": 65829,
+      "sha256": "ac6db0c9d5ff7adad9f0be49507d1ae111db93a04035b455eeb351aa10036b90",
+      "exitCode": 0
+    },
+    {
+      "file": "ray.wgsl",
+      "bytes": 196237,
+      "sha256": "90ae3ba22243f9b79c560fa24f1fce22a4f5ed9c3920784050d5cc9e05581c8d",
+      "exitCode": 0
+    },
+    {
+      "file": "rigid-pro.wgsl",
+      "bytes": 3268,
+      "sha256": "7cfb7c948ecff81ff2c6d6838725a8377bb28c55fa2fb4c916783c1b47dc8d76",
+      "exitCode": 0
+    },
+    {
+      "file": "rocket-plume.wgsl",
+      "bytes": 1642,
+      "sha256": "b4fea4263fe1e61fde24a0525a0edad798a868aa017d8d6de2b72bd9798e2ea5",
+      "exitCode": 0
+    }
+  ]
+}

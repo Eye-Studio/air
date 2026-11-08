@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Published atmospheric indirect: `docs/indirect-selected-release-2026-11-09.md`.
+Point-origin sky/one-bounce energy in runtime75fc1a995;52nonindirect outputs exact,
+selected GPU/build/Naga and trusted public delivery retained. Noise, practical
+analytic visibility and full-scene cost remain OPEN; research cache not activated.
 Rejected bounded secondary: `docs/bounded-secondary-rejected-2026-11-09.md`.
 F32Hit/image equality passed; timing/compilation benefit failed. Research-only,
 not an engine feature or a reason to rerun the identical candidate.

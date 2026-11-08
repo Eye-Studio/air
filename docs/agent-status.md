@@ -10,20 +10,36 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Last verified public runtime `96478624b`, successful deploy `42520369034`;
-  see `docs/forest-selected-release-2026-11-08.md`. Forest/fog added without
-  research optics/native; the earlier partial CoC fix is retained, not completed.
+- Last verified public runtime `75fc1a995`, successful deploy `42532561213`;
+  see `docs/indirect-selected-release-2026-11-09.md`. Point-origin atmospheric
+  indirect/one-bounce energy correction is published; Forest/fog retained.
+  Research sky cache, bounded-secondary, optics and native changes NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
 - Existing localhost HTTPS4173 serves app.16a36e92d1.js and
   character.2f8d638c84.js after152.7s build (2425c6d0b+orbital absence).
   TrustedHTTPS bothbundles200 exactdisk; forestcard/atlases previouslyverified.
   See docs/orbital-geometry-absence-2026-11-08.md for hashes. New optics unactivated;
-  publicversion above unchanged. Ordinarybrowser/FPS unverified.
+  LAN is older than the public version above. Ordinary browser/FPS unverified.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Selected indirect release DELIVERED: runtime75fc1a995, CI42532561213 SUCCESS,
+trusted public revision/landing/game/bundles/UI verified. All4data prepstages
+CACHED; do NOT redeploy or repeat Telegram tests. Only4shaderfiles+1test;
+52nonindirect outputs exact,4indirect changed. Initial9 frozen-source failures
+fixed by scoping Sun guard to physicalIndirect, not editing pins. Selected
+Node3212pass/40skip; Naga152modules pass (helperfragment excluded); clean build
+130.4s. Actual selected-source D3D12 image77.02s/noerrors, stillnoisy/qualityfalse,
+noactor/realtextures/optics/frontend/FPS acceptance. Evidence index authenticates
+raw/reused bytes. Next: practical low-variance visible-sky irradiance and actual
+full-scene path cost, not another unchanged bounded-secondary or field replay.
+Previous conversational fog confirmation was NO PROGRESS; this continuation
+closes release provenance/tests/knowledge. Full goal remains ACTIVE.
+Root full Node5453pass/38skip/0fail118.745s; separate packer+3receipt tests PASS.
+Main docs-only follow-up0917812b9 pushed; public runtime stays75fc1a995.
 
 Secondary terrain-bound candidate REJECTED: docs/bounded-secondary-rejected-2026-11-09.md.
 OwnedD3D12 child33868 exit0/55.84s;49152full-F32Hit comparisons0mismatch,

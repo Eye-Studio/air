@@ -181,3 +181,4 @@ docs/evidence/sky-radiance-owner-20261109/** -text whitespace=cr-at-eol,-blank-a
 docs/evidence/sky-radiance-consumer-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/earth-indirect-image-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/bounded-secondary-rejected-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/indirect-selected-release-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
