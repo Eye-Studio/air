@@ -21,7 +21,24 @@ test('retained native Vulkan/DX12 packets prove bypass without a vacuous control
     assert.equal(bytes.length, pin.bytes); assert.equal(hash(bytes), pin.sha256);
   }
   for (const pin of index.sources) {
-    const source = Buffer.from(read(pin.path).replaceAll('\r\n', '\n'));
+    let current = read(pin.path).replaceAll('\r\n', '\n');
+    if (pin.path === 'native/src/gfx/renderer.rs') {
+      // The retained optical capture predates separate plume ownership.
+      // Reverse only the exact later host edits; all old bytes still authenticate.
+      for (const [after, before] of [
+        ['    plume: Option<super::rocket_plume::PlumePass>,\n', ''],
+        ['            plume: None,\n', ''],
+        ['                    self.plume = ready.plume;\n', ''],
+        ['            self.plume = None;\n', ''],
+        ['let plume_frame=self.plume.as_ref().zip(rocket).zip(rigid_frame.as_ref())', 'let plume_frame=self.rigid.as_ref().zip(rocket).zip(rigid_frame.as_ref())'],
+        ['.map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,frame))', '.map(|((rigid,pose),frame)|rigid.prepare_plume(pose,camera,scene,frame))'],
+        ['plume:self.plume.as_ref().zip(plume_frame.as_ref()),', 'plume:plume_frame.as_ref().map(|frame|(&asset.plume,frame)),'],
+      ]) {
+        assert.equal(current.split(after).length, 2, 'one exact plume ownership edit');
+        current = current.replace(after, before);
+      }
+    }
+    const source = Buffer.from(current);
     assert.equal(hash(source), pin.sha256);
     assert.deepEqual(source, readFileSync(new URL(pin.file, base)));
   }

@@ -24,6 +24,13 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Native rigid separation: docs/native-rigid-ownership-2026-11-08.md.
+Generic mesh+RGBA upload no longer compiles/owns plume; explicit nearest/clamped
+single-mip palette vs unchanged rocket mip/repeat/aniso8. Plume owned separately
+in warmup/renderer, rocket-only and cleared with rigid. Rust2pass + native bin
+check pass; independent source review no findings, NOT GPU/image/FPS acceptance.
+Next static forest frame/physics/fog integration; no fabricated RocketFrame.
+
 Shared native forest admission: docs/forest-native-authoring-2026-11-08.md.
 Actual shared JS factory exports mesh/palette/fog/all624colliders at Cargo build;
 strict Rust loader retains F64 frames and rejects malformed/F32-underflow sizes.

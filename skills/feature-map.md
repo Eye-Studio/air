@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Native generic rigid upload/plume ownership: `docs/native-rigid-ownership-2026-11-08.md`.
+Explicit palette/atlas sampling, rocket-only plume warmup and coordinated
+publication/teardown; native forest frame/fog/runtime acceptance remains open.
 Shared native forest admission: `docs/forest-native-authoring-2026-11-08.md`.
 Actual shared factory/mesh/palette export, strict Rust loader, all624 colliders,
 F32 size boundary regressions, shared fog Naga/ABI; native runtime still open.

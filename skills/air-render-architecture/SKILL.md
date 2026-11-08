@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native rigid ownership: `../../docs/native-rigid-ownership-2026-11-08.md`.
+Generic admitted mesh+RGBA upload is separate from rocket-only plume ownership.
+Choose sampling explicitly: rocket mip/repeat/aniso8; palette one mip/nearest/
+clamp without mipmap compilation. Publish/clear plume with matching warmup;
+require actual owner+rocket pose+rigid frame for composition. Static forest
+frame/fog/runtime integration is still open; CPU checks are not GPU acceptance.
+
 Production RHI optical route: `../../docs/dof-rhi-scene-bridge-2026-11-08.md`.
 Explicit idle prepare/status, immutable stage after scene/refit, exclusive mono
 draw into actual scene/focus, rawHDR meter and no repeated postDOF/history.
