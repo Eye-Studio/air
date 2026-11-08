@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Authored doorway reference: `../../docs/earth-house-sky-2026-11-09.md`.
+Real DEM/factory13boxes/31props, no player proxy caster. Production D3D12
+atmosphere and3072 visibilities match CPU; near/deep sky fractions .25293/.02637.
+Nonzero doorway diffuse RGB is NOT full scene acceptance. Do not turn1024 QA
+rays into runtime work or normalize visible rays alone. Image/cost, terrain/
+actor visibility and lower-variance estimator remain open.
+
 Production point-origin gate: `../../docs/point-world-atmosphere-2026-11-09.md`.
 Actual body/shell/height ABI, F64-before-F32 packets and eleven D3D12 cases pass
 with max selected cross-view delta3.2783e-7 and six old-camera RGB witnesses.

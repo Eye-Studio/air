@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Authored Earth doorway sky: `docs/earth-house-sky-2026-11-09.md`.
+Real DEM/factory receivers, production atmosphere and3072 GPU occlusion rays;
+independent CPU agreement, nonzero diffuse RGB. Not full-image/FPS acceptance.
 Production point-atmosphere ABI gate: `docs/point-world-atmosphere-2026-11-09.md`.
 Actual D3D12 canonical world/height queries and F64-rebased packets,11cases,
 six old-camera witnesses; no stub geometry, no doorway/FPS/runtime activation.

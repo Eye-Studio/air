@@ -25,6 +25,13 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Authored doorway sky: docs/earth-house-sky-2026-11-09.md. Real DEM/factory
+13boxes/31props, player proxy excluded. Canonical D3D12 atmosphere +3072
+box/sphere rays match independent CPU visibility exactly, noerrors. Near/deep/
+outside cosine sky fractions .25293/.02637/.53418, nonzero blueRGB. No runtime
+edit or new deploy. Dense1024directions/point are QA ONLY. Coupled image/cost,
+lower-variance visibility and budgeted radiance reuse remain OPEN.
+
 Production point atmosphere gate: docs/point-world-atmosphere-2026-11-09.md.
 New tools/point-world-atmosphere-gpu.mjs uses actual production body/shell/height
 WGSL/512B ABI, not old stub sphere helpers. Real ownedDawn11cases/RTX3060Ti exit0
