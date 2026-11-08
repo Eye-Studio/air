@@ -1,0 +1,210 @@
+{
+  "mode": "temporal-owner",
+  "scope": "Actual owner dispatch/submission/epoch cuts using retained physical HDR and captured central guides, bounded resource release. Not live transport/moving image/reactive support generation, native GPU or FPS acceptance.",
+  "artifacts": {
+    "input-temporal-input-samples64.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/input-temporal-input-samples64.bin.gz",
+      "compressed": true,
+      "bytes": 4194304,
+      "sha256": "92eace2c1ed998ee74ee862edf27e5099ce1e28e2990f20ec82e151037c5f2bc",
+      "storedBytes": 1712153,
+      "storedSha256": "19481eb77e6e759c906d3de0fb00e370626656dbb40ac931dd1b05ea6e594b81"
+    },
+    "input-temporal-input-reference64-f64.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/input-temporal-input-reference64-f64.bin.gz",
+      "compressed": true,
+      "bytes": 196608,
+      "sha256": "464c179de1c9e026fdc0d833049a88585556711283183acb0bb54a812df8e014",
+      "storedBytes": 76908,
+      "storedSha256": "64c1e581ae0820036b09f2c391aef349195262a3980b3b33d014a798772f9319"
+    },
+    "input-temporal-input-report.json": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/input-temporal-input-report.json",
+      "compressed": false,
+      "bytes": 12423,
+      "sha256": "7f579c00aa8ab65c82fa542242c3145e005506de28a3d1f210b6a8ecc8098828",
+      "storedBytes": 12423,
+      "storedSha256": "7f579c00aa8ab65c82fa542242c3145e005506de28a3d1f210b6a8ecc8098828"
+    },
+    "input-static-hit5.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/input-static-hit5.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "819414f6847dbdc216b4898643c9f2539acf95ffd269c72a7a2f271542fb8cdd",
+      "storedBytes": 36123,
+      "storedSha256": "ff1936f40b3d85659be846c06f9a120b9c84601b40bcf0e0e6efc2694f0956b6"
+    },
+    "input-guide-normal-far-control.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/input-guide-normal-far-control.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "a559e77cbd2cceb12c97f400b6309f59463a2483e66bc1e7f15975e42bea86d9",
+      "storedBytes": 21724,
+      "storedSha256": "42ef2a87de3e987287c6d49345237bc738a6d93d5e8d0fafa1565822682c4db6"
+    },
+    "input-static-hit4.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/input-static-hit4.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "e22e41d7b47e6e2c6f50172a003f21639e4eef1460cd6477017e2fcafc407ff7",
+      "storedBytes": 632,
+      "storedSha256": "fc63f1a266f1db47d66fcd2c27d9489c5b5ac1cba605a940130b4ca1f4738ee1"
+    },
+    "owner-resolve.wgsl": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/owner-resolve.wgsl",
+      "compressed": false,
+      "bytes": 4637,
+      "sha256": "205c6c12d19b1d761c3f370b63148ff36f9c9848215c245f0d4317d8cd8c36e6",
+      "storedBytes": 4637,
+      "storedSha256": "205c6c12d19b1d761c3f370b63148ff36f9c9848215c245f0d4317d8cd8c36e6"
+    },
+    "owner-display.wgsl": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/owner-display.wgsl",
+      "compressed": false,
+      "bytes": 538,
+      "sha256": "45e9d3883b79fd71a2fae699b3e1d42e84f31f34aea0eae804778155ca3b55b0",
+      "storedBytes": 538,
+      "storedSha256": "45e9d3883b79fd71a2fae699b3e1d42e84f31f34aea0eae804778155ca3b55b0"
+    },
+    "packet-1.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/packet-1.bin",
+      "compressed": false,
+      "bytes": 32,
+      "sha256": "1a17ba3a8fd746839b2334153c7869ee30286056d23a7b9c107d11eec9d039cc",
+      "storedBytes": 32,
+      "storedSha256": "1a17ba3a8fd746839b2334153c7869ee30286056d23a7b9c107d11eec9d039cc"
+    },
+    "packet-2.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/packet-2.bin",
+      "compressed": false,
+      "bytes": 32,
+      "sha256": "8b88a348191ac300083b73d08ebe24dbda7c0f38759b7694f07be3dba6d11461",
+      "storedBytes": 32,
+      "storedSha256": "8b88a348191ac300083b73d08ebe24dbda7c0f38759b7694f07be3dba6d11461"
+    },
+    "packet-64.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/packet-64.bin",
+      "compressed": false,
+      "bytes": 32,
+      "sha256": "8b88a348191ac300083b73d08ebe24dbda7c0f38759b7694f07be3dba6d11461",
+      "storedBytes": 32,
+      "storedSha256": "8b88a348191ac300083b73d08ebe24dbda7c0f38759b7694f07be3dba6d11461"
+    },
+    "owner-mean64.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/owner-mean64.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "e3d0e38385cb006017e0517c589bd5de51410434e3d9e978b5eebf799aaecfc6",
+      "storedBytes": 68793,
+      "storedSha256": "5d7b4bb1cb281aa8ab44a6af448be7aadb5827ab557794788ab878fabdfd6ce1"
+    },
+    "owner-display64.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/owner-display64.bin.gz",
+      "compressed": true,
+      "bytes": 49152,
+      "sha256": "7d5fc7abee0e15e58eac34076adf0412f0c53261af27a36a2ff6707814d3f5a6",
+      "storedBytes": 41414,
+      "storedSha256": "1797ab4ace954eb9d9e1a0d873800eb30d1bfdd87fc7a9c1481612e9f1e50583"
+    },
+    "cut-optics.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/cut-optics.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003",
+      "storedBytes": 26528,
+      "storedSha256": "240e2ef96722919f31edf5422ff3921d091feaef6c9cfa4697a56775c79c98e4"
+    },
+    "cut-scene.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/cut-scene.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003",
+      "storedBytes": 26528,
+      "storedSha256": "240e2ef96722919f31edf5422ff3921d091feaef6c9cfa4697a56775c79c98e4"
+    },
+    "cut-transport.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/cut-transport.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003",
+      "storedBytes": 26528,
+      "storedSha256": "240e2ef96722919f31edf5422ff3921d091feaef6c9cfa4697a56775c79c98e4"
+    },
+    "cut-origin.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/cut-origin.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003",
+      "storedBytes": 26528,
+      "storedSha256": "240e2ef96722919f31edf5422ff3921d091feaef6c9cfa4697a56775c79c98e4"
+    },
+    "cut-view.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/cut-view.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003",
+      "storedBytes": 26528,
+      "storedSha256": "240e2ef96722919f31edf5422ff3921d091feaef6c9cfa4697a56775c79c98e4"
+    },
+    "cut-gap.bin": {
+      "file": "../optical-temporal-owner-checked-20261108/gpu/cut-gap.bin.gz",
+      "compressed": true,
+      "bytes": 98304,
+      "sha256": "1f83610e446f8761da88c00bcdc210a4c377a129802d314f41fe7a7ffaecc003",
+      "storedBytes": 26528,
+      "storedSha256": "240e2ef96722919f31edf5422ff3921d091feaef6c9cfa4697a56775c79c98e4"
+    },
+    "report.json": {
+      "file": "gpu/report.json",
+      "compressed": false,
+      "bytes": 5033,
+      "sha256": "2795bd1d38a5f926202a2b2ca2c3543acd366d2378bf1e61dd141a0099b707dd",
+      "storedBytes": 5033,
+      "storedSha256": "2795bd1d38a5f926202a2b2ca2c3543acd366d2378bf1e61dd141a0099b707dd"
+    }
+  },
+  "sources": {
+    "rhi/webgpu-optical-temporal-owner.mjs": {
+      "file": "sources/rhi__webgpu-optical-temporal-owner.mjs.txt",
+      "bytes": 15675,
+      "sha256": "1a90e7be91e8b31cd0ae9f040b4e0c9c45ab25b2bac1d9ceb0bb2d08f8c906a3"
+    },
+    "shaders/webgpu/optical-temporal-sparse.mjs": {
+      "file": "sources/shaders__webgpu__optical-temporal-sparse.mjs.txt",
+      "bytes": 4479,
+      "sha256": "fb109ece9c11d2097f541c33943ed3388333dc56e6e25a89aacf2b590de41b47"
+    },
+    "shaders/webgpu/optical-temporal-borrowed-guides.mjs": {
+      "file": "../optical-owned-guides-requalification-20261108/sources/shaders__webgpu__optical-temporal-borrowed-guides.mjs.txt",
+      "bytes": 1034,
+      "sha256": "2e7ee2c4da601e9124a2a59fb8e8ff9ca6256278af546f198f5670bf04524461"
+    },
+    "engine/render/optical-temporal-frame.mjs": {
+      "file": "../optical-temporal-owner-checked-20261108/sources/engine__render__optical-temporal-frame.mjs.txt",
+      "bytes": 1660,
+      "sha256": "d4da27b673a76ea6a052da7677a7d7d04fff1f2fe321b37d8c67fcbefe8cd04b"
+    },
+    "engine/render/optical-temporal-settings.mjs": {
+      "file": "../optical-temporal-owner-checked-20261108/sources/engine__render__optical-temporal-settings.mjs.txt",
+      "bytes": 1364,
+      "sha256": "5102488c5cb41cb72d2f286c74b4ecc8d5b91fd16c0fa5aa3e62bd52a581f6cd"
+    },
+    "shaders/webgpu/optical-temporal-resolve.mjs": {
+      "file": "../optical-temporal-owner-checked-20261108/sources/shaders__webgpu__optical-temporal-resolve.mjs.txt",
+      "bytes": 5634,
+      "sha256": "2ba8be8e793c1f05d1800f56b239c9e9576ac50356845db49806e6e26c152096"
+    },
+    "tools/optical-temporal-owner-gpu.mjs": {
+      "file": "../optical-temporal-owner-checked-20261108/sources/tools__optical-temporal-owner-gpu.mjs.txt",
+      "bytes": 10389,
+      "sha256": "939224171c77c2a143dc01fe9be799779c6bb439c5540ebd90bbd0669c664dad"
+    },
+    "native/tools/export-optical-temporal.mjs": {
+      "file": "../optical-temporal-owner-checked-20261108/sources/native__tools__export-optical-temporal.mjs.txt",
+      "bytes": 2460,
+      "sha256": "1830b252ae7c05a22b67fec15acd50dea5130295cfbac0be1f625a73d8e4fa4a"
+    }
+  },
+  "nativeArtifacts": {},
+  "sharedArchive": "optical-owned-guides-requalification-20261108"
+}

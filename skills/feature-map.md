@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Sparse optical provenance: `docs/dof-sparse-provenance-2026-11-08.md`.
+Explicit physical-validity/fallback separation, no false samplecount increment,
+independent fullguide demand, emptytile omission and byte admission. ActualGPU
+controls pass; automatic work selection and ordinary scene hookup still OPEN.
+
 Exact full-view optical primary: `docs/dof-primary-hoist-2026-11-08.md`.
 One visibility dispatch before tiled shading, opaque ticket and no new storage.
 Actual960 A/B/A19.4%GPUgain/3.26%drift,14exact outputs; current74moving frames

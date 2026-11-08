@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-const root = new URL('../../docs/evidence/optical-primary-hoist-motion-20261108/', import.meta.url);
+const root = new URL('../../docs/evidence/optical-sparse-dense-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const normalize = b => b.toString().replaceAll('\r\n', '\n');

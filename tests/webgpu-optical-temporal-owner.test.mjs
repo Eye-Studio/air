@@ -35,6 +35,11 @@ function fake() {
     async lose() { loss.resolve({ reason: 'destroyed' }); await tick(); } };
 }
 const make = (f, options = {}) => createWebGPUOpticalTemporalOwner({ device: f.device, ...options });
+function sparseInputs(f) {
+  const inputs = f.inputs(), texture = (width, height, format) => ({ width, height, format,
+    usage: GPUTextureUsage.TEXTURE_BINDING, createView() { return { texture: this }; } });
+  return { ...inputs, physicalDemand: texture(1, 1, 'r32uint'), fallback: texture(4, 3, 'rgba16float') };
+}
 async function ready(f, options) { const owner = make(f, options); await owner.prepare({ enabled: true }); await owner.configure({ width: 4, height: 3 }); return owner; }
 function encode(owner, f, generation = 1, extra = {}) {
   const encoder = f.encoder(), inputs = f.inputs();
@@ -43,6 +48,30 @@ function encode(owner, f, generation = 1, extra = {}) {
   return { ticket, encoder, inputs };
 }
 async function submit(owner, f, ticket) { f.device.queue.submit([]); const done = ticket.afterSubmit(Promise.resolve(null)); await f.settle(); await done; }
+
+test('sparse sampling borrows distinct provenance/fallback without extra owned payload or dense ABI changes', async () => {
+  const f = fake(), owner = await ready(f, { sampling: 'sparse' });
+  assert.equal(owner.getStatus().sampling, 'sparse'); assert.equal(owner.getStatus().retainedBytes, 4 * 3 * 96);
+  const inputs = sparseInputs(f), { ticket, encoder } = encode(owner, f, 1, { inputs });
+  assert.equal(encoder.passes[0].group.entries.find(e => e.binding === 14).resource.texture, inputs.physicalDemand);
+  assert.equal(encoder.passes[1].group.entries.find(e => e.binding === 3).resource.texture, inputs.fallback);
+  assert.equal(encoder.passes[1].group.entries.find(e => e.binding === 4).resource.texture, inputs.physicalDemand);
+  ticket.discard(); await f.dispose(owner);
+  assert.equal(inputs.physicalDemand.destroyed, undefined); assert.equal(inputs.fallback.destroyed, undefined);
+  const d = fake(), dense = await ready(d);
+  assert.throws(() => encode(dense, d, 1, { inputs: sparseInputs(d) }), /explicit sparse/); await d.dispose(dense);
+});
+
+test('sparse inputs reject aliases, formats and extents before uploads or commands', async () => {
+  const f = fake(), owner = await ready(f, { sampling: 'sparse' });
+  for (const change of [i => { delete i.fallback; }, i => { i.fallback = i.sample; }, i => { i.physicalDemand = i.guide; },
+    i => { i.physicalDemand.width = 2; }, i => { i.physicalDemand.format = 'rgba8unorm'; }, i => { i.fallback.width = 3; },
+    i => { i.fallback.usage = 0; }, i => { i.fallback.sampleCount = 2; }]) {
+    const inputs = sparseInputs(f); change(inputs); const before = f.calls.length;
+    assert.throws(() => encode(owner, f, 1, { inputs }), /demand.*fallback/); assert.equal(f.calls.length, before);
+  }
+  await f.dispose(owner);
+});
 
 test('Off allocates/compiles nothing, readiness/timings persist across demand and configuration is exact', async () => {
   const f = fake(), owner = make(f), off = owner.prepare();

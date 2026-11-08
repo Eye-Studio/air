@@ -21,6 +21,22 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Sparse physical provenance: `docs/dof-sparse-provenance-2026-11-08.md`.
+  Explicit sparse owner/graph; no absent sampleloads/count increments; accepted
+  history only, fallback separate. SnapshotCPU8x8mask, omit emptytransport tiles,
+  separate allonescentralguide demand, extra384B at96/32640B at960 admitted.
+  Actualcurrentdense andsparseall74frames each105outputs+74hashes exact;
+  sparseempty60centraloutputs exact/count0/fallbackalpha correct.16owned/borrowed
+  poison/hold/restart/invalidpresent controls pass;3WGSL Naga pass; noGPUerrors.
+  Archives optical-sparse-{dense,all,empty,provenance}-20261108 withsharedpins.
+  Sources frozen. Ordinary3/1/16tap bokeh stillOPEN/no public change. Next needs
+  automatic opticalvisibility coverage +ordinary fullBVH/previousgeometry/
+  output/submission bridge, not claiming caller mask solves hidden surfaces.
+  Denseowned64frame/3inflight/6cut replay19artifacts exact; initialbroadrun
+  strictownedsourcepin failure resolved by actualrequalification, not exemption.
+  FinalNode4960pass/38skip/0fail; strongersparse receipt3/3 pass; webbuild155.2s,
+  offlineCargo/passassembly pass. Independent review found no owner/shader defect.
+
 - Exact primary hoist: `docs/dof-primary-hoist-2026-11-08.md`. Optional graph
   full-view primary then tiled shade, opaque same-encoder/resource ticket,
   no WGSL/ray/sample/memory change. Actual960x544 A/B/A GPU22.479/17.826/21.758ms,

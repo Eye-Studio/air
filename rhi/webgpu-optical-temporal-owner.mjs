@@ -2,6 +2,7 @@ import { createOpticalTemporalResolveWGSL, createOpticalTemporalDisplayWGSL } fr
 import { packOpticalTemporalSettings } from '../engine/render/optical-temporal-settings.mjs';
 import { snapshotOpticalTemporalFrame, opticalTemporalFramesCompatible } from '../engine/render/optical-temporal-frame.mjs';
 import { createOpticalTemporalBorrowedGuidesWGSL } from '../shaders/webgpu/optical-temporal-borrowed-guides.mjs';
+import { createOpticalTemporalSparseResolveWGSL, createOpticalTemporalSparseDisplayWGSL } from '../shaders/webgpu/optical-temporal-sparse.mjs';
 
 /** One owner per eye/view. Inputs and reactive support are caller-produced.
  * Consume the borrowed display in the SAME command buffer before afterSubmit.
@@ -10,9 +11,11 @@ import { createOpticalTemporalBorrowedGuidesWGSL } from '../shaders/webgpu/optic
  * Borrowed mode requires caller-owned guide/normal pairs kept immutable until
  * their queued readers finish. This owner never destroys borrowed textures. */
 export function createWebGPUOpticalTemporalOwner({ device, maxRetainedBytes = 64 * 1024 ** 2,
-  maxInFlightFrames = 3, admitCompile = work => work(), saveSource, guideHistory = 'owned' } = {}) {
+  maxInFlightFrames = 3, admitCompile = work => work(), saveSource, guideHistory = 'owned', sampling = 'dense' } = {}) {
   if (!['owned', 'borrowed'].includes(guideHistory)) throw TypeError('Optical guideHistory must be owned or borrowed');
+  if (!['dense', 'sparse'].includes(sampling)) throw TypeError('Optical sampling must be dense or sparse');
   const borrowed = guideHistory === 'borrowed';
+  const sparse = sampling === 'sparse';
   if (!device?.queue?.onSubmittedWorkDone || typeof admitCompile !== 'function') throw TypeError('Temporal device/compiler required');
   if (!Number.isSafeInteger(maxRetainedBytes) || maxRetainedBytes < 128 || !Number.isSafeInteger(maxInFlightFrames) || maxInFlightFrames < 1 || maxInFlightFrames > 8)
     throw RangeError('Temporal memory/in-flight budget');
@@ -51,7 +54,8 @@ export function createWebGPUOpticalTemporalOwner({ device, maxRetainedBytes = 64
           await admitCompile(async () => {
             if (!requested || closed || lost) return;
             const resolve = stage.id === 'resolve', code = resolve
-              ? (borrowed ? createOpticalTemporalBorrowedGuidesWGSL() : createOpticalTemporalResolveWGSL()) : createOpticalTemporalDisplayWGSL();
+              ? (sparse ? createOpticalTemporalSparseResolveWGSL({ borrowed }) : borrowed ? createOpticalTemporalBorrowedGuidesWGSL() : createOpticalTemporalResolveWGSL())
+              : sparse ? createOpticalTemporalSparseDisplayWGSL() : createOpticalTemporalDisplayWGSL();
             if (saveSource) await saveSource(stage.id, code);
             const module = device.createShaderModule({ label: `optical-temporal-${stage.id}`, code });
             const errors = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error');
@@ -61,9 +65,12 @@ export function createWebGPUOpticalTemporalOwner({ device, maxRetainedBytes = 64
               ...Array.from({ length: 9 }, (_, i) => ({ binding: i + 1, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } })),
               ...(borrowed ? [[10, 'rgba32float'], [13, 'rgba8unorm']]
                 : [[10, 'rgba32float'], [11, 'rgba32float'], [12, 'rgba16float'], [13, 'rgba8unorm']])
-                .map(([binding, format]) => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { format, access: 'write-only' } }))]
+                .map(([binding, format]) => ({ binding, visibility: GPUShaderStage.COMPUTE, storageTexture: { format, access: 'write-only' } })),
+              ...(sparse ? [{ binding: 14, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'uint' } }] : [])]
               : [0, 1].map(binding => ({ binding, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } })).concat([
-                { binding: 2, visibility: GPUShaderStage.COMPUTE, storageTexture: { format: 'rgba16float', access: 'write-only' } }]);
+                { binding: 2, visibility: GPUShaderStage.COMPUTE, storageTexture: { format: 'rgba16float', access: 'write-only' } },
+                ...(sparse ? [{ binding: 3, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
+                  { binding: 4, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'uint' } }] : [])]);
             const layout = device.createBindGroupLayout({ entries });
             const pipeline = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }), compute: {
               module, entryPoint: resolve ? 'opticalTemporalMain' : 'opticalTemporalDisplayMain' } });
@@ -118,6 +125,17 @@ export function createWebGPUOpticalTemporalOwner({ device, maxRetainedBytes = 64
       || t.width !== pool.width || t.height !== pool.height || (t.depthOrArrayLayers ?? 1) !== 1 || (t.sampleCount ?? 1) !== 1
       || (t.dimension ?? '2d') !== '2d' || !(t.usage & GPUTextureUsage.TEXTURE_BINDING) || pool.resources.includes(t)))
       throw TypeError('Distinct view-local optical input formats/extents required');
+    const physicalDemand = inputs?.physicalDemand, fallback = inputs?.fallback;
+    if (!sparse && (physicalDemand !== undefined || fallback !== undefined)) throw TypeError('Sparse inputs require explicit sparse sampling');
+    if (sparse) {
+      const extras = [physicalDemand, fallback];
+      if (new Set([...external, ...extras]).size !== external.length + 2 || extras.some(t => !t?.createView
+        || pool.resources.includes(t) || (t.depthOrArrayLayers ?? 1) !== 1 || (t.sampleCount ?? 1) !== 1
+        || (t.dimension ?? '2d') !== '2d' || !(t.usage & GPUTextureUsage.TEXTURE_BINDING))
+        || physicalDemand.format !== 'r32uint' || physicalDemand.width !== Math.ceil(pool.width / 8) || physicalDemand.height !== Math.ceil(pool.height / 8)
+        || !['rgba16float', 'rgba32float'].includes(fallback.format) || fallback.width !== pool.width || fallback.height !== pool.height)
+        throw TypeError('Distinct view-local physical demand and reconstructed fallback required');
+    }
     const historyValid = opticalTemporalFramesCompatible(previous ?? null, current);
     if (borrowed && historyValid && (!previousGuides || external[5] !== previousGuides.guide || external[6] !== previousGuides.normal))
       throw TypeError('Borrowed previous guide/normal must match last submitted current references');
@@ -154,8 +172,10 @@ export function createWebGPUOpticalTemporalOwner({ device, maxRetainedBytes = 64
         : [...external, ...previousSet, ...nextSet];
       const bind = device.createBindGroup({ layout: layouts.resolve, entries: [{ binding: 0, resource: { buffer: arena.buffer } },
         ...textures.map((t, i) => ({ binding: i + 1, resource: t.createView() })),
-        ...(borrowed ? [{ binding: 13, resource: nextSet[1].createView() }] : [])] });
-      const display = device.createBindGroup({ layout: layouts.display, entries: [nextSet[0], external[0], pool.display].map((t, binding) => ({ binding, resource: t.createView() })) });
+        ...(borrowed ? [{ binding: 13, resource: nextSet[1].createView() }] : []),
+        ...(sparse ? [{ binding: 14, resource: physicalDemand.createView() }] : [])] });
+      const display = device.createBindGroup({ layout: layouts.display, entries: [nextSet[0], external[0], pool.display, ...(sparse ? [fallback, physicalDemand] : [])]
+        .map((t, binding) => ({ binding, resource: t.createView() })) });
       for (const [id, group] of [['resolve', bind], ['display', display]]) {
         const pass = encoder.beginComputePass(); try { pass.setPipeline(bank[id]); pass.setBindGroup(0, group); pass.dispatchWorkgroups(Math.ceil(pool.width / 8), Math.ceil(pool.height / 8)); } finally { pass.end(); }
       }
@@ -169,7 +189,7 @@ export function createWebGPUOpticalTemporalOwner({ device, maxRetainedBytes = 64
     closed = true; requested = false; previous = null; previousGuides = null;
     disposal = fence().then(() => { if (!destroyAll()) throw failure; }, e => { failure ||= e; throw e; }); disposal.catch(() => {}); return disposal;
   }
-  return { prepare, configure, encode, dispose, getStatus: () => ({ requested, closed, lost, changing, guideHistory,
+  return { prepare, configure, encode, dispose, getStatus: () => ({ requested, closed, lost, changing, guideHistory, sampling,
     ready: !!bank.resolve && !!bank.display, retainedBytes: retainedBytes(), maxRetainedBytes,
     inFlight: jobs.size, encoded: !!pendingTicket, previousGeneration: previous?.generation ?? null, lastSubmittedGeneration,
     size: pool ? [pool.width, pool.height] : null, failure: failure ? String(failure.message ?? failure) : null,

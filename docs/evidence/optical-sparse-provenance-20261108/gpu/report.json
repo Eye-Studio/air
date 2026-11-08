@@ -1,0 +1,604 @@
+{
+  "executionPassed": true,
+  "size": [
+    16,
+    8
+  ],
+  "records": [
+    {
+      "guideHistory": "owned",
+      "id": "cold-empty",
+      "demand": [
+        0,
+        0
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "owned",
+      "id": "left-first",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "owned",
+      "id": "hold-no-sample",
+      "demand": [
+        0,
+        0
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "owned",
+      "id": "right-first",
+      "demand": [
+        0,
+        1
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "owned",
+      "id": "left-second",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          3,
+          5,
+          9,
+          2
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "owned",
+      "id": "reject-left-empty",
+      "demand": [
+        0,
+        0
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": true
+    },
+    {
+      "guideHistory": "owned",
+      "id": "left-restart",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "owned",
+      "id": "invalid-present",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "cold-empty",
+      "demand": [
+        0,
+        0
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "left-first",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "hold-no-sample",
+      "demand": [
+        0,
+        0
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "right-first",
+      "demand": [
+        0,
+        1
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "left-second",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          3,
+          5,
+          9,
+          2
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "reject-left-empty",
+      "demand": [
+        0,
+        0
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": true
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "left-restart",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          2,
+          4,
+          8,
+          1
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    },
+    {
+      "guideHistory": "borrowed",
+      "id": "invalid-present",
+      "demand": [
+        1,
+        0
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          10,
+          14,
+          1
+        ]
+      ],
+      "reject": false
+    }
+  ],
+  "errors": [],
+  "scope": "Actual sparse temporal ownership/provenance controls; synthetic guides/radiance, not ordinary game imagery or FPS.",
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "pins": {
+    "source-rhi__webgpu-optical-temporal-owner.mjs.txt": {
+      "bytes": 15675,
+      "sha256": "1a90e7be91e8b31cd0ae9f040b4e0c9c45ab25b2bac1d9ceb0bb2d08f8c906a3"
+    },
+    "source-shaders__webgpu__optical-temporal-sparse.mjs.txt": {
+      "bytes": 4479,
+      "sha256": "fb109ece9c11d2097f541c33943ed3388333dc56e6e25a89aacf2b590de41b47"
+    },
+    "source-tools__optical-sparse-gpu.mjs.txt": {
+      "bytes": 8533,
+      "sha256": "337c3a203da3b98241a6614b78983e74c688a5c7c8a0107abcc7c93c5610dff5"
+    },
+    "owned-resolve.wgsl": {
+      "bytes": 5054,
+      "sha256": "8b78314c72e5a855c7c331ac9a50ef1289e0193026b76e4c2a90d0bc18459209"
+    },
+    "owned-display.wgsl": {
+      "bytes": 1178,
+      "sha256": "88c4ab9b1f83a1679bd98e2c37fea5583e73f2fcbcdd7461748efba76301b61b"
+    },
+    "owned-cold-empty-mean.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "owned-cold-empty-display.bin": {
+      "bytes": 1024,
+      "sha256": "134cc23bdc85d028226ab0450b86f0e728d985d2a2e0f476ce4ae7e24f50325f"
+    },
+    "owned-cold-empty-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "owned-left-first-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "owned-left-first-display.bin": {
+      "bytes": 1024,
+      "sha256": "81262e426601892a832a5885068cf10a8257f17b42f175481437c0b29dbd3663"
+    },
+    "owned-left-first-sample.bin": {
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "owned-hold-no-sample-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "owned-hold-no-sample-display.bin": {
+      "bytes": 1024,
+      "sha256": "6cb9f977da87a251195e79a5a158dbcbb0f48ae3153d6dfb46ebf6f8d171c515"
+    },
+    "owned-hold-no-sample-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "owned-right-first-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "owned-right-first-display.bin": {
+      "bytes": 1024,
+      "sha256": "56323aeb2c4ae0793b3a5be5a51e041d374d3caec5587c650f34534e973ffcfe"
+    },
+    "owned-right-first-sample.bin": {
+      "bytes": 2048,
+      "sha256": "86d3475cf74f5e08ec3d89109cc304d38c0c55350ef847c238944c4c0fa50c68"
+    },
+    "owned-left-second-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0921091fe299c9de7625fd79f439ba98d8ef8de69403e0f1a403c933ffcf0ada"
+    },
+    "owned-left-second-display.bin": {
+      "bytes": 1024,
+      "sha256": "94bd7c36378d96ef7e160b036298fc9f5c9b8c3b5c93004303ad1c8251ff7e5c"
+    },
+    "owned-left-second-sample.bin": {
+      "bytes": 2048,
+      "sha256": "12574aabd2062855350cd396a2414ae6bad5ead31a51c60c038539d22b005c5c"
+    },
+    "owned-reject-left-empty-mean.bin": {
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "owned-reject-left-empty-display.bin": {
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "owned-reject-left-empty-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "owned-left-restart-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "owned-left-restart-display.bin": {
+      "bytes": 1024,
+      "sha256": "ede9c18a3b1b5e808d7c69859cd896c6b6cf8f4532f8664ba32ee665387f77a2"
+    },
+    "owned-left-restart-sample.bin": {
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "owned-invalid-present-mean.bin": {
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "owned-invalid-present-display.bin": {
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "owned-invalid-present-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-resolve.wgsl": {
+      "bytes": 4702,
+      "sha256": "5fbfa79152289415e21925759125678578d589cef3ac9ecc6a9bf04eed99f4c8"
+    },
+    "borrowed-display.wgsl": {
+      "bytes": 1178,
+      "sha256": "88c4ab9b1f83a1679bd98e2c37fea5583e73f2fcbcdd7461748efba76301b61b"
+    },
+    "borrowed-cold-empty-mean.bin": {
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "borrowed-cold-empty-display.bin": {
+      "bytes": 1024,
+      "sha256": "134cc23bdc85d028226ab0450b86f0e728d985d2a2e0f476ce4ae7e24f50325f"
+    },
+    "borrowed-cold-empty-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-left-first-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "borrowed-left-first-display.bin": {
+      "bytes": 1024,
+      "sha256": "81262e426601892a832a5885068cf10a8257f17b42f175481437c0b29dbd3663"
+    },
+    "borrowed-left-first-sample.bin": {
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "borrowed-hold-no-sample-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "borrowed-hold-no-sample-display.bin": {
+      "bytes": 1024,
+      "sha256": "6cb9f977da87a251195e79a5a158dbcbb0f48ae3153d6dfb46ebf6f8d171c515"
+    },
+    "borrowed-hold-no-sample-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-right-first-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "borrowed-right-first-display.bin": {
+      "bytes": 1024,
+      "sha256": "56323aeb2c4ae0793b3a5be5a51e041d374d3caec5587c650f34534e973ffcfe"
+    },
+    "borrowed-right-first-sample.bin": {
+      "bytes": 2048,
+      "sha256": "86d3475cf74f5e08ec3d89109cc304d38c0c55350ef847c238944c4c0fa50c68"
+    },
+    "borrowed-left-second-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0921091fe299c9de7625fd79f439ba98d8ef8de69403e0f1a403c933ffcf0ada"
+    },
+    "borrowed-left-second-display.bin": {
+      "bytes": 1024,
+      "sha256": "94bd7c36378d96ef7e160b036298fc9f5c9b8c3b5c93004303ad1c8251ff7e5c"
+    },
+    "borrowed-left-second-sample.bin": {
+      "bytes": 2048,
+      "sha256": "12574aabd2062855350cd396a2414ae6bad5ead31a51c60c038539d22b005c5c"
+    },
+    "borrowed-reject-left-empty-mean.bin": {
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "borrowed-reject-left-empty-display.bin": {
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "borrowed-reject-left-empty-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-left-restart-mean.bin": {
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "borrowed-left-restart-display.bin": {
+      "bytes": 1024,
+      "sha256": "ede9c18a3b1b5e808d7c69859cd896c6b6cf8f4532f8664ba32ee665387f77a2"
+    },
+    "borrowed-left-restart-sample.bin": {
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "borrowed-invalid-present-mean.bin": {
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "borrowed-invalid-present-display.bin": {
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "borrowed-invalid-present-sample.bin": {
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    }
+  }
+}

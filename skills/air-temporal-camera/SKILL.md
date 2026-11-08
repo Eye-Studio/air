@@ -5,6 +5,15 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Sparse physical provenance: `../../docs/dof-sparse-provenance-2026-11-08.md`.
+Explicit sparse owner/graph; tile8R32Uint binding14, fallback display3+mask4.
+Never fetch absent samples or increment their physical counts. Carry only
+accepted physical history; fallback never enters means. Separate allones guide
+demand; omit empty shading tiles. Extra4B per8x8mask admitted, no newfullview.
+Actual74frame dense/all105readbacks+74hashes exact; empty60guides exact/count0;
+16poison/hold/restart controls pass. NOT automatic mask, ordinary hookup,
+world/water/native image or FPS acceptance. See missing bridge before enabling.
+
 Exact primary scheduling: `../../docs/dof-primary-hoist-2026-11-08.md`.
 Optional graph uses one full-view primary then tiled shading, owner-local opaque
 encoder/resource ticket, immutable packets/exclusive targets. No new allocation

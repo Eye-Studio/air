@@ -55,6 +55,44 @@ const label = pass => pass.pipeline.compute.module.label;
 const entry = (pass, group, binding) => pass.groups[group].entries.find(e => e.binding === binding).resource;
 async function submit(f, ticket) { f.device.queue.submit([]); const p = ticket.afterSubmit(Promise.resolve(null)); await f.settle(); await p; }
 
+function sparseInput(g, f, selected = []) {
+  const o = input(g, f); o.physicalDemand = new Uint32Array(g.plan.tileMaskWords);
+  for (const i of selected) o.physicalDemand[i] = 1;
+  o.fallback = { width: g.plan.width, height: g.plan.height, format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING,
+    createView() { return { texture: this }; } };
+  return o;
+}
+
+test('sparse graph omits empty transport tiles, keeps full central guides and accounts independent demand', async () => {
+  for (const selected of [[], [5], [0, 1, 2, 3, 4, 5]]) {
+    const f = fake(), g = await ready(f, { sparseSamples: true, transportPass: 'view' });
+    assert.equal(g.plan.demandBytes, g.plan.tileMaskBytes * 2);
+    const o = sparseInput(g, f, selected), t = g.encode(o), passes = o.encoder.passes;
+    const guide = passes.findIndex(p => label(p) === 'optical-camera-guide');
+    assert.equal(guide, selected.length ? 2 : 0);
+    assert.equal(g.getStatus().temporal.sampling, 'sparse');
+    if (selected.length) {
+      assert.notEqual(entry(passes[0], 2, 1).texture, entry(passes[guide], 2, 1).texture,
+        'Sample demand must never restrict central guides');
+      assert.equal(passes[1].dispatches.length, (selected.length === 1 ? 1 : g.plan.tileCount) * 6);
+    }
+    assert.equal(g.getStatus().retainedBytes, f.payloadBytes());
+    const display = passes.at(-1);
+    assert.equal(entry(display, 0, 3).texture, o.fallback);
+    t.discard(); await g.dispose(); assert.equal(f.payloadBytes(), 0);
+  }
+});
+
+test('sparse graph rejects missing/wrong physical demand and borrowed fallback before GPU mutation', async () => {
+  const f = fake(), g = await ready(f, { sparseSamples: true });
+  for (const change of [o => { delete o.physicalDemand; }, o => { o.physicalDemand[0] = 2; },
+    o => { delete o.fallback; }, o => { o.fallback.width--; }, o => { o.fallback.usage = 0; }]) {
+    const o = sparseInput(g, f); change(o); const before = f.calls.length;
+    assert.throws(() => g.encode(o)); assert.equal(f.calls.length, before); assert.equal(o.encoder.passes.length, 0);
+  }
+  await g.dispose();
+});
+
 test('constructor admits complete budget before GPU calls; Off allocates nothing and unsupported profiles reject', async () => {
   const f = fake(); assert.throws(() => make(f, { maxBytes: 1 }), /budget/); assert.deepEqual(f.calls, []);
   assert.throws(() => make(f, { h: { ...h, characterVisibility: null } }), /primary contracts/);

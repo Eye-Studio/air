@@ -22,8 +22,9 @@ const camera = (position = [0, 0, 0], orbit = false) => {
   const x = orbit ? -.02 / Math.hypot(.02, 1) : 0, z = orbit ? 1 / Math.hypot(.02, 1) : 1;
   return { position, forward: [x, 0, z], right: [z, 0, -x], up: [0, 1, 0], width: W, height: H, fov: 60, apertureDiameter: .3, focusDistance: 4, ySign: -1 };
 };
-export async function run([modulePath, output, baselineArchive, bindingCache = 'off']) {
+export async function run([modulePath, output, baselineArchive, bindingCache = 'off', sampling = 'dense']) {
   assert.ok(['off', 'on'].includes(bindingCache));
+  assert.ok(['dense', 'all', 'empty'].includes(sampling));
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const b = typeof value === 'string' ? Buffer.from(value) : Buffer.from(value.buffer ?? value, value.byteOffset ?? 0, value.byteLength ?? value.length);
@@ -81,7 +82,9 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
       const previous = createCharacterPreviousGeometry({ indices: poses[0].indices, vertexCount: poses[0].vertexCount }); previous.update({ positions: poses[0].positions, poseGeneration: 0 });
       const previousBuffer = buffer(previous.data, storage), policyBuffer = buffer(16, uniformUsage);
       const h = withApertureLensState(withCharacterBvhVisibility(await loadRayTransport('glass'))), params = { maxSpheres: 32, worldGeometry: false, primaryWater: false, cloudTransport: false, primarySkyDeferred: false, lineLighting: false };
-      graph = createWebGPUOpticalCameraGraph({ device, h, params, features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, bindingCache: bindingCache === 'on', saveSource: (id, code) => save(`${id}.wgsl`, code) });
+      graph = createWebGPUOpticalCameraGraph({ device, h, params, features: { reflections: true, glossy: true }, sceneLayout: layout, width: W, height: H, inspect: true, bindingCache: bindingCache === 'on', sparseSamples: sampling !== 'dense', saveSource: (id, code) => save(`${id}.wgsl`, code) });
+      const fallback = sampling !== 'dense' ? own(device.createTexture({ size: [W, H], format: 'rgba32float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST })) : null;
+      if (fallback) device.queue.writeTexture({ texture: fallback }, Float32Array.from({ length: N * 4 }, (_, i) => [2, 4, 8, 13][i % 4]), { bytesPerRow: W * 16 }, [W, H]);
       assert.equal(await graph.prepare(), false); assert.equal(graph.getStatus().retainedBytes, 0); assert.equal(await graph.prepare({ enabled: true }), true);
       const before = graph.getStatus(), query = timestamp ? own(device.createQuerySet({ type: 'timestamp', count: 148 })) : null;
       const queryBuffer = query ? buffer(74 * 256, GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC) : null;
@@ -108,7 +111,8 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
         device.pushErrorScope('validation'); const e = device.createCommandEncoder();
         if (query) { const p = e.beginComputePass({ timestampWrites: { querySet: query, beginningOfPassWriteIndex: f * 2 } }); p.end(); }
         const ticket = graph.encode({ encoder: e, sceneGroup, frame: { generation: f + 1, viewId: 'camera', sceneEpoch: 1, opticsEpoch: f >= 72 ? 2 : 1, transportEpoch: 1, originEpoch: 1 },
-          sequence: { sampleIndex: f % 64, count: 64, seed: 0 }, guidePolicyBuffer: policyBuffer, previousGeometryBuffer: previousBuffer, reactivePlan });
+          sequence: { sampleIndex: f % 64, count: 64, seed: 0 }, guidePolicyBuffer: policyBuffer, previousGeometryBuffer: previousBuffer, reactivePlan,
+          ...(fallback ? { fallback, physicalDemand: new Uint32Array(graph.plan.tileMaskWords).fill(sampling === 'all' ? 1 : 0) } : {}) });
         if (query) { const p = e.beginComputePass({ timestampWrites: { querySet: query, endOfPassWriteIndex: f * 2 + 1 } }); p.end(); e.resolveQuerySet(query, f * 2, 2, queryBuffer, f * 256); e.copyBufferToBuffer(queryBuffer, f * 256, readQuery, f * 256, 16); }
         const snapshot = f === 0 || f >= 64 || [3, 15, 31, 63].includes(f), specs = [['sample', ticket.inspection.sample, 8], ...(snapshot ? [['guide', ticket.inspection.guide, 16], ['normal', ticket.inspection.normal, 8], ['motion', ticket.inspection.motion, 8], ['mask', ticket.inspection.reactive, 4], ['mean', ticket.inspection.mean, 16], ['display', ticket.output, 8]] : [])];
         const reads = specs.map(([id, t, bpp]) => { const row = Math.ceil(W * bpp / 256) * 256, b = buffer(row * H, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ); e.copyTextureToBuffer({ texture: t }, { buffer: b, bytesPerRow: row }, [W, H]); return { id, b, row, bpp }; });
@@ -116,8 +120,15 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
         for (const { id, b, row, bpp } of reads) { await b.mapAsync(GPUMapMode.READ); try { const data = new Uint8Array(b.getMappedRange()); raw[id] = Buffer.concat(Array.from({ length: H }, (_, y) => Buffer.from(data.subarray(y * row, y * row + W * bpp)))); } finally { b.unmap(); } if (snapshot) await save(`frame${f + 1}-${id}.bin`, raw[id]); }
         for (let i = 0; i < N * 4; i++) assert.ok(Number.isFinite(decodeHalf(raw.sample.readUInt16LE(i * 2))), 'Fresh physical HDR must be finite');
         if (baseline) {
-          assert.equal(sha(raw.sample), baseline.records[f].sampleSha256, 'Fresh transport must remain unchanged');
-          if (snapshot) for (const [id, bytes] of Object.entries(raw)) await compare(`frame${f + 1}-${id}.bin`, bytes);
+          if (sampling !== 'empty') assert.equal(sha(raw.sample), baseline.records[f].sampleSha256, 'Fresh transport must remain unchanged');
+          if (snapshot) for (const [id, bytes] of Object.entries(raw))
+            if (sampling !== 'empty' || ['guide', 'normal', 'motion', 'mask'].includes(id)) await compare(`frame${f + 1}-${id}.bin`, bytes);
+        }
+        if (sampling === 'empty' && snapshot) for (let i = 0; i < N; i++) {
+          for (let c = 0; c < 4; c++) {
+            assert.equal(raw.mean.readFloatLE(i * 16 + c * 4), 0, 'Fallback must never enter physical history');
+            assert.equal(decodeHalf(raw.display.readUInt16LE(i * 8 + c * 2)), [2, 4, 8, 13][c]);
+          }
         }
         if (f < 64) staticSamples.push(raw.sample);
         let maskPixels = null, maxMotion = null, minimumCount = null;
@@ -126,7 +137,7 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
           for (let i = 0; i < N; i++) { maskPixels += raw.mask[i * 4] > 0; maxMotion = Math.max(maxMotion, Math.hypot(decodeHalf(raw.motion.readUInt16LE(i * 8)), decodeHalf(raw.motion.readUInt16LE(i * 8 + 2)))); minimumCount = Math.min(minimumCount, raw.mean.readFloatLE(i * 16 + 12));
             for (let c = 0; c < 4; c++) assert.ok(Number.isFinite(raw.mean.readFloatLE(i * 16 + c * 4))); }
           if (f === 0) { staticGuide = raw.guide; captured.push(sha(raw.guide)); }
-          if (f < 64) { assert.deepEqual(raw.guide, staticGuide); assert.equal(maxMotion, 0); if (f) { assert.equal(maskPixels, 0); assert.ok(Math.abs(minimumCount - f) < .0001); } }
+          if (f < 64) { assert.deepEqual(raw.guide, staticGuide); assert.equal(maxMotion, 0); if (f) { assert.equal(maskPixels, 0); assert.ok(Math.abs(minimumCount - (sampling === 'empty' ? 0 : f)) < .0001); } }
           images.push({ frame: f + 1, bytes: raw.display });
         }
         if (f >= 1 && f < 64) for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) reference[i * 3 + c] += decodeHalf(raw.sample.readUInt16LE(i * 8 + c * 2)) / 63;
@@ -143,9 +154,9 @@ export async function run([modulePath, output, baselineArchive, bindingCache = '
       const preview = new PNG({ width: W * 3, height: H * 2 });
       for (const [slot, frame] of [4, 16, 64, 65, 69, 73].entries()) { const data = images.find(i => i.frame === frame).bytes; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x, q = ((Math.floor(slot / 3) * H + y) * W * 3 + slot % 3 * W + x) * 4; for (let c = 0; c < 3; c++) { const v = Math.max(0, decodeHalf(data.readUInt16LE(p * 8 + c * 2))); preview.data[q + c] = Math.round(255 * (v / (1 + v)) ** (1 / 2.2)); } preview.data[q + 3] = 255; } } await save('preview.png', PNG.sync.write(preview));
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []); const beforeDispose = graph.getStatus(); await graph.dispose();
-      return { executionPassed: true, size: [W, H], frames: 74, sourceAsset: poses[0].sourceAsset, characterTriangles: 94800, freshTransport: true, retainedHdrInputs: false,
+      return { executionPassed: true, size: [W, H], frames: 74, sampling, sourceAsset: poses[0].sourceAsset, characterTriangles: 94800, freshTransport: sampling !== 'empty', retainedHdrInputs: false,
         records, maxMeanError, before, beforeDispose, afterDispose: graph.getStatus(), timestamp, errors,
-        baselineComparison: baseline ? { byteExactReadbacks: comparedReadbacks, sampleFrames: 74, baselineArchive: baselineArchive.split(/[\\/]/).at(-1), savedBytes: baseline.before.budgetBytes - before.budgetBytes } : null,
+        baselineComparison: baseline ? { byteExactReadbacks: comparedReadbacks, sampleFrames: sampling === 'empty' ? 0 : 74, baselineArchive: baselineArchive.split(/[\\/]/).at(-1), savedBytes: baseline.before.budgetBytes - before.budgetBytes } : null,
         qualityAccepted: false, performanceAccepted: false, ordinaryAccepted: false,
         scope: 'Fresh Direct/Specular/Glossy physical sample, central full-mesh guide, transport support and temporal owner in one graph with real pose/sphere/camera/optics changes. Controlled dry point-lit scene, not ordinary game/line/world/water/indirect/native GPU or game FPS.' };
     } catch (e) { failure = e; throw e; }

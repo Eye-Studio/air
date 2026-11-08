@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sparse optical input ownership: `../../docs/dof-sparse-provenance-2026-11-08.md`.
+Optional graph physical-demand texture DISTINCT from allones centralguide mask.
+Borrowed reconstructed fallback never physicalcount/history. Skip empty tiles,
+budget extra4B/8x8mask before allocations. Actualsubmit-before-nextencode protects
+shared demand queuewrite. Dense defaults unchanged; ordinary/platform parity OPEN.
+
 Wide optical masks: `../../docs/dof-wide-support-2026-11-08.md`.3textures,
 ceil(log2W)+ceil(log2H) maximum32BUBs perflight, each immutable/fenced. Caller
 negotiates graph.reactiveDilationLimit; legacylinear384API unchanged. Added

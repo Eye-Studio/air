@@ -1,0 +1,728 @@
+{
+  "mode": "optical-sparse",
+  "scope": "Actual sparse temporal ownership/provenance controls; synthetic guides/radiance, not ordinary game imagery or FPS.",
+  "artifacts": {
+    "source-rhi__webgpu-optical-temporal-owner.mjs.txt": {
+      "file": "gpu/source-rhi__webgpu-optical-temporal-owner.mjs.txt",
+      "compressed": false,
+      "bytes": 15675,
+      "sha256": "1a90e7be91e8b31cd0ae9f040b4e0c9c45ab25b2bac1d9ceb0bb2d08f8c906a3",
+      "storedBytes": 15675,
+      "storedSha256": "1a90e7be91e8b31cd0ae9f040b4e0c9c45ab25b2bac1d9ceb0bb2d08f8c906a3"
+    },
+    "source-shaders__webgpu__optical-temporal-sparse.mjs.txt": {
+      "file": "gpu/source-shaders__webgpu__optical-temporal-sparse.mjs.txt",
+      "compressed": false,
+      "bytes": 4479,
+      "sha256": "fb109ece9c11d2097f541c33943ed3388333dc56e6e25a89aacf2b590de41b47",
+      "storedBytes": 4479,
+      "storedSha256": "fb109ece9c11d2097f541c33943ed3388333dc56e6e25a89aacf2b590de41b47"
+    },
+    "source-tools__optical-sparse-gpu.mjs.txt": {
+      "file": "gpu/source-tools__optical-sparse-gpu.mjs.txt",
+      "compressed": false,
+      "bytes": 8533,
+      "sha256": "337c3a203da3b98241a6614b78983e74c688a5c7c8a0107abcc7c93c5610dff5",
+      "storedBytes": 8533,
+      "storedSha256": "337c3a203da3b98241a6614b78983e74c688a5c7c8a0107abcc7c93c5610dff5"
+    },
+    "owned-resolve.wgsl": {
+      "file": "gpu/owned-resolve.wgsl",
+      "compressed": false,
+      "bytes": 5054,
+      "sha256": "8b78314c72e5a855c7c331ac9a50ef1289e0193026b76e4c2a90d0bc18459209",
+      "storedBytes": 5054,
+      "storedSha256": "8b78314c72e5a855c7c331ac9a50ef1289e0193026b76e4c2a90d0bc18459209"
+    },
+    "owned-display.wgsl": {
+      "file": "gpu/owned-display.wgsl",
+      "compressed": false,
+      "bytes": 1178,
+      "sha256": "88c4ab9b1f83a1679bd98e2c37fea5583e73f2fcbcdd7461748efba76301b61b",
+      "storedBytes": 1178,
+      "storedSha256": "88c4ab9b1f83a1679bd98e2c37fea5583e73f2fcbcdd7461748efba76301b61b"
+    },
+    "owned-cold-empty-mean.bin": {
+      "file": "gpu/owned-cold-empty-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "storedBytes": 2048,
+      "storedSha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "owned-cold-empty-display.bin": {
+      "file": "gpu/owned-cold-empty-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "134cc23bdc85d028226ab0450b86f0e728d985d2a2e0f476ce4ae7e24f50325f",
+      "storedBytes": 1024,
+      "storedSha256": "134cc23bdc85d028226ab0450b86f0e728d985d2a2e0f476ce4ae7e24f50325f"
+    },
+    "owned-cold-empty-sample.bin": {
+      "file": "gpu/owned-cold-empty-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "owned-left-first-mean.bin": {
+      "file": "gpu/owned-left-first-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6",
+      "storedBytes": 2048,
+      "storedSha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "owned-left-first-display.bin": {
+      "file": "gpu/owned-left-first-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "81262e426601892a832a5885068cf10a8257f17b42f175481437c0b29dbd3663",
+      "storedBytes": 1024,
+      "storedSha256": "81262e426601892a832a5885068cf10a8257f17b42f175481437c0b29dbd3663"
+    },
+    "owned-left-first-sample.bin": {
+      "file": "gpu/owned-left-first-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e",
+      "storedBytes": 2048,
+      "storedSha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "owned-hold-no-sample-mean.bin": {
+      "file": "gpu/owned-hold-no-sample-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6",
+      "storedBytes": 2048,
+      "storedSha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "owned-hold-no-sample-display.bin": {
+      "file": "gpu/owned-hold-no-sample-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "6cb9f977da87a251195e79a5a158dbcbb0f48ae3153d6dfb46ebf6f8d171c515",
+      "storedBytes": 1024,
+      "storedSha256": "6cb9f977da87a251195e79a5a158dbcbb0f48ae3153d6dfb46ebf6f8d171c515"
+    },
+    "owned-hold-no-sample-sample.bin": {
+      "file": "gpu/owned-hold-no-sample-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "owned-right-first-mean.bin": {
+      "file": "gpu/owned-right-first-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462",
+      "storedBytes": 2048,
+      "storedSha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "owned-right-first-display.bin": {
+      "file": "gpu/owned-right-first-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "56323aeb2c4ae0793b3a5be5a51e041d374d3caec5587c650f34534e973ffcfe",
+      "storedBytes": 1024,
+      "storedSha256": "56323aeb2c4ae0793b3a5be5a51e041d374d3caec5587c650f34534e973ffcfe"
+    },
+    "owned-right-first-sample.bin": {
+      "file": "gpu/owned-right-first-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "86d3475cf74f5e08ec3d89109cc304d38c0c55350ef847c238944c4c0fa50c68",
+      "storedBytes": 2048,
+      "storedSha256": "86d3475cf74f5e08ec3d89109cc304d38c0c55350ef847c238944c4c0fa50c68"
+    },
+    "owned-left-second-mean.bin": {
+      "file": "gpu/owned-left-second-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0921091fe299c9de7625fd79f439ba98d8ef8de69403e0f1a403c933ffcf0ada",
+      "storedBytes": 2048,
+      "storedSha256": "0921091fe299c9de7625fd79f439ba98d8ef8de69403e0f1a403c933ffcf0ada"
+    },
+    "owned-left-second-display.bin": {
+      "file": "gpu/owned-left-second-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "94bd7c36378d96ef7e160b036298fc9f5c9b8c3b5c93004303ad1c8251ff7e5c",
+      "storedBytes": 1024,
+      "storedSha256": "94bd7c36378d96ef7e160b036298fc9f5c9b8c3b5c93004303ad1c8251ff7e5c"
+    },
+    "owned-left-second-sample.bin": {
+      "file": "gpu/owned-left-second-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "12574aabd2062855350cd396a2414ae6bad5ead31a51c60c038539d22b005c5c",
+      "storedBytes": 2048,
+      "storedSha256": "12574aabd2062855350cd396a2414ae6bad5ead31a51c60c038539d22b005c5c"
+    },
+    "owned-reject-left-empty-mean.bin": {
+      "file": "gpu/owned-reject-left-empty-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007",
+      "storedBytes": 2048,
+      "storedSha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "owned-reject-left-empty-display.bin": {
+      "file": "gpu/owned-reject-left-empty-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7",
+      "storedBytes": 1024,
+      "storedSha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "owned-reject-left-empty-sample.bin": {
+      "file": "gpu/owned-reject-left-empty-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "owned-left-restart-mean.bin": {
+      "file": "gpu/owned-left-restart-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462",
+      "storedBytes": 2048,
+      "storedSha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "owned-left-restart-display.bin": {
+      "file": "gpu/owned-left-restart-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "ede9c18a3b1b5e808d7c69859cd896c6b6cf8f4532f8664ba32ee665387f77a2",
+      "storedBytes": 1024,
+      "storedSha256": "ede9c18a3b1b5e808d7c69859cd896c6b6cf8f4532f8664ba32ee665387f77a2"
+    },
+    "owned-left-restart-sample.bin": {
+      "file": "gpu/owned-left-restart-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e",
+      "storedBytes": 2048,
+      "storedSha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "owned-invalid-present-mean.bin": {
+      "file": "gpu/owned-invalid-present-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007",
+      "storedBytes": 2048,
+      "storedSha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "owned-invalid-present-display.bin": {
+      "file": "gpu/owned-invalid-present-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7",
+      "storedBytes": 1024,
+      "storedSha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "owned-invalid-present-sample.bin": {
+      "file": "gpu/owned-invalid-present-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-resolve.wgsl": {
+      "file": "gpu/borrowed-resolve.wgsl",
+      "compressed": false,
+      "bytes": 4702,
+      "sha256": "5fbfa79152289415e21925759125678578d589cef3ac9ecc6a9bf04eed99f4c8",
+      "storedBytes": 4702,
+      "storedSha256": "5fbfa79152289415e21925759125678578d589cef3ac9ecc6a9bf04eed99f4c8"
+    },
+    "borrowed-display.wgsl": {
+      "file": "gpu/borrowed-display.wgsl",
+      "compressed": false,
+      "bytes": 1178,
+      "sha256": "88c4ab9b1f83a1679bd98e2c37fea5583e73f2fcbcdd7461748efba76301b61b",
+      "storedBytes": 1178,
+      "storedSha256": "88c4ab9b1f83a1679bd98e2c37fea5583e73f2fcbcdd7461748efba76301b61b"
+    },
+    "borrowed-cold-empty-mean.bin": {
+      "file": "gpu/borrowed-cold-empty-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "storedBytes": 2048,
+      "storedSha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+    },
+    "borrowed-cold-empty-display.bin": {
+      "file": "gpu/borrowed-cold-empty-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "134cc23bdc85d028226ab0450b86f0e728d985d2a2e0f476ce4ae7e24f50325f",
+      "storedBytes": 1024,
+      "storedSha256": "134cc23bdc85d028226ab0450b86f0e728d985d2a2e0f476ce4ae7e24f50325f"
+    },
+    "borrowed-cold-empty-sample.bin": {
+      "file": "gpu/borrowed-cold-empty-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-left-first-mean.bin": {
+      "file": "gpu/borrowed-left-first-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6",
+      "storedBytes": 2048,
+      "storedSha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "borrowed-left-first-display.bin": {
+      "file": "gpu/borrowed-left-first-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "81262e426601892a832a5885068cf10a8257f17b42f175481437c0b29dbd3663",
+      "storedBytes": 1024,
+      "storedSha256": "81262e426601892a832a5885068cf10a8257f17b42f175481437c0b29dbd3663"
+    },
+    "borrowed-left-first-sample.bin": {
+      "file": "gpu/borrowed-left-first-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e",
+      "storedBytes": 2048,
+      "storedSha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "borrowed-hold-no-sample-mean.bin": {
+      "file": "gpu/borrowed-hold-no-sample-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6",
+      "storedBytes": 2048,
+      "storedSha256": "0c203617190dca3347ad3510efaa1216810980db7298c3260ac6666be88c83b6"
+    },
+    "borrowed-hold-no-sample-display.bin": {
+      "file": "gpu/borrowed-hold-no-sample-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "6cb9f977da87a251195e79a5a158dbcbb0f48ae3153d6dfb46ebf6f8d171c515",
+      "storedBytes": 1024,
+      "storedSha256": "6cb9f977da87a251195e79a5a158dbcbb0f48ae3153d6dfb46ebf6f8d171c515"
+    },
+    "borrowed-hold-no-sample-sample.bin": {
+      "file": "gpu/borrowed-hold-no-sample-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-right-first-mean.bin": {
+      "file": "gpu/borrowed-right-first-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462",
+      "storedBytes": 2048,
+      "storedSha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "borrowed-right-first-display.bin": {
+      "file": "gpu/borrowed-right-first-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "56323aeb2c4ae0793b3a5be5a51e041d374d3caec5587c650f34534e973ffcfe",
+      "storedBytes": 1024,
+      "storedSha256": "56323aeb2c4ae0793b3a5be5a51e041d374d3caec5587c650f34534e973ffcfe"
+    },
+    "borrowed-right-first-sample.bin": {
+      "file": "gpu/borrowed-right-first-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "86d3475cf74f5e08ec3d89109cc304d38c0c55350ef847c238944c4c0fa50c68",
+      "storedBytes": 2048,
+      "storedSha256": "86d3475cf74f5e08ec3d89109cc304d38c0c55350ef847c238944c4c0fa50c68"
+    },
+    "borrowed-left-second-mean.bin": {
+      "file": "gpu/borrowed-left-second-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0921091fe299c9de7625fd79f439ba98d8ef8de69403e0f1a403c933ffcf0ada",
+      "storedBytes": 2048,
+      "storedSha256": "0921091fe299c9de7625fd79f439ba98d8ef8de69403e0f1a403c933ffcf0ada"
+    },
+    "borrowed-left-second-display.bin": {
+      "file": "gpu/borrowed-left-second-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "94bd7c36378d96ef7e160b036298fc9f5c9b8c3b5c93004303ad1c8251ff7e5c",
+      "storedBytes": 1024,
+      "storedSha256": "94bd7c36378d96ef7e160b036298fc9f5c9b8c3b5c93004303ad1c8251ff7e5c"
+    },
+    "borrowed-left-second-sample.bin": {
+      "file": "gpu/borrowed-left-second-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "12574aabd2062855350cd396a2414ae6bad5ead31a51c60c038539d22b005c5c",
+      "storedBytes": 2048,
+      "storedSha256": "12574aabd2062855350cd396a2414ae6bad5ead31a51c60c038539d22b005c5c"
+    },
+    "borrowed-reject-left-empty-mean.bin": {
+      "file": "gpu/borrowed-reject-left-empty-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007",
+      "storedBytes": 2048,
+      "storedSha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "borrowed-reject-left-empty-display.bin": {
+      "file": "gpu/borrowed-reject-left-empty-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7",
+      "storedBytes": 1024,
+      "storedSha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "borrowed-reject-left-empty-sample.bin": {
+      "file": "gpu/borrowed-reject-left-empty-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "borrowed-left-restart-mean.bin": {
+      "file": "gpu/borrowed-left-restart-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462",
+      "storedBytes": 2048,
+      "storedSha256": "0614e70bf9d74013e1711bed16a939797f5626b146533a52634f6db4e8b5d462"
+    },
+    "borrowed-left-restart-display.bin": {
+      "file": "gpu/borrowed-left-restart-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "ede9c18a3b1b5e808d7c69859cd896c6b6cf8f4532f8664ba32ee665387f77a2",
+      "storedBytes": 1024,
+      "storedSha256": "ede9c18a3b1b5e808d7c69859cd896c6b6cf8f4532f8664ba32ee665387f77a2"
+    },
+    "borrowed-left-restart-sample.bin": {
+      "file": "gpu/borrowed-left-restart-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e",
+      "storedBytes": 2048,
+      "storedSha256": "bc4ea81c4cbd9d9f3a6d0a3570e235bb2a2f9dcdf979d7260f62a82ba2006c1e"
+    },
+    "borrowed-invalid-present-mean.bin": {
+      "file": "gpu/borrowed-invalid-present-mean.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007",
+      "storedBytes": 2048,
+      "storedSha256": "e4585cba09ef78f93d5e5a766567534fe9d49d46e239a3d496fea9caf9763007"
+    },
+    "borrowed-invalid-present-display.bin": {
+      "file": "gpu/borrowed-invalid-present-display.bin",
+      "compressed": false,
+      "bytes": 1024,
+      "sha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7",
+      "storedBytes": 1024,
+      "storedSha256": "1251890db21a71b7c1dbe6d308db711091d8e9a2a68b32ee161c1b0a6044e0a7"
+    },
+    "borrowed-invalid-present-sample.bin": {
+      "file": "gpu/borrowed-invalid-present-sample.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104",
+      "storedBytes": 2048,
+      "storedSha256": "34f4b3efd43fd77d16449c5a4fbf63efdf2ed14022e3f5619f8f3ced7a50e104"
+    },
+    "report.json": {
+      "file": "gpu/report.json",
+      "compressed": false,
+      "bytes": 13753,
+      "sha256": "7da398347b9cb68844ca36a7c5c46599a87714400444dc9a7e0ec62384af00d5",
+      "storedBytes": 13753,
+      "storedSha256": "7da398347b9cb68844ca36a7c5c46599a87714400444dc9a7e0ec62384af00d5"
+    }
+  },
+  "sources": {
+    "engine/render/optical-reactive-plan.mjs": {
+      "file": "../optical-wide-motion-20261108/sources/engine__render__optical-reactive-plan.mjs.txt",
+      "bytes": 10102,
+      "sha256": "799b5a61f869e2042f5c3584500615832e5e2248cec5c8724f0babcf493d8cfa"
+    },
+    "shaders/webgpu/optical-reactive-support.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__optical-reactive-support.mjs.txt",
+      "bytes": 4770,
+      "sha256": "a1f3da4ba343c0a49079fa62ef835e4956fc109dd58d01cc1953288eaad1c2d9"
+    },
+    "shaders/webgpu/ray-dof-reactive.js": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__ray-dof-reactive.js.txt",
+      "bytes": 3444,
+      "sha256": "c8a731d14c7ac091ecee08956fdf33270494e7e599e3364564ec6876578c6c62"
+    },
+    "rhi/webgpu-optical-reactive.mjs": {
+      "file": "../optical-wide-motion-20261108/sources/rhi__webgpu-optical-reactive.mjs.txt",
+      "bytes": 7748,
+      "sha256": "796d66a493024d2d7401cc98a8ddd4cd32ec1a13a50c357b118a4982a0b89596"
+    },
+    "rhi/webgpu-optical-temporal-owner.mjs": {
+      "file": "../optical-sparse-dense-20261108/sources/rhi__webgpu-optical-temporal-owner.mjs.txt",
+      "bytes": 15675,
+      "sha256": "1a90e7be91e8b31cd0ae9f040b4e0c9c45ab25b2bac1d9ceb0bb2d08f8c906a3"
+    },
+    "shaders/webgpu/optical-temporal-resolve.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__optical-temporal-resolve.mjs.txt",
+      "bytes": 5634,
+      "sha256": "2ba8be8e793c1f05d1800f56b239c9e9576ac50356845db49806e6e26c152096"
+    },
+    "engine/render/optical-temporal-frame.mjs": {
+      "file": "../optical-live-graph-20261108/sources/engine__render__optical-temporal-frame.mjs.txt",
+      "bytes": 1660,
+      "sha256": "d4da27b673a76ea6a052da7677a7d7d04fff1f2fe321b37d8c67fcbefe8cd04b"
+    },
+    "engine/render/optical-temporal-settings.mjs": {
+      "file": "../optical-live-graph-20261108/sources/engine__render__optical-temporal-settings.mjs.txt",
+      "bytes": 1364,
+      "sha256": "5102488c5cb41cb72d2f286c74b4ecc8d5b91fd16c0fa5aa3e62bd52a581f6cd"
+    },
+    "tools/optical-reactive-support-gpu.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__optical-reactive-support-gpu.mjs.txt",
+      "bytes": 16385,
+      "sha256": "4a7215e77255fe5e3e825631cdf0f7b15f93a1b36f2b727121e0543fbfadd5c2"
+    },
+    "native/tools/export-optical-reactive-support.mjs": {
+      "file": "../optical-live-graph-20261108/sources/native__tools__export-optical-reactive-support.mjs.txt",
+      "bytes": 2531,
+      "sha256": "8083bb692f05fbd64ce28f7296b91f9e8b31df2dee682327491f5901279e80e1"
+    },
+    "tools/dawn-runtime-owner.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__dawn-runtime-owner.mjs.txt",
+      "bytes": 397,
+      "sha256": "3fa4c7eb52bafc3b173153a5fdd37dc0c6be023aedf54e13413706723685054c"
+    },
+    "shaders/webgpu/optical-temporal-borrowed-guides.mjs": {
+      "file": "../optical-borrowed-guides-20261108/sources/shaders__webgpu__optical-temporal-borrowed-guides.mjs.txt",
+      "bytes": 1034,
+      "sha256": "2e7ee2c4da601e9124a2a59fb8e8ff9ca6256278af546f198f5670bf04524461"
+    },
+    "tools/optical-temporal-owner-gpu.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__optical-temporal-owner-gpu.mjs.txt",
+      "bytes": 10389,
+      "sha256": "939224171c77c2a143dc01fe9be799779c6bb439c5540ebd90bbd0669c664dad"
+    },
+    "native/tools/export-optical-temporal.mjs": {
+      "file": "../optical-live-graph-20261108/sources/native__tools__export-optical-temporal.mjs.txt",
+      "bytes": 2460,
+      "sha256": "1830b252ae7c05a22b67fec15acd50dea5130295cfbac0be1f625a73d8e4fa4a"
+    },
+    "shaders/webgpu/optical-temporal-sparse.mjs": {
+      "file": "../optical-sparse-dense-20261108/sources/shaders__webgpu__optical-temporal-sparse.mjs.txt",
+      "bytes": 4479,
+      "sha256": "fb109ece9c11d2097f541c33943ed3388333dc56e6e25a89aacf2b590de41b47"
+    },
+    "engine/render/optical-physical-demand.mjs": {
+      "file": "../optical-sparse-dense-20261108/sources/engine__render__optical-physical-demand.mjs.txt",
+      "bytes": 1546,
+      "sha256": "25071862eba25eb61e79ba0f30dbbed09f01fd89136a667374a52649cb7642cc"
+    },
+    "tools/optical-sparse-gpu.mjs": {
+      "file": "../optical-sparse-dense-20261108/sources/tools__optical-sparse-gpu.mjs.txt",
+      "bytes": 8533,
+      "sha256": "337c3a203da3b98241a6614b78983e74c688a5c7c8a0107abcc7c93c5610dff5"
+    },
+    "shaders/webgpu/optical-reactive-steps.mjs": {
+      "file": "../optical-wide-motion-20261108/sources/shaders__webgpu__optical-reactive-steps.mjs.txt",
+      "bytes": 2376,
+      "sha256": "1d1ee4d26d1a6901a40d4692e30afa40aa361d3d856b5d97989054783b7b8eaa"
+    },
+    "engine/render/optical-dilation-plan.mjs": {
+      "file": "../optical-wide-motion-20261108/sources/engine__render__optical-dilation-plan.mjs.txt",
+      "bytes": 1449,
+      "sha256": "cdba6de5f950be9ccff9fcfd7e50310c6fe371d5244f2be1ec03bfdf549913b2"
+    },
+    "tools/aperture-specular-gpu.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__aperture-specular-gpu.mjs.txt",
+      "bytes": 10254,
+      "sha256": "362716d5cc01e501779cbced4b5769894dea7c9192ee332253a1d47cedad0e08"
+    },
+    "tools/helpers/aperture-specular-fixture.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__helpers__aperture-specular-fixture.mjs.txt",
+      "bytes": 6971,
+      "sha256": "d2e6332bef425533ada010bbaed1b9548d0ab51d1edf17fb5f467dede91081df"
+    },
+    "shaders/webgpu/aperture-lens-specular.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__aperture-lens-specular.mjs.txt",
+      "bytes": 6597,
+      "sha256": "65fd31f00a16665a3726a967d6985cec176c685296d48c90cd43e761eb409271"
+    },
+    "native/tools/export-aperture-specular.mjs": {
+      "file": "../optical-live-graph-20261108/sources/native__tools__export-aperture-specular.mjs.txt",
+      "bytes": 2628,
+      "sha256": "2992d8cfc9da61c34244f16f3edf9cd8053eceed6963af4fda1c821cddcc5e90"
+    },
+    "native/tools/export-aperture-direct.mjs": {
+      "file": "../optical-live-graph-20261108/sources/native__tools__export-aperture-direct.mjs.txt",
+      "bytes": 3440,
+      "sha256": "976589223a9aa967d5b8fc095c8ef16de7773608287e0fd8b87ab0b51575695f"
+    },
+    "engine/render/aperture-lens-state-plan.mjs": {
+      "file": "../optical-live-graph-20261108/sources/engine__render__aperture-lens-state-plan.mjs.txt",
+      "bytes": 2795,
+      "sha256": "2b240d5798747d59bb417c83ccd02fa4ce09698b5e9c0f1b59000002d80351cf"
+    },
+    "shaders/webgpu/aperture-lens-state.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__aperture-lens-state.mjs.txt",
+      "bytes": 5183,
+      "sha256": "6f96eb77bb64d313f4abbecdbac69f3c93387cdd100296f29dad79732c64389a"
+    },
+    "shaders/webgpu/ray-specular-transport-builder.js": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__ray-specular-transport-builder.js.txt",
+      "bytes": 22592,
+      "sha256": "0f778e60496eeb3adca13268e7a1a2da4784bdf3cb8271d2a63f5b0cd692297c"
+    },
+    "shaders/webgpu/ray-lighting-stage-builder.js": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__ray-lighting-stage-builder.js.txt",
+      "bytes": 13855,
+      "sha256": "b2380e50f6608bf17614a1fdcc46f96e763e5e7c94a13b9a09619a490acfe41b"
+    },
+    "shaders/webgpu/ray-pro-effects-reflect.js": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__ray-pro-effects-reflect.js.txt",
+      "bytes": 2516,
+      "sha256": "5feb65c90dacd7cb9621ba4b537f46b27ddcaf9889e1ae583e713265a4eaf30f"
+    },
+    "shaders/webgpu/ray-header.js": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__ray-header.js.txt",
+      "bytes": 10118,
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e"
+    },
+    "tools/helpers/aperture-pixel-fixture.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__helpers__aperture-pixel-fixture.mjs.txt",
+      "bytes": 12643,
+      "sha256": "bf6456303728f04918d4adc3045d670f1de1e2d22f3bdcac1ce641bf0ad1902d"
+    },
+    "tools/dof-occlusion-reference.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__dof-occlusion-reference.mjs.txt",
+      "bytes": 3718,
+      "sha256": "5cf988ea9a9e69f477ef983ed44382e39346d1c98a309ffb61053dad591f4116"
+    },
+    "tools/aperture-frame-reference.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__aperture-frame-reference.mjs.txt",
+      "bytes": 3191,
+      "sha256": "5bad79836a48cff32ff0b5045b87668466ec1adbda4252df61886f0cfc662c78"
+    },
+    "tools/aperture-transport-frame-gpu.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__aperture-transport-frame-gpu.mjs.txt",
+      "bytes": 15541,
+      "sha256": "484b9725b2df9fd76b3b63a3bf1de81137aa84b6b1645c9cf4d404d4b3ed62b3"
+    },
+    "tools/aperture-transport-batch-gpu.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__aperture-transport-batch-gpu.mjs.txt",
+      "bytes": 17151,
+      "sha256": "906b5f3ce135ea0f67b0b8d5b0faca8f37e02dfc64636e40f6fe6c52925ac240"
+    },
+    "rhi/webgpu-aperture-transport.mjs": {
+      "file": "../optical-primary-hoist-motion-20261108/sources/rhi__webgpu-aperture-transport.mjs.txt",
+      "bytes": 19849,
+      "sha256": "14b9df079b6ec5c04a08b1e5bb04164c2dba8b105970c9e9dcd9e1888b66b76f"
+    },
+    "rhi/webgpu-aperture-integration-owner.mjs": {
+      "file": "../optical-live-graph-20261108/sources/rhi__webgpu-aperture-integration-owner.mjs.txt",
+      "bytes": 16296,
+      "sha256": "0048947024e8d4e673d927975ec90f37b196315b3afeb2cfed1449212968ea08"
+    },
+    "shaders/webgpu/aperture-transport-graph.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__aperture-transport-graph.mjs.txt",
+      "bytes": 3489,
+      "sha256": "8ce8e2942b25629dc8dd37857eb3df5d39181f4dca1ad09480b01029b3fb619f"
+    },
+    "shaders/webgpu/aperture-primary-tile.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__aperture-primary-tile.mjs.txt",
+      "bytes": 2221,
+      "sha256": "65ec0fb516ff6e6678a8e544e7518ac021d0942c629aaa9f8cadf596628d3078"
+    },
+    "shaders/webgpu/ray-primary-gbuffer.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__ray-primary-gbuffer.mjs.txt",
+      "bytes": 1141,
+      "sha256": "67b24ed6ddedfc8a826a980c791c141225b60abbda5af549bef6d2f672280319"
+    },
+    "shaders/webgpu/aperture-lens-glossy.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__aperture-lens-glossy.mjs.txt",
+      "bytes": 1068,
+      "sha256": "ed780e4434971d3c10f6bd8d412419ad34104aef9327b85ba9203b93abf695c1"
+    },
+    "shaders/webgpu/glossy-dry-compact.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__glossy-dry-compact.mjs.txt",
+      "bytes": 7378,
+      "sha256": "a9fa970441e5284dcd962b960868cff2abedcf26337737fab35829f487b08547"
+    },
+    "shaders/webgpu/optical-stage-camera.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__optical-stage-camera.mjs.txt",
+      "bytes": 5675,
+      "sha256": "1b70de5ae27a5b8b5a388b44ba16bf95e36691b95cbac538c9d402943d5f0e76"
+    },
+    "shaders/webgpu/character-bvh-visibility.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__character-bvh-visibility.mjs.txt",
+      "bytes": 5687,
+      "sha256": "1e536fb6acd8600779d1d7555d556db5abfa4711d86518e8aa47cbec0d3991b7"
+    },
+    "tools/helpers/character-visibility-reference.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__helpers__character-visibility-reference.mjs.txt",
+      "bytes": 5133,
+      "sha256": "9ce60b2ce80aa581a18ce26730d2e70b31d804a74a8de63448625679f0f22348"
+    },
+    "native/tools/export-aperture-transport.mjs": {
+      "file": "../optical-live-graph-20261108/sources/native__tools__export-aperture-transport.mjs.txt",
+      "bytes": 2615,
+      "sha256": "ee7e9ee3a74db450455b6df83df3bb7762a3a7478c7835fb99825867f79d149a"
+    },
+    "engine/render/optical-live-plan.mjs": {
+      "file": "../optical-sparse-dense-20261108/sources/engine__render__optical-live-plan.mjs.txt",
+      "bytes": 5023,
+      "sha256": "fe42d59e527146f5d12b217e2fbd744ba43de2ade138af79d66158eb94f6c350"
+    },
+    "rhi/webgpu-optical-camera-graph.mjs": {
+      "file": "../optical-sparse-dense-20261108/sources/rhi__webgpu-optical-camera-graph.mjs.txt",
+      "bytes": 19752,
+      "sha256": "f403d1512a09ae23dc5993115ace0ac8c95ced101663a6679476c2ef3805d61b"
+    },
+    "shaders/webgpu/optical-static-correspondence.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__optical-static-correspondence.mjs.txt",
+      "bytes": 2607,
+      "sha256": "9e9abbd1a9b46bf3572bb1f597273ef05a758debf4117493416144846fa7dff3"
+    },
+    "shaders/webgpu/optical-central-guide.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__optical-central-guide.mjs.txt",
+      "bytes": 2900,
+      "sha256": "a8524d64093fe65e74d82185112efbf2d5d19ff334ed5a86356185eee44936ad"
+    },
+    "shaders/webgpu/optical-primary-motion.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__optical-primary-motion.mjs.txt",
+      "bytes": 5928,
+      "sha256": "76796c3c6e126ace2a90b41b57c998d9b7eec652276e00acbe9970e61f8295af"
+    },
+    "shaders/webgpu/optical-guide-normal.mjs": {
+      "file": "../optical-live-graph-20261108/sources/shaders__webgpu__optical-guide-normal.mjs.txt",
+      "bytes": 644,
+      "sha256": "0f159088419df9b171b587fdc925ee1eb894dedfdc4b68ff3d354b18a34c10e3"
+    },
+    "tools/optical-live-graph-gpu.mjs": {
+      "file": "../optical-sparse-dense-20261108/sources/tools__optical-live-graph-gpu.mjs.txt",
+      "bytes": 20829,
+      "sha256": "ea8c61cb105018bfd16bf62e947bf9386aace2aa30b9bb7fe16bbbb24ab13c50"
+    },
+    "tools/verify-optical-live-readbacks.mjs": {
+      "file": "../optical-live-graph-20261108/sources/tools__verify-optical-live-readbacks.mjs.txt",
+      "bytes": 4308,
+      "sha256": "3673ee37dec92b69465e20f4f1b734d9fdbb018250d4cec23c8ae9603d82abb9"
+    }
+  },
+  "nativeArtifacts": {},
+  "sharedArchive": "optical-sparse-dense-20261108"
+}

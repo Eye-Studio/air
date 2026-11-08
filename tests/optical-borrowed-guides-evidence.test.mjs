@@ -42,7 +42,7 @@ test('borrowed guide graph preserves 105 actual readbacks and 74 fresh transport
   for (const flag of ['ordinaryAccepted', 'qualityAccepted', 'performanceAccepted']) assert.equal(a.report[flag], false);
 });
 test('owned default requalification reproduces every prior GPU output including three in-flight packets and six cuts', async () => {
-  const a = await archive('optical-owned-guides-requalification-20261108'), old = await archive('optical-temporal-owner-checked-20261108');
+  const a = await archive('optical-sparse-owned-default-20261108'), old = await archive('optical-temporal-owner-checked-20261108');
   assert.equal(a.report.executionPassed, true); assert.deepEqual(a.report.errors, []);
   assert.equal(a.report.beforeOff.guideHistory, 'owned'); assert.equal(a.report.uniformSlots, 3);
   assert.deepEqual(a.report.transitions.map(t => t.id), ['optics', 'scene', 'transport', 'origin', 'view', 'gap']);

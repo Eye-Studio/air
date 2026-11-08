@@ -1,7 +1,7 @@
 const MAX_PIXELS = 4 * 1024 ** 2;
 const MAX_RECORD_BYTES = 32 * 1024 ** 2;
 const MAX_TILES = 4096;
-const allowed = ['width', 'height', 'capacity', 'features', 'maxBytes', 'maxInFlightFrames', 'storageAlignment'];
+const allowed = ['width', 'height', 'capacity', 'features', 'maxBytes', 'maxInFlightFrames', 'storageAlignment', 'sparseSamples'];
 function integer(value, min, max, name) {
   if (!Number.isSafeInteger(value) || value < min || value > max) throw RangeError(`Invalid optical ${name}`);
   return value;
@@ -14,7 +14,8 @@ export function planOpticalLiveView(options = {}) {
   if (!options || typeof options !== 'object' || Array.isArray(options)
     || Reflect.ownKeys(options).some(k => !allowed.includes(k))) throw TypeError('Optical live view options required');
   const { width, height, capacity = [64, 64], features, maxBytes = 128 * 1024 ** 2,
-    maxInFlightFrames = 3, storageAlignment = 256 } = options;
+    maxInFlightFrames = 3, storageAlignment = 256, sparseSamples = false } = options;
+  if (typeof sparseSamples !== 'boolean') throw TypeError('Explicit sparse optical sampling policy required');
   integer(width, 1, 16384, 'width'); integer(height, 1, 16384, 'height');
   const pixels = width * height;
   if (pixels > MAX_PIXELS) throw RangeError('Optical view exceeds 4M pixels');
@@ -43,7 +44,7 @@ export function planOpticalLiveView(options = {}) {
   // borrows them instead of allocating another identical pair of each.
   const fullViewBytes = 132 * pixels, temporalBytes = 48 * pixels;
   const tileMaskWords = Math.ceil(width / 8) * Math.ceil(height / 8), tileMaskBytes = tileMaskWords * 4;
-  const demandBytes = tileMaskBytes;
+  const demandBytes = tileMaskBytes * (sparseSamples ? 2 : 1);
   const reactiveStepCount = Math.ceil(Math.log2(width)) + Math.ceil(Math.log2(height)), reactiveStepBytes = reactiveStepCount * 32;
   const perInFlightBytes = 80 + tileMaskBytes + reactiveStepBytes, inFlightBytes = perInFlightBytes * maxInFlightFrames;
   const staticTileBytes = 16 * (tileCount + 1);
