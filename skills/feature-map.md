@@ -1,6 +1,12 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Low-sample optical reconstruction rejected: `docs/dof-low-sample-rejection-2026-11-08.md`.
+Actual4/8 samples, physical F32 moments, optional radial strata and separate
+spatial uncertainty proxy have retained GPU/CPU receipts. Lower HDR RMSE still
+loses radiance and leaves outliers. No default/native/deploy admission; next
+per-contribution optical guides, not combined-HDR filter gain tuning.
+
 Actual split planar radiance images: `docs/dof-planar-layer-images-2026-11-08.md`.
 `specular-planar-sources.mjs`64B/pixel, real `glossy-optical-eligibility.mjs`,
 `dof-additive-composite.mjs`; explicit face certificates and sparse true transport.

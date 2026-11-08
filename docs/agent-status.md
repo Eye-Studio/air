@@ -23,6 +23,17 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Low-sample reconstruction REJECTED: docs/dof-low-sample-rejection-2026-11-08.md.
+Actual4/8 Lab radial lens samples + empirical/spatial reconstruction execute,
+but worstHDR errors43/22 and selected-mean energy loss~5%/2% remain. All samples,
+moments, guides, proxy, HDR/PNG and exactWGSL retained; independent CPU receipts.
+No default/ordinary/native activation/deploy. Do NOT tune combined-HDR filter
+again: continue per-contribution radiance+optical guides from planar split.
+The user's ghosted spheres match shipping sparse translated-tap gather, still
+unfixed inpublic. No browser image/FPS acceptance. GPUjobs terminal/owners0.
+Node5278pass/38skip/0fail then stronger retained receipt6/6; assemblypass.
+No newweb/nativebuild. Current local/public versions listed above unchanged.
+
 Actual planar layers: `docs/dof-planar-layer-images-2026-11-08.md`.
 Read-only64B source split+real16B Glossy eligibility+additive source RGB. Frozen
 realLab2views: fullHDR RMSE authored10.2103->.00335/down1.65656->.29921 after

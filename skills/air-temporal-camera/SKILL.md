@@ -20,6 +20,12 @@ Search it only for the specific implementation, prior rejection or receipt neede
 
 ## Current Decision Boundaries
 
+- [Low-sample rejection](../../docs/dof-low-sample-rejection-2026-11-08.md):
+  actual4/8 samples plus empirical/spatial variance filtering still fail image,
+  energy and runtime gates. Quarter-turn spread is not confidence; radial strata
+  alone are not quality. Keep physical M2 separate from uncertainty proxies.
+  Next reconstruct separate radiance contributions with their own optical guides,
+  not more combined-HDR gain tuning. No shipping activation or new deployment.
 - [Planar layer images](../../docs/dof-planar-layer-images-2026-11-08.md) use
   certified half-bias sources/additive radiance; image/noise/cost admission OPEN.
 - [Transport path capture](../../docs/dof-transport-aov-2026-11-08.md) retains
