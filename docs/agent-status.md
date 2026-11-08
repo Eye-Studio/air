@@ -25,6 +25,17 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Local sky-radiance field: docs/diffuse-sky-field-2026-11-09.md. Shared resource-free
+WGSL +64x32/32KiB candidate, canonical atmosphere bake and real box/sphere
+visibility. Actual D3D12 child13068 exit0/noerrors;3072 selected rays visibility
+unchanged, dense reference bytes exact, maxreceiver RGBmeanerror.6541%.
+128-repeat/12-round alternating GPU component median.031744->.018432ms (1.72x),
+NOT frame/FPS/real-traffic acceptance. Single-dispatch timing rejected as timer
+quantization. Independent review no selected-scope findings. No runtime activation
+or deploy; ownership/invalidation, movement/night/general domain fallback and
+coupled scene image/cost remain OPEN. FullNode5391pass/38skip/0fail116.72s,
+.diffuse-sky-field-node-20261109.log. All GPU/worker/test handles terminal.
+
 Authored doorway sky: docs/earth-house-sky-2026-11-09.md. Real DEM/factory
 13boxes/31props, player proxy excluded. Canonical D3D12 atmosphere +3072
 box/sphere rays match independent CPU visibility exactly, noerrors. Near/deep/

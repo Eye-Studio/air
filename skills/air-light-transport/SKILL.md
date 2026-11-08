@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local radiance reuse candidate: `../../docs/diffuse-sky-field-2026-11-09.md`.
+Shared resource-free upper-hemisphere WGSL, periodic azimuth/horizon-biased mu,
+manual bilinear RGBA32F32KiB. Actual canonical bake+3072 authored visibility rays:
+maxreceiver meanRGBerror.6541%, unchanged occlusion. Batched component1.72x is
+NOT frame/FPS proof. No runtimecache; invalidation/ownership/general fallback,
+night/movement and full-scene image/cost remain mandatory. Lower hemisphere
+sentinel is not physical black sky: general callers must use exact fallback.
+
 Authored doorway reference: `../../docs/earth-house-sky-2026-11-09.md`.
 Real DEM/factory13boxes/31props, no player proxy caster. Production D3D12
 atmosphere and3072 visibilities match CPU; near/deep sky fractions .25293/.02637.

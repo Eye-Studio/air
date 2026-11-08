@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Local sky radiance field: `docs/diffuse-sky-field-2026-11-09.md`.
+Shared64x32 hemisphere lookup/canonical GPU bake, authored3072ray comparison,
+selected receiver mean error<.66%, batched component1.72x, NO runtime activation.
 Authored Earth doorway sky: `docs/earth-house-sky-2026-11-09.md`.
 Real DEM/factory receivers, production atmosphere and3072 GPU occlusion rays;
 independent CPU agreement, nonzero diffuse RGB. Not full-image/FPS acceptance.
