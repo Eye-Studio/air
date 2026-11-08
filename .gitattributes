@@ -111,3 +111,6 @@ docs/evidence/optical-reactive-support-receivers-20261108/**/*.bin binary
 docs/evidence/optical-live-graph-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-live-graph-20261108/**/*.gz binary
 docs/evidence/optical-live-graph-20261108/**/*.bin binary
+
+docs/evidence/optical-borrowed-guides-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-owned-guides-requalification-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

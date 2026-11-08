@@ -21,6 +21,25 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Borrowed optical guides: `docs/dof-borrowed-guides-2026-11-08.md`.
+  Live graph now180B/px vs228; removes duplicate temporalguide/normalcopies,
+  keeps F32 guides/means and exact accumulation. Actual74freshframes all105
+  readbacks+74samplehashes BYTE-EXACT to prior; saved294912B at96x64/dispose0.
+  Owned default separately requalified:all19artifacts exact/3slots/6cuts.
+  FullNode4896pass/38skip/0fail exit0; focused8borrowed/18owner/14graph/8plan
+  and2newarchive pass; passassembly+newborrowedWGSL Naga pass.
+  Production webbuild156.6s and offlineCargo check exit0 (existing warnings).
+  Naga borrowedkernel PASS. New archives share unchanged pinned bytes instead
+  of duplicating25MiB. Explicit4JS source evolution pins preserve old receipts.
+  No ordinaryactivation/FPS/finalbokeh/deploy. Next ordinary scene snapshot
+  wiring and representative graph work budget; unusedcentercompile stillopen.
+  Check per-tile encodeSample overhead at representative extent before any
+  ordinary activation; 96x64 timing cannot approve2160+passes at960x544.
+  Primary professional DoF references/limits are linked in the new doc. Compare
+  targeted hidden-visibility recovery +existing near/far reconstruction rather
+  than assuming whole-view BVH work is a viable shipping path; no purepost
+  substitute or quality downgrade. Avoid another turn of receipt-only work.
+
 - Fresh optical graph: `docs/dof-live-graph-2026-11-08.md`.
   Actual74fresh96x64 frames, full94800tri actor, Direct/Spec/Gloss, central
   guides/support/temporal in one optional graph; no retained HDR. Static count63

@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Borrowed guide successor: `../../docs/dof-borrowed-guides-2026-11-08.md`.
+Temporal guideHistory:'borrowed' uses explicit previousGuide/previousNormal;
+compatible references MUST match last submitted current pair. Owns48B/px vs96;
+live graph180B/px vs228. No guide precision/math downgrade. Actual105readbacks
+and74samplehashes exact; owned default19GPUartifacts requalified. Shared kernel
+Naga valid, no native dispatch. Historical4JS source migrations explicitly pin
+newGPUreceipt, never blanket skip. Ordinarybokeh/image/FPS/deploy stillOPEN.
+
 Fresh integrated graph: `../../docs/dof-live-graph-2026-11-08.md`.
 One sampled HDRframe then central overwrite, normal/support, submitted temporal.
 Exact nine-position-word identity avoids false static mesh microvelocity, NOT

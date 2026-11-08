@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Borrowed optical history: `docs/dof-borrowed-guides-2026-11-08.md`. Removes
+duplicate guide/normal history without precision/math changes; live180B/px.
+Actual74freshframes/105readbacks and owned-default requalification exact.
+Not ordinary bokeh repair, whole-frame performance, native dispatch or deploy.
 Fresh optical graph: `docs/dof-live-graph-2026-11-08.md`. Full-mesh sampled
 HDR -> central guides -> support -> submitted temporal, actual74fresh GPUframes.
 Strict nominal budget, exact static correspondence and lifecycle controls. Not

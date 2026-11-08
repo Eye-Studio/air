@@ -24,14 +24,14 @@ test('odd view uses exact row-major nonoverlapping edge tiles and a separate cen
 
 test('exact nominal accounting reserves full continuation capacity, three packet slots and all static tiles', () => {
   const p = plan(options()), area = 129 * 67, mask = 17 * 9 * 4;
-  assert.equal(p.fullViewBytes, 132 * area); assert.equal(p.temporalBytes, 96 * area);
+  assert.equal(p.fullViewBytes, 132 * area); assert.equal(p.temporalBytes, 48 * area);
   assert.equal(p.recordStride, 1520); assert.equal(p.recordBytes, 64 * 64 * 1520);
   assert.equal(p.tileMaskWords, 17 * 9); assert.equal(p.tileMaskBytes, mask);
   assert.equal(p.demandBytes, mask); assert.equal(p.storageAlignment, 256);
   assert.deepEqual(p.recordRoleBytes, { direct: 4096 * 16, specular: 4096 * 384, glossy: 4096 * 1120 });
   assert.equal(p.perInFlightBytes, 16 + 32 + 32 + mask);
   assert.equal(p.inFlightBytes, 3 * (80 + mask)); assert.equal(p.staticTileBytes, 7 * 16);
-  const expected = 228 * area + 64 * 64 * 1520 + mask + (80 + mask) * 3 + 16 * 7;
+  const expected = 180 * area + 64 * 64 * 1520 + mask + (80 + mask) * 3 + 16 * 7;
   assert.equal(p.totalBytes, expected); assert.equal(p.continuationSlots, 1);
   assert.equal(plan({ ...options(), maxBytes: expected }).totalBytes, expected);
   assert.throws(() => plan({ ...options(), maxBytes: expected - 1 }), /budget/);
@@ -43,7 +43,7 @@ test('feature policy always includes Direct and admits Glossy records only with 
   for (const [reflections, glossy, stride] of [[false, false, 16], [false, true, 16], [true, false, 400], [true, true, 1520]]) {
     const p = plan({ width: 1, height: 1, capacity: [128, 128], features: { reflections, glossy }, maxInFlightFrames: 1 });
     assert.equal(p.recordStride, stride); assert.equal(p.recordBytes, 128 * 128 * stride);
-    assert.equal(p.totalBytes, 228 + p.recordBytes + 4 + 84 + 32);
+    assert.equal(p.totalBytes, 180 + p.recordBytes + 4 + 84 + 32);
     assert.ok(p.recordBytes <= 32 * 1024 ** 2);
   }
 });
@@ -88,7 +88,7 @@ test('aligns every role independently and includes one static demand texture out
     const round = n => Math.ceil(n / storageAlignment) * storageAlignment;
     assert.deepEqual(p.recordRoleBytes, { direct: round(16), specular: round(384), glossy: round(1120) });
     assert.equal(p.recordBytes, round(16) + round(384) + round(1120));
-    const expected = 228 + p.recordBytes + 4 + 2 * 84 + 32;
+    const expected = 180 + p.recordBytes + 4 + 2 * 84 + 32;
     assert.equal(p.totalBytes, expected);
     assert.throws(() => plan({ ...options(), width: 1, height: 1, capacity: [1, 1], storageAlignment,
       maxInFlightFrames: 2, maxBytes: expected - 1 }), /budget/);

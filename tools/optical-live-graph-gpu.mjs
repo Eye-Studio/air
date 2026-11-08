@@ -22,11 +22,26 @@ const camera = (position = [0, 0, 0], orbit = false) => {
   const x = orbit ? -.02 / Math.hypot(.02, 1) : 0, z = orbit ? 1 / Math.hypot(.02, 1) : 1;
   return { position, forward: [x, 0, z], right: [z, 0, -x], up: [0, 1, 0], width: W, height: H, fov: 60, apertureDiameter: .3, focusDistance: 4, ySign: -1 };
 };
-export async function run([modulePath, output]) {
+export async function run([modulePath, output, baselineArchive]) {
   assert.ok(isAbsolute(modulePath) && isAbsolute(output)); await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const b = typeof value === 'string' ? Buffer.from(value) : Buffer.from(value.buffer ?? value, value.byteOffset ?? 0, value.byteLength ?? value.length);
     await writeFile(join(output, name), b, { flag: 'wx' }); pins[name] = { bytes: b.length, sha256: sha(b) };
+  };
+  let baseline, baselineIndex, comparedReadbacks = 0;
+  if (baselineArchive) {
+    assert.ok(isAbsolute(baselineArchive));
+    baselineIndex = JSON.parse(await readFile(join(baselineArchive, 'index.json')));
+    assert.equal(baselineIndex.mode, 'optical-live');
+    const bytes = await readFile(join(baselineArchive, baselineIndex.artifacts['report.json'].file));
+    assert.equal(sha(bytes), baselineIndex.artifacts['report.json'].sha256);
+    baseline = JSON.parse(bytes); assert.equal(baseline.executionPassed, true);
+  }
+  const compare = async (name, actual) => {
+    const pin = baselineIndex.artifacts[name]; assert.ok(pin, name);
+    const stored = await readFile(join(baselineArchive, pin.file)); assert.equal(sha(stored), pin.storedSha256);
+    const expected = pin.compressed ? gunzipSync(stored) : stored;
+    assert.equal(sha(expected), pin.sha256); assert.deepEqual(actual, expected, `Borrowed-guide parity: ${name}`); comparedReadbacks++;
   };
   const root = new URL('../docs/evidence/aperture-frame-20261107/', import.meta.url), index = JSON.parse(await readFile(new URL('index.json', root)));
   const input = async name => { const p = index.artifacts[name], s = await readFile(new URL(p.file, root)); assert.equal(sha(s), p.storedSha256); const b = p.compressed ? gunzipSync(s) : s; assert.equal(sha(b), p.sha256); await save('input-' + name, b); return b; };
@@ -99,6 +114,10 @@ export async function run([modulePath, output]) {
         device.queue.submit([e.finish()]); await ticket.afterSubmit(device.popErrorScope()); const raw = {};
         for (const { id, b, row, bpp } of reads) { await b.mapAsync(GPUMapMode.READ); try { const data = new Uint8Array(b.getMappedRange()); raw[id] = Buffer.concat(Array.from({ length: H }, (_, y) => Buffer.from(data.subarray(y * row, y * row + W * bpp)))); } finally { b.unmap(); } if (snapshot) await save(`frame${f + 1}-${id}.bin`, raw[id]); }
         for (let i = 0; i < N * 4; i++) assert.ok(Number.isFinite(decodeHalf(raw.sample.readUInt16LE(i * 2))), 'Fresh physical HDR must be finite');
+        if (baseline) {
+          assert.equal(sha(raw.sample), baseline.records[f].sampleSha256, 'Fresh transport must remain unchanged');
+          if (snapshot) for (const [id, bytes] of Object.entries(raw)) await compare(`frame${f + 1}-${id}.bin`, bytes);
+        }
         if (f < 64) staticSamples.push(raw.sample);
         let maskPixels = null, maxMotion = null, minimumCount = null;
         if (snapshot) {
@@ -125,6 +144,7 @@ export async function run([modulePath, output]) {
       assert.equal(await device.popErrorScope(), null); assert.deepEqual(errors, []); const beforeDispose = graph.getStatus(); await graph.dispose();
       return { executionPassed: true, size: [W, H], frames: 74, sourceAsset: poses[0].sourceAsset, characterTriangles: 94800, freshTransport: true, retainedHdrInputs: false,
         records, maxMeanError, before, beforeDispose, afterDispose: graph.getStatus(), timestamp, errors,
+        baselineComparison: baseline ? { byteExactReadbacks: comparedReadbacks, sampleFrames: 74, baselineArchive: baselineArchive.split(/[\\/]/).at(-1), savedBytes: baseline.before.budgetBytes - before.budgetBytes } : null,
         qualityAccepted: false, performanceAccepted: false, ordinaryAccepted: false,
         scope: 'Fresh Direct/Specular/Glossy physical sample, central full-mesh guide, transport support and temporal owner in one graph with real pose/sphere/camera/optics changes. Controlled dry point-lit scene, not ordinary game/line/world/water/indirect/native GPU or game FPS.' };
     } catch (e) { failure = e; throw e; }

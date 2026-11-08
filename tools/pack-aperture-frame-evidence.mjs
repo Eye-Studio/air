@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, resolve, basename, dirname } from 'node:path';
+import { isAbsolute, join, resolve, basename, dirname, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -70,6 +70,7 @@ const centralGuideSources = [...motionSources, 'shaders/webgpu/optical-central-g
   'shaders/webgpu/optical-temporal-resolve.mjs', 'engine/render/optical-temporal-settings.mjs',
   'native/tools/export-optical-central-guide.mjs'];
 const temporalOwnerSources = ['rhi/webgpu-optical-temporal-owner.mjs',
+  'shaders/webgpu/optical-temporal-borrowed-guides.mjs',
   'engine/render/optical-temporal-frame.mjs', 'engine/render/optical-temporal-settings.mjs',
   'shaders/webgpu/optical-temporal-resolve.mjs', 'tools/optical-temporal-owner-gpu.mjs',
   'native/tools/export-optical-temporal.mjs'];
@@ -82,19 +83,28 @@ const opticalSupportSources = ['engine/render/optical-reactive-plan.mjs',
 const opticalLiveSources = [...new Set([...opticalSupportSources, ...temporalOwnerSources,
   ...transportSources, 'engine/render/optical-live-plan.mjs',
   'rhi/webgpu-optical-camera-graph.mjs', 'shaders/webgpu/optical-static-correspondence.mjs',
+  'shaders/webgpu/optical-temporal-borrowed-guides.mjs',
   'shaders/webgpu/optical-central-guide.mjs', 'shaders/webgpu/optical-primary-motion.mjs',
   'shaders/webgpu/optical-guide-normal.mjs', 'tools/optical-live-graph-gpu.mjs',
   'tools/verify-optical-live-readbacks.mjs'])];
 
-export async function pack([input, output, mode = 'frame', native, priorRun]) {
+export async function pack([input, output, mode = 'frame', native, priorRun, sharedArchive]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
   assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support', 'optical-live'].includes(mode));
   if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support'].includes(mode) && isAbsolute(native));
   if (priorRun) assert.ok(['transport', 'optical-motion'].includes(mode) && isAbsolute(priorRun));
+  let sharedIndex;
+  if (sharedArchive) {
+    assert.ok(['optical-live', 'temporal-owner'].includes(mode) && isAbsolute(sharedArchive));
+    assert.equal(dirname(sharedArchive), dirname(output), 'Shared evidence must be a sibling archive');
+    assert.notEqual(sharedArchive, output);
+    sharedIndex = JSON.parse(await readFile(join(sharedArchive, 'index.json')));
+    assert.equal(sharedIndex.mode, mode);
+  }
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
   if (mode === 'optical-live') {
-    assert.equal(native, undefined); assert.equal(priorRun, undefined);
+    assert.ok(!native && !priorRun);
     const { verifyOpticalLiveReadbacks } = await import('./verify-optical-live-readbacks.mjs');
     await verifyOpticalLiveReadbacks(input);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
@@ -187,9 +197,18 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
   entries.push({ name: 'report.json', file: 'report.json', bytes: reportBytes, stored: reportBytes, compressed: false });
   // Validate GPU inputs before creating the immutable destination.
   await mkdir(output); await mkdir(join(output, 'gpu')); await mkdir(join(output, 'sources'));
-  const artifacts = {};
+  const artifacts = {}; let storedArtifactBytes = 0, sharedArtifactFiles = 0;
   for (const e of entries) {
+    const shared = sharedIndex?.artifacts[e.name];
+    if (shared && shared.bytes === e.bytes.length && shared.sha256 === sha(e.bytes)) {
+      const stored = await readFile(join(sharedArchive, shared.file));
+      assert.equal(stored.length, shared.storedBytes); assert.equal(sha(stored), shared.storedSha256);
+      artifacts[e.name] = { ...shared, file: relative(output, join(sharedArchive, shared.file)).replaceAll('\\', '/') };
+      sharedArtifactFiles++;
+      continue;
+    }
     await writeFile(join(output, 'gpu', e.file), e.stored, { flag: 'wx' });
+    storedArtifactBytes += e.stored.length;
     artifacts[e.name] = { file: `gpu/${e.file}`, compressed: e.compressed, bytes: e.bytes.length,
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
@@ -197,6 +216,11 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
   const selectedSources = mode === 'optical-live' ? opticalLiveSources : mode === 'optical-support' ? opticalSupportSources : mode === 'temporal-owner' ? temporalOwnerSources : mode === 'central-guide' ? centralGuideSources : mode === 'temporal' ? temporalSources : mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
+    const shared = sharedIndex?.sources[path];
+    if (shared && shared.bytes === bytes.length && shared.sha256 === sha(bytes)) {
+      const saved = await readFile(join(sharedArchive, shared.file)); assert.equal(sha(saved), shared.sha256);
+      sources[path] = { ...shared, file: relative(output, join(sharedArchive, shared.file)).replaceAll('\\', '/') }; continue;
+    }
     await writeFile(join(output, file), bytes, { flag: 'wx' }); sources[path] = { file, bytes: bytes.length, sha256: sha(bytes) };
   }
   const nativeArtifacts = {};
@@ -245,10 +269,10 @@ export async function pack([input, output, mode = 'frame', native, priorRun]) {
       priorArtifacts[name] = { file, compressed, bytes: b.length, sha256: sha(b), storedBytes: stored.length, storedSha256: sha(stored) };
     }
   }
-  await writeFile(join(output, 'index.json'), JSON.stringify({ mode, scope: report.scope, artifacts, sources, nativeArtifacts, ...(priorRun ? { priorArtifacts } : {}) }, null, 2), { flag: 'wx' });
+  await writeFile(join(output, 'index.json'), JSON.stringify({ mode, scope: report.scope, artifacts, sources, nativeArtifacts, ...(priorRun ? { priorArtifacts } : {}), ...(sharedArchive ? { sharedArchive: basename(sharedArchive) } : {}) }, null, 2), { flag: 'wx' });
   console.log(JSON.stringify({ gpuFiles: entries.length, nativeFiles: Object.keys(nativeArtifacts).length,
-    sources: selectedSources.length, priorFiles: Object.keys(priorArtifacts).length, rawBytes: bytesRead,
-    storedBytes: entries.reduce((n, e) => n + e.stored.length, 0) + Object.values(nativeArtifacts).reduce((n, e) => n + e.storedBytes, 0)
+    sources: selectedSources.length, priorFiles: Object.keys(priorArtifacts).length, rawBytes: bytesRead, sharedArtifactFiles,
+    storedBytes: storedArtifactBytes + Object.values(nativeArtifacts).reduce((n, e) => n + e.storedBytes, 0)
       + Object.values(priorArtifacts).reduce((n, e) => n + e.storedBytes, 0) }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)

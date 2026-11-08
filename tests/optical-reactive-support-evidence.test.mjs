@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { createOpticalReactiveSupport } from '../shaders/webgpu/optical-reactive-support.mjs';
 import { planOpticalReactiveSupport } from '../engine/render/optical-reactive-plan.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const root = new URL('../docs/evidence/optical-reactive-support-receivers-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -22,7 +23,7 @@ test('optical support GPU/native receipts and unchanged shared dilation authenti
   for (const kind of ['artifacts', 'nativeArtifacts']) for (const name of Object.keys(index[kind])) await load(name, kind);
   for (const [path, pin] of Object.entries(index.sources)) {
     const raw = await readFile(new URL(pin.file, root)); assert.equal(sha(raw), pin.sha256);
-    assert.equal(normalize(await readFile(new URL('../' + path, import.meta.url))), normalize(raw), path);
+    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), raw);
   }
   const native = JSON.parse(await load('manifest.json', 'nativeArtifacts')); assert.equal(native.records.length, 3);
   assert.equal(native.nagaValidated, true); assert.equal(native.runtimeActivated, false); assert.equal(native.gpuExecuted, false);

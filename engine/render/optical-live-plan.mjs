@@ -39,7 +39,9 @@ export function planOpticalLiveView(options = {}) {
     glossy: reflections && glossy ? aligned(cw * ch * 1120) : 0 });
   const recordBytes = recordRoleBytes.direct + recordRoleBytes.specular + recordRoleBytes.glossy;
   if (recordBytes > MAX_RECORD_BYTES) throw RangeError('Optical continuation capacity exceeds 32MiB');
-  const fullViewBytes = 132 * pixels, temporalBytes = 96 * pixels;
+  // Central guide/normal pairs belong to the live graph; the temporal owner
+  // borrows them instead of allocating another identical pair of each.
+  const fullViewBytes = 132 * pixels, temporalBytes = 48 * pixels;
   const tileMaskWords = Math.ceil(width / 8) * Math.ceil(height / 8), tileMaskBytes = tileMaskWords * 4;
   const demandBytes = tileMaskBytes;
   const perInFlightBytes = 80 + tileMaskBytes, inFlightBytes = perInFlightBytes * maxInFlightFrames;

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const root = new URL('../docs/evidence/optical-live-graph-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -21,7 +22,7 @@ test('fresh optical graph archive authenticates actual captures and scoped sourc
   for (const name of Object.keys(index.artifacts)) await load(name);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
-    assert.equal((await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n'), saved.toString().replaceAll('\r\n', '\n'), path);
+    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), saved);
   }
   assert.equal(report.executionPassed, true); assert.equal(report.freshTransport, true); assert.equal(report.retainedHdrInputs, false);
   assert.equal(report.frames, 74); assert.equal(report.characterTriangles, 94800); assert.deepEqual(report.errors, []);

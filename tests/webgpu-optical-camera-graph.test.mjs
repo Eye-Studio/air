@@ -71,6 +71,10 @@ test('constructor admits complete budget before GPU calls; Off allocates nothing
 test('exact own/child payload matches aligned-role and static-demand plan with persistent readiness timings', async () => {
   const f = fake(), g = await ready(f, { capacity: [3, 2] });
   assert.equal(g.plan.recordBytes, 256); assert.equal(g.plan.demandBytes, 24);
+  assert.equal(g.getStatus().temporal.guideHistory, 'borrowed');
+  assert.equal(g.plan.temporalBytes, 17 * 9 * 48);
+  assert.equal(f.resources.filter(r => r.format === 'rgba32float').length, 5,
+    'One primary, two central guides, two means: no duplicate temporal guide textures');
   assert.equal(g.getStatus().retainedBytes, f.payloadBytes());
   assert.equal(g.plan.totalBytes - f.payloadBytes(), 3 * 32, 'Only temporal uniform slots remain lazy');
   const timings = g.getStatus().stages; assert.equal(timings.length, 2);

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Borrowed optical history: `../../docs/dof-borrowed-guides-2026-11-08.md`.
+Graph owns centralguide/normalpairs; temporal borrows submitted references and
+never destroys them.48B/px temporal,180B/px whole optical view plus records.
+Queue ordering protects two pairs/three submitted frames; resize/dispose fence.
+Actual old/new outputs byte-exact, NOT whole-frame speed or ordinary activation.
+
 Submitted temporal owner: `../../docs/dof-temporal-owner-2026-11-08.md`.
 RHI ownership is separate from pure epoch policy. Immutable 32 B slots use
 fenced reuse; history/display cost 96 B/pixel, default cap 64 MiB per view.

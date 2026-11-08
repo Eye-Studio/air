@@ -84,7 +84,7 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
       // The complete nominal payload was admitted before ANY compilation/allocation.
       transport = createWebGPUApertureTransport({ device: childDevice, h, params, features, sceneLayout, capacity: plan.capacity, maxTiles: 1, admitCompile,
         saveSource: saveSource ? (id, code) => saveSource(`transport-${id}`, code) : undefined });
-      temporal = createWebGPUOpticalTemporalOwner({ device: childDevice, maxInFlightFrames, maxRetainedBytes: plan.temporalBytes + maxInFlightFrames * 32, admitCompile,
+      temporal = createWebGPUOpticalTemporalOwner({ device: childDevice, guideHistory: 'borrowed', maxInFlightFrames, maxRetainedBytes: plan.temporalBytes + maxInFlightFrames * 32, admitCompile,
         saveSource: saveSource ? (id, code) => saveSource(`temporal-${id}`, code) : undefined });
       if (!await transport.prepare({ enabled: true }) || closed) return false;
       if (!await temporal.prepare({ enabled: true }) || closed) return false;
@@ -140,7 +140,8 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
       const reactive = encodeOpticalReactiveSupport({ device, encoder, bank: aux.reactive, plan: { frameBytes },
         inputs: { guide: pool.guide[write], material: pool.primary[1], motion: pool.motion, normal: pool.normal[write], previousGuide: pool.guide[guideRead], previousNormal: pool.normal[guideRead] },
         masks: pool.masks, frameBuffer: slot.reactiveFrame, tileBuffer: slot.reactiveTiles });
-      temporalTicket = temporal.encode({ encoder, frame: current, inputs: { sample, guide: pool.guide[write], normal: pool.normal[write], motion: pool.motion, reactive },
+      temporalTicket = temporal.encode({ encoder, frame: current, inputs: { sample, guide: pool.guide[write], normal: pool.normal[write], motion: pool.motion, reactive,
+        previousGuide: pool.guide[guideRead], previousNormal: pool.normal[guideRead] },
         supportReady: true, primaryOwner: 'ray-aperture', lateRaster: false });
       ticket.output = temporalTicket.output;
       if (inspect) ticket.inspection = Object.freeze({ sample, guide: pool.guide[write], normal: pool.normal[write], motion: pool.motion, reactive, mean: temporalTicket.mean });

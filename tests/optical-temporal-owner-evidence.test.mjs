@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { createOpticalTemporalResolveWGSL, createOpticalTemporalDisplayWGSL } from '../shaders/webgpu/optical-temporal-resolve.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const root = new URL('../docs/evidence/optical-temporal-owner-checked-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -21,7 +22,7 @@ test('actual temporal owner/source/native receipts authenticate without claiming
   for (const kind of ['artifacts', 'nativeArtifacts']) for (const name of Object.keys(index[kind])) await load(name, kind);
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(sha(saved), pin.sha256);
-    assert.equal(normalize(await readFile(new URL('../' + path, import.meta.url))), normalize(saved), path);
+    await assertRequalifiedOpticalSource(path, await readFile(new URL('../' + path, import.meta.url)), saved);
   }
   const native = JSON.parse(await load('manifest.json', 'nativeArtifacts')); assert.equal(native.records.length, 2);
   assert.equal(native.nagaValidated, true); assert.equal(native.gpuExecuted, false); assert.equal(native.runtimeActivated, false);
