@@ -11,7 +11,7 @@ const raw=await read('report.json'),report=JSON.parse(raw);
 assert.equal(sha(raw),'068d1d9914fd7c638e9a4ef07aaccf3a1fd10a8cd88c0fdf5733155658662fba');
 const capabilities={worldGeometry:true,primaryWater:false,orbitalGeometry:false,globalRelief:false};
 
-test('rejected candidate receipt pins real canonical and bounded secondary modules',async()=>{
+test('historical time-tick rejected candidate pins canonical and bounded modules; not serial GPU requalification',async()=>{
  assert.equal(report.executionPassed,true);assert.equal(report.variant,'bounded');assert.deepEqual(report.errors,[]);
  assert.equal(report.performanceAccepted,false);assert.equal(report.qualityAccepted,false);
  for(const [name,pin]of Object.entries(report.pins)){
@@ -19,11 +19,11 @@ test('rejected candidate receipt pins real canonical and bounded secondary modul
   assert.equal(data.length,pin.bytes,name);assert.equal(sha(data),pin.sha256,name);
  }
  const h=await loadRayTransport('glass'),selector=h.window.EngineWgslModuleSelector;
- const canonical=selector.selectStageModuleSource(h.manifest.buildRayPassWGSL(h.ray,'indirect',report.params),'indirectMain');
+ const canonical=selector.selectStageModuleSource(h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,renderSampleTick:false}),'indirectMain');
  assert.equal((await read('indirect.wgsl')).toString(),canonical);
  const options={capabilities,functionRange:selector.functionRange,selectStageModuleSource:selector.selectStageModuleSource};
  assert.equal((await read('bounded.wgsl')).toString(),createBoundedSecondaryTerrainWGSL({canonical,...options}));
- const probe=h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,pruneStageFunctions:false})+'\n'+(await read('comparison-probe.wgsl')).toString();
+ const probe=h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,pruneStageFunctions:false,renderSampleTick:false})+'\n'+(await read('comparison-probe.wgsl')).toString();
  assert.equal((await read('comparison.wgsl')).toString(),createBoundedSecondaryTerrainWGSL({canonical:probe,...options,entryPoint:'compareSecondaryMain'}));
 });
 

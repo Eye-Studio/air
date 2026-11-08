@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
+import { hasRenderTickSourceRevision, restorePreRenderTickSource } from './helpers/render-tick-source-revision.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const scope = { window: {} };
@@ -12,7 +13,7 @@ const selector = scope.window.EngineWgslModuleSelector;
 const dof = scope.window.EngineShaderChunks.webgpuRay.createRayFinishDofWGSL();
 const post = scope.window.EngineShaderChunks.webgpuPost.createPostWGSL('rgba16float');
 
-test('retained native Vulkan/DX12 packets prove bypass without a vacuous control', () => {
+test('historical native Vulkan/DX12 packets prove bypass with exact pre-tick host reconstruction; not whole-frame requalification', () => {
   const base = new URL('../docs/evidence/native-post-optics-20261107/', import.meta.url);
   const index = JSON.parse(readFileSync(new URL('index.json', base)));
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -22,6 +23,8 @@ test('retained native Vulkan/DX12 packets prove bypass without a vacuous control
   }
   for (const pin of index.sources) {
     let current = read(pin.path).replaceAll('\r\n', '\n');
+    // Historical host source only; reverse the tick before older forest/plume edits.
+    if (hasRenderTickSourceRevision(pin.path)) current = restorePreRenderTickSource(pin.path, current);
     const retained = readFileSync(new URL(pin.file, base)).toString();
     const reverseBlock = (start,end,digest) => {
       assert.equal(current.split(start).length,2);

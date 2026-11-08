@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { assertBoxSourceRevision } from './box-source-revision.mjs';
+import { hasRenderTickSourceRevision, restorePreRenderTickSource } from './render-tick-source-revision.mjs';
 
 const root = new URL('../../docs/evidence/optical-receiver-domain-live-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -32,11 +33,15 @@ const domainSource = await readFile(new URL(domainPin.file, root));
 assert.equal(domainSource.length, domainPin.bytes); assert.equal(sha(domainSource), domainPin.sha256);
 assert.equal(normalize(await readFile(new URL('../../' + domainPath, import.meta.url))), normalize(domainSource));
 
-/** Historical artifacts stay immutable. ONLY these reviewed JS revisions
- * may advance to the separately authenticated, GPU-requalified snapshot. This
- * is not a blanket source-pin exemption; future edits still fail closed. */
+/** Historical artifacts stay immutable. The exact tick revision is reversed
+ * for source authentication only. Other listed optical revisions advance to
+ * their separately GPU-requalified snapshot; future edits still fail closed. */
 export async function assertRequalifiedOpticalSource(path, current, archived) {
   if (normalize(current) === normalize(archived)) return;
+  // Tick reversal authenticates historical source only; it adds no GPU claim.
+  if (hasRenderTickSourceRevision(path)) {
+    assert.equal(restorePreRenderTickSource(path, normalize(current)), normalize(archived), path); return;
+  }
   // Only the separately tested box kernel advances; historical whole-frame
   // GPU/native claims stay on entry-v0. Everything outside that function is exact.
   if (path === 'shaders/webgpu/ray-scene.js') {

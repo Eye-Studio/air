@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Stochastic ABI: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
+FrameUniforms.prevCamUp.w (word123) is an exact f32 integer serial1..16777215,
+zero historical time fallback. RHI/native own it per real frame, not per eye,
+world tick or accumulation count; wrap to1. Browser upload explicitly overrides
+mutable compare packets. Preserve512B allocation and previous basis.xyz. Shared
+staged indirect is the only opted consumer. Native packing test and controlled
+GPU path test are separate from ordinary native/browser performance acceptance.
+
 Sky consumer input: `../../docs/sky-radiance-consumer-2026-11-09.md`.
 Group2 texture+immutable80B uniform, F64 current-origin subtraction and exact-key
 lease; stage/submit/fence or pre-submit abort, max3tickets, loss quarantine.

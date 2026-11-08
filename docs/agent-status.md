@@ -26,6 +26,23 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Render-owned sample identity: docs/indirect-render-sample-tick-2026-11-09.md.
+Previous goal turn was PROGRESS (published indirect correction + provenance).
+This continuation fixes world-time-dependent repeated rays: RHI/native serial
+1..16777215 in prevCamUp.w/word123,0 old-time fallback. Same serial across eyes
+and compare uploads; generated repeats do not advance. Actual D3D12 path-body
+cases pass0.794s/noerrors; old-time mutant fails. Native packing preserves every
+other word. Root Node5473pass/38skip/0fail123.908s; focused final receipt18pass.
+Selected clean main-based38d29799d: Node3219pass/40skip, native check22.96s and
+packing unit pass, build196.0s/dirtyfalse. Main pushed, deploy42536138987 is
+currently observed by exec40607; inspect exact live handle/run, never restart
+on an observation timeout. Last verified PUBLIC revision remains75fc above
+until trusted verification succeeds. Root historical receipts stay immutable;
+only whole-file-SHA-guarded exact source reversal is admitted, not fresh GPU
+requalification. Four-point-net CPU candidate REJECTED: deep-room variance1.118x;
+no engine activation. Next practical visible-sky irradiance/full-frame cost.
+Full goal remains ACTIVE; no ordinary browser/native-window/FPS completion.
+
 Selected indirect release DELIVERED: runtime75fc1a995, CI42532561213 SUCCESS,
 trusted public revision/landing/game/bundles/UI verified. All4data prepstages
 CACHED; do NOT redeploy or repeat Telegram tests. Only4shaderfiles+1test;

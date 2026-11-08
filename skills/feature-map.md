@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Indirect render identity: `docs/indirect-render-sample-tick-2026-11-09.md`.
+RHI/native serial at word123, shared staged consumer, actual GPU numeric controls
+and native packing. Frozen-time repeat repaired; whole-scene noise/FPS OPEN.
+Four-point sampling-net candidate rejected on deep-room variance regression.
 Published atmospheric indirect: `docs/indirect-selected-release-2026-11-09.md`.
 Point-origin sky/one-bounce energy in runtime75fc1a995;52nonindirect outputs exact,
 selected GPU/build/Naga and trusted public delivery retained. Noise, practical

@@ -16,7 +16,7 @@ const report = JSON.parse(await read('gpu/report.json'));
 const index = JSON.parse(await read('index.json'));
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-test('entry-v0 historical: aperture visibility evidence authenticates77 files and5 current source snapshots', async () => {
+test('entry-v0 historical: aperture visibility authenticates77 files and5 reconstructed source snapshots; not whole-frame requalification', async () => {
   assert.equal(index.files.length, 77); assert.equal(index.sources.length, 5);
   assert.equal(new Set(index.files.map(f => f.file)).size, 77);
   for (const pin of index.files) {

@@ -12,14 +12,14 @@ const reportBytes=await read('report.json'),report=JSON.parse(reportBytes);
 assert.equal(sha(reportBytes),'25955f550940ff450285e51b7d751f5261ceed6f85a4a1a51d09466cc999a831');
 const fixture=JSON.parse(await read('fixture.json'));
 
-test('house sky receipt authenticates production functions and raw packets',async()=>{
+test('historical time-tick house sky receipt authenticates functions and raw packets; not serial GPU requalification',async()=>{
  assert.equal(report.executionPassed,true);assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
  assert.equal(report.ordinaryAccepted,false);assert.equal(report.performanceAccepted,false);
  for(const [name,pin]of Object.entries(report.pins)){
   assert.match(name,/^[a-zA-Z0-9_.-]+$/);const bytes=await read(name);
   assert.equal(bytes.length,pin.bytes,name);assert.equal(sha(bytes),pin.sha256,name);
  }
- const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',report.params);
+ const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,renderSampleTick:false});
  assert.equal((await read('canonical.wgsl')).toString(),canonical);
  const executed=(await read('executed.wgsl')).toString(),selector=h.window.EngineWgslModuleSelector;
  for(const name of ['intersectBox','intersectSphere','getDiffuseSkyColorAt','integrateAtmosphereSegmentAt','heightAboveGravityBody'])

@@ -11,7 +11,7 @@ const reportBytes=await read('report.json');
 assert.equal(sha(reportBytes),'74275b423f4853e70d20f6dd5564b6ccb305377171b9403a8d26ef117f7d0c77');
 const report=JSON.parse(reportBytes);
 
-test('actual point atmosphere uses canonical production world functions with immutable input/output receipts',async()=>{
+test('historical time-tick point atmosphere authenticates world functions and immutable receipts; not serial GPU requalification',async()=>{
  assert.equal(report.executionPassed,true);assert.deepEqual(report.errors,[]);
  assert.equal(report.resourcesAfterDispose,0);assert.equal(report.cases.length,11);
  for(const flag of ['ordinaryAccepted','qualityAccepted','performanceAccepted','nativeAccepted'])assert.equal(report[flag],false);
@@ -19,7 +19,7 @@ test('actual point atmosphere uses canonical production world functions with imm
   assert.match(name,/^[a-zA-Z0-9_.-]+$/);const data=await read(name);
   assert.equal(data.length,pin.bytes,name);assert.equal(sha(data),pin.sha256,name);
  }
- const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',report.params);
+ const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,renderSampleTick:false});
  assert.equal((await read('canonical-indirect.wgsl')).toString(),canonical);
  const code=(await read('executed.wgsl')).toString(),selector=h.window.EngineWgslModuleSelector;
  for(const name of ['integrateAtmosphereSegmentAt','integrateAtmosphere','heightAboveGravityBody',

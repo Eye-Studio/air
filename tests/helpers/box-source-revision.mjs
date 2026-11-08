@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createOpticalEvidenceReader } from '../../tools/helpers/optical-evidence-reader.mjs';
+import { restorePreRenderTickSource } from './render-tick-source-revision.mjs';
 
 const sha = source => createHash('sha256').update(source).digest('hex');
 const normalize = source => {
@@ -78,6 +79,7 @@ export function restoreDefaultOrbitalManifestWiring(source) {
   source = normalize(source);
   const previous = '822c4f456c9817a900838f4640f1c2c8f3aba8f04e076d5cd02664de72004e27';
   if (sha(source) === previous) return source;
+  source = restorePreRenderTickSource('shaders/webgpu/ray-pass-manifest.js', source);
   assert.equal(sha(source), '1f60730c0ea6a09453bad1eab4efc035b0d899c48212e5f28616079f7f53eb38', 'Unreviewed orbital manifest wiring');
   const chunk = "{ fn: 'createRaySceneWGSL', args: ['sceneOptions'] }";
   const guard = "    if (params?.orbitalGeometry !== undefined && typeof params.orbitalGeometry !== 'boolean') {\n      throw TypeError('orbitalGeometry must be boolean');\n    }\n";

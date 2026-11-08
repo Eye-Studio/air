@@ -1,0 +1,60 @@
+{
+  "scope": "CPU actual Earth geometry visible-sky fraction only; not radiance, GPU, full-scene noise or FPS acceptance.",
+  "frames": 4096,
+  "raysPerFrame": 4,
+  "referenceSamples": 65536,
+  "receivers": [
+    {
+      "name": "doorway-near",
+      "reference": 0.254241943359375,
+      "baseline": {
+        "mean": 0.26165771484375,
+        "variance": 0.04620504006743431,
+        "bias": 0.007415771484375,
+        "meanStandardError": 0.0033586496334410136
+      },
+      "stratified": {
+        "mean": 0.25213623046875,
+        "variance": 0.032481398433446884,
+        "bias": -0.002105712890625,
+        "meanStandardError": 0.00281603070196611
+      },
+      "varianceRatio": 0.7029838819756816
+    },
+    {
+      "name": "interior-deep",
+      "reference": 0.0276641845703125,
+      "baseline": {
+        "mean": 0.02716064453125,
+        "variance": 0.0063271187245845795,
+        "bias": -0.0005035400390625,
+        "meanStandardError": 0.00124286230929628
+      },
+      "stratified": {
+        "mean": 0.02850341796875,
+        "variance": 0.00707634910941124,
+        "bias": 0.0008392333984375,
+        "meanStandardError": 0.0013143912257352654
+      },
+      "varianceRatio": 1.1184157303569253
+    },
+    {
+      "name": "doorway-outside",
+      "reference": 0.5354461669921875,
+      "baseline": {
+        "mean": 0.54156494140625,
+        "variance": 0.060940202325582504,
+        "bias": 0.0061187744140625,
+        "meanStandardError": 0.003857198346390054
+      },
+      "stratified": {
+        "mean": 0.53253173828125,
+        "variance": 0.020532872527837753,
+        "bias": -0.0029144287109375,
+        "meanStandardError": 0.0022389525077570623
+      },
+      "varianceRatio": 0.3369347613606153
+    }
+  ],
+  "accepted": false
+}

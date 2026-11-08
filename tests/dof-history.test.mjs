@@ -72,6 +72,7 @@ test('actual drawView cut precedes uniform upload, preserves host motion snapsho
   assert.ok(start > 0 && end >= start + endToken.length);
   const guard = createDofHistoryGuard();
   const uploads = [], context = { dofHistory: guard, dofMotionCut: false, dofOpticalFrameCut: false,
+    stochasticSampleTick: 1,
     dofFrameActive: true, layeredDof: true, needsOutputDof: frame => frame.dofMode > .5 && frame.aperture > .0001,
     targets: { nextViewSlot: () => 0, state: { targetWidth: 258, targetHeight: 81 } }, uniformBuffers: [{}],
     dofViewActive: [], overlayViews: [], device: {}, viewCameraBasis: {}, uniformData: new Float32Array(128), sceneTextures: {},

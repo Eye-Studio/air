@@ -24,7 +24,7 @@ async function archive(role) {
   return { root, index, load, report: JSON.parse(await load('report.json')) };
 }
 
-test('entry-v0 historical: line role captures authenticate current shared sources, actual authored lamps and active effect policies', async () => {
+test('entry-v0 historical: line captures authenticate reconstructed pre-tick sources, authored lamps and effect policies; not whole-frame requalification', async () => {
   for (const role of ['direct', 'specular', 'glossy']) {
     const a = await archive(role), r = a.report;
     assert.equal(a.index.mode, 'optical-line'); assert.equal(r.executionPassed, true); assert.deepEqual(r.errors, []);

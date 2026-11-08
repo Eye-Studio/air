@@ -7,18 +7,20 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
+import {restoreHistoricalIndirectTick} from './helpers/render-tick-source-revision.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url)),sha=b=>createHash('sha256').update(b).digest('hex');
-function wgslFiles(directory){
+function wgslFiles(directory,{historicalTick=false}={}){
  const files=[];
  function walk(p){for(const e of readdirSync(p,{withFileTypes:true})){
   const path=join(p,e.name);if(e.isDirectory())walk(path);else if(e.name.endsWith('.wgsl')){
-   const data=readFileSync(path);files.push({file:relative(directory,path).replaceAll('\\','/'),bytes:data.length,sha256:sha(data)});
+   const raw=readFileSync(path),data=historicalTick?Buffer.from(restoreHistoricalIndirectTick(raw.toString())):raw;
+   files.push({file:relative(directory,path).replaceAll('\\','/'),bytes:data.length,sha256:sha(data)});
   }
  }}walk(directory);return files.sort((a,b)=>a.file<b.file?-1:a.file>b.file?1:0);
 }
 
-test('temporary forest profile assembly preserves every legacy WGSL byte and exports exact shared absence sources', {timeout:60000},async t=>{
+test('temporary forest assembly reconstructs pinned pre-tick legacy WGSL and exports current shared absence sources', {timeout:60000},async t=>{
  const directory=mkdtempSync(join(tmpdir(),'air-forest-profile-'));
  // Read-only digest of ordinary outputs before/after; never generate there.
  const ordinary=join(root,'native/shaders/generated'),before=wgslFiles(ordinary);
@@ -30,8 +32,8 @@ test('temporary forest profile assembly preserves every legacy WGSL byte and exp
   assert.deepEqual(catalog.profiles.map(p=>p.id),['lab','world-dry','world-dry-relief','world-water','forest']);
   const forest=catalog.profiles.find(p=>p.id==='forest'),params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:false};
   assert.deepEqual(forest.params,params);
-  await t.test('all 188 pre-change legacy WGSL files retain their exact paths, lengths and hashes',()=>{
-   const legacy=wgslFiles(directory).filter(p=>!p.file.startsWith('ray-profiles/forest/'));
+  await t.test('historical pre-tick reconstruction: all 188 legacy WGSL paths, lengths and hashes remain pinned; not GPU requalification',()=>{
+   const legacy=wgslFiles(directory,{historicalTick:true}).filter(p=>!p.file.startsWith('ray-profiles/forest/'));
    // Captured by the pre-change assembler in a fresh temporary output directory.
    assert.equal(legacy.length,188);assert.equal(legacy.reduce((s,p)=>s+p.bytes,0),8532650);
    assert.equal(sha(JSON.stringify(legacy)),'f848b474804d05816a1d01d5f4ecaf2937522bc5cf4cfb5e3329685c3a340fd6');

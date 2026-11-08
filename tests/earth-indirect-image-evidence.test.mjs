@@ -14,7 +14,7 @@ const read=name=>readFile(new URL(name,root)),sha=b=>createHash('sha256').update
 const bytes=await read('report.json'),report=JSON.parse(bytes),fixture=JSON.parse(await read('fixture.json'));
 assert.equal(sha(bytes),'b491ab90f5f0fa5b9751f5e48c691aafc3f12884a0fbeb701ba714bb96e74652');
 
-test('coupled Earth image receipt pins actual geometry, packets and canonical pass sources',async()=>{
+test('historical time-tick Earth image pins geometry, packets and pass sources; not serial whole-frame GPU requalification',async()=>{
  assert.equal(report.executionPassed,true);assert.deepEqual(report.errors,[]);
  for(const key of ['ordinaryAccepted','qualityAccepted','performanceAccepted'])assert.equal(report[key],false);
  for(const [name,pin]of Object.entries(report.pins)){
@@ -28,7 +28,7 @@ test('coupled Earth image receipt pins actual geometry, packets and canonical pa
  const h=await loadRayTransport('glass'),select=h.window.EngineWgslModuleSelector.selectStageModuleSource;
  for(const role of ['trace','direct','indirect','legacy']){
   const name=role==='legacy'?'indirect':role;
-  const source=select(h.manifest.buildRayPassWGSL(h.ray,name,{...report.params,...(role==='legacy'?{physicalIndirect:false}:{})}),name+'Main');
+  const source=select(h.manifest.buildRayPassWGSL(h.ray,name,{...report.params,renderSampleTick:false,...(role==='legacy'?{physicalIndirect:false}:{})}),name+'Main');
   assert.equal((await read(role+'.wgsl')).toString(),source);
  }
  assert.equal((await read('cached.wgsl')).toString(),createDiffuseSkyFieldConsumerWGSL({canonical:(await read('indirect.wgsl')).toString(),selectStageModuleSource:select}));

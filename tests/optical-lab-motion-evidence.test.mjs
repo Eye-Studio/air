@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { hasRenderTickSourceRevision, restorePreRenderTickSource } from './helpers/render-tick-source-revision.mjs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { summarizeOpticalPassTimestamps } from '../tools/helpers/optical-pass-profiler.mjs';
@@ -24,6 +25,8 @@ test('historical moving authored Lab authenticates execution, default-source evo
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)); assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
     let current=(await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    // Historical source authentication only; no whole-frame tick GPU claim.
+    if(hasRenderTickSourceRevision(path))current=restorePreRenderTickSource(path,current);
     // Compare historical default bytes, not a new orbital-absence execution.
     if(path==='shaders/webgpu/ray-scene.js')current=restoreDefaultOrbitalSceneWrapper(current);
     if(path==='shaders/webgpu/ray-pass-manifest.js')current=restoreDefaultOrbitalManifestWiring(current);

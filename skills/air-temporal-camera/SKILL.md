@@ -20,6 +20,12 @@ Search it only for the specific implementation, prior rejection or receipt neede
 
 ## Current Decision Boundaries
 
+- [Indirect sample identity](../../docs/indirect-render-sample-tick-2026-11-09.md):
+  real-frame serial at uniformword123 fixes frozen/same-60Hz-time repeats;
+  stereo views share identity, generated frames do not advance. This is NOT
+  a progressive sample count, reprojection, motion-history repair or denoiser.
+  Browser combined same-pixel accumulation and native policy still differ.
+
 - [Per-lens component guides](../../docs/dof-component-guides-2026-11-08.md):
   opt-in96B planar output has actual virtual secondary normal/material/depth;
   default64B remains exact. Accumulate/filter base/reflection independently then

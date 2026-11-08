@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Render-owned indirect identity: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
+Staged indirect accepts exact serial in prevCamUp.w/word123; serial0 preserves
+time fallback. Four rays/weights/visibility remain unchanged. Actual controlled
+D3D12 path-body serial cases pass and time-only mutant fails, not full-scene
+noise/FPS proof. Four-point angular/radial net remains research: deep-room
+variance regressed1.118x despite improvements elsewhere, so do NOT ship it.
+
 Published point-origin/energy correction: `../../docs/indirect-selected-release-2026-11-09.md`.
 Runtime75fc1a995/CI42532561213 SUCCESS, trusted public bytes verified. Only the
 indirect variant changes;52other outputs exact. Secondary sky uses receiver

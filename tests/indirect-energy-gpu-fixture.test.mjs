@@ -9,7 +9,9 @@ const fixture = await buildIndirectEnergyGpuFixture();
 
 test('GPU fixture retains exact executing indirect bodies and real cosine sample hash', async () => {
   const { ray, builder, manifest } = await loadRayTransport('glass');
-  const current = manifest.buildRayPassWGSL(ray, 'indirect', { maxSpheres: 32 });
+  // The retained receipt predates the optional rendered-frame serial ABI.
+  // Keep its bytes and time fallback intact; the serial has a separate GPU gate.
+  const current = manifest.buildRayPassWGSL(ray, 'indirect', { maxSpheres: 32, renderSampleTick: false });
   for (const name of ['secondaryBounceRadiance', 'pathMixBits', 'pathCosineSample', 'pathIndirect']) {
     assert.equal(builder.functionRange(fixture.source, name).text,
       builder.functionRange(current, name).text, name);

@@ -1,6 +1,36 @@
 use super::uniforms::{write_uniforms, FrameState, ViewState};
 
 #[test]
+fn stochastic_sample_tick_preserves_abi_and_previous_basis() {
+    use super::uniforms::PostCameraState;
+    let view = ViewState {
+        orbital_coordinates: None, ray_y_sign: -1., coverage_sample_index: 0,
+        resolution_width: 64., resolution_height: 64., eye_offset_x: 0.,
+        cam_pos: [0.; 3], cam_yaw: 0., cam_pitch: 0., cam_roll: 0.,
+        body_center: [0.; 3], camera_height: 0., render_origin: [0.; 3],
+        cam_forward: None, cam_right: None, cam_up: None,
+    };
+    let previous = PostCameraState {
+        fov: 60., ray_y_sign: -1., cam_pos: [1., 2., 3.],
+        cam_forward: [0., 0., 1.], cam_right: [1., 0., 0.], cam_up: [0., 1., 0.],
+    };
+    for has_previous in [false, true] {
+        let mut frame = FrameState { previous_camera: has_previous.then(|| previous.clone()), ..Default::default() };
+        let mut baseline = vec![0.; crate::constants::UNIFORM_BUFFER_SIZE / 4];
+        write_uniforms(&mut baseline, &frame, &view);
+        assert_eq!(baseline[123], 0.);
+        for tick in [1, 2, 0x00ff_ffff] {
+            frame.stochastic_sample_tick = tick;
+            let mut actual = baseline.clone();
+            write_uniforms(&mut actual, &frame, &view);
+            assert_eq!(actual[123], tick as f32);
+            actual[123] = 0.;
+            assert_eq!(actual, baseline);
+        }
+    }
+}
+
+#[test]
 fn completed_optics_only_suppresses_post_dof_without_mutating_frame_or_metadata() {
     use super::uniforms::{write_post_uniforms, PostCameraState, PostDofInput};
     use crate::constants::post_abi as abi;

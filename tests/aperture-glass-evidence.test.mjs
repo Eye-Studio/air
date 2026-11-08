@@ -12,6 +12,7 @@ import { loadEntryNormalV0Transport as loadRayTransport } from './helpers/ray-tr
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createLensStateGlass } from '../shaders/webgpu/aperture-lens-glass.mjs';
 import { createGlassCpuCameraReference } from '../tools/helpers/glass-cpu-camera-reference.mjs';
+import { hasRenderTickSourceRevision, restorePreRenderTickSource } from './helpers/render-tick-source-revision.mjs';
 
 const root = new URL('../docs/evidence/aperture-glass-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root), 'utf8'));
@@ -26,7 +27,7 @@ async function load(name, native = false) {
 const report = JSON.parse(await load('report.json')), [W, H] = report.size;
 const hdr = b => Float64Array.from({ length: W * H * 4 }, (_, i) => decodeHalf(b.readUInt16LE(i * 2)));
 
-test('entry-v0 historical: Glass GPU inputs, current sources and Naga exports retain their exact pins', async () => {
+test('entry-v0 historical: Glass GPU inputs, pre-tick source reconstruction and Naga exports retain exact pins; not whole-frame requalification', async () => {
   assert.equal(index.mode, 'glass'); assert.equal(Object.keys(index.artifacts).length, 41);
   assert.equal(Object.keys(index.nativeArtifacts).length, 16); assert.equal(Object.keys(index.sources).length, 25);
   for (const [name, pin] of Object.entries(report.pins)) {
@@ -34,7 +35,9 @@ test('entry-v0 historical: Glass GPU inputs, current sources and Naga exports re
   }
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)), current = await readFile(new URL('../' + path, import.meta.url));
-    assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256); assert.equal(normalize(current), normalize(saved), path);
+    // Historical source reconstruction only; archived outputs/pins stay immutable.
+    const historical = hasRenderTickSourceRevision(path) ? restorePreRenderTickSource(path, normalize(current)) : normalize(current);
+    assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256); assert.equal(historical, normalize(saved), path);
   }
   const native = JSON.parse(await load('manifest.json', true));
   assert.equal(native.records.length, 15); assert.equal(native.nagaValidated, true);

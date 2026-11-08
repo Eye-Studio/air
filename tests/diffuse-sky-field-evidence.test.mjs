@@ -11,7 +11,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const rawReport=await read('report.json'),report=JSON.parse(rawReport),comparison=report.fieldComparison;
 assert.equal(sha(rawReport),'6e4a8ab947a88007b68c96c357b3847b7b97e3817e8ce960940080083a0fa016');
 
-test('sky field receipt pins actual bake/lookup sources and unchanged dense reference',async()=>{
+test('historical time-tick sky field receipt pins bake/lookup sources; not serial GPU requalification',async()=>{
  assert.equal(report.executionPassed,true);assert.equal(report.mode,'field');
  assert.equal(report.ordinaryAccepted,false);assert.equal(report.performanceAccepted,false);
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
@@ -21,7 +21,7 @@ test('sky field receipt pins actual bake/lookup sources and unchanged dense refe
  }
  assert.equal((await read('field-helper.wgsl')).toString(),createDiffuseSkyFieldWGSL());
  assert.deepEqual(await read('reference-results.bin'),await readFile(new URL('../docs/evidence/earth-house-sky-20261109/results.bin',import.meta.url)));
- const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',report.params);
+ const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,renderSampleTick:false});
  assert.equal((await read('canonical.wgsl')).toString(),canonical);
  const bake=(await read('bake.wgsl')).toString(),lookup=(await read('executed.wgsl')).toString(),select=h.window.EngineWgslModuleSelector;
  assert.doesNotMatch(lookup,/fn integrateAtmosphere/);

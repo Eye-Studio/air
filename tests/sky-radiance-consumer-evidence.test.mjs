@@ -11,7 +11,7 @@ const read=name=>readFile(new URL(name,root)),sha=b=>createHash('sha256').update
 const reportBytes=await read('report.json'),report=JSON.parse(reportBytes);
 assert.equal(sha(reportBytes),'8bf5b72ed8528ffa20018b5d18c9511e060c29895009f691aa66b99acc42992c');
 
-test('consumer GPU receipt authenticates canonical fallback and actual generated wrapper',async()=>{
+test('historical time-tick consumer receipt authenticates fallback/wrapper; not serial GPU requalification',async()=>{
  assert.equal(report.executionPassed,true);assert.equal(report.mode,'consumer');
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
  assert.equal(report.ordinaryAccepted,false);assert.equal(report.performanceAccepted,false);
@@ -19,7 +19,7 @@ test('consumer GPU receipt authenticates canonical fallback and actual generated
   assert.match(name,/^[a-zA-Z0-9_.-]+$/);const bytes=await read(name);
   assert.equal(bytes.length,pin.bytes,name);assert.equal(sha(bytes),pin.sha256,name);
  }
- const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',report.params);
+ const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,renderSampleTick:false});
  assert.equal((await read('canonical.wgsl')).toString(),canonical);
  const select=h.window.EngineWgslModuleSelector,actual=(await read('executed.wgsl')).toString();
  const generated=createDiffuseSkyFieldConsumerWGSL({canonical:canonical+'\n'+(await read('probe.wgsl')).toString(),

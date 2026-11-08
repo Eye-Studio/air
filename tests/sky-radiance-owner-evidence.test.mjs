@@ -11,7 +11,7 @@ const read=name=>readFile(new URL(name,root)),sha=b=>createHash('sha256').update
 const raw=await read('report.json'),report=JSON.parse(raw),checks=report.ownerChecks;
 assert.equal(sha(raw),'1aa488c85695f1f1344364eb9ac14584324914087cdeefd87f760594bc954e8e');
 
-test('actual GPU owner receipt authenticates sources and shared production bake stage',async()=>{
+test('historical time-tick GPU owner receipt authenticates bake sources; not serial GPU requalification',async()=>{
  assert.equal(report.executionPassed,true);assert.equal(report.mode,'owner');
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
  assert.equal(report.ordinaryAccepted,false);assert.equal(report.performanceAccepted,false);
@@ -19,7 +19,7 @@ test('actual GPU owner receipt authenticates sources and shared production bake 
   assert.match(name,/^[a-zA-Z0-9_.-]+$/);const bytes=await read(name);
   assert.equal(bytes.length,pin.bytes,name);assert.equal(sha(bytes),pin.sha256,name);
  }
- const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',report.params);
+ const h=await loadRayTransport('glass'),canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',{...report.params,renderSampleTick:false});
  assert.equal((await read('canonical.wgsl')).toString(),canonical);
  assert.equal((await read('owner-bake.wgsl')).toString(),createDiffuseSkyFieldBakeWGSL({canonical,
   selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource}));

@@ -1,0 +1,59 @@
+{
+  "revision": "38d29799d9e5dff6bebc4818835d44f8a4d06dae",
+  "functions": {
+    "pathMixBits": "f17b074f6bd669919d35db73d1aa8490ee08652c3b3ff387b5bd428c548aba0e",
+    "pathCosineSample": "8db129934112775d1951f6296d9399b73ca9048114bd686340d0764d0cb8bf23",
+    "pathIndirect": "1766f0d9d77a3753ecb66d7632992fb1a508d97a0e02987f3e18ad9fd8195e67"
+  },
+  "pins": {
+    "root-node-initial.log.gz": {
+      "bytes": 190112,
+      "sha256": "d2733f324f4b0b80c9240faec5b5232a01db20eb0d5788815faa6d8b1e5a7566",
+      "rawBytes": 729754,
+      "rawSha256": "7ef5fed847679f3d4aea2d8a52bab832ebb24936587784cf0efa65407b514f5d"
+    },
+    "root-node-final.log.gz": {
+      "bytes": 176997,
+      "sha256": "14e3e88de4a851e0c4db4078db37509c6c744f05a5d5866c4415c8114249f117",
+      "rawBytes": 539578,
+      "rawSha256": "8bd798168baf61a373609230abf6646351035b73c8446c8038a36f182465cf4b"
+    },
+    "selected-node-final.log.gz": {
+      "bytes": 102250,
+      "sha256": "7dd214402a8a430663583d6b8486df38eb6d492324f5e243be0a0d5235a3ab22",
+      "rawBytes": 306981,
+      "rawSha256": "08aaa4c754c120fa3b17764b94e61b5aff2e8697a7eeaa0ae8e0037ab25cb41a"
+    },
+    "selected-build.log.gz": {
+      "bytes": 393,
+      "sha256": "7cadb6f5215a3d5a90d98efe9fa9d7cdc9bc7d4c61040487f68d526289421a48",
+      "rawBytes": 534,
+      "rawSha256": "f0569a1ee33d28d717cd8483fe70c0c623d15f0b595160a013aea5064204da43"
+    },
+    "root-native-check.log.gz": {
+      "bytes": 6560,
+      "sha256": "f00ce087241f28f163b6ffd8f808ea1247f25fabe8502fdfcca332066d366582",
+      "rawBytes": 36900,
+      "rawSha256": "513ce62eae8fc0549b4a20c73a6046793357ca43820dbd18d084505fa152526a"
+    },
+    "root-native-test.log.gz": {
+      "bytes": 4671,
+      "sha256": "f509ba1ceec31df64979f78199c6670942e646db26001ae3f8913f27e43bfbef",
+      "rawBytes": 27046,
+      "rawSha256": "a978aa6953baf652a322f80e3c505f9a3cdecb4bb3946bd28bbac1aa4ba28f80"
+    },
+    "selected-native-check.log.gz": {
+      "bytes": 6335,
+      "sha256": "70a65544797e1260cff66acd4b411ebc273162a9dc0ec0cf7bbc9976eb0a6079",
+      "rawBytes": 36011,
+      "rawSha256": "176d06c75623cee2087005fb83ef249200dd92b9c0aa30528def8266689464a1"
+    },
+    "selected-native-test.log.gz": {
+      "bytes": 4585,
+      "sha256": "5cd4317fa8ae17bb8b2662a724663a20de10af61dc53dc585846e4556664afdf",
+      "rawBytes": 26939,
+      "rawSha256": "959c803f9eb34741b26405f3b320e17da6c728387c31219d65b0d7fd6183131e"
+    }
+  },
+  "scope": "Clean selected build, exact captured GPU function identity and authenticated logs; not ordinary scene visual/FPS acceptance."
+}
