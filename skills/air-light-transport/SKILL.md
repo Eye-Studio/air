@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rejected bounded secondary clone: `../../docs/bounded-secondary-rejected-2026-11-09.md`.
+Actual49152F32Hit comparisons/16A-B-Aframes exact but NOspeedup; lowdrift ratios
+1.0..1.05, compilation worse. Quarantined tools/research; never activate or
+repeat unchanged merely because picture matches. Primary bodyDistance stays
+unchanged. This supersedes the earlier unmeasured bounded-terrain hypothesis.
+
 Coupled Earth image: `../../docs/earth-indirect-image-2026-11-09.md`.
 Actual DEM/factory +trace/directreference/indirect; noactor/realimagery/optics.
 Doorfloor860pixels direct0, correctedfill2.53xlegacy, cachemean~.25% difference.

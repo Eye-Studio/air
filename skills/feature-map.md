@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Rejected bounded secondary: `docs/bounded-secondary-rejected-2026-11-09.md`.
+F32Hit/image equality passed; timing/compilation benefit failed. Research-only,
+not an engine feature or a reason to rerun the identical candidate.
 Coupled Earth indirect image: `docs/earth-indirect-image-2026-11-09.md`.
 RealDEM/house/props, canonical shared kernels, raw means/PNG/ROI source receipts;
 nonzero doorfloorfill withdirect0, noise/performance/frontend acceptance OPEN.

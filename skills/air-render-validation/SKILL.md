@@ -523,6 +523,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Negative performance gate: `../../docs/bounded-secondary-rejected-2026-11-09.md`.
+49152F32Hit comparisons and16A/B/Aframes exact did NOT justify activation:
+candidate no faster/compileworse. Retain/reject in tools/research, don't promote
+correctness to speed acceptance. Reference drift and timer quantum limit small
+ratio interpretation; zero mismatch alone is not an optimization result.
+
 Earth image scope: `../../docs/earth-indirect-image-2026-11-09.md`.
 Actual128x96 DEM/house/props canonical kernels +16dispatch means, noactor or
 imagery/optics/frontendgraph. Fullradiance L1 is NOT indirect-only error. GPU

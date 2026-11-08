@@ -25,6 +25,18 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Secondary terrain-bound candidate REJECTED: docs/bounded-secondary-rejected-2026-11-09.md.
+OwnedD3D12 child33868 exit0/55.84s;49152full-F32Hit comparisons0mismatch,
+16853misses;16A/B/ARAWimages exact, primarybodyDistance source unchanged.
+No measured speedup:14lowdrift pairs B/ref1.0..1.05 median1.0203; compile6.26s
+vsreference3.45s. Moved candidate to tools/research, NEVERactivate/retryunchanged.
+InitialprobeatomicMin rejectedbeforeGPU, changedQA diagnostic toatomicStore;
+selectorguard unchanged. FullNode5450pass/38skip/0fail116.50s in
+.bounded-secondary-node-20261109.log; all GPU/Node/worker handles terminal.
+NEXT prioritize clean-main point-origin/one-bounce energy selected release;
+main manifest also has unrelated aperture/output diffs, do NOT copy wholefile.
+No production change/deploy this checkpoint; full goal ACTIVE.
+
 Coupled Earth image: docs/earth-indirect-image-2026-11-09.md. Real DEM/factory
 13boxes/31props +canonical trace/combinedDirectReference/actualIndirect128x96,
 16dispatch means legacy/physical/cache. OwnedD3D12 child18888 exit0/76.19s,
