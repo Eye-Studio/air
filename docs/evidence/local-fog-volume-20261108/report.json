@@ -1,0 +1,27 @@
+{
+  "executionPassed": true,
+  "cases": 512,
+  "maxTauError": 0.0000017446400804033146,
+  "maxTransmissionError": 5.750121868652869e-7,
+  "errors": [],
+  "pins": {
+    "executed.wgsl": {
+      "bytes": 2164,
+      "sha256": "46dd32f2bee9c177dd9af220cbea49b7a7182757cb9d74139b9d91995504d6ce"
+    },
+    "inputs.bin": {
+      "bytes": 24576,
+      "sha256": "f9e9349d04bea7dc87a80c080fbb07d1510a03693d5aaf2bb42c7764f9dc0f78"
+    },
+    "outputs.bin": {
+      "bytes": 8192,
+      "sha256": "524df43a11bda5473a3c8526003e8bf9bb12ac61b6efcfc3c16620b5acd1b481"
+    },
+    "cases.json": {
+      "bytes": 115016,
+      "sha256": "bfba02fbeac6d9dde3b45da84cc67790887786d58615cc0bde2c669139c4e5dd"
+    }
+  },
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "scope": "Isolated local extinction function only; no forest scene, in-scattering, renderer integration, native execution or FPS acceptance."
+}

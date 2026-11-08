@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Loader deadlines: docs/local-fog-relief-deadline-2026-11-08.md. Overview30s scope
+must end before fine detail's independent30s lifetime. Preserve abort reasons,
+integrity and publication guards. Local trusted9.3MBGET200/.262s/TLS0 does not
+prove another client's trust or ordinary browser recovery. New LAN bundle served.
+
 Rounded shader source support: docs/relief-geographic-support-2026-11-07.md.
 Tools-only parent1 coarse/fine coverage derives normalization/angular/grid and
 wrap uncertainty before querying source postings. Scoped positiveZ/interior

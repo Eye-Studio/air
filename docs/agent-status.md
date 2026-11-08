@@ -14,14 +14,24 @@ This short handoff does not replace or narrow that objective.
   see `docs/dof-coc-release-2026-11-07.md`. This is only the partial CoC/sky fix.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Existing trusted localhost HTTPS server PID5772/port4173 serves the last
-  checked build: app.3188c2b1bd.js / character.e69f6e95be.js, exact trustedHTTPS
-  bytes1863739/SHA3188c2b1bd039c9a064825e3a7dca46107058d8e0e062e0bba8a9340721438b7;
-  revision4882ddcdf+local exit-normal changes. Hybrid not runtime-activated.
+- Existing localhost HTTPS4173 now serves app.c0d4bc9abc.js and
+  character.75b42fe62a.js after155.5s build (99f2c189e+deadlinefix).
+  TrustedHTTPS character1,237,403B/SHA75b42fe62a3157047eae2fdd5d970ec23804aa8ae870e0d069199dfaf7d8d043
+  exactdiskmatch. New optics remain unactivated. Public version above unchanged.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+USER PRIORITY: actual forest scene, not more optical QA first. Forest isNOT
+implemented/menu-registered. docs/local-fog-relief-deadline-2026-11-08.md:
+local medium CPU/WGSL core+smooth ellipsoidboundary/analyticsegmentintegration
+implemented;512actualGPUcases noerrors, no forest/in-scattering/runtime claim.
+Next trees/instancing/collisions + scene integration/lighting/astronaut/free.
+Relief overview30s deadline incorrectlyincludedfinephase; now separate bounded
+lifetimes, cancellationreasonretained. Trusted9.3MBGET200/.262s/TLS0 onhost;
+LAN rebuilt/served, browsercause/recovery notverified. Node5307pass/38skip;
+finalfocusedfog+deadline11/11. No newpublicdeployment.
 
 Per-lens component guides: docs/dof-component-guides-2026-11-08.md.
 Optional96B planar export appends actual mirrored secondary normal/material;

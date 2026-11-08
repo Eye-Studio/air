@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Forest/local medium and relief deadline: `docs/local-fog-relief-deadline-2026-11-08.md`.
+Shared smooth ellipsoid extinction CPU/WGSL with512actualGPU cases exists;
+forest scene/trees/in-scattering still NOT implemented. Overview/fine30s
+deadlines separated, verified new LAN build; public/browser recovery unclaimed.
+
 Per-lens optical guides: `docs/dof-component-guides-2026-11-08.md`.
 Optional96B Specular source rows, isolated RHI layer exporter, actual secondary
 normal/material plus virtual depth, independent physical component moments and
