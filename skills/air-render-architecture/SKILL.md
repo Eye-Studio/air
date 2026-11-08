@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Render-owned sample ABI: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
+word123/prevCamUp.w is exact serial1..16777215,0time fallback,512B unchanged.
+RHI/native increment once per real scene frame and share across stereo/compare;
+browser explicit upload override survives replaced host packets. Keep previous
+camera basis.xyz intact; don't use world time or capped accumulation count.
+
 Post-target relief isolation: docs/post-target-relief-isolation-2026-11-07.md.
 resolve/output/outputDof consume frame targets, not terrain intersections.
 Keep caller validation and world optics; omit only unused relief declarations.

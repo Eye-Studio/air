@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Render-owned indirect serial: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
+Published38d29799d/Deploy42536138987 SUCCESS/trusted HTTPS verified. prevCamUp.w
+word123 carries1..16777215,0time fallback. Same real-frame serial across views,
+not simulation time/accumulation count. Four rays unchanged; full noise/FPS
+acceptance remains OPEN. Rejected four-point net was NOT activated.
+
 Atmospheric indirect release: `../../docs/indirect-selected-release-2026-11-09.md`.
 Published75fc1a995/CI42532561213 SUCCESS. Secondary sky uses receiver origin;
 physicalIndirect removes arbitrary suppression/boost/unoccluded fill. Keep Sun

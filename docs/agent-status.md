@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Published Render Sample Identity
+
+Latest public runtime38d29799d, Deploy42536138987 SUCCESS; independent trusted
+HTTPS revision/entrypoints/bundles/UI verified. All4data preparation stages CACHED.
+See docs/indirect-render-sample-tick-2026-11-09.md. RHI/native own word123 serial;
+frozen-time stochastic repeats fixed, no extra rays. Selected Node3219pass,
+native check/packing unit pass, clean build196.0s. Controlled GPU functions match
+selected source exactly; not ordinary full-scene image/FPS acceptance. No rejected
+sampling-net/research-optics promotion. Never repeat deployment/Telegram tests.
+Full goal remains ACTIVE and incomplete.
+
 ## Published Atmospheric Indirect
 
 Latest public runtime75fc1a995, Deploy42532561213 SUCCESS; trusted public
