@@ -48,6 +48,24 @@ Initial selected bundling passes in123.5s with exact verified prepared world
 packs reused. The commit-specific build/delivery result is recorded separately
 after verification; initial dirty build revision is not a publication receipt.
 
+## Executed Delivery
+
+Runtime `96478624b7fc25e353be30c59df7ce4d42dcee03` is published.
+Deploy42520369034 completed SUCCESS; build128852349595/deploy128853854464
+succeeded. All four geographic data preparation stages were actually CACHED.
+No repeated deployment, successful-job retry or Telegram network-test card ran.
+
+Independent trusted HTTPS verification confirmed runtime revision, landing/game
+references, content-hashed bundles and all declared UI assets. Public app is
+`app.b40eca3fc2.js` (1,825,944B), character module `character.23348c4bc8.js`
+(1,042,978B). The Forest card is present; both SVGs return200 with image/svg+xml
+and exact committed Git bytes. Local Windows SVG checkout EOLs differ from
+Linux's committed bytes; verification uses actual Git blobs, not normalization.
+Receipts: `docs/evidence/forest-web-release-20261108/`.
+
+Entry: https://airengine.tech/ground/?scene=forest . This establishes delivery,
+not ordinary browser GPU/image/FPS acceptance. No full-goal completion is claimed.
+
 ## Open Gates
 
 Browser Use is unavailable, so ordinary browser image, console and FPS are NOT

@@ -1,5 +1,14 @@
 # Current Agent Handoff
 
+## Published Forest
+
+Runtime96478624b is published via successful Deploy42520369034; trusted public
+revision/HTML/bundles/UI/Forestcard/committedSVG checks passed. All4datasetstages
+actuallyCACHED. See docs/forest-web-release-2026-11-08.md and retained delivery
+receipts. BrowserGPU/image/FPS unverified; this is a low-poly forest prototype,
+not finished optics or full native/mobile/XR parity. Do not repeat this release
+or send duplicate Telegram test cards. The full project goal remains ACTIVE.
+
 ## Published Specular Sky Call Fusion
 
 Public runtime d582807f750fd6565d40e625ae3164017a0ac5eb verified by trustedHTTPS.

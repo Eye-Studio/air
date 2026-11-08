@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Published main-based Forest/fog: `docs/forest-web-release-2026-11-08.md`.
+Runtime96478624b/Deploy42520369034 SUCCESS; actual selectedDawn controls,
+Node3205/Naga26 and trusted public revision/menu/SVG delivery checks pass.
+Research optics/native excluded; ordinary browser image/FPS remains unverified.
+
 Post-target relief isolation: ray-pass-manifest.js::buildRayPassWGSL omits
 unused terrain declarations for resolve/output/DOF. Shared browser/native,
 unchanged executable closures and optical world semantics. Verification and

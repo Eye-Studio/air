@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Forest publication: `../../docs/forest-web-release-2026-11-08.md`.
+Runtime96478624b/Deploy42520369034 SUCCESS; exact trusted HTTPS revision/bundles/
+UI/Forestcard/SVG checks passed, all4geographic dataset preparations CACHED.
+Do not repeat successful release/Telegram tests. Selected main code excludes
+research optics/native; browser GPU/image/FPS acceptance remains open.
+
 Buffered manual recovery: docs/runner-buffered-headroom-2026-11-06.md.
 eb041217 adds strict20/25/30GiB choice/default25; build minimum stays20/noauto
 cleanup. Fresh dry144eligible/0removed; ONE reclaim7oldfrontend tags reached25.05.
