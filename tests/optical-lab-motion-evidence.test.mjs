@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { summarizeOpticalPassTimestamps } from '../tools/helpers/optical-pass-profiler.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 
-const root = new URL('../docs/evidence/optical-support-fusion-lab-20261108/', import.meta.url);
+const root = new URL('../docs/evidence/optical-scheduling-lab-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 async function load(name, prior = false) {
@@ -91,7 +91,8 @@ test('GPU timings and per-pass attribution derive from authenticated timestamp p
     assert.equal(Number(end - start), report.gpuTimesNs[f]);
   }
   const passes = JSON.parse(await load('frame32-pass-names.json'));
-  assert.equal(passes.length, 624);
+  assert.equal(passes.length, 204);
+  assert.deepEqual(report.beforeDispose.graph.transport.capacity, [128, 128]);
   assert.deepEqual(summarizeOpticalPassTimestamps(await load('frame32-pass-timestamps.bin'), passes), report.passProfile);
   assert.equal(report.profiledFrame, 32);
   assert.match(report.timingScope, /excludes queue.writeBuffer/);

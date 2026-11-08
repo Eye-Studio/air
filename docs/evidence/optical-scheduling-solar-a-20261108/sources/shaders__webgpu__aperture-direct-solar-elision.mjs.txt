@@ -1,0 +1,61 @@
+import { createPixelApertureDirect } from './aperture-pixel-transport.mjs';
+
+const names = ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-solar-visibility.wgsl',
+  'direct-solar-lighting.wgsl', 'direct-compose.wgsl'];
+const phases = ['prepare', 'lighting', 'solarVisibility', 'solarLighting', 'compose'];
+const kept = [names[0], names[1], names[4]];
+function requireOnce(source, anchor) {
+  if (source.split(anchor).length !== 2) throw Error(`Dry Direct solar elision source drift: ${anchor}`);
+}
+
+/** Explicit opt-in SOURCE adapter only. Caller MUST prove Sun is disabled in
+ * the SAME immutable uniforms used by these stages, and that genuine dry Lab
+ * primary hits have isGravityBody=0. This function cannot inspect GPU uniforms
+ * or attest primary provenance. Ordinary factories never call it implicitly. */
+export function elideDryDirectSolar({ h, graph, params } = {}) {
+  if (params?.worldGeometry !== false || params?.primaryWater !== false
+      || params?.primarySkyDeferred !== false || params?.cloudTransport !== false
+      || typeof params?.lineLighting !== 'boolean') throw Error('Explicit nondeferred dry Lab Direct profile required');
+  const m = graph?.manifest, layout = m?.layouts?.DirectCompactPixel;
+  if (!m || m.entryPoint !== 'directMain' || m.recordType !== 'DirectCompactPixel' || m.bytesPerPixel !== 16
+      || layout?.stride !== 16 || layout.alignment !== 16 || layout.members?.length !== 2
+      || layout.members[0].name !== 'color' || layout.members[0].type !== 'vec3f' || layout.members[0].offset !== 0
+      || layout.members[1].name !== 'solarVisibility' || layout.members[1].type !== 'f32' || layout.members[1].offset !== 12
+      || m.primaryWater !== false || m.primarySkyDeferred !== false
+      || m.binding?.group !== 2 || m.binding.binding !== 0 || m.tileABI?.group !== 2 || m.tileABI.binding !== 1 || m.tileABI.bytes !== 16
+      || JSON.stringify(Object.keys(graph.files ?? {})) !== JSON.stringify(names)
+      || JSON.stringify(m.stages) !== JSON.stringify(names) || JSON.stringify(m.stageOrder) !== JSON.stringify(phases)
+      || m.apertureSampleABI?.group !== 3 || m.apertureSampleABI.binding !== 0 || m.apertureSampleABI.bytes !== 16
+      || m.apertureDemandABI?.group !== 3 || m.apertureDemandABI.binding !== 1 || m.apertureDemandABI.bit !== 0)
+    throw Error('Expected finalized sampled five-stage 16B Direct ABI');
+  const canonical = createPixelApertureDirect({ h, graph: h.manifest.buildDirectTransportWGSL(h.ray, params) });
+  if (JSON.stringify(m) !== JSON.stringify(canonical.manifest) || names.some(name => graph.files[name] !== canonical.files[name]))
+    throw Error('Canonical sampled Direct graph drift or already elided graph');
+  const range = h.window.EngineDirectTransportBuilder.functionRange;
+  for (const name of names) {
+    const entry = range(graph.files[name], 'directMain').text;
+    for (const anchor of ['if (!aperturePixelSequenceValid(apertureSequence)) { return; }',
+      'if (!apertureDirectSelected(gid)) { return; }',
+      'if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }',
+      'if (recordIndex >= arrayLength(&directStageRecords)) { return; }']) requireOnce(entry, anchor);
+  }
+  const main = name => range(graph.files[name], 'directMain').text;
+  requireOnce(main(names[0]), 'directStageRecords[recordIndex] = DirectCompactPixel(color, 1.0);');
+  requireOnce(main(names[1]), 'directStageRecords[recordIndex].color = shadeLocalInternal(camPos, rd, hit, 1.0, 1.0);');
+  requireOnce(main(names[2]), 'directStageRecords[recordIndex].solarVisibility = shadeSolarVisibility(camPos, rd, hit, 1.0);');
+  requireOnce(main(names[3]), 'directStageRecords[recordIndex].color = shadeSolarInternal(camPos, rd, hit, 1.0, 1.0, prior.color, prior.solarVisibility);');
+  for (const name of [names[2], names[3]]) {
+    const fn = range(graph.files[name], name === names[2] ? 'shadeSolarVisibility' : 'shadeSolarInternal').text;
+    requireOnce(fn, 'if (u.atmosphereParams.x > 0.5 && u.sunDirIntensity.w > 0.001) {');
+  }
+  requireOnce(main(names[4]), 'let lit = attenuatePrimaryWater(camPos, hit, directStageRecords[recordIndex].color);');
+  const manifest = structuredClone(m);
+  manifest.stages = kept.slice(); manifest.stageOrder = ['prepare', 'lighting', 'compose'];
+  delete manifest.binding.solarVisibility; delete manifest.binding.solarLighting;
+  if (manifest.dispatchWorkgroupsZ) { delete manifest.dispatchWorkgroupsZ.solarVisibility; delete manifest.dispatchWorkgroupsZ.solarLighting; }
+  manifest.execution = 'For each tile: prepare -> local lighting -> compose. Prepare initializes color/solarVisibility=1; explicit same-uniform Sun-off and genuine zero-gravity-body Lab primary are mandatory.';
+  manifest.directSolarElision = { requiresExplicitSunOff: true, requiresSameImmutableUniforms: true,
+    requiresGenuineLabPrimary: true, requiresZeroGravityBodyHits: true };
+  manifest.qaOnly = true; manifest.ordinaryAccepted = false; manifest.qualityAccepted = false; manifest.performanceAccepted = false;
+  return { ...structuredClone(graph), files: Object.fromEntries(kept.map(name => [name, graph.files[name]])), manifest };
+}

@@ -21,6 +21,24 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Optical transport scheduling: `docs/dof-transport-scheduling-2026-11-08.md`.
+  Localhost dryLab controller requests128x128; RHI copies/validates capacity,
+  readiness key/status isolated. Low-level64defaults remain. Actual512x320 full
+  Lab64/128/64 GPU16.974/11.796/16.384ms:29.27%component gain,3.54%drift.
+  CPUrecord11.863/7.881/11.770ms:33.31%gain,.79%drift; not gameFPS. SameWGSL/
+  all60captures exact;204passes vs624, records24.90MB vs6.23MB. All budgets stay.
+  Rejected Sun API/shaderpolicy removed after9.8%drift/noGPUgain; authentic
+  historical source retained in six scheduling archives. Fresh finalpoint64/
+  Lab128 current-source GPU qualification and30priorcontrols pass. Frame64 PNG
+  inspected: grain STILLFAILS. Ordinary screenshot3/1/16HDRcopies STILLBROKEN.
+  NEXT moving reconstruction/visibility + sampledtransportcost, not more sparse
+  HDRcopies/CoCtweaks or deployment of noisy physical path. Full goal staysactive.
+  BrowserUse unavailable; public remains89c527150, no production activation.
+  FullNode exit0; focused32+16pass, assemblypass, webbuild183.0s. TrustedHTTPS
+  localhost existingPID5772/4173 serves app.0e5d356250.js and
+  character.e69f6e95be.js exactly matching disk. Independent review no blocker.
+  OfflineCargo/Naga pass with58existingwarnings; no native optical runtime run.
+
 - Optical support scan fusion: `docs/dof-support-scan-fusion-2026-11-08.md`.
   Runtime support uses one vertex traversal for finite checks, F32 transform,
   exact words and current/prior bounds;3F32scratch replaces fullcurrent array.

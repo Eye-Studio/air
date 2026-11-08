@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Transport scheduling: `../../docs/dof-transport-scheduling-2026-11-08.md`.
+Localhost dryLab explicitly requests128x128; RHI validates/copies/keys capacity.
+Low-level64 defaults unchanged, no implicit fallback. Controlled fullLab64/128/64
+GPU16.974/11.796/16.384ms (29.27%gain,3.54%drift), CPUrecord33.31%gain;
+60captures and allWGSL exact. Records6.23->24.90MB, totalbudget still enforced.
+RejectedSunpolicy removed; authentic offline sources retained. Screenshot copies
+and moving physical grain remain FAIL; no default/public/FPS/native admission.
+
 Support scan fusion: `../../docs/dof-support-scan-fusion-2026-11-08.md`.
 One current/prior vertex pass;3F32 scratch replaces fullcurrent array. Packet
 clone/fullheader/index/hash checks remain; no immutable-public-array shortcut.

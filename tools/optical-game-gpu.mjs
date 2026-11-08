@@ -20,7 +20,10 @@ import { createOpticalPassProfiler, summarizeOpticalPassTimestamps } from './hel
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 const xyz = a => ({ x: a[0], y: a[1], z: a[2] });
-export async function run([dawn, output, width = '96', height = '64', scenario = 'point']) {
+export async function run([dawn, output, width = '96', height = '64', scenario = 'point', directSolarPolicy = 'always', tileSideText = '64']) {
+  const tileSide = Number(tileSideText);
+  assert.ok([64, 128].includes(tileSide));
+  assert.equal(directSolarPolicy, 'always', 'Rejected Sun-elision experiment is retained offline only');
   assert.ok(['point', 'lab-motion', 'lab-profile'].includes(scenario));
   const lab = scenario !== 'point', profilePasses = scenario === 'lab-profile';
   const W = Number(width), H = Number(height), N = W * H;
@@ -113,6 +116,7 @@ export async function run([dawn, output, width = '96', height = '64', scenario =
   const h = await loadRayTransport('glass'), api = await import(pathToFileURL(dawn).href); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' }); assert.ok(adapter && !adapter.info.isFallbackAdapter);
+    const adapterInfo = Object.fromEntries(['vendor', 'architecture', 'device', 'description', 'isFallbackAdapter'].map(key => [key, adapter.info[key]]));
     if (lab) assert.ok(adapter.features.has('timestamp-query'), 'Actual GPU timestamps required for Lab qualification');
     const device = await adapter.requestDevice({ requiredFeatures: lab ? ['timestamp-query'] : [], requiredLimits: { maxStorageTexturesPerShaderStage: 7 } });
     const profiler = profilePasses ? createOpticalPassProfiler(device) : null;
@@ -147,7 +151,7 @@ export async function run([dawn, output, width = '96', height = '64', scenario =
           preparation = (async () => {
             if (!enabled) { await view?.dispose(); await inputs.prepare(); view = null; return false; }
             await inputs.prepare({ enabled: true });
-            view = createWebGPUOpticalView({ root: h.window, device: profiler?.device ?? device, sceneLayout: layout, width, height, features, maxBytes,
+            view = createWebGPUOpticalView({ root: h.window, device: profiler?.device ?? device, sceneLayout: layout, width, height, features, maxBytes, capacity: [tileSide, tileSide],
               params: { maxSpheres: 32, worldGeometry: false, primaryWater: false, cloudTransport: false, primarySkyDeferred: false, lineLighting: lab },
               saveSource: (name, code) => save(name + '.wgsl', code) });
             return view.prepare({ enabled: true });
@@ -223,10 +227,12 @@ ${transfer}
         let inputTicket, ticket, submitted = false;
         try {
           if (query) { const p = rawEncoder.beginComputePass({ timestampWrites: { querySet: query, beginningOfPassWriteIndex: (frameNumber - 1) * 2 } }); p.end(); }
+          const cpuEncodeStart = performance.now();
           inputTicket = inputs.stage({ encoder, pose, staticWorld: optical.staticWorld, spheres: optical.spheres });
           ticket = view.encode({ encoder, sceneGroup, frame: optical.frame, sequence: optical.sequence, reactivePlan: optical.reactivePlan,
             previousGeometryBuffer: inputTicket.previousGeometryBuffer, guidePolicyBuffer: inputTicket.guidePolicyBuffer,
             scene: target, focus, eyeOffsetX: 0, postDof: false, postTemporal: false, lateRaster: false });
+          const cpuEncodeMs = performance.now() - cpuEncodeStart;
           if (query) {
             const p = rawEncoder.beginComputePass({ timestampWrites: { querySet: query, endOfPassWriteIndex: (frameNumber - 1) * 2 + 1 } }); p.end();
             encoder.resolveQuerySet(query, (frameNumber - 1) * 2, 2, queryResolve, (frameNumber - 1) * 256);
@@ -267,7 +273,7 @@ ${transfer}
             try { const raw = new Uint8Array(displayRead.getMappedRange()); for (let y = 0; y < H; y++) png.data.set(raw.subarray(y * displayRow, y * displayRow + W * 4), y * W * 4); }
             finally { displayRead.unmap(); } await save(`frame${frameNumber}.png`, PNG.sync.write(png));
           }
-          records.push({ frame: frameNumber, ...(lab ? { poseId, rootShift, model: [...model], cameraPosition: cameraPosition.slice(), cpuPlanMs, cpuRefitMs } : {}), sequence: { ...optical.sequence }, previousGeometrySha256,
+          records.push({ frame: frameNumber, ...(lab ? { poseId, rootShift, model: [...model], cameraPosition: cameraPosition.slice(), cpuPlanMs, cpuRefitMs, cpuEncodeMs } : {}), sequence: { ...optical.sequence }, previousGeometrySha256,
             controller: controller.getStatus(), view: view.getStatus(), inputs: inputs.getStatus() });
           previousCamera = cameraPosition.slice();
         } catch (error) {
@@ -287,7 +293,7 @@ ${transfer}
         });
       }
       const beforeDispose = view.getStatus(); controller.dispose(); await view.dispose(); await inputs.dispose(); poseHistory.dispose();
-      return { executionPassed: true, scenario, ...(lab ? { gpuTimesNs, ...(passProfile ? { passProfile, profiledFrame: 32 } : {}), timingScope: 'Optical-view/presentation encoder work, including encoded staging commands; excludes queue.writeBuffer transfers submitted before this encoder, CPU/BVH preparation, capture/readback, ordinary post/UI and app simulation' } : {}), width: W, height: H, frames: 64, records, beforeDispose, afterDispose: view.getStatus(),
+      return { executionPassed: true, scenario, directSolarPolicy, tileSide, adapterInfo, ...(lab ? { gpuTimesNs, ...(passProfile ? { passProfile, profiledFrame: 32 } : {}), timingScope: 'Optical-view/presentation encoder work, including encoded staging commands; excludes queue.writeBuffer transfers submitted before this encoder, CPU/BVH preparation, capture/readback, ordinary post/UI and app simulation' } : {}), width: W, height: H, frames: 64, records, beforeDispose, afterDispose: view.getStatus(),
         characterInputsAfter: inputs.getStatus(), errors, retainedHdrInputs: false, cameraTranslationCase: lab ? '8 translated camera frames after actor root/pose changes' : 'not executed; this tool qualifies static controller routing only',
         qualityAccepted: false, ordinaryAccepted: false, performanceAccepted: false,
         scope: lab ? 'Actual authored Lab boxes/spheres/two line lamps, full FBX root/pose/camera changes through controller -> optical view -> presentation; not ordinary browser/RHI/post/UI, final image quality or game FPS.'

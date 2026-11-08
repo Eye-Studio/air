@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical transport scheduling: `docs/dof-transport-scheduling-2026-11-08.md`.
+Localhost controller128 tiles, copied RHI readiness contracts, unchanged WGSL/
+pixels and controlled29.27%GPU/33.31%CPUrecord gains. Rejected Sun knob removed.
+Not a bokeh quality fix, ordinary FPS admission or production activation.
 Optical support scan fusion: `docs/dof-support-scan-fusion-2026-11-08.md`.
 One validated F32 transform/bounds/word-change traversal, preserved raw packet
 ownership checks. Controlled CPU component gain34.39%, GPU image parity; final

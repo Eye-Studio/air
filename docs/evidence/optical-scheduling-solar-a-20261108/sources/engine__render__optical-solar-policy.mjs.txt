@@ -1,0 +1,17 @@
+export function validateDirectSolarPolicy(policy) {
+  if (!['always', 'sun-off'].includes(policy)) throw TypeError('Explicit Direct solar policy required');
+  return policy;
+}
+
+/** Caller must upload these same controls in the immutable scene uniform bound
+ * to this encode. This validates CPU controls, not GPU buffer contents. */
+export function snapshotDirectSolarControl(policy, control) {
+  validateDirectSolarPolicy(policy);
+  if (policy === 'always') return undefined;
+  if (!Array.isArray(control) || control.length !== 2 || ![0, 1].every(i => Object.hasOwn(control, i) && Number.isFinite(control[i])))
+    throw TypeError('Immutable uploaded Sun controls required for Direct elision');
+  const snapshot = control.map(Math.fround);
+  if (!snapshot.every(Number.isFinite) || (snapshot[0] > .5 && snapshot[1] > Math.fround(.001)))
+    throw RangeError('Direct solar elision requires Sun disabled in the uploaded F32 uniform');
+  return Object.freeze(snapshot);
+}

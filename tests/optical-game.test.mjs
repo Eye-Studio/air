@@ -40,6 +40,7 @@ test('only explicit supported scenes prepare; character demand precedes snapshot
   const f = fixture();
   assert.equal(f.controller.beforeUpdate({ ...f.options, sceneMode: 'earth' }), false); await tick(); assert.equal(f.prepared.length, 0);
   await f.ready(); assert.deepEqual(f.posed, [true]); assert.equal(f.controller.canPresent(), true);
+  assert.deepEqual(f.prepared[0].capacity, [128, 128]);
   f.status.character.inFlight = 3; assert.equal(f.controller.canPresent(), false); assert.equal(f.controller.getStatus().generation, 0);
   f.status.character.inFlight = 0; f.status.view.graph.encoded = true; assert.equal(f.controller.canPresent(), false);
   f.status.view.graph.encoded = false; assert.equal(f.controller.canPresent(), true);

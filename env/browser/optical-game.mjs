@@ -37,7 +37,7 @@ export function createOpticalGameController() {
       }
       return false;
     }
-    const spec = { width, height, features: { reflections, glossy }, maxBytes: 128 * 1024 ** 2 };
+    const spec = { width, height, capacity: [128, 128], features: { reflections, glossy }, maxBytes: 128 * 1024 ** 2 };
     const key = JSON.stringify(spec), status = rhi.getOpticalViewStatus();
     if (!preparation && failedKey !== key && (!status.ready || configuredKey !== key)) {
       disableCharacter(); const owner = renderer;

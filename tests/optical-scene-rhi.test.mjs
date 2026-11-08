@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { snapshotOpticalFrameInput } from '../engine/render/optical-frame-input.mjs';
+import { planOpticalLiveView } from '../engine/render/optical-live-plan.mjs';
 
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const methods = source.slice(source.indexOf('      prepareOpticalView('), source.indexOf('      prepareOpticalCharacterInputs('));
@@ -64,6 +65,47 @@ test('ordinary Off is lazy; optical resources prepare only outside a frame and r
   assert.equal(f.api.getOpticalViewStatus().ready, true); assert.equal(f.api.getOpticalViewStatus().spec.features.glossy, false);
   assert.equal(f.views.length, 1); assert.equal(await f.api.prepareOpticalView(spec()), true); assert.equal(f.views.length, 1);
   f.begin(); assert.throws(() => f.api.prepareOpticalView(spec()), /outside/);
+});
+
+test('explicit capacity forwards a copied snapshot and both request/status mutations cannot change readiness', async () => {
+  const f = fixture(), capacity = [128, 128];
+  const preparation = f.api.prepareOpticalView({ ...spec(), capacity }); capacity[0] = 1;
+  await preparation; assert.deepEqual([...f.views[0].spec.capacity], [128, 128]);
+  const status = f.api.getOpticalViewStatus(); status.spec.capacity[0] = 2;
+  assert.deepEqual([...f.api.getOpticalViewStatus().spec.capacity], [128, 128]);
+  await f.api.prepareOpticalView({ ...spec(), capacity: [128, 128] }); assert.equal(f.views.length, 1);
+  await f.api.prepareOpticalView({ ...spec(), capacity: [64, 128] }); assert.equal(f.views.length, 2);
+  assert.ok(f.events.includes('dispose:view')); assert.deepEqual([...f.views[1].spec.capacity], [64, 128]);
+});
+
+test('omitted capacity remains 64 and is equivalent to explicit default in the readiness key', async () => {
+  const f = fixture(); await f.api.prepareOpticalView(spec());
+  assert.deepEqual([...f.views[0].spec.capacity], [64, 64]);
+  await f.api.prepareOpticalView({ ...spec(), capacity: [64, 64] }); assert.equal(f.views.length, 1);
+  await f.api.prepareOpticalView({ ...spec(), capacity: [128, 128] }); assert.equal(f.views.length, 2);
+});
+
+test('malformed capacity rejects synchronously before character preparation or resource factory calls', () => {
+  for (const capacity of [null, false, 64, [], [64], [64, 64, 64], [64, ,], new Uint32Array([64, 64]),
+    [0, 64], [129, 64], [64, 1.5], [NaN, 64], [64, Infinity], ['64', 64], [true, 64]]) {
+    const f = fixture(); assert.throws(() => f.api.prepareOpticalView({ ...spec(), capacity }), /capacity/);
+    assert.deepEqual(f.events, []); assert.equal(f.views.length, 0);
+  }
+});
+
+test('budget admission receives actual 128 capacity and rejects before resource allocation, with no fallback', async () => {
+  const f = fixture(), create = f.context.proPipelines.createOpticalViewResources;
+  let allocations = 0, requestedCapacity;
+  f.context.proPipelines.createOpticalViewResources = options => {
+    requestedCapacity = [...options.capacity];
+    planOpticalLiveView({ width: options.width, height: options.height, capacity: options.capacity,
+      features: options.features, maxBytes: options.maxBytes });
+    allocations++; return create(options);
+  };
+  await assert.rejects(f.api.prepareOpticalView({ ...spec(), width: 512, height: 320, capacity: [128, 128],
+    features: { reflections: true, glossy: true }, maxBytes: 32 * 1024 ** 2 }), /budget/);
+  assert.deepEqual(requestedCapacity, [128, 128]); assert.equal(allocations, 0); assert.equal(f.views.length, 0);
+  assert.equal(f.api.getOpticalViewStatus().ready, false);
 });
 test('RHI snapshots host inputs, encodes to real frame targets and retires only after queue submission', async () => {
   const f = fixture(); await f.api.prepareOpticalView(spec()); f.begin(); const packet = input();

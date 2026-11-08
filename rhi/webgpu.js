@@ -979,13 +979,21 @@ async function createWebGPURHI(canvas, {
       ensureOutputDofPipeline,
       getLayeredDofStatus() { return dofOwner ? { ...dofOwner.getStatus(), active: dofFrameApplied,
         kernel: layeredDofKernel, radianceReady: proPipelines.hasDofRadiance({ reactive: dofOwner.reactive }) } : null; },
-      prepareOpticalView({ enabled = false, width, height, features, maxBytes } = {}) {
+      prepareOpticalView({ enabled = false, width, height, capacity = [64, 64], features, maxBytes } = {}) {
         if (disposed || encoder) throw Error('Prepare optical view outside an active frame');
         if (typeof enabled !== 'boolean') throw TypeError('Explicit optical view demand required');
         if (enabled && (forceGlossy || forceIndirect)) throw Error('Forced transport is not qualified for optical view routing');
+        let capacitySnapshot;
+        if (enabled) {
+          if (!Array.isArray(capacity) || capacity.length !== 2 || ![0, 1].every(i => Object.hasOwn(capacity, i)))
+            throw TypeError('Optical capacity must be a dense pair');
+          capacitySnapshot = [capacity[0], capacity[1]];
+          if (!capacitySnapshot.every(v => Number.isSafeInteger(v) && v >= 1 && v <= 128))
+            throw RangeError('Optical capacity must be integers through 128');
+        }
         if (opticalViewJob) throw Error('Optical view preparation already pending');
         if (!enabled && !opticalView) return Promise.resolve(false);
-        const spec = enabled ? { width, height, features: { ...features }, maxBytes } : null;
+        const spec = enabled ? { width, height, capacity: capacitySnapshot, features: { ...features }, maxBytes } : null;
         if (enabled && opticalView?.getStatus().ready && opticalCharacterInputs?.getStatus().ready
             && JSON.stringify(spec) === JSON.stringify(opticalViewSpec))
           return Promise.resolve(true);
@@ -1005,7 +1013,7 @@ async function createWebGPURHI(canvas, {
       },
       getOpticalViewStatus() { return Object.freeze({ ready: !disposed && !opticalViewJob
         && !!opticalViewSpec && opticalView?.getStatus().ready === true && opticalCharacterInputs?.getStatus().ready === true,
-        preparing: !!opticalViewJob, spec: opticalViewSpec ? { ...opticalViewSpec, features: { ...opticalViewSpec.features } } : null,
+        preparing: !!opticalViewJob, spec: opticalViewSpec ? { ...opticalViewSpec, capacity: opticalViewSpec.capacity.slice(), features: { ...opticalViewSpec.features } } : null,
         view: opticalView?.getStatus() ?? null, character: opticalCharacterInputs?.getStatus() ?? null }); },
       stageOpticalFrame(input) {
         if (disposed || !encoder || !frame || frame.skipSceneRender || opticalFrameInput || opticalViewTicket
