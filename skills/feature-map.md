@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Forest prototype: `docs/forest-prototype-2026-11-08.md`. Browser scene/menu,
+624lowpolytrees/one mergedmesh, sharedcolliders/actor/free, localfog afterMRT.
+ActualisolatedGPUimage+raw/CPU witnesses, trustedLAN build; NOT ordinary/FPS/
+native or complete tree shadows/reflections/volumetric lighting acceptance.
+
 Forest/local medium and relief deadline: `docs/local-fog-relief-deadline-2026-11-08.md`.
 Shared smooth ellipsoid extinction CPU/WGSL with512actualGPU cases exists;
 forest scene/trees/in-scattering still NOT implemented. Overview/fine30s

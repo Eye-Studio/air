@@ -67,7 +67,7 @@ if (selectedScene === 'glass-liquid') {
   window.__glBrowserAppBoot = function glassLiquidBoot() {};
   return { mode: 'glass-liquid', closed: true };
 }
-const VALID_SCENES = new Set(['earth', 'orbit', 'lab-room', 'lake']);
+const VALID_SCENES = new Set(['earth', 'orbit', 'lab-room', 'lake', 'forest']);
 
 if (rawSelectedScene === 'planet') {
   sessionStorage.setItem('glActiveScene', selectedScene);
@@ -137,6 +137,7 @@ let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
 let rocketWorld = null;
+let forestWorld = null, forestSpec = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
 let bootPromise = null;
@@ -208,6 +209,7 @@ listenScene(window, 'air:return-to-menu', () => {
   document.getElementById('globalReliefStatus')?.remove();
   try{rocketWorld?.dispose();}catch(error){console.error('Rocket scene teardown failed:',error);}
   rocketWorld=null;
+  forestWorld?.dispose();forestWorld=null;
   document.exitPointerLock?.();
   document.getElementById('renderStartupStatus')?.remove();
   document.getElementById('characterGpuRefitAB')?.closest('label')?.remove();
@@ -228,10 +230,10 @@ listenScene(window, 'air:return-to-menu', () => {
 });
 let renderWidth = 1;
 let renderHeight = 1;
-const groundTextureURL = ACTIVE_SCENE === 'lab-room'
+const groundTextureURL = ACTIVE_SCENE === 'forest' ? 'assets/forest/ground.svg' : ACTIVE_SCENE === 'lab-room'
   ? null
   : (gravityBody.textures?.day || 'assets/earth_bmng_august_16384.jpg');
-const nightTextureURL = ACTIVE_SCENE === 'lab-room'
+const nightTextureURL = ACTIVE_SCENE === 'lab-room' || ACTIVE_SCENE === 'forest'
   ? null
   : (gravityBody.textures?.night || 'assets/earth_black_marble_8192.jpg');
 const labTextureURLs = ACTIVE_SCENE === 'lab-room'
@@ -1268,6 +1270,10 @@ async function prepareGameplayScene() {
         playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
         sceneSeed: precisionQA ? 0x414952 : undefined,
       })
+    : ACTIVE_SCENE === 'forest'
+      ? window.EngineForest.createScene({apis:window,maxSpheres:MAX_SPHERES,playerIndex:PLAYER_INDEX,
+          bodyCenter:gravityBody.center,bodyRadius:gravityBody.radius,normalize3,
+          playerCollisionRadius:window.EnginePlayer.COLLISION_RADIUS,playerGroundOffset:window.EnginePlayer.GROUND_OFFSET})
     : ACTIVE_SCENE === 'lake'
       ? window.EngineLakeScene.createLakeScene({
           body: { center: gravityBody.center, radius: gravityBody.radius },
@@ -1302,12 +1308,13 @@ async function prepareGameplayScene() {
   startFrame = built.startFrame;
   localSurfacePoint = built.localSurfacePoint;
   sceneMode = built.sceneMode;
+  forestSpec = built.forest || null;
   terrainPatch = built.terrainPatch || null;
   authoredWaterBodies = built.waterBodies || [];
   // Scene loading is asynchronous; include form values restored during that wait.
   waterWeather = readWaterWeatherControls();
   waterBodies = authoredWaterBodies.map(body => waterWeatherApi.applyToBody(body, waterWeather));
-  orbitalRing = sceneMode === 'lab-room'
+  orbitalRing = sceneMode === 'lab-room' || sceneMode === 'forest'
     ? null
     : (built.orbitalRing || window.EngineRing.createOrbitalRing(gravityBody));
   if (orbitalRing) orbitalRing.rotation = 0;
@@ -2868,7 +2875,7 @@ function render(timeMs) {
   }
   let boxOutIndex = 0;
   for (const [objectIndex, obj] of sceneObjects.entries()) {
-    if (obj.type !== 'box' || boxOutIndex >= MAX_BOXES) continue;
+    if (obj.type !== 'box' || obj.renderable === false || boxOutIndex >= MAX_BOXES) continue;
     const boxDist = Math.hypot(
       obj.center.x - renderOrigin.x,
       obj.center.y - renderOrigin.y,
@@ -3379,7 +3386,8 @@ function render(timeMs) {
     renderOrigin,
   };
   framePacket.render.characterDraw = characterDraw;
-  framePacket.render.rigidDraw = !skipSceneRender ? rocketWorld?.captureFrame() ?? null : null;
+  framePacket.render.rigidDraw = !skipSceneRender ? (rocketWorld??forestWorld)?.captureFrame() ?? null : null;
+  framePacket.render.localFog = enableAtmosphere ? forestSpec?.fog ?? null : null;
   framePacket.render.skipSceneRender = skipSceneRender;
 
   if (!skipSceneRender) {
@@ -3902,7 +3910,7 @@ async function boot() {
         initialReliefPublication.stage(result);
       }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });
     }
-    if (sceneMode !== 'lab-room' && window.EnginePlanetImagery) {
+    if (sceneMode !== 'lab-room' && sceneMode !== 'forest' && window.EnginePlanetImagery) {
       const status = document.createElement('div'); status.id = 'planetImageryStatus';
       status.style.cssText = 'position:fixed;right:12px;bottom:90px;max-width:440px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
       document.body.append(status);
@@ -3971,6 +3979,10 @@ async function boot() {
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
+    if(forestSpec)await bootRunStep('Boot · forest',async()=>{
+      const created=await window.EngineForest.createWorld({rhi,forest:forestSpec,math:window.EngineCharacterMath,signal:sceneLifetime.signal});
+      if(sceneClosed){created.dispose();return;}forestWorld=created;
+    });
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
     if (geographicView) applyGeographicFreeCamera(geographicView);

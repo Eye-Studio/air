@@ -14,7 +14,7 @@
       if (value !== '0' && value !== '1') throw new RangeError(`Scene location invalid ${key}`);
       return value === '1';
     };
-    const global = scene !== 'lab-room' && flag('globalRelief', defaultOn);
+    const global = scene !== 'lab-room' && scene !== 'forest' && flag('globalRelief', defaultOn);
     const fine = global && (scene === 'earth' || scene === 'orbit') && flag('fineRelief', defaultOn);
     const point = fine && flag('pointRelief', defaultOn);
     return Object.freeze({ global, fine, point });

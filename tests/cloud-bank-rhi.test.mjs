@@ -23,7 +23,7 @@ function host({ lazy = true } = {}) {
       publishCloudTransport() { events.push('publish'); this.cloudTransport = state.ready; return state.ready; } },
     ensureCloudAtmosphere() { events.push('cloudAtmosphere'); },
     refitPublication: null, overlayViews: [], gpuTimer: null,
-    characterPass: null, rigidPass: null, rocketPlumePass: null,
+    characterPass: null, rigidPass: null, rocketPlumePass: null, localFogPass: null,
     device: { createCommandEncoder() { events.push('encoder'); return {}; } },
     targets: { beginFrame(frame) { events.push(['frame', frame.cloudLayer?.enabled]); } },
   };

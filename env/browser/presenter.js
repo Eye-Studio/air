@@ -501,6 +501,10 @@
       if(typeof rhi.drawRocketPlume!=='function')throw Error('Rocket plume view layer unavailable');
       rhi.drawRocketPlume(layer.plumeForView(view,frame),viewport);
     }
+    if(packet.render.localFog){
+      if(typeof rhi.drawLocalFog!=='function')throw Error('Local fog view layer unavailable');
+      rhi.drawLocalFog(packet.render.localFog,view,viewport);
+    }
   }
   function presentFrame(rhi, packet, options = {}) {
     if (!rhi || !packet?.render?.baseFrame) return null;

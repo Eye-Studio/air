@@ -213,7 +213,7 @@
         primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
       gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
       litColorTexture = createProStorageTexture(width, height, 'rgba16float');
-      fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true);
+      fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true, GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST);
       characterDepthTexture = device.createTexture({
         size: [width, height], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT,
       });
@@ -395,6 +395,7 @@
         };
       },
       getDofTextures() { return { depth: gbufHit0, color: fxScratchTexture, target: fxTempTexture, material: gbufHit2, motion: focusTexture }; },
+      getLocalFogTextures() { return { color: fxColorTexture, depth: gbufHit0 }; },
       getOpticalOutputTargets() { return { scene: sceneTexture, focus: focusTexture }; },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
         if (proPassOptions.outputBindGroup && !proPassOptions.outputOnly) throw Error('Resolved DOF binding requires output-only dispatch');

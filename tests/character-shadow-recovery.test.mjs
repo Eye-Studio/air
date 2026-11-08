@@ -128,7 +128,7 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
     device: { createCommandEncoder: () => ({}) },
     proPipelines: { publishCore: () => false, isCoreReady: () => true, publishTransmission: () => false },
     targets: { beginFrame: () => events.push('targets:begin') },
-    characterPass: null, rigidPass: null, rocketPlumePass: null, overlayViews: [],
+    characterPass: null, rigidPass: null, rocketPlumePass: null, localFogPass: null, overlayViews: [],
   };
   if (lazyTransmission) {
     context.transmissionObserver = {

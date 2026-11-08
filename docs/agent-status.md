@@ -14,20 +14,28 @@ This short handoff does not replace or narrow that objective.
   see `docs/dof-coc-release-2026-11-07.md`. This is only the partial CoC/sky fix.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Existing localhost HTTPS4173 now serves app.c0d4bc9abc.js and
-  character.75b42fe62a.js after155.5s build (99f2c189e+deadlinefix).
-  TrustedHTTPS character1,237,403B/SHA75b42fe62a3157047eae2fdd5d970ec23804aa8ae870e0d069199dfaf7d8d043
-  exactdiskmatch. New optics remain unactivated. Public version above unchanged.
+- Existing localhost HTTPS4173 serves app.d7fb119881.js and
+  character.f2b0cfa9b8.js after149.4s build (b999562c2+forest).
+  TrustedHTTPS HTML forestcard + bothbundles/palette/ground SVG200 exactdisk.
+  See docs/forest-prototype-2026-11-08.md for hashes. New optics unactivated;
+  publicversion above unchanged. Ordinarybrowser/FPS unverified.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
 
-USER PRIORITY: actual forest scene, not more optical QA first. Forest isNOT
-implemented/menu-registered. docs/local-fog-relief-deadline-2026-11-08.md:
-local medium CPU/WGSL core+smooth ellipsoidboundary/analyticsegmentintegration
-implemented;512actualGPUcases noerrors, no forest/in-scattering/runtime claim.
-Next trees/instancing/collisions + scene integration/lighting/astronaut/free.
+Forest prototype registered/localbuilt: docs/forest-prototype-2026-11-08.md.
+624lowpoly3Dtrees/46176triangles/onemergedmesh, trunkcolliders sharedphysics,
+ordinaryastronaut/free. No Earthimagery/detaildownloads. Localfog composedafter
+metricraster beforeoptics, per-eye/fenced. ActualisolatedGPUimage+160CPUprobes
+pass; syntheticplane/sky NOT ordinaryplanet/character. Tree shadows/secondary
+visibility, realisticfoliage/LOD/native/ordinarybrowser/FPS stillOPEN. Global
+Atmosphere toggle controlsfog. Node5315pass/38skip thenfocusedforest8/8;
+assemblypass/build149.4s andtrustedLAN exactbytes. No publicdeployclaim.
+Next browserinteraction/FPS/nativeforest andmissingtree/foglighting; don't
+relabel old 'fogformulaonly' notes as current status or resume unrelated optics.
+
+Prior: docs/local-fog-relief-deadline-2026-11-08.md.
 Relief overview30s deadline incorrectlyincludedfinephase; now separate bounded
 lifetimes, cancellationreasonretained. Trusted9.3MBGET200/.262s/TLS0 onhost;
 LAN rebuilt/served, browsercause/recovery notverified. Node5307pass/38skip;
