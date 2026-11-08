@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Actual Lab bokeh reconstruction: `docs/dof-actual-lab-reconstruction-2026-11-08.md`.
+Real zero-lens fullmesh HDR -> shared fine/coarse source-area reconstruction;
+three pose/camera snapshots, exact focused-material witness and raw GPU timings.
+Three selectors currently one operator; ordinary/hidden-background/native gates open.
 Optical transport scheduling: `docs/dof-transport-scheduling-2026-11-08.md`.
 Localhost controller128 tiles, copied RHI readiness contracts, unchanged WGSL/
 pixels and controlled29.27%GPU/33.31%CPUrecord gains. Rejected Sun knob removed.

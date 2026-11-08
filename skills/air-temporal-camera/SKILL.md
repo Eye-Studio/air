@@ -5,6 +5,15 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Actual Lab reconstruction: `../../docs/dof-actual-lab-reconstruction-2026-11-08.md`.
+Central fullmesh transport -> literal sparse3tap vs existing split owner;
+frame16/32/48 actual HDR/depth/material, unchanged .3m aperture. Smooth connected
+blur observed; material-selected focus witness RGB exact with defocusedbackground.
+GPU reconstruction-only~1.44-2.16ms512x320, not gameFPS/fullDOF. Split selectors
+stillONEoperator; hiddenbackgrounds/ordinarymotion/native/default remainOPEN.
+Authenticate raw/stored sibling archives with realpath confinement; never label
+single snapshots a temporal gate or quantized0ns as free work.
+
 Transport scheduling: `../../docs/dof-transport-scheduling-2026-11-08.md`.
 Localhost dryLab explicitly requests128x128; RHI validates/copies/keys capacity.
 Low-level64 defaults unchanged, no implicit fallback. Controlled fullLab64/128/64

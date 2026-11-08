@@ -1,5 +1,7 @@
 # This catalog's exact bytes identify the global cooked imagery generation.
 assets/world/imagery/nasa-bmng-august/source-manifest.json text eol=lf
+# This packer's exact source digest is retained in the reconstruction receipt.
+tools/pack-optical-lab-reconstruction.mjs text eol=lf
 # Numeric receipts bind exact artifact bytes, including line endings.
 docs/evidence/point-pair-relief-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/point-pair-frame-cost-2026-10-31/** -text whitespace=cr-at-eol
@@ -148,3 +150,4 @@ docs/evidence/optical-support-fusion-cpu-20261108/** -text whitespace=cr-at-eol,
 docs/evidence/optical-support-fusion-default-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-support-fusion-lab-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-scheduling-*-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/dof-actual-lab-reconstruction-qualified-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
