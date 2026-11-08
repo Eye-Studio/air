@@ -21,6 +21,18 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Actual central guides: `docs/dof-central-guides-2026-11-08.md`.
+  FullBVH+previousindexedpose centralprimary, canonical signedCoC, keys are
+  CLASSES not rigidinstances. 7actualD3D12cases/320CPUrows/386actorpixels;
+  seedinvariantalltargets,4645depths differfromreal sampledprimary. Depth4.01e-7,
+  CoC3.16e-6,motiononeF16step+.002px. Actual guide->64retained frozenHDR temporal
+  max4.036e-5, countoneF32step below64 (explicit2^-17bound). NOT movingimage/FPS.
+  Review caught Hit0.w->F16normalalpha overflow: separate normalpackxyz/zeroalpha,
+  actual1e8distancecontrol passes. 11focusedtests/4Naga; archive85GPU+5native/
+  34sources in optical-central-guide-normal-20261108. Olduntrackedprepacknotstaged.
+  FullNode4802pass/38skip/0fail/exit0; finalreview no scopedblocker; ownedhandles terminal.
+  Next budgetedsubmitted owner+full opticalsupportreactivity; no default/deploy.
+
 - Optical temporal accumulator: `docs/dof-temporal-accumulator-2026-11-08.md`.
   Two small shared kernels, actual64 retained physical HDR samples =>F32mean
   max1.669e-6 vsF64;15GPU rejection/bilinear/localdepth/tinysign controls agree

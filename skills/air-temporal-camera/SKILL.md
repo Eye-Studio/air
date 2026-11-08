@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Actual central guides: `../../docs/dof-central-guides-2026-11-08.md`. FullBVH
+previousposedvertex, zeroPRETRACE lens, canonical signedCoC, CLASSkeys only.
+7actualcases/320CPUrows/11tests/4Naga; actualcentralguide->retained64HDRmean
+max4.036e-5, count64 minusoneF32step (bound2^-17). Pack Hit0.xyz/alphaZERO to
+F16normal; Hit0.w distance otherwise overflows. Real1e8distancecontrol passes.
+No submittedowner/fullfootprintreactivity/live movingimage/FPS/default/deploy.
+
 Temporal accumulator: `../../docs/dof-temporal-accumulator-2026-11-08.md`.
 One physicalHDRsample +CENTRALguide,4independently depth/normal/key/CoC-gated
 bilinear taps, countcap64, no RGBneighborhoodclamp. OppositeCoCsigns compare

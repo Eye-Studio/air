@@ -1,0 +1,49 @@
+{
+  "records": [
+    {
+      "file": "lab/optical-central-guide.wgsl",
+      "bytes": 65039,
+      "sha256": "1d6b8a8b5b887d910494f22cb886380e94c6fcc87c9d9ac53287318eae06c5d9",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry/optical-central-guide.wgsl",
+      "bytes": 80877,
+      "sha256": "7bd50a6d753c0be7a2fdf6ba148581439a51c300bc649544b528e48446763450",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "world-dry-relief/optical-central-guide.wgsl",
+      "bytes": 89855,
+      "sha256": "be52598f96f7095f14fdb84c14637fc69ba2241e173fdc213dd6ce81eca89d1d",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "file": "lab/guide-normal.wgsl",
+      "bytes": 418,
+      "sha256": "7e2b55e75abf917423c788bac5cc71b627678f7e4ec6d584b497b44b1ecf11a8",
+      "validation": {
+        "exitCode": 0,
+        "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "runtimeActivated": false,
+  "gpuExecuted": false,
+  "nagaValidated": true,
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "scope": "Optional central optical guide source validation across three profiles; surface class keys, not rigid-instance identity or full history/visibility, native GPU, image or FPS acceptance."
+}
