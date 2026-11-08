@@ -179,3 +179,4 @@ docs/evidence/earth-house-sky-20261109/** -text whitespace=cr-at-eol,-blank-at-e
 docs/evidence/diffuse-sky-field-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/sky-radiance-owner-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/sky-radiance-consumer-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/earth-indirect-image-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

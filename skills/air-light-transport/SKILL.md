@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Coupled Earth image: `../../docs/earth-indirect-image-2026-11-09.md`.
+Actual DEM/factory +trace/directreference/indirect; noactor/realimagery/optics.
+Doorfloor860pixels direct0, correctedfill2.53xlegacy, cachemean~.25% difference.
+Visible noise remains; timings nonstationary, no FPS/default/publication claim.
+Secondary body/terrain query ignores nearer opaque hit: possible exact bounded
+query optimization, NOT proven speed cause. Keep primary bodyDistance intact.
+
 Guarded consumer: `../../docs/sky-radiance-consumer-2026-11-09.md`.
 Canonical getDiffuseSkyColorAtExact preserved; explicit group2 field wrapper
 falls back for unready/invalid/outside/lower/OFF cases. Actual3088 GPUqueries:

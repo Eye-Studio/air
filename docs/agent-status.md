@@ -25,6 +25,18 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Coupled Earth image: docs/earth-indirect-image-2026-11-09.md. Real DEM/factory
+13boxes/31props +canonical trace/combinedDirectReference/actualIndirect128x96,
+16dispatch means legacy/physical/cache. OwnedD3D12 child18888 exit0/76.19s,
+noerrors. Inspected PNGs still noisy/qualityfalse; noactor, neutral material placeholders.
+DoorfloorROI860: direct0, legacy.001822, physical.004613, cached.004624.
+Fullradiance L1 .00038 (not indirect-only). Timing drift makes speed unaccepted;
+combined referenceDirect53.8s compile is NOT productiontiledDirect evidence.
+Fourreceipt+fivefixture tests PASS. FullNode5439pass/38skip/0fail120.91s in
+.earth-indirect-image-node-20261109.log; all GPU/Node handles terminal.
+Next selected runtime energy/point fix / boundedsecondaryterrain exactA/B;
+preserve primary SceneTraceResult.bodyDistance. No new production deploy.
+
 Guarded sky consumer: docs/sky-radiance-consumer-2026-11-09.md. Shared canonical
 wrapper +group2(0texture/1uniform80B) and RHI staged input/fence/lease/cap3.
 Actual D3D12 child6608 exit0/4.35s/noerrors:3088rays,16nonzero lower controls,

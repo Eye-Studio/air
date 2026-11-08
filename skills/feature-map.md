@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Coupled Earth indirect image: `docs/earth-indirect-image-2026-11-09.md`.
+RealDEM/house/props, canonical shared kernels, raw means/PNG/ROI source receipts;
+nonzero doorfloorfill withdirect0, noise/performance/frontend acceptance OPEN.
 Guarded sky consumer: `docs/sky-radiance-consumer-2026-11-09.md`.
 Shared exact fallback +RHI group2 ticket inputs; actual3088ray/nonzero lower/
 unready/outside/OFF controls; no game graph/native/default/scene-FPS activation.

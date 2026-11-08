@@ -523,6 +523,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Earth image scope: `../../docs/earth-indirect-image-2026-11-09.md`.
+Actual128x96 DEM/house/props canonical kernels +16dispatch means, noactor or
+imagery/optics/frontendgraph. Fullradiance L1 is NOT indirect-only error. GPU
+intervals drift midway: reject speed claims. Combined Direct reference53.8s
+compile must NOT be relabeled as production split-Direct compilation evidence.
+PNGs inspected/noise unaccepted, source/means/ROI receipts independently checked.
+
 Opticalintegration: docs/dof-aperture-integration-2026-11-07.md.133file4source
 receipt; actual9GPUcontrols recomputeF32means/counts, exactfinite-normalalpha,
 fallback/Off/capacity/sourceimmutability/max+signedHDR. NaN SAMPLEalpha ignored;
