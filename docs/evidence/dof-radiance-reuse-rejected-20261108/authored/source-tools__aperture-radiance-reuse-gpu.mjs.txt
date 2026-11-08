@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { join, isAbsolute } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { PNG } from 'pngjs';
+import { loadOpticalLabMotionFrames } from './helpers/optical-lab-motion-frames.mjs';
+import { createOpticalLabMotionHost } from './helpers/optical-lab-motion-host.mjs';
+import { createWebGPUApertureTransport } from '../rhi/webgpu-aperture-transport.mjs';
+import { withCharacterBackgroundPrimary } from '../shaders/webgpu/character-background-primary.mjs';
+import { createApertureRadianceReuseWGSL } from '../shaders/webgpu/aperture-radiance-reuse.mjs';
+import { packAperturePixelFrame } from '../engine/render/aperture-pixel-samples.mjs';
+import { decodeHalf } from './dof-prefilter-gpu.mjs';
+import { withDawnRuntime } from './dawn-runtime-owner.mjs';
+
+const W = 512, H = 320, N = W * H, COUNT = 64;
+const sha = b => createHash('sha256').update(b).digest('hex');
+
+/** Approximate color-cache candidate, not an unbiased light estimator. Actual
+ * primary visibility is authoritative; every failed 8x8 tile is fully shaded. */
+export async function run([dawn, output, cameraCase = 'downward-shadow-witness']) {
+  assert.ok(['downward-shadow-witness', 'authored'].includes(cameraCase));
+  assert.ok(isAbsolute(dawn) && isAbsolute(output)); await mkdir(output);
+  const pins = {}, save = async (name, raw, compress = false) => {
+    raw = Buffer.from(raw.buffer ?? raw, raw.byteOffset ?? 0, raw.byteLength ?? raw.length);
+    const stored = compress ? gzipSync(raw, { level: 1 }) : raw, file = name + (compress ? '.gz' : '');
+    await writeFile(join(output, file), stored, { flag: 'wx' });
+    pins[name] = { file, compressed: compress, bytes: raw.length, sha256: sha(raw), storedBytes: stored.length, storedSha256: sha(stored) };
+  };
+  for (const path of ['tools/aperture-radiance-reuse-gpu.mjs', 'shaders/webgpu/aperture-radiance-reuse.mjs',
+    'rhi/webgpu-aperture-transport.mjs', 'tools/helpers/optical-lab-motion-host.mjs', 'tools/helpers/optical-lab-motion-frames.mjs'])
+    await save('source-' + path.replaceAll('/', '__') + '.txt', await readFile(new URL('../' + path, import.meta.url)));
+  const fixture = await loadOpticalLabMotionFrames(), api = await import(pathToFileURL(dawn).href); Object.assign(globalThis, api.globals);
+  const result = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
+    const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance', forceFallbackAdapter: false });
+    assert.ok(adapter && !adapter.info.isFallbackAdapter && adapter.features.has('timestamp-query'));
+    const device = await adapter.requestDevice({ requiredFeatures: ['timestamp-query'], requiredLimits: { maxStorageTexturesPerShaderStage: 7 } });
+    const owned = [], own = r => (owned.push(r), r), errors = [];
+    let host, background, transport, ticket, submitted = false, scoped = false, closing = false, failure;
+    const listener = e => errors.push(String(e.error.message)); device.addEventListener('uncapturederror', listener);
+    device.lost.then(info => { if (!closing || info.reason !== 'destroyed') errors.push(info.message); });
+    const texture = format => own(device.createTexture({ size: [W, H], format,
+      usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC }));
+    const ub = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST;
+    const buffer = (value, usage) => { const b = own(device.createBuffer({ size: typeof value === 'number' ? value : value.byteLength, usage }));
+      if (typeof value !== 'number') device.queue.writeBuffer(b, 0, value); return b; };
+    const readback = size => buffer(size, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
+    const map = async b => { await b.mapAsync(GPUMapMode.READ); try { return Buffer.from(new Uint8Array(b.getMappedRange())); } finally { b.unmap(); } };
+    try {
+      device.pushErrorScope('validation'); scoped = true;
+      host = await createOpticalLabMotionHost({ device, save: async () => {}, indices: fixture.indices, vertexCount: 65691 });
+      const primary = ['rgba32float', 'rgba16float', 'rgba16float', 'rgba16float'].map(texture);
+      const bgPrimary = primary.map(t => texture(t.format));
+      const colors = () => Object.fromEntries(['lit', 'scratch', 'temp'].map(k => [k, texture('rgba16float')]));
+      const bgColors = colors(), candidate = colors(), reference = colors();
+      const dense = own(device.createTexture({ size: [W / 8, H / 8], format: 'r32uint', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
+      device.queue.writeTexture({ texture: dense }, new Uint32Array(N / 64).fill(1), { bytesPerRow: W / 8 * 4 }, [W / 8, H / 8]);
+      const misses = own(device.createTexture({ size: [W / 8, H / 8], format: 'r32uint',
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC }));
+      const fullTile = buffer(new Uint32Array([0, 0, W, H]), ub), tiles = [];
+      for (let y = 0; y < H; y += 128) for (let x = 0; x < W; x += 128) {
+        const tile = [x, y, Math.min(128, W - x), Math.min(128, H - y)]; tiles.push({ tile, tileBuffer: buffer(new Uint32Array(tile), ub) });
+      }
+      const packets = Array.from({ length: COUNT }, (_, sampleIndex) => buffer(packAperturePixelFrame({ sampleIndex, count: COUNT, seed: 0, enabled: true }), ub));
+      background = createWebGPUApertureTransport({ device, h: withCharacterBackgroundPrimary(host.h), params: host.params,
+        sceneLayout: host.sceneLayout, capacity: [128, 128], bindingCache: true, features: { reflections: true, glossy: true } });
+      transport = createWebGPUApertureTransport({ device, h: host.h, params: host.params, sceneLayout: host.sceneLayout,
+        capacity: [128, 128], bindingCache: true, features: { reflections: true, glossy: true } });
+      await background.prepare({ enabled: true }); await transport.prepare({ enabled: true });
+      const code = createApertureRadianceReuseWGSL({ h: host.h, params: host.params }); await save('reuse.wgsl', Buffer.from(code));
+      const module = device.createShaderModule({ code });
+      assert.deepEqual((await module.getCompilationInfo()).messages.filter(m => m.type === 'error').map(m => m.message), []);
+      const cameraLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform' } }] });
+      const reuseLayout = device.createBindGroupLayout({ entries: [
+        ...Array.from({ length: 12 }, (_, binding) => ({ binding, visibility: GPUShaderStage.COMPUTE,
+          texture: { sampleType: [0, 4, 8].includes(binding) ? 'unfilterable-float' : 'float' } })),
+        { binding: 12, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } },
+        { binding: 13, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'r32uint' } }] });
+      const reusePipeline = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [cameraLayout, reuseLayout] }),
+        compute: { module, entryPoint: 'apertureRadianceReuseMain' } });
+      const authored = fixture.frames[cameraCase === 'authored' ? 15 : 63], uniform = Buffer.from(authored.uniform), pitch = 20 * Math.PI / 180;
+      if (cameraCase === 'downward-shadow-witness') for (const [word, values] of [[72, [0, -Math.sin(pitch), Math.cos(pitch)]], [80, [0, Math.cos(pitch), Math.sin(pitch)]]])
+        values.forEach((v, i) => uniform.writeFloatLE(v, (word + i) * 4));
+      const e = device.createCommandEncoder(); ticket = host.encodeFrame({ encoder: e, frame: { ...authored, uniform } });
+      device.queue.submit([e.finish()]); submitted = true; await ticket.afterSubmit();
+      const main = ticket;
+      const cameraGroup = device.createBindGroup({ layout: cameraLayout, entries: [{ binding: 0, resource: { buffer: main.sceneBuffers.get(0) } }] });
+      const outputKey = transport.getStatus().output;
+      const common = { sceneGroup: main.sceneGroup, primaryOwner: 'ray-aperture', lateRaster: false };
+      const shade = (owner, encoder, selectedPrimary, selectedColors, demand, sequenceBuffer, center, primaryTicket) => {
+        for (const work of tiles) owner.encodeSample({ ...common, encoder, primary: selectedPrimary, colors: selectedColors, demand,
+          sequenceBuffer, center, ...work, ...(primaryTicket ? { primaryTicket } : {}) });
+      };
+      let encoder = device.createCommandEncoder();
+      const bgTicket = background.encodePrimary({ ...common, encoder, primary: bgPrimary, demand: dense, sequenceBuffer: packets[0], tileBuffer: fullTile, center: true });
+      shade(background, encoder, bgPrimary, bgColors, dense, packets[0], true, bgTicket);
+      device.queue.submit([encoder.finish()]); await device.queue.onSubmittedWorkDone();
+      const poison = texture('rgba32float'); // Zero depth deliberately invalidates both cache layers.
+      const bindReuse = depthPoison => device.createBindGroup({ layout: reuseLayout, entries: [
+        ...[...primary, depthPoison ? poison : main.primary[0], main.primary[1], main.primary[2], main.raw,
+          depthPoison ? poison : bgPrimary[0], bgPrimary[1], bgPrimary[2], bgColors[outputKey]].map((t, binding) => ({ binding, resource: t.createView() })),
+        { binding: 12, resource: candidate[outputKey].createView() }, { binding: 13, resource: misses.createView() }] });
+      const reuseGroup = bindReuse(false), poisonGroup = bindReuse(true);
+      const reads = Array.from({ length: COUNT }, () => readback(N * 16 + N / 16));
+      const poisonRead = readback(N * 8), queries = own(device.createQuerySet({ type: 'timestamp', count: COUNT * 4 }));
+      const queryResolve = buffer(COUNT * 32, GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC), queryRead = readback(COUNT * 32);
+      const mark = (e, index, start) => { const pass = e.beginComputePass({ timestampWrites: { querySet: queries,
+        ...(start ? { beginningOfPassWriteIndex: index } : { endOfPassWriteIndex: index }) } }); pass.end(); };
+      const reuse = (e, selected) => { const pass = e.beginComputePass(); pass.setPipeline(reusePipeline); pass.setBindGroup(0, cameraGroup);
+        pass.setBindGroup(1, selected); pass.dispatchWorkgroups(W / 8, H / 8); pass.end(); };
+      encoder = device.createCommandEncoder();
+      for (let s = 0; s < COUNT; s++) {
+        mark(encoder, s * 4, true);
+        transport.encodePrimary({ ...common, encoder, primary, demand: dense, sequenceBuffer: packets[s], tileBuffer: fullTile });
+        reuse(encoder, reuseGroup);
+        // No mutable-demand ticket trick: fallback retraces only failed tiles.
+        // This extra primary work is intentionally included in candidate cost.
+        shade(transport, encoder, primary, candidate, misses, packets[s], false);
+        mark(encoder, s * 4 + 1, false);
+        encoder.copyTextureToBuffer({ texture: candidate[outputKey] }, { buffer: reads[s], bytesPerRow: W * 8 }, [W, H]);
+        encoder.copyTextureToBuffer({ texture: misses }, { buffer: reads[s], offset: N * 16, bytesPerRow: W / 8 * 4 }, [W / 8, H / 8]);
+        mark(encoder, s * 4 + 2, true);
+        const p = transport.encodePrimary({ ...common, encoder, primary, demand: dense, sequenceBuffer: packets[s], tileBuffer: fullTile });
+        shade(transport, encoder, primary, reference, dense, packets[s], false, p);
+        mark(encoder, s * 4 + 3, false);
+        encoder.copyTextureToBuffer({ texture: reference[outputKey] }, { buffer: reads[s], offset: N * 8, bytesPerRow: W * 8 }, [W, H]);
+        if (s === COUNT - 1) {
+          reuse(encoder, poisonGroup); shade(transport, encoder, primary, candidate, misses, packets[s], false);
+          encoder.copyTextureToBuffer({ texture: candidate[outputKey] }, { buffer: poisonRead, bytesPerRow: W * 8 }, [W, H]);
+        }
+      }
+      encoder.resolveQuerySet(queries, 0, COUNT * 4, queryResolve, 0); encoder.copyBufferToBuffer(queryResolve, 0, queryRead, 0, COUNT * 32);
+      device.queue.submit([encoder.finish()]); await device.queue.onSubmittedWorkDone();
+      const times = await map(queryRead), meanCandidate = new Float32Array(N * 4), meanReference = new Float32Array(N * 4), records = [];
+      let lastReference;
+      for (let s = 0; s < COUNT; s++) {
+        const raw = await map(reads[s]), a = raw.subarray(0, N * 8), b = raw.subarray(N * 8, N * 16), mask = raw.subarray(N * 16);
+        let squared = 0, maxError = 0, changed = 0, fallbackTiles = 0;
+        for (let i = 0; i < N / 64; i++) { const bit = mask.readUInt32LE(i * 4); assert.ok(bit === 0 || bit === 1); fallbackTiles += bit; }
+        for (let p = 0; p < N; p++) {
+          assert.equal(a.readUInt16LE(p * 8 + 6), b.readUInt16LE(p * 8 + 6), 'sampled alpha provenance');
+          const fallback = mask.readUInt32LE((Math.floor(p / W / 8) * (W / 8) + Math.floor((p % W) / 8)) * 4) === 1;
+          if (fallback) assert.deepEqual(a.subarray(p * 8, p * 8 + 8), b.subarray(p * 8, p * 8 + 8), 'fallback must be canonical exact');
+          for (let c = 0; c < 3; c++) {
+            const x = decodeHalf(a.readUInt16LE(p * 8 + c * 2)), y = decodeHalf(b.readUInt16LE(p * 8 + c * 2));
+            assert.ok(Number.isFinite(x) && Number.isFinite(y)); const d = Math.abs(x - y); squared += d * d; maxError = Math.max(maxError, d); changed += d > .01;
+            meanCandidate[p * 4 + c] += x / COUNT; meanReference[p * 4 + c] += y / COUNT;
+          }
+          meanCandidate[p * 4 + 3] = meanReference[p * 4 + 3] = 1;
+        }
+        const ms = base => Number(times.readBigUInt64LE(base + 8) - times.readBigUInt64LE(base)) / 1e6;
+        records.push({ sample: s, fallbackTiles, cachedTiles: N / 64 - fallbackTiles, rmse: Math.sqrt(squared / (N * 3)), maxError, componentsOverPoint01: changed,
+          candidateMs: ms(s * 32), referenceMs: ms(s * 32 + 16) });
+        if ([0, 31, 63].includes(s)) { await save(`sample${s}-candidate.bin`, a, true); await save(`sample${s}-reference.bin`, b, true); await save(`sample${s}-mask.bin`, mask, true); }
+        if (s === COUNT - 1) lastReference = Buffer.from(b);
+      }
+      const allFallback = await map(poisonRead); assert.deepEqual(allFallback, lastReference); await save('poison-control.bin', allFallback, true);
+      await save('times.bin', times); await save('mean-candidate.bin', meanCandidate, true); await save('mean-reference.bin', meanReference, true); await save('uniform.bin', uniform);
+      const transfer = host.h.builder.functionRange(host.h.ray.createRayFinishToneWGSL(), 'displayTransfer').text;
+      const displayCode = `@group(0) @binding(0) var image:texture_2d<f32>;
+@group(0) @binding(1) var displayOutput:texture_storage_2d<rgba8unorm,write>;
+${transfer}
+@compute @workgroup_size(8,8) fn displayMain(@builtin(global_invocation_id) g:vec3u){if(any(g.xy>=textureDimensions(displayOutput))){return;}textureStore(displayOutput,vec2i(g.xy),vec4f(displayTransfer(textureLoad(image,vec2i(g.xy),0).rgb),1.0));}`;
+      await save('display.wgsl', Buffer.from(displayCode));
+      const dm = device.createShaderModule({ code: displayCode }); assert.deepEqual((await dm.getCompilationInfo()).messages.filter(m => m.type === 'error'), []);
+      const dl = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
+        { binding: 1, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba8unorm' } }] });
+      const dp = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [dl] }), compute: { module: dm, entryPoint: 'displayMain' } });
+      const meanTexture = texture('rgba32float'), pngTexture = texture('rgba8unorm'), pngRead = readback(N * 4);
+      const dg = device.createBindGroup({ layout: dl, entries: [{ binding: 0, resource: meanTexture.createView() }, { binding: 1, resource: pngTexture.createView() }] });
+      for (const [label, mean] of [['candidate', meanCandidate], ['reference', meanReference]]) {
+        device.queue.writeTexture({ texture: meanTexture }, mean, { bytesPerRow: W * 16 }, [W, H]);
+        const e = device.createCommandEncoder(), p = e.beginComputePass(); p.setPipeline(dp); p.setBindGroup(0, dg); p.dispatchWorkgroups(W / 8, H / 8); p.end();
+        e.copyTextureToBuffer({ texture: pngTexture }, { buffer: pngRead, bytesPerRow: W * 4 }, [W, H]); device.queue.submit([e.finish()]);
+        const png = new PNG({ width: W, height: H }); png.data.set(await map(pngRead)); await save(label + '.png', PNG.sync.write(png));
+      }
+      const validation = await device.popErrorScope(); scoped = false; assert.equal(validation, null, validation?.message); assert.deepEqual(errors, []);
+      await transport.dispose(); await background.dispose(); await host.dispose();
+      return { executionPassed: true, width: W, height: H, samples: COUNT, frame: authored.frame, cameraCase, records, errors,
+        hostAfter: host.getStatus(), transportAfter: transport.getStatus(), backgroundAfter: background.getStatus(),
+        ordinaryAccepted: false, performanceAccepted: false, qualityAccepted: false,
+        scope: 'Approximate sharp-HDR reprojection with real primary visibility and exact canonical fallback. Offline64-sample color comparison, not frame FPS or ordinary/native activation.' };
+    } catch (e) { failure = e; throw e; }
+    finally {
+      const cleanup = [];
+      if (ticket && !submitted) try { ticket.discard(); } catch (e) { cleanup.push(e); }
+      try { await device.queue.onSubmittedWorkDone(); } catch (e) { cleanup.push(e); }
+      for (const child of [transport, background, host]) try { await child?.dispose(); } catch (e) { cleanup.push(e); }
+      if (scoped) try { await device.popErrorScope(); } catch (e) { cleanup.push(e); }
+      owned.reverse().forEach(r => { try { r.destroy(); } catch (e) { cleanup.push(e); } }); closing = true; device.destroy(); device.removeEventListener('uncapturederror', listener);
+      if (cleanup.length) throw new AggregateError(failure ? [failure, ...cleanup] : cleanup, 'Radiance reuse cleanup');
+    }
+  });
+  await writeFile(join(output, 'report.json'), JSON.stringify({ ...result, pins }, null, 2), { flag: 'wx' }); return result;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await run(process.argv.slice(2));

@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Rejected HDR reuse: `../../docs/dof-radiance-reuse-rejection-2026-11-08.md`.
+Actual sampledprimary + main/truepeeledHDR reprojection + canonicaltilefallback
+still costs more and has largeHDRerrors despite similar tonemappedimages.
+Do NOT ship depth/normal-only fullradiance cache. Live candidate removed;
+authenticated archivedfactory/three rawsamplepairs +forcedfallback remain.
+Next separate selective physical ray demand from broad reactive history support;
+keep real shaded radiance in occlusion regions, coherent postprocess elsewhere.
+
 Correlated visibility: `../../docs/dof-correlated-visibility-2026-11-08.md`.
 Actual64 primary lens rays -> shared count reducer; 8960 fractional pixels,
 22 retained closer-occluder probes invalidate naive character-over-BG. Shared

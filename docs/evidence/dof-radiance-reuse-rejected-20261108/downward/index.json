@@ -1,0 +1,199 @@
+{
+  "mode": "rejected-radiance-reuse",
+  "scope": "Approximate sharp-HDR reprojection with real primary visibility and exact canonical fallback. Offline64-sample color comparison, not frame FPS or ordinary/native activation.",
+  "artifacts": {
+    "source-tools__aperture-radiance-reuse-gpu.mjs.txt": {
+      "file": "source-tools__aperture-radiance-reuse-gpu.mjs.txt",
+      "compressed": false,
+      "bytes": 18594,
+      "sha256": "a08f1555e795394c040752f3a9e83c94b3eae9e81ec9e8f24a3e2ad863f059dc",
+      "storedBytes": 18594,
+      "storedSha256": "a08f1555e795394c040752f3a9e83c94b3eae9e81ec9e8f24a3e2ad863f059dc"
+    },
+    "source-shaders__webgpu__aperture-radiance-reuse.mjs.txt": {
+      "file": "source-shaders__webgpu__aperture-radiance-reuse.mjs.txt",
+      "compressed": false,
+      "bytes": 10190,
+      "sha256": "1cdb54ec73102c2ceb20e887ca5c9a2bb50024972964386de9505f1494ec9e17",
+      "storedBytes": 10190,
+      "storedSha256": "1cdb54ec73102c2ceb20e887ca5c9a2bb50024972964386de9505f1494ec9e17"
+    },
+    "source-rhi__webgpu-aperture-transport.mjs.txt": {
+      "file": "source-rhi__webgpu-aperture-transport.mjs.txt",
+      "compressed": false,
+      "bytes": 19849,
+      "sha256": "14b9df079b6ec5c04a08b1e5bb04164c2dba8b105970c9e9dcd9e1888b66b76f",
+      "storedBytes": 19849,
+      "storedSha256": "14b9df079b6ec5c04a08b1e5bb04164c2dba8b105970c9e9dcd9e1888b66b76f"
+    },
+    "source-tools__helpers__optical-lab-motion-host.mjs.txt": {
+      "file": "source-tools__helpers__optical-lab-motion-host.mjs.txt",
+      "compressed": false,
+      "bytes": 16805,
+      "sha256": "5614d648526d2906c5e40efdeef9aed8b0b1d8b3ef94fab0d5fa9d8b4dbc5f82",
+      "storedBytes": 16805,
+      "storedSha256": "5614d648526d2906c5e40efdeef9aed8b0b1d8b3ef94fab0d5fa9d8b4dbc5f82"
+    },
+    "source-tools__helpers__optical-lab-motion-frames.mjs.txt": {
+      "file": "source-tools__helpers__optical-lab-motion-frames.mjs.txt",
+      "compressed": false,
+      "bytes": 4889,
+      "sha256": "7661f93173d6c3e4b54cc6f237aeeecd956ec08d77990c38432c6a4dd7103f2c",
+      "storedBytes": 4889,
+      "storedSha256": "7661f93173d6c3e4b54cc6f237aeeecd956ec08d77990c38432c6a4dd7103f2c"
+    },
+    "reuse.wgsl": {
+      "file": "reuse.wgsl",
+      "compressed": false,
+      "bytes": 14481,
+      "sha256": "634368dd0156a85b6cf4339316e16fbab045dca16e9ff2cd16daec76552b520c",
+      "storedBytes": 14481,
+      "storedSha256": "634368dd0156a85b6cf4339316e16fbab045dca16e9ff2cd16daec76552b520c"
+    },
+    "sample0-candidate.bin": {
+      "file": "sample0-candidate.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "966fb78a636bbeabd27c85a0a12400137ccba63f68faef56521168521e4a578d",
+      "storedBytes": 1035121,
+      "storedSha256": "b0109e8139a7290be9e44fd81950af31523fa8ecc0392b9a3f529968316687cd"
+    },
+    "sample0-reference.bin": {
+      "file": "sample0-reference.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "f1e22be6b08f32bdd8e1484d082dd7e297d2799ca59e95e82a75d5d3fce7133a",
+      "storedBytes": 1037264,
+      "storedSha256": "6567de12246f4f39f72584e8ec3e1d22a4ee0c770c5afc358b4e03df8947d960"
+    },
+    "sample0-mask.bin": {
+      "file": "sample0-mask.bin.gz",
+      "compressed": true,
+      "bytes": 10240,
+      "sha256": "b18a07364185393604374b6374c2e224fbe9e49251b8de2ae20fbadc70fc5fc8",
+      "storedBytes": 651,
+      "storedSha256": "68a4f35f0d7bceedf9025a7adf94ba6f7e63a430630a79402c7d46ccd526ec00"
+    },
+    "sample31-candidate.bin": {
+      "file": "sample31-candidate.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "017b06d2d3401f36385cfc8049a845bd218d63e172b7007959ceb361fc281a59",
+      "storedBytes": 1052317,
+      "storedSha256": "880a248a9fdc0e8f989596aa8124ef8cc47c51fda1c642f73c26d66db326e50a"
+    },
+    "sample31-reference.bin": {
+      "file": "sample31-reference.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "119ab3cbb3ec3098731a8e7d4998aed5ba925d08d3694edb65f4ded2e85d5b07",
+      "storedBytes": 1052804,
+      "storedSha256": "c3aa417f3d3c94af44eaa2696f2fdc570608dd004d54abe6bafb8506dbb89de9"
+    },
+    "sample31-mask.bin": {
+      "file": "sample31-mask.bin.gz",
+      "compressed": true,
+      "bytes": 10240,
+      "sha256": "ebf9391fa86041ab4a5fcd8f45f551d4d564bb2edd0b420c7d995c140292d9ff",
+      "storedBytes": 502,
+      "storedSha256": "50fcc406e3fddc8b7b21a525226300be8a00ac38141e336ad65877e50b1dae2a"
+    },
+    "sample63-candidate.bin": {
+      "file": "sample63-candidate.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "e6e498d8d5cabf7cde412a85471a758385aa3d5f9ca4103e39a0058fdb556b1d",
+      "storedBytes": 1059192,
+      "storedSha256": "728b7b77d4f48ba3dcc47f152648ad5a42e0f365a6dedc6637babee407435310"
+    },
+    "sample63-reference.bin": {
+      "file": "sample63-reference.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "ac2dade9fa6230ed8f7d091e39ac4294ec6299d938ca324ef2a91600dc1287e8",
+      "storedBytes": 1059729,
+      "storedSha256": "9038b5d78a9ead88c239cef4c15b65b011a0d8ab14ddae4f1dba9bf83f3f88d0"
+    },
+    "sample63-mask.bin": {
+      "file": "sample63-mask.bin.gz",
+      "compressed": true,
+      "bytes": 10240,
+      "sha256": "27f853519703c9755a570ec91a8030f052794d4a9269cf54b6acc6a10eaf22ab",
+      "storedBytes": 532,
+      "storedSha256": "e6e54673c75b2f1061398c1c3a0aebaa502ed8e67112c14b33ff7c141b7e14e7"
+    },
+    "poison-control.bin": {
+      "file": "poison-control.bin.gz",
+      "compressed": true,
+      "bytes": 1310720,
+      "sha256": "ac2dade9fa6230ed8f7d091e39ac4294ec6299d938ca324ef2a91600dc1287e8",
+      "storedBytes": 1059729,
+      "storedSha256": "9038b5d78a9ead88c239cef4c15b65b011a0d8ab14ddae4f1dba9bf83f3f88d0"
+    },
+    "times.bin": {
+      "file": "times.bin",
+      "compressed": false,
+      "bytes": 2048,
+      "sha256": "eb77a3675307dd15c10c536c1c3d01640223b22060e9d8d4a9288e93b892910c",
+      "storedBytes": 2048,
+      "storedSha256": "eb77a3675307dd15c10c536c1c3d01640223b22060e9d8d4a9288e93b892910c"
+    },
+    "mean-candidate.bin": {
+      "file": "mean-candidate.bin.gz",
+      "compressed": true,
+      "bytes": 2621440,
+      "sha256": "df4a381e331dbd71e40262138223b6393739fa45a8dd85941d6b384dbfd525fc",
+      "storedBytes": 1559245,
+      "storedSha256": "62897fe837af2e7b06e0d07fdea966705d0d8893f6e94658bead8ee1c016e0b2"
+    },
+    "mean-reference.bin": {
+      "file": "mean-reference.bin.gz",
+      "compressed": true,
+      "bytes": 2621440,
+      "sha256": "0a3767263d467ae561e89538cacc736fbfcf5fce353bd94e8b46219f8972224a",
+      "storedBytes": 1558996,
+      "storedSha256": "cfd3f4d65cc0f3e6c54a4462c429c419ed32aaa25e2987e0a842daeb22fcb3bc"
+    },
+    "uniform.bin": {
+      "file": "uniform.bin",
+      "compressed": false,
+      "bytes": 512,
+      "sha256": "a886505d4c33d30d18bccea7bf56455ec16d72240a6ac08d7649c4400e4ca0d2",
+      "storedBytes": 512,
+      "storedSha256": "a886505d4c33d30d18bccea7bf56455ec16d72240a6ac08d7649c4400e4ca0d2"
+    },
+    "display.wgsl": {
+      "file": "display.wgsl",
+      "compressed": false,
+      "bytes": 722,
+      "sha256": "d48a053d88a7c08214d4817bdc4065100a8562dd133b94365539f8ff77a7d8e5",
+      "storedBytes": 722,
+      "storedSha256": "d48a053d88a7c08214d4817bdc4065100a8562dd133b94365539f8ff77a7d8e5"
+    },
+    "candidate.png": {
+      "file": "candidate.png",
+      "compressed": false,
+      "bytes": 163296,
+      "sha256": "b91a7a2203d737133f404489a8d27ac95050601bb27d97f3bad507778afb28b2",
+      "storedBytes": 163296,
+      "storedSha256": "b91a7a2203d737133f404489a8d27ac95050601bb27d97f3bad507778afb28b2"
+    },
+    "reference.png": {
+      "file": "reference.png",
+      "compressed": false,
+      "bytes": 161860,
+      "sha256": "04e1642707e7f14856250309374411e6adaa14aa3d4fdd69be484010797fe4c8",
+      "storedBytes": 161860,
+      "storedSha256": "04e1642707e7f14856250309374411e6adaa14aa3d4fdd69be484010797fe4c8"
+    },
+    "report.json": {
+      "file": "report.json",
+      "compressed": false,
+      "bytes": 34505,
+      "storedBytes": 34505,
+      "sha256": "63c3cada30c053af948378c110804fa20255415beebc3239f15eee8ce4c5a3fe",
+      "storedSha256": "63c3cada30c053af948378c110804fa20255415beebc3239f15eee8ce4c5a3fe"
+    }
+  },
+  "sources": {}
+}

@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Rejected optical HDR reuse: `docs/dof-radiance-reuse-rejection-2026-11-08.md`.
+Actual colored two-cache/fallback candidate fails HDR quality and transport cost;
+live code removed. Preserve selective ray demand vs history-reactivity distinction.
 Correlated optical visibility: `docs/dof-correlated-visibility-2026-11-08.md`.
 Shared count-only reducer of canonical64 primary rays; real closer-occluder
 counterexamples and compact raw receipt. Not final color or default activation.

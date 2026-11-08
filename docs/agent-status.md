@@ -10,7 +10,7 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Public runtime remains `89c527150`, successful deploy `42366917675`;
+- Last verified public runtime `89c527150`, successful deploy `42366917675`;
   see `docs/dof-coc-release-2026-11-07.md`. This is only the partial CoC/sky fix.
 - Working branch `codex/packed-light-shadow-release`, scheduling checkpoint
   `b74268122`: measured scheduling gain, not a production DOF activation.
@@ -20,6 +20,15 @@ This short handoff does not replace or narrow that objective.
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Rejected coloredcache: `docs/dof-radiance-reuse-rejection-2026-11-08.md`.
+Real sampledprimary + sharp main/peeledHDR reuse + exacttilefallback tested.
+Tangentplane gate fixes grazingfalsemiss, but HDRerror max56.25/5.03 and cost
+6.36vs5.77 /8.03vs7.27ms FAIL. Tonemappedmeans look similar, notqualityproof.
+Live candidate/tool removed, onlyarchivedsources/evidence/rejectiontests remain.
+Next selective PHYSICAL shaded-ray demand nearocclusion + coherentpostelsewhere;
+do not reuse broad reactive masks as physical demand or revive unsafeHDRcache.
+AllGPUjobs terminal, resources0; no ordinary/native/public activation.
 
 Correlated visibility: `docs/dof-correlated-visibility-2026-11-08.md`.
 Shared count-only reducer after canonical64 primary lens rays. Actual8960mixed
