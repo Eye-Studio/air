@@ -87,6 +87,9 @@ Native callers still default to orbital geometry enabled: no new native
 absence profile or complete frontend parity is claimed. No production
 publication is implied. Full goal and strong-defocus optical issues remain open.
 
+Subsequent native Forest activation and actual Vulkan parity are recorded in
+`docs/native-forest-absence-2026-11-08.md`; other native profiles remain legacy.
+
 The forest fog remains path-integrated smooth local extinction, not a
 camera-position overlay. Its edge gets clearer gradually while an outside
 camera looking through the forest still sees fog. See

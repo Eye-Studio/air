@@ -1,0 +1,366 @@
+{
+  "artifacts": {
+    "atmosphere.wgsl": {
+      "file": "atmosphere.wgsl",
+      "compressed": false,
+      "storedBytes": 42688,
+      "bytes": 42688,
+      "storedSha256": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c",
+      "sha256": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c"
+    },
+    "capture-source.rs.txt": {
+      "file": "capture-source.rs.txt",
+      "compressed": false,
+      "storedBytes": 19927,
+      "bytes": 19927,
+      "storedSha256": "709b5fa6814b6fbb9c60cd1b20bba51208ff32493911b8f6844e2dc5c84b5047",
+      "sha256": "709b5fa6814b6fbb9c60cd1b20bba51208ff32493911b8f6844e2dc5c84b5047"
+    },
+    "character-shadow.bin": {
+      "file": "../native-forest-capture-20261108/character-shadow.bin",
+      "compressed": false,
+      "storedBytes": 12134368,
+      "bytes": 12134368,
+      "storedSha256": "430a47aaa23d24d23693c0a9638cfa20607dc638cbbb0dda9d638950028841c6",
+      "sha256": "430a47aaa23d24d23693c0a9638cfa20607dc638cbbb0dda9d638950028841c6"
+    },
+    "character-uniform.bin": {
+      "file": "../native-forest-capture-20261108/character-uniform.bin",
+      "compressed": false,
+      "storedBytes": 512,
+      "bytes": 512,
+      "storedSha256": "eb37c9ed4531d869ac8c161b939ecde44543a8ebf88ddbf68f0cdc8b34d669ad",
+      "sha256": "eb37c9ed4531d869ac8c161b939ecde44543a8ebf88ddbf68f0cdc8b34d669ad"
+    },
+    "direct-direct-compose.wgsl": {
+      "file": "direct-direct-compose.wgsl",
+      "compressed": false,
+      "storedBytes": 19592,
+      "bytes": 19592,
+      "storedSha256": "35b5b0be61c9d041d328c39344b1840e5604a023d5ee92f1aebcb9ef42dcd2fe",
+      "sha256": "35b5b0be61c9d041d328c39344b1840e5604a023d5ee92f1aebcb9ef42dcd2fe"
+    },
+    "direct-direct-lighting.wgsl": {
+      "file": "direct-direct-lighting.wgsl",
+      "compressed": false,
+      "storedBytes": 51704,
+      "bytes": 51704,
+      "storedSha256": "19f3c2ad93e25181390ece2c8bd30d3b94b8f2fe860a86280a9acf20732e46e2",
+      "sha256": "19f3c2ad93e25181390ece2c8bd30d3b94b8f2fe860a86280a9acf20732e46e2"
+    },
+    "direct-direct-prepare.wgsl": {
+      "file": "direct-direct-prepare.wgsl",
+      "compressed": false,
+      "storedBytes": 51048,
+      "bytes": 51048,
+      "storedSha256": "0ff97e9be86bf0528e3727a86ed529bbaa70a226c46db2c153411077a2667aaa",
+      "sha256": "0ff97e9be86bf0528e3727a86ed529bbaa70a226c46db2c153411077a2667aaa"
+    },
+    "direct-direct-solar-lighting.wgsl": {
+      "file": "direct-direct-solar-lighting.wgsl",
+      "compressed": false,
+      "storedBytes": 40360,
+      "bytes": 40360,
+      "storedSha256": "d1cf3f2d7e399616e3746e52ee90c1468a76243945bf100fe289e3170adcaddf",
+      "sha256": "d1cf3f2d7e399616e3746e52ee90c1468a76243945bf100fe289e3170adcaddf"
+    },
+    "direct-direct-solar-visibility.wgsl": {
+      "file": "direct-direct-solar-visibility.wgsl",
+      "compressed": false,
+      "storedBytes": 48099,
+      "bytes": 48099,
+      "storedSha256": "851431c9eab57f1d7c7198d44886324cecb5b6473cba5a4c60cd33e983859ad8",
+      "sha256": "851431c9eab57f1d7c7198d44886324cecb5b6473cba5a4c60cd33e983859ad8"
+    },
+    "fog-frame.bin": {
+      "file": "../native-forest-capture-20261108/fog-frame.bin",
+      "compressed": false,
+      "storedBytes": 128,
+      "bytes": 128,
+      "storedSha256": "0237606f306001be9c54bd7b8afca6cadd1dcb82dde28932f358c331e838b704",
+      "sha256": "0237606f306001be9c54bd7b8afca6cadd1dcb82dde28932f358c331e838b704"
+    },
+    "fog-off-depth.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-depth.bin",
+      "compressed": false,
+      "storedBytes": 4096000,
+      "bytes": 4096000,
+      "storedSha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00",
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    "fog-off-focus.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-focus.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6",
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    "fog-off-hdr.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-hdr.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699",
+      "sha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699"
+    },
+    "fog-off-material.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-material.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b",
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    "fog-off-return-depth.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-return-depth.bin",
+      "compressed": false,
+      "storedBytes": 4096000,
+      "bytes": 4096000,
+      "storedSha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00",
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    "fog-off-return-focus.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-return-focus.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6",
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    "fog-off-return-hdr.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-return-hdr.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699",
+      "sha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699"
+    },
+    "fog-off-return-material.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-return-material.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b",
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    "fog-off-return-scene.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-return-scene.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365",
+      "sha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365"
+    },
+    "fog-off-return-timestamps.bin": {
+      "file": "fog-off-return-timestamps.bin",
+      "compressed": false,
+      "storedBytes": 256,
+      "bytes": 256,
+      "storedSha256": "39f4d203dd6b81d689e72d3f9e76d1cabbd9841042828d4604c0343a1f08e781",
+      "sha256": "39f4d203dd6b81d689e72d3f9e76d1cabbd9841042828d4604c0343a1f08e781"
+    },
+    "fog-off-return.png": {
+      "file": "../native-forest-capture-20261108/fog-off-return.png",
+      "compressed": false,
+      "storedBytes": 56032,
+      "bytes": 56032,
+      "storedSha256": "41922812bc58077f6c4df8f9d50cbbb8d9919e0255a8f4d47bb39a65fa0b3f90",
+      "sha256": "41922812bc58077f6c4df8f9d50cbbb8d9919e0255a8f4d47bb39a65fa0b3f90"
+    },
+    "fog-off-scene.bin": {
+      "file": "../native-forest-capture-20261108/fog-off-scene.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365",
+      "sha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365"
+    },
+    "fog-off-timestamps.bin": {
+      "file": "fog-off-timestamps.bin",
+      "compressed": false,
+      "storedBytes": 256,
+      "bytes": 256,
+      "storedSha256": "93f5393a508f294f19d9596117f6ee2da11723557ebecc138634e3eed177eef1",
+      "sha256": "93f5393a508f294f19d9596117f6ee2da11723557ebecc138634e3eed177eef1"
+    },
+    "fog-off.png": {
+      "file": "../native-forest-capture-20261108/fog-off.png",
+      "compressed": false,
+      "storedBytes": 56032,
+      "bytes": 56032,
+      "storedSha256": "41922812bc58077f6c4df8f9d50cbbb8d9919e0255a8f4d47bb39a65fa0b3f90",
+      "sha256": "41922812bc58077f6c4df8f9d50cbbb8d9919e0255a8f4d47bb39a65fa0b3f90"
+    },
+    "fog-on-depth.bin": {
+      "file": "../native-forest-capture-20261108/fog-on-depth.bin",
+      "compressed": false,
+      "storedBytes": 4096000,
+      "bytes": 4096000,
+      "storedSha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00",
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    "fog-on-focus.bin": {
+      "file": "../native-forest-capture-20261108/fog-on-focus.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6",
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    "fog-on-hdr.bin": {
+      "file": "../native-forest-capture-20261108/fog-on-hdr.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "6cecdf99bba303fe873a0e85288a09f9609d5d9697c468225ed401b02a826388",
+      "sha256": "6cecdf99bba303fe873a0e85288a09f9609d5d9697c468225ed401b02a826388"
+    },
+    "fog-on-material.bin": {
+      "file": "../native-forest-capture-20261108/fog-on-material.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b",
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    "fog-on-scene.bin": {
+      "file": "../native-forest-capture-20261108/fog-on-scene.bin",
+      "compressed": false,
+      "storedBytes": 2048000,
+      "bytes": 2048000,
+      "storedSha256": "a52f436e105dad8ab461c5cf78caa3b236ff7c2c71e551c37358787f39f151e6",
+      "sha256": "a52f436e105dad8ab461c5cf78caa3b236ff7c2c71e551c37358787f39f151e6"
+    },
+    "fog-on-timestamps.bin": {
+      "file": "fog-on-timestamps.bin",
+      "compressed": false,
+      "storedBytes": 256,
+      "bytes": 256,
+      "storedSha256": "ab3b286c95bef588f353cef9f492b24b120f78276d4791478dc9712ccb41fbc4",
+      "sha256": "ab3b286c95bef588f353cef9f492b24b120f78276d4791478dc9712ccb41fbc4"
+    },
+    "fog-on.png": {
+      "file": "../native-forest-capture-20261108/fog-on.png",
+      "compressed": false,
+      "storedBytes": 55721,
+      "bytes": 55721,
+      "storedSha256": "9a8680777e817585e0810f2fd3d08a58aac4c8778d8cfb4ca0665574626f2978",
+      "sha256": "9a8680777e817585e0810f2fd3d08a58aac4c8778d8cfb4ca0665574626f2978"
+    },
+    "fog.wgsl": {
+      "file": "../native-forest-capture-20261108/fog.wgsl",
+      "compressed": false,
+      "storedBytes": 2831,
+      "bytes": 2831,
+      "storedSha256": "55f24869e476ae2127584f667f96ef9d2901900da12f33107fb6ba1afe075841",
+      "sha256": "55f24869e476ae2127584f667f96ef9d2901900da12f33107fb6ba1afe075841"
+    },
+    "forest-mesh.bin": {
+      "file": "../native-forest-capture-20261108/forest-mesh.bin",
+      "compressed": false,
+      "storedBytes": 4987024,
+      "bytes": 4987024,
+      "storedSha256": "1e70ed24bd3965ff59ed3ede9e6004e9f5d2942f31a4cd541d81aef27d201110",
+      "sha256": "1e70ed24bd3965ff59ed3ede9e6004e9f5d2942f31a4cd541d81aef27d201110"
+    },
+    "forest-scene.json": {
+      "file": "../native-forest-capture-20261108/forest-scene.json",
+      "compressed": false,
+      "storedBytes": 400985,
+      "bytes": 400985,
+      "storedSha256": "b9a96157a72defce7e7e37e1de87bbdcd828d1cec4454cfa90c46604f77fb21e",
+      "sha256": "b9a96157a72defce7e7e37e1de87bbdcd828d1cec4454cfa90c46604f77fb21e"
+    },
+    "frame-uniform.bin": {
+      "file": "../native-forest-capture-20261108/frame-uniform.bin",
+      "compressed": false,
+      "storedBytes": 496,
+      "bytes": 496,
+      "storedSha256": "34c08b3037fe56995d08d4fc535c9544dfedc87130a7f0a6148ce61f7ac0f906",
+      "sha256": "34c08b3037fe56995d08d4fc535c9544dfedc87130a7f0a6148ce61f7ac0f906"
+    },
+    "output.wgsl": {
+      "file": "output.wgsl",
+      "compressed": false,
+      "storedBytes": 31537,
+      "bytes": 31537,
+      "storedSha256": "1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2",
+      "sha256": "1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2"
+    },
+    "rigid-frame.bin": {
+      "file": "../native-forest-capture-20261108/rigid-frame.bin",
+      "compressed": false,
+      "storedBytes": 416,
+      "bytes": 416,
+      "storedSha256": "da2caae6ead4041cdae136ce3233bde269c04d42689559432b403bfea75e6d71",
+      "sha256": "da2caae6ead4041cdae136ce3233bde269c04d42689559432b403bfea75e6d71"
+    },
+    "rigid.wgsl": {
+      "file": "../native-forest-capture-20261108/rigid.wgsl",
+      "compressed": false,
+      "storedBytes": 3268,
+      "bytes": 3268,
+      "storedSha256": "7cfb7c948ecff81ff2c6d6838725a8377bb28c55fa2fb4c916783c1b47dc8d76",
+      "sha256": "7cfb7c948ecff81ff2c6d6838725a8377bb28c55fa2fb4c916783c1b47dc8d76"
+    },
+    "specular-specular-compose.wgsl": {
+      "file": "specular-specular-compose.wgsl",
+      "compressed": false,
+      "storedBytes": 21287,
+      "bytes": 21287,
+      "storedSha256": "3a7159a2c71f32869ba979c3b42138e3ea91b778768ef3398debac2258ec5288",
+      "sha256": "3a7159a2c71f32869ba979c3b42138e3ea91b778768ef3398debac2258ec5288"
+    },
+    "specular-specular-expand.wgsl": {
+      "file": "specular-specular-expand.wgsl",
+      "compressed": false,
+      "storedBytes": 59181,
+      "bytes": 59181,
+      "storedSha256": "c3e82aed774b288eaa181a4da2d9c95346778153bfdb2d09e2c38ad8a4be15f2",
+      "sha256": "c3e82aed774b288eaa181a4da2d9c95346778153bfdb2d09e2c38ad8a4be15f2"
+    },
+    "specular-specular-lighting.wgsl": {
+      "file": "specular-specular-lighting.wgsl",
+      "compressed": false,
+      "storedBytes": 49726,
+      "bytes": 49726,
+      "storedSha256": "5c775f637ef810c9577dd1e591ca3deac260495f2792c17f4742aac06d76b296",
+      "sha256": "5c775f637ef810c9577dd1e591ca3deac260495f2792c17f4742aac06d76b296"
+    },
+    "specular-specular-prepare.wgsl": {
+      "file": "specular-specular-prepare.wgsl",
+      "compressed": false,
+      "storedBytes": 19454,
+      "bytes": 19454,
+      "storedSha256": "0c3ad73edcb752dd8192977ed886ab454ca97119a2123b9df01e85641978f8a6",
+      "sha256": "0c3ad73edcb752dd8192977ed886ab454ca97119a2123b9df01e85641978f8a6"
+    },
+    "specular-specular-solar-lighting.wgsl": {
+      "file": "specular-specular-solar-lighting.wgsl",
+      "compressed": false,
+      "storedBytes": 67051,
+      "bytes": 67051,
+      "storedSha256": "54a522e26a34c43247152cd6ac057817e883ec16a32b9e32a561b84758890731",
+      "sha256": "54a522e26a34c43247152cd6ac057817e883ec16a32b9e32a561b84758890731"
+    },
+    "trace.wgsl": {
+      "file": "trace.wgsl",
+      "compressed": false,
+      "storedBytes": 57629,
+      "bytes": 57629,
+      "storedSha256": "91ee75ec2a7780dfa44b9dc572a6bb09839cf41f28105d2996b9498dc717eeba",
+      "sha256": "91ee75ec2a7780dfa44b9dc572a6bb09839cf41f28105d2996b9498dc717eeba"
+    },
+    "report.json": {
+      "file": "report.json",
+      "compressed": false,
+      "storedBytes": 11072,
+      "bytes": 11072,
+      "storedSha256": "e42db8e46356f8b331a4b72e7f509f663a98157b573d491e980b7e8d3d8ee880",
+      "sha256": "e42db8e46356f8b331a4b72e7f509f663a98157b573d491e980b7e8d3d8ee880"
+    }
+  },
+  "sources": {},
+  "scope": "Actual Vulkan forest absence graph capture; shared identical old artifacts referenced by exact hash, not relabeled execution."
+}

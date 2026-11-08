@@ -92,7 +92,8 @@ fn native_forest_capture_gpu(){
     frame.render_width=WIDTH as f32;frame.render_height=HEIGHT as f32;
     let gpu=authored.to_gpu();assert_eq!(gpu.box_count,0,"Trunks must not duplicate raster geometry in the ray packet");
     frame.sphere_count=gpu.sphere_count as f32;frame.box_count=0.;frame.line_light_count=gpu.line_light_count as f32;
-    let profile=ShaderProfile::for_scene(&authored,gpu.line_light_count);assert_eq!(profile,ShaderProfile::WorldDry);
+    let profile=ShaderProfile::for_scene(&authored,gpu.line_light_count);assert_eq!(profile,ShaderProfile::Forest);
+    assert!(!frame.orbital_geometry && !profile.primary_transmission());
     let mut buffers=SceneBuffers::new_with_water_capability(&device,false);
     let shift=authored.render_origin().sub(camera.pos);buffers.upload(&queue,&gpu.shifted_by(shift.as_f32()));
     let root=crate::gfx::textures::resource_root().unwrap();
@@ -127,7 +128,7 @@ fn native_forest_capture_gpu(){
     };
     let options=FrameOptions::from_frame(&frame);assert!(!options.dof);
     let progress=ShaderProgress::default();
-    stage("WorldDry base graph compile");
+    stage("Forest orbital-free base graph compile");
     let mut graph=pollster::block_on(ProFrameGraph::new(&device,profile,&progress)).unwrap();
     for (needed,kind) in [(!options.skip_specular,OptionalKind::Reflections),(options.glossy,OptionalKind::Glossy),(options.indirect,OptionalKind::Indirect)]{
         if needed {
@@ -135,6 +136,8 @@ fn native_forest_capture_gpu(){
             graph.attach(pollster::block_on(OptionalPasses::compile(&device,profile,kind,&progress)).unwrap());
         }
     }
+    assert!(graph.reflection.as_ref().is_some_and(|(glass,_)| glass.is_none()),
+        "Actual forest reflections must retain Specular without a Glass owner");
     stage("targets / immutable capture");
     let compile_wall_ms=compile_start.elapsed().as_secs_f64()*1000.;
     let scene=pro_resources::image(&device,"forest-capture-scene",WIDTH,HEIGHT,wgpu::TextureFormat::Rgba16Float).unwrap();
@@ -148,6 +151,18 @@ fn native_forest_capture_gpu(){
     save(&output,&mut pins,"rigid.wgsl",include_str!("../../shaders/generated/rigid-pro.wgsl").as_bytes());
     save(&output,&mut pins,"fog.wgsl",include_str!("../../shaders/generated/local-fog-compose.wgsl").as_bytes());
     save(&output,&mut pins,"trace.wgsl",profile.trace_source().unwrap().as_bytes());
+    for id in ["direct", "specular"] {
+        for shader in profile.graph(id).unwrap()["stages"].as_array().unwrap() {
+            let file=shader["file"].as_str().unwrap();
+            let name=format!("{id}-{}",file.rsplit('/').next().unwrap());
+            save(&output,&mut pins,&name,profile.source(file).unwrap().as_bytes());
+        }
+    }
+    for id in ["atmosphere", "output"] {
+        let pass=profile.atomic_pass(id).unwrap();
+        let file=pass["file"].as_str().unwrap();
+        save(&output,&mut pins,&format!("{id}.wgsl"),profile.source(file).unwrap().as_bytes());
+    }
     let mut words=vec![0.;crate::constants::UNIFORM_BUFFER_SIZE/4];crate::gfx::uniforms::write_uniforms(&mut words,&frame,&view);
     save(&output,&mut pins,"frame-uniform.bin",bytemuck::cast_slice(&words));
     save(&output,&mut pins,"character-uniform.bin",bytemuck::cast_slice(&uniforms));
@@ -242,6 +257,7 @@ fn native_forest_capture_gpu(){
         "settings_debug":format!("{settings:?}"),"overrides":{"aa":false,"dof":false},
         "camera_world":[camera.pos.x,camera.pos.y,camera.pos.z],"render_origin":[planet.render_origin.x,planet.render_origin.y,planet.render_origin.z],
         "body_center":[planet.body_center.x,planet.body_center.y,planet.body_center.z],"profile":profile.id(),
+        "primary_transmission":profile.primary_transmission(),"glass_owner":graph.reflection.as_ref().unwrap().0.is_some(),
         "jolt_settle_steps":120,"trunk_colliders":624,"ray_box_count":gpu.box_count,"front_face":"cw","palette_sampling":"nearest/clamp; one mip",
         "total_graph_encodes":3*(WARMUP+SAMPLES),
         "image_capture":"Final measured frame of each fixed-frame cohort; intermediate HDR images are not retained",

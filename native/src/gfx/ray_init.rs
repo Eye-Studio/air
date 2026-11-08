@@ -242,7 +242,7 @@ mod tests {
     use super::*;
     #[test]
     fn forest_requests_character_and_local_passes_but_no_earth_maps_or_plume() {
-        let forest=WarmupRequest{profile:ShaderProfile::WorldDry,actors:SceneActors::Forest};
+        let forest=WarmupRequest{profile:ShaderProfile::Forest,actors:SceneActors::Forest};
         let textures=forest.textures();
         assert!(textures.character);assert!(!textures.world&&!textures.lab_materials);
         let progress=ShaderProgress::default();forest.queue_progress(&progress).unwrap();

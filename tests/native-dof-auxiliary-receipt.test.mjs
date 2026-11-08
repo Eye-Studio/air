@@ -15,7 +15,7 @@ const index = JSON.parse(indexBytes);
 const passes = { outputRadiance: 'outputRadianceMain', outputResolved: 'outputMain', focusMetadata: 'focusMetadataMain' };
 const profiles = ['full', 'lab', 'world-dry', 'world-dry-relief', 'world-water'];
 
-test('all 74 retained files and eight source pins authenticate, with only the explicit later fog assembly extension', () => {
+test('all 74 historical files and eight source pins authenticate with exact reviewed forest/fog host reversals', () => {
   assert.equal(index.files.length, 74); assert.equal(new Set(index.files.map(p => p.file)).size, 74);
   for (const pin of index.files) {
     assert.doesNotMatch(pin.file, /(?:^|\/)\.\.(?:\/|$)/);
@@ -26,6 +26,19 @@ test('all 74 retained files and eight source pins authenticate, with only the ex
   for (const pin of index.sources) {
     let source = readFileSync(new URL(pin.path, root), 'utf8').replaceAll('\r\n', '\n');
     if (pin.path === 'native/tools/assemble-shaders.mjs') {
+      // The new forest catalog is not part of these historical 15-pipeline
+      // receipts. Reverse only exact pinned additions; final old hash stays exact.
+      for(const [start,end,digest]of [
+        ["  Object.freeze({\n    id: 'forest',",']);','393725c9df0433f6d867603995ec0913582462e940c394df86a0f75b914e05a6'],
+        ['function orbitalGeometryCapability(','function resolveOutDir','d22727e0abc0e6e3891b60f423058109ad226345190a12475edddae1dc6f2add'],
+      ]){
+        assert.equal(source.split(start).length,2);const a=source.indexOf(start),b=source.indexOf(end,a);
+        assert.ok(b>a);assert.equal(sha(source.slice(a,b)),digest);source=source.slice(0,a)+source.slice(b);
+      }
+      const table="\n  + 'pub const ORBITAL_GEOMETRY_CAPABILITIES:";
+      const a=source.indexOf(table),b=source.indexOf('\n\nconsole.log',a);assert.ok(a>0&&b>a);
+      assert.equal(sha(source.slice(a,b)),'0c0054d91310c338c0ddb8d97ece61d09703332ba06d06f162baabb619826b6b');
+      source=source.slice(0,a)+');'+source.slice(b);
       // Historical DOF receipt predates the independent local-fog output.
       // Remove exactly those two additions, not arbitrary changed host code.
       for (const addition of [
@@ -37,6 +50,13 @@ test('all 74 retained files and eight source pins authenticate, with only the ex
       }
     }
     if (pin.path === 'native/build.rs') {
+      const start='        let orbital_geometry = match',end='        let mut sources =';
+      assert.equal(source.split(start).length,2);const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(b>a);
+      assert.equal(sha(source.slice(a,b)),'1d5a9f20269678a94c40bf213b623e4f382e92fd171107604b8d1bf52edc8d6e');
+      source=source.slice(0,a)+source.slice(b);
+      for(const [current,previous]of [['assert_eq!(profiles.len(), 5);','assert_eq!(profiles.len(), 4);'],['"world-water" | "forest"','"world-water"']]){
+        assert.equal(source.split(current).length,2);source=source.replace(current,previous);
+      }
       for (const [start, end, digest] of [
         ['    for path in ["tools/export-forest-scene.mjs"', '    println!("cargo:rerun-if-changed=tools/scene-abi.mjs");', '51f078f8594d9a35909a84d0b5faabaf2a09b4cbd0a44d311c581815237fcccf'],
         ['fn validate_local_fog_wgsl(', 'fn validate_plume_wgsl(', '3778b2edbf3759fcb7c45544d89f2fe6d7c2429ace9928c6ccb91027f96d05db'],
@@ -50,6 +70,12 @@ test('all 74 retained files and eight source pins authenticate, with only the ex
       const call = '    validate_local_fog_wgsl(manifest);\n';
       assert.equal(source.split(call).length, 2);
       source = source.replace(call, '');
+    }
+    if(pin.path==='native/src/gfx/shader_profile.rs'){
+      // Exact reviewed Forest enum/CPU topology admission evolution. Old profile
+      // WGSL remains compared literally below; this grants no new native GPU claim.
+      assert.equal(sha(source),'e92c64b3e8d16e9c33d1522fada529dda263d01d43720133f45fdc7c18afd25b');
+      source=read(pin.file).toString();
     }
     assert.equal(sha(source), pin.sha256, pin.path);
     assert.equal(source, read(pin.file).toString(), pin.path);

@@ -52,7 +52,7 @@ impl OptionalPasses {
     ) -> Result<Self, String> {
         Ok(match kind {
             OptionalKind::Reflections => Self::Reflections {
-                glass: if profile.capabilities().world_geometry {
+                glass: if profile.primary_transmission() {
                     Some(
                         ProTransportPass::new_reporting(
                             device,
@@ -118,8 +118,8 @@ impl FrameOptions {
     }
     pub fn needs_reflection_pipelines(self, profile: ShaderProfile) -> bool {
         let caps = profile.capabilities();
-        // World profiles also own primary Glass, independent of reflections.
-        caps.world_geometry || self.encode_specular(caps.primary_water)
+        // Actual ring/water transmission is independent of reflected radiance.
+        profile.primary_transmission() || self.encode_specular(caps.primary_water)
     }
 }
 
@@ -156,6 +156,7 @@ mod reflection_demand_tests {
         assert!(!off.encode_specular(false));
         assert!(off.encode_specular(true));
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Lab));
+        assert!(!off.needs_reflection_pipelines(ShaderProfile::Forest));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDry));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldWater));
         frame.render_solver_mode = 1.;
@@ -163,7 +164,18 @@ mod reflection_demand_tests {
         let gi = FrameOptions::from_frame(&frame);
         assert!(gi.indirect && gi.encode_specular(false));
         assert!(gi.needs_reflection_pipelines(ShaderProfile::Lab));
+        assert!(gi.needs_reflection_pipelines(ShaderProfile::Forest));
         assert!(FrameOptions::default().encode_specular(false));
+    }
+
+    #[test]
+    fn forest_reflection_progress_does_not_queue_unowned_glass() {
+        let progress = ShaderProgress::default();
+        ProFrameGraph::queue_progress(ShaderProfile::Forest,
+            Some(OptionalKind::Reflections), &progress).unwrap();
+        let rows = progress.rows();
+        assert!(!rows.iter().any(|r| r.id.starts_with("glass")));
+        assert!(rows.iter().any(|r| r.id.starts_with("specular")));
     }
 
     #[test]
@@ -314,7 +326,7 @@ impl ProFrameGraph {
         let graphs = match kind {
             None => vec!["direct"],
             Some(OptionalKind::Reflections) => {
-                if profile.capabilities().world_geometry {
+                if profile.primary_transmission() {
                     vec!["glass", "specular"]
                 } else {
                     vec!["specular"]

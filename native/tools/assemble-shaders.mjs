@@ -75,7 +75,23 @@ const NATIVE_PROFILES = Object.freeze([
       lineLighting: false,
     }),
   }),
+  Object.freeze({
+    id: 'forest',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: true,
+      orbitalGeometry: false,
+      primaryWater: false,
+      lineLighting: false,
+    }),
+  }),
 ]);
+
+function orbitalGeometryCapability(params) {
+  const value = params.orbitalGeometry;
+  if (value !== undefined && typeof value !== 'boolean') throw TypeError('orbitalGeometry capability must be boolean');
+  return value !== false;
+}
 
 function resolveOutDir(argv) {
   let directory;
@@ -532,6 +548,10 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
   + 'pub const GLOBAL_RELIEF_CAPABILITIES: &[(&str, bool)] = &[\n'
   + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
     `    (${JSON.stringify(id)}, ${params.globalRelief === true}),`).join('\n')
+  + '\n];\n'
+  + 'pub const ORBITAL_GEOMETRY_CAPABILITIES: &[(&str, bool)] = &[\n'
+  + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
+    `    (${JSON.stringify(id)}, ${orbitalGeometryCapability(params)}),`).join('\n')
   + '\n];\n');
 
 console.log(`Wrote shaders to ${outDir}`);

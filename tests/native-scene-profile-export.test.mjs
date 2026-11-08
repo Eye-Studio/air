@@ -67,6 +67,12 @@ const EXPECTED_PROFILES = Object.freeze([
     directBytes: 816,
     specularBytes: 1024,
   }),
+  Object.freeze({
+    id: 'forest',
+    params: Object.freeze({maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:false}),
+    directBytes:16,
+    specularBytes:384,
+  }),
 ]);
 
 const GRAPH_IDS = Object.freeze(['direct', 'glass', 'specular', 'glossy']);
@@ -175,6 +181,9 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     const sourcesRs = readFileSync(join(outDir, 'ray-native-profiles.rs'), 'utf8');
     const caps=Array.from(sourcesRs.matchAll(/\("([^"]+)", (true|false), (true|false), (true|false)\)/g),m=>[m[1],...m.slice(2).map(v=>v==='true')]);
     assert.deepEqual(caps,[{id:'full',params:DEFAULT_STAGED_PARAMS},...EXPECTED_PROFILES].map(p=>[p.id,p.params.worldGeometry,p.params.primaryWater,p.params.lineLighting]));
+    const orbitalTable=sourcesRs.split('pub const ORBITAL_GEOMETRY_CAPABILITIES:')[1]?.split('];')[0];assert.ok(orbitalTable);
+    assert.deepEqual(Array.from(orbitalTable.matchAll(/\("([^"]+)", (true|false)\)/g),m=>[m[1],m[2]==='true']),
+      [{id:'full'},...EXPECTED_PROFILES].map(p=>[p.id,p.id!=='forest']));
     const sourceIndex = Array.from(
       sourcesRs.matchAll(/\("([^"]+)", include_str!\("([^"]+)"\)\)/g),
     );
@@ -298,4 +307,15 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
+});
+
+test('native runtime uses actual transmission predicate without dropping world geometry or opaque reflection demand',()=>{
+  const graph=readFileSync(join(root,'native/src/gfx/pro_frame.rs'),'utf8');
+  const profile=readFileSync(join(root,'native/src/gfx/shader_profile.rs'),'utf8');
+  assert.match(graph,/glass: if profile\.primary_transmission\(\)/);
+  assert.match(graph,/if profile\.primary_transmission\(\) \{\s*vec!\["glass", "specular"\]/);
+  const demand=graph.match(/pub fn needs_reflection_pipelines[\s\S]*?\n    \}/)?.[0];assert.ok(demand);
+  assert.match(demand,/profile\.primary_transmission\(\) \|\| self\.encode_specular\(caps\.primary_water\)/);
+  assert.doesNotMatch(demand,/caps\.world_geometry/);
+  assert.match(profile,/pub fn primary_transmission[\s\S]*?\(caps\.world_geometry && caps\.orbital_geometry\) \|\| caps\.primary_water/);
 });

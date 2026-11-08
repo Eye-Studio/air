@@ -32,7 +32,24 @@ test('retained native Vulkan/DX12 packets prove bypass without a vacuous control
       if(oldA>=0)assert.ok(oldB>oldA);
       current=current.slice(0,a)+old+current.slice(b);
     };
+    if(pin.path==='native/src/gfx/uniforms.rs'){
+      for(const addition of [
+        '    /// CPU topology admission only; not part of the packed uniform ABI.\n    pub orbital_geometry: bool,\n',
+        '            orbital_geometry: true,\n',
+        '        self.orbital_geometry = matches!(scene, ActiveScene::Planet(p) if p.ring.is_some());\n',
+      ]){assert.equal(current.split(addition).length,2);current=current.replace(addition,'');}
+    }
     if (pin.path === 'native/src/gfx/pro_frame.rs') {
+      const condition='if profile.primary_transmission()';
+      assert.equal(current.split(condition).length,3);current=current.replaceAll(condition,'if profile.capabilities().world_geometry');
+      const demand='        // Actual ring/water transmission is independent of reflected radiance.\n        profile.primary_transmission() || self.encode_specular(caps.primary_water)';
+      assert.equal(current.split(demand).length,2);
+      current=current.replace(demand,'        // World profiles also own primary Glass, independent of reflections.\n        caps.world_geometry || self.encode_specular(caps.primary_water)');
+      for(const addition of ['        assert!(!off.needs_reflection_pipelines(ShaderProfile::Forest));\n',
+        '        assert!(gi.needs_reflection_pipelines(ShaderProfile::Forest));\n']){
+        assert.equal(current.split(addition).length,2);current=current.replace(addition,'');
+      }
+      reverseBlock('    #[test]\n    fn forest_reflection_progress','    #[test]\n    fn packed_boundaries','4e5e93a53c3ee885d9b14dd2d13e9d949df8ef339cd19d35f1aa2f40fc1bb670');
       const forestTest='#[cfg(all(test, feature = "native-jolt"))]\n#[path = "forest_capture_gpu_tests.rs"]\nmod forest_capture_gpu_tests;\n';
       assert.equal(current.split(forestTest).length,2);current=current.replace(forestTest,'');
       const wrapper='        self.encode_scene_fog_profiled(device,encoder,view,targets,options,character,rigid,None,profile)\n    }\n    pub fn encode_scene_fog_profiled(\n        &self,\n        device: &wgpu::Device,\n        encoder: &mut wgpu::CommandEncoder,\n        view: &ProTraceView,\n        targets: &mut ProFrameTargets,\n        options: FrameOptions,\n        character: Option<CharacterComposition<\'_>>,\n        rigid: Option<RigidComposition<\'_>>,\n        fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,\n        profile: Option<&super::frame_profile::FrameProfile>,\n    ) -> Result<(), String> {\n';

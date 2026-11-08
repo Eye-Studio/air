@@ -15,6 +15,8 @@ pub struct FrameState {
     pub character_bvh_nodes: u32,
     pub previous_camera: Option<PostCameraState>,
     pub gravity_body_radius: f32,
+    /// CPU topology admission only; not part of the packed uniform ABI.
+    pub orbital_geometry: bool,
     pub render_width: f32,
     pub render_height: f32,
     pub compute_post_mode: f32,
@@ -78,6 +80,7 @@ impl Default for FrameState {
             character_bvh_nodes: 0,
             previous_camera: None,
             gravity_body_radius: 6_371_000.0,
+            orbital_geometry: true,
             render_width: 1280.0,
             render_height: 720.0,
             compute_post_mode: 1.0,
@@ -135,6 +138,7 @@ impl FrameState {
         } else {
             self.apply_planet_scene();
         }
+        self.orbital_geometry = matches!(scene, ActiveScene::Planet(p) if p.ring.is_some());
 
         self.fov = settings.fov;
         self.aperture = settings.aperture;

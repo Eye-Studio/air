@@ -28,6 +28,7 @@ pub enum ShaderProfile {
     WorldDry,
     WorldDryRelief,
     WorldWater,
+    Forest,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,6 +37,7 @@ pub struct SceneRequirements {
     pub primary_water: bool,
     pub line_lighting: bool,
     pub global_relief: bool,
+    pub orbital_geometry: bool,
 }
 
 impl SceneRequirements {
@@ -58,6 +60,7 @@ impl SceneRequirements {
             primary_water: water_enabled,
             line_lighting: frame.line_light_count > 0.0,
             global_relief: global_relief_enabled,
+            orbital_geometry: frame.orbital_geometry,
         }
     }
 }
@@ -70,6 +73,10 @@ impl ShaderProfile {
         };
         if lake.is_some() {
             Self::WorldWater
+        } else if matches!(scene, ActiveScene::Planet(p) if p.forest.is_some() && p.ring.is_none())
+            && line_light_count == 0
+        {
+            Self::Forest
         } else if scene.use_lab_materials() {
             Self::Lab
         } else if scene.kind() == GameSceneKind::Orbit {
@@ -88,6 +95,7 @@ impl ShaderProfile {
             Self::WorldDry => "world-dry",
             Self::WorldDryRelief => "world-dry-relief",
             Self::WorldWater => "world-water",
+            Self::Forest => "forest",
         }
     }
     pub fn capabilities(self) -> SceneRequirements {
@@ -99,11 +107,16 @@ impl ShaderProfile {
             .iter()
             .find(|(id, _)| *id == self.id())
             .expect("Profile relief capability must be exported by shared assembler");
+        let (_, orbital_geometry) = generated::ORBITAL_GEOMETRY_CAPABILITIES
+            .iter()
+            .find(|(id, _)| *id == self.id())
+            .expect("Profile orbital capability must be exported by shared assembler");
         SceneRequirements {
             world_geometry: *world,
             primary_water: *water,
             line_lighting: *lines,
             global_relief: *global_relief,
+            orbital_geometry: *orbital_geometry,
         }
     }
     pub fn validate(self, required: SceneRequirements) -> Result<(), String> {
@@ -112,6 +125,7 @@ impl ShaderProfile {
             || required.primary_water && !caps.primary_water
             || required.line_lighting && !caps.line_lighting
             || required.global_relief && !caps.global_relief
+            || required.orbital_geometry && !caps.orbital_geometry
         {
             return Err(format!(
                 "Scene requirements {required:?} exceed shader profile {}",
@@ -120,6 +134,10 @@ impl ShaderProfile {
         }
         Ok(())
     }
+    pub fn primary_transmission(self) -> bool {
+        let caps = self.capabilities();
+        (caps.world_geometry && caps.orbital_geometry) || caps.primary_water
+    }
     fn metadata(self) -> Result<serde_json::Value, String> {
         if self == Self::Full {
             let metadata: serde_json::Value = serde_json::from_str(include_str!(
@@ -127,6 +145,7 @@ impl ShaderProfile {
             ))
             .map_err(|e| e.to_string())?;
             self.validate_global_relief_metadata(&metadata["params"])?;
+            self.validate_orbital_metadata(&metadata["params"])?;
             return Ok(metadata);
         }
         let catalog: serde_json::Value = serde_json::from_str(include_str!(
@@ -145,6 +164,7 @@ impl ShaderProfile {
             .clone();
         let caps = self.capabilities();
         self.validate_global_relief_metadata(&profile["params"])?;
+        self.validate_orbital_metadata(&profile["params"])?;
         if profile["params"]["worldGeometry"] != caps.world_geometry
             || profile["params"]["primaryWater"] != caps.primary_water
             || profile["params"]["lineLighting"] != caps.line_lighting
@@ -162,6 +182,16 @@ impl ShaderProfile {
         };
         if !matches {
             return Err("Native profile differs from generated global relief capability".into());
+        }
+        Ok(())
+    }
+    fn validate_orbital_metadata(self, params: &serde_json::Value) -> Result<(), String> {
+        let actual = match params.get("orbitalGeometry") {
+            None => Some(true),
+            Some(value) => value.as_bool(),
+        };
+        if actual != Some(self.capabilities().orbital_geometry) {
+            return Err("Native profile differs from generated orbital geometry capability".into());
         }
         Ok(())
     }
@@ -237,6 +267,7 @@ mod tests {
             (GameSceneKind::Orbit, ShaderProfile::WorldDryRelief),
             (GameSceneKind::Lake, ShaderProfile::WorldWater),
             (GameSceneKind::Rocket, ShaderProfile::WorldDry),
+            (GameSceneKind::Forest, ShaderProfile::Forest),
         ] {
             let scene = ActiveScene::new(kind);
             assert_eq!(
@@ -344,6 +375,7 @@ mod tests {
     #[test]
     fn all_profiles_match_shared_exports_and_absence_guards() {
         for profile in [
+            ShaderProfile::Forest,
             ShaderProfile::Full,
             ShaderProfile::Lab,
             ShaderProfile::WorldDry,
@@ -400,13 +432,45 @@ mod tests {
                     global_relief: true,
                     ..caps
                 },
+                SceneRequirements {
+                    orbital_geometry: true,
+                    ..caps
+                },
             ] {
                 let accepted = (!required.world_geometry || caps.world_geometry)
                     && (!required.primary_water || caps.primary_water)
                     && (!required.line_lighting || caps.line_lighting)
-                    && (!required.global_relief || caps.global_relief);
+                    && (!required.global_relief || caps.global_relief)
+                    && (!required.orbital_geometry || caps.orbital_geometry);
                 assert_eq!(profile.validate(required).is_ok(), accepted);
             }
         }
+    }
+
+    #[test]
+    fn forest_absence_is_admitted_from_authored_frame_not_profile() {
+        let scene = ActiveScene::new(GameSceneKind::Forest);
+        let mut frame = FrameState::default();
+        frame.apply_scene_settings(&scene, &scene.default_settings());
+        assert!(!frame.orbital_geometry);
+        let required = SceneRequirements::from_surface_state(&frame, false, false, false);
+        assert!(required.world_geometry);
+        assert!(ShaderProfile::Forest.validate(required).is_ok());
+        assert!(!ShaderProfile::Forest.primary_transmission());
+        frame.orbital_geometry = true;
+        assert!(ShaderProfile::Forest.validate(SceneRequirements::from_surface_state(
+            &frame, false, false, false)).is_err());
+        let mut changed = match scene {ActiveScene::Planet(p) => p, _ => unreachable!()};
+        changed.ring = crate::scene::PlanetScene::orbit_spawn().ring;
+        assert_ne!(ShaderProfile::for_scene(&ActiveScene::Planet(changed), 0), ShaderProfile::Forest);
+        for value in [serde_json::Value::Null, serde_json::json!(0),
+            serde_json::json!("false"), serde_json::json!(true)] {
+            assert!(ShaderProfile::Forest.validate_orbital_metadata(
+                &serde_json::json!({"orbitalGeometry":value})).is_err());
+        }
+        assert!(ShaderProfile::Forest.validate_orbital_metadata(&serde_json::json!({})).is_err());
+        assert!(ShaderProfile::Forest.validate_orbital_metadata(
+            &serde_json::json!({"orbitalGeometry":false})).is_ok());
+        assert!(ShaderProfile::WorldDry.validate_orbital_metadata(&serde_json::json!({})).is_ok());
     }
 }

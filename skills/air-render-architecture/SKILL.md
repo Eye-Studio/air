@@ -5,13 +5,20 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native forest absence: `../../docs/native-forest-absence-2026-11-08.md`.
+Shared forest profile disables only orbitalGeometry. CPU-only frame topology
+comes from actual authored ring and is captured/admission-checked independently
+of profile. Glass compilation/progress/demand uses primary_transmission(), not
+world_geometry. Actual Vulkan21 binary artifacts exact; first timing cohort
+nonstationary, no FPS claim. Other native world profiles keep legacy behavior.
+
 Explicit orbital absence: `../../docs/orbital-geometry-absence-2026-11-08.md`.
 Nonzero planet radius previously synthesized orbital geometry despite host
 ring:null, rejecting browser forest frames without transmission. Shared
 orbitalGeometry:false removes only that branch; renderer and frame both declare
 absence before publication. Default WGSL exact; real D3D12 trace controls pass.
-Do not weaken the transmission guard alone. Native still uses default true;
-ordinary browser image/FPS and native absence activation remain open.
+Do not weaken the transmission guard alone. Native forest activation is above;
+other native profiles retain true. Ordinary browser image/FPS remains open.
 
 Native forest/fog integration: `../../docs/native-forest-integration-2026-11-08.md`.
 Shared WGSL, immutable128B per encode, distinct scratch+copyback after actor MRT

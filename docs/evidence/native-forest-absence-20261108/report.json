@@ -1,0 +1,334 @@
+{
+  "adapter": "NVIDIA GeForce RTX 3060 Ti",
+  "backend": "Vulkan",
+  "body_center": [
+    0.0,
+    -6371000.0,
+    0.0
+  ],
+  "camera_world": [
+    -1.923586948695678e-6,
+    -3881648.6995265973,
+    5864536.6604908155
+  ],
+  "captures": [
+    {
+      "character_pixels": 4591,
+      "gpu_timing": {
+        "gpu_ms": [
+          14.348288,
+          14.471168,
+          14.456832,
+          14.388224,
+          14.521344,
+          14.416896,
+          14.487552,
+          14.321664,
+          15.464448,
+          14.411776,
+          14.44352,
+          14.27456,
+          14.527488,
+          15.306752,
+          3.894272,
+          2.779136
+        ],
+        "max_ms": 15.464448,
+        "median_ms": 14.430208,
+        "min_ms": 2.779136,
+        "p95_ms": 15.464448,
+        "raw_timestamps_file": "fog-off-timestamps.bin",
+        "sample_frames": 16,
+        "timestamp_period_ns": 1.0,
+        "warmup_frames": 4
+      },
+      "label": "fog-off",
+      "metric_hits": 241199,
+      "planet_pixels": 150534,
+      "tree_pixels": 86074
+    },
+    {
+      "character_pixels": 4591,
+      "gpu_timing": {
+        "gpu_ms": [
+          2.584576,
+          2.579456,
+          2.581504,
+          2.587648,
+          2.582528,
+          2.57536,
+          2.583552,
+          2.5856,
+          2.581504,
+          2.582528,
+          2.579456,
+          2.581504,
+          2.587648,
+          2.587648,
+          2.578432,
+          2.582528
+        ],
+        "max_ms": 2.587648,
+        "median_ms": 2.582528,
+        "min_ms": 2.57536,
+        "p95_ms": 2.587648,
+        "raw_timestamps_file": "fog-on-timestamps.bin",
+        "sample_frames": 16,
+        "timestamp_period_ns": 1.0,
+        "warmup_frames": 4
+      },
+      "label": "fog-on",
+      "metric_hits": 241199,
+      "planet_pixels": 150534,
+      "tree_pixels": 86074
+    },
+    {
+      "character_pixels": 4591,
+      "gpu_timing": {
+        "gpu_ms": [
+          2.552832,
+          2.548736,
+          2.54464,
+          2.550784,
+          2.56512,
+          2.546688,
+          2.550784,
+          2.552832,
+          2.552832,
+          2.553856,
+          2.551808,
+          2.548736,
+          2.556928,
+          2.55488,
+          2.552832,
+          2.546688
+        ],
+        "max_ms": 2.56512,
+        "median_ms": 2.55232,
+        "min_ms": 2.54464,
+        "p95_ms": 2.56512,
+        "raw_timestamps_file": "fog-off-return-timestamps.bin",
+        "sample_frames": 16,
+        "timestamp_period_ns": 1.0,
+        "warmup_frames": 4
+      },
+      "label": "fog-off-return",
+      "metric_hits": 241199,
+      "planet_pixels": 150534,
+      "tree_pixels": 86074
+    }
+  ],
+  "changed_pixels_threshold_0_001": 256000,
+  "compile_and_prepare_wall_ms": 1464.9506,
+  "compiler": null,
+  "errors": [],
+  "execution_passed": true,
+  "front_face": "cw",
+  "glass_owner": false,
+  "height": 400,
+  "image_capture": "Final measured frame of each fixed-frame cohort; intermediate HDR images are not retained",
+  "jolt_settle_steps": 120,
+  "max_rgb_delta": 0.615234375,
+  "ordinary_accepted": false,
+  "overrides": {
+    "aa": false,
+    "dof": false
+  },
+  "palette_sampling": "nearest/clamp; one mip",
+  "performance_accepted": false,
+  "pins": {
+    "atmosphere.wgsl": {
+      "bytes": 42688,
+      "sha256": "472adc05a30076c708229cbd5fc8750b0ae5dc2cd1499cf0031c66c792df616c"
+    },
+    "capture-source.rs.txt": {
+      "bytes": 19927,
+      "sha256": "709b5fa6814b6fbb9c60cd1b20bba51208ff32493911b8f6844e2dc5c84b5047"
+    },
+    "character-shadow.bin": {
+      "bytes": 12134368,
+      "sha256": "430a47aaa23d24d23693c0a9638cfa20607dc638cbbb0dda9d638950028841c6"
+    },
+    "character-uniform.bin": {
+      "bytes": 512,
+      "sha256": "eb37c9ed4531d869ac8c161b939ecde44543a8ebf88ddbf68f0cdc8b34d669ad"
+    },
+    "direct-direct-compose.wgsl": {
+      "bytes": 19592,
+      "sha256": "35b5b0be61c9d041d328c39344b1840e5604a023d5ee92f1aebcb9ef42dcd2fe"
+    },
+    "direct-direct-lighting.wgsl": {
+      "bytes": 51704,
+      "sha256": "19f3c2ad93e25181390ece2c8bd30d3b94b8f2fe860a86280a9acf20732e46e2"
+    },
+    "direct-direct-prepare.wgsl": {
+      "bytes": 51048,
+      "sha256": "0ff97e9be86bf0528e3727a86ed529bbaa70a226c46db2c153411077a2667aaa"
+    },
+    "direct-direct-solar-lighting.wgsl": {
+      "bytes": 40360,
+      "sha256": "d1cf3f2d7e399616e3746e52ee90c1468a76243945bf100fe289e3170adcaddf"
+    },
+    "direct-direct-solar-visibility.wgsl": {
+      "bytes": 48099,
+      "sha256": "851431c9eab57f1d7c7198d44886324cecb5b6473cba5a4c60cd33e983859ad8"
+    },
+    "fog-frame.bin": {
+      "bytes": 128,
+      "sha256": "0237606f306001be9c54bd7b8afca6cadd1dcb82dde28932f358c331e838b704"
+    },
+    "fog-off-depth.bin": {
+      "bytes": 4096000,
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    "fog-off-focus.bin": {
+      "bytes": 2048000,
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    "fog-off-hdr.bin": {
+      "bytes": 2048000,
+      "sha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699"
+    },
+    "fog-off-material.bin": {
+      "bytes": 2048000,
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    "fog-off-return-depth.bin": {
+      "bytes": 4096000,
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    "fog-off-return-focus.bin": {
+      "bytes": 2048000,
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    "fog-off-return-hdr.bin": {
+      "bytes": 2048000,
+      "sha256": "4de83c39bc04201274bf579a7cbb2426738099ad86cb336355470543a97a7699"
+    },
+    "fog-off-return-material.bin": {
+      "bytes": 2048000,
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    "fog-off-return-scene.bin": {
+      "bytes": 2048000,
+      "sha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365"
+    },
+    "fog-off-return-timestamps.bin": {
+      "bytes": 256,
+      "sha256": "39f4d203dd6b81d689e72d3f9e76d1cabbd9841042828d4604c0343a1f08e781"
+    },
+    "fog-off-return.png": {
+      "bytes": 56032,
+      "sha256": "41922812bc58077f6c4df8f9d50cbbb8d9919e0255a8f4d47bb39a65fa0b3f90"
+    },
+    "fog-off-scene.bin": {
+      "bytes": 2048000,
+      "sha256": "3cd45eaf86d23974fc592501a54cceb33cee4a45e4698b6dda5ab5d3d73cb365"
+    },
+    "fog-off-timestamps.bin": {
+      "bytes": 256,
+      "sha256": "93f5393a508f294f19d9596117f6ee2da11723557ebecc138634e3eed177eef1"
+    },
+    "fog-off.png": {
+      "bytes": 56032,
+      "sha256": "41922812bc58077f6c4df8f9d50cbbb8d9919e0255a8f4d47bb39a65fa0b3f90"
+    },
+    "fog-on-depth.bin": {
+      "bytes": 4096000,
+      "sha256": "3ffdec755b7347fe39b97c7eb554d232bc9b70d6b0e2733c5fec19ead54b4b00"
+    },
+    "fog-on-focus.bin": {
+      "bytes": 2048000,
+      "sha256": "90217947b91a2b1e1ddcca6e77dc55090e8dcaa91ff2a354cc000b185a3262b6"
+    },
+    "fog-on-hdr.bin": {
+      "bytes": 2048000,
+      "sha256": "6cecdf99bba303fe873a0e85288a09f9609d5d9697c468225ed401b02a826388"
+    },
+    "fog-on-material.bin": {
+      "bytes": 2048000,
+      "sha256": "32f9314558959ead2fe8f4de6bf0f9bb09f2e953687c52ae2ddc69d8ce38976b"
+    },
+    "fog-on-scene.bin": {
+      "bytes": 2048000,
+      "sha256": "a52f436e105dad8ab461c5cf78caa3b236ff7c2c71e551c37358787f39f151e6"
+    },
+    "fog-on-timestamps.bin": {
+      "bytes": 256,
+      "sha256": "ab3b286c95bef588f353cef9f492b24b120f78276d4791478dc9712ccb41fbc4"
+    },
+    "fog-on.png": {
+      "bytes": 55721,
+      "sha256": "9a8680777e817585e0810f2fd3d08a58aac4c8778d8cfb4ca0665574626f2978"
+    },
+    "fog.wgsl": {
+      "bytes": 2831,
+      "sha256": "55f24869e476ae2127584f667f96ef9d2901900da12f33107fb6ba1afe075841"
+    },
+    "forest-mesh.bin": {
+      "bytes": 4987024,
+      "sha256": "1e70ed24bd3965ff59ed3ede9e6004e9f5d2942f31a4cd541d81aef27d201110"
+    },
+    "forest-scene.json": {
+      "bytes": 400985,
+      "sha256": "b9a96157a72defce7e7e37e1de87bbdcd828d1cec4454cfa90c46604f77fb21e"
+    },
+    "frame-uniform.bin": {
+      "bytes": 496,
+      "sha256": "34c08b3037fe56995d08d4fc535c9544dfedc87130a7f0a6148ce61f7ac0f906"
+    },
+    "output.wgsl": {
+      "bytes": 31537,
+      "sha256": "1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2"
+    },
+    "rigid-frame.bin": {
+      "bytes": 416,
+      "sha256": "da2caae6ead4041cdae136ce3233bde269c04d42689559432b403bfea75e6d71"
+    },
+    "rigid.wgsl": {
+      "bytes": 3268,
+      "sha256": "7cfb7c948ecff81ff2c6d6838725a8377bb28c55fa2fb4c916783c1b47dc8d76"
+    },
+    "specular-specular-compose.wgsl": {
+      "bytes": 21287,
+      "sha256": "3a7159a2c71f32869ba979c3b42138e3ea91b778768ef3398debac2258ec5288"
+    },
+    "specular-specular-expand.wgsl": {
+      "bytes": 59181,
+      "sha256": "c3e82aed774b288eaa181a4da2d9c95346778153bfdb2d09e2c38ad8a4be15f2"
+    },
+    "specular-specular-lighting.wgsl": {
+      "bytes": 49726,
+      "sha256": "5c775f637ef810c9577dd1e591ca3deac260495f2792c17f4742aac06d76b296"
+    },
+    "specular-specular-prepare.wgsl": {
+      "bytes": 19454,
+      "sha256": "0c3ad73edcb752dd8192977ed886ab454ca97119a2123b9df01e85641978f8a6"
+    },
+    "specular-specular-solar-lighting.wgsl": {
+      "bytes": 67051,
+      "sha256": "54a522e26a34c43247152cd6ac057817e883ec16a32b9e32a561b84758890731"
+    },
+    "trace.wgsl": {
+      "bytes": 57629,
+      "sha256": "91ee75ec2a7780dfa44b9dc572a6bb09839cf41f28105d2996b9498dc717eeba"
+    }
+  },
+  "png_transfer": "pow(max(rawHDR,0)/(max(rawHDR,0)+1),0.4545); no exposure; opaque PNG alpha",
+  "primary_transmission": false,
+  "profile": "forest",
+  "quality_accepted": false,
+  "ray_box_count": 0,
+  "render_origin": [
+    0.0,
+    -3881651.980394838,
+    5864536.421345497
+  ],
+  "scope": "Actual shared trees, planet, astronaut and local fog; isolated native graph capture, no display/FPS claim; tree secondary visibility and shadowed fog lighting remain open.",
+  "settings_debug": "Settings { render_solver: Ray, fov: 120.0, aperture: 0.06, exposure: 1.0, focus_dist: 6.0, sun_intensity: 36.0, enable_sun: true, enable_atmosphere: true, enable_reflections: true, enable_shadows: true, enable_smart_reflections: true, atmosphere_density: 1.0, atmosphere_thickness: 1.0, compute_sharpness: 0.35, glow_strength: 0.2, reflection_max_dist: 140.0, enable_lens_ghosts: true, enable_lens_streak: true, enable_aa: false, show_crosshair: true, temporal_blend: 0.0, motion_blur: 0.0, dof_mode: 0.0, dof_noise_resample: true, shadow_method: 3.0, ambient_method: 0.0, pixel_scale: 2.0 }",
+  "timing_scope": "GPU encoder timestamps: surface rebase + complete Pro graph including rigid/character, optional local fog and output. Excludes upload/compile/CPU encoding/readback/PNG/post/display; not FPS.",
+  "timing_statistics": "median averages sorted positions 7/8; p95 nearest-rank ceil(.95*16)-1; four untimed warm graphs then sixteen timed graphs in one submission per condition",
+  "total_graph_encodes": 60,
+  "trunk_colliders": 624,
+  "width": 640
+}

@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Native forest without Glass: `docs/native-forest-absence-2026-11-08.md`.
+Shared absence profile, CPU topology admission, unified transmission predicate;
+actual Vulkan Specular retained/Glass absent and21 binary artifacts exact.
+No controlled FPS improvement or general native ringless-scene activation.
 Explicit orbital absence / forest first-frame admission:
 `docs/orbital-geometry-absence-2026-11-08.md`. Shared manifest/host/frame capability,
 branch-only elision, default byte parity and actual D3D12 planet/object controls.

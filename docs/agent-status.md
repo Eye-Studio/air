@@ -24,6 +24,20 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Native forest absence: docs/native-forest-absence-2026-11-08.md. Shared fifth
+profile forest/worldtrue/orbitalfalse; all188 legacy WGSL files exact. CPU-only
+authored ring fact captured/validated independently; one primary_transmission
+predicate controls Glass compilation/progress/demand. Actual Jolt/Vulkan640x400
+Specular present/Glass absent, all21 binary artifacts exact vs retainedWorldDry.
+Owned childexit0/5.89s/noerrors; receipt+4tests pass. DefaultRust200pass/31ignored,
+Jolt testbinary build57.67s pass. First query cohort nonstationary/no FPSclaim.
+Other native profiles unchanged. FinalFullNode5361pass/38skip/0fail117.38s;
+capture evidence4pass repeated after portable host-source EOL comparison.
+Final offlinebincheck15.95s passes; staged45artifacts exact. No activeCargo/GPU
+or newly launched native window remains. No public deployment; fullgoalACTIVE.
+Next Earth performance and
+actual optical quality, not repeated forest capture/control checks.
+
 Orbital absence: docs/orbital-geometry-absence-2026-11-08.md. Browser forest
 ring:null did NOT suppress implicit WGSL orbital geometry; first-frame RHI
 transmission guard rejected it. Shared strict orbitalGeometry option now removes

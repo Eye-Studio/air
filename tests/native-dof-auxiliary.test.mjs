@@ -17,6 +17,7 @@ const expected = [
   ['world-dry', { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false }],
   ['world-dry-relief', { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false, globalRelief: true, reliefSourceCapability: 'overview-v1' }],
   ['world-water', { maxSpheres: 32, worldGeometry: true, primaryWater: true, lineLighting: false }],
+  ['forest', { maxSpheres:32, worldGeometry:true, orbitalGeometry:false, primaryWater:false, lineLighting:false }],
 ];
 
 test('per-profile optical auxiliary exports reproduce shared sources without default graph activation', { timeout: 90000 }, async t => {
@@ -34,7 +35,7 @@ test('per-profile optical auxiliary exports reproduce shared sources without def
     // Snapshot the legacy atomic consumers before requesting any auxiliaries.
     // This is a current-generator/export invariance test, not a historical GPU oracle.
     const originals = new Map(expected.map(([id, params]) => [id, old.map(pass => build(pass, params))]));
-    await t.test('all five profiles export eight atomic passes with their own exact capability parameters', () => {
+    await t.test('all six profiles export eight atomic passes with their own exact capability parameters', () => {
       assert.deepEqual(catalog.profiles.map(p => p.id), expected.slice(1).map(([id]) => id));
       assert.deepEqual(staged.params, expected[0][1]);
       for (const [id, params] of expected) {
