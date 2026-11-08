@@ -1,0 +1,5 @@
+@group(0) @binding(0) var sourceMask:texture_2d<f32>;
+@group(0) @binding(1) var outputMask:texture_storage_2d<rgba8unorm,write>;
+@compute @workgroup_size(8,8) fn copyMain(@builtin(global_invocation_id) gid:vec3u){
+if(any(gid.xy>=textureDimensions(outputMask))){return;}
+textureStore(outputMask,vec2i(gid.xy),textureLoad(sourceMask,vec2i(gid.xy),0));}

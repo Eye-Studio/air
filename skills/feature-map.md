@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Consecutive Lab DOF/history: `docs/dof-consecutive-lab-motion-2026-11-08.md`.
+Full posed-mesh64frames, actual ray motion metadata, split/reactive/final/post
+and independent negative history.384exact arrays and changed-pixel witness
+oracles; CPU-capture cadence affects GPU timing, not an engine speedup claim.
 Actual Lab bokeh reconstruction: `docs/dof-actual-lab-reconstruction-2026-11-08.md`.
 Real zero-lens fullmesh HDR -> shared fine/coarse source-area reconstruction;
 three pose/camera snapshots, exact focused-material witness and raw GPU timings.

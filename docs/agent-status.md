@@ -21,40 +21,46 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
-`docs/dof-actual-lab-reconstruction-2026-11-08.md` describes current QA-only work.
-New producer replays real Lab frame16/32/48: full BVH/materials,31spheres/8boxes/
-2line lamps. Central lens is zero for every pixel; aperture0.3/focus4 unchanged.
-Same sharp HDR/depth goes through literal sparse3tap and the shared split owner.
-Actual PNGs show connected blur, not shifted contours. A material-selected
-character focus control preserves interior RGB bit-for-bit with defocused
-background (focus2.849/2.868/2.865m). This is NOT ordinary/moving acceptance.
+`docs/dof-consecutive-lab-motion-2026-11-08.md` covers actual64 consecutive Lab
+frames: full posed BVH/real materials -> sharp central transport -> split DOF ->
+actual motion/reactive final -> production post. First-only reset, alpha.25.
+New shared `ray-output-motion.mjs` replaces ONLY the canonical character-motion
+load: ray Hit2.xy is roughness/emission, not raster velocity. No default route
+is activated. CPU helper reproduces five archived uniforms/BVHs exactly.
 
-Actual reconstruction-only GPU medians1.376-1.442ms; focus controls2.097-2.130ms,
-512x320 on RTX3060Ti/D3D12. Excludes scene, uploads, display, reactive/history,
-readbacks and app/UI. Six stages prepare7.7-40.1ms here, not cold-cache proof.
-All three split selectors STILL use one deterministic operator, not three
-distinct implementations. Hidden backgrounds remain approximate. Published
-sparse gather is still broken; physical one-sample moving images still grainy.
+Full64 post mixture/bypass and motion/alpha/mask oracles pass:106791 protected
+changed-pixel witnesses,0escaped at absHDRdelta>.01. Independent stronger audit
+also finds0 after ANY positive numeric source-RGB change. This is NOT arbitrary
+scene/hidden-surface/ordinary image acceptance. Material masks are conservative,
+cover~64% ofstatic view andallview during camera movement. Safe areas notreset.
+All split selectors STILLone deterministic operator; radial focus and hidden
+background approximation remain open.
 
-Qualified archive `dof-actual-lab-reconstruction-qualified-20261108` stores274
-artifacts in15.67MB plus41 authenticated parent references. Initial draft remains
-untracked; do not stage it.12 focused tests pass, raw150timestamp packets, source/
-WGSL identity, actual geometry/lens, alpha and focused pixels independently
-verified. Independent review found no remaining actionable issue. Full Node
-suite completed exit0; shared pass assembly passes. No active test/GPU job.
-No runtime/default/native/public activation or deployment in this milestone.
+Initial per-frame CPU assessment/gzip cadence measured71.663616ms GPU median;
+moving assessment after64 submissions measured12.484608ms (warm8,56sample EVEN
+medians). All384decoded arrays +WGSL exact. NOT enginegain, A/B/A, clockcausality
+or FPS admission. Main interval includes extra guide,metadata,split/reactive/
+final/post/historycopy; excludes negativecontrol/readback/upload/CPU/appUI.
+Still exceeds10ms. Deferred copied CPUreadbacks443MiB bounded, not mappedviews.
+
+Archive `dof-lab-motion-qualified-20261108`:1308entries/354blobs/182parentrefs,
+48.36MBstored. Current deferred source strict; eager driver historical only.
+11focusedtests PASS; stronger zero-threshold receipt separately5/5PASS.
+Full Node exit0, assemblypass; offlineCargo/Naga activebankspass(58warnings).
+Newadapter GPU-tested onDawn, not native-scheduler activated. All owned jobs terminal.
+Earlier actualsnapshot work: `docs/dof-actual-lab-reconstruction-2026-11-08.md`.
+No production deployment, ordinary browser/native activation or full-goal claim.
 
 ## Next Acceptance Work
 
-1. Feed real CONSECUTIVE moving frames through split, reactive mask and production
-   post. Three snapshots do not qualify history. Never replay16->32 with a
-   one-frame motion vector or label resetting every frame a temporal success.
-2. Preserve energy/source-radius/phase/edge gates. Qualify depth discontinuities
-   and hidden background recovery, not only a good-looking focused torso.
-3. Check complete ordinary frame cost including actual character/rigid/atmosphere/
-   water output; retain raw HDR meter inputs, no double DOF/history.
-4. Resolve distinct method policy, native execution and asymmetric XR before
-   claiming all-mode/platform completion. Selectively release only accepted work.
+1. Attribute the remaining cost without CPU readback/oracle gaps distorting
+   cadence; never substitute GPU markers for actual foreground whole-frame FPS.
+2. Qualify ordinary late character/rigid/atmosphere/water HDR, depth discontinuities
+   and hidden background recovery. Full64 Lab controls do not cover these.
+3. Preserve source-radius/energy/phase/edge and rawHDR meter/history ownership;
+   no double DOF. Resolve distinct method policy and true camera focus convention.
+4. Native execution/asymmetricXR and every original goal gate remain open.
+   Selectively release only accepted work, not the whole research branch.
 
 ## Prior Evidence
 

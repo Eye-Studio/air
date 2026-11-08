@@ -5,6 +5,16 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Consecutive Lab optics: `../../docs/dof-consecutive-lab-motion-2026-11-08.md`.
+Actual64 posed/camera frames -> split/reactive/productionpost; first-onlyreset,
+alpha.25, independentcontrol history. Ray Hit2.xy is NOT motion: newdryprofile
+ray-output-motion adapter borrows actual correspondence in proStoreFocus only.
+106791 protected changed-pixel witnesses,0escaped at absHDRdelta>.01; notgeneral
+quality acceptance.384readbacks exact across immediate/deferredCPUanalysis.
+GPUmedian71.66/12.48ms is measurementcadence finding, NOT enginegain/FPSproof.
+DeferredCPUreadbacks443MiB bounded; no mappedviews kept. Newadapter not activated
+in ordinary/native paths; full goal/visibility/method/10ms gates remainOPEN.
+
 Actual Lab reconstruction: `../../docs/dof-actual-lab-reconstruction-2026-11-08.md`.
 Central fullmesh transport -> literal sparse3tap vs existing split owner;
 frame16/32/48 actual HDR/depth/material, unchanged .3m aperture. Smooth connected
