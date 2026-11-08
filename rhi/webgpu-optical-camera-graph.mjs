@@ -136,10 +136,20 @@ export function createWebGPUOpticalCameraGraph({ device, h, params, features, sc
     const workTiles = physical ? physical.indices.map(i => pool.tiles[i]) : pool.tiles;
     const demand = sparseSamples ? pool.physicalDemand : pool.demand;
     const slot = slots.find(s => s.state === 'free'); if (!slot) throw RangeError('Optical graph in-flight limit');
-    slot.state = 'encoded'; const write = 1 - guideRead; let temporalTicket, state = 'encoded';
+    slot.state = 'encoded'; const write = 1 - guideRead; let temporalTicket, state = 'encoded', presented = false;
     const discard = () => { if (state !== 'encoded') throw Error('Only unsubmitted optical frame can be discarded');
       temporalTicket?.discard(); state = 'discarded'; slot.state = 'free'; previousFrame = null; pending = null; };
-    const ticket = { discard, afterSubmit(validation) {
+    const ticket = { discard, present({ presenter, scene, focus, eyeOffsetX, postDof, postTemporal, lateRaster } = {}) {
+      live();
+      if (state !== 'encoded' || pending !== ticket || presented || !temporalTicket)
+        throw Error('Presentation requires the current unsubmitted optical ticket');
+      if (ownedTextures.has(scene) || ownedTextures.has(focus) || resources.has(scene) || resources.has(focus))
+        throw TypeError('Optical presentation targets must not alias graph-owned history');
+      if (typeof presenter?.encode !== 'function') throw TypeError('Optical presentation consumer required');
+      presenter.encode({ encoder, sceneGroup, primary: pool.primary.slice(), radiance: temporalTicket.output,
+        motion: pool.motion, scene, focus, primaryOwner: 'ray-aperture', lateRaster, eyeOffsetX, postDof, postTemporal });
+      presented = true;
+    }, afterSubmit(validation) {
       live(); if (state !== 'encoded' || pending !== ticket) throw Error('Optical ticket is not pending');
       const child = temporalTicket.afterSubmit(validation); state = 'submitted'; pending = null; previousFrame = current; guideRead = write; slot.state = 'submitted';
       const job = child.then(() => { slot.state = 'free'; }, e => { failure ||= e; previousFrame = null; throw e; }).finally(() => jobs.delete(job));

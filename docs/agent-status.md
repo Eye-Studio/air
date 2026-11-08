@@ -21,6 +21,20 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
+- Optical output bridge: `docs/dof-presentation-bridge-2026-11-08.md`.
+  New shared canonical-resolved presentation shader/owner; explicit optical
+  motion, no duplicate postDOF/history, ray-primary material decode. Actual
+  D3D12 output512pixels exactRGB vs canonical at exposure2, allfocus/control
+  checks pass, Naga valid. Graph ticket present borrows exactpendingencoder and
+  rejects graph/child history targets; guarded74frame105readbacks/74hashes exact.
+  Shared registry/view adapter and Pro bank factory exist, no defaultactivation.
+  NEXT actual app pose demand beforeupdate/fullBVH despite shadowOff, avoid
+  subset/late raster only afteradmission, RHI output/epoch/resize/demand routing.
+  Combined realGPU ordinary image/FPS/native and original fullgoal remain OPEN.
+  FullNode5012pass/38skip/0fail, finalbank5focused pass; productionwebbuild,
+  offlineCargo/sharedpassassembly pass. Independent review confirms own-history
+  alias guard fixed. No public activation/deployment; ordinary copies stillOPEN.
+
 - Line-lit optical qualification: `docs/dof-line-transport-2026-11-08.md`.
   Actual Direct/Specular/Glossy GPU roles pass canonical CPU-camera parity,
   wrong-ray sensitivity and non-emitting receiver contribution controls.

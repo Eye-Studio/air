@@ -1053,6 +1053,18 @@
       createProBufferBindGroups,
       createDofOutputBindGroups,
       createDofReactiveOutputBindGroup,
+      createOpticalViewResources(options) {
+        signal?.throwIfAborted();
+        if (compilationStopped) throw Error('Pro renderer disposed');
+        if (worldGeometry || primaryWater || primaryTransmission || cloudTransport || proPrimarySkyMiss)
+          throw Error('Optical view currently requires an explicit dry Lab bank');
+        const { width, height, capacity, maxBytes, maxInFlightFrames, features, saveSource } = options;
+        return window.EngineOpticalView.create({ root: window, device, sceneLayout: sceneBindGroupLayout,
+          params: { maxSpheres, worldGeometry: false, primaryWater: false, cloudTransport: false,
+            primarySkyDeferred: false, lineLighting },
+          width, height, capacity, maxBytes, maxInFlightFrames, features, saveSource,
+          admitCompile: work => foregroundScope(() => compilerAdmission.enqueue(work, { isBackground: () => false })) });
+      },
       admitDofCompile(work) {
         if (typeof work !== 'function') throw TypeError('DOF compiler work required');
         return foregroundScope(() => compilerAdmission.enqueue(work, { isBackground: () => false }));

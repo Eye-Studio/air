@@ -134,3 +134,5 @@ docs/evidence/optical-line-default-qualified-20261108/** -text whitespace=cr-at-
 docs/evidence/optical-line-direct-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-line-specular-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-line-glossy-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-presentation-guarded-default-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-presentation-ray-primary-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

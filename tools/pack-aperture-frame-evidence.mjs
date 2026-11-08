@@ -96,19 +96,23 @@ const characterInputSources = ['rhi/webgpu-optical-character-inputs.mjs', 'engin
   'engine/render/optical-motion-frame.mjs', 'tools/optical-character-inputs-gpu.mjs', 'tools/dawn-runtime-owner.mjs'];
 const opticalLineSources = [...new Set([...opticalLiveSources, 'tools/optical-line-transport-gpu.mjs',
   'tools/dof-occlusion-reference.mjs', 'shaders/webgpu/ray-line-lights.js', 'shaders/webgpu/ray-scene.js', 'shaders/webgpu/ray-shading.js'])];
+const opticalPresentationSources = [...new Set([...opticalLiveSources,
+  'shaders/webgpu/optical-presentation.mjs', 'rhi/webgpu-optical-presentation.mjs',
+  'tools/optical-presentation-gpu.mjs', 'shaders/webgpu/ray-finish-fast-entry.js',
+  'shaders/webgpu/ray-finish-tone.js', 'shaders/webgpu/ray-pass-manifest.js'])];
 
 export async function pack([input, output, mode = 'frame', native, priorRun, sharedArchive]) {
   assert.ok(isAbsolute(input) && isAbsolute(output));
-  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support', 'optical-live', 'optical-sparse', 'character-inputs', 'optical-line'].includes(mode));
+  assert.ok(['frame', 'pixel', 'lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support', 'optical-live', 'optical-sparse', 'character-inputs', 'optical-line', 'optical-presentation'].includes(mode));
   if (native) assert.ok(['lens', 'specular', 'glossy', 'glass', 'character', 'transport', 'optical-motion', 'temporal', 'central-guide', 'temporal-owner', 'optical-support'].includes(mode) && isAbsolute(native));
   if (priorRun) assert.ok(['transport', 'optical-motion'].includes(mode) && isAbsolute(priorRun));
   let sharedIndex;
   if (sharedArchive) {
-    assert.ok(['optical-live', 'optical-sparse', 'optical-line', 'temporal-owner'].includes(mode) && isAbsolute(sharedArchive));
+    assert.ok(['optical-live', 'optical-sparse', 'optical-line', 'optical-presentation', 'temporal-owner'].includes(mode) && isAbsolute(sharedArchive));
     assert.equal(dirname(sharedArchive), dirname(output), 'Shared evidence must be a sibling archive');
     assert.notEqual(sharedArchive, output);
     sharedIndex = JSON.parse(await readFile(join(sharedArchive, 'index.json')));
-    assert.equal(sharedIndex.mode, ['optical-sparse', 'optical-line'].includes(mode) ? 'optical-live' : mode);
+    assert.equal(sharedIndex.mode, mode === 'optical-presentation' ? 'optical-line' : ['optical-sparse', 'optical-line'].includes(mode) ? 'optical-live' : mode);
   }
   const reportBytes = await readFile(join(input, 'report.json')), report = JSON.parse(reportBytes);
   assert.equal(report.executionPassed, true); assert.equal(report.ordinaryAccepted, false);
@@ -116,6 +120,13 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
     assert.ok(!native && !priorRun);
     const { verifyOpticalLiveReadbacks } = await import('./verify-optical-live-readbacks.mjs');
     await verifyOpticalLiveReadbacks(input);
+    assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
+  } else if (mode === 'optical-presentation') {
+    assert.ok(!native && !priorRun); assert.deepEqual(report.errors, []);
+    assert.equal(report.width, 32); assert.equal(report.height, 16); assert.equal(report.checkedFocusPixels, 512);
+    assert.equal(report.exposure, 2); assert.equal(report.rejectedControls, 7);
+    assert.equal(report.ownerModules, 1); assert.equal(report.ownerPipelines, 1);
+    assert.ok(report.maxRgbError <= .001); assert.ok(report.maxDepthError < .02);
     assert.equal(report.qualityAccepted, false); assert.equal(report.performanceAccepted, false);
   } else if (mode === 'optical-line') {
     assert.ok(!native && !priorRun);
@@ -232,7 +243,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
   await mkdir(output); await mkdir(join(output, 'gpu')); await mkdir(join(output, 'sources'));
   const artifacts = {}; let storedArtifactBytes = 0, sharedArtifactFiles = 0;
   for (const e of entries) {
-    const shared = sharedIndex?.artifacts[e.name] ?? (mode === 'optical-line'
+    const shared = sharedIndex?.artifacts[e.name] ?? (['optical-line', 'optical-presentation'].includes(mode)
       ? Object.values(sharedIndex?.artifacts ?? {}).find(pin => pin.bytes === e.bytes.length && pin.sha256 === sha(e.bytes)) : undefined);
     if (shared && shared.bytes === e.bytes.length && shared.sha256 === sha(e.bytes)) {
       const stored = await readFile(join(sharedArchive, shared.file));
@@ -247,7 +258,7 @@ export async function pack([input, output, mode = 'frame', native, priorRun, sha
       sha256: sha(e.bytes), storedBytes: e.stored.length, storedSha256: sha(e.stored) };
   }
   const root = fileURLToPath(new URL('../', import.meta.url)), sources = {};
-  const selectedSources = mode === 'optical-line' ? opticalLineSources : mode === 'character-inputs' ? characterInputSources : ['optical-live', 'optical-sparse'].includes(mode) ? opticalLiveSources : mode === 'optical-support' ? opticalSupportSources : mode === 'temporal-owner' ? temporalOwnerSources : mode === 'central-guide' ? centralGuideSources : mode === 'temporal' ? temporalSources : mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
+  const selectedSources = mode === 'optical-presentation' ? opticalPresentationSources : mode === 'optical-line' ? opticalLineSources : mode === 'character-inputs' ? characterInputSources : ['optical-live', 'optical-sparse'].includes(mode) ? opticalLiveSources : mode === 'optical-support' ? opticalSupportSources : mode === 'temporal-owner' ? temporalOwnerSources : mode === 'central-guide' ? centralGuideSources : mode === 'temporal' ? temporalSources : mode === 'optical-motion' ? motionSources : mode === 'frame' ? sourceFiles : mode === 'pixel' ? pixelSources : mode === 'lens' ? lensSources : mode === 'glossy' ? glossySources : mode === 'glass' ? glassSources : mode === 'character' ? characterSources : mode === 'transport' ? transportSources : specularSources;
   for (const path of selectedSources) {
     const bytes = await readFile(resolve(root, path)), file = `sources/${path.replaceAll('/', '__')}.txt`;
     const shared = sharedIndex?.sources[path];

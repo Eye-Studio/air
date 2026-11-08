@@ -8,6 +8,7 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
+import { assertRequalifiedOpticalSource } from './helpers/optical-source-requalification.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 async function archive(role) {
@@ -31,7 +32,7 @@ test('line role captures authenticate current shared sources, actual authored la
     for (const [path, pin] of Object.entries(a.index.sources)) {
       const saved = await readFile(new URL(pin.file, a.root)), current = await readFile(new URL('../' + path, import.meta.url));
       assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256);
-      assert.equal(current.toString().replaceAll('\r\n', '\n'), saved.toString().replaceAll('\r\n', '\n'), path);
+      await assertRequalifiedOpticalSource(path, current, saved);
     }
     assert.deepEqual(await a.load('source-tools__optical-line-transport-gpu.mjs.txt'), await readFile(new URL('../tools/optical-line-transport-gpu.mjs', import.meta.url)));
     const u = await a.load('scene-uniform.bin'), lamps = await a.load('lamps.bin'), dark = await a.load('lamps-zero.bin');

@@ -55,6 +55,27 @@ const label = pass => pass.pipeline.compute.module.label;
 const entry = (pass, group, binding) => pass.groups[group].entries.find(e => e.binding === binding).resource;
 async function submit(f, ticket) { f.device.queue.submit([]); const p = ticket.afterSubmit(Promise.resolve(null)); await f.settle(); await p; }
 
+test('presentation borrows the exact pending encoder, central primary and resolved output only once', async () => {
+  const f = fake(), g = await ready(f), o = input(g, f), ticket = g.encode(o);
+  let captured;
+  const request = { presenter: { encode(value) { captured = value; } }, scene: {}, focus: {},
+    eyeOffsetX: 0, postDof: false, postTemporal: false, lateRaster: false };
+  for (const focus of [ticket.inspection.normal, ticket.inspection.sample, ticket.output, ticket.inspection.mean]) {
+    assert.throws(() => ticket.present({ ...request, focus }), /graph-owned history/);
+    assert.equal(captured, undefined);
+  }
+  ticket.present(request);
+  assert.equal(captured.encoder, o.encoder); assert.equal(captured.sceneGroup, o.sceneGroup);
+  assert.equal(captured.radiance, ticket.output); assert.equal(captured.primaryOwner, 'ray-aperture');
+  assert.equal(captured.motion, ticket.inspection.motion);
+  const guidePass = o.encoder.passes.find(p => label(p) === 'optical-camera-guide');
+  assert.deepEqual(captured.primary, [0, 1, 2, 3].map(b => entry(guidePass, 1, b).texture));
+  assert.throws(() => ticket.present(request), /current unsubmitted/);
+  ticket.discard(); assert.throws(() => ticket.present(request), /current unsubmitted/);
+  const next = g.encode(input(g, f)); await submit(f, next);
+  assert.throws(() => next.present(request), /current unsubmitted/); await g.dispose();
+});
+
 function sparseInput(g, f, selected = []) {
   const o = input(g, f); o.physicalDemand = new Uint32Array(g.plan.tileMaskWords);
   for (const i of selected) o.physicalDemand[i] = 1;

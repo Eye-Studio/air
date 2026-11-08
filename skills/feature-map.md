@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical final output: `docs/dof-presentation-bridge-2026-11-08.md`.
+Shared presentation shader/owner, pending graph ticket borrow and production
+bank/registry factory. Actual output512pixel parity, guarded graph105/74 exact;
+ordinary app/combined GPU integration and screenshot fix remain OPEN.
+
 Line-lit optical transport: `docs/dof-line-transport-2026-11-08.md`.
 Explicit dry line profile, actual three-role GPU controls and point-default
 requalification. Optional graph only; ordinary duplicate-silhouette bokeh

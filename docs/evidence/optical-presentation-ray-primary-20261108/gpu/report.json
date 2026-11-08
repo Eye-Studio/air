@@ -1,0 +1,141 @@
+{
+  "executionPassed": true,
+  "width": 32,
+  "height": 16,
+  "exposure": 2,
+  "rejectedControls": 7,
+  "ownerModules": 1,
+  "ownerPipelines": 1,
+  "ownerCompileMs": 258.72630000000004,
+  "canonicalCompileMs": 277.8025,
+  "maxRgbError": 0,
+  "maxDepthError": 0.009695012018493543,
+  "checkedFocusPixels": 512,
+  "errors": [],
+  "pins": {
+    "tool-source.mjs.txt": {
+      "bytes": 14617,
+      "sha256": "789cba624ccdc7723feb74b06eeb533c693bfdae92510f405525efaaf62ec37a"
+    },
+    "presentation-owner-source.mjs.txt": {
+      "bytes": 5244,
+      "sha256": "c2ccf68a97e473a585a3f688a9209b2c8bb04f0104ebfbde7d1d245baf2a1662"
+    },
+    "presentation-shader-source.mjs.txt": {
+      "bytes": 2548,
+      "sha256": "e40de0a1754ad70a62ede778ce23f4f5e67412fdd06699b50e1f8cf6e571597b"
+    },
+    "input-index.json": {
+      "bytes": 31412,
+      "sha256": "d41d91f978b319de1d6f7c16e78e976901d7426884cfe19725fbdbcd92990f38"
+    },
+    "input-scene-uniform.bin": {
+      "bytes": 512,
+      "sha256": "cfecd469511bf3c1761b03555d025f233ee60446617fa99f0c1e7d1d7489b120"
+    },
+    "scene-uniform.bin": {
+      "bytes": 512,
+      "sha256": "e3d65ebd0cbc768bce1df12809e607c2214f30afe65d6c913038c5ee0671760c"
+    },
+    "input-primary-hit3.bin": {
+      "bytes": 4096,
+      "sha256": "1da74475b3ce318190cfaefa7dd54f4d5f554246c1d6d030ffcc20a022f19c04"
+    },
+    "input-primary-hit2.bin": {
+      "bytes": 4096,
+      "sha256": "a9b618e8006989fe3563ca7f20c6c7b2a6f2b781637aab4fbea86ac9f2e46ac4"
+    },
+    "input-primary-hit0.bin": {
+      "bytes": 8192,
+      "sha256": "935f96edb313ab8dc1c42d5bef52b0cf2b9ee26ce83841cb1624cb720505cfe7"
+    },
+    "input-primary-hit1.bin": {
+      "bytes": 4096,
+      "sha256": "390736bd94537eb07e8052b59e406c60caaa55a3160f1ea427b4b2f257d786fd"
+    },
+    "material-poison.bin": {
+      "bytes": 4096,
+      "sha256": "8f7e520c7b1d9818df17e82e1991f12512ee442d2cdf85238c451df37a32b869"
+    },
+    "input-actual-hdr.bin": {
+      "bytes": 4096,
+      "sha256": "c7d784582975327df3b6fc1aee6f8429c45a6d0ba9ec2100dab45fc4ca55b7a6"
+    },
+    "motion.bin": {
+      "bytes": 4096,
+      "sha256": "b1bd253bdff2d8de35a69bc3bffdcd2fc4741e33ce0f3bd34ad0d76f4e0d256a"
+    },
+    "input-lamps.bin": {
+      "bytes": 96,
+      "sha256": "4034cf493d6c8623e6453ddd433dacbe946e05be73d5f72ab8d0fac4815c2b0d"
+    },
+    "input-input-scene-spheres.bin": {
+      "bytes": 2048,
+      "sha256": "30da616a52e52fc20c4442f551faa7b88d8935de001f2dfb178df297f83608be"
+    },
+    "input-input-scene-boxes.bin": {
+      "bytes": 96,
+      "sha256": "f430c5d3d7f1b9883824316a9d8623845d817edce0279c4618c09c54475d2068"
+    },
+    "input-input-pose0-packet.bin": {
+      "bytes": 12134368,
+      "sha256": "1c8daac35417762fdbb4898c1157325548030e4c9b3a9426938ea32d456cc505"
+    },
+    "input-input-input-scene-binding16.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "input-input-input-scene-binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "canonical.wgsl": {
+      "bytes": 28215,
+      "sha256": "dc3e5f5842a96886e215d05ad949d995e2a78cf138803eac662534950d682dca"
+    },
+    "presentation.wgsl": {
+      "bytes": 25551,
+      "sha256": "41e32f980ff5647ee6594b0dae6bd1cdf2a39ae6604e999fab70925ca9971227"
+    },
+    "actual-scene.bin": {
+      "bytes": 4096,
+      "sha256": "21c52f97a2394d3e47fba9308037556447f28a0391db112eb13080b69192e336"
+    },
+    "actual-focus.bin": {
+      "bytes": 4096,
+      "sha256": "09ed43b755bf0362d9ed795fd0fa9dcb575cba161e8ba6a8702af8223d8d6ace"
+    },
+    "actual-canonical.bin": {
+      "bytes": 4096,
+      "sha256": "6758ab11789e98aac577e7d88ec6b36092e3eceda633512753873f68e19979e9"
+    },
+    "actual-radiance.bin": {
+      "bytes": 4096,
+      "sha256": "c7d784582975327df3b6fc1aee6f8429c45a6d0ba9ec2100dab45fc4ca55b7a6"
+    },
+    "actual-motion.bin": {
+      "bytes": 4096,
+      "sha256": "b1bd253bdff2d8de35a69bc3bffdcd2fc4741e33ce0f3bd34ad0d76f4e0d256a"
+    },
+    "after-dispose-scene.bin": {
+      "bytes": 4096,
+      "sha256": "6758ab11789e98aac577e7d88ec6b36092e3eceda633512753873f68e19979e9"
+    },
+    "after-dispose-borrowed-scene.bin": {
+      "bytes": 4096,
+      "sha256": "21c52f97a2394d3e47fba9308037556447f28a0391db112eb13080b69192e336"
+    },
+    "after-dispose-borrowed-focus.bin": {
+      "bytes": 4096,
+      "sha256": "09ed43b755bf0362d9ed795fd0fa9dcb575cba161e8ba6a8702af8223d8d6ace"
+    },
+    "after-dispose-borrowed-motion.bin": {
+      "bytes": 4096,
+      "sha256": "b1bd253bdff2d8de35a69bc3bffdcd2fc4741e33ce0f3bd34ad0d76f4e0d256a"
+    }
+  },
+  "qualityAccepted": false,
+  "ordinaryAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Controlled dry mono presentation RGB parity and explicit optical focus motion; no full graph/browser/history/image/FPS acceptance."
+}

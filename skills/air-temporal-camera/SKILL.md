@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Output bridge: `../../docs/dof-presentation-bridge-2026-11-08.md`.
+Canonical resolved optics, ray-primary material decode, separate optical motion,
+zero post CoC/history eligibility. Mono only, no late raster/duplicate postDOF.
+Graph ticket present uses exact pending encoder/scene and rejects own-history
+targets; one-shot before submit. Actual512pixel GPU output parity/exposure2 and
+motion controls pass. Shared registry/bank factory exists; ordinary app pose/
+fullBVH/output routing, combined realGPU image/FPS and native remain OPEN.
+
 Line-lit optical qualification: `../../docs/dof-line-transport-2026-11-08.md`.
 Explicit boolean lineLighting now admitted in dry graph, unchanged five-stage
 roles and records. Actual three-role GPU parity and wrong-ray/non-emitting

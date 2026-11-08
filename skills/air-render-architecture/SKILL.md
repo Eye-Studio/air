@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optical output bridge: `../../docs/dof-presentation-bridge-2026-11-08.md`.
+Lazy registry/view owner shares production bank scene layout/compiler admission.
+Ticket-scoped presentation uses same encoder/central primary and borrowed targets;
+never alias graph/child history. Caller owns disposal. Zero new fullview storage
+for presentation, explicit mono/no late raster/no repeated postDOF/history. Actual
+outputGPU512pixel parity; combined registry GPU/image/FPS still not accepted.
+
 Optical character GPU input bridge: `../../docs/dof-character-gpu-inputs-2026-11-08.md`.
 Lazy RHI prepare/stage, at most three separate geometry/policy slots, exact ABI
 and topology checks, full initial/prefix reuse upload. Submit before fence hook;
