@@ -157,3 +157,4 @@ docs/evidence/dof-hidden-character-20261108/** -text whitespace=cr-at-eol,-blank
 docs/evidence/aperture-visibility-coverage-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/dof-radiance-reuse-rejected-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-hybrid-geometry-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-transport-aov-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

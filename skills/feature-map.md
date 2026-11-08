@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical pre-mix path data: `docs/dof-transport-aov-2026-11-08.md`.
+Shared readonly factory `shaders/webgpu/optical-transport-aov.mjs`, actual GPU
+capture `tools/optical-transport-aov-gpu.mjs`; no runtime/image/FPS admission.
+
 Physical geometry demand: `docs/dof-geometry-demand-2026-11-08.md`.
 Shared source-bound policy independent of history, tiny guarded tile weights,
 actual sparse colored transport and reference parity. Full reflection optics,

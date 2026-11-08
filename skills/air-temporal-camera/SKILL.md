@@ -20,6 +20,9 @@ Search it only for the specific implementation, prior rejection or receipt neede
 
 ## Current Decision Boundaries
 
+- [Transport path capture](../../docs/dof-transport-aov-2026-11-08.md) retains
+  canonical pre-mix radiance/weights read-only; it is NOT optical-depth assignment
+  or a completed DOF image. Never label base lighting diffuse-only.
 - Ordinary sparse DOF silhouettes and full image/FPS acceptance remain OPEN.
   Latest [geometry hybrid](../../docs/dof-geometry-demand-2026-11-08.md) is quality
   FAIL: floor reflections need different optical path depth than floor texture.

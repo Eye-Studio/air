@@ -1,0 +1,100 @@
+{
+  "role": "glossy",
+  "diagnosticOnly": true,
+  "ordinaryAccepted": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "recordType": "GlossyDryPixel",
+  "sourceRecordStride": 1120,
+  "recordStride": 1120,
+  "probeStride": 512,
+  "rowsPerProbe": 32,
+  "pathLanes": 6,
+  "sampleStep": 8,
+  "sampleOffset": 4,
+  "maxTileSize": 128,
+  "maxTile": 128,
+  "maxOutputBytes": 131072,
+  "stageClassValidOnlyWhenIsRoleOne": true,
+  "rows": {
+    "0": [
+      "isRole",
+      "usePassThrough",
+      "applyReflection",
+      "rayCount"
+    ],
+    "1": [
+      "primaryNormal.xyz",
+      "primaryHit.t"
+    ],
+    "2": [
+      "cameraPosition.xyz",
+      "primaryRoughness"
+    ],
+    "3": [
+      "primaryRayDirection.xyz",
+      "actualMixWeight"
+    ],
+    "4": [
+      "baseLightingRGB",
+      "reflectionFade"
+    ],
+    "5": [
+      "canonicalMixedRGB",
+      "canonicalPrimaryPackedFlags"
+    ],
+    "6": [
+      "reflectionOrigin.xyz",
+      "primarySphereId"
+    ],
+    "7": [
+      "reflectionDirection.xyz",
+      "GlossyBlurAmountOrZero"
+    ],
+    "paths": {
+      "firstRow": 8,
+      "rowsPerPath": 4,
+      "fields": [
+        [
+          "effectiveColorRGB",
+          "effectiveWeight"
+        ],
+        [
+          "secondaryNormal.xyz",
+          "secondaryHit.t"
+        ],
+        [
+          "sampleDirection.xyz",
+          "secondaryEmission"
+        ],
+        [
+          "secondaryAlbedoRGB",
+          "canonicalSecondaryPackedFlags"
+        ]
+      ]
+    }
+  },
+  "secondarySphereIdCaptured": false,
+  "secondaryUvCaptured": false,
+  "fullHitExport": false,
+  "outputIndexing": "tile-local row-major probe grid; ceil(tileExtent/sampleStep)",
+  "sourceTileABI": {
+    "group": 2,
+    "binding": 1,
+    "type": "uniform",
+    "bytes": 16,
+    "dynamicOffset": true,
+    "fields": [
+      "localOriginX",
+      "localOriginY",
+      "width",
+      "height"
+    ],
+    "defaultExtent": [
+      128,
+      128
+    ]
+  },
+  "pathDistanceIsOpticalDepth": false,
+  "scope": "Canonical mixed/base radiance and effective path weights; not diffuse separation, optical depth, image or FPS acceptance."
+}

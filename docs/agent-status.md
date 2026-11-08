@@ -22,6 +22,13 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Readonly pre-mix transport data: `docs/dof-transport-aov-2026-11-08.md`.
+Canonical Specular/Glossy weights/colors/path geometry captured before mix,
+512B/pixel bounded128tile; defaultdense/sparse bytes exact. Six actual posed
+Lab phases on RTX3060Ti/D3D12; affine recompose and fullHDR before/after plus
+prior reference images pass. Errors empty, resources0. Not optical-depth
+assignment, final reconstruction, native or FPS. Shipping DOF still fails.
+
 Geometry/sparse color: `docs/dof-geometry-demand-2026-11-08.md`.
 New independent F64 source-projection planner (dualbasis/skewlens/bothY), no
 32/384clamp. Tilegrid fade preservescore1; char+31spheres physical shading.
