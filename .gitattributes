@@ -144,3 +144,6 @@ docs/evidence/optical-receiver-domain-live-20261108/** -text whitespace=cr-at-eo
 docs/evidence/optical-receiver-domain-game-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-lab-tool-qualified-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/optical-lab-motion-qualified-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-support-fusion-cpu-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-support-fusion-default-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/optical-support-fusion-lab-20261108/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

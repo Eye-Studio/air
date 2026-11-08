@@ -10,7 +10,7 @@ import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visi
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
 import { createOpticalPresentationWGSL } from '../shaders/webgpu/optical-presentation.mjs';
 
-const root = new URL('../docs/evidence/optical-lab-tool-qualified-20261108/', import.meta.url);
+const root = new URL('../docs/evidence/optical-support-fusion-default-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 async function load(name) {

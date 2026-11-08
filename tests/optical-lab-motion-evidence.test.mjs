@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { summarizeOpticalPassTimestamps } from '../tools/helpers/optical-pass-profiler.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 
-const root = new URL('../docs/evidence/optical-lab-motion-qualified-20261108/', import.meta.url);
+const root = new URL('../docs/evidence/optical-support-fusion-lab-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 async function load(name, prior = false) {

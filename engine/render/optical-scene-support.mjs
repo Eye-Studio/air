@@ -6,10 +6,15 @@ function vector(v) {
     throw TypeError('Dense finite support vector required');
   return v.slice();
 }
-function floats(v, count, stride, capacity) {
+function floatShape(v, count, stride, capacity) {
   if (!(v instanceof Float32Array) || !(v.buffer instanceof ArrayBuffer) || v.length < count * stride
-      || v.length % stride || v.length > capacity * stride || !v.every(Number.isFinite))
+      || v.length % stride || v.length > capacity * stride)
     throw TypeError('Finite nonshared packed support array required');
+  return v;
+}
+function floats(v, count, stride, capacity) {
+  floatShape(v, count, stride, capacity);
+  if (!v.every(Number.isFinite)) throw TypeError('Finite nonshared packed support array required');
   return v;
 }
 function count(v, maximum) {
@@ -19,11 +24,6 @@ function count(v, maximum) {
 function box(min, max) {
   if (![...min, ...max].every(Number.isFinite) || min.some((v, i) => v > max[i])) throw RangeError('Support bounds overflow');
   return Object.freeze({ min: frozenVector(min), max: frozenVector(max) });
-}
-function bounds(positions) {
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < positions.length; i++) { const c = i % 3; min[c] = Math.min(min[c], positions[i]); max[c] = Math.max(max[c], positions[i]); }
-  return box(min, max);
 }
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -56,20 +56,32 @@ export function snapshotOpticalSceneSupport({ scene, pose, cameraPosition, headl
   }
   if (hash !== data[8]) throw RangeError('Previous support topology hash');
   const previous = new Float32Array(data.buffer, 64, vertices * 3);
-  if (!previous.every(Number.isFinite)) throw RangeError('Nonfinite previous support positions');
-  const positions = floats(pose.currentPositions, vertices, 3, vertices), m = floats(pose.currentModelMatrix, 1, 16, 1);
+  const positions = floatShape(pose.currentPositions, vertices, 3, vertices), m = floats(pose.currentModelMatrix, 1, 16, 1);
   if (positions.length !== vertices * 3 || m.length !== 16 || m[3] !== 0 || m[7] !== 0 || m[11] !== 0 || m[15] !== 1)
     throw RangeError('Exact affine current posed geometry required');
-  const current = new Float32Array(vertices * 3);
+  const current = new Float32Array(3);
   const previousWords = new Uint32Array(data.buffer, 64, vertices * 3);
   const currentWords = new Uint32Array(current.buffer);
+  const currentMin = [Infinity, Infinity, Infinity], currentMax = [-Infinity, -Infinity, -Infinity];
+  const previousMin = [Infinity, Infinity, Infinity], previousMax = [-Infinity, -Infinity, -Infinity];
   let changed = false;
-  for (let i = 0; i < positions.length; i += 3) for (let axis = 0; axis < 3; axis++) {
-    current[i + axis] = m[12 + axis] + m[axis] * positions[i] + m[4 + axis] * positions[i + 1] + m[8 + axis] * positions[i + 2];
-    if (!Number.isFinite(current[i + axis])) throw RangeError('Current support transform overflows F32');
-    if (currentWords[i + axis] !== previousWords[i + axis]) changed = true;
+  // One traversal validates local/prior values, applies the exact F32 store,
+  // compares bits and encloses both poses. No full current-world array is kept.
+  for (let i = 0; i < positions.length; i += 3) {
+    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z))
+      throw TypeError('Finite nonshared packed support array required');
+    for (let axis = 0; axis < 3; axis++) {
+      current[axis] = m[12 + axis] + m[axis] * x + m[4 + axis] * y + m[8 + axis] * z;
+      const now = current[axis], before = previous[i + axis];
+      if (!Number.isFinite(now)) throw RangeError('Current support transform overflows F32');
+      if (!Number.isFinite(before)) throw RangeError('Nonfinite previous support positions');
+      if (currentWords[axis] !== previousWords[i + axis]) changed = true;
+      currentMin[axis] = Math.min(currentMin[axis], now); currentMax[axis] = Math.max(currentMax[axis], now);
+      previousMin[axis] = Math.min(previousMin[axis], before); previousMax[axis] = Math.max(previousMax[axis], before);
+    }
   }
-  const character = Object.freeze({ current: bounds(current), previous: bounds(previous), changed });
+  const character = Object.freeze({ current: box(currentMin, currentMax), previous: box(previousMin, previousMax), changed });
   const geometry = [character.current], spheres = [], lights = [], receiverPlanes = [], planeKeys = new Map();
   let planesComplete = true;
   function light(b) { if (lights.length === 16) throw RangeError('Support emitter limit 16'); lights.push(b); }

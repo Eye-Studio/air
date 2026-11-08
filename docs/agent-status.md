@@ -21,7 +21,27 @@ handoff is not a replacement or reduced definition of that goal.
 
 ## Current Evidence
 
-- Moving Lab optics: `docs/dof-moving-lab-cost-2026-11-08.md`.
+- Optical support scan fusion: `docs/dof-support-scan-fusion-2026-11-08.md`.
+  Runtime support uses one vertex traversal for finite checks, F32 transform,
+  exact words and current/prior bounds;3F32scratch replaces fullcurrent array.
+  Previous packet clone/header/index/hash validation remains. Six differential
+  tests authenticate old cd9c source and compare180random meshes/invalid cases.
+  Actual Lab CPU snapshot A/B/A8.2728/5.3355/7.9918ms, drift3.455%, component
+  gain34.391% (2.7968ms). NOT total CPU/GPU/gameFPS admission.
+  Fresh guarded point64 and movingLab64GPU runs: pixels unchanged; all30Lab
+  image/BVH/uniform controls exact vs original uninstrumented capture. Sources
+  pinned in optical-support-fusion-{default,lab}-20261108; CPU rawsamples and
+  source snapshots in optical-support-fusion-cpu-20261108. No source exemptions.
+  Full Node5096pass/38skip/0fail, shared shader assembly and offlineCargo pass
+  (existing58warnings). Both owned GPU jobs terminal exit0. Web build213.1s;
+  app.609f02f1b3.js/character.626c48133f.js match disk over trusted localhost
+  HTTPS, existingPID5772/4173. Main/public/default activation unchanged.
+  NEXT measured GPU reflection/lighting cost and moving reconstruction/noise;
+  physical path still fails quality and10msGPUbudget. Further CPU sharing needs
+  private single-use snapshot/staging ownership, not public identity/hash reuse.
+  Browser Use unavailable; all original full-goal gates remain OPEN.
+
+- Prior moving Lab optics: `docs/dof-moving-lab-cost-2026-11-08.md`.
   Actual canonical31spheres/8boxes/2line lamps, parquet/wall textures and full
   FBX at two posed states;64frames with root/pose/camera changes. Real controller
   -> shared view -> presentation executes without GPU errors; only firstframe

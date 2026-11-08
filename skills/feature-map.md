@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Optical support scan fusion: `docs/dof-support-scan-fusion-2026-11-08.md`.
+One validated F32 transform/bounds/word-change traversal, preserved raw packet
+ownership checks. Controlled CPU component gain34.39%, GPU image parity; final
+optical quality/frame budget remains unaccepted.
 Moving Lab optical qualification: `docs/dof-moving-lab-cost-2026-11-08.md`.
 Canonical authoring/full FBX poses, real GPU timestamps,624-pass profile and
 30 exact instrumented/control artifacts. Quality and cost FAIL, not promotion.

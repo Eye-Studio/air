@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Support scan fusion: `../../docs/dof-support-scan-fusion-2026-11-08.md`.
+One current/prior vertex pass;3F32 scratch replaces fullcurrent array. Packet
+clone/fullheader/index/hash checks remain; no immutable-public-array shortcut.
+Historical differential180meshes + actualLab CPU A/B/A8.273/5.336/7.992ms,
+drift3.46%,34.39% CPU COMPONENT gain, notFPS. Fresh point/movingLab GPU pixels
+exact; moving noise and GPU budget remain FAIL. No default/public admission.
+
 Moving Lab cost/quality failure: `../../docs/dof-moving-lab-cost-2026-11-08.md`.
 Actual authored31spheres/8boxes/2lamps + full FBX root/pose/camera64frames.
 No GPUerrors; captured geometry exact. Moving image has severe grain; recovery
