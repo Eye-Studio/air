@@ -25,6 +25,14 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Sky field lifecycle: docs/sky-radiance-field-lifecycle-2026-11-09.md. New pure
+engine owner uses exact immutableF64 dependencies, serialized aborted builds,
+ready-only leases, deferred retirement, cap3 resources (including retiring and
+build reservation), quarantine on retirementfailure, no automatic failed-key
+retry.11focused deferred-promise tests PASS. This is NOT actual GPU/frontend
+integration: adapters/fences and real-frame invalidation/fallback remain OPEN.
+No new runtime defaults, browser launch or production release.
+
 Local sky-radiance field: docs/diffuse-sky-field-2026-11-09.md. Shared resource-free
 WGSL +64x32/32KiB candidate, canonical atmosphere bake and real box/sphere
 visibility. Actual D3D12 child13068 exit0/noerrors;3072 selected rays visibility

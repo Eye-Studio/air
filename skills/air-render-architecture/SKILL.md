@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sky field lifecycle: `../../docs/sky-radiance-field-lifecycle-2026-11-09.md`.
+Backend-neutral exactF64 dependency state, one serialized build, stale completion
+rejection, consumer leases and deferred retirement. Default cap3 includes pinned/
+retiring fields and reserved build. Retirement failure quarantines owner; no
+automatic retry storm. Adapter build must publish usable resources; consumers
+release only after completion fence. CPU lifecycle tests are NOT actual GPU
+fence/graph/native acceptance. No runtime activation yet; domain/error gates open.
+
 Native forest absence: `../../docs/native-forest-absence-2026-11-08.md`.
 Shared forest profile disables only orbitalGeometry. CPU-only frame topology
 comes from actual authored ring and is captured/admission-checked independently

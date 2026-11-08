@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sky-field state: `../../docs/sky-radiance-field-lifecycle-2026-11-09.md`.
+Exact dependency invalidation and bounded resource lifecycle now implemented;
+not runtime integration or spatial reuse certification. Pending/invalid/domain-
+rejected fields require canonical transport, never stale lighting or black fill.
+
 Local radiance reuse candidate: `../../docs/diffuse-sky-field-2026-11-09.md`.
 Shared resource-free upper-hemisphere WGSL, periodic azimuth/horizon-biased mu,
 manual bilinear RGBA32F32KiB. Actual canonical bake+3072 authored visibility rays:
