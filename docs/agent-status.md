@@ -4,10 +4,16 @@
 
 ACTIVE/incomplete. Preserve ALL gates in docs/platform-parity-goal.md: full
 performance/compilation/shared-platform/water/geo/optics/mobile/XR/rocket/game.
-Latest turn PROGRESS: user requested dense grass, actual changed geometry
-GPU-checked and published. Not whole-game FPS/native parity acceptance.
+Latest turn PROGRESS: rocket web exhaust now supplies five finite emitters to
+ground transport; web/native constant night ambient removed. Actual isolated
+GPU integral, full selected3437PASS/41skip, both native ambient tests PASS.
+Public304455d593184331b73555fc14e81d490b439e44/Deploy42711096366 SUCCESS,
+independent public/trusted local HTTPS verified. Local web-equivalent5a8c17a1f.
+docs/rocket-exhaust-lighting-2026-11-10.md retains methods/evidence/limits.
+No ordinary browser/FPS proof. Native ground emitters/rigid local-light reception
+remain OPEN; do not call full Rocket lighting parity complete.
 
-## Current Public And Local Runtime
+## Previous Grass Runtime
 
 be5ad89ae5f41144215672bde84d02b3269776d3, main and selected branch
 codex/forest-shadow-release-20261109. Deploy42706954918 SUCCESS; independent
@@ -66,7 +72,8 @@ Prior fog optimization85d6 remains included; isolated31%fog-pass gain != FPS.
 
 ## Coordination
 
-No active workers. Ptolemy01a1c23c-4b99-7301-85df-f987aab7b9a0 completed/CLOSED.
+No active workers. Popper01a1c256-ef75-7342-9136-8173c0287862 completed/CLOSED;
+night policy native patch only. Earlier Ptolemy grass worker also CLOSED.
 Cursor paid-empty-timeout breaker CLOSED: no unchanged paid retry or agents for
 quota. Browser Use absent; no CDP/UI bypass or invented ordinary image/FPS.
 Keep updates concise/no terminal sprawl. Tests --test-concurrency=4; never run

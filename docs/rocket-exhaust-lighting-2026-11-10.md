@@ -49,3 +49,24 @@ Native ground-light emitter packet/profile is NOT integrated by this change;
 native receives only the night-fill correction. Rigid rocket does not yet
 receive local flame irradiance. Smoke remains the pre-existing billboard
 approximation. No claim these broader lighting tasks are complete.
+
+## Delivered Checkpoint
+
+Public runtime304455d593184331b73555fc14e81d490b439e44;
+Deploy42711096366 SUCCESS and independent exact public HTTPS verification PASS.
+Local HTTPS has web-equivalent5a8c17a1f6f31b24578b3b4e2a1273cb09e22bcc:
+later commits only repair test fixtures and native ambient. Local trusted
+verification PASS, clean web build163.8s. No existing server restart required.
+
+Selected full Node suite3437PASS/41skip/0fail (3478tests), then retained GPU
+archive test separately PASS. Root and selected actual Cargo --lib each run
+both new native ambient tests successfully; --bin initially ran zero tests and
+is NOT counted as test evidence. Shader assembly PASS, not GPU compilation.
+The first full selected run exposed two stale host fixture assumptions; fixed
+their mocked rocket dependency and both capture-boundary checks, then reran
+the full suite. No historical shader hashes were repinned.
+
+Retained115262B GPU archive: docs/evidence/rocket-exhaust-lighting-20261110/gpu.zip,
+SHA2567c4721e0d6766c82b49b7fc151498b084552334e638eb8e8f37a44c8d0a598f0.
+Delivery receipts beside it: public.json/local.json/deploy.json. The archive
+test authenticates bytes and recomputes coverage/max/cutoff from raw F32 pixels.

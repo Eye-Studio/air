@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rocket ground emitters/night fill: docs/rocket-exhaust-lighting-2026-11-10.md.
+Accepted-state finite nozzle lights rebase before F32; browser startup admits
+line capability, cutoff clears sources, night ambient is zero in web/native.
+Actual isolated GPU integral/CPU agreement and raw archive, not game/FPS proof.
+Native ground emitters and rigid reception of flame light remain OPEN.
+
 Per-view actor/output demand: docs/forest-view-demand-2026-11-09.md. Resolve
 once before dispatch, skip preliminary Output only for proven absent actors
 without projected shadows. Actual Output HDR/focus/SSR-input A/B; not full FPS.
