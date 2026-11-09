@@ -1,5 +1,10 @@
 # Forest Grass Instancing Candidate
 
+This is the historical initial staging note. Current host integration, packed
+uploads, actual GPU evidence and remaining gates are documented in
+`forest-grass-integration-2026-11-09.md`; the initial no-draw statements below
+describe only that earlier checkpoint, not the current implementation.
+
 ## Method And Bounds
 
 This is an opt-in, NOT integrated or GPU-validated, near-camera ground-cover

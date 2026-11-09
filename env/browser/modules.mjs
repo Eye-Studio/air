@@ -33,6 +33,10 @@ import {packStaticSunShadowReceiver} from '../../engine/render/static-sun-shadow
 import {packForestCharacterLighting,createForestCharacterShader} from '../../engine/render/forest-character-lighting.mjs';
 import {createSunLensTransmissionWGSL,sunLensLayoutDescriptor,SUN_LENS_PASSES} from '../../shaders/webgpu/sun-lens-transmission.mjs';
 import {createSunLensTransmissionOwner} from '../../rhi/sun-lens-transmission.mjs';
+import {createForestGrassInstances} from '../../engine/render/forest-grass-instances.mjs';
+import {createForestGrassPass} from '../../rhi/forest-grass-pass.mjs';
+import {selectForestGrassView} from '../../engine/render/forest-grass-view.mjs';
+window.EngineForestGrass=Object.freeze({instances:createForestGrassInstances,create:createForestGrassPass,select:selectForestGrassView});
 window.EngineSunLensTransmission=Object.freeze({shader:createSunLensTransmissionWGSL,layout:sunLensLayoutDescriptor,
  passes:SUN_LENS_PASSES,create:createSunLensTransmissionOwner});
 import {createWebGPUSkyIndirect,skyIndirectBakeBindGroups,skyRadianceInputLayoutDescriptor,matchesSkyIndirectFrame} from '../../rhi/webgpu-sky-indirect.mjs';

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import {restorePreForestGrassHost} from './forest-grass-host-revision.mjs';
 
 // Historical byte authentication only; never requalify earlier GPU captures.
 export function restorePreSunLensHost(source){
- source=source.toString().replaceAll('\r\n','\n');
+ source=restorePreForestGrassHost(source);
  if(!/sunLensOwner|sunLensBindGroup|sunLensTransmission/.test(source))return source;
  const pairs=[
   ['      hasForestCharacterLighting(){return !disposed&&!!staticSunCaster&&characterPass?.forestLightingReady()===true;},\n',''],

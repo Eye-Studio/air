@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Dense grass integration: docs/forest-grass-integration-2026-11-09.md. Stable
+terrain instances, packed per-view dynamic UBO, shared height-only query, RU/EN
+toggle. Actual21x3attachment GPU controls and forest/fog draw; not whole-game
+FPS/native integration or improved tree-shadow acceptance. Older candidate
+entry below is historical and superseded by this integration checkpoint.
+
 Dense grass candidate: docs/forest-grass-instancing-2026-11-09.md. Stable8m
 tiles/ranked distance LOD/32B instances,2newtiles/frame,65ktri budget,9CPU tests
 and actual D3D12 pipeline76ms/errors0. NOT integrated, actual draw, browser/FPS

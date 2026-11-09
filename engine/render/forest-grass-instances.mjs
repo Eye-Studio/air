@@ -9,6 +9,7 @@ const distanceToTile=(x,z,tx,tz)=>Math.hypot(Math.max(tx-x,0,x-tx-P.tileMeters),
  * world frame, NEVER the camera grid. Each rank has one permanent location. */
 export function createForestGrassInstances({patch,seed=0x47524153,enabled=false}={}){
  if(typeof patch?.queryLocal!=='function'||!Number.isInteger(seed)||seed<0||seed>0xffffffff||typeof enabled!=='boolean')throw TypeError('Grass requires actual patch.queryLocal, uint32 seed and explicit enable');
+ const queryHeight=typeof patch.queryHeightLocal==='function'?patch.queryHeightLocal.bind(patch):(x,z)=>patch.queryLocal(x,z)?.height??null;
  const cache=new Map(),domain=Object.freeze({seed,patch}),protectedKeys=new Set();let tick=0,closed=false,started=false,remainingBuilds=0;
  const alive=()=>{if(closed)throw Error('Forest grass instances disposed');};
  function build(x,z){
@@ -18,10 +19,10 @@ export function createForestGrassInstances({patch,seed=0x47524153,enabled=false}
   // Candidate RNG consumption is fixed even if the patch rejects a point.
   for(let rank=0;rank<P.instancesPerTile;rank++){
    const px=Math.fround(random()*P.tileMeters),pz=Math.fround(random()*P.tileMeters),height=.14+random()*.24,width=.018+random()*.022,angle=random()*Math.PI;
-   const sample=patch.queryLocal(origin[0]+px,origin[2]+pz);
-   if(sample===null||sample===undefined)continue;
-   if(!Number.isFinite(sample.height))throw RangeError('Grass patch returned nonfinite height');
-   data.push(px,sample.height,pz,height,width,Math.cos(angle),Math.sin(angle),(rank+.5)/P.instancesPerTile);
+   const groundHeight=queryHeight(origin[0]+px,origin[2]+pz);
+   if(groundHeight===null||groundHeight===undefined)continue;
+   if(!Number.isFinite(groundHeight))throw RangeError('Grass patch returned nonfinite height');
+   data.push(px,groundHeight,pz,height,width,Math.cos(angle),Math.sin(angle),(rank+.5)/P.instancesPerTile);
   }
   return Object.freeze({domain,key:`${x}:${z}`,origin:Object.freeze(origin),data:new Float32Array(data),count:data.length/8});
  }

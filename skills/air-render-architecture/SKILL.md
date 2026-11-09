@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Packed grass integration: ../../docs/forest-grass-integration-2026-11-09.md.
+One aligned dynamic-offset frame arena per view, bulk upload, borrowed rigid
+palette and depth/shadow targets. Pin buffers through actual submit/fence;
+discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
+21 actual GPU frames preserve all3MRTs; isolated CPU timing is not game FPS.
+
 # Air Render Architecture
 
 Required SVG atlas portability: `../../docs/static-model-cache-2026-11-09.md`.

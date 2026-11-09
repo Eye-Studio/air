@@ -9,6 +9,9 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
  if(typeof enabled!=='boolean'||typeof staticSunShadows!=='boolean'||!Number.isInteger(maxViews)||maxViews<1||maxViews>4
   ||!Number.isInteger(maxResidentTiles)||maxResidentTiles<1||maxResidentTiles>P.maxTiles)throw RangeError('Forest grass pass options');
  const tiles=new Map(),slots=[],owned=[],fences=new Set(),usedViews=new Set(),submissions=new WeakMap();
+ const alignment=device.limits?.minUniformBufferOffsetAlignment??256;
+ if(!Number.isSafeInteger(alignment)||alignment<1||(alignment&(alignment-1))!==0)throw RangeError('Grass uniform alignment');
+ const uniformStride=Math.ceil(416/alignment)*alignment;
  let closed=false,ready=false,started=false,preparing=null,pipeline,layout,shadowLayout,emptyShadow,vertex,index,current=null,serial=0,fault=null;
  const alive=()=>{if(closed)throw Error('Forest grass pass disposed');if(fault)throw fault;};
  const own=r=>(owned.push(r),r);
@@ -42,7 +45,7 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
    alive();if(!enabled)return false;if(preparing)return preparing;
    preparing=(async()=>{
     try{
-     layout=device.createBindGroupLayout({entries:[{binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:416}},
+     layout=device.createBindGroupLayout({entries:[{binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:416,hasDynamicOffset:true}},
       {binding:1,visibility:2,sampler:{type:'filtering'}},{binding:2,visibility:2,texture:{sampleType:'float'}},
       {binding:3,visibility:2,texture:{sampleType:'unfilterable-float'}}]});
      shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:staticSunShadowReceiverEntries(2)}):null;
@@ -85,32 +88,42 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
    if(shadowPacket&&(!(shadowPacket instanceof Float32Array)||shadowPacket.length!==36||!shadowPacket.every(Number.isFinite)))throw RangeError('Grass shadow receiver ABI');
    usedViews.add(viewSlot);if(!selection.tiles.length)return {draws:0,instances:0};
    current??={encoder,keys:new Set()};
-   // Snapshot every draw before encoding. Distinct slots prevent sibling-view
-   // queue writes from replacing matrices on a not-yet-submitted encoder.
+   // One aligned upload per view; dynamic offsets select immutable draw packets.
+   let slot=slots[viewSlot];
+   if(!slot){slot={frame:own(buffer('forest-grass-view-frame',P.maxDraws*uniformStride,64|8)),
+    staging:new Float32Array(P.maxDraws*uniformStride/4)};slots[viewSlot]=slot;}
+   if(!slot.group||slot.colorMap!==colorMap||slot.sampler!==sampler||slot.sceneHitView!==sceneHitView){
+    slot.group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:slot.frame,size:416}},
+     {binding:1,resource:sampler},{binding:2,resource:colorMap},{binding:3,resource:sceneHitView}]});
+    Object.assign(slot,{colorMap,sampler,sceneHitView});
+   }
+   let shadowGroup;
+   if(shadowLayout){
+    slot.shadow??=own(buffer('forest-grass-view-shadow',144,64|8));
+    device.queue.writeBuffer(slot.shadow,0,shadowPacket);
+    const shadowView=sunShadow?.view??(slot.disabledView??=emptyShadow.createView());
+    if(!slot.shadowGroup||slot.shadowView!==shadowView){
+     slot.shadowGroup=device.createBindGroup({layout:shadowLayout,entries:[{binding:0,resource:{buffer:slot.shadow}},
+      {binding:1,resource:shadowView}]});slot.shadowView=shadowView;
+    }
+    shadowGroup=slot.shadowGroup;
+   }
    const draws=selection.tiles.map(({tile,count},drawIndex)=>{
     const entry=getTile(tile);if(!current.keys.has(tile.key)){current.keys.add(tile.key);entry.refs++;}
-    const words=frame.slice();
+    const byteOffset=drawIndex*uniformStride;
+    const words=slot.staging.subarray(byteOffset/4,byteOffset/4+104);words.set(frame);
     for(const offset of [16,80])for(let axis=0;axis<3;axis++)
      words[offset+12+axis]+=tile.origin.reduce((s,v,i)=>s+frame[offset+i*4+axis]*v,0);
-    const slotIndex=viewSlot*P.maxDraws+drawIndex;let slot=slots[slotIndex];
-    if(!slot){slot={frame:own(buffer('forest-grass-view-frame',416,64|8))};slots[slotIndex]=slot;}
-    device.queue.writeBuffer(slot.frame,0,words);
-    const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:slot.frame}},
-     {binding:1,resource:sampler},{binding:2,resource:colorMap},{binding:3,resource:sceneHitView}]});
-    let shadowGroup;
-    if(shadowLayout){
-     slot.shadow??=own(buffer('forest-grass-view-shadow',144,64|8));device.queue.writeBuffer(slot.shadow,0,shadowPacket);
-     shadowGroup=device.createBindGroup({layout:shadowLayout,entries:[{binding:0,resource:{buffer:slot.shadow}},
-      {binding:1,resource:sunShadow?.view??emptyShadow.createView()}]});
-    }
-    return {entry,count,group,shadowGroup};
+    return {entry,count,byteOffset};
    });
+   device.queue.writeBuffer(slot.frame,0,slot.staging.subarray(0,draws.length*uniformStride/4));
    const pass=encoder.beginRenderPass({label:'forest-grass',colorAttachments:[colorView,hitView,materialView].map(view=>({view,loadOp:'load',storeOp:'store'})),
     depthStencilAttachment:{view:depthView,depthLoadOp:'load',depthStoreOp:'store'}});
    try{
     pass.setPipeline(pipeline);pass.setViewport(viewport.x,viewport.y,viewport.width,viewport.height,0,1);
     pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);pass.setVertexBuffer(0,vertex);pass.setIndexBuffer(index,'uint16');
-    for(const draw of draws){pass.setBindGroup(0,draw.group);if(draw.shadowGroup)pass.setBindGroup(1,draw.shadowGroup);
+    if(shadowGroup)pass.setBindGroup(1,shadowGroup);
+    for(const draw of draws){pass.setBindGroup(0,slot.group,[draw.byteOffset]);
      pass.setVertexBuffer(1,draw.entry.buffer);pass.drawIndexed(6,draw.count,0,0,0);}
    }finally{pass.end();}
    return {draws:draws.length,instances,triangles:instances*2};
@@ -126,7 +139,7 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
   },
   discard(encoder){alive();if(!current)return;if(current.encoder!==encoder)throw Error('Grass discard encoder mismatch');release(current.keys);current=null;started=false;},
   stats(){return {ready,enabled,residentTiles:tiles.size,instanceBytes:[...tiles.values()].reduce((s,e)=>s+e.source.data.byteLength,0),
-   uniformSlots:slots.filter(Boolean).length,pending:!!current,inFlight:fences.size};},
+   uniformSlots:slots.filter(Boolean).length,uniformStride,pending:!!current,inFlight:fences.size};},
   async dispose(){
    if(closed)return;if(current)throw Error('Discard grass encoder before dispose');
    closed=true;if(preparing)await preparing.catch(()=>{});

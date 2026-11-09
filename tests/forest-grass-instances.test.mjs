@@ -59,6 +59,17 @@ test('actual shared triangle patch supplies every base height with local F32 pos
  layer.dispose();
 });
 
+test('height-only shared terrain query preserves exact triangle heights without normal work',()=>{
+ for(let i=0;i<1024;i++){
+  const x=(i%32)*7.49-119.84,z=Math.floor(i/32)*7.49-119.84;
+  assert.equal(ground.patch.queryHeightLocal(x,z),ground.patch.queryLocal(x,z)?.height??null);
+ }
+ for(const p of [[-120,-120],[120,120],[0,0],[2,2],[0.5,1.5],[1000,1000]])
+  assert.equal(ground.patch.queryHeightLocal(...p),ground.patch.queryLocal(...p)?.height??null);
+ let calls=0;const layer=createForestGrassInstances({enabled:true,patch:{queryLocal(){assert.fail('Unneeded normal query');},queryHeightLocal(){calls++;return .25;}}});
+ layer.beginFrame();assert.equal(layer.select(options).builtTiles,2);assert.equal(calls,1536);layer.dispose();
+});
+
 test('tile identity and positions persist across 5m boundaries, tile boundaries, cache warmup and independent owners',()=>{
  const a=instances(),b=instances(),saved=new Map();
  for(let i=0;i<20;i++)for(const {tile}of select(a).tiles)saved.set(tile.key,{tile,bytes:tile.data.slice()});
@@ -117,10 +128,13 @@ test('instanced indexed pass owns distinct view slots and preserves borrowed res
  assert.deepEqual(right.frame,original);assert.equal(enc.draws.length,4);
  assert.ok(enc.draws.every(d=>d[0]===6&&d[1]===P.instancesPerTile));
  const frameWrites=mock.writes.filter(w=>w.buffer.label==='forest-grass-view-frame');
- assert.equal(new Set(frameWrites.map(w=>w.buffer)).size,4);
+ assert.equal(new Set(frameWrites.map(w=>w.buffer)).size,2,'one immutable buffer per sibling view');
+ assert.equal(frameWrites.length,2,'one bulk matrix upload per view');
+ assert.equal(pass.stats().uniformStride,512);
  const origin=selection.tiles[0].tile.origin;
- assert.equal(frameWrites[2].value[28],Math.fround(original[28]+origin[0]));
- assert.equal(frameWrites[2].value[92],Math.fround(original[92]+origin[0]));
+ assert.equal(frameWrites[1].value[28],Math.fround(original[28]+origin[0]));
+ assert.equal(frameWrites[1].value[92],Math.fround(original[92]+origin[0]));
+ assert.equal(frameWrites[1].value.length,selection.tiles.length*128);
  assert.throws(()=>pass.encode(enc,selection,right),/slot/);assert.throws(()=>pass.beginFrame(),/Submit\/discard/);
  await assert.rejects(pass.dispose(),/Discard/);
  assert.equal(mock.writes.filter(w=>w.buffer.label==='forest-grass-instances').length,2,'Sibling view must share uploaded tile data');

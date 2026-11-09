@@ -290,6 +290,7 @@ const {
   sunAzimuthSlider,
   sunIntensitySlider,
   enableAtmosphereCheckbox,
+  forestGrassCheckbox,
   adaptiveAtmosphereCheckbox,
   atmosphereDensitySlider,
   atmosphereThicknessSlider,
@@ -429,6 +430,8 @@ let sunElevation = parseFloat(sunElevationSlider.value);
 let sunAzimuth = parseFloat(sunAzimuthSlider.value);
 let sunIntensity = parseFloat(sunIntensitySlider.value);
 let enableAtmosphere = ACTIVE_SCENE === 'lab-room' ? false : enableAtmosphereCheckbox.checked;
+let enableForestGrass = forestGrassCheckbox.checked;
+forestGrassCheckbox.disabled = ACTIVE_SCENE !== 'forest';
 let atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
 let atmosphereThickness = parseFloat(atmosphereThicknessSlider.value) / 100;
 let atmosphereColor = {
@@ -557,6 +560,9 @@ listenRenderSetting(sunIntensitySlider, 'input', () => {
 });
 listenRenderSetting(enableAtmosphereCheckbox, 'change', () => {
   enableAtmosphere = enableAtmosphereCheckbox.checked;
+});
+listenRenderSetting(forestGrassCheckbox, 'change', () => {
+  enableForestGrass = forestGrassCheckbox.checked;
 });
 listenScene(adaptiveAtmosphereCheckbox, 'change', () => {
   const enabled = ACTIVE_SCENE === 'earth' && !rocketMission && adaptiveAtmosphereCheckbox.checked;
@@ -3352,6 +3358,7 @@ function render(timeMs) {
     sunIntensity,
     sunAngularRadius: SUN_ANGULAR_RADIUS,
     enableAtmosphere: enableAtmosphere ? 1.0 : 0.0,
+    enableForestGrass: enableForestGrass ? 1.0 : 0.0,
     atmosphereDensity,
     atmosphereThickness,
     atmosphereColor,

@@ -1,5 +1,7 @@
 (function () {
   const entries = [
+    ['Dense forest grass', 'Густая трава в лесу', 'Dense forest grass'],
+    ['Near-camera instanced grass in the forest. Disable to compare performance.', 'Трава рядом с камерой на сцене леса. Выключите для сравнения производительности.', 'Near-camera instanced grass in the forest. Disable to compare performance.'],
     ['Indirect lighting', 'Непрямое освещение', 'Indirect lighting'],
     ['Standard (default)', 'Стандартное (по умолчанию)', 'Standard (default)'],
     ['Spatial GI (experimental)', 'Пространственное GI (экспериментально)', 'Spatial GI (experimental)'],

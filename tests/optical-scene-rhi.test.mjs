@@ -23,7 +23,7 @@ function fixture() {
     queue: { submit() { events.push('submit'); if (failSubmit) throw Error('submit failed'); } } };
   const context = { device, disposed: false, encoder: null, frame: null,
     localFogPass: null,
-    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
+    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,grassPass:null,grassCover:null,
     opticalView: null, opticalViewSpec: null, opticalViewJob: null, opticalFrameInput: null,
     opticalViewTicket: null, opticalValidationOpen: false, opticalCharacterTicket: null,
     frameSubmitted: false,

@@ -32,6 +32,7 @@ function fixture() {
   const caster = { anchor: [0, 0, 0], axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
     bounds: { min: [-1, 0, -1], max: [1, 4, 1] }, geometry: [{}] };
   const env = {
+    grassPass:null,
     frame, staticSunPass, staticSunCaster: caster, encoder: {},
     window: { EngineStaticSunShadow: { frame: createStaticSunShadowFrame, receiver: packStaticSunShadowReceiver } },
     rigidPass: { encode(encoder, mesh, options) { draws.push(options.sunShadow); } },

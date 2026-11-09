@@ -3,6 +3,12 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Dense forest cover: ../../docs/forest-grass-integration-2026-11-09.md. Fixed
+8m terrain tiles, bounded2tile/frame streaming, F64 view-local selection,
+distance-ranked real geometry. Shared height-only queries preserve triangle
+interpolation. RU/EN toggle affects near instancing only; legacy sparse mesh
+remains. Actual GPU/fog controls pass, ordinary game FPS/native grass open.
+
 Rounded bark candidate: ../../docs/rounded-bark-and-night-light-2026-11-09.md.
 Indexed8-sided smooth trunks, shared bakedPNG, repeat sampler, unchanged spawn/
 colliders;3.62MiBmesh but2.67MiBatlas+mips, not total VRAM halving. Actual close/

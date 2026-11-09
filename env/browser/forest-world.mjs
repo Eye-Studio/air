@@ -8,6 +8,8 @@ export async function createForestWorld({rhi,forest,math,signal}){
     max:forest.mesh.bounds.max.map((v,i)=>Math.max(v,forest.ground.groundMesh.bounds.max[i]))};
   await rhi.prepareStaticSunShadows([ground,mesh],{anchor:forest.anchor,axes:forest.axes,bounds,volume:forest.fog});signal.throwIfAborted();
   await rhi.prepareLocalFog();signal.throwIfAborted();
+  await rhi.prepareForestGrass?.({patch:forest.ground.patch,materialMesh:mesh,anchor:forest.anchor,axes:forest.axes,
+    bounds:forest.ground.groundMesh.bounds});signal.throwIfAborted();
   return createStaticWorldLayer({meshes:[ground,mesh],anchor:['x','y','z'].map(k=>forest.anchor[k]),axes:forest.axes,
     atmosphereDomain:{gravityCenter:['x','y','z'].map(k=>forest.ground.spec.body.center[k]),radiusMeters:forest.ground.spec.body.radius},
     makeViewProjection(view,fov,aspect){

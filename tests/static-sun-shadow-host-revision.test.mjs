@@ -6,6 +6,7 @@ import { restorePreStaticSunShadowHost, STATIC_SUN_SHADOW_HOST_REVERSALS } from 
 import { restorePrePointSkyHost } from './helpers/point-sky-host-revision.mjs';
 import { restorePreSkyIndirectHost } from './helpers/sky-indirect-host-revision.mjs';
 import { RENDER_TICK_SOURCE_PINS, restorePreRenderTickSource } from './helpers/render-tick-source-revision.mjs';
+import {restorePreForestGrassHost} from './helpers/forest-grass-host-revision.mjs';
 
 const root = new URL('../', import.meta.url);
 const normalize = source => source.toString().replaceAll('\r\n', '\n');
@@ -26,11 +27,12 @@ test('reviewed shadow reversal restores reviewed HEAD exact normalized bytes', (
 });
 
 test('each reviewed shape is mandatory, unique and spelling-exact', () => {
+  const reviewedCurrent=restorePreForestGrassHost(current);
   for (const [after] of STATIC_SUN_SHADOW_HOST_REVERSALS) {
-    assert.equal(current.split(after).length, 2);
-    assert.throws(() => restorePreStaticSunShadowHost(current.replace(after, '')), /Unreviewed static Sun shadow/);
-    assert.throws(() => restorePreStaticSunShadowHost(current + '\n' + after), /Unreviewed static Sun shadow/);
-    assert.throws(() => restorePreStaticSunShadowHost(current.replace(after, after.replace(/\S/, 'X'))), /Unreviewed static Sun shadow/);
+    assert.equal(reviewedCurrent.split(after).length, 2);
+    assert.throws(() => restorePreStaticSunShadowHost(reviewedCurrent.replace(after, '')), /Unreviewed static Sun shadow/);
+    assert.throws(() => restorePreStaticSunShadowHost(reviewedCurrent + '\n' + after), /Unreviewed static Sun shadow/);
+    assert.throws(() => restorePreStaticSunShadowHost(reviewedCurrent.replace(after, after.replace(/\S/, 'X'))), /Unreviewed static Sun shadow/);
   }
 });
 

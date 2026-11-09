@@ -53,6 +53,7 @@
       sunAzimuthSlider: byId('sunAzimuth'),
       sunIntensitySlider: byId('sunIntensity'),
       enableAtmosphereCheckbox: byId('enableAtmosphere'),
+      forestGrassCheckbox: byId('forestGrass'),
       adaptiveAtmosphereCheckbox: byId('adaptiveAtmosphere'),
       atmosphereDensitySlider: byId('atmosphereDensity'),
       atmosphereThicknessSlider: byId('atmosphereThickness'),
