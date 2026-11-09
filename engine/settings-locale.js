@@ -1,5 +1,7 @@
 (function () {
   const entries = [
+    ['Dense forest grass', 'Густая трава в лесу', 'Dense forest grass'],
+    ['Near-camera instanced grass in the forest. Disable to compare performance.', 'Трава рядом с камерой на сцене леса. Выключите для сравнения производительности.', 'Near-camera instanced grass in the forest. Disable to compare performance.'],
     ['Atmosphere optimization: waiting for a suitable view.', 'Оптимизация атмосферы: ожидание подходящего ракурса.', 'Atmosphere optimization: waiting for a suitable view.'],
     ['Atmosphere optimization: available in the Earth scene.', 'Оптимизация атмосферы доступна на сцене Земли.', 'Atmosphere optimization: available in the Earth scene.'],
     ['Atmosphere optimization failed. Turn it off and on to retry.', 'Ошибка оптимизации атмосферы. Выключите и включите её для повтора.', 'Atmosphere optimization failed. Turn it off and on to retry.'],

@@ -3,6 +3,11 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Dense forest grass: ../../docs/forest-grass-integration-2026-11-09.md. Fixed
+8m patch-local tiles; actual triangle heights, F64 camera differencing before
+F32 upload, bounded2newtiles/frame across eyes. Existing sparse cover remains;
+the RU/EN switch disables only dense near instancing. Native/FPS gates OPEN.
+
 Forest selection: ../../docs/forest-shadow-selected-release-2026-11-09.md.
 1088dry trees/2500grass tufts/shared authored render/Jolt microterrain, forest
 local-interest and exterior-ground support. Actual selected GPU and3297NodePASS;

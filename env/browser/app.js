@@ -285,6 +285,7 @@ const {
   sunAzimuthSlider,
   sunIntensitySlider,
   enableAtmosphereCheckbox,
+  forestGrassCheckbox,
   adaptiveAtmosphereCheckbox,
   atmosphereDensitySlider,
   atmosphereThicknessSlider,
@@ -422,6 +423,8 @@ let sunElevation = parseFloat(sunElevationSlider.value);
 let sunAzimuth = parseFloat(sunAzimuthSlider.value);
 let sunIntensity = parseFloat(sunIntensitySlider.value);
 let enableAtmosphere = ACTIVE_SCENE === 'lab-room' ? false : enableAtmosphereCheckbox.checked;
+let enableForestGrass = forestGrassCheckbox.checked;
+forestGrassCheckbox.disabled = ACTIVE_SCENE !== 'forest';
 let atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
 let atmosphereThickness = parseFloat(atmosphereThicknessSlider.value) / 100;
 let atmosphereColor = {
@@ -451,6 +454,9 @@ const environmentLayers = window.EngineBodies.createEnvironmentLayers({
     apiKey: googleMapsApiKeyInput.value.trim(),
     zoom: parseInt(googleMapZoomSlider.value, 10),
   },
+});
+listenRenderSetting(forestGrassCheckbox, 'change', () => {
+  enableForestGrass = forestGrassCheckbox.checked;
 });
 const cloudLayer = environmentLayers.find((layer) => layer.type === 'cloudLayer');
 const terrainProviderLayer = environmentLayers.find((layer) => layer.type === 'terrainProvider');
@@ -3302,6 +3308,7 @@ function render(timeMs) {
     sunIntensity,
     sunAngularRadius: SUN_ANGULAR_RADIUS,
     enableAtmosphere: enableAtmosphere ? 1.0 : 0.0,
+    enableForestGrass: enableForestGrass ? 1.0 : 0.0,
     atmosphereDensity,
     atmosphereThickness,
     atmosphereColor,

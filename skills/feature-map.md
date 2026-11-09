@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dense forest grass: docs/forest-grass-integration-2026-11-09.md. Shared stable
+8m tiles, bounded per-frame streaming, per-view packed dynamic UBO uploads and
+height-only terrain queries. Browser RU/EN switch, actual21x3MRT controls and
+forest/fog draw. Ordinary game FPS, native grass and finer tree shadows OPEN.
+
 Forest grass/shadow browser selection:
 docs/forest-shadow-selected-release-2026-11-09.md. Main-based closure, actual
 selected D3D12 shadow/late-atmosphere controls and3296NodePASS. Delivery pending;

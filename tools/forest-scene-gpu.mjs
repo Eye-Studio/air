@@ -15,6 +15,8 @@ import {localFogTransmittance} from '../engine/world/local-fog-volume.mjs';
 import {decodeHalf} from './helpers/half-float.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {fogScatterReference} from '../tests/helpers/local-fog-scatter-reference.mjs';
+import {createForestGrassInstances} from '../engine/render/forest-grass-instances.mjs';
+import {createForestGrassPass} from '../rhi/forest-grass-pass.mjs';
 
 const W=512,H=320,sha=b=>createHash('sha256').update(b).digest('hex');
 const backgroundSource=`
@@ -36,7 +38,7 @@ struct Frame { size:vec4u, camera:vec4f, forward:vec4f, right:vec4f, up:vec4f, o
 
 /** Isolated actual tree mesh and fog, with a synthetic local plane/sky only. */
 export async function run([dawn,output,mode]){
- assert.ok(mode===undefined||mode==='close-trunk');
+ assert.ok(mode===undefined||mode==='close-trunk'||mode==='dense-grass');
  assert.ok(typeof dawn==='string'&&isAbsolute(dawn)&&typeof output==='string'&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,value)=>{const b=typeof value==='string'?Buffer.from(value):Buffer.from(value.buffer??value,value.byteOffset??0,value.byteLength??value.length);
   await writeFile(join(output,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:sha(b)};};
@@ -62,6 +64,7 @@ export async function run([dawn,output,mode]){
  const cameraLocal=mode==='close-trunk'?[nearest.east,nearest.groundHeight+2,-nearest.north-1.2]:[0,2,0];
  const view={renderOrigin:{...forest.anchor},camPos:xyz(world(cameraLocal)),camRight:xyz(axes[0]),camUp:xyz(world(localUp)),camForward:xyz(world(localForward)),width:W,height:H,x:0,y:0,viewId:'mono'};
  const sunRaw=world([-.35,.8,-.45]),sunLength=Math.hypot(...sunRaw),frame={fov:80,renderWidth:W,renderHeight:H,resetMotionBlur:true,enableSun:true,sunIntensity:8,sunDir:xyz(sunRaw.map(v=>v/sunLength))};
+ if(mode==='dense-grass'){frame.enableAtmosphere=1;frame.atmosphereDensity=1;}
  const sourceRadiance=[0,0,0];
  await save('fixture.json',JSON.stringify({width:W,height:H,sceneSeed:42,anchor:forest.anchor,axes,fog:forest.fog,trees:forest.trees.length,
     vertices:mesh.positions.length/3,triangles:mesh.indices.length/3,view,frame,sourceRadiance,frontFace:'cw',paletteHex:hex,atlasWidth:atlas.width,atlasHeight:atlas.height,mode:mode??'wide'},null,2));
@@ -69,7 +72,7 @@ export async function run([dawn,output,mode]){
  const api=await import(pathToFileURL(dawn).href);Object.assign(globalThis,api.globals);
  const report=await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
   const adapter=await gpu.requestAdapter({forceFallbackAdapter:false,powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
-  const device=await adapter.requestDevice(),owned=[],errors=[];let fog,rigid,layer,ticket,submitted=false,closing=false,scoped=false,failure,result,fogPacket;
+  const device=await adapter.requestDevice(),owned=[],errors=[];let fog,rigid,layer,ticket,submitted=false,closing=false,scoped=false,failure,result,fogPacket,grass,cover,grassSelection;
   const own=r=>(owned.push(r),r),listener=e=>errors.push(String(e.error.message));device.addEventListener('uncapturederror',listener);
   device.lost.then(info=>{if(!closing||info.reason!=='destroyed')errors.push(String(info.message));});
   const queueProxy=new Proxy(device.queue,{get(target,key){if(key==='writeBuffer')return(buffer,offset,data,...rest)=>{
@@ -95,6 +98,12 @@ export async function run([dawn,output,mode]){
    const uniform=own(device.createBuffer({size:bg.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(uniform,0,bg);
    const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniform}},...([color,hit,material].map((t,i)=>({binding:i+1,resource:t.createView()})))]});
    rigid=await createRigidProPass(device);fog=await createWebGPULocalFog(fogDevice);
+   if(mode==='dense-grass'){
+    cover=createForestGrassInstances({patch:forest.ground.patch,enabled:true});
+    for(let i=0;i<48;i++){cover.beginFrame();grassSelection=cover.select({cameraLocal,forwardLocal:localForward,fovRadians:2*Math.atan(Math.tan(frame.fov*Math.PI/360)*W/H)});}
+    grass=createForestGrassPass(device,{enabled:true,staticSunShadows:false});await grass.prepare();
+    await save('grass-selection.json',JSON.stringify({instances:grassSelection.instances,draws:grassSelection.tiles.length,triangles:grassSelection.triangles}));
+   }
    layer=createStaticWorldLayer({mesh,anchor:['x','y','z'].map(k=>forest.anchor[k]),axes,makeViewProjection:(v,fov,aspect)=>apis.EngineCharacterMath.mat4ViewProjRayMatch(new Float32Array(16),v.camRight,v.camUp,v.camForward,fov,aspect,1)});
    ticket=layer.captureFrame();const [draw]=ticket.createForView(view,frame);await save('rigid-frame.bin',draw.frame);
    const handle=rigid.upload(mesh,paletteTexture.createView(),sampler),groundHandle=rigid.upload(forest.ground.groundMesh,paletteTexture.createView(),sampler);
@@ -107,19 +116,23 @@ export async function run([dawn,output,mode]){
    const raster={frame:draw.frame,viewport:{x:0,y:0,width:W,height:H},colorView:color.createView(),hitView:hit.createView(),materialView:material.createView(),sceneHitView:emptySceneHit.createView(),depthView:depth.createView()};
    rigid.encode(encoder,groundHandle,{...raster,clearDepth:true});capture('ground-depth.bin',hit,16);
    rigid.encode(encoder,handle,{...raster,clearDepth:false});
+   if(grass){
+    capture('before-grass-depth.bin',hit,16);capture('before-grass.bin',color,8);grass.beginFrame();
+    grass.encode(encoder,grassSelection,{...raster,colorMap:paletteTexture.createView(),sampler});
+   }
    capture('before-fog.bin',color,8);capture('depth.bin',hit,16);capture('material.bin',material,8);
    fog.beginFrame();fog.encode({encoder,color,depth:hit,viewport:{x:0,y:0,width:W,height:H},view,frame,volume:forest.fog,sourceRadiance});
    capture('after-fog.bin',color,8);capture('after-depth.bin',hit,16);capture('after-material.bin',material,8);
-   device.queue.submit([encoder.finish()]);submitted=true;ticket.commit();await fog.afterSubmit(encoder);await device.queue.onSubmittedWorkDone();
+   device.queue.submit([encoder.finish()]);submitted=true;ticket.commit();await grass?.afterSubmit(encoder);await fog.afterSubmit(encoder);await device.queue.onSubmittedWorkDone();
    const validation=await device.popErrorScope();scoped=false;assert.equal(validation,null,validation?.message);assert.deepEqual(errors,[]);assert.equal(fogPacket?.length,128);await save('fog-frame.bin',fogPacket);
    const raw={};for(const [name,buffer]of Object.entries(reads)){await buffer.mapAsync(GPUMapMode.READ);try{raw[name]=Buffer.from(new Uint8Array(buffer.getMappedRange()));}finally{buffer.unmap();}await save(name,raw[name]);}
    assert.deepEqual(raw['depth.bin'],raw['after-depth.bin']);assert.deepEqual(raw['material.bin'],raw['after-material.bin']);
-   let treePixels=0,skyPixels=0,groundPixels=0,changedPixels=0,maxFogError=0;const probes=[];
+   let treePixels=0,grassPixels=0,skyPixels=0,groundPixels=0,changedPixels=0,maxFogError=0;const probes=[];
    const camera=['x','y','z'].map(k=>view.renderOrigin[k]+view.camPos[k]),tan=Math.tan(frame.fov*Math.PI/360);
    for(let i=0;i<W*H;i++){
     const flags=decodeHalf(raw['material.bin'].readUInt16LE(i*8+4)),distance=raw['depth.bin'].readFloatLE(i*16+12);
-    const groundDistance=raw['ground-depth.bin'].readFloatLE(i*16+12),isTree=flags===80&&distance!==groundDistance;
-    assert.ok(Number.isFinite(distance));if(isTree){treePixels++;assert.ok(distance>0);const normal=[0,1,2].map(c=>raw['depth.bin'].readFloatLE(i*16+c*4));assert.ok(Math.abs(Math.hypot(...normal)-1)<.002);}
+    const groundDistance=raw['ground-depth.bin'].readFloatLE(i*16+12),isGrass=!!grass&&distance!==raw['before-grass-depth.bin'].readFloatLE(i*16+12),isTree=flags===80&&distance!==groundDistance&&!isGrass;
+    assert.ok(Number.isFinite(distance));if(isTree||isGrass){if(isGrass)grassPixels++;else treePixels++;assert.ok(distance>0);const normal=[0,1,2].map(c=>raw['depth.bin'].readFloatLE(i*16+c*4));assert.ok(Math.abs(Math.hypot(...normal)-1)<.002);}
     else{assert.deepEqual(raw['depth.bin'].subarray(i*16,i*16+16),raw['ground-depth.bin'].subarray(i*16,i*16+16));if(distance>0)groundPixels++;else skyPixels++;}
     assert.equal(raw['before-fog.bin'].readUInt16LE(i*8+6),raw['after-fog.bin'].readUInt16LE(i*8+6));
     const before=[0,1,2].map(c=>decodeHalf(raw['before-fog.bin'].readUInt16LE(i*8+c*2))),after=[0,1,2].map(c=>decodeHalf(raw['after-fog.bin'].readUInt16LE(i*8+c*2)));
@@ -136,14 +149,16 @@ export async function run([dawn,output,mode]){
    assert.ok(treePixels>0&&changedPixels>0,'Actual visible tree and fog witnesses required');await save('fog-probes.json',JSON.stringify(probes));
    // Same explicit display transfer for both retained HDR images, without exposure.
    for(const name of ['before','after']){const png=new PNG({width:W,height:H}),b=raw[name+'-fog.bin'];for(let i=0;i<W*H;i++){for(let c=0;c<3;c++){const v=Math.max(0,decodeHalf(b.readUInt16LE(i*8+c*2)));png.data[i*4+c]=Math.round(255*Math.min(1,Math.pow(v/(v+1),.4545)));}png.data[i*4+3]=255;}await save(name+'-fog.png',PNG.sync.write(png));}
-   result={executionPassed:true,width:W,height:H,treePixels,skyPixels,groundPixels,changedPixels,maxFogError,probeCount:probes.length,
+   if(grass)assert.ok(grassPixels>1000,'Actual dense near grass must replace ground depth');
+   result={executionPassed:true,width:W,height:H,treePixels,...(grass?{grassPixels}:{}),skyPixels,groundPixels,changedPixels,maxFogError,probeCount:probes.length,
     frontFace:'cw',adapter:adapter.info.description,errors,qualityAccepted:false,performanceAccepted:false,ordinaryAccepted:false,
     scope:'Actual isolated dry forest mesh and solar-scattering local fog; synthetic local ground/sky. No planet, browser frame, native parity, tree-shadowed in-scattering or FPS acceptance.',displayTransfer:'pow(max(HDR,0)/(max(HDR,0)+1), .4545); no exposure'};
   }catch(error){failure=error;}
   const cleanup=[];if(ticket&&!submitted)try{ticket.discard();}catch(e){cleanup.push(e);}
+  if(grass&&!submitted)cleanup.push(Error('Unsubmitted grass fixture encoder; no successful draw acceptance'));
   try{await device.queue.onSubmittedWorkDone();}catch(e){cleanup.push(e);}
   if(scoped)try{const e=await device.popErrorScope();if(e)cleanup.push(Error(String(e.message)));}catch(e){cleanup.push(e);}
-  for(const close of [()=>fog?.dispose(),()=>rigid?.dispose(),()=>layer?.dispose(),...owned.map(r=>()=>r.destroy())])try{await close();}catch(e){cleanup.push(e);}
+  for(const close of [()=>grass?.dispose(),()=>cover?.dispose(),()=>fog?.dispose(),()=>rigid?.dispose(),()=>layer?.dispose(),...owned.map(r=>()=>r.destroy())])try{await close();}catch(e){cleanup.push(e);}
   closing=true;device.destroy();let timer;try{await Promise.race([device.lost,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Device destroy deadline')),2000);})]);}catch(e){cleanup.push(e);}finally{clearTimeout(timer);device.removeEventListener('uncapturederror',listener);}
   if(failure||cleanup.length)throw new AggregateError([...(failure?[failure]:[]),...cleanup],'Forest fixture failed');assert.deepEqual(errors,[]);
   return {...result,resourcesAfterDispose:0};

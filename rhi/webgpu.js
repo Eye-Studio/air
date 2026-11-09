@@ -353,6 +353,7 @@ async function createWebGPURHI(canvas, {
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     let localFogPass=null,localFogPreparation=null,sunLensOwner=null;
+    let grassPass=null,grassCover=null,grassContext=null,grassPreparation=null;
     let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
     function ensureForestSunMap(viewFrame,commandEncoder){
       if(staticSunPass&&!staticSunSnapshot&&viewFrame.enableSun>0.5&&viewFrame.enableShadows>0.5){
@@ -880,6 +881,7 @@ async function createWebGPURHI(canvas, {
         if (disposePromise) return disposePromise;
         disposed = true;
         localFogPass?.discard(encoder);staticSunPass?.discard(encoder);staticSunSnapshot=null;
+        grassPass?.discard(encoder);
         lease?.onDeviceLost(null);
         rigidLifetime.abort();
         abortTransmissionSample();
@@ -898,12 +900,13 @@ async function createWebGPURHI(canvas, {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           await staticSunPass?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           await localFogPass?.dispose();
+          await grassPass?.dispose();grassCover?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
           await refitPass?.dispose();
@@ -1092,6 +1095,9 @@ async function createWebGPURHI(canvas, {
         }
         characterPass?.beginFrame?.({mappedUploadAllowed: frame.characterMappedUploadAllowed === true});
         rigidPass?.beginFrame();rocketPlumePass?.beginFrame();localFogPass?.beginFrame();
+        grassPass?.setEnabled(frame.enableForestGrass!==false&&frame.enableForestGrass!==0);
+        grassCover?.setEnabled(frame.enableForestGrass!==false&&frame.enableForestGrass!==0);
+        grassPass?.beginFrame();grassCover?.beginFrame();
         staticSunPass?.beginFrame();staticSunSnapshot=null;
       },
       drawView(view) {
@@ -1263,6 +1269,22 @@ async function createWebGPURHI(canvas, {
         }catch(error){await created.dispose();throw error;}
         staticSunCaster=caster;staticSunPass=created;
       },
+      async prepareForestGrass({patch,materialMesh,anchor,axes,bounds}){
+        mutableRigidResources();
+        if(!rigidPass||grassPreparation)throw Error('Forest grass preparation unavailable or already started');
+        const material=rigidPass.material(materialMesh);
+        const context={anchor:['x','y','z'].map(k=>anchor[k]),axes:axes.map(a=>Array.from(a)),
+          bounds:{min:Array.from(bounds.min),max:Array.from(bounds.max)},...material};
+        grassPreparation=onStage('Forest grass',async()=>{
+          const cover=window.EngineForestGrass.instances({patch,enabled:true});
+          const pass=window.EngineForestGrass.create(device,{enabled:true,staticSunShadows});
+          try{
+            await pass.prepare();if(disposed)throw Error('Forest grass closed during preparation');
+            grassCover=cover;grassPass=pass;grassContext=context;
+          }catch(error){cover.dispose();await pass.dispose();throw error;}
+        });
+        await grassPreparation;
+      },
       uploadRigidMesh(mesh,{colorURL,flipY=false,repeatTexture=false}={}){
         mutableRigidResources();
         if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean'||typeof repeatTexture!=='boolean')throw TypeError('Rigid atlas URL, flipY and repeatTexture required');
@@ -1298,6 +1320,12 @@ async function createWebGPURHI(canvas, {
         for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
           colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,
           depthView:targets.state.characterDepthView,clearDepth:i===0,sunShadow});
+        if(grassPass&&frame.enableForestGrass!==false&&frame.enableForestGrass!==0){
+          const selection=window.EngineForestGrass.select(grassCover,grassContext,view,viewport,frame.fov);
+          grassPass.encode(encoder,selection,{viewSlot:frame.proCharacterOutput.viewSlot,frame:draws[0].frame,viewport,
+            colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,
+            sceneHitView,depthView:targets.state.characterDepthView,colorMap:grassContext.colorMap,sampler:grassContext.sampler,sunShadow});
+        }
         frame.rigidComposed=true;
       },
       drawRocketPlume(draw,viewport){
@@ -1532,12 +1560,13 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { staticSunPass?.discard(encoder);staticSunSnapshot=null;localFogPass?.discard(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { staticSunPass?.discard(encoder);staticSunSnapshot=null;localFogPass?.discard(encoder);grassPass?.discard(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
         if(staticSunSnapshot){
           staticSunPass.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Static Sun shadow retirement failed:',error);});
           staticSunSnapshot=null;
         }
         localFogPass?.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Local fog retirement failed:',error);});
+        grassPass?.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Forest grass retirement failed:',error);});
         targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
@@ -1586,6 +1615,7 @@ async function createWebGPURHI(canvas, {
         sceneTextures?.dispose();
         targets?.dispose();
         sunLensOwner?.dispose();
+        await grassPass?.dispose();grassCover?.dispose();
       } finally {
         try { context?.unconfigure(); }
         finally { if (lease) await lease.release({ discard: true }); else device.destroy(); }

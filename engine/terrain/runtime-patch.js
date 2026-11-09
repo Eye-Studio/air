@@ -703,6 +703,19 @@
       return worldToLocalPoint(world, frame);
     }
 
+    function heightAtCell(cell) {
+      const i00 = cell.j * grid.count + cell.i, i01 = i00 + grid.count;
+      return interpolateCell(mesh.positions[i00 * 3 + 1], mesh.positions[(i00 + 1) * 3 + 1],
+        mesh.positions[i01 * 3 + 1], mesh.positions[(i01 + 1) * 3 + 1], cell.fu, cell.fv);
+    }
+
+    function queryHeightLocal(x, z) {
+      const cell = cellAndLocal(grid, x, z);
+      if (!cell) return null;
+      const height = heightAtCell(cell);
+      return Number.isFinite(height) ? height : null;
+    }
+
     function queryLocal(x, z) {
       const cell = cellAndLocal(grid, x, z);
       if (!cell) return null;
@@ -711,11 +724,7 @@
       const i10 = i00 + 1;
       const i01 = i00 + grid.count;
       const i11 = i01 + 1;
-      const y00 = mesh.positions[i00 * 3 + 1];
-      const y10 = mesh.positions[i10 * 3 + 1];
-      const y01 = mesh.positions[i01 * 3 + 1];
-      const y11 = mesh.positions[i11 * 3 + 1];
-      const height = interpolateCell(y00, y10, y01, y11, fu, fv);
+      const height = heightAtCell(cell);
       if (!Number.isFinite(height)) return null;
       const normal = faceNormalForSplit(mesh.positions, i00, i10, i01, i11, fu, fv);
       return { height, normal, cell: { i, j, fu, fv } };
@@ -809,6 +818,7 @@
       localToWorld,
       worldToLocal,
       queryLocal,
+      queryHeightLocal,
       queryWorld,
       intersectRay,
       intersectLocalRay,

@@ -32,6 +32,10 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
       alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Unknown rigid Pro mesh');
       return Object.freeze({vertexBuffer:mesh.buffers[0],indexBuffer:mesh.buffers[1],indexCount:mesh.count});
     },
+    material(handle){
+      alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Unknown rigid Pro mesh');
+      return Object.freeze({colorMap:mesh.colorView,sampler:mesh.sampler});
+    },
     upload(mesh,colorView,sampler){
       alive();const data=packRigidVertices(mesh),buffers=[];
       if(!colorView||!sampler)throw TypeError('Rigid Pro material resources');
