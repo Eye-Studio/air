@@ -78,3 +78,5 @@ Remaining forest/fullgame performance, native cascade/grass integration,
 genuine occluded atmospheric/fog surface irradiance, ordinary browser image/FPS,
 and ALL other water/geo/optics/mobile/XR/rocket/platform gates remain OPEN.
 Prior chronology: docs/agent-status-history-2026-11-09.md, only read for a gap.
+Selected main's earlier long handoff is also preserved in
+docs/agent-status-selected-history-2026-11-09.md; not required routine context.
