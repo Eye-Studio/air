@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Static query stage: ../../docs/static-mesh-query-2026-11-10.md. Reuse existing
+BVH packets and canonical triangle predicate; four SSBOs, independent32B batch
+slots, borrowed rays/results, submit/discard +queue-fenced ownership. INVALID/
+EXHAUSTED are unresolved, never fake visibility. Actual full static forest query
+qualification is NOT Direct/Specular/GI/game/native-host or frame-ms acceptance.
+
 Static unlit primary material owner: ../../docs/raster-primary-material-2026-11-09.md.
 Shared32B MRT/416Bframe, explicit flags128 (not late16/motion64), real material
 Hit decoding, nearest immutable ray-depth occlusion. Actual GPU and Naga pass;

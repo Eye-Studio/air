@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Static mesh query prerequisite: ../../docs/static-mesh-query-2026-11-10.md.
+Actual closest/any-hit BVH queries return UV/normal/material IDs off-screen too;
+explicit unresolved/invalid statuses and per-dispatch budgets. Region geometry
+only, no material texture evaluation or per-bounce/light integration yet. Reuse
+canonical triangle code; keep its1mm/determinant limits explicit, not watertight claims.
+
 Early material prerequisite: ../../docs/raster-primary-material-2026-11-09.md.
 New static unlit flags128 producer +explicit Hit decoder is GPU-qualified only.
 Legacy bit64 loader substitutes white albedo and late raster leaves hit1 stale;

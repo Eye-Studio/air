@@ -639,3 +639,9 @@ Browser/root-native opt-in, not selected-native fog parity or whole-game FPS.
 explicit material/Hit decoder and raw GPU depth/UV/nearest-view controls.
 Candidate prerequisite, NOT game dispatch or FPS/secondary/native acceptance.
 
+# Static Mesh Query (2026-11-10)
+
+`docs/static-mesh-query-2026-11-10.md`: common BVH packet/standalone GPU query,
+nearest/any-hit and explicit unresolved statuses. Actual108432tri static forest
+and independent brute-force controls. Not production transport or FPS acceptance.
+

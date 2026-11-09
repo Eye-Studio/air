@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {join,isAbsolute} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+import {createStaticMeshQueryPacket} from '../engine/render/static-mesh-query-packet.mjs';
+import {createStaticMeshQueryPass} from '../rhi/static-mesh-query-pass.mjs';
+import {createStaticMeshQueryWGSL} from '../shaders/webgpu/static-mesh-query.mjs';
+import {createForestScene} from '../engine/game/forest-scene.mjs';
+import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
+import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {getTriangleIntersectionWGSL} from '../shaders/webgpu/shared-triangle.mjs';
+
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const normalize=v=>{const length=Math.hypot(...v);return v.map(x=>x/length);};
+function quad(z,x,materialIndex){return {positions:new Float32Array([-2+x,-2,z,2+x,-2,z,2+x,2,z,-2+x,2,z]),
+ normals:new Float32Array([0,0,-1,.2,0,-1,0,.2,-1,-.2,0,-1]),uvs:new Float32Array([0,0,1,0,1,1,0,1]),indices:new Uint32Array([0,2,1,0,3,2]),materialIndex};}
+
+// Independent scalar brute-force oracle: no BVH boxes/escape links or shader
+// output used to select the expected closest triangle. Same documented1mm cut.
+export function bruteStaticMesh(packet,ray){
+ const [ox,oy,oz,minimum,dx,dy,dz,maximum]=ray;
+ if(![ox,oy,oz,minimum,dx,dy,dz,maximum].every(Number.isFinite)||Math.max(Math.abs(ox),Math.abs(oy),Math.abs(oz))>=1e8
+  ||Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))>1.001||Math.abs(dx*dx+dy*dy+dz*dz-1)>.002||minimum<.001||maximum<=minimum||maximum>1e9)return null;
+ let best=maximum,triangle=-1,bary=[0,0];const data=packet.data;
+ for(let i=0;i<packet.triCount;i++){
+  const p=packet.triangleOffset+i*16,x0=data[p],y0=data[p+1],z0=data[p+2];
+  const ax=data[p+3]-x0,ay=data[p+4]-y0,az=data[p+5]-z0,bx=data[p+6]-x0,by=data[p+7]-y0,bz=data[p+8]-z0;
+  const px=dy*bz-dz*by,py=dz*bx-dx*bz,pz=dx*by-dy*bx,det=ax*px+ay*py+az*pz;
+  if(Math.abs(det)<1e-7)continue;const tx=ox-x0,ty=oy-y0,tz=oz-z0,inv=1/det,u=(tx*px+ty*py+tz*pz)*inv;
+  if(u<0||u>1)continue;const qx=ty*az-tz*ay,qy=tz*ax-tx*az,qz=tx*ay-ty*ax,v=(dx*qx+dy*qy+dz*qz)*inv;
+  if(v<0||u+v>1)continue;const t=(bx*qx+by*qy+bz*qz)*inv;
+  if(t>minimum&&t>.001&&(t<best||t===best&&triangle>=0&&i<triangle)){best=t;triangle=i;bary=[u,v];}
+ }
+ return {t:triangle<0?-1:best,triangle,bary};
+}
+
+export async function run([dawn,output]){
+ assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
+ const pins={},save=async(name,data)=>{const bytes=Buffer.isBuffer(data)?data:Buffer.from(typeof data==='string'?data:JSON.stringify(data,null,2));
+  await writeFile(join(output,name),bytes,{flag:'wx'});pins[name]={bytes:bytes.length,sha256:sha(bytes)};};
+ for(const file of ['engine/render/static-mesh-query-packet.mjs','engine/character/shadow-bvh.mjs','rhi/static-mesh-query-pass.mjs','rhi/gpu-buffer-retirement.mjs',
+  'shaders/webgpu/static-mesh-query.mjs','shaders/webgpu/ray-character.js','tools/static-mesh-query-gpu.mjs',
+  'engine/game/forest-scene.mjs','engine/game/forest-ground.mjs','engine/world.js','engine/scene.js','engine/terrain/runtime-patch.js'])
+  await save('source-'+file.replaceAll('/','__'),await readFile(new URL('../'+file,import.meta.url)));
+ const h=await loadRayTransport('glass'),triangleSource=getTriangleIntersectionWGSL(h.ray.createRayCharacterWGSL());await save('executed.wgsl',createStaticMeshQueryWGSL(triangleSource));
+ const scope={window:{}};for(const f of ['engine/world.js','engine/scene.js','engine/terrain/runtime-patch.js'])vm.runInNewContext(await readFile(new URL('../'+f,import.meta.url),'utf8'),scope);
+ const {forest}=createForestScene({apis:scope.window,bodyCenter:{x:0,y:0,z:0},bodyRadius:6371000,normalize3:scope.window.EngineWorld.normalize3,sceneSeed:42});
+ const mesh=(m,materialIndex)=>({positions:Float32Array.from(m.positions),normals:Float32Array.from(m.normals),uvs:Float32Array.from(m.uvs),indices:Uint32Array.from(m.indices),materialIndex});
+ const simple=createStaticMeshQueryPacket([quad(4,0,7),quad(6,0,11),quad(4,8,23)]);
+ const start=performance.now(),large=createStaticMeshQueryPacket([mesh(forest.ground.groundMesh,0),mesh(forest.mesh,1)]),forestBuildMs=performance.now()-start;
+ const simpleRays=[];for(let y=0;y<12;y++)for(let x=0;x<12;x++)simpleRays.push([0,0,0,.001,...normalize([(x-5.5)*.14,(y-5.5)*.14,1]),30]);
+ simpleRays.push([0,0,0,.001,0,0,1,4],[0,0,0,.001,1,0,0,30],[0,0,0,.001,...normalize([8,0,4]),30],
+  [0,0,0,.001,0,0,0,30],[0,0,0,.001,0,0,1,-1],
+  [NaN,0,0,.001,0,0,1,30],[0,0,0,0,0,0,1,30],[0,0,0,.001,0,0,1,Infinity],[1e9,0,0,.001,0,0,1,30]);
+ const forestRays=[];for(let i=0;i<64;i++){const angle=(i+.13)*Math.PI*2/64;forestRays.push([0,2,0,.001,...normalize([Math.cos(angle),i%4===0?-.3:.01,Math.sin(angle)]),500]);}
+ const cohorts=[{name:'simple',packet:simple,rays:simpleRays},{name:'forest',packet:large,rays:forestRays}];
+ for(const c of cohorts){
+  c.input=Float32Array.from(c.rays.flat());c.reference=c.rays.map((_,i)=>bruteStaticMesh(c.packet,c.input.subarray(i*8,i*8+8)));
+  await save(c.name+'-geometry.bin',Buffer.from(c.packet.data.buffer));await save(c.name+'-normals.bin',Buffer.from(c.packet.normals.buffer));
+  await save(c.name+'-rays.bin',Buffer.from(c.input.buffer));await save(c.name+'-fixture.json',{nodeCount:c.packet.nodeCount,triangleOffset:c.packet.triangleOffset,triCount:c.packet.triCount,bounds:c.packet.bounds,reference:c.reference});
+ }
+ const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
+ const report=await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
+  const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
+  const device=await adapter.requestDevice(),owned=[],owners=[],errors=[],records=[];let closing=false,scoped=false,pending,failure;
+  const own=x=>(owned.push(x),x),listener=e=>errors.push(String(e.error.message));device.addEventListener('uncapturederror',listener);
+  const lost=device.lost.then(info=>{if(!closing||info.reason!=='destroyed')errors.push(info.message);});
+  const timer=setTimeout(()=>{errors.push('Static mesh query GPU deadline');closing=true;device.destroy();},60000);
+  const read=async b=>{await b.mapAsync(GPUMapMode.READ);try{return Buffer.from(b.getMappedRange().slice(0));}finally{b.unmap();}};
+  try{
+   device.pushErrorScope('validation');scoped=true;
+   for(const c of cohorts){
+    const begin=performance.now(),owner=await createStaticMeshQueryPass(device,{packet:c.packet,triangleSource,maxRays:256,maxNodeVisits:8192});owners.push(owner);
+    const compileAndUploadMs=performance.now()-begin,count=c.rays.length;
+    const buffer=(size,usage)=>own(device.createBuffer({size,usage})),rays=buffer(c.input.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST),results=buffer((count+3)*64,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+    const readback=buffer(results.size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);device.queue.writeBuffer(rays,0,c.input);
+    for(const mode of ['nearest','any','budget']){
+     device.queue.writeBuffer(results,0,new Uint32Array((count+3)*16).fill(0xdeadbeef));owner.beginFrame();const encoder=device.createCommandEncoder();pending={owner,encoder};
+     owner.encode(encoder,{rays,results,count,anyHit:mode==='any',nodeBudget:mode==='budget'?1:8192});encoder.copyBufferToBuffer(results,0,readback,0,results.size);device.queue.submit([encoder.finish()]);owner.afterSubmit(encoder);pending=null;
+     const bytes=await read(readback);await save(c.name+'-'+mode+'.bin',bytes);let hits=0,misses=0,invalid=0,exhausted=0,maxNodes=0,maxTriangles=0,maxDistanceError=0,offscreen=0;
+     for(let i=0;i<count;i++){
+      const p=i*64,status=bytes.readFloatLE(p+44),t=bytes.readFloatLE(p),tri=bytes.readFloatLE(p+12),reference=c.reference[i];
+      assert.equal(bytes.readUInt32LE(p+60),1,'Every ray writes witness');maxNodes=Math.max(maxNodes,bytes.readUInt32LE(p+48));maxTriangles=Math.max(maxTriangles,bytes.readUInt32LE(p+52));
+      if(reference===null){assert.equal(status,2);invalid++;continue;}
+      if(mode==='budget'){assert.ok(status===0||status===3);if(status===3)exhausted++;else misses++;continue;}
+      assert.notEqual(status,3,'Actual queries must finish within the admitted budget');assert.equal(status,reference.triangle>=0?1:0);
+      if(status===0){assert.equal(t,-1);assert.equal(tri,-1);misses++;continue;}
+      assert.ok(Number.isInteger(tri)&&tri>=0&&tri<c.packet.triCount);hits++;
+      const ray=c.input.subarray(i*8,i*8+8);assert.ok(t>ray[3]&&t<ray[7]);
+      if(mode==='nearest'){const error=Math.abs(t-reference.t);assert.ok(error<.001,'Closest metric distance matches brute force');maxDistanceError=Math.max(maxDistanceError,error);}
+      const base=c.packet.triangleOffset+tri*16,u=bytes.readFloatLE(p+4),v=bytes.readFloatLE(p+8),w=1-u-v;
+      assert.ok(u>=-1e-5&&v>=-1e-5&&w>=-1e-5);const normal=[0,1,2].map(k=>bytes.readFloatLE(p+16+k*4));assert.ok(Math.abs(Math.hypot(...normal)-1)<1e-5);
+      assert.equal(bytes.readFloatLE(p+28),c.packet.data[base+15]);if(bytes.readFloatLE(p+28)===23)offscreen++;
+      const authored=[0,1,2].map(k=>c.packet.normals[tri*12+k]*w+c.packet.normals[tri*12+3+k]*u+c.packet.normals[tri*12+6+k]*v);
+      const a=[0,1,2].map(k=>c.packet.data[base+3+k]-c.packet.data[base+k]),b=[0,1,2].map(k=>c.packet.data[base+6+k]-c.packet.data[base+k]);
+      const flat=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+      const expectedNormal=normalize(Math.hypot(...authored)>1e-6?authored:flat);
+      for(let k=0;k<3;k++)assert.ok(Math.abs(normal[k]-expectedNormal[k])<.0001,'Authored interpolated normal');
+      assert.equal(bytes.readFloatLE(p+40),flat.reduce((s,n,k)=>s+n*ray[k+4],0)<0?1:-1,'Geometric facing');
+      for(let k=0;k<3;k++){
+       const position=c.packet.data[base+k]*w+c.packet.data[base+3+k]*u+c.packet.data[base+6+k]*v;
+       assert.ok(Math.abs(position-(ray[k]+ray[k+4]*t))<.001,'Reported barycentric hit lies on actual geometry');
+      }
+      for(let k=0;k<2;k++){const expected=c.packet.data[base+9+k]*w+c.packet.data[base+11+k]*u+c.packet.data[base+13+k]*v;assert.ok(Math.abs(expected-bytes.readFloatLE(p+32+k*4))<.0005);}
+     }
+     for(let i=count*64;i<bytes.length;i+=4)assert.equal(bytes.readUInt32LE(i),0xdeadbeef,'Tail canaries unchanged');
+     if(mode!=='budget'){assert.ok(hits>0&&misses>0);if(c.name==='simple')assert.ok(offscreen>0,'Off-screen mesh must still intersect');}
+     else assert.ok(exhausted>0,'Budget exhaustion must be explicit, never fabricated miss');
+     records.push({cohort:c.name,mode,count,hits,misses,invalid,exhausted,maxNodes,maxTriangles,maxDistanceError,offscreen,compileAndUploadMs});
+    }
+   }
+   assert.equal(await device.popErrorScope(),null);scoped=false;
+   return {executionPassed:true,adapter:adapter.info.description,forestBuildMs,records,ordinaryAccepted:false,performanceAccepted:false,
+    scope:'Actual standalone closest/any-hit BVH query over indexed fixtures AND full authored forest, independent brute-force metric oracle, materials/UV/normals and explicit exhausted/invalid status. Not integrated Direct/Specular/GI, native host, game image or FPS.'};
+  }catch(error){failure=error;throw error;}
+  finally{
+   if(pending)pending.owner.discard(pending.encoder);await device.queue.onSubmittedWorkDone().catch(e=>errors.push(String(e)));
+   if(scoped){const error=await device.popErrorScope();if(error)errors.push(error.message);}for(const owner of owners)await owner.dispose().catch(e=>errors.push(String(e)));
+   for(const resource of owned.reverse())resource.destroy();closing=true;device.destroy();await lost;clearTimeout(timer);device.removeEventListener('uncapturederror',listener);
+   await save('errors.json',errors);if(!failure)assert.deepEqual(errors,[]);
+  }
+ });
+ await save('report.json',report);await writeFile(join(output,'index.json'),JSON.stringify({pins},null,2),{flag:'wx'});return report;
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
+ run(process.argv.slice(2)).then(x=>console.log(JSON.stringify(x))).catch(e=>{console.error(e);process.exitCode=1;});

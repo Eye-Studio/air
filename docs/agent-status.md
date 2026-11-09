@@ -1,6 +1,29 @@
 # Current Agent Handoff
 
-## Latest Candidate: Static Unlit Primary Material
+## Latest Candidate: Static Mesh Queries
+
+This continuation PROGRESS: docs/static-mesh-query-2026-11-10.md. Reused the
+existing character BVH +canonical triangle predicate, standalone four-SSBO GPU
+query/immutable snapshot owner. Actual indexed fixture and static forest108432
+tri/216863nodes;64forest rays58hits/6misses, closest max17tri/851nodes, metric
+max error1.69e-5m, explicit budget/invalid controls, tail canaries, errors0.
+Archive authenticates full geometry and outputs, not merely report booleans.
+No production Direct/Specular/GI/native host/game FPS integration or deploy;
+public/local STILL85d6e0cae. Current character source restored EXACTLY, no old
+optical hashes changed. Current accessor lives in shared-triangle.mjs; emitted
+GPU source exact. Later maxBatches API is CPU-tested, same executed one-batch path.
+
+One bounded Codex specialist Poincare01a1c220-c93d-7230-922f-502539641387
+completed/closed (CPU packet builder/validator). Cursor breaker remains closed.
+Final root6213tests/6175PASS/38skip/0fail; focused15PASS. Naga/shared bundle/
+assembly PASS; offline Cargo13.37s/59existing warnings. No active process handles
+except the existing HTTPS server. Initial optical source-pin failures fixed by
+keeping original character factory EXACT, not rewriting archived hashes.
+NEXT generate local continuation-ray requests, merge true nearest geometry and
+evaluate actual texture/material before admitting early raster. Handle status2/3
+explicitly, preserve per-light/per-bounce visibility and single atmosphere.
+
+## Previous Candidate: Static Unlit Primary Material
 
 This turn PROGRESS: docs/raster-primary-material-2026-11-09.md. Actual new
 unlit MRT producer/Hit decoder; root optional primaryOpaque pass shares owner,
